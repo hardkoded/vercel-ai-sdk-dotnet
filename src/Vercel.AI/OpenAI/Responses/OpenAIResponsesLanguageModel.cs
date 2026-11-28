@@ -453,7 +453,12 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 tool.IsProviderDefined && tool.ProviderToolId == "openai.local_shell"
             ) == true,
             hasPreviousResponseId: OpenAIJson.String(openai, "previousResponseId") != null,
-            findAdditionalToolDefinition: FindAdditionalToolForRequest
+            findAdditionalToolDefinition: FindAdditionalToolForRequest,
+            toolSearchToolName: options
+                .Tools?.FirstOrDefault(tool =>
+                    tool.IsProviderDefined && tool.ProviderToolId == "openai.tool_search"
+                )
+                ?.Name
         );
         warnings.AddRange(converted.Warnings);
 
@@ -1894,7 +1899,8 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         bool hasApplyPatchTool = false,
         bool hasLocalShellTool = false,
         bool hasPreviousResponseId = false,
-        Func<string, string, AdditionalToolResolution?>? findAdditionalToolDefinition = null
+        Func<string, string, AdditionalToolResolution?>? findAdditionalToolDefinition = null,
+        string? toolSearchToolName = null
     )
     {
         var input = new JsonArray();
@@ -2063,34 +2069,65 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                         hasContinuation,
                         store
                     );
-                    var hasTextItemIds = assistant.Parts.Any(part =>
-                        part is AssistantTextPart && TextItemId(part, providerOptionsName) != null
-                    );
-                    if (hasTextItemIds)
+                    var emittedTextItemIds = new HashSet<string>();
+                    var hasPrecedingReasoning = false;
+                    foreach (var assistantPart in assistant.Parts)
                     {
-                        AddStoredText(
-                            input,
-                            assistant,
-                            providerOptionsName,
-                            explicitItem,
-                            store,
-                            isReasoningModel,
-                            hasConversation
-                        );
-                    }
-                    else if (!string.IsNullOrEmpty(assistant.Text))
-                    {
-                        input.Add(
-                            MessageItem(
-                                "assistant",
-                                JsonValue.Create(assistant.Text)!,
-                                explicitItem
-                            )
-                        );
-                    }
+                        if (assistantPart is AssistantReasoningPart)
+                        {
+                            hasPrecedingReasoning = true;
+                            continue;
+                        }
 
-                    foreach (var call in assistant.ToolCalls)
-                    {
+                        if (assistantPart is AssistantTextPart textPart)
+                        {
+                            AddAssistantText(
+                                input,
+                                textPart,
+                                providerOptionsName,
+                                explicitItem,
+                                store,
+                                isReasoningModel,
+                                hasConversation,
+                                hasPrecedingReasoning,
+                                emittedTextItemIds
+                            );
+                            continue;
+                        }
+
+                        if (assistantPart is AssistantToolResultPart resultPart)
+                        {
+                            AddAssistantToolResult(
+                                input,
+                                resultPart,
+                                providerOptionsName,
+                                store,
+                                hasConversation,
+                                toolNameMapping,
+                                toolSearchToolName,
+                                warnings
+                            );
+                            continue;
+                        }
+
+                        if (assistantPart is AssistantCustomPart customPart)
+                        {
+                            AddCompaction(
+                                input,
+                                customPart,
+                                providerOptionsName,
+                                store,
+                                hasConversation
+                            );
+                            continue;
+                        }
+
+                        if (assistantPart is not AssistantToolCallPart callPart)
+                        {
+                            continue;
+                        }
+
+                        var call = callPart.ToolCall;
                         var parallelCallMetadata =
                             OpenAIParallelToolCall.GetParallelToolCallMetadata(
                                 AssistantCallOptions(assistant, call),
@@ -2155,6 +2192,17 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                             ) != null
                         )
                         {
+                            continue;
+                        }
+
+                        if (toolSearchToolName != null && call.ToolName == toolSearchToolName)
+                        {
+                            AddToolSearchCall(
+                                input,
+                                call,
+                                ProviderOptionsFor(callPart.ProviderOptions, providerOptionsName),
+                                store
+                            );
                             continue;
                         }
 
@@ -2316,6 +2364,22 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                                 ? "{}"
                                 : call.ArgumentsJson,
                         };
+                        var functionOptions = ProviderOptionsFor(
+                            callPart.ProviderOptions,
+                            providerOptionsName
+                        );
+                        if (OpenAIJson.Bool(functionOptions, "async") is { } functionAsync)
+                        {
+                            functionCall["async"] = functionAsync;
+                        }
+
+                        if (
+                            OpenAIJson.String(functionOptions, "namespace") is { } functionNamespace
+                        )
+                        {
+                            functionCall["namespace"] = functionNamespace;
+                        }
+
                         if (
                             ToolCaller(
                                 ProviderOptionsFor(
@@ -2332,46 +2396,6 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                         input.Add(functionCall);
                     }
 
-                    foreach (var resultPart in assistant.Parts.OfType<AssistantToolResultPart>())
-                    {
-                        if (IsProgrammaticToolName(resultPart.ToolName, toolNameMapping))
-                        {
-                            AddProgramOutput(
-                                input,
-                                resultPart,
-                                providerOptionsName,
-                                store,
-                                hasConversation
-                            );
-                        }
-                        else if (
-                            IsShellToolName(resultPart.ToolName, toolNameMapping)
-                            && !hasConversation
-                            && resultPart.Output.OutputType == "json"
-                        )
-                        {
-                            // The shell_call_output has its own item id, which the call's metadata does not hold, so it is rebuilt.
-                            input.Add(
-                                ShellCallOutput(resultPart.ToolCallId, resultPart.Output.OutputJson)
-                            );
-                        }
-                    }
-
-                    if (hasTextItemIds)
-                    {
-                        AddStoredText(
-                            input,
-                            assistant,
-                            providerOptionsName,
-                            explicitItem,
-                            store,
-                            isReasoningModel,
-                            hasConversation,
-                            afterToolParts: true
-                        );
-                    }
-
-                    AddCompaction(input, assistant, providerOptionsName, store, hasConversation);
                     break;
                 case ToolApprovalResponseModelMessage approvalResponse:
                     // The denied tool result that follows an approval response is skipped upstream (execution-denied with an
@@ -2447,6 +2471,25 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                         break;
                     }
 
+                    if (
+                        toolSearchToolName != null
+                        && tool.ToolName == toolSearchToolName
+                        && tool.OutputType == "json"
+                    )
+                    {
+                        input.Add(
+                            new JsonObject
+                            {
+                                ["type"] = "tool_search_output",
+                                ["execution"] = "client",
+                                ["call_id"] = tool.ToolCallId,
+                                ["status"] = "completed",
+                                ["tools"] = ToolSearchOutputTools(tool.OutputJson),
+                            }
+                        );
+                        break;
+                    }
+
                     // The output's own breakpoint wins over the tool result's.
                     var toolBreakpoint = OpenAIJson.PromptCacheBreakpoint(
                         tool.OutputProviderOptions
@@ -2454,24 +2497,37 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     var toolIsCustom = customToolNames?.Contains(tool.ToolName) == true;
                     var toolHasSchema =
                         !toolIsCustom && outputSchemaToolNames?.Contains(tool.ToolName) == true;
-                    var toolText = OpenAIJson.ToolOutputText(
-                        tool.OutputType,
-                        tool.OutputType == "execution-denied"
-                            ? tool.ExecutionDeniedReason
-                            : tool.OutputJson,
-                        toolHasSchema
-                    );
-                    JsonNode toolOutput = toolText;
-                    if (toolBreakpoint != null)
+                    JsonNode toolOutput;
+                    if (tool.OutputContent != null)
                     {
-                        toolOutput = new JsonArray(
-                            new JsonObject
-                            {
-                                ["type"] = "input_text",
-                                ["text"] = toolText,
-                                ["prompt_cache_breakpoint"] = toolBreakpoint,
-                            }
+                        toolOutput = ConvertFunctionToolResultOutput(
+                            tool.OutputContent,
+                            providerOptionsName,
+                            toolIsCustom,
+                            warnings
                         );
+                    }
+                    else
+                    {
+                        var toolText = OpenAIJson.ToolOutputText(
+                            tool.OutputType,
+                            tool.OutputType == "execution-denied"
+                                ? tool.ExecutionDeniedReason
+                                : tool.OutputJson,
+                            toolHasSchema
+                        );
+                        toolOutput = toolText;
+                        if (toolBreakpoint != null)
+                        {
+                            toolOutput = new JsonArray(
+                                new JsonObject
+                                {
+                                    ["type"] = "input_text",
+                                    ["text"] = toolText,
+                                    ["prompt_cache_breakpoint"] = toolBreakpoint,
+                                }
+                            );
+                        }
                     }
 
                     if (
@@ -3882,106 +3938,393 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             : JsonSerializer.Serialize(document.RootElement);
     }
 
-    private static string? TextItemId(AssistantContentPart part, string providerOptionsName) =>
-        OpenAIJson.String(ProviderOptionsFor(part.ProviderOptions, providerOptionsName), "itemId");
-
-    // Stored messages of reasoning models are bound to the reasoning item that produced them. When the reasoning
-    // has been removed (for example with pruneMessages), referencing the message fails, so it is sent with its content.
     // An openai.compaction custom part is replayed as a reference when stored, else as the full compaction item.
     private static void AddCompaction(
         JsonArray input,
-        AssistantModelMessage assistant,
+        AssistantCustomPart part,
         string providerOptionsName,
         bool store,
         bool hasConversation
     )
     {
-        foreach (var part in assistant.Parts.OfType<AssistantCustomPart>())
+        if (part.Kind != "openai.compaction")
         {
-            if (part.Kind != "openai.compaction")
-            {
-                continue;
-            }
-
-            var options = ProviderOptionsFor(part.ProviderOptions, providerOptionsName);
-            var id = OpenAIJson.String(options, "itemId");
-            if (id == null || hasConversation)
-            {
-                continue;
-            }
-
-            if (store)
-            {
-                input.Add(new JsonObject { ["type"] = "item_reference", ["id"] = id });
-                continue;
-            }
-
-            input.Add(
-                new JsonObject
-                {
-                    ["type"] = "compaction",
-                    ["id"] = id,
-                    ["encrypted_content"] = OpenAIJson.String(options, "encryptedContent"),
-                }
-            );
+            return;
         }
+
+        var options = ProviderOptionsFor(part.ProviderOptions, providerOptionsName);
+        var id = OpenAIJson.String(options, "itemId");
+        if (id == null || hasConversation)
+        {
+            return;
+        }
+
+        if (store)
+        {
+            input.Add(new JsonObject { ["type"] = "item_reference", ["id"] = id });
+            return;
+        }
+
+        input.Add(
+            new JsonObject
+            {
+                ["type"] = "compaction",
+                ["id"] = id,
+                ["encrypted_content"] = OpenAIJson.String(options, "encryptedContent"),
+            }
+        );
     }
 
-    private static void AddStoredText(
+    // Stored messages of reasoning models are bound to the reasoning item that produced them. When the reasoning
+    // has been removed (for example with pruneMessages), referencing the message fails, so it is sent with its content.
+    private static void AddAssistantText(
         JsonArray input,
-        AssistantModelMessage assistant,
+        AssistantTextPart text,
         string providerOptionsName,
         bool explicitItem,
         bool store,
         bool isReasoningModel,
         bool hasConversation,
-        bool afterToolParts = false
+        bool hasPrecedingReasoning,
+        HashSet<string> emittedTextItemIds
     )
     {
-        var emittedTextItemIds = new HashSet<string>();
-        var hasPrecedingReasoning = false;
-        var seenToolPart = false;
-        foreach (var part in assistant.Parts)
+        var options = ProviderOptionsFor(text.ProviderOptions, providerOptionsName);
+        var id = OpenAIJson.String(options, "itemId");
+
+        // A conversation already holds its items, so sending them again fails with "Duplicate item found".
+        if (hasConversation && id != null)
         {
-            if (part is AssistantReasoningPart)
+            return;
+        }
+
+        // Item references reduce the payload size.
+        if (store && id != null && (!isReasoningModel || hasPrecedingReasoning))
+        {
+            if (emittedTextItemIds.Add(id))
             {
-                hasPrecedingReasoning = true;
-                continue;
+                input.Add(new JsonObject { ["type"] = "item_reference", ["id"] = id });
             }
 
-            if (part is AssistantToolCallPart or AssistantToolResultPart)
+            return;
+        }
+
+        var item = MessageItem("assistant", JsonValue.Create(text.Text)!, explicitItem);
+        if (OpenAIJson.String(options, "phase") is { } phase)
+        {
+            item["phase"] = phase;
+        }
+
+        input.Add(item);
+    }
+
+    // A hosted tool search call replays as an item reference when stored, else as a tool_search_call item.
+    private static void AddToolSearchCall(
+        JsonArray input,
+        GeneratedToolCall call,
+        JsonElement? options,
+        bool store
+    )
+    {
+        var id = OpenAIJson.String(options, "itemId");
+        if (store && id != null)
+        {
+            input.Add(new JsonObject { ["type"] = "item_reference", ["id"] = id });
+            return;
+        }
+
+        using var document = JsonDocument.Parse(call.ArgumentsJson);
+        var root = document.RootElement;
+        if (root.ValueKind != JsonValueKind.Object)
+        {
+            throw new AiSdkException("The tool_search input must be a JSON object.");
+        }
+
+        string? callId = null;
+        if (root.TryGetProperty("call_id", out var callIdElement))
+        {
+            if (callIdElement.ValueKind == JsonValueKind.String)
             {
-                seenToolPart = true;
-                continue;
+                callId = callIdElement.GetString();
+            }
+            else if (callIdElement.ValueKind != JsonValueKind.Null)
+            {
+                throw new AiSdkException("The tool_search input call_id must be a string or null.");
+            }
+        }
+
+        var item = new JsonObject
+        {
+            ["type"] = "tool_search_call",
+            ["id"] = id ?? call.ToolCallId,
+            ["execution"] = callId != null ? "client" : "server",
+            ["call_id"] = callId,
+            ["status"] = "completed",
+        };
+        if (root.TryGetProperty("arguments", out var arguments))
+        {
+            item["arguments"] = JsonNode.Parse(arguments.GetRawText());
+        }
+
+        input.Add(item);
+    }
+
+    // The tool results of an assistant message come from provider-executed tools.
+    private static void AddAssistantToolResult(
+        JsonArray input,
+        AssistantToolResultPart part,
+        string providerOptionsName,
+        bool store,
+        bool hasConversation,
+        ToolNameMapping? toolNameMapping,
+        string? toolSearchToolName,
+        List<OpenAICallWarning> warnings
+    )
+    {
+        var output = part.Output;
+
+        // Skip execution-denied results. They are synthetic results from denied approvals and have no item in OpenAI's store.
+        // The denial can also arrive wrapped as a json value.
+        if (output.OutputType == "execution-denied" || IsJsonExecutionDenied(output))
+        {
+            return;
+        }
+
+        if (hasConversation)
+        {
+            return;
+        }
+
+        var resolvedResultToolName = toolNameMapping?.ToProviderToolName(part.ToolName)
+            ?? part.ToolName;
+        var resultOptions = ProviderOptionsFor(part.ProviderOptions, providerOptionsName);
+
+        if (resolvedResultToolName is "web_search" or "web_search_preview")
+        {
+            var itemId = OpenAIJson.String(resultOptions, "itemId") ?? part.ToolCallId;
+            if (store)
+            {
+                input.Add(new JsonObject { ["type"] = "item_reference", ["id"] = itemId });
+                return;
             }
 
-            // Text keeps its place around the tool parts: one pass sends the text before them, the other the text after them.
-            if (part is not AssistantTextPart text || seenToolPart != afterToolParts)
+            if (ConvertWebSearchToolResultOutput(output, itemId) is { } webSearchCall)
             {
-                continue;
+                input.Add(webSearchCall);
+                return;
+            }
+        }
+
+        if (toolSearchToolName != null && part.ToolName == toolSearchToolName)
+        {
+            var itemId = OpenAIJson.String(resultOptions, "itemId")
+                ?? OpenAIJson.String(
+                    ProviderOptionsFor(ToOptions(output.ProviderMetadata), providerOptionsName),
+                    "itemId"
+                )
+                ?? part.ToolCallId;
+            if (store)
+            {
+                input.Add(new JsonObject { ["type"] = "item_reference", ["id"] = itemId });
+            }
+            else if (output.OutputType == "json")
+            {
+                input.Add(
+                    new JsonObject
+                    {
+                        ["type"] = "tool_search_output",
+                        ["id"] = itemId,
+                        ["execution"] = "server",
+                        ["call_id"] = null,
+                        ["status"] = "completed",
+                        ["tools"] = ToolSearchOutputTools(output.OutputJson),
+                    }
+                );
             }
 
-            var id = TextItemId(part, providerOptionsName);
+            return;
+        }
 
-            // A conversation already holds its items, so sending them again fails with "Duplicate item found".
-            if (hasConversation && id != null)
+        if (IsProgrammaticToolName(part.ToolName, toolNameMapping))
+        {
+            AddProgramOutput(input, part, providerOptionsName, store, hasConversation);
+            return;
+        }
+
+        // The shell_call_output has its own item id, which the call's metadata does not hold, so it is rebuilt.
+        if (IsShellToolName(part.ToolName, toolNameMapping))
+        {
+            if (output.OutputType == "json")
             {
-                continue;
+                input.Add(ShellCallOutput(part.ToolCallId, output.OutputJson));
             }
 
-            if (store && id != null && (!isReasoningModel || hasPrecedingReasoning))
-            {
-                if (emittedTextItemIds.Add(id))
+            return;
+        }
+
+        if (store)
+        {
+            input.Add(
+                new JsonObject
                 {
-                    input.Add(new JsonObject { ["type"] = "item_reference", ["id"] = id });
+                    ["type"] = "item_reference",
+                    ["id"] = OpenAIJson.String(resultOptions, "itemId") ?? part.ToolCallId,
                 }
-
-                continue;
-            }
-
-            input.Add(MessageItem("assistant", JsonValue.Create(text.Text)!, explicitItem));
+            );
+        }
+        else
+        {
+            warnings.Add(
+                new OpenAICallWarning(
+                    "other",
+                    null,
+                    null,
+                    "Results for OpenAI tool "
+                        + part.ToolName
+                        + " are not sent to the API when store is false"
+                )
+            );
         }
     }
+
+    private static bool IsJsonExecutionDenied(ToolModelMessage output)
+    {
+        if (output.OutputType != "json")
+        {
+            return false;
+        }
+
+        using var document = JsonDocument.Parse(output.OutputJson);
+        return document.RootElement.ValueKind == JsonValueKind.Object
+            && document.RootElement.TryGetProperty("type", out var type)
+            && type.ValueKind == JsonValueKind.String
+            && type.GetString() == "execution-denied";
+    }
+
+    // The tools of a tool search output: an object with a tools array of objects.
+    private static JsonArray ToolSearchOutputTools(string outputJson)
+    {
+        var root = JsonNode.Parse(outputJson);
+        if (
+            root is not JsonObject { } obj
+            || obj["tools"] is not JsonArray tools
+            || tools.Any(tool => tool is not JsonObject)
+        )
+        {
+            throw new AiSdkException(
+                "The tool_search output must be an object with a tools array of objects."
+            );
+        }
+
+        return (JsonArray)tools.DeepClone();
+    }
+
+    // A web search result replays as a web_search_call item. A result without a valid action has no such item.
+    private static JsonObject? ConvertWebSearchToolResultOutput(ToolModelMessage output, string id)
+    {
+        if (output.OutputType != "json")
+        {
+            return null;
+        }
+
+        JsonNode? root;
+        try
+        {
+            root = JsonNode.Parse(output.OutputJson);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+
+        if (root is not JsonObject value || value["action"] is not JsonObject action)
+        {
+            return null;
+        }
+
+        JsonNode? sources = value["sources"];
+        if (sources != null && !IsValidWebSearchSources(sources))
+        {
+            return null;
+        }
+
+        JsonObject converted;
+        switch (action["type"]?.GetValue<string>())
+        {
+            case "search":
+                converted = new JsonObject { ["type"] = "search" };
+                if (action["query"] is JsonValue query && query.TryGetValue<string>(out _))
+                {
+                    converted["query"] = query.DeepClone();
+                }
+
+                if (
+                    action["queries"] is JsonArray queries
+                    && queries.All(entry =>
+                        entry is JsonValue entryValue && entryValue.TryGetValue<string>(out _)
+                    )
+                )
+                {
+                    converted["queries"] = queries.DeepClone();
+                }
+
+                if (sources != null)
+                {
+                    converted["sources"] = sources.DeepClone();
+                }
+
+                break;
+            case "openPage":
+                converted = new JsonObject { ["type"] = "open_page" };
+                if (action.ContainsKey("url"))
+                {
+                    converted["url"] = action["url"]?.DeepClone();
+                }
+
+                break;
+            case "findInPage":
+                converted = new JsonObject { ["type"] = "find_in_page" };
+                if (action.ContainsKey("url"))
+                {
+                    converted["url"] = action["url"]?.DeepClone();
+                }
+
+                if (action.ContainsKey("pattern"))
+                {
+                    converted["pattern"] = action["pattern"]?.DeepClone();
+                }
+
+                break;
+            default:
+                return null;
+        }
+
+        return new JsonObject
+        {
+            ["type"] = "web_search_call",
+            ["id"] = id,
+            ["status"] = "completed",
+            ["action"] = converted,
+        };
+    }
+
+    private static bool IsValidWebSearchSources(JsonNode sources) =>
+        sources is JsonArray array
+        && array.All(source =>
+            source is JsonObject entry
+            && (
+                (
+                    entry["type"]?.GetValue<string>() == "url"
+                    && entry["url"] is JsonValue url
+                    && url.TryGetValue<string>(out _)
+                )
+                || (
+                    entry["type"]?.GetValue<string>() == "api"
+                    && entry["name"] is JsonValue name
+                    && name.TryGetValue<string>(out _)
+                )
+            )
+        );
 
     // Reasoning already held by a conversation or previous response is filtered out.
     private static void AddStoredReasoning(
@@ -4021,6 +4364,125 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
 
         item["summary"] = summary;
         input.Add(item);
+    }
+
+    // The content output of a tool result. Upstream has this logic in convertFunctionToolResultOutput and a copy for custom tools,
+    // which only differ in the warning text and in not resolving provider references.
+    private static JsonArray ConvertFunctionToolResultOutput(
+        IReadOnlyList<UserContentPart> content,
+        string providerOptionsName,
+        bool isCustom,
+        List<OpenAICallWarning> warnings
+    )
+    {
+        var kind = isCustom ? "custom tool" : "tool";
+        var output = new JsonArray();
+        foreach (var item in content)
+        {
+            var options = item switch
+            {
+                TextContentPart text => text.ProviderOptions,
+                FileContentPart file => file.ProviderOptions,
+                _ => null,
+            };
+            var providerOptions = ProviderOptionsFor(options, providerOptionsName);
+            var promptCacheBreakpoint = OpenAIJson.PromptCacheBreakpoint(providerOptions);
+            JsonObject? converted;
+            switch (item)
+            {
+                case TextContentPart text:
+                    converted = new JsonObject { ["type"] = "input_text", ["text"] = text.Text };
+                    break;
+                case FileContentPart file:
+                    var isImage = OpenAIJson.TopLevel(file.MediaType ?? string.Empty) == "image";
+                    var imageDetail = OpenAIJson.String(providerOptions, "imageDetail");
+                    if (file.ProviderReference != null && !isCustom)
+                    {
+                        var fileId = ProviderReferences.ResolveProviderReference(
+                            file.ProviderReference,
+                            providerOptionsName
+                        );
+                        converted = isImage
+                            ? new JsonObject { ["type"] = "input_image", ["file_id"] = fileId }
+                            : new JsonObject { ["type"] = "input_file", ["file_id"] = fileId };
+                        if (isImage && imageDetail != null)
+                        {
+                            converted["detail"] = imageDetail;
+                        }
+                    }
+                    else if (file.Data != null)
+                    {
+                        var fullMediaType = OpenAIJson.ResolveFullMediaType(
+                            file.MediaType ?? "application/octet-stream",
+                            file.Data,
+                            true
+                        );
+                        var dataUrl =
+                            "data:"
+                            + fullMediaType
+                            + ";base64,"
+                            + Convert.ToBase64String(file.Data);
+                        converted = isImage
+                            ? new JsonObject { ["type"] = "input_image", ["image_url"] = dataUrl }
+                            : new JsonObject
+                            {
+                                ["type"] = "input_file",
+                                ["filename"] = file.FileName ?? "data",
+                                ["file_data"] = dataUrl,
+                            };
+                        if (isImage && imageDetail != null)
+                        {
+                            converted["detail"] = imageDetail;
+                        }
+                    }
+                    else if (file.Url != null)
+                    {
+                        converted = isImage
+                            ? new JsonObject { ["type"] = "input_image", ["image_url"] = file.Url }
+                            : new JsonObject { ["type"] = "input_file", ["file_url"] = file.Url };
+                        if (isImage && imageDetail != null)
+                        {
+                            converted["detail"] = imageDetail;
+                        }
+                    }
+                    else
+                    {
+                        warnings.Add(
+                            new OpenAICallWarning(
+                                "other",
+                                null,
+                                null,
+                                "unsupported "
+                                    + kind
+                                    + " content part type: file with data type: "
+                                    + (file.ProviderReference != null ? "reference" : "text")
+                            )
+                        );
+                        continue;
+                    }
+
+                    break;
+                default:
+                    warnings.Add(
+                        new OpenAICallWarning(
+                            "other",
+                            null,
+                            null,
+                            "unsupported " + kind + " content part type: " + item.Type
+                        )
+                    );
+                    continue;
+            }
+
+            if (promptCacheBreakpoint != null)
+            {
+                converted["prompt_cache_breakpoint"] = promptCacheBreakpoint;
+            }
+
+            output.Add(converted);
+        }
+
+        return output;
     }
 
     private static JsonObject ConvertFile(FileContentPart file)
