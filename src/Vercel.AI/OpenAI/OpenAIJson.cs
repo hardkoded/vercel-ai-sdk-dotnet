@@ -286,31 +286,7 @@ internal static class OpenAIJson
 
     public static LanguageModelUsage ChatUsage(JsonElement? usage)
     {
-        if (usage == null || usage.Value.ValueKind != JsonValueKind.Object)
-        {
-            return new LanguageModelUsage(null, null, null);
-        }
-
-        var element = usage.Value;
-        var prompt = Int(element, "prompt_tokens") ?? 0;
-        var completion = Int(element, "completion_tokens") ?? 0;
-        var total = Int(element, "total_tokens");
-        var cacheRead = NestedInt(element, "prompt_tokens_details", "cached_tokens") ?? 0;
-        int? cacheWrite = HasProperty(element, "prompt_tokens_details", "cache_write_tokens")
-            ? NestedInt(element, "prompt_tokens_details", "cache_write_tokens")
-            : null;
-        var reasoning = NestedInt(element, "completion_tokens_details", "reasoning_tokens") ?? 0;
-        return new LanguageModelUsage(
-            prompt,
-            completion,
-            total,
-            cacheRead,
-            cacheWrite,
-            reasoning,
-            element.Clone(),
-            prompt - cacheRead - (cacheWrite ?? 0),
-            Math.Max(0, completion - reasoning)
-        );
+        return ConvertOpenAIChatUsage.Convert(usage);
     }
 
     public static LanguageModelUsage ResponsesUsage(JsonElement? usage)
