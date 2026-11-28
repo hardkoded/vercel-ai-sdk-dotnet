@@ -5,6 +5,7 @@
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
@@ -68,7 +69,7 @@ public sealed class OpenAIFileMetadata
 }
 
 /// <summary>OpenAI file store.</summary>
-public sealed class OpenAIFileStore : IFileStore
+public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
 {
     private readonly OpenAIProvider _provider;
 
@@ -102,6 +103,134 @@ public sealed class OpenAIFileStore : IFileStore
             )
             .ConfigureAwait(false);
         return new UploadedFile(metadata.Id, metadata.Filename ?? fileName);
+    }
+
+    /// <summary>
+    /// Uploads tagged inline data with <c>providerOptions.openai</c> (<c>purpose</c>, <c>expiresAfter</c>).
+    /// Maps to <c>uploadFile</c>. Invalid options cancel an <see cref="UploadStream"/> before any request.
+    /// </summary>
+    public async Task<UploadFileModelResult> UploadFileAsync(
+        UploadFileCall call,
+        CancellationToken cancellationToken
+    )
+    {
+        if (call == null)
+        {
+            throw new ArgumentNullException(nameof(call));
+        }
+
+        string? purpose;
+        int? expiresAfter;
+        try
+        {
+            (purpose, expiresAfter) = ParseOptions(call.ProviderOptions);
+        }
+        catch (ArgumentException error)
+        {
+            // rejected before any request: release the caller's stream
+            (call.Data.Data as UploadStream)?.Cancel(error);
+            throw;
+        }
+
+        byte[] bytes;
+        switch (call.Data.Type)
+        {
+            case "data":
+                bytes =
+                    call.Data.Data as byte[]
+                    ?? ByteEncoding.FromBase64(call.Data.Data as string ?? string.Empty);
+                break;
+            case "text":
+                bytes = Encoding.UTF8.GetBytes(call.Data.Data as string ?? string.Empty);
+                break;
+            default:
+                var unsupported = new UnsupportedFunctionalityException(
+                    "stream file data",
+                    "Pass a Stream to OpenAIFileStore.UploadAsync to stream an upload."
+                );
+                (call.Data.Data as UploadStream)?.Cancel(unsupported);
+                throw unsupported;
+        }
+
+        using var content = new MultipartFormDataContent();
+        content.Add(
+            FileContent(new ByteArrayContent(bytes), call.MediaType),
+            "file",
+            string.IsNullOrEmpty(call.Filename) ? "blob" : call.Filename!
+        );
+        AddFields(content, purpose, expiresAfter);
+        var headers = await _provider
+            .CreateOpenAIHeadersAsync(null, cancellationToken)
+            .ConfigureAwait(false);
+        if (call.Headers != null)
+        {
+            foreach (var header in call.Headers)
+            {
+                headers[header.Key] = header.Value;
+            }
+        }
+
+        var metadata = await SendUploadAsync(content, headers, cancellationToken)
+            .ConfigureAwait(false);
+        var providerMetadata = new System.Text.Json.Nodes.JsonObject
+        {
+            ["openai"] = new System.Text.Json.Nodes.JsonObject
+            {
+                ["filename"] = metadata.Filename,
+                ["purpose"] = metadata.Purpose,
+                ["bytes"] = metadata.Bytes,
+                ["createdAt"] = metadata.CreatedAt?.ToUnixTimeSeconds(),
+                ["status"] = metadata.Status,
+            },
+        };
+        return new UploadFileModelResult(
+            new ProviderFileReference(metadata.Id, "openai"),
+            call.MediaType,
+            metadata.Filename ?? call.Filename,
+            metadata.Bytes,
+            metadata.CreatedAt?.UtcDateTime,
+            metadata.ExpiresAt?.UtcDateTime,
+            JsonSerializer.SerializeToElement(providerMetadata)
+        );
+    }
+
+    private static (string? Purpose, int? ExpiresAfter) ParseOptions(JsonElement? providerOptions)
+    {
+        if (
+            providerOptions is not { ValueKind: JsonValueKind.Object } options
+            || !options.TryGetProperty("openai", out var openAI)
+            || openAI.ValueKind != JsonValueKind.Object
+        )
+        {
+            return (null, null);
+        }
+
+        string? purpose = null;
+        if (
+            openAI.TryGetProperty("purpose", out var purposeElement)
+            && purposeElement.ValueKind != JsonValueKind.Null
+        )
+        {
+            purpose =
+                purposeElement.ValueKind == JsonValueKind.String
+                    ? purposeElement.GetString()
+                    : throw new ArgumentException("openai.purpose must be a string.");
+        }
+
+        int? expiresAfter = null;
+        if (
+            openAI.TryGetProperty("expiresAfter", out var expiresElement)
+            && expiresElement.ValueKind != JsonValueKind.Null
+        )
+        {
+            expiresAfter =
+                expiresElement.ValueKind == JsonValueKind.Number
+                && expiresElement.TryGetInt32(out var seconds)
+                    ? seconds
+                    : throw new ArgumentException("openai.expiresAfter must be a number.");
+        }
+
+        return (purpose, expiresAfter);
     }
 
     /// <summary>Uploads a file. <paramref name="expiresAfterSeconds"/> sends <c>expires_after</c>.</summary>
@@ -180,6 +309,20 @@ public sealed class OpenAIFileStore : IFileStore
     private async Task<OpenAIFileMetadata> SendUploadAsync(
         MultipartFormDataContent content,
         CancellationToken cancellationToken
+    ) =>
+        await SendUploadAsync(
+                content,
+                await _provider
+                    .CreateOpenAIHeadersAsync(null, cancellationToken)
+                    .ConfigureAwait(false),
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+
+    private async Task<OpenAIFileMetadata> SendUploadAsync(
+        MultipartFormDataContent content,
+        Dictionary<string, string?> headers,
+        CancellationToken cancellationToken
     )
     {
         var bytes = await _provider
@@ -187,9 +330,7 @@ public sealed class OpenAIFileStore : IFileStore
                 HttpMethod.Post,
                 ApiKeys.Combine(_provider.Options.BaseUrl, "files"),
                 content,
-                await _provider
-                    .CreateOpenAIHeadersAsync(null, cancellationToken)
-                    .ConfigureAwait(false),
+                headers,
                 cancellationToken
             )
             .ConfigureAwait(false);

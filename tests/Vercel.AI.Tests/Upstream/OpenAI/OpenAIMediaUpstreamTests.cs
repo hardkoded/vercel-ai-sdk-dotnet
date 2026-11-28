@@ -1420,6 +1420,65 @@ public sealed class OpenAIMediaUpstreamTests
 
     [Fact]
     [UpstreamTest(
+        "packages/openai/src/files/openai-files.test.ts::OpenAI Files - uploadFile::should handle base64 string data",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task HandlesBase64StringData()
+    {
+        var capture = new OpenAICapture { ResponseJson = UploadResponse };
+        var result = await new OpenAIFileStore(OpenAIUpstream.Provider(capture)).UploadFileAsync(
+            new Vercel.AI.Operations.UploadFileCall(
+                new Vercel.AI.Operations.UploadData(
+                    "data",
+                    Convert.ToBase64String(Encoding.UTF8.GetBytes("hello world"))
+                ),
+                "application/octet-stream",
+                null,
+                CancellationToken.None,
+                null,
+                System.Text.Json.JsonDocument.Parse("{\"openai\":{\"purpose\":\"assistants\"}}")
+                    .RootElement.Clone()
+            ),
+            CancellationToken.None
+        );
+        Assert.Equal("file-abc123", result.ProviderReference.Id);
+        Assert.Equal("openai", result.ProviderReference.Provider);
+        Assert.Equal(
+            "hello world",
+            Encoding.UTF8.GetString(Assert.Single(capture.Parts, part => part.Name == "file").Data)
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/openai/src/files/openai-files.test.ts::OpenAI Files - uploadFile (pre-request rejection)::should cancel stream data when provider options are invalid",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task CancelsStreamDataWhenProviderOptionsAreInvalid()
+    {
+        var capture = new OpenAICapture { ResponseJson = UploadResponse };
+        var stream = new Vercel.AI.Operations.UploadStream();
+        await Assert.ThrowsAnyAsync<Exception>(() =>
+            new OpenAIFileStore(OpenAIUpstream.Provider(capture)).UploadFileAsync(
+                new Vercel.AI.Operations.UploadFileCall(
+                    new Vercel.AI.Operations.UploadData("stream", stream),
+                    "application/jsonl",
+                    null,
+                    CancellationToken.None,
+                    null,
+                    System.Text.Json.JsonDocument.Parse(
+                        "{\"openai\":{\"expiresAfter\":\"not-a-number\"}}"
+                    ).RootElement.Clone()
+                ),
+                CancellationToken.None
+            )
+        );
+        Assert.True(stream.Cancelled);
+        Assert.Empty(capture.Uri);
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/openai/src/files/openai-files.test.ts::OpenAI Files - uploadFile (stream data)::should stream a multipart upload with fields preceding the file part",
         Coverage = UpstreamCoverage.Covered
     )]
