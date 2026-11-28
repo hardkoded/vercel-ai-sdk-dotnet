@@ -9,7 +9,7 @@ using Vercel.AI.Tests.Upstream;
 namespace Vercel.AI.Tests.OpenAIChatLanguageModelTests;
 
 /// <summary>Port of <c>openai-chat-language-model.test.ts</c> &gt; <c>doStream</c>.</summary>
-public sealed class DoStreamTests
+public sealed partial class DoStreamTests
 {
     private const string Prefix =
         "packages/openai/src/chat/openai-chat-language-model.test.ts::doStream::";

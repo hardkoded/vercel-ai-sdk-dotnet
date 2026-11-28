@@ -1002,21 +1002,26 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
             }
 
             JsonDocument? document = null;
-            var invalidJson = false;
+            JsonException? parseError = null;
             try
             {
                 document = JsonDocument.Parse(data);
             }
-            catch (JsonException)
+            catch (JsonException exception)
             {
-                invalidJson = true;
+                parseError = exception;
             }
 
-            if (invalidJson || document == null)
+            if (parseError != null || document == null)
             {
                 _failed = true;
                 _finish = FinishReason.Error;
-                yield return new ErrorStreamPart("JSON parsing failed: Text: " + data + ".");
+                yield return new ErrorStreamPart(
+                    new JsonParseException(
+                        data,
+                        parseError ?? new JsonException("JSON parsing failed.")
+                    )
+                );
                 yield break;
             }
 
@@ -1030,6 +1035,13 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                 {
                     _failed = true;
                     _finish = FinishReason.Error;
+                    var streamError = OpenAIStreamError.CreateProviderStreamError(error);
+                    if (streamError != null)
+                    {
+                        yield return new ErrorStreamPart(streamError);
+                        yield break;
+                    }
+
                     var message =
                         error.TryGetProperty("message", out var messageElement)
                         && messageElement.ValueKind == JsonValueKind.String
@@ -1199,7 +1211,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                             }
                         }
 
-                        _tools.ProcessDelta(
+                        var input = _tools.ProcessDelta(
                             new StreamingToolCallDelta(
                                 index,
                                 id,
@@ -1207,6 +1219,18 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                                 hasArguments ? arguments : null
                             )
                         );
+                        if (input?.Started == true)
+                        {
+                            yield return new ToolInputStartStreamPart(input.Id, input.Name);
+                        }
+
+                        if (input?.ArgumentsDelta != null)
+                        {
+                            yield return new ToolInputDeltaStreamPart(
+                                input.Id,
+                                input.ArgumentsDelta
+                            );
+                        }
                     }
                 }
 
@@ -1249,6 +1273,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
 
             foreach (var call in _tools.Flush())
             {
+                yield return new ToolInputEndStreamPart(call.ToolCallId);
                 yield return call;
             }
 

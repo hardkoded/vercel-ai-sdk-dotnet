@@ -43,7 +43,7 @@ internal static class ConvertOpenAIChatUsage
             cacheRead,
             cacheWrite,
             reasoning,
-            element.Clone(),
+            OpenAIJson.ChatUsageRaw(element),
             prompt - cacheRead - (cacheWrite ?? 0),
             Math.Max(0, completion - reasoning)
         );
