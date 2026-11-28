@@ -1,0 +1,33 @@
+[
+  {
+    "providerMetadata": {
+      "openai": {
+        "annotations": [
+          {
+            "file_id": "file-path-123",
+            "index": 0,
+            "type": "file_path"
+          }
+        ],
+        "itemId": "msg_file_path"
+      }
+    },
+    "text": "Output written to file.",
+    "type": "text"
+  },
+  {
+    "filename": "file-path-123",
+    "id": "id-0",
+    "mediaType": "application/octet-stream",
+    "providerMetadata": {
+      "openai": {
+        "fileId": "file-path-123",
+        "index": 0,
+        "type": "file_path"
+      }
+    },
+    "sourceType": "document",
+    "title": "file-path-123",
+    "type": "source"
+  }
+]

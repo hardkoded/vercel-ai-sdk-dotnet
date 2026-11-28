@@ -629,6 +629,37 @@ internal static class OpenAIResponsesOutput
         return result.ToJsonString();
     }
 
+    /// <summary>The input a <c>tool_search_call</c> reports: its arguments and call id.</summary>
+    public static string ToolSearchCallInput(OpenAIResponsesApi.ToolSearchCall item)
+    {
+        var input = new JsonObject();
+        if (item.Arguments is { } arguments)
+        {
+            input["arguments"] = JsonNode.Parse(arguments.GetRawText());
+        }
+
+        input["call_id"] = item.CallId;
+        return input.ToJsonString(JsonOptions);
+    }
+
+    /// <summary>The result a <c>tool_search_output</c> reports: the loaded tools.</summary>
+    public static string ToolSearchOutputResult(OpenAIResponsesApi.ToolSearchOutput item)
+    {
+        var tools = new JsonArray();
+        foreach (var tool in item.Tools)
+        {
+            tools.Add(JsonNode.Parse(tool.GetRawText()));
+        }
+
+        return new JsonObject { ["tools"] = tools }.ToJsonString(JsonOptions);
+    }
+
+    /// <summary>The result a <c>computer_call</c> without a call id reports: its status.</summary>
+    public static string ComputerUseResult(string status) =>
+        new JsonObject { ["type"] = "computer_use_tool_result", ["status"] = status }.ToJsonString(
+            JsonOptions
+        );
+
     /// <summary>The input a <c>code_interpreter_call</c> reports: the code and the container id.</summary>
     public static string CodeInterpreterInput(string? code, string containerId) =>
         new JsonObject { ["code"] = code, ["containerId"] = containerId }.ToJsonString(JsonOptions);

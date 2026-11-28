@@ -62,11 +62,6 @@ public sealed class DoGenerateWebSearchSourcesIncludeTests
     [Theory]
     [InlineData("openai.web_search")]
     [InlineData("openai.web_search_preview")]
-    [UpstreamTest(
-        "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doGenerate > web search tool::should send request body with include and tool",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Asserts the include list only."
-    )]
     public async Task Should_add_web_search_call_action_sources_to_include_when_a_web_search_tool_is_present(
         string toolId
     )

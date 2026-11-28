@@ -1,0 +1,40 @@
+[
+  {
+    "input": "{\"action\":{\"commands\":[\"echo 'Hello from container!' && uname -a\"]}}",
+    "providerExecuted": true,
+    "providerMetadata": {
+      "openai": {
+        "itemId": "sh_0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e50"
+      }
+    },
+    "toolCallId": "call_abc123def456ghi789jkl012",
+    "toolName": "shell",
+    "type": "tool-call"
+  },
+  {
+    "result": {
+      "output": [
+        {
+          "outcome": {
+            "exitCode": 0,
+            "type": "exit"
+          },
+          "stderr": "",
+          "stdout": "Hello from container!\nLinux container-host 6.1.0 #1 SMP x86_64 GNU/Linux\n"
+        }
+      ]
+    },
+    "toolCallId": "call_abc123def456ghi789jkl012",
+    "toolName": "shell",
+    "type": "tool-result"
+  },
+  {
+    "providerMetadata": {
+      "openai": {
+        "itemId": "msg_0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e52"
+      }
+    },
+    "text": "The command ran successfully in the container. Here's the output:\n\n- The echo command printed: \"Hello from container!\"\n- The system is running Linux (kernel 6.1.0) on an x86_64 architecture.",
+    "type": "text"
+  }
+]

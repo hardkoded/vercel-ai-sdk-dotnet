@@ -378,6 +378,26 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             warnings.Add(new OpenAICallWarning("unsupported", "topK", null));
         }
 
+        if (options.Seed != null)
+        {
+            warnings.Add(new OpenAICallWarning("unsupported", "seed", null));
+        }
+
+        if (options.PresencePenalty != null)
+        {
+            warnings.Add(new OpenAICallWarning("unsupported", "presencePenalty", null));
+        }
+
+        if (options.FrequencyPenalty != null)
+        {
+            warnings.Add(new OpenAICallWarning("unsupported", "frequencyPenalty", null));
+        }
+
+        if (options.StopSequences != null)
+        {
+            warnings.Add(new OpenAICallWarning("unsupported", "stopSequences", null));
+        }
+
         var systemMode = OpenAIJson.String(openai, "systemMessageMode")
             ?? (reasoning ? "developer" : capabilities.SystemMessageMode);
         var explicitItem =
@@ -796,6 +816,16 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             include.Add("code_interpreter_call.outputs");
         }
 
+        // store defaults to true in the OpenAI responses API, so check for false exactly:
+        if (
+            OpenAIJson.Bool(openai, "store") == false
+            && reasoning
+            && !include.Contains("reasoning.encrypted_content")
+        )
+        {
+            include.Add("reasoning.encrypted_content");
+        }
+
         if (include.Count > 0)
         {
             var includeArray = new JsonArray();
@@ -881,6 +911,22 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     "unsupported",
                     "serviceTier",
                     "flex processing is only available for o3, o4-mini, and gpt-5 models"
+                )
+            );
+        }
+
+        // Validate priority processing support
+        if (
+            (serviceTier == "priority" || serviceTier == "fast")
+            && !capabilities.SupportsPriorityProcessing
+        )
+        {
+            body.Remove("service_tier");
+            warnings.Add(
+                new OpenAICallWarning(
+                    "unsupported",
+                    "serviceTier",
+                    "priority processing is only available for supported models (gpt-4, gpt-5, gpt-5-mini, o3, o4-mini) and requires Enterprise access. gpt-5-nano is not supported"
                 )
             );
         }
@@ -1220,6 +1266,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         string? structuredOutputText = null;
         var logprobs = new JsonArray();
         var retrievedFileIds = new HashSet<string>(StringComparer.Ordinal);
+        var hostedToolSearchCallIds = new List<string>();
         foreach (var item in output)
         {
             switch (item)
@@ -1379,11 +1426,18 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                             ProviderExecuted = true,
                         }
                     );
+                    var webSearchFailed = webSearchCall.Status is "failed" or "incomplete";
                     content.Add(
                         new GeneratedToolResult(
                             webSearchCall.Id,
                             webSearchName,
-                            OpenAIResponsesOutput.WebSearchResult(webSearchCall.Action)
+                            webSearchFailed
+                                ? new JsonObject
+                                {
+                                    ["status"] = webSearchCall.Status,
+                                }.ToJsonString()
+                                : OpenAIResponsesOutput.WebSearchResult(webSearchCall.Action),
+                            webSearchFailed
                         )
                     );
                     foreach (var url in OpenAIResponsesOutput.WebSearchUrls(webSearchCall.Action))
@@ -1430,6 +1484,75 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                             codeInterpreterCall.Id,
                             codeInterpreterName,
                             OpenAIResponsesOutput.CodeInterpreterResult(codeInterpreterCall.Outputs)
+                        )
+                    );
+                    break;
+                case OpenAIResponsesApi.ToolSearchCall toolSearchCall:
+                    var toolSearchCallId = toolSearchCall.CallId ?? toolSearchCall.Id;
+                    var isHostedToolSearch = toolSearchCall.Execution == "server";
+                    if (isHostedToolSearch)
+                    {
+                        hostedToolSearchCallIds.Add(toolSearchCallId);
+                    }
+
+                    content.Add(
+                        new GeneratedToolCall(
+                            toolSearchCallId,
+                            toolNameMapping?.ToCustomToolName("tool_search") ?? "tool_search",
+                            OpenAIResponsesOutput.ToolSearchCallInput(toolSearchCall),
+                            OpenAIResponsesOutput.ItemMetadata(
+                                toolSearchCall.Id,
+                                providerOptionsName
+                            )
+                        )
+                        {
+                            ProviderExecuted = isHostedToolSearch,
+                        }
+                    );
+                    break;
+                case OpenAIResponsesApi.ToolSearchOutput toolSearchOutput:
+                    var toolSearchOutputCallId = toolSearchOutput.CallId;
+                    if (toolSearchOutputCallId is null)
+                    {
+                        if (hostedToolSearchCallIds.Count > 0)
+                        {
+                            toolSearchOutputCallId = hostedToolSearchCallIds[0];
+                            hostedToolSearchCallIds.RemoveAt(0);
+                        }
+                        else
+                        {
+                            toolSearchOutputCallId = toolSearchOutput.Id;
+                        }
+                    }
+
+                    content.Add(
+                        new GeneratedToolResult(
+                            toolSearchOutputCallId,
+                            toolNameMapping?.ToCustomToolName("tool_search") ?? "tool_search",
+                            OpenAIResponsesOutput.ToolSearchOutputResult(toolSearchOutput)
+                        )
+                        {
+                            ProviderMetadata = OpenAIResponsesOutput.ItemMetadata(
+                                toolSearchOutput.Id,
+                                providerOptionsName
+                            ),
+                        }
+                    );
+                    break;
+                case OpenAIResponsesApi.ComputerCall { CallId: null } computerCall:
+                    var computerUseName = toolNameMapping?.ToCustomToolName("computer_use")
+                        ?? "computer_use";
+                    content.Add(
+                        new GeneratedToolCall(computerCall.Id, computerUseName, string.Empty)
+                        {
+                            ProviderExecuted = true,
+                        }
+                    );
+                    content.Add(
+                        new GeneratedToolResult(
+                            computerCall.Id,
+                            computerUseName,
+                            OpenAIResponsesOutput.ComputerUseResult(computerCall.Status)
                         )
                     );
                     break;
