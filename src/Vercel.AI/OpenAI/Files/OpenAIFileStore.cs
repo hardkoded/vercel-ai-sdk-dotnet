@@ -354,8 +354,9 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
     }
 
     /// <summary>
-    /// Uploads a file from a stream without buffering it, and disposes the stream.
+    /// Uploads a file from a stream and disposes the stream.
     /// The fields precede the file part, and the file name defaults to <c>blob</c>.
+    /// The shared transport still reads the whole body into memory before it sends it (#1971).
     /// </summary>
     public async Task<OpenAIFileMetadata> UploadAsync(
         Stream data,
