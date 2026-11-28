@@ -146,32 +146,7 @@ public static class OpenAICompatibleChat
     /// <summary>Maps a Chat Completions usage object. A missing object leaves token counts unset.</summary>
     public static OpenAICompatibleUsage ConvertUsage(JsonElement? usage)
     {
-        if (usage is not { } element || element.ValueKind != JsonValueKind.Object)
-        {
-            return OpenAICompatibleUsage.Missing;
-        }
-
-        var prompt = ReadInt(element, "prompt_tokens") ?? 0;
-        var completion = ReadInt(element, "completion_tokens") ?? 0;
-        var total = ReadInt(element, "total_tokens");
-        var cache = ReadNestedInt(element, "prompt_tokens_details", "cached_tokens") ?? 0;
-        var reasoning = ReadNestedInt(element, "completion_tokens_details", "reasoning_tokens")
-            ?? 0;
-        var modelUsage = new LanguageModelUsage(
-            prompt,
-            completion,
-            total,
-            cacheReadTokens: cache,
-            reasoningTokens: reasoning,
-            raw: element.Clone(),
-            noCacheInputTokens: prompt - cache,
-            textTokens: Math.Max(0, completion - reasoning)
-        );
-        return new OpenAICompatibleUsage(
-            modelUsage,
-            ReadNestedInt(element, "completion_tokens_details", "accepted_prediction_tokens"),
-            ReadNestedInt(element, "completion_tokens_details", "rejected_prediction_tokens")
-        );
+        return ConvertOpenAICompatibleChatUsage.Convert(usage);
     }
 
     /// <summary>Maps a Completions usage object. A missing object leaves token counts unset.</summary>
@@ -855,27 +830,13 @@ public static class OpenAICompatibleChat
 
         return number;
     }
-
-    private static int? ReadNestedInt(JsonElement element, string parent, string name)
-    {
-        if (
-            !element.TryGetProperty(parent, out var child)
-            || child.ValueKind != JsonValueKind.Object
-        )
-        {
-            return null;
-        }
-
-        return ReadInt(child, name);
-    }
 }
 
 /// <summary>Chat usage plus prediction-token counts stored as provider metadata.</summary>
 public sealed class OpenAICompatibleUsage
 {
     /// <summary>Usage when the provider omitted the object.</summary>
-    public static OpenAICompatibleUsage Missing { get; } =
-        new(new LanguageModelUsage(null, null, null), null, null);
+    public static OpenAICompatibleUsage Missing { get; } = new(LanguageModelUsage.Null, null, null);
 
     /// <summary>Creates converted usage.</summary>
     public OpenAICompatibleUsage(

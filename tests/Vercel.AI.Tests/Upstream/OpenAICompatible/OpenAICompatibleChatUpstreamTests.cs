@@ -15,51 +15,6 @@ public sealed class OpenAICompatibleChatUpstreamTests
 {
     [Fact]
     [UpstreamTest(
-        "packages/openai-compatible/src/chat/convert-openai-compatible-chat-usage.test.ts::convertOpenAICompatibleChatUsage::returns null usage when usage is missing",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Input and output stay unset. LanguageModelUsage computes a zero total when both counts are unset."
-    )]
-    public void Missing_usage_leaves_token_counts_unset()
-    {
-        var usage = OpenAICompatibleChat.ConvertUsage(null);
-        Assert.Null(usage.Usage.InputTokens);
-        Assert.Null(usage.Usage.OutputTokens);
-        Assert.Null(usage.Usage.CacheWriteTokens);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/openai-compatible/src/chat/convert-openai-compatible-chat-usage.test.ts::convertOpenAICompatibleChatUsage::splits completion tokens into text and reasoning",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public void Usage_splits_text_and_reasoning_tokens()
-    {
-        using var document = JsonDocument.Parse(
-            "{\"prompt_tokens\":11,\"completion_tokens\":7,\"completion_tokens_details\":{\"reasoning_tokens\":3}}"
-        );
-        var usage = OpenAICompatibleChat.ConvertUsage(document.RootElement);
-        Assert.Equal(11, usage.Usage.InputTokens);
-        Assert.Equal(7, usage.Usage.OutputTokens);
-        Assert.Equal(3, usage.Usage.ReasoningTokens);
-        Assert.Equal(4, usage.Usage.TextTokens);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/openai-compatible/src/chat/convert-openai-compatible-chat-usage.test.ts::convertOpenAICompatibleChatUsage::clamps text tokens at 0 when reasoning exceeds completion",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public void Usage_clamps_text_tokens_at_zero()
-    {
-        using var document = JsonDocument.Parse(
-            "{\"prompt_tokens\":1,\"completion_tokens\":2,\"completion_tokens_details\":{\"reasoning_tokens\":9}}"
-        );
-        var usage = OpenAICompatibleChat.ConvertUsage(document.RootElement);
-        Assert.Equal(0, usage.Usage.TextTokens);
-    }
-
-    [Fact]
-    [UpstreamTest(
         "packages/openai-compatible/src/chat/convert-to-openai-compatible-chat-messages.test.ts::user messages::should convert messages with only a text part to a string content",
         Coverage = UpstreamCoverage.Covered
     )]

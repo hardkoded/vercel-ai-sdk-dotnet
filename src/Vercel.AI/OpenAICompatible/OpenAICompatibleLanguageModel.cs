@@ -842,7 +842,8 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                     body,
                     options.Tools,
                     options.ToolChoice,
-                    _provider.Options.NormalizeRequestSchema
+                    _provider.Options.NormalizeRequestSchema,
+                    warnings
                 );
             }
         }
@@ -852,7 +853,8 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                 body,
                 options.Tools!.Concat(new[] { responseTool }).ToList(),
                 JsonResponseTools.ChoiceFor(options.ToolChoice, responseTool.Name),
-                _provider.Options.NormalizeRequestSchema
+                _provider.Options.NormalizeRequestSchema,
+                warnings
             );
             body["parallel_tool_calls"] = false;
         }
@@ -973,42 +975,25 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         JsonObject body,
         IReadOnlyList<LanguageModelTool>? callTools,
         ToolChoice? toolChoice,
-        Func<JsonNode?, JsonNode?>? normalizeSchema
+        Func<JsonNode?, JsonNode?>? normalizeSchema,
+        List<CallWarning> warnings
     )
     {
-        if (callTools == null || callTools.Count == 0)
+        var prepared = OpenAICompatiblePrepareTools.PrepareTools(
+            callTools,
+            toolChoice,
+            normalizeSchema
+        );
+        warnings.AddRange(prepared.ToolWarnings);
+        if (prepared.Tools == null)
         {
             return;
         }
 
-        var tools = new JsonArray();
-        foreach (var tool in callTools)
+        body["tools"] = prepared.Tools;
+        if (prepared.ToolChoice != null)
         {
-            var function = new JsonObject
-            {
-                ["name"] = tool.Name,
-                ["parameters"] = NormalizeSchema(
-                    JsonNode.Parse(tool.InputSchema.GetRawText()),
-                    normalizeSchema
-                ),
-            };
-            if (tool.Description != null)
-            {
-                function["description"] = tool.Description;
-            }
-
-            if (tool.Strict is { } strict)
-            {
-                function["strict"] = strict;
-            }
-
-            tools.Add(new JsonObject { ["type"] = "function", ["function"] = function });
-        }
-
-        body["tools"] = tools;
-        if (toolChoice != null)
-        {
-            body["tool_choice"] = MapToolChoice(toolChoice);
+            body["tool_choice"] = prepared.ToolChoice;
         }
     }
 
@@ -1131,30 +1116,6 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                     break;
             }
         }
-    }
-
-    private static JsonNode MapToolChoice(ToolChoice toolChoice)
-    {
-        if (toolChoice.Type == "none")
-        {
-            return "none";
-        }
-
-        if (toolChoice.Type == "required")
-        {
-            return "required";
-        }
-
-        if (toolChoice is ToolChoice.NamedChoice named)
-        {
-            return new JsonObject
-            {
-                ["type"] = "function",
-                ["function"] = new JsonObject { ["name"] = named.ToolName },
-            };
-        }
-
-        return "auto";
     }
 
     private Uri RequestUri()
