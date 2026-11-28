@@ -75,11 +75,6 @@ public sealed class HttpTests
     }
 
     [Fact]
-    [UpstreamTest(
-        "packages/openai-compatible/src/chat/openai-compatible-chat-language-model.test.ts::doStream > text (fixture)::should stream text content",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Reads one content delta and the chat completions path."
-    )]
     public async Task Chat_completions_stream_reads_sse_deltas()
     {
         var handler = new SseHandler(

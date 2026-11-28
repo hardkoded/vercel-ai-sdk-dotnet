@@ -177,10 +177,10 @@ public class OpenAICompatibleOptions
     internal Action<JsonElement>? ValidateChatResponse { get; set; }
 
     /// <summary>
-    /// When true, the <c>response_format</c> JSON schema carries the call's schema description. Groq sends it
-    /// (<c>description: responseFormat.description</c>); Moonshot AI does not.
+    /// When true, the <c>response_format</c> JSON schema carries the call's schema description
+    /// (<c>description: responseFormat.description</c>), like upstream openai-compatible and Groq. Moonshot AI does not.
     /// </summary>
-    internal bool SendsCallSchemaDescription { get; set; }
+    internal bool SendsCallSchemaDescription { get; set; } = true;
 
     /// <summary>
     /// When true, a streamed chunk carries its usage only in <c>x_groq.usage</c>, and a top-level <c>usage</c> is ignored.
@@ -216,8 +216,17 @@ public class OpenAICompatibleOptions
         JsonObject?
     >? ExtractResponseHeaderMetadata { get; set; }
 
-    /// <summary>Streams <c>tool-input-start</c>, <c>tool-input-delta</c> and <c>tool-input-end</c> parts for every tool call, not only for the JSON response tool.</summary>
-    internal bool StreamToolInput { get; set; }
+    /// <summary>
+    /// Streams <c>tool-input-start</c>, <c>tool-input-delta</c> and <c>tool-input-end</c> parts for every tool call, not only for the JSON response tool.
+    /// Upstream openai-compatible does, so it is the default.
+    /// </summary>
+    internal bool StreamToolInput { get; set; } = true;
+
+    /// <summary>
+    /// .NET-only switch. When true, the streamed text block ends when the first tool call starts. Upstream openai-compatible
+    /// ends it when the stream ends. Groq and Alibaba end it at the tool call.
+    /// </summary>
+    internal bool EndTextAtToolCall { get; set; }
 
     /// <summary>Reports <see cref="FinishReason.Interrupted"/> without an error part when a stream ends cleanly without a finish reason. Upstream openai-compatible keeps its own behavior; providers built on it opt in.</summary>
     internal bool InterruptedWithoutFinish { get; set; }

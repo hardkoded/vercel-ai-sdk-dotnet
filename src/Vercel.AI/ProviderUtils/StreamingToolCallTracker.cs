@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.Text;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 
 namespace Vercel.AI.ProviderUtils;
@@ -344,7 +345,15 @@ internal sealed class StreamingToolCallTracker
     {
         if (name == null)
         {
-            throw new AiSdkException("Expected 'function.name' to be a string.");
+            throw new InvalidResponseDataException(
+                new
+                {
+                    index,
+                    id = wireId,
+                    arguments,
+                },
+                "Expected 'function.name' to be a string."
+            );
         }
 
         var call = new TrackedToolCall(
