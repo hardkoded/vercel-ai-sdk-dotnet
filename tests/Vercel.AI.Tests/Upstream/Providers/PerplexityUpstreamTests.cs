@@ -194,6 +194,24 @@ public sealed class PerplexityUpstreamTests
         Assert.Empty(capture.Requests);
     }
 
+    [Fact]
+    [UpstreamTest(
+        Embedding + "should allow overriding the integration header",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Embeddings_allow_overriding_the_integration_header()
+    {
+        var capture = Capture();
+        var options = new OpenAICompatibleOptions { ApiKey = "test-api-key" };
+        options.Headers["x-pplx-integration"] = "custom";
+        var model = (PerplexityEmbeddingModel)
+            PerplexityProvider.Create(options, capture).EmbeddingModel("pplx-embed-v1-4b");
+
+        await model.DoEmbedAsync(Call(), CancellationToken.None);
+
+        Assert.Equal("custom", capture.Requests[0].Headers["X-Pplx-Integration"]);
+    }
+
     private static PerplexityEmbeddingModel Model(UpstreamCapture capture)
     {
         return (PerplexityEmbeddingModel)
