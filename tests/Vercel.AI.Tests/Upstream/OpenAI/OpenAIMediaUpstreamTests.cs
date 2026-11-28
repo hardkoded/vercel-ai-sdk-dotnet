@@ -1436,7 +1436,8 @@ public sealed class OpenAIMediaUpstreamTests
                 null,
                 CancellationToken.None,
                 null,
-                System.Text.Json.JsonDocument.Parse("{\"openai\":{\"purpose\":\"assistants\"}}")
+                System
+                    .Text.Json.JsonDocument.Parse("{\"openai\":{\"purpose\":\"assistants\"}}")
                     .RootElement.Clone()
             ),
             CancellationToken.None
@@ -1466,9 +1467,11 @@ public sealed class OpenAIMediaUpstreamTests
                     null,
                     CancellationToken.None,
                     null,
-                    System.Text.Json.JsonDocument.Parse(
-                        "{\"openai\":{\"expiresAfter\":\"not-a-number\"}}"
-                    ).RootElement.Clone()
+                    System
+                        .Text.Json.JsonDocument.Parse(
+                            "{\"openai\":{\"expiresAfter\":\"not-a-number\"}}"
+                        )
+                        .RootElement.Clone()
                 ),
                 CancellationToken.None
             )
