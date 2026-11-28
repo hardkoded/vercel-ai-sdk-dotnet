@@ -293,9 +293,9 @@ OpenAI-compatible providers (Alibaba, Groq, Mistral, Together, and the other cha
 The OpenAI-compatible chat model (`OpenAICompatibleLanguageModel`) follows upstream `OpenAICompatibleChatLanguageModel`:
 
 - A refusal (`message.refusal`, or `delta.refusal` in a stream) becomes text next to the content, and a `stop` finish reason becomes `ContentFilter` (raw `stop`). A tool-call finish reason is kept. A refusal that is not a string, such as `false`, is ignored.
-- A streamed tool call emits `tool-input-start`, `tool-input-delta` and `tool-input-end` parts before the final tool call. A tool call whose `function.name` never arrives fails the stream with `InvalidResponseDataException`.
-- A streamed `error` chunk becomes an `ErrorStreamPart` whose `Error.Data` is the error object as sent. A chunk that is not valid JSON becomes an `ErrorStreamPart` whose `Exception` is a `JsonParseException`. A stream that ends without a finish reason emits an `ErrorStreamPart` whose `Exception` is an `InvalidResponseDataException`, and finishes with `FinishReason.Error`.
-- A JSON response schema sends the call's `JsonSchemaDescription` as the `description` of `json_schema`.
+- A streamed tool call emits `tool-input-start`, `tool-input-delta` and `tool-input-end` parts before the final tool call (Moonshot turns this off). A tool call whose `function.name` never arrives fails the stream with `InvalidResponseDataException`.
+- A streamed `error` chunk becomes an `ErrorStreamPart` whose `Error.Data` is the error object as sent (Moonshot keeps the whole chunk). A chunk that is not valid JSON becomes an `ErrorStreamPart` whose `Exception` is a `JsonParseException`. A stream that ends without a finish reason emits an `ErrorStreamPart` whose `Exception` is an `InvalidResponseDataException`, and finishes with `FinishReason.Error`.
+- A JSON response schema sends the call's `JsonSchemaDescription` as the `description` of `json_schema` when the provider supports structured outputs (Moonshot does not send it).
 
 The `reasoningEffort` provider option may be `null`. The request then carries `"reasoning_effort": null`, for providers that treat an explicit `null` differently from an omitted field. It wins over the top-level `Reasoning` level. When no effort is set, `reasoning_effort` is not written, so a raw `reasoning_effort` provider option passes through unchanged.
 

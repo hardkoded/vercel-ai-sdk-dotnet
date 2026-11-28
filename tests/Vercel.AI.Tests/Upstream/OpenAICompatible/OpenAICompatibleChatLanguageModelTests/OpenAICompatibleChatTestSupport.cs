@@ -58,7 +58,7 @@ internal sealed class JsonValueHandler : HttpMessageHandler
 
         var body = request.Content is null
             ? string.Empty
-            : await request.Content.ReadAsStringAsync().ConfigureAwait(false);
+            : await request.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         Calls.Add(new CapturedRequest(request.RequestUri, request.Method.Method, body, headers));
         var response = new HttpResponseMessage(HttpStatusCode.OK)
         {
@@ -613,10 +613,11 @@ internal static class OpenAICompatibleChatTestSupport
     public static async Task<List<LanguageModelStreamPart>> Stream(
         ILanguageModel model,
         LanguageModelCallOptions options
-    ) =>
-        await UpstreamChat.Read(
-            (await model.DoStreamAsync(options, CancellationToken.None)).Stream
-        );
+    )
+    {
+        await using var result = await model.DoStreamAsync(options, CancellationToken.None);
+        return await UpstreamChat.Read(result.Stream);
+    }
 
     /// <summary>The parsed snapshot of the upstream test, converted from the vitest snapshot file.</summary>
     public static JsonNode Snapshot(string name) =>

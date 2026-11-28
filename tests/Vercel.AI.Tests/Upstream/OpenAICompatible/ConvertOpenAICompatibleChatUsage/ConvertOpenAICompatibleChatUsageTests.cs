@@ -14,7 +14,11 @@ public sealed class ConvertOpenAICompatibleChatUsageTests
     private const string Prefix =
         "packages/openai-compatible/src/chat/convert-openai-compatible-chat-usage.test.ts::convertOpenAICompatibleChatUsage::";
 
-    private static JsonElement Json(string json) => JsonDocument.Parse(json).RootElement.Clone();
+    private static JsonElement Json(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        return document.RootElement.Clone();
+    }
 
     private static void AssertUsage(
         LanguageModelUsage usage,

@@ -521,8 +521,10 @@ public sealed class DoStreamTests
             ),
         };
 
+        await using var streamResult = await Model(handler)
+            .DoStreamAsync(options, CancellationToken.None);
         var error = await Assert.ThrowsAsync<InvalidResponseDataException>(() =>
-            Stream(Model(handler), options)
+            UpstreamChat.Read(streamResult.Stream)
         );
 
         Assert.Equal("Expected 'function.name' to be a string.", error.Message);
@@ -898,7 +900,8 @@ public sealed class DoStreamTests
     [Fact]
     [UpstreamTest(
         Prefix + "should handle unparsable stream parts",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Partial,
+        Note = "Asserts a JsonParseException with the prefix. Upstream also asserts the V8 SyntaxError text; tracked in #1963."
     )]
     public async Task Should_handle_unparsable_stream_parts()
     {
@@ -979,7 +982,11 @@ public sealed class DoStreamTests
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "should pass headers", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Prefix + "should pass headers",
+        Coverage = UpstreamCoverage.Partial,
+        Note = "Ignores the user-agent and content-length headers and the charset that .NET adds to content-type; tracked in #1963."
+    )]
     public async Task Should_pass_headers()
     {
         var handler = StreamResponse();
