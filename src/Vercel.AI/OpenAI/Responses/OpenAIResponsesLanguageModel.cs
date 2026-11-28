@@ -453,6 +453,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 tool.IsProviderDefined && tool.ProviderToolId == "openai.local_shell"
             ) == true,
             hasPreviousResponseId: OpenAIJson.String(openai, "previousResponseId") != null,
+            hasComputerTool: options.Tools?.Any(tool =>
+                tool.IsProviderDefined && tool.ProviderToolId == "openai.computer"
+            ) == true,
             findAdditionalToolDefinition: FindAdditionalToolForRequest
         );
         warnings.AddRange(converted.Warnings);
@@ -1558,6 +1561,41 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                         )
                     );
                     break;
+                case OpenAIResponsesApi.ComputerCall computerCall:
+                    if (computerCall.CallId == null)
+                    {
+                        var computerUseName = toolNameMapping?.ToCustomToolName("computer_use")
+                            ?? "computer_use";
+                        content.Add(
+                            new GeneratedToolCall(computerCall.Id, computerUseName, "")
+                            {
+                                ProviderExecuted = true,
+                            }
+                        );
+                        content.Add(
+                            new GeneratedToolResult(
+                                computerCall.Id,
+                                computerUseName,
+                                new JsonObject
+                                {
+                                    ["type"] = "computer_use_tool_result",
+                                    ["status"] = computerCall.Status,
+                                }.ToJsonString()
+                            )
+                        );
+                        break;
+                    }
+
+                    hasFunctionCall = true;
+                    content.Add(
+                        new GeneratedToolCall(
+                            computerCall.CallId,
+                            toolNameMapping?.ToCustomToolName("computer") ?? "computer",
+                            OpenAIResponsesOutput.ComputerCallInput(computerCall),
+                            OpenAIResponsesOutput.ItemMetadata(computerCall.Id, providerOptionsName)
+                        )
+                    );
+                    break;
                 case OpenAIResponsesApi.ShellCall shellCall:
                     content.Add(
                         new GeneratedToolCall(
@@ -1894,6 +1932,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         bool hasApplyPatchTool = false,
         bool hasLocalShellTool = false,
         bool hasPreviousResponseId = false,
+        bool hasComputerTool = false,
         Func<string, string, AdditionalToolResolution?>? findAdditionalToolDefinition = null
     )
     {
@@ -2209,6 +2248,25 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                         }
 
                         if (
+                            hasComputerTool
+                            && toolNameMapping?.ToProviderToolName(call.ToolName) == "computer"
+                        )
+                        {
+                            AddComputerCall(
+                                input,
+                                call,
+                                ProviderOptionsFor(
+                                    AssistantCallOptions(assistant, call),
+                                    providerOptionsName
+                                ),
+                                store,
+                                hasContinuation,
+                                hasConversation
+                            );
+                            continue;
+                        }
+
+                        if (
                             hasApplyPatchTool
                             && toolNameMapping?.ToProviderToolName(call.ToolName) == "apply_patch"
                         )
@@ -2490,6 +2548,16 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     )
                     {
                         input.Add(LocalShellCallOutput(tool.ToolCallId, tool.OutputJson));
+                        break;
+                    }
+
+                    if (
+                        hasComputerTool
+                        && toolNameMapping?.ToProviderToolName(tool.ToolName) == "computer"
+                        && tool.OutputType == "json"
+                    )
+                    {
+                        input.Add(ComputerCallOutput(tool.ToolCallId, tool.OutputJson));
                         break;
                     }
 
@@ -3036,6 +3104,175 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
 
         localShellCall["action"] = wireAction;
         input.Add(localShellCall);
+    }
+
+    // A stored computer call replays as an item reference. Without storage, it is rebuilt as a computer_call that the computer_call_output matches.
+    private static void AddComputerCall(
+        JsonArray input,
+        GeneratedToolCall call,
+        JsonElement? options,
+        bool store,
+        bool hasContinuation,
+        bool hasConversation
+    )
+    {
+        var itemId = OpenAIJson.String(options, "itemId");
+        if (hasConversation && itemId != null)
+        {
+            return;
+        }
+
+        if (store && itemId != null)
+        {
+            // A previous response id already holds the call.
+            if (!hasContinuation)
+            {
+                input.Add(new JsonObject { ["type"] = "item_reference", ["id"] = itemId });
+            }
+
+            return;
+        }
+
+        var parsed = ParseToolJson(call.ArgumentsJson, "computer tool call input");
+        var actions = new JsonArray();
+        foreach (
+            var action in (parsed["actions"] as JsonArray)
+                ?? throw new AiSdkException("The computer tool call input needs an actions array.")
+        )
+        {
+            var wire =
+                (action as JsonObject)?.DeepClone() as JsonObject
+                ?? throw new AiSdkException("The computer tool call actions must be objects.");
+            if (wire["type"]?.GetValue<string>() == "scroll")
+            {
+                wire = new JsonObject
+                {
+                    ["type"] = "scroll",
+                    ["x"] = wire["x"]?.DeepClone(),
+                    ["y"] = wire["y"]?.DeepClone(),
+                    ["scroll_x"] = wire["scrollX"]?.DeepClone(),
+                    ["scroll_y"] = wire["scrollY"]?.DeepClone(),
+                    ["keys"] = wire["keys"]?.DeepClone(),
+                };
+            }
+
+            RemoveNulls(wire);
+            actions.Add(wire);
+        }
+
+        var checks = new JsonArray();
+        foreach (
+            var check in (parsed["pendingSafetyChecks"] as JsonArray)
+                ?? throw new AiSdkException(
+                    "The computer tool call input needs a pendingSafetyChecks array."
+                )
+        )
+        {
+            checks.Add(SafetyCheck(check));
+        }
+
+        var computerCall = new JsonObject
+        {
+            ["type"] = "computer_call",
+            ["call_id"] = call.ToolCallId,
+        };
+        if (itemId != null)
+        {
+            computerCall["id"] = itemId;
+        }
+
+        computerCall["status"] = parsed["status"]?.DeepClone()
+            ?? throw new AiSdkException("The computer tool call input needs a status.");
+        computerCall["actions"] = actions;
+        computerCall["pending_safety_checks"] = checks;
+        input.Add(computerCall);
+    }
+
+    // The computer output schema: { output: { type: "computer_screenshot", imageUrl?, fileId?, detail? }, acknowledgedSafetyChecks?: { id, code?, message? }[] }.
+    private static JsonObject ComputerCallOutput(string callId, string outputJson)
+    {
+        var parsed = ParseToolJson(outputJson, "computer tool result");
+        if (parsed["output"] is not JsonObject screenshot)
+        {
+            throw new AiSdkException("The computer tool result needs an output object.");
+        }
+
+        var output = new JsonObject { ["type"] = "computer_screenshot" };
+        if (screenshot["imageUrl"] is { } imageUrl)
+        {
+            output["image_url"] = imageUrl.DeepClone();
+        }
+
+        if (screenshot["fileId"] is { } fileId)
+        {
+            output["file_id"] = fileId.DeepClone();
+        }
+
+        if (screenshot["detail"] is { } detail)
+        {
+            output["detail"] = detail.DeepClone();
+        }
+
+        var result = new JsonObject
+        {
+            ["type"] = "computer_call_output",
+            ["call_id"] = callId,
+            ["output"] = output,
+        };
+        if (parsed["acknowledgedSafetyChecks"] is JsonArray acknowledged)
+        {
+            var checks = new JsonArray();
+            foreach (var check in acknowledged)
+            {
+                checks.Add(SafetyCheck(check));
+            }
+
+            result["acknowledged_safety_checks"] = checks;
+        }
+
+        return result;
+    }
+
+    private static JsonObject SafetyCheck(JsonNode? check)
+    {
+        var source =
+            check as JsonObject
+            ?? throw new AiSdkException("A computer safety check must be an object.");
+        var result = new JsonObject { ["id"] = source["id"]?.DeepClone() };
+        if (source["code"] is { } code)
+        {
+            result["code"] = code.DeepClone();
+        }
+
+        if (source["message"] is { } message)
+        {
+            result["message"] = message.DeepClone();
+        }
+
+        return result;
+    }
+
+    private static JsonObject ParseToolJson(string json, string what)
+    {
+        try
+        {
+            return JsonNode.Parse(json) as JsonObject
+                ?? throw new AiSdkException("The " + what + " must be a JSON object.");
+        }
+        catch (JsonException exception)
+        {
+            throw new AiSdkException("The " + what + " is not valid JSON.", exception);
+        }
+    }
+
+    private static void RemoveNulls(JsonObject value)
+    {
+        foreach (
+            var key in value.Where(pair => pair.Value is null).Select(pair => pair.Key).ToList()
+        )
+        {
+            value.Remove(key);
+        }
     }
 
     // The local_shell input schema: { action: { type: "exec", command: string[], timeoutMs?: number, user?: string, workingDirectory?: string, env?: Record<string, string> } }.

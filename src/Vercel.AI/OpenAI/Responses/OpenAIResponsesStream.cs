@@ -501,6 +501,12 @@ internal sealed class OpenAIResponsesStream
                     )
                 );
                 break;
+            case OpenAIResponsesApi.ComputerCall addedComputer:
+                var addedComputerId = addedComputer.CallId ?? addedComputer.Id;
+                parts.Add(
+                    new ToolInputStartStreamPart(addedComputerId, ToCustomToolName("computer"))
+                );
+                break;
             case OpenAIResponsesApi.AddedFileSearchCall fileSearchCall:
                 parts.Add(
                     new ToolCallStreamPart(fileSearchCall.Id, ToCustomToolName("file_search"), "{}")
@@ -722,6 +728,46 @@ internal sealed class OpenAIResponsesStream
                         ToCustomToolName("local_shell"),
                         OpenAIResponsesOutput.LocalShellStreamCallInput(localShell.Call),
                         OpenAIResponsesOutput.ItemMetadata(localShell.Call.Id, _providerOptionsName)
+                    )
+                );
+                break;
+            case OpenAIResponsesApi.ComputerCall computerCall:
+                if (computerCall.CallId == null)
+                {
+                    var computerUseName = ToCustomToolName("computer_use");
+                    parts.Add(new ToolInputEndStreamPart(computerCall.Id));
+                    parts.Add(
+                        new ToolCallStreamPart(computerCall.Id, computerUseName, "")
+                        {
+                            ProviderExecuted = true,
+                        }
+                    );
+                    parts.Add(
+                        new ToolResultStreamPart(
+                            computerCall.Id,
+                            computerUseName,
+                            JsonSerializer.SerializeToElement(
+                                new Dictionary<string, string>
+                                {
+                                    ["type"] = "computer_use_tool_result",
+                                    ["status"] = computerCall.Status,
+                                }
+                            )
+                        )
+                    );
+                    break;
+                }
+
+                _hasFunctionCall = true;
+                var computerInput = OpenAIResponsesOutput.ComputerCallInput(computerCall);
+                parts.Add(new ToolInputDeltaStreamPart(computerCall.CallId, computerInput));
+                parts.Add(new ToolInputEndStreamPart(computerCall.CallId));
+                parts.Add(
+                    new ToolCallStreamPart(
+                        computerCall.CallId,
+                        ToCustomToolName("computer"),
+                        computerInput,
+                        OpenAIResponsesOutput.ItemMetadata(computerCall.Id, _providerOptionsName)
                     )
                 );
                 break;

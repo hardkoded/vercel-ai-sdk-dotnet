@@ -285,6 +285,119 @@ internal static class OpenAIResponsesOutput
         return result.ToJsonString(JsonOptions);
     }
 
+    /// <summary>The input of a <c>computer_call</c> item, as upstream's <c>mapComputerCallInput</c> builds it: the batched actions, the pending safety checks, and the status.</summary>
+    public static string ComputerCallInput(OpenAIResponsesApi.ComputerCall item)
+    {
+        var actions = new JsonArray();
+        var source = item.Actions
+            ?? (
+                item.Action != null
+                    ? [item.Action]
+                    : Array.Empty<OpenAIResponsesApi.ComputerAction>()
+            );
+        foreach (var action in source)
+        {
+            actions.Add(MapComputerAction(action));
+        }
+
+        var checks = new JsonArray();
+        foreach (var check in item.PendingSafetyChecks ?? [])
+        {
+            var entry = new JsonObject { ["id"] = check.Id };
+            if (check.Code != null)
+            {
+                entry["code"] = check.Code;
+            }
+
+            if (check.Message != null)
+            {
+                entry["message"] = check.Message;
+            }
+
+            checks.Add(entry);
+        }
+
+        return new JsonObject
+        {
+            ["actions"] = actions,
+            ["pendingSafetyChecks"] = checks,
+            ["status"] = item.Status,
+        }.ToJsonString(JsonOptions);
+    }
+
+    private static JsonObject MapComputerAction(OpenAIResponsesApi.ComputerAction action)
+    {
+        JsonObject result;
+        IReadOnlyList<string>? keys = null;
+        switch (action)
+        {
+            case OpenAIResponsesApi.ClickAction click:
+                result = new JsonObject
+                {
+                    ["type"] = "click",
+                    ["button"] = click.Button,
+                    ["x"] = Number(click.X),
+                    ["y"] = Number(click.Y),
+                };
+                keys = click.Keys;
+                break;
+            case OpenAIResponsesApi.DoubleClickAction doubleClick:
+                result = new JsonObject
+                {
+                    ["type"] = "double_click",
+                    ["x"] = Number(doubleClick.X),
+                    ["y"] = Number(doubleClick.Y),
+                };
+                keys = doubleClick.Keys;
+                break;
+            case OpenAIResponsesApi.DragAction drag:
+                var path = new JsonArray();
+                foreach (var point in drag.Path)
+                {
+                    path.Add(new JsonObject { ["x"] = Number(point.X), ["y"] = Number(point.Y) });
+                }
+
+                result = new JsonObject { ["type"] = "drag", ["path"] = path };
+                keys = drag.Keys;
+                break;
+            case OpenAIResponsesApi.KeypressAction keypress:
+                return new JsonObject { ["type"] = "keypress", ["keys"] = ToArray(keypress.Keys) };
+            case OpenAIResponsesApi.MoveAction move:
+                result = new JsonObject
+                {
+                    ["type"] = "move",
+                    ["x"] = Number(move.X),
+                    ["y"] = Number(move.Y),
+                };
+                keys = move.Keys;
+                break;
+            case OpenAIResponsesApi.ScrollAction scroll:
+                result = new JsonObject
+                {
+                    ["type"] = "scroll",
+                    ["x"] = Number(scroll.X),
+                    ["y"] = Number(scroll.Y),
+                    ["scrollX"] = Number(scroll.ScrollX),
+                    ["scrollY"] = Number(scroll.ScrollY),
+                };
+                keys = scroll.Keys;
+                break;
+            case OpenAIResponsesApi.TypeAction type:
+                return new JsonObject { ["type"] = "type", ["text"] = type.Text };
+            case OpenAIResponsesApi.ScreenshotAction:
+                return new JsonObject { ["type"] = "screenshot" };
+            default:
+                return new JsonObject { ["type"] = "wait" };
+        }
+
+        if (keys != null)
+        {
+            result["keys"] = ToArray(keys);
+        }
+
+        return result;
+    }
+
     /// <summary>The input of an <c>apply_patch_call</c> item: its call id and operation.</summary>
     public static string ApplyPatchInput(OpenAIResponsesApi.ApplyPatchCall item) =>
         new JsonObject
