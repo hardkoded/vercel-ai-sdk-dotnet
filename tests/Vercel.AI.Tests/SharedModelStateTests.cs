@@ -152,7 +152,7 @@ public sealed class SharedModelStateTests
                 new ImageCallOptions("one")
                 {
                     Seed = 5,
-                    AspectRatio = "16:9",
+                    Size = "1024x1024",
                     Headers = Caller("a"),
                 },
                 CancellationToken.None

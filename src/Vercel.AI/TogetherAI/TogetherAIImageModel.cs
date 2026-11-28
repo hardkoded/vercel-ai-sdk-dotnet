@@ -14,8 +14,6 @@ namespace Vercel.AI.TogetherAI;
 /// <summary>Together image generation. Posts <c>/images/generations</c> with width, height, and base64 output.</summary>
 public sealed class TogetherAIImageModel : IImageModel
 {
-    private const string NonDiffusionModelId = "google/gemini-3-pro-image";
-
     // Diffusion-only provider options that non-diffusion models reject.
     private static readonly string[] DiffusionOptions =
     {
@@ -46,8 +44,25 @@ public sealed class TogetherAIImageModel : IImageModel
     /// <inheritdoc />
     public string ModelId { get; }
 
-    /// <summary>Together accepts one image per call.</summary>
-    public int MaxImagesPerCall => 1;
+    /// <summary>Together accepts one image per call. Maps to <c>maxImagesPerCall</c>.</summary>
+    public int MaxImagesPerCall =>
+        TogetherAIModelCatalog
+            .GetTogetherAIImageModelEntry(ModelId)
+            .Capabilities.Image!.MaxImagesPerCall!.Value;
+
+    /// <summary>True when the model takes input images, false when it does not, null when unknown. Maps to <c>supportsFileInputs</c>.</summary>
+    public bool? SupportsFileInputs =>
+        ToNullable(
+            TogetherAIModelCatalog
+                .GetTogetherAIImageModelEntry(ModelId)
+                .Capabilities.Image!.FileInput
+        );
+
+    /// <summary>Null when the file input support is unknown, otherwise false. Maps to <c>supportsMaskInputs</c>.</summary>
+    public bool? SupportsMaskInputs => SupportsFileInputs == null ? null : false;
+
+    private static bool? ToNullable(ModelCapability support) =>
+        support.IsUnknown ? null : support.IsSupported;
 
     /// <inheritdoc />
     public async Task<ImageGenerationResult> DoGenerateAsync(
@@ -65,7 +80,7 @@ public sealed class TogetherAIImageModel : IImageModel
 
         var timestamp = _clock?.Invoke() ?? DateTimeOffset.UtcNow;
         var warnings = new List<CallWarning>();
-        if (!string.IsNullOrEmpty(options.AspectRatio))
+        if (!string.IsNullOrEmpty(options.Size))
         {
             warnings.Add(
                 new CallWarning(
@@ -76,7 +91,7 @@ public sealed class TogetherAIImageModel : IImageModel
             );
         }
 
-        var nonDiffusion = ModelId == NonDiffusionModelId;
+        var nonDiffusion = !TogetherAIModelCatalog.GetTogetherAIImageModelEntry(ModelId).RequestConfig!.Diffusion;
         if (nonDiffusion && options.Seed != null)
         {
             warnings.Add(
