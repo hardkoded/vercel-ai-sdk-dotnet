@@ -568,6 +568,13 @@ def feature_for(package: str, relative_file: str) -> str:
     return f"{package}/{parent}"
 
 
+# Features whose subject has no .NET counterpart. The port has no Zod schema model,
+# so zod3-to-json-schema has nothing to convert.
+FEATURES_WITHOUT_DOTNET_COUNTERPART = {
+    "provider-utils/to-json-schema/zod3-to-json-schema": "no-zod-model",
+}
+
+
 def scope_for(package: str) -> tuple[str, str | None, str | None]:
     if not_ported(package):
         return "out-of-scope", "package-not-ported", None
@@ -622,15 +629,21 @@ def collect(checkout: Path) -> tuple[list[dict[str, object]], dict[str, object]]
             test_id = base if seen[base] == 1 else f"{base} #{seen[base]}"
             modifiers = test["modifiers"]
             assert isinstance(modifiers, list)
+            feature = feature_for(package, relative)
+            row_scope, row_reason, row_dotnet = scope, scope_reason, dotnet
+            if feature in FEATURES_WITHOUT_DOTNET_COUNTERPART:
+                row_scope = "out-of-scope"
+                row_reason = FEATURES_WITHOUT_DOTNET_COUNTERPART[feature]
+                row_dotnet = None
             row: dict[str, object] = {
                 "id": test_id,
                 "package": package,
-                "feature": feature_for(package, relative),
+                "feature": feature,
                 "file": relative,
                 "line": test["line"],
                 "title": title,
                 "kind": test["kind"],
-                "scope": scope,
+                "scope": row_scope,
             }
             if suite_path:
                 row["suite"] = suite_path
@@ -638,10 +651,10 @@ def collect(checkout: Path) -> tuple[list[dict[str, object]], dict[str, object]]
                 row["modifiers"] = modifiers
             if runtime:
                 row["runtime"] = runtime
-            if scope_reason:
-                row["scopeReason"] = scope_reason
-            if dotnet:
-                row["dotnetProject"] = dotnet
+            if row_reason:
+                row["scopeReason"] = row_reason
+            if row_dotnet:
+                row["dotnetProject"] = row_dotnet
             rows.append(row)
     rows.sort(key=lambda row: (str(row["file"]), int(row["line"]), str(row["id"])))
     manifest: dict[str, object] = {
