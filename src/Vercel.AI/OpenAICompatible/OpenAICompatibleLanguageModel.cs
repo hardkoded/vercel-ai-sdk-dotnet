@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
@@ -208,6 +209,17 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             }
         }
 
+        // When the model refuses to answer, the API returns the refusal in `refusal` and sets `content` to null,
+        // so surface it as text instead of dropping it. A non-string refusal, such as `false`, is ignored.
+        var hasRefusal =
+            message.TryGetProperty("refusal", out var refusalElement)
+            && refusalElement.ValueKind == JsonValueKind.String
+            && refusalElement.GetString() is { Length: > 0 };
+        if (hasRefusal && jsonResponseToolName == null)
+        {
+            content.Add(new GeneratedText(refusalElement.GetString()!));
+        }
+
         if (
             message.TryGetProperty("tool_calls", out var toolCalls)
             && toolCalls.ValueKind == JsonValueKind.Array
@@ -271,7 +283,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             usage.RejectedPredictionTokens,
             _provider.Options.ExtractResponseHeaderMetadata?.Invoke(responseHeaders)
         );
-        var finishReason = MapFinish(raw);
+        var finishReason = MapFinish(raw, hasRefusal);
         if (
             jsonResponseToolName != null
             && raw == "tool_calls"
@@ -377,6 +389,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         var sawText = false;
         string? reasoningId = null;
         var failed = false;
+        var hasRefusal = false;
         var metadataExtractor = _provider.Options.MetadataExtractor?.CreateStreamExtractor();
 
         await foreach (var data in sse.ReadAsync(cancellationToken).ConfigureAwait(false))
@@ -387,22 +400,22 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             }
 
             JsonNode? node = null;
-            var invalidJson = false;
+            JsonException? parseError = null;
             try
             {
                 node = JsonNode.Parse(data);
             }
-            catch (JsonException)
+            catch (JsonException exception)
             {
-                invalidJson = true;
+                parseError = exception;
             }
 
-            if (invalidJson)
+            if (parseError != null)
             {
                 failed = true;
                 sawFinish = true;
                 finishRaw = null;
-                yield return new ErrorStreamPart("The provider stream chunk could not be parsed.");
+                yield return new ErrorStreamPart(new JsonParseException(data, parseError));
                 continue;
             }
 
@@ -420,9 +433,14 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                 failed = true;
                 sawFinish = true;
                 finishRaw = null;
-                yield return _provider.Options.CreateStreamError?.Invoke(root) is { } streamError
-                    ? new ErrorStreamPart(streamError)
-                    : new ErrorStreamPart(ErrorText(root["error"]));
+                // The error object is kept as sent, like upstream `error: chunk.value.error`.
+                yield return new ErrorStreamPart(
+                    _provider.Options.CreateStreamError?.Invoke(root)
+                        ?? new ProviderStreamError(
+                            ErrorText(root["error"]),
+                            root["error"]!.DeepClone()
+                        )
+                );
                 continue;
             }
 
@@ -561,6 +579,29 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                 }
             }
 
+            // When the model refuses to answer, the API streams the refusal in `refusal` instead of `content`.
+            // Content and refusal deltas can both occur, so each is appended to the same text part.
+            if (
+                delta["refusal"] is JsonValue refusalValue
+                && refusalValue.TryGetValue<string>(out var refusal)
+                && refusal.Length > 0
+            )
+            {
+                hasRefusal = true;
+                foreach (
+                    var part in OpenText(
+                        textBlockId,
+                        reasoningBlockId,
+                        ref textOpen,
+                        ref reasoningId,
+                        refusal
+                    )
+                )
+                {
+                    yield return part;
+                }
+            }
+
             if (delta["tool_calls"] is JsonArray toolDeltas && toolDeltas.Count > 0)
             {
                 if (reasoningId != null)
@@ -569,7 +610,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                     reasoningId = null;
                 }
 
-                if (streamToolInput && textOpen)
+                if (_provider.Options.EndTextAtToolCall && textOpen)
                 {
                     textOpen = false;
                     yield return new TextEndStreamPart(textBlockId);
@@ -668,7 +709,12 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         if (!sawFinish && !interrupted)
         {
             failed = true;
-            yield return new ErrorStreamPart("Response stream ended without a finish reason.");
+            yield return new ErrorStreamPart(
+                new InvalidResponseDataException(
+                    null,
+                    "Response stream ended without a finish reason."
+                )
+            );
         }
 
         usageElement ??= choiceUsageElement;
@@ -676,7 +722,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         var finishReason =
             interrupted ? FinishReason.Interrupted
             : !sawFinish || (failed && finishRaw == null) ? FinishReason.Error
-            : MapFinish(finishRaw);
+            : MapFinish(finishRaw, hasRefusal);
         if (dropToolCalls && finishRaw == "tool_calls")
         {
             finishReason = FinishReason.Stop;
@@ -1170,9 +1216,15 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             : converted.Usage;
     }
 
-    private FinishReason MapFinish(string? raw)
+    // Maps to `mapOpenAICompatibleFinishReason`: OpenAI reports a completed response for refusals, so the refusal is the reason the response ended.
+    private FinishReason MapFinish(string? raw, bool hasRefusal = false)
     {
         var mapped = _provider.Options.MapFinishReason?.Invoke(raw);
+        if (mapped == null && hasRefusal && raw == "stop")
+        {
+            return FinishReason.ContentFilter;
+        }
+
         return mapped ?? FinishReasons.Parse(raw);
     }
 

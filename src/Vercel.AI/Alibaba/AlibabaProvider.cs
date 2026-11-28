@@ -170,6 +170,7 @@ public sealed class AlibabaProvider : OpenAICompatibleProvider
         options.ConvertUsage = static usage => ConvertAlibabaUsage.Convert(usage);
         options.TextBlockId = "0";
         options.StreamToolInput = true;
+        options.EndTextAtToolCall = true;
         options.ReasoningBlockId ??= static () => JsonValues.GenerateId(string.Empty);
 
         options.ResolveReasoningEffort = (_, _, _, _) => null;

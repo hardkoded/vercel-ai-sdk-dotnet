@@ -96,6 +96,8 @@ public sealed class MoonshotProvider : OpenAICompatibleProvider
         options.MetadataExtractor ??= new MoonshotChatMetadata();
         options.CreateStreamError = MoonshotChatLanguageModel.CreateMoonshotAIStreamError;
         options.StreamToolIndexAndChoiceUsage = true;
+        options.StreamToolInput = false;
+        options.SendsCallSchemaDescription = false;
         options.TransformChatRequest = MoonshotChatRequest.Apply;
         options.PreparesOwnTools = true;
         options.ConvertChatMessages = (
