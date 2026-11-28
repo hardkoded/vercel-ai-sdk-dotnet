@@ -23,7 +23,7 @@ public sealed class UploadFilePreRequestRejectionTests
     {
         var capture = new OpenAICapture { ResponseJson = UploadResponse };
         var stream = new Vercel.AI.Operations.UploadStream();
-        await Assert.ThrowsAnyAsync<Exception>(() =>
+        await Assert.ThrowsAsync<ArgumentException>(() =>
             new OpenAIFileStore(OpenAIUpstream.Provider(capture)).UploadFileAsync(
                 new Vercel.AI.Operations.UploadFileCall(
                     new Vercel.AI.Operations.UploadData("stream", stream),

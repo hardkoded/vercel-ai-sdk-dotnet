@@ -2223,6 +2223,10 @@ var alice = new UserModelMessage("My favorite color is blue.")
 
 Set the name on the message, not on a content part or in the call-level provider options. A name that is not a string throws `InvalidArgumentException` (`invalid openai provider options`). `ToolModelMessage` does not support names: a name in its `MessageProviderOptions` is omitted with an `unsupported` warning (`message name on tool messages`). The option applies to Chat Completions (`ChatModel`), including Azure chat models. The Responses model does not support message names. A name is separate from the call-level `user` and `safetyIdentifier` options.
 
+### OpenAI files
+
+`OpenAIProvider.FileStore()` returns an `OpenAIFileStore`. It implements the operations `IFileStore`, so `UploadFileAsync(UploadFileCall, ...)` takes tagged upload data: `data` (bytes or base64), `text`, and `stream` with a `System.IO.Stream`. A stream upload writes the fields before the file part and does not buffer the body. The filename defaults to `blob`. `providerOptions.openai` takes `purpose` (default `assistants`) and `expiresAfter` (seconds, sent as `expires_after[anchor]=created_at` and `expires_after[seconds]`). An option of the wrong type throws `ArgumentException` before any request and cancels an `UploadStream` (or disposes the `Stream`). The result carries a provider reference with an `openai` entry, media type, filename, byte size, timestamps and `providerMetadata.openai`. `GetMetadataAsync`, `DownloadAsync`, and `DeleteFileAsync` take an `OpenAIFileReference` and throw `ArgumentException` when its `openai` id is missing or blank. The file id is encoded as one URL path segment, and `DownloadAsync` strips parameters from the content type. `DownloadAsync` returns bytes, not a stream (upstream returns a stream).
+
 ### OpenAI batch
 
 Batch support is experimental and the API may change in patch releases.
