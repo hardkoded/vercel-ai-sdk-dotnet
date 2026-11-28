@@ -55,8 +55,6 @@ public sealed class GetFileMetadataTests
     )]
     public async Task PreservesDotSegmentFileIds()
     {
-        Assert.Equal("%252E", PathSegments.Encode("."));
-        Assert.Equal("%252E%252E", PathSegments.Encode(".."));
         foreach (var pair in new[] { (".", "%252E"), ("..", "%252E%252E") })
         {
             var capture = new OpenAICapture { ResponseJson = "{\"id\":\"file\"}" };
@@ -64,7 +62,7 @@ public sealed class GetFileMetadataTests
                 new OpenAIFileReference(pair.Item1),
                 CancellationToken.None
             );
-            Assert.Contains("/files/" + pair.Item2, capture.Uri, StringComparison.Ordinal);
+            Assert.Equal("https://api.openai.com/v1/files/" + pair.Item2, capture.Uri);
         }
     }
 
@@ -78,7 +76,7 @@ public sealed class GetFileMetadataTests
         var capture = new OpenAICapture
         {
             ResponseJson =
-                "{\"id\":\"file-abc\",\"filename\":\"notes.txt\",\"bytes\":4,\"created_at\":1700000000,\"status\":\"processed\",\"expires_at\":0}",
+                "{\"id\":\"file-abc\",\"filename\":\"notes.txt\",\"bytes\":4,\"created_at\":1700000000,\"status\":\"processed\",\"expires_at\":null}",
         };
         var metadata = await new OpenAIFileStore(OpenAIUpstream.Provider(capture)).GetMetadataAsync(
             new OpenAIFileReference("file-abc"),

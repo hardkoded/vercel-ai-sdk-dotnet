@@ -200,9 +200,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
             throw;
         }
 
-        using var content = new MultipartFormDataContent(
-            "ai-sdk-multipart-" + Guid.NewGuid().ToString("N")
-        );
+        using var content = NewMultipartContent();
         var fileName = string.IsNullOrEmpty(call.Filename) ? "blob" : call.Filename!;
         switch (call.Data.Type)
         {
@@ -343,9 +341,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         CancellationToken cancellationToken
     )
     {
-        using var content = new MultipartFormDataContent(
-            "ai-sdk-multipart-" + Guid.NewGuid().ToString("N")
-        );
+        using var content = NewMultipartContent();
         AddFields(content, purpose, expiresAfterSeconds);
         content.Add(
             FileContent(new StreamContent(data), mediaType),
@@ -353,6 +349,17 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
             string.IsNullOrEmpty(fileName) ? "blob" : fileName
         );
         return await SendUploadAsync(content, cancellationToken).ConfigureAwait(false);
+    }
+
+    // Upstream sends the boundary unquoted (`boundary=ai-sdk-multipart-...`).
+    private static MultipartFormDataContent NewMultipartContent()
+    {
+        var boundary = "ai-sdk-multipart-" + Guid.NewGuid().ToString("N");
+        var content = new MultipartFormDataContent(boundary);
+        content.Headers.ContentType = MediaTypeHeaderValue.Parse(
+            "multipart/form-data; boundary=" + boundary
+        );
+        return content;
     }
 
     private static HttpContent FileContent(HttpContent file, string mediaType)

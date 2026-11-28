@@ -37,7 +37,7 @@ public sealed class UploadFileStreamDataTests
             StringComparison.Ordinal
         );
         Assert.Contains(
-            "boundary=\"ai-sdk-multipart-",
+            "boundary=ai-sdk-multipart-",
             OpenAIUpstream.Header(capture, "Content-Type"),
             StringComparison.Ordinal
         );
