@@ -47,6 +47,15 @@ internal sealed class OpenAIResponsesStream
     private JsonArray? _inputTransformations;
     private readonly IReadOnlyCollection<string> _functionToolNames;
     private readonly Dictionary<int, OngoingFunctionCall> _ongoingFunctionCalls = new();
+
+    private readonly Dictionary<int, (string ToolName, string ToolCallId)> _ongoingToolSearchCalls =
+        new();
+
+    private readonly Queue<string> _hostedToolSearchCallIds = new();
+
+    private readonly bool _collectLogprobs;
+
+    private readonly JsonArray _logprobs = new();
     private readonly Dictionary<int, OngoingCustomToolCall> _ongoingCustomToolCalls = new();
     private readonly Dictionary<int, OngoingApplyPatchCall> _ongoingApplyPatchCalls = new();
     private readonly Dictionary<int, OngoingCodeInterpreterCall> _ongoingCodeInterpreterCalls =
@@ -78,9 +87,11 @@ internal sealed class OpenAIResponsesStream
         string providerOptionsName = "openai",
         string? webSearchToolName = null,
         bool isShellProviderExecuted = false,
-        IReadOnlyDictionary<string, string>? approvalRequestIdToDummyToolCallIdFromPrompt = null
+        IReadOnlyDictionary<string, string>? approvalRequestIdToDummyToolCallIdFromPrompt = null,
+        bool collectLogprobs = false
     )
     {
+        _collectLogprobs = collectLogprobs;
         _approvalRequestIdToDummyToolCallIdFromPrompt = approvalRequestIdToDummyToolCallIdFromPrompt
             ?? new Dictionary<string, string>();
         _isShellProviderExecuted = isShellProviderExecuted;
@@ -93,7 +104,10 @@ internal sealed class OpenAIResponsesStream
             ?? (() => Vercel.AI.ProviderUtils.JsonValues.GenerateId("source_"));
     }
 
-    public IEnumerable<LanguageModelStreamPart> Push(OpenAIResponsesApi.Chunk chunk)
+    public IEnumerable<LanguageModelStreamPart> Push(
+        OpenAIResponsesApi.Chunk chunk,
+        JsonElement? rawChunk = null
+    )
     {
         var parts = new List<LanguageModelStreamPart>();
         switch (chunk)
@@ -120,6 +134,11 @@ internal sealed class OpenAIResponsesStream
                 if (!string.IsNullOrEmpty(textDelta.Delta))
                 {
                     parts.Add(new TextDeltaStreamPart(itemId, textDelta.Delta));
+                }
+
+                if (_collectLogprobs && textDelta.Logprobs is { } deltaLogprobs)
+                {
+                    _logprobs.Add(OpenAIResponsesLanguageModel.LogprobsJson(deltaLogprobs));
                 }
 
                 break;
@@ -415,7 +434,7 @@ internal sealed class OpenAIResponsesStream
                 if (failed.Error is { } failedError && !_streamError)
                 {
                     _streamError = true;
-                    parts.Add(new ErrorStreamPart(failedError.Message));
+                    parts.Add(FailedErrorPart(failedChunk, failedError, rawChunk));
                 }
 
                 if (failed.Usage != null)
@@ -428,11 +447,57 @@ internal sealed class OpenAIResponsesStream
                 _streamError = true;
                 _failedFinish = FinishReason.Error;
                 _failedRaw = "error";
-                parts.Add(new ErrorStreamPart(error.Message));
+                parts.Add(
+                    rawChunk is { } frame
+                    && OpenAIStreamError.CreateProviderStreamError(frame) is { } streamError
+                        ? new ErrorStreamPart(streamError)
+                        : new ErrorStreamPart(error.Message)
+                );
                 break;
         }
 
         return parts;
+    }
+
+    // The `error` of a `response.failed` chunk: the provider-owned stream error of the frame upstream rebuilds from the chunk.
+    private static ErrorStreamPart FailedErrorPart(
+        OpenAIResponsesApi.ResponseFailed chunk,
+        OpenAIResponsesApi.FailedResponseError failedError,
+        JsonElement? rawChunk
+    )
+    {
+        if (rawChunk is { ValueKind: JsonValueKind.Object } raw)
+        {
+            var response = new JsonObject();
+            if (raw.TryGetProperty("response", out var rawResponse))
+            {
+                foreach (var name in new[] { "error", "incomplete_details", "service_tier" })
+                {
+                    if (rawResponse.TryGetProperty(name, out var value))
+                    {
+                        response[name] = JsonNode.Parse(value.GetRawText());
+                    }
+                }
+            }
+
+            var frame = new JsonObject
+            {
+                ["type"] = "response.failed",
+                ["sequence_number"] = chunk.SequenceNumber,
+                ["response"] = response,
+            };
+            if (
+                OpenAIStreamError.CreateProviderStreamError(
+                    JsonSerializer.SerializeToElement(frame)
+                ) is
+                { } streamError
+            )
+            {
+                return new ErrorStreamPart(streamError);
+            }
+        }
+
+        return new ErrorStreamPart(failedError.Message);
     }
 
     private void FinishResponse(OpenAIResponsesApi.FinishedResponse response)
@@ -520,6 +585,24 @@ internal sealed class OpenAIResponsesStream
                         ProviderExecuted = true,
                     }
                 );
+                break;
+            case OpenAIResponsesApi.ToolSearchCall toolSearch:
+                var toolSearchName = ToCustomToolName("tool_search");
+                _ongoingToolSearchCalls[index] = (toolSearchName, toolSearch.Id);
+                if (toolSearch.Execution == "server")
+                {
+                    parts.Add(
+                        new ToolInputStartStreamPart(
+                            toolSearch.Id,
+                            toolSearchName,
+                            providerExecuted: true
+                        )
+                    );
+                }
+
+                break;
+            case OpenAIResponsesApi.ToolSearchOutput:
+                // handled on output_item.done so we can pair it with the call
                 break;
             case OpenAIResponsesApi.AddedFunctionCall functionCall:
                 var suppress = OpenAIParallelToolCall.IsUndeclared(
@@ -628,6 +711,70 @@ internal sealed class OpenAIResponsesStream
         var index = (int)chunk.OutputIndex;
         switch (chunk.Item)
         {
+            case OpenAIResponsesApi.ToolSearchCall toolSearchCall:
+                if (_ongoingToolSearchCalls.Remove(index, out var toolSearch))
+                {
+                    var isHosted = toolSearchCall.Execution == "server";
+                    var toolCallId = isHosted
+                        ? toolSearch.ToolCallId
+                        : toolSearchCall.CallId ?? toolSearchCall.Id;
+                    if (isHosted)
+                    {
+                        _hostedToolSearchCallIds.Enqueue(toolCallId);
+                    }
+                    else
+                    {
+                        parts.Add(new ToolInputStartStreamPart(toolCallId, toolSearch.ToolName));
+                    }
+
+                    var input = new JsonObject();
+                    if (toolSearchCall.Arguments is { } toolSearchArguments)
+                    {
+                        input["arguments"] = JsonNode.Parse(toolSearchArguments.GetRawText());
+                    }
+
+                    input["call_id"] = isHosted ? null : toolCallId;
+                    parts.Add(new ToolInputEndStreamPart(toolCallId));
+                    parts.Add(
+                        new ToolCallStreamPart(
+                            toolCallId,
+                            toolSearch.ToolName,
+                            input.ToJsonString(),
+                            OpenAIJson.ProviderMetadata(
+                                new JsonObject { ["itemId"] = toolSearchCall.Id },
+                                _providerOptionsName
+                            )
+                        )
+                        {
+                            ProviderExecuted = isHosted,
+                        }
+                    );
+                }
+
+                break;
+            case OpenAIResponsesApi.ToolSearchOutput toolSearchOutput:
+                var outputCallId = toolSearchOutput.CallId
+                    ?? (
+                        _hostedToolSearchCallIds.Count > 0
+                            ? _hostedToolSearchCallIds.Dequeue()
+                            : toolSearchOutput.Id
+                    );
+                parts.Add(
+                    new ToolResultStreamPart(
+                        outputCallId,
+                        ToCustomToolName("tool_search"),
+                        JsonSerializer.SerializeToElement(
+                            new Dictionary<string, object> { ["tools"] = toolSearchOutput.Tools }
+                        )
+                    )
+                    {
+                        ProviderMetadata = OpenAIJson.ProviderMetadata(
+                            new JsonObject { ["itemId"] = toolSearchOutput.Id },
+                            _providerOptionsName
+                        ),
+                    }
+                );
+                break;
             case OpenAIResponsesApi.DoneFunctionCall functionCall:
                 _ongoingFunctionCalls.TryGetValue(index, out var finished);
                 _ongoingFunctionCalls.Remove(index);
@@ -767,23 +914,6 @@ internal sealed class OpenAIResponsesStream
     public IEnumerable<LanguageModelStreamPart> Complete()
     {
         var parts = new List<LanguageModelStreamPart>();
-        if (_openTextId != null)
-        {
-            parts.Add(
-                new TextEndStreamPart(
-                    _openTextId,
-                    providerMetadata: OpenAIResponsesOutput.TextMetadata(
-                        _openTextId,
-                        [],
-                        _openTextPhase,
-                        _providerOptionsName
-                    )
-                )
-            );
-            _openTextId = null;
-            _openTextPhase = null;
-        }
-
         foreach (var annotation in _fallbackAnnotations)
         {
             if (
@@ -806,6 +936,22 @@ internal sealed class OpenAIResponsesStream
         }
 
         _fallbackAnnotations.Clear();
+        foreach (
+            var call in _ongoingFunctionCalls.OrderBy(pair => pair.Key).Select(pair => pair.Value)
+        )
+        {
+            if (!call.SuppressInputStreaming)
+            {
+                continue;
+            }
+
+            parts.Add(new ToolInputStartStreamPart(call.ToolCallId, call.ToolName));
+            foreach (var delta in call.BufferedInputDeltas)
+            {
+                parts.Add(new ToolInputDeltaStreamPart(call.ToolCallId, delta));
+            }
+        }
+
         // A clean end without the provider's completion signal is interrupted.
         var failedFinish = _failedFinish != null && (_streamError || !_finished);
         var finish =
@@ -831,6 +977,11 @@ internal sealed class OpenAIResponsesStream
     private JsonObject FinishMetadata()
     {
         var metadata = new JsonObject { ["responseId"] = _responseId };
+        if (_logprobs.Count > 0)
+        {
+            metadata["logprobs"] = _logprobs;
+        }
+
         if (_serviceTier != null)
         {
             metadata["serviceTier"] = _serviceTier;
@@ -1226,14 +1377,19 @@ internal sealed class OpenAIResponsesStream
                 parts.Add(new ToolApprovalRequestStreamPart(approvalRequestId, dummyToolCallId));
                 break;
             case OpenAIResponsesApi.DoneWebSearchCall webSearch:
+                var webSearchResult = OpenAIResponsesOutput.MapWebSearchResult(
+                    webSearch.Status,
+                    webSearch.Action
+                );
                 parts.Add(
                     new ToolResultStreamPart(
                         ResolveOutputItemId(webSearch.Id, outputIndex),
                         WebSearchName(),
-                        JsonSerializer.Deserialize<JsonElement>(
-                            OpenAIResponsesOutput.WebSearchResult(webSearch.Action)
-                        )
+                        JsonSerializer.Deserialize<JsonElement>(webSearchResult.Result)
                     )
+                    {
+                        IsError = webSearchResult.IsError,
+                    }
                 );
                 foreach (var url in OpenAIResponsesOutput.WebSearchUrls(webSearch.Action))
                 {

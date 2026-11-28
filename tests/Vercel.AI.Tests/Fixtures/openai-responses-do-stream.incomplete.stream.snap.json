@@ -1,0 +1,70 @@
+[
+  {
+    "type": "stream-start",
+    "warnings": []
+  },
+  {
+    "id": "resp_67c9a81b6a048190a9ee441c5755a4e8",
+    "modelId": "gpt-4o-2024-07-18",
+    "timestamp": "2025-03-06T13:50:19.000Z",
+    "type": "response-metadata"
+  },
+  {
+    "id": "msg_67c9a81dea8c8190b79651a2b3adf91e",
+    "providerMetadata": {
+      "openai": {
+        "itemId": "msg_67c9a81dea8c8190b79651a2b3adf91e"
+      }
+    },
+    "type": "text-start"
+  },
+  {
+    "delta": "Hello,",
+    "id": "msg_67c9a81dea8c8190b79651a2b3adf91e",
+    "type": "text-delta"
+  },
+  {
+    "id": "msg_67c9a81dea8c8190b79651a2b3adf91e",
+    "providerMetadata": {
+      "openai": {
+        "itemId": "msg_67c9a81dea8c8190b79651a2b3adf91e"
+      }
+    },
+    "type": "text-end"
+  },
+  {
+    "finishReason": {
+      "raw": "max_output_tokens",
+      "unified": "length"
+    },
+    "providerMetadata": {
+      "openai": {
+        "responseId": "resp_67c9a81b6a048190a9ee441c5755a4e8"
+      }
+    },
+    "type": "finish",
+    "usage": {
+      "inputTokens": {
+        "cacheRead": 0,
+        "noCache": 0,
+        "total": 0
+      },
+      "outputTokens": {
+        "reasoning": 0,
+        "text": 0,
+        "total": 0
+      },
+      "raw": {
+        "input_tokens": 0,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 0,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 0
+      }
+    }
+  }
+]

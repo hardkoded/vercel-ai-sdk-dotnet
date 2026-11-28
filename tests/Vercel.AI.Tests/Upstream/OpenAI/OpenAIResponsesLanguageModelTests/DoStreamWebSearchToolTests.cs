@@ -12,6 +12,9 @@ namespace Vercel.AI.Tests.OpenAIResponsesLanguageModelTests;
 /// <summary>Port of <c>openai-responses-language-model.test.ts</c> &gt; <c>OpenAIResponsesLanguageModel &gt; doStream &gt; web search tool</c>.</summary>
 public sealed class DoStreamWebSearchToolTests
 {
+    private const string Id =
+        "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doStream > web search tool::";
+
     [Fact]
     [UpstreamTest(
         "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doStream > web search tool::keeps citation metadata associated with each completed text block",
@@ -91,46 +94,173 @@ public sealed class DoStreamWebSearchToolTests
         Assert.Equal("Second", secondSource.Title);
     }
 
+    [Theory]
+    [InlineData("web_search_call")]
+    [InlineData("file_search_call")]
+    [UpstreamTest(
+        Id + "does not emit citation fallback sources when %s results arrive later",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Does_not_emit_citation_fallback_sources_when_results_arrive_later(string type)
+    {
+        var web = type == "web_search_call";
+        var annotation = web
+            ? """{"type":"url_citation","url":"https://example.com/cited","title":"Cited","start_index":0,"end_index":6}"""
+            : """{"type":"file_citation","file_id":"cited-file","filename":"cited.pdf","index":0}""";
+        var item = web
+            ? """{"type":"web_search_call","id":"search","status":"completed","action":{"type":"search","query":"question","sources":[{"type":"url","url":"https://example.com/retrieved"}]}}"""
+            : """{"type":"file_search_call","id":"search","queries":["question"],"results":[{"file_id":"retrieved-file","filename":"retrieved.pdf","attributes":{},"score":1,"text":"Extracted text"},{"file_id":"retrieved-file","filename":"retrieved.pdf","attributes":{},"score":0.9,"text":"Another passage"}]}""";
+        var events = new JsonNode[]
+        {
+            new JsonObject
+            {
+                ["type"] = "response.output_item.added",
+                ["output_index"] = 0,
+                ["item"] = JsonNode.Parse(
+                    """{"type":"message","id":"message","role":"assistant"}"""
+                ),
+            },
+            new JsonObject
+            {
+                ["type"] = "response.output_text.annotation.added",
+                ["annotation"] = JsonNode.Parse(annotation),
+            },
+            new JsonObject
+            {
+                ["type"] = "response.output_item.done",
+                ["output_index"] = 0,
+                ["item"] = JsonNode.Parse("""{"type":"message","id":"message"}"""),
+            },
+            new JsonObject
+            {
+                ["type"] = "response.output_item.done",
+                ["output_index"] = 1,
+                ["item"] = JsonNode.Parse(item),
+            },
+        };
+
+        var run = await OpenAIResponsesStreamSupport.Run(
+            OpenAIResponsesStreamSupport.Sse(events),
+            "gpt-5-nano"
+        );
+
+        Assert.Empty(run.Parts.OfType<ErrorStreamPart>());
+        var sources = run
+            .Parts.Where(part => part is SourceStreamPart or DocumentSourceStreamPart)
+            .ToList();
+        var retrieved = Assert.Single(sources);
+        if (web)
+        {
+            Assert.Equal(
+                "https://example.com/retrieved",
+                Assert.IsType<SourceStreamPart>(retrieved).Url
+            );
+        }
+        else
+        {
+            Assert.Equal(
+                "retrieved.pdf",
+                Assert.IsType<DocumentSourceStreamPart>(retrieved).Filename
+            );
+        }
+
+        var citation = Assert.Single(run.Parts.OfType<TextEndStreamPart>().First().Citations!);
+        if (web)
+        {
+            var source = Assert.IsType<GeneratedSource>(citation.Source);
+            Assert.Equal("https://example.com/cited", source.Url);
+            Assert.Equal("Cited", source.Title);
+        }
+        else
+        {
+            Assert.Equal(
+                "cited.pdf",
+                Assert.IsType<GeneratedDocumentSource>(citation.Source).Filename
+            );
+        }
+    }
+
     [Fact]
     [UpstreamTest(
-        "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doStream > web search tool::should stream web search results (sources, tool calls, tool results)",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Checks the sources, the web_search tool-input and tool-call parts, the tool results, and the citations on text-end. The port does not compare the full event snapshot."
+        Id + "should stream web search results (sources, tool calls, tool results)",
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_stream_web_search_results_sources_tool_calls_tool_results()
     {
-        var events = OpenAIResponsesSupport
-            .Fixture("openai-web-search-tool.1.chunks.txt")
-            .Split('\n', StringSplitOptions.RemoveEmptyEntries)
-            .Select(line => JsonNode.Parse(line)!);
+        var run = await OpenAIResponsesStreamSupport.Run(
+            OpenAIResponsesStreamSupport.FixtureSse("openai-web-search-tool.1"),
+            "gpt-5-nano",
+            OpenAIResponsesStreamSupport.Options(
+                new[]
+                {
+                    OpenAIResponsesStreamSupport.ProviderTool("openai.web_search", "webSearch"),
+                }
+            )
+        );
 
-        var parts = await OpenAIResponsesSupport.Stream(OpenAIResponsesSupport.Sse(events));
+        var sources = run.Parts.OfType<SourceStreamPart>().ToList();
 
-        var sources = parts.OfType<SourceStreamPart>().ToList();
         Assert.Equal(21, sources.Count);
         Assert.DoesNotContain(
             "https://www.wired.com/story/the-big-interview-2025-recap?utm_source=openai",
             sources.Select(source => source.Url)
         );
-        Assert.Equal(
-            6,
-            parts.OfType<ToolResultStreamPart>().Count(result => result.ToolName == "web_search")
+        OpenAIResponsesSupport.AssertStreamSnapshot(
+            run.Parts,
+            "openai-responses-do-stream.web-search-fixture",
+            OpenAIResponsesStreamSupport.SequentialIds(),
+            includeCitations: true
         );
-        var calls = parts
-            .OfType<ToolCallStreamPart>()
-            .Where(call => call.ToolName == "web_search")
-            .ToList();
-        Assert.Equal(6, calls.Count);
-        Assert.All(calls, call => Assert.True(call.ProviderExecuted));
-        Assert.All(calls, call => Assert.Equal("{}", call.ArgumentsJson));
-        Assert.Equal(
-            6,
-            parts
-                .OfType<ToolInputStartStreamPart>()
-                .Count(start => start.ToolName == "web_search" && start.ProviderExecuted == true)
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "should handle streaming web search with action query field",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_handle_streaming_web_search_with_action_query_field()
+    {
+        var run = await OpenAIResponsesStreamSupport.Run(
+            OpenAIResponsesStreamSupport.InlineSse("web-search-action-query"),
+            "gpt-5-nano",
+            OpenAIResponsesStreamSupport.Options(
+                new[]
+                {
+                    OpenAIResponsesStreamSupport.ProviderTool("openai.web_search", "webSearch"),
+                }
+            )
         );
-        Assert.Equal(6, parts.OfType<ToolInputEndStreamPart>().Count());
-        Assert.Contains(parts.OfType<TextEndStreamPart>(), end => end.Citations is { Count: > 0 });
-        Assert.Empty(parts.OfType<ErrorStreamPart>());
+
+        OpenAIResponsesSupport.AssertStreamSnapshot(
+            run.Parts,
+            "openai-responses-do-stream.web-search-action-query",
+            OpenAIResponsesStreamSupport.SequentialIds()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "should handle streaming web search without action",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_handle_streaming_web_search_without_action()
+    {
+        var run = await OpenAIResponsesStreamSupport.Run(
+            OpenAIResponsesStreamSupport.InlineSse("web-search-no-action"),
+            "gpt-5-nano",
+            OpenAIResponsesStreamSupport.Options(
+                new[]
+                {
+                    OpenAIResponsesStreamSupport.ProviderTool("openai.web_search", "webSearch"),
+                }
+            )
+        );
+
+        var toolResultPart = run.Parts.OfType<ToolResultStreamPart>().First();
+
+        Assert.Equal("tool-result", toolResultPart.Type);
+        Assert.Equal("webSearch", toolResultPart.ToolName);
+        Assert.Equal(System.Text.Json.JsonValueKind.Object, toolResultPart.Result.ValueKind);
+        Assert.Empty(toolResultPart.Result.EnumerateObject());
     }
 }

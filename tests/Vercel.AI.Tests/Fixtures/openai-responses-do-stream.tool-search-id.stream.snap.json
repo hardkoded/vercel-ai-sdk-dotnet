@@ -1,0 +1,60 @@
+[
+  {
+    "id": "call_final",
+    "toolName": "toolSearch",
+    "type": "tool-input-start"
+  },
+  {
+    "id": "call_final",
+    "type": "tool-input-end"
+  },
+  {
+    "input": {
+      "arguments": {
+        "goal": "Find the weather tool"
+      },
+      "call_id": "call_final"
+    },
+    "providerMetadata": {
+      "openai": {
+        "itemId": "tsc_client_1"
+      }
+    },
+    "toolCallId": "call_final",
+    "toolName": "toolSearch",
+    "type": "tool-call"
+  },
+  {
+    "providerMetadata": {
+      "openai": {
+        "itemId": "tso_client_1"
+      }
+    },
+    "result": {
+      "tools": [
+        {
+          "defer_loading": true,
+          "description": "Get the current weather at a specific location",
+          "name": "get_weather",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "location": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "location"
+            ],
+            "type": "object"
+          },
+          "strict": true,
+          "type": "function"
+        }
+      ]
+    },
+    "toolCallId": "call_final",
+    "toolName": "toolSearch",
+    "type": "tool-result"
+  }
+]

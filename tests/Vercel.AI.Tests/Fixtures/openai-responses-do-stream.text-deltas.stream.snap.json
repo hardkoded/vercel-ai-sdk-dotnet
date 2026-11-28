@@ -1,0 +1,74 @@
+[
+  {
+    "type": "stream-start",
+    "warnings": []
+  },
+  {
+    "id": "resp_67c9a81b6a048190a9ee441c5755a4e8",
+    "modelId": "gpt-4o-2024-07-18",
+    "timestamp": "2025-03-06T13:50:19.000Z",
+    "type": "response-metadata"
+  },
+  {
+    "id": "msg_67c9a81dea8c8190b79651a2b3adf91e",
+    "providerMetadata": {
+      "openai": {
+        "itemId": "msg_67c9a81dea8c8190b79651a2b3adf91e"
+      }
+    },
+    "type": "text-start"
+  },
+  {
+    "delta": "Hello,",
+    "id": "msg_67c9a81dea8c8190b79651a2b3adf91e",
+    "type": "text-delta"
+  },
+  {
+    "delta": " World!",
+    "id": "msg_67c9a81dea8c8190b79651a2b3adf91e",
+    "type": "text-delta"
+  },
+  {
+    "id": "msg_67c9a81dea8c8190b79651a2b3adf91e",
+    "providerMetadata": {
+      "openai": {
+        "itemId": "msg_67c9a81dea8c8190b79651a2b3adf91e"
+      }
+    },
+    "type": "text-end"
+  },
+  {
+    "finishReason": {
+      "unified": "stop"
+    },
+    "providerMetadata": {
+      "openai": {
+        "responseId": "resp_67c9a81b6a048190a9ee441c5755a4e8"
+      }
+    },
+    "type": "finish",
+    "usage": {
+      "inputTokens": {
+        "cacheRead": 234,
+        "noCache": 309,
+        "total": 543
+      },
+      "outputTokens": {
+        "reasoning": 123,
+        "text": 355,
+        "total": 478
+      },
+      "raw": {
+        "input_tokens": 543,
+        "input_tokens_details": {
+          "cached_tokens": 234
+        },
+        "output_tokens": 478,
+        "output_tokens_details": {
+          "reasoning_tokens": 123
+        },
+        "total_tokens": 512
+      }
+    }
+  }
+]

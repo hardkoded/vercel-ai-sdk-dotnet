@@ -117,10 +117,16 @@ internal static class OpenAIStreamError
     private static ApiException CreateError(JsonElement frame)
     {
         var streamError = CreateProviderStreamError(frame);
-        var error = ProviderHttp.MapStatus(streamError?.StatusCode ?? 500, frame.GetRawText());
-        return OpenAICompatibleChat.WithMessage(
-            error,
-            streamError?.Message ?? "OpenAI stream failed before any output was generated"
+        var body = frame.GetRawText();
+        return OpenAICompatibleChat.WithErrorData(
+            ProviderHttp.MapStatusWithHeaders(
+                streamError?.StatusCode ?? 500,
+                streamError?.Message ?? "OpenAI stream failed before any output was generated",
+                body,
+                null,
+                isRetryable: streamError?.IsRetryable
+            ),
+            body
         );
     }
 

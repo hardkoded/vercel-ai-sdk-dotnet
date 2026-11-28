@@ -1,0 +1,64 @@
+[
+  {
+    "input": {
+      "arguments": {
+        "paths": [
+          "get_weather"
+        ]
+      },
+      "call_id": null
+    },
+    "providerExecuted": true,
+    "providerMetadata": {
+      "openai": {
+        "itemId": "tsc_08a14073c7135dc10069aa686296c88190bff77ad137e79d59"
+      }
+    },
+    "toolCallId": "tsc_08a14073c7135dc10069aa686296c88190bff77ad137e79d59",
+    "toolName": "toolSearch",
+    "type": "tool-call"
+  },
+  {
+    "providerMetadata": {
+      "openai": {
+        "itemId": "tso_08a14073c7135dc10069aa6862b1248190ba40cbba918ecfa2"
+      }
+    },
+    "result": {
+      "tools": [
+        {
+          "defer_loading": true,
+          "description": "Get the current weather at a specific location",
+          "name": "get_weather",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "location": {
+                "description": "The city and state, e.g. San Francisco, CA",
+                "type": "string"
+              },
+              "unit": {
+                "description": "Temperature unit",
+                "enum": [
+                  "celsius",
+                  "fahrenheit"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "location",
+              "unit"
+            ],
+            "type": "object"
+          },
+          "strict": true,
+          "type": "function"
+        }
+      ]
+    },
+    "toolCallId": "tsc_08a14073c7135dc10069aa686296c88190bff77ad137e79d59",
+    "toolName": "toolSearch",
+    "type": "tool-result"
+  }
+]
