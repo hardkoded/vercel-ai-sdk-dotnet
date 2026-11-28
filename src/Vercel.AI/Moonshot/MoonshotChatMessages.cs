@@ -266,9 +266,10 @@ internal static class MoonshotChatMessages
                         ["function"] = new JsonObject
                         {
                             ["name"] = call.ToolName,
-                            ["arguments"] = OpenAICompatibleChat.SerializeToolCallArguments(
-                                call.ArgumentsJson ?? string.Empty
-                            ),
+                            ["arguments"] =
+                                ConvertToOpenAICompatibleChatMessages.SerializeToolCallArguments(
+                                    call.ArgumentsJson ?? string.Empty
+                                ),
                         },
                     }
                 );
