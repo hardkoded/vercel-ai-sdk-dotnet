@@ -144,6 +144,19 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
             warnings.Add(new OpenAICallWarning("unsupported", "topK", null));
         }
 
+        // reasoningSummary is a Responses API option the chat options ignore, so check the raw
+        // provider options to avoid silently dropping it.
+        if (HasReasoningSummary(options.ProviderOptions, providerOptionsNames))
+        {
+            warnings.Add(
+                new OpenAICallWarning(
+                    "unsupported",
+                    "reasoningSummary",
+                    "reasoningSummary is only supported by the Responses API, not the Chat Completions API"
+                )
+            );
+        }
+
         var systemMode = OpenAIJson.String(openai, "systemMessageMode")
             ?? (reasoning ? "developer" : capabilities.SystemMessageMode);
         var converted = OpenAIChatMessages.Convert(options.Prompt, systemMode);
@@ -653,6 +666,32 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
             OpenAIJson.UnixSeconds(created),
             headers
         );
+    }
+
+    private static bool HasReasoningSummary(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
+        IReadOnlyList<string> providerOptionsNames
+    )
+    {
+        if (providerOptions is null)
+        {
+            return false;
+        }
+
+        foreach (var name in providerOptionsNames)
+        {
+            if (
+                providerOptions.TryGetValue(name, out var value)
+                && value.ValueKind == JsonValueKind.Object
+                && value.TryGetProperty("reasoningSummary", out var summary)
+                && summary.ValueKind != JsonValueKind.Null
+            )
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static List<CallWarning> ToCallWarnings(IReadOnlyList<OpenAICallWarning> warnings)

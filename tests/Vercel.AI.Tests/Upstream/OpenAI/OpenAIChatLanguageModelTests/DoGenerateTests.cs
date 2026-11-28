@@ -112,4 +112,31 @@ public sealed class DoGenerateTests
         Assert.Equal(FinishReason.ToolCalls, result.FinishReason);
         Assert.Equal("tool_calls", result.RawFinishReason);
     }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should warn that reasoningSummary is not supported by the chat API",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_warn_that_reasoningSummary_is_not_supported_by_the_chat_API()
+    {
+        var capture = new OpenAICapture { ResponseJson = OpenAIUpstream.ChatOk };
+        var options = OpenAIUpstream.Hello();
+        options.ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+            "{\"reasoningSummary\":\"detailed\"}"
+        );
+
+        var result = await OpenAIUpstream
+            .Provider(capture)
+            .ChatModel("o3")
+            .DoGenerateAsync(options, CancellationToken.None);
+
+        var warning = Assert.Single(result.Warnings);
+        Assert.Equal("unsupported", warning.Type);
+        Assert.Equal("reasoningSummary", warning.Feature);
+        Assert.Equal(
+            "reasoningSummary is only supported by the Responses API, not the Chat Completions API",
+            warning.Message
+        );
+    }
 }
