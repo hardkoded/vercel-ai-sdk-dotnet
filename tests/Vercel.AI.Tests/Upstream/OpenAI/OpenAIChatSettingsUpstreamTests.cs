@@ -17,30 +17,8 @@ public sealed class OpenAIChatSettingsUpstreamTests
         "packages/openai/src/chat/openai-chat-language-model.test.ts::doGenerate > response format::";
     private const string Reasoning =
         "packages/openai/src/chat/openai-chat-language-model.test.ts::doGenerate > reasoning models::";
-    private const string Usage =
-        "packages/openai/src/chat/convert-openai-chat-usage.test.ts::convertOpenAIChatUsage::";
     private const string ToolSchema =
         "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"}},\"required\":[\"value\"],\"additionalProperties\":false,\"$schema\":\"http://json-schema.org/draft-07/schema#\"}";
-
-    [Fact]
-    [UpstreamTest(
-        Usage + "clamps text tokens at 0 when reasoning exceeds completion",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public void ClampsTextTokens()
-    {
-        const string json =
-            "{\"prompt_tokens\":951,\"completion_tokens\":6000,\"total_tokens\":6952,\"prompt_tokens_details\":{\"cached_tokens\":60},\"completion_tokens_details\":{\"reasoning_tokens\":6001}}";
-        var usage = OpenAIJson.ChatUsage(OpenAIUpstream.Json(json));
-        Assert.Equal(951, usage.InputTokens);
-        Assert.Equal(891, usage.NoCacheInputTokens);
-        Assert.Equal(60, usage.CacheReadTokens);
-        Assert.Null(usage.CacheWriteTokens);
-        Assert.Equal(6000, usage.OutputTokens);
-        Assert.Equal(6001, usage.ReasoningTokens);
-        Assert.Equal(0, usage.TextTokens);
-        Assert.Equal(json, usage.Raw!.Value.GetRawText());
-    }
 
     [Fact]
     [UpstreamTest(

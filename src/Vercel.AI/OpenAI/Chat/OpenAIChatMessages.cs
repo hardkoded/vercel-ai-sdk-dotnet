@@ -147,6 +147,7 @@ public static class OpenAIChatMessages
                         new OpenAIChatPromptMessage("assistant")
                         {
                             Text = assistant.Text,
+                            Parts = AssistantParts(assistant),
                             ToolCalls = assistant.ToolCalls,
                             ProviderOptions = Options(assistant.ProviderOptions),
                         }
@@ -166,7 +167,7 @@ public static class OpenAIChatMessages
                                         ? result.ExecutionDeniedReason
                                         : result.OutputJson,
                                 ToolOutputType = result.OutputType,
-                                ProviderOptions = result.ProviderMetadata,
+                                ProviderOptions = ToolOptions(result),
                                 MessageProviderOptions = first ? tool.MessageProviderOptions : null,
                             }
                         );
@@ -637,7 +638,13 @@ public static class OpenAIChatMessages
         {
             if (part is TextContentPart text)
             {
-                parts.Add(new OpenAIChatPromptPart("text") { Text = text.Text });
+                parts.Add(
+                    new OpenAIChatPromptPart("text")
+                    {
+                        Text = text.Text,
+                        ProviderOptions = Options(text.ProviderOptions),
+                    }
+                );
             }
             else if (part is FileContentPart file)
             {
@@ -648,11 +655,55 @@ public static class OpenAIChatMessages
                         Url = file.Url,
                         Data = file.Data,
                         FileName = file.FileName,
+                        ProviderReference = file.ProviderReference,
+                        ProviderOptions = Options(file.ProviderOptions),
                     }
                 );
             }
         }
 
         return parts;
+    }
+
+    /// <summary>Keeps the text parts of an assistant message when one of them carries provider options, so a prompt cache breakpoint survives.</summary>
+    private static IReadOnlyList<OpenAIChatPromptPart>? AssistantParts(
+        AssistantModelMessage assistant
+    )
+    {
+        var parts = new List<OpenAIChatPromptPart>();
+        var carriesOptions = false;
+        foreach (var part in assistant.Parts)
+        {
+            if (part is AssistantTextPart text)
+            {
+                carriesOptions |= text.ProviderOptions != null;
+                parts.Add(
+                    new OpenAIChatPromptPart("text")
+                    {
+                        Text = text.Text,
+                        ProviderOptions = Options(text.ProviderOptions),
+                    }
+                );
+            }
+        }
+
+        return carriesOptions ? parts : null;
+    }
+
+    /// <summary>Upstream reads the breakpoint from the output provider options first, then from the tool result's own.</summary>
+    private static JsonElement? ToolOptions(ToolModelMessage result)
+    {
+        if (OpenAIJson.PromptCacheBreakpoint(result.OutputProviderOptions) != null)
+        {
+            return result.OutputProviderOptions;
+        }
+
+        var own = Options(result.ProviderOptions);
+        if (OpenAIJson.PromptCacheBreakpoint(own) != null)
+        {
+            return own;
+        }
+
+        return result.ProviderMetadata;
     }
 }
