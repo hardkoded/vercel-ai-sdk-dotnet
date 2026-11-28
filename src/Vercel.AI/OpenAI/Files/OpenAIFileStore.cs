@@ -221,28 +221,24 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         switch (call.Data.Type)
         {
             case "data":
-                content.Add(
-                    FileContent(
-                        new ByteArrayContent(
-                            call.Data.Data as byte[]
-                                ?? ByteEncoding.FromBase64(call.Data.Data as string ?? string.Empty)
-                        ),
-                        call.MediaType
+                AddFile(
+                    content,
+                    new ByteArrayContent(
+                        call.Data.Data as byte[]
+                            ?? ByteEncoding.FromBase64(call.Data.Data as string ?? string.Empty)
                     ),
-                    "file",
+                    call.MediaType,
                     fileName
                 );
                 AddFields(content, purpose, expiresAfter);
                 break;
             case "text":
-                content.Add(
-                    FileContent(
-                        new ByteArrayContent(
-                            Encoding.UTF8.GetBytes(call.Data.Data as string ?? string.Empty)
-                        ),
-                        call.MediaType
+                AddFile(
+                    content,
+                    new ByteArrayContent(
+                        Encoding.UTF8.GetBytes(call.Data.Data as string ?? string.Empty)
                     ),
-                    "file",
+                    call.MediaType,
                     fileName
                 );
                 AddFields(content, purpose, expiresAfter);
@@ -250,11 +246,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
             case "stream" when call.Data.Data is Stream stream:
                 // fields precede the file part, as upstream does
                 AddFields(content, purpose, expiresAfter);
-                content.Add(
-                    FileContent(new StreamContent(stream), call.MediaType),
-                    "file",
-                    fileName
-                );
+                AddFile(content, new StreamContent(stream), call.MediaType, fileName);
                 break;
             default:
                 var unsupported = new UnsupportedFunctionalityException(
@@ -348,7 +340,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
     )
     {
         using var content = new MultipartFormDataContent();
-        content.Add(FileContent(new ByteArrayContent(data), mediaType), "file", fileName);
+        AddFile(content, new ByteArrayContent(data), mediaType, fileName);
         AddFields(content, purpose, expiresAfterSeconds);
         return await SendUploadAsync(content, cancellationToken).ConfigureAwait(false);
     }
@@ -401,6 +393,26 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         {
             // the content is not attached to the multipart yet, so nothing else disposes it
             file.Dispose();
+            throw;
+        }
+    }
+
+    // Disposes the file content when it cannot be configured or attached, so the caller's stream is released.
+    private static void AddFile(
+        MultipartFormDataContent content,
+        HttpContent file,
+        string mediaType,
+        string fileName
+    )
+    {
+        var configured = FileContent(file, mediaType);
+        try
+        {
+            content.Add(configured, "file", fileName);
+        }
+        catch
+        {
+            configured.Dispose();
             throw;
         }
     }
