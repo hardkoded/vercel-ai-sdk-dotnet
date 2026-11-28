@@ -38,7 +38,7 @@ public sealed class DownloadFileTests
     [UpstreamTest(
         "packages/openai/src/files/openai-files.test.ts::OpenAI Files - downloadFile::should download file content as a stream",
         Coverage = UpstreamCoverage.Partial,
-        Note = "The GET request and the content match. DownloadAsync returns the bytes, not a stream."
+        Note = "The GET request and the content match. DownloadAsync returns the bytes, not a stream (#1969)."
     )]
     public async Task DownloadsFileContent()
     {
