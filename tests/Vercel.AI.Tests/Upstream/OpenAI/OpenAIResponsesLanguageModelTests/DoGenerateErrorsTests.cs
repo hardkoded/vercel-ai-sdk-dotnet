@@ -11,7 +11,7 @@ public sealed class DoGenerateErrorsTests
 {
     [Fact]
     [UpstreamTest(
-        OpenAIResponsesGenerateSupport.DoGenerate + " > errors::should throw an error",
+        "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doGenerate > errors::should throw an error",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_throw_an_error()
