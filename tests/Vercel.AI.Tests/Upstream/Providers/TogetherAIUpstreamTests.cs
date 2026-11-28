@@ -568,8 +568,7 @@ public sealed class TogetherAIUpstreamTests
     [Fact]
     [UpstreamTest(
         "packages/togetherai/src/togetherai-image-model.test.ts::doGenerate::should omit diffusion options for non-diffusion models",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Upstream also warns about aspectRatio whenever size is set; .NET warns only when AspectRatio is set."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Non_diffusion_models_drop_diffusion_options_and_seed()
     {
@@ -592,12 +591,78 @@ public sealed class TogetherAIUpstreamTests
             "{\"model\":\"google/gemini-3-pro-image\",\"prompt\":\"A cute baby sea otter\",\"response_format\":\"base64\",\"width\":1264,\"height\":848,\"additional_param\":\"value\"}",
             capture.Requests[0].Body
         );
-        var warning = Assert.Single(result.CallWarnings);
+        Assert.Equal(2, result.CallWarnings.Count);
+        Assert.Equal("unsupported", result.CallWarnings[0].Type);
+        Assert.Equal("aspectRatio", result.CallWarnings[0].Feature);
+        Assert.Equal(
+            "This model does not support the `aspectRatio` option. Use `size` instead.",
+            result.CallWarnings[0].Message
+        );
+        var warning = result.CallWarnings[1];
         Assert.Equal("unsupported", warning.Type);
         Assert.Equal("seed", warning.Feature);
         Assert.Equal(
             "The google/gemini-3-pro-image model does not support the `seed` option.",
             warning.Message
+        );
+    }
+
+    [Theory]
+    [InlineData("black-forest-labs/FLUX.1-kontext-pro", true, false)]
+    [InlineData("black-forest-labs/FLUX.1-kontext-max", true, false)]
+    [InlineData("black-forest-labs/FLUX.1-kontext-dev", true, false)]
+    [InlineData("black-forest-labs/FLUX.1-canny", true, false)]
+    [InlineData("black-forest-labs/FLUX.1-depth", true, false)]
+    [InlineData("black-forest-labs/FLUX.1-redux", true, false)]
+    [InlineData("black-forest-labs/FLUX.2-pro", true, false)]
+    [InlineData("black-forest-labs/FLUX.2-flex", true, false)]
+    [InlineData("black-forest-labs/FLUX.1-schnell", false, false)]
+    [InlineData("black-forest-labs/FLUX.2-dev", false, false)]
+    [InlineData("google/gemini-3-pro-image", false, false)]
+    [InlineData("black-forest-labs/custom-model", null, null)]
+    [InlineData("stabilityai/custom-model", null, null)]
+    [InlineData("black-forest-labs/FLUX.1-kontext-custom", null, null)]
+    [InlineData("custom/FLUX.1-kontext-pro", null, null)]
+    [InlineData("black-forest-labs/FLUX.2-custom", null, null)]
+    [InlineData("google/gemini-custom", null, null)]
+    [InlineData("stabilityai/stable-diffusion-xl-base-1.0", false, false)]
+    [InlineData("custom/image-model", null, null)]
+    [UpstreamTest(
+        "packages/togetherai/src/togetherai-image-model.test.ts::capabilities::advertises file=$supportsFileInputs and mask=$supportsMaskInputs for $modelId",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Capabilities_advertise_file_and_mask_support(
+        string modelId,
+        bool? supportsFileInputs,
+        bool? supportsMaskInputs
+    )
+    {
+        var model = Image(new UpstreamCapture(), modelId);
+        Assert.Equal(supportsFileInputs, model.SupportsFileInputs);
+        Assert.Equal(supportsMaskInputs, model.SupportsMaskInputs);
+    }
+
+    [Theory]
+    [InlineData("black-forest-labs/FLUX.2-pro")]
+    [InlineData("black-forest-labs/FLUX.2-flex")]
+    [UpstreamTest(
+        "packages/togetherai/src/togetherai-image-model.test.ts::Image Editing::should send standardized file inputs as image_url for %s",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Standardized_file_inputs_are_sent_as_image_url(string modelId)
+    {
+        var capture = new UpstreamCapture { ResponseBody = ImageResponse };
+        var files = new[] { ImageModelFile.FromUrl("https://example.com/input.jpg") };
+        await Image(capture, modelId)
+            .DoGenerateAsync(
+                new ImageCallOptions("Make the shirt yellow") { Files = files },
+                CancellationToken.None
+            );
+        Assert.Equal(
+            "{\"model\":\""
+                + modelId
+                + "\",\"prompt\":\"Make the shirt yellow\",\"response_format\":\"base64\",\"image_url\":\"https://example.com/input.jpg\"}",
+            capture.Requests[0].Body
         );
     }
 
