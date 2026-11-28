@@ -22,11 +22,13 @@ public sealed class DeleteFileTests
     public async Task DeletesFile()
     {
         var capture = new OpenAICapture { ResponseJson = "{\"id\":\"file-abc\",\"deleted\":true}" };
-        await new OpenAIFileStore(OpenAIUpstream.Provider(capture)).DeleteAsync(
+        var result = await new OpenAIFileStore(OpenAIUpstream.Provider(capture)).DeleteAsync(
             new OpenAIFileReference("file-abc"),
             CancellationToken.None
         );
         Assert.Equal("DELETE", capture.Method);
         Assert.EndsWith("/files/file-abc", capture.Uri, StringComparison.Ordinal);
+        Assert.True(result.Deleted);
+        Assert.Equal("file-abc", result.ProviderReference["openai"]);
     }
 }

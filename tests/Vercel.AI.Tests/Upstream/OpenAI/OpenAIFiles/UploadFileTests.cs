@@ -21,7 +21,7 @@ public sealed class UploadFileTests
     )]
     public async Task DefaultsFilePurpose()
     {
-        var capture = await Upload(null, null);
+        var capture = await UploadBytes(null, null);
         Assert.Equal(
             "assistants",
             Encoding.UTF8.GetString(
@@ -39,7 +39,7 @@ public sealed class UploadFileTests
     )]
     public async Task PassesFileExpiry()
     {
-        var capture = await Upload("assistants", 3600);
+        var capture = await UploadBytes("assistants", 3600);
         Assert.Contains("name=\"expires_after[anchor]\"", capture.Body, StringComparison.Ordinal);
         Assert.Contains("created_at", capture.Body, StringComparison.Ordinal);
         Assert.Contains("name=\"expires_after[seconds]\"", capture.Body, StringComparison.Ordinal);
@@ -67,18 +67,17 @@ public sealed class UploadFileTests
     {
         var capture = new OpenAICapture
         {
-            ResponseBytes = System.Text.Encoding.UTF8.GetBytes(
-                "{\"id\":\"file-abc\",\"filename\":\"notes.txt\",\"purpose\":\"assistants\"}"
-            ),
-            ResponseMediaType = "application/json",
+            ResponseJson = UploadResponse.Replace("file-abc123", "file-xyz789"),
         };
-        var file = await new OpenAIFileStore(OpenAIUpstream.Provider(capture)).UploadFileAsync(
-            "notes.txt",
-            new byte[] { 1 },
-            "text/plain",
-            CancellationToken.None
+        var result = await CallUpload(
+            capture,
+            new byte[] { 1, 2, 3 },
+            "application/octet-stream",
+            "assistants",
+            null
         );
-        Assert.Equal("file-abc", file.Id);
+        Assert.Equal("file-xyz789", result.ProviderReference.Id);
+        Assert.Equal("openai", result.ProviderReference.Provider);
     }
 
     [Fact]
@@ -103,20 +102,21 @@ public sealed class UploadFileTests
     public async Task ReturnsUploadMetadata()
     {
         var capture = new OpenAICapture { ResponseJson = UploadResponse };
-        var metadata = await new OpenAIFileStore(OpenAIUpstream.Provider(capture)).UploadAsync(
-            "data.bin",
+        var result = await CallUpload(
+            capture,
             new byte[] { 1, 2, 3 },
             "application/octet-stream",
             "assistants",
-            null,
-            CancellationToken.None
+            null
         );
-        Assert.Equal("file-abc123", metadata.Id);
-        Assert.Equal("test.csv", metadata.Filename);
-        Assert.Equal("assistants", metadata.Purpose);
-        Assert.Equal(1024, metadata.Bytes);
-        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1700000000), metadata.CreatedAt);
-        Assert.Equal("processed", metadata.Status);
+        Assert.True(
+            System.Text.Json.Nodes.JsonNode.DeepEquals(
+                System.Text.Json.Nodes.JsonNode.Parse(
+                    "{\"openai\":{\"filename\":\"test.csv\",\"purpose\":\"assistants\",\"bytes\":1024,\"createdAt\":1700000000,\"status\":\"processed\"}}"
+                ),
+                System.Text.Json.Nodes.JsonNode.Parse(result.ProviderMetadata!.Value.GetRawText())
+            )
+        );
     }
 
     [Fact]
@@ -140,19 +140,18 @@ public sealed class UploadFileTests
     public async Task PassesFileAuthHeaders()
     {
         var capture = new OpenAICapture { ResponseJson = UploadResponse };
-        var provider = OpenAIUpstream.Provider(capture, options =>
-        {
-            options.Organization = "test-org";
-            options.Project = "test-project";
-            options.Headers["Custom-Header"] = "custom-value";
-        });
-        await new OpenAIFileStore(provider).UploadAsync(
-            "data.bin",
+        await CallUpload(
+            capture,
             new byte[] { 1, 2, 3 },
             "application/octet-stream",
             "assistants",
             null,
-            CancellationToken.None
+            options =>
+            {
+                options.Organization = "test-org";
+                options.Project = "test-project";
+                options.Headers["Custom-Header"] = "custom-value";
+            }
         );
         Assert.Equal("Bearer test-api-key", OpenAIUpstream.Header(capture, "Authorization"));
         Assert.Equal("test-org", OpenAIUpstream.Header(capture, "OpenAI-Organization"));

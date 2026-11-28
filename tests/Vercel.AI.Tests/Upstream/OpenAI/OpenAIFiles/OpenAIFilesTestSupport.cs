@@ -22,17 +22,50 @@ internal static class OpenAIFilesTestSupport
     internal static async Task<OpenAICapture> UploadBytes(string? purpose, int? seconds)
     {
         var capture = new OpenAICapture { ResponseJson = UploadResponse };
-        await new OpenAIFileStore(OpenAIUpstream.Provider(capture))
-            .UploadAsync(
-                "data.bin",
+        await CallUpload(
+                capture,
                 new byte[] { 1, 2, 3 },
                 "application/octet-stream",
                 purpose,
-                seconds,
-                CancellationToken.None
+                seconds
             )
             .ConfigureAwait(false);
         return capture;
+    }
+
+    internal static Task<Vercel.AI.Operations.UploadFileModelResult> CallUpload(
+        OpenAICapture capture,
+        object data,
+        string mediaType,
+        string? purpose,
+        int? expiresAfter,
+        Action<OpenAIOptions>? configure = null
+    )
+    {
+        var fields = new List<string>();
+        if (purpose != null)
+        {
+            fields.Add("\"purpose\":\"" + purpose + "\"");
+        }
+
+        if (expiresAfter is { } seconds)
+        {
+            fields.Add("\"expiresAfter\":" + seconds);
+        }
+
+        return new OpenAIFileStore(OpenAIUpstream.Provider(capture, configure)).UploadFileAsync(
+            new Vercel.AI.Operations.UploadFileCall(
+                new Vercel.AI.Operations.UploadData("data", data),
+                mediaType,
+                null,
+                CancellationToken.None,
+                null,
+                System
+                    .Text.Json.JsonDocument.Parse("{\"openai\":{" + string.Join(",", fields) + "}}")
+                    .RootElement.Clone()
+            ),
+            CancellationToken.None
+        );
     }
 
     internal static async Task<OpenAICapture> UploadStream(string? fileName)
@@ -66,25 +99,5 @@ internal static class OpenAIFilesTestSupport
             null,
             System.Text.Json.JsonDocument.Parse(options).RootElement.Clone()
         );
-    }
-
-    internal static async Task<OpenAICapture> Upload(string? purpose, int? seconds)
-    {
-        var capture = new OpenAICapture
-        {
-            ResponseBytes = System.Text.Encoding.UTF8.GetBytes("{\"id\":\"file-abc\"}"),
-            ResponseMediaType = "application/json",
-        };
-        await new OpenAIFileStore(OpenAIUpstream.Provider(capture))
-            .UploadAsync(
-                "notes.txt",
-                new byte[] { 1, 2, 3, 4 },
-                "text/plain",
-                purpose,
-                seconds,
-                CancellationToken.None
-            )
-            .ConfigureAwait(false);
-        return capture;
     }
 }

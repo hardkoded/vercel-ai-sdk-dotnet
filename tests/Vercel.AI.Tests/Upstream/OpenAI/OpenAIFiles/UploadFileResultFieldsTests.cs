@@ -26,16 +26,15 @@ public sealed class UploadFileResultFieldsTests
             ResponseJson =
                 "{\"id\":\"file-exp1\",\"object\":\"file\",\"bytes\":2048,\"created_at\":1700000000,\"filename\":\"batch.jsonl\",\"purpose\":\"batch\",\"status\":\"processed\",\"expires_at\":1700172800}",
         };
-        var metadata = await new OpenAIFileStore(OpenAIUpstream.Provider(capture)).UploadAsync(
-            "batch.jsonl",
+        var result = await CallUpload(
+            capture,
             new byte[] { 1, 2, 3 },
             "application/jsonl",
             "batch",
-            172800,
-            CancellationToken.None
+            172800
         );
-        Assert.Equal(2048, metadata.Bytes);
-        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1700000000), metadata.CreatedAt);
-        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1700172800), metadata.ExpiresAt);
+        Assert.Equal(2048, result.ByteSize);
+        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1700000000).UtcDateTime, result.CreatedAt);
+        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1700172800).UtcDateTime, result.ExpiresAt);
     }
 }

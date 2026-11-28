@@ -107,6 +107,15 @@ public sealed class GetFileMetadataTests
         );
         Assert.Equal("GET", capture.Method);
         Assert.EndsWith("/files/file-abc123", capture.Uri, StringComparison.Ordinal);
+        Assert.Equal("file-abc123", metadata.ProviderReference["openai"]);
+        Assert.True(
+            System.Text.Json.Nodes.JsonNode.DeepEquals(
+                System.Text.Json.Nodes.JsonNode.Parse(
+                    "{\"openai\":{\"filename\":\"test.jsonl\",\"purpose\":\"batch\",\"bytes\":1024,\"createdAt\":1700000000,\"status\":\"processed\",\"expiresAt\":1700172800}}"
+                ),
+                System.Text.Json.Nodes.JsonNode.Parse(metadata.ProviderMetadata.GetRawText())
+            )
+        );
         Assert.Equal("file-abc123", metadata.Id);
         Assert.Equal("test.jsonl", metadata.Filename);
         Assert.Equal(1024, metadata.Bytes);

@@ -66,6 +66,73 @@ public sealed class OpenAIFileMetadata
 
     /// <summary>Expiry time. Null when the upload has none.</summary>
     public DateTimeOffset? ExpiresAt { get; }
+
+    /// <summary>Provider reference, <c>{ openai: id }</c>.</summary>
+    public IReadOnlyDictionary<string, string> ProviderReference =>
+        new Dictionary<string, string> { ["openai"] = Id };
+
+    /// <summary>
+    /// Upstream's <c>toFileMetadata</c> under the <c>openai</c> key. Absent fields are omitted.
+    /// </summary>
+    public JsonElement ProviderMetadata
+    {
+        get
+        {
+            var inner = new System.Text.Json.Nodes.JsonObject();
+            if (Filename != null)
+            {
+                inner["filename"] = Filename;
+            }
+
+            if (Purpose != null)
+            {
+                inner["purpose"] = Purpose;
+            }
+
+            if (Bytes != null)
+            {
+                inner["bytes"] = Bytes;
+            }
+
+            if (CreatedAt != null)
+            {
+                inner["createdAt"] = CreatedAt.Value.ToUnixTimeSeconds();
+            }
+
+            if (Status != null)
+            {
+                inner["status"] = Status;
+            }
+
+            if (ExpiresAt != null)
+            {
+                inner["expiresAt"] = ExpiresAt.Value.ToUnixTimeSeconds();
+            }
+
+            return JsonSerializer.SerializeToElement(
+                new System.Text.Json.Nodes.JsonObject { ["openai"] = inner }
+            );
+        }
+    }
+}
+
+/// <summary>Result of <see cref="OpenAIFileStore.DeleteAsync"/>.</summary>
+public sealed class OpenAIFileDeleteResult
+{
+    internal OpenAIFileDeleteResult(
+        IReadOnlyDictionary<string, string> providerReference,
+        bool deleted
+    )
+    {
+        ProviderReference = providerReference;
+        Deleted = deleted;
+    }
+
+    /// <summary>Provider reference, <c>{ openai: id }</c>.</summary>
+    public IReadOnlyDictionary<string, string> ProviderReference { get; }
+
+    /// <summary>True when the file was deleted.</summary>
+    public bool Deleted { get; }
 }
 
 /// <summary>OpenAI file store.</summary>
@@ -197,17 +264,6 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
 
         var metadata = await SendUploadAsync(content, headers, cancellationToken)
             .ConfigureAwait(false);
-        var providerMetadata = new System.Text.Json.Nodes.JsonObject
-        {
-            ["openai"] = new System.Text.Json.Nodes.JsonObject
-            {
-                ["filename"] = metadata.Filename,
-                ["purpose"] = metadata.Purpose,
-                ["bytes"] = metadata.Bytes,
-                ["createdAt"] = metadata.CreatedAt?.ToUnixTimeSeconds(),
-                ["status"] = metadata.Status,
-            },
-        };
         return new UploadFileModelResult(
             new ProviderFileReference(metadata.Id, "openai"),
             call.MediaType,
@@ -215,7 +271,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
             metadata.Bytes,
             metadata.CreatedAt?.UtcDateTime,
             metadata.ExpiresAt?.UtcDateTime,
-            JsonSerializer.SerializeToElement(providerMetadata)
+            metadata.ProviderMetadata
         );
     }
 
@@ -409,7 +465,10 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
     }
 
     /// <summary>Deletes a file.</summary>
-    public async Task DeleteAsync(OpenAIFileReference file, CancellationToken cancellationToken)
+    public async Task<OpenAIFileDeleteResult> DeleteAsync(
+        OpenAIFileReference file,
+        CancellationToken cancellationToken
+    )
     {
         var id = RequireId(file);
         using var document = await _provider
@@ -423,7 +482,19 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
                 cancellationToken
             )
             .ConfigureAwait(false);
-        _ = document;
+        var root = document.RootElement;
+        var deletedId =
+            root.TryGetProperty("id", out var idElement)
+            && idElement.ValueKind == JsonValueKind.String
+                ? idElement.GetString()!
+                : id;
+        var deleted =
+            root.TryGetProperty("deleted", out var deletedElement)
+            && deletedElement.ValueKind == JsonValueKind.True;
+        return new OpenAIFileDeleteResult(
+            new Dictionary<string, string> { ["openai"] = deletedId },
+            deleted
+        );
     }
 
     /// <summary>Returns the OpenAI file id or throws when it is missing.</summary>
