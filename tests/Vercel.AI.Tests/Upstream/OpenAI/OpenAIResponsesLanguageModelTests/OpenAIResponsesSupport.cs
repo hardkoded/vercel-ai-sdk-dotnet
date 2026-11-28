@@ -95,15 +95,34 @@ internal static class OpenAIResponsesSupport
         IReadOnlyList<LanguageModelStreamPart> parts,
         string fixture,
         Func<string, string>? sourceId = null,
-        bool includeCitations = false
+        bool includeCitations = false,
+        Action<JsonObject>? mapActual = null
+    ) =>
+        AssertStreamJson(
+            parts,
+            Fixture(fixture + ".stream.snap.json"),
+            sourceId,
+            includeCitations,
+            mapActual
+        );
+
+    /// <summary>Asserts a stream against expected parts written as JSON, the way an upstream <c>toEqual</c> lists them.</summary>
+    internal static void AssertStreamJson(
+        IReadOnlyList<LanguageModelStreamPart> parts,
+        string expectedJson,
+        Func<string, string>? sourceId = null,
+        bool includeCitations = false,
+        Action<JsonObject>? mapActual = null
     )
     {
         sourceId ??= static id => id;
-        var expected = JsonNode.Parse(Fixture(fixture + ".stream.snap.json"))!.AsArray();
+        var expected = JsonNode.Parse(expectedJson)!.AsArray();
         var actual = new JsonArray();
         foreach (var part in parts)
         {
-            actual.Add(SnapshotOf(part, sourceId, includeCitations));
+            var node = SnapshotOf(part, sourceId, includeCitations);
+            mapActual?.Invoke(node.AsObject());
+            actual.Add(node);
         }
 
         for (var index = 0; index < Math.Min(expected.Count, actual.Count); index++)
@@ -350,6 +369,11 @@ internal static class OpenAIResponsesSupport
                 node["toolCallId"] = toolResult.ToolCallId;
                 node["toolName"] = toolResult.ToolName;
                 node["result"] = JsonNode.Parse(toolResult.Result.GetRawText());
+                if (toolResult.IsError)
+                {
+                    node["isError"] = true;
+                }
+
                 if (toolResult.Preliminary == true)
                 {
                     node["preliminary"] = true;
@@ -364,6 +388,43 @@ internal static class OpenAIResponsesSupport
             case CustomStreamPart custom:
                 node["kind"] = custom.Kind;
                 SetMetadata(node, custom.ProviderMetadata);
+                break;
+            case ErrorStreamPart error:
+                if (error.Error is { } providerError)
+                {
+                    var errorNode = new JsonObject { ["message"] = providerError.Message };
+                    if (providerError.Type != null)
+                    {
+                        errorNode["type"] = providerError.Type;
+                    }
+
+                    if (providerError.Code != null)
+                    {
+                        errorNode["code"] = JsonSerializer.SerializeToNode(providerError.Code);
+                    }
+
+                    if (providerError.StatusCode != null)
+                    {
+                        errorNode["statusCode"] = providerError.StatusCode;
+                    }
+
+                    if (providerError.IsRetryable != null)
+                    {
+                        errorNode["isRetryable"] = providerError.IsRetryable;
+                    }
+
+                    if (providerError.Data != null)
+                    {
+                        errorNode["data"] = JsonSerializer.SerializeToNode(providerError.Data);
+                    }
+
+                    node["error"] = errorNode;
+                }
+                else
+                {
+                    node["error"] = error.Message;
+                }
+
                 break;
             case FinishStreamPart finish:
                 var finishReason = new JsonObject

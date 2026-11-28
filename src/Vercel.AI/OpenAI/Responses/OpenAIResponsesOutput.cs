@@ -565,6 +565,18 @@ internal static class OpenAIResponsesOutput
         return urls;
     }
 
+    /// <summary>
+    /// The result of a <c>web_search_call</c>. A search that did not complete is a tool error that carries its status.
+    /// Maps to <c>mapWebSearchResult</c>.
+    /// </summary>
+    public static (bool IsError, string Result) MapWebSearchResult(
+        string status,
+        OpenAIResponsesApi.WebSearchAction? action
+    ) =>
+        status == "completed"
+            ? (false, WebSearchResult(action))
+            : (true, new JsonObject { ["status"] = status }.ToJsonString());
+
     /// <summary>The result a <c>web_search_call</c> reports.</summary>
     public static string WebSearchResult(OpenAIResponsesApi.WebSearchAction? action)
     {

@@ -1079,81 +1079,164 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         [EnumeratorCancellation] CancellationToken cancellationToken
     )
     {
-        yield return new StreamStartStreamPart(ToCallWarnings(prepared.Warnings));
-        var state = new OpenAIResponsesStream(
-            GenerateId,
-            OpenAIParallelToolCall.FunctionToolNames(options.Tools),
-            CreateToolNameMapping(options.Tools),
-            prepared.Body["store"]?.GetValue<bool>() == true,
-            _providerOptionsName,
-            WebSearchToolName(options.Tools),
-            IsShellProviderExecuted(options.Tools),
-            ExtractApprovalRequestIdToToolCallIdMapping(options.Prompt)
-        );
-        await foreach (var data in events.WithCancellation(cancellationToken).ConfigureAwait(false))
+        var enumerator = events.GetAsyncEnumerator(cancellationToken);
+        try
         {
-            JsonDocument? chunkDocument = null;
-            try
+            var checkedStream = await OpenAIStreamError
+                .ThrowIfErrorBeforeOutputAsync(
+                    enumerator,
+                    ErrorFrame,
+                    IsResponseOutputChunk,
+                    IsResponseInProgressChunk
+                )
+                .ConfigureAwait(false);
+            yield return new StreamStartStreamPart(ToCallWarnings(prepared.Warnings));
+            var namedOptions =
+                options.ProviderOptions != null
+                && options.ProviderOptions.TryGetValue(
+                    _providerOptionsName,
+                    out var providerOptions
+                )
+                    ? providerOptions
+                    : (JsonElement?)null;
+            var state = new OpenAIResponsesStream(
+                GenerateId,
+                OpenAIParallelToolCall.FunctionToolNames(options.Tools),
+                CreateToolNameMapping(options.Tools),
+                prepared.Body["store"]?.GetValue<bool>() == true,
+                _providerOptionsName,
+                WebSearchToolName(options.Tools),
+                IsShellProviderExecuted(options.Tools),
+                ExtractApprovalRequestIdToToolCallIdMapping(options.Prompt),
+                OpenAIJson.Bool(namedOptions, "logprobs") == true
+                    || OpenAIJson.Int(namedOptions, "logprobs") is not null and not 0
+            );
+            await foreach (
+                var data in checkedStream.WithCancellation(cancellationToken).ConfigureAwait(false)
+            )
             {
+                JsonDocument? chunkDocument = null;
                 try
                 {
-                    chunkDocument = JsonDocument.Parse(data);
-                }
-                catch (JsonException)
-                {
-                    state.MarkParseError();
-                }
+                    try
+                    {
+                        chunkDocument = JsonDocument.Parse(data);
+                    }
+                    catch (JsonException)
+                    {
+                        state.MarkParseError();
+                    }
 
-                if (chunkDocument == null)
-                {
-                    yield return new ErrorStreamPart("JSON parsing failed: Text: " + data + ".");
-                    continue;
-                }
-
-                // Mirrors openaiResponsesChunkSchema: an invalid chunk (including a non-object value) fails the stream,
-                // an unknown chunk (unknown_chunk) is ignored.
-                var typedChunk = OpenAIResponsesSchema.ParseChunk(chunkDocument.RootElement);
-                if (typedChunk == null)
-                {
-                    state.MarkParseError();
-                    var node = JsonNode.Parse(data) as JsonObject;
-                    yield return node != null && IsOpenAIChatCompletionChunk(node)
-                        ? new ErrorStreamPart(
-                            CreateChatCompletionsMismatchError(
-                                node,
-                                url,
-                                requestBodyJson,
-                                responseHeaders
-                            )
-                        )
-                        : new ErrorStreamPart(
-                            new ProviderUtils.TypeValidationException(
-                                "Type validation failed: Value: " + data + ".",
-                                chunkDocument.RootElement.Clone()
-                            )
+                    if (chunkDocument == null)
+                    {
+                        yield return new ErrorStreamPart(
+                            "JSON parsing failed: Text: " + data + "."
                         );
-                    continue;
-                }
+                        continue;
+                    }
 
-                if (typedChunk is OpenAIResponsesApi.UnknownChunk)
-                {
-                    continue;
-                }
+                    // Mirrors openaiResponsesChunkSchema: an invalid chunk (including a non-object value) fails the stream,
+                    // an unknown chunk (unknown_chunk) is ignored.
+                    var typedChunk = OpenAIResponsesSchema.ParseChunk(chunkDocument.RootElement);
+                    if (typedChunk == null)
+                    {
+                        state.MarkParseError();
+                        var node = JsonNode.Parse(data) as JsonObject;
+                        yield return node != null && IsOpenAIChatCompletionChunk(node)
+                            ? new ErrorStreamPart(
+                                CreateChatCompletionsMismatchError(
+                                    node,
+                                    url,
+                                    requestBodyJson,
+                                    responseHeaders
+                                )
+                            )
+                            : new ErrorStreamPart(
+                                new ProviderUtils.TypeValidationException(
+                                    "Type validation failed: Value: " + data + ".",
+                                    chunkDocument.RootElement.Clone()
+                                )
+                            );
+                        continue;
+                    }
 
-                foreach (var part in state.Push(typedChunk))
+                    if (typedChunk is OpenAIResponsesApi.UnknownChunk)
+                    {
+                        continue;
+                    }
+
+                    foreach (var part in state.Push(typedChunk, chunkDocument.RootElement))
+                    {
+                        yield return part;
+                    }
+                }
+                finally
                 {
-                    yield return part;
+                    chunkDocument?.Dispose();
                 }
             }
-            finally
+
+            foreach (var part in state.Complete())
             {
-                chunkDocument?.Dispose();
+                yield return part;
             }
         }
-
-        foreach (var part in state.Complete())
+        finally
         {
-            yield return part;
+            await enumerator.DisposeAsync().ConfigureAwait(false);
+        }
+    }
+
+    // `getError` of `throwIfOpenAIStreamErrorBeforeOutput`: an error chunk, or a failed response that carries an error.
+    private static JsonElement? ErrorFrame(string data)
+    {
+        using var document = ParseOrNull(data);
+        if (document == null)
+        {
+            return null;
+        }
+
+        return OpenAIResponsesSchema.ParseChunk(document.RootElement) switch
+        {
+            OpenAIResponsesApi.ErrorChunk => document.RootElement.Clone(),
+            OpenAIResponsesApi.ResponseFailed { Response.Error: not null } =>
+                document.RootElement.Clone(),
+            _ => null,
+        };
+    }
+
+    // `isResponseOutputChunk`. A chunk that does not parse ends the early check like upstream's failed parse result.
+    private static bool IsResponseOutputChunk(string data)
+    {
+        using var document = ParseOrNull(data);
+        return document == null
+            || OpenAIResponsesSchema.ParseChunk(document.RootElement)
+                is not (
+                    OpenAIResponsesApi.ResponseCreated
+                    or OpenAIResponsesApi.ResponseInProgress
+                    or OpenAIResponsesApi.ResponseFailed
+                    or OpenAIResponsesApi.ErrorChunk
+                    or OpenAIResponsesApi.UnknownChunk
+                );
+    }
+
+    private static bool IsResponseInProgressChunk(string data)
+    {
+        using var document = ParseOrNull(data);
+        return document != null
+            && OpenAIResponsesSchema.ParseChunk(document.RootElement)
+                is OpenAIResponsesApi.ResponseInProgress;
+    }
+
+    private static JsonDocument? ParseOrNull(string data)
+    {
+        try
+        {
+            return JsonDocument.Parse(data);
+        }
+        catch (JsonException)
+        {
+            return null;
         }
     }
 
@@ -1823,7 +1906,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         );
     }
 
-    private static JsonArray LogprobsJson(IReadOnlyList<OpenAIResponsesApi.TokenLogprob> logprobs)
+    internal static JsonArray LogprobsJson(IReadOnlyList<OpenAIResponsesApi.TokenLogprob> logprobs)
     {
         var array = new JsonArray();
         foreach (var entry in logprobs)

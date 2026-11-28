@@ -1,0 +1,100 @@
+[
+  {
+    "type": "stream-start",
+    "warnings": []
+  },
+  {
+    "id": "resp_689cec4cf608819583c56813ccb0f5040f92af1765dd5aad",
+    "modelId": "gpt-4.1-nano-2025-04-14",
+    "timestamp": "2025-08-13T19:49:32.000Z",
+    "type": "response-metadata"
+  },
+  {
+    "id": "msg_689cec4d46448195905a27fb9e12ff670f92af1765dd5aad",
+    "providerMetadata": {
+      "openai": {
+        "itemId": "msg_689cec4d46448195905a27fb9e12ff670f92af1765dd5aad"
+      }
+    },
+    "type": "text-start"
+  },
+  {
+    "delta": "N",
+    "id": "msg_689cec4d46448195905a27fb9e12ff670f92af1765dd5aad",
+    "type": "text-delta"
+  },
+  {
+    "id": "msg_689cec4d46448195905a27fb9e12ff670f92af1765dd5aad",
+    "providerMetadata": {
+      "openai": {
+        "itemId": "msg_689cec4d46448195905a27fb9e12ff670f92af1765dd5aad"
+      }
+    },
+    "type": "text-end"
+  },
+  {
+    "finishReason": {
+      "unified": "stop"
+    },
+    "providerMetadata": {
+      "openai": {
+        "logprobs": [
+          [
+            {
+              "logprob": -2.9266366958618164,
+              "token": "N",
+              "top_logprobs": [
+                {
+                  "logprob": -0.5516367554664612,
+                  "token": "Please"
+                },
+                {
+                  "logprob": -1.0516366958618164,
+                  "token": "Y"
+                },
+                {
+                  "logprob": -2.9266366958618164,
+                  "token": "N"
+                },
+                {
+                  "logprob": -4.551636695861816,
+                  "token": "Sure"
+                },
+                {
+                  "logprob": -5.176636695861816,
+                  "token": "Could"
+                }
+              ]
+            }
+          ]
+        ],
+        "responseId": "resp_689cec4cf608819583c56813ccb0f5040f92af1765dd5aad",
+        "serviceTier": "default"
+      }
+    },
+    "type": "finish",
+    "usage": {
+      "inputTokens": {
+        "cacheRead": 0,
+        "noCache": 12,
+        "total": 12
+      },
+      "outputTokens": {
+        "reasoning": 0,
+        "text": 2,
+        "total": 2
+      },
+      "raw": {
+        "input_tokens": 12,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 2,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 14
+      }
+    }
+  }
+]
