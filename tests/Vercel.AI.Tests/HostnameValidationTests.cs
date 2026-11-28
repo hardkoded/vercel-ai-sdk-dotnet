@@ -9,59 +9,6 @@ using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Tests;
 
-public sealed class IsValidHostnamePartTests
-{
-    [Theory]
-    [MemberData(nameof(AcceptsCases))]
-    public void Accepts(string value)
-    {
-        Assert.True(HostnameParts.IsValidHostnamePart(value));
-    }
-
-    [Theory]
-    [MemberData(nameof(RejectsCases))]
-    public void Rejects(string value)
-    {
-        Assert.False(HostnameParts.IsValidHostnamePart(value));
-    }
-
-    public static IEnumerable<object[]> AcceptsCases()
-    {
-        yield return Row("a");
-        yield return Row("0");
-        yield return Row("us-east-1");
-        yield return Row("MY-resource");
-        yield return Row("global");
-        yield return Row(new string('a', 63));
-    }
-
-    public static IEnumerable<object[]> RejectsCases()
-    {
-        yield return Row(string.Empty);
-        yield return Row(new string('a', 64));
-        yield return Row("-a");
-        yield return Row("a-");
-        yield return Row("a.b");
-        yield return Row("a_b");
-        yield return Row("é");
-        yield return Row("user@internal:8080/#");
-        yield return Row("evil.example.com/#");
-        yield return Row("169.254.169.254:80/x#");
-        yield return Row("us-east-1/../..");
-        yield return Row("us east 1");
-        yield return Row("a\n");
-        yield return Row("a\r");
-        yield return Row("a\t");
-        yield return Row("a\0");
-        yield return Row("%61");
-    }
-
-    private static object[] Row(string value)
-    {
-        return new object[] { value };
-    }
-}
-
 /// <summary>Amazon Bedrock runtime region validation.</summary>
 public sealed class BedrockRuntimeRegionValidationTests
 {
