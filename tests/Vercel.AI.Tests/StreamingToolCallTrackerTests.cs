@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
@@ -24,7 +25,7 @@ public sealed class StreamingToolCallTrackerTests
     public void ShouldThrowWhenFunctionNameIsMissing(string absentName)
     {
         var tracker = new StreamingToolCallTracker();
-        var error = Assert.Throws<AiSdkException>(() =>
+        var error = Assert.Throws<InvalidResponseDataException>(() =>
             tracker.ProcessDelta(Delta(0, "call_1", absentName == "present" ? "fn" : null, null))
         );
         Assert.Equal("Expected 'function.name' to be a string.", error.Message);
@@ -34,7 +35,7 @@ public sealed class StreamingToolCallTrackerTests
     public void ShouldThrowWhenFunctionNameIsMissingFromANewCall()
     {
         var tracker = new StreamingToolCallTracker();
-        var error = Assert.Throws<AiSdkException>(() =>
+        var error = Assert.Throws<InvalidResponseDataException>(() =>
             tracker.ProcessDelta(Delta(0, "call_1", null, null))
         );
         Assert.Equal("Expected 'function.name' to be a string.", error.Message);
