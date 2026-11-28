@@ -129,36 +129,61 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         {
             // rejected before any request: release the caller's stream
             (call.Data.Data as UploadStream)?.Cancel(error);
+            (call.Data.Data as Stream)?.Dispose();
             throw;
         }
 
-        byte[] bytes;
+        using var content = new MultipartFormDataContent(
+            "ai-sdk-multipart-" + Guid.NewGuid().ToString("N")
+        );
+        var fileName = string.IsNullOrEmpty(call.Filename) ? "blob" : call.Filename!;
         switch (call.Data.Type)
         {
             case "data":
-                bytes =
-                    call.Data.Data as byte[]
-                    ?? ByteEncoding.FromBase64(call.Data.Data as string ?? string.Empty);
+                content.Add(
+                    FileContent(
+                        new ByteArrayContent(
+                            call.Data.Data as byte[]
+                                ?? ByteEncoding.FromBase64(call.Data.Data as string ?? string.Empty)
+                        ),
+                        call.MediaType
+                    ),
+                    "file",
+                    fileName
+                );
+                AddFields(content, purpose, expiresAfter);
                 break;
             case "text":
-                bytes = Encoding.UTF8.GetBytes(call.Data.Data as string ?? string.Empty);
+                content.Add(
+                    FileContent(
+                        new ByteArrayContent(
+                            Encoding.UTF8.GetBytes(call.Data.Data as string ?? string.Empty)
+                        ),
+                        call.MediaType
+                    ),
+                    "file",
+                    fileName
+                );
+                AddFields(content, purpose, expiresAfter);
+                break;
+            case "stream" when call.Data.Data is Stream stream:
+                // fields precede the file part so the body can stream
+                AddFields(content, purpose, expiresAfter);
+                content.Add(
+                    FileContent(new StreamContent(stream), call.MediaType),
+                    "file",
+                    fileName
+                );
                 break;
             default:
                 var unsupported = new UnsupportedFunctionalityException(
                     "stream file data",
-                    "Pass a Stream to OpenAIFileStore.UploadAsync to stream an upload."
+                    "Stream data must be a System.IO.Stream."
                 );
                 (call.Data.Data as UploadStream)?.Cancel(unsupported);
                 throw unsupported;
         }
 
-        using var content = new MultipartFormDataContent();
-        content.Add(
-            FileContent(new ByteArrayContent(bytes), call.MediaType),
-            "file",
-            string.IsNullOrEmpty(call.Filename) ? "blob" : call.Filename!
-        );
-        AddFields(content, purpose, expiresAfter);
         var headers = await _provider
             .CreateOpenAIHeadersAsync(null, cancellationToken)
             .ConfigureAwait(false);

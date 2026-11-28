@@ -1,0 +1,118 @@
+// Copyright 2023 Vercel, Inc.
+// Copyright 2026 Darío Kondratiuk
+// SPDX-License-Identifier: Apache-2.0
+
+using System.Text;
+using Vercel.AI.OpenAI;
+using Vercel.AI.Operations;
+using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
+using static Vercel.AI.Tests.Upstream.OpenAI.OpenAIFiles.OpenAIFilesTestSupport;
+
+namespace Vercel.AI.Tests.Upstream.OpenAI.OpenAIFiles;
+
+/// <summary>Port of <c>openai-files.test.ts</c> &gt; <c>OpenAI Files - getFileMetadata</c>.</summary>
+public sealed class GetFileMetadataTests
+{
+    [Fact]
+    [UpstreamTest(
+        "packages/openai/src/files/openai-files.test.ts::OpenAI Files - getFileMetadata::should reject a blank openai file id (%j)",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void RejectsBlankFileIds()
+    {
+        foreach (var id in new[] { string.Empty, "   " })
+        {
+            var exception = Assert.Throws<ArgumentException>(() =>
+                OpenAIFileStore.RequireId(new OpenAIFileReference(id))
+            );
+            Assert.StartsWith(
+                "file reference is missing an 'openai' file id.",
+                exception.Message,
+                StringComparison.Ordinal
+            );
+            Assert.Equal("file", exception.ParamName);
+        }
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/openai/src/files/openai-files.test.ts::OpenAI Files - getFileMetadata::should reject a reference without an openai file id",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void RejectsMissingFileId()
+    {
+        var exception = Assert.Throws<ArgumentException>(() =>
+            OpenAIFileStore.RequireId(new OpenAIFileReference(null))
+        );
+        Assert.Equal("file", exception.ParamName);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/openai/src/files/openai-files.test.ts::OpenAI Files - getFileMetadata::should preserve dot-segment file id $fileId as a URL path segment",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task PreservesDotSegmentFileIds()
+    {
+        Assert.Equal("%252E", PathSegments.Encode("."));
+        Assert.Equal("%252E%252E", PathSegments.Encode(".."));
+        foreach (var pair in new[] { (".", "%252E"), ("..", "%252E%252E") })
+        {
+            var capture = new OpenAICapture { ResponseJson = "{\"id\":\"file\"}" };
+            await new OpenAIFileStore(OpenAIUpstream.Provider(capture)).GetMetadataAsync(
+                new OpenAIFileReference(pair.Item1),
+                CancellationToken.None
+            );
+            Assert.Contains("/files/" + pair.Item2, capture.Uri, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/openai/src/files/openai-files.test.ts::OpenAI Files - getFileMetadata::should omit expiresAt when the provider reports none",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task OmitsMissingExpiry()
+    {
+        var capture = new OpenAICapture
+        {
+            ResponseJson =
+                "{\"id\":\"file-abc\",\"filename\":\"notes.txt\",\"bytes\":4,\"created_at\":1700000000,\"status\":\"processed\",\"expires_at\":0}",
+        };
+        var metadata = await new OpenAIFileStore(OpenAIUpstream.Provider(capture)).GetMetadataAsync(
+            new OpenAIFileReference("file-abc"),
+            CancellationToken.None
+        );
+        Assert.Null(metadata.ExpiresAt);
+        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1700000000), metadata.CreatedAt);
+        Assert.Equal(4, metadata.Bytes);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/openai/src/files/openai-files.test.ts::OpenAI Files - getFileMetadata::should retrieve file metadata via GET",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task RetrievesFileMetadata()
+    {
+        var capture = new OpenAICapture
+        {
+            ResponseJson =
+                "{\"id\":\"file-abc123\",\"bytes\":1024,\"created_at\":1700000000,\"filename\":\"test.jsonl\",\"purpose\":\"batch\",\"status\":\"processed\",\"expires_at\":1700172800}",
+        };
+        var metadata = await new OpenAIFileStore(OpenAIUpstream.Provider(capture)).GetMetadataAsync(
+            new OpenAIFileReference("file-abc123"),
+            CancellationToken.None
+        );
+        Assert.Equal("GET", capture.Method);
+        Assert.EndsWith("/files/file-abc123", capture.Uri, StringComparison.Ordinal);
+        Assert.Equal("file-abc123", metadata.Id);
+        Assert.Equal("test.jsonl", metadata.Filename);
+        Assert.Equal(1024, metadata.Bytes);
+        Assert.Equal("batch", metadata.Purpose);
+        Assert.Equal("processed", metadata.Status);
+        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1700000000), metadata.CreatedAt);
+        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1700172800), metadata.ExpiresAt);
+    }
+}
