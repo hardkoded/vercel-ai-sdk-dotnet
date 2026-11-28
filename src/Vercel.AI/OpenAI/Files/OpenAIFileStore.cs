@@ -116,6 +116,22 @@ public sealed class OpenAIFileMetadata
     }
 }
 
+/// <summary>Result of <see cref="OpenAIFileStore.DownloadAsync"/>.</summary>
+public sealed class OpenAIFileDownload
+{
+    internal OpenAIFileDownload(Stream content, string? mediaType)
+    {
+        Content = content;
+        MediaType = mediaType;
+    }
+
+    /// <summary>File contents. Dispose it to release the response.</summary>
+    public Stream Content { get; }
+
+    /// <summary>Content type with parameters removed. Null when the response has none.</summary>
+    public string? MediaType { get; }
+}
+
 /// <summary>Result of <see cref="OpenAIFileStore.DeleteAsync"/>.</summary>
 public sealed class OpenAIFileDeleteResult
 {
@@ -187,7 +203,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         }
 
         string? purpose;
-        int? expiresAfter;
+        double? expiresAfter;
         try
         {
             (purpose, expiresAfter) = ParseOptions(call.ProviderOptions);
@@ -232,7 +248,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
                 AddFields(content, purpose, expiresAfter);
                 break;
             case "stream" when call.Data.Data is Stream stream:
-                // fields precede the file part so the body can stream
+                // fields precede the file part, as upstream does
                 AddFields(content, purpose, expiresAfter);
                 content.Add(
                     FileContent(new StreamContent(stream), call.MediaType),
@@ -273,15 +289,22 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         );
     }
 
-    private static (string? Purpose, int? ExpiresAfter) ParseOptions(JsonElement? providerOptions)
+    private static (string? Purpose, double? ExpiresAfter) ParseOptions(
+        JsonElement? providerOptions
+    )
     {
         if (
             providerOptions is not { ValueKind: JsonValueKind.Object } options
             || !options.TryGetProperty("openai", out var openAI)
-            || openAI.ValueKind != JsonValueKind.Object
+            || openAI.ValueKind == JsonValueKind.Null
         )
         {
             return (null, null);
+        }
+
+        if (openAI.ValueKind != JsonValueKind.Object)
+        {
+            throw new ArgumentException("providerOptions.openai must be an object.");
         }
 
         string? purpose = null;
@@ -296,7 +319,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
                     : throw new ArgumentException("openai.purpose must be a string.");
         }
 
-        int? expiresAfter = null;
+        double? expiresAfter = null;
         if (
             openAI.TryGetProperty("expiresAfter", out var expiresElement)
             && expiresElement.ValueKind != JsonValueKind.Null
@@ -304,7 +327,9 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         {
             expiresAfter =
                 expiresElement.ValueKind == JsonValueKind.Number
-                && expiresElement.TryGetInt32(out var seconds)
+                && expiresElement.TryGetDouble(out var seconds)
+                && !double.IsNaN(seconds)
+                && !double.IsInfinity(seconds)
                     ? seconds
                     : throw new ArgumentException("openai.expiresAfter must be a number.");
         }
@@ -364,16 +389,25 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
 
     private static HttpContent FileContent(HttpContent file, string mediaType)
     {
-        file.Headers.ContentType = new MediaTypeHeaderValue(
-            string.IsNullOrEmpty(mediaType) ? "application/octet-stream" : mediaType
-        );
-        return file;
+        try
+        {
+            file.Headers.ContentType = new MediaTypeHeaderValue(
+                string.IsNullOrEmpty(mediaType) ? "application/octet-stream" : mediaType
+            );
+            return file;
+        }
+        catch
+        {
+            // the content is not attached to the multipart yet, so nothing else disposes it
+            file.Dispose();
+            throw;
+        }
     }
 
     private static void AddFields(
         MultipartFormDataContent content,
         string? purpose,
-        int? expiresAfterSeconds
+        double? expiresAfterSeconds
     )
     {
         content.Add(
@@ -447,28 +481,44 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
         return Read(document.RootElement);
     }
 
-    /// <summary>Downloads file bytes. The media type has parameters removed.</summary>
-    public async Task<(byte[] Data, string? MediaType)> DownloadAsync(
+    /// <summary>
+    /// Downloads file content as a stream. The stream owns the response and releases it when disposed.
+    /// The media type has parameters removed.
+    /// </summary>
+    public async Task<OpenAIFileDownload> DownloadAsync(
         OpenAIFileReference file,
         CancellationToken cancellationToken
     )
     {
         var id = RequireId(file);
         var response = await _provider
-            .Http.SendBinaryAsync(
+            .Http.OpenBinaryStreamAsync(
                 HttpMethod.Get,
                 ApiKeys.Combine(
                     _provider.Options.BaseUrl,
                     "files/" + PathSegments.Encode(id) + "/content"
                 ),
-                null,
                 await _provider
                     .CreateOpenAIHeadersAsync(null, cancellationToken)
                     .ConfigureAwait(false),
                 cancellationToken
             )
             .ConfigureAwait(false);
-        return (response.Body, response.MediaType);
+        string? mediaType = null;
+        if (
+            response.Headers.TryGetValue("Content-Type", out var contentType)
+            && !string.IsNullOrWhiteSpace(contentType)
+        )
+        {
+            var separator = contentType.IndexOf(';');
+            mediaType = (separator >= 0 ? contentType.Substring(0, separator) : contentType).Trim();
+            if (mediaType.Length == 0)
+            {
+                mediaType = null;
+            }
+        }
+
+        return new OpenAIFileDownload(response.Body, mediaType);
     }
 
     /// <summary>Deletes a file.</summary>

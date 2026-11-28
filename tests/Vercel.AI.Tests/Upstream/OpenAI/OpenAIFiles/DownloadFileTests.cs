@@ -30,15 +30,14 @@ public sealed class DownloadFileTests
             new OpenAIFileReference("file-abc"),
             CancellationToken.None
         );
+        using var content = download.Content;
         Assert.Equal("application/octet-stream", download.MediaType);
-        Assert.Equal(new byte[] { 9 }, download.Data!);
     }
 
     [Fact]
     [UpstreamTest(
         "packages/openai/src/files/openai-files.test.ts::OpenAI Files - downloadFile::should download file content as a stream",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The GET request and the content match. DownloadAsync returns the bytes, not a stream (#1969)."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task DownloadsFileContent()
     {
@@ -53,6 +52,7 @@ public sealed class DownloadFileTests
         );
         Assert.Equal("GET", capture.Method);
         Assert.EndsWith("/files/file-abc123/content", capture.Uri, StringComparison.Ordinal);
-        Assert.Equal("{\"result\":\"ok\"}\n", Encoding.UTF8.GetString(download.Data));
+        using var reader = new StreamReader(download.Content, Encoding.UTF8);
+        Assert.Equal("{\"result\":\"ok\"}\n", await reader.ReadToEndAsync());
     }
 }
