@@ -1694,30 +1694,6 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     );
                     break;
                 case OpenAIResponsesApi.ComputerCall computerCall:
-                    if (computerCall.CallId == null)
-                    {
-                        var computerUseName = toolNameMapping?.ToCustomToolName("computer_use")
-                            ?? "computer_use";
-                        content.Add(
-                            new GeneratedToolCall(computerCall.Id, computerUseName, "")
-                            {
-                                ProviderExecuted = true,
-                            }
-                        );
-                        content.Add(
-                            new GeneratedToolResult(
-                                computerCall.Id,
-                                computerUseName,
-                                new JsonObject
-                                {
-                                    ["type"] = "computer_use_tool_result",
-                                    ["status"] = computerCall.Status,
-                                }.ToJsonString()
-                            )
-                        );
-                        break;
-                    }
-
                     hasFunctionCall = true;
                     content.Add(
                         new GeneratedToolCall(
