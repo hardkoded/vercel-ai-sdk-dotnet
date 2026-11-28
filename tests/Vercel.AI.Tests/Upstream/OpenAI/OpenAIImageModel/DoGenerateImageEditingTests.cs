@@ -20,10 +20,13 @@ public sealed class DoGenerateImageEditingTests
     [InlineData("markup")]
     [UpstreamTest(
         "packages/openai/src/image/openai-image-model.test.ts::doGenerate - image editing::should forward the abort signal when downloading a URL %s",
-        Coverage = UpstreamCoverage.Covered,
+        Coverage = UpstreamCoverage.Partial,
+        Note = "HttpClient hands the handler a linked token, so identity with the caller token cannot be asserted. The test checks that cancelling the caller token cancels the download and that no API call is sent.",
         Commit = "2ebc78b65435926718879f85a1a85687b053c542"
     )]
-    public async Task Should_forward_the_abort_signal_when_downloading_a_url(string downloadTarget)
+    public async Task Should_cancel_the_download_when_the_caller_token_is_cancelled(
+        string downloadTarget
+    )
     {
         using var controller = new CancellationTokenSource();
         var capture = new OpenAICapture { ResponseJson = "{\"data\":[{\"b64_json\":\"AQID\"}]}" };
