@@ -307,10 +307,64 @@ internal static class OpenAIJson
             cacheRead,
             cacheWrite,
             reasoning,
-            element.Clone(),
+            ChatUsageRaw(element),
             prompt - cacheRead - (cacheWrite ?? 0),
             Math.Max(0, completion - reasoning)
         );
+    }
+
+    // Upstream parses the usage with the chat usage schema, which drops unknown fields. The raw usage is that parsed value.
+    private static JsonElement ChatUsageRaw(JsonElement usage)
+    {
+        var projected = new JsonObject();
+        foreach (var property in usage.EnumerateObject())
+        {
+            switch (property.Name)
+            {
+                case "prompt_tokens":
+                case "completion_tokens":
+                case "total_tokens":
+                    projected[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                    break;
+                case "prompt_tokens_details":
+                    projected[property.Name] = ProjectDetails(
+                        property.Value,
+                        "cached_tokens",
+                        "cache_write_tokens"
+                    );
+                    break;
+                case "completion_tokens_details":
+                    projected[property.Name] = ProjectDetails(
+                        property.Value,
+                        "reasoning_tokens",
+                        "accepted_prediction_tokens",
+                        "rejected_prediction_tokens"
+                    );
+                    break;
+            }
+        }
+
+        using var document = JsonDocument.Parse(projected.ToJsonString());
+        return document.RootElement.Clone();
+    }
+
+    private static JsonNode? ProjectDetails(JsonElement details, params string[] names)
+    {
+        if (details.ValueKind != JsonValueKind.Object)
+        {
+            return JsonNode.Parse(details.GetRawText());
+        }
+
+        var projected = new JsonObject();
+        foreach (var property in details.EnumerateObject())
+        {
+            if (Array.IndexOf(names, property.Name) >= 0)
+            {
+                projected[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+            }
+        }
+
+        return projected;
     }
 
     public static LanguageModelUsage ResponsesUsage(JsonElement? usage)

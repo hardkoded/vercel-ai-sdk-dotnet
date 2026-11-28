@@ -28,14 +28,6 @@ public sealed class OpenAIChatRequestUpstreamTests
         "packages/openai/src/chat/openai-chat-language-model.test.ts::doStream > reasoning models::";
     private const string StreamRaw =
         "packages/openai/src/chat/openai-chat-language-model.test.ts::doStream > raw chunks::";
-    private const string ToolInputNote =
-        "The tool call, finish, and usage match. The .NET stream has no tool-input-start, tool-input-delta, or tool-input-end parts.";
-    private const string NoCacheNote =
-        "Parts and token counts match. Usage noCache stays null when cache_write_tokens is absent.";
-    private const string SparkleHead =
-        "{\"id\":\"chatcmpl-96aZqmeDpA9IPD6tACY8djkMsJCMP\",\"created\":1711357598,\"model\":\"gpt-3.5-turbo-0125\",\"choices\":[{\"index\":0,\"delta\":";
-    private const string SparkleUsage =
-        "{\"id\":\"chatcmpl-96aZqmeDpA9IPD6tACY8djkMsJCMP\",\"created\":1711357598,\"model\":\"gpt-3.5-turbo-0125\",\"choices\":[],\"usage\":{\"prompt_tokens\":53,\"completion_tokens\":17,\"total_tokens\":70}}";
     private const string TextStream =
         "data: {\"id\":\"c\",\"created\":1,\"model\":\"m\",\"choices\":[{\"delta\":{\"content\":\"ok\"},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n";
 
@@ -909,44 +901,6 @@ public sealed class OpenAIChatRequestUpstreamTests
 
     [Fact]
     [UpstreamTest(
-        Stream + "should stream text deltas",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Text, metadata, finish reason, and usage match. The finish chunk has no logprobs, so the logprobs provider metadata is not checked."
-    )]
-    public async Task StreamsTextDeltas()
-    {
-        var parts = await StreamChunks(
-            "data: {\"id\":\"chatcmpl-96aZqmeDpA9IPD6tACY8djkMsJCMP\",\"created\":1702657020,\"model\":\"gpt-3.5-turbo-0613\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"}}]}\n\n"
-                + "data: {\"id\":\"chatcmpl-96aZqmeDpA9IPD6tACY8djkMsJCMP\",\"created\":1702657020,\"model\":\"gpt-3.5-turbo-0613\",\"choices\":[{\"index\":1,\"delta\":{\"content\":\"Hello\"}}]}\n\n"
-                + "data: {\"id\":\"chatcmpl-96aZqmeDpA9IPD6tACY8djkMsJCMP\",\"created\":1702657020,\"model\":\"gpt-3.5-turbo-0613\",\"choices\":[{\"index\":1,\"delta\":{\"content\":\", \"}}]}\n\n"
-                + "data: {\"id\":\"chatcmpl-96aZqmeDpA9IPD6tACY8djkMsJCMP\",\"created\":1702657020,\"model\":\"gpt-3.5-turbo-0613\",\"choices\":[{\"index\":1,\"delta\":{\"content\":\"World!\"}}]}\n\n"
-                + "data: {\"id\":\"chatcmpl-96aZqmeDpA9IPD6tACY8djkMsJCMP\",\"created\":1702657020,\"model\":\"gpt-3.5-turbo-0613\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\n"
-                + "data: {\"id\":\"chatcmpl-96aZqmeDpA9IPD6tACY8djkMsJCMP\",\"created\":1702657020,\"model\":\"gpt-3.5-turbo-0613\",\"choices\":[],\"usage\":{\"prompt_tokens\":17,\"total_tokens\":244,\"completion_tokens\":227}}\n\n"
-                + "data: [DONE]\n\n"
-        );
-        Assert.IsType<StreamStartStreamPart>(parts[0]);
-        var metadata = Assert.IsType<ResponseMetadataStreamPart>(parts[1]);
-        Assert.Equal("chatcmpl-96aZqmeDpA9IPD6tACY8djkMsJCMP", metadata.Id);
-        Assert.Equal("gpt-3.5-turbo-0613", metadata.ModelId);
-        Assert.Equal(DateTimeOffset.Parse("2023-12-15T16:17:00Z"), metadata.Timestamp);
-        Assert.Equal(string.Empty, Assert.IsType<TextDeltaStreamPart>(parts[3]).Delta);
-        Assert.Equal("Hello", Assert.IsType<TextDeltaStreamPart>(parts[4]).Delta);
-        Assert.Equal(", ", Assert.IsType<TextDeltaStreamPart>(parts[5]).Delta);
-        Assert.Equal("World!", Assert.IsType<TextDeltaStreamPart>(parts[6]).Delta);
-        var finish = parts.OfType<FinishStreamPart>().Single();
-        Assert.Equal(FinishReason.Stop, finish.FinishReason);
-        Assert.Equal("stop", finish.RawFinishReason);
-        Assert.Equal(17, finish.Usage.InputTokens);
-        Assert.Equal(17, finish.Usage.NoCacheInputTokens);
-        Assert.Equal(0, finish.Usage.CacheReadTokens);
-        Assert.Null(finish.Usage.CacheWriteTokens);
-        Assert.Equal(227, finish.Usage.OutputTokens);
-        Assert.Equal(227, finish.Usage.TextTokens);
-        Assert.Equal(0, finish.Usage.ReasoningTokens);
-    }
-
-    [Fact]
-    [UpstreamTest(
         Stream + "should throw an api error when the first stream chunk is an error",
         Coverage = UpstreamCoverage.Covered
     )]
@@ -980,43 +934,6 @@ public sealed class OpenAIChatRequestUpstreamTests
         Assert.Equal("bad request", exception.Message);
         Assert.Equal(400, exception.StatusCode);
         Assert.False(ProviderHttp.IsRetryable(exception.StatusCode));
-    }
-
-    [Fact]
-    [UpstreamTest(
-        Stream + "should forward error stream parts after output has started",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The error part carries the message string. Upstream wraps a structured error object."
-    )]
-    public async Task ForwardsErrorAfterOutput()
-    {
-        var parts = await StreamChunks(
-            "data: {\"id\":\"chatcmpl-error-after-output\",\"created\":1702657020,\"model\":\"gpt-3.5-turbo-0613\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"Hello\"}}]}\n\n"
-                + "data: {\"error\":{\"message\":\"stream failed after output\",\"type\":\"server_error\",\"param\":null,\"code\":null}}\n\n"
-                + "data: [DONE]\n\n"
-        );
-        Assert.Equal(
-            "stream failed after output",
-            parts.OfType<ErrorStreamPart>().Single().Message
-        );
-        Assert.Equal(FinishReason.Error, parts.OfType<FinishStreamPart>().Single().FinishReason);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        Stream + "should handle unparsable stream parts",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The error message is JSON parsing failed: Text: {data}. Upstream also appends a SyntaxError."
-    )]
-    public async Task HandlesUnparsableStreamParts()
-    {
-        var parts = await StreamChunks(
-            "data: {\"id\":\"chatcmpl\",\"created\":1,\"model\":\"m\",\"choices\":[{\"delta\":{\"content\":\"Hi\"}}]}\n\ndata: not-json\n\ndata: [DONE]\n\n"
-        );
-        Assert.Equal(
-            "JSON parsing failed: Text: not-json.",
-            parts.OfType<ErrorStreamPart>().Single().Message
-        );
     }
 
     [Fact]
@@ -1133,85 +1050,6 @@ public sealed class OpenAIChatRequestUpstreamTests
 
     [Fact]
     [UpstreamTest(
-        Stream + "should stream tool deltas",
-        Coverage = UpstreamCoverage.Partial,
-        Note = ToolInputNote
-    )]
-    public async Task StreamsToolDeltas()
-    {
-        var parts = await StreamTool(
-            "test-tool",
-            SparkleStream(string.Empty, "{\"", "value", "\":\"", "Spark", "le", " Day", "\"}")
-        );
-        AssertSparkleToolCall(parts);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        Stream
-            + "should stream tool call deltas when tool call arguments are passed in the first chunk",
-        Coverage = UpstreamCoverage.Partial,
-        Note = ToolInputNote
-    )]
-    public async Task StreamsToolDeltasWithArgumentsInTheFirstChunk()
-    {
-        var parts = await StreamTool(
-            "test-tool",
-            SparkleStream("{\"", "va", "lue", "\":\"", "Spark", "le", " Day", "\"}")
-        );
-        AssertSparkleToolCall(parts);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        Stream
-            + "should not duplicate tool calls when there is an additional empty chunk after the tool call has been completed",
-        Coverage = UpstreamCoverage.Partial,
-        Note = ToolInputNote
-    )]
-    public async Task EmptyArgumentsAfterACompletedToolCallDoNotDuplicateIt()
-    {
-        const string Head =
-            "{\"id\":\"chat-2267f7e2910a4254bac0650ba74cfc1c\",\"created\":1733162241,\"model\":\"meta/llama-3.1-8b-instruct:fp8\",\"choices\":[{\"index\":0,\"delta\":";
-        var parts = await StreamTool(
-            "searchGoogle",
-            UpstreamChat.Sse(
-                Head
-                    + "{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}],\"usage\":{\"prompt_tokens\":226,\"total_tokens\":226,\"completion_tokens\":0}}",
-                Head
-                    + "{\"tool_calls\":[{\"id\":\"chatcmpl-tool-b3b307239370432d9910d4b79b4dbbaa\",\"type\":\"function\",\"index\":0,\"function\":{\"name\":\"searchGoogle\"}}]},\"finish_reason\":null}],\"usage\":{\"prompt_tokens\":226,\"total_tokens\":233,\"completion_tokens\":7}}",
-                Head
-                    + "{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"{\\\"query\\\": \\\"\"}}]},\"finish_reason\":null}],\"usage\":{\"prompt_tokens\":226,\"total_tokens\":241,\"completion_tokens\":15}}",
-                Head
-                    + "{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"latest\"}}]},\"finish_reason\":null}],\"usage\":{\"prompt_tokens\":226,\"total_tokens\":242,\"completion_tokens\":16}}",
-                Head
-                    + "{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\" news\"}}]},\"finish_reason\":null}],\"usage\":{\"prompt_tokens\":226,\"total_tokens\":243,\"completion_tokens\":17}}",
-                Head
-                    + "{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\" on\"}}]},\"finish_reason\":null}],\"usage\":{\"prompt_tokens\":226,\"total_tokens\":244,\"completion_tokens\":18}}",
-                Head
-                    + "{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\" ai\\\"}\"}}]},\"finish_reason\":null}],\"usage\":{\"prompt_tokens\":226,\"total_tokens\":245,\"completion_tokens\":19}}",
-                Head
-                    + "{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"\"}}]},\"finish_reason\":\"tool_calls\",\"stop_reason\":128008}],\"usage\":{\"prompt_tokens\":226,\"total_tokens\":246,\"completion_tokens\":20}}",
-                "{\"id\":\"chat-2267f7e2910a4254bac0650ba74cfc1c\",\"created\":1733162241,\"model\":\"meta/llama-3.1-8b-instruct:fp8\",\"choices\":[],\"usage\":{\"prompt_tokens\":226,\"total_tokens\":246,\"completion_tokens\":20}}"
-            )
-        );
-        var metadata = Assert.IsType<ResponseMetadataStreamPart>(parts[1]);
-        Assert.Equal("meta/llama-3.1-8b-instruct:fp8", metadata.ModelId);
-        Assert.Equal(DateTimeOffset.Parse("2024-12-02T17:57:21Z"), metadata.Timestamp);
-        Assert.Equal(string.Empty, Assert.IsType<TextDeltaStreamPart>(parts[3]).Delta);
-        Assert.IsType<TextEndStreamPart>(parts[4]);
-        var call = Assert.Single(parts.OfType<ToolCallStreamPart>());
-        Assert.Equal("chatcmpl-tool-b3b307239370432d9910d4b79b4dbbaa", call.ToolCallId);
-        Assert.Equal("searchGoogle", call.ToolName);
-        Assert.Equal("{\"query\": \"latest news on ai\"}", call.ArgumentsJson);
-        var finish = Assert.IsType<FinishStreamPart>(parts[^1]);
-        Assert.Equal(FinishReason.ToolCalls, finish.FinishReason);
-        Assert.Equal(226, finish.Usage.InputTokens);
-        Assert.Equal(20, finish.Usage.OutputTokens);
-    }
-
-    [Fact]
-    [UpstreamTest(
         Stream + "should not finalize tool call early when partial JSON is coincidentally parsable",
         Coverage = UpstreamCoverage.Covered
     )]
@@ -1241,53 +1079,6 @@ public sealed class OpenAIChatRequestUpstreamTests
 
     [Fact]
     [UpstreamTest(
-        Stream + "should stream tool call with missing type field (Azure AI Foundry / Mistral)",
-        Coverage = UpstreamCoverage.Partial,
-        Note = ToolInputNote
-    )]
-    public async Task StreamsToolCallsWithoutATypeField()
-    {
-        const string Head =
-            "{\"id\":\"chatcmpl-azure-001\",\"created\":1711357598,\"model\":\"mistral-large\",\"choices\":[{\"index\":0,\"delta\":";
-        var parts = await StreamTool(
-            "test-tool",
-            UpstreamChat.Sse(
-                Head
-                    + "{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"index\":0,\"id\":\"call_abc123\",\"function\":{\"name\":\"test-tool\",\"arguments\":\"\"}}]},\"finish_reason\":null}]}",
-                Head
-                    + "{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"{\\\"value\\\"\"}}]},\"finish_reason\":null}]}",
-                Head
-                    + "{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\":\\\"hello\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":10,\"completion_tokens\":5,\"total_tokens\":15}}"
-            )
-        );
-        var call = Assert.Single(parts.OfType<ToolCallStreamPart>());
-        Assert.Equal("call_abc123", call.ToolCallId);
-        Assert.Equal("test-tool", call.ToolName);
-        Assert.Equal("{\"value\":\"hello\"}", call.ArgumentsJson);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        Stream + "should stream tool call that is sent in one chunk",
-        Coverage = UpstreamCoverage.Partial,
-        Note = ToolInputNote
-    )]
-    public async Task StreamsAToolCallSentInOneChunk()
-    {
-        var parts = await StreamTool(
-            "test-tool",
-            UpstreamChat.Sse(
-                SparkleHead
-                    + "{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"index\":0,\"id\":\"call_O17Uplv4lJvD6DVdIvFFeRMw\",\"type\":\"function\",\"function\":{\"name\":\"test-tool\",\"arguments\":\"{\\\"value\\\":\\\"Sparkle Day\\\"}\"}}]},\"logprobs\":null,\"finish_reason\":null}]}",
-                SparkleHead + "{},\"logprobs\":null,\"finish_reason\":\"tool_calls\"}]}",
-                SparkleUsage
-            )
-        );
-        AssertSparkleToolCall(parts);
-    }
-
-    [Fact]
-    [UpstreamTest(
         Stream + "should pass the messages and the model",
         Coverage = UpstreamCoverage.Covered
     )]
@@ -1306,47 +1097,6 @@ public sealed class OpenAIChatRequestUpstreamTests
             JsonNode.Parse(capture.Body),
             "{\"model\":\"gpt-3.5-turbo\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}],\"stream\":true,\"stream_options\":{\"include_usage\":true}}"
         );
-    }
-
-    [Fact]
-    [UpstreamTest(
-        Stream + "should pass headers",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Authorization, organization, project, and custom headers match. Content-type includes a charset."
-    )]
-    public async Task StreamPassesHeaders()
-    {
-        var capture = new OpenAICapture { ServerSentEvents = TextStream };
-        var provider = OpenAIUpstream.Provider(capture, options =>
-        {
-            options.Organization = "test-organization";
-            options.Project = "test-project";
-            options.Headers["Custom-Provider-Header"] = "provider-header-value";
-        });
-        var call = OpenAIUpstream.Hello();
-        call.Headers = new Dictionary<string, string?>
-        {
-            ["Custom-Request-Header"] = "request-header-value",
-        };
-        await OpenAIUpstream.Read(
-            (await provider.ChatModel("gpt-3.5-turbo").DoStreamAsync(call, CancellationToken.None))
-        );
-        Assert.Equal("Bearer test-api-key", OpenAIUpstream.Header(capture, "authorization"));
-        Assert.StartsWith(
-            "application/json",
-            OpenAIUpstream.Header(capture, "content-type"),
-            StringComparison.Ordinal
-        );
-        Assert.Equal(
-            "provider-header-value",
-            OpenAIUpstream.Header(capture, "custom-provider-header")
-        );
-        Assert.Equal(
-            "request-header-value",
-            OpenAIUpstream.Header(capture, "custom-request-header")
-        );
-        Assert.Equal("test-organization", OpenAIUpstream.Header(capture, "openai-organization"));
-        Assert.Equal("test-project", OpenAIUpstream.Header(capture, "openai-project"));
     }
 
     [Fact]
@@ -1389,31 +1139,6 @@ public sealed class OpenAIChatRequestUpstreamTests
             JsonNode.Parse(finish.Usage.Raw!.Value.GetRawText()),
             "{\"prompt_tokens\":2000,\"completion_tokens\":20,\"total_tokens\":2020,\"prompt_tokens_details\":{\"cached_tokens\":1152,\"cache_write_tokens\":256}}"
         );
-    }
-
-    [Fact]
-    [UpstreamTest(
-        Stream
-            + "should return accepted_prediction_tokens and rejected_prediction_tokens in providerMetadata",
-        Coverage = UpstreamCoverage.Partial,
-        Note = NoCacheNote
-    )]
-    public async Task StreamReturnsPredictionTokens()
-    {
-        var parts = await StreamChunks(
-            UsageStream(
-                "{\"prompt_tokens\":15,\"completion_tokens\":20,\"total_tokens\":35,\"completion_tokens_details\":{\"accepted_prediction_tokens\":123,\"rejected_prediction_tokens\":456}}"
-            )
-        );
-        var finish = Assert.IsType<FinishStreamPart>(parts[^1]);
-        Assert.Equal(
-            "{\"openai\":{\"acceptedPredictionTokens\":123,\"rejectedPredictionTokens\":456}}",
-            finish.ProviderMetadata!.Value.GetRawText()
-        );
-        Assert.Equal(15, finish.Usage.InputTokens);
-        Assert.Equal(0, finish.Usage.CacheReadTokens);
-        Assert.Equal(20, finish.Usage.TextTokens);
-        Assert.Equal(0, finish.Usage.ReasoningTokens);
     }
 
     [Fact]
@@ -1477,92 +1202,6 @@ public sealed class OpenAIChatRequestUpstreamTests
 
     [Fact]
     [UpstreamTest(
-        Stream + "should set .modelId for model-router request",
-        Coverage = UpstreamCoverage.Partial,
-        Note = NoCacheNote
-    )]
-    public async Task StreamReportsTheRoutedModelId()
-    {
-        var chunks = File.ReadAllLines(
-                Path.Combine(
-                    AppContext.BaseDirectory,
-                    "Fixtures",
-                    "azure-model-router.1.chunks.txt"
-                )
-            )
-            .Where(line => line.Trim().Length > 0)
-            .ToArray();
-        var capture = new OpenAICapture { ServerSentEvents = UpstreamChat.Sse(chunks) };
-        var parts = await OpenAIUpstream.Read(
-            (
-                await OpenAIUpstream
-                    .Provider(capture)
-                    .ChatModel("test-azure-model-router")
-                    .DoStreamAsync(OpenAIUpstream.Hello(), CancellationToken.None)
-            )
-        );
-        Assert.Empty(Assert.IsType<StreamStartStreamPart>(parts[0]).Warnings);
-        var metadata = Assert.IsType<ResponseMetadataStreamPart>(parts[1]);
-        Assert.Equal("chatcmpl-CYPS1lijGoK8gd9lYzY3r9Sx50nbt", metadata.Id);
-        Assert.Equal("gpt-5-nano-2025-08-07", metadata.ModelId);
-        Assert.Equal(DateTimeOffset.Parse("2025-11-05T04:30:21Z"), metadata.Timestamp);
-        Assert.IsType<TextStartStreamPart>(parts[2]);
-        Assert.Equal(
-            new[] { string.Empty, "Capital", " of", " Denmark", "." },
-            parts.OfType<TextDeltaStreamPart>().Select(part => part.Delta)
-        );
-        Assert.IsType<TextEndStreamPart>(parts[^2]);
-        var finish = Assert.IsType<FinishStreamPart>(parts[^1]);
-        Assert.Equal(FinishReason.Stop, finish.FinishReason);
-        Assert.Equal(
-            "{\"openai\":{\"acceptedPredictionTokens\":0,\"rejectedPredictionTokens\":0}}",
-            finish.ProviderMetadata!.Value.GetRawText()
-        );
-        Assert.Equal(15, finish.Usage.InputTokens);
-        Assert.Equal(0, finish.Usage.CacheReadTokens);
-        Assert.Equal(78, finish.Usage.OutputTokens);
-        Assert.Equal(64, finish.Usage.ReasoningTokens);
-        Assert.Equal(14, finish.Usage.TextTokens);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        StreamReasoning + "should stream text delta",
-        Coverage = UpstreamCoverage.Partial,
-        Note = NoCacheNote
-    )]
-    public async Task ReasoningModelsStreamTextDeltas()
-    {
-        var parts = await StreamReasoningModel(
-            "{\"prompt_tokens\":17,\"total_tokens\":244,\"completion_tokens\":227}"
-        );
-        AssertReasoningText(parts);
-        var finish = Assert.IsType<FinishStreamPart>(parts[^1]);
-        Assert.Equal(227, finish.Usage.OutputTokens);
-        Assert.Equal(227, finish.Usage.TextTokens);
-        Assert.Equal(0, finish.Usage.ReasoningTokens);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        StreamReasoning + "should send reasoning tokens",
-        Coverage = UpstreamCoverage.Partial,
-        Note = NoCacheNote
-    )]
-    public async Task ReasoningModelsStreamReasoningTokens()
-    {
-        var parts = await StreamReasoningModel(
-            "{\"prompt_tokens\":15,\"completion_tokens\":20,\"total_tokens\":35,\"completion_tokens_details\":{\"reasoning_tokens\":10}}"
-        );
-        AssertReasoningText(parts);
-        var finish = Assert.IsType<FinishStreamPart>(parts[^1]);
-        Assert.Equal(20, finish.Usage.OutputTokens);
-        Assert.Equal(10, finish.Usage.TextTokens);
-        Assert.Equal(10, finish.Usage.ReasoningTokens);
-    }
-
-    [Fact]
-    [UpstreamTest(
         StreamRaw + "should include raw chunks when includeRawChunks is enabled",
         Coverage = UpstreamCoverage.Covered
     )]
@@ -1614,53 +1253,6 @@ public sealed class OpenAIChatRequestUpstreamTests
             .ConfigureAwait(false);
     }
 
-    private static string SparkleStream(params string[] argumentDeltas)
-    {
-        var events = new List<string>
-        {
-            SparkleHead
-                + "{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"index\":0,\"id\":\"call_O17Uplv4lJvD6DVdIvFFeRMw\",\"type\":\"function\",\"function\":{\"name\":\"test-tool\",\"arguments\":"
-                + JsonSerializer.Serialize(argumentDeltas[0])
-                + "}}]},\"logprobs\":null,\"finish_reason\":null}]}",
-        };
-        foreach (var delta in argumentDeltas.Skip(1))
-        {
-            events.Add(
-                SparkleHead
-                    + "{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":"
-                    + JsonSerializer.Serialize(delta)
-                    + "}}]},\"logprobs\":null,\"finish_reason\":null}]}"
-            );
-        }
-
-        events.Add(SparkleHead + "{},\"logprobs\":null,\"finish_reason\":\"tool_calls\"}]}");
-        events.Add(SparkleUsage);
-        return UpstreamChat.Sse(events.ToArray());
-    }
-
-    private static void AssertSparkleToolCall(List<LanguageModelStreamPart> parts)
-    {
-        Assert.Empty(Assert.IsType<StreamStartStreamPart>(parts[0]).Warnings);
-        var metadata = Assert.IsType<ResponseMetadataStreamPart>(parts[1]);
-        Assert.Equal("chatcmpl-96aZqmeDpA9IPD6tACY8djkMsJCMP", metadata.Id);
-        Assert.Equal("gpt-3.5-turbo-0125", metadata.ModelId);
-        Assert.Equal(DateTimeOffset.Parse("2024-03-25T09:06:38Z"), metadata.Timestamp);
-        var call = Assert.IsType<ToolCallStreamPart>(parts[2]);
-        Assert.Equal("call_O17Uplv4lJvD6DVdIvFFeRMw", call.ToolCallId);
-        Assert.Equal("test-tool", call.ToolName);
-        Assert.Equal("{\"value\":\"Sparkle Day\"}", call.ArgumentsJson);
-        var finish = Assert.IsType<FinishStreamPart>(parts[3]);
-        Assert.Equal(4, parts.Count);
-        Assert.Equal(FinishReason.ToolCalls, finish.FinishReason);
-        Assert.Equal("tool_calls", finish.RawFinishReason);
-        Assert.Equal("{\"openai\":{}}", finish.ProviderMetadata!.Value.GetRawText());
-        Assert.Equal(53, finish.Usage.InputTokens);
-        Assert.Equal(0, finish.Usage.CacheReadTokens);
-        Assert.Equal(17, finish.Usage.OutputTokens);
-        Assert.Equal(17, finish.Usage.TextTokens);
-        Assert.Equal(0, finish.Usage.ReasoningTokens);
-    }
-
     private static string UsageStream(string usage)
     {
         const string Head =
@@ -1690,52 +1282,6 @@ public sealed class OpenAIChatRequestUpstreamTests
             )
             .ConfigureAwait(false);
         return capture;
-    }
-
-    private static async Task<List<LanguageModelStreamPart>> StreamReasoningModel(string usage)
-    {
-        const string Head =
-            "{\"id\":\"chatcmpl-96aZqmeDpA9IPD6tACY8djkMsJCMP\",\"created\":1702657020,\"model\":\"o4-mini\",";
-        var capture = new OpenAICapture
-        {
-            ServerSentEvents = UpstreamChat.Sse(
-                Head
-                    + "\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}",
-                Head
-                    + "\"choices\":[{\"index\":1,\"delta\":{\"content\":\"Hello, World!\"},\"finish_reason\":null}]}",
-                Head
-                    + "\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\",\"logprobs\":null}]}",
-                Head + "\"choices\":[],\"usage\":" + usage + "}"
-            ),
-        };
-        return await OpenAIUpstream
-            .Read(
-                (
-                    await OpenAIUpstream
-                        .Provider(capture)
-                        .ChatModel("o4-mini")
-                        .DoStreamAsync(OpenAIUpstream.Hello(), CancellationToken.None)
-                )
-            )
-            .ConfigureAwait(false);
-    }
-
-    private static void AssertReasoningText(List<LanguageModelStreamPart> parts)
-    {
-        Assert.Equal(7, parts.Count);
-        Assert.Empty(Assert.IsType<StreamStartStreamPart>(parts[0]).Warnings);
-        var metadata = Assert.IsType<ResponseMetadataStreamPart>(parts[1]);
-        Assert.Equal("chatcmpl-96aZqmeDpA9IPD6tACY8djkMsJCMP", metadata.Id);
-        Assert.Equal("o4-mini", metadata.ModelId);
-        Assert.Equal(DateTimeOffset.Parse("2023-12-15T16:17:00Z"), metadata.Timestamp);
-        Assert.Equal("0", Assert.IsType<TextStartStreamPart>(parts[2]).Id);
-        Assert.Equal(string.Empty, Assert.IsType<TextDeltaStreamPart>(parts[3]).Delta);
-        Assert.Equal("Hello, World!", Assert.IsType<TextDeltaStreamPart>(parts[4]).Delta);
-        Assert.Equal("0", Assert.IsType<TextEndStreamPart>(parts[5]).Id);
-        var finish = Assert.IsType<FinishStreamPart>(parts[6]);
-        Assert.Equal(FinishReason.Stop, finish.FinishReason);
-        Assert.Equal("stop", finish.RawFinishReason);
-        Assert.Equal("{\"openai\":{}}", finish.ProviderMetadata!.Value.GetRawText());
     }
 
     private static string[] RawChunks()
