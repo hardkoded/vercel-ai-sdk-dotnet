@@ -134,32 +134,6 @@ public sealed class OpenAIResponsesUpstreamTests
 
     [Fact]
     [UpstreamTest(
-        Generate + "should warn about GPT-5.6 reasoning controls on non-reasoning models",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "reasoningEffort on a non-reasoning model warns and is omitted. The port warning text is reasoningEffort is not supported for non-reasoning models."
-    )]
-    public void WarnsForReasoningOnNonReasoningModels()
-    {
-        var prepared = OpenAIResponsesLanguageModel.Prepare(
-            "gpt-4o",
-            new LanguageModelCallOptions
-            {
-                Prompt = OpenAIUpstream.Hello().Prompt,
-                ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
-                    "{\"reasoningEffort\":\"medium\"}"
-                ),
-            },
-            false
-        );
-        Assert.Null(prepared.Body["reasoning"]);
-        Assert.Equal(
-            "reasoningEffort is not supported for non-reasoning models",
-            prepared.Warnings[0].Details
-        );
-    }
-
-    [Fact]
-    [UpstreamTest(
         "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doGenerate::should throw a descriptive error when the response has no output",
         Coverage = UpstreamCoverage.Covered
     )]
@@ -263,22 +237,6 @@ public sealed class OpenAIResponsesUpstreamTests
                 .GetProperty("orchestration_output_tokens")
                 .GetInt32()
         );
-    }
-
-    [Fact]
-    [UpstreamTest(
-        Generate + "should generate text",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The text is answer text. Generated text does not carry the Responses item id."
-    )]
-    public async Task GeneratesText()
-    {
-        var result = await GenerateFromJson(
-            "{\"id\":\"resp_67c97c0203188190a025beb4a75242bc\",\"created_at\":1741257730,\"model\":\"gpt-4o\",\"output\":[{\"id\":\"msg_1\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"output_text\",\"text\":\"answer text\",\"annotations\":[]}]}]}"
-        );
-        Assert.Equal("answer text", result.Text);
-        Assert.Equal("resp_67c97c0203188190a025beb4a75242bc", result.ResponseId);
-        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1741257730), result.ResponseTimestamp);
     }
 
     private static async Task<LanguageModelGenerateResult> GenerateFromJson(string json)

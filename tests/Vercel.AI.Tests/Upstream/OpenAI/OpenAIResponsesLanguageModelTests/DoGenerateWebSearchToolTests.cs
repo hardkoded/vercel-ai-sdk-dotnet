@@ -4,12 +4,61 @@
 
 using Vercel.AI.OpenAI;
 using Vercel.AI.Provider;
+using static Vercel.AI.Tests.OpenAIResponsesLanguageModelTests.OpenAIResponsesGenerateSupport;
 
 namespace Vercel.AI.Tests.OpenAIResponsesLanguageModelTests;
 
 /// <summary>Port of <c>openai-responses-language-model.test.ts</c> &gt; <c>OpenAIResponsesLanguageModel &gt; doGenerate &gt; web search tool</c>.</summary>
 public sealed class DoGenerateWebSearchToolTests
 {
+    private const string Id = DoGenerate + " > web search tool::";
+
+    private static Task<(LanguageModelGenerateResult Result, OpenAICapture Capture)> Run() =>
+        RunFixture(
+            "gpt-5-nano",
+            "openai-web-search-tool.1",
+            [
+                ProviderTool(
+                    "openai.web_search",
+                    "webSearch",
+                    """{"filters":{"blockedDomains":["example.com"]}}"""
+                ),
+            ]
+        );
+
+    [Fact]
+    [UpstreamTest(
+        Id + "should send request body with include and tool",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_send_request_body_with_include_and_tool()
+    {
+        var (_, capture) = await Run();
+
+        AssertRequestBody(
+            capture,
+            "{\"include\":[\"web_search_call.action.sources\"],\"input\":"
+                + HelloInput
+                + ",\"model\":\"gpt-5-nano\",\"tools\":[{\"filters\":{\"blocked_domains\":[\"example.com\"]},\"type\":\"web_search\"}]}"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "should include web search tool call and result in content",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_include_web_search_tool_call_and_result_in_content()
+    {
+        var (result, _) = await Run();
+
+        OpenAIResponsesSupport.AssertContentSnapshot(
+            result.Content,
+            "openai-web-search-tool.1",
+            includeCitations: true
+        );
+    }
+
     [Fact]
     [UpstreamTest(
         "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doGenerate > web search tool::should expose visited URLs as sources and keep citations in text metadata",

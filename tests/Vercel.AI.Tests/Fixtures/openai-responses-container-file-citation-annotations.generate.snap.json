@@ -1,0 +1,57 @@
+[
+  {
+    "citations": [
+      {
+        "endIndex": 10,
+        "source": {
+          "filename": "data.csv",
+          "id": "file-container",
+          "mediaType": "text/plain",
+          "providerMetadata": {
+            "openai": {
+              "containerId": "cntr_test",
+              "fileId": "file-container",
+              "type": "container_file_citation"
+            }
+          },
+          "sourceType": "document",
+          "title": "data.csv",
+          "type": "source"
+        },
+        "startIndex": 0
+      }
+    ],
+    "providerMetadata": {
+      "openai": {
+        "annotations": [
+          {
+            "container_id": "cntr_test",
+            "end_index": 10,
+            "file_id": "file-container",
+            "filename": "data.csv",
+            "start_index": 0,
+            "type": "container_file_citation"
+          }
+        ],
+        "itemId": "msg_container"
+      }
+    },
+    "text": "Generated with container file.",
+    "type": "text"
+  },
+  {
+    "filename": "data.csv",
+    "id": "id-0",
+    "mediaType": "text/plain",
+    "providerMetadata": {
+      "openai": {
+        "containerId": "cntr_test",
+        "fileId": "file-container",
+        "type": "container_file_citation"
+      }
+    },
+    "sourceType": "document",
+    "title": "data.csv",
+    "type": "source"
+  }
+]
