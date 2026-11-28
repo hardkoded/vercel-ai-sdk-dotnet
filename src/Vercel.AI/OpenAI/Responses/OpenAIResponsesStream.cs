@@ -718,8 +718,9 @@ internal sealed class OpenAIResponsesStream
         switch (chunk.Item)
         {
             case OpenAIResponsesApi.ToolSearchCall toolSearchCall:
-                if (_ongoingToolSearchCalls.Remove(index, out var toolSearch))
+                if (_ongoingToolSearchCalls.TryGetValue(index, out var toolSearch))
                 {
+                    _ongoingToolSearchCalls.Remove(index);
                     var isHosted = toolSearchCall.Execution == "server";
                     var toolCallId = isHosted
                         ? toolSearch.ToolCallId

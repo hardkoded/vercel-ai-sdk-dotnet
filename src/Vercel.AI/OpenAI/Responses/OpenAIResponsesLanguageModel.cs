@@ -5054,9 +5054,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         if (part.ProviderOptions != null)
         {
             var providerOptions = new JsonObject();
-            foreach (var (name, value) in part.ProviderOptions)
+            foreach (var option in part.ProviderOptions)
             {
-                providerOptions[name] = JsonNode.Parse(value.GetRawText());
+                providerOptions[option.Key] = JsonNode.Parse(option.Value.GetRawText());
             }
 
             node["providerOptions"] = providerOptions;
