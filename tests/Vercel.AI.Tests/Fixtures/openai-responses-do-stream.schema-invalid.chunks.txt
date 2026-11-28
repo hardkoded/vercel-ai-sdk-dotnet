@@ -1,0 +1,6 @@
+{"type":"response.created","response":{"id":"response_1","created_at":1,"model":"gpt-5.1"}}
+{"type":"response.output_item.added","item":{"id":"fc_1","type":"function_call","name":"get_weather","call_id":"call_1","arguments":"","status":"in_progress"}}
+{"type":"response.function_call_arguments.delta","item_id":"fc_1","delta":"{\"city\":\"Berlin\"}"}
+{"type":"response.function_call_arguments.done","item_id":"fc_1","arguments":"{\"city\":\"Berlin\"}"}
+{"type":"response.output_item.done","item":{"id":"fc_1","type":"function_call","name":"get_weather","call_id":"call_1","arguments":"{\"city\":\"Berlin\"}","status":"completed"}}
+{"type":"response.completed","response":{"incomplete_details":null,"output":[{"id":"fc_1","type":"function_call","name":"get_weather","call_id":"call_1","arguments":"{\"city\":\"Berlin\"}","status":"completed"}],"usage":{"input_tokens":1,"output_tokens":2}}}

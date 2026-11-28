@@ -901,6 +901,36 @@ public sealed class FileContentPart : UserContentPart
         };
     }
 
+    /// <summary>
+    /// Creates a file part whose inline data is a string that is sent as it is. Maps to <c>data: { type: "data", data: string }</c>.
+    /// The Responses converter treats it as an uploaded file id when it starts with one of its file id prefixes.
+    /// </summary>
+    /// <param name="mediaType">IANA media type.</param>
+    /// <param name="base64">The base64 text.</param>
+    /// <param name="fileName">Optional file name.</param>
+    /// <param name="providerOptions">Provider-specific options for this part.</param>
+    public static FileContentPart FromBase64(
+        string mediaType,
+        string base64,
+        string? fileName = null,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions = null
+    )
+    {
+        if (base64 == null)
+        {
+            throw new ArgumentNullException(nameof(base64));
+        }
+
+        return new FileContentPart(mediaType, null, null, fileName)
+        {
+            Base64 = base64,
+            ProviderOptions = providerOptions,
+        };
+    }
+
+    /// <summary>Inline base64 text, set when the file data is a string. Used when <see cref="Data"/> is null.</summary>
+    public string? Base64 { get; private init; }
+
     /// <summary>Map from provider name to an uploaded file id, used when there is no URL or inline data.</summary>
     public IReadOnlyDictionary<string, string>? ProviderReference { get; }
 

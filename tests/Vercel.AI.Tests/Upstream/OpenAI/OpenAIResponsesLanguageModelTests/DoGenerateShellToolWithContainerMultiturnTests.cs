@@ -15,7 +15,7 @@ public sealed class DoGenerateShellToolWithContainerMultiturnTests
     private const string Id =
         "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doGenerate > shell tool with container multiturn::";
 
-    private static LanguageModelCallOptions Options()
+    internal static LanguageModelCallOptions Options()
     {
         var call = new GeneratedToolCall(
             "call_abc123def456ghi789jkl012",

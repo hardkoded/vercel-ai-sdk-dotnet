@@ -24,11 +24,7 @@ public sealed class ResponsesDoStreamWebSearchPreviewToolTests
         );
 
         Assert.Contains(events, part =>
-            part
-                is SourceStreamPart
-                {
-                    Url: "https://www.straitstimes.com/world/while-you-were-sleeping-5-stories-you-might-have-missed-nov-19-2025",
-                }
+            part is SourceStreamPart { Url: "https://www.nbcnews.com/" }
         );
         OpenAIResponsesSupport.AssertStreamSnapshot(
             events,

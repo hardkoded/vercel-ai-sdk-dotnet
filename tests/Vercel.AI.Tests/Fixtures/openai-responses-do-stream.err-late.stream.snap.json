@@ -1,0 +1,85 @@
+[
+  {
+    "type": "stream-start",
+    "warnings": []
+  },
+  {
+    "id": "resp_failed_with_reason",
+    "modelId": "gpt-4o-2024-07-18",
+    "timestamp": "2025-03-06T13:50:19.000Z",
+    "type": "response-metadata"
+  },
+  {
+    "id": "msg_failed_with_reason",
+    "providerMetadata": {
+      "openai": {
+        "itemId": "msg_failed_with_reason"
+      }
+    },
+    "type": "text-start"
+  },
+  {
+    "error": {
+      "code": "server_error",
+      "data": {
+        "error": {
+          "code": "server_error",
+          "message": "response failed",
+          "param": null,
+          "type": "server_error"
+        },
+        "sequence_number": 2,
+        "type": "error"
+      },
+      "isRetryable": true,
+      "message": "response failed",
+      "statusCode": 500,
+      "type": "server_error"
+    },
+    "type": "error"
+  },
+  {
+    "finishReason": {
+      "raw": "max_output_tokens",
+      "unified": "length"
+    },
+    "providerMetadata": {
+      "openai": {
+        "responseId": "resp_failed_with_reason"
+      }
+    },
+    "type": "finish",
+    "usage": {
+      "inputTokens": {
+        "cacheRead": 2,
+        "noCache": 10,
+        "total": 12
+      },
+      "outputTokens": {
+        "reasoning": 3,
+        "text": 5,
+        "total": 8
+      },
+      "raw": {
+        "future_usage_field": {
+          "value": true
+        },
+        "input_tokens": 12,
+        "input_tokens_details": {
+          "cached_tokens": 2,
+          "future_input_detail": {
+            "tokens": 5
+          }
+        },
+        "output_tokens": 8,
+        "output_tokens_details": {
+          "future_output_detail": [
+            "preserved"
+          ],
+          "reasoning_tokens": 3
+        },
+        "total_tokens": 20
+      }
+    }
+  }
+]

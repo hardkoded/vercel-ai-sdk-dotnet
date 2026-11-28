@@ -1,0 +1,53 @@
+[
+  {
+    "citations": [
+      {
+        "source": {
+          "filename": "resource1.json",
+          "id": "file-xyz789",
+          "mediaType": "text/plain",
+          "providerMetadata": {
+            "openai": {
+              "fileId": "file-xyz789",
+              "index": 123,
+              "type": "file_citation"
+            }
+          },
+          "sourceType": "document",
+          "title": "resource1.json",
+          "type": "source"
+        }
+      }
+    ],
+    "providerMetadata": {
+      "openai": {
+        "annotations": [
+          {
+            "file_id": "file-xyz789",
+            "filename": "resource1.json",
+            "index": 123,
+            "type": "file_citation"
+          }
+        ],
+        "itemId": "msg_456"
+      }
+    },
+    "text": "Based on the file content.",
+    "type": "text"
+  },
+  {
+    "filename": "resource1.json",
+    "id": "id-0",
+    "mediaType": "text/plain",
+    "providerMetadata": {
+      "openai": {
+        "fileId": "file-xyz789",
+        "index": 123,
+        "type": "file_citation"
+      }
+    },
+    "sourceType": "document",
+    "title": "resource1.json",
+    "type": "source"
+  }
+]

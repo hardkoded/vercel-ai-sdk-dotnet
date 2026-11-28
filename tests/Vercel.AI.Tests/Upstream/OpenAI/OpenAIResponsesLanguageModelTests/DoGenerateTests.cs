@@ -290,4 +290,183 @@ public sealed class DoGenerateTests
         Assert.Equal(FinishReason.ToolCalls, result.FinishReason);
         Assert.Null(result.RawFinishReason);
     }
+
+    private static string AnnotationResponse(
+        string id,
+        string model,
+        string itemId,
+        string text,
+        string annotationsJson,
+        int inputTokens = 10,
+        int outputTokens = 5
+    ) =>
+        "{\"id\":\""
+        + id
+        + "\",\"object\":\"response\",\"created_at\":1234567890,\"status\":\"completed\",\"error\":null,\"incomplete_details\":null,\"input\":[],\"instructions\":null,\"max_output_tokens\":null,\"model\":\""
+        + model
+        + "\",\"output\":[{\"id\":\""
+        + itemId
+        + "\",\"type\":\"message\",\"status\":\"completed\",\"role\":\"assistant\",\"content\":[{\"type\":\"output_text\",\"text\":\""
+        + text
+        + "\",\"annotations\":"
+        + annotationsJson
+        + "}]}],\"parallel_tool_calls\":true,\"previous_response_id\":null,\"reasoning\":{\"effort\":null,\"summary\":null},\"store\":true,\"temperature\":0,\"text\":{\"format\":{\"type\":\"text\"}},\"tool_choice\":\"auto\",\"tools\":[],\"top_p\":1,\"truncation\":\"disabled\",\"usage\":{\"input_tokens\":"
+        + inputTokens
+        + ",\"input_tokens_details\":{\"cached_tokens\":0},\"output_tokens\":"
+        + outputTokens
+        + ",\"output_tokens_details\":{\"reasoning_tokens\":0},\"total_tokens\":"
+        + (inputTokens + outputTokens)
+        + "},\"user\":null,\"metadata\":{}}";
+
+    [Fact]
+    [UpstreamTest(
+        RefusalGenerate + "should handle computer use tool calls",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_handle_computer_use_tool_calls()
+    {
+        var (result, _) = await OpenAIResponsesGenerateSupport.Run(
+            "gpt-4o-mini",
+            """
+            {
+              "id": "resp_computer_test",
+              "object": "response",
+              "created_at": 1741630255,
+              "status": "completed",
+              "error": null,
+              "incomplete_details": null,
+              "instructions": null,
+              "max_output_tokens": null,
+              "model": "gpt-4o-mini",
+              "output": [
+                { "type": "computer_call", "id": "computer_67cf2b3051e88190b006770db6fdb13d", "status": "completed" },
+                {
+                  "type": "message",
+                  "id": "msg_computer_test",
+                  "status": "completed",
+                  "role": "assistant",
+                  "content": [{ "type": "output_text", "text": "I've completed the computer task.", "annotations": [] }]
+                }
+              ],
+              "usage": { "input_tokens": 100, "output_tokens": 50 }
+            }
+            """,
+            [
+                OpenAIResponsesGenerateSupport.ProviderTool(
+                    "openai.computer_use",
+                    "computerUse",
+                    "{}"
+                ),
+            ],
+            prompt: [new UserModelMessage("Use the computer to complete a task.")]
+        );
+
+        OpenAIResponsesSupport.AssertContentSnapshot(
+            result.Content,
+            "openai-responses-computer-use",
+            includeCitations: true
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        RefusalGenerate + "should handle file_citation annotations only",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_handle_file_citation_annotations_only()
+    {
+        var (result, _) = await OpenAIResponsesGenerateSupport.Run(
+            "gpt-4o",
+            AnnotationResponse(
+                "resp_456",
+                "gpt-4o",
+                "msg_456",
+                "Based on the file content.",
+                """[{"type":"file_citation","file_id":"file-xyz789","filename":"resource1.json","index":123}]""",
+                50,
+                25
+            )
+        );
+
+        OpenAIResponsesSupport.AssertContentSnapshot(
+            result.Content,
+            "openai-responses-file-citation-annotations-only",
+            includeCitations: true
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        RefusalGenerate + "should handle file_citation annotations without optional fields",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_handle_file_citation_annotations_without_optional_fields()
+    {
+        var (result, _) = await OpenAIResponsesGenerateSupport.Run(
+            "gpt-5",
+            AnnotationResponse(
+                "resp_789",
+                "gpt-5",
+                "msg_789",
+                "Answer for the specified years....",
+                """[{"type":"file_citation","file_id":"file-YRcoCqn3Fo2K4JgraG","filename":"resource1.json","index":145},{"type":"file_citation","file_id":"file-YRcoCqn3Fo2K4JgraG","filename":"resource1.json","index":192}]"""
+            )
+        );
+
+        OpenAIResponsesSupport.AssertContentSnapshot(
+            result.Content,
+            "openai-responses-file-citation-annotations-without-optional-fields",
+            includeCitations: true
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        RefusalGenerate + "should handle container_file_citation annotations",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_handle_container_file_citation_annotations()
+    {
+        var (result, _) = await OpenAIResponsesGenerateSupport.Run(
+            "gpt-5",
+            AnnotationResponse(
+                "resp_container",
+                "gpt-5",
+                "msg_container",
+                "Generated with container file.",
+                """[{"type":"container_file_citation","container_id":"cntr_test","file_id":"file-container","filename":"data.csv","start_index":0,"end_index":10,"index":2}]"""
+            )
+        );
+
+        OpenAIResponsesSupport.AssertContentSnapshot(
+            result.Content,
+            "openai-responses-container-file-citation-annotations",
+            includeCitations: true
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        RefusalGenerate + "should handle file_path annotations",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_handle_file_path_annotations()
+    {
+        var (result, _) = await OpenAIResponsesGenerateSupport.Run(
+            "gpt-4o",
+            AnnotationResponse(
+                "resp_file_path",
+                "gpt-4o",
+                "msg_file_path",
+                "Output written to file.",
+                """[{"type":"file_path","file_id":"file-path-123","index":0}]"""
+            )
+        );
+
+        OpenAIResponsesSupport.AssertContentSnapshot(
+            result.Content,
+            "openai-responses-file-path-annotations",
+            includeCitations: true
+        );
+    }
 }

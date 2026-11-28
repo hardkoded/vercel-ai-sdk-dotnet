@@ -282,7 +282,10 @@ public sealed class OpenAIResponsesSchemaAlignmentTests
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "matches annotation shape between chunk and response schemas")]
+    [UpstreamTest(
+        Prefix + "matches annotation shape between chunk and response schemas",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public void Matches_annotation_shape_between_chunk_and_response_schemas()
     {
         AssertEqualTypes(
@@ -293,7 +296,7 @@ public sealed class OpenAIResponsesSchemaAlignmentTests
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "aligns web_search_call actions")]
+    [UpstreamTest(Prefix + "aligns web_search_call actions", Coverage = UpstreamCoverage.Covered)]
     public void Aligns_web_search_call_actions()
     {
         AssertEqualTypes(
@@ -304,7 +307,7 @@ public sealed class OpenAIResponsesSchemaAlignmentTests
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "aligns code_interpreter outputs")]
+    [UpstreamTest(Prefix + "aligns code_interpreter outputs", Coverage = UpstreamCoverage.Covered)]
     public void Aligns_code_interpreter_outputs()
     {
         AssertEqualTypes(
@@ -315,7 +318,7 @@ public sealed class OpenAIResponsesSchemaAlignmentTests
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "aligns file_search_call results")]
+    [UpstreamTest(Prefix + "aligns file_search_call results", Coverage = UpstreamCoverage.Covered)]
     public void Aligns_file_search_call_results()
     {
         AssertEqualTypes(
@@ -327,7 +330,8 @@ public sealed class OpenAIResponsesSchemaAlignmentTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "aligns message phase between added chunk, done chunk, and response schemas"
+        Prefix + "aligns message phase between added chunk, done chunk, and response schemas",
+        Coverage = UpstreamCoverage.Covered
     )]
     public void Aligns_message_phase_between_added_chunk_done_chunk_and_response_schemas()
     {
@@ -340,7 +344,10 @@ public sealed class OpenAIResponsesSchemaAlignmentTests
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "aligns async mode between function call schemas")]
+    [UpstreamTest(
+        Prefix + "aligns async mode between function call schemas",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public void Aligns_async_mode_between_function_call_schemas()
     {
         AssertEqualTypes(
@@ -355,7 +362,7 @@ public sealed class OpenAIResponsesSchemaAlignmentTests
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "aligns output_text logprobs")]
+    [UpstreamTest(Prefix + "aligns output_text logprobs", Coverage = UpstreamCoverage.Covered)]
     public void Aligns_output_text_logprobs()
     {
         AssertEqualTypes(
@@ -366,7 +373,10 @@ public sealed class OpenAIResponsesSchemaAlignmentTests
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "aligns local_shell_call between added, done, and response schemas")]
+    [UpstreamTest(
+        Prefix + "aligns local_shell_call between added, done, and response schemas",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public void Aligns_local_shell_call_between_added_done_and_response_schemas()
     {
         AssertEqualTypes(

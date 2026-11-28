@@ -1,0 +1,3 @@
+{"type":"response.output_item.added","output_index":0,"item":{"type":"function_call","id":"fc_parallel_truncated","call_id":"call_parallel_truncated","name":"parallel","arguments":"","status":"in_progress"}}
+{"type":"response.function_call_arguments.delta","item_id":"fc_parallel_truncated","output_index":0,"delta":"{\"tool_uses\":["}
+{"type":"response.function_call_arguments.delta","item_id":"fc_parallel_truncated","output_index":0,"delta":"{\"recipient_name\":"}

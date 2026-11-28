@@ -1,0 +1,116 @@
+[
+  {
+    "type": "stream-start",
+    "warnings": []
+  },
+  {
+    "id": "resp_67cb13a755c08190acbe3839a49632fc",
+    "modelId": "gpt-4o-2024-07-18",
+    "timestamp": "2025-03-07T15:41:27.000Z",
+    "type": "response-metadata"
+  },
+  {
+    "id": "call_6KxSghkb4MVnunFH2TxPErLP",
+    "toolName": "currentLocation",
+    "type": "tool-input-start"
+  },
+  {
+    "delta": "{}",
+    "id": "call_6KxSghkb4MVnunFH2TxPErLP",
+    "type": "tool-input-delta"
+  },
+  {
+    "id": "call_pgjcAI4ZegMkP6bsAV7sfrJA",
+    "type": "tool-input-end"
+  },
+  {
+    "input": "{}",
+    "providerMetadata": {
+      "openai": {
+        "itemId": "fc_67cb13a838088190be08eb3927c87501"
+      }
+    },
+    "toolCallId": "call_pgjcAI4ZegMkP6bsAV7sfrJA",
+    "toolName": "currentLocation",
+    "type": "tool-call"
+  },
+  {
+    "id": "call_Dg6WUmFHNeR5JxX1s53s1G4b",
+    "toolName": "weather",
+    "type": "tool-input-start"
+  },
+  {
+    "delta": "{",
+    "id": "call_Dg6WUmFHNeR5JxX1s53s1G4b",
+    "type": "tool-input-delta"
+  },
+  {
+    "delta": "\"location",
+    "id": "call_Dg6WUmFHNeR5JxX1s53s1G4b",
+    "type": "tool-input-delta"
+  },
+  {
+    "delta": "\":",
+    "id": "call_Dg6WUmFHNeR5JxX1s53s1G4b",
+    "type": "tool-input-delta"
+  },
+  {
+    "delta": "\"Rome",
+    "id": "call_Dg6WUmFHNeR5JxX1s53s1G4b",
+    "type": "tool-input-delta"
+  },
+  {
+    "delta": "\"}",
+    "id": "call_Dg6WUmFHNeR5JxX1s53s1G4b",
+    "type": "tool-input-delta"
+  },
+  {
+    "id": "call_X2PAkDJInno9VVnNkDrfhboW",
+    "type": "tool-input-end"
+  },
+  {
+    "input": "{\"location\":\"Rome\"}",
+    "providerMetadata": {
+      "openai": {
+        "itemId": "fc_67cb13a858f081908a600343fa040f47"
+      }
+    },
+    "toolCallId": "call_X2PAkDJInno9VVnNkDrfhboW",
+    "toolName": "weather",
+    "type": "tool-call"
+  },
+  {
+    "finishReason": {
+      "unified": "tool-calls"
+    },
+    "providerMetadata": {
+      "openai": {
+        "responseId": "resp_67cb13a755c08190acbe3839a49632fc"
+      }
+    },
+    "type": "finish",
+    "usage": {
+      "inputTokens": {
+        "cacheRead": 0,
+        "noCache": 0,
+        "total": 0
+      },
+      "outputTokens": {
+        "reasoning": 0,
+        "text": 0,
+        "total": 0
+      },
+      "raw": {
+        "input_tokens": 0,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 0,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 0
+      }
+    }
+  }
+]

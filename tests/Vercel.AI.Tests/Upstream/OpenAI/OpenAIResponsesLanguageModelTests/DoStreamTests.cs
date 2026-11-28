@@ -685,4 +685,281 @@ public sealed class DoStreamTests
         var finish = Assert.IsType<FinishStreamPart>(parts[^1]);
         Assert.Equal(FinishReason.Stop, finish.FinishReason);
     }
+
+    private const string StreamId =
+        "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doStream::";
+
+    private const string ParallelToolCallInput =
+        """{"tool_uses":[{"recipient_name":"functions.weather","parameters":{"location":"San Francisco"}},{"recipient_name":"functions.cityAttractions","parameters":{"city":"Rome"}}]}""";
+
+    // parallelToolCallProviderMetadata of the upstream test file.
+    private static string ParallelToolCallProviderMetadata(int index) =>
+        "{\"openai\":{\"parallelToolCall\":{\"itemId\":\"fc_parallel\",\"toolCallId\":\"call_parallel\",\"toolName\":\"parallel\""
+        + (
+            index == 0
+                ? ",\"input\":" + System.Text.Json.JsonSerializer.Serialize(ParallelToolCallInput)
+                : string.Empty
+        )
+        + ",\"index\":"
+        + index
+        + ",\"count\":2}}}";
+
+    private static List<LanguageModelStreamPart> ToolParts(
+        IEnumerable<LanguageModelStreamPart> parts
+    ) => parts.Where(part => part.Type.StartsWith("tool-", StringComparison.Ordinal)).ToList();
+
+    [Fact]
+    [UpstreamTest(
+        StreamId + "should signal schema-invalid known events and finish with error",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_signal_schema_invalid_known_events_and_finish_with_error()
+    {
+        var run = await OpenAIResponsesStreamSupport.Run(
+            OpenAIResponsesStreamSupport.InlineSse("schema-invalid"),
+            "gpt-5.1"
+        );
+
+        Assert.Equal(4, run.Parts.OfType<ErrorStreamPart>().Count());
+        Assert.DoesNotContain(run.Parts, part => part is ToolCallStreamPart);
+        var finish = Assert.IsType<FinishStreamPart>(run.Parts[^1]);
+        Assert.Equal(FinishReason.Error, finish.FinishReason);
+    }
+
+    [Fact]
+    [UpstreamTest(StreamId + "should stream text deltas", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_stream_text_deltas()
+    {
+        var run = await OpenAIResponsesStreamSupport.Run(
+            OpenAIResponsesStreamSupport.InlineSse("text-deltas"),
+            "gpt-4o"
+        );
+
+        OpenAIResponsesSupport.AssertStreamSnapshot(
+            run.Parts,
+            "openai-responses-do-stream.text-deltas"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        StreamId + "should send finish reason for incomplete response",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_send_finish_reason_for_incomplete_response()
+    {
+        var run = await OpenAIResponsesStreamSupport.Run(
+            OpenAIResponsesStreamSupport.InlineSse("incomplete"),
+            "gpt-4o"
+        );
+
+        OpenAIResponsesSupport.AssertStreamSnapshot(
+            run.Parts,
+            "openai-responses-do-stream.incomplete"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        StreamId + "should send streaming tool calls",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_send_streaming_tool_calls()
+    {
+        var run = await OpenAIResponsesStreamSupport.Run(
+            OpenAIResponsesStreamSupport.InlineSse("tool-calls"),
+            "gpt-4o",
+            OpenAIResponsesStreamSupport.Options(OpenAIResponsesSupport.TestTools)
+        );
+
+        OpenAIResponsesSupport.AssertStreamSnapshot(
+            run.Parts,
+            "openai-responses-do-stream.tool-calls"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        StreamId + "should expand a streamed internal parallel tool call wrapper",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_expand_a_streamed_internal_parallel_tool_call_wrapper()
+    {
+        var run = await OpenAIResponsesStreamSupport.Run(
+            OpenAIResponsesStreamSupport.FixtureSse("parallel-tool-call-wrapper.1"),
+            "gpt-5.4",
+            OpenAIResponsesStreamSupport.Options(OpenAIResponsesSupport.TestTools)
+        );
+
+        OpenAIResponsesSupport.AssertStreamJson(
+            ToolParts(run.Parts),
+            """
+            [
+              {"type":"tool-input-start","id":"call_parallel_0","toolName":"weather"},
+              {"type":"tool-input-delta","id":"call_parallel_0","delta":"{\"location\":\"San Francisco\"}"},
+              {"type":"tool-input-end","id":"call_parallel_0"},
+              {"type":"tool-call","toolCallId":"call_parallel_0","toolName":"weather","input":"{\"location\":\"San Francisco\"}","providerMetadata":@@META0@@},
+              {"type":"tool-input-start","id":"call_parallel_1","toolName":"cityAttractions"},
+              {"type":"tool-input-delta","id":"call_parallel_1","delta":"{\"city\":\"Rome\"}"},
+              {"type":"tool-input-end","id":"call_parallel_1"},
+              {"type":"tool-call","toolCallId":"call_parallel_1","toolName":"cityAttractions","input":"{\"city\":\"Rome\"}","providerMetadata":@@META1@@}
+            ]
+            """.Replace("@@META0@@", ParallelToolCallProviderMetadata(0)).Replace(
+                "@@META1@@",
+                ParallelToolCallProviderMetadata(1)
+            )
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        StreamId + "should replay streamed wrapper input when expansion fails",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_replay_streamed_wrapper_input_when_expansion_fails()
+    {
+        string[] inputDeltas =
+        [
+            "{\"tool_uses\":[",
+            "{\"recipient_name\":\"functions.weather\",\"parameters\":{}}]",
+        ];
+        var input = string.Concat(inputDeltas);
+
+        var run = await OpenAIResponsesStreamSupport.Run(
+            OpenAIResponsesStreamSupport.InlineSse("wrapper-replay"),
+            "gpt-5.4",
+            OpenAIResponsesStreamSupport.Options(OpenAIResponsesSupport.TestTools)
+        );
+
+        var expected = new JsonArray
+        {
+            new JsonObject
+            {
+                ["type"] = "tool-input-start",
+                ["id"] = "call_parallel_malformed",
+                ["toolName"] = "parallel",
+            },
+        };
+        foreach (var delta in inputDeltas)
+        {
+            expected.Add(
+                new JsonObject
+                {
+                    ["type"] = "tool-input-delta",
+                    ["id"] = "call_parallel_malformed",
+                    ["delta"] = delta,
+                }
+            );
+        }
+
+        expected.Add(
+            new JsonObject { ["type"] = "tool-input-end", ["id"] = "call_parallel_malformed" }
+        );
+        expected.Add(
+            new JsonObject
+            {
+                ["type"] = "tool-call",
+                ["toolCallId"] = "call_parallel_malformed",
+                ["toolName"] = "parallel",
+                ["input"] = input,
+                ["providerMetadata"] = JsonNode.Parse(
+                    """{"openai":{"itemId":"fc_parallel_malformed"}}"""
+                ),
+            }
+        );
+        OpenAIResponsesSupport.AssertStreamJson(ToolParts(run.Parts), expected.ToJsonString());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        StreamId + "should flush streamed wrapper input when the stream ends early",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_flush_streamed_wrapper_input_when_the_stream_ends_early()
+    {
+        string[] inputDeltas = ["{\"tool_uses\":[", "{\"recipient_name\":"];
+
+        var run = await OpenAIResponsesStreamSupport.Run(
+            OpenAIResponsesStreamSupport.InlineSse("wrapper-flush"),
+            "gpt-5.4",
+            OpenAIResponsesStreamSupport.Options(OpenAIResponsesSupport.TestTools)
+        );
+
+        var expected = new JsonArray
+        {
+            new JsonObject
+            {
+                ["type"] = "tool-input-start",
+                ["id"] = "call_parallel_truncated",
+                ["toolName"] = "parallel",
+            },
+        };
+        foreach (var delta in inputDeltas)
+        {
+            expected.Add(
+                new JsonObject
+                {
+                    ["type"] = "tool-input-delta",
+                    ["id"] = "call_parallel_truncated",
+                    ["delta"] = delta,
+                }
+            );
+        }
+
+        OpenAIResponsesSupport.AssertStreamJson(ToolParts(run.Parts), expected.ToJsonString());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        StreamId + "should expose reasoning context and cache writes when streaming",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_expose_reasoning_context_and_cache_writes_when_streaming()
+    {
+        var run = await OpenAIResponsesStreamSupport.Run(
+            OpenAIResponsesStreamSupport.InlineSse("reasoning-context"),
+            "gpt-5.6"
+        );
+
+        var finish = Assert.IsType<FinishStreamPart>(run.Parts[^1]);
+        var openai = finish.ProviderMetadata!.Value.GetProperty("openai");
+        Assert.Equal("resp_gpt56", openai.GetProperty("responseId").GetString());
+        Assert.Equal("all_turns", openai.GetProperty("reasoningContext").GetString());
+        Assert.Equal(100, finish.Usage.InputTokens);
+        Assert.Equal(35, finish.Usage.NoCacheInputTokens);
+        Assert.Equal(40, finish.Usage.CacheReadTokens);
+        Assert.Equal(25, finish.Usage.CacheWriteTokens);
+    }
+
+    [Fact]
+    [UpstreamTest(StreamId + "Should handle service tier", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_handle_service_tier()
+    {
+        var run = await OpenAIResponsesStreamSupport.Run(
+            OpenAIResponsesStreamSupport.InlineSse("service-tier"),
+            "gpt-5-nano",
+            OpenAIResponsesStreamSupport.Options(openai: """{"serviceTier":"flex"}""")
+        );
+
+        OpenAIResponsesSupport.AssertStreamSnapshot(
+            run.Parts,
+            "openai-responses-do-stream.service-tier"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(StreamId + "should handle logprobs", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_handle_logprobs()
+    {
+        var run = await OpenAIResponsesStreamSupport.Run(
+            OpenAIResponsesStreamSupport.InlineSse("logprobs"),
+            "gpt-4o",
+            OpenAIResponsesStreamSupport.Options(openai: """{"logprobs":1}""")
+        );
+
+        OpenAIResponsesSupport.AssertStreamSnapshot(
+            run.Parts,
+            "openai-responses-do-stream.logprobs"
+        );
+    }
 }
