@@ -14,8 +14,12 @@ public sealed class GoogleGeminiThoughtSignaturesOpenAICompatibilityTests
     private const string Suite =
         Prefix + "Google Gemini thought signatures (OpenAI compatibility)::";
 
-    private static JsonNode ExtraContent(JsonArray result) =>
-        result[0]!["tool_calls"]![0]!["extra_content"]!;
+    private static JsonNode ExtraContent(JsonArray result)
+    {
+        var toolCalls = result[0]!["tool_calls"]!.AsArray();
+        Assert.Single(toolCalls);
+        return toolCalls[0]!["extra_content"]!;
+    }
 
     [Fact]
     [UpstreamTest(
