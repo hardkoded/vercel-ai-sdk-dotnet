@@ -828,10 +828,10 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                     (body["response_format"] as JsonObject)?["type"]?.GetValue<string>(),
                     warnings
                 )
-                : OpenAICompatibleChat.ConvertMessages(
+                : ConvertToOpenAICompatibleChatMessages.Convert(
                     options.Prompt,
-                    metadataKey,
                     rawName,
+                    metadataKey,
                     _provider.Options.SupportsMultiPartToolContent
                 );
         if (responseTool == null)
