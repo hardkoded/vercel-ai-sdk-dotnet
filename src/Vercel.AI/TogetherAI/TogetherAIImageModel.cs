@@ -91,7 +91,9 @@ public sealed class TogetherAIImageModel : IImageModel
             );
         }
 
-        var nonDiffusion = !TogetherAIModelCatalog.GetTogetherAIImageModelEntry(ModelId).RequestConfig!.Diffusion;
+        var nonDiffusion = !TogetherAIModelCatalog
+            .GetTogetherAIImageModelEntry(ModelId)
+            .RequestConfig!.Diffusion;
         if (nonDiffusion && options.Seed != null)
         {
             warnings.Add(

@@ -44,7 +44,8 @@ internal static class TogetherAIModelCatalog
     /// <summary>Returns the entry of an image model. Maps to <c>getTogetherAIImageModelEntry</c>.</summary>
     internal static ModelEntry<TogetherAIRequestConfig> GetTogetherAIImageModelEntry(string modelId)
     {
-        var fileInput = FileInputModels.Contains(modelId) ? ModelCapability.Supported
+        var fileInput =
+            FileInputModels.Contains(modelId) ? ModelCapability.Supported
             : NoFileInputModels.Contains(modelId) ? ModelCapability.Unsupported
             : ModelCapability.Unknown;
         return new ModelEntry<TogetherAIRequestConfig>

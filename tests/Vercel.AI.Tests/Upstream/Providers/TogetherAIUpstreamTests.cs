@@ -659,7 +659,9 @@ public sealed class TogetherAIUpstreamTests
                 CancellationToken.None
             );
         Assert.Equal(
-            "{\"model\":\"" + modelId + "\",\"prompt\":\"Make the shirt yellow\",\"response_format\":\"base64\",\"image_url\":\"https://example.com/input.jpg\"}",
+            "{\"model\":\""
+                + modelId
+                + "\",\"prompt\":\"Make the shirt yellow\",\"response_format\":\"base64\",\"image_url\":\"https://example.com/input.jpg\"}",
             capture.Requests[0].Body
         );
     }
