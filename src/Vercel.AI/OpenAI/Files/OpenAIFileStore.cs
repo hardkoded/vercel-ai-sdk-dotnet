@@ -361,10 +361,11 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
     {
         using var content = NewMultipartContent();
         AddFields(content, purpose, expiresAfterSeconds);
-        content.Add(
-            FileContent(new StreamContent(data), mediaType),
-            "file",
-            string.IsNullOrEmpty(fileName) ? "blob" : fileName
+        AddFile(
+            content,
+            new StreamContent(data),
+            mediaType,
+            string.IsNullOrEmpty(fileName) ? "blob" : fileName!
         );
         return await SendUploadAsync(content, cancellationToken).ConfigureAwait(false);
     }
