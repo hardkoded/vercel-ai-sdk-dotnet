@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -461,7 +462,10 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 .Tools?.FirstOrDefault(tool =>
                     tool.IsProviderDefined && tool.ProviderToolId == "openai.tool_search"
                 )
-                ?.Name
+                ?.Name,
+            fileIdPrefixes: FileIdPrefixesFor(providerOptionsName),
+            passThroughUnsupportedFiles: OpenAIJson.Bool(openai, "passThroughUnsupportedFiles")
+                ?? false
         );
         warnings.AddRange(converted.Warnings);
 
@@ -1939,7 +1943,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         bool hasPreviousResponseId = false,
         bool hasComputerTool = false,
         Func<string, string, AdditionalToolResolution?>? findAdditionalToolDefinition = null,
-        string? toolSearchToolName = null
+        string? toolSearchToolName = null,
+        IReadOnlyList<string>? fileIdPrefixes = null,
+        bool passThroughUnsupportedFiles = false
     )
     {
         var input = new JsonArray();
@@ -2060,8 +2066,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     break;
                 case UserModelMessage user:
                     var parts = new JsonArray();
-                    foreach (var part in user.Content)
+                    for (var partIndex = 0; partIndex < user.Content.Count; partIndex++)
                     {
+                        var part = user.Content[partIndex];
                         if (part is TextContentPart text)
                         {
                             var item = new JsonObject
@@ -2083,7 +2090,13 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                         }
                         else if (part is FileContentPart file)
                         {
-                            var item = ConvertFile(file);
+                            var item = ConvertFile(
+                                file,
+                                partIndex,
+                                providerOptionsName,
+                                fileIdPrefixes,
+                                passThroughUnsupportedFiles
+                            );
                             if (
                                 OpenAIJson.PromptCacheBreakpoint(
                                     ProviderOptionsFor(file.ProviderOptions, providerOptionsName)
@@ -2105,8 +2118,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                         input,
                         assistant,
                         providerOptionsName,
-                        hasContinuation,
-                        store
+                        hasContinuation || hasConversation || hasPreviousResponseId,
+                        store,
+                        warnings
                     );
                     var emittedTextItemIds = new HashSet<string>();
                     var hasPrecedingReasoning = false;
@@ -2690,6 +2704,38 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     "additional tool definitions are only sent for tools registered in the request; dropped the definitions of unregistered tools: "
                         + FormatDroppedToolNames(droppedAdditionalToolNames)
                 )
+            );
+        }
+
+        // when store is false, remove reasoning parts without encrypted content
+        if (
+            !store
+            && input.Any(item =>
+                item is JsonObject candidate
+                && candidate["type"]?.GetValue<string>() == "reasoning"
+                && candidate["encrypted_content"] == null
+            )
+        )
+        {
+            warnings.Add(
+                new OpenAICallWarning(
+                    "other",
+                    null,
+                    null,
+                    "Reasoning parts without encrypted content are not supported when store is false. Skipping reasoning parts."
+                )
+            );
+            input = new JsonArray(
+                input
+                    .Where(item =>
+                        !(
+                            item is JsonObject candidate
+                            && candidate["type"]?.GetValue<string>() == "reasoning"
+                            && candidate["encrypted_content"] == null
+                        )
+                    )
+                    .Select(item => item?.DeepClone())
+                    .ToArray()
             );
         }
 
@@ -4569,38 +4615,135 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         AssistantModelMessage assistant,
         string providerOptionsName,
         bool hasContinuation,
-        bool store
+        bool store,
+        List<OpenAICallWarning> warnings
     )
     {
-        var options = ProviderOptionsFor(assistant.ReasoningProviderOptions, providerOptionsName);
-        var itemId = OpenAIJson.String(options, "itemId");
-        if (itemId == null || hasContinuation)
+        var reasoningMessages = new Dictionary<string, JsonObject>();
+        foreach (var part in assistant.Parts)
         {
-            return;
-        }
+            if (part is not AssistantReasoningPart reasoning)
+            {
+                continue;
+            }
 
-        if (store)
-        {
-            input.Add(new JsonObject { ["type"] = "item_reference", ["id"] = itemId });
-            return;
-        }
+            var options = ProviderOptionsFor(reasoning.ProviderOptions, providerOptionsName);
+            var reasoningId = OpenAIJson.String(options, "itemId");
+            var encryptedContent = OpenAIJson.String(options, "reasoningEncryptedContent");
 
-        var summary = new JsonArray();
-        if (!string.IsNullOrEmpty(assistant.Reasoning))
-        {
-            summary.Add(
-                new JsonObject { ["type"] = "summary_text", ["text"] = assistant.Reasoning }
-            );
-        }
+            if (hasContinuation && reasoningId != null)
+            {
+                continue;
+            }
 
-        var item = new JsonObject { ["type"] = "reasoning", ["id"] = itemId };
-        if (OpenAIJson.String(options, "reasoningEncryptedContent") is { } encrypted)
-        {
-            item["encrypted_content"] = encrypted;
-        }
+            if (reasoningId != null)
+            {
+                reasoningMessages.TryGetValue(reasoningId, out var reasoningMessage);
+                if (store)
+                {
+                    // use item references to refer to reasoning (single reference)
+                    // when the first part is encountered
+                    if (reasoningMessage == null)
+                    {
+                        input.Add(
+                            new JsonObject { ["type"] = "item_reference", ["id"] = reasoningId }
+                        );
 
-        item["summary"] = summary;
-        input.Add(item);
+                        // store unused reasoning message to mark id as used
+                        reasoningMessages[reasoningId] = new JsonObject();
+                    }
+                }
+                else
+                {
+                    var summaryParts = new JsonArray();
+                    if (reasoning.Text.Length > 0)
+                    {
+                        summaryParts.Add(
+                            new JsonObject { ["type"] = "summary_text", ["text"] = reasoning.Text }
+                        );
+                    }
+                    else if (reasoningMessage != null)
+                    {
+                        warnings.Add(
+                            new OpenAICallWarning(
+                                "other",
+                                null,
+                                null,
+                                "Cannot append empty reasoning part to existing reasoning sequence. Skipping reasoning part: "
+                                    + StringifyReasoningPart(reasoning)
+                                    + "."
+                            )
+                        );
+                    }
+
+                    if (reasoningMessage == null)
+                    {
+                        var created = new JsonObject
+                        {
+                            ["type"] = "reasoning",
+                            ["id"] = reasoningId,
+                        };
+                        if (encryptedContent != null)
+                        {
+                            created["encrypted_content"] = encryptedContent;
+                        }
+
+                        created["summary"] = summaryParts;
+                        reasoningMessages[reasoningId] = created;
+                        input.Add(created);
+                    }
+                    else
+                    {
+                        var summary = (JsonArray)reasoningMessage["summary"]!;
+                        foreach (var summaryPart in summaryParts.ToArray())
+                        {
+                            summaryParts.Remove(summaryPart);
+                            summary.Add(summaryPart);
+                        }
+
+                        // updated encrypted content to enable setting it in the last summary part:
+                        if (encryptedContent != null)
+                        {
+                            reasoningMessage["encrypted_content"] = encryptedContent;
+                        }
+                    }
+                }
+            }
+            else if (encryptedContent != null)
+            {
+                // No itemId, so fall back to encrypted_content. The API accepts reasoning
+                // items without an id when encrypted_content is provided.
+                var summaryParts = new JsonArray();
+                if (reasoning.Text.Length > 0)
+                {
+                    summaryParts.Add(
+                        new JsonObject { ["type"] = "summary_text", ["text"] = reasoning.Text }
+                    );
+                }
+
+                input.Add(
+                    new JsonObject
+                    {
+                        ["type"] = "reasoning",
+                        ["encrypted_content"] = encryptedContent,
+                        ["summary"] = summaryParts,
+                    }
+                );
+            }
+            else
+            {
+                warnings.Add(
+                    new OpenAICallWarning(
+                        "other",
+                        null,
+                        null,
+                        "Non-OpenAI reasoning parts are not supported. Skipping reasoning part: "
+                            + StringifyReasoningPart(reasoning)
+                            + "."
+                    )
+                );
+            }
+        }
     }
 
     // The content output of a tool result. Upstream has this logic in convertFunctionToolResultOutput and a copy for custom tools,
@@ -4722,54 +4865,166 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         return output;
     }
 
-    private static JsonObject ConvertFile(FileContentPart file)
+    /// <summary>Maps to <c>JSON.stringify(part)</c> for a reasoning part.</summary>
+    private static string StringifyReasoningPart(AssistantReasoningPart part)
+    {
+        var node = new JsonObject { ["type"] = "reasoning", ["text"] = part.Text };
+        if (part.ProviderOptions != null)
+        {
+            var providerOptions = new JsonObject();
+            foreach (var (name, value) in part.ProviderOptions)
+            {
+                providerOptions[name] = JsonNode.Parse(value.GetRawText());
+            }
+
+            node["providerOptions"] = providerOptions;
+        }
+
+        return node.ToJsonString(CustomToolInputOptions);
+    }
+
+    /// <summary>
+    /// The prefixes that mark a string file part as an uploaded file id. Deprecated: use provider references.
+    /// Upstream sets <c>fileIdPrefixes</c> per provider: <c>file-</c> for OpenAI and <c>assistant-</c> for Azure.
+    /// </summary>
+    private static IReadOnlyList<string> FileIdPrefixesFor(string providerOptionsName) =>
+        providerOptionsName == "azure" ? ["assistant-"] : ["file-"];
+
+    /// <summary>Maps to <c>isFileId</c>.</summary>
+    private static bool IsFileId(string data, IReadOnlyList<string>? prefixes)
+    {
+        if (prefixes == null)
+        {
+            return false;
+        }
+
+        foreach (var prefix in prefixes)
+        {
+            if (data.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static UnsupportedFunctionalityException UnsupportedFunctionality(
+        string functionality
+    ) => new(functionality, "'" + functionality + "' functionality not supported.");
+
+    private static string? ImageDetailFor(FileContentPart file, string providerOptionsName)
+    {
+        if (
+            file.ProviderOptions != null
+            && file.ProviderOptions.TryGetValue(providerOptionsName, out var named)
+        )
+        {
+            return OpenAIJson.String(named, "imageDetail");
+        }
+
+        return null;
+    }
+
+    private static JsonObject ConvertFile(
+        FileContentPart file,
+        int index,
+        string providerOptionsName,
+        IReadOnlyList<string>? fileIdPrefixes,
+        bool passThroughUnsupportedFiles
+    )
     {
         var mediaType = file.MediaType ?? "application/octet-stream";
-        var inline = file.Data != null;
-        var full = OpenAIJson.ResolveFullMediaType(
-            mediaType,
-            file.Data,
-            inline && string.IsNullOrEmpty(file.Url)
-        );
-        if (OpenAIJson.TopLevel(full) == "image")
+        var topLevel = OpenAIJson.TopLevel(mediaType);
+        var detail = ImageDetailFor(file, providerOptionsName);
+
+        if (file.ProviderReference != null)
+        {
+            var fileId = ProviderReferences.ResolveProviderReference(
+                file.ProviderReference,
+                providerOptionsName
+            );
+            var reference = new JsonObject
+            {
+                ["type"] = topLevel == "image" ? "input_image" : "input_file",
+                ["file_id"] = fileId,
+            };
+            if (topLevel == "image" && detail != null)
+            {
+                reference["detail"] = detail;
+            }
+
+            return reference;
+        }
+
+        if (file.Text != null)
+        {
+            throw UnsupportedFunctionality("text file parts");
+        }
+
+        var hasUrl = !string.IsNullOrEmpty(file.Url);
+        var base64 = file.Base64
+            ?? (file.Data != null ? Convert.ToBase64String(file.Data) : string.Empty);
+        var dataPart = new LanguageModelFilePart("data", mediaType)
+        {
+            Bytes = file.Data,
+            Base64 = file.Base64,
+        };
+
+        if (topLevel == "image")
         {
             var image = new JsonObject { ["type"] = "input_image" };
-            if (!string.IsNullOrEmpty(file.Url))
+            if (hasUrl)
             {
                 image["image_url"] = file.Url;
+            }
+            else if (file.Base64 != null && IsFileId(file.Base64, fileIdPrefixes))
+            {
+                image["file_id"] = file.Base64;
             }
             else
             {
                 image["image_url"] =
-                    "data:"
-                    + full
-                    + ";base64,"
-                    + Convert.ToBase64String(file.Data ?? Array.Empty<byte>());
+                    "data:" + MediaTypes.ResolveFullMediaType(dataPart) + ";base64," + base64;
+            }
+
+            if (detail != null)
+            {
+                image["detail"] = detail;
             }
 
             return image;
         }
 
-        if (!string.IsNullOrEmpty(file.Url))
+        if (hasUrl)
         {
             return new JsonObject { ["type"] = "input_file", ["file_url"] = file.Url };
         }
 
-        if (full != "application/pdf")
+        var fullMediaType = MediaTypes.ResolveFullMediaType(dataPart);
+        if (fullMediaType != "application/pdf" && !passThroughUnsupportedFiles)
         {
-            throw new AiSdkException("file part media type " + full);
+            throw UnsupportedFunctionality("file part media type " + fullMediaType);
         }
 
-        return new JsonObject
+        var document = new JsonObject { ["type"] = "input_file" };
+        if (file.Base64 != null && IsFileId(file.Base64, fileIdPrefixes))
         {
-            ["type"] = "input_file",
-            ["filename"] = string.IsNullOrEmpty(file.FileName) ? "data" : file.FileName,
-            ["file_data"] =
-                "data:"
-                + full
-                + ";base64,"
-                + Convert.ToBase64String(file.Data ?? Array.Empty<byte>()),
-        };
+            document["file_id"] = file.Base64;
+        }
+        else
+        {
+            var indexText = index.ToString(CultureInfo.InvariantCulture);
+            document["filename"] = file.FileName
+                ?? (
+                    fullMediaType == "application/pdf"
+                        ? "part-" + indexText + ".pdf"
+                        : "part-" + indexText
+                );
+            document["file_data"] = "data:" + fullMediaType + ";base64," + base64;
+        }
+
+        return document;
     }
 
     private static JsonObject MessageItem(string role, JsonNode content, bool explicitItem)
