@@ -40,10 +40,9 @@ public sealed class UploadFileTests
     public async Task PassesFileExpiry()
     {
         var capture = await UploadBytes("assistants", 3600);
-        Assert.Contains("name=\"expires_after[anchor]\"", capture.Body, StringComparison.Ordinal);
-        Assert.Contains("created_at", capture.Body, StringComparison.Ordinal);
-        Assert.Contains("name=\"expires_after[seconds]\"", capture.Body, StringComparison.Ordinal);
-        Assert.Contains("3600", capture.Body, StringComparison.Ordinal);
+        Assert.Equal("created_at", PartText(capture, "expires_after[anchor]"));
+        Assert.Equal("3600", PartText(capture, "expires_after[seconds]"));
+        Assert.DoesNotContain(capture.Parts, part => part.Name == "expires_after");
     }
 
     [Fact]

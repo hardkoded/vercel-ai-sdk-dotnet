@@ -19,12 +19,16 @@ public sealed class GetFileMetadataTests
         "packages/openai/src/files/openai-files.test.ts::OpenAI Files - getFileMetadata::should reject a blank openai file id (%j)",
         Coverage = UpstreamCoverage.Covered
     )]
-    public void RejectsBlankFileIds()
+    public async Task RejectsBlankFileIds()
     {
         foreach (var id in new[] { string.Empty, "   " })
         {
-            var exception = Assert.Throws<ArgumentException>(() =>
-                OpenAIFileStore.RequireId(new OpenAIFileReference(id))
+            var capture = new OpenAICapture { ResponseJson = "{\"id\":\"file\"}" };
+            var exception = await Assert.ThrowsAsync<ArgumentException>(() =>
+                new OpenAIFileStore(OpenAIUpstream.Provider(capture)).GetMetadataAsync(
+                    new OpenAIFileReference(id),
+                    CancellationToken.None
+                )
             );
             Assert.StartsWith(
                 "file reference is missing an 'openai' file id.",
@@ -32,6 +36,7 @@ public sealed class GetFileMetadataTests
                 StringComparison.Ordinal
             );
             Assert.Equal("file", exception.ParamName);
+            Assert.Empty(capture.Uri);
         }
     }
 
@@ -40,12 +45,22 @@ public sealed class GetFileMetadataTests
         "packages/openai/src/files/openai-files.test.ts::OpenAI Files - getFileMetadata::should reject a reference without an openai file id",
         Coverage = UpstreamCoverage.Covered
     )]
-    public void RejectsMissingFileId()
+    public async Task RejectsMissingFileId()
     {
-        var exception = Assert.Throws<ArgumentException>(() =>
-            OpenAIFileStore.RequireId(new OpenAIFileReference(null))
+        var capture = new OpenAICapture { ResponseJson = "{\"id\":\"file\"}" };
+        var exception = await Assert.ThrowsAsync<ArgumentException>(() =>
+            new OpenAIFileStore(OpenAIUpstream.Provider(capture)).GetMetadataAsync(
+                new OpenAIFileReference(null),
+                CancellationToken.None
+            )
+        );
+        Assert.StartsWith(
+            "file reference is missing an 'openai' file id.",
+            exception.Message,
+            StringComparison.Ordinal
         );
         Assert.Equal("file", exception.ParamName);
+        Assert.Empty(capture.Uri);
     }
 
     [Fact]
