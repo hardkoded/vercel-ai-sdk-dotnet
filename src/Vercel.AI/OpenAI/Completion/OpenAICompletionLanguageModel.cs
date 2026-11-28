@@ -293,7 +293,8 @@ public sealed class OpenAICompletionLanguageModel : ILanguageModel
             response.Body,
             StringOrNull(root, "model"),
             OpenAIJson.UnixSeconds(OpenAIJson.Unix(root, "created")),
-            response.Headers
+            response.Headers,
+            request: LanguageModelStreamRequest.FromJson(prepared.Body.ToJsonString())
         );
     }
 
@@ -433,20 +434,25 @@ public sealed class OpenAICompletionLanguageModel : ILanguageModel
             }
 
             JsonDocument? document = null;
-            var invalidJson = false;
+            JsonException? parseError = null;
             try
             {
                 document = JsonDocument.Parse(data);
             }
-            catch (JsonException)
+            catch (JsonException exception)
             {
-                invalidJson = true;
+                parseError = exception;
             }
 
-            if (invalidJson || document == null)
+            if (parseError != null || document == null)
             {
                 Fail();
-                yield return new ErrorStreamPart("JSON parsing failed: Text: " + data + ".");
+                yield return new ErrorStreamPart(
+                    new JsonParseException(
+                        data,
+                        parseError ?? new JsonException("JSON parsing failed.")
+                    )
+                );
                 yield break;
             }
 
@@ -459,9 +465,10 @@ public sealed class OpenAICompletionLanguageModel : ILanguageModel
                 )
                 {
                     Fail();
-                    yield return new ErrorStreamPart(
-                        StringOrNull(error, "message") ?? "stream error"
-                    );
+                    var streamError = OpenAIStreamError.CreateProviderStreamError(error);
+                    yield return streamError != null
+                        ? new ErrorStreamPart(streamError)
+                        : new ErrorStreamPart(StringOrNull(error, "message") ?? "stream error");
                     yield break;
                 }
 
