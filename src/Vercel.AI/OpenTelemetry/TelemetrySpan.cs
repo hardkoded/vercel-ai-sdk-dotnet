@@ -4,6 +4,7 @@
 
 using System.Diagnostics;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.OpenTelemetry;
 
@@ -83,7 +84,7 @@ public static class TelemetrySpan
 
     /// <summary>
     /// Sets the span status to error.
-    /// Exceptions also record an exception event and, for <see cref="ApiException"/>, the HTTP status code.
+    /// Exceptions also record an exception event and, for <see cref="ApiException"/> (or the last error of a <see cref="RetryException"/>), the HTTP status code.
     /// </summary>
     /// <param name="activity">Span to update.</param>
     /// <param name="error">Exception or other error value.</param>
@@ -115,7 +116,10 @@ public static class TelemetrySpan
             );
 #endif
             activity.SetStatus(ActivityStatusCode.Error, exception.Message);
-            if (exception is ApiException api)
+            var apiCallError = exception is RetryException retry
+                ? retry.Errors.LastOrDefault()
+                : exception;
+            if (apiCallError is ApiException api)
             {
                 activity.SetTag("http.response.status_code", api.StatusCode);
             }

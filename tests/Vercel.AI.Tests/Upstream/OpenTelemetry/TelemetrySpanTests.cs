@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using Vercel.AI.OpenTelemetry;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Tests;
 
@@ -185,6 +186,29 @@ public sealed class TelemetrySpanTests
         Assert.Equal(400, activity.GetTagItem("http.response.status_code"));
         Assert.Equal(ActivityStatusCode.Error, activity.Status);
         Assert.Equal("Bad request", activity.StatusDescription);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/otel/src/record-span.test.ts::recordErrorOnSpan::should record the HTTP status code from the last retry error",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Record_error_sets_the_http_status_from_the_last_retry_error()
+    {
+        using var probe = new Probe();
+        var activity = probe.Source.StartActivity("test-span");
+        Assert.NotNull(activity);
+
+        TelemetrySpan.RecordError(
+            activity!,
+            new RetryException(
+                "Retries exhausted",
+                RetryErrorReason.MaxRetriesExceeded,
+                [new ApiException("Too many requests", 429, null)]
+            )
+        );
+
+        Assert.Equal(429, activity.GetTagItem("http.response.status_code"));
     }
 
     [Fact]
