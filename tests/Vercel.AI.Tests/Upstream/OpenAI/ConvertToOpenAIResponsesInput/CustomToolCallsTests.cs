@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.OpenAI;
 using Vercel.AI.Provider;
+using static Vercel.AI.Tests.ConvertToOpenAIResponsesInput.ConvertToOpenAIResponsesInputSupport;
 
 namespace Vercel.AI.Tests.ConvertToOpenAIResponsesInput;
 
@@ -213,6 +214,169 @@ public sealed class CustomToolCallsTests
         );
 
         Assert.True(JsonNode.DeepEquals(expected, result.Input), result.Input.ToJsonString());
+        Assert.Empty(result.Warnings);
+    }
+
+    private static OpenAIResponsesLanguageModel.ResponsesInput ConvertResult(
+        ToolModelMessage result
+    ) =>
+        ConvertInput(
+            new ModelMessage[] { result },
+            store: true,
+            customProviderToolNames: CustomNames
+        );
+
+    [Fact]
+    [UpstreamTest(
+        P + "should convert custom tool result to custom_tool_call_output with text value",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_convert_custom_tool_result_to_custom_tool_call_output_with_text_value()
+    {
+        var result = ConvertResult(
+            new ToolModelMessage(
+                "call_custom_001",
+                "write_sql",
+                "Query executed successfully. 42 rows returned.",
+                false,
+                "text"
+            )
+        );
+
+        AssertInput(
+            """
+            [{
+              "call_id": "call_custom_001",
+              "output": "Query executed successfully. 42 rows returned.",
+              "type": "custom_tool_call_output"
+            }]
+            """,
+            result.Input
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should convert custom tool result to custom_tool_call_output with json value",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_convert_custom_tool_result_to_custom_tool_call_output_with_json_value()
+    {
+        var result = ConvertResult(
+            new ToolModelMessage(
+                "call_custom_002",
+                "write_sql",
+                """{"rows":42,"status":"ok"}""",
+                false,
+                "json"
+            )
+        );
+
+        AssertInput(
+            """
+            [{
+              "call_id": "call_custom_002",
+              "output": "{\"rows\":42,\"status\":\"ok\"}",
+              "type": "custom_tool_call_output"
+            }]
+            """,
+            result.Input
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should convert execution-denied custom tool result to custom_tool_call_output",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_convert_execution_denied_custom_tool_result_to_custom_tool_call_output()
+    {
+        var result = ConvertResult(
+            new ToolModelMessage(
+                "call_custom_denied_001",
+                "write_sql",
+                "User denied the tool execution",
+                false,
+                "execution-denied"
+            )
+        );
+
+        AssertInput(
+            """
+            [{
+              "type": "custom_tool_call_output",
+              "call_id": "call_custom_denied_001",
+              "output": "User denied the tool execution"
+            }]
+            """,
+            result.Input
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should convert custom tool result content output",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_convert_custom_tool_result_content_output()
+    {
+        var result = ConvertResult(
+            new ToolModelMessage(
+                "call_custom_005",
+                "write_sql",
+                new UserContentPart[] { new TextContentPart("hello") }
+            )
+        );
+
+        AssertInput(
+            """
+            [{
+              "call_id": "call_custom_005",
+              "output": [{ "text": "hello", "type": "input_text" }],
+              "type": "custom_tool_call_output"
+            }]
+            """,
+            result.Input
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should convert custom tool result content output with file-url",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_convert_custom_tool_result_content_output_with_file_url()
+    {
+        var result = ConvertResult(
+            new ToolModelMessage(
+                "call_custom_006",
+                "write_sql",
+                new UserContentPart[]
+                {
+                    new TextContentPart("Here is the file:"),
+                    new FileContentPart(
+                        "application/pdf",
+                        "https://example.com/test.pdf",
+                        null,
+                        null
+                    ),
+                }
+            )
+        );
+
+        AssertInput(
+            """
+            [{
+              "call_id": "call_custom_006",
+              "output": [
+                { "text": "Here is the file:", "type": "input_text" },
+                { "file_url": "https://example.com/test.pdf", "type": "input_file" }
+              ],
+              "type": "custom_tool_call_output"
+            }]
+            """,
+            result.Input
+        );
         Assert.Empty(result.Warnings);
     }
 }
