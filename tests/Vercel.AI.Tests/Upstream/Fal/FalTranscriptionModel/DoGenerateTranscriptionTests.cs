@@ -2,12 +2,14 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using Vercel.AI.Fal;
+using System.Text.Json.Nodes;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Tests.MoreProviders;
+using static Vercel.AI.Tests.Upstream.Fal.FalTranscriptionModel.FalTranscriptionModelSupport;
+using FalProviderType = Vercel.AI.Fal.FalProvider;
 using FalTranscriptionModelType = Vercel.AI.Fal.FalTranscriptionModel;
 
 namespace Vercel.AI.Tests.Upstream.Fal.FalTranscriptionModel;
@@ -17,8 +19,6 @@ public sealed class DoGenerateTranscriptionTests
 {
     private const string Prefix =
         "packages/fal/src/fal-transcription-model.test.ts::doGenerate > transcription::";
-    private const string Transcript =
-        "{\"text\":\"Hello from the Versal AISDK.\",\"chunks\":[{\"timestamp\":[0,2.508],\"text\":\"Hello from the Versal AISDK.\"}],\"languages\":[\"en\"]}";
 
     [Fact]
     [UpstreamTest(
@@ -42,7 +42,10 @@ public sealed class DoGenerateTranscriptionTests
             ParityHandler.Json(call.Method == HttpMethod.Post ? queued : Transcript)
         );
         var model = new FalTranscriptionModelType(
-            FalProvider.Create(new OpenAICompatibleOptions { ApiKey = "test-api-key" }, handler),
+            FalProviderType.Create(
+                new OpenAICompatibleOptions { ApiKey = "test-api-key" },
+                handler
+            ),
             "wizper",
             null
         );
@@ -60,5 +63,60 @@ public sealed class DoGenerateTranscriptionTests
             "https://queue.fal.run/fal-ai/wizper/requests/" + Uri.EscapeDataString(requestId),
             handler.Calls[1].Uri.AbsoluteUri
         );
+    }
+
+    [Fact]
+    [UpstreamTest(Prefix + "should pass the model", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_pass_the_model()
+    {
+        var handler = Server();
+        await CreateModel(handler).DoGenerateAsync(Call(), CancellationToken.None);
+        Assert.Equal(QueueUrl, handler.Calls[0].Uri.AbsoluteUri);
+        var body = JsonNode.Parse(handler.Calls[0].Text)!.AsObject();
+        Assert.StartsWith(
+            "data:audio/",
+            body["audio_url"]!.GetValue<string>(),
+            StringComparison.Ordinal
+        );
+        Assert.Equal("transcribe", body["task"]!.GetValue<string>());
+        Assert.True(body["diarize"]!.GetValue<bool>());
+        Assert.Equal("word", body["chunk_level"]!.GetValue<string>());
+    }
+
+    [Fact]
+    [UpstreamTest(Prefix + "should pass headers", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_pass_headers()
+    {
+        var handler = Server();
+        var options = new OpenAICompatibleOptions { ApiKey = "test-api-key" };
+        options.Headers["Custom-Provider-Header"] = "provider-header-value";
+        var model = FalProviderType.Create(options, handler).TranscriptionModel("wizper");
+        await ((FalTranscriptionModelType)model).DoGenerateAsync(
+            Call(
+                new Dictionary<string, string>
+                {
+                    ["Custom-Request-Header"] = "request-header-value",
+                }
+            ),
+            CancellationToken.None
+        );
+        var call = handler.Calls[0];
+        Assert.Equal("Key test-api-key", call.Header("Authorization"));
+        Assert.Equal("application/json", call.Header("Content-Type"));
+        Assert.Equal("provider-header-value", call.Header("Custom-Provider-Header"));
+        Assert.Equal("request-header-value", call.Header("Custom-Request-Header"));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should extract the transcription text",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_extract_the_transcription_text()
+    {
+        var handler = Server();
+        var result = await CreateModel(handler).DoGenerateAsync(Call(), CancellationToken.None);
+        Assert.Equal("Hello from the Versal AISDK.", result.Text);
+        Assert.Equal(StatusUrl, handler.Calls[1].Uri.AbsoluteUri);
     }
 }
