@@ -18,9 +18,9 @@ A model id in the table is one that the tests or docs use. It is not the complet
 
 Language model:
 
-```csharp
-using Vercel.AI.Alibaba;
-
+<!-- snippet: models-alibaba-1 -->
+<a id='snippet-models-alibaba-1'></a>
+```cs
 var model = AlibabaProvider.Create().LanguageModel("qwen-plus");
 var result = await Ai.GenerateTextAsync(
     new GenerateTextOptions
@@ -32,6 +32,8 @@ var result = await Ai.GenerateTextAsync(
 
 Console.WriteLine(result.Text);
 ```
+<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 Video models are described in [Alibaba video models](providers.md#alibaba-video-models).
 ## Provider settings
@@ -46,7 +48,9 @@ Video models are described in [Alibaba video models](providers.md#alibaba-video-
 
 The upstream `fetch` setting is the `HttpClient` you pass to the `AlibabaProvider` constructor, or the handler you pass to `Create`.
 
-```csharp
+<!-- snippet: models-alibaba-2 -->
+<a id='snippet-models-alibaba-2'></a>
+```cs
 var provider = AlibabaProvider.Create(
     new AlibabaProviderSettings
     {
@@ -55,6 +59,8 @@ var provider = AlibabaProvider.Create(
     }
 );
 ```
+<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L34-L42' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-2' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 `ChatModel(id)` and `LanguageModel(id)` create the same chat model.
 
@@ -62,9 +68,13 @@ var provider = AlibabaProvider.Create(
 
 `Embedding(id)` and `EmbeddingModel(id)` create an `AlibabaEmbeddingModel` for text embeddings:
 
-```csharp
+<!-- snippet: models-alibaba-3 -->
+<a id='snippet-models-alibaba-3'></a>
+```cs
 var model = AlibabaProvider.Create().Embedding("text-embedding-v4");
 ```
+<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L47-L49' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-3' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 Alibaba text embedding models take up to 10 values per call. A call with more throws `TooManyEmbeddingValuesForCallException`. `EmbedMany` splits larger batches and sends them one after the other.
 

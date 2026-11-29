@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Compiles the code blocks of the provider guides in docs/articles/models.</Description>
+    </PropertyGroup>
+</Project>

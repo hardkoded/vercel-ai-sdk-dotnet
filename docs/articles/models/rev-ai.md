@@ -16,10 +16,11 @@ A model id in the table is one that the tests or docs use. It is not the complet
 
 Transcription model:
 
-```csharp
-using Vercel.AI.RevAI;
-
-var model = (RevAIProvider.RevAITranscriptionModel)RevAIProvider.Create().TranscriptionModel("machine");
+<!-- snippet: models-rev-ai-1 -->
+<a id='snippet-models-rev-ai-1'></a>
+```cs
+var model = (RevAIProvider.RevAITranscriptionModel)
+    RevAIProvider.Create().TranscriptionModel("machine");
 var result = await model.TranscribeAsync(
     new AudioInput(await File.ReadAllBytesAsync("audio.mp3"), "audio/mpeg", null),
     new RevAITranscriptionRequest(),
@@ -28,5 +29,7 @@ var result = await model.TranscribeAsync(
 
 Console.WriteLine(result.Text);
 ```
+<sup><a href='/examples/ProviderDocs/RevAiDocs.cs#L18-L28' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-rev-ai-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
