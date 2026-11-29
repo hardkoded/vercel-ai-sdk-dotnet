@@ -4,6 +4,7 @@
 
 using Vercel.AI.Luma;
 using Vercel.AI.OpenAICompatible;
+using LumaProviderType = Vercel.AI.Luma.LumaProvider;
 using Model = Vercel.AI.Luma.LumaImageModel;
 
 namespace Vercel.AI.Tests.Upstream.Luma.LumaImageModel;
@@ -28,7 +29,7 @@ public sealed class CapabilitiesTests
         bool? supportsMaskInputs
     )
     {
-        var provider = LumaProvider.Create(
+        var provider = LumaProviderType.Create(
             new OpenAICompatibleOptions { BaseUrl = "https://api.example.com", ApiKey = "test-key" }
         );
         var model = (Model)provider.ImageModel(modelId);
