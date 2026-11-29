@@ -1155,9 +1155,12 @@ public sealed class OpenAICompatibleImageModel : IImageModel
                             cancellationToken,
                             ProviderExchange.DownloadClient(_provider.Options),
                             ProviderExchange.UserAgentOnly(headers),
-                            _provider.Options.DownloadHttpClient == null
-                                ? Vercel.AI.Util.Download.Fetch
-                                : null
+                            _provider.Options.DownloadFetch
+                                ?? (
+                                    _provider.Options.DownloadHttpClient == null
+                                        ? Vercel.AI.Util.Download.Fetch
+                                        : null
+                                )
                         )
                         .ConfigureAwait(false);
                     var mediaType = MediaTypes.DetectMediaType(download.Bytes, "image")

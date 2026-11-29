@@ -7,6 +7,7 @@ using System.Text;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.Util;
 using DownloadException = Vercel.AI.GenerateText.DownloadException;
 using ImageModel = Vercel.AI.OpenAICompatible.OpenAICompatibleImageModel;
 
@@ -24,28 +25,36 @@ public sealed class UrlImageResponsesTests
     [InlineData("edits")]
     [UpstreamTest(
         "packages/openai-compatible/src/image/openai-compatible-image-model.test.ts::URL image responses (%s)::downloads URL-only images using the custom fetch and abort signal",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "HttpClient hands the handler a linked token, so the caller's token identity cannot be asserted. Cancellation reaching the download is asserted by 'propagates cancellation during download'. See #498."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Downloads_url_only_images_using_the_custom_fetch_and_abort_signal(
         string endpoint
     )
     {
+        var downloads = new List<(string Url, DownloadRequest Request)>();
         var (model, fetch, options) = Setup(
             endpoint,
-            "{\"b64_json\":null,\"url\":\"" + ImageUrl + "\"}"
+            new[] { "{\"b64_json\":null,\"url\":\"" + ImageUrl + "\"}" },
+            "https://api.example.com",
+            (url, request) =>
+            {
+                downloads.Add((url, request));
+                return Task.FromResult(DownloadResponse.Bytes(ImageBytes, null));
+            }
         );
         using var abort = new CancellationTokenSource();
 
         var result = await model.DoGenerateAsync(options, abort.Token);
 
         Assert.Equal(new[] { ImageBytes }, result.Images.Select(image => image.Data));
-        Assert.Equal(2, fetch.Requests.Count);
+        Assert.Single(fetch.Requests);
         Assert.Equal("https://api.example.com/images/" + endpoint, fetch.Requests[0].Uri);
-        Assert.Equal(ImageUrl, fetch.Requests[1].Uri);
-        Assert.Equal("GET", fetch.Requests[1].Method);
-        Assert.False(fetch.Requests[1].Headers.ContainsKey("Authorization"));
-        Assert.False(fetch.Requests[1].Headers.ContainsKey("x-api-key"));
+        var download = Assert.Single(downloads);
+        Assert.Equal(ImageUrl, download.Url);
+        Assert.Equal("GET", download.Request.Method);
+        Assert.Equal(abort.Token, download.Request.AbortSignal);
+        Assert.False(download.Request.Headers.Contains("Authorization"));
+        Assert.False(download.Request.Headers.Contains("x-api-key"));
     }
 
     [Theory]
@@ -126,8 +135,7 @@ public sealed class UrlImageResponsesTests
     [InlineData("edits")]
     [UpstreamTest(
         "packages/openai-compatible/src/image/openai-compatible-image-model.test.ts::URL image responses (%s)::propagates image download failures",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Asserts the 404 status. The download error carries no url. See #498."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Propagates_image_download_failures(string endpoint)
     {
@@ -144,6 +152,7 @@ public sealed class UrlImageResponsesTests
         );
 
         Assert.Equal(404, error.StatusCode);
+        Assert.Equal(ImageUrl, error.Url);
     }
 
     [Theory]
@@ -256,7 +265,8 @@ public sealed class UrlImageResponsesTests
     private static (ImageModel Model, Fetch Fetch, ImageCallOptions Options) Setup(
         string endpoint,
         string[] images,
-        string baseUrl
+        string baseUrl,
+        DownloadFetch? downloadFetch = null
     )
     {
         var fetch = new Fetch();
@@ -277,6 +287,7 @@ public sealed class UrlImageResponsesTests
             ApiKey = "test-key",
             SupportsImages = true,
             DownloadHttpClient = new HttpClient(fetch, disposeHandler: false),
+            DownloadFetch = downloadFetch,
         };
         var model = new ImageModel(OpenAICompatibleProvider.Create(options, fetch), "test-model");
         var call = new ImageCallOptions("A photorealistic astronaut riding a horse")
