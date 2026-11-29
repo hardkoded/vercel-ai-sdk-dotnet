@@ -84,14 +84,16 @@ public sealed class StreamErrorsTests
     [InlineData(1)]
     [UpstreamTest(
         Test + "records failed stream attempts when streamRetries is %i",
-        Coverage = UpstreamCoverage.Partial,
-        Commit = "7dc49985c58ae25456aa1f23c28f2f891266629f",
-        Note = "The port's generation clock cannot be replaced, so the test checks the number of measurements and their error.type, not the mocked 0.5 and 0.75 second sums."
+        Commit = "7dc49985c58ae25456aa1f23c28f2f891266629f"
     )]
     public async Task Records_failed_stream_attempts_when_streamRetries_is(int streamRetries)
     {
         using var tracer = new MockTracer();
-        var integration = new OtelIntegration(new OtelOptions { Tracer = tracer.Source });
+        var now = 0.0;
+        var integration = new OtelIntegration(new OtelOptions { Tracer = tracer.Source })
+        {
+            Clock = () => now,
+        };
         var modelId = "gpt-4-stream-retries-" + streamRetries;
         using var collector = new MetricCollector(modelId);
         var streamCalls = 0;
@@ -99,7 +101,9 @@ public sealed class StreamErrorsTests
         async IAsyncEnumerable<LanguageModelStreamPart> Parts()
         {
             await Task.Yield();
-            if (Interlocked.Increment(ref streamCalls) == 1)
+            var failed = Interlocked.Increment(ref streamCalls) == 1;
+            now += failed ? 500 : 750;
+            if (failed)
             {
                 yield return new ErrorStreamPart("provider failed");
             }
@@ -124,6 +128,7 @@ public sealed class StreamErrorsTests
                 Prompt = "hello",
                 MaxRetries = 0,
                 StreamRetries = streamRetries,
+                NowMs = () => now,
                 OnError = (_, _) => Task.CompletedTask,
                 Telemetry = new TelemetryOptions { Integrations = [integration] },
             }
@@ -132,15 +137,19 @@ public sealed class StreamErrorsTests
 
         Assert.Equal(streamRetries + 1, streamCalls);
         Assert.Equal(streamRetries + 1, collector.DataPoints.Count);
-        Assert.Single(collector.DataPoints, point =>
-            Equals(point.Attributes.GetValueOrDefault("error.type"), "_OTHER")
+        var failure = Assert.Single(
+            collector.DataPoints,
+            point => Equals(point.Attributes.GetValueOrDefault("error.type"), "_OTHER")
         );
+        Assert.Equal(0.5, failure.Value, 6);
         if (streamRetries == 1)
         {
             Assert.Equal("recovered", await result.Text);
-            Assert.Single(collector.DataPoints, point =>
-                !point.Attributes.ContainsKey("error.type")
+            var success = Assert.Single(
+                collector.DataPoints,
+                point => !point.Attributes.ContainsKey("error.type")
             );
+            Assert.Equal(0.75, success.Value, 6);
         }
     }
 }
