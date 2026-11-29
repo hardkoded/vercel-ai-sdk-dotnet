@@ -137,17 +137,15 @@ public sealed class StreamErrorsTests
 
         Assert.Equal(streamRetries + 1, streamCalls);
         Assert.Equal(streamRetries + 1, collector.DataPoints.Count);
-        var failure = Assert.Single(
-            collector.DataPoints,
-            point => Equals(point.Attributes.GetValueOrDefault("error.type"), "_OTHER")
+        var failure = Assert.Single(collector.DataPoints, point =>
+            Equals(point.Attributes.GetValueOrDefault("error.type"), "_OTHER")
         );
         Assert.Equal(0.5, failure.Value, 6);
         if (streamRetries == 1)
         {
             Assert.Equal("recovered", await result.Text);
-            var success = Assert.Single(
-                collector.DataPoints,
-                point => !point.Attributes.ContainsKey("error.type")
+            var success = Assert.Single(collector.DataPoints, point =>
+                !point.Attributes.ContainsKey("error.type")
             );
             Assert.Equal(0.75, success.Value, 6);
         }

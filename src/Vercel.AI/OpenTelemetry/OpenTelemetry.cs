@@ -928,12 +928,7 @@ public class OpenTelemetry : ITelemetry
         RecordInferenceDuration(state, errorType: "_OTHER", endTimestamp: e.Timestamp);
         var toolDefinitions = e.Tools?.Select(RedactToolDefinition.Redact).ToList();
         state.InferenceToolDefinitions = toolDefinitions;
-        state.InferenceMetrics = new InferenceMetrics(
-            Clock(),
-            e.Provider,
-            e.ModelId,
-            e.Timestamp
-        );
+        state.InferenceMetrics = new InferenceMetrics(Clock(), e.Provider, e.ModelId, e.Timestamp);
 
         var attributes = TelemetryAttributes.SelectAttributes(
             state.Telemetry,
