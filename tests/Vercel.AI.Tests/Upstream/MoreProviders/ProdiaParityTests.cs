@@ -144,12 +144,26 @@ public sealed class ProdiaParityTests
     [Fact]
     [UpstreamTest(
         ProviderTest + "throws NoSuchModelError for unsupported model types",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "EmbeddingModel throws AiSdkException. The port has no NoSuchModelError."
+        Coverage = UpstreamCoverage.Covered
     )]
     public void ThrowsForEmbeddingModels()
     {
-        Assert.Throws<AiSdkException>(() => ProdiaProvider.Create().EmbeddingModel("some-id"));
+        var error = Assert.Throws<NoSuchModelError>(() =>
+            ProdiaProvider.Create().EmbeddingModel("some-id")
+        );
+        Assert.Contains("No such embeddingModel", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/prodia/src/prodia-image-model.test.ts::ProdiaImageModel::advertises that editing inputs are unsupported",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void ImageAdvertisesEditingInputsUnsupported()
+    {
+        var model = ImageModel(new ParityHandler(_ => Error()));
+        Assert.False(model.SupportsFileInputs);
+        Assert.False(model.SupportsMaskInputs);
     }
 
     [Fact]
