@@ -35,4 +35,13 @@ Console.WriteLine(result.Text);
 <sup><a href='/examples/ProviderDocs/MinimaxDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-minimax-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
+## Typed provider options
+
+Build the `minimax` provider options with the typed classes in `Vercel.AI.MiniMax`. Each has `ToProviderOptions()`, which validates the values and returns a dictionary for `LanguageModelCallOptions.ProviderOptions`:
+
+- `MiniMaxLanguageModelOptions`: `Effort` (`low`, `medium`, `high`, `xhigh`, `max`), `ServiceTier` (`standard`, `priority`), and `Thinking.Type` (`adaptive`, `disabled`).
+- `MiniMaxCacheControlOptions`: `CacheControl` marks a stable prompt prefix for caching on M3.1 and later models.
+- `MiniMaxImagePartOptions`: `Detail` (`low`, `default`, `high`) for an image file part.
+- `MiniMaxVideoPartOptions`: `Fps`, from 0.2 to 5, for a video file part.
+
 See the [Providers](providers.md) guide for authentication and provider options.
