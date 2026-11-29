@@ -52,7 +52,7 @@ public sealed class UploadFileTests
     )]
     public void SetsFileProviderIdentity()
     {
-        var store = new OpenAIFileStore(OpenAIUpstream.Provider(new OpenAICapture()));
+        var store = new OpenAIFileStore(OpenAITestSupport.Provider(new OpenAICapture()));
         Assert.Equal("openai.files", store.Provider);
         Assert.Equal("v4", store.SpecificationVersion);
     }
@@ -152,10 +152,10 @@ public sealed class UploadFileTests
                 options.Headers["Custom-Header"] = "custom-value";
             }
         );
-        Assert.Equal("Bearer test-api-key", OpenAIUpstream.Header(capture, "Authorization"));
-        Assert.Equal("test-org", OpenAIUpstream.Header(capture, "OpenAI-Organization"));
-        Assert.Equal("test-project", OpenAIUpstream.Header(capture, "OpenAI-Project"));
-        Assert.Equal("custom-value", OpenAIUpstream.Header(capture, "Custom-Header"));
+        Assert.Equal("Bearer test-api-key", OpenAITestSupport.Header(capture, "Authorization"));
+        Assert.Equal("test-org", OpenAITestSupport.Header(capture, "OpenAI-Organization"));
+        Assert.Equal("test-project", OpenAITestSupport.Header(capture, "OpenAI-Project"));
+        Assert.Equal("custom-value", OpenAITestSupport.Header(capture, "Custom-Header"));
     }
 
     [Fact]
@@ -166,7 +166,7 @@ public sealed class UploadFileTests
     public async Task HandlesBase64StringData()
     {
         var capture = new OpenAICapture { ResponseJson = UploadResponse };
-        var result = await new OpenAIFileStore(OpenAIUpstream.Provider(capture)).UploadFileAsync(
+        var result = await new OpenAIFileStore(OpenAITestSupport.Provider(capture)).UploadFileAsync(
             new Vercel.AI.Operations.UploadFileCall(
                 new Vercel.AI.Operations.UploadData(
                     "data",

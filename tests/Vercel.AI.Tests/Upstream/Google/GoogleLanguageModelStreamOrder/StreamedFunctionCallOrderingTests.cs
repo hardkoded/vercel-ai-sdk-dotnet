@@ -103,8 +103,8 @@ public sealed class StreamedFunctionCallOrderingTests
                 .Create(new GoogleOptions { ApiKey = "test-api-key" }, handler)
                 .LanguageModel("gemini-pro");
 
-        var events = await GoogleUpstream.Collect(
-            await model.DoStreamAsync(GoogleUpstream.Hello(), CancellationToken.None)
+        var events = await GoogleTestSupport.Collect(
+            await model.DoStreamAsync(GoogleTestSupport.Hello(), CancellationToken.None)
         );
 
         Assert.Empty(events.OfType<ErrorStreamPart>().Select(e => e.Message));

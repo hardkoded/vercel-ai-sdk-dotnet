@@ -35,15 +35,15 @@ public sealed class ConvertToGoogleInteractionsInputStatelessMultiTurnTests
             new List<string?> { "user_input", "model_output", "user_input" },
             S.StepTypes(result)
         );
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input[0]!["content"]![0],
             "{\"type\":\"text\",\"text\":\"What are the three largest cities in Spain?\"}"
         );
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input[1]!["content"]![0],
             "{\"type\":\"text\",\"text\":\"Madrid, Barcelona, Valencia.\"}"
         );
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input[2]!["content"]![0],
             "{\"type\":\"text\",\"text\":\"What is the most famous landmark in the second one?\"}"
         );

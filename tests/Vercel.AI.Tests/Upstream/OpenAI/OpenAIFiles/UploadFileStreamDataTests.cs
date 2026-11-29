@@ -26,19 +26,18 @@ public sealed class UploadFileStreamDataTests
             ResponseJson = UploadResponse.Replace("file-abc123", "file-stream1"),
         };
         using var data = new MemoryStream(Encoding.UTF8.GetBytes("{\"a\":1}\n{\"b\":2}\n"));
-        var metadata = await new OpenAIFileStore(OpenAIUpstream.Provider(capture)).UploadFileAsync(
-            StreamCall(data, "batch.jsonl", "batch", 172800),
-            CancellationToken.None
-        );
+        var metadata = await new OpenAIFileStore(
+            OpenAITestSupport.Provider(capture)
+        ).UploadFileAsync(StreamCall(data, "batch.jsonl", "batch", 172800), CancellationToken.None);
         Assert.Equal("file-stream1", metadata.ProviderReference.Id);
         Assert.StartsWith(
             "multipart/form-data; boundary=",
-            OpenAIUpstream.Header(capture, "Content-Type"),
+            OpenAITestSupport.Header(capture, "Content-Type"),
             StringComparison.Ordinal
         );
         Assert.Contains(
             "boundary=ai-sdk-multipart-",
-            OpenAIUpstream.Header(capture, "Content-Type"),
+            OpenAITestSupport.Header(capture, "Content-Type"),
             StringComparison.Ordinal
         );
         Assert.Equal(

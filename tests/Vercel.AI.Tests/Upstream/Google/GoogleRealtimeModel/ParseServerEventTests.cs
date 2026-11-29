@@ -20,7 +20,7 @@ public sealed class ParseServerEventTests
         );
 
         var result = Assert.Single(
-            model.ParseServerEvent(GoogleUpstream.Element("""{"setupComplete":true}"""))
+            model.ParseServerEvent(GoogleTestSupport.Element("""{"setupComplete":true}"""))
         );
 
         GoogleRealtimeTestSupport.AssertEvent(

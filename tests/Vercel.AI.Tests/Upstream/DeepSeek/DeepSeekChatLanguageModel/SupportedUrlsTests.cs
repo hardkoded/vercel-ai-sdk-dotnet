@@ -17,7 +17,7 @@ public sealed class SupportedUrlsTests
     )]
     public void Should_natively_support_HTTP_image_URLs()
     {
-        var model = Model(new UpstreamCapture(), "deepseek-chat");
+        var model = Model(new RequestCaptureHandler(), "deepseek-chat");
 
         // Upstream's /^https?:\/\/.*$/ is "^https?://.*\\z" in .NET, which rejects a trailing newline.
         var entry = Assert.Single(model.SupportedUrls);

@@ -32,12 +32,12 @@ internal static class GatewayImageModelSupport
         return (Vercel.AI.Gateway.GatewayImageModel)provider.ImageModel(modelId);
     }
 
-    public static UpstreamRecordingHandler PrepareJsonResponse(
+    public static BedrockRecordingHandler PrepareJsonResponse(
         string? images = null,
         string? extra = null
     )
     {
-        return new UpstreamRecordingHandler(
+        return new BedrockRecordingHandler(
             "{\"images\":"
                 + (images ?? "[\"base64-image-1\"]")
                 + (extra == null ? string.Empty : "," + extra)
@@ -77,7 +77,7 @@ internal static class GatewayImageModelSupport
         );
     }
 
-    public static JsonNode? Body(UpstreamRecordingHandler handler) => JsonNode.Parse(handler.Body);
+    public static JsonNode? Body(BedrockRecordingHandler handler) => JsonNode.Parse(handler.Body);
 
     public static bool Equal(string expected, JsonNode? actual) =>
         JsonNode.DeepEquals(JsonNode.Parse(expected), actual);

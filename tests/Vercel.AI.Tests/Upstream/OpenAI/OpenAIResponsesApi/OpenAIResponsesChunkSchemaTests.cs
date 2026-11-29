@@ -62,7 +62,7 @@ public sealed class OpenAIResponsesChunkSchemaTests
         };
 
     private static bool IsValid(string json) =>
-        OpenAIResponsesSchema.IsValidChunk(OpenAIUpstream.Json(json));
+        OpenAIResponsesSchema.IsValidChunk(OpenAITestSupport.Json(json));
 
     private static string ItemEvent(string type, string itemProperty) =>
         $$"""{ "type": "{{type}}", "output_index": 0{{itemProperty}} }""";
@@ -96,7 +96,7 @@ public sealed class OpenAIResponsesChunkSchemaTests
     )]
     public void Keeps_future_item_types_forward_compatible_for_s(string type)
     {
-        var chunk = OpenAIUpstream.Json(
+        var chunk = OpenAITestSupport.Json(
             ItemEvent(type, ", \"item\": { \"id\": \"item_1\", \"type\": \"future_output_item\" }")
         );
 
@@ -113,7 +113,7 @@ public sealed class OpenAIResponsesChunkSchemaTests
     )]
     public void Accepts_valid_events(string type)
     {
-        var chunk = OpenAIUpstream.Json(ItemEvent(type, ", \"item\": " + LocalShellItem(type)));
+        var chunk = OpenAITestSupport.Json(ItemEvent(type, ", \"item\": " + LocalShellItem(type)));
 
         Assert.True(OpenAIResponsesSchema.IsValidChunk(chunk));
         Assert.False(OpenAIResponsesSchema.IsUnknownChunk(chunk));
@@ -188,7 +188,7 @@ public sealed class OpenAIResponsesChunkSchemaTests
     )]
     public void Accepts_type_events(string type, string json)
     {
-        var chunk = OpenAIUpstream.Json(json);
+        var chunk = OpenAITestSupport.Json(json);
 
         Assert.True(OpenAIResponsesSchema.IsValidChunk(chunk));
         Assert.False(OpenAIResponsesSchema.IsUnknownChunk(chunk));

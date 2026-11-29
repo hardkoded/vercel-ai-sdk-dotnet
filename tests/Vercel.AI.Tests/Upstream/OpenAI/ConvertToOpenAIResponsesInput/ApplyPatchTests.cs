@@ -38,7 +38,7 @@ public sealed class ApplyPatchTests
                             callId,
                             "apply_patch",
                             input,
-                            OpenAIUpstream.Json("{\"openai\":{\"itemId\":\"" + itemId + "\"}}")
+                            OpenAITestSupport.Json("{\"openai\":{\"itemId\":\"" + itemId + "\"}}")
                         )
                     ),
                 }

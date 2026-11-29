@@ -33,7 +33,7 @@ public sealed class ConvertToGoogleInteractionsInputTests
                 new TextContentPart("First selection"),
                 new FileContentPart("application/pdf", null, new byte[] { 1, 2, 3 }, null)
                 {
-                    ProviderOptions = GoogleUpstream.ProviderOptions(
+                    ProviderOptions = GoogleTestSupport.ProviderOptions(
                         "{\"google\":{\"resolution\":\"high\",\"processing\":{\"type\":\"static\",\"pageOptions\":{\"startPage\":1,\"endPage\":1}}}}"
                     ),
                 },
@@ -42,7 +42,7 @@ public sealed class ConvertToGoogleInteractionsInputTests
                     "audio/mpeg",
                     reference,
                     null,
-                    GoogleUpstream.ProviderOptions(
+                    GoogleTestSupport.ProviderOptions(
                         "{\"google\":{\"processing\":{\"type\":\"static\",\"startOffset\":0,\"endOffset\":10}}}"
                     )
                 ),
@@ -50,7 +50,7 @@ public sealed class ConvertToGoogleInteractionsInputTests
             }
         )
         {
-            ProviderOptions = GoogleUpstream.ProviderOptions(
+            ProviderOptions = GoogleTestSupport.ProviderOptions(
                 "{\"google\":{\"signature\":\"first-signature\"}}"
             ),
         };
@@ -63,14 +63,14 @@ public sealed class ConvertToGoogleInteractionsInputTests
                     "application/pdf",
                     reference,
                     null,
-                    GoogleUpstream.ProviderOptions(
+                    GoogleTestSupport.ProviderOptions(
                         "{\"google\":{\"processing\":{\"type\":\"static\",\"pageOptions\":{\"startPage\":2,\"endPage\":2}}}}"
                     )
                 ),
             }
         )
         {
-            ProviderOptions = GoogleUpstream.ProviderOptions(
+            ProviderOptions = GoogleTestSupport.ProviderOptions(
                 "{\"google\":{\"signature\":\"second-signature\"}}"
             ),
         };
@@ -109,7 +109,7 @@ public sealed class ConvertToGoogleInteractionsInputTests
             }
         }
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             functionResults,
             compact ? "[" + secondResult + "]" : "[" + firstResult + "," + secondResult + "]"
         );

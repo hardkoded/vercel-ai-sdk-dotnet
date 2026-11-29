@@ -24,7 +24,7 @@ public sealed class DoStreamToolCallTests
         );
 
         var result = await model.DoStreamAsync(TestPrompt(), CancellationToken.None);
-        var parts = Describe(await UpstreamChat.Read(result.Stream));
+        var parts = Describe(await ChatTestSupport.Read(result.Stream));
 
         Assert.Equal(
             new[]
@@ -54,7 +54,7 @@ public sealed class DoStreamToolCallTests
         );
 
         var result = await model.DoStreamAsync(TestPrompt(), CancellationToken.None);
-        var parts = Describe(await UpstreamChat.Read(result.Stream));
+        var parts = Describe(await ChatTestSupport.Read(result.Stream));
 
         Assert.Equal(
             new[]

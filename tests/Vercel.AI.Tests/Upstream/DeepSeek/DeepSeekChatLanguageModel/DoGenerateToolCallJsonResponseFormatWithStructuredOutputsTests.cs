@@ -23,7 +23,7 @@ public sealed class DoGenerateToolCallJsonResponseFormatWithStructuredOutputsTes
     /// <c>new DeepSeekChatLanguageModel('deepseek-v4-flash', { provider: 'azure.deepseek', url, headers, supportsStructuredOutputs: true })</c>.
     /// The provider supplies the transport that upstream's <c>headers</c> and <c>fetch</c> give.
     /// </summary>
-    private static ChatModel StructuredOutputsModel(UpstreamCapture capture)
+    private static ChatModel StructuredOutputsModel(RequestCaptureHandler capture)
     {
         return new ChatModel(
             "deepseek-v4-flash",
@@ -46,7 +46,7 @@ public sealed class DoGenerateToolCallJsonResponseFormatWithStructuredOutputsTes
     {
         var capture = JsonFixture("deepseek-json");
         var options = TestPrompt();
-        options.JsonSchema = UpstreamChat.Json(TestSchema);
+        options.JsonSchema = ChatTestSupport.Json(TestSchema);
         options.JsonSchemaName = "sentiment";
 
         var result = await StructuredOutputsModel(capture)
@@ -87,8 +87,8 @@ public sealed class DoGenerateToolCallJsonResponseFormatWithStructuredOutputsTes
     {
         var capture = JsonFixture("deepseek-json");
         var options = TestPrompt();
-        options.JsonSchema = UpstreamChat.Json(TestSchema);
-        options.ProviderOptions = UpstreamChat.Bag("azure", """{"strictJsonSchema":false}""");
+        options.JsonSchema = ChatTestSupport.Json(TestSchema);
+        options.ProviderOptions = ChatTestSupport.Bag("azure", """{"strictJsonSchema":false}""");
 
         await StructuredOutputsModel(capture).DoGenerateAsync(options, CancellationToken.None);
 

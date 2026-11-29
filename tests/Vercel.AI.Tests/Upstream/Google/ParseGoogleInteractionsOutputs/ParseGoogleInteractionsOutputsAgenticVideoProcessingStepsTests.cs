@@ -27,7 +27,7 @@ public sealed class ParseGoogleInteractionsOutputsAgenticVideoProcessingStepsTes
             "interaction-1"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             ParseGoogleInteractionsOutputsSupport.Snapshot(content),
             """
             [

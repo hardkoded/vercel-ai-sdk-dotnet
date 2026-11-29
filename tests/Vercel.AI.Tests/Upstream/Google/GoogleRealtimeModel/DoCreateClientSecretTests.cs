@@ -45,7 +45,7 @@ public sealed class DoCreateClientSecretTests
         Assert.NotNull(body["expireTime"]);
         var setup = body["bidiGenerateContentSetup"]!;
         Assert.Equal("models/gemini-2.0-flash-live-001", (string?)setup["model"]);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             setup["systemInstruction"],
             "{\"parts\":[{\"text\":\"Be helpful\"}]}"
         );
@@ -75,7 +75,7 @@ public sealed class DoCreateClientSecretTests
     {
         var handler = new RecordingHandler { ResponseText = "{\"name\":\"token\"}" };
         var now = DateTimeOffset.Parse("2026-01-01T00:00:00Z", CultureInfo.InvariantCulture);
-        var provider = GoogleUpstream.Client(handler, new GoogleOptions { ApiKey = "test-key" });
+        var provider = GoogleTestSupport.Client(handler, new GoogleOptions { ApiKey = "test-key" });
         provider.Clock = () => now;
         await (
             (global::Vercel.AI.Google.GoogleRealtimeModel)
@@ -151,7 +151,7 @@ public sealed class DoCreateClientSecretTests
                 null,
                 CancellationToken.None
             );
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             JsonNode.Parse(handler.Body)!["bidiGenerateContentSetup"]!["outputAudioTranscription"],
             "{}"
         );
@@ -180,7 +180,7 @@ public sealed class DoCreateClientSecretTests
                 CancellationToken.None
             );
         var setup = JsonNode.Parse(handler.Body)!["bidiGenerateContentSetup"]!;
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             setup["generationConfig"]!["translationConfig"],
             "{\"targetLanguageCode\":\"pl\",\"echoTargetLanguage\":true}"
         );

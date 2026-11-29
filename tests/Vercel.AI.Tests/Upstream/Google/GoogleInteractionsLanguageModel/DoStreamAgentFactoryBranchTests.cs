@@ -34,9 +34,9 @@ public sealed class DoStreamAgentFactoryBranchTests
 
     private static LanguageModelCallOptions Options()
     {
-        var options = GoogleUpstream.Prompt(new UserModelMessage("Hello, how are you?"));
+        var options = GoogleTestSupport.Prompt(new UserModelMessage("Hello, how are you?"));
         options.IncludeRawChunks = false;
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
             "{\"google\":{\"background\":true}}"
         );
         return options;

@@ -55,7 +55,7 @@ public sealed class OpenAIResponsesUsageSchemasTests
 
     private static bool Validate(string name, string usage)
     {
-        var value = OpenAIUpstream.Json(Wrap(name, usage));
+        var value = OpenAITestSupport.Json(Wrap(name, usage));
         return name == "normal response"
             ? OpenAIResponsesSchema.IsValidResponse(value)
             : OpenAIResponsesSchema.IsValidChunk(value);
@@ -70,7 +70,7 @@ public sealed class OpenAIResponsesUsageSchemasTests
     public void Preserves_complete_usage_for_(string name)
     {
         var result = OpenAIResponsesSchema.SafeValidateTypes(
-            OpenAIUpstream.Json(Wrap(name, UsageJson)),
+            OpenAITestSupport.Json(Wrap(name, UsageJson)),
             name == "normal response"
         );
 
@@ -114,7 +114,7 @@ public sealed class OpenAIResponsesUsageSchemasTests
         Assert.Contains(original, UsageJson);
         Assert.False(
             OpenAIResponsesSchema.IsValidResponse(
-                OpenAIUpstream.Json(
+                OpenAITestSupport.Json(
                     Wrap("normal response", UsageJson.Replace(original, replacement))
                 )
             ),
@@ -130,7 +130,7 @@ public sealed class OpenAIResponsesUsageSchemasTests
     public void Accepts_failed_events_with_null_usage() =>
         Assert.True(
             OpenAIResponsesSchema.IsValidChunk(
-                OpenAIUpstream.Json(
+                OpenAITestSupport.Json(
                     """{"type":"response.failed","sequence_number":1,"response":{"usage":null}}"""
                 )
             )

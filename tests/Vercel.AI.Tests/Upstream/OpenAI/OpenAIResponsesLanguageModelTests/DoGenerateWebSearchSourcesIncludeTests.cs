@@ -41,7 +41,7 @@ public sealed class DoGenerateWebSearchSourcesIncludeTests
                     ? null
                     : new Dictionary<string, JsonElement>
                     {
-                        ["openai"] = OpenAIUpstream.Json(providerOptions),
+                        ["openai"] = OpenAITestSupport.Json(providerOptions),
                     },
         };
         ILanguageModel model = mantle
@@ -51,7 +51,7 @@ public sealed class DoGenerateWebSearchSourcesIncludeTests
                     capture
                 )
                 .Responses("gpt-5")
-            : new OpenAIResponsesLanguageModel(OpenAIUpstream.Provider(capture), "gpt-5")
+            : new OpenAIResponsesLanguageModel(OpenAITestSupport.Provider(capture), "gpt-5")
             {
                 SupportsWebSearchSourcesInclude = supportsInclude,
             };
@@ -67,7 +67,7 @@ public sealed class DoGenerateWebSearchSourcesIncludeTests
     )
     {
         var body = await Request(toolId, null);
-        OpenAIUpstream.Equal(body["include"], "[\"web_search_call.action.sources\"]");
+        OpenAITestSupport.Equal(body["include"], "[\"web_search_call.action.sources\"]");
     }
 
     [Fact]
@@ -99,7 +99,7 @@ public sealed class DoGenerateWebSearchSourcesIncludeTests
             "openai.web_search",
             "{\"include\":[\"web_search_call.action.sources\"]}"
         );
-        OpenAIUpstream.Equal(body["include"], "[\"web_search_call.action.sources\"]");
+        OpenAITestSupport.Equal(body["include"], "[\"web_search_call.action.sources\"]");
     }
 
     [Fact]

@@ -137,11 +137,11 @@ public sealed class MixedCitationTypesTests
             .Split('\n', StringSplitOptions.RemoveEmptyEntries)
             .Select(line => JsonNode.Parse(line)!);
         var capture = new OpenAICapture { ServerSentEvents = OpenAIResponsesSupport.Sse(events) };
-        return await OpenAIUpstream.Read(
-            await OpenAIUpstream
+        return await OpenAITestSupport.Read(
+            await OpenAITestSupport
                 .Provider(capture)
                 .ResponsesModel(model)
-                .DoStreamAsync(OpenAIUpstream.Hello(), CancellationToken.None)
+                .DoStreamAsync(OpenAITestSupport.Hello(), CancellationToken.None)
         );
     }
 

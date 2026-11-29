@@ -56,7 +56,7 @@ public sealed class UserMessagesFilePartsTests
     {
         var result = Convert(User(Data("audio/wav", "AAECAw==")));
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"user\",\"content\":[{\"type\":\"input_audio\",\"input_audio\":{\"data\":\"AAECAw==\",\"format\":\"wav\"}}]}]"
         );
@@ -71,7 +71,7 @@ public sealed class UserMessagesFilePartsTests
     {
         var result = Convert(User(Data("audio/mpeg", "AAECAw==")));
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"user\",\"content\":[{\"type\":\"input_audio\",\"input_audio\":{\"data\":\"AAECAw==\",\"format\":\"mp3\"}}]}]"
         );
@@ -86,7 +86,7 @@ public sealed class UserMessagesFilePartsTests
     {
         var result = Convert(User(Data("audio/mp3", "AAECAw==")));
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"user\",\"content\":[{\"type\":\"input_audio\",\"input_audio\":{\"data\":\"AAECAw==\",\"format\":\"mp3\"}}]}]"
         );
@@ -103,7 +103,7 @@ public sealed class UserMessagesFilePartsTests
 
         var result = Convert(User(Data("application/pdf", base64Data, "document.pdf")), "system");
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"user\",\"content\":[{\"type\":\"file\",\"file\":{\"filename\":\"document.pdf\",\"file_data\":\"data:application/pdf;base64,AQIDBAU=\"}}]}]"
         );
@@ -123,7 +123,7 @@ public sealed class UserMessagesFilePartsTests
             "system"
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"user\",\"content\":[{\"type\":\"file\",\"file\":{\"filename\":\"document.pdf\",\"file_data\":\"data:application/pdf;base64,AQIDBAU=\"}}]}]"
         );
@@ -146,7 +146,7 @@ public sealed class UserMessagesFilePartsTests
             )
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"user\",\"content\":[{\"type\":\"file\",\"file\":{\"file_id\":\"file-pdf-12345\"}}]}]"
         );
@@ -169,7 +169,7 @@ public sealed class UserMessagesFilePartsTests
             )
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"user\",\"content\":[{\"type\":\"file\",\"file\":{\"file_id\":\"file-img-12345\"}}]}]"
         );
@@ -212,7 +212,7 @@ public sealed class UserMessagesFilePartsTests
 
         var result = Convert(User(Data("application/pdf", base64Data)), "system");
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"user\",\"content\":[{\"type\":\"file\",\"file\":{\"filename\":\"part-0.pdf\",\"file_data\":\"data:application/pdf;base64,AQIDBAU=\"}}]}]"
         );

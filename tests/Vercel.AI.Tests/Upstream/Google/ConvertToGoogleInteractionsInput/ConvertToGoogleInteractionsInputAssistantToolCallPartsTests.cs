@@ -26,7 +26,7 @@ public sealed class ConvertToGoogleInteractionsInputAssistantToolCallPartsTests
             S.Assistant(S.ToolCall("call_abc", "getWeather", "{\"location\":\"New York\"}"))
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"What's the weather in NYC?\"}]},{\"type\":\"function_call\",\"id\":\"call_abc\",\"name\":\"getWeather\",\"arguments\":{\"location\":\"New York\"}}]"
         );
@@ -45,7 +45,7 @@ public sealed class ConvertToGoogleInteractionsInputAssistantToolCallPartsTests
         );
 
         var fnCall = S.FindStep(result, "function_call");
-        GoogleUpstream.JsonEqual(fnCall?["arguments"], "{\"location\":\"Boston\"}");
+        GoogleTestSupport.JsonEqual(fnCall?["arguments"], "{\"location\":\"Boston\"}");
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public sealed class ConvertToGoogleInteractionsInputAssistantToolCallPartsTests
 
         var fnCall = S.FindStep(result, "function_call");
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             fnCall?["arguments"],
             "{\"value\":\"{\\\"__proto__\\\":{\\\"polluted\\\":true}}\"}"
         );
@@ -102,20 +102,20 @@ public sealed class ConvertToGoogleInteractionsInputAssistantToolCallPartsTests
             S.Assistant(
                 new AssistantCustomPart(
                     "google.processing_call",
-                    GoogleUpstream.ProviderOptions(
+                    GoogleTestSupport.ProviderOptions(
                         "{\"google\":{\"processingId\":\"processing-1\",\"signature\":\"call-signature\"}}"
                     )
                 ),
                 new AssistantCustomPart(
                     "google.processing_result",
-                    GoogleUpstream.ProviderOptions(
+                    GoogleTestSupport.ProviderOptions(
                         "{\"google\":{\"processingCallId\":\"processing-1\",\"signature\":\"result-signature\"}}"
                     )
                 )
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"processing_call\",\"id\":\"processing-1\",\"signature\":\"call-signature\"},{\"type\":\"processing_result\",\"call_id\":\"processing-1\",\"signature\":\"result-signature\"}]"
         );

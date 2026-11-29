@@ -25,7 +25,7 @@ public sealed class DoGenerateReasoningTests
         var message = JsonNode.Parse(capture.ResponseBody)!["choices"]![0]!["message"]!;
         var model = Model(capture);
 
-        var result = await model.DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None);
+        var result = await model.DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
 
         Assert.Collection(
             result.Content,
@@ -65,7 +65,7 @@ public sealed class DoGenerateReasoningTests
         var model = Model(capture);
 
         var usage = (
-            await model.DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None)
+            await model.DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None)
         ).Usage;
 
         Assert.Equal(24, usage.InputTokens);
@@ -88,7 +88,7 @@ public sealed class DoGenerateReasoningTests
     )]
     public async Task Should_omit_a_reasoning_only_response_from_a_follow_up_request()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             ResponseBody =
                 "{\"id\":\"reasoning-only-response\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":null,\"reasoning_content\":\"Hidden reasoning.\"},\"finish_reason\":\"length\"}]}",

@@ -24,7 +24,7 @@ public sealed class DoStreamTextTests
         );
 
         var result = await model.DoStreamAsync(TestPrompt(), CancellationToken.None);
-        var parts = Describe(await UpstreamChat.Read(result.Stream));
+        var parts = Describe(await ChatTestSupport.Read(result.Stream));
 
         Assert.Equal("stream-start:0", parts[0]);
         Assert.Equal(

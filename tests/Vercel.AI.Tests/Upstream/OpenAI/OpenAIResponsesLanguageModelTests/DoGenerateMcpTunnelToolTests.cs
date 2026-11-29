@@ -24,19 +24,19 @@ public sealed class DoGenerateMcpTunnelToolTests
         {
             ResponseJson = OpenAIResponsesSupport.Fixture("openai-mcp-tool.1.json"),
         };
-        var options = OpenAIUpstream.Hello();
+        var options = OpenAITestSupport.Hello();
         options.Tools = new[]
         {
             LanguageModelTool.ProviderDefined(
                 "openai.mcp",
                 "MCP",
-                OpenAIUpstream.Json(
+                OpenAITestSupport.Json(
                     """{"serverLabel":"private","tunnelId":"tunnel_0123456789abcdef0123456789abcdef","allowedTools":{"readOnly":true},"requireApproval":"always"}"""
                 )
             ),
         };
 
-        await OpenAIUpstream
+        await OpenAITestSupport
             .Provider(capture)
             .ResponsesModel("gpt-5-mini")
             .DoGenerateAsync(options, CancellationToken.None);

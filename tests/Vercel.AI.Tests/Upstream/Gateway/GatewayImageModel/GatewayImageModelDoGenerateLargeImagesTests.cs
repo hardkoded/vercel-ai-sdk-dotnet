@@ -38,13 +38,13 @@ public sealed class GatewayImageModelDoGenerateLargeImagesTests
         return bytes;
     }
 
-    private static UpstreamRecordingHandler RespondWith(params string[] images) =>
+    private static BedrockRecordingHandler RespondWith(params string[] images) =>
         GatewayImageModelSupport.PrepareJsonResponse(
             "[" + string.Join(",", images.Select(image => "\"" + image + "\"")) + "]"
         );
 
     private static Task<Vercel.AI.Operations.ImageModelResult> Generate(
-        UpstreamRecordingHandler handler,
+        BedrockRecordingHandler handler,
         string providerOptions = StreamingOptions
     ) =>
         GatewayImageModelSupport.DoGenerate(

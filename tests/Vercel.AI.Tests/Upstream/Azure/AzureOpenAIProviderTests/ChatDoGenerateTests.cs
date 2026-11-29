@@ -23,7 +23,7 @@ public sealed class ChatDoGenerateTests
     )]
     public async Task Should_set_the_correct_default_api_version()
     {
-        var handler = new UpstreamRecordingHandler(ChatResponse);
+        var handler = new BedrockRecordingHandler(ChatResponse);
         var provider = AzureProvider.Create(
             new AzureOpenAIOptions { ApiKey = "test-api-key", ResourceName = "test-resource" },
             handler
@@ -46,7 +46,7 @@ public sealed class ChatDoGenerateTests
     )]
     public async Task Should_set_the_correct_modified_api_version()
     {
-        var handler = new UpstreamRecordingHandler(ChatResponse);
+        var handler = new BedrockRecordingHandler(ChatResponse);
         var provider = AzureProvider.Create(
             new AzureOpenAIOptions
             {
@@ -71,7 +71,7 @@ public sealed class ChatDoGenerateTests
     )]
     public async Task Should_pass_headers()
     {
-        var handler = new UpstreamRecordingHandler(ChatResponse);
+        var handler = new BedrockRecordingHandler(ChatResponse);
         var options = new AzureOpenAIOptions
         {
             ApiKey = "test-api-key",
@@ -103,7 +103,7 @@ public sealed class ChatDoGenerateTests
     )]
     public async Task Should_accept_options_under_the_azure_key()
     {
-        var handler = new UpstreamRecordingHandler(ChatResponse);
+        var handler = new BedrockRecordingHandler(ChatResponse);
         var provider = AzureProvider.Create(
             new AzureOpenAIOptions { ApiKey = "test-api-key", ResourceName = "test-resource" },
             handler
@@ -132,7 +132,7 @@ public sealed class ChatDoGenerateTests
     )]
     public async Task Should_merge_openai_and_azure_options_preferring_azure()
     {
-        var handler = new UpstreamRecordingHandler(ChatResponse);
+        var handler = new BedrockRecordingHandler(ChatResponse);
         var provider = AzureProvider.Create(
             new AzureOpenAIOptions { ApiKey = "test-api-key", ResourceName = "test-resource" },
             handler
@@ -166,7 +166,7 @@ public sealed class ChatDoGenerateTests
     )]
     public async Task Should_use_the_baseURL_correctly()
     {
-        var handler = new UpstreamRecordingHandler(ChatResponse);
+        var handler = new BedrockRecordingHandler(ChatResponse);
         var provider = AzureProvider.Create(
             new AzureOpenAIOptions
             {
@@ -234,7 +234,7 @@ public sealed class ChatDoGenerateTests
     )
     {
         Assert.NotEmpty(name);
-        var handler = new UpstreamRecordingHandler(ChatResponse);
+        var handler = new BedrockRecordingHandler(ChatResponse);
         var provider = AzureProvider.Create(
             new AzureOpenAIOptions { ApiKey = "test-api-key", BaseUrl = baseUrl },
             handler
@@ -255,7 +255,7 @@ public sealed class ChatDoGenerateTests
     )]
     public async Task Should_use_custom_gateway_baseURL_as_is()
     {
-        var handler = new UpstreamRecordingHandler(ChatResponse);
+        var handler = new BedrockRecordingHandler(ChatResponse);
         var provider = AzureProvider.Create(
             new AzureOpenAIOptions
             {

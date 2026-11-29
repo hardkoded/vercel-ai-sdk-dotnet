@@ -13,7 +13,7 @@ public sealed class ApiKeyAuthenticationTests
     private const string Prefix =
         "packages/amazon-bedrock/src/amazon-bedrock-provider.test.ts::AmazonBedrockProvider > createAmazonBedrock > API Key Authentication::";
 
-    private static BedrockProvider CreateProvider(UpstreamRecordingHandler handler) =>
+    private static BedrockProvider CreateProvider(BedrockRecordingHandler handler) =>
         BedrockProvider.Create(
             new AmazonBedrockOptions
             {
@@ -24,7 +24,7 @@ public sealed class ApiKeyAuthenticationTests
             handler
         );
 
-    private static void AssertApiKeyRequest(UpstreamRecordingHandler handler)
+    private static void AssertApiKeyRequest(BedrockRecordingHandler handler)
     {
         Assert.Equal("Bearer test-api-key", handler.Headers["Authorization"]);
         Assert.Equal("value", handler.Headers["custom-header"]);
@@ -38,7 +38,7 @@ public sealed class ApiKeyAuthenticationTests
     )]
     public async Task Should_work_with_embedding_models_when_using_API_key()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"embedding\":[0.1,0.2],\"inputTextTokenCount\":3}"
         );
 
@@ -56,7 +56,7 @@ public sealed class ApiKeyAuthenticationTests
     )]
     public async Task Should_work_with_image_models_when_using_API_key()
     {
-        var handler = new UpstreamRecordingHandler(BedrockImageTestSupport.ImagesBody);
+        var handler = new BedrockRecordingHandler(BedrockImageTestSupport.ImagesBody);
 
         await CreateProvider(handler)
             .Image("amazon.titan-image-generator")

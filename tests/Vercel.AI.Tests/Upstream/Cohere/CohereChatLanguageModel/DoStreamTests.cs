@@ -57,7 +57,7 @@ public sealed class DoStreamTests
             },
         };
 
-        var parts = await UpstreamChat.Read(
+        var parts = await ChatTestSupport.Read(
             await model.DoStreamAsync(options, CancellationToken.None)
         );
 

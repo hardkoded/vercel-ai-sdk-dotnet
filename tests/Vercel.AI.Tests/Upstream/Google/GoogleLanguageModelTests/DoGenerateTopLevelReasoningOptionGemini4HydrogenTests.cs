@@ -53,7 +53,7 @@ public sealed class DoGenerateTopLevelReasoningOptionGemini4HydrogenTests
     {
         var options = Hello();
         options.Reasoning = "low";
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
             "{\"google\":{\"thinkingConfig\":{\"thinkingLevel\":\"xhigh\"}}}"
         );
 
@@ -91,6 +91,6 @@ public sealed class DoGenerateTopLevelReasoningOptionGemini4HydrogenTests
 
     private static LanguageModelCallOptions Hello()
     {
-        return GoogleUpstream.Prompt(new UserModelMessage("Hello"));
+        return GoogleTestSupport.Prompt(new UserModelMessage("Hello"));
     }
 }

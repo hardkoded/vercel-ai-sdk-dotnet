@@ -19,7 +19,7 @@ internal static class AzureResponsesToolSupport
     internal static string Fixture(string name) =>
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", name));
 
-    internal static JsonElement Json(string json) => OpenAIUpstream.Json(json);
+    internal static JsonElement Json(string json) => OpenAITestSupport.Json(json);
 
     internal static AzureOpenAIProvider Provider(OpenAICapture capture) =>
         AzureOpenAIProvider.Create(
@@ -63,7 +63,7 @@ internal static class AzureResponsesToolSupport
         OpenAICapture capture,
         LanguageModelCallOptions options
     ) =>
-        await OpenAIUpstream.Read(
+        await OpenAITestSupport.Read(
             await Provider(capture)
                 .ResponsesModel("test-deployment")
                 .DoStreamAsync(options, CancellationToken.None)

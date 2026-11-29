@@ -246,7 +246,7 @@ public sealed class DoGenerateTextTests
             new LanguageModelTool(
                 "getWeather",
                 null,
-                UpstreamChat.Json("""{"type":"object","properties":{}}"""),
+                ChatTestSupport.Json("""{"type":"object","properties":{}}"""),
                 strict: true
             ),
         };
@@ -277,7 +277,7 @@ public sealed class DoGenerateTextTests
             new LanguageModelTool(
                 "getWeather",
                 null,
-                UpstreamChat.Json("""{"type":"object","properties":{}}"""),
+                ChatTestSupport.Json("""{"type":"object","properties":{}}"""),
                 strict: true
             ),
         };
@@ -309,13 +309,13 @@ public sealed class DoGenerateTextTests
             new LanguageModelTool(
                 "strictTool",
                 null,
-                UpstreamChat.Json("""{"type":"object","properties":{}}"""),
+                ChatTestSupport.Json("""{"type":"object","properties":{}}"""),
                 strict: true
             ),
             new LanguageModelTool(
                 "nonStrictTool",
                 null,
-                UpstreamChat.Json("""{"type":"object","properties":{}}""")
+                ChatTestSupport.Json("""{"type":"object","properties":{}}""")
             ),
         };
 
@@ -416,7 +416,7 @@ public sealed class DoGenerateTextTests
             responseBody.Remove("system_fingerprint");
         }
 
-        var capture = new UpstreamCapture { ResponseBody = responseBody.ToJsonString() };
+        var capture = new RequestCaptureHandler { ResponseBody = responseBody.ToJsonString() };
 
         var result = await Model(capture, "deepseek-chat")
             .DoGenerateAsync(TestPrompt(), CancellationToken.None);

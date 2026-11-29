@@ -37,7 +37,7 @@ public sealed class DoGenerateManualHistoryReplayTests
         );
 
         var model = Model(capture);
-        var first = await model.DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None);
+        var first = await model.DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
 
         await model.DoGenerateAsync(Replay(first.Content), CancellationToken.None);
 
@@ -67,7 +67,7 @@ public sealed class DoGenerateManualHistoryReplayTests
         );
 
         var model = Model(capture);
-        var first = await model.DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None);
+        var first = await model.DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
 
         var reasoning = Assert.IsType<GeneratedReasoning>(Assert.Single(first.Content));
         Assert.Equal("safe summary", reasoning.Text);
@@ -102,7 +102,7 @@ public sealed class DoGenerateManualHistoryReplayTests
         );
 
         var model = Model(capture);
-        var first = await model.DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None);
+        var first = await model.DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
 
         var text = Assert.IsType<GeneratedText>(Assert.Single(first.Content));
         Assert.Equal("Sourced answer", text.Text);
@@ -138,7 +138,7 @@ public sealed class DoGenerateManualHistoryReplayTests
         );
 
         var model = Model(capture);
-        var first = await model.DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None);
+        var first = await model.DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
 
         Assert.Equal(
             new[] { "reasoning", "reasoning" },
@@ -159,7 +159,7 @@ public sealed class DoGenerateManualHistoryReplayTests
         );
     }
 
-    private static JsonNode? SecondInput(UpstreamCapture capture)
+    private static JsonNode? SecondInput(RequestCaptureHandler capture)
     {
         return JsonNode.Parse(capture.Requests[1].Body)!["input"];
     }
@@ -175,7 +175,7 @@ public sealed class DoGenerateManualHistoryReplayTests
             "{\"id\":\"search_1\",\"type\":\"acme:document_search_receipt\",\"status\":\"completed\",\"call_id\":\"call_1\",\"name\":\"documentSearch\",\"provider_executed\":false,\"query\":{\"text\":\"climate\"},\"result\":{\"documents\":[{\"id\":\"doc_1\",\"score\":0.9}]},\"opaque_receipt\":{\"trace_id\":\"trace_1\",\"implementation_version\":3}}";
         const string reference =
             "{\"lmstudio\":{\"openResponsesExtension\":{\"id\":\"acme.document_search\",\"itemId\":\"search_1\"}}}";
-        var capture = new UpstreamCapture();
+        var capture = new RequestCaptureHandler();
         PrepareOutputResponse(capture, Obj(receiptJson));
 
         var model = CreateModel(
@@ -260,7 +260,7 @@ public sealed class DoGenerateManualHistoryReplayTests
     {
         const string receiptJson =
             "{\"id\":\"search_1\",\"type\":\"web_search_call\",\"status\":\"completed\",\"call_id\":\"call_1\",\"name\":\"documentSearch\",\"query\":{\"text\":\"climate\"},\"result\":{\"documents\":[\"doc_1\"]},\"opaque_receipt\":{\"trace_id\":\"trace_1\"}}";
-        var capture = new UpstreamCapture();
+        var capture = new RequestCaptureHandler();
         PrepareOutputResponse(
             capture,
             Obj("{\"id\":\"unknown_1\",\"type\":\"unregistered_call\",\"status\":\"completed\"}"),
@@ -313,7 +313,7 @@ public sealed class DoGenerateManualHistoryReplayTests
     {
         const string sourceItem =
             "{\"id\":\"source_1\",\"type\":\"acme:document_search_receipt\",\"status\":\"completed\",\"url\":\"https://example.com/documentation\",\"title\":\"Extension documentation\",\"opaque_receipt\":{\"trace_id\":\"trace_source_1\"}}";
-        var capture = new UpstreamCapture();
+        var capture = new RequestCaptureHandler();
         PrepareOutputResponse(capture, Obj(sourceItem));
 
         var extension = CreateDocumentSearchExtension(providerExecuted: true);
@@ -377,7 +377,7 @@ public sealed class DoGenerateManualHistoryReplayTests
     )]
     public async Task Should_encode_bare_extension_history_when_original_wire_metadata_is_unavailable()
     {
-        var capture = new UpstreamCapture();
+        var capture = new RequestCaptureHandler();
         PrepareJsonFixtureResponse(capture, "lmstudio-basic.1");
 
         await CreateModel(capture, "gemma-7b-it", CreateBareDocumentSearchExtension())
@@ -434,7 +434,7 @@ public sealed class DoGenerateManualHistoryReplayTests
     )]
     public async Task Should_encode_client_executed_extension_calls_and_results_without_original_wire_metadata()
     {
-        var capture = new UpstreamCapture();
+        var capture = new RequestCaptureHandler();
         PrepareJsonFixtureResponse(capture, "lmstudio-basic.1");
 
         await CreateModel(
@@ -489,6 +489,6 @@ public sealed class DoGenerateManualHistoryReplayTests
 
     private static System.Text.Json.JsonElement JsonDocumentElement(string json)
     {
-        return UpstreamChat.Json(json);
+        return ChatTestSupport.Json(json);
     }
 }

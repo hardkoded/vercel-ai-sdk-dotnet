@@ -30,11 +30,11 @@ public sealed class ConvertToGoogleInteractionsInputUnsupportedFileMediaTypesTes
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"Hi\"}]}]"
         );
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             S.Warnings(result),
             "[{\"type\":\"other\",\"message\":\"google.interactions: unsupported file media type \\\"unknown/blob\\\"; part dropped.\"}]"
         );

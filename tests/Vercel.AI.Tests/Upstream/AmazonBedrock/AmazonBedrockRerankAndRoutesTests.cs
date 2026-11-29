@@ -260,11 +260,11 @@ public sealed class AmazonBedrockRerankTests
     }
 
     private static async Task<(
-        UpstreamRecordingHandler Handler,
+        BedrockRecordingHandler Handler,
         Operations.RerankModelResponse Response
     )> Call(bool objects)
     {
-        var handler = new UpstreamRecordingHandler(Ranking);
+        var handler = new BedrockRecordingHandler(Ranking);
         var documents = objects
             ? new Operations.RerankModelDocuments("object", Documents().Cast<object?>().ToArray())
             : new Operations.RerankModelDocuments(
@@ -293,7 +293,7 @@ public sealed class AmazonBedrockRerankTests
 
     private static async Task<RerankResult> Rank(bool json)
     {
-        var handler = new UpstreamRecordingHandler(Ranking);
+        var handler = new BedrockRecordingHandler(Ranking);
         var model = Model(handler);
         if (json)
         {
@@ -315,17 +315,17 @@ public sealed class AmazonBedrockRerankTests
         );
     }
 
-    private static async Task<UpstreamRecordingHandler> PostJson()
+    private static async Task<BedrockRecordingHandler> PostJson()
     {
-        var handler = new UpstreamRecordingHandler(Ranking);
+        var handler = new BedrockRecordingHandler(Ranking);
         await Model(handler)
             .DoRerankObjectsAsync("rainy day", Documents(), 2, Options(), CancellationToken.None);
         return handler;
     }
 
-    private static async Task<UpstreamRecordingHandler> PostText()
+    private static async Task<BedrockRecordingHandler> PostText()
     {
-        var handler = new UpstreamRecordingHandler(Ranking);
+        var handler = new BedrockRecordingHandler(Ranking);
         await Model(handler)
             .DoRerankAsync(
                 "rainy day",
@@ -337,7 +337,7 @@ public sealed class AmazonBedrockRerankTests
         return handler;
     }
 
-    private static AmazonBedrockRerankingModel Model(UpstreamRecordingHandler handler)
+    private static AmazonBedrockRerankingModel Model(BedrockRecordingHandler handler)
     {
         var provider = global::Vercel.AI.AmazonBedrock.AmazonBedrockProvider.Create(
             new AmazonBedrockOptions
@@ -441,7 +441,7 @@ public sealed class BedrockMantleRouteTests
     )]
     public async Task Uses_a_bearer_token_when_an_api_key_is_provided()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"choices\":[{\"message\":{\"content\":\"ok\"},\"finish_reason\":\"stop\"}]}"
         );
         var provider = BedrockMantleProvider.Create(
@@ -468,7 +468,7 @@ public sealed class BedrockMantleRouteTests
     )]
     public async Task Signs_with_the_bedrock_mantle_service()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"choices\":[{\"message\":{\"content\":\"ok\"},\"finish_reason\":\"stop\"}]}"
         );
         var provider = BedrockMantleProvider.Create(
@@ -500,7 +500,7 @@ public sealed class BedrockMantleRouteTests
     )]
     public async Task Creates_a_chat_model_with_default_settings()
     {
-        var handler = new UpstreamRecordingHandler(ChatResponse);
+        var handler = new BedrockRecordingHandler(ChatResponse);
         var provider = BedrockMantleProvider.Create(SignedOptions(), handler);
         var model = provider.LanguageModel("openai.gpt-oss-20b");
         Assert.Equal("bedrock-mantle.chat", model.Provider);
@@ -517,7 +517,7 @@ public sealed class BedrockMantleRouteTests
     )]
     public async Task Creates_a_chat_model_via_chat()
     {
-        var handler = new UpstreamRecordingHandler(ChatResponse);
+        var handler = new BedrockRecordingHandler(ChatResponse);
         var model = BedrockMantleProvider
             .Create(SignedOptions(), handler)
             .Chat("openai.gpt-oss-20b");
@@ -539,7 +539,7 @@ public sealed class BedrockMantleRouteTests
         options.BaseUrl = "https://custom-mantle.example.com/v1";
         foreach (var modelId in new[] { "test-model", "openai.gpt-6-sol" })
         {
-            var handler = new UpstreamRecordingHandler(ChatResponse);
+            var handler = new BedrockRecordingHandler(ChatResponse);
             await BedrockMantleProvider
                 .Create(options, handler)
                 .LanguageModel(modelId)
@@ -555,7 +555,7 @@ public sealed class BedrockMantleRouteTests
     )]
     public async Task Sends_custom_headers_with_the_user_agent_suffix()
     {
-        var handler = new UpstreamRecordingHandler(ChatResponse);
+        var handler = new BedrockRecordingHandler(ChatResponse);
         var options = SignedOptions();
         options.Headers["Custom-Header"] = "custom-value";
         await BedrockMantleProvider

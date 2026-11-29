@@ -26,7 +26,7 @@ public sealed class OpenAIRealtimeModelLiveTests
         OpenAICapture? capture = null
     )
     {
-        var provider = OpenAIUpstream.Provider(capture ?? new OpenAICapture(), options =>
+        var provider = OpenAITestSupport.Provider(capture ?? new OpenAICapture(), options =>
         {
             options.ApiKey = "test-key";
             configure?.Invoke(options);
@@ -169,7 +169,7 @@ public sealed class OpenAIRealtimeModelLiveTests
                 }
             );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result,
             "{\"type\":\"session.start\",\"event_id\":\"start-1\",\"session\":{\"model\":\"gpt-live-1\",\"instructions\":\"Be concise.\",\"audio\":{\"format\":{\"type\":\"audio/pcm\",\"rate\":24000},\"output\":{\"voice\":\"marin\"}},\"delegation\":{\"type\":\"client\"}}}"
         );
@@ -199,7 +199,7 @@ public sealed class OpenAIRealtimeModelLiveTests
             }
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result,
             "{\"model\":\"gpt-live-1\",\"audio\":{\"format\":{\"type\":\"audio/pcm\",\"rate\":24000},\"output\":{\"voice\":{\"id\":\"voice-test\"}}},\"delegation\":{\"type\":\"client\"},\"input\":"
                 + Input
@@ -250,8 +250,8 @@ public sealed class OpenAIRealtimeModelLiveTests
             }
         );
 
-        OpenAIUpstream.Equal(both["audio"]!["format"], expected);
-        OpenAIUpstream.Equal(outputOnly["audio"]!["format"], expected);
+        OpenAITestSupport.Equal(both["audio"]!["format"], expected);
+        OpenAITestSupport.Equal(outputOnly["audio"]!["format"], expected);
     }
 
     [Fact]
@@ -364,7 +364,7 @@ public sealed class OpenAIRealtimeModelLiveTests
                 new RealtimeModelV4ClientEvent(type) { EventId = eventId, Audio = audio }
             );
 
-        OpenAIUpstream.Equal(result, expected);
+        OpenAITestSupport.Equal(result, expected);
     }
 
     [Theory]
@@ -393,7 +393,7 @@ public sealed class OpenAIRealtimeModelLiveTests
                 );
 
             var expectedDelegation = delegationId == null ? "null" : "\"" + delegationId + "\"";
-            OpenAIUpstream.Equal(
+            OpenAITestSupport.Equal(
                 result,
                 "{\"type\":\"session."
                     + channel

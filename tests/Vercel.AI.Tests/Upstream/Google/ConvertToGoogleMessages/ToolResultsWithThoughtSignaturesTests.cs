@@ -20,7 +20,7 @@ public sealed class ToolResultsWithThoughtSignaturesTests
         var call = new GoogleToolCallAssistantPart("readdata", "{\"userId\":\"123\"}")
         {
             ToolCallId = "call1",
-            ProviderOptions = GoogleUpstream.ProviderOptions(
+            ProviderOptions = GoogleTestSupport.ProviderOptions(
                 "{\"google\":{\"thoughtSignature\":\"sig_original\"}}"
             ),
         };
@@ -29,7 +29,7 @@ public sealed class ToolResultsWithThoughtSignaturesTests
             ToolCallId = "call1",
             OutputKind = "error-text",
             Output = "file not found",
-            ProviderOptions = GoogleUpstream.ProviderOptions(
+            ProviderOptions = GoogleTestSupport.ProviderOptions(
                 "{\"google\":{\"thoughtSignature\":\"sig_original\"}}"
             ),
         };
@@ -43,11 +43,11 @@ public sealed class ToolResultsWithThoughtSignaturesTests
             new GoogleMessageOptions()
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             prompt.Contents[0]!["parts"]![0]!,
             "{\"functionCall\":{\"id\":\"call1\",\"args\":{\"userId\":\"123\"},\"name\":\"readdata\"},\"thoughtSignature\":\"sig_original\"}"
         );
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             prompt.Contents[1]!["parts"]![0]!,
             "{\"functionResponse\":{\"id\":\"call1\",\"name\":\"readdata\",\"response\":{\"error\":\"file not found\",\"name\":\"readdata\"}}}"
         );

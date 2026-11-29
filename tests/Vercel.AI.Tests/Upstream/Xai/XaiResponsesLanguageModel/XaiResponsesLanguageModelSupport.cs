@@ -28,7 +28,7 @@ internal static class XaiResponsesLanguageModelSupport
 
     /// <summary>Creates a model whose generated ids are <c>id-0</c>, <c>id-1</c>, and so on, like the upstream <c>mockId</c>.</summary>
     internal static XaiResponsesLanguageModelType Model(
-        UpstreamCapture capture,
+        RequestCaptureHandler capture,
         string modelId = "grok-4-fast-non-reasoning"
     )
     {
@@ -42,17 +42,17 @@ internal static class XaiResponsesLanguageModelSupport
 
     internal static LanguageModelCallOptions HelloPrompt()
     {
-        return UpstreamChat.Prompt("hello");
+        return ChatTestSupport.Prompt("hello");
     }
 
     /// <summary>A scripted JSON response with the given extra properties.</summary>
-    internal static UpstreamCapture JsonResponse(string json)
+    internal static RequestCaptureHandler JsonResponse(string json)
     {
-        return new UpstreamCapture { ResponseBody = json };
+        return new RequestCaptureHandler { ResponseBody = json };
     }
 
     /// <summary>A completed response with no output and a small usage.</summary>
-    internal static UpstreamCapture EmptyResponse(
+    internal static RequestCaptureHandler EmptyResponse(
         string model = "grok-4-fast-non-reasoning",
         string extra = ""
     )
@@ -67,17 +67,17 @@ internal static class XaiResponsesLanguageModelSupport
     }
 
     /// <summary>A server-sent-event response. Each argument is the JSON of one event.</summary>
-    internal static UpstreamCapture StreamResponse(params string[] events)
+    internal static RequestCaptureHandler StreamResponse(params string[] events)
     {
-        return new UpstreamCapture
+        return new RequestCaptureHandler
         {
             MediaType = "text/event-stream",
-            ResponseBody = UpstreamChat.Sse(events),
+            ResponseBody = ChatTestSupport.Sse(events),
         };
     }
 
     /// <summary>A server-sent-event response that replays a recorded <c>.chunks.txt</c> fixture.</summary>
-    internal static UpstreamCapture ChunksFixture(string name)
+    internal static RequestCaptureHandler ChunksFixture(string name)
     {
         var lines = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", name))
             .Where(line => line.Trim().Length > 0);
@@ -85,7 +85,7 @@ internal static class XaiResponsesLanguageModelSupport
     }
 
     /// <summary>Replays a recorded JSON response, like the upstream <c>prepareJsonFixtureResponse</c>.</summary>
-    internal static UpstreamCapture JsonFixture(string name)
+    internal static RequestCaptureHandler JsonFixture(string name)
     {
         return JsonResponse(File.ReadAllText(Fixture(name + ".json")));
     }
@@ -99,7 +99,7 @@ internal static class XaiResponsesLanguageModelSupport
     /// <summary>A provider-defined tool, like <c>{ type: 'provider', id, name, args }</c>.</summary>
     internal static LanguageModelTool ProviderTool(string id, string name, string args = "{}")
     {
-        return LanguageModelTool.ProviderDefined(id, name, UpstreamChat.Json(args));
+        return LanguageModelTool.ProviderDefined(id, name, ChatTestSupport.Json(args));
     }
 
     /// <summary>Call options with the hello prompt and <paramref name="tools"/>.</summary>
@@ -359,9 +359,9 @@ internal static class XaiResponsesLanguageModelSupport
         return Path.Combine(AppContext.BaseDirectory, "Fixtures", fileName);
     }
 
-    internal static JsonObject Body(UpstreamCapture capture)
+    internal static JsonObject Body(RequestCaptureHandler capture)
     {
-        return UpstreamChat.Body(capture);
+        return ChatTestSupport.Body(capture);
     }
 
     internal static async Task<List<LanguageModelStreamPart>> Collect(
@@ -369,7 +369,7 @@ internal static class XaiResponsesLanguageModelSupport
         LanguageModelCallOptions options
     )
     {
-        return await UpstreamChat.Read(
+        return await ChatTestSupport.Read(
             (await model.DoStreamAsync(options, CancellationToken.None))
         );
     }
@@ -379,7 +379,7 @@ internal static class XaiResponsesLanguageModelSupport
         return new LanguageModelTool(
             "weather",
             "get weather",
-            UpstreamChat.Json(
+            ChatTestSupport.Json(
                 "{\"type\":\"object\",\"properties\":{\"location\":{\"type\":\"string\"}}}"
             )
         );

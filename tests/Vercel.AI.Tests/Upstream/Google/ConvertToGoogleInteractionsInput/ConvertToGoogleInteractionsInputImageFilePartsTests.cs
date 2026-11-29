@@ -30,7 +30,7 @@ public sealed class ConvertToGoogleInteractionsInputImageFilePartsTests
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             ConvertToGoogleInteractionsInputSupport.Snapshot(result),
             "{\"input\":[{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"Describe this\"},{\"type\":\"image\",\"data\":\"AQIDBA==\",\"mime_type\":\"image/png\"}]}],\"warnings\":[]}"
         );
@@ -50,7 +50,7 @@ public sealed class ConvertToGoogleInteractionsInputImageFilePartsTests
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"image\",\"data\":\"SGVsbG8=\",\"mime_type\":\"image/jpeg\"}]}]"
         );
@@ -73,7 +73,7 @@ public sealed class ConvertToGoogleInteractionsInputImageFilePartsTests
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             ConvertToGoogleInteractionsInputSupport.Snapshot(result),
             "{\"input\":[{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"Describe this\"},{\"type\":\"image\",\"mime_type\":\"image/png\",\"uri\":\"https://example.com/cat.png\"}]}],\"warnings\":[]}"
         );
@@ -96,7 +96,7 @@ public sealed class ConvertToGoogleInteractionsInputImageFilePartsTests
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"image\",\"uri\":\"https://example.com/cat.png\"}]}]"
         );
@@ -126,7 +126,7 @@ public sealed class ConvertToGoogleInteractionsInputImageFilePartsTests
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             ConvertToGoogleInteractionsInputSupport.Snapshot(result),
             "{\"input\":[{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"Describe this\"},{\"type\":\"image\",\"mime_type\":\"image/png\",\"uri\":\"https://generativelanguage.googleapis.com/v1beta/files/abc123\"}]}],\"warnings\":[]}"
         );
@@ -172,7 +172,7 @@ public sealed class ConvertToGoogleInteractionsInputImageFilePartsTests
             mediaResolution: "high"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"image\",\"data\":\"SGVsbG8=\",\"mime_type\":\"image/png\",\"resolution\":\"high\"}]}]"
         );

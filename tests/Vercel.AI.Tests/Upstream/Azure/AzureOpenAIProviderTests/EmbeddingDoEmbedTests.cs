@@ -26,7 +26,7 @@ public sealed class EmbeddingDoEmbedTests
     )]
     public async Task Should_set_the_correct_api_version()
     {
-        var handler = new UpstreamRecordingHandler(EmbeddingResponse);
+        var handler = new BedrockRecordingHandler(EmbeddingResponse);
         var provider = AzureProvider.Create(
             new AzureOpenAIOptions { ApiKey = "test-api-key", ResourceName = "test-resource" },
             handler
@@ -49,7 +49,7 @@ public sealed class EmbeddingDoEmbedTests
     )]
     public async Task Should_pass_headers()
     {
-        var handler = new UpstreamRecordingHandler(EmbeddingResponse);
+        var handler = new BedrockRecordingHandler(EmbeddingResponse);
         var options = new AzureOpenAIOptions
         {
             ApiKey = "test-api-key",

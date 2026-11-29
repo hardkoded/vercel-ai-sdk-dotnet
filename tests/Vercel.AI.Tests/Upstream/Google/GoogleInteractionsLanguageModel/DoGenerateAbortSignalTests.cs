@@ -26,7 +26,7 @@ public sealed class DoGenerateAbortSignalTests
         abortController.Abort();
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        var options = GoogleUpstream.Prompt(new UserModelMessage("Hello, how are you?"));
+        var options = GoogleTestSupport.Prompt(new UserModelMessage("Hello, how are you?"));
         options.AbortSignal = abortController.Signal;
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>

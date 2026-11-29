@@ -19,7 +19,7 @@ public sealed class DoStreamToolCallTests
     {
         var model = StreamModel(FixtureStream("alibaba-tool-call"));
 
-        var parts = await ReadStream(model, UpstreamChat.Prompt());
+        var parts = await ReadStream(model, ChatTestSupport.Prompt());
 
         AssertStreamSnapshot(parts, "alibaba-tool-call");
     }

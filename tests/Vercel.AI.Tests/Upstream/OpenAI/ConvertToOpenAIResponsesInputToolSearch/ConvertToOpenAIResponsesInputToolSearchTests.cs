@@ -23,7 +23,7 @@ public sealed class ConvertToOpenAIResponsesInputToolSearchTests
             "tsc_hosted_123",
             "tool_search",
             """{"arguments":{"paths":["get_weather"]},"call_id":null}""",
-            OpenAIUpstream.Json("""{"openai":{"itemId":"tsc_hosted_123"}}""")
+            OpenAITestSupport.Json("""{"openai":{"itemId":"tsc_hosted_123"}}""")
         )
         {
             ProviderExecuted = true,
@@ -34,7 +34,7 @@ public sealed class ConvertToOpenAIResponsesInputToolSearchTests
             """{"tools":[{"name":"get_weather","type":"function"}]}""",
             false,
             "json",
-            OpenAIUpstream.Json("""{"openai":{"itemId":"tso_hosted_456"}}""")
+            OpenAITestSupport.Json("""{"openai":{"itemId":"tso_hosted_456"}}""")
         );
 
         var result = ConvertInput(

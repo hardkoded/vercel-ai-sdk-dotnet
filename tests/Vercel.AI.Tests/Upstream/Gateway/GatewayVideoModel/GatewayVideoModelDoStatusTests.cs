@@ -20,7 +20,7 @@ public sealed class GatewayVideoModelDoStatusTests
     [UpstreamTest(Prefix + "should return pending status", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_return_pending_status()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"status\":\"pending\",\"providerMetadata\":{\"gateway\":{\"asyncJob\":{\"jobId\":\"job_123\",\"status\":\"running\"}}}}"
         );
 
@@ -47,7 +47,7 @@ public sealed class GatewayVideoModelDoStatusTests
     )]
     public async Task Accepts_uploaded_outcomes_in_completed_status_responses()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"status\":\"completed\",\"videos\":[{\"type\":\"uploaded\",\"mediaType\":\"video/mp4\"}],\"warnings\":[]}"
         );
 
@@ -68,7 +68,7 @@ public sealed class GatewayVideoModelDoStatusTests
     )]
     public async Task Should_return_completed_videos_provider_hosted_URLs()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"status\":\"completed\",\"videos\":[{\"type\":\"url\",\"url\":\"https://cdn.example.com/v.mp4\",\"mediaType\":\"video/mp4\"}],\"warnings\":[{\"type\":\"other\",\"message\":\"complete\"}],\"providerMetadata\":{\"gateway\":{\"asyncJob\":{\"jobId\":\"job_123\",\"result\":{\"expiresAt\":1234},\"status\":\"completed\"}}}}"
         );
 
@@ -98,7 +98,7 @@ public sealed class GatewayVideoModelDoStatusTests
     [UpstreamTest(Prefix + "should return error status", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_return_error_status()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"status\":\"error\",\"error\":\"Async video job failed\"}"
         );
 
@@ -116,7 +116,7 @@ public sealed class GatewayVideoModelDoStatusTests
     )]
     public async Task Maps_the_gateway_cancelled_status_to_a_terminal_error()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"status\":\"cancelled\",\"providerMetadata\":{\"gateway\":{\"asyncJob\":{\"jobId\":\"job_123\",\"status\":\"cancelled\"}}}}"
         );
 
@@ -131,7 +131,7 @@ public sealed class GatewayVideoModelDoStatusTests
     [UpstreamTest(Prefix + "should map gateway errors", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_map_gateway_errors()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"error\":{\"message\":\"Unauthorized\",\"code\":\"unauthorized\"}}",
             HttpStatusCode.Unauthorized
         );

@@ -246,7 +246,7 @@ public sealed class GatewayEmbeddingModelDoEmbedTests
     {
         var invalid = await Assert.ThrowsAsync<GatewayInvalidRequestError>(() =>
             CreateTestModel(
-                    new UpstreamRecordingHandler(
+                    new BedrockRecordingHandler(
                         "{\"error\":{\"message\":\"Invalid input\",\"type\":\"invalid_request_error\"}}",
                         HttpStatusCode.BadRequest
                     )
@@ -257,7 +257,7 @@ public sealed class GatewayEmbeddingModelDoEmbedTests
 
         var server = await Assert.ThrowsAsync<GatewayInternalServerError>(() =>
             CreateTestModel(
-                    new UpstreamRecordingHandler(
+                    new BedrockRecordingHandler(
                         "{\"error\":{\"message\":\"Server blew up\",\"type\":\"internal_server_error\"}}",
                         HttpStatusCode.InternalServerError
                     )
@@ -315,7 +315,7 @@ public sealed class GatewayEmbeddingModelDoEmbedTests
     }
 
     /// <summary>Maps to <c>prepareJsonResponse</c>.</summary>
-    private static UpstreamRecordingHandler PrepareJsonResponse(
+    private static BedrockRecordingHandler PrepareJsonResponse(
         string usage = "{\"tokens\":8}",
         string? warnings = null,
         string? providerMetadata = null
@@ -332,7 +332,7 @@ public sealed class GatewayEmbeddingModelDoEmbedTests
             body += ",\"providerMetadata\":" + providerMetadata;
         }
 
-        return new UpstreamRecordingHandler(body + "}");
+        return new BedrockRecordingHandler(body + "}");
     }
 
     /// <summary>Maps to <c>createTestModel</c>.</summary>

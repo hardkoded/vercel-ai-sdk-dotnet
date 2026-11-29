@@ -68,22 +68,22 @@ internal static class MistralConversationFixtures
             + "}";
     }
 
-    public static UpstreamCapture Capture(string? outputs = null)
+    public static RequestCaptureHandler Capture(string? outputs = null)
     {
-        return new UpstreamCapture
+        return new RequestCaptureHandler
         {
             ResponseBody = GenerateBody(outputs ?? "[" + Execution + "," + Answer + "]"),
         };
     }
 
-    public static UpstreamCapture StreamCapture(params string[] events)
+    public static RequestCaptureHandler StreamCapture(params string[] events)
     {
-        var capture = new UpstreamCapture();
+        var capture = new RequestCaptureHandler();
         Stream(capture, events);
         return capture;
     }
 
-    public static void Stream(UpstreamCapture capture, params string[] events)
+    public static void Stream(RequestCaptureHandler capture, params string[] events)
     {
         capture.MediaType = "text/event-stream";
         capture.ResponseBody = string.Concat(events.Select(item => "data: " + item + "\n\n"));
@@ -102,7 +102,7 @@ internal static class MistralConversationFixtures
         return document.RootElement.Clone();
     }
 
-    public static JsonNode Body(UpstreamCapture capture, int index = 0)
+    public static JsonNode Body(RequestCaptureHandler capture, int index = 0)
     {
         return JsonNode.Parse(capture.Requests[index].Body)!;
     }

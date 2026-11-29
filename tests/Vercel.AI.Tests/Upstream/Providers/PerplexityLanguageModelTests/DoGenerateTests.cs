@@ -24,18 +24,18 @@ public sealed class DoGenerateTests
     )]
     public async Task Coerces_top_level_max_reasoning_to_xhigh_with_a_warning()
     {
-        var capture = new UpstreamCapture { ResponseBody = AgentResponse };
+        var capture = new RequestCaptureHandler { ResponseBody = AgentResponse };
         var model = PerplexityProvider
             .Create(new OpenAICompatibleOptions { ApiKey = "secret" }, capture)
             .LanguageModel("low");
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "max";
 
         var result = await model.DoGenerateAsync(options, CancellationToken.None);
 
         Assert.Equal(
             "xhigh",
-            UpstreamChat.Body(capture)["reasoning"]!["effort"]!.GetValue<string>()
+            ChatTestSupport.Body(capture)["reasoning"]!["effort"]!.GetValue<string>()
         );
         Assert.Contains(result.Warnings, warning =>
             warning.Type == "compatibility"
@@ -52,18 +52,18 @@ public sealed class DoGenerateTests
     )]
     public async Task Maps_top_level_none_reasoning_to_the_lowest_effort_with_a_warning()
     {
-        var capture = new UpstreamCapture { ResponseBody = AgentResponse };
+        var capture = new RequestCaptureHandler { ResponseBody = AgentResponse };
         var model = PerplexityProvider
             .Create(new OpenAICompatibleOptions { ApiKey = "secret" }, capture)
             .LanguageModel("low");
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "none";
 
         var result = await model.DoGenerateAsync(options, CancellationToken.None);
 
         Assert.Equal(
             "minimal",
-            UpstreamChat.Body(capture)["reasoning"]!["effort"]!.GetValue<string>()
+            ChatTestSupport.Body(capture)["reasoning"]!["effort"]!.GetValue<string>()
         );
         Assert.Contains(result.Warnings, warning =>
             warning.Type == "compatibility"
@@ -80,12 +80,12 @@ public sealed class DoGenerateTests
     )]
     public async Task Passes_request_and_provider_headers_and_exposes_response_headers()
     {
-        var capture = new UpstreamCapture { ResponseBody = AgentResponse };
+        var capture = new RequestCaptureHandler { ResponseBody = AgentResponse };
         capture.ResponseHeaders["test-header"] = "test-value";
         var options = new OpenAICompatibleOptions { ApiKey = "custom-key" };
         options.Headers["custom-provider-header"] = "provider-value";
         var model = PerplexityProvider.Create(options, capture).LanguageModel("fast");
-        var call = UpstreamChat.Prompt();
+        var call = ChatTestSupport.Prompt();
         call.Headers = new Dictionary<string, string?>
         {
             ["custom-request-header"] = "request-value",

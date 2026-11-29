@@ -13,7 +13,7 @@ internal static class ConvertToOpenAIChatMessagesSupport
 {
     internal static IReadOnlyDictionary<string, JsonElement> OpenAIProviderOptions(string json)
     {
-        return OpenAIUpstream.OpenAIOptionsJson(json);
+        return OpenAITestSupport.OpenAIOptionsJson(json);
     }
 
     internal static IReadOnlyDictionary<string, JsonElement> Breakpoint()

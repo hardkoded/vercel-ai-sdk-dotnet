@@ -21,7 +21,7 @@ public sealed class DoGenerateReasoningTests
     public async Task Should_send_correct_request_body()
     {
         var capture = JsonFixture("deepseek-reasoning");
-        var options = UpstreamChat.Prompt("How many \"r\"s are in the word \"strawberry\"?");
+        var options = ChatTestSupport.Prompt("How many \"r\"s are in the word \"strawberry\"?");
         options.ProviderOptions = DeepSeekOptions("""{"thinking":{"type":"enabled"}}""");
 
         await Model(capture, "deepseek-reasoner").DoGenerateAsync(options, CancellationToken.None);

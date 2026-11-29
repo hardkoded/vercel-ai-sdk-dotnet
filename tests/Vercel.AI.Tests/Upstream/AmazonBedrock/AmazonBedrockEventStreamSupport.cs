@@ -97,12 +97,12 @@ internal static class EventStreamFrames
 }
 
 /// <summary>Records one request and replies with event-stream frames, split across reads like a network stream.</summary>
-internal sealed class UpstreamEventStreamHandler : HttpMessageHandler
+internal sealed class BedrockEventStreamHandler : HttpMessageHandler
 {
     private readonly IReadOnlyList<byte[]> _chunks;
     private readonly IReadOnlyDictionary<string, string>? _headers;
 
-    public UpstreamEventStreamHandler(
+    public BedrockEventStreamHandler(
         IReadOnlyList<byte[]> chunks,
         IReadOnlyDictionary<string, string>? headers = null
     )
@@ -194,12 +194,12 @@ internal static class BedrockStreamSupport
         new UserModelMessage("Hello"),
     };
 
-    public static UpstreamEventStreamHandler Chunks(params string[] lines)
+    public static BedrockEventStreamHandler Chunks(params string[] lines)
     {
-        return new UpstreamEventStreamHandler(EventStreamFrames.FromChunkLines(lines));
+        return new BedrockEventStreamHandler(EventStreamFrames.FromChunkLines(lines));
     }
 
-    public static UpstreamEventStreamHandler Fixture(
+    public static BedrockEventStreamHandler Fixture(
         string name,
         IReadOnlyDictionary<string, string>? headers = null
     )
@@ -211,7 +211,7 @@ internal static class BedrockStreamSupport
                 "amazon-bedrock-" + name + ".chunks.txt"
             )
         );
-        return new UpstreamEventStreamHandler(EventStreamFrames.FromChunkLines(lines), headers);
+        return new BedrockEventStreamHandler(EventStreamFrames.FromChunkLines(lines), headers);
     }
 
     public static ILanguageModel CreateModel(

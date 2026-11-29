@@ -391,7 +391,7 @@ public sealed class GatewayVideoModelDoGenerateTests
     )]
     public async Task Should_handle_API_errors_correctly()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"error\":{\"message\":\"Invalid request\",\"code\":\"invalid_request\"}}",
             HttpStatusCode.BadRequest
         );
@@ -406,7 +406,7 @@ public sealed class GatewayVideoModelDoGenerateTests
     )]
     public async Task Should_handle_authentication_errors()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"error\":{\"message\":\"Unauthorized\",\"code\":\"unauthorized\"}}",
             HttpStatusCode.Unauthorized
         );
@@ -421,7 +421,7 @@ public sealed class GatewayVideoModelDoGenerateTests
     )]
     public async Task Should_throw_on_SSE_error_event_with_correct_message_and_status()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "data: {\"type\":\"error\",\"message\":\"Rate limit exceeded\",\"errorType\":\"rate_limit_exceeded\",\"statusCode\":429,\"param\":null}\n\n"
         );
 
@@ -439,7 +439,7 @@ public sealed class GatewayVideoModelDoGenerateTests
     )]
     public async Task Should_throw_on_SSE_error_event_with_provider_routing_failure()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "data: {\"type\":\"error\",\"message\":\"All providers failed\",\"errorType\":\"internal_server_error\",\"statusCode\":500,\"param\":null}\n\n"
         );
 
@@ -454,7 +454,7 @@ public sealed class GatewayVideoModelDoGenerateTests
     [UpstreamTest(Prefix + "should throw on empty SSE stream", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_throw_on_empty_SSE_stream()
     {
-        var handler = new UpstreamRecordingHandler(string.Empty);
+        var handler = new BedrockRecordingHandler(string.Empty);
 
         await Assert.ThrowsAnyAsync<Exception>(() => DoGenerate(CreateTestModel(handler)));
     }
@@ -466,7 +466,7 @@ public sealed class GatewayVideoModelDoGenerateTests
     )]
     public async Task Should_ignore_SSE_heartbeat_comments_and_parse_data_event()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             ":\n\n:\n\ndata: {\"type\":\"result\",\"videos\":" + DefaultVideos + "}\n\n"
         );
 

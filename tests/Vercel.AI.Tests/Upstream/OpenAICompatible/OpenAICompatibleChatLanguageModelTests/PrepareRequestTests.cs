@@ -24,7 +24,7 @@ public sealed class PrepareRequestTests
         using var toolSchema = JsonDocument.Parse(
             "{\"type\":\"object\",\"properties\":{\"location\":{\"type\":\"string\"}},\"required\":[\"location\"]}"
         );
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
         options.MaxOutputTokens = 100;
         options.Temperature = 0.5;
         options.TopK = 10;
@@ -38,7 +38,7 @@ public sealed class PrepareRequestTests
             new LanguageModelTool("weather", null, toolSchema.RootElement.Clone()),
         };
         options.ToolChoice = ToolChoice.Tool("weather");
-        options.ProviderOptions = UpstreamChat.Bag(
+        options.ProviderOptions = ChatTestSupport.Bag(
             "testProvider",
             "{\"user\":\"test-user\",\"reasoningEffort\":\"medium\",\"custom_passthrough\":\"value\"}"
         );
@@ -46,11 +46,11 @@ public sealed class PrepareRequestTests
     }
 
     private static OpenAICompatibleLanguageModel Model(
-        UpstreamCapture capture,
+        RequestCaptureHandler capture,
         Action<OpenAICompatibleOptions>? configure = null
     )
     {
-        return UpstreamChat.Model(capture, "test-provider", "grok-3", configure);
+        return ChatTestSupport.Model(capture, "test-provider", "grok-3", configure);
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public sealed class PrepareRequestTests
     )]
     public async Task Should_match_the_body_and_warnings_of_doGenerate()
     {
-        var capture = new UpstreamCapture();
+        var capture = new RequestCaptureHandler();
         var model = Model(capture, options => options.SupportsStructuredOutputs = true);
 
         var prepared = model.PrepareRequest(RichOptions());
@@ -70,7 +70,7 @@ public sealed class PrepareRequestTests
         Assert.Equal(prepared.Body.ToJsonString(), capture.Requests[0].Body);
         Assert.True(
             JsonNode.DeepEquals(
-                UpstreamChat.Body(capture),
+                ChatTestSupport.Body(capture),
                 JsonNode.Parse(prepared.Body.ToJsonString())
             )
         );
@@ -98,10 +98,10 @@ public sealed class PrepareRequestTests
     )]
     public void Should_not_make_a_network_call()
     {
-        var capture = new UpstreamCapture();
+        var capture = new RequestCaptureHandler();
         var model = Model(capture);
 
-        model.PrepareRequest(UpstreamChat.Prompt());
+        model.PrepareRequest(ChatTestSupport.Prompt());
 
         Assert.Empty(capture.Requests);
     }
@@ -114,7 +114,7 @@ public sealed class PrepareRequestTests
     )]
     public void Should_apply_transformRequestBody_and_include_its_warnings()
     {
-        var capture = new UpstreamCapture();
+        var capture = new RequestCaptureHandler();
         var calls = new List<JsonObject>();
         var model = Model(capture, options =>
         {
@@ -128,7 +128,7 @@ public sealed class PrepareRequestTests
             };
         });
 
-        var prepared = model.PrepareRequest(UpstreamChat.Prompt());
+        var prepared = model.PrepareRequest(ChatTestSupport.Prompt());
 
         Assert.Equal("grok-3", prepared.Body["model"]!.GetValue<string>());
         Assert.Equal("added-by-transform", prepared.Body["custom_field"]!.GetValue<string>());
@@ -148,9 +148,9 @@ public sealed class PrepareRequestTests
     )]
     public void Should_not_include_stream_fields()
     {
-        var model = Model(new UpstreamCapture(), options => options.IncludeUsage = true);
+        var model = Model(new RequestCaptureHandler(), options => options.IncludeUsage = true);
 
-        var prepared = model.PrepareRequest(UpstreamChat.Prompt());
+        var prepared = model.PrepareRequest(ChatTestSupport.Prompt());
 
         Assert.False(prepared.Body.ContainsKey("stream"));
         Assert.False(prepared.Body.ContainsKey("stream_options"));
@@ -164,7 +164,7 @@ public sealed class PrepareRequestTests
     )]
     public void Should_apply_mapReasoning()
     {
-        var model = Model(new UpstreamCapture(), options => options.ResolveReasoningEffort = (
+        var model = Model(new RequestCaptureHandler(), options => options.ResolveReasoningEffort = (
                 _,
                 _,
                 _,
@@ -174,7 +174,7 @@ public sealed class PrepareRequestTests
                 warnings.Add(new CallWarning("other", "mapped reasoning"));
                 return "low";
             });
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "high";
 
         var prepared = model.PrepareRequest(options);
@@ -193,9 +193,9 @@ public sealed class PrepareRequestTests
     )]
     public async Task Should_warn_about_the_deprecated_raw_provider_options_key_like_doGenerate()
     {
-        var model = Model(new UpstreamCapture());
-        var options = UpstreamChat.Prompt();
-        options.ProviderOptions = UpstreamChat.Bag("test-provider", "{\"user\":\"test-user\"}");
+        var model = Model(new RequestCaptureHandler());
+        var options = ChatTestSupport.Prompt();
+        options.ProviderOptions = ChatTestSupport.Bag("test-provider", "{\"user\":\"test-user\"}");
 
         var prepared = model.PrepareRequest(options);
         var result = await model.DoGenerateAsync(options, CancellationToken.None);

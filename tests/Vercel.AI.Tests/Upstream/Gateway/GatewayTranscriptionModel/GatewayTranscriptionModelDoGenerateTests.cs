@@ -100,7 +100,7 @@ public sealed class GatewayTranscriptionModelDoGenerateTests
     )]
     public async Task Should_warn_about_shared_timestamp_granularities_without_changing_the_request_body()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             """
             {"text":"Hello world","words":[{"text":"Hello","startSecond":0,"endSecond":0.5}],"warnings":[{"type":"other","message":"test warning"}]}
             """
@@ -183,7 +183,7 @@ public sealed class GatewayTranscriptionModelDoGenerateTests
     )]
     public async Task Should_extract_transcript_fields_and_metadata_from_response()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             """
             {"text":"Hello world","segments":[{"text":"Hello","startSecond":0,"endSecond":0.5},{"text":"world","startSecond":0.5,"endSecond":1}],"language":"en","durationInSeconds":1,"warnings":[{"type":"other","message":"test warning"}],"usage":{"inputTokens":11},"providerMetadata":{"gateway":{"cost":"0.002"}}}
             """
@@ -254,7 +254,7 @@ public sealed class GatewayTranscriptionModelDoGenerateTests
             + segments
             + (words is null ? string.Empty : ",\"words\":" + words)
             + "}";
-        var handler = new UpstreamRecordingHandler(body);
+        var handler = new BedrockRecordingHandler(body);
 
         var result = await DoGenerate(CreateTestModel(handler));
 
@@ -324,7 +324,7 @@ public sealed class GatewayTranscriptionModelDoGenerateTests
     )]
     public async Task Should_not_warn_when_xAI_diarization_metadata_is_available()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             """
             {"text":"Hello world","providerMetadata":{"xai":{"words":[{"text":"Hello","start":0,"end":0.5,"speaker":0}]}}}
             """

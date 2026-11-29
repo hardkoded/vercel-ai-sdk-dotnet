@@ -26,7 +26,7 @@ public sealed class DoStreamErrorsTests
         var capture = new OpenAICapture { ServerSentEvents = serverSentEvents };
         return await Assert
             .ThrowsAnyAsync<ApiException>(async () =>
-                await OpenAIUpstream
+                await OpenAITestSupport
                     .Read(
                         await OpenAIResponsesStreamSupport
                             .Model(capture, modelId)
@@ -127,7 +127,7 @@ public sealed class DoStreamErrorsTests
         // doStream must resolve via the accepted-chunk grace window instead of
         // blocking until the first output token:
         var result = await streamPromise.WaitAsync(TimeSpan.FromSeconds(30));
-        var eventsPromise = OpenAIUpstream.Read(result);
+        var eventsPromise = OpenAITestSupport.Read(result);
 
         // output arrives after doStream already resolved:
         handler.Write(

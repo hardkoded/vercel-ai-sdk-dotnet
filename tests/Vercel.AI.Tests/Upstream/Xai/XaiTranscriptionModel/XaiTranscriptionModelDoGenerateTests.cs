@@ -108,7 +108,7 @@ public sealed class XaiTranscriptionModelDoGenerateTests
     {
         const string words =
             """[{"text":"Hello","start":0,"end":1,"speaker":0},{"text":"from the AI SDK!","start":1,"end":2.5,"speaker":1}]""";
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"text\":\"Hello from the AI SDK!\",\"language\":\"en\",\"duration\":2.5,\"words\":"
                 + words
                 + "}"
@@ -134,7 +134,7 @@ public sealed class XaiTranscriptionModelDoGenerateTests
     )]
     public async Task Should_pass_the_opus_audio_format_through_for_batch_requests()
     {
-        var handler = new UpstreamRecordingHandler("{}", HttpStatusCode.BadRequest);
+        var handler = new BedrockRecordingHandler("{}", HttpStatusCode.BadRequest);
 
         await Assert.ThrowsAnyAsync<Exception>(() =>
             DoGenerate(Model(handler), "audio/ogg", """{"xai":{"audioFormat":"opus"}}""")
@@ -151,7 +151,7 @@ public sealed class XaiTranscriptionModelDoGenerateTests
     )]
     public async Task Should_append_file_after_all_other_multipart_fields()
     {
-        var handler = new UpstreamRecordingHandler("""{"text":"Hello from the AI SDK!"}""");
+        var handler = new BedrockRecordingHandler("""{"text":"Hello from the AI SDK!"}""");
 
         await DoGenerate(Model(handler), "audio/pcm", ProviderOptionsJson);
 
@@ -181,7 +181,7 @@ public sealed class XaiTranscriptionModelDoGenerateTests
     )]
     public async Task Should_send_the_model_id_and_vad_threshold_before_the_file_field()
     {
-        var handler = new UpstreamRecordingHandler("""{"text":"Hello from the AI SDK!"}""");
+        var handler = new BedrockRecordingHandler("""{"text":"Hello from the AI SDK!"}""");
 
         var result = await DoGenerate(
             Model(handler, "grok-voice-transcribe-2.0"),
@@ -232,7 +232,7 @@ public sealed class XaiTranscriptionModelDoGenerateTests
     )]
     public async Task Should_keep_the_model_id_across_a_workflow_serialization_round_trip()
     {
-        var handler = new UpstreamRecordingHandler("""{"text":"Hello from the AI SDK!"}""");
+        var handler = new BedrockRecordingHandler("""{"text":"Hello from the AI SDK!"}""");
         var original = Model(null, "grok-voice-transcribe-2.0");
 
         var serialized = original.Serialize();
@@ -331,7 +331,7 @@ public sealed class XaiTranscriptionModelDoGenerateTests
     )]
     public async Task Should_handle_missing_words_duration_and_empty_language()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             """{"text":"Hello from the AI SDK!","language":""}"""
         );
 
@@ -357,7 +357,7 @@ public sealed class XaiTranscriptionModelDoGenerateTests
         string words
     )
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             words == "undefined"
                 ? """{"text":"Hello"}"""
                 : "{\"text\":\"Hello\",\"words\":" + words + "}"
@@ -383,7 +383,7 @@ public sealed class XaiTranscriptionModelDoGenerateTests
     )]
     public async Task Should_not_warn_about_omitted_word_timings_for_an_empty_transcript()
     {
-        var handler = new UpstreamRecordingHandler("""{"text":"","words":[]}""");
+        var handler = new BedrockRecordingHandler("""{"text":"","words":[]}""");
 
         var result = await DoGenerate(Model(handler), timestampGranularities: new[] { "word" });
 

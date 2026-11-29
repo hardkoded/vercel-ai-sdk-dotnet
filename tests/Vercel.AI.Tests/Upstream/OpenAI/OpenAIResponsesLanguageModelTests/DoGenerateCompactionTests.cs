@@ -35,7 +35,7 @@ public sealed class DoGenerateCompactionTests
                     {
                         new AssistantCustomPart(
                             "openai.compaction",
-                            OpenAIUpstream.OpenAIOptionsJson(
+                            OpenAITestSupport.OpenAIOptionsJson(
                                 """{"type":"compaction","itemId":"cmp_123","encryptedContent":"encrypted_compaction_state"}"""
                             )
                         ),
@@ -43,7 +43,7 @@ public sealed class DoGenerateCompactionTests
                 ),
                 new UserModelMessage("Continue from this context."),
             },
-            ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+            ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
                 """{"store":false,"compactionTrigger":true}"""
             ),
         };
@@ -64,8 +64,8 @@ public sealed class DoGenerateCompactionTests
     )]
     public async Task Should_not_append_a_compaction_trigger_when_disabled()
     {
-        var options = OpenAIUpstream.Hello();
-        options.ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+        var options = OpenAITestSupport.Hello();
+        options.ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
             """{"compactionTrigger":false}"""
         );
 
@@ -144,8 +144,8 @@ public sealed class DoGenerateCompactionTests
 
     private static LanguageModelCallOptions WithContextManagement()
     {
-        var options = OpenAIUpstream.Hello();
-        options.ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(ContextManagementOptions);
+        var options = OpenAITestSupport.Hello();
+        options.ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(ContextManagementOptions);
         return options;
     }
 
@@ -157,7 +157,7 @@ public sealed class DoGenerateCompactionTests
         {
             ResponseJson = OpenAIResponsesSupport.Fixture("openai-compaction.1.json"),
         };
-        var result = await OpenAIUpstream
+        var result = await OpenAITestSupport
             .Provider(capture)
             .ResponsesModel("gpt-5.2")
             .DoGenerateAsync(options, CancellationToken.None);

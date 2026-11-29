@@ -86,7 +86,7 @@ public sealed class MultiTurnConversationsTests
     public void Should_round_trip_reasoning_with_encrypted_content_in_multi_turn()
     {
         var warnings = new List<CallWarning>();
-        var reasoningOptions = UpstreamChat.Bag(
+        var reasoningOptions = ChatTestSupport.Bag(
             "xai",
             """{"itemId":"rs_789","reasoningEncryptedContent":"encrypted_xyz"}"""
         );

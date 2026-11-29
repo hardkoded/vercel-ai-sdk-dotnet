@@ -44,7 +44,7 @@ public sealed class DeepSeekChatLanguageModelRawUsageTests
             .ChatModel("deepseek-v4-flash");
     }
 
-    private static UpstreamCapture CreateResponse(string usage)
+    private static RequestCaptureHandler CreateResponse(string usage)
     {
         var body = JsonNode
             .Parse(
@@ -66,7 +66,7 @@ public sealed class DeepSeekChatLanguageModelRawUsageTests
             )!
             .AsObject();
         body["usage"] = JsonNode.Parse(usage);
-        return new UpstreamCapture { ResponseBody = body.ToJsonString() };
+        return new RequestCaptureHandler { ResponseBody = body.ToJsonString() };
     }
 
     private static void AssertCompleteUsage(LanguageModelUsage usage)
@@ -91,7 +91,7 @@ public sealed class DeepSeekChatLanguageModelRawUsageTests
         var handler = CreateResponse(CompleteUsage);
 
         var result = await Chat(handler)
-            .DoGenerateAsync(UpstreamChat.Prompt("Hello"), CancellationToken.None);
+            .DoGenerateAsync(ChatTestSupport.Prompt("Hello"), CancellationToken.None);
 
         AssertCompleteUsage(result.Usage);
     }
@@ -133,8 +133,8 @@ public sealed class DeepSeekChatLanguageModelRawUsageTests
         );
 
         var result = await Chat(handler)
-            .DoStreamAsync(UpstreamChat.Prompt("Hello"), CancellationToken.None);
-        var parts = await UpstreamChat.Read(result.Stream);
+            .DoStreamAsync(ChatTestSupport.Prompt("Hello"), CancellationToken.None);
+        var parts = await ChatTestSupport.Read(result.Stream);
         var finishPart = parts.OfType<FinishStreamPart>().FirstOrDefault();
 
         Assert.NotNull(finishPart);
@@ -168,7 +168,7 @@ public sealed class DeepSeekChatLanguageModelRawUsageTests
         var handler = CreateResponse(usage.ToJsonString());
 
         await Assert.ThrowsAnyAsync<Exception>(() =>
-            Chat(handler).DoGenerateAsync(UpstreamChat.Prompt("Hello"), CancellationToken.None)
+            Chat(handler).DoGenerateAsync(ChatTestSupport.Prompt("Hello"), CancellationToken.None)
         );
     }
 }

@@ -22,11 +22,11 @@ public sealed class FileReferencesTests
         string mode
     )
     {
-        var capture = new UpstreamCapture();
+        var capture = new RequestCaptureHandler();
         if (mode == "doStream")
         {
             capture.MediaType = "text/event-stream";
-            capture.ResponseBody = UpstreamChat.Sse(
+            capture.ResponseBody = ChatTestSupport.Sse(
                 "{\"choices\":[{\"delta\":{\"content\":\"Hi\"},\"finish_reason\":\"stop\"}]}"
             );
         }
@@ -53,18 +53,20 @@ public sealed class FileReferencesTests
                 ["testProvider"] = userOptions.RootElement.Clone(),
             },
         };
-        var model = UpstreamChat.Model(capture, "test-provider");
+        var model = ChatTestSupport.Model(capture, "test-provider");
 
         if (mode == "doStream")
         {
-            await UpstreamChat.Read((await model.DoStreamAsync(options, CancellationToken.None)));
+            await ChatTestSupport.Read(
+                (await model.DoStreamAsync(options, CancellationToken.None))
+            );
         }
         else
         {
             await model.DoGenerateAsync(options, CancellationToken.None);
         }
 
-        var content = UpstreamChat.Body(capture)["messages"]![0]!["content"]!;
+        var content = ChatTestSupport.Body(capture)["messages"]![0]!["content"]!;
         Assert.True(
             JsonNode.DeepEquals(
                 JsonNode.Parse("[{\"type\":\"file\",\"file\":{\"file_id\":\"file-pdf-123\"}}]"),

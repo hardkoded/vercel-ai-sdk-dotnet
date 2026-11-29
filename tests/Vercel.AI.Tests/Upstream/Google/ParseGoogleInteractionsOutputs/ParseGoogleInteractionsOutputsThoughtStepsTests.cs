@@ -21,7 +21,7 @@ public sealed class ParseGoogleInteractionsOutputsThoughtStepsTests
             """[{"type":"thought","signature":"thought-sig-AAA","summary":[{"type":"text","text":"I am thinking."}]}]"""
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             ParseGoogleInteractionsOutputsSupport.Snapshot(content),
             """[{"type":"reasoning","text":"I am thinking.","providerMetadata":{"google":{"signature":"thought-sig-AAA"}}}]"""
         );
@@ -47,7 +47,7 @@ public sealed class ParseGoogleInteractionsOutputsThoughtStepsTests
         );
 
         Assert.True(hasFunctionCall);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             ParseGoogleInteractionsOutputsSupport.Snapshot(content),
             """
             [
@@ -70,7 +70,7 @@ public sealed class ParseGoogleInteractionsOutputsThoughtStepsTests
             """[{"type":"model_output","content":[{"type":"text","text":"hello"}]}]"""
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             ParseGoogleInteractionsOutputsSupport.Snapshot(content),
             """[{"type":"text","text":"hello"}]"""
         );
@@ -92,7 +92,7 @@ public sealed class ParseGoogleInteractionsOutputsThoughtStepsTests
             """
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             ParseGoogleInteractionsOutputsSupport.Snapshot(content),
             """[{"type":"text","text":"hello"}]"""
         );

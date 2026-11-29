@@ -27,7 +27,7 @@ public sealed class DoGenerateTopLevelReasoningTests
 
         await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.Equal("high", UpstreamChat.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Equal("high", ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public sealed class DoGenerateTopLevelReasoningTests
         var result = await Model(capture, "llama-3.3-70b-versatile")
             .DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.False(UpstreamChat.Body(capture).ContainsKey("reasoning_effort"));
+        Assert.False(ChatTestSupport.Body(capture).ContainsKey("reasoning_effort"));
         Assert.Contains(result.Warnings, warning =>
             warning.Type == "unsupported"
             && warning.Feature == "reasoning"
@@ -62,12 +62,12 @@ public sealed class DoGenerateTopLevelReasoningTests
         var capture = JsonFixture("groq-text");
         var options = TestPrompt();
         options.Reasoning = "medium";
-        options.ProviderOptions = UpstreamChat.Bag("groq", """{"reasoningEffort":"high"}""");
+        options.ProviderOptions = ChatTestSupport.Bag("groq", """{"reasoningEffort":"high"}""");
 
         var result = await Model(capture, "openai/gpt-oss-120b")
             .DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.Equal("high", UpstreamChat.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Equal("high", ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
         Assert.Empty(result.Warnings);
     }
 
@@ -78,17 +78,17 @@ public sealed class DoGenerateTopLevelReasoningTests
     )]
     public async Task Should_coerce_top_level_reasoning_max_to_high_with_a_warning()
     {
-        var capture = new UpstreamCapture();
+        var capture = new RequestCaptureHandler();
         var model = (OpenAICompatibleLanguageModel)
             GroqProvider
                 .Create(new OpenAICompatibleOptions { ApiKey = "secret" }, capture)
                 .LanguageModel("llama-3.3-70b-versatile");
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "max";
 
         var result = await model.DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.Equal("high", UpstreamChat.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Equal("high", ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
         Assert.Contains(result.Warnings, warning =>
             warning.Type == "compatibility"
             && warning.Feature == "reasoning"

@@ -35,7 +35,7 @@ internal static class BasetenChatCalls
                 new UserModelMessage("Reply with PONG."),
             },
             JsonResponse = json,
-            JsonSchema = json && schema ? UpstreamChat.Json(Schema) : null,
+            JsonSchema = json && schema ? ChatTestSupport.Json(Schema) : null,
             Reasoning = reasoning,
         };
     }
@@ -47,11 +47,11 @@ internal static class BasetenChatCalls
         bool dedicated = false
     )
     {
-        var capture = new UpstreamCapture();
+        var capture = new RequestCaptureHandler();
         if (stream)
         {
             capture.MediaType = "text/event-stream";
-            capture.ResponseBody = UpstreamChat.Sse(
+            capture.ResponseBody = ChatTestSupport.Sse(
                 "{\"choices\":[{\"index\":0,\"delta\":{\"content\":\"{\\\"answer\\\":\\\"PONG\\\"}\"},\"finish_reason\":\"stop\"}]}",
                 "[DONE]"
             );
@@ -71,7 +71,7 @@ internal static class BasetenChatCalls
         IReadOnlyList<CallWarning> warnings;
         if (stream)
         {
-            var parts = await UpstreamChat.Read(
+            var parts = await ChatTestSupport.Read(
                 await model.DoStreamAsync(options, CancellationToken.None)
             );
             warnings = parts.OfType<StreamStartStreamPart>().First().Warnings;
@@ -81,6 +81,6 @@ internal static class BasetenChatCalls
             warnings = (await model.DoGenerateAsync(options, CancellationToken.None)).Warnings;
         }
 
-        return (UpstreamChat.Body(capture), warnings);
+        return (ChatTestSupport.Body(capture), warnings);
     }
 }

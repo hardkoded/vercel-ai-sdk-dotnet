@@ -43,7 +43,7 @@ internal static class GoogleToolChoiceNoneSupport
         {
             Prompt = new ModelMessage[] { new UserModelMessage("Say hello.") },
             ToolChoice = choice,
-            ProviderOptions = GoogleUpstream.ProviderOptions(
+            ProviderOptions = GoogleTestSupport.ProviderOptions(
                 "{\"" + key + "\":{\"providerTools\":[" + ProviderToolJson(provider) + "]}}"
             ),
         };
@@ -51,7 +51,7 @@ internal static class GoogleToolChoiceNoneSupport
         {
             options.Tools = new[]
             {
-                GoogleUpstream.Function(
+                GoogleTestSupport.Function(
                     "lookup",
                     "{\"type\":\"object\",\"properties\":{}}",
                     "Synthetic function"
@@ -65,7 +65,7 @@ internal static class GoogleToolChoiceNoneSupport
     public static ILanguageModel Model(string provider, string modelId, RecordingHandler handler)
     {
         return provider == "google.generative-ai"
-            ? GoogleUpstream.Client(handler).LanguageModel(modelId)
+            ? GoogleTestSupport.Client(handler).LanguageModel(modelId)
             : GoogleVertexProvider
                 .Create(
                     new VertexOptions

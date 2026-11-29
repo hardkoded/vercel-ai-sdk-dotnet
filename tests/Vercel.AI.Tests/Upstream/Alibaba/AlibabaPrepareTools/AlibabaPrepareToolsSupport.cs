@@ -19,6 +19,6 @@ internal static class AlibabaPrepareToolsSupport
         bool? strict = null
     )
     {
-        return new LanguageModelTool(name, description, UpstreamChat.Json(inputSchema), strict);
+        return new LanguageModelTool(name, description, ChatTestSupport.Json(inputSchema), strict);
     }
 }

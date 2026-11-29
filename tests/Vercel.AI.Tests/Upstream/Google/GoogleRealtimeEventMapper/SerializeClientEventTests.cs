@@ -45,7 +45,7 @@ public sealed class SerializeClientEventTests
             "gemini-2.0-flash-live-001"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result,
             """{"setup":{"model":"models/gemini-2.0-flash-live-001","generationConfig":{"responseModalities":["AUDIO"]}}}"""
         );
@@ -73,7 +73,7 @@ public sealed class SerializeClientEventTests
                         new RealtimeModelV4ToolDefinition(
                             "getWeather",
                             "Get weather",
-                            GoogleUpstream.Element(
+                            GoogleTestSupport.Element(
                                 """{"type":"object","properties":{"city":{"type":"string"}}}"""
                             )
                         ),
@@ -83,7 +83,7 @@ public sealed class SerializeClientEventTests
             "gemini-2.0-flash-live-001"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result,
             """
             {"setup":{"model":"models/gemini-2.0-flash-live-001","systemInstruction":{"parts":[{"text":"Be helpful"}]},
@@ -117,7 +117,7 @@ public sealed class SerializeClientEventTests
             "gemini-3.5-live-translate-preview"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result,
             """
             {"setup":{"model":"models/gemini-3.5-live-translate-preview",
@@ -139,7 +139,7 @@ public sealed class SerializeClientEventTests
             "model"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result,
             """{"realtimeInput":{"audio":{"data":"base64data","mimeType":"audio/pcm;rate=16000"}}}"""
         );
@@ -152,7 +152,7 @@ public sealed class SerializeClientEventTests
     )]
     public void Serializes_input_audio_commit_as_audioStreamEnd()
     {
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             _mapper.SerializeClientEvent(
                 new RealtimeModelV4ClientEvent("input-audio-commit"),
                 "model"
@@ -210,7 +210,7 @@ public sealed class SerializeClientEventTests
             "model"
         );
 
-        GoogleUpstream.JsonEqual(result, """{"realtimeInput":{"text":"hello"}}""");
+        GoogleTestSupport.JsonEqual(result, """{"realtimeInput":{"text":"hello"}}""");
     }
 
     [Fact]
@@ -222,7 +222,7 @@ public sealed class SerializeClientEventTests
     {
         var result = _mapper.SerializeClientEvent(FunctionCallOutput("{\"temp\":72}"), "model");
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result,
             """{"toolResponse":{"functionResponses":[{"id":"call_1","name":"getWeather","response":{"temp":72}}]}}"""
         );
@@ -243,7 +243,7 @@ public sealed class SerializeClientEventTests
         Assert.NotEmpty(label);
         var result = _mapper.SerializeClientEvent(FunctionCallOutput(output), "model");
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result,
             "{\"toolResponse\":{\"functionResponses\":[{\"id\":\"call_1\",\"name\":\"getWeather\",\"response\":"
                 + expected
@@ -260,7 +260,7 @@ public sealed class SerializeClientEventTests
     {
         var result = _mapper.SerializeClientEvent(FunctionCallOutput("{"), "model");
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result,
             """{"toolResponse":{"functionResponses":[{"id":"call_1","name":"getWeather","response":{"output":"{"}}]}}"""
         );

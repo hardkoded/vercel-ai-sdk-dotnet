@@ -18,7 +18,7 @@ public sealed class SpeechDoGenerateTests
     )]
     public async Task Should_use_correct_URL_format()
     {
-        var handler = new UpstreamRecordingHandler("\u0001\u0002\u0003");
+        var handler = new BedrockRecordingHandler("\u0001\u0002\u0003");
         var provider = AzureProvider.Create(
             new AzureOpenAIOptions { ApiKey = "test-api-key", ResourceName = "test-resource" },
             handler

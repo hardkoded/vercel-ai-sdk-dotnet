@@ -26,7 +26,7 @@ public sealed class UserMessagesFilePartsTopLevelOnlyMediaTypeResolutionTests
     {
         var result = Convert(User(Data("image", PngBase64)));
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"user\",\"content\":[{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,iVBORw0KGgo=\"}}]}]"
         );
@@ -42,7 +42,7 @@ public sealed class UserMessagesFilePartsTopLevelOnlyMediaTypeResolutionTests
     {
         var result = Convert(User(Data("image/*", PngBase64)));
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"user\",\"content\":[{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,iVBORw0KGgo=\"}}]}]"
         );
@@ -60,7 +60,7 @@ public sealed class UserMessagesFilePartsTopLevelOnlyMediaTypeResolutionTests
             User(new FileContentPart("image", "https://example.com/x.png", null, null))
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"user\",\"content\":[{\"type\":\"image_url\",\"image_url\":{\"url\":\"https://example.com/x.png\"}}]}]"
         );
@@ -93,7 +93,7 @@ public sealed class UserMessagesFilePartsTopLevelOnlyMediaTypeResolutionTests
     {
         var result = Convert(User(Data("image/png", PngBase64)));
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"user\",\"content\":[{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,iVBORw0KGgo=\"}}]}]"
         );

@@ -27,7 +27,7 @@ public sealed class GatewayVideoModelDoStartTests
     )]
     public async Task Should_call_the_Gateway_start_endpoint_and_return_the_operation()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"operation\":{\"gatewayJobId\":\"job_123\"},\"warnings\":[{\"type\":\"other\",\"message\":\"queued\"}],\"providerMetadata\":{\"gateway\":{\"asyncJob\":{\"jobId\":\"job_123\",\"status\":\"queued\"}}}}"
         );
         var call = Call(
@@ -85,9 +85,7 @@ public sealed class GatewayVideoModelDoStartTests
     )]
     public async Task Should_omit_optional_fields_and_callbackUrl_when_webhookUrl_is_not_provided()
     {
-        var handler = new UpstreamRecordingHandler(
-            "{\"operation\":{\"gatewayJobId\":\"job_123\"}}"
-        );
+        var handler = new BedrockRecordingHandler("{\"operation\":{\"gatewayJobId\":\"job_123\"}}");
 
         var result = await CreateTestModel(handler)
             .DoStartAsync(BaseCallOptions(), CancellationToken.None);
@@ -106,7 +104,7 @@ public sealed class GatewayVideoModelDoStartTests
     [UpstreamTest(Prefix + "should map gateway errors", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_map_gateway_errors()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"error\":{\"message\":\"Invalid request\",\"code\":\"invalid_request\"}}",
             HttpStatusCode.BadRequest
         );
@@ -123,9 +121,7 @@ public sealed class GatewayVideoModelDoStartTests
     )]
     public async Task Should_forward_the_caller_supplied_idempotency_key()
     {
-        var handler = new UpstreamRecordingHandler(
-            "{\"operation\":{\"gatewayJobId\":\"job_123\"}}"
-        );
+        var handler = new BedrockRecordingHandler("{\"operation\":{\"gatewayJobId\":\"job_123\"}}");
 
         // The key is minted by GenerateVideo once per logical start and passed down, so a retry of a lost response
         // dedupes at the gateway rather than starting a second billable generation. The model must not invent one.
@@ -150,9 +146,7 @@ public sealed class GatewayVideoModelDoStartTests
     )]
     public async Task Should_send_no_idempotency_key_when_the_caller_supplies_none()
     {
-        var handler = new UpstreamRecordingHandler(
-            "{\"operation\":{\"gatewayJobId\":\"job_123\"}}"
-        );
+        var handler = new BedrockRecordingHandler("{\"operation\":{\"gatewayJobId\":\"job_123\"}}");
 
         await CreateTestModel(handler).DoStartAsync(BaseCallOptions(), CancellationToken.None);
 

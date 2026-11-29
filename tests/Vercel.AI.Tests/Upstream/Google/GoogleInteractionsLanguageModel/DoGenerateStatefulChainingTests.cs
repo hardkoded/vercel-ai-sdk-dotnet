@@ -17,10 +17,10 @@ public sealed class DoGenerateStatefulChainingTests
 
     private static LanguageModelCallOptions Options(string? providerOptions = null)
     {
-        var options = GoogleUpstream.Prompt(new UserModelMessage("Hello, how are you?"));
+        var options = GoogleTestSupport.Prompt(new UserModelMessage("Hello, how are you?"));
         if (providerOptions != null)
         {
-            options.ProviderOptions = GoogleUpstream.ProviderOptions(providerOptions);
+            options.ProviderOptions = GoogleTestSupport.ProviderOptions(providerOptions);
         }
 
         return options;
@@ -105,14 +105,14 @@ public sealed class DoGenerateStatefulChainingTests
     {
         const string PrevId = "v1_prev-compaction";
         var handler = Basic();
-        var options = GoogleUpstream.Prompt(
+        var options = GoogleTestSupport.Prompt(
             new UserModelMessage("What is the largest city in Spain?"),
             new AssistantModelMessage(
                 new AssistantContentPart[]
                 {
                     new AssistantTextPart(
                         "Madrid is the largest.",
-                        GoogleUpstream.ProviderOptions(
+                        GoogleTestSupport.ProviderOptions(
                             "{\"google\":{\"interactionId\":\"" + PrevId + "\"}}"
                         )
                     ),
@@ -120,7 +120,7 @@ public sealed class DoGenerateStatefulChainingTests
             ),
             new UserModelMessage("And the second largest?")
         );
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
             "{\"google\":{\"previousInteractionId\":\"" + PrevId + "\"}}"
         );
 
@@ -130,7 +130,7 @@ public sealed class DoGenerateStatefulChainingTests
 
         var body = JsonNode.Parse(handler.Bodies[0])!.AsObject();
         Assert.Equal(PrevId, (string?)body["previous_interaction_id"]);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             body["input"],
             "[{\"content\":[{\"text\":\"What is the largest city in Spain?\",\"type\":\"text\"}],\"type\":\"user_input\"},{\"content\":[{\"text\":\"And the second largest?\",\"type\":\"text\"}],\"type\":\"user_input\"}]"
         );
@@ -254,7 +254,7 @@ public sealed class DoGenerateStatefulChainingTests
             .Model(handler)
             .DoGenerateAsync(options, CancellationToken.None);
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             JsonNode.Parse(handler.Bodies[0])!["generation_config"],
             "{\"top_k\":10}"
         );
@@ -287,7 +287,7 @@ public sealed class DoGenerateStatefulChainingTests
         var result = await GoogleInteractionsStreamSupport
             .Model(handler)
             .DoGenerateAsync(
-                GoogleUpstream.Prompt(
+                GoogleTestSupport.Prompt(
                     new UserModelMessage("What are the three largest cities in Spain?")
                 ),
                 CancellationToken.None
@@ -318,14 +318,14 @@ public sealed class DoGenerateStatefulChainingTests
         var handler = new SequencedHandler().Json(
             GoogleInteractionsStreamSupport.JsonFixture("multi-turn-stateful-turn2")
         );
-        var options = GoogleUpstream.Prompt(
+        var options = GoogleTestSupport.Prompt(
             new UserModelMessage("What are the three largest cities in Spain?"),
             new AssistantModelMessage(
                 new AssistantContentPart[]
                 {
                     new AssistantReasoningPart(
                         "",
-                        GoogleUpstream.ProviderOptions(
+                        GoogleTestSupport.ProviderOptions(
                             "{\"google\":{\"interactionId\":\""
                                 + Turn1Id
                                 + "\",\"signature\":\"thought-sig-from-turn-1\"}}"
@@ -333,7 +333,7 @@ public sealed class DoGenerateStatefulChainingTests
                     ),
                     new AssistantTextPart(
                         "The three largest cities in Spain are Madrid, Barcelona, and Valencia.",
-                        GoogleUpstream.ProviderOptions(
+                        GoogleTestSupport.ProviderOptions(
                             "{\"google\":{\"interactionId\":\"" + Turn1Id + "\"}}"
                         )
                     ),
@@ -341,7 +341,7 @@ public sealed class DoGenerateStatefulChainingTests
             ),
             new UserModelMessage("What is the most famous landmark in the second one?")
         );
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
             "{\"google\":{\"previousInteractionId\":\"" + Turn1Id + "\"}}"
         );
 
@@ -352,7 +352,7 @@ public sealed class DoGenerateStatefulChainingTests
         var body = JsonNode.Parse(handler.Bodies[0])!.AsObject();
         Assert.Equal(Turn1Id, (string?)body["previous_interaction_id"]);
         // Compaction: only the two surviving user messages remain on the wire.
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             body["input"],
             "[{\"content\":[{\"text\":\"What are the three largest cities in Spain?\",\"type\":\"text\"}],\"type\":\"user_input\"},{\"content\":[{\"text\":\"What is the most famous landmark in the second one?\",\"type\":\"text\"}],\"type\":\"user_input\"}]"
         );
@@ -372,14 +372,14 @@ public sealed class DoGenerateStatefulChainingTests
     public async Task Round_trips_a_thought_signature_on_an_input_reasoning_part_to_the_wire_thought_block()
     {
         var handler = Basic();
-        var options = GoogleUpstream.Prompt(
+        var options = GoogleTestSupport.Prompt(
             new UserModelMessage("q"),
             new AssistantModelMessage(
                 new AssistantContentPart[]
                 {
                     new AssistantReasoningPart(
                         "",
-                        GoogleUpstream.ProviderOptions(
+                        GoogleTestSupport.ProviderOptions(
                             "{\"google\":{\"signature\":\"sig-roundtrip\"}}"
                         )
                     ),

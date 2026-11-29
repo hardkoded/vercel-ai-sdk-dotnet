@@ -21,7 +21,7 @@ public sealed class GatewayTranscriptionModelErrorHandlingTests
     )]
     public async Task Should_throw_GatewayInvalidRequestError_on_400()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             """{"error":{"message":"Invalid audio format","type":"invalid_request_error"}}""",
             HttpStatusCode.BadRequest
         );
@@ -40,7 +40,7 @@ public sealed class GatewayTranscriptionModelErrorHandlingTests
     )]
     public async Task Should_throw_GatewayInternalServerError_on_500()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             """{"error":{"message":"Internal server error","type":"internal_server_error"}}""",
             HttpStatusCode.InternalServerError
         );

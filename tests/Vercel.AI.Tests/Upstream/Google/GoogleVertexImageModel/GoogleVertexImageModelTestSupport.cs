@@ -60,7 +60,7 @@ internal static class GoogleVertexImageModelTestSupport
             size,
             aspectRatio,
             seed,
-            GoogleUpstream.Element(providerOptions),
+            GoogleTestSupport.Element(providerOptions),
             headers ?? new Dictionary<string, string>(),
             CancellationToken.None
         );

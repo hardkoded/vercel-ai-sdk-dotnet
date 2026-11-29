@@ -516,7 +516,7 @@ public sealed class GatewayImageModelDoGenerateTests
     )]
     public async Task Should_handle_API_errors_correctly()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"error\":{\"message\":\"Invalid request\",\"code\":\"invalid_request\"}}",
             HttpStatusCode.BadRequest
         );
@@ -533,7 +533,7 @@ public sealed class GatewayImageModelDoGenerateTests
     )]
     public async Task Should_handle_authentication_errors()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"error\":{\"message\":\"Unauthorized\",\"code\":\"unauthorized\"}}",
             HttpStatusCode.Unauthorized
         );

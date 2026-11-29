@@ -22,7 +22,7 @@ public sealed class NormalizeOpenAIJsonSchemaTests
             "{\"type\":\"object\",\"properties\":{\"variables\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\",\"format\":\"uuid\"},\"additionalProperties\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\",\"pattern\":\"^[A-Z_]+$\"}}}},\"definitions\":{\"variable\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"}}},\"$defs\":{\"conditional\":{\"if\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"}}}}}"
         )!;
         var result = OpenAIJsonSchema.Normalize(original);
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Schema,
             "{\"type\":\"object\",\"properties\":{\"variables\":{\"type\":\"object\",\"additionalProperties\":{\"type\":\"object\"}}},\"definitions\":{\"variable\":{\"type\":\"object\"}},\"$defs\":{\"conditional\":{\"if\":{\"type\":\"object\"}}}}"
         );
@@ -62,7 +62,7 @@ public sealed class NormalizeOpenAIJsonSchemaTests
             "{\"type\":\"object\",\"properties\":{\"email\":{\"type\":\"string\",\"format\":\"email\",\"pattern\":\"^(?!\\\\.)(?!.*\\\\.\\\\.).+@.+$\"},\"username\":{\"type\":\"string\",\"pattern\":\"^@[a-zA-Z0-9_]+$\"},\"contacts\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\",\"pattern\":\"(?<=prefix)value\"}}}}},\"$defs\":{\"value\":{\"type\":\"string\",\"pattern\":\"value(?=suffix)\"}}}"
         )!;
         var result = OpenAIJsonSchema.Normalize(original);
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Schema,
             "{\"type\":\"object\",\"properties\":{\"email\":{\"type\":\"string\",\"format\":\"email\"},\"username\":{\"type\":\"string\",\"pattern\":\"^@[a-zA-Z0-9_]+$\"},\"contacts\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"}}}}},\"$defs\":{\"value\":{\"type\":\"string\"}}}"
         );
@@ -81,7 +81,7 @@ public sealed class NormalizeOpenAIJsonSchemaTests
         const string schema =
             "{\"type\":\"object\",\"properties\":{\"escaped\":{\"type\":\"string\",\"pattern\":\"\\\\(\\\\?=literal\\\\)\"},\"characterClass\":{\"type\":\"string\",\"pattern\":\"[(?=!)]\"}}}";
         var result = OpenAIJsonSchema.Normalize(JsonNode.Parse(schema)!);
-        OpenAIUpstream.Equal(result.Schema, schema);
+        OpenAITestSupport.Equal(result.Schema, schema);
         Assert.Empty(result.Warnings);
     }
 
@@ -101,7 +101,7 @@ public sealed class NormalizeOpenAIJsonSchemaTests
                     + ",\"required\":[\"relatives\"],\"additionalProperties\":false}"
             )!
         );
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Schema,
             "{\"type\":\"object\",\"properties\":{\"relatives\":{\"type\":\"array\",\"items\":{\"$ref\":\"#/definitions/person\"}}},\"definitions\":"
                 + definitions
@@ -124,7 +124,7 @@ public sealed class NormalizeOpenAIJsonSchemaTests
         );
         const string person =
             "{\"type\":\"object\",\"properties\":{\"firstName\":{\"type\":\"string\"},\"relatives\":{\"type\":\"array\",\"items\":{\"$ref\":\"#/definitions/person\"}}},\"required\":[\"firstName\",\"relatives\"],\"additionalProperties\":false}";
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Schema,
             "{\"type\":\"object\",\"properties\":{\"firstName\":{\"type\":\"string\"},\"relatives\":{\"type\":\"array\",\"items\":{\"$ref\":\"#/definitions/person\"}}},\"required\":[\"firstName\",\"relatives\"],\"additionalProperties\":false,\"default\":{\"firstName\":\"John\"},\"definitions\":{\"person\":"
                 + person

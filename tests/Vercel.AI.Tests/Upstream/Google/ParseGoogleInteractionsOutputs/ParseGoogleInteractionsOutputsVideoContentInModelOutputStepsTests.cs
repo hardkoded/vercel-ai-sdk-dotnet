@@ -25,7 +25,7 @@ public sealed class ParseGoogleInteractionsOutputsVideoContentInModelOutputSteps
             "v1_video-out"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             ParseGoogleInteractionsOutputsSupport.Snapshot(content),
             """[{"type":"file","mediaType":"video/mp4","data":{"type":"data","data":"AAAAIGZ0eXBpc29t"},"providerMetadata":{"google":{"interactionId":"v1_video-out"}}}]"""
         );

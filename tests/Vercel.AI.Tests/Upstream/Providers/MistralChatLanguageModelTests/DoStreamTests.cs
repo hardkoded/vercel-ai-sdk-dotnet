@@ -49,8 +49,8 @@ public sealed class DoStreamTests
                 .Create(new OpenAICompatibleOptions { ApiKey = "secret" }, handler)
                 .LanguageModel("mistral-small-latest");
 
-        var parts = await UpstreamChat.Read(
-            await model.DoStreamAsync(UpstreamChat.Prompt(), CancellationToken.None)
+        var parts = await ChatTestSupport.Read(
+            await model.DoStreamAsync(ChatTestSupport.Prompt(), CancellationToken.None)
         );
 
         Assert.Contains(parts.OfType<TextDeltaStreamPart>(), part =>
@@ -75,7 +75,7 @@ public sealed class DoStreamTests
         var handler = ChunksFixture("mistral-text");
 
         var result = await Model(handler).DoStreamAsync(TestPrompt(), CancellationToken.None);
-        await UpstreamChat.Read(result.Stream);
+        await ChatTestSupport.Read(result.Stream);
 
         var expected = JsonNode.Parse(
             "{\"stream\":true,\"model\":\"mistral-small-latest\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Hello\"}]}]}"
@@ -92,13 +92,13 @@ public sealed class DoStreamTests
     {
         var handler = ChunksFixture("mistral-text");
         var options = TestPrompt();
-        options.ProviderOptions = UpstreamChat.Bag(
+        options.ProviderOptions = ChatTestSupport.Bag(
             "mistral",
             "{\"promptCacheKey\":\"classification-workflow-123\"}"
         );
 
         var result = await Model(handler).DoStreamAsync(options, CancellationToken.None);
-        await UpstreamChat.Read(result.Stream);
+        await ChatTestSupport.Read(result.Stream);
 
         var body = JsonNode.Parse(handler.Body)!;
         Assert.Equal("classification-workflow-123", body["prompt_cache_key"]!.GetValue<string>());
@@ -123,7 +123,7 @@ public sealed class DoStreamTests
                 provider.Headers["Custom-Provider-Header"] = "provider-header-value"
             )
             .DoStreamAsync(options, CancellationToken.None);
-        await UpstreamChat.Read(result.Stream);
+        await ChatTestSupport.Read(result.Stream);
 
         Assert.Equal("Bearer test-api-key", handler.RequestHeaders["Authorization"]);
         Assert.StartsWith("application/json", handler.RequestHeaders["Content-Type"]);
@@ -145,7 +145,7 @@ public sealed class DoStreamTests
         );
 
         var result = await Model(handler).DoStreamAsync(TestPrompt(), CancellationToken.None);
-        await UpstreamChat.Read(result.Stream);
+        await ChatTestSupport.Read(result.Stream);
 
         var headers = result.Response!.Headers;
         Assert.Equal("no-cache", headers["cache-control"]);
@@ -164,7 +164,7 @@ public sealed class DoStreamTests
         var handler = ChunksFixture("mistral-usage-details");
 
         var result = await Model(handler).DoStreamAsync(TestPrompt(), CancellationToken.None);
-        var parts = await UpstreamChat.Read(result.Stream);
+        var parts = await ChatTestSupport.Read(result.Stream);
 
         var finish = Assert.Single(parts.OfType<FinishStreamPart>());
         Assert.Equal(FinishReason.Stop, finish.FinishReason);
@@ -196,7 +196,7 @@ public sealed class DoStreamTests
         var handler = ChunksFixture("mistral-text");
 
         var result = await Model(handler).DoStreamAsync(TestPrompt(), CancellationToken.None);
-        await UpstreamChat.Read(result.Stream);
+        await ChatTestSupport.Read(result.Stream);
 
         var expected = JsonNode.Parse(
             "{\"messages\":[{\"content\":[{\"text\":\"Hello\",\"type\":\"text\"}],\"role\":\"user\"}],\"model\":\"mistral-small-latest\",\"stream\":true}"
@@ -236,7 +236,7 @@ public sealed class DoStreamTests
             },
             CancellationToken.None
         );
-        var parts = Describe(await UpstreamChat.Read(result.Stream));
+        var parts = Describe(await ChatTestSupport.Read(result.Stream));
 
         Assert.Equal(
             new[]
@@ -271,7 +271,7 @@ public sealed class DoStreamTests
         );
 
         var result = await model.DoStreamAsync(TestPrompt(), CancellationToken.None);
-        var parts = Describe(await UpstreamChat.Read(result.Stream));
+        var parts = Describe(await ChatTestSupport.Read(result.Stream));
 
         Assert.Equal(
             new[]
@@ -307,7 +307,7 @@ public sealed class DoStreamTests
         );
 
         var result = await model.DoStreamAsync(TestPrompt(), CancellationToken.None);
-        var parts = Describe(await UpstreamChat.Read(result.Stream));
+        var parts = Describe(await ChatTestSupport.Read(result.Stream));
 
         Assert.Equal(
             new[]
@@ -351,7 +351,7 @@ public sealed class DoStreamTests
 
         var result = await Model(handler, "mistral-large-latest")
             .DoStreamAsync(options, CancellationToken.None);
-        var parts = Describe(await UpstreamChat.Read(result.Stream));
+        var parts = Describe(await ChatTestSupport.Read(result.Stream));
 
         Assert.Equal(
             new[]

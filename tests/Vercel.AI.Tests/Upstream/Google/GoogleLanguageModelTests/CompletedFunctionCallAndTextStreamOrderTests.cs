@@ -169,8 +169,8 @@ public sealed class CompletedFunctionCallAndTextStreamOrderTests
     )
     {
         var model = Model(provider, Stream(groups.Select(group => Parts(group)).ToList()));
-        return await GoogleUpstream.Collect(
-            await model.DoStreamAsync(GoogleUpstream.Hello(), CancellationToken.None)
+        return await GoogleTestSupport.Collect(
+            await model.DoStreamAsync(GoogleTestSupport.Hello(), CancellationToken.None)
         );
     }
 
@@ -327,7 +327,7 @@ public sealed class CompletedFunctionCallAndTextStreamOrderTests
         };
         var model = Model(provider, new RecordingHandler { ResponseText = body.ToJsonString() });
 
-        var result = await model.DoGenerateAsync(GoogleUpstream.Hello(), CancellationToken.None);
+        var result = await model.DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None);
 
         Assert.Equal(["text:A", Call1, "text:B", Call2, "text:C"], ProjectContent(result.Content));
     }

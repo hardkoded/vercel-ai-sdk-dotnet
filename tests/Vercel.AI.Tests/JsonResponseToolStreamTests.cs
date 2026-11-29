@@ -19,10 +19,10 @@ public sealed class JsonResponseToolStreamTests
     [Fact]
     public async Task Groq_streams_response_tool_text_as_each_chunk_arrives()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             MediaType = "text/event-stream",
-            ResponseBody = UpstreamChat.Sse(
+            ResponseBody = ChatTestSupport.Sse(
                 GroqChunk(
                     new JsonObject
                     {
@@ -56,15 +56,15 @@ public sealed class JsonResponseToolStreamTests
         var options = new LanguageModelCallOptions
         {
             Prompt = new ModelMessage[] { new UserModelMessage("Find the date.") },
-            JsonSchema = UpstreamChat.Json(Schema),
+            JsonSchema = ChatTestSupport.Json(Schema),
             Tools = new[]
             {
-                new LanguageModelTool("resolveDate", null, UpstreamChat.Json(EmptyObject)),
+                new LanguageModelTool("resolveDate", null, ChatTestSupport.Json(EmptyObject)),
             },
             IncludeRawChunks = true,
         };
 
-        var parts = await UpstreamChat.Read(
+        var parts = await ChatTestSupport.Read(
             (
                 await GroqProvider
                     .Create(new OpenAICompatibleOptions { ApiKey = "test" }, capture)
@@ -127,13 +127,13 @@ public sealed class JsonResponseToolStreamTests
         var options = new LanguageModelCallOptions
         {
             Prompt = new ModelMessage[] { new UserModelMessage("Find the date.") },
-            JsonSchema = GoogleUpstream.Element(Schema),
-            Tools = new[] { GoogleUpstream.Function("resolveDate", EmptyObject, null) },
+            JsonSchema = GoogleTestSupport.Element(Schema),
+            Tools = new[] { GoogleTestSupport.Function("resolveDate", EmptyObject, null) },
         };
 
-        var parts = await GoogleUpstream.Collect(
+        var parts = await GoogleTestSupport.Collect(
             (
-                await GoogleUpstream
+                await GoogleTestSupport
                     .Client(handler)
                     .LanguageModel("gemini-2.5-flash-lite")
                     .DoStreamAsync(options, CancellationToken.None)

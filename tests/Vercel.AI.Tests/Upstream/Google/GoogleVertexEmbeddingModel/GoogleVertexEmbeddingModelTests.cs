@@ -99,7 +99,7 @@ public sealed class GoogleVertexEmbeddingModelTests
 
         AssertEmbeddings(response.Embeddings);
         Assert.Equal(CustomUrl, handler.Uris[0]);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             Body(handler),
             "{\"instances\":[{\"content\":\"test text one\"},{\"content\":\"test text two\"}],\"parameters\":{\"outputDimensionality\":768}}"
         );

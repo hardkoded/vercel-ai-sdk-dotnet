@@ -72,7 +72,7 @@ public sealed class ConvertToGoogleMessagesTests
         var content = prompt.Contents[0]!["parts"]![0]!["functionResponse"]!["response"]![
             "content"
         ];
-        GoogleUpstream.JsonEqual(content!, "{\"count\":\"42\",\"self\":\"[Circular]\"}");
+        GoogleTestSupport.JsonEqual(content!, "{\"count\":\"42\",\"self\":\"[Circular]\"}");
         Assert.NotNull(prompt.Contents.ToJsonString());
     }
 
@@ -101,7 +101,7 @@ public sealed class ConvertToGoogleMessagesTests
             new GoogleMessageOptions()
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             prompt.Contents[0]!["parts"]![0]!["functionResponse"]!["response"]!["content"]!,
             "{\"count\":\"42\"}"
         );

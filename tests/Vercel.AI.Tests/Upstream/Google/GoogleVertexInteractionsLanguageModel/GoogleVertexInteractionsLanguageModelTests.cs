@@ -46,8 +46,8 @@ public sealed class GoogleVertexInteractionsLanguageModelTests
                         + Response
                         + "}\n\n"
                 );
-        var options = GoogleUpstream.Prompt(new UserModelMessage("Hello"));
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(
+        var options = GoogleTestSupport.Prompt(new UserModelMessage("Hello"));
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
             "{\"google\":{"
                 + (labels == null ? string.Empty : "\"labels\":" + labels + ",")
                 + "\"store\":false}}"

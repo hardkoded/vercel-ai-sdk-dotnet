@@ -32,7 +32,7 @@ public sealed class GoogleVertexXaiProviderNodeTests
 
         await provider
             .LanguageModel("xai/grok-4.1-fast-reasoning")
-            .DoGenerateAsync(GoogleUpstream.Hello(), CancellationToken.None)
+            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None)
             .ConfigureAwait(false);
 
         Assert.Equal(Endpoint, handler.Uris.Single());
@@ -110,6 +110,6 @@ public sealed class GoogleVertexXaiProviderNodeTests
     {
         return new Vercel.AI.Google.GoogleVertexXaiProvider(options, handler)
             .LanguageModel("xai/grok-4.1-fast-reasoning")
-            .DoGenerateAsync(GoogleUpstream.Hello(), CancellationToken.None);
+            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None);
     }
 }

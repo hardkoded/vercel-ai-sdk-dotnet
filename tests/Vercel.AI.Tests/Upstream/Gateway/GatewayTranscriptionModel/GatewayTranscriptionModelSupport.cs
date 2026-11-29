@@ -37,9 +37,9 @@ internal static class GatewayTranscriptionModelSupport
     }
 
     /// <summary>Maps to <c>prepareJsonResponse</c>.</summary>
-    public static UpstreamRecordingHandler PrepareJsonResponse(string text = "Hello world")
+    public static BedrockRecordingHandler PrepareJsonResponse(string text = "Hello world")
     {
-        return new UpstreamRecordingHandler("{\"text\":\"" + text + "\"}");
+        return new BedrockRecordingHandler("{\"text\":\"" + text + "\"}");
     }
 
     public static Task<TranscriptionModelResult> DoGenerate(
@@ -80,7 +80,7 @@ internal static class GatewayTranscriptionModelSupport
         return model.DoGenerateAsync(call, CancellationToken.None);
     }
 
-    public static JsonNode? Body(UpstreamRecordingHandler handler) => JsonNode.Parse(handler.Body);
+    public static JsonNode? Body(BedrockRecordingHandler handler) => JsonNode.Parse(handler.Body);
 
     public static bool Equal(string expected, JsonNode? actual) =>
         JsonNode.DeepEquals(JsonNode.Parse(expected), actual);

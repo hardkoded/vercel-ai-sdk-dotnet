@@ -24,11 +24,11 @@ public sealed class DoStreamCamelCaseProviderOptionsTests
         var options = TestPrompt();
         var providerOptions = new Dictionary<string, JsonElement>
         {
-            [key] = UpstreamChat.Json(json),
+            [key] = ChatTestSupport.Json(json),
         };
         if (secondKey != null)
         {
-            providerOptions[secondKey] = UpstreamChat.Json(secondJson!);
+            providerOptions[secondKey] = ChatTestSupport.Json(secondJson!);
         }
 
         options.ProviderOptions = providerOptions;

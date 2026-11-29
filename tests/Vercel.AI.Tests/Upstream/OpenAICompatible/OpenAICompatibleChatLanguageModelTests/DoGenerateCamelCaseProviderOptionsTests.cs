@@ -48,8 +48,8 @@ public sealed class DoGenerateCamelCaseProviderOptionsTests
         var options = TestPrompt();
         options.ProviderOptions = new Dictionary<string, System.Text.Json.JsonElement>
         {
-            ["test-provider"] = UpstreamChat.Json("{\"someCustomOption\":\"raw-value\"}"),
-            ["testProvider"] = UpstreamChat.Json("{\"someCustomOption\":\"camel-value\"}"),
+            ["test-provider"] = ChatTestSupport.Json("{\"someCustomOption\":\"raw-value\"}"),
+            ["testProvider"] = ChatTestSupport.Json("{\"someCustomOption\":\"camel-value\"}"),
         };
 
         await Model(handler).DoGenerateAsync(options, CancellationToken.None);

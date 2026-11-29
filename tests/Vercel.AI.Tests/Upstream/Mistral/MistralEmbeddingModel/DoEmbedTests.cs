@@ -36,7 +36,7 @@ public sealed class DoEmbedTests
         int? expected
     )
     {
-        var capture = new UpstreamCapture { ResponseBody = Response };
+        var capture = new RequestCaptureHandler { ResponseBody = Response };
         var provider = MistralProvider.Create(
             new OpenAICompatibleOptions { ApiKey = "test-api-key" },
             capture
@@ -63,7 +63,7 @@ public sealed class DoEmbedTests
     )]
     public async Task Should_extract_embedding()
     {
-        var capture = new UpstreamCapture { ResponseBody = Response };
+        var capture = new RequestCaptureHandler { ResponseBody = Response };
         var provider = MistralProvider.Create(
             new OpenAICompatibleOptions { ApiKey = "test-api-key" },
             capture
@@ -85,7 +85,7 @@ public sealed class DoEmbedTests
     )]
     public async Task Should_extract_usage()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             ResponseBody = Response.Replace(
                 "\"prompt_tokens\":8,\"total_tokens\":8",
@@ -112,7 +112,7 @@ public sealed class DoEmbedTests
     )]
     public async Task Should_expose_the_raw_response()
     {
-        var capture = new UpstreamCapture { ResponseBody = Response };
+        var capture = new RequestCaptureHandler { ResponseBody = Response };
         capture.ResponseHeaders["test-header"] = "test-value";
         var provider = MistralProvider.Create(
             new OpenAICompatibleOptions { ApiKey = "test-api-key" },
@@ -141,7 +141,7 @@ public sealed class DoEmbedTests
     )]
     public async Task Should_pass_the_model_and_the_values()
     {
-        var capture = new UpstreamCapture { ResponseBody = Response };
+        var capture = new RequestCaptureHandler { ResponseBody = Response };
         var provider = MistralProvider.Create(
             new OpenAICompatibleOptions { ApiKey = "test-api-key" },
             capture
@@ -164,7 +164,7 @@ public sealed class DoEmbedTests
     )]
     public async Task Should_pass_headers()
     {
-        var capture = new UpstreamCapture { ResponseBody = Response };
+        var capture = new RequestCaptureHandler { ResponseBody = Response };
         var options = new OpenAICompatibleOptions { ApiKey = "test-api-key" };
         options.Headers["Custom-Provider-Header"] = "provider-header-value";
         var provider = MistralProvider.Create(options, capture);

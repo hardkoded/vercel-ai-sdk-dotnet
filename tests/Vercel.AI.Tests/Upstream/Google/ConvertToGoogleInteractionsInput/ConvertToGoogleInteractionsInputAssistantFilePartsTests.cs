@@ -31,7 +31,7 @@ public sealed class ConvertToGoogleInteractionsInputAssistantFilePartsTests
         );
 
         Assert.Empty(result.Warnings);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"generate a cat\"}]},{\"type\":\"model_output\",\"content\":[{\"type\":\"image\",\"data\":\"base64da\",\"mime_type\":\"image/png\"}]},{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"now make it red\"}]}]"
         );
@@ -48,7 +48,7 @@ public sealed class ConvertToGoogleInteractionsInputAssistantFilePartsTests
             S.Assistant(new AssistantFilePart("image/png", "https://example.com/cat.png", null))
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input[0]!["content"]![0],
             "{\"type\":\"image\",\"uri\":\"https://example.com/cat.png\",\"mime_type\":\"image/png\"}"
         );

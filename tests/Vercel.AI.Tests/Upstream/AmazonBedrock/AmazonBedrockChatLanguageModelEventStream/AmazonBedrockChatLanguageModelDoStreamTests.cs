@@ -19,7 +19,7 @@ public sealed class AmazonBedrockChatLanguageModelDoStreamTests
         Prompt = new ModelMessage[] { new UserModelMessage("Hello") },
     };
 
-    private static UpstreamEventStreamHandler Frames(params byte[][] frames) => new(frames);
+    private static BedrockEventStreamHandler Frames(params byte[][] frames) => new(frames);
 
     [Fact]
     [UpstreamTest(

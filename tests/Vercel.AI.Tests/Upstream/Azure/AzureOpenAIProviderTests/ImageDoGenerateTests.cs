@@ -41,7 +41,7 @@ public sealed class ImageDoGenerateTests
         };
 
     private static AzureProvider Create(
-        UpstreamRecordingHandler handler,
+        BedrockRecordingHandler handler,
         Action<AzureOpenAIOptions>? configure = null
     )
     {
@@ -61,7 +61,7 @@ public sealed class ImageDoGenerateTests
     )]
     public async Task Should_set_the_correct_default_api_version()
     {
-        var handler = new UpstreamRecordingHandler(ImageResponse);
+        var handler = new BedrockRecordingHandler(ImageResponse);
 
         await Create(handler)
             .Image("dalle-deployment")
@@ -77,7 +77,7 @@ public sealed class ImageDoGenerateTests
     )]
     public async Task Should_set_the_correct_modified_api_version()
     {
-        var handler = new UpstreamRecordingHandler(ImageResponse);
+        var handler = new BedrockRecordingHandler(ImageResponse);
 
         await Create(handler, options => options.ApiVersion = "2025-04-01-preview")
             .Image("dalle-deployment")
@@ -93,7 +93,7 @@ public sealed class ImageDoGenerateTests
     )]
     public async Task Should_pass_headers()
     {
-        var handler = new UpstreamRecordingHandler(ImageResponse);
+        var handler = new BedrockRecordingHandler(ImageResponse);
         var provider = Create(handler, options =>
             options.Headers["Custom-Provider-Header"] = "provider-header-value"
         );
@@ -123,7 +123,7 @@ public sealed class ImageDoGenerateTests
     )]
     public async Task Should_use_the_baseURL_correctly()
     {
-        var handler = new UpstreamRecordingHandler(ImageResponse);
+        var handler = new BedrockRecordingHandler(ImageResponse);
         var provider = AzureProvider.Create(
             new AzureOpenAIOptions
             {
@@ -148,7 +148,7 @@ public sealed class ImageDoGenerateTests
     )]
     public async Task Should_extract_the_generated_images()
     {
-        var handler = new UpstreamRecordingHandler(ImageResponse);
+        var handler = new BedrockRecordingHandler(ImageResponse);
 
         var result = await Create(handler)
             .Image("dalle-deployment")
@@ -167,7 +167,7 @@ public sealed class ImageDoGenerateTests
     )]
     public async Task Should_send_the_correct_request_body()
     {
-        var handler = new UpstreamRecordingHandler(ImageResponse);
+        var handler = new BedrockRecordingHandler(ImageResponse);
 
         await Create(handler)
             .Image("dalle-deployment")

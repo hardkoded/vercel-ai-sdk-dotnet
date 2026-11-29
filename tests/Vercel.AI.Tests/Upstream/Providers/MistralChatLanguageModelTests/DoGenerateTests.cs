@@ -223,7 +223,7 @@ public sealed class DoGenerateTests
         var capture = JsonFixture("mistral-text");
         var options = TestPrompt();
         options.JsonResponse = true;
-        options.JsonSchema = UpstreamChat.Json(
+        options.JsonSchema = ChatTestSupport.Json(
             "{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"}}}"
         );
 
@@ -251,8 +251,8 @@ public sealed class DoGenerateTests
             "{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"}}}";
         var options = TestPrompt();
         options.JsonResponse = true;
-        options.JsonSchema = UpstreamChat.Json(schema);
-        options.ProviderOptions = UpstreamChat.Bag("mistral", "{\"structuredOutputs\":false}");
+        options.JsonSchema = ChatTestSupport.Json(schema);
+        options.ProviderOptions = ChatTestSupport.Bag("mistral", "{\"structuredOutputs\":false}");
 
         var result = await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
@@ -281,7 +281,7 @@ public sealed class DoGenerateTests
             "{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"}},\"required\":[\"value\"],\"additionalProperties\":false,\"$schema\":\"http://json-schema.org/draft-07/schema#\"}";
         var options = TestPrompt();
         options.Tools = new[] { Tool("test-tool", schema) };
-        options.ProviderOptions = UpstreamChat.Bag("mistral", "{\"parallelToolCalls\":false}");
+        options.ProviderOptions = ChatTestSupport.Bag("mistral", "{\"parallelToolCalls\":false}");
 
         await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
@@ -306,7 +306,7 @@ public sealed class DoGenerateTests
     {
         var capture = JsonFixture("mistral-text");
         var options = TestPrompt();
-        options.ProviderOptions = UpstreamChat.Bag(
+        options.ProviderOptions = ChatTestSupport.Bag(
             "mistral",
             "{\"promptCacheKey\":\"classification-workflow-123\"}"
         );
@@ -326,7 +326,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_avoid_duplication_when_trailing_assistant_message()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             ResponseBody =
                 "{\"object\":\"chat.completion\",\"id\":\"16362f24e60340d0994dd205c267a43a\",\"created\":1711113008,\"model\":\"mistral-small-latest\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"prefix and more content\",\"tool_calls\":null},\"finish_reason\":\"stop\",\"logprobs\":null}],\"usage\":{\"prompt_tokens\":4,\"total_tokens\":34,\"completion_tokens\":30}}",
@@ -353,7 +353,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_preserve_ordering_of_mixed_thinking_and_text()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             ResponseBody =
                 "{\"id\":\"mixed-content-test\",\"object\":\"chat.completion\",\"created\":1722349660,\"model\":\"magistral-medium-2507\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":[{\"type\":\"text\",\"text\":\"First thought.\"}]},{\"type\":\"text\",\"text\":\"Partial answer.\"},{\"type\":\"thinking\",\"thinking\":[{\"type\":\"text\",\"text\":\"Second thought.\"}]},{\"type\":\"text\",\"text\":\"Final answer.\"}]},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":10,\"total_tokens\":30,\"completion_tokens\":20}}",
@@ -376,7 +376,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_handle_empty_thinking_content()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             ResponseBody =
                 "{\"id\":\"mixed-content-test\",\"object\":\"chat.completion\",\"created\":1722349660,\"model\":\"magistral-medium-2507\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":[]},{\"type\":\"text\",\"text\":\"Just the answer.\"}]},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":10,\"total_tokens\":30,\"completion_tokens\":20}}",
@@ -396,7 +396,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_extract_content_when_message_content_is_a_content_object()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             ResponseBody =
                 "{\"id\":\"mixed-content-test\",\"object\":\"chat.completion\",\"created\":1722349660,\"model\":\"mistral-small-latest\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Hello from object\"}]},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":10,\"total_tokens\":30,\"completion_tokens\":20}}",
@@ -416,7 +416,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_return_raw_text_with_think_tags()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             ResponseBody =
                 "{\"id\":\"mixed-content-test\",\"object\":\"chat.completion\",\"created\":1722349660,\"model\":\"magistral-small-2506\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"<think>\\nLet me think about this problem step by step.\\nFirst, I need to understand what the user is asking.\\nThen I can provide a helpful response.\\n</think>\\n\\nHello! I'm ready to help you with your question.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":10,\"total_tokens\":30,\"completion_tokens\":20}}",

@@ -20,7 +20,7 @@ public sealed class DoGenerateWebSearchSourcesSchemaResilienceTests
         LanguageModelTool.ProviderDefined(
             "openai.web_search",
             "webSearch",
-            OpenAIUpstream.Json("{}")
+            OpenAITestSupport.Json("{}")
         ),
     ];
 

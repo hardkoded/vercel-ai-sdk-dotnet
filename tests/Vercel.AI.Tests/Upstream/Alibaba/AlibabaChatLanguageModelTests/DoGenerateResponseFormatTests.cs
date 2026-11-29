@@ -23,7 +23,7 @@ public sealed class DoGenerateResponseFormatTests
 
     private static LanguageModelCallOptions JsonOptions(bool withSchema)
     {
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
         options.JsonResponse = true;
         if (withSchema)
         {

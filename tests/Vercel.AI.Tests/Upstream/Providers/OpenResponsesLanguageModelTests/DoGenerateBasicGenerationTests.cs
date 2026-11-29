@@ -19,10 +19,10 @@ public sealed class DoGenerateBasicGenerationTests
     {
         var capture = JsonFixture("lmstudio-basic.1");
 
-        await Model(capture).DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None);
+        await Model(capture).DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
 
         JsonAssert.Equal(
-            UpstreamChat.Body(capture),
+            ChatTestSupport.Body(capture),
             """
             {"input":[{"content":[{"text":"Hello","type":"input_text"}],"role":"user","type":"message"}],"model":"gemma-7b-it"}
             """
@@ -34,7 +34,7 @@ public sealed class DoGenerateBasicGenerationTests
     public async Task Should_produce_correct_content()
     {
         var result = await Model(JsonFixture("lmstudio-basic.1"))
-            .DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None);
+            .DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
 
         JsonAssert.Equal(
             ToJson(result.Content),
@@ -56,7 +56,7 @@ public sealed class DoGenerateBasicGenerationTests
     public async Task Should_extract_usage_correctly()
     {
         var result = await Model(JsonFixture("lmstudio-basic.1"))
-            .DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None);
+            .DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
 
         JsonAssert.Equal(
             Usage(result.Usage),

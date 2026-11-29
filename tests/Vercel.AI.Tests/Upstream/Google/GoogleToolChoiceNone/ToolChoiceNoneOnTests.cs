@@ -66,7 +66,7 @@ public sealed class ToolChoiceNoneOnTests
         }
         else
         {
-            var parts = await GoogleUpstream.Collect(
+            var parts = await GoogleTestSupport.Collect(
                 await model.DoStreamAsync(options, CancellationToken.None)
             );
             Assert.Contains(parts, part =>
@@ -92,7 +92,7 @@ public sealed class ToolChoiceNoneOnTests
             var declarations = tools[0]!["functionDeclarations"]!.AsArray();
             Assert.Single(declarations);
             Assert.Equal("lookup", declarations[0]!["name"]!.GetValue<string>());
-            GoogleUpstream.JsonEqual(
+            GoogleTestSupport.JsonEqual(
                 body["toolConfig"],
                 "{\"functionCallingConfig\":{\"mode\":\"NONE\"}}"
             );

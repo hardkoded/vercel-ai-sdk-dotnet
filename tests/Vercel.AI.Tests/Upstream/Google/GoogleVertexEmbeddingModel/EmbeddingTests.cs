@@ -44,7 +44,7 @@ public sealed class EmbeddingTests
         AssertEmbeddings(result.Embeddings);
         Assert.Equal(11, result.Tokens);
         Assert.Empty(result.Warnings);
-        GoogleUpstream.JsonEqual(result.Response!.Body!.Value, Fixture);
+        GoogleTestSupport.JsonEqual(result.Response!.Body!.Value, Fixture);
         Assert.StartsWith("application/json", result.Response.Headers!["content-type"]);
     }
 
@@ -75,7 +75,7 @@ public sealed class EmbeddingTests
                 CancellationToken.None
             );
 
-        GoogleUpstream.JsonEqual(Body(handler), ExpectedPredictBody);
+        GoogleTestSupport.JsonEqual(Body(handler), ExpectedPredictBody);
     }
 
     [Fact]
@@ -92,7 +92,7 @@ public sealed class EmbeddingTests
                 CancellationToken.None
             );
 
-        GoogleUpstream.JsonEqual(Body(handler), ExpectedPredictBody);
+        GoogleTestSupport.JsonEqual(Body(handler), ExpectedPredictBody);
     }
 
     [Fact]
@@ -109,7 +109,7 @@ public sealed class EmbeddingTests
                 CancellationToken.None
             );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             Body(handler),
             "{\"instances\":[{\"content\":\"test text one\",\"task_type\":\"SEMANTIC_SIMILARITY\"},{\"content\":\"test text two\",\"task_type\":\"SEMANTIC_SIMILARITY\"}],\"parameters\":{}}"
         );
@@ -129,7 +129,7 @@ public sealed class EmbeddingTests
                 CancellationToken.None
             );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             Body(handler),
             "{\"instances\":[{\"content\":\"test text one\",\"title\":\"test title\"},{\"content\":\"test text two\",\"title\":\"test title\"}],\"parameters\":{}}"
         );
@@ -153,7 +153,7 @@ public sealed class EmbeddingTests
             );
 
         Assert.Equal(Gemini2Url, handler.Uris[0]);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             Body(handler),
             "{\"content\":{\"parts\":[{\"text\":\"test text one\"}]},\"embedContentConfig\":{\"autoTruncate\":false,\"outputDimensionality\":768,\"taskType\":\"SEMANTIC_SIMILARITY\",\"title\":\"test title\"}}"
         );

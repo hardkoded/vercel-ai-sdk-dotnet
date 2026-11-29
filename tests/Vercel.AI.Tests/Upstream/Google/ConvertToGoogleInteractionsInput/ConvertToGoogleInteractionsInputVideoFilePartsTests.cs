@@ -34,7 +34,7 @@ public sealed class ConvertToGoogleInteractionsInputVideoFilePartsTests
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             ConvertToGoogleInteractionsInputSupport.Snapshot(result),
             "{\"input\":[{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"Summarize this video\"},{\"type\":\"video\",\"uri\":\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\"}]}],\"warnings\":[]}"
         );
@@ -57,7 +57,7 @@ public sealed class ConvertToGoogleInteractionsInputVideoFilePartsTests
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"video\",\"mime_type\":\"video/mp4\",\"uri\":\"https://youtu.be/abc123\"}]}]"
         );
@@ -79,7 +79,7 @@ public sealed class ConvertToGoogleInteractionsInputVideoFilePartsTests
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"video\",\"data\":\"BQYH\",\"mime_type\":\"video/mp4\"}]}]"
         );
@@ -108,7 +108,7 @@ public sealed class ConvertToGoogleInteractionsInputVideoFilePartsTests
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"video\",\"mime_type\":\"video/mp4\",\"uri\":\"https://generativelanguage.googleapis.com/v1beta/files/vid-xyz\"}]}]"
         );
@@ -132,7 +132,7 @@ public sealed class ConvertToGoogleInteractionsInputVideoFilePartsTests
                         null
                     )
                     {
-                        ProviderOptions = GoogleUpstream.ProviderOptions(
+                        ProviderOptions = GoogleTestSupport.ProviderOptions(
                             "{\"google\":{\"processing\":\"agentic\"}}"
                         ),
                     },
@@ -140,7 +140,7 @@ public sealed class ConvertToGoogleInteractionsInputVideoFilePartsTests
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"video\",\"uri\":\"https://www.youtube.com/watch?v=abc123\",\"processing\":\"agentic\"}]}]"
         );
@@ -159,7 +159,7 @@ public sealed class ConvertToGoogleInteractionsInputVideoFilePartsTests
                 {
                     new FileContentPart("video/mp4", null, new byte[] { 0, 0, 0 }, null)
                     {
-                        ProviderOptions = GoogleUpstream.ProviderOptions(
+                        ProviderOptions = GoogleTestSupport.ProviderOptions(
                             "{\"google\":{\"processing\":{\"type\":\"static\",\"startOffset\":0,\"endOffset\":10.5,\"fps\":0.5}}}"
                         ),
                     },
@@ -167,7 +167,7 @@ public sealed class ConvertToGoogleInteractionsInputVideoFilePartsTests
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"video\",\"data\":\"AAAA\",\"mime_type\":\"video/mp4\",\"processing\":{\"type\":\"static\",\"start_offset\":\"0s\",\"end_offset\":\"10.5s\",\"fps\":0.5}}]}]"
         );

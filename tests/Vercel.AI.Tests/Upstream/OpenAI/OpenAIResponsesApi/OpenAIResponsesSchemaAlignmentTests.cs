@@ -28,10 +28,10 @@ public sealed class OpenAIResponsesSchemaAlignmentTests
         Assert.Equal(expected, actual);
 
     private static bool Chunk(string json) =>
-        OpenAIResponsesSchema.IsValidChunk(OpenAIUpstream.Json(json));
+        OpenAIResponsesSchema.IsValidChunk(OpenAITestSupport.Json(json));
 
     private static bool Response(string json) =>
-        OpenAIResponsesSchema.IsValidResponse(OpenAIUpstream.Json(json));
+        OpenAIResponsesSchema.IsValidResponse(OpenAITestSupport.Json(json));
 
     private static string Output(string item) => "{\"output\":[" + item + "]}";
 

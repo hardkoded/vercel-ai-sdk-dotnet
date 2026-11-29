@@ -20,7 +20,7 @@ public sealed class ReferenceContentParsingTests
     )]
     public async Task Should_handle_reference_ids_as_numbers()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             ResponseBody =
                 "{\"object\":\"chat.completion\",\"id\":\"test-id\",\"created\":1711113008,\"model\":\"mistral-small-latest\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Here is the info\"},{\"type\":\"reference\",\"reference_ids\":[1,2,3]}],\"tool_calls\":null},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":4,\"total_tokens\":34,\"completion_tokens\":30}}",
@@ -39,7 +39,7 @@ public sealed class ReferenceContentParsingTests
     )]
     public async Task Should_handle_reference_ids_as_strings()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             ResponseBody =
                 "{\"object\":\"chat.completion\",\"id\":\"test-id\",\"created\":1711113008,\"model\":\"mistral-small-latest\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Here is the info\"},{\"type\":\"reference\",\"reference_ids\":[\"ref-1\",\"ref-2\",\"ref-3\"]}],\"tool_calls\":null},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":4,\"total_tokens\":34,\"completion_tokens\":30}}",
@@ -58,7 +58,7 @@ public sealed class ReferenceContentParsingTests
     )]
     public async Task Should_handle_mixed_reference_ids()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             ResponseBody =
                 "{\"object\":\"chat.completion\",\"id\":\"test-id\",\"created\":1711113008,\"model\":\"mistral-small-latest\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Here is the info\"},{\"type\":\"reference\",\"reference_ids\":[1,\"ref-2\",3]}],\"tool_calls\":null},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":4,\"total_tokens\":34,\"completion_tokens\":30}}",

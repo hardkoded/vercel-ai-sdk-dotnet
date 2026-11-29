@@ -25,7 +25,7 @@ public sealed class SerializeClientEventTests
             new RealtimeModelV4ClientEvent("input-audio-append") { Audio = "base64" }
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result,
             """{"realtimeInput":{"audio":{"data":"base64","mimeType":"audio/pcm;rate=16000"}}}"""
         );
@@ -60,7 +60,7 @@ public sealed class SerializeClientEventTests
             new RealtimeModelV4ClientEvent("input-audio-append") { Audio = "base64" }
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result,
             """{"realtimeInput":{"audio":{"data":"base64","mimeType":"audio/pcm;rate=24000"}}}"""
         );

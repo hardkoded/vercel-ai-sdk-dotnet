@@ -37,7 +37,7 @@ internal static class GroqChatTestSupport
     /// <summary>Upstream's <c>TEST_PROMPT</c>.</summary>
     internal static LanguageModelCallOptions TestPrompt()
     {
-        return UpstreamChat.Prompt();
+        return ChatTestSupport.Prompt();
     }
 
     internal static string Fixture(string name)
@@ -46,13 +46,13 @@ internal static class GroqChatTestSupport
     }
 
     /// <summary>A capture whose JSON response is the upstream fixture. Maps to <c>prepareJsonFixtureResponse</c>.</summary>
-    internal static UpstreamCapture JsonFixture(
+    internal static RequestCaptureHandler JsonFixture(
         string name,
         string? headerName = null,
         string? headerValue = null
     )
     {
-        var capture = new UpstreamCapture { ResponseBody = Fixture(name) };
+        var capture = new RequestCaptureHandler { ResponseBody = Fixture(name) };
         if (headerName != null)
         {
             capture.ResponseHeaders[headerName] = headerValue!;
@@ -85,7 +85,7 @@ internal static class GroqChatTestSupport
 
     internal static JsonElement Schema(string json)
     {
-        return UpstreamChat.Json(json);
+        return ChatTestSupport.Json(json);
     }
 
     /// <summary>The value schema upstream's tests reuse for <c>test-tool</c> and the response format.</summary>
@@ -126,6 +126,6 @@ internal static class GroqChatTestSupport
     )
     {
         var result = await model.DoStreamAsync(options ?? TestPrompt(), CancellationToken.None);
-        return await UpstreamChat.Read(result.Stream);
+        return await ChatTestSupport.Read(result.Stream);
     }
 }

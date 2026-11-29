@@ -32,13 +32,13 @@ public sealed class FireworksChatReasoningTests
         string effort
     )
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = reasoning;
 
         var result = await Model(capture, modelId).DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.Equal(effort, UpstreamChat.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Equal(effort, ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
         var warning = Assert.Single(result.Warnings);
         Assert.Equal("compatibility", warning.Type);
         Assert.Equal("reasoning", warning.Feature);
@@ -60,22 +60,22 @@ public sealed class FireworksChatReasoningTests
     )]
     public async Task Should_return_the_compatibility_warning_in_stream_start()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
-            ResponseBody = UpstreamChat.Sse(
+            ResponseBody = ChatTestSupport.Sse(
                 "{\"choices\":[{\"index\":0,\"delta\":{\"content\":\"Hello\"},\"finish_reason\":\"stop\"}]}"
             ),
             MediaType = "text/event-stream",
         };
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "none";
         options.TopK = 1;
 
-        var parts = await UpstreamChat.Read(
+        var parts = await ChatTestSupport.Read(
             (await Model(capture, GptOss).DoStreamAsync(options, CancellationToken.None))
         );
 
-        var body = UpstreamChat.Body(capture);
+        var body = ChatTestSupport.Body(capture);
         Assert.Equal("minimal", body["reasoning_effort"]!.GetValue<string>());
         Assert.True(body["stream"]!.GetValue<bool>());
         var start = Assert.IsType<StreamStartStreamPart>(parts[0]);
@@ -114,14 +114,17 @@ public sealed class FireworksChatReasoningTests
     )]
     public async Task Should_send_reasoning_directly_without_warnings(string reasoning)
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = reasoning;
 
         var result = await Model(capture, "test-model")
             .DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.Equal(reasoning, UpstreamChat.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Equal(
+            reasoning,
+            ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>()
+        );
         Assert.Empty(result.Warnings);
     }
 
@@ -133,15 +136,21 @@ public sealed class FireworksChatReasoningTests
     )]
     public async Task Should_honor_provider_reasoning_effort_without_warning_about_ignored_portable_max()
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "max";
-        options.ProviderOptions = UpstreamChat.Bag("fireworks", "{\"reasoningEffort\":\"medium\"}");
+        options.ProviderOptions = ChatTestSupport.Bag(
+            "fireworks",
+            "{\"reasoningEffort\":\"medium\"}"
+        );
 
         var result = await Model(capture, "test-model")
             .DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.Equal("medium", UpstreamChat.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Equal(
+            "medium",
+            ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>()
+        );
         Assert.Empty(result.Warnings);
     }
 
@@ -158,9 +167,9 @@ public sealed class FireworksChatReasoningTests
         string reasoningEffort
     )
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
-        options.ProviderOptions = UpstreamChat.Bag(
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
+        options.ProviderOptions = ChatTestSupport.Bag(
             "fireworks",
             "{\"reasoningEffort\":\"" + reasoningEffort + "\"}"
         );
@@ -169,12 +178,15 @@ public sealed class FireworksChatReasoningTests
 
         Assert.Equal(
             reasoningEffort,
-            UpstreamChat.Body(capture)["reasoning_effort"]!.GetValue<string>()
+            ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>()
         );
         Assert.Empty(result.Warnings);
     }
 
-    private static OpenAICompatibleLanguageModel Model(UpstreamCapture capture, string modelId)
+    private static OpenAICompatibleLanguageModel Model(
+        RequestCaptureHandler capture,
+        string modelId
+    )
     {
         return (OpenAICompatibleLanguageModel)
             FireworksProvider

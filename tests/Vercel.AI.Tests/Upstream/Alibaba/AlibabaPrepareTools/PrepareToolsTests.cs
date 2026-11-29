@@ -76,7 +76,7 @@ public sealed class PrepareToolsTests
                 LanguageModelTool.ProviderDefined(
                     "some.unsupported_tool",
                     "unsupported_tool",
-                    UpstreamChat.Json("{}")
+                    ChatTestSupport.Json("{}")
                 ),
             },
             null

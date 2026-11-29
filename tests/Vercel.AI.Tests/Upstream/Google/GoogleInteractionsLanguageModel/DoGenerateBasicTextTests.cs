@@ -28,7 +28,7 @@ public sealed class DoGenerateBasicTextTests
 
     private static LanguageModelCallOptions Options()
     {
-        return GoogleUpstream.Prompt(new UserModelMessage("Hello, how are you?"));
+        return GoogleTestSupport.Prompt(new UserModelMessage("Hello, how are you?"));
     }
 
     [Fact]
@@ -42,7 +42,7 @@ public sealed class DoGenerateBasicTextTests
             .Model(Basic())
             .DoGenerateAsync(Options(), CancellationToken.None);
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             DoGenerateSupport.Content(result.Content),
             "[{\"providerMetadata\":{\"google\":{\"interactionId\":\""
                 + InteractionId
@@ -51,11 +51,11 @@ public sealed class DoGenerateBasicTextTests
                 + InteractionId
                 + "\"}},\"text\":\"Hello! I'm doing well, thank you for asking.\\n\\nHow are you today?\",\"type\":\"text\"}]"
         );
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             DoGenerateSupport.FinishReason(result),
             "{\"raw\":\"completed\",\"unified\":\"stop\"}"
         );
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             JsonNode.Parse(result.ProviderMetadata!.Value.GetRawText()),
             "{\"google\":{\"interactionId\":\""
                 + InteractionId
@@ -68,7 +68,7 @@ public sealed class DoGenerateBasicTextTests
         Assert.Equal(51, result.Usage.OutputTokens);
         Assert.Equal(32, result.Usage.ReasoningTokens);
         Assert.Equal(19, result.Usage.TextTokens);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Usage.Raw!.Value,
             "{\"input_tokens_by_modality\":[{\"modality\":\"text\",\"tokens\":7}],\"total_cached_tokens\":0,\"total_input_tokens\":7,\"total_output_tokens\":19,\"total_thought_tokens\":32,\"total_tokens\":58,\"total_tool_use_tokens\":0}"
         );
@@ -85,7 +85,7 @@ public sealed class DoGenerateBasicTextTests
             .Model(handler)
             .DoGenerateAsync(Options(), CancellationToken.None);
 
-        GoogleUpstream.JsonEqual(DoGenerateSupport.Body(handler), ExpectedBody);
+        GoogleTestSupport.JsonEqual(DoGenerateSupport.Body(handler), ExpectedBody);
     }
 
     [Fact]
@@ -115,7 +115,7 @@ public sealed class DoGenerateBasicTextTests
             .Model(Basic())
             .DoGenerateAsync(Options(), CancellationToken.None);
 
-        GoogleUpstream.JsonEqual(result.Request!.Body!.Value, ExpectedBody);
+        GoogleTestSupport.JsonEqual(result.Request!.Body!.Value, ExpectedBody);
     }
 
     [Fact]

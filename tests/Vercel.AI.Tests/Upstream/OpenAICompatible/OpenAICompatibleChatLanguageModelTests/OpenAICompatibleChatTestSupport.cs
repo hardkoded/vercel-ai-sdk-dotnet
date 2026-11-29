@@ -238,10 +238,10 @@ internal static class OpenAICompatibleChatTestSupport
     ) => (OpenAICompatibleLanguageModel)CreateProvider(handler, configure).LanguageModel(modelId);
 
     public static LanguageModelCallOptions TestPrompt(string text = "Hello") =>
-        UpstreamChat.Prompt(text);
+        ChatTestSupport.Prompt(text);
 
     public static LanguageModelTool Tool(string name, string schema) =>
-        new(name, null, UpstreamChat.Json(schema));
+        new(name, null, ChatTestSupport.Json(schema));
 
     /// <summary>The input schema most tests of the file use for a <c>value</c> string.</summary>
     public const string ValueSchema =
@@ -250,7 +250,7 @@ internal static class OpenAICompatibleChatTestSupport
     public static IReadOnlyDictionary<string, JsonElement> ProviderOptions(
         string key,
         string json
-    ) => UpstreamChat.Bag(key, json);
+    ) => ChatTestSupport.Bag(key, json);
 
     public static JsonNode Body(string body) => JsonNode.Parse(body)!;
 
@@ -616,7 +616,7 @@ internal static class OpenAICompatibleChatTestSupport
     )
     {
         await using var result = await model.DoStreamAsync(options, CancellationToken.None);
-        return await UpstreamChat.Read(result.Stream);
+        return await ChatTestSupport.Read(result.Stream);
     }
 
     /// <summary>The parsed snapshot of the upstream test, converted from the vitest snapshot file.</summary>

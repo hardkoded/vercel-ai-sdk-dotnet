@@ -54,7 +54,7 @@ internal static class ConverseHarness
         string method = "doGenerate"
     )
     {
-        var handler = new UpstreamRecordingHandler(method == "doStream" ? "\0" : Response);
+        var handler = new BedrockRecordingHandler(method == "doStream" ? "\0" : Response);
         var provider = global::Vercel.AI.AmazonBedrock.AmazonBedrockProvider.Create(
             new AmazonBedrockOptions
             {

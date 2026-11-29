@@ -29,7 +29,7 @@ public sealed class BedrockResolvableSettingsTests : BedrockEndpointEnvironment
     public async Task Converse_provider_uses_the_environment_region_in_the_endpoint()
     {
         Environment.SetEnvironmentVariable("AWS_REGION", "eu-west-1");
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"embedding\":[0.1],\"inputTextTokenCount\":1}"
         );
         var provider = AmazonBedrockProvider.Create(
@@ -53,7 +53,7 @@ public sealed class BedrockResolvableSettingsTests : BedrockEndpointEnvironment
     public async Task Converse_headers_provider_runs_on_every_call_for_chat_and_embedding()
     {
         var calls = 0;
-        var chat = new UpstreamRecordingHandler(
+        var chat = new BedrockRecordingHandler(
             "{\"output\":{\"message\":{\"role\":\"assistant\",\"content\":[{\"text\":\"hi\"}]}},\"stopReason\":\"end_turn\",\"usage\":{\"inputTokens\":1,\"outputTokens\":1,\"totalTokens\":2}}"
         );
         var options = new AmazonBedrockOptions { AccessKeyId = "k", SecretAccessKey = "s" };
@@ -94,7 +94,7 @@ public sealed class BedrockResolvableSettingsTests : BedrockEndpointEnvironment
         await model.DoGenerateAsync(call, CancellationToken.None).ConfigureAwait(false);
         Assert.Equal("call-2", chat.Headers["Custom"]);
 
-        var embed = new UpstreamRecordingHandler("{\"embedding\":[0.1],\"inputTextTokenCount\":1}");
+        var embed = new BedrockRecordingHandler("{\"embedding\":[0.1],\"inputTextTokenCount\":1}");
         await AmazonBedrockProvider
             .Create(options, embed)
             .EmbeddingModel("amazon.titan-embed-text-v2:0")
@@ -102,7 +102,7 @@ public sealed class BedrockResolvableSettingsTests : BedrockEndpointEnvironment
             .ConfigureAwait(false);
         Assert.Equal("call-3", embed.Headers["Custom"]);
 
-        var rerank = new UpstreamRecordingHandler(
+        var rerank = new BedrockRecordingHandler(
             "{\"results\":[{\"index\":0,\"relevanceScore\":0.5}]}"
         );
         await AmazonBedrockProvider
@@ -118,7 +118,7 @@ public sealed class BedrockResolvableSettingsTests : BedrockEndpointEnvironment
     public async Task Anthropic_headers_provider_runs_on_every_call_and_wins_over_static_headers()
     {
         var calls = 0;
-        var handler = new UpstreamRecordingHandler(AnthropicBody);
+        var handler = new BedrockRecordingHandler(AnthropicBody);
         var options = new AmazonBedrockAnthropicOptions
         {
             AccessKeyId = "k",
@@ -150,7 +150,7 @@ public sealed class BedrockResolvableSettingsTests : BedrockEndpointEnvironment
     public async Task Mantle_headers_provider_runs_on_every_call_with_the_user_agent_suffix()
     {
         var calls = 0;
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"id\":\"x\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"hi\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":1,\"completion_tokens\":1}}"
         );
         var options = new BedrockMantleOptions { AccessKeyId = "k", SecretAccessKey = "s" };
@@ -183,7 +183,7 @@ public sealed class BedrockResolvableSettingsTests : BedrockEndpointEnvironment
     [Fact]
     public async Task Mantle_call_headers_win_over_the_headers_provider_and_static_headers()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"id\":\"x\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"hi\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":1,\"completion_tokens\":1}}"
         );
         var options = new BedrockMantleOptions { AccessKeyId = "k", SecretAccessKey = "s" };

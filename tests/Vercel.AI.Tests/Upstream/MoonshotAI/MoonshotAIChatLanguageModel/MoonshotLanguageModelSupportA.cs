@@ -61,7 +61,7 @@ internal static class MoonshotLanguageModelSupportA
     /// <summary>Maps <c>providerOptions</c>.</summary>
     public static Dictionary<string, JsonElement> Opts(string json)
     {
-        return GoogleUpstream.ProviderOptions(json);
+        return GoogleTestSupport.ProviderOptions(json);
     }
 
     /// <summary>Maps a single-message prompt.</summary>
@@ -73,7 +73,7 @@ internal static class MoonshotLanguageModelSupportA
     /// <summary>Maps a function tool whose input schema is <paramref name="schema"/>.</summary>
     public static LanguageModelTool Tool(string name, string? description, string schema)
     {
-        return GoogleUpstream.Function(name, schema, description);
+        return GoogleTestSupport.Function(name, schema, description);
     }
 
     /// <summary>Maps <c>toStrictEqual</c> on JSON.</summary>

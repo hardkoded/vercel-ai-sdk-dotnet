@@ -21,11 +21,11 @@ public sealed class DoGenerateStructuredOutputResponseFormatTests
 
     private static LanguageModelCallOptions Options(bool json, bool schema)
     {
-        var options = GoogleUpstream.Prompt(new UserModelMessage("Hello, how are you?"));
+        var options = GoogleTestSupport.Prompt(new UserModelMessage("Hello, how are you?"));
         options.JsonResponse = json;
         if (schema)
         {
-            options.JsonSchema = GoogleUpstream.Element(Schema);
+            options.JsonSchema = GoogleTestSupport.Element(Schema);
         }
 
         return options;
@@ -52,7 +52,7 @@ public sealed class DoGenerateStructuredOutputResponseFormatTests
             .Model(handler)
             .DoGenerateAsync(Options(true, true), CancellationToken.None);
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             JsonNode.Parse(handler.Bodies[0]),
             "{\"input\":[{\"content\":[{\"text\":\"Hello, how are you?\",\"type\":\"text\"}],\"type\":\"user_input\"}],"
                 + "\"model\":\"gemini-2.5-flash\","
@@ -79,7 +79,7 @@ public sealed class DoGenerateStructuredOutputResponseFormatTests
         var body = JsonNode.Parse(handler.Bodies[0])!.AsObject();
         // mime_type lives inside the polymorphic response_format entry; no top-level response_mime_type field on the wire.
         Assert.False(body.ContainsKey("response_mime_type"));
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             body["response_format"],
             "[{\"type\":\"text\",\"mime_type\":\"application/json\"}]"
         );
@@ -114,7 +114,7 @@ public sealed class DoGenerateStructuredOutputResponseFormatTests
             "{\"id\":\"v1_video\",\"status\":\"completed\",\"model\":\"gemini-omni-flash-preview\",\"steps\":[{\"type\":\"model_output\",\"content\":[{\"type\":\"video\",\"mime_type\":\"video/mp4\",\"data\":\"AAAAIGZ0eXBpc29t\"}]}]}"
         );
         var options = Options(false, false);
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
             "{\"google\":{\"responseModalities\":[\"video\"],\"responseFormat\":[{\"type\":\"video\",\"aspectRatio\":\"16:9\",\"resolution\":\"360p\",\"duration\":\"4s\",\"delivery\":\"uri\",\"gcsUri\":\"gs://video-output/clip.mp4\"}]}}"
         );
 
@@ -123,8 +123,8 @@ public sealed class DoGenerateStructuredOutputResponseFormatTests
             .DoGenerateAsync(options, CancellationToken.None);
 
         var body = JsonNode.Parse(handler.Bodies[0])!.AsObject();
-        GoogleUpstream.JsonEqual(body["response_modalities"], "[\"video\"]");
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(body["response_modalities"], "[\"video\"]");
+        GoogleTestSupport.JsonEqual(
             body["response_format"],
             "[{\"type\":\"video\",\"aspect_ratio\":\"16:9\",\"resolution\":\"360p\",\"duration\":\"4s\",\"delivery\":\"uri\",\"gcs_uri\":\"gs://video-output/clip.mp4\"}]"
         );
@@ -145,7 +145,7 @@ public sealed class DoGenerateStructuredOutputResponseFormatTests
             .Model(Handler())
             .DoGenerateAsync(Options(true, true), CancellationToken.None);
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             DoGenerateSupport.Content(result.Content),
             "[{\"providerMetadata\":{\"google\":{\"interactionId\":\"v1_ChdUV3NIYW9LTk9OYXlxdHNQb2RpcC1RRRIXVFdzSGFvS05PTmF5cXRzUG9kaXAtUUU\",\"signature\":\"CqACAQw51sc7wSan2PLLtHG+z0j4AgWR8MPPe76QUDZpwhGeQ1AGXBWGqSm7nhjwbkyXhJ7JlfZ/R3iLZAmqxGH9mLrdkzQooTu5YKptE0+D1jb+PLv7PM/pkCeI8E2IUDtamWiQP2/eG3Rgouxd7+kNxcaERwGTLFsGMdZttew0aP8+xd0hKPAZVkkqKtjVVNYQaSVsnXpTxZrE+spikYx1T/lB9tl6tYkJrB/SmkGO/tsTqDVsaejBXheSM+pu/Nt7s9gAhiNxJnoTvFENezmmiGwiho1lkkPrK8u5uODO5MldRXefJnv8mkZAw/3l6Cxd63hKPGP5za6sjFr/0Scsv0LcrOU65e+YEqZOkp7OXcCoqTCZZITx89JjkOA/pN1T\"}},\"text\":\"\",\"type\":\"reasoning\"},{\"providerMetadata\":{\"google\":{\"interactionId\":\"v1_ChdUV3NIYW9LTk9OYXlxdHNQb2RpcC1RRRIXVFdzSGFvS05PTmF5cXRzUG9kaXAtUUU\"}},\"text\":\"{\\\"name\\\":\\\"John Doe\\\",\\\"age\\\":30}\",\"type\":\"text\"}]"
         );

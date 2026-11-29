@@ -83,7 +83,7 @@ public sealed class DoGenerateToolCallJsonResponseFormatTests
     {
         var capture = JsonFixture("deepseek-json");
         var options = Options();
-        options.JsonSchema = UpstreamChat.Json(ElementsSchema);
+        options.JsonSchema = ChatTestSupport.Json(ElementsSchema);
 
         await Model(capture, "deepseek-reasoner").DoGenerateAsync(options, CancellationToken.None);
 

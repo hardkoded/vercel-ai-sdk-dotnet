@@ -590,7 +590,7 @@ public sealed class AmazonBedrockConverseResponseTests
         bool jsonSchema = false
     )
     {
-        var handler = new UpstreamRecordingHandler(response);
+        var handler = new BedrockRecordingHandler(response);
         var provider = global::Vercel.AI.AmazonBedrock.AmazonBedrockProvider.Create(
             new AmazonBedrockOptions
             {

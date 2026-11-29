@@ -77,7 +77,7 @@ public sealed class DoGeneratePreserveThinkingTests
         var capture = CaptureFixture("alibaba-reasoning");
         var model = Model(capture);
 
-        await model.DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None);
+        await model.DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
 
         Assert.False(Body(capture).ContainsKey("preserve_thinking"));
     }
@@ -91,7 +91,7 @@ public sealed class DoGeneratePreserveThinkingTests
     {
         var capture = CaptureFixture("alibaba-reasoning");
         var model = Model(capture);
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "high";
         options.ProviderOptions = AlibabaOptions("{\"preserveThinking\":true}");
 

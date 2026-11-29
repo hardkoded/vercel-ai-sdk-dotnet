@@ -159,7 +159,7 @@ public sealed class NonReasoningUpdatesTests
         );
         Assert.Equal(samplingSupported ? 0.9 : (double?)null, body["top_p"]?.GetValue<double>());
         Assert.Equal(samplingSupported ? 2 : (int?)null, body["top_logprobs"]?.GetValue<int>());
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             body["include"],
             samplingSupported
                 ? "[\"message.output_text.logprobs\",\"reasoning.encrypted_content\"]"
@@ -205,7 +205,7 @@ public sealed class NonReasoningUpdatesTests
             modelId
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             body["input"],
             "["
                 + WireUser
@@ -219,7 +219,7 @@ public sealed class NonReasoningUpdatesTests
                 + WireUser
                 + "]"
         );
-        OpenAIUpstream.Equal(body["reasoning"], "{\"effort\":\"low\"}");
+        OpenAITestSupport.Equal(body["reasoning"], "{\"effort\":\"low\"}");
         Assert.Empty(warnings);
         Assert.Equal(original, prompt);
     }
@@ -239,7 +239,7 @@ public sealed class NonReasoningUpdatesTests
             modelId
         );
 
-        OpenAIUpstream.Equal(body["input"], "[" + WireUpdate("none") + "," + WireUser + "]");
+        OpenAITestSupport.Equal(body["input"], "[" + WireUpdate("none") + "," + WireUser + "]");
         Assert.Equal("low", body["reasoning"]!["effort"]!.GetValue<string>());
         Assert.Empty(warnings);
     }
@@ -262,7 +262,7 @@ public sealed class NonReasoningUpdatesTests
             modelId
         );
 
-        OpenAIUpstream.Equal(body["input"], "[" + WireUpdate("none") + "," + WireUser + "]");
+        OpenAITestSupport.Equal(body["input"], "[" + WireUpdate("none") + "," + WireUser + "]");
         Assert.Empty(warnings);
     }
 }

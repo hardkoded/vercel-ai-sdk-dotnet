@@ -27,7 +27,7 @@ public sealed class OpenAIRealtimeFactoryGetTokenTests
     public async Task Rejects_Live_credentials_without_fetching(string model, string? api)
     {
         var capture = new OpenAICapture();
-        var provider = OpenAIUpstream.Provider(capture, options =>
+        var provider = OpenAITestSupport.Provider(capture, options =>
         {
             options.ApiKey = null;
             options.ApiKeyEnvironmentVariable = "OPENAI_API_KEY_UNSET_FOR_REALTIME_FACTORY_TESTS";
@@ -63,7 +63,7 @@ public sealed class OpenAIRealtimeFactoryGetTokenTests
         {
             ResponseJson = "{\"value\":\"secret\",\"expires_at\":123}",
         };
-        var provider = OpenAIUpstream.Provider(capture, options =>
+        var provider = OpenAITestSupport.Provider(capture, options =>
         {
             options.ApiKey = "test-key";
             options.BaseUrl = "https://example.com/proxy/v1/";
@@ -88,7 +88,7 @@ public sealed class OpenAIRealtimeFactoryGetTokenTests
         Assert.Equal("org-test", capture.Headers["OpenAI-Organization"]);
         Assert.Equal("proj-test", capture.Headers["OpenAI-Project"]);
         Assert.Equal("value", capture.Headers["X-Custom"]);
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             JsonNode.Parse(capture.Body),
             "{\"session\":{\"type\":\"realtime\",\"model\":\""
                 + model
@@ -105,7 +105,7 @@ public sealed class OpenAIRealtimeFactoryGetTokenTests
     {
         var capture = new OpenAICapture { ResponseJson = "{\"value\":\"secret\"}" };
 
-        await OpenAIUpstream
+        await OpenAITestSupport
             .Provider(capture)
             .ExperimentalRealtimeGetTokenAsync(
                 "gpt-realtime",
@@ -134,7 +134,9 @@ public sealed class OpenAIRealtimeFactoryGetTokenTests
         };
 
         var exception = await Assert.ThrowsAnyAsync<ApiException>(() =>
-            OpenAIUpstream.Provider(capture).ExperimentalRealtimeGetTokenAsync("not-yet-released")
+            OpenAITestSupport
+                .Provider(capture)
+                .ExperimentalRealtimeGetTokenAsync("not-yet-released")
         );
 
         Assert.Contains("Unknown model", exception.Message, StringComparison.Ordinal);

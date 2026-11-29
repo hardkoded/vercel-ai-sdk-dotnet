@@ -37,7 +37,7 @@ internal static class MoonshotLanguageModelSupportB
     /// <summary>Provider options under the <c>moonshotai</c> key.</summary>
     internal static Dictionary<string, JsonElement> Options(string json)
     {
-        return UpstreamChat.Bag("moonshotai", json);
+        return ChatTestSupport.Bag("moonshotai", json);
     }
 
     /// <summary>The upstream <c>prepareChunksFixtureResponse</c>.</summary>
@@ -63,7 +63,7 @@ internal static class MoonshotLanguageModelSupportB
         var result = await CreateProvider(handler)
             .CreateChatModel(modelId)
             .DoStreamAsync(options, CancellationToken.None);
-        return await UpstreamChat.Read(result.Stream);
+        return await ChatTestSupport.Read(result.Stream);
     }
 
     /// <summary>The JSON of the request body, like <c>server.calls[0].requestBodyJson</c>.</summary>

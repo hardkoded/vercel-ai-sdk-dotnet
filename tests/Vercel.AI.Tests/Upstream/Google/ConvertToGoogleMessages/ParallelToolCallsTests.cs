@@ -36,7 +36,7 @@ public sealed class ParallelToolCallsTests
         var first = new GoogleToolCallAssistantPart("checkweather", "{\"city\":\"paris\"}")
         {
             ToolCallId = "call1",
-            ProviderOptions = GoogleUpstream.ProviderOptions(
+            ProviderOptions = GoogleTestSupport.ProviderOptions(
                 "{\"google\":{\"thoughtSignature\":\"sig_parallel\"}}"
             ),
         };
@@ -47,11 +47,11 @@ public sealed class ParallelToolCallsTests
 
         var prompt = Convert(new GoogleAssistantTurn([first, second]));
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             prompt.Contents[0]!["parts"]![0]!,
             "{\"functionCall\":{\"id\":\"call1\",\"args\":{\"city\":\"paris\"},\"name\":\"checkweather\"},\"thoughtSignature\":\"sig_parallel\"}"
         );
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             prompt.Contents[0]!["parts"]![1]!,
             "{\"functionCall\":{\"id\":\"call2\",\"args\":{\"city\":\"london\"},\"name\":\"checkweather\"}}"
         );
@@ -75,7 +75,7 @@ public sealed class ParallelToolCallsTests
 
         var prompt = Convert(new GoogleAssistantTurn([call]));
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             prompt.Contents[0]!["parts"]![0]!,
             "{\"functionCall\":{\"id\":\"call1\",\"args\":{\"city\":\"berlin\",\"units\":\"metric\"},\"name\":\"checkweather\"}}"
         );
@@ -99,7 +99,7 @@ public sealed class ParallelToolCallsTests
             ])
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             prompt.Contents[0]!["parts"]![0]!,
             "{\"functionResponse\":{\"id\":\"call_cycle\",\"name\":\"inspectData\",\"response\":{\"name\":\"inspectData\",\"content\":{\"status\":\"ok\",\"self\":\"[Circular]\"}}}}"
         );

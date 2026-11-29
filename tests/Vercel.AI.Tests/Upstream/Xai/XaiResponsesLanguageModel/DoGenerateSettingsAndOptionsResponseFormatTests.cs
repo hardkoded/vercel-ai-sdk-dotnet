@@ -25,7 +25,7 @@ public sealed class DoGenerateSettingsAndOptionsResponseFormatTests
     {
         var capture = EmptyResponse();
         var options = HelloPrompt();
-        options.JsonSchema = UpstreamChat.Json(RecipeSchema);
+        options.JsonSchema = ChatTestSupport.Json(RecipeSchema);
         options.JsonSchemaName = "recipe";
         options.JsonSchemaDescription = "A recipe object";
 
@@ -67,7 +67,7 @@ public sealed class DoGenerateSettingsAndOptionsResponseFormatTests
     {
         var capture = EmptyResponse();
         var options = HelloPrompt();
-        options.JsonSchema = UpstreamChat.Json(
+        options.JsonSchema = ChatTestSupport.Json(
             """{"type":"object","properties":{"value":{"type":"string"}}}"""
         );
 

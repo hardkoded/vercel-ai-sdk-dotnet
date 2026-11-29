@@ -20,7 +20,7 @@ public sealed class BuildGoogleSessionConfigTests
     {
         var result = Mapper.BuildGoogleSessionConfig(null, "gemini-2.0-flash");
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result,
             """{"generationConfig":{"responseModalities":["AUDIO"]},"model":"models/gemini-2.0-flash"}"""
         );
@@ -38,7 +38,7 @@ public sealed class BuildGoogleSessionConfigTests
             "gemini-2.0-flash"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result,
             """
             {"generationConfig":{"responseModalities":["AUDIO"],"speechConfig":{"voiceConfig":{"prebuiltVoiceConfig":{"voiceName":"Puck"}}}},
@@ -59,7 +59,7 @@ public sealed class BuildGoogleSessionConfigTests
                     new RealtimeModelV4ToolDefinition(
                         "getWeather",
                         "Get weather",
-                        GoogleUpstream.Element(
+                        GoogleTestSupport.Element(
                             """{"type":"object","properties":{"city":{"type":"string"}},"required":["city"]}"""
                         )
                     ),
@@ -68,7 +68,7 @@ public sealed class BuildGoogleSessionConfigTests
             "gemini-2.0-flash"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result["tools"],
             """
             [{"functionDeclarations":[{"description":"Get weather","name":"getWeather",
@@ -94,14 +94,14 @@ public sealed class BuildGoogleSessionConfigTests
                     new RealtimeModelV4ToolDefinition(
                         "formatDate",
                         "Format a date",
-                        GoogleUpstream.Element(schema)
+                        GoogleTestSupport.Element(schema)
                     ),
                 ],
             },
             "gemini-2.0-flash"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result["tools"],
             "[{\"functionDeclarations\":[{\"name\":\"formatDate\",\"description\":\"Format a date\",\"parametersJsonSchema\":"
                 + schema
@@ -118,7 +118,7 @@ public sealed class BuildGoogleSessionConfigTests
             "model"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result["generationConfig"]!["responseModalities"],
             """["AUDIO","TEXT"]"""
         );
@@ -136,7 +136,7 @@ public sealed class BuildGoogleSessionConfigTests
             "model"
         );
 
-        GoogleUpstream.JsonEqual(result["inputAudioTranscription"], "{}");
+        GoogleTestSupport.JsonEqual(result["inputAudioTranscription"], "{}");
     }
 
     [Fact]
@@ -151,7 +151,7 @@ public sealed class BuildGoogleSessionConfigTests
             "model"
         );
 
-        GoogleUpstream.JsonEqual(result["outputAudioTranscription"], "{}");
+        GoogleTestSupport.JsonEqual(result["outputAudioTranscription"], "{}");
     }
 
     [Fact]
@@ -168,7 +168,7 @@ public sealed class BuildGoogleSessionConfigTests
             "gemini-3.5-live-translate-preview"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result,
             """
             {"model":"models/gemini-3.5-live-translate-preview",
@@ -191,7 +191,7 @@ public sealed class BuildGoogleSessionConfigTests
             "gemini-3.5-live-translate-preview"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result["generationConfig"],
             """{"responseModalities":["AUDIO"],"temperature":0.2,"translationConfig":{"targetLanguageCode":"fr"}}"""
         );
@@ -211,7 +211,7 @@ public sealed class BuildGoogleSessionConfigTests
             "gemini-3.8-live-extended-thinking"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result,
             """
             {"model":"models/gemini-3.8-live-extended-thinking",
@@ -235,7 +235,7 @@ public sealed class BuildGoogleSessionConfigTests
             }
         )
         {
-            GoogleUpstream.JsonEqual(
+            GoogleTestSupport.JsonEqual(
                 Mapper.BuildGoogleSessionConfig(null, modelId),
                 """
                 {"model":"models/gemini-3.8-live-extended-thinking",
@@ -244,7 +244,7 @@ public sealed class BuildGoogleSessionConfigTests
             );
         }
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             Mapper.BuildGoogleSessionConfig(
                 new RealtimeModelV4SessionConfig
                 {
@@ -273,7 +273,7 @@ public sealed class BuildGoogleSessionConfigTests
             }
         )
         {
-            GoogleUpstream.JsonEqual(
+            GoogleTestSupport.JsonEqual(
                 Mapper.BuildGoogleSessionConfig(
                     new RealtimeModelV4SessionConfig { OutputModalities = ["audio"] },
                     modelId
@@ -295,7 +295,7 @@ public sealed class BuildGoogleSessionConfigTests
             "gemini-3.8-live-extended-thinking"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result["generationConfig"],
             """{"responseModalities":["AUDIO"],"thinkingConfig":{"thinkingBudget":256}}"""
         );
@@ -313,7 +313,7 @@ public sealed class BuildGoogleSessionConfigTests
             "gemini-3.8-live-extended-thinking"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result["generationConfig"],
             """{"temperature":0.2,"thinkingConfig":{"thinkingLevel":"low"}}"""
         );
@@ -333,7 +333,7 @@ public sealed class BuildGoogleSessionConfigTests
             "gemini-3.8-live-extended-thinking"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result["generationConfig"],
             """{"responseModalities":["AUDIO"],"temperature":0.2,"thinkingConfig":{"thinkingBudget":512}}"""
         );
@@ -353,7 +353,7 @@ public sealed class BuildGoogleSessionConfigTests
             "gemini-3.8-live-extended-thinking"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result["generationConfig"],
             """{"responseModalities":["AUDIO"],"translationConfig":{"targetLanguageCode":"fr"},"thinkingConfig":{"thinkingBudget":1024}}"""
         );
@@ -375,7 +375,7 @@ public sealed class BuildGoogleSessionConfigTests
             }
         )
         {
-            GoogleUpstream.JsonEqual(
+            GoogleTestSupport.JsonEqual(
                 Mapper.BuildGoogleSessionConfig(
                     Options("""{"google":{"thinkingConfig":{"includeThoughts":true}}}"""),
                     modelId
@@ -387,7 +387,7 @@ public sealed class BuildGoogleSessionConfigTests
         // `{ thinkingLevel: undefined }` has no thinkingLevel on the wire, which `{}` and an explicit null both mirror.
         foreach (var thinkingConfig in new[] { "{}", """{"thinkingLevel":null}""" })
         {
-            GoogleUpstream.JsonEqual(
+            GoogleTestSupport.JsonEqual(
                 Mapper.BuildGoogleSessionConfig(
                     Options("{\"google\":{\"thinkingConfig\":" + thinkingConfig + "}}"),
                     "gemini-3.8-live-extended-thinking"
@@ -409,7 +409,7 @@ public sealed class BuildGoogleSessionConfigTests
             "gemini-3.8-live-extended-thinking"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result["generationConfig"],
             """{"responseModalities":["AUDIO"],"thinkingConfig":{"thinkingBudget":0}}"""
         );
@@ -431,7 +431,7 @@ public sealed class BuildGoogleSessionConfigTests
             }
         )
         {
-            GoogleUpstream.JsonEqual(
+            GoogleTestSupport.JsonEqual(
                 Mapper.BuildGoogleSessionConfig(
                     Options(
                         "{\"generationConfig\":{\"responseModalities\":[\"AUDIO\"],\"thinkingConfig\":"
@@ -460,7 +460,7 @@ public sealed class BuildGoogleSessionConfigTests
             "gemini-3.8-live-extended-thinking"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result["generationConfig"],
             """{"temperature":0.2,"thinkingConfig":{"includeThoughts":true,"thinkingLevel":"low"}}"""
         );
@@ -480,7 +480,7 @@ public sealed class BuildGoogleSessionConfigTests
             "gemini-3.8-live-extended-thinking"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result["generationConfig"],
             """{"thinkingConfig":{"thinkingBudget":512}}"""
         );
@@ -498,7 +498,7 @@ public sealed class BuildGoogleSessionConfigTests
             "gemini-3.8-live"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result["generationConfig"],
             """{"responseModalities":["AUDIO"],"thinkingConfig":{"includeThoughts":true}}"""
         );
@@ -517,14 +517,14 @@ public sealed class BuildGoogleSessionConfigTests
             new RealtimeModelV4ToolDefinition(
                 "getWeather",
                 "Get weather",
-                GoogleUpstream.Element(
+                GoogleTestSupport.Element(
                     """{"type":"object","properties":{"city":{"type":"string"}},"required":["city"]}"""
                 )
             ),
             new RealtimeModelV4ToolDefinition(
                 "getTime",
                 null,
-                GoogleUpstream.Element("""{"type":"object","properties":{}}""")
+                GoogleTestSupport.Element("""{"type":"object","properties":{}}""")
             ),
         ];
 
@@ -552,7 +552,7 @@ public sealed class BuildGoogleSessionConfigTests
                     new RealtimeModelV4ToolDefinition(
                         "getWeather",
                         null,
-                        GoogleUpstream.Element("""{"type":"object","properties":{}}""")
+                        GoogleTestSupport.Element("""{"type":"object","properties":{}}""")
                     ),
                 ],
             },

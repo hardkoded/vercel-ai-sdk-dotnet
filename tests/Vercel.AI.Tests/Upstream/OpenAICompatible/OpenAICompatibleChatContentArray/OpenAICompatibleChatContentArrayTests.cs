@@ -14,23 +14,25 @@ public sealed class OpenAICompatibleChatContentArrayTests
 
     private static async Task<List<LanguageModelStreamPart>> Stream(string content)
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             MediaType = "text/event-stream",
-            ResponseBody = UpstreamChat.Sse(
+            ResponseBody = ChatTestSupport.Sse(
                 "{\"choices\":[{\"index\":0,\"delta\":{\"content\":"
                     + content
                     + "},\"finish_reason\":null}]}",
                 "{\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}"
             ),
         };
-        var model = UpstreamChat.Model(capture, name: "test-provider", modelId: "test-model");
+        var model = ChatTestSupport.Model(capture, name: "test-provider", modelId: "test-model");
         var options = new LanguageModelCallOptions
         {
             Prompt = new ModelMessage[] { new UserModelMessage("What is 17 * 23?") },
         };
 
-        return await UpstreamChat.Read(await model.DoStreamAsync(options, CancellationToken.None));
+        return await ChatTestSupport.Read(
+            await model.DoStreamAsync(options, CancellationToken.None)
+        );
     }
 
     [Fact]

@@ -27,11 +27,11 @@ public sealed class MixedCitationTypesPhaseTests
         );
         var capture = new OpenAICapture { ServerSentEvents = chunks };
 
-        var result = await OpenAIUpstream
+        var result = await OpenAITestSupport
             .Provider(capture)
             .ResponsesModel("gpt-5.3-codex")
-            .DoStreamAsync(OpenAIUpstream.Hello(), CancellationToken.None);
-        var parts = await OpenAIUpstream.Read(result.Stream);
+            .DoStreamAsync(OpenAITestSupport.Hello(), CancellationToken.None);
+        var parts = await OpenAITestSupport.Read(result.Stream);
 
         var textStartParts = parts.OfType<TextStartStreamPart>().ToList();
         Assert.Equal(2, textStartParts.Count);

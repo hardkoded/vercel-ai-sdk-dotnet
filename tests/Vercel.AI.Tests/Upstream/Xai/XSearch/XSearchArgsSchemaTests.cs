@@ -46,6 +46,6 @@ public sealed class XSearchArgsSchemaTests
             ",",
             Enumerable.Range(0, count).Select(i => "\"handle" + i + "\"")
         );
-        return UpstreamChat.Json("{\"" + field + "\":[" + handles + "]}");
+        return ChatTestSupport.Json("{\"" + field + "\":[" + handles + "]}");
     }
 }

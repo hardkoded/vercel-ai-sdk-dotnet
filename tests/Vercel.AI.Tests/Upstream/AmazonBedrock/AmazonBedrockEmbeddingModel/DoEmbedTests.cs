@@ -47,7 +47,7 @@ public sealed class DoEmbedTests
     )]
     public void Should_expose_model_specific_max_embeddings_per_call()
     {
-        var provider = Provider(new UpstreamRecordingHandler(TitanResponse));
+        var provider = Provider(new BedrockRecordingHandler(TitanResponse));
 
         Assert.Equal(1, Model(provider, "amazon.titan-embed-text-v2:0").MaxEmbeddingsPerCall);
         Assert.Equal(96, Model(provider, "cohere.embed-english-v3").MaxEmbeddingsPerCall);
@@ -65,7 +65,7 @@ public sealed class DoEmbedTests
     )]
     public async Task Should_handle_single_input_value_and_return_embeddings()
     {
-        var handler = new UpstreamRecordingHandler(TitanResponse);
+        var handler = new BedrockRecordingHandler(TitanResponse);
 
         var result = await Model(Provider(handler), "amazon.titan-embed-text-v2:0")
             .DoEmbedAsync(new[] { TestValues[0] }, null, CancellationToken.None);
@@ -86,7 +86,7 @@ public sealed class DoEmbedTests
     public async Task Should_handle_single_input_value_and_extract_usage()
     {
         var result = await Model(
-                Provider(new UpstreamRecordingHandler(TitanResponse)),
+                Provider(new BedrockRecordingHandler(TitanResponse)),
                 "amazon.titan-embed-text-v2:0"
             )
             .DoEmbedAsync(new[] { TestValues[0] }, null, CancellationToken.None);
@@ -167,7 +167,7 @@ public sealed class DoEmbedTests
     public async Task Should_return_NaN_usage_for_Cohere_models_when_the_token_count_header_is_absent()
     {
         var result = await Model(
-                Provider(new UpstreamRecordingHandler(CohereV4Response)),
+                Provider(new BedrockRecordingHandler(CohereV4Response)),
                 "cohere.embed-v4:0"
             )
             .DoEmbedAsync(new[] { TestValues[0] }, null, CancellationToken.None);
@@ -271,7 +271,7 @@ public sealed class DoEmbedTests
     )]
     public async Task Should_properly_combine_headers_from_all_sources()
     {
-        var handler = new UpstreamRecordingHandler(TitanResponse);
+        var handler = new BedrockRecordingHandler(TitanResponse);
         var provider = Provider(handler);
         provider.Options.Headers["model-header"] = "model-value";
         provider.Options.Headers["shared-header"] = "model-shared";
@@ -302,7 +302,7 @@ public sealed class DoEmbedTests
     )]
     public async Task Should_work_with_partial_headers()
     {
-        var handler = new UpstreamRecordingHandler(TitanResponse);
+        var handler = new BedrockRecordingHandler(TitanResponse);
         var provider = Provider(handler);
         provider.Options.Headers["model-header"] = "model-value";
 
@@ -314,14 +314,14 @@ public sealed class DoEmbedTests
         Assert.StartsWith("AWS4-HMAC-SHA256 ", handler.Headers["Authorization"]);
     }
 
-    private static UpstreamRecordingHandler Handler(string body, string tokenCount)
+    private static BedrockRecordingHandler Handler(string body, string tokenCount)
     {
-        var handler = new UpstreamRecordingHandler(body);
+        var handler = new BedrockRecordingHandler(body);
         handler.ResponseHeaders["x-amzn-bedrock-input-token-count"] = tokenCount;
         return handler;
     }
 
-    private static BedrockProvider Provider(UpstreamRecordingHandler handler)
+    private static BedrockProvider Provider(BedrockRecordingHandler handler)
     {
         return BedrockProvider.Create(
             new AmazonBedrockOptions { AccessKeyId = "AKIA", SecretAccessKey = "secret" },

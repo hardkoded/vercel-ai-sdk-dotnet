@@ -18,12 +18,12 @@ public sealed class ConvertResponseTests
         "packages/openai-compatible/src/chat/openai-compatible-chat-language-model.test.ts::convertResponse::";
 
     private static OpenAICompatibleLanguageModel Model(
-        UpstreamCapture? capture = null,
+        RequestCaptureHandler? capture = null,
         Action<OpenAICompatibleOptions>? configure = null
     )
     {
-        return UpstreamChat.Model(
-            capture ?? new UpstreamCapture(),
+        return ChatTestSupport.Model(
+            capture ?? new RequestCaptureHandler(),
             "test-provider",
             "grok-3",
             configure
@@ -45,7 +45,7 @@ public sealed class ConvertResponseTests
             + "\"usage\":{\"prompt_tokens\":4,\"total_tokens\":34,\"completion_tokens\":30}}";
         if (overrides == null)
         {
-            return UpstreamChat.Json(json);
+            return ChatTestSupport.Json(json);
         }
 
         var merged = System.Text.Json.Nodes.JsonNode.Parse(json)!.AsObject();
@@ -54,7 +54,7 @@ public sealed class ConvertResponseTests
             merged[pair.Key] = pair.Value?.DeepClone();
         }
 
-        return UpstreamChat.Json(merged.ToJsonString());
+        return ChatTestSupport.Json(merged.ToJsonString());
     }
 
     private static string Describe(GeneratedContent part)
@@ -85,11 +85,14 @@ public sealed class ConvertResponseTests
     )]
     public async Task Should_match_doGenerate_for_the_fixture(string fixture)
     {
-        var capture = new UpstreamCapture { ResponseBody = ReadFixture(fixture) };
+        var capture = new RequestCaptureHandler { ResponseBody = ReadFixture(fixture) };
         var model = Model(capture);
 
-        var generated = await model.DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None);
-        var converted = model.ConvertResponse(UpstreamChat.Json(ReadFixture(fixture)));
+        var generated = await model.DoGenerateAsync(
+            ChatTestSupport.Prompt(),
+            CancellationToken.None
+        );
+        var converted = model.ConvertResponse(ChatTestSupport.Json(ReadFixture(fixture)));
 
         Assert.Equal(generated.Content.Select(Describe), converted.Content.Select(Describe));
         Assert.Equal(generated.FinishReason, converted.FinishReason);
@@ -225,7 +228,7 @@ public sealed class ConvertResponseTests
                 + "\"extra_content\":{\"google\":{\"thought_signature\":\"sig-123\"}}}]}"
         );
 
-        var result = Model().ConvertResponse(body, UpstreamChat.Bag("testProvider", "{}"));
+        var result = Model().ConvertResponse(body, ChatTestSupport.Bag("testProvider", "{}"));
 
         Assert.Equal(
             new[] { "testProvider" },
@@ -318,7 +321,7 @@ public sealed class ConvertResponseTests
     public void Should_throw_TypeValidationError_for_an_invalid_body(string body)
     {
         Assert.Throws<TypeValidationException>(() =>
-            Model().ConvertResponse(UpstreamChat.Json(body))
+            Model().ConvertResponse(ChatTestSupport.Json(body))
         );
     }
 }

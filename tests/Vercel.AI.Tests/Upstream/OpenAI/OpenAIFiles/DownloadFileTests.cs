@@ -26,7 +26,7 @@ public sealed class DownloadFileTests
             ResponseBytes = new byte[] { 9 },
             ResponseMediaType = "application/octet-stream; charset=utf-8",
         };
-        var download = await new OpenAIFileStore(OpenAIUpstream.Provider(capture)).DownloadAsync(
+        var download = await new OpenAIFileStore(OpenAITestSupport.Provider(capture)).DownloadAsync(
             new OpenAIFileReference("file-abc"),
             CancellationToken.None
         );
@@ -46,7 +46,7 @@ public sealed class DownloadFileTests
             ResponseBytes = Encoding.UTF8.GetBytes("{\"result\":\"ok\"}\n"),
             ResponseMediaType = "application/octet-stream",
         };
-        var download = await new OpenAIFileStore(OpenAIUpstream.Provider(capture)).DownloadAsync(
+        var download = await new OpenAIFileStore(OpenAITestSupport.Provider(capture)).DownloadAsync(
             new OpenAIFileReference("file-abc123"),
             CancellationToken.None
         );

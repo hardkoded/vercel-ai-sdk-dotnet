@@ -24,7 +24,7 @@ public sealed class CompletionDoGenerateTests
     )]
     public async Task Should_set_the_correct_api_version()
     {
-        var handler = new UpstreamRecordingHandler(CompletionResponse);
+        var handler = new BedrockRecordingHandler(CompletionResponse);
         var provider = AzureProvider.Create(
             new AzureOpenAIOptions { ApiKey = "test-api-key", ResourceName = "test-resource" },
             handler
@@ -47,7 +47,7 @@ public sealed class CompletionDoGenerateTests
     )]
     public async Task Should_pass_headers()
     {
-        var handler = new UpstreamRecordingHandler(CompletionResponse);
+        var handler = new BedrockRecordingHandler(CompletionResponse);
         var options = new AzureOpenAIOptions
         {
             ApiKey = "test-api-key",

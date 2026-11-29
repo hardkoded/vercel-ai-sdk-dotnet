@@ -49,14 +49,14 @@ internal static class OpenAIResponsesSupport
         new LanguageModelTool(
             "weather",
             null,
-            OpenAIUpstream.Json(
+            OpenAITestSupport.Json(
                 """{"type":"object","properties":{"location":{"type":"string"}},"required":["location"],"additionalProperties":false}"""
             )
         ),
         new LanguageModelTool(
             "cityAttractions",
             null,
-            OpenAIUpstream.Json(
+            OpenAITestSupport.Json(
                 """{"type":"object","properties":{"city":{"type":"string"}},"required":["city"],"additionalProperties":false}"""
             )
         ),
@@ -68,10 +68,10 @@ internal static class OpenAIResponsesSupport
     )
     {
         var capture = new OpenAICapture { ServerSentEvents = serverSentEvents };
-        return await OpenAIUpstream
+        return await OpenAITestSupport
             .Read(
                 (
-                    await OpenAIUpstream
+                    await OpenAITestSupport
                         .Provider(capture)
                         .ResponsesModel("gpt-5-nano")
                         .DoStreamAsync(WithTools(tools), CancellationToken.None)
@@ -82,7 +82,7 @@ internal static class OpenAIResponsesSupport
 
     private static LanguageModelCallOptions WithTools(IReadOnlyList<LanguageModelTool>? tools)
     {
-        var options = OpenAIUpstream.Hello();
+        var options = OpenAITestSupport.Hello();
         options.Tools = tools;
         return options;
     }

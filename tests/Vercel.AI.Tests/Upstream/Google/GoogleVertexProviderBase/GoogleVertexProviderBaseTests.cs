@@ -195,7 +195,7 @@ public sealed class GoogleVertexProviderBaseTests
             var provider = Upstream("test-project", "test-location", handler);
             await provider
                 .LanguageModel("endpoints/1234567890")
-                .DoGenerateAsync(GoogleUpstream.Hello(), CancellationToken.None)
+                .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None)
                 .ConfigureAwait(false);
             Assert.Contains(
                 "/locations/test-location/endpoints/1234567890:generateContent",
@@ -229,7 +229,7 @@ public sealed class GoogleVertexProviderBaseTests
         );
         await provider
             .LanguageModel("endpoints/1234567890")
-            .DoGenerateAsync(GoogleUpstream.Hello(), CancellationToken.None)
+            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None)
             .ConfigureAwait(false);
         Assert.StartsWith(
             "https://custom-endpoint.example.com/endpoints/1234567890:generateContent",
@@ -302,7 +302,7 @@ public sealed class GoogleVertexProviderBaseTests
             var model = provider.Interactions("gemini-omni-flash-preview");
             Assert.Equal("google.vertex.interactions", model.Provider);
             await model
-                .DoGenerateAsync(GoogleUpstream.Hello(), CancellationToken.None)
+                .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None)
                 .ConfigureAwait(false);
             Assert.Equal(
                 "https://test-location-aiplatform.googleapis.com/v1beta1/projects/test-project/locations/test-location/interactions",
@@ -535,7 +535,7 @@ public sealed class GoogleVertexProviderBaseTests
 
         await provider
             .LanguageModel("test-model-id")
-            .DoGenerateAsync(GoogleUpstream.Hello(), CancellationToken.None);
+            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None);
 
         Assert.Equal("custom-value", handler.RequestHeaders["Custom-Header"]);
     }
@@ -566,7 +566,7 @@ public sealed class GoogleVertexProviderBaseTests
 
         var result = await provider
             .LanguageModel("test-model-id")
-            .DoGenerateAsync(GoogleUpstream.Hello(), CancellationToken.None);
+            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None);
 
         var call = Assert.IsType<GeneratedToolCall>(result.Content[0]);
         Assert.Equal("custom-id", call.ToolCallId);
@@ -601,7 +601,7 @@ public sealed class GoogleVertexProviderBaseTests
 
         await provider
             .LanguageModel("gemini-2.5-pro")
-            .DoGenerateAsync(GoogleUpstream.Hello(), CancellationToken.None);
+            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None);
 
         Assert.StartsWith(
             "https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-pro:generateContent",

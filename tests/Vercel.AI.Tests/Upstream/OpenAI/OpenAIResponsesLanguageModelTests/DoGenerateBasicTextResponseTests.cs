@@ -56,7 +56,7 @@ public sealed class DoGenerateBasicTextResponseTests
             modelId,
             new LanguageModelCallOptions
             {
-                Prompt = OpenAIUpstream.Hello().Prompt,
+                Prompt = OpenAITestSupport.Hello().Prompt,
                 Reasoning = reasoning,
             },
             false
@@ -77,7 +77,7 @@ public sealed class DoGenerateBasicTextResponseTests
             "gpt-5.6-luna",
             new LanguageModelCallOptions
             {
-                Prompt = OpenAIUpstream.Hello().Prompt,
+                Prompt = OpenAITestSupport.Hello().Prompt,
                 Reasoning = "max",
             },
             false
@@ -117,15 +117,15 @@ public sealed class DoGenerateBasicTextResponseTests
             "gpt-5.6",
             new LanguageModelCallOptions
             {
-                Prompt = OpenAIUpstream.Hello().Prompt,
-                ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+                Prompt = OpenAITestSupport.Hello().Prompt,
+                ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
                     """{"reasoningEffortUpdate":"high"}"""
                 ),
             },
             false
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             prepared.Body["input"],
             """[{ "role": "user", "content": [{ "type": "input_text", "text": "Hello" }] }]"""
         );
@@ -152,8 +152,8 @@ public sealed class DoGenerateBasicTextResponseTests
             "gpt-6-astra",
             new LanguageModelCallOptions
             {
-                Prompt = OpenAIUpstream.Hello().Prompt,
-                ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+                Prompt = OpenAITestSupport.Hello().Prompt,
+                ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
                     "{\"reasoningEffort\":\"" + effort + "\"}"
                 ),
             },
@@ -181,7 +181,7 @@ public sealed class DoGenerateBasicTextResponseTests
             "gpt-6-astra",
             new LanguageModelCallOptions
             {
-                Prompt = OpenAIUpstream.Hello().Prompt,
+                Prompt = OpenAITestSupport.Hello().Prompt,
                 Reasoning = reasoning,
             },
             false
@@ -211,15 +211,15 @@ public sealed class DoGenerateBasicTextResponseTests
             "gpt-6-astra",
             new LanguageModelCallOptions
             {
-                Prompt = OpenAIUpstream.Hello().Prompt,
-                ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+                Prompt = OpenAITestSupport.Hello().Prompt,
+                ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
                     """{"reasoningEffortUpdate":"high","contextManagement":[{"type":"compaction","compactThreshold":1000}]}"""
                 ),
             },
             false
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             prepared.Body["input"],
             """[{ "role": "user", "content": [{ "type": "input_text", "text": "Hello" }] }]"""
         );
@@ -243,15 +243,15 @@ public sealed class DoGenerateBasicTextResponseTests
             "gpt-6.1-sol",
             new LanguageModelCallOptions
             {
-                Prompt = OpenAIUpstream.Hello().Prompt,
-                ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+                Prompt = OpenAITestSupport.Hello().Prompt,
+                ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
                     """{"promptCacheOptions":{"mode":"implicit","ttl":"12h","prewarm":true}}"""
                 ),
             },
             false
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             prepared.Body,
             """
             {
@@ -282,7 +282,7 @@ public sealed class DoGenerateBasicTextResponseTests
                         {
                             new TextContentPart("Stable prefix")
                             {
-                                ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+                                ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
                                     """{"promptCacheBreakpoint":{"mode":"explicit","ttl":"12h"}}"""
                                 ),
                             },
@@ -296,7 +296,7 @@ public sealed class DoGenerateBasicTextResponseTests
         var part = prepared.Body["input"]![0]!["content"]![0]!;
         Assert.Equal("input_text", part["type"]!.GetValue<string>());
         Assert.Equal("Stable prefix", part["text"]!.GetValue<string>());
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             part["prompt_cache_breakpoint"],
             """{ "mode": "explicit", "ttl": "12h" }"""
         );
@@ -309,16 +309,16 @@ public sealed class DoGenerateBasicTextResponseTests
     )]
     public async Task Should_reject_an_unsupported_promptCacheOptions_ttl()
     {
-        var capture = new OpenAICapture { ResponseJson = OpenAIUpstream.ResponsesEmpty };
+        var capture = new OpenAICapture { ResponseJson = OpenAITestSupport.ResponsesEmpty };
         await Assert.ThrowsAsync<InvalidArgumentException>(() =>
-            OpenAIUpstream
+            OpenAITestSupport
                 .Provider(capture)
                 .ResponsesModel("gpt-6.1-sol")
                 .DoGenerateAsync(
                     new LanguageModelCallOptions
                     {
-                        Prompt = OpenAIUpstream.Hello().Prompt,
-                        ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+                        Prompt = OpenAITestSupport.Hello().Prompt,
+                        ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
                             """{"promptCacheOptions":{"ttl":"24h"}}"""
                         ),
                     },
@@ -335,14 +335,14 @@ public sealed class DoGenerateBasicTextResponseTests
     public async Task Should_return_empty_content_for_a_prewarm_response()
     {
         var capture = new OpenAICapture { ResponseJson = PrewarmResponse };
-        var result = await OpenAIUpstream
+        var result = await OpenAITestSupport
             .Provider(capture)
             .ResponsesModel("gpt-6.1-sol")
             .DoGenerateAsync(
                 new LanguageModelCallOptions
                 {
-                    Prompt = OpenAIUpstream.Hello().Prompt,
-                    ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+                    Prompt = OpenAITestSupport.Hello().Prompt,
+                    ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
                         """{"promptCacheOptions":{"ttl":"12h","prewarm":true}}"""
                     ),
                 },
@@ -505,10 +505,10 @@ public sealed class DoGenerateBasicTextResponseTests
         Action<LanguageModelCallOptions>? configure = null
     )
     {
-        var options = new LanguageModelCallOptions { Prompt = OpenAIUpstream.Hello().Prompt };
+        var options = new LanguageModelCallOptions { Prompt = OpenAITestSupport.Hello().Prompt };
         if (openai != null)
         {
-            options.ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(openai);
+            options.ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(openai);
         }
 
         configure?.Invoke(options);
@@ -516,7 +516,7 @@ public sealed class DoGenerateBasicTextResponseTests
     }
 
     private static void AssertBody(OpenAIResponsesPreparedRequest prepared, string expected) =>
-        OpenAIUpstream.Equal(prepared.Body, expected);
+        OpenAITestSupport.Equal(prepared.Body, expected);
 
     private static void AssertWarnings(
         OpenAIResponsesPreparedRequest prepared,
@@ -536,7 +536,7 @@ public sealed class DoGenerateBasicTextResponseTests
         "{\"model\":\"" + model + "\",\"input\":" + HelloInput + extra + "}";
 
     private static IReadOnlyDictionary<string, JsonElement> ItemId(string id) =>
-        OpenAIUpstream.OpenAIOptionsJson("{\"itemId\":\"" + id + "\"}");
+        OpenAITestSupport.OpenAIOptionsJson("{\"itemId\":\"" + id + "\"}");
 
     [Fact]
     [UpstreamTest(P + "should generate text", Coverage = UpstreamCoverage.Covered)]
@@ -612,7 +612,7 @@ public sealed class DoGenerateBasicTextResponseTests
             options.JsonResponse = true;
             options.JsonSchemaName = "response";
             options.JsonSchemaDescription = "A response";
-            options.JsonSchema = OpenAIUpstream.Json(
+            options.JsonSchema = OpenAITestSupport.Json(
                 """{"type":"object","properties":{"value":{"type":"string"}},"required":["value"],"additionalProperties":false,"$schema":"http://json-schema.org/draft-07/schema#"}"""
             );
         });
@@ -872,7 +872,7 @@ public sealed class DoGenerateBasicTextResponseTests
                 new LanguageModelTool(
                     "tool_search",
                     "Search synthetic records",
-                    OpenAIUpstream.Json(
+                    OpenAITestSupport.Json(
                         """{"type":"object","properties":{"query":{"type":"string"},"limit":{"type":"number"}},"required":["query","limit"],"additionalProperties":false}"""
                     )
                 ),
@@ -884,7 +884,7 @@ public sealed class DoGenerateBasicTextResponseTests
         Assert.Equal("function", tools[0]!["type"]!.GetValue<string>());
         Assert.Equal("tool_search", tools[0]!["name"]!.GetValue<string>());
         var input = prepared.Body["input"]!.AsArray();
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             new JsonArray(input.Skip(1).Select(item => item!.DeepClone()).ToArray()),
             """
             [
@@ -1402,7 +1402,7 @@ public sealed class DoGenerateBasicTextResponseTests
             options.JsonResponse = true;
             options.JsonSchemaName = "response";
             options.JsonSchemaDescription = "A response";
-            options.JsonSchema = OpenAIUpstream.Json(
+            options.JsonSchema = OpenAITestSupport.Json(
                 """{"type":"object","properties":{"value":{"type":"string"}},"required":["value"],"additionalProperties":false,"$schema":"http://json-schema.org/draft-07/schema#"}"""
             );
         });
@@ -1427,7 +1427,7 @@ public sealed class DoGenerateBasicTextResponseTests
         var prepared = Request("gpt-4o", configure: options =>
         {
             options.JsonResponse = true;
-            options.JsonSchema = OpenAIUpstream.Json(
+            options.JsonSchema = OpenAITestSupport.Json(
                 """{"type":"object","properties":{"variables":{"type":"object","propertyNames":{"type":"string","pattern":"^[A-Z_]+$"},"additionalProperties":{"type":"string"}}},"required":["variables"],"additionalProperties":false}"""
             );
         });
@@ -1461,7 +1461,7 @@ public sealed class DoGenerateBasicTextResponseTests
             options.JsonResponse = true;
             options.JsonSchemaName = "response";
             options.JsonSchemaDescription = "A response";
-            options.JsonSchema = OpenAIUpstream.Json(
+            options.JsonSchema = OpenAITestSupport.Json(
                 """{"type":"object","properties":{"value":{"type":"string"}},"required":["value"],"additionalProperties":false,"$schema":"http://json-schema.org/draft-07/schema#"}"""
             );
         });
@@ -1531,14 +1531,14 @@ public sealed class DoGenerateBasicTextResponseTests
         );
         var capture = new OpenAICapture { ResponseJson = body.ToJsonString() };
 
-        var result = await OpenAIUpstream
+        var result = await OpenAITestSupport
             .Provider(capture)
             .ResponsesModel("gpt-4o")
             .DoGenerateAsync(
                 new LanguageModelCallOptions
                 {
-                    Prompt = OpenAIUpstream.Hello().Prompt,
-                    ProviderOptions = OpenAIUpstream.OpenAIOptionsJson("""{"logprobs":2}"""),
+                    Prompt = OpenAITestSupport.Hello().Prompt,
+                    ProviderOptions = OpenAITestSupport.OpenAIOptionsJson("""{"logprobs":2}"""),
                 },
                 CancellationToken.None
             );

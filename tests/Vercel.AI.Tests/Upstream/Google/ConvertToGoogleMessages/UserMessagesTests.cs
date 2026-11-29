@@ -27,7 +27,7 @@ public sealed class UserMessagesTests
         var result = Convert(file);
 
         Assert.Null(result.SystemInstruction);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Contents,
             """[{"role":"user","parts":[{"fileData":{"mimeType":"application/pdf","fileUri":"gs://my-bucket/folder/My File.pdf"}}]}]"""
         );
@@ -45,7 +45,7 @@ public sealed class UserMessagesTests
         );
 
         Assert.Null(result.SystemInstruction);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Contents,
             """[{"role":"user","parts":[{"inlineData":{"mimeType":"image/png","data":"AAECAw=="}}]}]"""
         );
@@ -63,7 +63,7 @@ public sealed class UserMessagesTests
         );
 
         Assert.Null(result.SystemInstruction);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Contents,
             """[{"role":"user","parts":[{"inlineData":{"mimeType":"image/png","data":"AAECAw=="}}]}]"""
         );
@@ -97,7 +97,7 @@ public sealed class UserMessagesTests
         );
 
         Assert.Null(result.SystemInstruction);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Contents,
             """[{"role":"user","parts":[{"fileData":{"mimeType":"image/png","fileUri":"https://generativelanguage.googleapis.com/v1beta/files/abc123"}}]}]"""
         );
@@ -130,7 +130,7 @@ public sealed class UserMessagesTests
         );
 
         Assert.Null(result.SystemInstruction);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Contents,
             """[{"role":"user","parts":[{"fileData":{"mimeType":"image/jpeg","fileUri":"https://generativelanguage.googleapis.com/v1beta/files/img456"}}]}]"""
         );

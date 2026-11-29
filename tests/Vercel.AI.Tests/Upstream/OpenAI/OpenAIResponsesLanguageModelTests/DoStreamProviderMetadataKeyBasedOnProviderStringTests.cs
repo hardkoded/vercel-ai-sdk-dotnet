@@ -105,12 +105,12 @@ public sealed class DoStreamProviderMetadataKeyBasedOnProviderStringTests
     )]
     public async Task Should_use_azure_as_providerMetadata_key_in_finish_event_when_provider_azure_but_providerOptions_is_openai()
     {
-        var options = OpenAIUpstream.Hello();
-        options.ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+        var options = OpenAITestSupport.Hello();
+        options.ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
             """{"reasoningSummary":"auto"}"""
         );
 
-        var events = await OpenAIUpstream.Read(
+        var events = await OpenAITestSupport.Read(
             await AzureModel("gpt-4o", new SseStreamHandler(Sse(StreamingChunks)))
                 .DoStreamAsync(options, CancellationToken.None)
         );
@@ -133,9 +133,9 @@ public sealed class DoStreamProviderMetadataKeyBasedOnProviderStringTests
     )]
     public async Task Should_use_openai_as_providerMetadata_key_in_finish_event_when_provider_does_not_include_azure()
     {
-        var events = await OpenAIUpstream.Read(
+        var events = await OpenAITestSupport.Read(
             await OpenAIModel("gpt-4o", new SseStreamHandler(Sse(StreamingChunks)))
-                .DoStreamAsync(OpenAIUpstream.Hello(), CancellationToken.None)
+                .DoStreamAsync(OpenAITestSupport.Hello(), CancellationToken.None)
         );
 
         var finish = events.OfType<FinishStreamPart>().First();
@@ -156,9 +156,9 @@ public sealed class DoStreamProviderMetadataKeyBasedOnProviderStringTests
     )]
     public async Task Should_use_azure_as_providerMetadata_key_in_streaming_reasoning_events_when_provider_includes_azure()
     {
-        var events = await OpenAIUpstream.Read(
+        var events = await OpenAITestSupport.Read(
             await AzureModel("o3-mini", new SseStreamHandler(Sse(ReasoningChunks)))
-                .DoStreamAsync(OpenAIUpstream.Hello(), CancellationToken.None)
+                .DoStreamAsync(OpenAITestSupport.Hello(), CancellationToken.None)
         );
 
         var reasoningStart = events.OfType<ReasoningStartStreamPart>().First();

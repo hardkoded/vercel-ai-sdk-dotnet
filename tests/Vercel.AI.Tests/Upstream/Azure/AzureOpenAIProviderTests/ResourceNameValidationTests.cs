@@ -47,7 +47,7 @@ public sealed class ResourceNameValidationTests
     )]
     public async Task Rejects_resourceName_before_sending_a_request(string resourceName)
     {
-        var handler = new UpstreamRecordingHandler("{}");
+        var handler = new BedrockRecordingHandler("{}");
 
         var exception = await Assert.ThrowsAsync<ArgumentException>(async () =>
         {
@@ -68,7 +68,7 @@ public sealed class ResourceNameValidationTests
     [UpstreamTest(Id + "accepts a DNS-label resource name", Coverage = UpstreamCoverage.Covered)]
     public async Task Accepts_a_DNS_label_resource_name()
     {
-        var handler = new UpstreamRecordingHandler("{}", HttpStatusCode.InternalServerError);
+        var handler = new BedrockRecordingHandler("{}", HttpStatusCode.InternalServerError);
         var provider = AzureProvider.Create(
             new AzureOpenAIOptions { ResourceName = "my-resource", ApiKey = "test-key" },
             handler
@@ -91,7 +91,7 @@ public sealed class ResourceNameValidationTests
     )]
     public async Task Accepts_the_DNS_label_boundary_case(string resourceName)
     {
-        var handler = new UpstreamRecordingHandler("{}", HttpStatusCode.InternalServerError);
+        var handler = new BedrockRecordingHandler("{}", HttpStatusCode.InternalServerError);
         var provider = AzureProvider.Create(
             new AzureOpenAIOptions { ResourceName = resourceName, ApiKey = "test-key" },
             handler
@@ -121,7 +121,7 @@ public sealed class ResourceNameValidationTests
         Environment.SetEnvironmentVariable("AZURE_RESOURCE_NAME", "user@internal:8080/#");
         try
         {
-            var handler = new UpstreamRecordingHandler("{}");
+            var handler = new BedrockRecordingHandler("{}");
 
             var exception = await Assert.ThrowsAsync<ArgumentException>(async () =>
             {

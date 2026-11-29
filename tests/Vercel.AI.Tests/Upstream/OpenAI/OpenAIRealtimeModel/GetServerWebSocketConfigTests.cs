@@ -17,7 +17,7 @@ public sealed class GetServerWebSocketConfigTests
 
     private static RealtimeModel CreateModel(string? baseUrl = null)
     {
-        var provider = OpenAIUpstream.Provider(new OpenAICapture(), options =>
+        var provider = OpenAITestSupport.Provider(new OpenAICapture(), options =>
         {
             options.Headers["x-custom"] = "custom-header";
             options.Headers["x-undefined"] = null!;

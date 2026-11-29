@@ -144,23 +144,23 @@ public sealed partial class DoStreamTests
                         .Select(line => "data: " + line + "\n\n")
                 ) + "data: [DONE]\n\n",
         };
-        var provider = OpenAIUpstream.Provider(capture, options =>
+        var provider = OpenAITestSupport.Provider(capture, options =>
         {
             options.Organization = "test-organization";
             options.Project = "test-project";
             options.Headers["Custom-Provider-Header"] = "provider-header-value";
         });
-        var call = OpenAIUpstream.Hello();
+        var call = OpenAITestSupport.Hello();
         call.Headers = new Dictionary<string, string?>
         {
             ["Custom-Request-Header"] = "request-header-value",
         };
 
-        await OpenAIUpstream.Read(
+        await OpenAITestSupport.Read(
             await provider.ChatModel("gpt-3.5-turbo").DoStreamAsync(call, CancellationToken.None)
         );
 
-        OpenAIUpstream.AssertStandardHeaders(capture);
+        OpenAITestSupport.AssertStandardHeaders(capture);
     }
 
     [Fact]
@@ -184,7 +184,7 @@ public sealed partial class DoStreamTests
             }
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             System.Text.Json.Nodes.JsonNode.Parse(capture.Body),
             "{\"stream\":true,\"stream_options\":{\"include_usage\":true},\"model\":\"gpt-3.5-turbo\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}"
         );

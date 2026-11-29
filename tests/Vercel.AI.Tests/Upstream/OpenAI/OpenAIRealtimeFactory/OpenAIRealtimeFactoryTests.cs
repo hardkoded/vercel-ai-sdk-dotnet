@@ -23,7 +23,7 @@ public sealed class OpenAIRealtimeFactoryTests
     )
     {
         // An environment variable that is never set stands for upstream's stubbed empty OPENAI_API_KEY.
-        return OpenAIUpstream.Provider(capture, options =>
+        return OpenAITestSupport.Provider(capture, options =>
         {
             options.ApiKey = null;
             options.ApiKeyEnvironmentVariable = "OPENAI_API_KEY_UNSET_FOR_REALTIME_FACTORY_TESTS";
@@ -56,7 +56,7 @@ public sealed class OpenAIRealtimeFactoryTests
     [UpstreamTest(Prefix + "routes %s with %j", Coverage = UpstreamCoverage.Covered)]
     public void Routes_model_with_options(string modelId, bool hasOptions, string? api, bool live)
     {
-        var provider = OpenAIUpstream.Provider(new OpenAICapture());
+        var provider = OpenAITestSupport.Provider(new OpenAICapture());
 
         var model = provider.RealtimeModel(
             modelId,
@@ -90,7 +90,7 @@ public sealed class OpenAIRealtimeFactoryTests
     )
     {
         var capture = new OpenAICapture();
-        var provider = OpenAIUpstream.Provider(capture);
+        var provider = OpenAITestSupport.Provider(capture);
         var options = new OpenAIRealtimeOptions { Api = api };
 
         Assert.Throws<InvalidArgumentException>(() =>
@@ -122,7 +122,7 @@ public sealed class OpenAIRealtimeFactoryTests
         var capture = new OpenAICapture();
         var model = KeylessProvider(capture)
             .RealtimeModel("not-yet-released", new OpenAIRealtimeOptions { Api = api });
-        var unknown = OpenAIUpstream.Json("{\"type\":\"unknown\"}");
+        var unknown = OpenAITestSupport.Json("{\"type\":\"unknown\"}");
         var append = new RealtimeModelV4ClientEvent("input-audio-append") { Audio = "AA==" };
 
         JsonObject session;
@@ -160,7 +160,7 @@ public sealed class OpenAIRealtimeFactoryTests
         string api
     )
     {
-        var provider = OpenAIUpstream.Provider(new OpenAICapture(), options =>
+        var provider = OpenAITestSupport.Provider(new OpenAICapture(), options =>
         {
             options.ApiKey = "test-key";
             options.BaseUrl = "https://example.com/proxy/v1/";

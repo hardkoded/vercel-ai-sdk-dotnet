@@ -55,7 +55,7 @@ public sealed class GatewayProviderTests
     public async Task Should_create_a_provider_owned_batch_service()
     {
         using var scope = new GatewayProviderTestScope();
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"type\":\"text\",\"id\":\"req-1\",\"status\":\"succeeded\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"pong 1\"}],\"finishReason\":{\"unified\":\"stop\"},\"response\":{\"modelId\":\"openai/gpt-5.6-luna\",\"timestamp\":\"2026-08-18T00:00:00.000Z\"},\"usage\":{\"inputTokens\":{\"total\":4,\"noCache\":4},\"outputTokens\":{\"total\":2,\"text\":2}},\"warnings\":[]}}\n"
         );
         var provider = GatewayProvider.Create(
@@ -144,7 +144,7 @@ public sealed class GatewayProviderTests
     public async Task Should_use_apiKey_and_teamIdOrSlug_for_non_language_model_requests()
     {
         using var scope = new GatewayProviderTestScope();
-        var handler = new UpstreamRecordingHandler("{\"images\":[\"base64-image-1\"]}");
+        var handler = new BedrockRecordingHandler("{\"images\":[\"base64-image-1\"]}");
         var provider = GatewayProvider.Create(
             new GatewayOptions { ApiKey = "vca_test-token", TeamIdOrSlug = "vercel" },
             handler
@@ -239,7 +239,7 @@ public sealed class GatewayProviderTests
     )]
     public async Task Should_create_GatewayImageModel_for_imageModel()
     {
-        var handler = new UpstreamRecordingHandler("{\"images\":[\"base64-image-1\"]}");
+        var handler = new BedrockRecordingHandler("{\"images\":[\"base64-image-1\"]}");
         var provider = GatewayProvider.Create(
             new GatewayOptions { BaseUrl = "https://api.example.com", ApiKey = "test-api-key" },
             handler
@@ -262,7 +262,7 @@ public sealed class GatewayProviderTests
     )]
     public async Task Should_create_GatewayVideoModel_for_videoModel()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "data: {\"type\":\"result\",\"videos\":[{\"type\":\"base64\",\"data\":\"base64-video-1\",\"mediaType\":\"video/mp4\"}]}\n\n"
         );
         var provider = GatewayProvider.Create(
@@ -588,7 +588,7 @@ public sealed class GatewayProviderTests
         using var context = VercelRequestContext.Use(
             new Dictionary<string, string?> { ["x-vercel-id"] = "mock-request-id" }
         );
-        var handler = new UpstreamRecordingHandler("{\"images\":[\"base64-image-1\"]}");
+        var handler = new BedrockRecordingHandler("{\"images\":[\"base64-image-1\"]}");
         var provider = GatewayProvider.Create(
             new GatewayOptions
             {
@@ -633,7 +633,7 @@ public sealed class GatewayProviderTests
         using var context = VercelRequestContext.Use(
             new Dictionary<string, string?> { ["x-vercel-id"] = "mock-request-id" }
         );
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "data: {\"type\":\"result\",\"videos\":[{\"type\":\"base64\",\"data\":\"base64-video-1\",\"mediaType\":\"video/mp4\"}]}\n\n"
         );
         var provider = GatewayProvider.Create(
@@ -683,7 +683,7 @@ public sealed class GatewayProviderTests
     )]
     public async Task Should_create_GatewayRerankingModel_for_rerankingModel()
     {
-        var handler = new UpstreamRecordingHandler("{\"ranking\":[]}");
+        var handler = new BedrockRecordingHandler("{\"ranking\":[]}");
         var provider = GatewayProvider.Create(
             new GatewayOptions { BaseUrl = "https://api.example.com", ApiKey = "test-api-key" },
             handler
@@ -707,7 +707,7 @@ public sealed class GatewayProviderTests
     {
         var provider = GatewayProvider.Create(
             new GatewayOptions { BaseUrl = "https://api.example.com", ApiKey = "test-api-key" },
-            new UpstreamRecordingHandler("{}")
+            new BedrockRecordingHandler("{}")
         );
 
         var model = Assert.IsType<Vercel.AI.Gateway.GatewayRerankingModel>(
@@ -795,7 +795,7 @@ public sealed class GatewayProviderTests
         );
     }
 
-    private static void AssertReusedGatewayHeaders(UpstreamRecordingHandler handler)
+    private static void AssertReusedGatewayHeaders(BedrockRecordingHandler handler)
     {
         Assert.Equal("Bearer test-api-key", handler.Headers["Authorization"]);
         Assert.Equal("value", handler.Headers["custom-header"]);

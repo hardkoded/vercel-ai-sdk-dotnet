@@ -32,7 +32,7 @@ public sealed class ImageEditingCapabilitiesTests
     public void Advertises_file_and_mask_support(string modelId)
     {
         var model = new Vercel.AI.OpenAI.OpenAIImageModel(
-            OpenAIUpstream.Provider(new OpenAICapture()),
+            OpenAITestSupport.Provider(new OpenAICapture()),
             modelId
         );
 
@@ -48,7 +48,7 @@ public sealed class ImageEditingCapabilitiesTests
     public void Advertises_that_dall_e_3_does_not_support_editing_inputs()
     {
         var model = new Vercel.AI.OpenAI.OpenAIImageModel(
-            OpenAIUpstream.Provider(new OpenAICapture()),
+            OpenAITestSupport.Provider(new OpenAICapture()),
             "dall-e-3"
         );
 
@@ -67,7 +67,7 @@ public sealed class ImageEditingCapabilitiesTests
     public void Leaves_editing_support_unknown(string modelId)
     {
         var model = new Vercel.AI.OpenAI.OpenAIImageModel(
-            OpenAIUpstream.Provider(new OpenAICapture()),
+            OpenAITestSupport.Provider(new OpenAICapture()),
             modelId
         );
 

@@ -64,7 +64,7 @@ public sealed class PositionedReasoningEffortUpdatesTests
             modelId
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             body["input"],
             "["
                 + WireUser
@@ -122,7 +122,7 @@ public sealed class PositionedReasoningEffortUpdatesTests
             "gpt-6-astra"
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             body["input"],
             "[" + WireUser + "," + WireUpdate("low") + "," + WireUser + "]"
         );
@@ -177,7 +177,7 @@ public sealed class PositionedReasoningEffortUpdatesTests
     )
     {
         var providerOptions = new Dictionary<string, JsonElement>();
-        foreach (var property in OpenAIUpstream.Json(providerOptionsJson).EnumerateObject())
+        foreach (var property in OpenAITestSupport.Json(providerOptionsJson).EnumerateObject())
         {
             providerOptions[property.Name] = property.Value.Clone();
         }
@@ -195,7 +195,10 @@ public sealed class PositionedReasoningEffortUpdatesTests
             provider: "azure.responses"
         );
 
-        OpenAIUpstream.Equal(body["input"], "[" + WireUser + "," + expected + "," + WireUser + "]");
+        OpenAITestSupport.Equal(
+            body["input"],
+            "[" + WireUser + "," + expected + "," + WireUser + "]"
+        );
         Assert.NotEmpty(name);
     }
 
@@ -243,7 +246,7 @@ public sealed class PositionedReasoningEffortUpdatesTests
             "gpt-6-astra"
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             body["input"],
             "["
                 + WireUpdate("medium")
@@ -284,8 +287,8 @@ public sealed class PositionedReasoningEffortUpdatesTests
             "gpt-6-astra"
         );
 
-        OpenAIUpstream.Equal(body["input"], "[" + WireUpdate("high") + "," + WireUser + "]");
-        OpenAIUpstream.Equal(body["reasoning"], "{\"effort\":\"low\",\"summary\":\"concise\"}");
+        OpenAITestSupport.Equal(body["input"], "[" + WireUpdate("high") + "," + WireUser + "]");
+        OpenAITestSupport.Equal(body["reasoning"], "{\"effort\":\"low\",\"summary\":\"concise\"}");
         Assert.Empty(warnings);
         Assert.Equal(original, prompt);
     }
@@ -305,7 +308,7 @@ public sealed class PositionedReasoningEffortUpdatesTests
             "gpt-6-astra"
         );
 
-        OpenAIUpstream.Equal(body["input"], "[" + WireUpdate("high") + "," + WireUser + "]");
+        OpenAITestSupport.Equal(body["input"], "[" + WireUpdate("high") + "," + WireUser + "]");
         var warning = Assert.Single(warnings);
         Assert.Equal("other", warning.Type);
         Assert.Equal("system messages are removed for this model", warning.Message);
@@ -328,7 +331,7 @@ public sealed class PositionedReasoningEffortUpdatesTests
             "gpt-6-astra"
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             body["input"],
             "["
                 + WireUpdate("high")
@@ -363,7 +366,7 @@ public sealed class PositionedReasoningEffortUpdatesTests
             "gpt-6-astra"
         );
 
-        OpenAIUpstream.Equal(body["input"], "[" + WireUpdate("high") + "," + WireUser + "]");
+        OpenAITestSupport.Equal(body["input"], "[" + WireUpdate("high") + "," + WireUser + "]");
         Assert.Equal("resp_previous", body["previous_response_id"]!.GetValue<string>());
         Assert.Equal("low", body["reasoning"]!["effort"]!.GetValue<string>());
         Assert.Empty(warnings);
@@ -441,7 +444,7 @@ public sealed class PositionedReasoningEffortUpdatesTests
             "gpt-6-astra"
         );
 
-        OpenAIUpstream.Equal(body["input"], "[" + WireUpdate("high") + "," + WireUser + "]");
+        OpenAITestSupport.Equal(body["input"], "[" + WireUpdate("high") + "," + WireUser + "]");
         Assert.Empty(warnings);
     }
 
@@ -460,7 +463,7 @@ public sealed class PositionedReasoningEffortUpdatesTests
             "gpt-6-astra"
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             body["input"],
             "[{\"role\":\"developer\",\"content\":\"\"}," + WireUser + "]"
         );
@@ -488,7 +491,7 @@ public sealed class PositionedReasoningEffortUpdatesTests
             "gpt-6-astra"
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             body["input"],
             "[" + WireUpdate("high") + "," + WireUser + ",{\"type\":\"compaction_trigger\"}]"
         );
@@ -577,7 +580,7 @@ public sealed class PositionedReasoningEffortUpdatesTests
             string.Empty,
             new Dictionary<string, JsonElement>
             {
-                ["openai"] = OpenAIUpstream.Json("{\"reasoningEffortUpdate\":\"minimal\"}"),
+                ["openai"] = OpenAITestSupport.Json("{\"reasoningEffortUpdate\":\"minimal\"}"),
             }
         );
 

@@ -28,13 +28,13 @@ public sealed class GoogleVertexLanguageModelTests
             Reasoning = "high",
             Tools = new[]
             {
-                GoogleUpstream.Function(
+                GoogleTestSupport.Function(
                     "lookup",
                     "{\"type\":\"object\",\"properties\":{}}",
                     "Lookup"
                 ),
             },
-            ProviderOptions = GoogleUpstream.ProviderOptions(
+            ProviderOptions = GoogleTestSupport.ProviderOptions(
                 "{\"googleVertex\":{\"providerTools\":["
                     + "{\"id\":\"google.google_search\",\"args\":{}},"
                     + "{\"id\":\"google.enterprise_web_search\",\"args\":{}},"
@@ -47,11 +47,11 @@ public sealed class GoogleVertexLanguageModelTests
 
         var prepared = GoogleRequest.Prepare(modelId, "google.vertex.chat", options, false);
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             prepared.Body["generationConfig"]!["thinkingConfig"]!,
             "{\"thinkingLevel\":\"high\"}"
         );
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             prepared.Body["tools"]!,
             "[{\"googleSearch\":{}},{\"enterpriseWebSearch\":{}},{\"urlContext\":{}},{\"codeExecution\":{}},{\"fileSearch\":{\"fileSearchStoreNames\":[\"fileSearchStores/example-store\"]}},{\"retrieval\":{\"vertex_rag_store\":{\"rag_resources\":{\"rag_corpus\":\"projects/p/locations/l/ragCorpora/c\"}}}},{\"functionDeclarations\":[{\"name\":\"lookup\",\"description\":\"Lookup\",\"parametersJsonSchema\":{\"type\":\"object\",\"properties\":{}}}]}]"
         );
@@ -86,7 +86,7 @@ public sealed class GoogleVertexLanguageModelTests
                 {
                     Tools = new[]
                     {
-                        GoogleUpstream.Function(
+                        GoogleTestSupport.Function(
                             "format-date",
                             "{\"type\":\"object\",\"properties\":{\"locale\":{\"$ref\":\"#/$defs/Locale\",\"description\":\"Locale for formatting\"}},\"required\":[\"locale\"],\"additionalProperties\":false,\"$defs\":{\"Locale\":{\"type\":\"string\",\"enum\":[\"de\",\"en\"]}}}",
                             "Format a date"
@@ -101,7 +101,7 @@ public sealed class GoogleVertexLanguageModelTests
             "https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent",
             handler.Uris[0]
         );
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             System.Text.Json.Nodes.JsonNode.Parse(handler.Body)!["tools"]![0]![
                 "functionDeclarations"
             ]![0]!["parametersJsonSchema"],

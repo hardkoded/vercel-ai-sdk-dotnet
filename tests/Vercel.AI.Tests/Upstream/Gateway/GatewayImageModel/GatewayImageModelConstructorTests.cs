@@ -23,7 +23,7 @@ public sealed class GatewayImageModelConstructorTests
     )]
     public void Should_create_instance_with_correct_properties()
     {
-        var model = GatewayImageModelSupport.CreateTestModel(new UpstreamRecordingHandler("{}"));
+        var model = GatewayImageModelSupport.CreateTestModel(new BedrockRecordingHandler("{}"));
 
         Assert.Equal(GatewayImageModelSupport.ModelId, model.ModelId);
         Assert.Equal("gateway", model.Provider);
@@ -39,7 +39,7 @@ public sealed class GatewayImageModelConstructorTests
     public void Should_avoid_client_side_splitting_even_for_BFL_models()
     {
         var model = GatewayImageModelSupport.CreateTestModel(
-            new UpstreamRecordingHandler("{}"),
+            new BedrockRecordingHandler("{}"),
             "bfl/flux-pro-1.1"
         );
 

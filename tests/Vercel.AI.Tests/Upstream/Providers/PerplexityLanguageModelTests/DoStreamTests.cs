@@ -23,9 +23,9 @@ public sealed class DoStreamTests
     )]
     public async Task Preserves_an_explicit_event_without_response_details(string type)
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
-            ResponseBody = UpstreamChat.Sse("{\"type\":\"" + type + "\"}"),
+            ResponseBody = ChatTestSupport.Sse("{\"type\":\"" + type + "\"}"),
             MediaType = "text/event-stream",
         };
 
@@ -66,7 +66,11 @@ public sealed class DoStreamTests
         var body =
             string.Concat(events.Take(firstText + 1).Select(line => "data: " + line + "\n\n"))
             + (withError ? "data: {invalid-json}\n\n" : string.Empty);
-        var capture = new UpstreamCapture { ResponseBody = body, MediaType = "text/event-stream" };
+        var capture = new RequestCaptureHandler
+        {
+            ResponseBody = body,
+            MediaType = "text/event-stream",
+        };
 
         var parts = await Stream(capture);
 
@@ -82,13 +86,13 @@ public sealed class DoStreamTests
         Assert.Null(finish.RawFinishReason);
     }
 
-    private static async Task<List<LanguageModelStreamPart>> Stream(UpstreamCapture capture)
+    private static async Task<List<LanguageModelStreamPart>> Stream(RequestCaptureHandler capture)
     {
         var model = PerplexityProvider
             .Create(new OpenAICompatibleOptions { ApiKey = "secret" }, capture)
             .LanguageModel("low");
-        return await UpstreamChat.Read(
-            await model.DoStreamAsync(UpstreamChat.Prompt(), CancellationToken.None)
+        return await ChatTestSupport.Read(
+            await model.DoStreamAsync(ChatTestSupport.Prompt(), CancellationToken.None)
         );
     }
 

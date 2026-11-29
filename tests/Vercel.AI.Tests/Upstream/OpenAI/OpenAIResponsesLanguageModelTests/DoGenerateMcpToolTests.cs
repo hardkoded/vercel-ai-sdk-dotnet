@@ -49,19 +49,19 @@ public sealed class DoGenerateMcpToolTests
         {
             ResponseJson = OpenAIResponsesSupport.Fixture("openai-mcp-tool.1.json"),
         };
-        var options = OpenAIUpstream.Hello();
+        var options = OpenAITestSupport.Hello();
         options.Tools = new[]
         {
             LanguageModelTool.ProviderDefined(
                 "openai.mcp",
                 "MCP",
-                OpenAIUpstream.Json(
+                OpenAITestSupport.Json(
                     """{"serverLabel":"dmcp","serverUrl":"https://mcp.exa.ai/mcp","serverDescription":"A web-search API for AI agents"}"""
                 )
             ),
         };
 
-        var result = await OpenAIUpstream
+        var result = await OpenAITestSupport
             .Provider(capture)
             .ResponsesModel("gpt-5-mini")
             .DoGenerateAsync(options, CancellationToken.None);

@@ -78,7 +78,7 @@ public sealed class DoGeneratePartialModeTests
     {
         var (model, handler) = Model("kimi-k3");
         var call = Messages(Partial("{", "{\"partial\":true}"));
-        call.JsonSchema = GoogleUpstream.Element(
+        call.JsonSchema = GoogleTestSupport.Element(
             "{\"type\":\"object\",\"properties\":{\"answer\":{\"type\":\"string\"}}}"
         );
         call.JsonSchemaName = "result";

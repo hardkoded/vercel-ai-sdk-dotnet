@@ -17,7 +17,7 @@ public sealed class ToolResultFormatSupportTests
     )]
     public async Task Should_handle_new_LanguageModelV4ToolResultOutput_format()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             ResponseBody =
                 "{\"id\":\"test-id\",\"object\":\"chat.completion\",\"created\":1234567890,\"model\":\"mistral-small\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Here is the result\",\"tool_calls\":null},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":10,\"completion_tokens\":5,\"total_tokens\":15}}",

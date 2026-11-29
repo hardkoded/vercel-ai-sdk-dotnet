@@ -31,7 +31,7 @@ public sealed class DoGenerateStructuredOutputsTests
             return call;
         }
 
-        call.JsonSchema = GoogleUpstream.Element(schema);
+        call.JsonSchema = GoogleTestSupport.Element(schema);
         call.JsonSchemaName = name;
         return call;
     }

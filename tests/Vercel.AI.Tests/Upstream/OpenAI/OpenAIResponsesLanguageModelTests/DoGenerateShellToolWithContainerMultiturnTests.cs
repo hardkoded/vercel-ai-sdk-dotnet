@@ -21,7 +21,7 @@ public sealed class DoGenerateShellToolWithContainerMultiturnTests
             "call_abc123def456ghi789jkl012",
             "shell",
             """{"action":{"commands":["uname -a"]}}""",
-            OpenAIUpstream.Json(
+            OpenAITestSupport.Json(
                 """{"openai":{"itemId":"sh_0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e50"}}"""
             )
         )
@@ -37,7 +37,7 @@ public sealed class DoGenerateShellToolWithContainerMultiturnTests
         );
         var text = new AssistantTextPart(
             "Linux container-host 6.1.0 #1 SMP x86_64 GNU/Linux",
-            OpenAIUpstream.OpenAIOptionsJson(
+            OpenAITestSupport.OpenAIOptionsJson(
                 """{"itemId":"msg_0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e52"}"""
             )
         );
@@ -66,7 +66,7 @@ public sealed class DoGenerateShellToolWithContainerMultiturnTests
                 LanguageModelTool.ProviderDefined(
                     "openai.shell",
                     "shell",
-                    OpenAIUpstream.Json("""{"environment":{"type":"containerAuto"}}""")
+                    OpenAITestSupport.Json("""{"environment":{"type":"containerAuto"}}""")
                 ),
             },
         };
@@ -122,7 +122,7 @@ public sealed class DoGenerateShellToolWithContainerMultiturnTests
             ),
         };
 
-        var result = await OpenAIUpstream
+        var result = await OpenAITestSupport
             .Provider(capture)
             .ResponsesModel("gpt-5.2")
             .DoGenerateAsync(Options(), CancellationToken.None);

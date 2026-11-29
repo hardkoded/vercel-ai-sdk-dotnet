@@ -49,17 +49,17 @@ public sealed class DoGenerateLocalShellToolTests
         {
             ResponseJson = OpenAIResponsesSupport.Fixture("openai-local-shell-tool.1.json"),
         };
-        var options = OpenAIUpstream.Hello();
+        var options = OpenAITestSupport.Hello();
         options.Tools = new[]
         {
             LanguageModelTool.ProviderDefined(
                 "openai.local_shell",
                 "shell",
-                OpenAIUpstream.Json("{}")
+                OpenAITestSupport.Json("{}")
             ),
         };
 
-        var result = await OpenAIUpstream
+        var result = await OpenAITestSupport
             .Provider(capture)
             .ResponsesModel("gpt-5-codex")
             .DoGenerateAsync(options, CancellationToken.None);

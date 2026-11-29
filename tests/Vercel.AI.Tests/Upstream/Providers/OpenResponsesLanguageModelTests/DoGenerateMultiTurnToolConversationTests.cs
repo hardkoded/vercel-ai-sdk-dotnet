@@ -60,7 +60,7 @@ public sealed class DoGenerateMultiTurnToolConversationTests
         await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
         JsonAssert.Equal(
-            UpstreamChat.Body(capture),
+            ChatTestSupport.Body(capture),
             """
             {
               "input":[
