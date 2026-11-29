@@ -71,6 +71,10 @@ public class OpenTelemetry : ITelemetry
     private readonly EnrichSpan? _enrichSpan;
     private readonly OpenTelemetryIdGenerator? _durable;
 
+    /// <summary>Maps to <c>performance.now()</c>, in milliseconds. Replaceable so tests can drive inference durations.</summary>
+    internal Func<double> Clock { get; set; } =
+        static () => Stopwatch.GetTimestamp() * 1000.0 / Stopwatch.Frequency;
+
     /// <summary>Creates the integration.</summary>
     /// <param name="options">Options. Null uses the defaults.</param>
     public OpenTelemetry(OpenTelemetryOptions? options = null)
@@ -522,7 +526,7 @@ public class OpenTelemetry : ITelemetry
             : "{\"type\":" + JsonSerializer.Serialize(toolChoice.Type) + "}";
 
     /// <summary>Maps to <c>recordInferenceDuration</c>.</summary>
-    private static void RecordInferenceDuration(
+    private void RecordInferenceDuration(
         CallState state,
         double? responseTimeMs = null,
         string? provider = null,
@@ -542,9 +546,7 @@ public class OpenTelemetry : ITelemetry
             ?? (
                 inference.StartEpochMs is { } startEpochMs && endTimestamp is { } endEpochMs
                     ? Math.Max(0, endEpochMs - startEpochMs)
-                    : (Stopwatch.GetTimestamp() - inference.StartTimestamp)
-                        * 1000.0
-                        / Stopwatch.Frequency
+                    : Clock() - inference.StartTime
             );
 
         var attributes = TelemetryAttributes.SelectAttributes(
@@ -926,12 +928,7 @@ public class OpenTelemetry : ITelemetry
         RecordInferenceDuration(state, errorType: "_OTHER", endTimestamp: e.Timestamp);
         var toolDefinitions = e.Tools?.Select(RedactToolDefinition.Redact).ToList();
         state.InferenceToolDefinitions = toolDefinitions;
-        state.InferenceMetrics = new InferenceMetrics(
-            Stopwatch.GetTimestamp(),
-            e.Provider,
-            e.ModelId,
-            e.Timestamp
-        );
+        state.InferenceMetrics = new InferenceMetrics(Clock(), e.Provider, e.ModelId, e.Timestamp);
 
         var attributes = TelemetryAttributes.SelectAttributes(
             state.Telemetry,
@@ -2837,7 +2834,7 @@ public class OpenTelemetry : ITelemetry
     }
 
     private sealed record InferenceMetrics(
-        long StartTimestamp,
+        double StartTime,
         string Provider,
         string ModelId,
         long? StartEpochMs = null
