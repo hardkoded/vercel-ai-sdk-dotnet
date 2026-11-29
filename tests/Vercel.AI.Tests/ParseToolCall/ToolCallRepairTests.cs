@@ -99,7 +99,7 @@ public sealed class ToolCallRepairTests
     [UpstreamTest(
         "packages/ai/src/generate-text/parse-tool-call.test.ts::parseToolCall > tool call repair::should re-throw error if tool call repair returns null",
         Coverage = UpstreamCoverage.Partial,
-        Note = "The error message carries the .NET JSON parser text, not the Node SyntaxError text. See #604."
+        Note = "The message names the JSON parse failure and the text, but carries the .NET parser text, not the Node SyntaxError text and the AI_JSONParseError prefix. See #604."
     )]
     public async Task ShouldReThrowErrorIfToolCallRepairReturnsNull()
     {
@@ -112,7 +112,10 @@ public sealed class ToolCallRepairTests
         Assert.True(result.Dynamic);
         Assert.True(result.Invalid);
         Assert.True(InvalidToolInputError.IsInstance(result.Error));
-        Assert.StartsWith("Invalid input for tool testTool: ", result.Error!.Message);
+        Assert.StartsWith(
+            "Invalid input for tool testTool: JSON parsing failed: Text: invalid json.",
+            result.Error!.Message
+        );
         Assert.Equal(JsonValueKind.String, result.Input.ValueKind);
         Assert.Equal("invalid json", result.Input.GetString());
         Assert.False(result.ProviderExecuted);
