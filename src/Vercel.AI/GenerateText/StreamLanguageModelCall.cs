@@ -719,7 +719,12 @@ internal static class LanguageModelCallStreaming
 
                     if (options.CollectContent && toolResult.Preliminary != true)
                     {
-                        _modelCallContent.Add(providerResult);
+                        _modelCallContent.Add(
+                            Generation.WithCallInput(
+                                providerResult,
+                                _toolCallsByToolCallId.Values.ToArray()
+                            )
+                        );
                     }
 
                     break;

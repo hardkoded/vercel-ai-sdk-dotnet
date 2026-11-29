@@ -34,8 +34,7 @@ public sealed class WhenAProviderExecutedToolApprovalIsApprovedTests
     [Fact]
     [UpstreamTest(
         Suite + "should include provider-executed tool result in content",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The tool result has no input property in the port."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_include_provider_executed_tool_result_in_content()
     {
@@ -54,6 +53,7 @@ public sealed class WhenAProviderExecutedToolApprovalIsApprovedTests
         var toolResult = Assert.IsType<GeneratedToolResult>(content[1]);
         Assert.True(toolResult.ProviderExecuted);
         Assert.Equal("mcp-call-1", toolResult.ToolCallId);
+        Assert.Equal("{ \"query\": \"test\" }", toolResult.InputJson);
         Assert.Equal("mcp_tool", toolResult.ToolName);
         using (var output = JsonDocument.Parse(toolResult.ResultJson))
         {
