@@ -19,6 +19,26 @@ internal sealed class LambdaImageMiddleware : ImageModelMiddleware
 
     public Func<IImageCaller, int?>? OnOverrideMaxImagesPerCall { get; init; }
 
+    public Func<IImageCaller, bool?>? OnOverrideSupportsFileInputs { get; init; }
+
+    public Func<IImageCaller, bool?>? OnOverrideSupportsMaskInputs { get; init; }
+
+    public Func<IImageCaller, Task<bool?>>? OnOverrideSupportsFileInputsAsync { get; init; }
+
+    public Func<IImageCaller, Task<bool?>>? OnOverrideSupportsMaskInputsAsync { get; init; }
+
+    public override Func<IImageCaller, bool?>? OverrideSupportsFileInputs =>
+        OnOverrideSupportsFileInputs;
+
+    public override Func<IImageCaller, bool?>? OverrideSupportsMaskInputs =>
+        OnOverrideSupportsMaskInputs;
+
+    public override Func<IImageCaller, Task<bool?>>? OverrideSupportsFileInputsAsync =>
+        OnOverrideSupportsFileInputsAsync;
+
+    public override Func<IImageCaller, Task<bool?>>? OverrideSupportsMaskInputsAsync =>
+        OnOverrideSupportsMaskInputsAsync;
+
     public override Task<ImageModelCall> TransformParamsAsync(
         ImageModelCall call,
         IImageCaller model,

@@ -1370,6 +1370,16 @@ The configured ByteDance base URL is trusted for the video status request. Every
 
 `FalImageModel.SupportsFileInputs` and `SupportsMaskInputs` report what the model id accepts. `SupportsFileInputs` is `true` for the known image-to-image and edit models (for example `fal-ai/flux-2/edit` and `fal-ai/flux-pro/kontext`), `false` for known text-to-image models (for example `fal-ai/recraft/v3/text-to-image`), and `null` for any other id. `SupportsMaskInputs` is `true` for `fal-ai/flux-general/inpainting` and `fal-ai/flux-lora/inpainting`, `false` for the other known ids, and `null` when `SupportsFileInputs` is `null`.
 
+## Image editing capabilities of DeepInfra, Fireworks, Luma, QuiverAI and Replicate
+
+These image models report `SupportsFileInputs` and `SupportsMaskInputs` (map to `supportsFileInputs` and `supportsMaskInputs`). `true` means the model takes the input, `false` means it does not, and `null` means unknown. Unfamiliar model ids stay `null`, so route editing requests only to models that report `true`.
+
+- `DeepInfraImageModel`: both are `true` for `stabilityai/sd3.5`, `stabilityai/sd3.5-medium`, `stabilityai/sdxl-turbo`, the `black-forest-labs/FLUX-*` and `FLUX.1-Kontext-*` ids and `Qwen/Qwen-Image-Edit`, and `null` otherwise.
+- `FireworksImageModel`: `SupportsFileInputs` is `true` for `flux-kontext-pro` and `flux-kontext-max`, `false` for the other known `accounts/fireworks/models/*` image ids, and `null` otherwise. `SupportsMaskInputs` is `false` when `SupportsFileInputs` is known, and `null` otherwise.
+- `LumaImageModel`: `photon-1` and `photon-flash-1` take files (`true`) and no mask (`false`). Any other id is `null`.
+- `QuiverAIImageModel`: `arrow-1`, `arrow-1.1`, `arrow-1.1-max`, `arrow-2` and `arrow-2-telos` take files (`true`) and no mask (`false`). Any other id is `null`.
+- `ReplicateImageModel`: `black-forest-labs/flux-fill-pro` and `flux-fill-dev` take files and a mask (`true`, `true`). `black-forest-labs/flux-2-pro` and `flux-2-dev` take files and no mask (`true`, `false`). Any other id is `null`.
+
 ## Replicate image models
 
 ### Cancellation

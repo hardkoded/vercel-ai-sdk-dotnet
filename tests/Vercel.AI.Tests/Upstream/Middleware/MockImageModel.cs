@@ -16,6 +16,22 @@ internal class MockImageModel : IImageCaller, IImageModel
 
     public int? MaxImagesPerCall { get; init; } = 1;
 
+    public bool? SupportsFileInputs { get; init; }
+
+    public bool? SupportsMaskInputs { get; init; }
+
+    /// <summary>Asynchronously resolved <c>supportsFileInputs</c>, like a promise-valued upstream property. Wins over <see cref="SupportsFileInputs"/>.</summary>
+    public Task<bool?>? SupportsFileInputsTask { get; init; }
+
+    /// <summary>Asynchronously resolved <c>supportsMaskInputs</c>. Wins over <see cref="SupportsMaskInputs"/>.</summary>
+    public Task<bool?>? SupportsMaskInputsTask { get; init; }
+
+    public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken) =>
+        SupportsFileInputsTask ?? Task.FromResult(SupportsFileInputs);
+
+    public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken) =>
+        SupportsMaskInputsTask ?? Task.FromResult(SupportsMaskInputs);
+
     public Func<ImageModelCall, Task<ImageModelResult>>? OnDoGenerate { get; init; }
 
     public List<ImageModelCall> DoGenerateCalls { get; } = [];

@@ -75,13 +75,25 @@ public sealed class MiniMaxImageModel : IImageModel, IImageCaller
     public int? MaxImagesPerCall => ImagesPerCall;
 
     /// <summary>MiniMax image models accept input images. Maps to <c>supportsFileInputs</c>.</summary>
-    public bool SupportsFileInputs => true;
+    public bool? SupportsFileInputs => true;
 
     /// <summary>MiniMax image models do not accept masks. Maps to <c>supportsMaskInputs</c>.</summary>
-    public bool SupportsMaskInputs => false;
+    public bool? SupportsMaskInputs => false;
 
     /// <summary>The configuration the provider passed in.</summary>
     public MiniMaxImageModelConfig Config { get; }
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken)
+    {
+        return Task.FromResult(SupportsFileInputs);
+    }
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken)
+    {
+        return Task.FromResult(SupportsMaskInputs);
+    }
 
     /// <inheritdoc />
     public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken)
