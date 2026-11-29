@@ -3,7 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Globalization;
+using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using AngleSharp.Dom;
 using AngleSharp.Html.Dom;
 using AngleSharp.Html.Parser;
@@ -24,6 +26,9 @@ public sealed class WebFetchDefuddleOptions
 
     /// <summary>Remove elements that are hidden from view. Defaults to <c>true</c>.</summary>
     public bool RemoveHiddenElements { get; set; } = true;
+
+    /// <summary>Remove non-content blocks by scoring (link density, text ratios, navigation indicators). Defaults to <c>true</c>.</summary>
+    public bool RemoveLowScoring { get; set; } = true;
 
     /// <summary>Remove elements that match the exact clutter selectors (ads, social widgets, ...). Defaults to <c>true</c>.</summary>
     public bool RemoveExactSelectors { get; set; } = true;
@@ -59,38 +64,12 @@ internal static class WebFetchHtml
         "meta",
     };
 
-    private static readonly string[] BoilerplateSelectors =
-    {
-        "nav",
-        "footer",
-        "aside",
-        "form",
-        "dialog",
-        "[role=navigation]",
-        "[role=banner]",
-        "[role=contentinfo]",
-        "[role=complementary]",
-        "body > header",
-    };
-
     private static readonly string[] HiddenSelectors =
     {
         "[hidden]",
         "[aria-hidden=true]",
         "[style*='display:none']",
         "[style*='display: none']",
-    };
-
-    private static readonly string[] ContentCandidates =
-    {
-        "article",
-        "main",
-        "[role=main]",
-        "#content",
-        ".post-content",
-        ".entry-content",
-        ".article-body",
-        ".content",
     };
 
     public static (string? Title, string Content) ToMarkdown(
@@ -294,15 +273,22 @@ internal static class WebFetchHtml
     )
     {
         RemoveAll(document, string.Join(",", AlwaysRemoved));
-        if (options.RemoveHiddenElements)
-        {
-            RemoveAll(document, string.Join(",", HiddenSelectors));
-        }
-
+        // Find main content
         IElement? main = null;
         if (!string.IsNullOrEmpty(options.ContentSelector))
         {
             main = document.QuerySelector(options.ContentSelector!);
+        }
+
+        main ??= FindMainContent(document);
+        if (main == null)
+        {
+            return string.Empty;
+        }
+
+        if (options.RemoveHiddenElements)
+        {
+            RemoveAll(document, string.Join(",", HiddenSelectors));
         }
 
         if (options.RemoveExactSelectors || options.RemovePartialSelectors)
@@ -316,15 +302,10 @@ internal static class WebFetchHtml
             );
         }
 
-        if (main == null)
+        // Remove non-content blocks by scoring
+        if (options.RemoveLowScoring)
         {
-            RemoveAll(document, string.Join(",", BoilerplateSelectors));
-            main = FindMainContent(document);
-        }
-
-        if (main == null)
-        {
-            return string.Empty;
+            ContentScorer.ScoreAndRemove(document, main);
         }
 
         var writer = new MarkdownWriter(new Uri(url), options.RemoveImages);
@@ -334,16 +315,198 @@ internal static class WebFetchHtml
 
     private static IElement? FindMainContent(IDocument document)
     {
-        foreach (var selector in ContentCandidates)
+        // Find all potential content containers
+        var candidates = new List<(IElement Element, double Score, int SelectorIndex)>();
+        var entryPoints = DefuddleConstants.EntryPointElements;
+        for (var index = 0; index < entryPoints.Length; index++)
         {
-            var matches = document.QuerySelectorAll(selector);
-            if (matches.Length == 1 && matches[0].TextContent.Trim().Length > 0)
+            foreach (var element in document.QuerySelectorAll(entryPoints[index]))
             {
-                return matches[0];
+                // Base score from selector priority (earlier = higher)
+                var score = (entryPoints.Length - index) * 40d;
+
+                // Add score based on content analysis
+                score += ContentScorer.ScoreElement(element);
+                candidates.Add((element, score, index));
             }
         }
 
-        return document.Body;
+        if (candidates.Count == 0)
+        {
+            // Fall back to scoring block elements
+            return FindContentByScoring(document);
+        }
+
+        // Sort by score descending (stable, like Array.prototype.sort)
+        candidates = candidates
+            .Select((candidate, order) => (candidate, order))
+            .OrderByDescending(x => x.candidate.Score)
+            .ThenBy(x => x.order)
+            .Select(x => x.candidate)
+            .ToList();
+
+        // If we only matched body, try table-based detection
+        if (candidates.Count == 1 && candidates[0].Element.LocalName == "body")
+        {
+            var tableContent = FindTableBasedContent(document);
+            if (tableContent != null)
+            {
+                return tableContent;
+            }
+        }
+
+        // If the top candidate contains a child candidate that matched a higher-priority
+        // selector, prefer the most specific (deepest) child. This prevents e.g. <main> from
+        // winning over a contained <article> just because sibling noise inflates the parent's
+        // content score. Only prefer the child if it has meaningful content (>50 words).
+        // Skip this when the parent contains multiple children matching the same selector,
+        // which indicates a listing/portfolio page where the parent is the real content container.
+        var top = candidates[0];
+        var best = top;
+        for (var i = 1; i < candidates.Count; i++)
+        {
+            var child = candidates[i];
+            var childWords = ContentScorer.CountWords(child.Element.TextContent);
+            if (
+                child.SelectorIndex < best.SelectorIndex
+                && best.Element.Contains(child.Element)
+                && childWords > 50
+            )
+            {
+                // Count how many candidates share this selector index inside the top element.
+                var siblingsAtIndex = 0;
+                foreach (var c in candidates)
+                {
+                    if (c.SelectorIndex == child.SelectorIndex && top.Element.Contains(c.Element))
+                    {
+                        if (++siblingsAtIndex > 1)
+                        {
+                            break;
+                        }
+                    }
+                }
+
+                if (siblingsAtIndex > 1)
+                {
+                    // Multiple articles/cards inside the parent: it's a listing page
+                    continue;
+                }
+
+                best = child;
+            }
+        }
+
+        return best.Element;
+    }
+
+    private static IElement? FindTableBasedContent(IDocument document)
+    {
+        // First check if this looks like an old-style table-based layout
+        var hasTableLayout = document
+            .GetElementsByTagName("table")
+            .Any(table =>
+            {
+                var width = ParseLeadingInt(table.GetAttribute("width"));
+                var styleWidth = GetInlinePixelWidth(table);
+                var tableClass = ContentScorer.GetClassName(table).ToLowerInvariant();
+                return width > 400
+                    || styleWidth > 400
+                    || table.GetAttribute("align") == "center"
+                    || tableClass.Contains("content", StringComparison.Ordinal)
+                    || tableClass.Contains("article", StringComparison.Ordinal)
+                    // Multi-column layout: a row with 2+ cells where at least one has an explicit width
+                    || table
+                        .GetElementsByTagName("tr")
+                        .Any(row =>
+                        {
+                            var cells = row.Children.Where(c => c.TagName == "TD").ToList();
+                            return cells.Count >= 2
+                                && cells.Any(c => !string.IsNullOrEmpty(c.GetAttribute("width")));
+                        });
+            });
+
+        if (!hasTableLayout)
+        {
+            // Don't try table-based extraction for modern layouts
+            return null;
+        }
+
+        var bestCell = ContentScorer.FindBestElement(document.GetElementsByTagName("td"));
+        if (bestCell == null)
+        {
+            return null;
+        }
+
+        // If there's more text outside the best cell than inside it, tables are peripheral
+        // (TOC, intro boxes, data tables), not the main content container. Fall back to body.
+        var bestCellWords = ContentScorer.CountWords(bestCell.TextContent);
+        var bodyWords = ContentScorer.CountWords(
+            (document.Body ?? document.DocumentElement)?.TextContent
+        );
+        return bestCellWords * 2 < bodyWords ? null : bestCell;
+    }
+
+    private static IElement? FindContentByScoring(IDocument document)
+    {
+        IElement? best = null;
+        double bestScore = 0;
+        foreach (var element in document.QuerySelectorAll(DefuddleConstants.BlockElementsSelector))
+        {
+            var score = ContentScorer.ScoreElement(element);
+            if (score > 0 && score > bestScore)
+            {
+                best = element;
+                bestScore = score;
+            }
+        }
+
+        return best;
+    }
+
+    private static int ParseLeadingInt(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return 0;
+        }
+
+        var trimmed = value!.Trim();
+        var end = 0;
+        while (end < trimmed.Length && trimmed[end] >= '0' && trimmed[end] <= '9')
+        {
+            end++;
+        }
+
+        return
+            end > 0
+            && int.TryParse(
+                trimmed.Substring(0, end),
+                NumberStyles.None,
+                CultureInfo.InvariantCulture,
+                out var result
+            )
+            ? result
+            : 0;
+    }
+
+    // Upstream reads the computed width. Without a layout engine only the inline style is available.
+    private static int GetInlinePixelWidth(IElement element)
+    {
+        var style = element.GetAttribute("style");
+        if (string.IsNullOrEmpty(style))
+        {
+            return 0;
+        }
+
+        var match = Regex.Match(
+            style!,
+            @"(?:^|;)\s*width\s*:\s*(\d+)\s*px",
+            RegexOptions.IgnoreCase,
+            TimeSpan.FromSeconds(2)
+        );
+        return match.Success
+            ? int.Parse(match.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture)
+            : 0;
     }
 
     // Converts the DOM to markdown. Documents deeper than MaxDomDepth never get here, so recursion stays bounded.
