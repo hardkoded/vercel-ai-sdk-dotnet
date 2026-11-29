@@ -168,7 +168,7 @@ public sealed class GoogleRealtimeEventMapperUsageTests
         Assert.Null(update.ItemId);
         Assert.Null(update.Delta);
         AssertUsage(update.Usage, inputTextTokens: 12);
-        GoogleUpstream.JsonEqual(update.Raw!.Value, raw);
+        GoogleTestSupport.JsonEqual(update.Raw!.Value, raw);
         Assert.DoesNotContain(list, event_ => event_.Type == "response-done");
     }
 

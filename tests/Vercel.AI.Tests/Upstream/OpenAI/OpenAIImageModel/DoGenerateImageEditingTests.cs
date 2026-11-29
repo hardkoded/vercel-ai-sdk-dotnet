@@ -48,7 +48,7 @@ public sealed class DoGenerateImageEditingTests
                     : null,
             ProviderOptions =
                 downloadTarget == "markup"
-                    ? OpenAIUpstream.Json(
+                    ? OpenAITestSupport.Json(
                         "{\"openai\":{\"markup\":\"https://example.com/markup.png\"}}"
                     )
                     : null,
@@ -79,7 +79,7 @@ public sealed class DoGenerateImageEditingTests
             ResponseJson = "{\"created\":1,\"data\":[{\"b64_json\":\"AQID\"}]}",
         };
         var model = new Vercel.AI.OpenAI.OpenAIImageModel(
-            OpenAIUpstream.Provider(capture),
+            OpenAITestSupport.Provider(capture),
             "gpt-image-1"
         );
 

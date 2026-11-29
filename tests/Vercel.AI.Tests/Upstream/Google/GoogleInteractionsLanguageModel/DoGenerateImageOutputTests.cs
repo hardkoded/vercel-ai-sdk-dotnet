@@ -29,10 +29,10 @@ public sealed class DoGenerateImageOutputTests
     )]
     public async Task Emits_a_file_content_part_on_the_result_when_the_response_carries_an_image_block()
     {
-        var options = GoogleUpstream.Prompt(
+        var options = GoogleTestSupport.Prompt(
             new UserModelMessage("Generate an image of a comic cat in a spaceship.")
         );
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
             "{\"google\":{\"responseModalities\":[\"image\"]}}"
         );
 
@@ -64,8 +64,8 @@ public sealed class DoGenerateImageOutputTests
     public async Task Passes_responseModalities_into_the_request_body()
     {
         var handler = Fixture("image-output");
-        var options = GoogleUpstream.Prompt(new UserModelMessage("Hello, how are you?"));
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(
+        var options = GoogleTestSupport.Prompt(new UserModelMessage("Hello, how are you?"));
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
             "{\"google\":{\"responseModalities\":[\"image\"]}}"
         );
 
@@ -73,7 +73,7 @@ public sealed class DoGenerateImageOutputTests
             .Model(handler, ImageModelId)
             .DoGenerateAsync(options, CancellationToken.None);
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             DoGenerateSupport.Body(handler)["response_modalities"],
             "[\"image\"]"
         );
@@ -88,8 +88,8 @@ public sealed class DoGenerateImageOutputTests
     public async Task Emits_a_file_content_part_on_the_modify_turn_2_result_with_previousInteractionId()
     {
         var handler = Fixture("image-output-modify");
-        var options = GoogleUpstream.Prompt(new UserModelMessage("now make the cat red"));
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(
+        var options = GoogleTestSupport.Prompt(new UserModelMessage("now make the cat red"));
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
             "{\"google\":{\"responseModalities\":[\"image\"],\"previousInteractionId\":\"v1_prev-turn\"}}"
         );
 

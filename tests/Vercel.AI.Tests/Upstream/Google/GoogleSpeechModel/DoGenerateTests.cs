@@ -74,7 +74,7 @@ public sealed class DoGenerateTests
             "google.generative-ai",
             new GoogleSpeechCall("Hello from the AI SDK!")
         );
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             prepared.Body,
             "{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"Hello from the AI SDK!\"}]}],\"generationConfig\":{\"responseModalities\":[\"AUDIO\"],\"speechConfig\":{\"voiceConfig\":{\"prebuiltVoiceConfig\":{\"voiceName\":\"Kore\"}}}}}"
         );
@@ -138,7 +138,7 @@ public sealed class DoGenerateTests
                 CancellationToken.None
             )
             .ConfigureAwait(false);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             System.Text.Json.Nodes.JsonNode.Parse(handler.Body)!["generationConfig"]![
                 "speechConfig"
             ]!,
@@ -161,7 +161,7 @@ public sealed class DoGenerateTests
         var call = new GoogleSpeechCall(multi ? "Joe: Hello." : "Hello.") { Language = language };
         if (multi)
         {
-            call.ProviderOptions = GoogleUpstream.ProviderOptions(
+            call.ProviderOptions = GoogleTestSupport.ProviderOptions(
                 "{\"google\":{\"multiSpeakerVoiceConfig\":{\"speakerVoiceConfigs\":[{\"speaker\":\"Joe\",\"voiceConfig\":{\"prebuiltVoiceConfig\":{\"voiceName\":\"Kore\"}}}]}}}"
             );
         }
@@ -189,12 +189,12 @@ public sealed class DoGenerateTests
             new GoogleSpeechCall("Joe: Hi. Jane: Hello.")
             {
                 Language = "en-US",
-                ProviderOptions = GoogleUpstream.ProviderOptions(
+                ProviderOptions = GoogleTestSupport.ProviderOptions(
                     "{\"google\":{\"multiSpeakerVoiceConfig\":{\"speakerVoiceConfigs\":[{\"speaker\":\"Joe\",\"voiceConfig\":{\"prebuiltVoiceConfig\":{\"voiceName\":\"Kore\"}}},{\"speaker\":\"Jane\",\"voiceConfig\":{\"prebuiltVoiceConfig\":{\"voiceName\":\"Puck\"}}}]}}}"
                 ),
             }
         );
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             prepared.Body,
             "{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"Joe: Hi. Jane: Hello.\"}]}],\"generationConfig\":{\"responseModalities\":[\"AUDIO\"],\"speechConfig\":{\"languageCode\":\"en-US\",\"multiSpeakerVoiceConfig\":{\"speakerVoiceConfigs\":[{\"speaker\":\"Joe\",\"voiceConfig\":{\"prebuiltVoiceConfig\":{\"voiceName\":\"Kore\"}}},{\"speaker\":\"Jane\",\"voiceConfig\":{\"prebuiltVoiceConfig\":{\"voiceName\":\"Puck\"}}}]}}}}"
         );
@@ -214,12 +214,12 @@ public sealed class DoGenerateTests
             new GoogleSpeechCall("Joe: Hi. Jane: Hello.")
             {
                 Language = "en-US",
-                ProviderOptions = GoogleUpstream.ProviderOptions(
+                ProviderOptions = GoogleTestSupport.ProviderOptions(
                     "{\"googleVertex\":{\"multiSpeakerVoiceConfig\":{\"speakerVoiceConfigs\":[{\"speaker\":\"Joe\",\"voiceConfig\":{\"prebuiltVoiceConfig\":{\"voiceName\":\"Kore\"}}},{\"speaker\":\"Jane\",\"voiceConfig\":{\"prebuiltVoiceConfig\":{\"voiceName\":\"Puck\"}}}]}}}"
                 ),
             }
         );
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             prepared.Body,
             "{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"Joe: Hi. Jane: Hello.\"}]}],\"generationConfig\":{\"responseModalities\":[\"AUDIO\"],\"speechConfig\":{\"languageCode\":\"en-US\",\"multiSpeakerVoiceConfig\":{\"speakerVoiceConfigs\":[{\"speaker\":\"Joe\",\"voiceConfig\":{\"prebuiltVoiceConfig\":{\"voiceName\":\"Kore\"}}},{\"speaker\":\"Jane\",\"voiceConfig\":{\"prebuiltVoiceConfig\":{\"voiceName\":\"Puck\"}}}]}}}}"
         );
@@ -248,8 +248,8 @@ public sealed class DoGenerateTests
             .GenerateAsync(new GoogleSpeechCall("Hello."), CancellationToken.None)
             .ConfigureAwait(false);
 
-        GoogleUpstream.JsonEqual(result.ResponseBody, body);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(result.ResponseBody, body);
+        GoogleTestSupport.JsonEqual(
             result.Usage,
             "{\"promptTokenCount\":6,\"cachedContentTokenCount\":5,\"candidatesTokenCount\":67,\"totalTokenCount\":73,\"candidatesTokensDetails\":[{\"modality\":\"AUDIO\",\"tokenCount\":67}]}"
         );
@@ -270,7 +270,7 @@ public sealed class DoGenerateTests
                 CancellationToken.None
             )
             .ConfigureAwait(false);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             modelResult.Usage!.Value,
             "{\"promptTokenCount\":6,\"cachedContentTokenCount\":5,\"candidatesTokenCount\":67,\"totalTokenCount\":73,\"candidatesTokensDetails\":[{\"modality\":\"AUDIO\",\"tokenCount\":67}]}"
         );
@@ -296,7 +296,7 @@ public sealed class DoGenerateTests
             )
             .ConfigureAwait(false);
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             System.Text.Json.Nodes.JsonNode.Parse(handler.Body),
             "{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"Whisper: Hello.\"}]}],\"generationConfig\":{\"responseModalities\":[\"AUDIO\"],\"speechConfig\":{\"voiceConfig\":{\"prebuiltVoiceConfig\":{\"voiceName\":\"Kore\"}}}}}"
         );
@@ -349,7 +349,7 @@ public sealed class DoGenerateTests
                 model.GenerateAsync(
                     new GoogleSpeechCall("Ignored")
                     {
-                        ProviderOptions = GoogleUpstream.ProviderOptions(
+                        ProviderOptions = GoogleTestSupport.ProviderOptions(
                             "{\"google\":{\"turns\":[{\"text\":\"\"}]}}"
                         ),
                     },
@@ -512,7 +512,7 @@ public sealed class DoGenerateTests
                 new GoogleSpeechCall("Joe: Hi. Jane: Hello.")
                 {
                     Instructions = "Say cheerfully",
-                    ProviderOptions = GoogleUpstream.ProviderOptions(
+                    ProviderOptions = GoogleTestSupport.ProviderOptions(
                         "{\"google\":{\"multiSpeakerVoiceConfig\":{\"speakerVoiceConfigs\":[{\"speaker\":\"Joe\",\"voiceConfig\":{\"prebuiltVoiceConfig\":{\"voiceName\":\"Kore\"}}},{\"speaker\":\"Jane\",\"voiceConfig\":{\"prebuiltVoiceConfig\":{\"voiceName\":\"Puck\"}}}]}}}"
                     ),
                 },
@@ -556,7 +556,7 @@ public sealed class DoGenerateTests
                 CancellationToken.None
             )
             .ConfigureAwait(false);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.ProviderMetadata!.Value,
             "{\"google\":{\"sampleRate\":24000,\"mimeType\":\"audio/L16;rate=24000\"}}"
         );

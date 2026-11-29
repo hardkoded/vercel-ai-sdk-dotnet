@@ -26,7 +26,9 @@ internal static class ReasoningEffortUpdateSupport
             content,
             new Dictionary<string, JsonElement>
             {
-                ["openai"] = OpenAIUpstream.Json("{\"reasoningEffortUpdate\":\"" + effort + "\"}"),
+                ["openai"] = OpenAITestSupport.Json(
+                    "{\"reasoningEffortUpdate\":\"" + effort + "\"}"
+                ),
             }
         );
 
@@ -37,7 +39,7 @@ internal static class ReasoningEffortUpdateSupport
             "Earlier reasoning",
             new Dictionary<string, JsonElement>
             {
-                ["openai"] = OpenAIUpstream.Json("{\"itemId\":\"rs_previous\"}"),
+                ["openai"] = OpenAITestSupport.Json("{\"itemId\":\"rs_previous\"}"),
             }
         );
 
@@ -85,7 +87,7 @@ internal static class ReasoningEffortUpdateSupport
             TopP = topP,
             ProviderOptions = new Dictionary<string, JsonElement>
             {
-                ["openai"] = OpenAIUpstream.Json(options.ToJsonString()),
+                ["openai"] = OpenAITestSupport.Json(options.ToJsonString()),
             },
         };
         var model =
@@ -100,7 +102,7 @@ internal static class ReasoningEffortUpdateSupport
                         capture
                     )
                     .ResponsesModel(modelId)
-                : OpenAIUpstream.Provider(capture).ResponsesModel(modelId);
+                : OpenAITestSupport.Provider(capture).ResponsesModel(modelId);
         IReadOnlyList<CallWarning> warnings;
         if (method == "generate")
         {

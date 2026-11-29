@@ -18,7 +18,7 @@ public sealed class DoStreamServiceTierTests
 
     private static LanguageModelCallOptions Options()
     {
-        var options = GoogleUpstream.Prompt(new UserModelMessage("Hello, how are you?"));
+        var options = GoogleTestSupport.Prompt(new UserModelMessage("Hello, how are you?"));
         options.IncludeRawChunks = false;
         return options;
     }
@@ -67,7 +67,7 @@ public sealed class DoStreamServiceTierTests
     {
         var handler = GoogleInteractionsStreamSupport.FixtureHandler("basic");
         var options = Options();
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
             "{\"google\":{\"serviceTier\":\"priority\"}}"
         );
 

@@ -30,7 +30,7 @@ public sealed class DoStreamTests
         var error = new InvalidOperationException("Extension item decoding failed");
         var extension = CreateDocumentSearchExtension(providerExecuted: true);
         extension.DecodeItem = _ => throw error;
-        var capture = new UpstreamCapture();
+        var capture = new RequestCaptureHandler();
         PrepareStreamChunks(
             capture,
             Obj(
@@ -57,7 +57,7 @@ public sealed class DoStreamTests
         var error = new InvalidOperationException("Extension failed");
         var extension = CreateDocumentSearchExtension(providerExecuted: true);
         extension.DecodeEvent = _ => throw error;
-        var capture = new UpstreamCapture();
+        var capture = new RequestCaptureHandler();
         PrepareStreamChunks(
             capture,
             Obj(
@@ -122,7 +122,7 @@ public sealed class DoStreamTests
     {
         var parts = await Collect(
             Model(ChunksFixture("openai-reasoning-summary-text.1")),
-            UpstreamChat.Prompt()
+            ChatTestSupport.Prompt()
         );
 
         JsonAssert.Equal(
@@ -169,7 +169,10 @@ public sealed class DoStreamTests
             $$$"""{"type":"response.output_item.done","sequence_number":2,"output_index":0,"item":{"id":"ct_1","type":"custom_tool_call","status":"completed","call_id":"call_1","name":"write_svg","input":"{{{completedItemInput}}}"}}"""
         );
 
-        var parts = await Collect(Model(StreamResponse(events.ToArray())), UpstreamChat.Prompt());
+        var parts = await Collect(
+            Model(StreamResponse(events.ToArray())),
+            ChatTestSupport.Prompt()
+        );
 
         Assert.Empty(parts.OfType<ToolInputDeltaStreamPart>());
         var toolCall = Assert.Single(parts.OfType<ToolCallStreamPart>());
@@ -194,7 +197,7 @@ public sealed class DoStreamTests
             """{"type":"response.output_item.done","sequence_number":1,"output_index":0,"item":{"id":"fc_1","type":"function_call","status":"completed","call_id":"call_1","name":"write_svg","arguments":"{\"path\":\"icon.svg\"}"}}"""
         );
 
-        var parts = await Collect(Model(capture), UpstreamChat.Prompt());
+        var parts = await Collect(Model(capture), ChatTestSupport.Prompt());
 
         JsonAssert.Equal(
             ToJson(parts.OfType<ToolCallStreamPart>()),
@@ -213,7 +216,7 @@ public sealed class DoStreamTests
             "{\"id\":\"search_stream_1\",\"type\":\"acme:document_search_receipt\",\"status\":\"completed\",\"call_id\":\"call_stream_1\",\"name\":\"documentSearch\",\"query\":{\"text\":\"streamed query\"},\"result\":{\"documents\":[\"doc_1\"]},\"opaque_receipt\":{\"cursor\":\"cursor_1\"}}";
         const string reference =
             "{\"lmstudio\":{\"openResponsesExtension\":{\"id\":\"acme.document_search\",\"itemId\":\"search_stream_1\"}}}";
-        var capture = new UpstreamCapture();
+        var capture = new RequestCaptureHandler();
         PrepareStreamChunks(
             capture,
             Obj(
@@ -231,7 +234,7 @@ public sealed class DoStreamTests
             )
         );
 
-        var parts = await UpstreamChat.Read(
+        var parts = await ChatTestSupport.Read(
             (
                 await CreateModel(
                         capture,
@@ -280,7 +283,7 @@ public sealed class DoStreamTests
     {
         const string receiptJson =
             "{\"id\":\"search_stream_1\",\"type\":\"web_search_call\",\"status\":\"completed\",\"call_id\":\"call_stream_1\",\"name\":\"documentSearch\",\"query\":{\"text\":\"streamed query\"},\"result\":{\"documents\":[\"doc_1\"]}}";
-        var capture = new UpstreamCapture();
+        var capture = new RequestCaptureHandler();
         PrepareStreamChunks(
             capture,
             Obj(
@@ -301,7 +304,7 @@ public sealed class DoStreamTests
             )
         );
 
-        var parts = await UpstreamChat.Read(
+        var parts = await ChatTestSupport.Read(
             (
                 await CreateModel(capture, "gemma-7b-it", CreateBareDocumentSearchExtension())
                     .DoStreamAsync(TestPrompt(), CancellationToken.None)
@@ -348,7 +351,7 @@ public sealed class DoStreamTests
             }
         )
         {
-            var parts = await Collect(Model(StreamResponse(json)), UpstreamChat.Prompt());
+            var parts = await Collect(Model(StreamResponse(json)), ChatTestSupport.Prompt());
 
             var error = parts.OfType<ErrorStreamPart>().First().Error;
             Assert.NotNull(error);
@@ -381,7 +384,7 @@ public sealed class DoStreamTests
             )
         );
 
-        var parts = await Collect(Model(capture), UpstreamChat.Prompt());
+        var parts = await Collect(Model(capture), ChatTestSupport.Prompt());
 
         JsonAssert.Equal(
             ToJson(parts.OfType<TextEndStreamPart>().Single()),
@@ -400,16 +403,16 @@ public sealed class DoStreamTests
     public async Task Should_send_provider_native_reasoning_effort_when_streaming()
     {
         var capture = ChunksFixture("lmstudio-basic.1");
-        var options = UpstreamChat.Prompt();
-        options.ProviderOptions = UpstreamChat.Bag("lmstudio", "{\"reasoningEffort\":\"max\"}");
+        var options = ChatTestSupport.Prompt();
+        options.ProviderOptions = ChatTestSupport.Bag("lmstudio", "{\"reasoningEffort\":\"max\"}");
 
-        await UpstreamChat.Read(
+        await ChatTestSupport.Read(
             (await Model(capture).DoStreamAsync(options, CancellationToken.None))
         );
 
         Assert.Equal(
             "{\"effort\":\"max\"}",
-            UpstreamChat.Body(capture)["reasoning"]!.ToJsonString()
+            ChatTestSupport.Body(capture)["reasoning"]!.ToJsonString()
         );
     }
 
@@ -425,7 +428,7 @@ public sealed class DoStreamTests
             """{"type":"response.incomplete","sequence_number":1,"response":{"status":"incomplete","incomplete_details":{"reason":"max_output_tokens"},"usage":{"input_tokens":1,"input_tokens_details":{"cached_tokens":0},"output_tokens":1,"output_tokens_details":{"reasoning_tokens":1},"total_tokens":2}}}"""
         );
 
-        var parts = await Collect(Model(capture), UpstreamChat.Prompt());
+        var parts = await Collect(Model(capture), ChatTestSupport.Prompt());
 
         var json = ToJson(parts).Select(part => part!.ToJsonString()).ToList();
         Assert.Contains("""{"type":"reasoning-start","id":"rs_reasoning_item"}""", json);
@@ -448,7 +451,7 @@ public sealed class DoStreamTests
             """{"type":"response.completed","response":{"incomplete_details":null,"status":"completed","usage":{"input_tokens":0,"input_tokens_details":{"cached_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":0}},"sequence_number":1}"""
         );
 
-        var parts = await Collect(Model(capture), UpstreamChat.Prompt());
+        var parts = await Collect(Model(capture), ChatTestSupport.Prompt());
 
         Assert.Empty(parts.OfType<ToolCallStreamPart>());
         Assert.Equal(FinishReason.Stop, Assert.IsType<FinishStreamPart>(parts[^1]).FinishReason);

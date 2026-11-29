@@ -26,18 +26,18 @@ internal static class OpenAIResponsesGenerateSupport
     {
         var capture = new OpenAICapture { ResponseJson = responseJson };
         var counter = 0;
-        var model = OpenAIUpstream.Provider(capture).ResponsesModel(modelId);
+        var model = OpenAITestSupport.Provider(capture).ResponsesModel(modelId);
 
         // Upstream's mockId numbers generated ids id-0, id-1, and so on.
         model.GenerateId = () => "id-" + counter++;
         var options = new LanguageModelCallOptions
         {
-            Prompt = prompt ?? OpenAIUpstream.Hello().Prompt,
+            Prompt = prompt ?? OpenAITestSupport.Hello().Prompt,
             Tools = tools,
         };
         if (openai != null)
         {
-            options.ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(openai);
+            options.ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(openai);
         }
 
         var result = await model.DoGenerateAsync(options, CancellationToken.None);
@@ -53,7 +53,7 @@ internal static class OpenAIResponsesGenerateSupport
     ) => Run(modelId, OpenAIResponsesSupport.Fixture(fixture + ".json"), tools, openai, prompt);
 
     internal static LanguageModelTool ProviderTool(string id, string name, string argsJson) =>
-        LanguageModelTool.ProviderDefined(id, name, OpenAIUpstream.Json(argsJson));
+        LanguageModelTool.ProviderDefined(id, name, OpenAITestSupport.Json(argsJson));
 
     /// <summary>Asserts the request body the model sent, like <c>expect(await server.calls[0].requestBodyJson)</c>.</summary>
     internal static void AssertRequestBody(OpenAICapture capture, string expected) =>
@@ -68,9 +68,9 @@ internal static class OpenAIResponsesGenerateSupport
         string description,
         string schemaJson
     ) =>
-        new(name, description, OpenAIUpstream.Json(schemaJson), true)
+        new(name, description, OpenAITestSupport.Json(schemaJson), true)
         {
-            ProviderOptions = OpenAIUpstream.Json("""{"openai":{"deferLoading":true}}"""),
+            ProviderOptions = OpenAITestSupport.Json("""{"openai":{"deferLoading":true}}"""),
         };
 
     internal static readonly LanguageModelTool GetWeatherTool = DeferredFunctionTool(

@@ -108,7 +108,7 @@ public sealed class GatewaySpeechModelDoGenerateTests
     )]
     public async Task Should_extract_audio_and_metadata_from_response()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"audio\":\"base64-audio\",\"warnings\":[{\"type\":\"other\",\"message\":\"test warning\"}],\"usage\":{\"characters\":11},\"providerMetadata\":{\"gateway\":{\"cost\":\"0.002\"}}}"
         );
         handler.ResponseHeaders["x-request-id"] = "req-123";

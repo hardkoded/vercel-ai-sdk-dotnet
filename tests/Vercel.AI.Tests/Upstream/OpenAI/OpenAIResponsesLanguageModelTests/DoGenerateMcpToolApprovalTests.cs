@@ -19,14 +19,14 @@ public sealed class DoGenerateMcpToolApprovalTests
         LanguageModelTool.ProviderDefined(
             "openai.mcp",
             "MCP",
-            OpenAIUpstream.Json(
+            OpenAITestSupport.Json(
                 """{"serverLabel":"zip1","serverUrl":"https://zip1.io/mcp","serverDescription":"Link shortener","requireApproval":"always"}"""
             )
         );
 
     private static OpenAIResponsesLanguageModel Model(OpenAICapture capture)
     {
-        var model = OpenAIUpstream.Provider(capture).ResponsesModel("gpt-5-mini");
+        var model = OpenAITestSupport.Provider(capture).ResponsesModel("gpt-5-mini");
         var next = 0;
         model.GenerateId = () => "id-" + next++;
         return model;
@@ -46,7 +46,7 @@ public sealed class DoGenerateMcpToolApprovalTests
         };
         var options = new LanguageModelCallOptions
         {
-            Prompt = OpenAIUpstream.Hello().Prompt,
+            Prompt = OpenAITestSupport.Hello().Prompt,
             Tools = new[] { McpTool() },
         };
 

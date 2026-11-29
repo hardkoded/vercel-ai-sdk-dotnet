@@ -25,7 +25,7 @@ internal static class TextFormatUpdateSupport
     internal static SystemModelMessage Update(string options, string content = "") =>
         new(
             content,
-            new Dictionary<string, JsonElement> { ["openai"] = OpenAIUpstream.Json(options) }
+            new Dictionary<string, JsonElement> { ["openai"] = OpenAITestSupport.Json(options) }
         );
 
     internal static async Task<(JsonNode Body, IReadOnlyList<CallWarning> Warnings)> Request(
@@ -62,7 +62,7 @@ internal static class TextFormatUpdateSupport
                         capture
                     )
                     .ResponsesModel(modelId)
-                : OpenAIUpstream.Provider(capture).ResponsesModel(modelId);
+                : OpenAITestSupport.Provider(capture).ResponsesModel(modelId);
         IReadOnlyList<CallWarning> warnings;
         if (method == "generate")
         {
@@ -96,13 +96,13 @@ internal static class TextFormatUpdateSupport
             Prompt = prompt,
             Temperature = temperature,
             TopP = topP,
-            JsonSchema = responseSchema == null ? null : OpenAIUpstream.Json(responseSchema),
+            JsonSchema = responseSchema == null ? null : OpenAITestSupport.Json(responseSchema),
             ProviderOptions =
                 openai == null
                     ? null
                     : new Dictionary<string, JsonElement>
                     {
-                        [provider] = OpenAIUpstream.Json(openai),
+                        [provider] = OpenAITestSupport.Json(openai),
                     },
         };
 }

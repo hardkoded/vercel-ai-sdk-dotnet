@@ -76,7 +76,7 @@ public sealed class BuildOpenAISessionConfigTests
             new SessionOptions { Intent = RealtimeModelV4SessionIntent.Transcription }
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result,
             "{\"type\":\"transcription\",\"audio\":{\"input\":{\"format\":{\"type\":\"audio/pcm\",\"rate\":24000},\"transcription\":{\"model\":\"gpt-realtime-whisper\",\"language\":\"en\",\"prompt\":\"Medical vocabulary.\"}}}}"
         );
@@ -97,7 +97,7 @@ public sealed class BuildOpenAISessionConfigTests
             "gpt-realtime"
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result["audio"],
             "{\"input\":{\"transcription\":{\"model\":\"gpt-realtime-whisper\"}}}"
         );
@@ -123,7 +123,7 @@ public sealed class BuildOpenAISessionConfigTests
             "gpt-realtime"
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result["audio"],
             "{\"input\":{\"transcription\":{\"model\":\"gpt-4o-mini-transcribe\",\"language\":\"en\",\"prompt\":\"Transcribe short voice chat messages.\"}}}"
         );

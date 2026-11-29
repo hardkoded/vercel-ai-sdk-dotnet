@@ -22,7 +22,7 @@ public sealed class DoGenerateGptImage26OptionsTests
     {
         var capture = new OpenAICapture { ResponseJson = "{\"data\":[{\"b64_json\":\"AQID\"}]}" };
         var model = new Vercel.AI.OpenAI.OpenAIImageModel(
-            OpenAIUpstream.Provider(capture),
+            OpenAITestSupport.Provider(capture),
             "gpt-image-2.6-flare"
         );
 
@@ -31,14 +31,14 @@ public sealed class DoGenerateGptImage26OptionsTests
             {
                 Count = 1,
                 Size = "1024x1024",
-                ProviderOptions = OpenAIUpstream.Json(
+                ProviderOptions = OpenAITestSupport.Json(
                     "{\"openai\":{\"complexity\":\"low\",\"outputFormat\":\"gif\",\"frameCount\":12,\"frameDurationMs\":100,\"safetyIdentifier\":\"hashed-user\"}}"
                 ),
             },
             CancellationToken.None
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             System.Text.Json.Nodes.JsonNode.Parse(capture.Body),
             "{\"model\":\"gpt-image-2.6-flare\",\"prompt\":\"A cute baby sea otter\",\"n\":1,\"size\":\"1024x1024\",\"complexity\":\"low\",\"output_format\":\"gif\",\"frame_count\":12,\"frame_duration_ms\":100,\"safety_identifier\":\"hashed-user\"}"
         );
@@ -53,7 +53,7 @@ public sealed class DoGenerateGptImage26OptionsTests
     public async Task Should_reject_gif_for_edits()
     {
         var model = new Vercel.AI.OpenAI.OpenAIImageModel(
-            OpenAIUpstream.Provider(new OpenAICapture()),
+            OpenAITestSupport.Provider(new OpenAICapture()),
             "gpt-image-2.6-flare"
         );
 
@@ -70,7 +70,7 @@ public sealed class DoGenerateGptImage26OptionsTests
                         ),
                     },
                     Size = "1024x1024",
-                    ProviderOptions = OpenAIUpstream.Json(
+                    ProviderOptions = OpenAITestSupport.Json(
                         "{\"openai\":{\"outputFormat\":\"gif\"}}"
                     ),
                 },
@@ -89,7 +89,7 @@ public sealed class DoGenerateGptImage26OptionsTests
     {
         var capture = new OpenAICapture { ResponseJson = "{\"data\":[{\"b64_json\":\"AQID\"}]}" };
         var model = new Vercel.AI.OpenAI.OpenAIImageModel(
-            OpenAIUpstream.Provider(capture),
+            OpenAITestSupport.Provider(capture),
             "gpt-image-2.6-flare"
         );
 
@@ -101,7 +101,7 @@ public sealed class DoGenerateGptImage26OptionsTests
                     new OpenAIImageFile(new byte[] { 137, 80, 78, 71 }, "image/png", "image.png"),
                 },
                 Size = "1024x1024",
-                ProviderOptions = OpenAIUpstream.Json(
+                ProviderOptions = OpenAITestSupport.Json(
                     "{\"openai\":{\"complexity\":\"medium\",\"safetyIdentifier\":\"hashed-user\",\"markup\":\"data:image/png;base64,"
                         + Convert.ToBase64String(new byte[] { 137, 80, 78, 71 })
                         + "\"}}"
@@ -134,7 +134,7 @@ public sealed class DoGenerateGptImage26OptionsTests
         var capture = new OpenAICapture();
         var file = new OpenAIImageFile(new byte[] { 137, 80, 78, 71 }, "image/png", "image.png");
         var model = new Vercel.AI.OpenAI.OpenAIImageModel(
-            OpenAIUpstream.Provider(capture),
+            OpenAITestSupport.Provider(capture),
             "gpt-image-2.6-flare"
         );
 
@@ -145,7 +145,7 @@ public sealed class DoGenerateGptImage26OptionsTests
                     Files = new[] { file },
                     Mask = file,
                     Size = "1024x1024",
-                    ProviderOptions = OpenAIUpstream.Json(
+                    ProviderOptions = OpenAITestSupport.Json(
                         "{\"openai\":{\"markup\":\"data:image/png;base64,iVBORw0KGgo=\"}}"
                     ),
                 },

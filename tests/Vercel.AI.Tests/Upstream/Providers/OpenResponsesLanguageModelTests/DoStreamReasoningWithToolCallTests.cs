@@ -22,7 +22,7 @@ public sealed class DoStreamReasoningWithToolCallTests
     {
         var parts = await Collect(
             Model(ChunksFixture("lmstudio-tool-call.2")),
-            UpstreamChat.Prompt()
+            ChatTestSupport.Prompt()
         );
 
         JsonAssert.Equal(ToJson(parts), ExpectedParts("lmstudio-tool-call.2").ToJsonString());

@@ -74,7 +74,7 @@ public sealed class DoCreateWebRTCSessionTests
         Assert.Equal("org-test", capture.Headers["openai-organization"]);
         Assert.Equal("proj-test", capture.Headers["openai-project"]);
         Assert.Equal("value", capture.Headers["x-custom"]);
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             JsonNode.Parse(capture.Body),
             "{\"session\":{\"model\":\"gpt-live-1\",\"instructions\":\"Hello\",\"audio\":{\"output\":{\"voice\":\"marin\"}},\"delegation\":{\"type\":\"client\"}},\"transport\":{\"type\":\"webrtc\",\"sdp\":\"offer-sdp\"}}"
         );
@@ -109,7 +109,7 @@ public sealed class DoCreateWebRTCSessionTests
             .Create(capture: capture)
             .CreateWebRTCSessionAsync("offer", null, CancellationToken.None);
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             JsonNode.Parse(capture.Body)!["session"],
             "{\"model\":\"gpt-live-1\",\"audio\":{\"output\":{\"voice\":\"marin\"}}}"
         );

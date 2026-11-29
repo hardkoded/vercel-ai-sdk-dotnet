@@ -18,8 +18,8 @@ public sealed class DoStreamTests
 
     private static LanguageModelCallOptions Options(string providerOptions)
     {
-        var options = GoogleUpstream.Prompt(new UserModelMessage("Hello, how are you?"));
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(providerOptions);
+        var options = GoogleTestSupport.Prompt(new UserModelMessage("Hello, how are you?"));
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(providerOptions);
         return options;
     }
 
@@ -77,7 +77,7 @@ public sealed class DoStreamTests
     public async Task Maps_top_level_reasoning_on_streaming_requests()
     {
         var handler = GoogleInteractionsStreamSupport.FixtureHandler("basic");
-        var options = GoogleUpstream.Prompt(new UserModelMessage("Hello, how are you?"));
+        var options = GoogleTestSupport.Prompt(new UserModelMessage("Hello, how are you?"));
         options.Reasoning = "xhigh";
 
         var parts = await GoogleInteractionsStreamSupport.Stream(
@@ -123,7 +123,7 @@ public sealed class DoStreamTests
         );
 
         var body = JsonNode.Parse(handler.Bodies[0])!.AsObject();
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             body["response_format"],
             "[{\"type\":\"video\",\"aspect_ratio\":\"9:16\",\"resolution\":\"4k\",\"duration\":\"8s\",\"delivery\":\"inline\"}]"
         );

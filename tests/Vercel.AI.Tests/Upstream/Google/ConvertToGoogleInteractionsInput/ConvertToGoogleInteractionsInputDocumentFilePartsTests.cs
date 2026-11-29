@@ -29,7 +29,7 @@ public sealed class ConvertToGoogleInteractionsInputDocumentFilePartsTests
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"document\",\"data\":\"AQID\",\"mime_type\":\"application/pdf\"}]}]"
         );
@@ -48,7 +48,7 @@ public sealed class ConvertToGoogleInteractionsInputDocumentFilePartsTests
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"document\",\"data\":\"JVBERi0=\",\"mime_type\":\"application/pdf\"}]}]"
         );
@@ -76,7 +76,7 @@ public sealed class ConvertToGoogleInteractionsInputDocumentFilePartsTests
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             ConvertToGoogleInteractionsInputSupport.Snapshot(result),
             "{\"input\":[{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"Summarize this\"},{\"type\":\"document\",\"mime_type\":\"application/pdf\",\"uri\":\"https://example.com/paper.pdf\"}]}],\"warnings\":[]}"
         );
@@ -107,7 +107,7 @@ public sealed class ConvertToGoogleInteractionsInputDocumentFilePartsTests
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"document\",\"mime_type\":\"application/pdf\",\"uri\":\"https://generativelanguage.googleapis.com/v1beta/files/doc-xyz\"}]}]"
         );
@@ -130,7 +130,7 @@ public sealed class ConvertToGoogleInteractionsInputDocumentFilePartsTests
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"extracted PDF body\"}]}]"
         );

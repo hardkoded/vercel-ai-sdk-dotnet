@@ -28,7 +28,7 @@ public sealed class ConvertToGoogleInteractionsInputTextFilePartsTests
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"inline text content\"}]}]"
         );
@@ -51,7 +51,7 @@ public sealed class ConvertToGoogleInteractionsInputTextFilePartsTests
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"Please review:\\n\\ninline body\"}]}]"
         );
@@ -75,7 +75,7 @@ public sealed class ConvertToGoogleInteractionsInputTextFilePartsTests
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"before\"},{\"type\":\"image\",\"data\":\"AQID\",\"mime_type\":\"image/png\"},{\"type\":\"text\",\"text\":\"after\"}]}]"
         );
@@ -99,7 +99,7 @@ public sealed class ConvertToGoogleInteractionsInputTextFilePartsTests
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"a\\n\\nb\\n\\nc\"}]}]"
         );

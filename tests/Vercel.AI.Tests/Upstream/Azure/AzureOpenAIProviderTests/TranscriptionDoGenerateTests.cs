@@ -31,7 +31,7 @@ public sealed class TranscriptionDoGenerateTests
     )]
     public async Task Should_use_correct_URL_format()
     {
-        var handler = new UpstreamRecordingHandler(TranscriptionResponse);
+        var handler = new BedrockRecordingHandler(TranscriptionResponse);
         var provider = AzureProvider.Create(
             new AzureOpenAIOptions { ApiKey = "test-api-key", ResourceName = "test-resource" },
             handler
@@ -52,7 +52,7 @@ public sealed class TranscriptionDoGenerateTests
     )]
     public async Task Should_use_deployment_based_URL_format_when_useDeploymentBasedUrls_is_true()
     {
-        var handler = new UpstreamRecordingHandler(TranscriptionResponse);
+        var handler = new BedrockRecordingHandler(TranscriptionResponse);
         var provider = AzureProvider.Create(
             new AzureOpenAIOptions
             {

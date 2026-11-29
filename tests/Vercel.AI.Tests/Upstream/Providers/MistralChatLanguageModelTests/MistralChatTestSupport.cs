@@ -29,9 +29,9 @@ internal static class MistralChatTestSupport
             MistralProvider.Create(options, handler).LanguageModel(modelId);
     }
 
-    public static UpstreamCapture JsonFixture(string name)
+    public static RequestCaptureHandler JsonFixture(string name)
     {
-        return new UpstreamCapture { ResponseBody = Fixture(name + ".json") };
+        return new RequestCaptureHandler { ResponseBody = Fixture(name + ".json") };
     }
 
     /// <summary>Mirrors <c>prepareChunksFixtureResponse</c>: one <c>data:</c> event per fixture line and a final <c>[DONE]</c>.</summary>
@@ -44,9 +44,9 @@ internal static class MistralChatTestSupport
         new(data.Select(item => "data: " + item + "\n\n"));
 
     public static LanguageModelCallOptions TestPrompt(string text = "Hello") =>
-        UpstreamChat.Prompt(text);
+        ChatTestSupport.Prompt(text);
 
-    public static JsonNode Body(UpstreamCapture capture) =>
+    public static JsonNode Body(RequestCaptureHandler capture) =>
         JsonNode.Parse(capture.Requests[0].Body)!;
 
     /// <summary>Mirrors <c>mockId()</c>: ids <c>id-0</c>, <c>id-1</c>, and so on.</summary>
@@ -120,5 +120,5 @@ internal static class MistralChatTestSupport
     }
 
     public static LanguageModelTool Tool(string name, string schema) =>
-        new(name, null, UpstreamChat.Json(schema));
+        new(name, null, ChatTestSupport.Json(schema));
 }

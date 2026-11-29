@@ -25,7 +25,7 @@ public sealed class ParseGoogleInteractionsOutputsImageContentInModelOutputSteps
             "v1_image-out"
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             ParseGoogleInteractionsOutputsSupport.Snapshot(content),
             """[{"type":"file","mediaType":"image/png","data":{"type":"data","data":"aGVsbG8td29ybGQ="},"providerMetadata":{"google":{"interactionId":"v1_image-out"}}}]"""
         );

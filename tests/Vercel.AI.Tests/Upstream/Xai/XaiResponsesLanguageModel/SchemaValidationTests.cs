@@ -36,7 +36,7 @@ public sealed class SchemaValidationTests
         AssertHi(parts);
     }
 
-    private static UpstreamCapture NullUsageStream(string firstEvent)
+    private static RequestCaptureHandler NullUsageStream(string firstEvent)
     {
         var response =
             """{"id":"resp_123","object":"response","model":"grok-4-fast-non-reasoning","created_at":1700000000,"status":"in_progress","output":[],"usage":null}""";

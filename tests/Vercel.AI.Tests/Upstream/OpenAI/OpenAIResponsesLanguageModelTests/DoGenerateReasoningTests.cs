@@ -61,17 +61,17 @@ public sealed class DoGenerateReasoningTests
                 "openai-reasoning-encrypted-content.1.json"
             ),
         };
-        var options = OpenAIUpstream.Hello();
+        var options = OpenAITestSupport.Hello();
         options.Tools = new[]
         {
             LanguageModelTool.ProviderDefined(
                 "openai.code_interpreter",
                 "codeExecution",
-                OpenAIUpstream.Json("{}")
+                OpenAITestSupport.Json("{}")
             ),
         };
 
-        var result = await OpenAIUpstream
+        var result = await OpenAITestSupport
             .Provider(capture)
             .ResponsesModel("gpt-5-mini")
             .DoGenerateAsync(options, CancellationToken.None);
@@ -342,9 +342,9 @@ public sealed class DoGenerateReasoningTests
             ["metadata"] = new JsonObject(),
         };
         var capture = new OpenAICapture { ResponseJson = body.ToJsonString() };
-        var options = OpenAIUpstream.Hello();
-        options.ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(openaiOptions);
-        var result = await OpenAIUpstream
+        var options = OpenAITestSupport.Hello();
+        options.ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(openaiOptions);
+        var result = await OpenAITestSupport
             .Provider(capture)
             .ResponsesModel("o3-mini")
             .DoGenerateAsync(options, CancellationToken.None);

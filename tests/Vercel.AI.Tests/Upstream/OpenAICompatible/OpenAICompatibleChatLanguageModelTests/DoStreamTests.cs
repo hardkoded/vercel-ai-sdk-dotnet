@@ -524,7 +524,7 @@ public sealed class DoStreamTests
         await using var streamResult = await Model(handler)
             .DoStreamAsync(options, CancellationToken.None);
         var error = await Assert.ThrowsAsync<InvalidResponseDataException>(() =>
-            UpstreamChat.Read(streamResult.Stream)
+            ChatTestSupport.Read(streamResult.Stream)
         );
 
         Assert.Equal("Expected 'function.name' to be a string.", error.Message);

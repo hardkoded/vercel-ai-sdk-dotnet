@@ -26,7 +26,7 @@ public sealed class ParseGoogleInteractionsOutputsFunctionCallStepsTests
         var call = Assert.IsType<GeneratedToolCall>(content[0]);
         Assert.Equal("call_abc", call.ToolCallId);
         Assert.Equal("doThing", call.ToolName);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             call.ProviderMetadata!.Value,
             """{"google":{"signature":"fn-sig-BBB"}}"""
         );

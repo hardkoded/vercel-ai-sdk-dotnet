@@ -21,7 +21,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_still_use_json_tool_fallback_for_structured_output_without_thinking_enabled()
     {
-        var handler = new UpstreamRecordingHandler(JsonToolResponse);
+        var handler = new BedrockRecordingHandler(JsonToolResponse);
         var result = await Generate(handler, "anthropic.claude-3-haiku-20240307-v1:0");
 
         using var request = JsonDocument.Parse(handler.Body);
@@ -902,7 +902,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_send_text_parts_as_guardContent_blocks_when_providerOptions_bedrock_guardContent_is_set()
     {
-        var handler = new UpstreamRecordingHandler(TextResponse);
+        var handler = new BedrockRecordingHandler(TextResponse);
         await GenerateCall(
             handler,
             new LanguageModelCallOptions
@@ -950,7 +950,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_send_image_parts_as_guardContent_blocks_when_providerOptions_bedrock_guardContent_is_set()
     {
-        var handler = new UpstreamRecordingHandler(TextResponse);
+        var handler = new BedrockRecordingHandler(TextResponse);
         await GenerateCall(
             handler,
             new LanguageModelCallOptions
@@ -987,7 +987,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_handle_system_messages_with_cache_points()
     {
-        var handler = new UpstreamRecordingHandler(TextResponse);
+        var handler = new BedrockRecordingHandler(TextResponse);
         await GenerateCall(
             handler,
             new LanguageModelCallOptions
@@ -1013,7 +1013,7 @@ public sealed class DoGenerateTests
     }
 
     private static async Task GenerateCall(
-        UpstreamRecordingHandler handler,
+        BedrockRecordingHandler handler,
         LanguageModelCallOptions options
     )
     {
@@ -1031,7 +1031,7 @@ public sealed class DoGenerateTests
             .DoGenerateAsync(options, CancellationToken.None);
     }
 
-    private static void AssertJsonToolFallback(UpstreamRecordingHandler handler)
+    private static void AssertJsonToolFallback(BedrockRecordingHandler handler)
     {
         using var request = JsonDocument.Parse(handler.Body);
         Assert.Equal(
@@ -1078,7 +1078,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_not_include_anthropic_beta_in_HTTP_headers()
     {
-        var handler = new UpstreamRecordingHandler(TextResponse);
+        var handler = new BedrockRecordingHandler(TextResponse);
         var provider = global::Vercel.AI.AmazonBedrock.AmazonBedrockProvider.Create(
             new AmazonBedrockOptions
             {
@@ -1142,7 +1142,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_properly_combine_headers_from_all_sources()
     {
-        var handler = new UpstreamRecordingHandler(TextResponse);
+        var handler = new BedrockRecordingHandler(TextResponse);
         await HeadersTestHelper.Generate(
             handler,
             new Dictionary<string, string?>
@@ -1169,7 +1169,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_work_with_partial_headers()
     {
-        var handler = new UpstreamRecordingHandler(TextResponse);
+        var handler = new BedrockRecordingHandler(TextResponse);
         await HeadersTestHelper.Generate(
             handler,
             new Dictionary<string, string?> { ["model-header"] = "model-value" },
@@ -1221,7 +1221,7 @@ public sealed class DoGenerateTests
         LanguageModelCallOptions options
     )
     {
-        var handler = new UpstreamRecordingHandler(response);
+        var handler = new BedrockRecordingHandler(response);
         var provider = global::Vercel.AI.AmazonBedrock.AmazonBedrockProvider.Create(
             new AmazonBedrockOptions
             {
@@ -1308,7 +1308,7 @@ public sealed class DoGenerateTests
     }
 
     private static async Task<LanguageModelGenerateResult> Generate(
-        UpstreamRecordingHandler handler,
+        BedrockRecordingHandler handler,
         string modelId
     )
     {
@@ -1340,7 +1340,7 @@ public sealed class DoGenerateTests
 internal static class HeadersTestHelper
 {
     public static async Task Generate(
-        UpstreamRecordingHandler handler,
+        BedrockRecordingHandler handler,
         IReadOnlyDictionary<string, string?> providerHeaders,
         IReadOnlyDictionary<string, string?> callHeaders
     )

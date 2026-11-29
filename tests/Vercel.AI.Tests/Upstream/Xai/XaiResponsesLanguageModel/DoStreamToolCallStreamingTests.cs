@@ -339,7 +339,7 @@ public sealed class DoStreamToolCallStreamingTests
         );
     }
 
-    private static UpstreamCapture FunctionCallStream(bool withDeltas)
+    private static RequestCaptureHandler FunctionCallStream(bool withDeltas)
     {
         var events = new List<string>
         {

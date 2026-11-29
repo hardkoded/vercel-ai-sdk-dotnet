@@ -25,7 +25,7 @@ public sealed class UserMessagesTests
     {
         var result = Convert(User(new TextContentPart("Hello")));
 
-        OpenAIUpstream.Equal(result.Messages, "[{\"role\":\"user\",\"content\":\"Hello\"}]");
+        OpenAITestSupport.Equal(result.Messages, "[{\"role\":\"user\",\"content\":\"Hello\"}]");
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public sealed class UserMessagesTests
             )
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Hello\",\"prompt_cache_breakpoint\":{\"mode\":\"explicit\"}},{\"type\":\"image_url\",\"image_url\":{\"url\":\"https://example.com/image.png\"},\"prompt_cache_breakpoint\":{\"mode\":\"explicit\"}},{\"type\":\"input_audio\",\"input_audio\":{\"data\":\"AAECAw==\",\"format\":\"wav\"},\"prompt_cache_breakpoint\":{\"mode\":\"explicit\"}},{\"type\":\"file\",\"file\":{\"file_id\":\"file-pdf-123\"},\"prompt_cache_breakpoint\":{\"mode\":\"explicit\"}}]}]"
         );
@@ -69,7 +69,7 @@ public sealed class UserMessagesTests
     {
         var result = Convert(User(new TextContentPart("Hello"), Data("image/png", "AAECAw==")));
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Hello\"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,AAECAw==\"}}]}]"
         );
@@ -88,7 +88,7 @@ public sealed class UserMessagesTests
             )
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"user\",\"content\":[{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/jpeg;base64,/9j/4A==\"}}]}]"
         );
@@ -110,7 +110,7 @@ public sealed class UserMessagesTests
             )
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"user\",\"content\":[{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,AAECAw==\",\"detail\":\"low\"}}]}]"
         );

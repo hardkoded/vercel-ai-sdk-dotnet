@@ -33,8 +33,8 @@ public sealed class DoGeneratePromptCacheWritesTests
     public async Task Should_forward_promptCacheOptions_as_prompt_cache_options()
     {
         var capture = Capture();
-        var options = UpstreamChat.Prompt();
-        options.ProviderOptions = UpstreamChat.Bag(
+        var options = ChatTestSupport.Prompt();
+        options.ProviderOptions = ChatTestSupport.Bag(
             "moonshotai",
             "{\"promptCacheOptions\":{\"ttl\":\"1h\"}}"
         );
@@ -57,8 +57,8 @@ public sealed class DoGeneratePromptCacheWritesTests
     public async Task Should_default_the_mode_when_no_ttl_is_set()
     {
         var capture = Capture();
-        var options = UpstreamChat.Prompt();
-        options.ProviderOptions = UpstreamChat.Bag("moonshotai", "{\"promptCacheOptions\":{}}");
+        var options = ChatTestSupport.Prompt();
+        options.ProviderOptions = ChatTestSupport.Bag("moonshotai", "{\"promptCacheOptions\":{}}");
 
         await Model(capture, "kimi-k3").DoGenerateAsync(options, CancellationToken.None);
 
@@ -78,7 +78,7 @@ public sealed class DoGeneratePromptCacheWritesTests
         var capture = Capture();
 
         await Model(capture, "kimi-k3")
-            .DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None);
+            .DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
 
         Assert.False(Body(capture).ContainsKey("prompt_cache_options"));
     }
@@ -99,7 +99,7 @@ public sealed class DoGeneratePromptCacheWritesTests
         }
 
         var result = await Model(capture, "kimi-k3.1-pro")
-            .DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None);
+            .DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
 
         Assert.Equal(22459, result.Usage.InputTokens);
         Assert.Equal(187, result.Usage.NoCacheInputTokens);
@@ -135,8 +135,8 @@ public sealed class DoGeneratePromptCacheWritesTests
                 .Create(new OpenAICompatibleOptions { ApiKey = "secret" }, handler)
                 .LanguageModel("kimi-k3.1-pro");
 
-        var parts = await UpstreamChat.Read(
-            await model.DoStreamAsync(UpstreamChat.Prompt(), CancellationToken.None)
+        var parts = await ChatTestSupport.Read(
+            await model.DoStreamAsync(ChatTestSupport.Prompt(), CancellationToken.None)
         );
 
         var finish = Assert.Single(parts.OfType<FinishStreamPart>());
@@ -160,7 +160,7 @@ public sealed class DoGeneratePromptCacheWritesTests
         var capture = Capture();
 
         var result = await Model(capture, "kimi-k3")
-            .DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None);
+            .DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
 
         Assert.False(
             result
@@ -174,14 +174,17 @@ public sealed class DoGeneratePromptCacheWritesTests
         + CacheWriteUsage
         + "}";
 
-    private static UpstreamCapture Capture() => new() { ResponseBody = ResponseWithUsage() };
+    private static RequestCaptureHandler Capture() => new() { ResponseBody = ResponseWithUsage() };
 
-    private static OpenAICompatibleLanguageModel Model(UpstreamCapture capture, string modelId) =>
+    private static OpenAICompatibleLanguageModel Model(
+        RequestCaptureHandler capture,
+        string modelId
+    ) =>
         (OpenAICompatibleLanguageModel)
             MoonshotProvider
                 .Create(new OpenAICompatibleOptions { ApiKey = "secret" }, capture)
                 .LanguageModel(modelId);
 
-    private static JsonObject Body(UpstreamCapture capture) =>
+    private static JsonObject Body(RequestCaptureHandler capture) =>
         (JsonObject)JsonNode.Parse(capture.Requests[0].Body)!;
 }

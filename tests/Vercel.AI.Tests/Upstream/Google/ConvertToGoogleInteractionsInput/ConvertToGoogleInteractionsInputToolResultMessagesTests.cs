@@ -32,7 +32,7 @@ public sealed class ConvertToGoogleInteractionsInputToolResultMessagesTests
             new ToolModelMessage("call_abc", "getWeather", "It is sunny.", false, "text")
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"What is the weather?\"}]},{\"type\":\"function_call\",\"id\":\"call_abc\",\"name\":\"getWeather\",\"arguments\":{\"location\":\"NYC\"}},{\"type\":\"function_result\",\"call_id\":\"call_abc\",\"name\":\"getWeather\",\"result\":\"It is sunny.\"}]"
         );
@@ -76,7 +76,7 @@ public sealed class ConvertToGoogleInteractionsInputToolResultMessagesTests
             new ToolModelMessage("call_x", "getWeather", "API timeout", true, "error-text")
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input[2],
             "{\"type\":\"function_result\",\"call_id\":\"call_x\",\"name\":\"getWeather\",\"is_error\":true,\"result\":\"API timeout\"}"
         );
@@ -103,7 +103,7 @@ public sealed class ConvertToGoogleInteractionsInputToolResultMessagesTests
             )
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input[2],
             "{\"type\":\"function_result\",\"call_id\":\"call_x\",\"name\":\"lookup\",\"result\":[{\"type\":\"text\",\"text\":\"Here is the result:\"},{\"type\":\"image\",\"data\":\"AQID\",\"mime_type\":\"image/png\"}]}"
         );
@@ -131,7 +131,7 @@ public sealed class ConvertToGoogleInteractionsInputToolResultMessagesTests
         );
 
         Assert.Empty(result.Warnings);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input[2],
             "{\"type\":\"function_result\",\"call_id\":\"call_x\",\"name\":\"lookup\",\"result\":[{\"type\":\"document\",\"data\":\"AQID\",\"mime_type\":\"application/pdf\"}]}"
         );

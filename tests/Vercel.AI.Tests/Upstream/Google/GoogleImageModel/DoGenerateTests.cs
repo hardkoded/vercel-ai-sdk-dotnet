@@ -48,7 +48,7 @@ public sealed class DoGenerateTests
 
         Assert.Equal(TestUrl, handler.Uris[0]);
         Assert.Equal(new object?[] { new byte[] { 1, 2, 3 } }, result.Images);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.ProviderMetadata!.Value,
             """
             {
@@ -91,12 +91,12 @@ public sealed class DoGenerateTests
         Assert.Empty(result.Images);
         Assert.False(result.IsRetryable);
         var google = result.ProviderMetadata!.Value.GetProperty("google");
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             google.GetProperty("promptFeedback"),
             """{ "blockReason": "PROHIBITED_CONTENT" }"""
         );
-        GoogleUpstream.JsonEqual(google.GetProperty("images"), "[]");
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(google.GetProperty("images"), "[]");
+        GoogleTestSupport.JsonEqual(
             google.GetProperty("usageMetadata"),
             """{ "promptTokenCount": 9, "totalTokenCount": 9, "serviceTier": "standard" }"""
         );
@@ -117,7 +117,7 @@ public sealed class DoGenerateTests
 
         var google = result.ProviderMetadata!.Value.GetProperty("google");
         Assert.Equal("IMAGE_SAFETY", google.GetProperty("finishReason").GetString());
-        GoogleUpstream.JsonEqual(google.GetProperty("images"), "[]");
+        GoogleTestSupport.JsonEqual(google.GetProperty("images"), "[]");
     }
 
     [Theory]
@@ -189,7 +189,7 @@ public sealed class DoGenerateTests
         Assert.Equal("application/json; charset=utf-8", handler.RequestHeaders["content-type"]);
         Assert.Equal("provider-header-value", handler.RequestHeaders["custom-provider-header"]);
         Assert.Equal("request-header-value", handler.RequestHeaders["custom-request-header"]);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             JsonNode.Parse(handler.Body),
             """
             {
@@ -283,12 +283,12 @@ public sealed class DoGenerateTests
             );
 
         var requestBody = JsonNode.Parse(handler.Body)!;
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             requestBody["tools"],
             """[{ "googleSearch": { "searchTypes": { "imageSearch": {} } } }]"""
         );
         Assert.Null(requestBody["generationConfig"]!["googleSearch"]);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.ProviderMetadata!.Value.GetProperty("google"),
             """
             {
@@ -328,7 +328,7 @@ public sealed class DoGenerateTests
                 CancellationToken.None
             );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             JsonNode.Parse(handler.Body)!["contents"],
             """
             [{

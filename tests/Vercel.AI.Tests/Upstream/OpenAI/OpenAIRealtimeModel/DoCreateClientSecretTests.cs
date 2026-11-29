@@ -25,10 +25,10 @@ public sealed class DoCreateClientSecretTests
             ResponseJson = "{\"value\":\"ek_test\",\"expires_at\":1700000000}",
         };
         var secret = await new RealtimeModel(
-            OpenAIUpstream.Provider(capture),
+            OpenAITestSupport.Provider(capture),
             "gpt-4o-realtime-preview"
         ).CreateClientSecretAsync(null, CancellationToken.None);
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             JsonNode.Parse(capture.Body),
             "{\"session\":{\"type\":\"realtime\",\"model\":\"gpt-4o-realtime-preview\"}}"
         );
@@ -49,11 +49,11 @@ public sealed class DoCreateClientSecretTests
             ResponseJson = "{\"value\":\"ek_test\",\"expires_at\":1700000060}",
         };
         await new RealtimeModel(
-            OpenAIUpstream.Provider(capture),
+            OpenAITestSupport.Provider(capture),
             "gpt-4o-realtime-preview"
         ).CreateClientSecretAsync(60, CancellationToken.None);
         // The client secrets endpoint 400s without `anchor`.
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             JsonNode.Parse(capture.Body)!["expires_after"],
             "{\"anchor\":\"created_at\",\"seconds\":60}"
         );

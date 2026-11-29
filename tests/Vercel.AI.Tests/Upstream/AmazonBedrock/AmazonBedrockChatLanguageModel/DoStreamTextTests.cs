@@ -85,7 +85,7 @@ public sealed class DoStreamTextTests
     }
 
     private static async Task<Vercel.AI.Provider.LanguageModelStreamResult> StreamModel(
-        UpstreamEventStreamHandler handler
+        BedrockEventStreamHandler handler
     )
     {
         var model = (AmazonBedrockLanguageModel)CreateModel(handler);

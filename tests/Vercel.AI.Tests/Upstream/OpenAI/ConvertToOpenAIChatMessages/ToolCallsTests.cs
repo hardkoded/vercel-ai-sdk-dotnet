@@ -35,7 +35,7 @@ public sealed class ToolCallsTests
             )
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Cached assistant content\",\"prompt_cache_breakpoint\":{\"mode\":\"explicit\"}}]}]"
         );
@@ -51,13 +51,13 @@ public sealed class ToolCallsTests
         var result = Convert(
             new ToolModelMessage("cached-tool", "cached-tool", "Cached tool content", false, "text")
             {
-                OutputProviderOptions = OpenAIUpstream.Json(
+                OutputProviderOptions = OpenAITestSupport.Json(
                     "{\"openai\":{\"promptCacheBreakpoint\":{\"mode\":\"explicit\"}}}"
                 ),
             }
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"tool\",\"content\":[{\"type\":\"text\",\"text\":\"Cached tool content\",\"prompt_cache_breakpoint\":{\"mode\":\"explicit\"}}],\"tool_call_id\":\"cached-tool\"}]"
         );
@@ -82,7 +82,7 @@ public sealed class ToolCallsTests
             }
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"type\":\"function\",\"id\":\"quux\",\"function\":{\"name\":\"thwomp\",\"arguments\":\"{\\\"foo\\\":\\\"bar123\\\"}\"}}]},{\"role\":\"tool\",\"content\":\"{\\\"oof\\\":\\\"321rab\\\"}\",\"tool_call_id\":\"quux\"}]"
         );
@@ -102,7 +102,7 @@ public sealed class ToolCallsTests
             )
         );
 
-        OpenAIUpstream.Equal(result.Messages, "[{\"role\":\"assistant\",\"content\":\"\"}]");
+        OpenAITestSupport.Equal(result.Messages, "[{\"role\":\"assistant\",\"content\":\"\"}]");
     }
 
     [Fact]
@@ -120,7 +120,7 @@ public sealed class ToolCallsTests
             )
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"quux\",\"type\":\"function\",\"function\":{\"name\":\"thwomp\",\"arguments\":\"{}\"}}]}]"
         );
@@ -152,7 +152,7 @@ public sealed class ToolCallsTests
             }
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"quux\",\"type\":\"function\",\"function\":{\"name\":\"thwomp\",\"arguments\":\"{}\"}}]},{\"role\":\"tool\",\"tool_call_id\":\"quux\",\"content\":\"{\\\"error\\\":\\\"Invalid input: JSON parsing failed\\\"}\"}]"
         );
@@ -198,7 +198,7 @@ public sealed class ToolCallsTests
             )
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"content\":\"Hello world\",\"role\":\"tool\",\"tool_call_id\":\"text-tool\"},{\"content\":\"{\\\"error\\\":\\\"Something went wrong\\\"}\",\"role\":\"tool\",\"tool_call_id\":\"error-tool\"}]"
         );
@@ -220,7 +220,7 @@ public sealed class ToolCallsTests
             )
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"type\":\"function\",\"id\":\"call-1\",\"function\":{\"name\":\"getWeather\",\"arguments\":\"{\\\"city\\\":\\\"Tokyo\\\"}\"}}]}]"
         );
@@ -257,7 +257,7 @@ public sealed class ToolCallsTests
             )
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"type\":\"function\",\"id\":\"call-2\",\"function\":{\"name\":\"computeStats\",\"arguments\":\"{\\\"count\\\":\\\"9007199254740993\\\",\\\"self\\\":\\\"[Circular]\\\"}\"}}]}]"
         );

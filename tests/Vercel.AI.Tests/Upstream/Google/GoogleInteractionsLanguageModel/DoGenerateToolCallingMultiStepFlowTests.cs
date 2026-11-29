@@ -19,7 +19,7 @@ public sealed class DoGenerateToolCallingMultiStepFlowTests
 
     private static LanguageModelTool WeatherTool()
     {
-        return GoogleUpstream.Function(
+        return GoogleTestSupport.Function(
             "getWeather",
             "{\"type\":\"object\",\"properties\":{\"location\":{\"type\":\"string\",\"description\":\"The location to get the weather for\"}},\"required\":[\"location\"]}",
             "Get the current weather in a location"
@@ -28,7 +28,7 @@ public sealed class DoGenerateToolCallingMultiStepFlowTests
 
     private static LanguageModelCallOptions Options()
     {
-        var options = GoogleUpstream.Prompt(new UserModelMessage("Hello, how are you?"));
+        var options = GoogleTestSupport.Prompt(new UserModelMessage("Hello, how are you?"));
         options.Tools = [WeatherTool()];
         return options;
     }
@@ -51,7 +51,7 @@ public sealed class DoGenerateToolCallingMultiStepFlowTests
             .Model(handler)
             .DoGenerateAsync(Options(), CancellationToken.None);
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             DoGenerateSupport.Body(handler),
             "{\"input\":[{\"content\":[{\"text\":\"Hello, how are you?\",\"type\":\"text\"}],\"type\":\"user_input\"}],\"model\":\"gemini-2.5-flash\",\"tools\":["
                 + ExpectedTool
@@ -92,11 +92,11 @@ public sealed class DoGenerateToolCallingMultiStepFlowTests
             .Model(Fixture("tool-call-step1"))
             .DoGenerateAsync(Options(), CancellationToken.None);
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             DoGenerateSupport.FinishReason(result),
             "{\"raw\":\"requires_action\",\"unified\":\"tool-calls\"}"
         );
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             DoGenerateSupport.Content(result.Content.OfType<GeneratedToolCall>()),
             "[{\"input\":\"{\\\"location\\\":\\\"San Francisco\\\"}\",\"providerMetadata\":{\"google\":{\"interactionId\":\"v1_ChdUMnNIYXVxU0lJX2lxdHNQX2FicXVBWRIXVDJzSGF1cVNJSV9pcXRzUF9hYnF1QVk\"}},\"toolCallId\":\"zggxzq8r\",\"toolName\":\"getWeather\",\"type\":\"tool-call\"}]"
         );
@@ -111,14 +111,16 @@ public sealed class DoGenerateToolCallingMultiStepFlowTests
     public async Task Round_trips_an_assistant_tool_call_plus_tool_result_message_pair_through_the_request_body_step_2()
     {
         var handler = Fixture("tool-call-step2");
-        var options = GoogleUpstream.Prompt(
+        var options = GoogleTestSupport.Prompt(
             new UserModelMessage("What is the weather in San Francisco right now?"),
             new AssistantModelMessage(
                 new AssistantContentPart[]
                 {
                     new AssistantReasoningPart(
                         "",
-                        GoogleUpstream.ProviderOptions("{\"google\":{\"signature\":\"sig-abc\"}}")
+                        GoogleTestSupport.ProviderOptions(
+                            "{\"google\":{\"signature\":\"sig-abc\"}}"
+                        )
                     ),
                     new AssistantToolCallPart(
                         new GeneratedToolCall(
@@ -143,7 +145,7 @@ public sealed class DoGenerateToolCallingMultiStepFlowTests
             .Model(handler)
             .DoGenerateAsync(options, CancellationToken.None);
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             DoGenerateSupport.Body(handler),
             "{\"input\":[{\"content\":[{\"text\":\"What is the weather in San Francisco right now?\",\"type\":\"text\"}],\"type\":\"user_input\"},{\"signature\":\"sig-abc\",\"type\":\"thought\"},{\"arguments\":{\"location\":\"San Francisco\"},\"id\":\"r7b1dyif\",\"name\":\"getWeather\",\"type\":\"function_call\"},{\"call_id\":\"r7b1dyif\",\"name\":\"getWeather\",\"result\":\"{\\\"location\\\":\\\"San Francisco\\\",\\\"condition\\\":\\\"sunny\\\",\\\"temperature\\\":16}\",\"type\":\"function_result\"}],\"model\":\"gemini-2.5-flash\",\"tools\":["
                 + ExpectedTool

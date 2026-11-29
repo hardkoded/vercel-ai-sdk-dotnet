@@ -53,7 +53,7 @@ internal static class OpenAIFilesTestSupport
             fields.Add("\"expiresAfter\":" + seconds);
         }
 
-        return new OpenAIFileStore(OpenAIUpstream.Provider(capture, configure)).UploadFileAsync(
+        return new OpenAIFileStore(OpenAITestSupport.Provider(capture, configure)).UploadFileAsync(
             new Vercel.AI.Operations.UploadFileCall(
                 new Vercel.AI.Operations.UploadData("data", data),
                 mediaType,
@@ -72,7 +72,7 @@ internal static class OpenAIFilesTestSupport
     {
         var capture = new OpenAICapture { ResponseJson = UploadResponse };
         using var data = new MemoryStream(Encoding.UTF8.GetBytes("x"));
-        await new OpenAIFileStore(OpenAIUpstream.Provider(capture))
+        await new OpenAIFileStore(OpenAITestSupport.Provider(capture))
             .UploadFileAsync(StreamCall(data, fileName, "batch", null), CancellationToken.None)
             .ConfigureAwait(false);
         return capture;

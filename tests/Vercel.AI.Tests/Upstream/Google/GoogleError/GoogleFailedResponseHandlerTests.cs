@@ -36,7 +36,7 @@ public sealed class GoogleFailedResponseHandlerTests
         var error = await Assert.ThrowsAnyAsync<ApiException>(async () =>
             await provider
                 .LanguageModel("gemini-2.5-flash")
-                .DoGenerateAsync(GoogleUpstream.Hello(), CancellationToken.None)
+                .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None)
         );
 
         using var data = JsonDocument.Parse(error.ResponseBody!);

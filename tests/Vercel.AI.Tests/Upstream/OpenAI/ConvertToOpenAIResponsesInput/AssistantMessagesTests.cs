@@ -386,7 +386,7 @@ public sealed class AssistantMessagesTests
                             "call_123",
                             "get_weather",
                             """{"location":"Tokyo"}""",
-                            OpenAIUpstream.Json(
+                            OpenAITestSupport.Json(
                                 """{"openai":{"itemId":"fc_abc","namespace":"weather_tools"}}"""
                             )
                         )

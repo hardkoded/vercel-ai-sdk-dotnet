@@ -48,15 +48,15 @@ public sealed class DoStreamStreamingToolCallSparseArrayArgumentsTests
             handler
         );
 
-        var options = GoogleUpstream.Hello();
+        var options = GoogleTestSupport.Hello();
         options.Tools = new[]
         {
-            GoogleUpstream.Function("t", "{\"type\":\"object\",\"properties\":{}}", null),
+            GoogleTestSupport.Function("t", "{\"type\":\"object\",\"properties\":{}}", null),
         };
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
             "{\"vertex\":{\"streamFunctionCallArguments\":true}}"
         );
-        var events = await GoogleUpstream.Collect(
+        var events = await GoogleTestSupport.Collect(
             await provider
                 .LanguageModel("gemini-pro")
                 .DoStreamAsync(options, CancellationToken.None)

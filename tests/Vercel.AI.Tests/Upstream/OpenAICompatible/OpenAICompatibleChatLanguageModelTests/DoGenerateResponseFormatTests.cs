@@ -100,7 +100,7 @@ public sealed class DoGenerateResponseFormatTests
         var handler = JsonResponse(content: "\"{\\\"value\\\":\\\"Spark\\\"}\"");
         var options = TestPrompt();
         options.JsonResponse = true;
-        options.JsonSchema = UpstreamChat.Json(ResponseSchema);
+        options.JsonSchema = ChatTestSupport.Json(ResponseSchema);
 
         var result = await Structured(handler, false)
             .DoGenerateAsync(options, CancellationToken.None);
@@ -140,7 +140,7 @@ public sealed class DoGenerateResponseFormatTests
         var handler = JsonResponse(content: "\"{\\\"value\\\":\\\"Spark\\\"}\"");
         var options = TestPrompt();
         options.JsonResponse = true;
-        options.JsonSchema = UpstreamChat.Json(ResponseSchema);
+        options.JsonSchema = ChatTestSupport.Json(ResponseSchema);
 
         var result = await Structured(handler, true)
             .DoGenerateAsync(options, CancellationToken.None);
@@ -355,7 +355,7 @@ public sealed class DoGenerateResponseFormatTests
         var handler = JsonResponse(content: "\"{\\\"value\\\":\\\"Spark\\\"}\"");
         var options = TestPrompt();
         options.JsonResponse = true;
-        options.JsonSchema = UpstreamChat.Json(ResponseSchema);
+        options.JsonSchema = ChatTestSupport.Json(ResponseSchema);
 
         await Structured(handler, true).DoGenerateAsync(options, CancellationToken.None);
 
@@ -384,7 +384,7 @@ public sealed class DoGenerateResponseFormatTests
         options.JsonResponse = true;
         options.JsonSchemaName = "test-name";
         options.JsonSchemaDescription = "test description";
-        options.JsonSchema = UpstreamChat.Json(ResponseSchema);
+        options.JsonSchema = ChatTestSupport.Json(ResponseSchema);
 
         await Structured(handler, true).DoGenerateAsync(options, CancellationToken.None);
 
@@ -426,7 +426,7 @@ public sealed class DoGenerateResponseFormatTests
         options.JsonResponse = true;
         options.JsonSchemaName = "test-name";
         options.JsonSchemaDescription = "test description";
-        options.JsonSchema = UpstreamChat.Json(ResponseSchema);
+        options.JsonSchema = ChatTestSupport.Json(ResponseSchema);
         options.ProviderOptions = ProviderOptions("test-provider", "{\"strictJsonSchema\":false}");
 
         await Structured(handler, true).DoGenerateAsync(options, CancellationToken.None);
@@ -492,13 +492,13 @@ public sealed class DoGenerateResponseFormatTests
     )]
     public async Task Should_pass_top_level_max_reasoning_as_reasoning_effort()
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "max";
 
-        await UpstreamChat.Model(capture).DoGenerateAsync(options, CancellationToken.None);
+        await ChatTestSupport.Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.Equal("max", UpstreamChat.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Equal("max", ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
     }
 
     [Fact]
@@ -509,15 +509,18 @@ public sealed class DoGenerateResponseFormatTests
     )]
     public async Task Should_send_reasoningEffort_null_as_reasoning_effort_null()
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
-        options.ProviderOptions = UpstreamChat.Bag("test-provider", "{\"reasoningEffort\":null}");
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
+        options.ProviderOptions = ChatTestSupport.Bag(
+            "test-provider",
+            "{\"reasoningEffort\":null}"
+        );
 
-        await UpstreamChat
+        await ChatTestSupport
             .Model(capture, "test-provider", "gpt-5")
             .DoGenerateAsync(options, CancellationToken.None);
 
-        var body = UpstreamChat.Body(capture);
+        var body = ChatTestSupport.Body(capture);
         Assert.True(body.ContainsKey("reasoning_effort"));
         Assert.Null(body["reasoning_effort"]);
         Assert.False(body.ContainsKey("reasoningEffort"));
@@ -531,16 +534,19 @@ public sealed class DoGenerateResponseFormatTests
     )]
     public async Task Should_prefer_providerOptions_reasoningEffort_null_over_top_level_reasoning()
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "medium";
-        options.ProviderOptions = UpstreamChat.Bag("test-provider", "{\"reasoningEffort\":null}");
+        options.ProviderOptions = ChatTestSupport.Bag(
+            "test-provider",
+            "{\"reasoningEffort\":null}"
+        );
 
-        await UpstreamChat
+        await ChatTestSupport
             .Model(capture, "test-provider", "gpt-5")
             .DoGenerateAsync(options, CancellationToken.None);
 
-        var body = UpstreamChat.Body(capture);
+        var body = ChatTestSupport.Body(capture);
         Assert.True(body.ContainsKey("reasoning_effort"));
         Assert.Null(body["reasoning_effort"]);
     }
@@ -553,11 +559,11 @@ public sealed class DoGenerateResponseFormatTests
     )]
     public async Task Should_map_top_level_reasoning_with_mapReasoning()
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "xhigh";
 
-        var result = await UpstreamChat
+        var result = await ChatTestSupport
             .Model(capture, "test-provider", "gpt-5", configure: settings => settings.MapReasoning =
                     (_, reasoning, warnings) =>
                     {
@@ -568,7 +574,7 @@ public sealed class DoGenerateResponseFormatTests
 
         Assert.Equal(
             "mapped-xhigh",
-            UpstreamChat.Body(capture)["reasoning_effort"]!.GetValue<string>()
+            ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>()
         );
         Assert.Contains(result.Warnings, warning =>
             warning.Type == "compatibility" && warning.Feature == "reasoning"
@@ -583,16 +589,16 @@ public sealed class DoGenerateResponseFormatTests
     )]
     public async Task Should_not_apply_mapReasoning_to_providerOptions_reasoningEffort()
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "medium";
-        options.ProviderOptions = UpstreamChat.Bag(
+        options.ProviderOptions = ChatTestSupport.Bag(
             "test-provider",
             "{\"reasoningEffort\":\"max\"}"
         );
         var calls = 0;
 
-        await UpstreamChat
+        await ChatTestSupport
             .Model(capture, "test-provider", "gpt-5", configure: settings => settings.MapReasoning =
                     (_, _, _) =>
                     {
@@ -601,7 +607,7 @@ public sealed class DoGenerateResponseFormatTests
                     })
             .DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.Equal("max", UpstreamChat.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Equal("max", ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
         Assert.Equal(0, calls);
     }
 
@@ -613,13 +619,13 @@ public sealed class DoGenerateResponseFormatTests
     )]
     public async Task Should_omit_reasoning_effort_when_no_reasoning_effort_is_set()
     {
-        var capture = new UpstreamCapture();
+        var capture = new RequestCaptureHandler();
 
-        await UpstreamChat
+        await ChatTestSupport
             .Model(capture)
-            .DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None);
+            .DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
 
-        Assert.False(UpstreamChat.Body(capture).ContainsKey("reasoning_effort"));
+        Assert.False(ChatTestSupport.Body(capture).ContainsKey("reasoning_effort"));
     }
 
     [Fact]
@@ -630,15 +636,18 @@ public sealed class DoGenerateResponseFormatTests
     )]
     public async Task Should_not_overwrite_a_raw_reasoning_effort_provider_option()
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
-        options.ProviderOptions = UpstreamChat.Bag("test-provider", "{\"reasoning_effort\":null}");
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
+        options.ProviderOptions = ChatTestSupport.Bag(
+            "test-provider",
+            "{\"reasoning_effort\":null}"
+        );
 
-        await UpstreamChat
+        await ChatTestSupport
             .Model(capture, "test-provider", "gpt-5")
             .DoGenerateAsync(options, CancellationToken.None);
 
-        var body = UpstreamChat.Body(capture);
+        var body = ChatTestSupport.Body(capture);
         Assert.True(body.ContainsKey("reasoning_effort"));
         Assert.Null(body["reasoning_effort"]);
     }

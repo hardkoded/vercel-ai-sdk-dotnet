@@ -27,7 +27,7 @@ public sealed class DoGenerateTextProviderReferenceFileTests
         var result = await GoogleInteractionsStreamSupport
             .Model(handler, "gemini-3.5-flash")
             .DoGenerateAsync(
-                GoogleUpstream.Prompt(
+                GoogleTestSupport.Prompt(
                     new UserModelMessage(
                         new UserContentPart[]
                         {
@@ -48,7 +48,7 @@ public sealed class DoGenerateTextProviderReferenceFileTests
                 CancellationToken.None
             );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             DoGenerateSupport.Body(handler)["input"],
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"Return only the secret verification code from the attached text document.\"},{\"type\":\"document\",\"uri\":\"https://generativelanguage.googleapis.com/v1beta/files/gzed1s6hqcsn\",\"mime_type\":\"text/plain\"}]}]"
         );

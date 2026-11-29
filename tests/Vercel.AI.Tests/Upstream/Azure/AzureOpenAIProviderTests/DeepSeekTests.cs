@@ -24,7 +24,7 @@ public sealed class DeepSeekTests
     )]
     public async Task Should_map_top_level_reasoning_to_Azure_DeepSeek_reasoning_effort()
     {
-        var handler = new UpstreamRecordingHandler(Fixture("azure-deepseek-reasoning.1.json"));
+        var handler = new BedrockRecordingHandler(Fixture("azure-deepseek-reasoning.1.json"));
         var provider = Provider(handler);
 
         var result = await provider
@@ -55,7 +55,7 @@ public sealed class DeepSeekTests
     )]
     public async Task Should_parse_providerOptions_from_the_azure_namespace()
     {
-        var handler = new UpstreamRecordingHandler(Fixture("azure-deepseek-reasoning.1.json"));
+        var handler = new BedrockRecordingHandler(Fixture("azure-deepseek-reasoning.1.json"));
         var provider = Provider(handler);
 
         await provider
@@ -88,7 +88,7 @@ public sealed class DeepSeekTests
     )]
     public async Task Should_send_a_json_schema_response_format_for_structured_output()
     {
-        var handler = new UpstreamRecordingHandler(Fixture("azure-deepseek-reasoning.1.json"));
+        var handler = new BedrockRecordingHandler(Fixture("azure-deepseek-reasoning.1.json"));
         var provider = Provider(handler);
 
         await provider

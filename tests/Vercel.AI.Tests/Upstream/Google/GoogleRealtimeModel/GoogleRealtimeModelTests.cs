@@ -101,13 +101,13 @@ public sealed class GoogleRealtimeModelTests
         var second = model.CreateServerEventParser();
         var firstUsage = Assert.Single(
             first(
-                GoogleUpstream.Element(
+                GoogleTestSupport.Element(
                     """{"usageMetadata":{"promptTokensDetails":[{"modality":"TEXT","tokenCount":12}]}}"""
                 )
             )
         );
         var secondDone = second(
-            GoogleUpstream.Element("""{"serverContent":{"turnComplete":true}}""")
+            GoogleTestSupport.Element("""{"serverContent":{"turnComplete":true}}""")
         );
         Assert.Contains(secondDone, e =>
             e.Type == "response-done" && e.ResponseId == "google-resp-0"
@@ -117,21 +117,21 @@ public sealed class GoogleRealtimeModelTests
         Assert.Equal("usageMetadata", firstUsage.RawType);
         Assert.Equal(12, firstUsage.Usage!.InputTextTokens);
         var firstDone = first(
-            GoogleUpstream.Element("""{"serverContent":{"turnComplete":true}}""")
+            GoogleTestSupport.Element("""{"serverContent":{"turnComplete":true}}""")
         );
         Assert.DoesNotContain(firstDone, e => e.Usage != null);
         first(
-            GoogleUpstream.Element(
+            GoogleTestSupport.Element(
                 """{"serverContent":{"modelTurn":{"parts":[{"text":"next"}]},"turnComplete":true}}"""
             )
         );
         first(
-            GoogleUpstream.Element(
+            GoogleTestSupport.Element(
                 """{"serverContent":{"modelTurn":{"parts":[{"text":"third"}]}}}"""
             )
         );
         var secondTurn = second(
-            GoogleUpstream.Element(
+            GoogleTestSupport.Element(
                 """{"serverContent":{"modelTurn":{"parts":[{"text":"independent"}]}}}"""
             )
         );

@@ -18,7 +18,7 @@ public sealed class LiveClientDelegationStartupOptionsTests
         "packages/openai/src/live/openai-live-session-config.test.ts::Live client delegation startup options::";
 
     private static readonly Live s_model = (Live)
-        OpenAIUpstream.Provider(new OpenAICapture()).RealtimeModel("gpt-live-1");
+        OpenAITestSupport.Provider(new OpenAICapture()).RealtimeModel("gpt-live-1");
 
     private static RealtimeModelV4SessionConfig Config(string openaiJson)
     {
@@ -41,7 +41,7 @@ public sealed class LiveClientDelegationStartupOptionsTests
 
         var session = SessionConfig.BuildOpenAILiveSessionConfig(config, "gpt-live-1", "webrtc");
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             session,
             "{\"model\":\"gpt-live-1\",\"audio\":{\"output\":{\"voice\":\"marin\"}},\"delegation\":{\"type\":\"client\"},\"client\":{\"data_channel\":{\"allowed_client_events\":[\"session.close\",\"session.thinking.append\"],\"allowed_server_events\":[{\"type\":\"session.started\"},{\"type\":\"session.closed\"},{\"type\":\"response.event\",\"response_event\":\"response.completed\"}]}}}"
         );
@@ -73,7 +73,7 @@ public sealed class LiveClientDelegationStartupOptionsTests
             "webrtc"
         );
 
-        OpenAIUpstream.Equal(session["client"]!["data_channel"], expectedJson);
+        OpenAITestSupport.Equal(session["client"]!["data_channel"], expectedJson);
     }
 
     [Theory]
@@ -223,7 +223,7 @@ public sealed class LiveClientDelegationStartupOptionsTests
             }
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             serialized,
             "{\"type\":\"session.thinking.append\",\"content\":\"\",\"delegation_id\":null}"
         );

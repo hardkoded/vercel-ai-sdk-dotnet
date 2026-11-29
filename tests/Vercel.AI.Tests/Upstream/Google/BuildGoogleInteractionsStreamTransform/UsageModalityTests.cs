@@ -25,7 +25,7 @@ public sealed class UsageModalityTests
             parts.Single(part => part is FinishStreamPart)
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             finish
                 .ProviderMetadata!.Value.GetProperty("google")
                 .GetProperty("outputTokensByModality"),

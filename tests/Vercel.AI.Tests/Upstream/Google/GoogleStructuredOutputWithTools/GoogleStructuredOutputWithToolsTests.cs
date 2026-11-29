@@ -25,8 +25,8 @@ public sealed class GoogleStructuredOutputWithToolsTests
         return new LanguageModelCallOptions
         {
             Prompt = new ModelMessage[] { new UserModelMessage("Find the date.") },
-            JsonSchema = GoogleUpstream.Element(Schema),
-            Tools = new[] { GoogleUpstream.Function("resolveDate", EmptyObject, null) },
+            JsonSchema = GoogleTestSupport.Element(Schema),
+            Tools = new[] { GoogleTestSupport.Function("resolveDate", EmptyObject, null) },
         };
     }
 
@@ -88,7 +88,7 @@ public sealed class GoogleStructuredOutputWithToolsTests
     )
     {
         var handler = new RecordingHandler { ResponseText = response.ToJsonString() };
-        var provider = GoogleUpstream.Client(handler);
+        var provider = GoogleTestSupport.Client(handler);
         var result = await provider
             .LanguageModel(modelId)
             .DoGenerateAsync(options, CancellationToken.None);
@@ -112,8 +112,8 @@ public sealed class GoogleStructuredOutputWithToolsTests
             ResponseText = "data: " + chunk.ToJsonString() + "\n\n",
             MediaType = "text/event-stream",
         };
-        var provider = GoogleUpstream.Client(handler);
-        return await GoogleUpstream.Collect(
+        var provider = GoogleTestSupport.Client(handler);
+        return await GoogleTestSupport.Collect(
             (await provider.LanguageModel(modelId).DoStreamAsync(options, CancellationToken.None))
         );
     }
@@ -150,14 +150,14 @@ public sealed class GoogleStructuredOutputWithToolsTests
                 Assert.Single(result.Content, part => part is GeneratedText)
             );
             Assert.Equal(Date, text.Text);
-            GoogleUpstream.JsonEqual(text.ProviderMetadata!.Value, Signature);
+            GoogleTestSupport.JsonEqual(text.ProviderMetadata!.Value, Signature);
             var call = Assert.IsType<GeneratedToolCall>(
                 Assert.Single(result.Content, part => part is GeneratedToolCall)
             );
             Assert.Equal("application", call.ToolCallId);
             Assert.Equal("resolveDate", call.ToolName);
             Assert.Equal(Date, call.ArgumentsJson);
-            GoogleUpstream.JsonEqual(
+            GoogleTestSupport.JsonEqual(
                 call.ProviderMetadata!.Value,
                 "{\"google\":{\"thoughtSignature\":\"application-signature\"}}"
             );
@@ -188,7 +188,7 @@ public sealed class GoogleStructuredOutputWithToolsTests
     public async Task Avoids_a_caller_tool_named_json_and_preserves_its_calls()
     {
         var options = Options();
-        options.Tools = new[] { GoogleUpstream.Function("json", EmptyObject, null) };
+        options.Tools = new[] { GoogleTestSupport.Function("json", EmptyObject, null) };
 
         var (result, body) = await Generate(Flash25, Response("json"), options);
 
@@ -210,7 +210,7 @@ public sealed class GoogleStructuredOutputWithToolsTests
 
         var (_, body) = await Generate(Flash25, Response(), options);
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             body["toolConfig"]!["functionCallingConfig"]!["allowedFunctionNames"],
             "[\"json\"]"
         );
@@ -277,7 +277,7 @@ public sealed class GoogleStructuredOutputWithToolsTests
         );
         var text = Assert.IsType<GoogleText>(Assert.Single(result.Content));
         Assert.Equal(Date, text.Text);
-        GoogleUpstream.JsonEqual(text.ProviderMetadata!.Value, Signature);
+        GoogleTestSupport.JsonEqual(text.ProviderMetadata!.Value, Signature);
         Assert.Equal(FinishReason.Stop, result.FinishReason);
         Assert.Equal("STOP", result.RawFinishReason);
     }
@@ -316,7 +316,7 @@ public sealed class GoogleStructuredOutputWithToolsTests
         var (result, body) = await Generate(Gemini3, Response("resolveDate"), options);
 
         Assert.False(body["generationConfig"]!.AsObject().ContainsKey("responseMimeType"));
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             body["toolConfig"]!["functionCallingConfig"]!["allowedFunctionNames"],
             "[\"resolveDate\"]"
         );
@@ -356,7 +356,7 @@ public sealed class GoogleStructuredOutputWithToolsTests
         );
         Assert.Equal(Date, Joined(parts));
         var start = Assert.Single(parts.OfType<TextStartStreamPart>(), part => part.Id == "call-1");
-        GoogleUpstream.JsonEqual(start.ProviderMetadata!.Value, Signature);
+        GoogleTestSupport.JsonEqual(start.ProviderMetadata!.Value, Signature);
         var finish = Assert.IsType<FinishStreamPart>(parts[parts.Count - 1]);
         Assert.Equal(FinishReason.Stop, finish.FinishReason);
         Assert.Equal("STOP", finish.RawFinishReason);

@@ -51,7 +51,7 @@ public sealed class DoGenerateTests
     {
         var result = await Generate(Fixture("openai-completion-text.json"));
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             JsonNode.Parse(result.Request!.Body!.Value.GetRawText()),
             "{\"model\":\"gpt-3.5-turbo-instruct\"," + PromptAndStop + "}"
         );
@@ -77,8 +77,8 @@ public sealed class DoGenerateTests
     [UpstreamTest(Prefix + "should extract logprobs", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_extract_logprobs()
     {
-        var call = OpenAIUpstream.Hello();
-        call.ProviderOptions = OpenAIUpstream.OpenAIOptionsJson("{\"logprobs\":1}");
+        var call = OpenAITestSupport.Hello();
+        call.ProviderOptions = OpenAITestSupport.OpenAIOptionsJson("{\"logprobs\":1}");
 
         var result = await Generate(
             "{\"id\":\"cmpl-96cAM1v77r4jXa4qb2NSmRREV5oWB\",\"object\":\"text_completion\",\"created\":1711363706,\"model\":\"gpt-3.5-turbo-instruct\",\"choices\":[{\"text\":\"\",\"index\":0,\"logprobs\":"
@@ -88,7 +88,7 @@ public sealed class DoGenerateTests
             call
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             JsonNode.Parse(
                 result
                     .ProviderMetadata!.Value.GetProperty("openai")
@@ -134,10 +134,10 @@ public sealed class DoGenerateTests
         var capture = new OpenAICapture { ResponseBytes = Encoding.UTF8.GetBytes(json) };
         capture.ResponseHeaders["test-header"] = "test-value";
 
-        var result = await OpenAIUpstream
+        var result = await OpenAITestSupport
             .Provider(capture)
             .CompletionModel(ModelId)
-            .DoGenerateAsync(OpenAIUpstream.Hello(), CancellationToken.None);
+            .DoGenerateAsync(OpenAITestSupport.Hello(), CancellationToken.None);
 
         Assert.Equal(
             new Dictionary<string, string>
@@ -162,12 +162,12 @@ public sealed class DoGenerateTests
     {
         var capture = new OpenAICapture { ResponseJson = Fixture("openai-completion-text.json") };
 
-        await OpenAIUpstream
+        await OpenAITestSupport
             .Provider(capture)
             .CompletionModel(ModelId)
-            .DoGenerateAsync(OpenAIUpstream.Hello(), CancellationToken.None);
+            .DoGenerateAsync(OpenAITestSupport.Hello(), CancellationToken.None);
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             JsonNode.Parse(capture.Body),
             "{\"model\":\"gpt-3.5-turbo-instruct\"," + PromptAndStop + "}"
         );

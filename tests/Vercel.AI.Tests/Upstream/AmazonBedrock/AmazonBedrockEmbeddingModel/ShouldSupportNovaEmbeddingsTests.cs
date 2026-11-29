@@ -100,10 +100,10 @@ public sealed class ShouldSupportNovaEmbeddingsTests
 
     private static (
         Vercel.AI.Provider.IEmbeddingModel Model,
-        UpstreamRecordingHandler Handler
+        BedrockRecordingHandler Handler
     ) Create()
     {
-        var handler = new UpstreamRecordingHandler(NovaResponse);
+        var handler = new BedrockRecordingHandler(NovaResponse);
         var provider = global::Vercel.AI.AmazonBedrock.AmazonBedrockProvider.Create(
             new AmazonBedrockOptions { AccessKeyId = "AKIA", SecretAccessKey = "secret" },
             handler

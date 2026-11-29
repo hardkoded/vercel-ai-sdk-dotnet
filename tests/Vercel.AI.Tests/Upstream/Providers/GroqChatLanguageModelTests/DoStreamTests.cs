@@ -49,8 +49,8 @@ public sealed class DoStreamTests
                 .Create(new OpenAICompatibleOptions { ApiKey = "secret" }, handler)
                 .LanguageModel("gemma2-9b-it");
 
-        var parts = await UpstreamChat.Read(
-            await model.DoStreamAsync(UpstreamChat.Prompt(), CancellationToken.None)
+        var parts = await ChatTestSupport.Read(
+            await model.DoStreamAsync(ChatTestSupport.Prompt(), CancellationToken.None)
         );
 
         Assert.Contains(parts.OfType<TextDeltaStreamPart>(), part =>
@@ -386,7 +386,7 @@ public sealed class DoStreamTests
         );
 
         var result = await Model(handler).DoStreamAsync(TestPrompt(), CancellationToken.None);
-        await UpstreamChat.Read(result.Stream);
+        await ChatTestSupport.Read(result.Stream);
 
         Assert.Equal("test-value", result.Response!.Headers["test-header"]);
         Assert.Equal("text/event-stream", result.Response.Headers["content-type"]);
@@ -413,7 +413,7 @@ public sealed class DoStreamTests
     [UpstreamTest(Prefix + "should pass headers", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_pass_headers()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             MediaType = "text/event-stream",
             ResponseBody = string.Concat(SseStreamHandler.FixtureChunks("groq-text", done: true)),
@@ -429,7 +429,7 @@ public sealed class DoStreamTests
         var result = await provider
             .LanguageModel("gemma2-9b-it")
             .DoStreamAsync(options, CancellationToken.None);
-        await UpstreamChat.Read(result.Stream);
+        await ChatTestSupport.Read(result.Stream);
 
         var headers = capture.Requests[0].Headers;
         Assert.Equal("Bearer test-api-key", headers["Authorization"]);

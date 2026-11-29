@@ -103,7 +103,7 @@ public sealed class AssistantMessagesTests
                 null,
                 null,
                 "safe summary",
-                UpstreamChat.Bag(
+                ChatTestSupport.Bag(
                     "test-provider",
                     """{"itemId":"rs_123","reasoningSummary":[{"type":"summary_text","text":"safe summary"}],"reasoningEncryptedContent":"encrypted-state"}"""
                 )
@@ -138,7 +138,7 @@ public sealed class AssistantMessagesTests
             Assistant(
                 new AssistantTextPart(
                     "Sourced answer",
-                    UpstreamChat.Bag(
+                    ChatTestSupport.Bag(
                         "test-provider",
                         """{"itemId":"msg_123","annotations":[{"type":"url_citation","start_index":0,"end_index":7,"url":"https://example.com/source","title":"Example source"}]}"""
                     )
@@ -195,7 +195,7 @@ public sealed class AssistantMessagesTests
                 Assistant(
                     new AssistantTextPart(
                         "Hello from assistant",
-                        UpstreamChat.Bag("test-provider", """{"itemId":"msg_123"}""")
+                        ChatTestSupport.Bag("test-provider", """{"itemId":"msg_123"}""")
                     )
                 ),
             },

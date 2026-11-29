@@ -51,13 +51,13 @@ public sealed class OpenAIResponsesComputerToolTests
 
     private static LanguageModelCallOptions Options()
     {
-        var options = OpenAIUpstream.Hello();
+        var options = OpenAITestSupport.Hello();
         options.Tools = new[]
         {
             LanguageModelTool.ProviderDefined(
                 "openai.computer",
                 "computer",
-                OpenAIUpstream.Json("{}")
+                OpenAITestSupport.Json("{}")
             ),
         };
         return options;
@@ -78,7 +78,7 @@ public sealed class OpenAIResponsesComputerToolTests
                 + """],"usage":{"input_tokens":100,"output_tokens":50}}""",
         };
 
-        var result = await OpenAIUpstream
+        var result = await OpenAITestSupport
             .Provider(capture)
             .ResponsesModel("gpt-5.4")
             .DoGenerateAsync(Options(), CancellationToken.None);
@@ -123,8 +123,8 @@ public sealed class OpenAIResponsesComputerToolTests
         };
         var capture = new OpenAICapture { ServerSentEvents = OpenAIResponsesSupport.Sse(events) };
 
-        var parts = await OpenAIUpstream.Read(
-            await OpenAIUpstream
+        var parts = await OpenAITestSupport.Read(
+            await OpenAITestSupport
                 .Provider(capture)
                 .ResponsesModel("gpt-5.4")
                 .DoStreamAsync(Options(), CancellationToken.None)
@@ -173,7 +173,7 @@ public sealed class OpenAIResponsesComputerToolTests
                             "computer_call_123",
                             "computer",
                             """{"actions":[{"type":"scroll","x":10,"y":20,"scrollX":0,"scrollY":100}],"pendingSafetyChecks":[{"id":"safety_123","code":"confirm_action"}],"status":"completed"}""",
-                            OpenAIUpstream.Json("""{"openai":{"itemId":"computer_item_123"}}""")
+                            OpenAITestSupport.Json("""{"openai":{"itemId":"computer_item_123"}}""")
                         )
                     ),
                 }

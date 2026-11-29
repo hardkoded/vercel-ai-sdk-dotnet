@@ -19,7 +19,7 @@ public sealed class DoStreamTextTests
     {
         var model = StreamModel(FixtureStream("alibaba-text"));
 
-        var parts = await ReadStream(model, UpstreamChat.Prompt());
+        var parts = await ReadStream(model, ChatTestSupport.Prompt());
 
         AssertStreamSnapshot(parts, "alibaba-text");
     }

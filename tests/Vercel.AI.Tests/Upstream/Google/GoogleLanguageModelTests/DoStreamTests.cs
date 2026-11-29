@@ -26,7 +26,7 @@ public sealed class DoStreamTests
             ResponseText =
                 "data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"done\"}]},\"finishReason\":\"STOP\"}]}\n\n",
         };
-        var model = GoogleUpstream.Client(handler).LanguageModel("gemini-2.5-flash");
+        var model = GoogleTestSupport.Client(handler).LanguageModel("gemini-2.5-flash");
         var file = new FileContentPart(
             "video/mp4",
             "https://www.youtube.com/watch?v=example",
@@ -34,20 +34,20 @@ public sealed class DoStreamTests
             null
         )
         {
-            ProviderOptions = GoogleUpstream.ProviderOptions(
+            ProviderOptions = GoogleTestSupport.ProviderOptions(
                 """{"google":{"videoMetadata":{"startOffset":"0s","endOffset":"10.5s","fps":0.5}}}"""
             ),
         };
 
-        await GoogleUpstream.Collect(
+        await GoogleTestSupport.Collect(
             await model.DoStreamAsync(
-                GoogleUpstream.Prompt(new UserModelMessage(new UserContentPart[] { file })),
+                GoogleTestSupport.Prompt(new UserModelMessage(new UserContentPart[] { file })),
                 CancellationToken.None
             )
         );
 
         using var body = JsonDocument.Parse(handler.Body);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             body.RootElement.GetProperty("contents"),
             """[{"role":"user","parts":[{"fileData":{"mimeType":"video/mp4","fileUri":"https://www.youtube.com/watch?v=example"},"videoMetadata":{"startOffset":"0s","endOffset":"10.5s","fps":0.5}}]}]"""
         );
@@ -60,18 +60,18 @@ public sealed class DoStreamTests
     )]
     public void Should_only_pass_valid_provider_options_with_AUDIO_responseModalities()
     {
-        var options = GoogleUpstream.Hello();
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(
+        var options = GoogleTestSupport.Hello();
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
             "{\"google\":{\"foo\":\"bar\",\"responseModalities\":[\"TEXT\",\"AUDIO\"]}}"
         );
 
         var prepared = GoogleRequest.Prepare("gemini-pro", "google.generative-ai", options, true);
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             prepared.Body["contents"]!,
             "[{\"role\":\"user\",\"parts\":[{\"text\":\"Hello\"}]}]"
         );
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             prepared.Body["generationConfig"]!,
             "{\"responseModalities\":[\"TEXT\",\"AUDIO\"]}"
         );
@@ -95,10 +95,10 @@ public sealed class DoStreamTests
                 + safetyRatings
                 + "}]}\n\n",
         };
-        var model = GoogleUpstream.Client(handler).LanguageModel("gemini-pro");
+        var model = GoogleTestSupport.Client(handler).LanguageModel("gemini-pro");
 
-        var parts = await GoogleUpstream.Collect(
-            await model.DoStreamAsync(GoogleUpstream.Hello(), CancellationToken.None)
+        var parts = await GoogleTestSupport.Collect(
+            await model.DoStreamAsync(GoogleTestSupport.Hello(), CancellationToken.None)
         );
 
         Assert.Equal(
@@ -119,14 +119,14 @@ public sealed class DoStreamTests
         var reasoningStart = Assert.IsType<ReasoningStartStreamPart>(parts[1]);
         var reasoningId = reasoningStart.Id;
         Assert.Equal("0", reasoningId);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             reasoningStart.ProviderMetadata!.Value,
             "{\"google\":{\"thoughtSignature\":\"reasoning_sig1\"}}"
         );
         var reasoningDelta = Assert.IsType<ReasoningDeltaStreamPart>(parts[2]);
         Assert.Equal(reasoningId, reasoningDelta.Id);
         Assert.Equal("I need to think about this.", reasoningDelta.Delta);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             reasoningDelta.ProviderMetadata!.Value,
             "{\"google\":{\"thoughtSignature\":\"reasoning_sig1\"}}"
         );
@@ -136,14 +136,14 @@ public sealed class DoStreamTests
         var textStart = Assert.IsType<TextStartStreamPart>(parts[4]);
         var textId = textStart.Id;
         Assert.Equal("1", textId);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             textStart.ProviderMetadata!.Value,
             "{\"google\":{\"thoughtSignature\":\"text_sig1\"}}"
         );
         var textDelta = Assert.IsType<TextDeltaStreamPart>(parts[5]);
         Assert.Equal(textId, textDelta.Id);
         Assert.Equal("Here is the answer.", textDelta.Delta);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             textDelta.ProviderMetadata!.Value,
             "{\"google\":{\"thoughtSignature\":\"text_sig1\"}}"
         );
@@ -162,7 +162,7 @@ public sealed class DoStreamTests
         Assert.Null(finish.Usage.NoCacheInputTokens);
         Assert.Null(finish.Usage.TextTokens);
         Assert.Null(finish.Usage.Raw);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             finish.ProviderMetadata!.Value,
             "{\"google\":{\"promptFeedback\":null,\"groundingMetadata\":null,\"urlContextMetadata\":null,\"safetyRatings\":"
                 + safetyRatings
@@ -189,7 +189,7 @@ public sealed class DoStreamTests
             new GoogleOptions { ApiKey = "test-api-key" },
             handler
         );
-        return await GoogleUpstream.Collect(
+        return await GoogleTestSupport.Collect(
             await provider
                 .LanguageModel("gemini-pro")
                 .DoStreamAsync(options, CancellationToken.None)
@@ -210,7 +210,7 @@ public sealed class DoStreamTests
             )
         );
 
-        var parts = await Stream(handler, GoogleUpstream.Hello());
+        var parts = await Stream(handler, GoogleTestSupport.Hello());
 
         var finish = parts.OfType<FinishStreamPart>().First();
         var feedback = finish
@@ -242,7 +242,7 @@ public sealed class DoStreamTests
             )
         );
 
-        var parts = await Stream(handler, GoogleUpstream.Hello());
+        var parts = await Stream(handler, GoogleTestSupport.Hello());
 
         var finish = parts.OfType<FinishStreamPart>().First();
         Assert.Equal(FinishReason.Interrupted, finish.FinishReason);
@@ -287,7 +287,7 @@ public sealed class DoStreamTests
         var handler = new SequencedHandler()
             .Sse(Sse(first.ToJsonString()))
             .Sse(Sse(last.ToJsonString()));
-        var options = GoogleUpstream.Hello();
+        var options = GoogleTestSupport.Hello();
         options.MaxOutputTokens = 33_280;
 
         var parts = await Stream(handler, options);
@@ -343,7 +343,7 @@ public sealed class DoStreamTests
             Sse(new JsonObject { ["candidates"] = new JsonArray(candidate) }.ToJsonString())
         );
 
-        var parts = await Stream(handler, GoogleUpstream.Hello());
+        var parts = await Stream(handler, GoogleTestSupport.Hello());
 
         Assert.Contains(parts.OfType<TextDeltaStreamPart>(), part =>
             part.Delta == "Partial answer"
@@ -366,7 +366,7 @@ public sealed class DoStreamTests
             .Sse(Sse(ContinuationChunk))
             .Sse(Sse("{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\", partial\"}]}}]}"));
 
-        var parts = await Stream(handler, GoogleUpstream.Hello());
+        var parts = await Stream(handler, GoogleTestSupport.Hello());
 
         Assert.Equal(2, handler.Bodies.Count);
         Assert.Equal(
@@ -417,7 +417,7 @@ public sealed class DoStreamTests
             handler.Sse(string.Concat(continuedChunks.Select(Sse)));
         }
 
-        var options = GoogleUpstream.Hello();
+        var options = GoogleTestSupport.Hello();
         options.IncludeRawChunks = true;
         var parts = await Stream(handler, options);
 
@@ -478,10 +478,10 @@ public sealed class DoStreamTests
             ResponseText =
                 "data: {\"candidates\":[{\"content\":{\"parts\":[{\"inlineData\":{\"data\":\"thoughtimage\",\"mimeType\":\"image/png\"},\"thought\":true,\"thoughtSignature\":\"stream_sig\"},{\"inlineData\":{\"data\":\"regularimage\",\"mimeType\":\"image/jpeg\"}}],\"role\":\"model\"},\"finishReason\":\"STOP\",\"index\":0}],\"usageMetadata\":{\"promptTokenCount\":10,\"candidatesTokenCount\":20,\"totalTokenCount\":30}}\n\n",
         };
-        var model = GoogleUpstream.Client(handler).LanguageModel("gemini-pro");
+        var model = GoogleTestSupport.Client(handler).LanguageModel("gemini-pro");
 
-        var parts = await GoogleUpstream.Collect(
-            await model.DoStreamAsync(GoogleUpstream.Hello(), CancellationToken.None)
+        var parts = await GoogleTestSupport.Collect(
+            await model.DoStreamAsync(GoogleTestSupport.Hello(), CancellationToken.None)
         );
 
         var fileParts = parts.Where(part => part.Type is "file" or "reasoning-file").ToArray();
@@ -489,7 +489,7 @@ public sealed class DoStreamTests
         var reasoningFile = Assert.IsType<ReasoningFileStreamPart>(fileParts[0]);
         Assert.Equal("image/png", reasoningFile.MediaType);
         Assert.Equal(Convert.FromBase64String("thoughtimage"), reasoningFile.Data);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             reasoningFile.ProviderMetadata!.Value,
             "{\"google\":{\"thoughtSignature\":\"stream_sig\"}}"
         );

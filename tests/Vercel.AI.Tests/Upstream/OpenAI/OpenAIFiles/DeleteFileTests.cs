@@ -22,7 +22,7 @@ public sealed class DeleteFileTests
     public async Task DeletesFile()
     {
         var capture = new OpenAICapture { ResponseJson = "{\"id\":\"file-abc\",\"deleted\":true}" };
-        var result = await new OpenAIFileStore(OpenAIUpstream.Provider(capture)).DeleteAsync(
+        var result = await new OpenAIFileStore(OpenAITestSupport.Provider(capture)).DeleteAsync(
             new OpenAIFileReference("file-abc"),
             CancellationToken.None
         );

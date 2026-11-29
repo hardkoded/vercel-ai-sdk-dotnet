@@ -20,14 +20,14 @@ public sealed class DoGenerateTopLevelReasoningTests
     public async Task Should_map_top_level_reasoning_to_reasoning_effort()
     {
         var capture = JsonFixture("lmstudio-basic.1");
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "high";
 
         await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
         Assert.Equal(
             "{\"effort\":\"high\"}",
-            UpstreamChat.Body(capture)["reasoning"]!.ToJsonString()
+            ChatTestSupport.Body(capture)["reasoning"]!.ToJsonString()
         );
     }
 
@@ -39,14 +39,14 @@ public sealed class DoGenerateTopLevelReasoningTests
     public async Task Should_coerce_top_level_reasoning_minimal_to_low()
     {
         var capture = JsonFixture("lmstudio-basic.1");
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "minimal";
 
         await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
         Assert.Equal(
             "{\"effort\":\"low\"}",
-            UpstreamChat.Body(capture)["reasoning"]!.ToJsonString()
+            ChatTestSupport.Body(capture)["reasoning"]!.ToJsonString()
         );
     }
 
@@ -58,14 +58,14 @@ public sealed class DoGenerateTopLevelReasoningTests
     public async Task Should_map_top_level_reasoning_none_to_none()
     {
         var capture = JsonFixture("lmstudio-basic.1");
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "none";
 
         await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
         Assert.Equal(
             "{\"effort\":\"none\"}",
-            UpstreamChat.Body(capture)["reasoning"]!.ToJsonString()
+            ChatTestSupport.Body(capture)["reasoning"]!.ToJsonString()
         );
     }
 
@@ -74,14 +74,14 @@ public sealed class DoGenerateTopLevelReasoningTests
     public async Task Should_pass_xhigh_directly()
     {
         var capture = JsonFixture("lmstudio-basic.1");
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "xhigh";
 
         await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
         Assert.Equal(
             "{\"effort\":\"xhigh\"}",
-            UpstreamChat.Body(capture)["reasoning"]!.ToJsonString()
+            ChatTestSupport.Body(capture)["reasoning"]!.ToJsonString()
         );
     }
 
@@ -90,14 +90,14 @@ public sealed class DoGenerateTopLevelReasoningTests
     public async Task Should_pass_max_directly()
     {
         var capture = JsonFixture("lmstudio-basic.1");
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "max";
 
         await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
         Assert.Equal(
             "{\"effort\":\"max\"}",
-            UpstreamChat.Body(capture)["reasoning"]!.ToJsonString()
+            ChatTestSupport.Body(capture)["reasoning"]!.ToJsonString()
         );
     }
 
@@ -109,10 +109,10 @@ public sealed class DoGenerateTopLevelReasoningTests
     public async Task Should_not_set_reasoning_when_not_specified()
     {
         var capture = JsonFixture("lmstudio-basic.1");
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
 
         await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.False(UpstreamChat.Body(capture).ContainsKey("reasoning"));
+        Assert.False(ChatTestSupport.Body(capture).ContainsKey("reasoning"));
     }
 }

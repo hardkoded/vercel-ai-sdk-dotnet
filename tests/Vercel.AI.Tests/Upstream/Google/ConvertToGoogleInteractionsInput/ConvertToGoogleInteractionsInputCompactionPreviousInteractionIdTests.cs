@@ -30,7 +30,7 @@ public sealed class ConvertToGoogleInteractionsInputCompactionPreviousInteractio
             new UserModelMessage("follow-up user input")
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"first user input\"}]},{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"follow-up user input\"}]}]"
         );
@@ -83,11 +83,11 @@ public sealed class ConvertToGoogleInteractionsInputCompactionPreviousInteractio
         );
 
         Assert.Equal(new List<string?> { "user_input", "user_input" }, S.StepTypes(result));
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input[0]!["content"]![0],
             "{\"type\":\"text\",\"text\":\"q1\"}"
         );
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input[1]!["content"]![0],
             "{\"type\":\"text\",\"text\":\"q2\"}"
         );
@@ -109,7 +109,7 @@ public sealed class ConvertToGoogleInteractionsInputCompactionPreviousInteractio
         );
 
         Assert.Equal(3, result.Input.Count);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             S.Warnings(result),
             "[{\"type\":\"other\",\"message\":\"google.interactions: providerOptions.google.previousInteractionId was set together with store: false. These are incoherent (the prior interaction cannot be referenced when nothing was stored on the server); the full history will be sent and previous_interaction_id will still be emitted.\"}]"
         );
@@ -139,7 +139,7 @@ public sealed class ConvertToGoogleInteractionsInputCompactionPreviousInteractio
         // After compaction, only "first user input" + "follow-up" remain. The
         // single-turn fast-path doesn't kick in because two user turns survive,
         // so we still get the Array<Turn> shape - but no model turn.
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Input,
             "[{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"first user input\"}]},{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"follow-up\"}]}]"
         );

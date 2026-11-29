@@ -24,7 +24,7 @@ public sealed class DoStreamToolCallTests
             new LanguageModelTool(
                 "weather",
                 null,
-                UpstreamChat.Json(
+                ChatTestSupport.Json(
                     """
                     {
                       "type": "object",

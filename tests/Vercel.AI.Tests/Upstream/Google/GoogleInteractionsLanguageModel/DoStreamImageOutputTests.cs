@@ -22,10 +22,10 @@ public sealed class DoStreamImageOutputTests
     public async Task Emits_a_file_stream_part_at_content_stop_for_image_blocks()
     {
         var handler = GoogleInteractionsStreamSupport.FixtureHandler("image-output");
-        var options = GoogleUpstream.Prompt(
+        var options = GoogleTestSupport.Prompt(
             new UserModelMessage("Generate an image of a comic cat in a spaceship.")
         );
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
             "{\"google\":{\"responseModalities\":[\"image\"]}}"
         );
         options.IncludeRawChunks = false;
@@ -57,8 +57,8 @@ public sealed class DoStreamImageOutputTests
     public async Task Emits_a_file_stream_part_for_the_modify_turn_2_stream()
     {
         var handler = GoogleInteractionsStreamSupport.FixtureHandler("image-output-modify");
-        var options = GoogleUpstream.Prompt(new UserModelMessage("now make the cat red"));
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(
+        var options = GoogleTestSupport.Prompt(new UserModelMessage("now make the cat red"));
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
             "{\"google\":{\"responseModalities\":[\"image\"],\"previousInteractionId\":\"v1_prev-turn\"}}"
         );
         options.IncludeRawChunks = false;

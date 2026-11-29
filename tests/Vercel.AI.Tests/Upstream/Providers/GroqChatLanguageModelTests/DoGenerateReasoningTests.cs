@@ -24,13 +24,13 @@ public sealed class DoGenerateReasoningTests
             Path.Combine(AppContext.BaseDirectory, "Fixtures", "groq-reasoning.json")
         );
         var message = JsonNode.Parse(body)!["choices"]![0]!["message"]!;
-        var capture = new UpstreamCapture { ResponseBody = body };
+        var capture = new RequestCaptureHandler { ResponseBody = body };
         var model = (OpenAICompatibleLanguageModel)
             GroqProvider
                 .Create(new OpenAICompatibleOptions { ApiKey = "secret" }, capture)
                 .LanguageModel("qwen/qwen3-32b");
 
-        var result = await model.DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None);
+        var result = await model.DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
 
         Assert.Collection(
             result.Content,

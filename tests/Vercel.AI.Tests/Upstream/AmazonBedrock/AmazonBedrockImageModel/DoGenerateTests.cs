@@ -23,7 +23,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_pass_the_model_and_the_settings()
     {
-        var handler = new UpstreamRecordingHandler(ImagesBody);
+        var handler = new BedrockRecordingHandler(ImagesBody);
 
         await Model(CreateProvider(handler))
             .DoGenerateAsync(
@@ -49,7 +49,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_pass_seed_when_it_is_0()
     {
-        var handler = new UpstreamRecordingHandler(ImagesBody);
+        var handler = new BedrockRecordingHandler(ImagesBody);
 
         await Model(CreateProvider(handler)).DoGenerateAsync(Call(seed: 0), CancellationToken.None);
 
@@ -65,7 +65,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_accept_the_new_amazonBedrock_providerOptions_key()
     {
-        var handler = new UpstreamRecordingHandler(ImagesBody);
+        var handler = new BedrockRecordingHandler(ImagesBody);
 
         await Model(CreateProvider(handler))
             .DoGenerateAsync(
@@ -90,7 +90,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_prefer_amazonBedrock_providerOptions_over_the_legacy_bedrock_key()
     {
-        var handler = new UpstreamRecordingHandler(ImagesBody);
+        var handler = new BedrockRecordingHandler(ImagesBody);
 
         await Model(CreateProvider(handler))
             .DoGenerateAsync(
@@ -113,7 +113,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_reject_invalid_provider_options()
     {
-        var model = Model(CreateProvider(new UpstreamRecordingHandler(ImagesBody)));
+        var model = Model(CreateProvider(new BedrockRecordingHandler(ImagesBody)));
 
         var error = await Assert.ThrowsAsync<InvalidArgumentException>(() =>
             model.DoGenerateAsync(
@@ -132,7 +132,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_properly_combine_headers_from_all_sources()
     {
-        var handler = new UpstreamRecordingHandler(ImagesBody);
+        var handler = new BedrockRecordingHandler(ImagesBody);
         var model = Model(CreateProvider(handler, options =>
             {
                 options.Headers["model-header"] = "model-value";
@@ -163,7 +163,7 @@ public sealed class DoGenerateTests
     )]
     public void Should_respect_maxImagesPerCall_setting()
     {
-        var provider = CreateProvider(new UpstreamRecordingHandler(ImagesBody));
+        var provider = CreateProvider(new BedrockRecordingHandler(ImagesBody));
 
         Assert.Equal(5, provider.Image("amazon.nova-canvas-v1:0").MaxImagesPerCall);
         Assert.Equal(1, provider.Image("unknown-model").MaxImagesPerCall);
@@ -176,7 +176,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_return_warnings_for_unsupported_settings()
     {
-        var result = await Model(CreateProvider(new UpstreamRecordingHandler(ImagesBody)))
+        var result = await Model(CreateProvider(new BedrockRecordingHandler(ImagesBody)))
             .DoGenerateAsync(Call(size: "1024x1024", aspectRatio: "1:1"), CancellationToken.None);
 
         var warning = Assert.Single(result.Warnings);
@@ -195,7 +195,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_extract_the_generated_images()
     {
-        var result = await Model(CreateProvider(new UpstreamRecordingHandler(ImagesBody)))
+        var result = await Model(CreateProvider(new BedrockRecordingHandler(ImagesBody)))
             .DoGenerateAsync(Call(), CancellationToken.None);
 
         Assert.Equal(new object?[] { "base64-image-1", "base64-image-2" }, result.Images);
@@ -210,7 +210,7 @@ public sealed class DoGenerateTests
     {
         var testDate = new DateTime(2024, 3, 15, 12, 0, 0, DateTimeKind.Utc);
         var model = Model(
-            CreateProvider(new UpstreamRecordingHandler(ImagesBody)),
+            CreateProvider(new BedrockRecordingHandler(ImagesBody)),
             currentDate: () => testDate
         );
 
@@ -234,7 +234,7 @@ public sealed class DoGenerateTests
     {
         var before = DateTime.UtcNow;
 
-        var result = await Model(CreateProvider(new UpstreamRecordingHandler(ImagesBody)))
+        var result = await Model(CreateProvider(new BedrockRecordingHandler(ImagesBody)))
             .DoGenerateAsync(Call(seed: 1234), CancellationToken.None);
 
         var after = DateTime.UtcNow;
@@ -249,7 +249,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_pass_the_style_parameter_when_provided()
     {
-        var handler = new UpstreamRecordingHandler(ImagesBody);
+        var handler = new BedrockRecordingHandler(ImagesBody);
 
         await Model(CreateProvider(handler))
             .DoGenerateAsync(
@@ -274,7 +274,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_not_include_style_parameter_when_not_provided()
     {
-        var handler = new UpstreamRecordingHandler(ImagesBody);
+        var handler = new BedrockRecordingHandler(ImagesBody);
 
         await Model(CreateProvider(handler))
             .DoGenerateAsync(
@@ -296,7 +296,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_throw_error_when_request_is_moderated()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"id\":\"fe7256d1-50d9-4663-8592-85eaf002e80c\",\"status\":\"Request Moderated\",\"result\":null,\"progress\":null,\"details\":{\"Moderation Reasons\":[\"Derivative Works Filter\"]},\"preview\":null}"
         );
 
@@ -321,7 +321,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_throw_error_when_no_images_are_returned()
     {
-        var handler = new UpstreamRecordingHandler("{\"images\":[]}");
+        var handler = new BedrockRecordingHandler("{\"images\":[]}");
 
         var error = await Assert.ThrowsAsync<AiSdkException>(() =>
             Model(CreateProvider(handler))

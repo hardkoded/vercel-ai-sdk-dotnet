@@ -23,7 +23,7 @@ public sealed class DoGenerateSettingsAndOptionsImageDetailTests
         var capture = EmptyResponse("grok-4.3");
         var image = new FileContentPart("image/png", null, new byte[] { 0, 1, 2, 3 }, null)
         {
-            ProviderOptions = UpstreamChat.Bag("xai", """{"imageDetail":"high"}"""),
+            ProviderOptions = ChatTestSupport.Bag("xai", """{"imageDetail":"high"}"""),
         };
 
         await Model(capture, "grok-4.3").DoGenerateAsync(Options(image), CancellationToken.None);

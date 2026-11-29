@@ -23,7 +23,7 @@ public sealed class PrepareToolsTests
         return new LanguageModelTool(
             name,
             description,
-            UpstreamChat.Json("""{ "type": "object", "properties": {} }"""),
+            ChatTestSupport.Json("""{ "type": "object", "properties": {} }"""),
             strict
         );
     }

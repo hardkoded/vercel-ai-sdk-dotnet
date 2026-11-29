@@ -29,7 +29,7 @@ public sealed class DoStreamStatefulChainingMultiTurnFixturesTests
     public async Task Streams_turn_1_reasoning_plus_text_and_surfaces_interactionId_on_finish()
     {
         var handler = GoogleInteractionsStreamSupport.FixtureHandler("multi-turn-stateful-turn1");
-        var options = GoogleUpstream.Prompt(
+        var options = GoogleTestSupport.Prompt(
             new UserModelMessage("What are the three largest cities in Spain?")
         );
         options.IncludeRawChunks = false;
@@ -59,7 +59,7 @@ public sealed class DoStreamStatefulChainingMultiTurnFixturesTests
         const string turn1Id =
             "v1_ChdWV3NIYXNYZEc5S19xdHNQcmVYeG1BRRIXVldzSGFzWGRHOUtfcXRzUHJlWHhtQUU";
         var handler = GoogleInteractionsStreamSupport.FixtureHandler("multi-turn-stateful-turn2");
-        var options = GoogleUpstream.Prompt(
+        var options = GoogleTestSupport.Prompt(
             new UserModelMessage("What are the three largest cities in Spain?"),
             new AssistantModelMessage(
                 "Madrid, Barcelona, Valencia",
@@ -70,7 +70,7 @@ public sealed class DoStreamStatefulChainingMultiTurnFixturesTests
                 {
                     new AssistantReasoningPart(
                         "",
-                        GoogleUpstream.ProviderOptions(
+                        GoogleTestSupport.ProviderOptions(
                             "{\"google\":{\"interactionId\":\""
                                 + turn1Id
                                 + "\",\"signature\":\"sig-1\"}}"
@@ -78,7 +78,7 @@ public sealed class DoStreamStatefulChainingMultiTurnFixturesTests
                     ),
                     new AssistantTextPart(
                         "Madrid, Barcelona, Valencia",
-                        GoogleUpstream.ProviderOptions(
+                        GoogleTestSupport.ProviderOptions(
                             "{\"google\":{\"interactionId\":\"" + turn1Id + "\"}}"
                         )
                     ),
@@ -86,7 +86,7 @@ public sealed class DoStreamStatefulChainingMultiTurnFixturesTests
             ),
             new UserModelMessage("What is the most famous landmark in the second one?")
         );
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
             "{\"google\":{\"previousInteractionId\":\"" + turn1Id + "\"}}"
         );
         options.IncludeRawChunks = false;
@@ -100,7 +100,7 @@ public sealed class DoStreamStatefulChainingMultiTurnFixturesTests
         Assert.Equal(turn1Id, (string?)body["previous_interaction_id"]);
         Assert.True((bool?)body["stream"]);
         // Compaction: only the two surviving user messages remain on the wire.
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             body["input"],
             "[{\"content\":[{\"text\":\"What are the three largest cities in Spain?\",\"type\":\"text\"}],\"type\":\"user_input\"},"
                 + "{\"content\":[{\"text\":\"What is the most famous landmark in the second one?\",\"type\":\"text\"}],\"type\":\"user_input\"}]"

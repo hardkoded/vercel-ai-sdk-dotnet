@@ -26,13 +26,13 @@ internal static class OpenAIChatStreamSnapshot
                 string.Concat(chunks.Select(chunk => "data: " + chunk + "\n\n"))
                 + "data: [DONE]\n\n",
         };
-        var call = OpenAIUpstream.Hello();
+        var call = OpenAITestSupport.Hello();
         configure?.Invoke(call);
-        var result = await OpenAIUpstream
+        var result = await OpenAITestSupport
             .Provider(capture)
             .ChatModel(modelId)
             .DoStreamAsync(call, CancellationToken.None);
-        return (await OpenAIUpstream.Read(result), capture);
+        return (await OpenAITestSupport.Read(result), capture);
     }
 
     internal static string[] Describe(IEnumerable<LanguageModelStreamPart> parts) =>

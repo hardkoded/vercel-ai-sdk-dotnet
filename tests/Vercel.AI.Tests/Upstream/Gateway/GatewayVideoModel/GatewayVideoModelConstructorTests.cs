@@ -20,7 +20,7 @@ public sealed class GatewayVideoModelConstructorTests
     )]
     public void Should_create_instance_with_correct_properties()
     {
-        var model = CreateTestModel(new UpstreamRecordingHandler("{}"));
+        var model = CreateTestModel(new BedrockRecordingHandler("{}"));
 
         Assert.Equal(ModelId, model.ModelId);
         Assert.Equal("gateway", model.Provider);
@@ -35,7 +35,7 @@ public sealed class GatewayVideoModelConstructorTests
     )]
     public void Should_avoid_client_side_splitting_for_video_models()
     {
-        var model = CreateTestModel(new UpstreamRecordingHandler("{}"), "fal/luma-ray-2");
+        var model = CreateTestModel(new BedrockRecordingHandler("{}"), "fal/luma-ray-2");
 
         Assert.Equal(int.MaxValue, model.MaxVideosPerCall);
     }
@@ -48,7 +48,7 @@ public sealed class GatewayVideoModelConstructorTests
     public void Should_accept_custom_provider_name()
     {
         var model = CreateTestModel(
-            new UpstreamRecordingHandler("{}"),
+            new BedrockRecordingHandler("{}"),
             providerName: "custom-gateway"
         );
 

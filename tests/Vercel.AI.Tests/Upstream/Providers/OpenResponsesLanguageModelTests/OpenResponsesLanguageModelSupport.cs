@@ -15,7 +15,7 @@ internal static class OpenResponsesLanguageModelSupport
 {
     /// <summary>A model named <c>lmstudio</c>, like the upstream <c>createModel</c>.</summary>
     internal static OpenResponsesLanguageModel Model(
-        UpstreamCapture capture,
+        RequestCaptureHandler capture,
         string modelId = "gemma-7b-it"
     )
     {
@@ -30,13 +30,16 @@ internal static class OpenResponsesLanguageModelSupport
     }
 
     /// <summary>Replays a recorded JSON response, like the upstream <c>prepareJsonFixtureResponse</c>.</summary>
-    internal static UpstreamCapture JsonFixture(string name)
+    internal static RequestCaptureHandler JsonFixture(string name)
     {
-        return new UpstreamCapture { ResponseBody = File.ReadAllText(Fixture(name + ".json")) };
+        return new RequestCaptureHandler
+        {
+            ResponseBody = File.ReadAllText(Fixture(name + ".json")),
+        };
     }
 
     /// <summary>Replays a recorded <c>.chunks.txt</c> fixture, like the upstream <c>prepareChunksFixtureResponse</c>.</summary>
-    internal static UpstreamCapture ChunksFixture(string name)
+    internal static RequestCaptureHandler ChunksFixture(string name)
     {
         var lines = File.ReadAllLines(Fixture(name + ".chunks.txt"))
             .Where(line => line.Trim().Length > 0);
@@ -44,12 +47,12 @@ internal static class OpenResponsesLanguageModelSupport
     }
 
     /// <summary>A server-sent-event response. Each argument is the JSON of one event.</summary>
-    internal static UpstreamCapture StreamResponse(params string[] events)
+    internal static RequestCaptureHandler StreamResponse(params string[] events)
     {
-        return new UpstreamCapture
+        return new RequestCaptureHandler
         {
             MediaType = "text/event-stream",
-            ResponseBody = UpstreamChat.Sse(events),
+            ResponseBody = ChatTestSupport.Sse(events),
         };
     }
 
@@ -58,7 +61,7 @@ internal static class OpenResponsesLanguageModelSupport
         LanguageModelCallOptions options
     )
     {
-        return await UpstreamChat.Read(
+        return await ChatTestSupport.Read(
             (await model.DoStreamAsync(options, CancellationToken.None))
         );
     }
@@ -176,9 +179,9 @@ internal static class OpenResponsesLanguageModelSupport
     }
 
     /// <summary>A completed response whose <c>output</c> is <paramref name="outputJson"/>.</summary>
-    internal static UpstreamCapture OutputResponse(string outputJson)
+    internal static RequestCaptureHandler OutputResponse(string outputJson)
     {
-        return new UpstreamCapture
+        return new RequestCaptureHandler
         {
             ResponseBody =
                 """{"id":"resp_1","object":"response","created_at":0,"model":"test-model","status":"completed","output":"""
@@ -226,7 +229,7 @@ internal static class OpenResponsesLanguageModelSupport
         bool? strict = null
     )
     {
-        return new LanguageModelTool(name, description, UpstreamChat.Json(schema), strict);
+        return new LanguageModelTool(name, description, ChatTestSupport.Json(schema), strict);
     }
 
     internal static string Unified(FinishReason finishReason)

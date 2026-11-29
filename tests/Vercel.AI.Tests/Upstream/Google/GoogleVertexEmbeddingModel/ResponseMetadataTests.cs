@@ -25,7 +25,7 @@ public sealed class ResponseMetadataTests
                 CancellationToken.None
             );
 
-        GoogleUpstream.JsonEqual(result.Response!.Body!.Value, Fixture);
+        GoogleTestSupport.JsonEqual(result.Response!.Body!.Value, Fixture);
         Assert.StartsWith("application/json", result.Response.Headers!["content-type"]);
         Assert.Equal("test-value", result.Response.Headers["test-header"]);
     }

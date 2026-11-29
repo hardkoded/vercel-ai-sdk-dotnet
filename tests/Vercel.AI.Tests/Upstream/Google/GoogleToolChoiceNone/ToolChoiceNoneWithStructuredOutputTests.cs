@@ -51,7 +51,7 @@ public sealed class ToolChoiceNoneWithStructuredOutputTests
         var handler = GoogleToolChoiceNoneSupport.Handler(mode, parts);
         var model = GoogleToolChoiceNoneSupport.Model(provider, modelId, handler);
         var options = GoogleToolChoiceNoneSupport.Options(provider, true, ToolChoice.None);
-        options.JsonSchema = GoogleUpstream.Element(
+        options.JsonSchema = GoogleTestSupport.Element(
             "{\"type\":\"object\",\"properties\":{\"message\":{\"type\":\"string\"}},\"required\":[\"message\"],\"additionalProperties\":false}"
         );
 
@@ -64,7 +64,7 @@ public sealed class ToolChoiceNoneWithStructuredOutputTests
         }
         else
         {
-            var streamed = await GoogleUpstream.Collect(
+            var streamed = await GoogleTestSupport.Collect(
                 await model.DoStreamAsync(options, CancellationToken.None)
             );
             Assert.Equal(
@@ -82,7 +82,7 @@ public sealed class ToolChoiceNoneWithStructuredOutputTests
             .Select(tool => tool!["name"]!.GetValue<string>())
             .ToArray();
         Assert.Equal(usesResponseTool ? new[] { "lookup", "json" } : new[] { "lookup" }, names);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             body["toolConfig"],
             usesResponseTool
                 ? "{\"functionCallingConfig\":{\"mode\":\"ANY\",\"allowedFunctionNames\":[\"json\"]}}"

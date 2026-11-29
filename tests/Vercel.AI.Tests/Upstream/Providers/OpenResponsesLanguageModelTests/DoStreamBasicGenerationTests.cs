@@ -19,7 +19,10 @@ public sealed class DoStreamBasicGenerationTests
     [UpstreamTest(Prefix + "should stream content", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_stream_content()
     {
-        var parts = await Collect(Model(ChunksFixture("lmstudio-basic.1")), UpstreamChat.Prompt());
+        var parts = await Collect(
+            Model(ChunksFixture("lmstudio-basic.1")),
+            ChatTestSupport.Prompt()
+        );
 
         JsonAssert.Equal(ToJson(parts), ExpectedParts("lmstudio-basic.1").ToJsonString());
     }
@@ -32,7 +35,7 @@ public sealed class DoStreamBasicGenerationTests
     )]
     public async Task Should_forward_server_response_metadata_from_the_response_created_event()
     {
-        var capture = new UpstreamCapture();
+        var capture = new RequestCaptureHandler();
         PrepareStreamChunks(
             capture,
             Obj(

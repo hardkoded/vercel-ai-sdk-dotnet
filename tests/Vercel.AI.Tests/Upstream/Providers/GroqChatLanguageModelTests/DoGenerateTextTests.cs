@@ -50,7 +50,7 @@ public sealed class DoGenerateTextTests
 
         AssertJson(
             """{"messages":[{"content":"Hello","role":"user"}],"model":"gemma2-9b-it"}""",
-            UpstreamChat.Body(capture)
+            ChatTestSupport.Body(capture)
         );
     }
 }

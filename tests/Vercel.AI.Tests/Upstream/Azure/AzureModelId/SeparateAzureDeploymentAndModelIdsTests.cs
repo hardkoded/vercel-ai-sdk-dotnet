@@ -49,7 +49,7 @@ public sealed class SeparateAzureDeploymentAndModelIdsTests
     )]
     public void ReportsTheSuppliedModelIdAndFallsBackToTheDeploymentId(string factory)
     {
-        var provider = CreateProvider(new UpstreamRecordingHandler("{}"));
+        var provider = CreateProvider(new BedrockRecordingHandler("{}"));
 
         Assert.Equal(
             ModelId,

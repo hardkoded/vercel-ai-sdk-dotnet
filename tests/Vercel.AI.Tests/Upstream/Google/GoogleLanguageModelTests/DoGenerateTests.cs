@@ -29,7 +29,7 @@ public sealed class DoGenerateTests
         );
         var result = await provider
             .LanguageModel("gemini-pro")
-            .DoGenerateAsync(GoogleUpstream.Hello(), CancellationToken.None);
+            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None);
 
         var feedback = result
             .ProviderMetadata!.Value.GetProperty("google")
@@ -55,8 +55,8 @@ public sealed class DoGenerateTests
             handler
         );
         var model = provider.LanguageModel("gemini-2.0-pro");
-        var options = GoogleUpstream.Hello();
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(
+        var options = GoogleTestSupport.Hello();
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
             """{"google":{"providerTools":[{"id":"google.code_execution","name":"CodeExecutionTool","args":{}}]}}"""
         );
 
@@ -65,8 +65,8 @@ public sealed class DoGenerateTests
         Assert.Single(handler.Bodies);
         Assert.Equal(3, result.Content.Count);
         var call = Assert.IsType<GoogleToolCall>(result.Content[0]);
-        GoogleUpstream.JsonEqual(
-            GoogleUpstream.Element(call.ArgumentsJson),
+        GoogleTestSupport.JsonEqual(
+            GoogleTestSupport.Element(call.ArgumentsJson),
             """{"language":"PYTHON","code":"print('ok')\nprint(1/0)"}"""
         );
         Assert.True(call.ProviderExecuted);
@@ -88,13 +88,13 @@ public sealed class DoGenerateTests
             (failed.ToolCallId, failed.ToolName, failed.Outcome, failed.Output)
         );
 
-        var streamed = await GoogleUpstream.Collect(
+        var streamed = await GoogleTestSupport.Collect(
             (await model.DoStreamAsync(options, CancellationToken.None)).Stream
         );
         Assert.Equal(2, handler.Bodies.Count);
         var streamCall = Assert.Single(streamed.OfType<ToolCallStreamPart>());
-        GoogleUpstream.JsonEqual(
-            GoogleUpstream.Element(streamCall.ArgumentsJson),
+        GoogleTestSupport.JsonEqual(
+            GoogleTestSupport.Element(streamCall.ArgumentsJson),
             """{"language":"PYTHON","code":"print('ok')\nprint(1/0)"}"""
         );
         Assert.Equal("CodeExecutionTool", streamCall.ToolName);
@@ -150,7 +150,7 @@ public sealed class DoGenerateTests
     public async Task Should_send_videoMetadata_on_video_file_parts()
     {
         var handler = new RecordingHandler();
-        var model = GoogleUpstream.Client(handler).LanguageModel("gemini-2.5-flash");
+        var model = GoogleTestSupport.Client(handler).LanguageModel("gemini-2.5-flash");
         var file = new FileContentPart(
             "video/mp4",
             "https://www.youtube.com/watch?v=example",
@@ -158,18 +158,18 @@ public sealed class DoGenerateTests
             null
         )
         {
-            ProviderOptions = GoogleUpstream.ProviderOptions(
+            ProviderOptions = GoogleTestSupport.ProviderOptions(
                 """{"google":{"videoMetadata":{"startOffset":"0s","endOffset":"10.5s","fps":0.5}}}"""
             ),
         };
 
         await model.DoGenerateAsync(
-            GoogleUpstream.Prompt(new UserModelMessage(new UserContentPart[] { file })),
+            GoogleTestSupport.Prompt(new UserModelMessage(new UserContentPart[] { file })),
             CancellationToken.None
         );
 
         using var body = JsonDocument.Parse(handler.Body);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             body.RootElement.GetProperty("contents"),
             """[{"role":"user","parts":[{"fileData":{"mimeType":"video/mp4","fileUri":"https://www.youtube.com/watch?v=example"},"videoMetadata":{"startOffset":"0s","endOffset":"10.5s","fps":0.5}}]}]"""
         );
@@ -182,14 +182,14 @@ public sealed class DoGenerateTests
     )]
     public void Should_pass_AUDIO_responseModalities_in_provider_options()
     {
-        var options = GoogleUpstream.Hello();
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(
+        var options = GoogleTestSupport.Hello();
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
             "{\"google\":{\"responseModalities\":[\"TEXT\",\"AUDIO\"]}}"
         );
 
         var prepared = GoogleRequest.Prepare("gemini-pro", "google.generative-ai", options, false);
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             prepared.Body["generationConfig"]!["responseModalities"],
             "[\"TEXT\",\"AUDIO\"]"
         );
@@ -202,7 +202,7 @@ public sealed class DoGenerateTests
     )]
     public void Should_include_audio_inlineData_parts()
     {
-        var result = GoogleUpstream.Parse(
+        var result = GoogleTestSupport.Parse(
             "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"Here is audio:\"},{\"inlineData\":{\"mimeType\":\"audio/wav\",\"data\":\"YXVkaW9kYXRh\"}}],\"role\":\"model\"},\"finishReason\":\"STOP\",\"index\":0}]}"
         );
 
@@ -220,7 +220,7 @@ public sealed class DoGenerateTests
     public void Should_throw_on_inlineData_that_is_not_valid_base64()
     {
         var ex = Assert.Throws<InvalidResponseDataException>(() =>
-            GoogleUpstream.Parse(
+            GoogleTestSupport.Parse(
                 "{\"candidates\":[{\"content\":{\"parts\":[{\"inlineData\":{\"mimeType\":\"audio/wav\",\"data\":\"audiodata\"}}],\"role\":\"model\"},\"finishReason\":\"STOP\",\"index\":0}]}"
             )
         );
@@ -232,7 +232,7 @@ public sealed class DoGenerateTests
     public void Should_throw_on_inlineData_without_data()
     {
         Assert.Throws<InvalidResponseDataException>(() =>
-            GoogleUpstream.Parse(
+            GoogleTestSupport.Parse(
                 "{\"candidates\":[{\"content\":{\"parts\":[{\"inlineData\":{\"mimeType\":\"audio/wav\"}}],\"role\":\"model\"},\"finishReason\":\"STOP\",\"index\":0}]}"
             )
         );
@@ -245,7 +245,7 @@ public sealed class DoGenerateTests
     )]
     public void Should_correctly_parse_thought_signatures_with_reasoning_parts()
     {
-        var result = GoogleUpstream.Parse(
+        var result = GoogleTestSupport.Parse(
             "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"Visible text part 1. \",\"thoughtSignature\":\"sig1\"},{\"text\":\"This is a thought process.\",\"thought\":true,\"thoughtSignature\":\"sig2\"},{\"text\":\"Visible text part 2.\",\"thoughtSignature\":\"sig3\"}],\"role\":\"model\"},\"finishReason\":\"STOP\",\"index\":0}],\"usageMetadata\":{\"promptTokenCount\":10,\"candidatesTokenCount\":20,\"totalTokenCount\":30}}"
         );
 
@@ -255,19 +255,19 @@ public sealed class DoGenerateTests
         );
         var first = Assert.IsAssignableFrom<GeneratedText>(result.Content[0]);
         Assert.Equal("Visible text part 1. ", first.Text);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             first.ProviderMetadata!.Value,
             "{\"google\":{\"thoughtSignature\":\"sig1\"}}"
         );
         var reasoning = Assert.IsAssignableFrom<GeneratedReasoning>(result.Content[1]);
         Assert.Equal("This is a thought process.", reasoning.Text);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             reasoning.ProviderMetadata!.Value,
             "{\"google\":{\"thoughtSignature\":\"sig2\"}}"
         );
         var last = Assert.IsAssignableFrom<GeneratedText>(result.Content[2]);
         Assert.Equal("Visible text part 2.", last.Text);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             last.ProviderMetadata!.Value,
             "{\"google\":{\"thoughtSignature\":\"sig3\"}}"
         );
@@ -275,14 +275,14 @@ public sealed class DoGenerateTests
 
     private static void AssertThinkingLevel(string level)
     {
-        var options = GoogleUpstream.Hello();
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(
+        var options = GoogleTestSupport.Hello();
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
             "{\"google\":{\"thinkingConfig\":{\"thinkingLevel\":\"" + level + "\"}}}"
         );
 
         var prepared = GoogleRequest.Prepare("gemini-pro", "google.generative-ai", options, false);
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             prepared.Body["generationConfig"]!["thinkingConfig"],
             "{\"thinkingLevel\":\"" + level + "\"}"
         );
@@ -295,7 +295,7 @@ public sealed class DoGenerateTests
     )]
     public void Should_preserve_thought_flag_on_file_parts_in_providerMetadata()
     {
-        var result = GoogleUpstream.Parse(
+        var result = GoogleTestSupport.Parse(
             "{\"candidates\":[{\"content\":{\"parts\":[{\"inlineData\":{\"mimeType\":\"image/png\",\"data\":\"thoughtimagedata\"},\"thought\":true,\"thoughtSignature\":\"img_sig1\"},{\"inlineData\":{\"mimeType\":\"image/jpeg\",\"data\":\"regularimagedata\"}}],\"role\":\"model\"},\"finishReason\":\"STOP\",\"index\":0}],\"usageMetadata\":{\"promptTokenCount\":10,\"candidatesTokenCount\":20,\"totalTokenCount\":30}}"
         );
 
@@ -306,7 +306,7 @@ public sealed class DoGenerateTests
         var reasoningFile = Assert.IsType<GeneratedReasoningFile>(result.Content[0]);
         Assert.Equal("image/png", reasoningFile.MediaType);
         Assert.Equal(Convert.FromBase64String("thoughtimagedata"), reasoningFile.Data);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             reasoningFile.ProviderMetadata!.Value,
             "{\"google\":{\"thoughtSignature\":\"img_sig1\"}}"
         );

@@ -27,7 +27,7 @@ public sealed class DoGenerateMultiTurnInputTests
         await GoogleInteractionsStreamSupport
             .Model(handler)
             .DoGenerateAsync(
-                GoogleUpstream.Prompt(
+                GoogleTestSupport.Prompt(
                     new SystemModelMessage("You are a helpful assistant."),
                     new UserModelMessage("Hi"),
                     new AssistantModelMessage("Hello!", null, null),
@@ -36,7 +36,7 @@ public sealed class DoGenerateMultiTurnInputTests
                 CancellationToken.None
             );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             DoGenerateSupport.Body(handler),
             "{\"input\":[{\"content\":[{\"text\":\"Hi\",\"type\":\"text\"}],\"type\":\"user_input\"},{\"content\":[{\"text\":\"Hello!\",\"type\":\"text\"}],\"type\":\"model_output\"},{\"content\":[{\"text\":\"How are you?\",\"type\":\"text\"}],\"type\":\"user_input\"}],\"model\":\"gemini-2.5-flash\",\"system_instruction\":\"You are a helpful assistant.\"}"
         );

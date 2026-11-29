@@ -16,7 +16,7 @@ internal static class GoogleRealtimeTestSupport
 
     public static IReadOnlyList<RealtimeModelV4ServerEvent> Parse(this Mapper mapper, string json)
     {
-        return mapper.ParseServerEvent(GoogleUpstream.Element(json));
+        return mapper.ParseServerEvent(GoogleTestSupport.Element(json));
     }
 
     public static RealtimeModelV4ServerEvent ParseOne(this Mapper mapper, string json)
@@ -52,7 +52,7 @@ internal static class GoogleRealtimeTestSupport
         Assert.Equal(status, actual.Status);
         Assert.Null(actual.Usage);
         Assert.NotNull(actual.Raw);
-        GoogleUpstream.JsonEqual(actual.Raw!.Value, raw);
+        GoogleTestSupport.JsonEqual(actual.Raw!.Value, raw);
     }
 
     /// <summary>A realtime model built from the provider, as <c>provider.RealtimeModel</c> does.</summary>
@@ -62,7 +62,7 @@ internal static class GoogleRealtimeTestSupport
         string modelId = "gemini-2.0-flash-live-001"
     )
     {
-        var provider = GoogleUpstream.Client(
+        var provider = GoogleTestSupport.Client(
             handler,
             new GoogleOptions { ApiKey = "test-key", BaseUrl = baseUrl }
         );

@@ -16,13 +16,13 @@ public sealed class DoGenerateBuiltInGoogleSearchToolTests
 
     private static LanguageModelCallOptions Options()
     {
-        var options = GoogleUpstream.Prompt(new UserModelMessage("Hello, how are you?"));
+        var options = GoogleTestSupport.Prompt(new UserModelMessage("Hello, how are you?"));
         options.Tools =
         [
             LanguageModelTool.ProviderDefined(
                 "google.google_search",
                 "google_search",
-                GoogleUpstream.Element("{}")
+                GoogleTestSupport.Element("{}")
             ),
         ];
         return options;
@@ -48,7 +48,7 @@ public sealed class DoGenerateBuiltInGoogleSearchToolTests
             .Model(handler)
             .DoGenerateAsync(Options(), CancellationToken.None);
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             DoGenerateSupport.Body(handler)["tools"],
             "[{\"type\":\"google_search\"}]"
         );

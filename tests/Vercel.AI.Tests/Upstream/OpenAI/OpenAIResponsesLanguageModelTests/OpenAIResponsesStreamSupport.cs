@@ -23,7 +23,7 @@ internal static class OpenAIResponsesStreamSupport
         bool includeRawChunks = false
     )
     {
-        var options = OpenAIUpstream.Hello();
+        var options = OpenAITestSupport.Hello();
         if (prompt != null)
         {
             options.Prompt = prompt;
@@ -33,7 +33,7 @@ internal static class OpenAIResponsesStreamSupport
         options.IncludeRawChunks = includeRawChunks;
         if (openai != null)
         {
-            options.ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(openai);
+            options.ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(openai);
         }
 
         return options;
@@ -62,7 +62,7 @@ internal static class OpenAIResponsesStreamSupport
     internal static string Sse(IEnumerable<JsonNode> events) => OpenAIResponsesSupport.Sse(events);
 
     internal static OpenAIResponsesLanguageModel Model(OpenAICapture capture, string modelId) =>
-        OpenAIUpstream.Provider(capture).ResponsesModel(modelId);
+        OpenAITestSupport.Provider(capture).ResponsesModel(modelId);
 
     internal static async Task<StreamRun> Run(
         string serverSentEvents,
@@ -73,11 +73,11 @@ internal static class OpenAIResponsesStreamSupport
         var capture = new OpenAICapture { ServerSentEvents = serverSentEvents };
         var result = await Model(capture, modelId)
             .DoStreamAsync(options ?? Options(), CancellationToken.None);
-        return new StreamRun(capture, await OpenAIUpstream.Read(result));
+        return new StreamRun(capture, await OpenAITestSupport.Read(result));
     }
 
     internal static LanguageModelTool ProviderTool(string id, string name, string args = "{}") =>
-        LanguageModelTool.ProviderDefined(id, name, OpenAIUpstream.Json(args));
+        LanguageModelTool.ProviderDefined(id, name, OpenAITestSupport.Json(args));
 
     internal static Func<string, string> SequentialIds()
     {
@@ -179,8 +179,8 @@ internal static class OpenAIResponsesStreamSupport
         string description,
         string schema
     ) =>
-        new(name, description, OpenAIUpstream.Json(schema), true)
+        new(name, description, OpenAITestSupport.Json(schema), true)
         {
-            ProviderOptions = OpenAIUpstream.Json("""{"openai":{"deferLoading":true}}"""),
+            ProviderOptions = OpenAITestSupport.Json("""{"openai":{"deferLoading":true}}"""),
         };
 }

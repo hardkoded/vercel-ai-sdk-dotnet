@@ -111,7 +111,7 @@ public sealed class DoGenerateTests
         await Model(handler)
             .DoGenerateAsync(Call("Hello from the AI SDK!"), CancellationToken.None);
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             JsonDocument.Parse(handler.Body).RootElement,
             "{\"input\":{\"text\":\"Hello from the AI SDK!\"},\"voice\":{\"languageCode\":\"en-US\",\"name\":\"en-US-Chirp3-HD-Kore\"},\"audioConfig\":{\"audioEncoding\":\"LINEAR16\"}}"
         );
@@ -131,7 +131,7 @@ public sealed class DoGenerateTests
                 CancellationToken.None
             );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             Body(handler).GetProperty("voice"),
             "{\"languageCode\":\"de-DE\",\"name\":\"de-DE-Chirp3-HD-Aoede\"}"
         );
@@ -151,7 +151,7 @@ public sealed class DoGenerateTests
                 CancellationToken.None
             );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             Body(handler).GetProperty("voice"),
             "{\"languageCode\":\"fr-FR\",\"name\":\"fr-FR-Chirp3-HD-Charon\"}"
         );
@@ -168,7 +168,7 @@ public sealed class DoGenerateTests
         await Model(handler)
             .DoGenerateAsync(Call("Hello!", voice: "Chirp3-HD-Kore"), CancellationToken.None);
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             Body(handler).GetProperty("voice"),
             "{\"languageCode\":\"en-US\",\"name\":\"Chirp3-HD-Kore\"}"
         );
@@ -188,7 +188,7 @@ public sealed class DoGenerateTests
                 CancellationToken.None
             );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             Body(handler).GetProperty("voice"),
             "{\"languageCode\":\"en-GB\",\"name\":\"en-AU-Chirp3-HD-Kore\"}"
         );
@@ -204,7 +204,7 @@ public sealed class DoGenerateTests
         var result = await Model(Server()).DoGenerateAsync(Call("Hello!"), CancellationToken.None);
 
         Assert.Equal(AudioBytes, result.Audio);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.ProviderMetadata!.Value,
             "{\"google\":{\"mimeType\":\"audio/wav\"}}"
         );
@@ -217,7 +217,7 @@ public sealed class DoGenerateTests
         var handler = Server();
         await Model(handler).DoGenerateAsync(Call("Hello!", speed: 1.5), CancellationToken.None);
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             Body(handler).GetProperty("audioConfig"),
             "{\"audioEncoding\":\"LINEAR16\",\"speakingRate\":1.5}"
         );
@@ -323,7 +323,7 @@ public sealed class DoGenerateTests
         Assert.Equal(testDate.UtcDateTime, result.Response.Timestamp);
         Assert.Equal("chirp-3-hd", result.Response.ModelId);
         Assert.Equal("test-request-id", result.Response.Headers!["x-request-id"]);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.Response.Body!.Value,
             "{\"audioContent\":\"" + AudioBase64 + "\"}"
         );

@@ -23,13 +23,13 @@ public sealed class DoGenerateReasoningEffortTests
     )]
     public async Task Should_send_reasoning_effort_high_for_reasoning_high()
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "high";
 
         await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.Equal("high", UpstreamChat.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Equal("high", ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
     }
 
     [Fact]
@@ -39,13 +39,13 @@ public sealed class DoGenerateReasoningEffortTests
     )]
     public async Task Should_send_reasoning_effort_high_for_reasoning_medium()
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "medium";
 
         await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.Equal("high", UpstreamChat.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Equal("high", ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
     }
 
     [Fact]
@@ -55,13 +55,13 @@ public sealed class DoGenerateReasoningEffortTests
     )]
     public async Task Should_send_reasoning_effort_high_for_reasoning_minimal()
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "minimal";
 
         await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.Equal("high", UpstreamChat.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Equal("high", ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
     }
 
     [Fact]
@@ -71,13 +71,13 @@ public sealed class DoGenerateReasoningEffortTests
     )]
     public async Task Should_send_reasoning_effort_high_with_a_warning_for_reasoning_max()
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "max";
 
         var result = await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.Equal("high", UpstreamChat.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Equal("high", ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
         var warning = Assert.Single(result.Warnings);
         Assert.Equal("compatibility", warning.Type);
         Assert.Equal("reasoning", warning.Feature);
@@ -94,13 +94,13 @@ public sealed class DoGenerateReasoningEffortTests
     )]
     public async Task Should_send_reasoning_effort_none_for_reasoning_none()
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "none";
 
         await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.Equal("none", UpstreamChat.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Equal("none", ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
     }
 
     [Fact]
@@ -110,14 +110,14 @@ public sealed class DoGenerateReasoningEffortTests
     )]
     public async Task Should_allow_provider_option_to_override_reasoning()
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "high";
-        options.ProviderOptions = UpstreamChat.Bag("mistral", "{\"reasoningEffort\":\"none\"}");
+        options.ProviderOptions = ChatTestSupport.Bag("mistral", "{\"reasoningEffort\":\"none\"}");
 
         await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.Equal("none", UpstreamChat.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Equal("none", ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
     }
 
     [Theory]
@@ -130,19 +130,19 @@ public sealed class DoGenerateReasoningEffortTests
     )]
     public async Task Forwards_reasoning_and_provider_overrides_for_future_model(string modelId)
     {
-        var capture = new UpstreamCapture();
+        var capture = new RequestCaptureHandler();
         var model = Model(capture, modelId);
-        var first = UpstreamChat.Prompt();
+        var first = ChatTestSupport.Prompt();
         first.Reasoning = "high";
 
         var result = await model.DoGenerateAsync(first, CancellationToken.None);
 
-        Assert.Equal("high", UpstreamChat.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Equal("high", ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
         Assert.Empty(result.Warnings);
 
-        var second = UpstreamChat.Prompt();
+        var second = ChatTestSupport.Prompt();
         second.Reasoning = "high";
-        second.ProviderOptions = UpstreamChat.Bag("mistral", "{\"reasoningEffort\":\"none\"}");
+        second.ProviderOptions = ChatTestSupport.Bag("mistral", "{\"reasoningEffort\":\"none\"}");
         await model.DoGenerateAsync(second, CancellationToken.None);
 
         Assert.Equal(
@@ -160,14 +160,14 @@ public sealed class DoGenerateReasoningEffortTests
     )]
     public async Task Should_not_send_reasoning_effort_for_non_supporting_models()
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "high";
 
         await Model(capture, "mistral-large-latest")
             .DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.False(UpstreamChat.Body(capture).ContainsKey("reasoning_effort"));
+        Assert.False(ChatTestSupport.Body(capture).ContainsKey("reasoning_effort"));
     }
 
     [Theory]
@@ -185,13 +185,13 @@ public sealed class DoGenerateReasoningEffortTests
     )]
     public async Task Should_send_reasoning_effort_for_model(string modelId)
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "high";
 
         await Model(capture, modelId).DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.Equal("high", UpstreamChat.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Equal("high", ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
     }
 
     [Theory]
@@ -203,13 +203,13 @@ public sealed class DoGenerateReasoningEffortTests
     )]
     public async Task Should_send_provider_reasoning_effort_for_model(string modelId)
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
-        options.ProviderOptions = UpstreamChat.Bag("mistral", "{\"reasoningEffort\":\"high\"}");
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
+        options.ProviderOptions = ChatTestSupport.Bag("mistral", "{\"reasoningEffort\":\"high\"}");
 
         await Model(capture, modelId).DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.Equal("high", UpstreamChat.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Equal("high", ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
     }
 
     [Theory]
@@ -236,13 +236,13 @@ public sealed class DoGenerateReasoningEffortTests
         string effort
     )
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = reasoning;
 
         await Model(capture, modelId).DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.Equal(effort, UpstreamChat.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Equal(effort, ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
     }
 
     [Theory]
@@ -255,13 +255,19 @@ public sealed class DoGenerateReasoningEffortTests
     )]
     public async Task Preserves_native_medium_reasoning_effort_without_warnings(string modelId)
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
-        options.ProviderOptions = UpstreamChat.Bag("mistral", "{\"reasoningEffort\":\"medium\"}");
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
+        options.ProviderOptions = ChatTestSupport.Bag(
+            "mistral",
+            "{\"reasoningEffort\":\"medium\"}"
+        );
 
         var result = await Model(capture, modelId).DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.Equal("medium", UpstreamChat.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Equal(
+            "medium",
+            ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>()
+        );
         Assert.Empty(result.Warnings);
     }
 
@@ -277,13 +283,13 @@ public sealed class DoGenerateReasoningEffortTests
         string modelId
     )
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "none";
 
         var result = await Model(capture, modelId).DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.Equal("low", UpstreamChat.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Equal("low", ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
         var warning = Assert.Single(result.Warnings);
         Assert.Equal("compatibility", warning.Type);
         Assert.Equal("reasoning", warning.Feature);
@@ -294,7 +300,7 @@ public sealed class DoGenerateReasoningEffortTests
     }
 
     private static MistralChatLanguageModel Model(
-        UpstreamCapture capture,
+        RequestCaptureHandler capture,
         string modelId = "mistral-small-latest"
     )
     {

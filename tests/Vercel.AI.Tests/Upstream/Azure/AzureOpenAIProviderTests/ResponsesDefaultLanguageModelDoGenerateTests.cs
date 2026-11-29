@@ -23,7 +23,7 @@ public sealed class ResponsesDefaultLanguageModelDoGenerateTests
         new() { Prompt = new ModelMessage[] { new UserModelMessage("Hello") } };
 
     private static AzureProvider Create(
-        UpstreamRecordingHandler handler,
+        BedrockRecordingHandler handler,
         Action<AzureOpenAIOptions>? configure = null
     )
     {
@@ -43,7 +43,7 @@ public sealed class ResponsesDefaultLanguageModelDoGenerateTests
     )]
     public async Task Should_set_the_correct_default_api_version()
     {
-        var handler = new UpstreamRecordingHandler(ResponsesResponse);
+        var handler = new BedrockRecordingHandler(ResponsesResponse);
 
         await Create(handler)
             .LanguageModel("test-deployment")
@@ -62,7 +62,7 @@ public sealed class ResponsesDefaultLanguageModelDoGenerateTests
     )]
     public async Task Should_set_the_correct_modified_api_version()
     {
-        var handler = new UpstreamRecordingHandler(ResponsesResponse);
+        var handler = new BedrockRecordingHandler(ResponsesResponse);
 
         await Create(handler, options => options.ApiVersion = "2025-04-01-preview")
             .LanguageModel("test-deployment")
@@ -75,7 +75,7 @@ public sealed class ResponsesDefaultLanguageModelDoGenerateTests
     [UpstreamTest(Id + "should pass headers", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_pass_headers()
     {
-        var handler = new UpstreamRecordingHandler(ResponsesResponse);
+        var handler = new BedrockRecordingHandler(ResponsesResponse);
         var provider = Create(handler, options =>
             options.Headers["Custom-Provider-Header"] = "provider-header-value"
         );
@@ -99,7 +99,7 @@ public sealed class ResponsesDefaultLanguageModelDoGenerateTests
     )]
     public async Task Should_use_tokenProvider_for_Microsoft_Entra_ID_auth()
     {
-        var handler = new UpstreamRecordingHandler(ResponsesResponse);
+        var handler = new BedrockRecordingHandler(ResponsesResponse);
         var provider = AzureProvider.Create(
             new AzureOpenAIOptions
             {
@@ -129,7 +129,7 @@ public sealed class ResponsesDefaultLanguageModelDoGenerateTests
     )]
     public async Task Should_call_tokenProvider_for_every_request()
     {
-        var handler = new UpstreamRecordingHandler(ResponsesResponse);
+        var handler = new BedrockRecordingHandler(ResponsesResponse);
         var count = 0;
         var provider = AzureProvider.Create(
             new AzureOpenAIOptions
@@ -180,7 +180,7 @@ public sealed class ResponsesDefaultLanguageModelDoGenerateTests
     [UpstreamTest(Id + "should use the baseURL correctly", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_use_the_baseURL_correctly()
     {
-        var handler = new UpstreamRecordingHandler(ResponsesResponse);
+        var handler = new BedrockRecordingHandler(ResponsesResponse);
         var provider = AzureProvider.Create(
             new AzureOpenAIOptions
             {
@@ -208,7 +208,7 @@ public sealed class ResponsesDefaultLanguageModelDoGenerateTests
     )]
     public async Task Should_include_explicit_message_item_types_for_Foundry_project_endpoints()
     {
-        var handler = new UpstreamRecordingHandler(ResponsesResponse);
+        var handler = new BedrockRecordingHandler(ResponsesResponse);
         var provider = AzureProvider.Create(
             new AzureOpenAIOptions
             {

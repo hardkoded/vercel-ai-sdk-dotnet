@@ -23,7 +23,7 @@ public sealed class DoGenerateTests
         var handler = Server();
         await Model(handler).DoGenerateAsync(Call(), CancellationToken.None);
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             JsonDocument.Parse(handler.Body).RootElement,
             "{\"config\":{\"model\":\"chirp_2\",\"languageCodes\":[\"auto\"],\"autoDecodingConfig\":{},\"features\":{\"enableWordTimeOffsets\":true,\"enableAutomaticPunctuation\":true}},\"content\":\""
                 + AudioBase64
@@ -108,8 +108,8 @@ public sealed class DoGenerateTests
             );
 
         var config = JsonDocument.Parse(handler.Body).RootElement.GetProperty("config");
-        GoogleUpstream.JsonEqual(config.GetProperty("languageCodes"), "[\"en-US\",\"fr-FR\"]");
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(config.GetProperty("languageCodes"), "[\"en-US\",\"fr-FR\"]");
+        GoogleTestSupport.JsonEqual(
             config.GetProperty("features"),
             "{\"enableAutomaticPunctuation\":false,\"enableWordTimeOffsets\":false}"
         );

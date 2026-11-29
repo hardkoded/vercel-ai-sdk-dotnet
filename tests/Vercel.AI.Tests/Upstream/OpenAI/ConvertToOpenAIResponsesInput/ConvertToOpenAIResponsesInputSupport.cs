@@ -50,7 +50,7 @@ internal static class ConvertToOpenAIResponsesInputSupport
     internal static IReadOnlyDictionary<string, JsonElement> Options(
         string provider,
         string optionsJson
-    ) => new Dictionary<string, JsonElement> { [provider] = OpenAIUpstream.Json(optionsJson) };
+    ) => new Dictionary<string, JsonElement> { [provider] = OpenAITestSupport.Json(optionsJson) };
 
     internal static AssistantToolCallPart ToolCall(
         string toolCallId,

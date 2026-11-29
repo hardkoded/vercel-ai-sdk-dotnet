@@ -25,7 +25,7 @@ public sealed class ImageEditingTests
     )]
     public async Task Should_send_inpainting_request_with_files_and_maskPrompt()
     {
-        var handler = new UpstreamRecordingHandler(EditedBody);
+        var handler = new BedrockRecordingHandler(EditedBody);
 
         await Model(CreateProvider(handler))
             .DoGenerateAsync(
@@ -51,7 +51,7 @@ public sealed class ImageEditingTests
     )]
     public async Task Should_send_inpainting_request_with_files_and_mask_image()
     {
-        var handler = new UpstreamRecordingHandler(EditedBody);
+        var handler = new BedrockRecordingHandler(EditedBody);
 
         await Model(CreateProvider(handler))
             .DoGenerateAsync(
@@ -77,7 +77,7 @@ public sealed class ImageEditingTests
     )]
     public async Task Should_send_inpainting_request_with_base64_string_data()
     {
-        var handler = new UpstreamRecordingHandler(EditedBody);
+        var handler = new BedrockRecordingHandler(EditedBody);
         const string base64Image = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk";
 
         await Model(CreateProvider(handler))
@@ -102,7 +102,7 @@ public sealed class ImageEditingTests
     )]
     public async Task Should_include_negativeText_in_inpainting_params()
     {
-        var handler = new UpstreamRecordingHandler(EditedBody);
+        var handler = new BedrockRecordingHandler(EditedBody);
 
         await Model(CreateProvider(handler))
             .DoGenerateAsync(
@@ -127,7 +127,7 @@ public sealed class ImageEditingTests
     )]
     public async Task Should_extract_edited_images_from_response()
     {
-        var handler = new UpstreamRecordingHandler(EditedBody);
+        var handler = new BedrockRecordingHandler(EditedBody);
 
         var result = await Model(CreateProvider(handler))
             .DoGenerateAsync(
@@ -149,7 +149,7 @@ public sealed class ImageEditingTests
     )]
     public async Task Should_throw_error_for_URL_based_images()
     {
-        var handler = new UpstreamRecordingHandler(EditedBody);
+        var handler = new BedrockRecordingHandler(EditedBody);
 
         var error = await Assert.ThrowsAsync<AiSdkException>(() =>
             Model(CreateProvider(handler))
@@ -175,7 +175,7 @@ public sealed class ImageEditingTests
     )]
     public async Task Should_send_outpainting_request_with_taskType_OUTPAINTING()
     {
-        var handler = new UpstreamRecordingHandler(EditedBody);
+        var handler = new BedrockRecordingHandler(EditedBody);
 
         await Model(CreateProvider(handler))
             .DoGenerateAsync(
@@ -201,7 +201,7 @@ public sealed class ImageEditingTests
     )]
     public async Task Should_send_outpainting_request_with_maskPrompt()
     {
-        var handler = new UpstreamRecordingHandler(EditedBody);
+        var handler = new BedrockRecordingHandler(EditedBody);
 
         await Model(CreateProvider(handler))
             .DoGenerateAsync(
@@ -226,7 +226,7 @@ public sealed class ImageEditingTests
     )]
     public async Task Should_send_background_removal_request()
     {
-        var handler = new UpstreamRecordingHandler(EditedBody);
+        var handler = new BedrockRecordingHandler(EditedBody);
 
         await Model(CreateProvider(handler))
             .DoGenerateAsync(
@@ -251,7 +251,7 @@ public sealed class ImageEditingTests
     )]
     public async Task Should_send_image_variation_request_with_single_image()
     {
-        var handler = new UpstreamRecordingHandler(EditedBody);
+        var handler = new BedrockRecordingHandler(EditedBody);
 
         await Model(CreateProvider(handler))
             .DoGenerateAsync(
@@ -278,7 +278,7 @@ public sealed class ImageEditingTests
     )]
     public async Task Should_send_image_variation_request_with_multiple_images()
     {
-        var handler = new UpstreamRecordingHandler(EditedBody);
+        var handler = new BedrockRecordingHandler(EditedBody);
         byte[] image2 = { 255, 216, 255, 224 };
 
         await Model(CreateProvider(handler))
@@ -304,7 +304,7 @@ public sealed class ImageEditingTests
     )]
     public async Task Should_default_to_IMAGE_VARIATION_when_files_provided_without_mask_or_maskPrompt()
     {
-        var handler = new UpstreamRecordingHandler(EditedBody);
+        var handler = new BedrockRecordingHandler(EditedBody);
 
         await Model(CreateProvider(handler))
             .DoGenerateAsync(
@@ -322,7 +322,7 @@ public sealed class ImageEditingTests
     )]
     public async Task Should_default_to_INPAINTING_when_files_provided_with_mask()
     {
-        var handler = new UpstreamRecordingHandler(EditedBody);
+        var handler = new BedrockRecordingHandler(EditedBody);
 
         await Model(CreateProvider(handler))
             .DoGenerateAsync(
@@ -344,7 +344,7 @@ public sealed class ImageEditingTests
     )]
     public async Task Should_default_to_INPAINTING_when_files_provided_with_maskPrompt()
     {
-        var handler = new UpstreamRecordingHandler(EditedBody);
+        var handler = new BedrockRecordingHandler(EditedBody);
 
         await Model(CreateProvider(handler))
             .DoGenerateAsync(

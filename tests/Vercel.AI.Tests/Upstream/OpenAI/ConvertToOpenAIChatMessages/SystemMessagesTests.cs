@@ -25,7 +25,7 @@ public sealed class SystemMessagesTests
     {
         var result = Convert(new SystemModelMessage("You are a helpful assistant."));
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"system\",\"content\":\"You are a helpful assistant.\"}]"
         );
@@ -41,7 +41,7 @@ public sealed class SystemMessagesTests
     {
         var result = Convert(new SystemModelMessage("You are a helpful assistant."), "developer");
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"developer\",\"content\":\"You are a helpful assistant.\"}]"
         );
@@ -56,7 +56,7 @@ public sealed class SystemMessagesTests
     {
         var result = Convert(new SystemModelMessage("You are a helpful assistant.", Breakpoint()));
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"system\",\"content\":[{\"type\":\"text\",\"text\":\"You are a helpful assistant.\",\"prompt_cache_breakpoint\":{\"mode\":\"explicit\"}}]}]"
         );

@@ -36,7 +36,7 @@ public sealed class DoGenerateTests
     {
         var options = TestPrompt();
         options.JsonResponse = true;
-        options.JsonSchema = UpstreamChat.Json(schema);
+        options.JsonSchema = ChatTestSupport.Json(schema);
         options.JsonSchemaName = name;
         options.JsonSchemaDescription = description;
         return options;
@@ -49,7 +49,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_reject_a_response_without_choices()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             ResponseBody =
                 """{"id":"chatcmpl-empty","object":"chat.completion","created":1711115037,"model":"gemma2-9b-it","choices":[],"usage":{"prompt_tokens":4,"total_tokens":4,"completion_tokens":0}}""",
@@ -103,7 +103,7 @@ public sealed class DoGenerateTests
     [UpstreamTest(Prefix + "should support partial usage", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_support_partial_usage()
     {
-        var result = await Model(new UpstreamCapture { ResponseBody = Minimal })
+        var result = await Model(new RequestCaptureHandler { ResponseBody = Minimal })
             .DoGenerateAsync(TestPrompt(), CancellationToken.None);
 
         AssertUsage(
@@ -127,7 +127,7 @@ public sealed class DoGenerateTests
     {
         var usage =
             """{"prompt_tokens":20,"total_tokens":25,"completion_tokens":5,"prompt_tokens_details":{"cached_tokens":15}}""";
-        var result = await Model(new UpstreamCapture { ResponseBody = WithUsage(usage) })
+        var result = await Model(new RequestCaptureHandler { ResponseBody = WithUsage(usage) })
             .DoGenerateAsync(TestPrompt(), CancellationToken.None);
 
         AssertUsage(result.Usage, 20, 5, 15, 5, 5, null, usage);
@@ -167,7 +167,7 @@ public sealed class DoGenerateTests
             "eos"
         );
 
-        var result = await Model(new UpstreamCapture { ResponseBody = body })
+        var result = await Model(new RequestCaptureHandler { ResponseBody = body })
             .DoGenerateAsync(TestPrompt(), CancellationToken.None);
 
         Assert.Equal(FinishReason.Other, result.FinishReason);
@@ -195,7 +195,7 @@ public sealed class DoGenerateTests
     {
         var capture = JsonFixture("groq-text");
         var options = TestPrompt();
-        options.ProviderOptions = UpstreamChat.Bag(
+        options.ProviderOptions = ChatTestSupport.Bag(
             "groq",
             """{"reasoningFormat":"hidden","user":"test-user-id","parallelToolCalls":false}"""
         );
@@ -204,7 +204,7 @@ public sealed class DoGenerateTests
 
         AssertJson(
             """{"messages":[{"content":"Hello","role":"user"}],"model":"gemma2-9b-it","parallel_tool_calls":false,"reasoning_format":"hidden","user":"test-user-id"}""",
-            UpstreamChat.Body(capture)
+            ChatTestSupport.Body(capture)
         );
     }
 
@@ -224,13 +224,13 @@ public sealed class DoGenerateTests
         Assert.NotEmpty(title);
         var capture = JsonFixture("groq-text");
         var options = TestPrompt();
-        options.ProviderOptions = UpstreamChat.Bag("groq", $$"""{"serviceTier":"{{tier}}"}""");
+        options.ProviderOptions = ChatTestSupport.Bag("groq", $$"""{"serviceTier":"{{tier}}"}""");
 
         await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
         AssertJson(
             $$"""{"messages":[{"content":"Hello","role":"user"}],"model":"gemma2-9b-it","service_tier":"{{tier}}"}""",
-            UpstreamChat.Body(capture)
+            ChatTestSupport.Body(capture)
         );
     }
 
@@ -251,7 +251,7 @@ public sealed class DoGenerateTests
              "tool_choice":{"function":{"name":"test-tool"},"type":"function"},
              "tools":[{"function":{"name":"test-tool","parameters":{{{ValueSchema}}}},"type":"function"}]}
             """,
-            UpstreamChat.Body(capture)
+            ChatTestSupport.Body(capture)
         );
     }
 
@@ -264,7 +264,7 @@ public sealed class DoGenerateTests
     {
         var capture = JsonFixture("groq-text");
         var options = JsonFormat();
-        options.ProviderOptions = UpstreamChat.Bag("groq", """{"structuredOutputs":true}""");
+        options.ProviderOptions = ChatTestSupport.Bag("groq", """{"structuredOutputs":true}""");
 
         await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
@@ -273,7 +273,7 @@ public sealed class DoGenerateTests
             {"messages":[{"content":"Hello","role":"user"}],"model":"gemma2-9b-it",
              "response_format":{"json_schema":{"description":"test description","name":"test-name","schema":{{{ValueSchema}}},"strict":true},"type":"json_schema"}}
             """,
-            UpstreamChat.Body(capture)
+            ChatTestSupport.Body(capture)
         );
     }
 
@@ -286,7 +286,7 @@ public sealed class DoGenerateTests
     {
         var capture = JsonFixture("groq-text");
         var options = JsonFormat(name: null, description: null);
-        options.ProviderOptions = UpstreamChat.Bag("groq", """{"structuredOutputs":true}""");
+        options.ProviderOptions = ChatTestSupport.Bag("groq", """{"structuredOutputs":true}""");
 
         await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
@@ -295,7 +295,7 @@ public sealed class DoGenerateTests
             {"messages":[{"content":"Hello","role":"user"}],"model":"gemma2-9b-it",
              "response_format":{"json_schema":{"name":"response","schema":{{{ValueSchema}}},"strict":true},"type":"json_schema"}}
             """,
-            UpstreamChat.Body(capture)
+            ChatTestSupport.Body(capture)
         );
     }
 
@@ -308,7 +308,7 @@ public sealed class DoGenerateTests
     {
         var capture = JsonFixture("groq-text");
         var options = JsonFormat();
-        options.ProviderOptions = UpstreamChat.Bag("groq", """{"strictJsonSchema":false}""");
+        options.ProviderOptions = ChatTestSupport.Bag("groq", """{"strictJsonSchema":false}""");
 
         await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
@@ -317,7 +317,7 @@ public sealed class DoGenerateTests
             {"messages":[{"content":"Hello","role":"user"}],"model":"gemma2-9b-it",
              "response_format":{"json_schema":{"description":"test description","name":"test-name","schema":{{{ValueSchema}}},"strict":false},"type":"json_schema"}}
             """,
-            UpstreamChat.Body(capture)
+            ChatTestSupport.Body(capture)
         );
     }
 
@@ -335,10 +335,10 @@ public sealed class DoGenerateTests
         {
             Prompt = new ModelMessage[] { new UserModelMessage("Generate a simple pasta recipe") },
             JsonResponse = true,
-            JsonSchema = UpstreamChat.Json(recipeSchema),
+            JsonSchema = ChatTestSupport.Json(recipeSchema),
             JsonSchemaName = "recipe_response",
             JsonSchemaDescription = "A recipe with ingredients and instructions",
-            ProviderOptions = UpstreamChat.Bag("groq", """{"structuredOutputs":true}"""),
+            ProviderOptions = ChatTestSupport.Bag("groq", """{"structuredOutputs":true}"""),
         };
 
         await Model(capture, "moonshotai/kimi-k2-instruct-0905")
@@ -349,7 +349,7 @@ public sealed class DoGenerateTests
             {"messages":[{"content":"Generate a simple pasta recipe","role":"user"}],"model":"moonshotai/kimi-k2-instruct-0905",
              "response_format":{"json_schema":{"description":"A recipe with ingredients and instructions","name":"recipe_response","schema":{{{recipeSchema}}},"strict":true},"type":"json_schema"}}
             """,
-            UpstreamChat.Body(capture)
+            ChatTestSupport.Body(capture)
         );
     }
 
@@ -362,7 +362,7 @@ public sealed class DoGenerateTests
     public async Task Should_include_warnings_when_structured_outputs_explicitly_disabled_but_schema_provided()
     {
         var options = JsonFormat(name: null, description: null);
-        options.ProviderOptions = UpstreamChat.Bag("groq", """{"structuredOutputs":false}""");
+        options.ProviderOptions = ChatTestSupport.Bag("groq", """{"structuredOutputs":false}""");
 
         var result = await Model(JsonFixture("groq-text"))
             .DoGenerateAsync(options, CancellationToken.None);

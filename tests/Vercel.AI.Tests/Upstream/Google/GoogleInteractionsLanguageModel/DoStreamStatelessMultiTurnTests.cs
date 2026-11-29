@@ -29,10 +29,12 @@ public sealed class DoStreamStatelessMultiTurnTests
     public async Task Streams_turn_1_with_store_false_in_the_body_and_no_interactionId_on_finish()
     {
         var handler = GoogleInteractionsStreamSupport.FixtureHandler("multi-turn-stateless-turn1");
-        var options = GoogleUpstream.Prompt(
+        var options = GoogleTestSupport.Prompt(
             new UserModelMessage("What are the three largest cities in Spain?")
         );
-        options.ProviderOptions = GoogleUpstream.ProviderOptions("{\"google\":{\"store\":false}}");
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
+            "{\"google\":{\"store\":false}}"
+        );
         options.IncludeRawChunks = false;
 
         var parts = await GoogleInteractionsStreamSupport.Stream(
@@ -67,7 +69,7 @@ public sealed class DoStreamStatelessMultiTurnTests
     public async Task Streams_turn_2_forwarding_full_history_verbatim_with_store_false()
     {
         var handler = GoogleInteractionsStreamSupport.FixtureHandler("multi-turn-stateless-turn2");
-        var options = GoogleUpstream.Prompt(
+        var options = GoogleTestSupport.Prompt(
             new UserModelMessage("What are the three largest cities in Spain?"),
             new AssistantModelMessage(
                 "The three largest cities in Spain are Madrid, Barcelona, and Valencia.",
@@ -76,7 +78,9 @@ public sealed class DoStreamStatelessMultiTurnTests
             ),
             new UserModelMessage("What is the most famous landmark in the second one?")
         );
-        options.ProviderOptions = GoogleUpstream.ProviderOptions("{\"google\":{\"store\":false}}");
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
+            "{\"google\":{\"store\":false}}"
+        );
         options.IncludeRawChunks = false;
 
         var parts = await GoogleInteractionsStreamSupport.Stream(
@@ -88,7 +92,7 @@ public sealed class DoStreamStatelessMultiTurnTests
         Assert.False((bool?)body["store"]);
         Assert.Null(body["previous_interaction_id"]);
         // Full history forwarded verbatim, with no compaction.
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             body["input"],
             "[{\"content\":[{\"text\":\"What are the three largest cities in Spain?\",\"type\":\"text\"}],\"type\":\"user_input\"},"
                 + "{\"content\":[{\"text\":\"The three largest cities in Spain are Madrid, Barcelona, and Valencia.\",\"type\":\"text\"}],\"type\":\"model_output\"},"

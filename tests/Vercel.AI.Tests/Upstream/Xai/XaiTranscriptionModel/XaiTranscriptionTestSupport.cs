@@ -25,11 +25,11 @@ internal static class XaiTranscriptionTestSupport
     );
 
     /// <summary>Maps to <c>prepareJsonResponse</c>.</summary>
-    public static UpstreamRecordingHandler PrepareJsonResponse(
+    public static BedrockRecordingHandler PrepareJsonResponse(
         params (string Name, string Value)[] headers
     )
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             """
             {"text":"Hello from the AI SDK!","language":"en","duration":2.5,"words":[{"text":"Hello","start":0,"end":1},{"text":"from the AI SDK!","start":1,"end":2.5}]}
             """

@@ -21,7 +21,7 @@ public sealed class DoGenerateBasicTextResponseTopLevelReasoningOptionTests
         Action<LanguageModelCallOptions> configure
     )
     {
-        var options = new LanguageModelCallOptions { Prompt = OpenAIUpstream.Hello().Prompt };
+        var options = new LanguageModelCallOptions { Prompt = OpenAITestSupport.Hello().Prompt };
         configure(options);
         return OpenAIResponsesLanguageModel.Prepare(modelId, options, false);
     }
@@ -35,7 +35,10 @@ public sealed class DoGenerateBasicTextResponseTopLevelReasoningOptionTests
     {
         var prepared = Request("o3-mini", options => options.Reasoning = "provider-default");
 
-        OpenAIUpstream.Equal(prepared.Body, "{\"model\":\"o3-mini\",\"input\":" + HelloInput + "}");
+        OpenAITestSupport.Equal(
+            prepared.Body,
+            "{\"model\":\"o3-mini\",\"input\":" + HelloInput + "}"
+        );
     }
 
     [Theory]
@@ -53,7 +56,7 @@ public sealed class DoGenerateBasicTextResponseTopLevelReasoningOptionTests
     {
         var prepared = Request("o3-mini", options => options.Reasoning = reasoningValue);
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             prepared.Body,
             "{\"model\":\"o3-mini\",\"input\":"
                 + HelloInput
@@ -79,7 +82,7 @@ public sealed class DoGenerateBasicTextResponseTopLevelReasoningOptionTests
         var prepared = Request("gpt-5.6", options => options.Reasoning = "max");
 
         Assert.Equal("gpt-5.6", prepared.Body["model"]!.GetValue<string>());
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             prepared.Body["reasoning"],
             """{ "effort": "max", "summary": "detailed" }"""
         );
@@ -97,12 +100,12 @@ public sealed class DoGenerateBasicTextResponseTopLevelReasoningOptionTests
         var prepared = Request("o3-mini", options =>
         {
             options.Reasoning = "low";
-            options.ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+            options.ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
                 """{"reasoningEffort":"high"}"""
             );
         });
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             prepared.Body,
             "{\"model\":\"o3-mini\",\"input\":"
                 + HelloInput
@@ -126,7 +129,7 @@ public sealed class DoGenerateBasicTextResponseTopLevelReasoningOptionTests
             options.TopP = 0.7;
         });
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             prepared.Body,
             "{\"model\":\"o3-mini\",\"input\":"
                 + HelloInput
@@ -158,7 +161,7 @@ public sealed class DoGenerateBasicTextResponseTopLevelReasoningOptionTests
             options.TopP = 0.7;
         });
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             prepared.Body,
             "{\"model\":\"gpt-4o\",\"input\":" + HelloInput + ",\"temperature\":0.5,\"top_p\":0.7}"
         );

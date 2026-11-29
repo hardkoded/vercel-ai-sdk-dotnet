@@ -22,7 +22,7 @@ public sealed class CapabilitiesTests
         bool? supportsMaskInputs
     )
     {
-        var model = Model(CreateProvider(new UpstreamRecordingHandler(ImagesBody)), modelId);
+        var model = Model(CreateProvider(new BedrockRecordingHandler(ImagesBody)), modelId);
 
         Assert.Equal(supportsFileInputs, model.SupportsFileInputs);
         Assert.Equal(supportsMaskInputs, model.SupportsMaskInputs);

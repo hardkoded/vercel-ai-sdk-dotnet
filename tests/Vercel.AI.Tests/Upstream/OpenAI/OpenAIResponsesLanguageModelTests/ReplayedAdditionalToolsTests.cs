@@ -40,7 +40,7 @@ public sealed class ReplayedAdditionalToolsTests
                 """
             )
             .RootElement.Clone();
-        var empty = OpenAIUpstream.Json("""{"type":"object","properties":{}}""");
+        var empty = OpenAITestSupport.Json("""{"type":"object","properties":{}}""");
         var options = new LanguageModelCallOptions
         {
             Prompt = new ModelMessage[]
@@ -66,7 +66,7 @@ public sealed class ReplayedAdditionalToolsTests
             },
         };
 
-        var result = await OpenAIUpstream
+        var result = await OpenAITestSupport
             .Provider(capture)
             .ResponsesModel("gpt-4o")
             .DoGenerateAsync(options, CancellationToken.None);

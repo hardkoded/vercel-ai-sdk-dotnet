@@ -49,13 +49,13 @@ public sealed class PrepareChatToolsTests
     public void Should_correctly_prepare_function_tools()
     {
         var result = OpenAIChatTools.Prepare(
-            new[] { OpenAIUpstream.Tool("testFunction", "A test function") },
+            new[] { OpenAITestSupport.Tool("testFunction", "A test function") },
             null
         );
 
         Assert.Null(result.ToolChoice);
         Assert.Empty(result.Warnings);
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Tools,
             """[{"type":"function","function":{"name":"testFunction","description":"A test function","parameters":{"type":"object","properties":{}}}}]"""
         );
@@ -71,7 +71,7 @@ public sealed class PrepareChatToolsTests
         var result = OpenAIChatTools.Prepare(
             new[]
             {
-                OpenAIUpstream.Tool(
+                OpenAITestSupport.Tool(
                     "testFunction",
                     null,
                     schema: """{"type":"object","properties":{"values":{"type":"object","propertyNames":{"type":"string","pattern":"^[A-Z_]+$"}}}}"""
@@ -81,7 +81,7 @@ public sealed class PrepareChatToolsTests
         );
 
         Assert.Null(result.ToolChoice);
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Tools,
             """[{"type":"function","function":{"name":"testFunction","parameters":{"type":"object","properties":{"values":{"type":"object"}}}}}]"""
         );
@@ -104,7 +104,7 @@ public sealed class PrepareChatToolsTests
         var result = OpenAIChatTools.Prepare(
             new[]
             {
-                OpenAIUpstream.Tool(
+                OpenAITestSupport.Tool(
                     "createContact",
                     null,
                     schema: """{"type":"object","properties":{"email":{"type":"string","format":"email","pattern":"^(?!\\.).+@.+$"},"username":{"type":"string","pattern":"^@[a-zA-Z0-9_]+$"}}}"""
@@ -114,7 +114,7 @@ public sealed class PrepareChatToolsTests
         );
 
         Assert.Null(result.ToolChoice);
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Tools,
             """[{"type":"function","function":{"name":"createContact","parameters":{"type":"object","properties":{"email":{"type":"string","format":"email"},"username":{"type":"string","pattern":"^@[a-zA-Z0-9_]+$"}}}}}]"""
         );
@@ -153,11 +153,11 @@ public sealed class PrepareChatToolsTests
     public void Should_handle_tool_choice_auto()
     {
         var result = OpenAIChatTools.Prepare(
-            new[] { OpenAIUpstream.Tool("testFunction", "Test", schema: "{}") },
+            new[] { OpenAITestSupport.Tool("testFunction", "Test", schema: "{}") },
             ToolChoice.Auto
         );
 
-        OpenAIUpstream.Equal(result.ToolChoice, "\"auto\"");
+        OpenAITestSupport.Equal(result.ToolChoice, "\"auto\"");
     }
 
     [Fact]
@@ -168,11 +168,11 @@ public sealed class PrepareChatToolsTests
     public void Should_handle_tool_choice_required()
     {
         var result = OpenAIChatTools.Prepare(
-            new[] { OpenAIUpstream.Tool("testFunction", "Test", schema: "{}") },
+            new[] { OpenAITestSupport.Tool("testFunction", "Test", schema: "{}") },
             ToolChoice.Required
         );
 
-        OpenAIUpstream.Equal(result.ToolChoice, "\"required\"");
+        OpenAITestSupport.Equal(result.ToolChoice, "\"required\"");
     }
 
     [Fact]
@@ -180,11 +180,11 @@ public sealed class PrepareChatToolsTests
     public void Should_handle_tool_choice_none()
     {
         var result = OpenAIChatTools.Prepare(
-            new[] { OpenAIUpstream.Tool("testFunction", "Test", schema: "{}") },
+            new[] { OpenAITestSupport.Tool("testFunction", "Test", schema: "{}") },
             ToolChoice.None
         );
 
-        OpenAIUpstream.Equal(result.ToolChoice, "\"none\"");
+        OpenAITestSupport.Equal(result.ToolChoice, "\"none\"");
     }
 
     [Fact]
@@ -192,11 +192,11 @@ public sealed class PrepareChatToolsTests
     public void Should_handle_tool_choice_tool()
     {
         var result = OpenAIChatTools.Prepare(
-            new[] { OpenAIUpstream.Tool("testFunction", "Test", schema: "{}") },
+            new[] { OpenAITestSupport.Tool("testFunction", "Test", schema: "{}") },
             ToolChoice.Tool("testFunction")
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.ToolChoice,
             """{"type":"function","function":{"name":"testFunction"}}"""
         );
@@ -210,13 +210,13 @@ public sealed class PrepareChatToolsTests
     public void Should_pass_through_strict_mode_when_strict_is_true()
     {
         var result = OpenAIChatTools.Prepare(
-            new[] { OpenAIUpstream.Tool("testFunction", "A test function", strict: true) },
+            new[] { OpenAITestSupport.Tool("testFunction", "A test function", strict: true) },
             null
         );
 
         Assert.Null(result.ToolChoice);
         Assert.Empty(result.Warnings);
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Tools,
             """[{"type":"function","function":{"name":"testFunction","description":"A test function","parameters":{"type":"object","properties":{}},"strict":true}}]"""
         );
@@ -230,13 +230,13 @@ public sealed class PrepareChatToolsTests
     public void Should_pass_through_strict_mode_when_strict_is_false()
     {
         var result = OpenAIChatTools.Prepare(
-            new[] { OpenAIUpstream.Tool("testFunction", "A test function", strict: false) },
+            new[] { OpenAITestSupport.Tool("testFunction", "A test function", strict: false) },
             null
         );
 
         Assert.Null(result.ToolChoice);
         Assert.Empty(result.Warnings);
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Tools,
             """[{"type":"function","function":{"name":"testFunction","description":"A test function","parameters":{"type":"object","properties":{}},"strict":false}}]"""
         );
@@ -250,13 +250,13 @@ public sealed class PrepareChatToolsTests
     public void Should_not_include_strict_mode_when_strict_is_undefined()
     {
         var result = OpenAIChatTools.Prepare(
-            new[] { OpenAIUpstream.Tool("testFunction", "A test function") },
+            new[] { OpenAITestSupport.Tool("testFunction", "A test function") },
             null
         );
 
         Assert.Null(result.ToolChoice);
         Assert.Empty(result.Warnings);
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Tools,
             """[{"type":"function","function":{"name":"testFunction","description":"A test function","parameters":{"type":"object","properties":{}}}}]"""
         );
@@ -272,16 +272,16 @@ public sealed class PrepareChatToolsTests
         var result = OpenAIChatTools.Prepare(
             new[]
             {
-                OpenAIUpstream.Tool("strictTool", "A strict tool", strict: true),
-                OpenAIUpstream.Tool("nonStrictTool", "A non-strict tool", strict: false),
-                OpenAIUpstream.Tool("defaultTool", "A tool without strict setting"),
+                OpenAITestSupport.Tool("strictTool", "A strict tool", strict: true),
+                OpenAITestSupport.Tool("nonStrictTool", "A non-strict tool", strict: false),
+                OpenAITestSupport.Tool("defaultTool", "A tool without strict setting"),
             },
             null
         );
 
         Assert.Null(result.ToolChoice);
         Assert.Empty(result.Warnings);
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Tools,
             """[{"type":"function","function":{"name":"strictTool","description":"A strict tool","parameters":{"type":"object","properties":{}},"strict":true}},{"type":"function","function":{"name":"nonStrictTool","description":"A non-strict tool","parameters":{"type":"object","properties":{}},"strict":false}},{"type":"function","function":{"name":"defaultTool","description":"A tool without strict setting","parameters":{"type":"object","properties":{}}}}]"""
         );

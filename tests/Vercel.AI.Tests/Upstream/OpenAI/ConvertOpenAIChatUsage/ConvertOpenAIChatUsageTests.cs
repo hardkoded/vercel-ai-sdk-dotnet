@@ -16,7 +16,7 @@ public sealed class ConvertOpenAIChatUsageTests
     )]
     public void ClampsTextTokensAt0WhenReasoningExceedsCompletion()
     {
-        var usage = OpenAIUpstream.Json(
+        var usage = OpenAITestSupport.Json(
             "{\"prompt_tokens\":951,\"completion_tokens\":6000,\"total_tokens\":6952,\"prompt_tokens_details\":{\"cached_tokens\":60},\"completion_tokens_details\":{\"reasoning_tokens\":6001}}"
         );
 

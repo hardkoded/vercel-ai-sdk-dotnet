@@ -73,7 +73,7 @@ public sealed class GatewayProviderDefaultExportedProviderTests
     )]
     public async Task Should_expose_imageModel_on_the_default_provider_and_construct_model()
     {
-        var handler = new UpstreamRecordingHandler("{\"images\":[\"base64-image-1\"]}");
+        var handler = new BedrockRecordingHandler("{\"images\":[\"base64-image-1\"]}");
         var gateway = GatewayProvider.Create(new GatewayOptions { ApiKey = "test-key" }, handler);
 
         var model = Assert.IsType<Vercel.AI.Gateway.GatewayImageModel>(
@@ -93,7 +93,7 @@ public sealed class GatewayProviderDefaultExportedProviderTests
     )]
     public async Task Should_expose_videoModel_on_the_default_provider_and_construct_model()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "data: {\"type\":\"result\",\"videos\":[{\"type\":\"base64\",\"data\":\"base64-video-1\",\"mediaType\":\"video/mp4\"}]}\n\n"
         );
         var gateway = GatewayProvider.Create(new GatewayOptions { ApiKey = "test-key" }, handler);

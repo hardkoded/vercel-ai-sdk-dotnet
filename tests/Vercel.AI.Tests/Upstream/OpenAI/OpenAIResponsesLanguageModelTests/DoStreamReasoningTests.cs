@@ -176,15 +176,15 @@ public sealed class DoStreamReasoningTests
         var handler = new SseStreamHandler(
             SseStreamHandler.FixtureChunks("github-copilot-id-rotation.1", done: false)
         );
-        var options = OpenAIUpstream.Hello();
-        options.ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+        var options = OpenAITestSupport.Hello();
+        options.ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
             """{"reasoningEffort":"low","reasoningSummary":"detailed","store":false}"""
         );
         var model = OpenAIProvider
             .Create(new OpenAIOptions { ApiKey = "test-api-key" }, handler)
             .ResponsesModel("gpt-5.3-codex");
 
-        var streamParts = await OpenAIUpstream.Read(
+        var streamParts = await OpenAITestSupport.Read(
             await model.DoStreamAsync(options, CancellationToken.None)
         );
 
@@ -231,24 +231,24 @@ public sealed class DoStreamReasoningTests
         var handler = new SseStreamHandler(
             SseStreamHandler.FixtureChunks("openai-reasoning-encrypted-content.1", done: false)
         );
-        var options = OpenAIUpstream.Hello();
+        var options = OpenAITestSupport.Hello();
         options.Tools = new[]
         {
-            OpenAIUpstream.Tool(
+            OpenAITestSupport.Tool(
                 "calculator",
                 null,
                 null,
                 """{"type":"object","properties":{"a":{"type":"number"},"b":{"type":"number"},"op":{"type":"string"}},"required":["a","b"],"additionalProperties":false}"""
             ),
         };
-        options.ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+        options.ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
             """{"reasoningEffort":"high","maxCompletionTokens":32000,"store":false,"include":["reasoning.encrypted_content"],"reasoningSummary":"auto","forceReasoning":true}"""
         );
         var model = OpenAIProvider
             .Create(new OpenAIOptions { ApiKey = "test-api-key" }, handler)
             .ResponsesModel("gpt-5.1-codex-max");
 
-        var parts = await OpenAIUpstream.Read(
+        var parts = await OpenAITestSupport.Read(
             await model.DoStreamAsync(options, CancellationToken.None)
         );
 
@@ -342,13 +342,13 @@ public sealed class DoStreamReasoningTests
         );
 
         var capture = new OpenAICapture { ServerSentEvents = OpenAIResponsesSupport.Sse(all) };
-        var options = OpenAIUpstream.Hello();
-        options.ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(openaiOptions);
-        var result = await OpenAIUpstream
+        var options = OpenAITestSupport.Hello();
+        options.ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(openaiOptions);
+        var result = await OpenAITestSupport
             .Provider(capture)
             .ResponsesModel("o3-mini")
             .DoStreamAsync(options, CancellationToken.None);
-        var parts = await OpenAIUpstream.Read(result);
+        var parts = await OpenAITestSupport.Read(result);
 
         static string Describe(string type, string id, JsonElement? metadata, string? delta)
         {

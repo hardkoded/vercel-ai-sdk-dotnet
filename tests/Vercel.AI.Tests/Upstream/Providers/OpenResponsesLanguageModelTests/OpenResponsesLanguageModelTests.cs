@@ -21,7 +21,7 @@ public sealed class OpenResponsesLanguageModelTests
     public void Should_reject_workflow_serialization_when_extension_codecs_are_registered()
     {
         var model = CreateModel(
-            new UpstreamCapture(),
+            new RequestCaptureHandler(),
             "gemma-7b-it",
             CreateDocumentSearchExtension(providerExecuted: true)
         );

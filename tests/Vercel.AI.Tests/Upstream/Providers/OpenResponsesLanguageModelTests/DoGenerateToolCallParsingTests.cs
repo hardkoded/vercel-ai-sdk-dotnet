@@ -64,7 +64,7 @@ public sealed class DoGenerateToolCallParsingTests
 
     private static Task<LanguageModelGenerateResult> Generate()
     {
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
         options.Tools = new[]
         {
             Tool(

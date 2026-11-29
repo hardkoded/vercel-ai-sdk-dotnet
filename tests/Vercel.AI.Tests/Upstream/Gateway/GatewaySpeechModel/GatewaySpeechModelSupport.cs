@@ -29,9 +29,9 @@ internal static class GatewaySpeechModelSupport
     }
 
     /// <summary>Maps to <c>prepareJsonResponse</c>.</summary>
-    public static UpstreamRecordingHandler PrepareJsonResponse()
+    public static BedrockRecordingHandler PrepareJsonResponse()
     {
-        return new UpstreamRecordingHandler("{\"audio\":\"base64-audio\"}");
+        return new BedrockRecordingHandler("{\"audio\":\"base64-audio\"}");
     }
 
     public static Task<SpeechModelResult> DoGenerate(

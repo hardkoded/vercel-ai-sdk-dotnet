@@ -56,7 +56,7 @@ public sealed class OpenAIFormatUpdatesThroughTextTests
         var storeJson = store ? "true" : "false";
         var providerOptions = new Dictionary<string, JsonElement>
         {
-            ["openai"] = OpenAIUpstream.Json(
+            ["openai"] = OpenAITestSupport.Json(
                 "{\"store\":" + storeJson + ",\"textFormat\":{\"type\":\"text\"}}"
             ),
         };
@@ -85,7 +85,7 @@ public sealed class OpenAIFormatUpdatesThroughTextTests
 
         var secondOptions = new Dictionary<string, JsonElement>
         {
-            ["openai"] = OpenAIUpstream.Json(
+            ["openai"] = OpenAITestSupport.Json(
                 "{\"store\":"
                     + storeJson
                     + ",\"textFormat\":{\"type\":\"text\"},\"promptCacheOptions\":{\"comparisonResponseId\":\""
@@ -105,8 +105,8 @@ public sealed class OpenAIFormatUpdatesThroughTextTests
                 MaxRetries = 0,
             }
         );
-        OpenAIUpstream.Equal(JsonNode.Parse(secondOutput!.Value.GetRawText()), "{\"total\":43}");
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(JsonNode.Parse(secondOutput!.Value.GetRawText()), "{\"total\":43}");
+        OpenAITestSupport.Equal(
             JsonNode.Parse(
                 secondMetadata!
                     .Value.GetProperty("openai")
@@ -136,10 +136,10 @@ public sealed class OpenAIFormatUpdatesThroughTextTests
         Assert.Equal(3, bodies.Count);
         foreach (var body in bodies)
         {
-            OpenAIUpstream.Equal(body["text"]!["format"], "{\"type\":\"text\"}");
+            OpenAITestSupport.Equal(body["text"]!["format"], "{\"type\":\"text\"}");
         }
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             bodies[1]["input"]![2],
             "{\"type\":\"configuration_update\",\"text\":{\"format\":" + Format + "}}"
         );
@@ -150,11 +150,11 @@ public sealed class OpenAIFormatUpdatesThroughTextTests
             Assert.True(JsonNode.DeepEquals(secondInput[i], thirdInput[i]));
         }
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             thirdInput[5],
             "{\"type\":\"configuration_update\",\"text\":{\"format\":{\"type\":\"text\"}}}"
         );
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             bodies[1]["prompt_cache_options"],
             "{\"comparison_response_id\":\"resp_0\"}"
         );
@@ -163,7 +163,7 @@ public sealed class OpenAIFormatUpdatesThroughTextTests
     private static SystemModelMessage Update(string options) =>
         new(
             string.Empty,
-            new Dictionary<string, JsonElement> { ["openai"] = OpenAIUpstream.Json(options) }
+            new Dictionary<string, JsonElement> { ["openai"] = OpenAITestSupport.Json(options) }
         );
 
     private static async Task<(

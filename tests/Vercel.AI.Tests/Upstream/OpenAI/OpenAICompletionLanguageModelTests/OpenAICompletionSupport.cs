@@ -34,7 +34,7 @@ internal static class OpenAICompletionSupport
         ) + "data: [DONE]\n\n";
 
     internal static OpenAIProvider StandardProvider(OpenAICapture capture) =>
-        OpenAIUpstream.Provider(capture, options =>
+        OpenAITestSupport.Provider(capture, options =>
         {
             options.Organization = "test-organization";
             options.Project = "test-project";
@@ -43,7 +43,7 @@ internal static class OpenAICompletionSupport
 
     internal static LanguageModelCallOptions CallWithRequestHeader()
     {
-        var call = OpenAIUpstream.Hello();
+        var call = OpenAITestSupport.Hello();
         call.Headers = new Dictionary<string, string?>
         {
             ["Custom-Request-Header"] = "request-header-value",
@@ -79,20 +79,20 @@ internal static class OpenAICompletionSupport
     )
     {
         var capture = new OpenAICapture { ResponseJson = responseJson };
-        return await OpenAIUpstream
+        return await OpenAITestSupport
             .Provider(capture)
             .CompletionModel(modelId)
-            .DoGenerateAsync(call ?? OpenAIUpstream.Hello(), CancellationToken.None);
+            .DoGenerateAsync(call ?? OpenAITestSupport.Hello(), CancellationToken.None);
     }
 
     internal static async Task<List<LanguageModelStreamPart>> Stream(string events)
     {
         var capture = new OpenAICapture { ServerSentEvents = events };
-        return await OpenAIUpstream.Read(
-            await OpenAIUpstream
+        return await OpenAITestSupport.Read(
+            await OpenAITestSupport
                 .Provider(capture)
                 .CompletionModel(ModelId)
-                .DoStreamAsync(OpenAIUpstream.Hello(), CancellationToken.None)
+                .DoStreamAsync(OpenAITestSupport.Hello(), CancellationToken.None)
         );
     }
 
@@ -106,7 +106,7 @@ internal static class OpenAICompletionSupport
         var finish = Assert.IsType<FinishStreamPart>(part);
         Assert.Equal(FinishReason.Error, finish.FinishReason);
         Assert.Null(finish.RawFinishReason);
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             JsonNode.Parse(finish.ProviderMetadata!.Value.GetRawText()),
             "{\"openai\":{}}"
         );

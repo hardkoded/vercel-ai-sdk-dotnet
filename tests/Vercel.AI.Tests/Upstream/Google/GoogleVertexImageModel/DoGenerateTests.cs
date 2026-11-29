@@ -50,7 +50,7 @@ public sealed class DoGenerateTests
 
         Assert.Equal(TestUrl, handler.Uris[0]);
         Assert.Equal(new object?[] { new byte[] { 1, 2, 3 } }, result.Images);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             result.ProviderMetadata!.Value,
             "{\"googleVertex\":{\"images\":[{}]},\"vertex\":{\"images\":[{}]}}"
         );
@@ -104,7 +104,7 @@ public sealed class DoGenerateTests
 
         Assert.Equal("provider-header-value", handler.RequestHeaders["custom-provider-header"]);
         Assert.Equal("request-header-value", handler.RequestHeaders["custom-request-header"]);
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             JsonNode.Parse(handler.Body),
             """
             {
@@ -143,7 +143,7 @@ public sealed class DoGenerateTests
                 CancellationToken.None
             );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             JsonNode.Parse(handler.Body)!["generationConfig"]!["imageConfig"],
             """{ "aspectRatio": "16:9", "imageSize": "4K" }"""
         );
@@ -158,7 +158,7 @@ public sealed class DoGenerateTests
                 CancellationToken.None
             );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             JsonNode.Parse(second.Body)!["generationConfig"]!["imageConfig"],
             """{ "imageSize": "2K" }"""
         );
@@ -234,7 +234,7 @@ public sealed class DoGenerateTests
                 CancellationToken.None
             );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             JsonNode.Parse(handler.Body)!["contents"],
             """
             [{

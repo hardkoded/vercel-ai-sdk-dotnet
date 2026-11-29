@@ -84,6 +84,6 @@ internal static class ConvertToOpenResponsesInputSupport
 
     private static Dictionary<string, JsonElement>? Options(string? json)
     {
-        return json == null ? null : UpstreamChat.Bag("test-provider", json);
+        return json == null ? null : ChatTestSupport.Bag("test-provider", json);
     }
 }

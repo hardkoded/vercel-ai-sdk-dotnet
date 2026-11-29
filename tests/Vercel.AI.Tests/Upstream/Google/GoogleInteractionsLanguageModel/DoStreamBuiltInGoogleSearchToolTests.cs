@@ -19,7 +19,7 @@ public sealed class DoStreamBuiltInGoogleSearchToolTests
         var model = GoogleInteractionsStreamSupport.Model(
             GoogleInteractionsStreamSupport.FixtureHandler("google-search")
         );
-        var options = GoogleUpstream.Prompt(new UserModelMessage("Hello, how are you?"));
+        var options = GoogleTestSupport.Prompt(new UserModelMessage("Hello, how are you?"));
         // Upstream also passes the google_search tool. The port does not send Interactions tools yet, and the stream does not depend on them.
         options.IncludeRawChunks = false;
         return await GoogleInteractionsStreamSupport.Stream(model, options);

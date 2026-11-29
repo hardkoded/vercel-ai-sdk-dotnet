@@ -25,7 +25,9 @@ internal static class ConvertToGoogleInteractionsInputMessageSupport
     {
         return new AssistantToolCallPart(
             new GeneratedToolCall(id, name, argumentsJson),
-            providerOptionsJson == null ? null : GoogleUpstream.ProviderOptions(providerOptionsJson)
+            providerOptionsJson == null
+                ? null
+                : GoogleTestSupport.ProviderOptions(providerOptionsJson)
         );
     }
 
@@ -33,7 +35,9 @@ internal static class ConvertToGoogleInteractionsInputMessageSupport
     {
         return new AssistantTextPart(
             text,
-            providerOptionsJson == null ? null : GoogleUpstream.ProviderOptions(providerOptionsJson)
+            providerOptionsJson == null
+                ? null
+                : GoogleTestSupport.ProviderOptions(providerOptionsJson)
         );
     }
 
@@ -41,7 +45,7 @@ internal static class ConvertToGoogleInteractionsInputMessageSupport
     {
         return new AssistantReasoningPart(
             text,
-            GoogleUpstream.ProviderOptions(providerOptionsJson)
+            GoogleTestSupport.ProviderOptions(providerOptionsJson)
         );
     }
 

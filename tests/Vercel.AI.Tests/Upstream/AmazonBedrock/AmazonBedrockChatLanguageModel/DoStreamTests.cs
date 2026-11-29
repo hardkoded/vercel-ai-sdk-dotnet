@@ -730,7 +730,7 @@ public sealed class DoStreamTests
     )]
     public async Task Should_include_response_headers_in_rawResponse()
     {
-        var handler = new UpstreamEventStreamHandler(
+        var handler = new BedrockEventStreamHandler(
             EventStreamFrames.FromChunkLines(
                 new[]
                 {
@@ -765,7 +765,7 @@ public sealed class DoStreamTests
     [UpstreamTest(Suite + "should extract response metadata", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_extract_response_metadata()
     {
-        var handler = new UpstreamEventStreamHandler(
+        var handler = new BedrockEventStreamHandler(
             EventStreamFrames.FromChunkLines(
                 new[]
                 {

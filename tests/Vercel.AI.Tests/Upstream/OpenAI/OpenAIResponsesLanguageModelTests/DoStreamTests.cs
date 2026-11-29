@@ -330,15 +330,15 @@ public sealed class DoStreamTests
             ),
         };
 
-        var events = await OpenAIUpstream.Read(
-            await OpenAIUpstream
+        var events = await OpenAITestSupport.Read(
+            await OpenAITestSupport
                 .Provider(capture)
                 .ResponsesModel("gpt-6.1-sol")
                 .DoStreamAsync(
                     new LanguageModelCallOptions
                     {
-                        Prompt = OpenAIUpstream.Hello().Prompt,
-                        ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+                        Prompt = OpenAITestSupport.Hello().Prompt,
+                        ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
                             """{"promptCacheOptions":{"ttl":"12h","prewarm":true}}"""
                         ),
                     },

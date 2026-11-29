@@ -20,7 +20,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_reject_a_response_without_choices()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             ResponseBody =
                 "{\"id\":\"chatcmpl-empty\",\"object\":\"chat.completion\",\"created\":0,\"model\":\"deepseek-chat\",\"choices\":[],\"usage\":{\"prompt_tokens\":1,\"completion_tokens\":0,\"total_tokens\":1}}",

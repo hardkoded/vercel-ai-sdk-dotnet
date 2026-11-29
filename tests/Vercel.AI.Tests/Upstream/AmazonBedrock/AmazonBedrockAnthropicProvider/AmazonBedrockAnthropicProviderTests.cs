@@ -673,7 +673,7 @@ public sealed class AmazonBedrockAnthropicProviderTests : BedrockEndpointEnviron
     )]
     public async Task Should_pass_custom_headers_wrapped_in_a_function_with_user_agent_suffix()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"content\":[],\"stop_reason\":\"end_turn\",\"usage\":{\"input_tokens\":1,\"output_tokens\":1}}"
         );
         var options = new AmazonBedrockAnthropicOptions

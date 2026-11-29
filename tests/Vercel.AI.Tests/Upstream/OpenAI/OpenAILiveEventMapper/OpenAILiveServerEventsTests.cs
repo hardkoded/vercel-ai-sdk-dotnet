@@ -17,7 +17,7 @@ public sealed class OpenAILiveServerEventsTests
         "packages/openai/src/live/openai-live-event-mapper.test.ts::OpenAI Live server events::";
 
     private static readonly Live s_model = (Live)
-        OpenAIUpstream.Provider(new OpenAICapture()).RealtimeModel("gpt-live-1");
+        OpenAITestSupport.Provider(new OpenAICapture()).RealtimeModel("gpt-live-1");
 
     /// <summary>The fields an event sets, by their upstream names, like <c>toMatchObject</c> sees them.</summary>
     private static JsonObject Project(RealtimeModelV4ServerEvent @event)
@@ -159,7 +159,7 @@ public sealed class OpenAILiveServerEventsTests
     )]
     public void Normalizes_and_retains_the_original_event(string rawJson, string expectedJson)
     {
-        var parsed = s_model.ParseServerEvent(OpenAIUpstream.Json(rawJson));
+        var parsed = s_model.ParseServerEvent(OpenAITestSupport.Json(rawJson));
 
         var @event = Assert.Single(parsed);
         AssertMatches((JsonObject)JsonNode.Parse(expectedJson)!, Project(@event));
@@ -178,7 +178,7 @@ public sealed class OpenAILiveServerEventsTests
         foreach (var seconds in new[] { 1, 2, 2, 3 })
         {
             var parsed = s_model.ParseServerEvent(
-                OpenAIUpstream.Json(
+                OpenAITestSupport.Json(
                     "{\"type\":\"session.usage.updated\",\"usage\":{\"seconds\":" + seconds + "}}"
                 )
             );
@@ -209,7 +209,7 @@ public sealed class OpenAILiveServerEventsTests
                     + codeJson
                     + "}}";
 
-        var parsed = s_model.ParseServerEvent(OpenAIUpstream.Json(rawJson));
+        var parsed = s_model.ParseServerEvent(OpenAITestSupport.Json(rawJson));
 
         var @event = Assert.Single(parsed);
         Assert.Equal("error", @event.Type);
@@ -242,7 +242,7 @@ public sealed class OpenAILiveServerEventsTests
             + EventJson
             + "}";
 
-        var parsed = s_model.ParseServerEvent(OpenAIUpstream.Json(rawJson));
+        var parsed = s_model.ParseServerEvent(OpenAITestSupport.Json(rawJson));
 
         var @event = Assert.Single(parsed);
         Assert.Equal("custom", @event.Type);
@@ -262,7 +262,7 @@ public sealed class OpenAILiveServerEventsTests
     {
         var rawJson = "{\"type\":\"" + type + "\",\"additional\":true}";
 
-        var parsed = s_model.ParseServerEvent(OpenAIUpstream.Json(rawJson));
+        var parsed = s_model.ParseServerEvent(OpenAITestSupport.Json(rawJson));
 
         var @event = Assert.Single(parsed);
         Assert.Equal("custom", @event.Type);
@@ -306,7 +306,7 @@ public sealed class OpenAILiveServerEventsTests
         string rawJson
     )
     {
-        var parsed = s_model.ParseServerEvent(OpenAIUpstream.Json(rawJson));
+        var parsed = s_model.ParseServerEvent(OpenAITestSupport.Json(rawJson));
 
         var @event = Assert.Single(parsed);
         Assert.Equal("error", @event.Type);
@@ -329,7 +329,7 @@ public sealed class OpenAILiveServerEventsTests
             "{\"type\":\"session.started\",\"session\":{\"id\":\"session-1\""
             + (delegationJson == null ? string.Empty : ",\"delegation\":" + delegationJson)
             + "}}";
-        var raw = OpenAIUpstream.Json(rawJson);
+        var raw = OpenAITestSupport.Json(rawJson);
 
         foreach (
             var parse in new Func<JsonElement, IReadOnlyList<RealtimeModelV4ServerEvent>>[]
@@ -361,7 +361,7 @@ public sealed class OpenAILiveServerEventsTests
                 + (responseId == null ? string.Empty : ",\"response_id\":\"" + responseId + "\"")
                 + "}}";
 
-            var @event = Assert.Single(s_model.ParseServerEvent(OpenAIUpstream.Json(rawJson)));
+            var @event = Assert.Single(s_model.ParseServerEvent(OpenAITestSupport.Json(rawJson)));
 
             Assert.Equal("delegation-created", @event.Type);
             Assert.Equal("opaque-delegation", @event.DelegationId);
@@ -392,7 +392,7 @@ public sealed class OpenAILiveServerEventsTests
             }
         )
         {
-            var raw = OpenAIUpstream.Json(rawJson);
+            var raw = OpenAITestSupport.Json(rawJson);
             foreach (
                 var parse in new Func<JsonElement, IReadOnlyList<RealtimeModelV4ServerEvent>>[]
                 {

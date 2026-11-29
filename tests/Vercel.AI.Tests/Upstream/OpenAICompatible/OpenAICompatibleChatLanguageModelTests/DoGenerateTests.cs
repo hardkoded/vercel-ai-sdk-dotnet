@@ -492,7 +492,7 @@ public sealed class DoGenerateTests
                         "call-1",
                         "test_tool",
                         "{\"value\":\"test\"}",
-                        UpstreamChat.Json(
+                        ChatTestSupport.Json(
                             "{\"test-provider\":{\"thoughtSignature\":\"<Signature A>\"}}"
                         )
                     ),

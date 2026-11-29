@@ -24,18 +24,18 @@ public sealed class DoStreamLocalShellToolTests
             .Split('\n', StringSplitOptions.RemoveEmptyEntries)
             .Select(line => JsonNode.Parse(line)!);
         var capture = new OpenAICapture { ServerSentEvents = OpenAIResponsesSupport.Sse(events) };
-        var options = OpenAIUpstream.Hello();
+        var options = OpenAITestSupport.Hello();
         options.Tools = new[]
         {
             LanguageModelTool.ProviderDefined(
                 "openai.local_shell",
                 "shell",
-                OpenAIUpstream.Json("{}")
+                OpenAITestSupport.Json("{}")
             ),
         };
 
-        var parts = await OpenAIUpstream.Read(
-            await OpenAIUpstream
+        var parts = await OpenAITestSupport.Read(
+            await OpenAITestSupport
                 .Provider(capture)
                 .ResponsesModel("gpt-5-codex")
                 .DoStreamAsync(options, CancellationToken.None)

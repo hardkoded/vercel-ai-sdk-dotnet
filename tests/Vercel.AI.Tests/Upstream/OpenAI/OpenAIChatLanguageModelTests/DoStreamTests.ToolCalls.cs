@@ -25,7 +25,7 @@ public sealed partial class DoStreamTests
         "finish:ToolCalls|raw=tool_calls|metadata={\"openai\":{}}|input(total=53,noCache=53,cacheRead=0,cacheWrite=)|output(total=17,text=17,reasoning=0)|raw={\"prompt_tokens\":53,\"completion_tokens\":17,\"total_tokens\":70}";
 
     private static Action<LanguageModelCallOptions> WithTool(string name) =>
-        call => call.Tools = new[] { OpenAIUpstream.Tool(name, null, schema: ToolSchema) };
+        call => call.Tools = new[] { OpenAITestSupport.Tool(name, null, schema: ToolSchema) };
 
     private static string SparkleChunk(string delta) =>
         SparkleHead + delta + ",\"logprobs\":null,\"finish_reason\":null}]}";

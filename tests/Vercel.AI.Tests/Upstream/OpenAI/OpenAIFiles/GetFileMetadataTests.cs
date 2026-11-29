@@ -25,7 +25,7 @@ public sealed class GetFileMetadataTests
         {
             var capture = new OpenAICapture { ResponseJson = "{\"id\":\"file\"}" };
             var exception = await Assert.ThrowsAsync<ArgumentException>(() =>
-                new OpenAIFileStore(OpenAIUpstream.Provider(capture)).GetMetadataAsync(
+                new OpenAIFileStore(OpenAITestSupport.Provider(capture)).GetMetadataAsync(
                     new OpenAIFileReference(id),
                     CancellationToken.None
                 )
@@ -49,7 +49,7 @@ public sealed class GetFileMetadataTests
     {
         var capture = new OpenAICapture { ResponseJson = "{\"id\":\"file\"}" };
         var exception = await Assert.ThrowsAsync<ArgumentException>(() =>
-            new OpenAIFileStore(OpenAIUpstream.Provider(capture)).GetMetadataAsync(
+            new OpenAIFileStore(OpenAITestSupport.Provider(capture)).GetMetadataAsync(
                 new OpenAIFileReference(null),
                 CancellationToken.None
             )
@@ -73,7 +73,7 @@ public sealed class GetFileMetadataTests
         foreach (var pair in new[] { (".", "%252E"), ("..", "%252E%252E") })
         {
             var capture = new OpenAICapture { ResponseJson = "{\"id\":\"file\"}" };
-            await new OpenAIFileStore(OpenAIUpstream.Provider(capture)).GetMetadataAsync(
+            await new OpenAIFileStore(OpenAITestSupport.Provider(capture)).GetMetadataAsync(
                 new OpenAIFileReference(pair.Item1),
                 CancellationToken.None
             );
@@ -93,10 +93,9 @@ public sealed class GetFileMetadataTests
             ResponseJson =
                 "{\"id\":\"file-abc\",\"filename\":\"notes.txt\",\"bytes\":4,\"created_at\":1700000000,\"status\":\"processed\",\"expires_at\":null}",
         };
-        var metadata = await new OpenAIFileStore(OpenAIUpstream.Provider(capture)).GetMetadataAsync(
-            new OpenAIFileReference("file-abc"),
-            CancellationToken.None
-        );
+        var metadata = await new OpenAIFileStore(
+            OpenAITestSupport.Provider(capture)
+        ).GetMetadataAsync(new OpenAIFileReference("file-abc"), CancellationToken.None);
         Assert.Null(metadata.ExpiresAt);
         Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1700000000), metadata.CreatedAt);
         Assert.Equal(4, metadata.Bytes);
@@ -114,10 +113,9 @@ public sealed class GetFileMetadataTests
             ResponseJson =
                 "{\"id\":\"file-abc123\",\"bytes\":1024,\"created_at\":1700000000,\"filename\":\"test.jsonl\",\"purpose\":\"batch\",\"status\":\"processed\",\"expires_at\":1700172800}",
         };
-        var metadata = await new OpenAIFileStore(OpenAIUpstream.Provider(capture)).GetMetadataAsync(
-            new OpenAIFileReference("file-abc123"),
-            CancellationToken.None
-        );
+        var metadata = await new OpenAIFileStore(
+            OpenAITestSupport.Provider(capture)
+        ).GetMetadataAsync(new OpenAIFileReference("file-abc123"), CancellationToken.None);
         Assert.Equal("GET", capture.Method);
         Assert.EndsWith("/files/file-abc123", capture.Uri, StringComparison.Ordinal);
         Assert.Equal("file-abc123", metadata.ProviderReference["openai"]);

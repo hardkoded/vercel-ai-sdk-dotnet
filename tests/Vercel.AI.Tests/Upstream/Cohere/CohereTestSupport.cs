@@ -68,7 +68,9 @@ internal static class CohereTestSupport
         LanguageModelCallOptions options
     )
     {
-        return await UpstreamChat.Read(await model.DoStreamAsync(options, CancellationToken.None));
+        return await ChatTestSupport.Read(
+            await model.DoStreamAsync(options, CancellationToken.None)
+        );
     }
 
     public static Func<string> Ids(params string[] ids)

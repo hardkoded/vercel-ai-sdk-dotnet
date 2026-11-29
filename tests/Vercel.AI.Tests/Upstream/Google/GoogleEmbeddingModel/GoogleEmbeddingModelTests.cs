@@ -40,7 +40,7 @@ public sealed class GoogleEmbeddingModelTests
 
     private static IReadOnlyDictionary<string, JsonElement> Google(string json)
     {
-        return GoogleUpstream.ProviderOptions("{\"google\":" + json + "}");
+        return GoogleTestSupport.ProviderOptions("{\"google\":" + json + "}");
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public sealed class GoogleEmbeddingModelTests
 
         Assert.Equal("test-value", result.Response!.Headers["test-header"]);
         Assert.StartsWith("application/json", result.Response.Headers["content-type"]);
-        GoogleUpstream.JsonEqual(JsonNode.Parse(result.Response.Body!), BatchResponse);
+        GoogleTestSupport.JsonEqual(JsonNode.Parse(result.Response.Body!), BatchResponse);
     }
 
     [Fact]
@@ -98,7 +98,7 @@ public sealed class GoogleEmbeddingModelTests
             CancellationToken.None
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             JsonNode.Parse(handler.Body),
             "{\"model\":\"models/gemini-embedding-001\",\"content\":{\"parts\":[{\"text\":\"sunny day at the beach\"},{\"inlineData\":{\"data\":\"abc123\",\"mimeType\":\"image/png\"}}]}}"
         );
@@ -121,7 +121,7 @@ public sealed class GoogleEmbeddingModelTests
             CancellationToken.None
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             JsonNode.Parse(handler.Body),
             "{\"requests\":[{\"content\":{\"parts\":[{\"text\":\"sunny day at the beach\"},{\"inlineData\":{\"data\":\"img1\",\"mimeType\":\"image/png\"}}],\"role\":\"user\"},\"model\":\"models/gemini-embedding-001\"},{\"content\":{\"parts\":[{\"text\":\"rainy day in the city\"},{\"inlineData\":{\"data\":\"img2\",\"mimeType\":\"image/jpeg\"}}],\"role\":\"user\"},\"model\":\"models/gemini-embedding-001\"}]}"
         );
@@ -144,7 +144,7 @@ public sealed class GoogleEmbeddingModelTests
             CancellationToken.None
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             JsonNode.Parse(handler.Body),
             "{\"requests\":[{\"content\":{\"parts\":[{\"text\":\"sunny day at the beach\"},{\"inlineData\":{\"data\":\"img1\",\"mimeType\":\"image/png\"}}],\"role\":\"user\"},\"model\":\"models/gemini-embedding-001\"},{\"content\":{\"parts\":[{\"text\":\"rainy day in the city\"}],\"role\":\"user\"},\"model\":\"models/gemini-embedding-001\"}]}"
         );
@@ -167,7 +167,7 @@ public sealed class GoogleEmbeddingModelTests
             CancellationToken.None
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             JsonNode.Parse(handler.Body),
             "{\"content\":{\"parts\":[{\"text\":\"sunny day at the beach\"},{\"fileData\":{\"fileUri\":\"gs://bucket/video.mp4\",\"mimeType\":\"video/mp4\"}}]},\"model\":\"models/gemini-embedding-2-preview\"}"
         );
@@ -190,7 +190,7 @@ public sealed class GoogleEmbeddingModelTests
             CancellationToken.None
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             JsonNode.Parse(handler.Body),
             "{\"requests\":[{\"content\":{\"parts\":[{\"text\":\"sunny day at the beach\"},{\"fileData\":{\"fileUri\":\"gs://bucket/video.mp4\",\"mimeType\":\"video/mp4\"}}],\"role\":\"user\"},\"model\":\"models/gemini-embedding-2-preview\"},{\"content\":{\"parts\":[{\"text\":\"rainy day in the city\"}],\"role\":\"user\"},\"model\":\"models/gemini-embedding-2-preview\"}]}"
         );

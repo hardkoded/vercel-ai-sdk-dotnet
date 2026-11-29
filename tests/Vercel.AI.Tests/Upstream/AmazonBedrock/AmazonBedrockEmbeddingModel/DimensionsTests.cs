@@ -51,7 +51,7 @@ public sealed class DimensionsTests
         int? expected
     )
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             family == "titan" ? TitanResponse : "{\"embeddings\":{\"float\":[[-0.09,0.05]]}}"
         );
         var provider = global::Vercel.AI.AmazonBedrock.AmazonBedrockProvider.Create(

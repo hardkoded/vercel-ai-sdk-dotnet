@@ -20,14 +20,14 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_throw_a_descriptive_error_when_the_response_has_no_output()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             ResponseBody =
                 """{"id":"resp_no_output","created_at":1741257730,"model":"gemma-7b-it","status":"incomplete","incomplete_details":{"reason":"content_filter"},"usage":{"input_tokens":10,"output_tokens":0}}""",
         };
 
         var error = await Assert.ThrowsAsync<ApiException>(() =>
-            Model(capture).DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None)
+            Model(capture).DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None)
         );
 
         Assert.Contains(
@@ -44,14 +44,14 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_surface_response_error_message_before_the_no_output_fallback()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             ResponseBody =
                 """{"id":"resp_error","created_at":1741257730,"model":"gemma-7b-it","status":"failed","error":{"code":"server_error","message":"The upstream provider failed to generate a response."},"usage":{"input_tokens":10,"output_tokens":0}}""",
         };
 
         var error = await Assert.ThrowsAsync<ApiException>(() =>
-            Model(capture).DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None)
+            Model(capture).DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None)
         );
 
         Assert.Contains(
@@ -69,14 +69,14 @@ public sealed class DoGenerateTests
     public async Task Should_send_schema_less_JSON_as_a_JSON_object_format()
     {
         var capture = JsonFixture("lmstudio-basic.1");
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
         options.JsonResponse = true;
 
         await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
         Assert.Equal(
             "{\"format\":{\"type\":\"json_object\"}}",
-            UpstreamChat.Body(capture)["text"]!.ToJsonString()
+            ChatTestSupport.Body(capture)["text"]!.ToJsonString()
         );
     }
 }

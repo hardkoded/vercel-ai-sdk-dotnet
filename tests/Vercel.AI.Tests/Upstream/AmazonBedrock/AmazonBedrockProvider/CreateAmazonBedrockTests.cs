@@ -17,7 +17,7 @@ public sealed class CreateAmazonBedrockTests : BedrockEndpointEnvironment
     )]
     public async Task Should_pass_headers_to_embedding_model()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"embedding\":[0.1,0.2],\"inputTextTokenCount\":3}"
         );
         var provider = global::Vercel.AI.AmazonBedrock.AmazonBedrockProvider.Create(
@@ -162,9 +162,9 @@ public sealed class CreateAmazonBedrockTests : BedrockEndpointEnvironment
         );
     }
 
-    private static async Task<UpstreamRecordingHandler> Rerank(AmazonBedrockOptions options)
+    private static async Task<BedrockRecordingHandler> Rerank(AmazonBedrockOptions options)
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"results\":[{\"index\":0,\"relevanceScore\":0.5}]}"
         );
         options.AccessKeyId = "AKIA";

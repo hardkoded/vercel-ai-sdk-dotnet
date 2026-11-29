@@ -24,7 +24,7 @@ internal static class BedrockImageTestSupport
     public static readonly byte[] MaskBytes = { 255, 255, 255, 0 };
 
     public static BedrockProvider CreateProvider(
-        UpstreamRecordingHandler handler,
+        BedrockRecordingHandler handler,
         Action<AmazonBedrockOptions>? configure = null
     )
     {
@@ -68,5 +68,5 @@ internal static class BedrockImageTestSupport
     public static ImageModelFile File(byte[] data, string mediaType = "image/png") =>
         ImageModelFile.FromFile(data, mediaType);
 
-    public static JsonNode? Body(UpstreamRecordingHandler handler) => JsonNode.Parse(handler.Body);
+    public static JsonNode? Body(BedrockRecordingHandler handler) => JsonNode.Parse(handler.Body);
 }

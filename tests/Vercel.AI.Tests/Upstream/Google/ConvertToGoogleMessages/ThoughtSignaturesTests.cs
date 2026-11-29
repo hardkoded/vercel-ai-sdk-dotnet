@@ -22,13 +22,13 @@ public sealed class ThoughtSignaturesTests
     {
         var text = new GoogleTextAssistantPart("")
         {
-            ProviderOptions = GoogleUpstream.ProviderOptions(
+            ProviderOptions = GoogleTestSupport.ProviderOptions(
                 "{\"" + ns + "\":{\"thoughtSignature\":\"text-signature\"}}"
             ),
         };
         var reasoning = new GoogleReasoningAssistantPart("")
         {
-            ProviderOptions = GoogleUpstream.ProviderOptions(
+            ProviderOptions = GoogleTestSupport.ProviderOptions(
                 "{\"" + ns + "\":{\"thoughtSignature\":\"reasoning-signature\"}}"
             ),
         };
@@ -42,7 +42,7 @@ public sealed class ThoughtSignaturesTests
             options
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             prompt.Contents,
             "[{\"role\":\"model\",\"parts\":[{\"text\":\"\",\"thoughtSignature\":\"text-signature\"},{\"text\":\"\",\"thought\":true,\"thoughtSignature\":\"reasoning-signature\"}]}]"
         );

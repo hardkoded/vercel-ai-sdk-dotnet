@@ -27,7 +27,7 @@ public sealed class DoGenerateSystemMessagesTests
         );
 
         JsonAssert.Equal(
-            UpstreamChat.Body(capture),
+            ChatTestSupport.Body(capture),
             """
             {"input":[{"content":[{"text":"Hello","type":"input_text"}],"role":"user","type":"message"}],"instructions":"You are a helpful assistant.","model":"gemma-7b-it"}
             """
@@ -48,14 +48,14 @@ public sealed class DoGenerateSystemMessagesTests
         );
 
         JsonAssert.Equal(
-            UpstreamChat.Body(capture),
+            ChatTestSupport.Body(capture),
             """
             {"input":[{"content":[{"text":"Hello","type":"input_text"}],"role":"user","type":"message"}],"instructions":"You are a helpful assistant.\nAlways be concise.","model":"gemma-7b-it"}
             """
         );
     }
 
-    private static async Task<UpstreamCapture> Send(params ModelMessage[] prompt)
+    private static async Task<RequestCaptureHandler> Send(params ModelMessage[] prompt)
     {
         var capture = JsonFixture("lmstudio-basic.1");
         await Model(capture)

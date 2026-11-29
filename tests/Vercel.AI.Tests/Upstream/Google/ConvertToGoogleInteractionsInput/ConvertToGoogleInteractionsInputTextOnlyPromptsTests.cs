@@ -23,7 +23,7 @@ public sealed class ConvertToGoogleInteractionsInputTextOnlyPromptsTests
             new UserModelMessage("Hello, how are you?")
         );
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             ConvertToGoogleInteractionsInputSupport.Snapshot(result),
             "{\"input\":[{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"Hello, how are you?\"}]}],\"warnings\":[]}"
         );

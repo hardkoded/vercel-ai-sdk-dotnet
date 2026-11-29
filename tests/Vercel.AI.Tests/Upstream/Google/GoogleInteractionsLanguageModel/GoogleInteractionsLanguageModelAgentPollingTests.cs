@@ -28,9 +28,9 @@ public sealed class GoogleInteractionsLanguageModelAgentPollingTests
 
     private static LanguageModelCallOptions BackgroundOptions()
     {
-        var options = GoogleUpstream.Hello();
+        var options = GoogleTestSupport.Hello();
         options.IncludeRawChunks = false;
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
             "{\"google\":{\"background\":true}}"
         );
         return options;
@@ -53,7 +53,7 @@ public sealed class GoogleInteractionsLanguageModelAgentPollingTests
     )
     {
         var result = await model.DoStreamAsync(options, CancellationToken.None);
-        return await GoogleUpstream.Collect(result.Stream);
+        return await GoogleTestSupport.Collect(result.Stream);
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public sealed class GoogleInteractionsLanguageModelAgentPollingTests
         var agentModel = Provider(handler).Interactions(new GoogleInteractionsAgent(AgentName));
 
         var result = await agentModel.DoGenerateAsync(
-            GoogleUpstream.Hello(),
+            GoogleTestSupport.Hello(),
             CancellationToken.None
         );
 
@@ -107,9 +107,9 @@ public sealed class GoogleInteractionsLanguageModelAgentPollingTests
             new GoogleOptions { ApiKey = "test-api-key" },
             handler
         );
-        var options = GoogleUpstream.Hello();
+        var options = GoogleTestSupport.Hello();
         options.MaxOutputTokens = 200_000;
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
             "{\"google\":{\"background\":true}}"
         );
 

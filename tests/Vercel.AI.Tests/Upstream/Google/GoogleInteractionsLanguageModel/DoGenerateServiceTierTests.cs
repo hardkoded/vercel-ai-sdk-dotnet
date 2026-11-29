@@ -18,10 +18,10 @@ public sealed class DoGenerateServiceTierTests
 
     private static LanguageModelCallOptions Options(string? providerOptions = null)
     {
-        var options = GoogleUpstream.Prompt(new UserModelMessage("Hello, how are you?"));
+        var options = GoogleTestSupport.Prompt(new UserModelMessage("Hello, how are you?"));
         if (providerOptions != null)
         {
-            options.ProviderOptions = GoogleUpstream.ProviderOptions(providerOptions);
+            options.ProviderOptions = GoogleTestSupport.ProviderOptions(providerOptions);
         }
 
         return options;

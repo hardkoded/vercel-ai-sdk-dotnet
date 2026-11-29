@@ -25,7 +25,7 @@ public sealed class EndpointSpecificResponseErrorMetadataTests
     )]
     public async Task Maps_generation_failures_without_assuming_a_vendor_status_field()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             ResponseBody = """{"error":ERROR,"status":"failed","output":[]}""".Replace(
                 "ERROR",
@@ -35,7 +35,7 @@ public sealed class EndpointSpecificResponseErrorMetadataTests
 
         var error = await Assert.ThrowsAsync<ApiException>(() =>
             Model(capture, ReadMetadata)
-                .DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None)
+                .DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None)
         );
 
         Assert.Equal(503, error.StatusCode);
@@ -61,15 +61,15 @@ public sealed class EndpointSpecificResponseErrorMetadataTests
             }
         )
         {
-            var capture = new UpstreamCapture
+            var capture = new RequestCaptureHandler
             {
                 MediaType = "text/event-stream",
-                ResponseBody = UpstreamChat.Sse(json),
+                ResponseBody = ChatTestSupport.Sse(json),
             };
 
-            var parts = await UpstreamChat.Read(
+            var parts = await ChatTestSupport.Read(
                 await Model(capture, ReadMetadata)
-                    .DoStreamAsync(UpstreamChat.Prompt(), CancellationToken.None)
+                    .DoStreamAsync(ChatTestSupport.Prompt(), CancellationToken.None)
             );
 
             var error = Assert.Single(parts.OfType<ErrorStreamPart>()).Error;
@@ -87,14 +87,14 @@ public sealed class EndpointSpecificResponseErrorMetadataTests
     )]
     public async Task Does_not_interpret_vendor_error_fields_unless_configured()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             ResponseBody =
                 """{"error":{"code":"busy","message":"Try again later.","http_status":503,"retry":false,"status_code":503},"status":"failed","output":[]}""",
         };
 
         var error = await Assert.ThrowsAsync<ApiException>(() =>
-            Model(capture, null).DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None)
+            Model(capture, null).DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None)
         );
 
         Assert.Equal(400, error.StatusCode);
@@ -111,7 +111,7 @@ public sealed class EndpointSpecificResponseErrorMetadataTests
     }
 
     private static ILanguageModel Model(
-        UpstreamCapture capture,
+        RequestCaptureHandler capture,
         Func<JsonElement, OpenResponsesErrorMetadata?>? getResponseErrorMetadata
     )
     {

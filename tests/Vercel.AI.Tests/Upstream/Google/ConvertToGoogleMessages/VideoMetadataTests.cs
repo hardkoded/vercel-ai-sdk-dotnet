@@ -74,7 +74,7 @@ public sealed class VideoMetadataTests
         expectedNode["videoMetadata"] = JsonNode.Parse(
             """{"startOffset":"0s","endOffset":"10.5s","fps":0.5}"""
         );
-        GoogleUpstream.JsonEqual(part, expectedNode.ToJsonString());
+        GoogleTestSupport.JsonEqual(part, expectedNode.ToJsonString());
     }
 
     [Theory]
@@ -103,7 +103,7 @@ public sealed class VideoMetadataTests
 
         var part = Convert(file, providerOptionNames.Split(','));
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             part,
             """{"fileData":{"mimeType":"video/mp4","fileUri":"https://storage.googleapis.com/bucket/video.mp4"},"videoMetadata":{"fps":2}}"""
         );
@@ -123,13 +123,13 @@ public sealed class VideoMetadataTests
     )
     {
         var file = File("url", url: FileUri);
-        file.ProviderOptions = GoogleUpstream.ProviderOptions(
+        file.ProviderOptions = GoogleTestSupport.ProviderOptions(
             """{"google":{"videoMetadata":{"fps":1}},"googleVertex":{"videoMetadata":{"fps":2}},"vertex":{"videoMetadata":{"fps":3}}}"""
         );
 
         var part = Convert(file, providerOptionNames.Split(','));
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             part,
             """{"fileData":{"mimeType":"video/mp4","fileUri":"https://generativelanguage.googleapis.com/v1beta/files/video"},"videoMetadata":{"fps":"""
                 + expectedFps.ToString(System.Globalization.CultureInfo.InvariantCulture)
@@ -152,12 +152,12 @@ public sealed class VideoMetadataTests
         {
             0 => null,
             1 => new Dictionary<string, JsonElement>(),
-            _ => GoogleUpstream.ProviderOptions("""{"google":{"videoMetadata":null}}"""),
+            _ => GoogleTestSupport.ProviderOptions("""{"google":{"videoMetadata":null}}"""),
         };
 
         var part = Convert(file);
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             part,
             """{"inlineData":{"mimeType":"video/mp4","data":"AAECAw=="}}"""
         );
@@ -187,7 +187,7 @@ public sealed class VideoMetadataTests
         string metadata
     )
     {
-        return GoogleUpstream.ProviderOptions(
+        return GoogleTestSupport.ProviderOptions(
             "{\"" + providerNamespace + "\":{\"videoMetadata\":" + metadata + "}}"
         );
     }

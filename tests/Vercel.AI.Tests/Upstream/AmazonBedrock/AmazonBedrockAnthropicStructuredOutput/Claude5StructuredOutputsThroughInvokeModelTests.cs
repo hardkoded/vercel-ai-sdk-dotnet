@@ -165,7 +165,7 @@ public sealed class Claude5StructuredOutputsThroughInvokeModelTests
         LanguageModelCallOptions options
     )
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"id\":\"msg_1\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\""
                 + modelId
                 + "\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"answer\\\":\\\"42\\\"}\"}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":10,\"output_tokens\":20}}"

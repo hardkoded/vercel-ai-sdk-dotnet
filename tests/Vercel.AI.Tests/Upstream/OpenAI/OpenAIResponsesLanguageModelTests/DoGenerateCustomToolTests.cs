@@ -64,18 +64,18 @@ public sealed class DoGenerateCustomToolTests
         {
             ResponseJson = OpenAIResponsesSupport.Fixture("openai-custom-tool.1.json"),
         };
-        var options = OpenAIUpstream.Hello();
+        var options = OpenAITestSupport.Hello();
         options.Tools = new[]
         {
             LanguageModelTool.ProviderDefined(
                 "openai.custom",
                 "write_sql",
-                OpenAIUpstream.Json(
+                OpenAITestSupport.Json(
                     """{"description":"Write a SQL SELECT query to answer the user question.","format":{"type":"grammar","syntax":"regex","definition":"SELECT .+"}}"""
                 )
             ),
         };
-        return await OpenAIUpstream
+        return await OpenAITestSupport
             .Provider(capture)
             .ResponsesModel("gpt-5.2-codex")
             .DoGenerateAsync(options, CancellationToken.None);

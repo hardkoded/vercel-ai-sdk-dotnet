@@ -74,11 +74,11 @@ public sealed class DoStreamTests
 
         var capture = new OpenAICapture { ServerSentEvents = string.Concat(chunks) };
 
-        var parts = await OpenAIUpstream.Read(
-            await OpenAIUpstream
+        var parts = await OpenAITestSupport.Read(
+            await OpenAITestSupport
                 .Provider(capture)
                 .CompletionModel("gpt-3.5-turbo-instruct")
-                .DoStreamAsync(OpenAIUpstream.Hello(), CancellationToken.None)
+                .DoStreamAsync(OpenAITestSupport.Hello(), CancellationToken.None)
         );
 
         Assert.Contains(parts, part => part is TextDeltaStreamPart { Delta: "Partial answer" });
@@ -145,7 +145,7 @@ public sealed class DoStreamTests
         var finish = Assert.IsType<FinishStreamPart>(parts[7]);
         Assert.Equal(FinishReason.Stop, finish.FinishReason);
         Assert.Equal("stop", finish.RawFinishReason);
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             JsonNode.Parse(finish.ProviderMetadata!.Value.GetRawText()),
             "{\"openai\":{\"logprobs\":" + TestLogprobs + "}}"
         );
@@ -215,7 +215,7 @@ public sealed class DoStreamTests
         Assert.Null(error.Code);
         Assert.Equal(500, error.StatusCode);
         Assert.True(error.IsRetryable);
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(error.Data)),
             "{\"message\":\"stream failed after output\",\"type\":\"server_error\",\"param\":null,\"code\":null}"
         );
@@ -251,12 +251,12 @@ public sealed class DoStreamTests
             ServerSentEvents = ChunksFixture("openai-completion-text"),
         };
 
-        var result = await OpenAIUpstream
+        var result = await OpenAITestSupport
             .Provider(capture)
             .CompletionModel(ModelId)
-            .DoStreamAsync(OpenAIUpstream.Hello(), CancellationToken.None);
+            .DoStreamAsync(OpenAITestSupport.Hello(), CancellationToken.None);
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             JsonNode.Parse(result.Request!.Body!.Value.GetRawText()),
             "{\"model\":\"gpt-3.5-turbo-instruct\","
                 + PromptAndStop
@@ -287,7 +287,7 @@ public sealed class DoStreamTests
 
         var result = await provider
             .CompletionModel(ModelId)
-            .DoStreamAsync(OpenAIUpstream.Hello(), CancellationToken.None);
+            .DoStreamAsync(OpenAITestSupport.Hello(), CancellationToken.None);
 
         SseStreamHandler.AssertDefaultHeaders(result.Response!.Headers);
     }
@@ -304,14 +304,14 @@ public sealed class DoStreamTests
             ServerSentEvents = ChunksFixture("openai-completion-text"),
         };
 
-        await OpenAIUpstream.Read(
-            await OpenAIUpstream
+        await OpenAITestSupport.Read(
+            await OpenAITestSupport
                 .Provider(capture)
                 .CompletionModel(ModelId)
-                .DoStreamAsync(OpenAIUpstream.Hello(), CancellationToken.None)
+                .DoStreamAsync(OpenAITestSupport.Hello(), CancellationToken.None)
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             JsonNode.Parse(capture.Body),
             "{\"model\":\"gpt-3.5-turbo-instruct\","
                 + PromptAndStop
@@ -328,7 +328,7 @@ public sealed class DoStreamTests
             ServerSentEvents = ChunksFixture("openai-completion-text"),
         };
 
-        await OpenAIUpstream.Read(
+        await OpenAITestSupport.Read(
             await StandardProvider(capture)
                 .CompletionModel(ModelId)
                 .DoStreamAsync(CallWithRequestHeader(), CancellationToken.None)
@@ -337,7 +337,7 @@ public sealed class DoStreamTests
         AssertHeaders(capture);
         Assert.Contains(
             OpenAIProvider.UserAgentSuffix,
-            OpenAIUpstream.Header(capture, "user-agent"),
+            OpenAITestSupport.Header(capture, "user-agent"),
             StringComparison.Ordinal
         );
     }

@@ -39,7 +39,7 @@ public sealed class MessageNamesTests
                 },
             }
         );
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"user\",\"name\":\"alice\",\"content\":\"Hello\"},{\"role\":\"assistant\",\"name\":\"bot\",\"content\":\"Hi\"}]"
         );
@@ -69,7 +69,7 @@ public sealed class MessageNamesTests
                 },
             }
         );
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"user\",\"name\":\"alice\",\"content\":[{\"type\":\"text\",\"text\":\"Hello\"},{\"type\":\"text\",\"text\":\" there\"}]},{\"role\":\"assistant\",\"name\":\"bot\",\"content\":null,\"tool_calls\":[{\"id\":\"call-1\",\"type\":\"function\",\"function\":{\"name\":\"lookup\",\"arguments\":\"{}\"}}]}]"
         );
@@ -91,7 +91,7 @@ public sealed class MessageNamesTests
                 new OpenAIChatPromptMessage("system")
                 {
                     Text = "Be helpful",
-                    ProviderOptions = OpenAIUpstream.Json(
+                    ProviderOptions = OpenAITestSupport.Json(
                         "{\"openai\":{\"name\":\"instructions\",\"promptCacheBreakpoint\":{\"mode\":\"explicit\"}}}"
                     ),
                 },
@@ -103,7 +103,7 @@ public sealed class MessageNamesTests
             },
             systemMessageMode
         );
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\""
                 + systemMessageMode
@@ -153,12 +153,12 @@ public sealed class MessageNamesTests
                     ToolOutput = "result",
                     MessageProviderOptions = new Dictionary<string, JsonElement>
                     {
-                        ["openai"] = OpenAIUpstream.Json("{\"name\":\"ignored\"}"),
+                        ["openai"] = OpenAITestSupport.Json("{\"name\":\"ignored\"}"),
                     },
                 },
             }
         );
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result.Messages,
             "[{\"role\":\"tool\",\"tool_call_id\":\"call-1\",\"content\":\"result\"}]"
         );
@@ -187,7 +187,7 @@ public sealed class MessageNamesTests
                     new OpenAIChatPromptMessage("user")
                     {
                         Parts = new[] { Text("Hello") },
-                        ProviderOptions = OpenAIUpstream.Json(
+                        ProviderOptions = OpenAITestSupport.Json(
                             "{\"openai\":{\"name\":" + name + "}}"
                         ),
                     },
@@ -211,16 +211,18 @@ public sealed class MessageNamesTests
                 new OpenAIChatPromptMessage("user")
                 {
                     Parts = new[] { Text("Hello", Named("part-name")) },
-                    ProviderOptions = OpenAIUpstream.Json("{\"other\":{\"name\":\"other-name\"}}"),
+                    ProviderOptions = OpenAITestSupport.Json(
+                        "{\"other\":{\"name\":\"other-name\"}}"
+                    ),
                 },
             }
         );
-        OpenAIUpstream.Equal(result.Messages, "[{\"role\":\"user\",\"content\":\"Hello\"}]");
+        OpenAITestSupport.Equal(result.Messages, "[{\"role\":\"user\",\"content\":\"Hello\"}]");
     }
 
     private static JsonElement Named(string name)
     {
-        return OpenAIUpstream.Json("{\"openai\":{\"name\":\"" + name + "\"}}");
+        return OpenAITestSupport.Json("{\"openai\":{\"name\":\"" + name + "\"}}");
     }
 
     private static OpenAIChatPromptPart Text(string text, JsonElement? providerOptions = null)
@@ -230,7 +232,7 @@ public sealed class MessageNamesTests
 
     private static JsonElement Breakpoint()
     {
-        return OpenAIUpstream.Json(
+        return OpenAITestSupport.Json(
             "{\"openai\":{\"promptCacheBreakpoint\":{\"mode\":\"explicit\"}}}"
         );
     }

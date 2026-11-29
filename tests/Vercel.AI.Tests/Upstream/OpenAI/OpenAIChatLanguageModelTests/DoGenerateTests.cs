@@ -16,10 +16,10 @@ public sealed class DoGenerateTests
     private static Task<LanguageModelGenerateResult> Generate(string json)
     {
         var capture = new OpenAICapture { ResponseJson = json };
-        return OpenAIUpstream
+        return OpenAITestSupport
             .Provider(capture)
             .ChatModel("gpt-4o-2024-08-06")
-            .DoGenerateAsync(OpenAIUpstream.Hello(), CancellationToken.None);
+            .DoGenerateAsync(OpenAITestSupport.Hello(), CancellationToken.None);
     }
 
     [Fact]
@@ -120,13 +120,13 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_warn_that_reasoningSummary_is_not_supported_by_the_chat_API()
     {
-        var capture = new OpenAICapture { ResponseJson = OpenAIUpstream.ChatOk };
-        var options = OpenAIUpstream.Hello();
-        options.ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+        var capture = new OpenAICapture { ResponseJson = OpenAITestSupport.ChatOk };
+        var options = OpenAITestSupport.Hello();
+        options.ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
             "{\"reasoningSummary\":\"detailed\"}"
         );
 
-        var result = await OpenAIUpstream
+        var result = await OpenAITestSupport
             .Provider(capture)
             .ChatModel("o3")
             .DoGenerateAsync(options, CancellationToken.None);

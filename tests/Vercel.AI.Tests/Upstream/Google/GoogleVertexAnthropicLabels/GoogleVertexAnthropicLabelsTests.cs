@@ -97,7 +97,7 @@ public sealed class GoogleVertexAnthropicLabelsTests
         IReadOnlyDictionary<string, string?>? headers = null
     )
     {
-        var options = GoogleUpstream.Hello();
+        var options = GoogleTestSupport.Hello();
         options.ProviderOptions = providerOptions;
         options.Headers = headers;
         if (mode == "stream")
@@ -118,7 +118,7 @@ public sealed class GoogleVertexAnthropicLabelsTests
 
     private static Dictionary<string, JsonElement> Vertex(string json)
     {
-        return GoogleUpstream.ProviderOptions("{\"vertex\":" + json + "}");
+        return GoogleTestSupport.ProviderOptions("{\"vertex\":" + json + "}");
     }
 
     [Theory]

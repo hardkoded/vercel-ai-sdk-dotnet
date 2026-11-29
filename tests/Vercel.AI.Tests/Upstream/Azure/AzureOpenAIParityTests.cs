@@ -21,7 +21,7 @@ public sealed class AzureOpenAIParityTests
                 ResourceName = "test-resource",
                 ApiVersion = apiVersion!,
             },
-            new UpstreamRecordingHandler(ChatResponse)
+            new BedrockRecordingHandler(ChatResponse)
         );
         Assert.Equal(
             "https://test-resource.openai.azure.com/openai/v1/chat/completions?api-version=v1",
@@ -40,7 +40,7 @@ public sealed class AzureOpenAIParityTests
     [Fact]
     public async Task Embeddings_use_the_deployment_route_when_requested()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"data\":[{\"embedding\":[0.1,0.2]}],\"usage\":{\"prompt_tokens\":2,\"total_tokens\":2}}"
         );
         var provider = AzureOpenAIProvider.Create(
@@ -64,7 +64,7 @@ public sealed class AzureOpenAIParityTests
     [Fact]
     public async Task Deployment_routes_send_an_explicit_dated_api_version()
     {
-        var handler = new UpstreamRecordingHandler(ChatResponse);
+        var handler = new BedrockRecordingHandler(ChatResponse);
         var provider = AzureOpenAIProvider.Create(
             new AzureOpenAIOptions
             {
