@@ -371,7 +371,8 @@ public sealed class PerplexityLanguageModel : ILanguageModel
             warnings.Add(
                 new CallWarning(
                     "unsupported",
-                    "toolChoice: The Perplexity Agent API currently selects tools automatically."
+                    "toolChoice",
+                    "The Perplexity Agent API currently selects tools automatically."
                 )
             );
         }
@@ -475,7 +476,7 @@ public sealed class PerplexityLanguageModel : ILanguageModel
     {
         if (set)
         {
-            warnings.Add(new CallWarning("unsupported", feature));
+            warnings.Add(new CallWarning("unsupported", feature, null));
         }
     }
 

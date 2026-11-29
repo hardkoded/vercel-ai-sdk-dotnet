@@ -72,16 +72,7 @@ public sealed class LumaImageGeneration : ImageGenerationResult
     {
         return warning switch
         {
-            UnsupportedWarning unsupported => new CallWarning(
-                unsupported.Type,
-                unsupported.Feature,
-                unsupported.Details
-            ),
-            CompatibilityWarning compatibility => new CallWarning(
-                compatibility.Type,
-                compatibility.Feature,
-                compatibility.Details
-            ),
+            UnsupportedWarning or CompatibilityWarning => ReasoningMap.ToCallWarning(warning)!,
             DeprecatedWarning deprecated => CallWarning.Deprecated(
                 deprecated.Setting,
                 deprecated.Message
