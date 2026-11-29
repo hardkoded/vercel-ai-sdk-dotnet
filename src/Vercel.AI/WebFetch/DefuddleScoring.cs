@@ -1,6 +1,7 @@
 // Copyright 2023 Vercel, Inc.
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
+
 // Ported from defuddle (MIT, Copyright (c) 2025 Steph Ango). See the NOTICE file.
 
 using System.Globalization;
