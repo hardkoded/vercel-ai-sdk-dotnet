@@ -9,6 +9,8 @@ using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.Tests.MoreProviders;
 using Vercel.AI.Util;
+using static Vercel.AI.Tests.Upstream.ByteDance.ByteDanceFixture;
+using static Vercel.AI.Tests.Upstream.ByteDance.ByteDanceVideoModel.ByteDanceVideoModelFixture;
 using ByteDanceVideoModelType = Vercel.AI.ByteDance.ByteDanceVideoModel;
 
 namespace Vercel.AI.Tests.Upstream.ByteDance.ByteDanceVideoModel;
@@ -62,6 +64,93 @@ public sealed class DoStatusTests
             .ConfigureAwait(false);
 
         Assert.Equal(TasksUrl + "/" + encodedTaskId, handler.Calls[0].Uri.AbsoluteUri);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should return completed with video data when succeeded",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_return_completed_with_video_data_when_succeeded()
+    {
+        var handler = VideoHandler();
+        var result = await VideoModel(handler)
+            .DoStatusAsync(ByteDanceVideoModelFixture.Status(), CancellationToken.None)
+            .ConfigureAwait(false);
+        Assert.Equal("completed", result.Status);
+        var video = Assert.Single(result.Videos);
+        Assert.Equal("url", video.Type);
+        Assert.Equal("https://bytedance.cdn/files/video-output.mp4", video.Url);
+        Assert.Equal("video/mp4", video.MediaType);
+        Assert.Empty(result.Warnings);
+        Assert.Equal(HttpMethod.Get, handler.Calls[0].Method);
+        Assert.Equal(TasksUrl + "/" + TaskId, handler.Calls[0].Uri.AbsoluteUri);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should return pending when queued",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_return_pending_when_queued()
+    {
+        var result = await VideoModel(
+                VideoHandler(status: "{\"id\":\"test-task-id-123\",\"status\":\"queued\"}")
+            )
+            .DoStatusAsync(ByteDanceVideoModelFixture.Status(), CancellationToken.None)
+            .ConfigureAwait(false);
+        Assert.Equal("pending", result.Status);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should return pending when running",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_return_pending_when_running()
+    {
+        var result = await VideoModel(
+                VideoHandler(status: "{\"id\":\"test-task-id-123\",\"status\":\"running\"}")
+            )
+            .DoStatusAsync(ByteDanceVideoModelFixture.Status(), CancellationToken.None)
+            .ConfigureAwait(false);
+        Assert.Equal("pending", result.Status);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should include timestamp, modelId and headers in response",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_include_timestamp__modelId_and_headers_in_response()
+    {
+        var result = await VideoModel(VideoHandler(), clock: () => TestDate)
+            .DoStatusAsync(ByteDanceVideoModelFixture.Status(), CancellationToken.None)
+            .ConfigureAwait(false);
+        AssertResponse(result.Response);
+    }
+
+    [Fact]
+    [UpstreamTest(Prefix + "should pass headers", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_pass_headers()
+    {
+        var handler = VideoHandler();
+        var model = VideoModel(handler, configure: options =>
+            options.Headers["Custom-Provider-Header"] = "provider-header-value"
+        );
+        await model
+            .DoStatusAsync(
+                ByteDanceVideoModelFixture.Status(
+                    new Dictionary<string, string>
+                    {
+                        ["Custom-Request-Header"] = "request-header-value",
+                    }
+                ),
+                CancellationToken.None
+            )
+            .ConfigureAwait(false);
+        Assert.Equal("provider-header-value", handler.Calls[0].Header("Custom-Provider-Header"));
+        Assert.Equal("request-header-value", handler.Calls[0].Header("Custom-Request-Header"));
     }
 
     [Fact]
