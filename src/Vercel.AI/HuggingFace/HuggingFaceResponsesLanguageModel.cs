@@ -310,7 +310,7 @@ public sealed class HuggingFaceResponsesLanguageModel : ILanguageModel
                     );
                     break;
                 case ToolModelMessage _:
-                    warnings.Add(new CallWarning("unsupported", "tool messages"));
+                    warnings.Add(new CallWarning("unsupported", "tool messages", null));
                     break;
             }
         }

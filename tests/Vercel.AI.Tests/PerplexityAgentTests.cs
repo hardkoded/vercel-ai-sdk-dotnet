@@ -65,7 +65,7 @@ public sealed class PerplexityAgentTests
             warning.Type == "unsupported" && warning.Message == "topK"
         );
         Assert.Contains(result.Warnings, warning => warning.Message.Contains("reasoning"));
-        Assert.Contains(result.Warnings, warning => warning.Message.Contains("toolChoice"));
+        Assert.Contains(result.Warnings, warning => warning.Feature == "toolChoice");
         Assert.DoesNotContain(result.Warnings, warning => warning.Type == "deprecated");
         Assert.Equal("sonar-pro", Body(handler).GetProperty("model").GetString());
     }

@@ -125,7 +125,7 @@ internal static class PerplexityInput
 
         if (!string.IsNullOrEmpty(assistant.Reasoning))
         {
-            warnings.Add(new CallWarning("unsupported", "reasoning content in prompt"));
+            warnings.Add(new CallWarning("unsupported", "reasoning content in prompt", null));
         }
 
         foreach (var call in assistant.ToolCalls)
