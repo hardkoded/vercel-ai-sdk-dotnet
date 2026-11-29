@@ -40,6 +40,26 @@ public sealed class DeepInfraImageModel : IImageModel
     /// <summary>DeepInfra accepts one image per call.</summary>
     public int MaxImagesPerCall => 1;
 
+    /// <summary>True when the model takes input images, false when it does not, null when unknown. Maps to <c>supportsFileInputs</c>.</summary>
+    public bool? SupportsFileInputs => FileInputModels.Contains(ModelId) ? true : null;
+
+    /// <summary>True when the model takes a mask, false when it takes input images but no mask, null when unknown. Maps to <c>supportsMaskInputs</c>.</summary>
+    public bool? SupportsMaskInputs => SupportsFileInputs;
+
+    private static readonly HashSet<string> FileInputModels = new(StringComparer.Ordinal)
+    {
+        "stabilityai/sd3.5",
+        "black-forest-labs/FLUX-1.1-pro",
+        "black-forest-labs/FLUX-1-schnell",
+        "black-forest-labs/FLUX-1-dev",
+        "black-forest-labs/FLUX-pro",
+        "black-forest-labs/FLUX.1-Kontext-dev",
+        "black-forest-labs/FLUX.1-Kontext-pro",
+        "Qwen/Qwen-Image-Edit",
+        "stabilityai/sd3.5-medium",
+        "stabilityai/sdxl-turbo",
+    };
+
     /// <inheritdoc />
     public async Task<ImageGenerationResult> DoGenerateAsync(
         ImageCallOptions options,

@@ -64,6 +64,18 @@ public sealed class ByteDanceImageModel : IImageModel, IImageCaller
     public bool? SupportsMaskInputs => SupportsFileInputs == true ? false : null;
 
     /// <inheritdoc />
+    public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken)
+    {
+        return Task.FromResult(SupportsFileInputs);
+    }
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken)
+    {
+        return Task.FromResult(SupportsMaskInputs);
+    }
+
+    /// <inheritdoc />
     public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken)
     {
         return Task.FromResult(MaxImagesPerCall);

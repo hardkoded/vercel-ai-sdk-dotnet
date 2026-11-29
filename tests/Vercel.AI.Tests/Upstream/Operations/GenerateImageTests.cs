@@ -1089,6 +1089,16 @@ public sealed class GenerateImageTests
 
         public int? MaxImagesPerCall { get; set; }
 
+        public bool? SupportsFileInputs => null;
+
+        public bool? SupportsMaskInputs => null;
+
+        public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(SupportsFileInputs);
+
+        public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(SupportsMaskInputs);
+
         public int? FunctionalMax { get; set; }
 
         public int? MaxRetries { get; set; }

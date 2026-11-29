@@ -60,6 +60,24 @@ public interface IImageModelMiddleware
 
     /// <summary>Overrides the maximum images per call. Null keeps the model's. Maps to <c>overrideMaxImagesPerCall</c>.</summary>
     int? OverrideMaxImagesPerCall(IImageCaller model);
+
+    /// <summary>
+    /// Overrides <see cref="IImageCaller.SupportsFileInputs"/>. Null keeps the model's. A function that returns null overrides it to unknown.
+    /// Maps to <c>overrideSupportsFileInputs</c>.
+    /// </summary>
+    Func<IImageCaller, bool?>? OverrideSupportsFileInputs { get; }
+
+    /// <summary>
+    /// Overrides <see cref="IImageCaller.SupportsMaskInputs"/>. Null keeps the model's. A function that returns null overrides it to unknown.
+    /// Maps to <c>overrideSupportsMaskInputs</c>.
+    /// </summary>
+    Func<IImageCaller, bool?>? OverrideSupportsMaskInputs { get; }
+
+    /// <summary>Asynchronous variant of <see cref="OverrideSupportsFileInputs"/>. Takes precedence over it when both are set.</summary>
+    Func<IImageCaller, Task<bool?>>? OverrideSupportsFileInputsAsync { get; }
+
+    /// <summary>Asynchronous variant of <see cref="OverrideSupportsMaskInputs"/>. Takes precedence over it when both are set.</summary>
+    Func<IImageCaller, Task<bool?>>? OverrideSupportsMaskInputsAsync { get; }
 }
 
 /// <summary>Passes every operation through. Override what the middleware changes.</summary>
@@ -86,6 +104,18 @@ public abstract class ImageModelMiddleware : IImageModelMiddleware
 
     /// <inheritdoc />
     public virtual int? OverrideMaxImagesPerCall(IImageCaller model) => null;
+
+    /// <inheritdoc />
+    public virtual Func<IImageCaller, bool?>? OverrideSupportsFileInputs => null;
+
+    /// <inheritdoc />
+    public virtual Func<IImageCaller, bool?>? OverrideSupportsMaskInputs => null;
+
+    /// <inheritdoc />
+    public virtual Func<IImageCaller, Task<bool?>>? OverrideSupportsFileInputsAsync => null;
+
+    /// <inheritdoc />
+    public virtual Func<IImageCaller, Task<bool?>>? OverrideSupportsMaskInputsAsync => null;
 }
 
 /// <summary>Wraps an image model with middleware. Maps to <c>wrapImageModel</c>.</summary>
@@ -142,6 +172,28 @@ internal sealed class MiddlewareImageModel(
 
     public int? MaxImagesPerCall =>
         middleware.OverrideMaxImagesPerCall(inner) ?? inner.MaxImagesPerCall;
+
+    public bool? SupportsFileInputs =>
+        middleware.OverrideSupportsFileInputs is { } overrideFileInputs
+            ? overrideFileInputs(inner)
+            : inner.SupportsFileInputs;
+
+    public bool? SupportsMaskInputs =>
+        middleware.OverrideSupportsMaskInputs is { } overrideMaskInputs
+            ? overrideMaskInputs(inner)
+            : inner.SupportsMaskInputs;
+
+    public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken) =>
+        middleware.OverrideSupportsFileInputsAsync is { } overrideAsync ? overrideAsync(inner)
+        : middleware.OverrideSupportsFileInputs is { } overrideSync
+            ? Task.FromResult(overrideSync(inner))
+        : inner.ResolveSupportsFileInputsAsync(cancellationToken);
+
+    public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken) =>
+        middleware.OverrideSupportsMaskInputsAsync is { } overrideAsync ? overrideAsync(inner)
+        : middleware.OverrideSupportsMaskInputs is { } overrideSync
+            ? Task.FromResult(overrideSync(inner))
+        : inner.ResolveSupportsMaskInputsAsync(cancellationToken);
 
     public async Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken) =>
         middleware.OverrideMaxImagesPerCall(inner)

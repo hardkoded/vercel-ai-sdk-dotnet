@@ -1368,6 +1368,24 @@ public sealed class GatewayImageModel : IImageModel, IImageCaller
     /// <summary>Large so that requests are never split client-side.</summary>
     public int? MaxImagesPerCall => int.MaxValue;
 
+    /// <summary>Unknown: the catalog does not expose file input support. Maps to <c>supportsFileInputs</c>.</summary>
+    public bool? SupportsFileInputs => null;
+
+    /// <summary>Unknown: the catalog does not expose mask input support. Maps to <c>supportsMaskInputs</c>.</summary>
+    public bool? SupportsMaskInputs => null;
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken)
+    {
+        return Task.FromResult(SupportsFileInputs);
+    }
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken)
+    {
+        return Task.FromResult(SupportsMaskInputs);
+    }
+
     /// <inheritdoc />
     public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken)
     {
