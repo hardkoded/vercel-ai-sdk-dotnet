@@ -2840,7 +2840,7 @@ internal static class Generation
             {
                 Error = result.Error,
                 ProviderMetadata = result.ProviderMetadata,
-                Dynamic = result.Dynamic,
+                Dynamic = result.Dynamic || matched.Dynamic,
                 ToolMetadata = result.ToolMetadata,
                 ProviderExecuted = result.ProviderExecuted,
                 Preliminary = result.Preliminary,
