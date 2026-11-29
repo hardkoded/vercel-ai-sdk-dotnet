@@ -419,7 +419,7 @@ using var transport = new SseMcpTransport(httpClient, new Uri("https://example.c
 var tools = await McpClient.ConnectAsync(transport);
 ```
 
-`SseMcpTransport` mirrors upstream's `start`, `send`, `close`, `onmessage`, `onerror`, `onclose`, and `protocolVersion` as `StartAsync`, `SendAsync`, `CloseAsync`, `OnMessage`, `OnError`, `OnClose`, and `ProtocolVersion`. `CallAsync` starts the transport when needed. The `fetch` option is the `HttpClient` you pass in.
+`SseMcpTransport` mirrors upstream's `start`, `send`, `close`, `onmessage`, `onerror`, `onclose`, and `protocolVersion` as `StartAsync`, `SendAsync`, `CloseAsync`, `OnMessage`, `OnError`, `OnClose`, and `ProtocolVersion`. `CallAsync` starts the transport when needed. The `fetch` option is the `HttpClient` you pass in. The `redirect` option is the `McpRedirectMode` parameter (`Error` by default, `Follow` to accept redirects). In `Error` mode the transport throws an `MCPClientError` when a response is a redirect or comes from a different URL than the one it requested, because it cannot turn off redirects on your `HttpClient`. For a strict guarantee, build the client with `AllowAutoRedirect = false`.
 
 A non-2xx response to the event stream throws an `MCPClientError` with `StatusCode`, `Url`, and `ResponseBody`. Its message is `MCP SSE Transport Error: {status} {reason}: {body}`, plus a hint to use the `http` transport on a 405. A non-2xx response to a `SendAsync` post throws the same error, with the message `MCP SSE Transport Error: POSTing to endpoint (HTTP {status}): {body}`. The `endpoint` event must stay on the origin of the event stream.
 
