@@ -225,20 +225,132 @@ public sealed class McpClientTests
 
     [Fact]
     [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should not retry tool calls by default",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldNotRetryToolCallsByDefault()
+    {
+        var transport = new FailsFirstToolCallTransport("transient-http");
+        var tools = await Client.ConnectAsync(transport);
+        using var input = JsonDocument.Parse("{\"value\":\"test\"}");
+
+        await Assert.ThrowsAsync<MCPClientError>(() =>
+            tools[0].Execute!(input.RootElement, CancellationToken.None)
+        );
+        Assert.Equal(1, transport.ToolCallAttempts);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should retry transient HTTP tool call failures when maxRetries is configured",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "Waits the real 2000 ms backoff instead of advancing fake timers. Tool.Execute returns the result as JSON text."
+    )]
+    public async Task ShouldRetryTransientHttpToolCallFailuresWhenMaxRetriesIsConfigured()
+    {
+        var transport = new FailsFirstToolCallTransport("transient-http");
+        var tools = await Client.ConnectAsync(transport, new McpClientOptions { MaxRetries = 1 });
+        using var input = JsonDocument.Parse("{\"value\":\"test\"}");
+
+        var result = await tools[0].Execute!(input.RootElement, CancellationToken.None);
+
+        Assert.Equal(
+            "{\"content\":[{\"type\":\"text\",\"text\":\"retried successfully\"}],\"isError\":false}",
+            result
+        );
+        Assert.Equal(2, transport.ToolCallAttempts);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should retry network-style tool call failures when maxRetries is configured",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "A SocketException with ConnectionReset stands for the ECONNRESET code. Waits the real 2000 ms backoff."
+    )]
+    public async Task ShouldRetryNetworkStyleToolCallFailuresWhenMaxRetriesIsConfigured()
+    {
+        var transport = new FailsFirstToolCallTransport("network");
+        var tools = await Client.ConnectAsync(transport, new McpClientOptions { MaxRetries = 1 });
+        using var input = JsonDocument.Parse("{\"value\":\"test\"}");
+
+        var result = await tools[0].Execute!(input.RootElement, CancellationToken.None);
+
+        using var parsed = JsonDocument.Parse(result);
+        Assert.Equal(
+            "retried successfully",
+            parsed.RootElement.GetProperty("content")[0].GetProperty("text").GetString()
+        );
+        Assert.False(parsed.RootElement.GetProperty("isError").GetBoolean());
+        Assert.Equal(2, transport.ToolCallAttempts);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should not retry HTTP status codes outside the default retry list",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldNotRetryHttpStatusCodesOutsideTheDefaultRetryList()
+    {
+        var transport = new FailsFirstToolCallTransport("unlisted-http");
+        var tools = await Client.ConnectAsync(transport, new McpClientOptions { MaxRetries = 2 });
+        using var input = JsonDocument.Parse("{\"value\":\"test\"}");
+
+        var error = await Assert.ThrowsAsync<MCPClientError>(() =>
+            tools[0].Execute!(input.RootElement, CancellationToken.None)
+        );
+        Assert.Equal(418, error.StatusCode);
+        Assert.Equal(1, transport.ToolCallAttempts);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should not retry invalid argument JSON-RPC errors",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldNotRetryInvalidArgumentJsonRpcErrors()
+    {
+        var transport = new FailsFirstToolCallTransport("invalid-params");
+        var tools = await Client.ConnectAsync(transport, new McpClientOptions { MaxRetries = 2 });
+        using var input = JsonDocument.Parse("{\"value\":\"test\"}");
+
+        var error = await Assert.ThrowsAsync<MCPClientError>(() =>
+            tools[0].Execute!(input.RootElement, CancellationToken.None)
+        );
+        Assert.Equal(-32602, error.Code);
+        Assert.Equal(1, transport.ToolCallAttempts);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should not retry auth failures",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldNotRetryAuthFailures()
+    {
+        var transport = new FailsFirstToolCallTransport("auth");
+        var tools = await Client.ConnectAsync(transport, new McpClientOptions { MaxRetries = 2 });
+        using var input = JsonDocument.Parse("{\"value\":\"test\"}");
+
+        var error = await Assert.ThrowsAsync<MCPClientError>(() =>
+            tools[0].Execute!(input.RootElement, CancellationToken.None)
+        );
+        Assert.Equal(401, error.StatusCode);
+        Assert.Equal(1, transport.ToolCallAttempts);
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should not retry successful MCP tool results with isError",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Covers the isError result and the single attempt. The port has no maxRetries option, so the retry-enabled client is not covered. Tool.Execute returns the result as JSON text."
+        Coverage = UpstreamCoverage.Covered,
+        Note = "Tool.Execute returns the result as JSON text."
     )]
     public async Task ShouldNotRetrySuccessfulMcpToolResultsWithIsError()
     {
-        var transport = new MockMcpTransport(
-            toolCallResult: "{\"content\":[{\"type\":\"text\",\"text\":\"tool-level error\"}],\"isError\":true}"
-        );
-        var tools = await Client.ListToolsAsync(transport);
-        var tool = Assert.Single(tools);
-        using var input = JsonDocument.Parse("{}");
+        var transport = new FailsFirstToolCallTransport("tool-result-error");
+        var tools = await Client.ConnectAsync(transport, new McpClientOptions { MaxRetries = 2 });
+        using var input = JsonDocument.Parse("{\"value\":\"test\"}");
 
-        var result = await tool.Execute!(input.RootElement, CancellationToken.None);
+        var result = await tools[0].Execute!(input.RootElement, CancellationToken.None);
 
         Assert.Equal(
             "{\"content\":[{\"type\":\"text\",\"text\":\"tool-level error\"}],\"isError\":true}",
@@ -502,6 +614,68 @@ public sealed class McpClientTests
             JsonElement parameters,
             CancellationToken cancellationToken
         ) => Task.CompletedTask;
+    }
+
+    private sealed class FailsFirstToolCallTransport(string failure) : IMcpTransport
+    {
+        public int ToolCallAttempts { get; private set; }
+
+        public Task<JsonElement> CallAsync(
+            string method,
+            JsonElement parameters,
+            CancellationToken cancellationToken
+        )
+        {
+            string json;
+            switch (method)
+            {
+                case "initialize":
+                    json =
+                        "{\"protocolVersion\":\"2025-11-25\",\"serverInfo\":{\"name\":\"retry-test-server\",\"version\":\"1.0.0\"},\"capabilities\":{\"tools\":{}}}";
+                    break;
+                case "tools/list":
+                    json =
+                        "{\"tools\":[{\"name\":\"retry-tool\",\"description\":\"A retry test tool\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"}}}}]}";
+                    break;
+                case "tools/call":
+                    ToolCallAttempts++;
+                    if (ToolCallAttempts == 1)
+                    {
+                        switch (failure)
+                        {
+                            case "transient-http":
+                                throw new MCPClientError("temporary overload", statusCode: 503);
+                            case "unlisted-http":
+                                throw new MCPClientError(
+                                    "not retryable by default",
+                                    statusCode: 418
+                                );
+                            case "network":
+                                throw new System.Net.Sockets.SocketException(
+                                    (int)System.Net.Sockets.SocketError.ConnectionReset
+                                );
+                            case "invalid-params":
+                                throw new MCPClientError("Invalid params", code: -32602);
+                            case "auth":
+                                throw new MCPClientError("Unauthorized", statusCode: 401);
+                        }
+
+                        json =
+                            "{\"content\":[{\"type\":\"text\",\"text\":\"tool-level error\"}],\"isError\":true}";
+                        break;
+                    }
+
+                    json =
+                        "{\"content\":[{\"type\":\"text\",\"text\":\"retried successfully\"}],\"isError\":false}";
+                    break;
+                default:
+                    json = "{}";
+                    break;
+            }
+
+            using var document = JsonDocument.Parse(json);
+            return Task.FromResult(document.RootElement.Clone());
+        }
     }
 
     private sealed class MockMcpTransport : IMcpTransport

@@ -4,6 +4,7 @@
 
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
@@ -76,6 +77,13 @@ public sealed class McpClientOptions
     /// Maps to the <c>schemas</c> option of <c>client.tools()</c>.
     /// </summary>
     public IReadOnlyDictionary<string, McpToolSchema>? Schemas { get; set; }
+
+    /// <summary>
+    /// Maximum number of retries for transient MCP tool call failures. Set to 0 to disable retries.
+    /// Retries only apply to <c>tools/call</c> requests. JSON-RPC application errors, such as invalid params, are not retried.
+    /// A result with <c>isError</c> is a successful call and is not retried. Maps to <c>maxRetries</c>. Default 0.
+    /// </summary>
+    public int? MaxRetries { get; set; }
 }
 
 /// <summary>The schemas of one MCP tool. Maps to an entry of the <c>schemas</c> option of <c>client.tools()</c>.</summary>
@@ -159,6 +167,7 @@ public sealed class McpClient
     /// <summary>Latest legacy MCP protocol version. Maps to <c>LATEST_LEGACY_PROTOCOL_VERSION</c>.</summary>
     public const string LatestLegacyProtocolVersion = "2025-11-25";
 
+    private const int DefaultMaxToolCallRetries = 0;
     private const int DefaultProtocolDiscoveryTimeoutMilliseconds = 1000;
     private const string DefaultClientName = "ai-sdk-mcp-client";
     private const string DefaultClientVersion = "1.0.0";
@@ -174,6 +183,7 @@ public sealed class McpClient
 
     private readonly IMcpTransport _transport;
     private readonly McpClientOptions _options;
+    private readonly int _maxRetries;
     private bool _isModern;
     private string _protocolVersion = LatestLegacyProtocolVersion;
     private JsonElement _serverCapabilities = JsonDocument.Parse("{}").RootElement.Clone();
@@ -185,6 +195,7 @@ public sealed class McpClient
     {
         _transport = transport;
         _options = options;
+        _maxRetries = PrepareMaxRetries(options.MaxRetries);
     }
 
     /// <summary>The server name and version from initialization or discovery. Maps to <c>serverInfo</c>.</summary>
@@ -629,6 +640,60 @@ public sealed class McpClient
         return result;
     }
 
+    private static int PrepareMaxRetries(int? maxRetries)
+    {
+        if (maxRetries is null)
+        {
+            return DefaultMaxToolCallRetries;
+        }
+
+        if (maxRetries < 0)
+        {
+            throw new MCPClientError("maxRetries must be >= 0");
+        }
+
+        return maxRetries.Value;
+    }
+
+    private static bool IsRetryableMcpToolCallError(Exception error)
+    {
+        if (error is MCPClientError { StatusCode: { } statusCode })
+        {
+            return statusCode is 408 or 409 or 429 or >= 500;
+        }
+
+        if (error is MCPClientError { Code: not null })
+        {
+            return false;
+        }
+
+        // Maps the ConnectionRefused, ConnectionClosed, ECONNRESET, ECONNREFUSED, ETIMEDOUT and EPIPE codes.
+        return error is SocketException or IOException;
+    }
+
+    private Task<JsonElement> CallToolWithRetryAsync(
+        Func<Task<JsonElement>> execute,
+        CancellationToken cancellationToken
+    )
+    {
+        if (_maxRetries == 0)
+        {
+            return execute();
+        }
+
+        return ExponentialBackoff.RetryAsync(
+            execute,
+            error => Task.FromResult(IsRetryableMcpToolCallError(error)),
+            new RetryOptions
+            {
+                MaxRetries = _maxRetries,
+                CreateRetryError = (message, _, errors) =>
+                    new MCPClientError(message, cause: errors[errors.Count - 1]),
+            },
+            cancellationToken
+        );
+    }
+
     private async Task<string> CallToolAsync(
         string name,
         JsonElement arguments,
@@ -642,7 +707,10 @@ public sealed class McpClient
             ["arguments"] = JsonNode.Parse(arguments.GetRawText()),
         };
         using var document = JsonDocument.Parse(parameters.ToJsonString());
-        var result = await RequestAsync("tools/call", document.RootElement, cancellationToken)
+        var result = await CallToolWithRetryAsync(
+                () => RequestAsync("tools/call", document.RootElement, cancellationToken),
+                cancellationToken
+            )
             .ConfigureAwait(false);
         var normalized = CallToolResults.Normalize(result);
         if (

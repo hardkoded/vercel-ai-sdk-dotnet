@@ -412,6 +412,14 @@ var tools = await McpClient.ConnectAsync(
 
 With an `OutputSchema`, the tool returns the `structuredContent` of the result, validated against the schema. Without `structuredContent`, it parses the first text content as JSON and validates that. A mismatch, invalid JSON, or a result with neither throws an `MCPClientError`. A result with `isError` set is returned as is, with no validation. The schema is also set as `Tool.OutputSchema`.
 
+## MCP tool call retries
+
+`McpClientOptions.MaxRetries` (`maxRetries` upstream) retries transient `tools/call` failures with exponential backoff (2000 ms first delay, doubled each time). It defaults to `0`, which disables retries, and a negative value throws an `MCPClientError`. Retries apply to `tools/call` requests only. The client retries an `MCPClientError` with `StatusCode` 408, 409, 429 or 5xx, and connection failures (`SocketException`, `IOException`). It does not retry other HTTP statuses, JSON-RPC errors (an `MCPClientError` with `Code`), or a result with `isError`, which is a successful call. When retries run out, the client throws an `MCPClientError` whose cause is the last error.
+
+```csharp
+var tools = await McpClient.ConnectAsync(transport, new McpClientOptions { MaxRetries = 2 });
+```
+
 ## MCP transports
 
 `McpClient.ConnectAsync(transport)` lists the tools of an MCP server over an `IMcpTransport`. The port ships `StdioMcpTransport`, `HttpMcpTransport` (Streamable HTTP), and `SseMcpTransport` (the legacy HTTP+SSE transport, `SseMCPTransport` upstream).

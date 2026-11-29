@@ -46,6 +46,17 @@ public sealed class RetryOptions
 
     /// <summary>Replaces the computed delay. The second argument is the current backoff delay.</summary>
     public Func<Exception, int, int>? GetDelayInMs { get; set; }
+
+    /// <summary>
+    /// Creates the exception thrown when retries stop after a retry. Defaults to <see cref="RetryException"/>.
+    /// Maps to <c>createRetryError</c>.
+    /// </summary>
+    public Func<
+        string,
+        RetryErrorReason,
+        IReadOnlyList<Exception>,
+        Exception
+    >? CreateRetryError { get; set; }
 }
 
 /// <summary>
@@ -113,7 +124,8 @@ public static class ExponentialBackoff
             var message = error.Message ?? string.Empty;
             if (tryNumber > options.MaxRetries)
             {
-                throw new RetryException(
+                throw CreateError(
+                    options,
                     "Failed after "
                         + tryNumber.ToString(System.Globalization.CultureInfo.InvariantCulture)
                         + " attempts. Last error: "
@@ -148,7 +160,8 @@ public static class ExponentialBackoff
                 throw;
             }
 
-            throw new RetryException(
+            throw CreateError(
+                options,
                 "Failed after "
                     + tryNumber.ToString(System.Globalization.CultureInfo.InvariantCulture)
                     + " attempts with non-retryable error: '"
@@ -159,4 +172,14 @@ public static class ExponentialBackoff
             );
         }
     }
+
+    private static Exception CreateError(
+        RetryOptions options,
+        string message,
+        RetryErrorReason reason,
+        List<Exception> errors
+    ) =>
+        options.CreateRetryError is { } create
+            ? create(message, reason, errors)
+            : new RetryException(message, reason, errors);
 }
