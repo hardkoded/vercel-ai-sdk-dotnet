@@ -33,20 +33,21 @@ public sealed class RepeatedApprovalResponsesTests
         );
     }
 
-    [Fact]
-    public void Should_ignore_a_replayed_decision_with_different_metadata()
+    [Theory]
+    [InlineData("reason")]
+    [InlineData("providerExecuted")]
+    public void Should_ignore_a_replayed_decision_with_different_metadata(string difference)
     {
-        var response1 = new ApprovalResponsePart("approval-1", true);
+        var response1 = new ApprovalResponsePart("approval-1", true) { ProviderExecuted = true };
+        var replay =
+            difference == "reason"
+                ? new ApprovalResponsePart("approval-1", true, "replayed")
+                    { ProviderExecuted = true }
+                : new ApprovalResponsePart("approval-1", true) { ProviderExecuted = false };
 
         Assert.Equal(
             new[] { response1 },
-            Collect(
-                new ApprovalHistoryPart[]
-                {
-                    response1,
-                    new ApprovalResponsePart("approval-1", true, "replayed"),
-                }
-            )
+            Collect(new ApprovalHistoryPart[] { response1, replay })
         );
     }
 

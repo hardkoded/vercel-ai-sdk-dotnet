@@ -92,6 +92,9 @@ public sealed class ApprovalResponsePart : ApprovalHistoryPart
 
     /// <summary>Denial reason, when the caller sent one.</summary>
     public string? Reason { get; }
+
+    /// <summary>True when the provider runs the tool. Maps to the response's <c>providerExecuted</c>.</summary>
+    public bool ProviderExecuted { get; init; }
 }
 
 /// <summary>A tool result stored beside an approval response.</summary>

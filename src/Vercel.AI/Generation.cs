@@ -4124,6 +4124,9 @@ internal static class Generation
                             response.Approved,
                             response.Reason
                         )
+                        {
+                            ProviderExecuted = response.ProviderExecuted,
+                        }
                     );
                     break;
                 case ToolModelMessage tool when index >= trailingStart:
