@@ -22,12 +22,16 @@ Speech model:
 ```cs
 var model = (ISpeechCaller)FishAudioProvider.Create().Speech("s1");
 var result = await GenerateSpeech.GenerateSpeechAsync(
-    new GenerateSpeechRequest { Model = model, Text = "Hello from the Vercel AI SDK for .NET." }
+    new GenerateSpeechRequest
+    {
+        Model = model,
+        Text = "Hello from the Vercel AI SDK for .NET.",
+    }
 );
 
 await File.WriteAllBytesAsync("speech.mp3", result.Audio.Data);
 ```
-<sup><a href='/examples/ProviderDocs/FishAudioDocs.cs#L18-L25' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-fish-audio-1' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/FishAudioDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-fish-audio-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.

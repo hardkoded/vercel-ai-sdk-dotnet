@@ -41,9 +41,10 @@ Fal downloads the generated file from a URL in the response. Set `OpenAICompatib
 using var guardedFetch = new GuardedFetch(["https://fal.run"]);
 var provider = new FalProvider(
     guardedFetch.Client,
-    new OpenAICompatibleOptions { ApiKey = key, DownloadFetch = guardedFetch });
+    new OpenAICompatibleOptions { ApiKey = key, DownloadFetch = guardedFetch }
+);
 ```
-<sup><a href='/examples/ProviderDocs/FalDocs.cs#L30-L35' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-fal-2' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/FalDocs.cs#L30-L36' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-fal-2' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.

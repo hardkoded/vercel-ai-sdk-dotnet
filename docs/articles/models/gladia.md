@@ -19,7 +19,8 @@ Transcription model:
 <!-- snippet: models-gladia-1 -->
 <a id='snippet-models-gladia-1'></a>
 ```cs
-var model = (GladiaProvider.GladiaTranscriptionModel)GladiaProvider.Create().TranscriptionModel("solaria-3");
+var model = (GladiaProvider.GladiaTranscriptionModel)
+    GladiaProvider.Create().TranscriptionModel("solaria-3");
 var result = await model.TranscribeAsync(
     new AudioInput(await File.ReadAllBytesAsync("audio.mp3"), "audio/mpeg", null),
     new GladiaTranscriptionRequest(),
@@ -28,7 +29,7 @@ var result = await model.TranscribeAsync(
 
 Console.WriteLine(result.Text);
 ```
-<sup><a href='/examples/ProviderDocs/GladiaDocs.cs#L18-L27' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-gladia-1' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/GladiaDocs.cs#L18-L28' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-gladia-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.

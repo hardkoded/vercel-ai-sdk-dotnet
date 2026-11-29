@@ -21,13 +21,16 @@ Speech model:
 ```cs
 var model = AssemblyAIProvider.Create().Speech("assemblyai-tts-1");
 var result = await model.GenerateAsync(
-    new AssemblyAISpeechRequest("Hello from the Vercel AI SDK for .NET.") { Voice = "aai-kyla" },
+    new AssemblyAISpeechRequest("Hello from the Vercel AI SDK for .NET.")
+    {
+        Voice = "aai-kyla",
+    },
     CancellationToken.None
 );
 
 await File.WriteAllBytesAsync("speech.mp3", result.Audio);
 ```
-<sup><a href='/examples/ProviderDocs/AssemblyaiDocs.cs#L18-L26' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-assemblyai-1' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/AssemblyaiDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-assemblyai-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.

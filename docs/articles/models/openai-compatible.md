@@ -20,7 +20,15 @@ Language model:
 <!-- snippet: models-openai-compatible-1 -->
 <a id='snippet-models-openai-compatible-1'></a>
 ```cs
-var model = OpenAICompatibleProvider.Create(new OpenAICompatibleOptions { ProviderName = "example", BaseUrl = "https://api.example.com/v1" }).LanguageModel("chat-model");
+var model = OpenAICompatibleProvider
+    .Create(
+        new OpenAICompatibleOptions
+        {
+            ProviderName = "example",
+            BaseUrl = "https://api.example.com/v1",
+        }
+    )
+    .LanguageModel("chat-model");
 var result = await Ai.GenerateTextAsync(
     new GenerateTextOptions
     {
@@ -31,7 +39,7 @@ var result = await Ai.GenerateTextAsync(
 
 Console.WriteLine(result.Text);
 ```
-<sup><a href='/examples/ProviderDocs/OpenaiCompatibleDocs.cs#L17-L28' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-openai-compatible-1' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/OpenaiCompatibleDocs.cs#L17-L36' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-openai-compatible-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
