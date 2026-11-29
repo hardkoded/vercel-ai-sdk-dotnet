@@ -1,6 +1,6 @@
 # Upstream unit-test parity
 
-This directory tracks vitest unit tests from [vercel/ai](https://github.com/vercel/ai) against the .NET suite. The snapshot is the commit in `COMPATIBILITY.md`. Integration and end-to-end files are excluded and listed in `manifest.json`. Packages that `COMPATIBILITY.md` does not port are in the catalog with `"scope": "out-of-scope"`.
+This directory tracks vitest unit tests from [vercel/ai](https://github.com/vercel/ai) against the .NET suite. The snapshot is the commit in `COMPATIBILITY.md`. Integration and end-to-end files are excluded and listed in `manifest.json`. Packages that `COMPATIBILITY.md` does not port are in the catalog with `"scope": "out-of-scope"`. Upstream cases that build a value the typed API cannot hold (for example a non-JSON state) are out of scope with `"scopeReason": "rejected-by-types"`; the compiler rejects them. They are listed in `TESTS_REJECTED_BY_TYPES` in `build/collect-upstream-tests.py`.
 
 | File | Role |
 | --- | --- |
