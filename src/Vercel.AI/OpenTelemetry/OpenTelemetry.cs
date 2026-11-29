@@ -1170,10 +1170,7 @@ public class OpenTelemetry : ITelemetry
                     new Dictionary<string, object?>
                     {
                         ["gen_ai.provider.name"] = GenAiConventions.MapProviderName(e.Provider),
-                        ["gen_ai.response.finish_reasons"] = new[]
-                        {
-                            GenAiConventions.FormatFinishReason(e.FinishReason),
-                        },
+                        ["gen_ai.response.finish_reasons"] = FinishReasonAttribute(e.FinishReason),
                         ["gen_ai.response.id"] = e.ResponseId,
                         ["gen_ai.response.model"] = e.ModelId,
                         ["gen_ai.usage.input_tokens"] = e.Usage.InputTokens,
@@ -1464,10 +1461,7 @@ public class OpenTelemetry : ITelemetry
                     state.Telemetry,
                     new Dictionary<string, object?>
                     {
-                        ["gen_ai.response.finish_reasons"] = new[]
-                        {
-                            GenAiConventions.FormatFinishReason(e.FinishReason),
-                        },
+                        ["gen_ai.response.finish_reasons"] = FinishReasonAttribute(e.FinishReason),
                         ["gen_ai.usage.input_tokens"] = e.TotalUsage.InputTokens,
                         ["gen_ai.usage.output_tokens"] = e.TotalUsage.OutputTokens,
                         ["gen_ai.usage.cache_read.input_tokens"] = e.TotalUsage.CacheReadTokens,
@@ -2205,10 +2199,9 @@ public class OpenTelemetry : ITelemetry
                         ServerAttributes.GetServerAttributes(e.Request?.Url),
                         new Dictionary<string, object?>
                         {
-                            ["gen_ai.response.finish_reasons"] = new[]
-                            {
-                                GenAiConventions.FormatFinishReason(e.FinishReason),
-                            },
+                            ["gen_ai.response.finish_reasons"] = FinishReasonAttribute(
+                                e.FinishReason
+                            ),
                             ["gen_ai.response.id"] = e.Response.Id,
                             ["gen_ai.response.model"] = e.Response.ModelId,
                             ["gen_ai.usage.input_tokens"] = e.Usage.InputTokens,
@@ -2263,10 +2256,7 @@ public class OpenTelemetry : ITelemetry
                     state.Telemetry,
                     new Dictionary<string, object?>
                     {
-                        ["gen_ai.response.finish_reasons"] = new[]
-                        {
-                            GenAiConventions.FormatFinishReason(e.FinishReason),
-                        },
+                        ["gen_ai.response.finish_reasons"] = FinishReasonAttribute(e.FinishReason),
                         ["gen_ai.usage.input_tokens"] = e.Usage.InputTokens,
                         ["gen_ai.usage.output_tokens"] = e.Usage.OutputTokens,
                         ["gen_ai.usage.cache_read.input_tokens"] = e.Usage.CacheReadTokens,
@@ -2719,6 +2709,14 @@ public class OpenTelemetry : ITelemetry
         Finish(state.ExtractionSpan);
         state.ExtractionSpan = null;
     }
+
+    // An undefined enum value is the port's undefined finishReason: the array holds no primitive, so the sanitizer omits it.
+    private static string?[] FinishReasonAttribute(FinishReason finishReason) =>
+        [
+            Enum.IsDefined(typeof(FinishReason), finishReason)
+                ? GenAiConventions.FormatFinishReason(finishReason)
+                : null,
+        ];
 
     private static void SetAttributes(
         Activity span,
