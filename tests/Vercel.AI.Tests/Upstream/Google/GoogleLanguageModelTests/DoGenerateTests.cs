@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Google;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
@@ -12,6 +13,9 @@ namespace Vercel.AI.Tests.GoogleLanguageModelTests;
 /// <summary>Port of <c>google-language-model.test.ts</c> &gt; <c>doGenerate</c> (the tests added for AUDIO response modalities and thought signatures on text).</summary>
 public sealed class DoGenerateTests
 {
+    private const string StopResponse =
+        "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"test response\"}],\"role\":\"model\"},\"finishReason\":\"STOP\",\"index\":0}]}";
+
     [Fact]
     [UpstreamTest(
         "packages/google/src/google-language-model.test.ts::doGenerate::should include the prompt block reason message in provider metadata",
@@ -273,6 +277,87 @@ public sealed class DoGenerateTests
         );
     }
 
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-language-model.test.ts::doGenerate::" + "should send providerOptions.google.continuationToken as a top-level body field",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_send_providerOptions_google_continuationToken_as_a_top_level_body_field()
+    {
+        var handler = new SequencedHandler().Json(StopResponse);
+        var options = GoogleTestSupport.Hello();
+        options.MaxOutputTokens = 600;
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
+            "{\"google\":{\"continuationToken\":\"token-1\"}}"
+        );
+
+        await ContinuationModel(handler).DoGenerateAsync(options, CancellationToken.None);
+
+        var body = JsonNode.Parse(handler.Bodies[0])!;
+        Assert.Equal("token-1", (string?)body["continuationToken"]);
+        Assert.Equal(600, (int?)body["generationConfig"]!["maxOutputTokens"]);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-language-model.test.ts::doGenerate::" + "should omit continuationToken from the request body when not set",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_omit_continuationToken_from_the_request_body_when_not_set()
+    {
+        var handler = new SequencedHandler().Json(StopResponse);
+
+        await ContinuationModel(handler).DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None);
+
+        Assert.False(
+            ((JsonObject)JsonNode.Parse(handler.Bodies[0])!).ContainsKey("continuationToken")
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-language-model.test.ts::doGenerate::" + "should expose the candidate continuationToken on a MAX_TOKENS response",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_expose_the_candidate_continuationToken_on_a_MAX_TOKENS_response()
+    {
+        var handler = new SequencedHandler().Json(
+            "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"Partial\"}],\"role\":\"model\"},\"finishReason\":\"MAX_TOKENS\",\"index\":0,\"continuationToken\":\"token-2\"}],\"usageMetadata\":{\"promptTokenCount\":1,\"candidatesTokenCount\":2,\"totalTokenCount\":3}}"
+        );
+
+        var result = await ContinuationModel(handler)
+            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None);
+
+        Assert.Equal(FinishReason.Length, result.FinishReason);
+        Assert.Equal("MAX_TOKENS", result.RawFinishReason);
+        Assert.Equal(
+            "token-2",
+            result
+                .ProviderMetadata!.Value.GetProperty("google")
+                .GetProperty("continuationToken")
+                .GetString()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-language-model.test.ts::doGenerate::" + "should not expose continuationToken in provider metadata when absent",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_not_expose_continuationToken_in_provider_metadata_when_absent()
+    {
+        var handler = new SequencedHandler().Json(StopResponse);
+
+        var result = await ContinuationModel(handler)
+            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None);
+
+        Assert.False(
+            result
+                .ProviderMetadata!.Value.GetProperty("google")
+                .TryGetProperty("continuationToken", out _)
+        );
+    }
+
     private static void AssertThinkingLevel(string level)
     {
         var options = GoogleTestSupport.Hello();
@@ -314,5 +399,14 @@ public sealed class DoGenerateTests
         Assert.Equal("image/jpeg", file.MediaType);
         Assert.Equal(Convert.FromBase64String("regularimagedata"), file.Data);
         Assert.Null(Assert.IsType<GoogleGeneratedFile>(file).ProviderMetadata);
+    }
+
+    private static ILanguageModel ContinuationModel(SequencedHandler handler)
+    {
+        var provider = GoogleProvider.Create(
+            new GoogleOptions { ApiKey = "test-api-key" },
+            handler
+        );
+        return provider.LanguageModel("gemini-pro");
     }
 }
