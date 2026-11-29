@@ -82,4 +82,45 @@ public sealed class DoGenerateSettingsAndOptionsTests
         );
         Assert.All(result.Warnings, warning => Assert.Equal("unsupported", warning.Type));
     }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should send image data in function call output",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_send_image_data_in_function_call_output()
+    {
+        var capture = EmptyResponse("grok-4.5");
+        var options = new LanguageModelCallOptions
+        {
+            Prompt = new ModelMessage[]
+            {
+                new UserModelMessage("Read the tool image."),
+                new AssistantModelMessage(
+                    new AssistantContentPart[]
+                    {
+                        new AssistantToolCallPart(
+                            new GeneratedToolCall("call_123", "inspectImage", "{}")
+                        ),
+                    }
+                ),
+                new ToolModelMessage(
+                    "call_123",
+                    "inspectImage",
+                    new UserContentPart[]
+                    {
+                        new TextContentPart("The requested image is attached."),
+                        new FileContentPart("image/png", null, new byte[] { 0, 1, 2, 3 }, null),
+                    }
+                ),
+            },
+        };
+
+        await Model(capture, "grok-4.5").DoGenerateAsync(options, CancellationToken.None);
+
+        JsonAssert.Equal(
+            Body(capture)["input"]!,
+            """[{"content":[{"text":"Read the tool image.","type":"input_text"}],"role":"user"},{"arguments":"{}","call_id":"call_123","id":"call_123","name":"inspectImage","status":"completed","type":"function_call"},{"call_id":"call_123","output":[{"text":"The requested image is attached.","type":"input_text"},{"image_url":"data:image/png;base64,AAECAw==","type":"input_image"}],"type":"function_call_output"}]"""
+        );
+    }
 }
