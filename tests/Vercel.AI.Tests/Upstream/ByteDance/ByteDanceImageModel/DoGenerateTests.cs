@@ -127,6 +127,34 @@ public sealed class DoGenerateTests
     }
 
     [Fact]
+    [UpstreamTest(Prefix + "should pass headers", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_pass_headers()
+    {
+        var handler = ImageHandler();
+        await ImageModel(
+                handler,
+                providerHeaders: new Dictionary<string, string>
+                {
+                    ["Custom-Provider-Header"] = "provider-header-value",
+                }
+            )
+            .DoGenerateAsync(
+                ImageCall(
+                    headers: new Dictionary<string, string>
+                    {
+                        ["Custom-Request-Header"] = "request-header-value",
+                    }
+                ),
+                CancellationToken.None
+            )
+            .ConfigureAwait(false);
+        var call = handler.Calls[0];
+        Assert.Equal("application/json", call.Header("Content-Type"));
+        Assert.Equal("provider-header-value", call.Header("Custom-Provider-Header"));
+        Assert.Equal("request-header-value", call.Header("Custom-Request-Header"));
+    }
+
+    [Fact]
     [UpstreamTest(Prefix + "should handle API errors", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_handle_API_errors()
     {
