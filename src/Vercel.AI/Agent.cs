@@ -624,7 +624,9 @@ public sealed class Agent : IAgent
             Headers = Options.Headers,
             ToolOrder = Options.ToolOrder,
             ToolCallConcurrency = Options.ToolCallConcurrency,
-            RepairToolCall = Options.RepairToolCall,
+#pragma warning disable CS0618 // ExperimentalRepairToolCall is the deprecated alias of RepairToolCall
+            RepairToolCall = Options.RepairToolCall ?? Options.ExperimentalRepairToolCall,
+#pragma warning restore CS0618
             RefineToolInput = Options.RefineToolInput,
             Timeout = Options.Timeout,
             ToolApproval = Options.ToolApproval,
@@ -878,6 +880,10 @@ public class AgentOptions
 
     /// <summary>Repairs a tool call that failed to parse. See <see cref="GenerateTextOptions.RepairToolCall"/>. <see cref="PrepareCall"/> can replace it.</summary>
     public ToolCallRepairFunction? RepairToolCall { get; set; }
+
+    /// <summary>Deprecated alias for <see cref="RepairToolCall"/>; <see cref="RepairToolCall"/> wins when both are set. Maps to <c>experimental_repairToolCall</c> of the <c>ToolLoopAgent</c> settings.</summary>
+    [Obsolete("Use RepairToolCall instead.")]
+    public ToolCallRepairFunction? ExperimentalRepairToolCall { get; set; }
 
     /// <summary>Refines the parsed input of tool calls. See <see cref="GenerateTextOptions.RefineToolInput"/>. <see cref="PrepareCall"/> can replace it.</summary>
     public IReadOnlyDictionary<
