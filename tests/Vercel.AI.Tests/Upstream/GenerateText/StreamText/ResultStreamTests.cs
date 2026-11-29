@@ -18,11 +18,12 @@ public sealed class ResultStreamTests
     [Fact]
     [UpstreamTest(
         Prefix + "should refine tool input before tool execution, stream parts, and callbacks",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "StreamTextOptions has no onLanguageModelCallEnd and the port has no onToolExecutionStart, so the two callback events are not checked. See #623."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_refine_tool_input_before_tool_execution_stream_parts_and_callbacks()
     {
+        var modelCallEndEvents = new List<LanguageModelCallEndEvent>();
+        var toolExecutionStartEvents = new List<ToolExecutionStartEvent>();
         var model = new TestLanguageModel
         {
             StreamParts = new LanguageModelStreamPart[]
@@ -68,6 +69,16 @@ public sealed class ResultStreamTests
                             )
                         ),
                 },
+                OnLanguageModelCallEnd = (@event, _) =>
+                {
+                    modelCallEndEvents.Add(@event);
+                    return Task.CompletedTask;
+                },
+                OnToolExecutionStart = (@event, _) =>
+                {
+                    toolExecutionStartEvents.Add(@event);
+                    return Task.CompletedTask;
+                },
                 Prompt = "test-input",
             }
         );
@@ -93,6 +104,17 @@ public sealed class ResultStreamTests
             JsonSerializer.Serialize(JsonDocument.Parse(toolResult.InputJson!).RootElement)
         );
         Assert.Equal("\"result:raw\"", toolResult.OutputJson);
+        var callEnd = Assert.IsType<GeneratedToolCall>(modelCallEndEvents[0].Content[0]);
+        Assert.Equal(
+            "{\"value\":\"raw\"}",
+            JsonSerializer.Serialize(JsonDocument.Parse(callEnd.ArgumentsJson).RootElement)
+        );
+        Assert.Equal(
+            "{\"value\":\"raw\"}",
+            JsonSerializer.Serialize(
+                JsonDocument.Parse(toolExecutionStartEvents[0].ToolCall.ArgumentsJson).RootElement
+            )
+        );
     }
 
     [Fact]

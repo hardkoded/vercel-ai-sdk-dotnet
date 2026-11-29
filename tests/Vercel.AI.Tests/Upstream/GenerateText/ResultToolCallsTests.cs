@@ -69,12 +69,12 @@ public sealed class ResultToolCallsTests
     [Fact]
     [UpstreamTest(
         Prefix + "should refine tool input before tool execution, outputs, and callbacks",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The port has no onToolExecutionStart callback, so the tool execution start event is not checked. See #623."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_refine_tool_input_before_tool_execution_outputs_and_callbacks()
     {
         var modelCallEndEvents = new List<LanguageModelCallEndEvent>();
+        var toolExecutionStartEvents = new List<ToolExecutionStartEvent>();
         var model = new TestLanguageModel
         {
             OnGenerate = _ => ToolCallResponse("{ \"value\": \" raw \" }"),
@@ -109,6 +109,11 @@ public sealed class ResultToolCallsTests
                         modelCallEndEvents.Add(@event);
                         return Task.CompletedTask;
                     },
+                    OnToolExecutionStart = (@event, _) =>
+                    {
+                        toolExecutionStartEvents.Add(@event);
+                        return Task.CompletedTask;
+                    },
                     Prompt = "test-input",
                 }
             );
@@ -118,6 +123,10 @@ public sealed class ResultToolCallsTests
         Assert.Equal("\"result:raw\"", result.ToolResults[0].OutputJson);
         var callEnd = Assert.IsType<GeneratedToolCall>(modelCallEndEvents[0].Content[0]);
         Assert.Equal("{\"value\":\"raw\"}", Compact(callEnd.ArgumentsJson));
+        Assert.Equal(
+            "{\"value\":\"raw\"}",
+            Compact(toolExecutionStartEvents[0].ToolCall.ArgumentsJson)
+        );
     }
 
     internal static AiClient Client() =>
