@@ -17,9 +17,9 @@ A model id in the table is one that the tests or docs use. It is not the complet
 
 Embedding model:
 
-```csharp
-using Vercel.AI.Voyage;
-
+<!-- snippet: models-voyage-1 -->
+<a id='snippet-models-voyage-1'></a>
+```cs
 var model = (VoyageProvider.VoyageEmbeddingModel)VoyageProvider.Create().EmbeddingModel("voyage-3.5");
 var result = await model.EmbedAsync(
     new VoyageEmbeddingRequest(new[] { "sunny day at the beach" }),
@@ -28,12 +28,14 @@ var result = await model.EmbedAsync(
 
 Console.WriteLine(result.Embeddings[0].Length);
 ```
+<sup><a href='/examples/ProviderDocs/VoyageDocs.cs#L18-L26' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-voyage-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 Reranking model:
 
-```csharp
-using Vercel.AI.Voyage;
-
+<!-- snippet: models-voyage-2 -->
+<a id='snippet-models-voyage-2'></a>
+```cs
 var model = (VoyageProvider.VoyageRerankingModel)VoyageProvider.Create().RerankingModel("rerank-2.5");
 var result = await model.RerankAsync(
     new VoyageRerankRequest
@@ -50,5 +52,7 @@ foreach (var ranked in result.Ranking)
     Console.WriteLine($"{ranked.Index}: {ranked.Score}");
 }
 ```
+<sup><a href='/examples/ProviderDocs/VoyageDocs.cs#L31-L47' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-voyage-2' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.

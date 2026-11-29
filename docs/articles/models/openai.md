@@ -19,9 +19,9 @@ A model id in the table is one that the tests or docs use. It is not the complet
 
 Language model:
 
-```csharp
-using Vercel.AI.OpenAI;
-
+<!-- snippet: models-openai-1 -->
+<a id='snippet-models-openai-1'></a>
+```cs
 var model = OpenAIProvider.Create().ResponsesModel("gpt-3.5-turbo");
 var result = await Ai.GenerateTextAsync(
     new GenerateTextOptions
@@ -33,6 +33,8 @@ var result = await Ai.GenerateTextAsync(
 
 Console.WriteLine(result.Text);
 ```
+<sup><a href='/examples/ProviderDocs/OpenaiDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-openai-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
 

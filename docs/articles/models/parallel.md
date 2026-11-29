@@ -16,9 +16,9 @@ A model id in the table is one that the tests or docs use. It is not the complet
 
 Decision model:
 
-```csharp
-using Vercel.AI.Parallel;
-
+<!-- snippet: models-parallel-1 -->
+<a id='snippet-models-parallel-1'></a>
+```cs
 var model = ParallelProvider.Create().DecisionModel("fast");
 var result = await Decide.DecideAsync(
     new DecideRequest
@@ -47,5 +47,7 @@ foreach (var answer in result.Answers)
     Console.WriteLine($"{answer.Key}: {answer.Value.Choice}");
 }
 ```
+<sup><a href='/examples/ProviderDocs/ParallelDocs.cs#L18-L46' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-parallel-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.

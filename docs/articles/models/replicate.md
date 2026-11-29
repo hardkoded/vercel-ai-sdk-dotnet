@@ -16,9 +16,9 @@ A model id in the table is one that the tests or docs use. It is not the complet
 
 Image model:
 
-```csharp
-using Vercel.AI.Replicate;
-
+<!-- snippet: models-replicate-1 -->
+<a id='snippet-models-replicate-1'></a>
+```cs
 var model = (IImageCaller)ReplicateProvider.Create().ImageModel("black-forest-labs/flux-schnell");
 var result = await GenerateImage.GenerateImageAsync(
     new GenerateImageRequest { Model = model, Text = "A red apple sticker" }
@@ -26,5 +26,7 @@ var result = await GenerateImage.GenerateImageAsync(
 
 await File.WriteAllBytesAsync("image.png", result.Image.Data!);
 ```
+<sup><a href='/examples/ProviderDocs/ReplicateDocs.cs#L18-L25' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-replicate-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.

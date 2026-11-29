@@ -17,9 +17,9 @@ A model id in the table is one that the tests or docs use. It is not the complet
 
 Transcription model:
 
-```csharp
-using Vercel.AI.Azure;
-
+<!-- snippet: models-azure-openai-1 -->
+<a id='snippet-models-azure-openai-1'></a>
+```cs
 var model = (ITranscriptionCaller)AzureOpenAIProvider.Create().TranscriptionModel("mai-transcribe-2");
 var result = await Transcribe.TranscribeAsync(
     new TranscribeRequest
@@ -31,5 +31,7 @@ var result = await Transcribe.TranscribeAsync(
 
 Console.WriteLine(result.Text);
 ```
+<sup><a href='/examples/ProviderDocs/AzureOpenaiDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-azure-openai-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.

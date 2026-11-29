@@ -19,9 +19,9 @@ A model id in the table is one that the tests or docs use. It is not the complet
 
 Language model:
 
-```csharp
-using Vercel.AI.AmazonBedrock;
-
+<!-- snippet: models-amazon-bedrock-1 -->
+<a id='snippet-models-amazon-bedrock-1'></a>
+```cs
 var model = AmazonBedrockProvider.Create().LanguageModel("openai.gpt-oss-20b");
 var result = await Ai.GenerateTextAsync(
     new GenerateTextOptions
@@ -33,6 +33,8 @@ var result = await Ai.GenerateTextAsync(
 
 Console.WriteLine(result.Text);
 ```
+<sup><a href='/examples/ProviderDocs/AmazonBedrockDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-amazon-bedrock-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
 

@@ -17,9 +17,9 @@ A model id in the table is one that the tests or docs use. It is not the complet
 
 Speech model:
 
-```csharp
-using Vercel.AI.FishAudio;
-
+<!-- snippet: models-fish-audio-1 -->
+<a id='snippet-models-fish-audio-1'></a>
+```cs
 var model = (ISpeechCaller)FishAudioProvider.Create().Speech("s1");
 var result = await GenerateSpeech.GenerateSpeechAsync(
     new GenerateSpeechRequest { Model = model, Text = "Hello from the Vercel AI SDK for .NET." }
@@ -27,5 +27,7 @@ var result = await GenerateSpeech.GenerateSpeechAsync(
 
 await File.WriteAllBytesAsync("speech.mp3", result.Audio.Data);
 ```
+<sup><a href='/examples/ProviderDocs/FishAudioDocs.cs#L18-L25' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-fish-audio-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.

@@ -16,9 +16,9 @@ A model id in the table is one that the tests or docs use. It is not the complet
 
 Speech model:
 
-```csharp
-using Vercel.AI.AssemblyAI;
-
+<!-- snippet: models-assemblyai-1 -->
+<a id='snippet-models-assemblyai-1'></a>
+```cs
 var model = AssemblyAIProvider.Create().Speech("assemblyai-tts-1");
 var result = await model.GenerateAsync(
     new AssemblyAISpeechRequest("Hello from the Vercel AI SDK for .NET.") { Voice = "aai-kyla" },
@@ -27,5 +27,7 @@ var result = await model.GenerateAsync(
 
 await File.WriteAllBytesAsync("speech.mp3", result.Audio);
 ```
+<sup><a href='/examples/ProviderDocs/AssemblyaiDocs.cs#L18-L26' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-assemblyai-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.

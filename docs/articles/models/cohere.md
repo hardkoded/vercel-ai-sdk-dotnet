@@ -18,9 +18,9 @@ A model id in the table is one that the tests or docs use. It is not the complet
 
 Language model:
 
-```csharp
-using Vercel.AI.Cohere;
-
+<!-- snippet: models-cohere-1 -->
+<a id='snippet-models-cohere-1'></a>
+```cs
 var model = CohereProvider.Create().LanguageModel("command-r-plus");
 var result = await Ai.GenerateTextAsync(
     new GenerateTextOptions
@@ -32,6 +32,8 @@ var result = await Ai.GenerateTextAsync(
 
 Console.WriteLine(result.Text);
 ```
+<sup><a href='/examples/ProviderDocs/CohereDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-cohere-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 ## Embedding options
 

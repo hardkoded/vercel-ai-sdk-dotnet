@@ -16,9 +16,9 @@ A model id in the table is one that the tests or docs use. It is not the complet
 
 Video model:
 
-```csharp
-using Vercel.AI.KlingAI;
-
+<!-- snippet: models-kling-ai-1 -->
+<a id='snippet-models-kling-ai-1'></a>
+```cs
 var model = (IVideoCaller)KlingAIProvider.Create().VideoModel("kling-v3.0-t2v");
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
@@ -30,5 +30,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
 
 await File.WriteAllBytesAsync("video.mp4", result.Video.Data);
 ```
+<sup><a href='/examples/ProviderDocs/KlingAiDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-kling-ai-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.

@@ -16,9 +16,9 @@ A model id in the table is one that the tests or docs use. It is not the complet
 
 Image model:
 
-```csharp
-using Vercel.AI.Luma;
-
+<!-- snippet: models-luma-1 -->
+<a id='snippet-models-luma-1'></a>
+```cs
 var model = (LumaImageModel)LumaProvider.Create().ImageModel("luma-v1");
 var result = await model.GenerateAsync(
     new LumaImageRequest("A red apple sticker") { AspectRatio = "16:9" },
@@ -27,5 +27,7 @@ var result = await model.GenerateAsync(
 
 await File.WriteAllBytesAsync("image.png", result.Images[0].Data!);
 ```
+<sup><a href='/examples/ProviderDocs/LumaDocs.cs#L18-L26' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-luma-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.

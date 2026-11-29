@@ -18,9 +18,9 @@ A model id in the table is one that the tests or docs use. It is not the complet
 
 Language model:
 
-```csharp
-using Vercel.AI.Perplexity;
-
+<!-- snippet: models-perplexity-1 -->
+<a id='snippet-models-perplexity-1'></a>
+```cs
 var model = PerplexityProvider.Create().LanguageModel("low");
 var result = await Ai.GenerateTextAsync(
     new GenerateTextOptions
@@ -32,5 +32,7 @@ var result = await Ai.GenerateTextAsync(
 
 Console.WriteLine(result.Text);
 ```
+<sup><a href='/examples/ProviderDocs/PerplexityDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-perplexity-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
