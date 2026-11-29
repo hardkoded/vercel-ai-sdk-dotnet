@@ -522,7 +522,7 @@ internal static class AnthropicLanguageModelTestSupport
                 }
 
                 break;
-            case AnthropicToolResultContent result:
+            case GeneratedToolResult result:
                 node["toolCallId"] = result.ToolCallId;
                 node["toolName"] = result.ToolName;
                 node["result"] = Parse(result.ResultJson);
@@ -536,21 +536,6 @@ internal static class AnthropicLanguageModelTestSupport
                 if (result.Dynamic)
                 {
                     node["dynamic"] = true;
-                }
-
-                if (result.ProviderMetadata != null)
-                {
-                    node["providerMetadata"] = Parse(result.ProviderMetadata);
-                }
-
-                break;
-            case GeneratedToolResult result:
-                node["toolCallId"] = result.ToolCallId;
-                node["toolName"] = result.ToolName;
-                node["result"] = Parse(result.ResultJson);
-                if (result.IsError)
-                {
-                    node["isError"] = true;
                 }
 
                 if (result.ProviderMetadata != null)

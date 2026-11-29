@@ -63,7 +63,6 @@ Anthropic Messages provider.
 | [AnthropicText](/api/Vercel.AI.Anthropic/AnthropicText/) | Generated text that also carries Anthropic provider metadata, such as citations. |
 | [AnthropicToolDefinition](/api/Vercel.AI.Anthropic/AnthropicToolDefinition/) | A function or provider tool passed to AnthropicToolPreparer. |
 | [AnthropicToolPreparer](/api/Vercel.AI.Anthropic/AnthropicToolPreparer/) | Builds the Anthropic tools and toolchoice fields. |
-| [AnthropicToolResultContent](/api/Vercel.AI.Anthropic/AnthropicToolResultContent/) | A provider-executed tool result returned inside a Messages response. |
 | [AnthropicTools](/api/Vercel.AI.Anthropic/AnthropicTools/) | Factories of the Anthropic provider-defined tools. Maps to anthropic.tools. |
 | [AnthropicUploadedFile](/api/Vercel.AI.Anthropic/AnthropicUploadedFile/) | Files API upload or metadata result. |
 | [AnthropicUsage](/api/Vercel.AI.Anthropic/AnthropicUsage/) | Converts an Anthropic usage object into SDK token counts. |

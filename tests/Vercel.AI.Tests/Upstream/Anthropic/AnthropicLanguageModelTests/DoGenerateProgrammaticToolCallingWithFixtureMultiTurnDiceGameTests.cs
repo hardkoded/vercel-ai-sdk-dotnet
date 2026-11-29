@@ -113,7 +113,7 @@ public sealed class DoGenerateProgrammaticToolCallingWithFixtureMultiTurnDiceGam
         var result = await GenerateAsync();
 
         var codeExecResult = result
-            .Content.OfType<AnthropicToolResultContent>()
+            .Content.OfType<GeneratedToolResult>()
             .FirstOrDefault(part => part.ToolName == "code_execution");
         Assert.NotNull(codeExecResult);
         Assert.Equal("tool-result", codeExecResult.Type);

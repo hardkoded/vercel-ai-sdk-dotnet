@@ -219,7 +219,7 @@ internal static class LanguageModelTestSupport
 
                 Metadata(node, call.ProviderMetadata);
                 break;
-            case AnthropicToolResultContent result:
+            case GeneratedToolResult result:
                 node["toolCallId"] = result.ToolCallId;
                 node["toolName"] = result.ToolName;
                 node["result"] = JsonNode.Parse(result.ResultJson);
