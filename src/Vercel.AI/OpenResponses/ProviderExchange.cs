@@ -206,7 +206,13 @@ internal static class ProviderExchange
 
                         throw failedResponseHandler != null
                             ? failedResponseHandler((int)response.StatusCode, errorBody)
-                            : ProviderHttp.MapStatus((int)response.StatusCode, errorBody);
+                            : ProviderHttp.MapStatusWithHeaders(
+                                (int)response.StatusCode,
+                                JsonValues.ExtractErrorMessage(errorBody, (int)response.StatusCode),
+                                errorBody,
+                                null,
+                                url
+                            );
                     }
 
                     // A 202 body is bounded like upstream's readPendingBody.
@@ -298,9 +304,16 @@ internal static class ProviderExchange
         if (!response.Ok)
         {
             response.Cancel();
-            throw ProviderHttp.MapStatus(
+            var errorBody =
+                bytes.LongLength > MaxErrorBodyBytes
+                    ? string.Empty
+                    : Encoding.UTF8.GetString(bytes);
+            throw ProviderHttp.MapStatusWithHeaders(
                 response.Status,
-                bytes.LongLength > MaxErrorBodyBytes ? string.Empty : Encoding.UTF8.GetString(bytes)
+                JsonValues.ExtractErrorMessage(errorBody, response.Status),
+                errorBody,
+                null,
+                url
             );
         }
 
