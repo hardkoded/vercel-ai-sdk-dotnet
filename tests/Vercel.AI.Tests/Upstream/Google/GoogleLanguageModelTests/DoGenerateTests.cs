@@ -279,7 +279,8 @@ public sealed class DoGenerateTests
 
     [Fact]
     [UpstreamTest(
-        "packages/google/src/google-language-model.test.ts::doGenerate::" + "should send providerOptions.google.continuationToken as a top-level body field",
+        "packages/google/src/google-language-model.test.ts::doGenerate::"
+            + "should send providerOptions.google.continuationToken as a top-level body field",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_send_providerOptions_google_continuationToken_as_a_top_level_body_field()
@@ -300,14 +301,16 @@ public sealed class DoGenerateTests
 
     [Fact]
     [UpstreamTest(
-        "packages/google/src/google-language-model.test.ts::doGenerate::" + "should omit continuationToken from the request body when not set",
+        "packages/google/src/google-language-model.test.ts::doGenerate::"
+            + "should omit continuationToken from the request body when not set",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_omit_continuationToken_from_the_request_body_when_not_set()
     {
         var handler = new SequencedHandler().Json(StopResponse);
 
-        await ContinuationModel(handler).DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None);
+        await ContinuationModel(handler)
+            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None);
 
         Assert.False(
             ((JsonObject)JsonNode.Parse(handler.Bodies[0])!).ContainsKey("continuationToken")
@@ -316,7 +319,8 @@ public sealed class DoGenerateTests
 
     [Fact]
     [UpstreamTest(
-        "packages/google/src/google-language-model.test.ts::doGenerate::" + "should expose the candidate continuationToken on a MAX_TOKENS response",
+        "packages/google/src/google-language-model.test.ts::doGenerate::"
+            + "should expose the candidate continuationToken on a MAX_TOKENS response",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_expose_the_candidate_continuationToken_on_a_MAX_TOKENS_response()
@@ -341,7 +345,8 @@ public sealed class DoGenerateTests
 
     [Fact]
     [UpstreamTest(
-        "packages/google/src/google-language-model.test.ts::doGenerate::" + "should not expose continuationToken in provider metadata when absent",
+        "packages/google/src/google-language-model.test.ts::doGenerate::"
+            + "should not expose continuationToken in provider metadata when absent",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_not_expose_continuationToken_in_provider_metadata_when_absent()

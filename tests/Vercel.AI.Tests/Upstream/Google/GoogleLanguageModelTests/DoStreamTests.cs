@@ -177,7 +177,8 @@ public sealed class DoStreamTests
 
     [Fact]
     [UpstreamTest(
-        "packages/google/src/google-language-model.test.ts::doStream::" + "should expose the continuationToken from the final chunk on finish",
+        "packages/google/src/google-language-model.test.ts::doStream::"
+            + "should expose the continuationToken from the final chunk on finish",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_expose_the_continuationToken_from_the_final_chunk_on_finish()
@@ -215,7 +216,8 @@ public sealed class DoStreamTests
 
     [Fact]
     [UpstreamTest(
-        "packages/google/src/google-language-model.test.ts::doStream::" + "should not expose continuationToken on finish when absent",
+        "packages/google/src/google-language-model.test.ts::doStream::"
+            + "should not expose continuationToken on finish when absent",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_not_expose_continuationToken_on_finish_when_absent()
@@ -238,7 +240,8 @@ public sealed class DoStreamTests
 
     [Fact]
     [UpstreamTest(
-        "packages/google/src/google-language-model.test.ts::doStream::" + "should continue the stream automatically on CONTINUATION",
+        "packages/google/src/google-language-model.test.ts::doStream::"
+            + "should continue the stream automatically on CONTINUATION",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_continue_the_stream_automatically_on_CONTINUATION()
@@ -315,7 +318,8 @@ public sealed class DoStreamTests
 
     [Fact]
     [UpstreamTest(
-        "packages/google/src/google-language-model.test.ts::doStream::" + "should finish with the last continuation token when continuing the stream fails",
+        "packages/google/src/google-language-model.test.ts::doStream::"
+            + "should finish with the last continuation token when continuing the stream fails",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_finish_with_the_last_continuation_token_when_continuing_the_stream_fails()
