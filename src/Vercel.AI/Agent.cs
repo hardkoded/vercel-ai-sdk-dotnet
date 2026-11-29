@@ -625,7 +625,8 @@ public sealed class Agent : IAgent
             ToolOrder = Options.ToolOrder,
             ToolCallConcurrency = Options.ToolCallConcurrency,
 #pragma warning disable CS0618 // ExperimentalRepairToolCall is the deprecated alias of RepairToolCall
-            RepairToolCall = Options.RepairToolCall ?? Options.ExperimentalRepairToolCall,
+            RepairToolCall = Options.RepairToolCall,
+            ExperimentalRepairToolCall = Options.ExperimentalRepairToolCall,
 #pragma warning restore CS0618
             RefineToolInput = Options.RefineToolInput,
             Timeout = Options.Timeout,
