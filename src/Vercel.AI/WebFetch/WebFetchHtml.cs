@@ -504,8 +504,15 @@ internal static class WebFetchHtml
             RegexOptions.IgnoreCase,
             TimeSpan.FromSeconds(2)
         );
-        return match.Success
-            ? int.Parse(match.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture)
+        return
+            match.Success
+            && int.TryParse(
+                match.Groups[1].Value,
+                NumberStyles.None,
+                CultureInfo.InvariantCulture,
+                out var width
+            )
+            ? width
             : 0;
     }
 
