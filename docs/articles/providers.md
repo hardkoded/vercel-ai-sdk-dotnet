@@ -1550,7 +1550,7 @@ Streams send `tool-input-start`, `tool-input-delta`, `tool-input-end`, and `tool
 
 ### Not included
 
-Tool results whose output is content with images (`input_image` in `function_call_output`) are not sent, because `ToolModelMessage` has no multipart content ([#327](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/327)).
+A tool result built from content parts (`new ToolModelMessage(toolCallId, toolName, parts)`) is sent as an `input_text` / `input_image` array in `function_call_output`. A text part becomes `input_text`. An image `FileContentPart` with a URL or inline data becomes `input_image`, and inline data is sent as a `data:` URL. Other parts are skipped.
 
 ## xAI Batch
 

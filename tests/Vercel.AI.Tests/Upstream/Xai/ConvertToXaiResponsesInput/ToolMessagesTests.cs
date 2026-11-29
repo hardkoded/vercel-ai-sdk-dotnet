@@ -42,4 +42,29 @@ public sealed class ToolMessagesTests
             """[{"call_id":"call_123","output":"sunny, 72 degrees","type":"function_call_output"}]"""
         );
     }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should preserve image URLs in content output",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_preserve_image_URLs_in_content_output()
+    {
+        var input = Convert(
+            new ToolModelMessage(
+                "call_123",
+                "inspectImage",
+                new UserContentPart[]
+                {
+                    new TextContentPart("The requested image is attached."),
+                    new FileContentPart("image/png", "https://example.com/image.png", null, null),
+                }
+            )
+        );
+
+        JsonAssert.Equal(
+            input,
+            """[{"call_id":"call_123","output":[{"text":"The requested image is attached.","type":"input_text"},{"image_url":"https://example.com/image.png","type":"input_image"}],"type":"function_call_output"}]"""
+        );
+    }
 }

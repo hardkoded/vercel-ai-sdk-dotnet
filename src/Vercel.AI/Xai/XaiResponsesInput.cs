@@ -266,8 +266,41 @@ internal static class XaiResponsesInput
             : null;
     }
 
-    private static string ToolOutput(ToolModelMessage tool)
+    private static JsonNode ToolOutput(ToolModelMessage tool)
     {
+        if (tool.OutputContent is { } content)
+        {
+            var output = new JsonArray();
+            foreach (var item in content)
+            {
+                switch (item)
+                {
+                    case TextContentPart text:
+                        output.Add(
+                            new JsonObject { ["type"] = "input_text", ["text"] = text.Text }
+                        );
+                        break;
+                    case FileContentPart file
+                        when MediaTypes.GetTopLevelMediaType(file.MediaType) == "image"
+                            && (file.Url != null || file.Data != null):
+                        output.Add(
+                            new JsonObject
+                            {
+                                ["type"] = "input_image",
+                                ["image_url"] = file.Url
+                                    ?? "data:"
+                                        + MediaTypes.ResolveFullMediaType(file.MediaType, file.Data)
+                                        + ";base64,"
+                                        + System.Convert.ToBase64String(file.Data!),
+                            }
+                        );
+                        break;
+                }
+            }
+
+            return output;
+        }
+
         return tool.OutputType == "execution-denied"
             ? tool.ExecutionDeniedReason ?? "tool execution denied"
             : tool.OutputJson;
