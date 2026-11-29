@@ -42,13 +42,12 @@ public sealed class RepeatedApprovalResponsesTests
         var replay =
             difference == "reason"
                 ? new ApprovalResponsePart("approval-1", true, "replayed")
-                    { ProviderExecuted = true }
+                {
+                    ProviderExecuted = true,
+                }
                 : new ApprovalResponsePart("approval-1", true) { ProviderExecuted = false };
 
-        Assert.Equal(
-            new[] { response1 },
-            Collect(new ApprovalHistoryPart[] { response1, replay })
-        );
+        Assert.Equal(new[] { response1 }, Collect(new ApprovalHistoryPart[] { response1, replay }));
     }
 
     [Fact]
