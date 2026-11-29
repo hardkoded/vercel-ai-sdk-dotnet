@@ -2216,6 +2216,7 @@ internal static class Generation
                                 )
                                 {
                                     ProviderMetadata = result.ProviderMetadata,
+                                    InputJson = result.InputJson,
                                 }
                             );
                             emittedResultIds.Add(result.ToolCallId);
@@ -2814,6 +2815,39 @@ internal static class Generation
         return JsonSerializer.SerializeToElement(merged);
     }
 
+    internal static GeneratedToolResult WithCallInput(
+        GeneratedToolResult result,
+        IReadOnlyList<GeneratedToolCall> toolCalls
+    )
+    {
+        GeneratedToolCall? matched = null;
+        foreach (var call in toolCalls)
+        {
+            if (string.Equals(call.ToolCallId, result.ToolCallId, StringComparison.Ordinal))
+            {
+                matched = call;
+            }
+        }
+
+        return matched == null
+            ? result
+            : new GeneratedToolResult(
+                result.ToolCallId,
+                result.ToolName,
+                result.ResultJson,
+                result.IsError
+            )
+            {
+                Error = result.Error,
+                ProviderMetadata = result.ProviderMetadata,
+                Dynamic = result.Dynamic,
+                ToolMetadata = result.ToolMetadata,
+                ProviderExecuted = result.ProviderExecuted,
+                Preliminary = result.Preliminary,
+                InputJson = matched.ArgumentsJson,
+            };
+    }
+
     internal static ExecutedTool ProviderExecutedResult(
         GeneratedToolResult result,
         IReadOnlyList<GeneratedToolCall> toolCalls,
@@ -2947,6 +2981,9 @@ internal static class Generation
                         cancellationToken
                     )
                     .ConfigureAwait(false),
+                // A provider's own result carries the input of the call it answers.
+                GeneratedToolResult { ProviderExecuted: true, InputJson: null } providerResult =>
+                    WithCallInput(providerResult, toolCalls),
                 _ => part,
             };
             content.Add(resolved);

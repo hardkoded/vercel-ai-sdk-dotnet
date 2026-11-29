@@ -419,6 +419,7 @@ internal sealed class StreamTextEventProcessor
         new(result.ToolCallId, result.ToolName, result.OutputJson, result.IsError)
         {
             ProviderMetadata = result.ProviderMetadata,
+            InputJson = result.InputJson,
         };
 
     // Maps to the finish-step branch of the event processor.
