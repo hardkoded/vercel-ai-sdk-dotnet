@@ -224,6 +224,28 @@ public sealed class OnStepFinishTests
 
     [Fact]
     [UpstreamTest(
+        Test + "omits malformed finish reason arrays on the chat span",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Omits_malformed_finish_reason_arrays_on_the_chat_span()
+    {
+        using var tracer = new MockTracer();
+        var integration = new OtelIntegration(new OtelOptions { Tracer = tracer.Source });
+
+        await integration.OnStart!(MakeOnStartEvent(), default);
+        await integration.OnStepStart!(MakeStepStartEvent(), default);
+        await integration.OnLanguageModelCallStart!(MakeLanguageModelCallStartEvent(), default);
+        // An undefined enum value stands in for upstream's `finishReason: undefined`.
+        await integration.OnLanguageModelCallEnd!(
+            MakeLanguageModelCallEndEvent(finishReason: (FinishReason)(-1)),
+            default
+        );
+
+        Assert.False(tracer.Spans[2].Attributes.ContainsKey("gen_ai.response.finish_reasons"));
+    }
+
+    [Fact]
+    [UpstreamTest(
         Test + "sets GenAI client performance attributes on the chat span",
         Coverage = UpstreamCoverage.Covered
     )]
