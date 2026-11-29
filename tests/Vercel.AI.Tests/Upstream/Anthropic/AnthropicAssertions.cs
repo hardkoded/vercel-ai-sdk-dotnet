@@ -2351,7 +2351,7 @@ internal static class AnthropicAssertions
         Assert.Contains(result.Content, part =>
             part is GeneratedToolCall call && call.ToolName == "web_search"
         );
-        Assert.Contains(result.Content, part => part is AnthropicToolResultContent);
+        Assert.Contains(result.Content, part => part is GeneratedToolResult);
         Assert.Contains(result.Content, part =>
             part is GeneratedSource source && source.Url == "https://example.com"
         );
