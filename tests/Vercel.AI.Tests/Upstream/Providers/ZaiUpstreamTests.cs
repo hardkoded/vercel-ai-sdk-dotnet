@@ -148,10 +148,9 @@ public sealed class ZaiUpstreamTests
     [Fact]
     [UpstreamTest(
         "packages/zai/src/zai-chat-language-model.test.ts::ZaiChatLanguageModel::streams incremental tool-call arguments",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The argument fragments are joined into one tool call. The shared stream model does not emit tool-input start, delta, and end parts."
+        Coverage = UpstreamCoverage.Covered
     )]
-    public async Task Streamed_tool_call_arguments_are_joined()
+    public async Task Streams_incremental_tool_call_arguments()
     {
         var capture = new UpstreamCapture
         {
@@ -175,7 +174,27 @@ public sealed class ZaiUpstreamTests
         var parts = await UpstreamChat.Read(
             (await Chat(capture).DoStreamAsync(options, CancellationToken.None))
         );
-        var call = Assert.Single(parts.OfType<ToolCallStreamPart>());
+        var toolParts = parts
+            .Where(part =>
+                part
+                    is ToolInputStartStreamPart
+                        or ToolInputDeltaStreamPart
+                        or ToolInputEndStreamPart
+                        or ToolCallStreamPart
+            )
+            .ToList();
+        Assert.Equal(5, toolParts.Count);
+        var start = Assert.IsType<ToolInputStartStreamPart>(toolParts[0]);
+        Assert.Equal("call-weather", start.Id);
+        Assert.Equal("weather", start.ToolName);
+        var first = Assert.IsType<ToolInputDeltaStreamPart>(toolParts[1]);
+        Assert.Equal("call-weather", first.Id);
+        Assert.Equal("{\"city\"", first.Delta);
+        var second = Assert.IsType<ToolInputDeltaStreamPart>(toolParts[2]);
+        Assert.Equal("call-weather", second.Id);
+        Assert.Equal(":\"Paris\"}", second.Delta);
+        Assert.Equal("call-weather", Assert.IsType<ToolInputEndStreamPart>(toolParts[3]).Id);
+        var call = Assert.IsType<ToolCallStreamPart>(toolParts[4]);
         Assert.Equal("call-weather", call.ToolCallId);
         Assert.Equal("weather", call.ToolName);
         Assert.Equal("{\"city\":\"Paris\"}", call.ArgumentsJson);
