@@ -182,6 +182,24 @@ public interface IImageCaller
     /// <summary>Maximum images in one call. Null uses 1.</summary>
     int? MaxImagesPerCall { get; }
 
+    /// <summary>
+    /// True when the model supports image file inputs for image editing, false when it does not, null when unknown.
+    /// Callers should only route image editing requests to the model when this is true. Maps to <c>supportsFileInputs</c>.
+    /// </summary>
+    bool? SupportsFileInputs { get; }
+
+    /// <summary>
+    /// True when the model supports mask inputs for image editing, false when it does not, null when unknown.
+    /// Mask support is advertised separately because some models support file inputs without masks. Maps to <c>supportsMaskInputs</c>.
+    /// </summary>
+    bool? SupportsMaskInputs { get; }
+
+    /// <summary>Resolves <see cref="SupportsFileInputs"/> for models that resolve it asynchronously. The default returns <see cref="SupportsFileInputs"/>.</summary>
+    Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken);
+
+    /// <summary>Resolves <see cref="SupportsMaskInputs"/> for models that resolve it asynchronously. The default returns <see cref="SupportsMaskInputs"/>.</summary>
+    Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken);
+
     /// <summary>Resolves a functional per-call limit. The default returns <see cref="MaxImagesPerCall"/>.</summary>
     Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken);
 

@@ -34,6 +34,25 @@ public sealed class FireworksImageModel : IImageModel
     /// <summary>Fireworks returns one image per call.</summary>
     public int MaxImagesPerCall => 1;
 
+    /// <summary>True when the model takes input images, false when it does not, null when unknown. Maps to <c>supportsFileInputs</c>.</summary>
+    public bool? SupportsFileInputs =>
+        ModelId switch
+        {
+            "accounts/fireworks/models/flux-kontext-pro"
+            or "accounts/fireworks/models/flux-kontext-max" => true,
+            "accounts/fireworks/models/flux-1-dev-fp8"
+            or "accounts/fireworks/models/flux-1-schnell-fp8"
+            or "accounts/fireworks/models/playground-v2-5-1024px-aesthetic"
+            or "accounts/fireworks/models/japanese-stable-diffusion-xl"
+            or "accounts/fireworks/models/playground-v2-1024px-aesthetic"
+            or "accounts/fireworks/models/SSD-1B"
+            or "accounts/fireworks/models/stable-diffusion-xl-1024-v1-0" => false,
+            _ => null,
+        };
+
+    /// <summary>True when the model takes a mask, false when it takes input images but no mask, null when unknown. Maps to <c>supportsMaskInputs</c>.</summary>
+    public bool? SupportsMaskInputs => SupportsFileInputs is null ? null : false;
+
     /// <summary>Delay between async polls.</summary>
     public TimeSpan PollInterval { get; set; } = TimeSpan.FromMilliseconds(500);
 
