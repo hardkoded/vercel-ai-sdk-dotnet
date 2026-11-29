@@ -2058,10 +2058,13 @@ public sealed class GoogleInteractionsModel : ILanguageModel
             );
         }
 
+        // The tier is in the interaction body. The POST header is the fallback, and the body wins.
+        post.Headers.TryGetValue("x-gemini-service-tier", out var headerServiceTier);
         var transform = new GoogleInteractionsStreamTransform(
             warnings,
             options.IncludeRawChunks,
-            _provider.Options.GenerateId
+            _provider.Options.GenerateId,
+            headerServiceTier
         );
         var request = LanguageModelStreamRequest.FromJson(requestJson);
         var postResponse = new LanguageModelStreamResponse(post.Headers);
