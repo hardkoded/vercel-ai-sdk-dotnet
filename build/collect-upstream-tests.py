@@ -576,11 +576,9 @@ FEATURES_WITHOUT_DOTNET_COUNTERPART = {
 
 # Upstream cases that build a value the typed API cannot hold. The compiler rejects it,
 # so there is nothing to assert at run time. Keyed by catalog id; see issue #504.
+# The decide cases stay in scope as Partial: their linked tests check the values that can be built.
 TESTS_REJECTED_BY_TYPES = {
     "packages/ai/src/prompt/standardize-prompt.test.ts::standardizePrompt::should throw InvalidPromptError when an allowed system message has parts",
-    "packages/ai/src/decide/decide.test.ts::input validation::rejects non-JSON state %s before I/O",
-    "packages/ai/src/decide/decide.test.ts::input validation::rejects invalid questions %s before I/O",
-    "packages/ai/src/decide/decide.test.ts::rejects malformed state parts before I/O: %j",
 }
 
 
