@@ -64,6 +64,42 @@ var provider = AlibabaProvider.Create(
 
 `ChatModel(id)` and `LanguageModel(id)` create the same chat model.
 
+## Prompt caching
+
+Alibaba supports implicit and explicit prompt caching. Implicit caching needs no configuration. For explicit caching, put `cacheControl` in the `alibaba` provider options of a message or of a single content part:
+
+```cs
+using System.Text.Json;
+
+var ephemeral = new Dictionary<string, JsonElement>
+{
+    ["alibaba"] = JsonDocument.Parse("""{"cacheControl":{"type":"ephemeral"}}""").RootElement.Clone(),
+};
+
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = AlibabaProvider.Create().LanguageModel("qwen-plus"),
+        Messages =
+        [
+            new SystemModelMessage("You are a helpful assistant. [... long system prompt ...]")
+            {
+                ProviderOptions = ephemeral,
+            },
+            new UserModelMessage(
+                new UserContentPart[]
+                {
+                    new TextContentPart("Context: Please analyze this document."),
+                    new TextContentPart(longDocument) { ProviderOptions = ephemeral },
+                }
+            ),
+        ],
+    }
+);
+```
+
+The minimum content length for a cache block is 1,024 tokens. Alibaba allows at most 4 cache breakpoints per request. More than 4 add a warning, and only the last 4 take effect.
+
 ## Embedding models
 
 `Embedding(id)` and `EmbeddingModel(id)` create an `AlibabaEmbeddingModel` for text embeddings:
