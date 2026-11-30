@@ -277,7 +277,11 @@ public sealed class CallCompletionApiTests
         var recorder = new Recorder();
 
         await Api.CallAsync(recorder.Options("hello", (_, _) => Task.FromResult(Response(null))));
+        await Api.CallAsync(
+            recorder.Options("hello", (_, _) => Task.FromResult(Response(string.Empty)))
+        );
 
+        Assert.IsType<EmptyResponseBodyError>(recorder.Errors[3]);
         var error = Assert.IsType<EmptyResponseBodyError>(recorder.Errors[1]);
         Assert.True(EmptyResponseBodyError.IsInstance(error));
         Assert.Equal("AI_EmptyResponseBodyError", error.ErrorName);

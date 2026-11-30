@@ -171,7 +171,7 @@ public static class CallCompletionApi
             }
 
             var result = new StringBuilder();
-            var protocol = options.StreamProtocol;
+            var protocol = options.StreamProtocol ?? CompletionStreamProtocol.Data;
             switch (protocol)
             {
                 case CompletionStreamProtocol.Text:
