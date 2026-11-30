@@ -1417,9 +1417,11 @@ public static class Transcribe
         if (model is { } caller)
         {
             if (
-                caller.SpecificationVersion != "v4"
-                && caller.SpecificationVersion != "v3"
-                && caller.SpecificationVersion != "v2"
+                !string.Equals(
+                    caller.SpecificationVersion,
+                    "v4",
+                    StringComparison.OrdinalIgnoreCase
+                )
             )
             {
                 throw new UnsupportedModelVersionException(
