@@ -12,6 +12,8 @@ public sealed class FakeLiveWebSocket(string url, IReadOnlyList<string>? protoco
     : IRealtimeWebSocket
 {
     private int _closeCount;
+    private int _sendCount;
+    private Exception? _nextSendFailure;
 
     public string Url { get; } = url;
 
@@ -38,8 +40,23 @@ public sealed class FakeLiveWebSocket(string url, IReadOnlyList<string>? protoco
 
     public void Start() { }
 
+    /// <summary>How many times <c>send</c> was called.</summary>
+    public int SendCount => Volatile.Read(ref _sendCount);
+
+    /// <summary><c>send.mockClear()</c>.</summary>
+    public void ClearSendCount() => Volatile.Write(ref _sendCount, 0);
+
+    /// <summary><c>send.mockImplementationOnce(() =&gt; { throw error })</c>.</summary>
+    public void FailNextSend(Exception error) => Interlocked.Exchange(ref _nextSendFailure, error);
+
     public void Send(EncodedRealtimeFrame frame)
     {
+        Interlocked.Increment(ref _sendCount);
+        if (Interlocked.Exchange(ref _nextSendFailure, null) is { } failure)
+        {
+            throw failure;
+        }
+
         lock (Sent)
         {
             Sent.Add(JsonNode.Parse(frame.Text!));
@@ -172,8 +189,12 @@ public sealed class FakeLiveAudioContext(int sampleRate) : IRealtimeAudioContext
         return node;
     }
 
+    /// <summary>The streams <c>createMediaStreamSource</c> was called with.</summary>
+    internal List<IRealtimeMediaStream> MediaSourceStreams { get; } = [];
+
     public IRealtimeAudioNode CreateMediaStreamSource(IRealtimeMediaStream stream)
     {
+        MediaSourceStreams.Add(stream);
         var node = new FakeAudioNode();
         MediaSources.Add(node);
         return node;

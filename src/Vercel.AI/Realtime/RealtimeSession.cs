@@ -1194,16 +1194,68 @@ public abstract class AbstractRealtimeSession : IDisposable
 
         var audio = _audio
             ?? throw new InvalidOperationException("Realtime capture transport is not ready");
-        var supplied = _suppliedStream
+        var generation = Interlocked.Increment(ref _captureGeneration);
+        var attempt = _attempt;
+        var supplied = _suppliedStream;
+        var stream = AsAudioStream(supplied) ?? await GetUserMediaAsync().ConfigureAwait(false);
+        if (
+            attempt?.Active != true
+            || _attempt != attempt
+            || _audio != audio
+            || !Accepting()
+            || generation != _captureGeneration
+        )
+        {
+            if (supplied == null)
+            {
+                StopTracks(stream);
+            }
+
+            return;
+        }
+
+        try
+        {
+            audio.StartCapture(
+                stream,
+                supplied == null || !_sessionLifecycle || _options.Api.Token != null
+            );
+        }
+        catch
+        {
+            if (supplied == null)
+            {
+                StopTracks(stream);
+            }
+
+            throw;
+        }
+    }
+
+    // One failing track must not leave the others live.
+    private static void StopTracks(IRealtimeMediaStream stream)
+    {
+        foreach (var track in stream.GetTracks())
+        {
+            try
+            {
+                track.Stop();
+            }
+            catch
+            {
+                // Best effort: release the remaining tracks.
+            }
+        }
+    }
+
+    private async Task<IRealtimeMediaStream> GetUserMediaAsync()
+    {
+        var getUserMedia = _options.AudioEnvironment?.GetUserMediaAsync
             ?? throw new UnsupportedFunctionalityException(
                 "getUserMedia",
-                "Realtime capture needs a caller-supplied stream in .NET"
+                "Realtime capture needs a caller-supplied stream or an audio environment with GetUserMediaAsync in .NET"
             );
-        Interlocked.Increment(ref _captureGeneration);
-        audio.StartCapture(
-            AsAudioStream(supplied)!,
-            !_sessionLifecycle || _options.Api.Token != null
-        );
+        return await getUserMedia().ConfigureAwait(false);
     }
 
     /// <summary>Stops capturing. Maps to <c>stopAudioCapture</c>.</summary>

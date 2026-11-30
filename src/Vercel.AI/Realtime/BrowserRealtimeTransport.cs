@@ -457,8 +457,8 @@ public class BrowserRealtimeTransport : IBrowserRealtimeTransport
         try
         {
             var sent = codec.Send(clientEvent, shouldSend);
-            _ = ObserveSendAsync(sent, Failed);
-            return sent;
+            // The caller sees the send only after Failed ran, as a rejection handler registered here would run first.
+            return ObserveSendAsync(sent, Failed);
         }
         catch (Exception error)
         {
@@ -598,6 +598,7 @@ public class BrowserRealtimeTransport : IBrowserRealtimeTransport
         catch (Exception error)
         {
             failed(error);
+            throw;
         }
     }
 
