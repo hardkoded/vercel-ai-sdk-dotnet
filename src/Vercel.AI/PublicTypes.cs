@@ -172,6 +172,23 @@ public sealed class Tool
     /// </summary>
     public Func<JsonElement, JsonElement>? RedactArgs { get; set; }
 
+    /// <summary>
+    /// Marks this tool as a tool caller that other tools can be routed through, see <see cref="GenerateTextOptions.ExperimentalToolCallers"/>.
+    /// Maps to <c>experimental_toolCaller</c>. Set it with <see cref="ProviderUtils.ToolCallerUtils.ToolCaller"/>.
+    /// </summary>
+    public ProviderUtils.ToolCallerDefinition? ExperimentalToolCaller { get; internal set; }
+
+    // A copy of the tool that the caller can change without changing this tool. Maps to `{ ...tool }`.
+    internal Tool Copy() => (Tool)MemberwiseClone();
+
+    // A copy of the tool with other provider options. Maps to `{ ...tool, providerOptions }`.
+    internal Tool WithProviderOptions(JsonElement? providerOptions)
+    {
+        var copy = Copy();
+        copy.ProviderOptions = providerOptions;
+        return copy;
+    }
+
     private Tool(string providerToolId, string name, JsonElement args, JsonElement? inputSchema)
     {
         Name = name ?? throw new ArgumentNullException(nameof(name));
@@ -1564,6 +1581,13 @@ public class GenerateTextOptions
     /// sorted alphabetically. This can improve provider-side caching by keeping tool definitions in a stable order. Maps to <c>toolOrder</c>.
     /// </summary>
     public IReadOnlyList<string>? ToolOrder { get; set; }
+
+    /// <summary>
+    /// Routes tools through tool callers, keyed by tool name. Each value lists the callers that may call the tool: the name of a tool
+    /// that <see cref="Tool.ExperimentalToolCaller"/> marks, or <see cref="ToolCallerConfiguration.DirectToolCall"/> for the model itself.
+    /// A tool the model cannot call directly is not sent to the model. Maps to <c>experimental_toolCallers</c>.
+    /// </summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>>? ExperimentalToolCallers { get; set; }
 
     /// <summary>
     /// Maximum number of tool calls that may execute concurrently within a step. Set to 1 to execute them one at a time in model order.

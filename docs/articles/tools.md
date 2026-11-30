@@ -202,6 +202,29 @@ await client.GenerateTextAsync(new GenerateTextOptions
 });
 ```
 
+## Tool callers
+
+`ExperimentalToolCallers` on `GenerateTextOptions`, `StreamTextOptions` and `AgentOptions` routes tools through tool callers. It maps a tool name to the callers that may call it: the name of a tool that is marked as a caller, or `ToolCallerConfiguration.DirectToolCall` for the model itself. A tool that the model cannot call directly is not sent to the model. An unknown tool name throws `InvalidArgumentException`. `PrepareCall` can replace it for an agent.
+
+Mark a tool as a caller with `ToolCallerUtils.ToolCaller`. A local caller (`ToolCallerDefinition.CreateLocal`) gets the tools routed through it in `bind` on every step and returns the tool to execute. Its optional `prepareModelMessage` returns a user message that describes those tools. The unbound caller stays visible to the model and the message is added to the conversation once. A provider caller (`ToolCallerDefinition.CreateProvider`) adds itself to the provider options of each tool routed through it.
+
+```csharp
+var codeMode = ToolCallerUtils.ToolCaller(
+    Tool.Function("code_mode", null, "{\"type\":\"object\"}", (_, _) => Task.FromResult("null")),
+    ToolCallerDefinition.CreateLocal(tools => BuildCodeModeTool(tools)));
+
+await client.GenerateTextAsync(new GenerateTextOptions
+{
+    Model = model,
+    Tools = [codeMode, getInventory],
+    Prompt = "...",
+    ExperimentalToolCallers = new Dictionary<string, IReadOnlyList<string>>
+    {
+        ["getInventory"] = ["code_mode"], // the model sees only code_mode
+    },
+});
+```
+
 ## Tool input validation
 
 Before the loop runs a tool, `ToolCallParser.ParseToolCallAsync` parses the call's input and validates it against the tool's `InputSchema`. Empty input counts as `{}`. A call that fails is not executed. It comes back with `Invalid` and `Dynamic` set and the failure in `Error`: a `NoSuchToolError` when the tool is unknown (`AvailableTools` is null when no tools were set), or an `InvalidToolInputError` when the input is not valid JSON or does not match the schema. `GenerateTextAsync`, `StreamTextAsync`, and `Agent` run this parse on every tool call of a model response, with the tools the model was offered (`ActiveTools` narrows them). The validator covers `type`, `enum`, `const`, `properties`, `required`, `additionalProperties`, `items`, `minItems`, `maxItems`, `minLength`, `maxLength`, `minimum`, `maximum`, `anyOf`, `oneOf` and `allOf`.

@@ -427,6 +427,7 @@ public sealed class Agent : IAgent
                 ActiveTools = prepared.ActiveTools,
                 ToolOrder = prepared.ToolOrder,
                 ToolCallConcurrency = prepared.ToolCallConcurrency,
+                ExperimentalToolCallers = prepared.ExperimentalToolCallers,
                 ToolChoice = prepared.ToolChoice,
                 StopWhen = prepared.StopWhen,
                 Output = prepared.Output,
@@ -624,6 +625,7 @@ public sealed class Agent : IAgent
             Headers = Options.Headers,
             ToolOrder = Options.ToolOrder,
             ToolCallConcurrency = Options.ToolCallConcurrency,
+            ExperimentalToolCallers = Options.ExperimentalToolCallers,
 #pragma warning disable CS0618 // ExperimentalRepairToolCall is the deprecated alias of RepairToolCall
             RepairToolCall = Options.RepairToolCall,
             ExperimentalRepairToolCall = Options.ExperimentalRepairToolCall,
@@ -878,6 +880,12 @@ public class AgentOptions
     /// <see cref="PrepareCall"/> can replace it.
     /// </summary>
     public int? ToolCallConcurrency { get; set; }
+
+    /// <summary>
+    /// Routes tools through tool callers, keyed by tool name. See <see cref="GenerateTextOptions.ExperimentalToolCallers"/>.
+    /// <see cref="PrepareCall"/> can replace it. Maps to <c>experimental_toolCallers</c>.
+    /// </summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>>? ExperimentalToolCallers { get; set; }
 
     /// <summary>Repairs a tool call that failed to parse. See <see cref="GenerateTextOptions.RepairToolCall"/>. <see cref="PrepareCall"/> can replace it.</summary>
     public ToolCallRepairFunction? RepairToolCall { get; set; }
