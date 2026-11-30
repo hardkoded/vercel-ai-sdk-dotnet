@@ -29,4 +29,4 @@ callers that type. The runtime check of `CancellationToken)` still applies to ev
 | --- | --- |
 | `TModelIds` | Model IDs accepted for each modality. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L946)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L952)

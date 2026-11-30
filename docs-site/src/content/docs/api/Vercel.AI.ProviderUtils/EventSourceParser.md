@@ -25,7 +25,30 @@ a `\r\n` line ending. `[DONE]` is ordinary data.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/EventSourceParser.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/EventSourceParser.cs#L55)
+
+## Constructors
+
+<a id="Vercel_AI_ProviderUtils_EventSourceParser__ctor_"></a>
+<a id="Vercel_AI_ProviderUtils_EventSourceParser__ctor_System_Nullable_System_Int32__"></a>
+
+### EventSourceParser(int?)
+
+
+```csharp
+public EventSourceParser(int? maxBufferSize = null)
+```
+
+
+Creates a parser.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `maxBufferSize` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) | Maximum number of characters buffered for one event (the `maxBufferSize` option of `eventsource-parser`). `String%7d)` throws a [ParseError](/api/Vercel.AI.ProviderUtils/ParseError/) of type `max-buffer-size-exceeded` when it is exceeded. Null means no limit. |
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/EventSourceParser.cs#L73)
 
 ## Methods
 
@@ -52,7 +75,7 @@ Feeds the next text chunk. Callbacks run for events completed by this chunk.
 | `onComment` | [Action&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.action-1) |  |
 | `onError` | [Action&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.action-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/EventSourceParser.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/EventSourceParser.cs#L79)
 
 <a id="Vercel_AI_ProviderUtils_EventSourceParser_Reset_"></a>
 <a id="Vercel_AI_ProviderUtils_EventSourceParser_Reset_System_Boolean_System_Action_System_Int32__System_Action_System_String__System_Action_System_String__"></a>
@@ -78,4 +101,4 @@ It does not dispatch a data event.
 | `onComment` | [Action&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.action-1) |  |
 | `onError` | [Action&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.action-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/EventSourceParser.cs#L115)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/EventSourceParser.cs#L161)

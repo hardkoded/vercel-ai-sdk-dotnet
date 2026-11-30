@@ -133,6 +133,57 @@ Runs an agent with call options and returns a response object with a UI message 
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/CreateAgentUIStreamResponse.cs#L73)
 
+<a id="Vercel_AI_AspNetCore_UIMessageStreamConverter_GetResponseUIMessageId_"></a>
+<a id="Vercel_AI_AspNetCore_UIMessageStreamConverter_GetResponseUIMessageId_System_Collections_Generic_IReadOnlyList_Vercel_AI_Ui_UIMessage__System_Func_System_String__"></a>
+
+### `GetResponseUIMessageId(IReadOnlyList<UIMessage>?, Func<string>)`
+
+
+```csharp
+public static string? GetResponseUIMessageId(IReadOnlyList<UIMessage>? originalMessages, Func<string> responseMessageId)
+```
+
+
+Determines the message id to use for a response message.
+If the last message is an assistant message, its id is reused (continuation).
+Otherwise, a new id is generated or the provided id is used. Maps to `getResponseUIMessageId`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `originalMessages` | [IReadOnlyList&lt;UIMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) | The original messages. When `null`, the result is `null`, since client-side id generation is used in non-persistence mode. |
+| `responseMessageId` | [Func&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.func-1) | An id generator function. |
+
+**Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string) — The message id to use, or `null` when there is no persistence mode.
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/GetResponseUIMessageId.cs#L39)
+
+<a id="Vercel_AI_AspNetCore_UIMessageStreamConverter_GetResponseUIMessageId_System_Collections_Generic_IReadOnlyList_Vercel_AI_Ui_UIMessage__System_String_"></a>
+
+### `GetResponseUIMessageId(IReadOnlyList<UIMessage>?, string)`
+
+
+```csharp
+public static string? GetResponseUIMessageId(IReadOnlyList<UIMessage>? originalMessages, string responseMessageId)
+```
+
+
+Determines the message id to use for a response message.
+If the last message is an assistant message, its id is reused (continuation).
+Otherwise, a new id is generated or the provided id is used. Maps to `getResponseUIMessageId`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `originalMessages` | [IReadOnlyList&lt;UIMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) | The original messages. When `null`, the result is `null`, since client-side id generation is used in non-persistence mode. |
+| `responseMessageId` | [string](https://learn.microsoft.com/dotnet/api/system.string) | The response message id. |
+
+**Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string) — The message id to use, or `null` when there is no persistence mode.
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/GetResponseUIMessageId.cs#L21)
+
 <a id="Vercel_AI_AspNetCore_UIMessageStreamConverter_PipeAgentUIStreamToResponse_"></a>
 <a id="Vercel_AI_AspNetCore_UIMessageStreamConverter_PipeAgentUIStreamToResponse_Vercel_AI_AspNetCore_PipeAgentUIStreamToResponseOptions_System_Threading_CancellationToken_"></a>
 
@@ -262,3 +313,29 @@ It also calls [OnStepEnd](/api/Vercel.AI.AspNetCore/UIMessageStreamOptions/#Verc
 **Returns:** [IAsyncEnumerable&lt;JsonObject&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageStream.cs#L92)
+
+<a id="Vercel_AI_AspNetCore_UIMessageStreamConverter_ToUIMessageStream_Vercel_AI_Util_ReadableStream_Vercel_AI_TextStreamPart__Vercel_AI_AspNetCore_UIMessageStreamOptions_System_Threading_CancellationToken_"></a>
+
+### `ToUIMessageStream(ReadableStream<TextStreamPart>, UIMessageStreamOptions?, CancellationToken)`
+
+
+```csharp
+public static IAsyncEnumerable<JsonObject> ToUIMessageStream(ReadableStream<TextStreamPart> stream, UIMessageStreamOptions? options = null, CancellationToken cancellationToken = default)
+```
+
+
+Converts a `ReadableStream%601` of [TextStreamPart](/api/Vercel.AI/TextStreamPart/) parts into a stream of UI message chunks, as
+`toUIMessageStream` does with its `stream`. The source reader lock is released when the conversion completes,
+fails, or the consumer cancels it.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `stream` | `ReadableStream&lt;TextStreamPart&gt;` | The parts to convert. |
+| `options` | [UIMessageStreamOptions](/api/Vercel.AI.AspNetCore/UIMessageStreamOptions/) | Conversion options. |
+| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) | Cancels the read of &lt;code class="paramref"&gt;stream&lt;/code&gt;. |
+
+**Returns:** [IAsyncEnumerable&lt;JsonObject&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AspNetCore/ToUIMessageStream.cs#L109)

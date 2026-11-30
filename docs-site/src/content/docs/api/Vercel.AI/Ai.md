@@ -23,7 +23,7 @@ Static entry points. String model ids use the AI Gateway and `AI_GATEWAY_API_KEY
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1021)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1027)
 
 ## Methods
 
@@ -49,7 +49,7 @@ Converts UI messages from a chat UI into model messages. Maps to `convertToModel
 
 **Returns:** [IReadOnlyList&lt;ModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1099)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1105)
 
 <a id="Vercel_AI_Ai_CosineSimilarity_"></a>
 <a id="Vercel_AI_Ai_CosineSimilarity_System_Collections_Generic_IReadOnlyList_System_Single__System_Collections_Generic_IReadOnlyList_System_Single__"></a>
@@ -73,7 +73,7 @@ Cosine similarity of two vectors.
 
 **Returns:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1127)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1133)
 
 <a id="Vercel_AI_Ai_EmbedAsync_"></a>
 <a id="Vercel_AI_Ai_EmbedAsync_Vercel_AI_EmbedOptions_System_Threading_CancellationToken_"></a>
@@ -97,7 +97,7 @@ Embeds one value.
 
 **Returns:** [Task&lt;float\[\]&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1075)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1081)
 
 <a id="Vercel_AI_Ai_EmbedManyAsync_"></a>
 <a id="Vercel_AI_Ai_EmbedManyAsync_Vercel_AI_EmbedOptions_System_Threading_CancellationToken_"></a>
@@ -121,7 +121,7 @@ Embeds many values.
 
 **Returns:** [Task&lt;EmbeddingResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1084)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1090)
 
 <a id="Vercel_AI_Ai_GenerateTextAsync_"></a>
 <a id="Vercel_AI_Ai_GenerateTextAsync_Vercel_AI_GenerateTextOptions_System_Threading_CancellationToken_"></a>
@@ -145,7 +145,7 @@ Generates text.
 
 **Returns:** [Task&lt;GenerateTextResult&lt;string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1028)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1034)
 
 <a id="Vercel_AI_Ai_GenerateTextAsync__1_Vercel_AI_GenerateTextOptions_Vercel_AI_OutputSpec___0__System_Threading_CancellationToken_"></a>
 
@@ -175,7 +175,7 @@ Generates text whose output is typed by &lt;code class="paramref"&gt;output&lt;/
 
 **Returns:** [Task&lt;GenerateTextResult&lt;TOutput&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1037)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1043)
 
 <a id="Vercel_AI_Ai_PruneMessages_"></a>
 <a id="Vercel_AI_Ai_PruneMessages_Vercel_AI_GenerateText_PruneMessagesOptions_"></a>
@@ -198,7 +198,7 @@ Prunes reasoning, tool calls, results, errors, and approvals from messages. Maps
 
 **Returns:** [IReadOnlyList&lt;ModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1093)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1099)
 
 <a id="Vercel_AI_Ai_SafeValidateUIMessagesAsync_"></a>
 <a id="Vercel_AI_Ai_SafeValidateUIMessagesAsync_Vercel_AI_Ui_ValidateUIMessagesOptions_"></a>
@@ -221,7 +221,7 @@ Validates UI messages like [ValidateUIMessagesAsync(ValidateUIMessagesOptions)](
 
 **Returns:** [Task&lt;SafeValidateUIMessagesResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1119)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1125)
 
 <a id="Vercel_AI_Ai_StreamTextAsync_"></a>
 <a id="Vercel_AI_Ai_StreamTextAsync_Vercel_AI_StreamTextOptions_System_Threading_CancellationToken_"></a>
@@ -245,7 +245,7 @@ Streams text.
 
 **Returns:** [StreamTextResult](/api/Vercel.AI/StreamTextResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1057)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1063)
 
 <a id="Vercel_AI_Ai_StreamTextAsync__1_Vercel_AI_StreamTextOptions_Vercel_AI_OutputSpec___0__System_Threading_CancellationToken_"></a>
 
@@ -275,7 +275,7 @@ Streams text whose output is typed by &lt;code class="paramref"&gt;output&lt;/co
 
 **Returns:** `StreamTextResult&lt;TOutput&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1047)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1053)
 
 <a id="Vercel_AI_Ai_StreamTextLowMemoryAsync_"></a>
 <a id="Vercel_AI_Ai_StreamTextLowMemoryAsync_Vercel_AI_StreamTextOptions_System_Threading_CancellationToken_"></a>
@@ -299,7 +299,7 @@ Streams text with a single consumer, without replay. Maps to `streamTextLowMemor
 
 **Returns:** [StreamTextSingleConsumerResult](/api/Vercel.AI/StreamTextSingleConsumerResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1066)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1072)
 
 <a id="Vercel_AI_Ai_ValidateUIMessagesAsync_"></a>
 <a id="Vercel_AI_Ai_ValidateUIMessagesAsync_Vercel_AI_Ui_ValidateUIMessagesOptions_"></a>
@@ -323,4 +323,4 @@ provided. Maps to `validateUIMessages`.
 
 **Returns:** [Task&lt;IReadOnlyList&lt;UIMessage&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1111)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L1117)

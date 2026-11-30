@@ -23,7 +23,7 @@ Metadata returned by the OpenAI Files API.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L28)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Size in bytes.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L59)
 
 <a id="Vercel_AI_OpenAI_OpenAIFileMetadata_CreatedAt_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIFileMetadata_CreatedAt"></a>
@@ -59,7 +59,7 @@ Creation time.
 
 **Value:** [DateTimeOffset?](https://learn.microsoft.com/dotnet/api/system.datetimeoffset)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L62)
 
 <a id="Vercel_AI_OpenAI_OpenAIFileMetadata_ExpiresAt_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIFileMetadata_ExpiresAt"></a>
@@ -76,7 +76,7 @@ Expiry time. Null when the upload has none.
 
 **Value:** [DateTimeOffset?](https://learn.microsoft.com/dotnet/api/system.datetimeoffset)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L68)
 
 <a id="Vercel_AI_OpenAI_OpenAIFileMetadata_Filename_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIFileMetadata_Filename"></a>
@@ -93,7 +93,7 @@ File name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L53)
 
 <a id="Vercel_AI_OpenAI_OpenAIFileMetadata_Id_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIFileMetadata_Id"></a>
@@ -110,7 +110,41 @@ File id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L50)
+
+<a id="Vercel_AI_OpenAI_OpenAIFileMetadata_ProviderMetadata_"></a>
+<a id="Vercel_AI_OpenAI_OpenAIFileMetadata_ProviderMetadata"></a>
+
+### ProviderMetadata
+
+
+```csharp
+public JsonElement ProviderMetadata { get; }
+```
+
+
+Upstream's `toFileMetadata` under the `openai` key. Absent fields are omitted.
+
+**Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L77)
+
+<a id="Vercel_AI_OpenAI_OpenAIFileMetadata_ProviderReference_"></a>
+<a id="Vercel_AI_OpenAI_OpenAIFileMetadata_ProviderReference"></a>
+
+### ProviderReference
+
+
+```csharp
+public IReadOnlyDictionary<string, string> ProviderReference { get; }
+```
+
+
+Provider reference, `{ openai: id }`.
+
+**Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L71)
 
 <a id="Vercel_AI_OpenAI_OpenAIFileMetadata_Purpose_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIFileMetadata_Purpose"></a>
@@ -127,7 +161,7 @@ Upload purpose.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L56)
 
 <a id="Vercel_AI_OpenAI_OpenAIFileMetadata_Status_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIFileMetadata_Status"></a>
@@ -144,4 +178,4 @@ Provider status.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L65)

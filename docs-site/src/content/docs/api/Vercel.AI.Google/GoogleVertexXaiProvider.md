@@ -23,7 +23,7 @@ xAI Grok models hosted on Vertex.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L432)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L434)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a provider.
 | `baseUrl` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `handler` | [HttpMessageHandler](https://learn.microsoft.com/dotnet/api/system.net.http.httpmessagehandler) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L437)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L439)
 
 <a id="Vercel_AI_Google_GoogleVertexXaiProvider__ctor_Vercel_AI_Google_GoogleVertexPartnerOptions_System_Net_Http_HttpMessageHandler_"></a>
 
@@ -70,7 +70,7 @@ Creates a provider. &lt;code class="paramref"&gt;handler&lt;/code&gt; sends the 
 | `options` | [GoogleVertexPartnerOptions](/api/Vercel.AI.Google/GoogleVertexPartnerOptions/) |  |
 | `handler` | [HttpMessageHandler](https://learn.microsoft.com/dotnet/api/system.net.http.httpmessagehandler) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L454)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L456)
 
 ## Properties
 
@@ -89,7 +89,7 @@ OpenAI-compatible base URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L474)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L476)
 
 <a id="Vercel_AI_Google_GoogleVertexXaiProvider_ClientCreated_"></a>
 <a id="Vercel_AI_Google_GoogleVertexXaiProvider_ClientCreated"></a>
@@ -106,7 +106,7 @@ True after the inner provider has been created.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L477)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L479)
 
 <a id="Vercel_AI_Google_GoogleVertexXaiProvider_Location_"></a>
 <a id="Vercel_AI_Google_GoogleVertexXaiProvider_Location"></a>
@@ -123,7 +123,7 @@ Location.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L471)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L473)
 
 <a id="Vercel_AI_Google_GoogleVertexXaiProvider_Project_"></a>
 <a id="Vercel_AI_Google_GoogleVertexXaiProvider_Project"></a>
@@ -140,35 +140,9 @@ Project id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L468)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L470)
 
 ## Methods
-
-<a id="Vercel_AI_Google_GoogleVertexXaiProvider_ConvertUsage_"></a>
-<a id="Vercel_AI_Google_GoogleVertexXaiProvider_ConvertUsage_System_Nullable_System_Int32__System_Nullable_System_Int32__System_Nullable_System_Int32__System_Nullable_System_Int32__"></a>
-
-### ConvertUsage(int?, int?, int?, int?)
-
-
-```csharp
-public static GoogleTokenUsage ConvertUsage(int? promptTokens, int? completionTokens, int? cachedTokens, int? reasoningTokens)
-```
-
-
-Counts Grok reasoning tokens separately. Output total is completion tokens plus reasoning tokens.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `promptTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `completionTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `cachedTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `reasoningTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-
-**Returns:** [GoogleTokenUsage](/api/Vercel.AI.Google/GoogleTokenUsage/)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L525)
 
 <a id="Vercel_AI_Google_GoogleVertexXaiProvider_EmbeddingModel_"></a>
 <a id="Vercel_AI_Google_GoogleVertexXaiProvider_EmbeddingModel_System_String_"></a>
@@ -181,7 +155,7 @@ public IEmbeddingModel EmbeddingModel(string modelId)
 ```
 
 
-Embedding and image models are not available.
+Embedding models are not available. Maps to `embeddingModel` throwing `NoSuchModelError`.
 
 **Parameters**
 
@@ -191,7 +165,30 @@ Embedding and image models are not available.
 
 **Returns:** [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L548)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L562)
+
+<a id="Vercel_AI_Google_GoogleVertexXaiProvider_ImageModel_"></a>
+<a id="Vercel_AI_Google_GoogleVertexXaiProvider_ImageModel_System_String_"></a>
+
+### ImageModel(string)
+
+
+```csharp
+public IImageModel ImageModel(string modelId)
+```
+
+
+Image models are not available. Maps to `imageModel` throwing `NoSuchModelError`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L568)
 
 <a id="Vercel_AI_Google_GoogleVertexXaiProvider_LanguageModel_"></a>
 <a id="Vercel_AI_Google_GoogleVertexXaiProvider_LanguageModel_System_String_"></a>
@@ -214,7 +211,7 @@ Returns a chat model.
 
 **Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L486)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L488)
 
 <a id="Vercel_AI_Google_GoogleVertexXaiProvider_TransformBody_"></a>
 <a id="Vercel_AI_Google_GoogleVertexXaiProvider_TransformBody_System_Text_Json_Nodes_JsonObject_"></a>
@@ -227,7 +224,7 @@ public static JsonObject TransformBody(JsonObject body)
 ```
 
 
-Removes `reasoning_effort`. Vertex Grok does not accept it.
+Removes `reasoning_effort`. Vertex Grok does not accept it. Maps to `transformGoogleVertexXaiRequestBody`.
 
 **Parameters**
 
@@ -237,4 +234,4 @@ Removes `reasoning_effort`. Vertex Grok does not accept it.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L515)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L527)

@@ -25,7 +25,7 @@ Google Vertex AI provider.
 
 **Implements:** [IBatchProvider](/api/Vercel.AI.Operations/IBatchProvider/), [IExtractionProvider](/api/Vercel.AI.Operations/IExtractionProvider/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L303)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L297)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a Vertex provider.
 | `httpClient` | [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient) |  |
 | `options` | [VertexOptions](/api/Vercel.AI.Google/VertexOptions/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L306)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L300)
 
 ## Properties
 
@@ -68,7 +68,7 @@ Vertex options.
 
 **Value:** [VertexOptions](/api/Vercel.AI.Google/VertexOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L313)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L307)
 
 ## Methods
 
@@ -94,7 +94,53 @@ Creates a provider.
 
 **Returns:** [GoogleVertexProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L333)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L327)
+
+<a id="Vercel_AI_Google_GoogleVertexProvider_EmbeddingModel_"></a>
+<a id="Vercel_AI_Google_GoogleVertexProvider_EmbeddingModel_System_String_"></a>
+
+### EmbeddingModel(string)
+
+
+```csharp
+public override IEmbeddingModel EmbeddingModel(string modelId)
+```
+
+
+Vertex embedding models use `:predict`, or `:embedContent` for `gemini-embedding-2`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L396)
+
+<a id="Vercel_AI_Google_GoogleVertexProvider_ImageModel_"></a>
+<a id="Vercel_AI_Google_GoogleVertexProvider_ImageModel_System_String_"></a>
+
+### ImageModel(string)
+
+
+```csharp
+public override IImageModel ImageModel(string modelId)
+```
+
+
+Vertex image models call the Gemini image endpoint. The provider id is `google.vertex.image`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L390)
 
 <a id="Vercel_AI_Google_GoogleVertexProvider_Interactions_"></a>
 <a id="Vercel_AI_Google_GoogleVertexProvider_Interactions_System_String_"></a>
@@ -117,7 +163,7 @@ Interactions use the location resource and reject Express Mode.
 
 **Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L362)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L364)
 
 <a id="Vercel_AI_Google_GoogleVertexProvider_Interactions_Vercel_AI_Google_GoogleInteractionsAgent_"></a>
 
@@ -139,7 +185,7 @@ Interactions use the location resource and reject Express Mode.
 
 **Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L375)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L377)
 
 <a id="Vercel_AI_Google_GoogleVertexProvider_LanguageModel_"></a>
 <a id="Vercel_AI_Google_GoogleVertexProvider_LanguageModel_System_String_"></a>
@@ -162,7 +208,30 @@ Tuned `endpoints/` models reject Express Mode and omit `/publishers/google`.
 
 **Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L345)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L347)
+
+<a id="Vercel_AI_Google_GoogleVertexProvider_New_"></a>
+<a id="Vercel_AI_Google_GoogleVertexProvider_New_System_String_"></a>
+
+### New(string)
+
+
+```csharp
+public ILanguageModel New(string modelId)
+```
+
+
+Throws because the JavaScript provider function rejects `new`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L339)
 
 <a id="Vercel_AI_Google_GoogleVertexProvider_SpeechModel_"></a>
 <a id="Vercel_AI_Google_GoogleVertexProvider_SpeechModel_System_String_"></a>
@@ -185,7 +254,7 @@ Chirp speech models use Cloud Text-to-Speech. Gemini speech models use generateC
 
 **Returns:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L388)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L402)
 
 <a id="Vercel_AI_Google_GoogleVertexProvider_TranscriptionModel_"></a>
 <a id="Vercel_AI_Google_GoogleVertexProvider_TranscriptionModel_System_String_"></a>
@@ -208,7 +277,7 @@ Gemini transcription ids use generateContent. Other ids use Cloud Speech-to-Text
 
 **Returns:** [ITranscriptionModel](/api/Vercel.AI.Provider/ITranscriptionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L406)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L420)
 
 <a id="Vercel_AI_Google_GoogleVertexProvider_VideoModel_"></a>
 <a id="Vercel_AI_Google_GoogleVertexProvider_VideoModel_System_String_"></a>
@@ -231,4 +300,4 @@ Creates a video model. The provider id is `google.vertex.video`.
 
 **Returns:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L424)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L446)

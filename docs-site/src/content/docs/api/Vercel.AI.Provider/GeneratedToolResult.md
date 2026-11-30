@@ -102,7 +102,7 @@ The JSON input of the tool call this result answers. Maps to the result's `input
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L530)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L533)
 
 <a id="Vercel_AI_Provider_GeneratedToolResult_IsError_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolResult_IsError"></a>
@@ -120,6 +120,23 @@ Whether the tool failed.
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L512)
+
+<a id="Vercel_AI_Provider_GeneratedToolResult_Preliminary_"></a>
+<a id="Vercel_AI_Provider_GeneratedToolResult_Preliminary"></a>
+
+### Preliminary
+
+
+```csharp
+public bool? Preliminary { get; init; }
+```
+
+
+True when the result is preliminary: the tool streamed it before its final result. Maps to the result's `preliminary`.
+
+**Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L530)
 
 <a id="Vercel_AI_Provider_GeneratedToolResult_ProviderExecuted_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolResult_ProviderExecuted"></a>

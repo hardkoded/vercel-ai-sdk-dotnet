@@ -23,9 +23,28 @@ Options of `CancellationToken)`. Maps to `MCPClientConfig`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L67)
 
 ## Properties
+
+<a id="Vercel_AI_Mcp_McpClientOptions_MaxRetries_"></a>
+<a id="Vercel_AI_Mcp_McpClientOptions_MaxRetries"></a>
+
+### MaxRetries
+
+
+```csharp
+public int? MaxRetries { get; set; }
+```
+
+
+Maximum number of retries for transient MCP tool call failures. Set to 0 to disable retries.
+Retries only apply to `tools/call` requests. JSON-RPC application errors, such as invalid params, are not retried.
+A result with `isError` is a successful call and is not retried. Maps to `maxRetries`. Default 0.
+
+**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L86)
 
 <a id="Vercel_AI_Mcp_McpClientOptions_ProtocolVersionDiscovery_"></a>
 <a id="Vercel_AI_Mcp_McpClientOptions_ProtocolVersionDiscovery"></a>
@@ -43,7 +62,7 @@ to legacy initialization. Disable it for legacy servers that require `initialize
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L73)
 
 <a id="Vercel_AI_Mcp_McpClientOptions_Schemas_"></a>
 <a id="Vercel_AI_Mcp_McpClientOptions_Schemas"></a>
@@ -61,4 +80,4 @@ Maps to the `schemas` option of `client.tools()`.
 
 **Value:** [IReadOnlyDictionary&lt;string, McpToolSchema&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L79)

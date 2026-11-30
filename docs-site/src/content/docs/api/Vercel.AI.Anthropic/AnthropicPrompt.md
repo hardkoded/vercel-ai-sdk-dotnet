@@ -23,7 +23,7 @@ Converts SDK prompt messages into Anthropic message blocks.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicPrompt.cs#L79)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicPrompt.cs#L80)
 
 ## Methods
 
@@ -54,4 +54,4 @@ Converts SDK prompt messages. Maps to `convertToAnthropicPrompt`.
 
 **Returns:** [AnthropicPromptResult](/api/Vercel.AI.Anthropic/AnthropicPromptResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicPrompt.cs#L82)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicPrompt.cs#L83)

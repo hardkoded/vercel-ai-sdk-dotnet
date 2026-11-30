@@ -15,6 +15,8 @@ Client, text generation, streaming, tools, and agents.
 | Type | Summary |
 | --- | --- |
 | [AbortPart](/api/Vercel.AI/AbortPart/) | The call was aborted. It is the last part of the stream. |
+| [AbstractRealtimeSession](/api/Vercel.AI/AbstractRealtimeSession/) | A realtime session over a model. Maps to AbstractRealtimeSession. |
+| [AddToolInputExamplesMiddleware](/api/Vercel.AI/AddToolInputExamplesMiddleware/) | Appends the input examples of function tools to their descriptions. It is for providers that do not support inputExamples natively. Maps to addToolInputExamplesMiddleware. |
 | [Agent](/api/Vercel.AI/Agent/) | An agent that calls tools until StopWhen matches. Maps to ToolLoopAgent. |
 | [Agent&lt;TCallOptions&gt;](/api/Vercel.AI/Agent-1/) | An agent that takes options on each call. Maps to ToolLoopAgent with a CALLOPTIONS type. |
 | [AgentInclude](/api/Vercel.AI/AgentInclude/) | The include setting of AgentOptions. Upstream types it as GenerateTextInclude & StreamTextInclude, which C# cannot express, so it extends GenerateTextInclude with the RawChunks of StreamTextInclude. |
@@ -25,18 +27,29 @@ Client, text generation, streaming, tools, and agents.
 | [AiSdkOptions](/api/Vercel.AI/AiSdkOptions/) | Options for AiSdkOptions%7d). |
 | [AiSdkServiceCollectionExtensions](/api/Vercel.AI/AiSdkServiceCollectionExtensions/) | Dependency injection for IAiClient. |
 | [ApiOrProvider&lt;TApi, TProvider&gt;](/api/Vercel.AI/ApiOrProvider-2/) | An API or a provider that exposes one. Maps to the upstream Api \| ProviderV4 unions. |
+| [BrowserRealtimeAudioOptions](/api/Vercel.AI/BrowserRealtimeAudioOptions/) | Options of a IBrowserRealtimeAudio. Maps to BrowserRealtimeAudioOptions. |
+| [BrowserRealtimeConnectOptions](/api/Vercel.AI/BrowserRealtimeConnectOptions/) | Arguments of Connect(BrowserRealtimeConnectOptions). Maps to the options of connect. |
+| [BrowserRealtimeTransport](/api/Vercel.AI/BrowserRealtimeTransport/) | A WebSocket transport over ClientWebSocket. Maps to BrowserRealtimeTransport. |
+| [BrowserRealtimeTransportOptions](/api/Vercel.AI/BrowserRealtimeTransportOptions/) | Options of a BrowserRealtimeTransport. Maps to BrowserRealtimeTransportOptions. |
+| [BrowserRealtimeWebRTC](/api/Vercel.AI/BrowserRealtimeWebRTC/) | A realtime session over WebRTC: an SDP exchange through the app's endpoint, a data channel for events, the microphone and the model's audio. Maps to BrowserRealtimeWebRTC. |
+| [BrowserRealtimeWebRTCConnectOptions](/api/Vercel.AI/BrowserRealtimeWebRTCConnectOptions/) | The options of ConnectAsync(BrowserRealtimeWebRTCConnectOptions). Maps to the parameter of connect. |
+| [BrowserRealtimeWebRTCOptions](/api/Vercel.AI/BrowserRealtimeWebRTCOptions/) | The options of a BrowserRealtimeWebRTC. Maps to the constructor options of BrowserRealtimeWebRTC. |
 | [CustomPart](/api/Vercel.AI/CustomPart/) | Content that only the provider understands, such as a compaction. Maps to the custom stream part. |
 | [CustomProvider](/api/Vercel.AI/CustomProvider/) | A provider backed by caller-supplied models. Maps to customProvider. A model id that is not registered goes to FallbackProvider, or throws NoSuchModelError when there is none. |
 | [DecisionCapabilities](/api/Vercel.AI/DecisionCapabilities/) | Upstream ModelCapabilities.decision. |
 | [DecisionInputCapabilities](/api/Vercel.AI/DecisionInputCapabilities/) | Upstream ModelCapabilities.decision.inputs. |
 | [DecisionQuestionTypeCapabilities](/api/Vercel.AI/DecisionQuestionTypeCapabilities/) | Upstream ModelCapabilities.decision.questionTypes. |
-| [DefaultInstructionsMiddleware](/api/Vercel.AI/DefaultInstructionsMiddleware/) | Prepends system instructions when the prompt has none. Maps to defaultInstructionsMiddleware. |
-| [DefaultSettingsMiddleware](/api/Vercel.AI/DefaultSettingsMiddleware/) | Fills sampling settings when the caller left them unset. Maps to defaultSettingsMiddleware. |
+| [DefaultEmbeddingSettingsMiddleware](/api/Vercel.AI/DefaultEmbeddingSettingsMiddleware/) | Applies default settings for an embedding model. Maps to defaultEmbeddingSettingsMiddleware. |
+| [DefaultInstructionsMiddleware](/api/Vercel.AI/DefaultInstructionsMiddleware/) | Prepends default instructions when the prompt has no system message. Maps to defaultInstructionsMiddleware. |
+| [DefaultSettingsMiddleware](/api/Vercel.AI/DefaultSettingsMiddleware/) | Fills call settings the caller left unset. Maps to defaultSettingsMiddleware. |
 | [DocumentSourcePart](/api/Vercel.AI/DocumentSourcePart/) | A cited document. Maps to the source stream part of source type document. |
 | [DurableParentSpanContext](/api/Vercel.AI/DurableParentSpanContext/) | The span a durable run was started under. Maps to the parentSpanContext of DurableTelemetryContext. |
 | [DurableTelemetryContext](/api/Vercel.AI/DurableTelemetryContext/) | Serializable tracing identity shared by the processes of a durable run. Maps to DurableTelemetryContext in telemetry/telemetry.ts. |
 | [DurableTelemetryEventContext](/api/Vercel.AI/DurableTelemetryEventContext/) | Identifies live model events and the run events reported after completion. Maps to DurableTelemetryEventContext. |
 | [EmbeddingCapabilities](/api/Vercel.AI/EmbeddingCapabilities/) | Upstream ModelCapabilities.embedding. |
+| [EmbeddingModelMiddleware](/api/Vercel.AI/EmbeddingModelMiddleware/) | Passes every operation through. Override what the middleware changes. |
+| [EmbeddingModelMiddlewareExtensions](/api/Vercel.AI/EmbeddingModelMiddlewareExtensions/) | Wraps an embedding model with middleware. Maps to wrapEmbeddingModel. |
+| [EmbeddingModelWrapContext](/api/Vercel.AI/EmbeddingModelWrapContext/) | What wrapEmbed receives: the call after transformParams, the model, and the way to continue. |
 | [EmbedEventValue&lt;TOne, TMany&gt;](/api/Vercel.AI/EmbedEventValue-2/) | A single item for embed or a list for embedMany, as carried by embed events. |
 | [EmbedOptions](/api/Vercel.AI/EmbedOptions/) | Embedding options. |
 | [ErrorPart](/api/Vercel.AI/ErrorPart/) | The stream failed. |
@@ -59,14 +72,18 @@ Client, text generation, streaming, tools, and agents.
 | [GenerateTextStepStartEvent](/api/Vercel.AI/GenerateTextStepStartEvent/) | Passed to OnStepStart when a step begins, before the provider is called. Maps to GenerateTextStepStartEvent. |
 | [GenerateVideoOptions](/api/Vercel.AI/GenerateVideoOptions/) | Video options. |
 | [ImageCapabilities](/api/Vercel.AI/ImageCapabilities/) | Upstream ModelCapabilities.image. |
+| [ImageModelMiddleware](/api/Vercel.AI/ImageModelMiddleware/) | Passes every operation through. Override what the middleware changes. |
+| [ImageModelMiddlewareExtensions](/api/Vercel.AI/ImageModelMiddlewareExtensions/) | Wraps an image model with middleware. Maps to wrapImageModel. |
+| [ImageModelWrapContext](/api/Vercel.AI/ImageModelWrapContext/) | What wrapGenerate receives for an image model: the call after transformParams, the model, and the way to continue. |
 | [LanguageCapabilities](/api/Vercel.AI/LanguageCapabilities/) | Upstream ModelCapabilities.language. |
 | [LanguageInputCapabilities](/api/Vercel.AI/LanguageInputCapabilities/) | Upstream ModelCapabilities.language.inputs. |
 | [LanguageModelCallEndEvent](/api/Vercel.AI/LanguageModelCallEndEvent/) | Passed to OnLanguageModelCallEnd after a provider model call returns. |
 | [LanguageModelCallStartEvent](/api/Vercel.AI/LanguageModelCallStartEvent/) | Passed to OnLanguageModelCallStart before the model is called. |
-| [LanguageModelMiddleware](/api/Vercel.AI/LanguageModelMiddleware/) | Passes both operations through. |
+| [LanguageModelMiddleware](/api/Vercel.AI/LanguageModelMiddleware/) | Passes every operation through. Override what the middleware changes. |
 | [LanguageModelMiddlewareExtensions](/api/Vercel.AI/LanguageModelMiddlewareExtensions/) | Wraps a language model with middleware. Maps to wrapLanguageModel. |
 | [LanguageModelRequestMetadata](/api/Vercel.AI/LanguageModelRequestMetadata/) | Metadata for a language model request. Maps to LanguageModelRequestMetadata. |
 | [LanguageModelResponseMetadata](/api/Vercel.AI/LanguageModelResponseMetadata/) | Metadata for a language model response, as the finish-step part carries it. Maps to Omit<LanguageModelResponseMetadata, 'messages' \| 'body'>. |
+| [LanguageModelWrapContext](/api/Vercel.AI/LanguageModelWrapContext/) | What wrapGenerate and wrapStream receive: the call options, the model, and both ways to continue. |
 | [LanguageReasoningCapabilities](/api/Vercel.AI/LanguageReasoningCapabilities/) | Upstream ModelCapabilities.language.reasoning. |
 | [LanguageSamplingCapabilities](/api/Vercel.AI/LanguageSamplingCapabilities/) | Upstream ModelCapabilities.language.sampling. |
 | [LanguageToolCapabilities](/api/Vercel.AI/LanguageToolCapabilities/) | Upstream ModelCapabilities.language.tools. |
@@ -84,7 +101,29 @@ Client, text generation, streaming, tools, and agents.
 | [ProviderOptionDefinitions](/api/Vercel.AI/ProviderOptionDefinitions/) | The provider options a provider accepts, grouped by the operation they configure. Upstream ProviderOptionDefinitions. Section names match ModelCapabilities; option names match the keys accepted under providerOptions.<provider> for that operation. |
 | [ProviderRegistry](/api/Vercel.AI/ProviderRegistry/) | Looks up provider models by provider:model ids. Maps to createProviderRegistry. Everything after the first separator is the model id, so model ids may contain the separator. |
 | [RawPart](/api/Vercel.AI/RawPart/) | A raw chunk of the provider stream. It appears only when RawChunks is set. |
+| [RealtimeBlob](/api/Vercel.AI/RealtimeBlob/) | A binary WebSocket message whose text is decoded on demand. Stands in for the JavaScript Blob that a browser WebSocket delivers. |
 | [RealtimeCapabilities](/api/Vercel.AI/RealtimeCapabilities/) | Upstream ModelCapabilities.realtime. |
+| [RealtimeCommand](/api/Vercel.AI/RealtimeCommand/) | The command a RealtimeCommandTracker completed. |
+| [RealtimeCommandTracker](/api/Vercel.AI/RealtimeCommandTracker/) | Attempt-local ACK correlation; unresolved commands are never evicted. Maps to RealtimeCommandTracker. |
+| [RealtimeConnectOptions](/api/Vercel.AI/RealtimeConnectOptions/) | Arguments of Connect(RealtimeConnectOptions). Maps to connect options. |
+| [RealtimeDataChannelMessage](/api/Vercel.AI/RealtimeDataChannelMessage/) | A message received on a data channel: text, bytes or a RealtimeBlob. Stands in for the data of a MessageEvent. |
+| [RealtimeEventChannel](/api/Vercel.AI/RealtimeEventChannel/) | One codec queue per connection; retired connections cannot deliver late work. Maps to RealtimeEventChannel. |
+| [RealtimeEventChannelOptions](/api/Vercel.AI/RealtimeEventChannelOptions/) | The options of a RealtimeEventChannel. Maps to the constructor options of RealtimeEventChannel. |
+| [RealtimeEventReducer](/api/Vercel.AI/RealtimeEventReducer/) | Folds normalized server events into UI messages. Maps to RealtimeEventReducer. |
+| [RealtimeReducerEffect](/api/Vercel.AI/RealtimeReducerEffect/) | An effect the caller must run after a reduction. Maps to RealtimeReducerEffect. |
+| [RealtimeReduction](/api/Vercel.AI/RealtimeReduction/) | The result of RealtimeModelV4ServerEvent). |
+| [RealtimeSessionApi](/api/Vercel.AI/RealtimeSessionApi/) | Application endpoints for token, SDP, provider-managed, or relay connections. Maps to RealtimeSessionOptions.api. |
+| [RealtimeSessionOptions](/api/Vercel.AI/RealtimeSessionOptions/) | Maps to RealtimeSessionOptions. |
+| [RealtimeSessionState](/api/Vercel.AI/RealtimeSessionState/) | Session-level state of a realtime conversation. Maps to RealtimeSessionState. |
+| [RealtimeSetupResponse](/api/Vercel.AI/RealtimeSetupResponse/) | Response shape for the realtime setup/token endpoint. Maps to RealtimeSetupResponse. |
+| [RealtimeSetupValidator](/api/Vercel.AI/RealtimeSetupValidator/) | Validates the realtime setup response. Maps to validate-realtime-setup.ts. |
+| [RealtimeState](/api/Vercel.AI/RealtimeState/) | The state a RealtimeEventReducer folds events into. Maps to RealtimeState. |
+| [RealtimeToolCall](/api/Vercel.AI/RealtimeToolCall/) | A tool call the model requested. Maps to toolCall of onToolCall. |
+| [RealtimeToolCallArgs](/api/Vercel.AI/RealtimeToolCallArgs/) | The argument of onToolCall. Maps to { toolCall }. |
+| [RealtimeToolOutput](/api/Vercel.AI/RealtimeToolOutput/) | The output of a tool call. Maps to RealtimeToolOutput. |
+| [RealtimeToolOutputResult](/api/Vercel.AI/RealtimeToolOutputResult/) | The result of JsonElement). |
+| [RealtimeTrackEvent](/api/Vercel.AI/RealtimeTrackEvent/) | A remote track. Maps to the RTCTrackEvent of ontrack. |
+| [RealtimeWebRTCEnvironment](/api/Vercel.AI/RealtimeWebRTCEnvironment/) | The browser APIs BrowserRealtimeWebRTC uses: RTCPeerConnection, navigator.mediaDevices.getUserMedia, the audio element and fetch. They have no .NET counterpart, so the host supplies them. |
 | [ReasoningDeltaPart](/api/Vercel.AI/ReasoningDeltaPart/) | Reasoning delta. Maps to reasoning-delta. |
 | [ReasoningEndPart](/api/Vercel.AI/ReasoningEndPart/) | A reasoning block ended. Maps to reasoning-end. |
 | [ReasoningFilePart](/api/Vercel.AI/ReasoningFilePart/) | A file the model generated as part of its reasoning. A URL has been downloaded by the time this part is emitted. Maps to the reasoning-file stream part. |
@@ -93,7 +132,7 @@ Client, text generation, streaming, tools, and agents.
 | [RerankingCapabilities](/api/Vercel.AI/RerankingCapabilities/) | Upstream ModelCapabilities.reranking. |
 | [RerankingDocumentCapabilities](/api/Vercel.AI/RerankingDocumentCapabilities/) | Upstream ModelCapabilities.reranking.documents. |
 | [RerankOptions](/api/Vercel.AI/RerankOptions/) | Rerank options. |
-| [SimulateStreamingMiddleware](/api/Vercel.AI/SimulateStreamingMiddleware/) | Turns a non-streaming model into text deltas. Maps to simulateStreamingMiddleware. |
+| [SimulateStreamingMiddleware](/api/Vercel.AI/SimulateStreamingMiddleware/) | Turns a non-streaming model into a stream of one call. Maps to simulateStreamingMiddleware. |
 | [SourcePart](/api/Vercel.AI/SourcePart/) | A cited source. |
 | [SpeechCapabilities](/api/Vercel.AI/SpeechCapabilities/) | Upstream ModelCapabilities.speech. |
 | [SpeechTranslationCapabilities](/api/Vercel.AI/SpeechTranslationCapabilities/) | Upstream ModelCapabilities.speechTranslation. |
@@ -137,6 +176,7 @@ Client, text generation, streaming, tools, and agents.
 | [ToolInputDeltaOptions](/api/Vercel.AI/ToolInputDeltaOptions/) | The options of OnInputDelta. Maps to { inputTextDelta } & ToolExecutionOptions. |
 | [ToolInputDeltaPart](/api/Vercel.AI/ToolInputDeltaPart/) | A streamed tool-input fragment. |
 | [ToolInputEndPart](/api/Vercel.AI/ToolInputEndPart/) | The model finished streaming tool input. |
+| [ToolInputExample](/api/Vercel.AI/ToolInputExample/) | One example input of a tool. Maps to { input: JSONObject } in inputExamples. |
 | [ToolInputStartPart](/api/Vercel.AI/ToolInputStartPart/) | The model started streaming tool input. |
 | [ToolOutputDeniedPart](/api/Vercel.AI/ToolOutputDeniedPart/) | A tool call was denied, so its tool did not run. Maps to the tool-output-denied stream part. |
 | [ToolResultPart](/api/Vercel.AI/ToolResultPart/) | A tool result. |
@@ -147,6 +187,7 @@ Client, text generation, streaming, tools, and agents.
 | [TranslateOptions](/api/Vercel.AI/TranslateOptions/) | Speech translation options. |
 | [VideoCapabilities](/api/Vercel.AI/VideoCapabilities/) | Upstream ModelCapabilities.video. |
 | [VideoInputCapabilities](/api/Vercel.AI/VideoInputCapabilities/) | Upstream ModelCapabilities.video.inputs. |
+| [WrapProvider](/api/Vercel.AI/WrapProvider/) | Wraps the models of a provider with middleware. Maps to wrapProvider. |
 
 ## Interfaces
 
@@ -156,12 +197,22 @@ Client, text generation, streaming, tools, and agents.
 | [IAgent&lt;TCallOptions&gt;](/api/Vercel.AI/IAgent-1/) | An agent that streams a reply to model messages and takes call options. Maps to the Agent interface with a CALLOPTIONS type. |
 | [IAiClient](/api/Vercel.AI/IAiClient/) | Core AI SDK client. Maps to the ai package functions. |
 | [IAiTelemetry](/api/Vercel.AI/IAiTelemetry/) | Telemetry hook invoked around generate and stream calls. |
+| [IBrowserRealtimeAudio](/api/Vercel.AI/IBrowserRealtimeAudio/) | Microphone capture and speaker playback. Maps to BrowserRealtimeAudio. .NET has no browser audio stack, so the host supplies the implementation through AudioFactory. |
+| [IBrowserRealtimeTransport](/api/Vercel.AI/IBrowserRealtimeTransport/) | The WebSocket transport of a realtime session. Maps to the public surface of BrowserRealtimeTransport. It is an interface so a session can run over a test transport, as upstream mocks the module. |
 | [IDurableTelemetry](/api/Vercel.AI/IDurableTelemetry/) | The durable hook of a telemetry integration. Maps to the type of experimentaldurable in Telemetry. |
+| [IEmbeddingModelMiddleware](/api/Vercel.AI/IEmbeddingModelMiddleware/) | Embedding-model middleware. Maps to EmbeddingModelMiddleware. |
 | [IExecuteLanguageModelCall](/api/Vercel.AI/IExecuteLanguageModelCall/) | The wrapper an integration provides as ExecuteLanguageModelCall. Upstream types it as a generic function, which a C# delegate property cannot express. |
 | [IExecuteTool](/api/Vercel.AI/IExecuteTool/) | The wrapper an integration provides as ExecuteTool. Upstream types it as a generic function, which a C# delegate property cannot express. |
-| [ILanguageModelMiddleware](/api/Vercel.AI/ILanguageModelMiddleware/) | Wraps doGenerate and doStream. Maps to language-model middleware. |
+| [IImageModelMiddleware](/api/Vercel.AI/IImageModelMiddleware/) | Image-model middleware. Maps to ImageModelMiddleware. |
+| [ILanguageModelMiddleware](/api/Vercel.AI/ILanguageModelMiddleware/) | Language-model middleware. Maps to LanguageModelMiddleware. |
 | [IOperationEndEvent](/api/Vercel.AI/IOperationEndEvent/) | An event passed to OnEnd when an operation completes. Stands in for the OperationEndEvent union in telemetry/telemetry.ts, which C# cannot express. |
 | [IOperationStartEvent](/api/Vercel.AI/IOperationStartEvent/) | An event passed to OnStart when an operation begins. Stands in for the OperationStartEvent union in telemetry/telemetry.ts, which C# cannot express. |
+| [IRealtimeAudioElement](/api/Vercel.AI/IRealtimeAudioElement/) | The audio output. Stands in for the browser HTMLAudioElement. |
+| [IRealtimeDataChannel](/api/Vercel.AI/IRealtimeDataChannel/) | A data channel. Stands in for the browser RTCDataChannel. |
+| [IRealtimeMediaStream](/api/Vercel.AI/IRealtimeMediaStream/) | A set of tracks. Stands in for the browser MediaStream. |
+| [IRealtimeMediaStreamTrack](/api/Vercel.AI/IRealtimeMediaStreamTrack/) | An audio track. Stands in for the browser MediaStreamTrack, which has no .NET counterpart. |
+| [IRealtimePeerConnection](/api/Vercel.AI/IRealtimePeerConnection/) | A peer connection. Stands in for the browser RTCPeerConnection. |
+| [IRealtimeRtpSender](/api/Vercel.AI/IRealtimeRtpSender/) | The sender of a peer connection. Stands in for the browser RTCRtpSender. |
 | [ITelemetry](/api/Vercel.AI/ITelemetry/) | Implement this interface to create custom telemetry integrations. A callback is optional: return null from a property to skip it. Maps to Telemetry in telemetry/telemetry.ts. Only onStart, onObjectStepStart, onObjectStepEnd and the text generation callbacks ( onStepStart, onLanguageModelCallStart, onLanguageModelCallEnd, onToolExecutionStart, onToolExecutionEnd, onStepEnd, onStepFinish, onEnd, onAbort and onError) and the extract and decide callbacks are ported so far. |
 
 ## Enums
@@ -169,9 +220,19 @@ Client, text generation, streaming, tools, and agents.
 | Type | Summary |
 | --- | --- |
 | [DurableTelemetryPhase](/api/Vercel.AI/DurableTelemetryPhase/) | Whether a durable event is reported live from a step or replayed after the run completed. Maps to the phase of DurableTelemetryEventContext. |
+| [LanguageModelCallType](/api/Vercel.AI/LanguageModelCallType/) | Whether a call is a generate or a stream call. Maps to the type argument of transformParams. |
+| [RealtimeDataChannelState](/api/Vercel.AI/RealtimeDataChannelState/) | The state of a data channel. Maps to RTCDataChannel.readyState. |
+| [RealtimeFinalization](/api/Vercel.AI/RealtimeFinalization/) | How a realtime session ended. Maps to the finalization union of RealtimeSessionState. |
+| [RealtimeIceConnectionState](/api/Vercel.AI/RealtimeIceConnectionState/) | The ICE state of a peer connection. Maps to RTCPeerConnection.iceConnectionState. |
+| [RealtimeIceGatheringState](/api/Vercel.AI/RealtimeIceGatheringState/) | The ICE gathering state. Maps to RTCPeerConnection.iceGatheringState. |
+| [RealtimeMediaStreamTrackState](/api/Vercel.AI/RealtimeMediaStreamTrackState/) | The state of a media track. Maps to MediaStreamTrack.readyState. |
+| [RealtimePeerConnectionState](/api/Vercel.AI/RealtimePeerConnectionState/) | The state of a peer connection. Maps to RTCPeerConnection.connectionState. |
+| [RealtimeStatus](/api/Vercel.AI/RealtimeStatus/) | The status of a realtime connection. Maps to RealtimeStatus. |
 
 ## Delegates
 
 | Type | Summary |
 | --- | --- |
+| [BrowserRealtimeAudioFactory](/api/Vercel.AI/BrowserRealtimeAudioFactory/) | Creates the audio of a session. Maps to new BrowserRealtimeAudio(options). |
+| [BrowserRealtimeTransportFactory](/api/Vercel.AI/BrowserRealtimeTransportFactory/) | Creates the transport of a session. Maps to new BrowserRealtimeTransport(options). |
 | [StreamTextTransform](/api/Vercel.AI/StreamTextTransform/) | A transformation that is applied to the stream of parts. It receives the stream and returns the transformed stream. The transformation must maintain the stream structure for StreamTextAsync to work correctly. Maps to StreamTextTransform. |

@@ -1,0 +1,251 @@
+---
+title: "AlibabaVideoModelOptions"
+description: "Provider options for Alibaba video generation, read from providerOptions.alibaba. Maps to AlibabaVideoModelOptions and alibabaVideoModelOptionsSchema."
+editUrl: false
+prev: false
+next: false
+sidebar:
+  label: "AlibabaVideoModelOptions"
+  hidden: true
+---
+
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions"></a>
+
+Namespace: [Vercel.AI.Alibaba](/api/Vercel.AI.Alibaba/)
+
+
+```csharp
+public sealed class AlibabaVideoModelOptions
+```
+
+
+Provider options for Alibaba video generation, read from `providerOptions.alibaba`.
+Maps to `AlibabaVideoModelOptions` and `alibabaVideoModelOptionsSchema`.
+
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L30)
+
+## Properties
+
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Audio_"></a>
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Audio"></a>
+
+### Audio
+
+
+```csharp
+public bool? Audio { get; set; }
+```
+
+
+Enable audio generation (wan2.6 I2V/R2V and wan3 models; wan2.7 models always generate audio).
+Defaults to true on wan3.
+
+**Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L69)
+
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_AudioUrl_"></a>
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_AudioUrl"></a>
+
+### AudioUrl
+
+
+```csharp
+public string? AudioUrl { get; set; }
+```
+
+
+URL to audio file for audio-video sync (WAV/MP3, 3-30s, max 15MB).
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L51)
+
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Media_"></a>
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Media"></a>
+
+### Media
+
+
+```csharp
+public IReadOnlyList<AlibabaVideoModelOptionsMedia>? Media { get; set; }
+```
+
+
+Explicit media array (wan2.7 and wan3 models). Overrides the automatic mapping from
+`inputReferences` and `frameImages`. Use `Image 1`, `Video 1`, etc. in prompts to
+reference media items (images, videos, and audio are counted separately, in array order).
+`reference_audio`, `file`, and `link` are wan3-only and have no top-level call option, so
+they can only be passed here. wan3 also rejects mixing `reference_*`/`file`/`link` with
+`first_frame`/`last_frame`.
+
+**Value:** [IReadOnlyList&lt;AlibabaVideoModelOptionsMedia&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L85)
+
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_NegativePrompt_"></a>
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_NegativePrompt"></a>
+
+### NegativePrompt
+
+
+```csharp
+public string? NegativePrompt { get; set; }
+```
+
+
+Negative prompt to specify what to avoid (max 500 chars).
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L48)
+
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_PollIntervalMs_"></a>
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_PollIntervalMs"></a>
+
+### PollIntervalMs
+
+
+```csharp
+public double? PollIntervalMs { get; set; }
+```
+
+
+Polling interval in milliseconds. Defaults to 5000 (5 seconds).
+
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L94)
+
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_PollTimeoutMs_"></a>
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_PollTimeoutMs"></a>
+
+### PollTimeoutMs
+
+
+```csharp
+public double? PollTimeoutMs { get; set; }
+```
+
+
+Maximum wait time in milliseconds for video generation. Defaults to 600000 (10 minutes).
+
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L97)
+
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_PromptExtend_"></a>
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_PromptExtend"></a>
+
+### PromptExtend
+
+
+```csharp
+public bool? PromptExtend { get; set; }
+```
+
+
+Enable prompt extension/rewriting for better generation. Defaults to true.
+
+**Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L54)
+
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Ratio_"></a>
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Ratio"></a>
+
+### Ratio
+
+
+```csharp
+public string? Ratio { get; set; }
+```
+
+
+Aspect ratio (wan2.7 text-to-video and reference-to-video models, and every wan3 generation).
+`adaptive` is wan3-only, and is its default.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L91)
+
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_ReferenceUrls_"></a>
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_ReferenceUrls"></a>
+
+### ReferenceUrls
+
+
+```csharp
+public IReadOnlyList<string>? ReferenceUrls { get; set; }
+```
+
+
+Reference URLs for reference-to-video mode (wan2.6 models). Array of URLs to images (0-5) and/or
+videos (0-3), max 5 total. Use character identifiers (character1, character2) in prompts to reference them.
+
+**Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L75)
+
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_ShotType_"></a>
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_ShotType"></a>
+
+### ShotType
+
+
+```csharp
+public string? ShotType { get; set; }
+```
+
+
+Shot type: `single` for single-shot or `multi` for multi-shot narrative
+(wan2.6 and earlier; wan2.7 models describe shot structure in the prompt).
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L60)
+
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Watermark_"></a>
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Watermark"></a>
+
+### Watermark
+
+
+```csharp
+public bool? Watermark { get; set; }
+```
+
+
+Whether to add watermark to generated video. Defaults to false.
+
+**Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L63)
+
+## Methods
+
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Parse_"></a>
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Parse_System_Text_Json_JsonElement_"></a>
+
+### Parse(JsonElement)
+
+
+```csharp
+public static AlibabaVideoModelOptions? Parse(JsonElement providerOptions)
+```
+
+
+Reads `providerOptions.alibaba`. Returns null when absent. An invalid value throws
+[InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/). Unknown keys are allowed, like `z.looseObject`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `providerOptions` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
+
+**Returns:** [AlibabaVideoModelOptions](./)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L103)

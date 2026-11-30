@@ -51,6 +51,29 @@ Maps to `convertImageModelFileToDataUri`.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/FileDataConversions.cs#L43)
 
+<a id="Vercel_AI_ProviderUtils_FileDataConversions_ConvertImageModelFileToDataUri_Vercel_AI_Operations_VideoModelFile_"></a>
+
+### ConvertImageModelFileToDataUri(VideoModelFile)
+
+
+```csharp
+public static string ConvertImageModelFileToDataUri(VideoModelFile file)
+```
+
+
+Returns the URL of a URL video model file, or a base64 data URI for a file with data. Base64 text is
+sent unchanged. Maps to `convertImageModelFileToDataUri`, which also takes a `VideoModelV4File`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `file` | [VideoModelFile](/api/Vercel.AI.Operations/VideoModelFile/) |  |
+
+**Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/FileDataConversions.cs#L65)
+
 <a id="Vercel_AI_ProviderUtils_FileDataConversions_ConvertInlineFileDataToUint8Array_"></a>
 <a id="Vercel_AI_ProviderUtils_FileDataConversions_ConvertInlineFileDataToUint8Array_Vercel_AI_Prompt_LanguageModelFilePart_"></a>
 

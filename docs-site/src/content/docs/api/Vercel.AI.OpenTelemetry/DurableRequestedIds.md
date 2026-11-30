@@ -55,7 +55,7 @@ public string? SpanId { get; init; }
 ```
 
 
-Maps to `spanId`. .NET gives every [Activity](https://learn.microsoft.com/dotnet/api/system.diagnostics.activity) a random span id, so the port cannot honor it. See
+Maps to `spanId`. .NET has no id-generator hook, so the bridge writes it into the started [Activity](https://learn.microsoft.com/dotnet/api/system.diagnostics.activity). See
 [OpenTelemetryIdGenerator](/api/Vercel.AI.OpenTelemetry/OpenTelemetryIdGenerator/).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)

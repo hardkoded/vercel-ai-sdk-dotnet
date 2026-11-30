@@ -67,6 +67,7 @@ Anthropic Messages provider.
 | [AnthropicUploadedFile](/api/Vercel.AI.Anthropic/AnthropicUploadedFile/) | Files API upload or metadata result. |
 | [AnthropicUsage](/api/Vercel.AI.Anthropic/AnthropicUsage/) | Converts an Anthropic usage object into SDK token counts. |
 | [AnthropicWarning](/api/Vercel.AI.Anthropic/AnthropicWarning/) | A warning produced while preparing an Anthropic request. |
+| [CitationDocument](/api/Vercel.AI.Anthropic/CitationDocument/) | A document of the prompt that citations point to. Maps to CitationDocument. |
 
 ## Delegates
 

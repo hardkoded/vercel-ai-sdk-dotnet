@@ -273,13 +273,13 @@ AWS session token.
 
 
 ```csharp
-public Func<JsonObject, JsonObject>? TransformRequestBody { get; set; }
+public Func<JsonObject, ISet<string>, JsonObject>? TransformRequestBody { get; set; }
 ```
 
 
-Optional rewrite of the JSON body before it is sent.
+Optional rewrite of the JSON body before it is sent. Receives the body and the betas of the request.
 
-**Value:** [Func&lt;JsonObject, JsonObject&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
+**Value:** [Func&lt;JsonObject, ISet&lt;string&gt;, JsonObject&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L52)
 

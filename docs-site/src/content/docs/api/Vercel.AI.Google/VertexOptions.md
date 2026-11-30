@@ -150,23 +150,6 @@ The default keeps the regional `v1` publisher URL.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L247)
 
-<a id="Vercel_AI_Google_VertexOptions_WebSocket_"></a>
-<a id="Vercel_AI_Google_VertexOptions_WebSocket"></a>
-
-### WebSocket
-
-
-```csharp
-public WebSocketFactory? WebSocket { get; set; }
-```
-
-
-Custom WebSocket implementation for Gemini Live transcription streaming. Defaults to `ClientWebSocket`. Maps to `webSocket`.
-
-**Value:** [WebSocketFactory](/api/Vercel.AI.ProviderUtils/WebSocketFactory/)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L266)
-
 ## Methods
 
 <a id="Vercel_AI_Google_VertexOptions_Copy_"></a>
@@ -184,4 +167,4 @@ Returns a copy. The provider changes the copy, so the options the caller passed 
 
 **Returns:** [VertexOptions](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L272)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L266)

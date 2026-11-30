@@ -218,6 +218,7 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [ToolSearchState](/api/Vercel.AI.Operations/ToolSearchState/) | Per-generation discovery state. Maps to createToolSearchState. |
 | [ToolSearchStepItem](/api/Vercel.AI.Operations/ToolSearchStepItem/) | A tool result or tool error from one step. |
 | [ToolSearchStepRecord](/api/Vercel.AI.Operations/ToolSearchStepRecord/) | One model step produced by ToolSearchGeneration. |
+| [TooManyEmbeddingValuesForCallException](/api/Vercel.AI.Operations/TooManyEmbeddingValuesForCallException/) | One embedding call got more values than the model accepts. Maps to TooManyEmbeddingValuesForCallError. |
 | [Transcribe](/api/Vercel.AI.Operations/Transcribe/) | Transcribes audio. Maps to transcribe. |
 | [TranscribeRequest](/api/Vercel.AI.Operations/TranscribeRequest/) | Options for CancellationToken). |
 | [TranscribeResult](/api/Vercel.AI.Operations/TranscribeResult/) | Transcription result. |

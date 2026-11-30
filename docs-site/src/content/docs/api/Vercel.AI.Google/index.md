@@ -14,6 +14,7 @@ Google Gemini and Vertex provider.
 
 | Type | Summary |
 | --- | --- |
+| [ConvertToGoogleInteractionsInputResult](/api/Vercel.AI.Google/ConvertToGoogleInteractionsInputResult/) | The result of String). Maps to ConvertToGoogleInteractionsInputResult. |
 | [GoogleAssistantPart](/api/Vercel.AI.Google/GoogleAssistantPart/) | An assistant content part. |
 | [GoogleAssistantTurn](/api/Vercel.AI.Google/GoogleAssistantTurn/) | An assistant turn. |
 | [GoogleBatchApi](/api/Vercel.AI.Google/GoogleBatchApi/) | Gemini Batch API. Starts, reads, cancels, and lists batches and downloads their results. |
@@ -27,9 +28,9 @@ Google Gemini and Vertex provider.
 | [GoogleImageModel](/api/Vercel.AI.Google/GoogleImageModel/) | Gemini image generation. The call runs through GoogleLanguageModel with the IMAGE response modality, so the google provider options apply, and googleSearch enables Google Search grounding. |
 | [GoogleInteractionsAgent](/api/Vercel.AI.Google/GoogleInteractionsAgent/) | An agent to call through the Interactions API: { agent: name } or { managedAgent: name } upstream. |
 | [GoogleInteractionsFinish](/api/Vercel.AI.Google/GoogleInteractionsFinish/) | Maps an Interactions API status onto a finish reason. |
-| [GoogleInteractionsInput](/api/Vercel.AI.Google/GoogleInteractionsInput/) | Converts a prompt into an Interactions input array. |
+| [GoogleInteractionsInput](/api/Vercel.AI.Google/GoogleInteractionsInput/) | Converts a prompt into an Interactions input array. Maps to convertToGoogleInteractionsInput. |
 | [GoogleInteractionsModel](/api/Vercel.AI.Google/GoogleInteractionsModel/) | Language model that posts to the Gemini Interactions API. |
-| [GoogleInteractionsOutput](/api/Vercel.AI.Google/GoogleInteractionsOutput/) | Reads text and function calls from an Interactions response. |
+| [GoogleInteractionsOutput](/api/Vercel.AI.Google/GoogleInteractionsOutput/) | Reads the steps of an Interactions response into generated content. Maps to parseGoogleInteractionsOutputs. |
 | [GoogleInteractionsTools](/api/Vercel.AI.Google/GoogleInteractionsTools/) | Maps tool definitions and toolChoice onto the Gemini Interactions tools[] and toolchoice request fields. Port of prepare-google-interactions-tools.ts. |
 | [GoogleJson](/api/Vercel.AI.Google/GoogleJson/) | JSON settings shared by Gemini request builders. |
 | [GoogleJsonAccumulator](/api/Vercel.AI.Google/GoogleJsonAccumulator/) | Builds a JSON object from Gemini streaming partialArgs chunks. Concatenated text deltas plus Finalize() match the serialized object. Keys such as proto are stored as ordinary properties. |
@@ -68,6 +69,8 @@ Google Gemini and Vertex provider.
 | [GoogleSpeechPreparation](/api/Vercel.AI.Google/GoogleSpeechPreparation/) | A prepared Gemini speech request. |
 | [GoogleSpeechResult](/api/Vercel.AI.Google/GoogleSpeechResult/) | Speech audio plus the response metadata recorded for the call. |
 | [GoogleSpeechTranslation](/api/Vercel.AI.Google/GoogleSpeechTranslation/) | Speech translation configuration for the Gemini Live API. The socket itself is not opened here. |
+| [GoogleSpeechTranslationModel](/api/Vercel.AI.Google/GoogleSpeechTranslationModel/) | Google speech translation model over the Gemini Live API WebSocket. Maps to GoogleSpeechTranslationModel. |
+| [GoogleSpeechTranslationModelConfig](/api/Vercel.AI.Google/GoogleSpeechTranslationModelConfig/) | Settings of GoogleSpeechTranslationModel. Maps to GoogleSpeechTranslationModelConfig. |
 | [GoogleSystemTurn](/api/Vercel.AI.Google/GoogleSystemTurn/) | A system turn. |
 | [GoogleText](/api/Vercel.AI.Google/GoogleText/) | Generated text that can carry a thought signature. |
 | [GoogleTextAssistantPart](/api/Vercel.AI.Google/GoogleTextAssistantPart/) | Assistant text. |
@@ -91,8 +94,10 @@ Google Gemini and Vertex provider.
 | [GoogleVertexAnthropicProvider](/api/Vercel.AI.Google/GoogleVertexAnthropicProvider/) | Anthropic on Vertex. Sends the Anthropic Messages body to rawPredict with anthropicversion in the body. Vertex does not accept URL sources or strict tools. Native output is opt-in. |
 | [GoogleVertexAuth](/api/Vercel.AI.Google/GoogleVertexAuth/) | Header construction for Vertex. Live Application Default Credentials are not contacted. |
 | [GoogleVertexCloudSpeechModel](/api/Vercel.AI.Google/GoogleVertexCloudSpeechModel/) | Cloud Text-to-Speech text:synthesize for Chirp 3 HD voices. |
+| [GoogleVertexEmbeddingModel](/api/Vercel.AI.Google/GoogleVertexEmbeddingModel/) | Vertex AI embedding model. Most models use :predict. gemini-embedding-2 and gemini-embedding-2-preview use :embedContent, one value per call. Maps to GoogleVertexEmbeddingModel. |
 | [GoogleVertexEndpoints](/api/Vercel.AI.Google/GoogleVertexEndpoints/) | Vertex host and URL construction. Locations are single DNS labels so they cannot rewrite the host. |
 | [GoogleVertexGeminiTranscriptionModel](/api/Vercel.AI.Google/GoogleVertexGeminiTranscriptionModel/) | Vertex Gemini transcription through generateContent. |
+| [GoogleVertexImageModel](/api/Vercel.AI.Google/GoogleVertexImageModel/) | Gemini image generation on Vertex AI. The call runs through GoogleLanguageModel with the IMAGE response modality. Provider options are read from googleVertex, then vertex. Maps to GoogleVertexImageModel. |
 | [GoogleVertexMaasProvider](/api/Vercel.AI.Google/GoogleVertexMaasProvider/) | Vertex MaaS OpenAI-compatible endpoint. |
 | [GoogleVertexPartnerOptions](/api/Vercel.AI.Google/GoogleVertexPartnerOptions/) | Settings for the OpenAI-compatible MaaS and xAI endpoints on Vertex. |
 | [GoogleVertexProvider](/api/Vercel.AI.Google/GoogleVertexProvider/) | Google Vertex AI provider. |

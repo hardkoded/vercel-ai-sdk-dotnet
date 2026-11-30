@@ -110,7 +110,7 @@ Chat Completions URL for a model. Azure deployment routes include the model id.
 
 **Returns:** [Uri](https://learn.microsoft.com/dotnet/api/system.uri)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L510)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L515)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_CompletionModel_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_CompletionModel_System_String_"></a>
@@ -156,7 +156,7 @@ Completions URL.
 
 **Returns:** [Uri](https://learn.microsoft.com/dotnet/api/system.uri)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L521)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L526)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_Create_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_Create_Vercel_AI_OpenAICompatible_OpenAICompatibleOptions_System_Net_Http_HttpMessageHandler_"></a>
@@ -314,7 +314,7 @@ Embeddings URL.
 
 **Returns:** [Uri](https://learn.microsoft.com/dotnet/api/system.uri)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L532)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L537)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_GetBinaryAsync_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_GetBinaryAsync_System_Uri_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_"></a>
@@ -339,7 +339,7 @@ Downloads raw bytes.
 
 **Returns:** [Task&lt;OpenAICompatibleBinaryResponse&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L333)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L338)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_ImageModel_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_ImageModel_System_String_"></a>
@@ -379,7 +379,7 @@ Image edits URL.
 
 **Returns:** [Uri](https://learn.microsoft.com/dotnet/api/system.uri)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L552)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L557)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_ImagesUri_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_ImagesUri"></a>
@@ -396,7 +396,7 @@ Images URL.
 
 **Returns:** [Uri](https://learn.microsoft.com/dotnet/api/system.uri)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L543)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L548)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_LanguageModel_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_LanguageModel_System_String_"></a>
@@ -445,7 +445,7 @@ Posts JSON and returns the raw response bytes.
 
 **Returns:** [Task&lt;OpenAICompatibleBinaryResponse&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L345)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L350)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_PostJsonAsync_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_PostJsonAsync_System_Uri_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_"></a>
@@ -471,7 +471,7 @@ Posts JSON and rewrites the provider error message when one is available.
 
 **Returns:** [Task&lt;ProviderTextResponse&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L230)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L235)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_PostMultipartAsync_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_PostMultipartAsync_System_Uri_System_Net_Http_MultipartFormDataContent_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_"></a>
@@ -497,7 +497,7 @@ Posts multipart form data and rewrites the provider error message when one is av
 
 **Returns:** [Task&lt;ProviderTextResponse&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L320)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L325)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_PostSseAsync_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_PostSseAsync_System_Uri_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_"></a>
@@ -523,7 +523,7 @@ Posts JSON and opens an SSE response. The caller disposes the result.
 
 **Returns:** [Task&lt;OpenAICompatibleSseResponse&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L262)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L267)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_RerankUri_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_RerankUri"></a>
@@ -540,7 +540,7 @@ Rerank URL.
 
 **Returns:** [Uri](https://learn.microsoft.com/dotnet/api/system.uri)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L561)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L566)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_ResolveApiKeyAsync_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_ResolveApiKeyAsync_System_Threading_CancellationToken_"></a>

@@ -120,6 +120,29 @@ Creates Mistral voice agent models and manages their sessions. Maps to `experime
 
 ## Methods
 
+<a id="Vercel_AI_Mistral_MistralProvider_Chat_"></a>
+<a id="Vercel_AI_Mistral_MistralProvider_Chat_System_String_"></a>
+
+### Chat(string)
+
+
+```csharp
+public MistralChatLanguageModel Chat(string modelId)
+```
+
+
+Creates a Chat Completions model. Maps to `chat`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [MistralChatLanguageModel](/api/Vercel.AI.Mistral/MistralChatLanguageModel/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralProvider.cs#L61)
+
 <a id="Vercel_AI_Mistral_MistralProvider_Conversation_"></a>
 <a id="Vercel_AI_Mistral_MistralProvider_Conversation_System_String_"></a>
 
@@ -141,7 +164,7 @@ Creates a model that uses the Conversations API, with support for web search. Ma
 
 **Returns:** [MistralConversationLanguageModel](/api/Vercel.AI.Mistral/MistralConversationLanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralProvider.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralProvider.cs#L67)
 
 <a id="Vercel_AI_Mistral_MistralProvider_Create_"></a>
 <a id="Vercel_AI_Mistral_MistralProvider_Create_Vercel_AI_OpenAICompatible_OpenAICompatibleOptions_System_Net_Http_HttpMessageHandler_"></a>
@@ -188,7 +211,30 @@ Returns an embedding model.
 
 **Returns:** [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralProvider.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralProvider.cs#L73)
+
+<a id="Vercel_AI_Mistral_MistralProvider_LanguageModel_"></a>
+<a id="Vercel_AI_Mistral_MistralProvider_LanguageModel_System_String_"></a>
+
+### LanguageModel(string)
+
+
+```csharp
+public override ILanguageModel LanguageModel(string modelId)
+```
+
+
+Returns a language model.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralProvider.cs#L58)
 
 <a id="Vercel_AI_Mistral_MistralProvider_RealtimeModel_"></a>
 <a id="Vercel_AI_Mistral_MistralProvider_RealtimeModel_System_String_"></a>
@@ -211,7 +257,7 @@ Returns a realtime model.
 
 **Returns:** [IRealtimeModel](/api/Vercel.AI.Provider/IRealtimeModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralProvider.cs#L76)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralProvider.cs#L85)
 
 <a id="Vercel_AI_Mistral_MistralProvider_SpeechModel_"></a>
 <a id="Vercel_AI_Mistral_MistralProvider_SpeechModel_System_String_"></a>
@@ -234,7 +280,7 @@ Returns a speech model.
 
 **Returns:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralProvider.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralProvider.cs#L77)
 
 <a id="Vercel_AI_Mistral_MistralProvider_TranscriptionModel_"></a>
 <a id="Vercel_AI_Mistral_MistralProvider_TranscriptionModel_System_String_"></a>
@@ -257,4 +303,4 @@ Returns a transcription model.
 
 **Returns:** [ITranscriptionModel](/api/Vercel.AI.Provider/ITranscriptionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralProvider.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralProvider.cs#L81)

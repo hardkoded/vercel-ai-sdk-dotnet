@@ -44,6 +44,24 @@ Multiplier applied after each retry.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ExponentialBackoff.cs#L45)
 
+<a id="Vercel_AI_ProviderUtils_RetryOptions_CreateRetryError_"></a>
+<a id="Vercel_AI_ProviderUtils_RetryOptions_CreateRetryError"></a>
+
+### CreateRetryError
+
+
+```csharp
+public Func<string, RetryErrorReason, IReadOnlyList<Exception>, Exception>? CreateRetryError { get; set; }
+```
+
+
+Creates the exception thrown when retries stop after a retry. Defaults to [RetryException](/api/Vercel.AI.ProviderUtils/RetryException/).
+Maps to `createRetryError`.
+
+**Value:** [Func&lt;string, RetryErrorReason, IReadOnlyList&lt;Exception&gt;, Exception&gt;](https://learn.microsoft.com/dotnet/api/system.func-4)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ExponentialBackoff.cs#L54)
+
 <a id="Vercel_AI_ProviderUtils_RetryOptions_GetDelayInMs_"></a>
 <a id="Vercel_AI_ProviderUtils_RetryOptions_GetDelayInMs"></a>
 

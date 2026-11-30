@@ -154,6 +154,8 @@ public sealed class AlibabaProvider : OpenAICompatibleProvider
             options.ApiKeyEnvironmentVariable = ApiKeyVariable;
         }
 
+        options.ApiKeyDescription = "Alibaba Cloud (DashScope)";
+        options.RequireApiKey = true;
         options.SupportsEmbeddings = false;
         options.SupportsImages = false;
         options.InterruptedWithoutFinish = true;

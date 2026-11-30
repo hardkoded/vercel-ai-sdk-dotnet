@@ -112,7 +112,7 @@ True when the call can be retried. Defaults to 408, 409, 429, and 500 and above,
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/Errors.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/Errors.cs#L79)
 
 <a id="Vercel_AI_Provider_ApiException_RequestBodyValues_"></a>
 <a id="Vercel_AI_Provider_ApiException_RequestBodyValues"></a>

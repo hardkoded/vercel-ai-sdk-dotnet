@@ -23,7 +23,7 @@ Event sent immediately before the generate-object model call.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GenerateObjectEvent](/api/Vercel.AI.GenerateObject/GenerateObjectEvent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L390)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L408)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Additional HTTP headers sent with the request. Maps to `headers`.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L402)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L420)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepStartEvent_PromptMessages_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepStartEvent_PromptMessages"></a>
@@ -59,7 +59,7 @@ The prompt messages in provider format. Maps to `promptMessages`.
 
 **Value:** [IReadOnlyList&lt;ModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L405)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L423)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepStartEvent_ProviderOptions_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepStartEvent_ProviderOptions"></a>
@@ -76,7 +76,7 @@ Additional provider-specific options. Maps to `providerOptions`.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L399)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L417)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepStartEvent_StepNumber_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepStartEvent_StepNumber"></a>
@@ -93,4 +93,4 @@ The only step number made by generateObject.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L396)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L414)

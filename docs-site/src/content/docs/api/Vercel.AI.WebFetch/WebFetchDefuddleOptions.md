@@ -24,7 +24,7 @@ Maps to `WebFetchDefuddleOptions`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L34)
 
 ## Properties
 
@@ -43,7 +43,43 @@ CSS selector of the element that holds the main content. By default the extracto
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L37)
+
+<a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_IncludeReplies_"></a>
+<a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_IncludeReplies"></a>
+
+### IncludeReplies
+
+
+```csharp
+public WebFetchIncludeReplies? IncludeReplies { get; set; }
+```
+
+
+Which replies to include in the extracted content. Defaults to [Extractors](/api/Vercel.AI.WebFetch/WebFetchIncludeReplies/#Vercel_AI_WebFetch_WebFetchIncludeReplies_Extractors). Replies come from
+site-specific extractors, which are not ported, so it has no effect on the extracted content yet.
+
+**Value:** `WebFetchIncludeReplies?`
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L49)
+
+<a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_Language_"></a>
+<a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_Language"></a>
+
+### Language
+
+
+```csharp
+public string? Language { get; set; }
+```
+
+
+Preferred language of the content (a BCP 47 tag such as `en`, `fr` or `ja`). Defuddle uses it to pick the
+language of site-specific extractors, which are not ported, so it has no effect on the extracted content yet.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L43)
 
 <a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_RemoveContentPatterns_"></a>
 <a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_RemoveContentPatterns"></a>
@@ -60,35 +96,7 @@ Remove elements by content patterns (read time, boilerplate, article cards, meta
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-<a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_RemoveLowScoring_"></a>
-<a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_RemoveLowScoring"></a>
-
-### RemoveLowScoring
-
-
-```csharp
-public bool RemoveLowScoring { get; set; }
-```
-
-
-Remove non-content blocks by scoring (link density, text ratios, navigation indicators). Defaults to `true`.
-
-**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
-
-<a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_RemoveSmallImages_"></a>
-<a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_RemoveSmallImages"></a>
-
-### RemoveSmallImages
-
-
-```csharp
-public bool RemoveSmallImages { get; set; }
-```
-
-
-Remove small images (icons, tracking pixels) and images without a usable source. Defaults to `true`.
-
-**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L61)
 
 <a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_RemoveExactSelectors_"></a>
 <a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_RemoveExactSelectors"></a>
@@ -105,7 +113,7 @@ Remove elements that match the exact clutter selectors (ads, social widgets, ...
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L67)
 
 <a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_RemoveHiddenElements_"></a>
 <a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_RemoveHiddenElements"></a>
@@ -122,7 +130,7 @@ Remove elements that are hidden from view. Defaults to `true`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L55)
 
 <a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_RemoveImages_"></a>
 <a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_RemoveImages"></a>
@@ -139,7 +147,24 @@ Remove images from the result. Defaults to `false`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L52)
+
+<a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_RemoveLowScoring_"></a>
+<a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_RemoveLowScoring"></a>
+
+### RemoveLowScoring
+
+
+```csharp
+public bool RemoveLowScoring { get; set; }
+```
+
+
+Remove non-content blocks by scoring (link density, text ratios, navigation indicators). Defaults to `true`.
+
+**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L64)
 
 <a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_RemovePartialSelectors_"></a>
 <a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_RemovePartialSelectors"></a>
@@ -156,4 +181,21 @@ Remove elements whose class, id or test attributes contain a clutter pattern. De
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L70)
+
+<a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_RemoveSmallImages_"></a>
+<a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_RemoveSmallImages"></a>
+
+### RemoveSmallImages
+
+
+```csharp
+public bool RemoveSmallImages { get; set; }
+```
+
+
+Remove small images (icons, tracking pixels) and images without a usable source. Defaults to `true`.
+
+**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L58)

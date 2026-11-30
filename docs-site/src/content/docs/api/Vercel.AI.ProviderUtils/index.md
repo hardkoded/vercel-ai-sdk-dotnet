@@ -50,6 +50,7 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | [ModelOptionsSerialization](/api/Vercel.AI.ProviderUtils/ModelOptionsSerialization/) | Serializes model options for a workflow boundary. Maps to serializeModelOptions. |
 | [NamedException](/api/Vercel.AI.ProviderUtils/NamedException/) | An exception identified by a name such as AbortError or ResponseAborted. |
 | [NoSuchProviderReferenceError](/api/Vercel.AI.ProviderUtils/NoSuchProviderReferenceError/) | A provider reference has no entry for the requested provider. Maps to NoSuchProviderReferenceError. |
+| [ParseError](/api/Vercel.AI.ProviderUtils/ParseError/) | Error of the event source parser. Maps to ParseError of eventsource-parser. |
 | [PathSegments](/api/Vercel.AI.ProviderUtils/PathSegments/) | Encodes provider-returned identifiers for URL paths. |
 | [ProviderHttp](/api/Vercel.AI.ProviderUtils/ProviderHttp/) | Sends JSON and SSE requests with the SDK retry policy. |
 | [ProviderOptionsResolver](/api/Vercel.AI.ProviderUtils/ProviderOptionsResolver/) | Resolves options that a model accepts under more than one providerOptions namespace. |
@@ -90,6 +91,8 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | [StringifyWithBigIntAndCyclesUtil](/api/Vercel.AI.ProviderUtils/StringifyWithBigIntAndCyclesUtil/) | Maps to stringify-with-bigint-and-cycles.ts. |
 | [TelemetryRedactedValue](/api/Vercel.AI.ProviderUtils/TelemetryRedactedValue/) | A JSON value with the provider-owned telemetry view attached. The view is not part of the value, so the original is untouched. Maps to a value annotated by withTelemetryRedaction in @ai-sdk/provider-utils. |
 | [TelemetryRedaction](/api/Vercel.AI.ProviderUtils/TelemetryRedaction/) | Provider-owned telemetry redaction. Maps to telemetry-redaction.ts in @ai-sdk/provider-utils. |
+| [ToolCallerDefinition](/api/Vercel.AI.ProviderUtils/ToolCallerDefinition/) | Describes how a tool calls other tools. Maps to ToolCallerDefinition. |
+| [ToolCallerUtils](/api/Vercel.AI.ProviderUtils/ToolCallerUtils/) | Marks a tool as a tool caller. Maps to toolCaller and getToolCaller of tool-caller.ts. |
 | [ToolExecution](/api/Vercel.AI.ProviderUtils/ToolExecution/) | Runs a tool delegate and reports preliminary and final outputs. |
 | [ToolExecution.ToolStep&lt;T&gt;](/api/Vercel.AI.ProviderUtils/ToolExecution.ToolStep-1/) | One tool output. |
 | [ToolNameMapping](/api/Vercel.AI.ProviderUtils/ToolNameMapping/) | Maps client tool names to provider tool names. Maps to ToolNameMapping. |
@@ -126,6 +129,7 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | [RetryErrorReason](/api/Vercel.AI.ProviderUtils/RetryErrorReason/) | Why RetryException was thrown. |
 | [SandboxDirectoryEntryType](/api/Vercel.AI.ProviderUtils/SandboxDirectoryEntryType/) | Type of an entry returned by ListDirectoryAsync(SandboxListDirectoryOptions). Maps to SandboxDirectoryEntry['type']. |
 | [SandboxFileType](/api/Vercel.AI.ProviderUtils/SandboxFileType/) | Type of a path returned by StatAsync(SandboxStatOptions). Maps to SandboxFileStat['type']. |
+| [ToolCallerType](/api/Vercel.AI.ProviderUtils/ToolCallerType/) | Where a tool caller runs. Maps to the type of ToolCallerDefinition. |
 
 ## Delegates
 

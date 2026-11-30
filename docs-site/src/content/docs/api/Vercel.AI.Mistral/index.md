@@ -16,6 +16,7 @@ Public types in the `Vercel.AI.Mistral` namespace.
 | --- | --- |
 | [LiveKitMediaStream](/api/Vercel.AI.Mistral/LiveKitMediaStream/) | A caller-owned stream. Maps to the browser MediaStream. |
 | [LiveKitRpcInvocationData](/api/Vercel.AI.Mistral/LiveKitRpcInvocationData/) | Maps to RpcInvocationData. |
+| [MistralChatLanguageModel](/api/Vercel.AI.Mistral/MistralChatLanguageModel/) | Mistral Chat Completions language model. Maps to MistralChatLanguageModel in mistral-chat-language-model.ts. |
 | [MistralConversationEndpointCapabilities](/api/Vercel.AI.Mistral/MistralConversationEndpointCapabilities/) | Conversations API capabilities. Maps to capabilities.language.endpoints.conversation. |
 | [MistralConversationLanguageModel](/api/Vercel.AI.Mistral/MistralConversationLanguageModel/) | Mistral Conversations API language model, with support for web search. Maps to MistralConversationLanguageModel in mistral-conversation-language-model.ts. |
 | [MistralEmbeddingModel](/api/Vercel.AI.Mistral/MistralEmbeddingModel/) | Mistral text embedding model. Maps to MistralEmbeddingModel. |

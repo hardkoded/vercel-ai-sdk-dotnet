@@ -106,6 +106,40 @@ Provider id.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L35)
 
+<a id="Vercel_AI_DeepInfra_DeepInfraImageModel_SupportsFileInputs_"></a>
+<a id="Vercel_AI_DeepInfra_DeepInfraImageModel_SupportsFileInputs"></a>
+
+### SupportsFileInputs
+
+
+```csharp
+public bool? SupportsFileInputs { get; }
+```
+
+
+True when the model takes input images, false when it does not, null when unknown. Maps to `supportsFileInputs`.
+
+**Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L44)
+
+<a id="Vercel_AI_DeepInfra_DeepInfraImageModel_SupportsMaskInputs_"></a>
+<a id="Vercel_AI_DeepInfra_DeepInfraImageModel_SupportsMaskInputs"></a>
+
+### SupportsMaskInputs
+
+
+```csharp
+public bool? SupportsMaskInputs { get; }
+```
+
+
+True when the model takes a mask, false when it takes input images but no mask, null when unknown. Maps to `supportsMaskInputs`.
+
+**Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L47)
+
 ## Methods
 
 <a id="Vercel_AI_DeepInfra_DeepInfraImageModel_DoGenerateAsync_"></a>
@@ -130,7 +164,7 @@ Generates images. Maps to `doGenerate` on an image model.
 
 **Returns:** [Task&lt;ImageGenerationResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L64)
 
 <a id="Vercel_AI_DeepInfra_DeepInfraImageModel_ReadError_"></a>
 <a id="Vercel_AI_DeepInfra_DeepInfraImageModel_ReadError_System_String_"></a>
@@ -153,4 +187,4 @@ Reads `detail.error`, then the shared OpenAI-compatible error message.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L115)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L135)

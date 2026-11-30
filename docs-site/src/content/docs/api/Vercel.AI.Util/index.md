@@ -41,6 +41,7 @@ Errors, downloads, warnings, and helpers.
 | [DownloadRequestItem](/api/Vercel.AI.Util/DownloadRequestItem/) | One URL passed to DefaultDownloadFunction. |
 | [DownloadResponse](/api/Vercel.AI.Util/DownloadResponse/) | One HTTP response seen by Download. |
 | [DownloadResult](/api/Vercel.AI.Util/DownloadResult/) | Bytes and media type returned by Download.GetAsync. |
+| [EmptyResponseBodyError](/api/Vercel.AI.Util/EmptyResponseBodyError/) | A response had no body. Maps to EmptyResponseBodyError. |
 | [ErrorMarkerBag](/api/Vercel.AI.Util/ErrorMarkerBag/) | Plain marker bag used to recognize an error shape copied across packages. |
 | [EvaluationUnsupportedQuestionTypeError](/api/Vercel.AI.Util/EvaluationUnsupportedQuestionTypeError/) | Deprecated alias of DecisionUnsupportedQuestionTypeError. It carries the decision error marker. |
 | [ExtractionRefusalError](/api/Vercel.AI.Util/ExtractionRefusalError/) | An extraction model declined to extract one or more fields. |

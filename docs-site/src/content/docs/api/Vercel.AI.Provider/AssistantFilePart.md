@@ -25,7 +25,7 @@ A file in an assistant message. Maps to the assistant `file` part.
 
 **Derived:** [AssistantReasoningFilePart](/api/Vercel.AI.Provider/AssistantReasoningFilePart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1208)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1244)
 
 ## Constructors
 
@@ -52,9 +52,26 @@ Creates a file part.
 | `fileName` | [string](https://learn.microsoft.com/dotnet/api/system.string) | Optional file name. |
 | `providerOptions` | [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) | Provider-specific options for this part. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1216)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1252)
 
 ## Properties
+
+<a id="Vercel_AI_Provider_AssistantFilePart_Base64_"></a>
+<a id="Vercel_AI_Provider_AssistantFilePart_Base64"></a>
+
+### Base64
+
+
+```csharp
+public string? Base64 { get; }
+```
+
+
+Inline base64 text, set when the file data is a string. Used when [Data](#Vercel_AI_Provider_AssistantFilePart_Data) is null.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1331)
 
 <a id="Vercel_AI_Provider_AssistantFilePart_Data_"></a>
 <a id="Vercel_AI_Provider_AssistantFilePart_Data"></a>
@@ -71,7 +88,7 @@ Inline bytes.
 
 **Value:** [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1269)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1325)
 
 <a id="Vercel_AI_Provider_AssistantFilePart_FileName_"></a>
 <a id="Vercel_AI_Provider_AssistantFilePart_FileName"></a>
@@ -88,7 +105,7 @@ Optional file name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1272)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1328)
 
 <a id="Vercel_AI_Provider_AssistantFilePart_MediaType_"></a>
 <a id="Vercel_AI_Provider_AssistantFilePart_MediaType"></a>
@@ -105,7 +122,7 @@ IANA media type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1263)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1319)
 
 <a id="Vercel_AI_Provider_AssistantFilePart_ProviderReference_"></a>
 <a id="Vercel_AI_Provider_AssistantFilePart_ProviderReference"></a>
@@ -122,7 +139,7 @@ Map from provider name to an uploaded file id, used when there is no URL or inli
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1275)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1334)
 
 <a id="Vercel_AI_Provider_AssistantFilePart_Url_"></a>
 <a id="Vercel_AI_Provider_AssistantFilePart_Url"></a>
@@ -139,9 +156,35 @@ Remote URL, when the file is not inlined.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1266)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1322)
 
 ## Methods
+
+<a id="Vercel_AI_Provider_AssistantFilePart_FromBase64_"></a>
+<a id="Vercel_AI_Provider_AssistantFilePart_FromBase64_System_String_System_String_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__"></a>
+
+### `FromBase64(string, string, string?, IReadOnlyDictionary<string, JsonElement>?)`
+
+
+```csharp
+public static AssistantFilePart FromBase64(string mediaType, string base64, string? fileName = null, IReadOnlyDictionary<string, JsonElement>? providerOptions = null)
+```
+
+
+Creates a file part whose inline data is a base64 string that is passed through as it is. Maps to `data: { type: "data", data: string }`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) | IANA media type. |
+| `base64` | [string](https://learn.microsoft.com/dotnet/api/system.string) | The base64 text. |
+| `fileName` | [string](https://learn.microsoft.com/dotnet/api/system.string) | Optional file name. |
+| `providerOptions` | [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) | Provider-specific options for this part. |
+
+**Returns:** [AssistantFilePart](./)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1289)
 
 <a id="Vercel_AI_Provider_AssistantFilePart_FromProviderReference_"></a>
 <a id="Vercel_AI_Provider_AssistantFilePart_FromProviderReference_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__"></a>
@@ -167,4 +210,4 @@ Creates a file part that refers to an uploaded file. Maps to `data: { type: "ref
 
 **Returns:** [AssistantFilePart](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1232)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1268)

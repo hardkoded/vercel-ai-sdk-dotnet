@@ -19,6 +19,7 @@ UI message stream responses for ASP.NET Core.
 | [CreateAgentUIStreamOptionsBase](/api/Vercel.AI.AspNetCore/CreateAgentUIStreamOptionsBase/) | The options of createAgentUIStream that do not depend on the agent. The .NET split of the generic CALLOPTIONS parameter. |
 | [CreateAgentUIStreamResponseOptions](/api/Vercel.AI.AspNetCore/CreateAgentUIStreamResponseOptions/) | Options of CancellationToken). Maps to the options of createAgentUIStreamResponse. |
 | [CreateAgentUIStreamResponseOptions&lt;TCallOptions&gt;](/api/Vercel.AI.AspNetCore/CreateAgentUIStreamResponseOptions-1/) | Options of CancellationToken). Maps to the options of createAgentUIStreamResponse with a CALLOPTIONS type. |
+| [CreateUIMessageStreamOptions](/api/Vercel.AI.AspNetCore/CreateUIMessageStreamOptions/) | Options for CreateUIMessageStream(CreateUIMessageStreamOptions). Maps to the options of createUIMessageStream. |
 | [PipeAgentUIStreamToResponseOptions](/api/Vercel.AI.AspNetCore/PipeAgentUIStreamToResponseOptions/) | Options of CancellationToken). Maps to the options of pipeAgentUIStreamToResponse. |
 | [PipeAgentUIStreamToResponseOptions&lt;TCallOptions&gt;](/api/Vercel.AI.AspNetCore/PipeAgentUIStreamToResponseOptions-1/) | Options of CancellationToken). Maps to the options of pipeAgentUIStreamToResponse with a CALLOPTIONS type. |
 | [ReadUIMessageStreamOptions](/api/Vercel.AI.AspNetCore/ReadUIMessageStreamOptions/) | Options of CancellationToken). |
@@ -37,6 +38,14 @@ UI message stream responses for ASP.NET Core.
 | [UIMessageStreamResponseInit](/api/Vercel.AI.AspNetCore/UIMessageStreamResponseInit/) | Options for a UI message stream response. Maps to UIMessageStreamResponseInit. |
 | [UIMessageStreamResponses](/api/Vercel.AI.AspNetCore/UIMessageStreamResponses/) | Builds UI message stream responses. Maps to createUIMessageStreamResponse. |
 | [UIMessageStreamResult](/api/Vercel.AI.AspNetCore/UIMessageStreamResult/) | SSE result for the AI SDK UI message protocol. |
+| [UIMessageStreams](/api/Vercel.AI.AspNetCore/UIMessageStreams/) | Creates UI message streams. Maps to createUIMessageStream. |
+
+## Interfaces
+
+| Type | Summary |
+| --- | --- |
+| [IUIMessageStreamWriter](/api/Vercel.AI.AspNetCore/IUIMessageStreamWriter/) | A writer for UI message chunks. Maps to UIMessageStreamWriter. |
+| [IUIMessageStreamWriterWithOutcome](/api/Vercel.AI.AspNetCore/IUIMessageStreamWriterWithOutcome/) | A IUIMessageStreamWriter that can declare the outcome of the operation. Maps to UIMessageStreamWriterWithOutcome. |
 
 ## Enums
 

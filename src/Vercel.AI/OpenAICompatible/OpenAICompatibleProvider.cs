@@ -217,9 +217,14 @@ public class OpenAICompatibleProvider : ProviderBase
         if (Options.RequireApiKey)
         {
             throw new AiSdkException(
-                "API key is required. Pass it explicitly or set the "
-                    + Options.ApiKeyEnvironmentVariable
-                    + " environment variable."
+                Options.ApiKeyDescription is { } description
+                    ? description
+                        + " API key is missing. Pass it using the 'apiKey' parameter or the "
+                        + Options.ApiKeyEnvironmentVariable
+                        + " environment variable."
+                    : "API key is required. Pass it explicitly or set the "
+                        + Options.ApiKeyEnvironmentVariable
+                        + " environment variable."
             );
         }
 

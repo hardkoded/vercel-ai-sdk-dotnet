@@ -61,7 +61,7 @@ arguments, and its [InputSchema](/api/Vercel.AI/Tool/#Vercel_AI_Tool_InputSchema
 
 **Value:** [IReadOnlyDictionary&lt;string, Func&lt;Tool&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L95)
 
 ## Methods
 
@@ -90,3 +90,105 @@ Members you omit keep their defaults (all members enabled, including `zoom`). Ma
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.ComputerToolset.cs#L36)
+
+<a id="Vercel_AI_Anthropic_AnthropicTools_WebFetch20250910OutputSchema_"></a>
+<a id="Vercel_AI_Anthropic_AnthropicTools_WebFetch20250910OutputSchema"></a>
+
+### WebFetch20250910OutputSchema()
+
+
+```csharp
+public static JsonElement WebFetch20250910OutputSchema()
+```
+
+
+JSON Schema of the output of `web_fetch_20250910`. Maps to `webFetch_20250910OutputSchema`.
+
+**Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L74)
+
+<a id="Vercel_AI_Anthropic_AnthropicTools_WebFetch20260209OutputSchema_"></a>
+<a id="Vercel_AI_Anthropic_AnthropicTools_WebFetch20260209OutputSchema"></a>
+
+### WebFetch20260209OutputSchema()
+
+
+```csharp
+public static JsonElement WebFetch20260209OutputSchema()
+```
+
+
+JSON Schema of the output of `web_fetch_20260209`. Maps to `webFetch_20260209OutputSchema`.
+
+**Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L77)
+
+<a id="Vercel_AI_Anthropic_AnthropicTools_WebFetch20260318OutputSchema_"></a>
+<a id="Vercel_AI_Anthropic_AnthropicTools_WebFetch20260318OutputSchema"></a>
+
+### WebFetch20260318OutputSchema()
+
+
+```csharp
+public static JsonElement WebFetch20260318OutputSchema()
+```
+
+
+JSON Schema of the output of `web_fetch_20260318`. Maps to `webFetch_20260318OutputSchema`.
+
+**Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L80)
+
+<a id="Vercel_AI_Anthropic_AnthropicTools_WebSearch20250305OutputSchema_"></a>
+<a id="Vercel_AI_Anthropic_AnthropicTools_WebSearch20250305OutputSchema"></a>
+
+### WebSearch20250305OutputSchema()
+
+
+```csharp
+public static JsonElement WebSearch20250305OutputSchema()
+```
+
+
+JSON Schema of the output of `web_search_20250305`. Maps to `webSearch_20250305OutputSchema`.
+
+**Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L83)
+
+<a id="Vercel_AI_Anthropic_AnthropicTools_WebSearch20260209OutputSchema_"></a>
+<a id="Vercel_AI_Anthropic_AnthropicTools_WebSearch20260209OutputSchema"></a>
+
+### WebSearch20260209OutputSchema()
+
+
+```csharp
+public static JsonElement WebSearch20260209OutputSchema()
+```
+
+
+JSON Schema of the output of `web_search_20260209`. Maps to `webSearch_20260209OutputSchema`.
+
+**Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L86)
+
+<a id="Vercel_AI_Anthropic_AnthropicTools_WebSearch20260318OutputSchema_"></a>
+<a id="Vercel_AI_Anthropic_AnthropicTools_WebSearch20260318OutputSchema"></a>
+
+### WebSearch20260318OutputSchema()
+
+
+```csharp
+public static JsonElement WebSearch20260318OutputSchema()
+```
+
+
+JSON Schema of the output of `web_search_20260318`. Maps to `webSearch_20260318OutputSchema`.
+
+**Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicTools.Registry.cs#L89)

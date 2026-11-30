@@ -27,6 +27,24 @@ Reads JSON and Server-Sent Event bodies, including response headers.
 
 ## Fields
 
+<a id="Vercel_AI_ProviderUtils_JsonStreams_DefaultMaxEventSize"></a>
+
+### DefaultMaxEventSize
+
+
+```csharp
+public const int DefaultMaxEventSize = 67108864
+```
+
+
+Default maximum size of a single event: 64 * 1024 * 1024 characters.
+An event is buffered until it is complete, so a stream that never completes an event
+would grow the buffer until the process runs out of memory.
+
+**Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L627)
+
 <a id="Vercel_AI_ProviderUtils_JsonStreams_DefaultMaxLineBytes"></a>
 
 ### DefaultMaxLineBytes
@@ -41,7 +59,7 @@ Default largest JSON Lines row, in UTF-8 bytes.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L762)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L769)
 
 ## Methods
 
@@ -66,7 +84,7 @@ Lower-cases response and content header names and joins repeated values with a c
 
 **Returns:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L623)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L630)
 
 <a id="Vercel_AI_ProviderUtils_JsonStreams_ReadJsonAsync_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonStreams_ReadJsonAsync_System_Net_Http_HttpResponseMessage_System_Text_Json_Nodes_JsonNode_System_Threading_CancellationToken_System_Collections_Generic_IReadOnlyList_System_String__"></a>
@@ -106,21 +124,24 @@ Other strings, and strings at other paths, are parsed as usual. Maps to `createJ
 | --- | --- |
 | [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | A path in &lt;code class="paramref"&gt;experimentalBinaryFields&lt;/code&gt; is not valid. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L687)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L694)
 
 <a id="Vercel_AI_ProviderUtils_JsonStreams_ReadJsonEventsAsync_"></a>
-<a id="Vercel_AI_ProviderUtils_JsonStreams_ReadJsonEventsAsync_System_IO_Stream_System_Text_Json_Nodes_JsonNode_System_Threading_CancellationToken_"></a>
+<a id="Vercel_AI_ProviderUtils_JsonStreams_ReadJsonEventsAsync_System_IO_Stream_System_Text_Json_Nodes_JsonNode_System_Threading_CancellationToken_System_Int32_"></a>
 
-### ReadJsonEventsAsync(Stream, JsonNode?, CancellationToken)
+### ReadJsonEventsAsync(Stream, JsonNode?, CancellationToken, int)
 
 
 ```csharp
-public static IAsyncEnumerable<JsonParseResult> ReadJsonEventsAsync(Stream stream, JsonNode? schema = null, CancellationToken cancellationToken = default)
+public static IAsyncEnumerable<JsonParseResult> ReadJsonEventsAsync(Stream stream, JsonNode? schema = null, CancellationToken cancellationToken = default, int maxEventSize = 67108864)
 ```
 
 
 Parses a Server-Sent Event stream into JSON values. `data: [DONE]` is ignored.
 Events are validated with &lt;code class="paramref"&gt;schema&lt;/code&gt; when it is supplied.
+An event larger than &lt;code class="paramref"&gt;maxEventSize&lt;/code&gt; characters fails the stream with a
+[ParseError](/api/Vercel.AI.ProviderUtils/ParseError/) of type `max-buffer-size-exceeded` and releases the stream.
+Maps to `parseJsonEventStream`.
 
 **Parameters**
 
@@ -129,10 +150,11 @@ Events are validated with &lt;code class="paramref"&gt;schema&lt;/code&gt; when 
 | `stream` | [Stream](https://learn.microsoft.com/dotnet/api/system.io.stream) |  |
 | `schema` | [JsonNode](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonnode) |  |
 | `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
+| `maxEventSize` | [int](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 
 **Returns:** [IAsyncEnumerable&lt;JsonParseResult&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L871)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L881)
 
 <a id="Vercel_AI_ProviderUtils_JsonStreams_ReadJsonLinesAsync_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonStreams_ReadJsonLinesAsync_System_IO_Stream_System_Text_Json_Nodes_JsonNode_System_Action_System_Threading_CancellationToken_System_Int32_System_String_"></a>
@@ -163,4 +185,4 @@ A row longer than &lt;code class="paramref"&gt;maxLineBytes&lt;/code&gt; UTF-8 b
 
 **Returns:** [IAsyncEnumerable&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L770)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L777)

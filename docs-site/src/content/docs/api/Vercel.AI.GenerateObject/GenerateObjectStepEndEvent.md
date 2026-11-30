@@ -23,7 +23,7 @@ The raw result of the one model step made by `generateObject`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GenerateObjectEvent](/api/Vercel.AI.GenerateObject/GenerateObjectEvent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L422)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L440)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Finish reason.
 
 **Value:** [FinishReason](/api/Vercel.AI.Provider/FinishReason/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L484)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L502)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepEndEvent_MsToFirstChunk_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepEndEvent_MsToFirstChunk"></a>
@@ -59,7 +59,7 @@ Milliseconds from the start of the stream to the first chunk. Set only by `strea
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L502)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L520)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepEndEvent_ObjectText_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepEndEvent_ObjectText"></a>
@@ -76,7 +76,7 @@ All text returned by the model, before provider-selected text is parsed.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L478)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L496)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepEndEvent_ProviderMetadata_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepEndEvent_ProviderMetadata"></a>
@@ -93,7 +93,7 @@ Provider-specific response metadata.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L499)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L517)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepEndEvent_Reasoning_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepEndEvent_Reasoning"></a>
@@ -110,7 +110,7 @@ Reasoning returned by the model.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L481)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L499)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepEndEvent_Request_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepEndEvent_Request"></a>
@@ -127,7 +127,7 @@ Request metadata.
 
 **Value:** [LanguageModelRequestMetadata](/api/Vercel.AI/LanguageModelRequestMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L493)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L511)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepEndEvent_Response_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepEndEvent_Response"></a>
@@ -144,7 +144,7 @@ Response metadata, including the raw response body.
 
 **Value:** [StepResponse](/api/Vercel.AI/StepResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L496)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L514)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepEndEvent_StepNumber_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepEndEvent_StepNumber"></a>
@@ -161,7 +161,7 @@ The only step number made by generateObject.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L475)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L493)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepEndEvent_Usage_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepEndEvent_Usage"></a>
@@ -178,7 +178,7 @@ Token usage.
 
 **Value:** [LanguageModelUsage](/api/Vercel.AI.Provider/LanguageModelUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L487)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L505)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepEndEvent_Warnings_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStepEndEvent_Warnings"></a>
@@ -195,4 +195,4 @@ Provider warnings.
 
 **Value:** [IReadOnlyList&lt;CallWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L490)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L508)

@@ -25,18 +25,18 @@ Structured output selector. Maps to `Output`.
 
 **Derived:** [OutputSpec&lt;TOutput&gt;](/api/Vercel.AI/OutputSpec-1/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L720)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L756)
 
 ## Methods
 
 <a id="Vercel_AI_OutputSpec_Array_"></a>
-<a id="Vercel_AI_OutputSpec_Array_System_String_System_Nullable_System_Int32__System_Nullable_System_Int32__System_String_System_String_"></a>
+<a id="Vercel_AI_OutputSpec_Array_System_String_System_Nullable_System_Int32__System_Nullable_System_Int32__System_String_System_String_System_Func_System_Text_Json_JsonElement_System_Text_Json_JsonElement__"></a>
 
-### Array(string, int?, int?, string?, string?)
+### `Array(string, int?, int?, string?, string?, Func<JsonElement, JsonElement>?)`
 
 
 ```csharp
-public static OutputSpec Array(string elementJsonSchema, int? minItems = null, int? maxItems = null, string? name = null, string? description = null)
+public static OutputSpec Array(string elementJsonSchema, int? minItems = null, int? maxItems = null, string? name = null, string? description = null, Func<JsonElement, JsonElement>? transform = null)
 ```
 
 
@@ -51,6 +51,7 @@ Array output with the element schema as a string. Maps to `Output.array`.
 | `maxItems` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 | `name` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `description` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `transform` | [Func&lt;JsonElement, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.func-2) |  |
 
 **Returns:** [OutputSpec](./)
 
@@ -60,15 +61,15 @@ Array output with the element schema as a string. Maps to `Output.array`.
 | --- | --- |
 | [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | &lt;code class="paramref"&gt;minItems&lt;/code&gt; or &lt;code class="paramref"&gt;maxItems&lt;/code&gt; is negative, or &lt;code class="paramref"&gt;minItems&lt;/code&gt; is greater than &lt;code class="paramref"&gt;maxItems&lt;/code&gt;. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L767)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L809)
 
-<a id="Vercel_AI_OutputSpec_Array_System_Text_Json_JsonElement_System_Nullable_System_Int32__System_Nullable_System_Int32__System_String_System_String_"></a>
+<a id="Vercel_AI_OutputSpec_Array_System_Text_Json_JsonElement_System_Nullable_System_Int32__System_Nullable_System_Int32__System_String_System_String_System_Func_System_Text_Json_JsonElement_System_Text_Json_JsonElement__"></a>
 
-### Array(JsonElement, int?, int?, string?, string?)
+### `Array(JsonElement, int?, int?, string?, string?, Func<JsonElement, JsonElement>?)`
 
 
 ```csharp
-public static OutputSpec Array(JsonElement elementSchema, int? minItems = null, int? maxItems = null, string? name = null, string? description = null)
+public static OutputSpec Array(JsonElement elementSchema, int? minItems = null, int? maxItems = null, string? name = null, string? description = null, Func<JsonElement, JsonElement>? transform = null)
 ```
 
 
@@ -84,6 +85,7 @@ Array output. Each element is validated against &lt;code class="paramref"&gt;ele
 | `maxItems` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 | `name` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `description` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `transform` | [Func&lt;JsonElement, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.func-2) |  |
 
 **Returns:** [OutputSpec](./)
 
@@ -93,7 +95,7 @@ Array output. Each element is validated against &lt;code class="paramref"&gt;ele
 | --- | --- |
 | [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | &lt;code class="paramref"&gt;minItems&lt;/code&gt; or &lt;code class="paramref"&gt;maxItems&lt;/code&gt; is negative, or &lt;code class="paramref"&gt;minItems&lt;/code&gt; is greater than &lt;code class="paramref"&gt;maxItems&lt;/code&gt;. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L754)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L795)
 
 <a id="Vercel_AI_OutputSpec_Array__1_System_String_System_Nullable_System_Int32__System_Nullable_System_Int32__System_String_System_String_"></a>
 
@@ -125,7 +127,7 @@ Array output with the element schema as a string, deserialized to &lt;code class
 
 **Returns:** `OutputSpec&lt;IReadOnlyList&lt;TElement&gt;&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L836)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L886)
 
 <a id="Vercel_AI_OutputSpec_Array__1_System_Text_Json_JsonElement_System_Nullable_System_Int32__System_Nullable_System_Int32__System_String_System_String_"></a>
 
@@ -158,7 +160,7 @@ with an inferred element type.
 
 **Returns:** `OutputSpec&lt;IReadOnlyList&lt;TElement&gt;&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L822)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L872)
 
 <a id="Vercel_AI_OutputSpec_Choice_"></a>
 <a id="Vercel_AI_OutputSpec_Choice_System_Collections_Generic_IReadOnlyList_System_String__System_String_System_String_"></a>
@@ -183,7 +185,7 @@ Choice output. The model answers with `{ "result": option }` and the output is t
 
 **Returns:** `OutputSpec&lt;string&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L780)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L830)
 
 <a id="Vercel_AI_OutputSpec_Json_"></a>
 <a id="Vercel_AI_OutputSpec_Json_System_String_System_String_"></a>
@@ -207,16 +209,16 @@ Unstructured JSON output. The output is the parsed JSON value. Maps to `Output.j
 
 **Returns:** `OutputSpec&lt;JsonElement&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L790)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L840)
 
 <a id="Vercel_AI_OutputSpec_Object_"></a>
-<a id="Vercel_AI_OutputSpec_Object_System_String_System_String_System_String_"></a>
+<a id="Vercel_AI_OutputSpec_Object_System_String_System_String_System_String_System_Func_System_Text_Json_JsonElement_System_Text_Json_JsonElement__"></a>
 
-### Object(string, string?, string?)
+### `Object(string, string?, string?, Func<JsonElement, JsonElement>?)`
 
 
 ```csharp
-public static OutputSpec Object(string jsonSchema, string? name = null, string? description = null)
+public static OutputSpec Object(string jsonSchema, string? name = null, string? description = null, Func<JsonElement, JsonElement>? transform = null)
 ```
 
 
@@ -229,22 +231,24 @@ JSON object output validated against a schema string.
 | `jsonSchema` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `name` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `description` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `transform` | [Func&lt;JsonElement, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.func-2) |  |
 
 **Returns:** [OutputSpec](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L739)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L779)
 
-<a id="Vercel_AI_OutputSpec_Object_System_Text_Json_JsonElement_System_String_System_String_"></a>
+<a id="Vercel_AI_OutputSpec_Object_System_Text_Json_JsonElement_System_String_System_String_System_Func_System_Text_Json_JsonElement_System_Text_Json_JsonElement__"></a>
 
-### Object(JsonElement, string?, string?)
+### `Object(JsonElement, string?, string?, Func<JsonElement, JsonElement>?)`
 
 
 ```csharp
-public static OutputSpec Object(JsonElement schema, string? name = null, string? description = null)
+public static OutputSpec Object(JsonElement schema, string? name = null, string? description = null, Func<JsonElement, JsonElement>? transform = null)
 ```
 
 
-JSON object output validated against &lt;code class="paramref"&gt;schema&lt;/code&gt;.
+JSON object output validated against &lt;code class="paramref"&gt;schema&lt;/code&gt;. &lt;code class="paramref"&gt;transform&lt;/code&gt; runs on the
+validated value and its result is the output, like a schema that transforms its parsed value.
 
 **Parameters**
 
@@ -253,10 +257,11 @@ JSON object output validated against &lt;code class="paramref"&gt;schema&lt;/cod
 | `schema` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 | `name` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `description` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `transform` | [Func&lt;JsonElement, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.func-2) |  |
 
 **Returns:** [OutputSpec](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L729)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L768)
 
 <a id="Vercel_AI_OutputSpec_Object__1_System_String_System_String_System_String_"></a>
 
@@ -286,7 +291,7 @@ JSON object output from a schema string, deserialized to &lt;code class="typepar
 
 **Returns:** `OutputSpec&lt;TOutput&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L809)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L859)
 
 <a id="Vercel_AI_OutputSpec_Object__1_System_Text_Json_JsonElement_System_String_System_String_"></a>
 
@@ -317,7 +322,7 @@ inferred output type.
 
 **Returns:** `OutputSpec&lt;TOutput&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L799)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L849)
 
 <a id="Vercel_AI_OutputSpec_Text_"></a>
 <a id="Vercel_AI_OutputSpec_Text"></a>
@@ -334,4 +339,4 @@ Plain text output. The output type is [string](https://learn.microsoft.com/dotne
 
 **Returns:** `OutputSpec&lt;string&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L723)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L759)

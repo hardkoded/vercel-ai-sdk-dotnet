@@ -1,6 +1,6 @@
 ---
 title: "SimulateStreamingMiddleware"
-description: "Turns a non-streaming model into text deltas. Maps to simulateStreamingMiddleware."
+description: "Turns a non-streaming model into a stream of one call. Maps to simulateStreamingMiddleware."
 editUrl: false
 prev: false
 next: false
@@ -19,37 +19,36 @@ public sealed class SimulateStreamingMiddleware : LanguageModelMiddleware, ILang
 ```
 
 
-Turns a non-streaming model into text deltas. Maps to `simulateStreamingMiddleware`.
+Turns a non-streaming model into a stream of one call. Maps to `simulateStreamingMiddleware`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [LanguageModelMiddleware](/api/Vercel.AI/LanguageModelMiddleware/)
 
 **Implements:** [ILanguageModelMiddleware](/api/Vercel.AI/ILanguageModelMiddleware/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L674)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L803)
 
 ## Methods
 
-<a id="Vercel_AI_SimulateStreamingMiddleware_Simulate_"></a>
-<a id="Vercel_AI_SimulateStreamingMiddleware_Simulate_Vercel_AI_Provider_ILanguageModel_Vercel_AI_Provider_LanguageModelCallOptions_System_Threading_CancellationToken_"></a>
+<a id="Vercel_AI_SimulateStreamingMiddleware_WrapStreamAsync_"></a>
+<a id="Vercel_AI_SimulateStreamingMiddleware_WrapStreamAsync_Vercel_AI_LanguageModelWrapContext_System_Threading_CancellationToken_"></a>
 
-### Simulate(ILanguageModel, LanguageModelCallOptions, CancellationToken)
+### WrapStreamAsync(LanguageModelWrapContext, CancellationToken)
 
 
 ```csharp
-public Task<LanguageModelStreamResult> Simulate(ILanguageModel model, LanguageModelCallOptions options, CancellationToken cancellationToken)
+public override Task<LanguageModelStreamResult> WrapStreamAsync(LanguageModelWrapContext context, CancellationToken cancellationToken)
 ```
 
 
-Generates once and yields the text as a single delta.
+Wraps a stream call. Maps to `wrapStream`.
 
 **Parameters**
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `model` | [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/) |  |
-| `options` | [LanguageModelCallOptions](/api/Vercel.AI.Provider/LanguageModelCallOptions/) |  |
+| `context` | [LanguageModelWrapContext](/api/Vercel.AI/LanguageModelWrapContext/) |  |
 | `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
 
 **Returns:** [Task&lt;LanguageModelStreamResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L677)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L806)

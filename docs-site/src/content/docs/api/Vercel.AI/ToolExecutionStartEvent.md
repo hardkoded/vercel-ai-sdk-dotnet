@@ -25,7 +25,7 @@ Passed to [OnToolExecutionStart](/api/Vercel.AI/GenerateTextOptions/#Vercel_AI_G
 
 **Derived:** [ToolExecutionEndEvent](/api/Vercel.AI/ToolExecutionEndEvent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2149)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2261)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates an event.
 | `toolCall` | [GeneratedToolCall](/api/Vercel.AI.Provider/GeneratedToolCall/) |  |
 | `messages` | [IReadOnlyList&lt;ModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2152)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2264)
 
 ## Properties
 
@@ -68,7 +68,7 @@ The version of the SDK that emitted the event. Set only on events sent to teleme
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2180)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2292)
 
 <a id="Vercel_AI_ToolExecutionStartEvent_CallId_"></a>
 <a id="Vercel_AI_ToolExecutionStartEvent_CallId"></a>
@@ -85,7 +85,7 @@ Unique identifier of the generation this tool call belongs to. Maps to `callId`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2159)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2271)
 
 <a id="Vercel_AI_ToolExecutionStartEvent_FunctionId_"></a>
 <a id="Vercel_AI_ToolExecutionStartEvent_FunctionId"></a>
@@ -102,7 +102,7 @@ Copied from [FunctionId](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_TelemetryOpt
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2177)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2289)
 
 <a id="Vercel_AI_ToolExecutionStartEvent_Messages_"></a>
 <a id="Vercel_AI_ToolExecutionStartEvent_Messages"></a>
@@ -119,7 +119,7 @@ The messages the model received in the step that made the call.
 
 **Value:** [IReadOnlyList&lt;ModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2168)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2280)
 
 <a id="Vercel_AI_ToolExecutionStartEvent_RecordInputs_"></a>
 <a id="Vercel_AI_ToolExecutionStartEvent_RecordInputs"></a>
@@ -136,7 +136,7 @@ Copied from [RecordInputs](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_TelemetryO
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2171)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2283)
 
 <a id="Vercel_AI_ToolExecutionStartEvent_RecordOutputs_"></a>
 <a id="Vercel_AI_ToolExecutionStartEvent_RecordOutputs"></a>
@@ -153,7 +153,7 @@ Copied from [RecordOutputs](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_Telemetry
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2174)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2286)
 
 <a id="Vercel_AI_ToolExecutionStartEvent_Timestamp_"></a>
 <a id="Vercel_AI_ToolExecutionStartEvent_Timestamp"></a>
@@ -170,7 +170,7 @@ Time at which the event occurred, in milliseconds since the Unix epoch. Set when
 
 **Value:** [long?](https://learn.microsoft.com/dotnet/api/system.int64)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2183)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2295)
 
 <a id="Vercel_AI_ToolExecutionStartEvent_ToolCall_"></a>
 <a id="Vercel_AI_ToolExecutionStartEvent_ToolCall"></a>
@@ -187,7 +187,7 @@ The call about to run.
 
 **Value:** [GeneratedToolCall](/api/Vercel.AI.Provider/GeneratedToolCall/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2162)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2274)
 
 <a id="Vercel_AI_ToolExecutionStartEvent_ToolContext_"></a>
 <a id="Vercel_AI_ToolExecutionStartEvent_ToolContext"></a>
@@ -204,4 +204,4 @@ The validated context of the tool. Maps to `toolContext`.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2165)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2277)

@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Google](/api/Vercel.AI.Google/)
 
 
 ```csharp
-public sealed class GoogleVertexCloudSpeechModel : ISpeechModel
+public sealed class GoogleVertexCloudSpeechModel : ISpeechModel, ISpeechCaller
 ```
 
 
@@ -23,7 +23,7 @@ Cloud Text-to-Speech `text:synthesize` for Chirp 3 HD voices.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Implements:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/)
+**Implements:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/), [ISpeechCaller](/api/Vercel.AI.Operations/ISpeechCaller/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexMedia.cs#L15)
 
@@ -125,6 +125,29 @@ Warnings from the last call.
 ## Methods
 
 <a id="Vercel_AI_Google_GoogleVertexCloudSpeechModel_DoGenerateAsync_"></a>
+<a id="Vercel_AI_Google_GoogleVertexCloudSpeechModel_DoGenerateAsync_Vercel_AI_Operations_SpeechModelCall_System_Threading_CancellationToken_"></a>
+
+### DoGenerateAsync(SpeechModelCall, CancellationToken)
+
+
+```csharp
+public Task<SpeechModelResult> DoGenerateAsync(SpeechModelCall call, CancellationToken cancellationToken)
+```
+
+
+Generates speech audio.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `call` | [SpeechModelCall](/api/Vercel.AI.Operations/SpeechModelCall/) |  |
+| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
+
+**Returns:** [Task&lt;SpeechModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexMedia.cs#L63)
+
 <a id="Vercel_AI_Google_GoogleVertexCloudSpeechModel_DoGenerateAsync_Vercel_AI_Provider_SpeechCallOptions_System_Threading_CancellationToken_"></a>
 
 ### DoGenerateAsync(SpeechCallOptions, CancellationToken)
@@ -149,13 +172,13 @@ Synthesizes speech.
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexMedia.cs#L43)
 
 <a id="Vercel_AI_Google_GoogleVertexCloudSpeechModel_Prepare_"></a>
-<a id="Vercel_AI_Google_GoogleVertexCloudSpeechModel_Prepare_System_String_System_String_System_String_System_Nullable_System_Double__System_String_"></a>
+<a id="Vercel_AI_Google_GoogleVertexCloudSpeechModel_Prepare_System_String_System_String_System_String_System_Nullable_System_Double__System_String_System_String_"></a>
 
-### Prepare(string, string?, string?, double?, string?)
+### Prepare(string, string?, string?, double?, string?, string?)
 
 
 ```csharp
-public static GoogleSpeechPreparation Prepare(string text, string? voice, string? language, double? speed, string? instructions)
+public static GoogleSpeechPreparation Prepare(string text, string? voice, string? language, double? speed, string? instructions, string? outputFormat = null)
 ```
 
 
@@ -170,7 +193,8 @@ Builds the synthesize body.
 | `language` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `speed` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
 | `instructions` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `outputFormat` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
 **Returns:** [GoogleSpeechPreparation](/api/Vercel.AI.Google/GoogleSpeechPreparation/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexMedia.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexMedia.cs#L174)
