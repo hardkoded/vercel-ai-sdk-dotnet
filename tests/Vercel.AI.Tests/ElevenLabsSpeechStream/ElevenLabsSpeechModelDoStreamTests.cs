@@ -419,9 +419,8 @@ public sealed class ElevenLabsSpeechModelDoStreamTests
     [Fact]
     [UpstreamTest(
         Prefix + "should close the socket on abort",
-        Coverage = UpstreamCoverage.Partial,
-        Commit = Commit,
-        Note = "SpeechModelStreamCall has no abort reason, so the stream fails with an OperationCanceledException instead of the abort reason."
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
     )]
     public async Task Should_close_the_socket_on_abort()
     {
@@ -429,13 +428,17 @@ public sealed class ElevenLabsSpeechModelDoStreamTests
         var result = await DoStream(
             _harness.CreateModel(),
             new TrackedText([], holdOpen: true),
-            abortSignal: abort.Token
+            abortSignal: abort.Token,
+            abortReason: new InvalidOperationException("stop")
         );
         var socket = _harness.LastSocket;
         socket.Open();
         abort.Cancel();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => ReadAllAsync(result.Stream));
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            ReadAllAsync(result.Stream)
+        );
+        Assert.Equal("stop", error.Message);
         Assert.NotEmpty(socket.Closes);
     }
 

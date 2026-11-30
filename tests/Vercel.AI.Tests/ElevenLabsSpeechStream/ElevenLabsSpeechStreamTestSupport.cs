@@ -80,7 +80,8 @@ internal sealed class SpeechStreamHarness
         string? language = null,
         string? providerOptions = null,
         bool? includeRawChunks = null,
-        CancellationToken abortSignal = default
+        CancellationToken abortSignal = default,
+        Exception? abortReason = null
     )
     {
         return model.DoStreamAsync(
@@ -94,7 +95,8 @@ internal sealed class SpeechStreamHarness
                 JsonDocument.Parse(providerOptions ?? "{}").RootElement.Clone(),
                 new Dictionary<string, string>(),
                 includeRawChunks,
-                abortSignal
+                abortSignal,
+                abortReason
             ),
             abortSignal
         );

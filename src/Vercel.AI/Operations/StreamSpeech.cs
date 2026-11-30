@@ -220,7 +220,8 @@ public sealed class SpeechModelStreamCall
         JsonElement providerOptions,
         IReadOnlyDictionary<string, string> headers,
         bool? includeRawChunks,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        Exception? abortReason = null
     )
     {
         Text = text;
@@ -233,6 +234,7 @@ public sealed class SpeechModelStreamCall
         Headers = headers;
         IncludeRawChunks = includeRawChunks;
         CancellationToken = cancellationToken;
+        AbortReason = abortReason;
     }
 
     /// <summary>
@@ -267,6 +269,9 @@ public sealed class SpeechModelStreamCall
 
     /// <summary>Cancels the operation. Also fires when the consumer cancels the result stream.</summary>
     public CancellationToken CancellationToken { get; }
+
+    /// <summary>Error the stream fails with when <see cref="CancellationToken"/> is cancelled. Maps to <c>abortSignal.reason</c>.</summary>
+    public Exception? AbortReason { get; }
 }
 
 /// <summary>Response data returned by <c>doStream</c>.</summary>
@@ -592,7 +597,8 @@ public sealed class StreamSpeechResult
                 providerOptions,
                 headers,
                 request.IncludeRawChunks,
-                token
+                token,
+                request.AbortReason
             );
             var result = await _model.DoStreamAsync(call, token).ConfigureAwait(false);
             _response = new ProviderResponse(

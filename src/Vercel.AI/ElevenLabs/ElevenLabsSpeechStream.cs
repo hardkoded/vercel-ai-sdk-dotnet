@@ -513,6 +513,9 @@ internal sealed class ElevenLabsSpeechStreamOptions
     /// <summary>Aborts the stream. Maps to <c>abortSignal</c>.</summary>
     public CancellationToken AbortSignal { get; init; }
 
+    /// <summary>Error the stream fails with when <see cref="AbortSignal"/> aborts. Maps to <c>abortSignal.reason</c>.</summary>
+    public Exception? AbortReason { get; init; }
+
     /// <summary>Sent in the init message, so native (header-less) WebSockets work.</summary>
     public string? ApiKey { get; init; }
 
@@ -590,6 +593,7 @@ internal sealed class ElevenLabsSpeechStreamSession
                     Headers = _options.Headers,
                     WebSocket = _options.WebSocket,
                     AbortSignal = _options.AbortSignal,
+                    AbortReason = _options.AbortReason,
                     OnAbort = FinishWithError,
                     OnOpen = OnOpen,
                     OnMessageText = OnMessageTextAsync,
