@@ -2353,6 +2353,14 @@ public static class AnthropicPrompt
                             ["toolCallId"] = call.ToolCall.ToolCallId,
                             ["toolName"] = call.ToolCall.ToolName,
                             ["input"] = ToolInput(call.ToolCall.ArgumentsJson),
+                            ["providerExecuted"] = call.ToolCall.ProviderExecuted ? true : null,
+                        },
+                        AssistantToolResultPart toolResult => new JsonObject
+                        {
+                            ["type"] = "tool-result",
+                            ["toolCallId"] = toolResult.ToolCallId,
+                            ["toolName"] = toolResult.ToolName,
+                            ["output"] = ToolOutput(toolResult.Output),
                         },
                         AssistantCustomPart custom => new JsonObject
                         {
@@ -2378,28 +2386,7 @@ public static class AnthropicPrompt
             }
             else if (message is ToolModelMessage tool)
             {
-                JsonNode value;
-                try
-                {
-                    value = JsonNode.Parse(tool.OutputJson) ?? JsonValue.Create(tool.OutputJson)!;
-                }
-                catch (JsonException)
-                {
-                    value = JsonValue.Create(tool.OutputJson)!;
-                }
-
-                var output = new JsonObject
-                {
-                    ["type"] = tool.IsError ? "error-json" : "json",
-                    ["value"] = value,
-                };
-                AnthropicJson.Set(
-                    output,
-                    "providerOptions",
-                    tool.OutputProviderOptions is { } outputOptions
-                        ? AnthropicJson.Node(outputOptions)
-                        : null
-                );
+                var output = ToolOutput(tool);
                 var result = new JsonObject
                 {
                     ["type"] = "tool-result",
@@ -2424,6 +2411,33 @@ public static class AnthropicPrompt
 
         using var document = JsonDocument.Parse(messages.ToJsonString());
         return document.RootElement.Clone();
+    }
+
+    private static JsonObject ToolOutput(ToolModelMessage tool)
+    {
+        JsonNode value;
+        try
+        {
+            value = JsonNode.Parse(tool.OutputJson) ?? JsonValue.Create(tool.OutputJson)!;
+        }
+        catch (JsonException)
+        {
+            value = JsonValue.Create(tool.OutputJson)!;
+        }
+
+        var output = new JsonObject
+        {
+            ["type"] = tool.IsError ? "error-json" : "json",
+            ["value"] = value,
+        };
+        AnthropicJson.Set(
+            output,
+            "providerOptions",
+            tool.OutputProviderOptions is { } outputOptions
+                ? AnthropicJson.Node(outputOptions)
+                : null
+        );
+        return output;
     }
 
     private static JsonObject FileJson(FileContentPart file)
