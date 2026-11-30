@@ -20,8 +20,7 @@ public sealed class PromptAttachmentDownloadCancellationTests
     [Fact]
     [UpstreamTest(
         Prefix + "should cancel generateText downloads when the caller aborts",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Does not assert that the fetch signal is the caller's own signal: a .NET CancellationToken is linked, not passed through."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_cancel_generateText_downloads_when_the_caller_aborts()
     {
@@ -44,6 +43,7 @@ public sealed class PromptAttachmentDownloadCancellationTests
         abort.Cancel();
 
         Assert.Equal(Settlement.Rejected, await SettleWithin(operation));
+        Assert.Equal(abort.Token, download.Signal);
         Assert.True(download.Signal.IsCancellationRequested);
         Assert.Empty(model.Calls);
     }
@@ -52,7 +52,7 @@ public sealed class PromptAttachmentDownloadCancellationTests
     [UpstreamTest(
         Prefix + "should cancel streamText downloads when the caller aborts",
         Coverage = UpstreamCoverage.Partial,
-        Note = "Does not assert that the fetch signal is the caller's own signal: a .NET CancellationToken is linked, not passed through."
+        Note = "Does not assert that the fetch signal is the caller's own signal: streamText owns an internal token that follows the caller token, so the fetch receives that token instead of the caller token. Tracked in a follow-up issue."
     )]
     public async Task Should_cancel_streamText_downloads_when_the_caller_aborts()
     {
