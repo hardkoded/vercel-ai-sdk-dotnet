@@ -169,6 +169,8 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
             connectOptions.TimeoutMs
         );
 
+        Action<Exception>? reject = null;
+
         async Task Start()
         {
             var captureGeneration = _captureGeneration;
@@ -392,10 +394,11 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
             var opened = new TaskCompletionSource<bool>(
                 TaskCreationOptions.RunContinuationsAsynchronously
             );
-            _rejectStartup = error => opened.TrySetException(error);
+            reject = error => opened.TrySetException(error);
+            _rejectStartup = reject;
             dc.OnOpen = () =>
             {
-                _rejectStartup = null;
+                Interlocked.CompareExchange(ref _rejectStartup, null, reject);
                 opened.TrySetResult(true);
             };
             _ = opened.Task.ContinueWith(
@@ -506,7 +509,7 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
         finally
         {
             timeout.Cancel();
-            _rejectStartup = null;
+            Interlocked.CompareExchange(ref _rejectStartup, null, reject);
         }
     }
 
@@ -550,12 +553,7 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
     public async Task StopCaptureAsync()
     {
         var generation = Interlocked.Increment(ref _captureGeneration);
-        foreach (var cleanup in _trackCleanups)
-        {
-            cleanup();
-        }
-
-        _trackCleanups = [];
+        RunTrackCleanups();
         if (_ownsStream)
         {
             StopTracks(_stream);
@@ -667,8 +665,23 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
     {
         Interlocked.Increment(ref _generation);
         Interlocked.Increment(ref _captureGeneration);
-        Clear(ref _finishTimer);
-        Clear(ref _disconnectTimer);
+        Exception? failure = null;
+
+        // One throwing step must not skip the remaining teardown.
+        void Step(Action action)
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception error)
+            {
+                failure ??= error;
+            }
+        }
+
+        Step(() => Clear(ref _finishTimer));
+        Step(() => Clear(ref _disconnectTimer));
         _finishing = Finishing.None;
         _closingNotified = false;
         lock (_gate)
@@ -676,52 +689,72 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
             _senderOperations = Task.CompletedTask;
         }
 
-        _abort?.Abort(new InvalidOperationException("Realtime connection cancelled"));
+        var abort = _abort;
         _abort = null;
-        _codec?.Dispose();
+        Step(() => abort?.Abort(new InvalidOperationException("Realtime connection cancelled")));
+        var codec = _codec;
         _codec = null;
-        if (_dc != null)
+        Step(() => codec?.Dispose());
+        var dc = _dc;
+        _dc = null;
+        if (dc != null)
         {
-            _dc.OnOpen = null;
-            _dc.OnClose = null;
-            _dc.OnError = null;
-            _dc.OnMessage = null;
-            _dc.Close();
-            _dc = null;
+            dc.OnOpen = null;
+            dc.OnClose = null;
+            dc.OnError = null;
+            dc.OnMessage = null;
+            Step(dc.Close);
         }
 
-        if (_pc != null)
+        var pc = _pc;
+        _pc = null;
+        if (pc != null)
         {
-            ClosePeer(_pc);
-            _pc = null;
+            Step(() => ClosePeer(pc));
         }
 
-        foreach (var cleanup in _trackCleanups)
+        Step(RunTrackCleanups);
+        var stream = _stream;
+        _stream = null;
+        if (_ownsStream)
+        {
+            Step(() => StopTracks(stream));
+        }
+
+        _sender = null;
+        var audio = _audio;
+        _audio = null;
+        if (audio != null)
+        {
+            audio.OnPlaying = null;
+            audio.OnPause = null;
+            audio.OnEnded = null;
+            audio.OnWaiting = null;
+            Step(audio.Pause);
+            Step(() => audio.SrcObject = null);
+        }
+
+        Step(() => _options.OnCapturing(false));
+        Step(() => _options.OnPlaying(false));
+        if (failure != null)
+        {
+            ExceptionDispatchInfo.Capture(failure).Throw();
+        }
+    }
+
+    private void RunTrackCleanups()
+    {
+        List<Action> cleanups;
+        lock (_gate)
+        {
+            cleanups = _trackCleanups;
+            _trackCleanups = [];
+        }
+
+        foreach (var cleanup in cleanups)
         {
             cleanup();
         }
-
-        _trackCleanups = [];
-        if (_ownsStream)
-        {
-            StopTracks(_stream);
-        }
-
-        _stream = null;
-        _sender = null;
-        if (_audio != null)
-        {
-            _audio.OnPlaying = null;
-            _audio.OnPause = null;
-            _audio.OnEnded = null;
-            _audio.OnWaiting = null;
-            _audio.Pause();
-            _audio.SrcObject = null;
-            _audio = null;
-        }
-
-        _options.OnCapturing(false);
-        _options.OnPlaying(false);
     }
 
     private static async Task<string> ReadSessionAnswerAsync(
@@ -1277,7 +1310,10 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
             foreach (var type in new[] { "ended", "mute", "unmute" })
             {
                 track.AddEventListener(type, Update);
-                _trackCleanups.Add(() => track.RemoveEventListener(type, Update));
+                lock (_gate)
+                {
+                    _trackCleanups.Add(() => track.RemoveEventListener(type, Update));
+                }
             }
         }
 
