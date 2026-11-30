@@ -78,7 +78,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         }
 
         ModelId = modelId ?? throw new ArgumentNullException(nameof(modelId));
-        _http = provider.Http;
+        _http = provider.Http.WithoutRetries();
         _providerName = provider.Name;
         _providerOptionsName = "openai";
         _url = () => ApiKeys.Combine(provider.Options.BaseUrl, "responses");
@@ -110,7 +110,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
 
         _requestModelId = deploymentId ?? throw new ArgumentNullException(nameof(deploymentId));
         ModelId = settings?.ModelId ?? deploymentId;
-        _http = provider.Http;
+        _http = provider.Http.WithoutRetries();
         _providerName = provider.Name;
         _providerOptionsName = "azure";
         _url = () => provider.AzureUri("responses", deploymentId);
@@ -958,6 +958,20 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
     /// <summary>The id generator of the model config, <c>config.generateId</c> upstream. Tests set it to get predictable ids.</summary>
     internal Func<string>? GenerateId { get; set; }
 
+    // Maps to the request body that postJsonToApi keeps in APICallError.requestBodyValues, annotated with the OpenAI telemetry view.
+    private static ApiException WithRequestBodyValues(ApiException error, JsonObject body) =>
+        ProviderHttp.MapStatusWithHeaders(
+            error.StatusCode,
+            error.Message,
+            error.ResponseBody,
+            error.ResponseHeaders,
+            error.Url,
+            RedactOpenAIToolCredentials.WithOpenAIResponseRedaction(
+                JsonSerializer.SerializeToElement(body)
+            ),
+            error.IsRetryable
+        );
+
     /// <inheritdoc />
     public async Task<LanguageModelGenerateResult> DoGenerateAsync(
         LanguageModelCallOptions options,
@@ -973,15 +987,25 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             _requestModelId,
             _explicitMessageItemType
         );
-        var response = await _http
-            .SendJsonStringAsync(
-                HttpMethod.Post,
-                _url(),
-                prepared.Body.ToJsonString(),
-                await _headers(options.Headers, cancellationToken).ConfigureAwait(false),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
+        var headers = await _headers(options.Headers, cancellationToken).ConfigureAwait(false);
+        ProviderTextResponse response;
+        try
+        {
+            response = await _http
+                .SendJsonStringAsync(
+                    HttpMethod.Post,
+                    _url(),
+                    prepared.Body.ToJsonString(),
+                    headers,
+                    cancellationToken
+                )
+                .ConfigureAwait(false);
+        }
+        catch (ApiException error) when (error.RequestBodyValues is null)
+        {
+            throw WithRequestBodyValues(error, prepared.Body);
+        }
+
         using var document = JsonDocument.Parse(
             string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
         );
@@ -1044,14 +1068,20 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             _explicitMessageItemType
         );
         var json = prepared.Body.ToJsonString();
-        var sse = await _http
-            .OpenSseResponseAsync(
-                _url(),
-                json,
-                await _headers(options.Headers, cancellationToken).ConfigureAwait(false),
-                cancellationToken
-            )
+        var streamHeaders = await _headers(options.Headers, cancellationToken)
             .ConfigureAwait(false);
+        ProviderSseResponse sse;
+        try
+        {
+            sse = await _http
+                .OpenSseResponseAsync(_url(), json, streamHeaders, cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (ApiException error) when (error.RequestBodyValues is null)
+        {
+            throw WithRequestBodyValues(error, prepared.Body);
+        }
+
         return sse.ToStreamResult(
             StreamAsync(
                 options,

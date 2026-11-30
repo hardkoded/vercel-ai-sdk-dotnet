@@ -150,11 +150,10 @@ internal static class RequestMetadataSupport
     }
 
     /// <summary>
-    /// Runs the <c>applies OpenAI redaction through middleware with HTTP %s</c> body for one API with HTTP 200: a Responses model wrapped in
-    /// middleware, a code interpreter tool with a domain secret, and subscribers that snapshot everything telemetry observes. The
-    /// HTTP 503 case needs the model call retry of <c>generateText</c> and <c>streamText</c>, which the port does not have.
+    /// Runs the <c>applies OpenAI redaction through middleware with HTTP %s</c> body for one API and one status: a Responses model wrapped in
+    /// middleware, a code interpreter tool with a domain secret, and subscribers that snapshot everything telemetry observes.
     /// </summary>
-    public static async Task ApplyOpenAIRedactionThroughMiddleware(bool stream)
+    public static async Task ApplyOpenAIRedactionThroughMiddleware(bool stream, int status)
     {
         const string Secret = "test-domain-secret";
         var domainSecrets = new[]
@@ -177,7 +176,7 @@ internal static class RequestMetadataSupport
         python.RedactArgs = interpreter.RedactArgs;
         var originalArgs = interpreter.Args.GetRawText();
 
-        var handler = new OpenAIResponsesHandler();
+        var handler = new OpenAIResponsesHandler(status);
         var provider = OpenAIProvider.Create(new OpenAIOptions { ApiKey = "test-key" }, handler);
         var model = provider.ResponsesModel("gpt-4o").WrapLanguageModel();
 
@@ -240,13 +239,29 @@ internal static class RequestMetadataSupport
                             GenerateCallId = () => callId,
                         }
                     );
-                Assert.Equal("", await result.Text);
-                var finalStep = await result.FinalStep;
-                Assert.Contains(Secret, finalStep.Request.Body?.GetRawText());
+                if (status == 200)
+                {
+                    Assert.Equal("", await result.Text);
+                    var finalStep = await result.FinalStep;
+                    Assert.Contains(Secret, finalStep.Request.Body?.GetRawText());
+                }
+                else
+                {
+                    Exception? applicationError = null;
+                    await foreach (var part in result.Stream())
+                    {
+                        if (part is ErrorPart errorPart)
+                        {
+                            applicationError = errorPart.Error;
+                        }
+                    }
+
+                    AssertRetryError(applicationError, Secret);
+                }
             }
             else
             {
-                var result = await Client()
+                var generate = Client()
                     .GenerateTextAsync(
                         new GenerateTextOptions
                         {
@@ -261,9 +276,18 @@ internal static class RequestMetadataSupport
                             GenerateCallId = () => callId,
                         }
                     );
-                Assert.Equal("", result.Text);
-                Assert.Contains(Secret, result.Steps[^1].Request.Body?.GetRawText());
-                Assert.Contains(Secret, result.Steps[^1].Response.Body?.GetRawText());
+                if (status == 200)
+                {
+                    var result = await generate;
+                    Assert.Equal("", result.Text);
+                    Assert.Contains(Secret, result.Steps[^1].Request.Body?.GetRawText());
+                    Assert.Contains(Secret, result.Steps[^1].Response.Body?.GetRawText());
+                }
+                else
+                {
+                    var applicationError = await Record503(generate);
+                    AssertRetryError(applicationError, Secret);
+                }
             }
         }
 
@@ -273,7 +297,7 @@ internal static class RequestMetadataSupport
         var everything = string.Join("\n", recorded);
         Assert.Contains("[redacted]", everything);
         Assert.DoesNotContain(Secret, everything);
-        Assert.Single(handler.Bodies);
+        Assert.Equal(status == 200 ? 1 : 2, handler.Bodies.Count);
         foreach (var body in handler.Bodies)
         {
             Assert.Contains(Secret, body);
@@ -282,6 +306,30 @@ internal static class RequestMetadataSupport
         // The tool the caller gave is the tool the model call start reports, and the secret of the caller is unchanged.
         Assert.Equal(originalArgs, modelCallStarts[0].Tools![0].Args.GetRawText());
         Assert.Equal(Secret, domainSecrets[0].Value);
+    }
+
+    private static async Task<Exception?> Record503(Task task)
+    {
+        try
+        {
+            await task;
+            return null;
+        }
+        catch (Exception error)
+        {
+            return error;
+        }
+    }
+
+    private static void AssertRetryError(Exception? applicationError, string secret)
+    {
+        var error = Assert.IsType<RetryError>(applicationError);
+        Assert.Equal(2, error.Errors.Count);
+        Assert.Same(error.Errors[1], error.LastError);
+        foreach (var attempt in error.Errors)
+        {
+            Assert.Contains(secret, Snapshot(attempt));
+        }
     }
 
     // Snapshot at publication time, including nested retry errors. Maps to `JSON.stringify` of the observed value.
@@ -337,6 +385,13 @@ internal static class RequestMetadataSupport
             builder.Append(api.Url).Append(' ');
             builder.Append(Snapshot(api.RequestBodyValues)).Append(' ');
             builder.Append(api.ResponseBody).Append(' ');
+        }
+
+        if (error is ApiException apiException)
+        {
+            builder.Append(apiException.Url).Append(' ');
+            builder.Append(Snapshot(apiException.RequestBodyValues)).Append(' ');
+            builder.Append(apiException.ResponseBody).Append(' ');
         }
 
         if (error is RetryError retry)
@@ -507,7 +562,7 @@ internal static class RequestMetadataSupport
         }
     }
 
-    private sealed class OpenAIResponsesHandler : HttpMessageHandler
+    private sealed class OpenAIResponsesHandler(int status) : HttpMessageHandler
     {
         public List<string> Bodies { get; } = [];
 
@@ -520,6 +575,20 @@ internal static class RequestMetadataSupport
             lock (Bodies)
             {
                 Bodies.Add(text);
+            }
+
+            if (status == 503)
+            {
+                var unavailable = new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
+                {
+                    Content = new StringContent(
+                        "{\"error\":{\"message\":\"Unavailable\"}}",
+                        Encoding.UTF8,
+                        "application/json"
+                    ),
+                };
+                unavailable.Headers.Add("retry-after-ms", "0");
+                return unavailable;
             }
 
             var body = JsonDocument.Parse(text).RootElement;
