@@ -17,6 +17,13 @@ internal static class DefuddleConstants
     public const string HiddenExactSelector =
         "[hidden],[aria-hidden=\"true\"]:not([class*=\"math\"]):not(svg):not([class*=\"paywall\"]),.hidden,.invisible";
 
+    /// <summary>
+    /// Content element selectors: elements whose presence indicates real article content rather than navigation,
+    /// promotional, or decorative material.
+    /// </summary>
+    public const string ContentElementSelector =
+        "math, [data-mathml], .katex, .katex-mathml, .katex-display, .MathJax, .MathJax_Display, .MathJax_SVG, mjx-container, pre, code, table, img, picture, video, blockquote, figure";
+
     /// <summary>Joined selector of the footnote list containers.</summary>
     public static readonly string FootnoteListSelectorsJoined;
 
