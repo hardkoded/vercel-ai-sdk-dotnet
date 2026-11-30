@@ -608,6 +608,7 @@ public class OpenTelemetry : ITelemetry
                 ? new DateTimeOffset(startTime, TimeSpan.Zero)
                 : default
         );
+        _durable?.ApplyRequestedSpanId(span);
         Activity.Current = previous;
         return span;
     }

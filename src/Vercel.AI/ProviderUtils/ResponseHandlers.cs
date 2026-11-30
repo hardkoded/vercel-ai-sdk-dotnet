@@ -225,6 +225,8 @@ public static class ResponseHandlers
     /// <summary>
     /// Parses a Server-Sent Event body into JSON values. A read failure on the successful response is
     /// rethrown as a retryable <see cref="ApiException"/> that keeps the status, URL, headers, and cause.
+    /// An event larger than <paramref name="maxEventSize"/> characters fails the stream with a
+    /// <see cref="ParseError"/> and releases the response.
     /// Maps to <c>createEventSourceResponseHandler</c>.
     /// </summary>
     /// <exception cref="InvalidOperationException">The response has no body.</exception>
@@ -235,7 +237,8 @@ public static class ResponseHandlers
         string url,
         object? requestBodyValues,
         JsonNode? schema,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        int maxEventSize = JsonStreams.DefaultMaxEventSize
     )
     {
         if (response is null)
@@ -258,7 +261,8 @@ public static class ResponseHandlers
                 url,
                 requestBodyValues,
                 headers,
-                cancellationToken
+                cancellationToken,
+                maxEventSize
             ),
             headers
         );
@@ -350,13 +354,14 @@ public static class ResponseHandlers
         string url,
         object? requestBodyValues,
         IReadOnlyDictionary<string, string> headers,
-        [EnumeratorCancellation] CancellationToken cancellationToken
+        [EnumeratorCancellation] CancellationToken cancellationToken,
+        int maxEventSize
     )
     {
         using (stream)
         {
             var enumerator = JsonStreams
-                .ReadJsonEventsAsync(stream, schema, cancellationToken)
+                .ReadJsonEventsAsync(stream, schema, cancellationToken, maxEventSize)
                 .GetAsyncEnumerator(cancellationToken);
             try
             {

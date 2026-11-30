@@ -212,6 +212,137 @@ public sealed class OpenAIBatchServiceTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "sends output_expires_after when outputFileExpiresAfter is set",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "47c1403ca63826b267bff8c9bdf4c52dfa89197b"
+    )]
+    public async Task Sends_output_expires_after_when_outputFileExpiresAfter_is_set()
+    {
+        var handler = new RecordingHandler()
+            .Add(FilesUrl, UploadResponse())
+            .Add(BatchesUrl, BatchResponse());
+
+        await Batch(handler)
+            .DoStartAsync(
+                Call(
+                    requests: new[] { TextRequest("france", "What is the capital of France?") },
+                    providerOptions: "{\"openai\":{\"outputFileExpiresAfter\":172800}}"
+                ),
+                CancellationToken.None
+            );
+
+        Assert.Equal(
+            "{\"input_file_id\":\"file-input\",\"endpoint\":\"/v1/responses\",\"completion_window\":\"24h\",\"output_expires_after\":{\"anchor\":\"created_at\",\"seconds\":172800}}",
+            handler.Requests[1].Body
+        );
+    }
+
+    [Theory]
+    [InlineData("the azure namespace", "{\"azure\":{\"outputFileExpiresAfter\":3600}}", 3600)]
+    [InlineData(
+        "the openai namespace as a fallback",
+        "{\"openai\":{\"outputFileExpiresAfter\":7200}}",
+        7200
+    )]
+    [InlineData(
+        "the azure namespace over the openai namespace",
+        "{\"azure\":{\"outputFileExpiresAfter\":3600},\"openai\":{\"outputFileExpiresAfter\":7200}}",
+        3600
+    )]
+    [UpstreamTest(
+        Prefix + "reads outputFileExpiresAfter from %s for azure-named providers",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "47c1403ca63826b267bff8c9bdf4c52dfa89197b"
+    )]
+    public async Task Reads_outputFileExpiresAfter_from_namespace_for_azure_named_providers(
+        string namespaceName,
+        string providerOptions,
+        int seconds
+    )
+    {
+        Assert.NotEmpty(namespaceName);
+        var handler = new RecordingHandler()
+            .Add(FilesUrl, UploadResponse())
+            .Add(BatchesUrl, BatchResponse());
+
+        await Batch(handler, options => options.ProviderName = "azure")
+            .DoStartAsync(
+                Call(
+                    requests: new[] { TextRequest("france", "What is the capital of France?") },
+                    providerOptions: providerOptions
+                ),
+                CancellationToken.None
+            );
+
+        using var body = JsonDocument.Parse(handler.Requests[1].Body!);
+        var expiry = body.RootElement.GetProperty("output_expires_after");
+        Assert.Equal("created_at", expiry.GetProperty("anchor").GetString());
+        Assert.Equal(seconds, expiry.GetProperty("seconds").GetInt32());
+    }
+
+    [Theory]
+    [InlineData(3600)]
+    [InlineData(2_592_000)]
+    [UpstreamTest(
+        Prefix + "accepts outputFileExpiresAfter %s",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "47c1403ca63826b267bff8c9bdf4c52dfa89197b"
+    )]
+    public async Task Accepts_outputFileExpiresAfter(int outputFileExpiresAfter)
+    {
+        var handler = new RecordingHandler()
+            .Add(FilesUrl, UploadResponse())
+            .Add(BatchesUrl, BatchResponse());
+
+        await Batch(handler)
+            .DoStartAsync(
+                Call(
+                    requests: new[] { TextRequest("france", "What is the capital of France?") },
+                    providerOptions: "{\"openai\":{\"outputFileExpiresAfter\":"
+                        + outputFileExpiresAfter
+                        + "}}"
+                ),
+                CancellationToken.None
+            );
+
+        using var body = JsonDocument.Parse(handler.Requests[1].Body!);
+        var expiry = body.RootElement.GetProperty("output_expires_after");
+        Assert.Equal("created_at", expiry.GetProperty("anchor").GetString());
+        Assert.Equal(outputFileExpiresAfter, expiry.GetProperty("seconds").GetInt32());
+    }
+
+    [Theory]
+    [InlineData("3599")]
+    [InlineData("2592001")]
+    [InlineData("3600.5")]
+    [UpstreamTest(
+        Prefix + "rejects outputFileExpiresAfter %s before uploading the batch input file",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "47c1403ca63826b267bff8c9bdf4c52dfa89197b"
+    )]
+    public async Task Rejects_outputFileExpiresAfter_before_uploading_the_batch_input_file(
+        string outputFileExpiresAfter
+    )
+    {
+        var handler = new RecordingHandler();
+
+        await Assert.ThrowsAsync<InvalidArgumentException>(() =>
+            Batch(handler)
+                .DoStartAsync(
+                    Call(
+                        requests: new[] { TextRequest("france", "What is the capital of France?") },
+                        providerOptions: "{\"openai\":{\"outputFileExpiresAfter\":"
+                            + outputFileExpiresAfter
+                            + "}}"
+                    ),
+                    CancellationToken.None
+                )
+        );
+        Assert.Empty(handler.Requests);
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "omits inputFileExpiresAt when the upload response carries no expiry",
         Coverage = UpstreamCoverage.Covered
     )]
@@ -376,7 +507,13 @@ public sealed class OpenAIBatchServiceTests
             ["object"] = "list",
             ["data"] = new JsonArray(
                 BatchObject(id: "batch_123", status: "in_progress", requestCounts: Counts(3, 1, 0)),
-                BatchObject(id: "batch_122", status: "completed", requestCounts: Counts(2, 2, 0))
+                BatchObject(
+                    id: "batch_122",
+                    status: "completed",
+                    outputFileId: "file-output",
+                    errorFileId: "file-errors",
+                    requestCounts: Counts(2, 1, 1)
+                )
             ),
             ["first_id"] = "batch_123",
             ["last_id"] = "batch_122",
@@ -413,7 +550,7 @@ public sealed class OpenAIBatchServiceTests
             (result.Batches[1].Id, result.Batches[1].Status, result.Batches[1].RawStatus)
         );
         Assert.Equal(
-            (2, 0, 2, 0),
+            (2, 0, 1, 1),
             (
                 result.Batches[1].RequestCounts!.Total,
                 result.Batches[1].RequestCounts!.Pending,
@@ -426,8 +563,13 @@ public sealed class OpenAIBatchServiceTests
             Assert.Equal("2023-11-14T22:13:20.000Z", listed.CreatedAt);
             Assert.Equal("2023-11-15T22:13:20.000Z", listed.ExpiresAt);
             Assert.Null(listed.ErrorMessage);
-            Assert.Null(listed.ProviderMetadata);
         }
+
+        Assert.Null(result.Batches[0].ProviderMetadata);
+        Assert.Equal(
+            "{\"openai\":{\"outputFileId\":\"file-output\",\"errorFileId\":\"file-errors\"}}",
+            result.Batches[1].ProviderMetadata!.Value.GetRawText()
+        );
 
         Assert.Equal("batch_122", result.NextCursor);
         Assert.Null(result.ProviderMetadata);
@@ -485,6 +627,80 @@ public sealed class OpenAIBatchServiceTests
 
         Assert.Equal(status, result.Status);
         Assert.Equal(rawStatus, result.RawStatus);
+    }
+
+    [Theory]
+    [InlineData(
+        "file-output",
+        "file-errors",
+        "{\"openai\":{\"outputFileId\":\"file-output\",\"errorFileId\":\"file-errors\"}}"
+    )]
+    [InlineData("file-output", null, "{\"openai\":{\"outputFileId\":\"file-output\"}}")]
+    [InlineData(null, "file-errors", "{\"openai\":{\"errorFileId\":\"file-errors\"}}")]
+    [UpstreamTest(
+        Prefix + "returns %s in status provider metadata",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "47c1403ca63826b267bff8c9bdf4c52dfa89197b"
+    )]
+    public async Task Returns_file_ids_in_status_provider_metadata(
+        string? outputFileId,
+        string? errorFileId,
+        string expected
+    )
+    {
+        var handler = new RecordingHandler().Add(
+            BatchUrl,
+            BatchObject(outputFileId: outputFileId, errorFileId: errorFileId).ToJsonString()
+        );
+
+        var result = await Batch(handler)
+            .DoGetStatusAsync(Call("batch_123"), CancellationToken.None);
+
+        Assert.Equal(expected, result.ProviderMetadata!.Value.GetRawText());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "treats empty-string file ids as missing in status provider metadata",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "47c1403ca63826b267bff8c9bdf4c52dfa89197b"
+    )]
+    public async Task Treats_empty_string_file_ids_as_missing_in_status_provider_metadata()
+    {
+        var handler = new RecordingHandler().Add(
+            BatchUrl,
+            BatchObject(outputFileId: "", errorFileId: "file-errors").ToJsonString()
+        );
+        var batch = Batch(handler);
+
+        var status = await batch.DoGetStatusAsync(Call("batch_123"), CancellationToken.None);
+        Assert.Equal(
+            "{\"openai\":{\"errorFileId\":\"file-errors\"}}",
+            status.ProviderMetadata!.Value.GetRawText()
+        );
+
+        handler.Add(BatchUrl, BatchObject(outputFileId: "", errorFileId: "").ToJsonString());
+        var empty = await batch.DoGetStatusAsync(Call("batch_123"), CancellationToken.None);
+        Assert.Null(empty.ProviderMetadata);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "omits status provider metadata when OpenAI returns no file ids",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "47c1403ca63826b267bff8c9bdf4c52dfa89197b"
+    )]
+    public async Task Omits_status_provider_metadata_when_OpenAI_returns_no_file_ids()
+    {
+        var body = BatchObject(status: "in_progress");
+        body.Remove("output_file_id");
+        body.Remove("error_file_id");
+        var handler = new RecordingHandler().Add(BatchUrl, body.ToJsonString());
+
+        var status = await Batch(handler)
+            .DoGetStatusAsync(Call("batch_123"), CancellationToken.None);
+
+        Assert.Null(status.ProviderMetadata);
     }
 
     [Fact]

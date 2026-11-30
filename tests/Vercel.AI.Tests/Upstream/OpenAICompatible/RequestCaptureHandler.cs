@@ -46,6 +46,9 @@ internal sealed class RequestCaptureHandler : HttpMessageHandler
 
     public Queue<string> Bodies { get; } = new();
 
+    /// <summary>A streamed body that replaces the scripted response.</summary>
+    public HttpContent? ResponseContent { get; set; }
+
     protected override async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
         CancellationToken cancellationToken
@@ -79,7 +82,8 @@ internal sealed class RequestCaptureHandler : HttpMessageHandler
         var payload = Bodies.Count > 0 ? Bodies.Dequeue() : ResponseBody;
         var message = new HttpResponseMessage(Status)
         {
-            Content = new StringContent(payload ?? string.Empty, Encoding.UTF8, MediaType),
+            Content = ResponseContent
+                ?? new StringContent(payload ?? string.Empty, Encoding.UTF8, MediaType),
         };
         foreach (var pair in ResponseHeaders)
         {

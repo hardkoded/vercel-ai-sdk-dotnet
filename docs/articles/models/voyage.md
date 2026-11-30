@@ -8,10 +8,10 @@ Browse the upstream catalog of Voyage models and their pricing on the [Vercel AI
 
 | Kind | Factory method | Model ids in this port's tests and docs |
 | --- | --- | --- |
-| Embedding | `EmbeddingModel` | `voyage-3.5` |
-| Reranking | `RerankingModel` | `rerank-2.5` |
+| Embedding | `EmbeddingModel` | [`voyage-3.5`](https://vercel.com/ai-gateway/models/voyage-3.5) |
+| Reranking | `RerankingModel` | [`rerank-2.5`](https://vercel.com/ai-gateway/models/rerank-2.5) |
 
-A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents.
+A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
 
 ## Example
 

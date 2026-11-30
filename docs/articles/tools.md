@@ -202,6 +202,29 @@ await client.GenerateTextAsync(new GenerateTextOptions
 });
 ```
 
+## Tool callers
+
+`ExperimentalToolCallers` on `GenerateTextOptions`, `StreamTextOptions` and `AgentOptions` routes tools through tool callers. It maps a tool name to the callers that may call it: the name of a tool that is marked as a caller, or `ToolCallerConfiguration.DirectToolCall` for the model itself. A tool that the model cannot call directly is not sent to the model. An unknown tool name throws `InvalidArgumentException`. `PrepareCall` can replace it for an agent.
+
+Mark a tool as a caller with `ToolCallerUtils.ToolCaller`. A local caller (`ToolCallerDefinition.CreateLocal`) gets the tools routed through it in `bind` on every step and returns the tool to execute. Its optional `prepareModelMessage` returns a user message that describes those tools. The unbound caller stays visible to the model and the message is added to the conversation once. A provider caller (`ToolCallerDefinition.CreateProvider`) adds itself to the provider options of each tool routed through it.
+
+```csharp
+var codeMode = ToolCallerUtils.ToolCaller(
+    Tool.Function("code_mode", null, "{\"type\":\"object\"}", (_, _) => Task.FromResult("null")),
+    ToolCallerDefinition.CreateLocal(tools => BuildCodeModeTool(tools)));
+
+await client.GenerateTextAsync(new GenerateTextOptions
+{
+    Model = model,
+    Tools = [codeMode, getInventory],
+    Prompt = "...",
+    ExperimentalToolCallers = new Dictionary<string, IReadOnlyList<string>>
+    {
+        ["getInventory"] = ["code_mode"], // the model sees only code_mode
+    },
+});
+```
+
 ## Tool input validation
 
 Before the loop runs a tool, `ToolCallParser.ParseToolCallAsync` parses the call's input and validates it against the tool's `InputSchema`. Empty input counts as `{}`. A call that fails is not executed. It comes back with `Invalid` and `Dynamic` set and the failure in `Error`: a `NoSuchToolError` when the tool is unknown (`AvailableTools` is null when no tools were set), or an `InvalidToolInputError` when the input is not valid JSON or does not match the schema. `GenerateTextAsync`, `StreamTextAsync`, and `Agent` run this parse on every tool call of a model response, with the tools the model was offered (`ActiveTools` narrows them). The validator covers `type`, `enum`, `const`, `properties`, `required`, `additionalProperties`, `items`, `minItems`, `maxItems`, `minLength`, `maxLength`, `minimum`, `maximum`, `anyOf`, `oneOf` and `allOf`.
@@ -364,7 +387,7 @@ Requests prefer markdown using the `Accept: text/markdown` header, which many do
 
 JavaScript is not executed. Pages that render their content in the browser may return little or no content, in which case the model is told that the page may require JavaScript.
 
-The port converts HTML with [AngleSharp](https://anglesharp.github.io/) and a built-in extractor instead of [defuddle](https://github.com/kepano/defuddle). The markdown output follows defuddle's Turndown conversion: escaping, tables (including layout tables and `colspan`), nested lists, code fences, footnotes, callouts and math. The extractor sometimes selects the wrong part of a page. If you fetch pages with a known structure, set `DefuddleOptions.ContentSelector` to choose the main content element. `WebFetchDefuddleOptions` also has `RemoveImages`, `RemoveHiddenElements`, `RemoveExactSelectors`, `RemovePartialSelectors` and `RemoveLowScoring`. The selector options use defuddle's lists of ad, social and navigation clutter selectors. `RemoveLowScoring` removes blocks that score as navigation or boilerplate, such as link lists and card grids. The page title comes from the meta tags, the schema.org data, the `title` element and the first heading, with the site name removed, as in defuddle. `Language` and `IncludeReplies` are accepted, but they only affect defuddle's site-specific extractors, which are not ported. The other defuddle options are not ported ([#756](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/756)).
+The port converts HTML with [AngleSharp](https://anglesharp.github.io/) and a built-in extractor instead of [defuddle](https://github.com/kepano/defuddle). The markdown output follows defuddle's Turndown conversion: escaping, tables (including layout tables and `colspan`), nested lists, code fences, footnotes, callouts and math. The extractor sometimes selects the wrong part of a page. If you fetch pages with a known structure, set `DefuddleOptions.ContentSelector` to choose the main content element. `WebFetchDefuddleOptions` also has `RemoveImages`, `RemoveHiddenElements`, `RemoveExactSelectors`, `RemovePartialSelectors`, `RemoveLowScoring`, `RemoveSmallImages` and `RemoveContentPatterns`. The selector options use defuddle's lists of ad, social and navigation clutter selectors. `RemoveLowScoring` removes blocks that score as navigation or boilerplate, such as link lists and card grids. `RemoveSmallImages` drops icons and images without a usable source. `RemoveContentPatterns` drops bylines, dates, read times, breadcrumbs, tables of contents, newsletter prompts and related-post blocks. `RemoveHiddenElements` also detects hidden elements by inline style and by hidden utility classes such as `hidden` and `sm:hidden`. Computed styles are not evaluated. The page title comes from the meta tags, the schema.org data, the `title` element and the first heading, with the site name removed, as in defuddle. `Language` and `IncludeReplies` are accepted, but they only affect defuddle's site-specific extractors, which are not ported. The other defuddle options are not ported ([#756](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/756)).
 
 ```csharp
 var webFetch = WebFetchTools.Create(new WebFetchToolOptions

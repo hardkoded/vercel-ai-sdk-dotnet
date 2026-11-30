@@ -138,14 +138,14 @@ public sealed class CreateUIMessageStreamTests
     [Fact]
     [UpstreamTest(
         Prefix + "should cancel merged streams when the consumer cancels",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "ReadableStream cancel callbacks do not receive the cancel reason, so the reason forwarded to the merged source is not asserted."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_cancel_merged_streams_when_the_consumer_cancels()
     {
         var pullStarted = NewSignal();
         var pullRelease = NewSignal();
         var pullFinished = NewSignal();
+        var cancelReason = new Exception("client disconnected");
         var sourceCancelled = false;
         var sourceContinuedAfterCancel = false;
 
@@ -175,8 +175,9 @@ public sealed class CreateUIMessageStreamTests
 
                                 pullFinished.TrySetResult();
                             },
-                            cancel: () =>
+                            cancel: reason =>
                             {
+                                Assert.Same(cancelReason, reason);
                                 sourceCancelled = true;
                                 return Task.CompletedTask;
                             }
@@ -190,7 +191,7 @@ public sealed class CreateUIMessageStreamTests
         var reader = stream.GetReader();
         await reader.ReadAsync().WaitAsync(Limit);
         await pullStarted.Task.WaitAsync(Limit);
-        await reader.CancelAsync().WaitAsync(Limit);
+        await reader.CancelAsync(cancelReason).WaitAsync(Limit);
 
         pullRelease.SetResult();
         await pullFinished.Task.WaitAsync(Limit);

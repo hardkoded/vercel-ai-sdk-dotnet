@@ -576,7 +576,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
         );
     }
 
-    private static JsonNode SessionConfigToJson(RealtimeModelV4SessionConfig config)
+    internal static JsonNode SessionConfigToJson(RealtimeModelV4SessionConfig config)
     {
         var node = new JsonObject();
         SetString(node, "instructions", config.Instructions);

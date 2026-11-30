@@ -323,7 +323,7 @@ public sealed partial class UIMessageStreamResult : IResult
                 await enumerator.DisposeAsync().ConfigureAwait(false);
                 controller.Close();
             },
-            cancel: () => enumerator.DisposeAsync().AsTask()
+            cancel: _ => enumerator.DisposeAsync().AsTask()
         );
     }
 

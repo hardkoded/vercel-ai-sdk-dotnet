@@ -619,6 +619,13 @@ public static class JsonInstructions
 /// <summary>Reads JSON and Server-Sent Event bodies, including response headers.</summary>
 public static class JsonStreams
 {
+    /// <summary>
+    /// Default maximum size of a single event: 64 * 1024 * 1024 characters.
+    /// An event is buffered until it is complete, so a stream that never completes an event
+    /// would grow the buffer until the process runs out of memory.
+    /// </summary>
+    public const int DefaultMaxEventSize = 64 * 1024 * 1024;
+
     /// <summary>Lower-cases response and content header names and joins repeated values with a comma.</summary>
     public static IReadOnlyDictionary<string, string> ExtractResponseHeaders(
         HttpResponseMessage response
@@ -867,11 +874,15 @@ public static class JsonStreams
     /// <summary>
     /// Parses a Server-Sent Event stream into JSON values. <c>data: [DONE]</c> is ignored.
     /// Events are validated with <paramref name="schema"/> when it is supplied.
+    /// An event larger than <paramref name="maxEventSize"/> characters fails the stream with a
+    /// <see cref="ParseError"/> of type <c>max-buffer-size-exceeded</c> and releases the stream.
+    /// Maps to <c>parseJsonEventStream</c>.
     /// </summary>
     public static async IAsyncEnumerable<JsonParseResult> ReadJsonEventsAsync(
         Stream stream,
         JsonNode? schema = null,
-        [EnumeratorCancellation] CancellationToken cancellationToken = default
+        [EnumeratorCancellation] CancellationToken cancellationToken = default,
+        int maxEventSize = DefaultMaxEventSize
     )
     {
         if (stream is null)
@@ -879,7 +890,7 @@ public static class JsonStreams
             throw new ArgumentNullException(nameof(stream));
         }
 
-        var parser = new EventSourceParser();
+        var parser = new EventSourceParser(maxEventSize);
         var pending = new Queue<EventSourceMessage>();
         using (
             var reader = new StreamReader(

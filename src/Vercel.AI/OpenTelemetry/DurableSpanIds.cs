@@ -45,7 +45,7 @@ public sealed class DurableRequestedIds
     public string? TraceId { get; init; }
 
     /// <summary>
-    /// Maps to <c>spanId</c>. .NET gives every <see cref="Activity"/> a random span id, so the port cannot honor it. See
+    /// Maps to <c>spanId</c>. .NET has no id-generator hook, so the bridge writes it into the started <see cref="Activity"/>. See
     /// <see cref="OpenTelemetryIdGenerator"/>.
     /// </summary>
     public string? SpanId { get; init; }
@@ -63,12 +63,23 @@ public sealed class DurableRequestedIds
 /// </summary>
 /// <remarks>
 /// .NET has no id-generator hook, and <see cref="Activity.SpanId"/> cannot be set. The requested trace id, sampling decision, and trace
-/// state reach a span through its parent <see cref="ActivityContext"/>. The requested span id does not: a span keeps a random id, so the
-/// root and step spans of a run do not link by their derived ids across processes.
+/// state reach a span through its parent <see cref="ActivityContext"/>. The requested span id is written into the started
+/// <see cref="Activity"/> by reflection, so the root and step spans of a run link by their derived ids across processes. If the runtime
+/// hides the private fields, the span keeps its random id.
 /// </remarks>
 public sealed class OpenTelemetryIdGenerator
 {
     private readonly OpenTelemetryIdGeneratorOptions _options;
+
+    private static readonly System.Reflection.FieldInfo? s_spanIdField = typeof(Activity).GetField(
+        "_spanId",
+        System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance
+    );
+
+    private static readonly System.Reflection.FieldInfo? s_idField = typeof(Activity).GetField(
+        "_id",
+        System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance
+    );
 
     private readonly ThreadLocal<DurableRequestedIds?> _requested = new();
 
@@ -211,6 +222,34 @@ public sealed class OpenTelemetryIdGenerator
             sampling.TraceState,
             isRemote: parent.IsRemote || parent.SpanId == default
         );
+    }
+
+    /// <summary>
+    /// Gives a started span the span id requested by <see cref="WithIds{T}"/>. <see cref="Activity.SpanId"/> has no setter, so this writes
+    /// the private fields of <see cref="Activity"/>. If the runtime lays them out differently, the span keeps its random id.
+    /// </summary>
+    internal void ApplyRequestedSpanId(Activity? span)
+    {
+        if (span is null || _requested.Value?.SpanId is not { Length: 16 } spanId)
+        {
+            return;
+        }
+
+        try
+        {
+            if (s_spanIdField is null || s_idField is null)
+            {
+                return;
+            }
+
+            s_spanIdField.SetValue(span, spanId);
+            s_idField.SetValue(span, null);
+        }
+        catch (Exception ex)
+            when (ex is FieldAccessException or MemberAccessException or ArgumentException)
+        {
+            // Keep the random span id.
+        }
     }
 
     /// <summary>Derives the trace ID of a durable run from its telemetry call ID. Maps to <c>deriveTraceId</c>.</summary>

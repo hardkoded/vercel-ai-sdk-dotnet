@@ -1301,8 +1301,11 @@ public sealed class HttpMcpTransport
         {
             // Servers may keep the stream open and send notifications first, so read events until the response for this id.
             using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
+            // Upstream creates the MCP `EventSourceParserStream` without a limit (listed as future work in vercel/ai#25463).
             await foreach (
-                var data in SseParser.ReadDataAsync(stream, cancellationToken).ConfigureAwait(false)
+                var data in SseParser
+                    .ReadDataAsync(stream, cancellationToken, int.MaxValue)
+                    .ConfigureAwait(false)
             )
             {
                 using var sseEvent = JsonDocument.Parse(data);

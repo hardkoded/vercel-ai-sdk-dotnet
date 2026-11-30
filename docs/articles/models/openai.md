@@ -8,12 +8,12 @@ Browse the upstream catalog of OpenAI models and their pricing on the [Vercel AI
 
 | Kind | Factory method | Model ids in this port's tests and docs |
 | --- | --- | --- |
-| Language | `ChatModel`, `LanguageModel`, `ResponsesModel` | `gpt-3.5-turbo`, `gpt-4o`, `gpt-5-mini`, `gpt-5.6`, `gpt-5.3-codex`, `gpt-5.2` |
-| Embedding | `EmbeddingModel` | `text-embedding-3-small`, `text-embedding-3-large` |
+| Language | `ChatModel`, `LanguageModel`, `ResponsesModel` | `gpt-3.5-turbo`, [`gpt-4o`](https://vercel.com/ai-gateway/models/gpt-4o), [`gpt-5-mini`](https://vercel.com/ai-gateway/models/gpt-5-mini), `gpt-5.6`, [`gpt-5.3-codex`](https://vercel.com/ai-gateway/models/gpt-5.3-codex), [`gpt-5.2`](https://vercel.com/ai-gateway/models/gpt-5.2) |
+| Embedding | `EmbeddingModel` | [`text-embedding-3-small`](https://vercel.com/ai-gateway/models/text-embedding-3-small), [`text-embedding-3-large`](https://vercel.com/ai-gateway/models/text-embedding-3-large) |
 | Image | `ImageModel` | `gpt-image-99` |
-| Decision | `DecisionModel` | `gpt-6-luna`, `future-decisions-model` |
+| Decision | `DecisionModel` | [`gpt-6-luna`](https://vercel.com/ai-gateway/models/gpt-6-luna), `future-decisions-model` |
 
-A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents.
+A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
 
 ## Example
 

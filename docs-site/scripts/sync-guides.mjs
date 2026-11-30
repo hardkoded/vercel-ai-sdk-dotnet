@@ -66,6 +66,14 @@ const pages = [
         target: "/scaledown/",
     },
     {
+        source: "docs/articles/realtime.md",
+        output: "realtime.md",
+        title: "Realtime",
+        label: "Realtime",
+        legacy: "articles/realtime.html",
+        target: "/realtime/",
+    },
+    {
         source: "docs/articles/parallel.md",
         output: "parallel.md",
         title: "Parallel",
@@ -86,7 +94,8 @@ for (const file of (await readdir(modelsDir).catch(() => [])).filter((name) => n
         output: `models/${file}`,
         title,
         label: isIndex ? "Overview" : title,
-        order: isIndex ? 0 : undefined,
+        // Extraction is a model kind, not a provider. It stays above the provider pages.
+        order: isIndex ? 0 : file === "extraction.md" ? 1 : undefined,
         target: isIndex ? "/models/" : `/models/${file.slice(0, -3)}/`,
     });
 }

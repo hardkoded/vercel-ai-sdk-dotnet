@@ -106,7 +106,8 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
             );
         }
 
-        var expiresAfterSeconds = InputFileExpiresAfter(call.ProviderOptions)
+        var batchOptions = BatchProviderOptions(call.ProviderOptions);
+        var expiresAfterSeconds = batchOptions.InputFileExpiresAfter
             ?? DefaultInputFileExpiresAfterSeconds;
         var file = new StringBuilder();
         foreach (var request in requests)
@@ -196,11 +197,21 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
             ["input_file_id"] = inputFileId,
             ["endpoint"] = Endpoint,
             ["completion_window"] = "24h",
-        }.ToJsonString();
+        };
+        if (batchOptions.OutputFileExpiresAfter is { } outputFileExpiresAfter)
+        {
+            body["output_expires_after"] = new JsonObject
+            {
+                ["anchor"] = "created_at",
+                ["seconds"] = outputFileExpiresAfter,
+            };
+        }
+
+        var bodyJson = body.ToJsonString();
         var batch = await SendBatchAsync(
                 HttpMethod.Post,
                 Url("batches"),
-                body,
+                bodyJson,
                 headers,
                 cancellationToken
             )
@@ -226,7 +237,7 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
         CancellationToken cancellationToken
     )
     {
-        return Fill(
+        return FillWithFileMetadata(
             new BatchStatus(),
             await RetrieveAsync(call, cancellationToken).ConfigureAwait(false)
         );
@@ -301,7 +312,9 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
         var batches = new List<ListedBatch>();
         foreach (var batch in data.EnumerateArray())
         {
-            batches.Add(Fill(new ListedBatch { Id = Str(Validate(batch), "id")! }, batch));
+            batches.Add(
+                FillWithFileMetadata(new ListedBatch { Id = Str(Validate(batch), "id")! }, batch)
+            );
         }
 
         var lastId = Str(page, "last_id");
@@ -507,11 +520,29 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
             .UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture);
     }
 
-    private static int? InputFileExpiresAfter(JsonElement? providerOptions)
+    // Mirrors upstream's parseBatchProviderOptions: an Azure-named provider reads "azure" first, then falls back to "openai".
+    private (int? InputFileExpiresAfter, int? OutputFileExpiresAfter) BatchProviderOptions(
+        JsonElement? providerOptions
+    )
     {
-        var openai = OpenAIJson.Child(providerOptions, "openai");
+        var options = _provider.Name.Contains("azure", StringComparison.Ordinal)
+            ? OpenAIJson.Child(providerOptions, "azure")
+            : null;
+        if (options is not { ValueKind: JsonValueKind.Object })
+        {
+            options = OpenAIJson.Child(providerOptions, "openai");
+        }
+
+        return (
+            ExpiresAfter(options, "inputFileExpiresAfter"),
+            ExpiresAfter(options, "outputFileExpiresAfter")
+        );
+    }
+
+    private static int? ExpiresAfter(JsonElement? options, string name)
+    {
         if (
-            OpenAIJson.Child(openai, "inputFileExpiresAfter") is not { } value
+            OpenAIJson.Child(options, name) is not { } value
             || value.ValueKind == JsonValueKind.Null
         )
         {
@@ -523,12 +554,38 @@ public sealed class OpenAIBatchApi : BatchResultsApiBase
         {
             throw new InvalidArgumentException(
                 "providerOptions",
-                openai,
-                "invalid openai provider options: inputFileExpiresAfter must be an integer between 3600 and 2592000"
+                options,
+                "invalid openai provider options: "
+                    + name
+                    + " must be an integer between 3600 and 2592000"
             );
         }
 
         return (int)seconds;
+    }
+
+    // Status and list results carry the output/error file ids; start results don't. Empty strings count as missing.
+    private static T FillWithFileMetadata<T>(T target, JsonElement batch)
+        where T : BatchStatus
+    {
+        Fill(target, batch);
+        var metadata = new JsonObject();
+        if (Str(batch, "output_file_id") is { Length: > 0 } outputFileId)
+        {
+            metadata["outputFileId"] = outputFileId;
+        }
+
+        if (Str(batch, "error_file_id") is { Length: > 0 } errorFileId)
+        {
+            metadata["errorFileId"] = errorFileId;
+        }
+
+        if (metadata.Count > 0)
+        {
+            target.ProviderMetadata = OpenAIJson.ProviderMetadata(metadata);
+        }
+
+        return target;
     }
 
     // Reads the normalized options that Batch.StartBatchAsync builds for a text request.

@@ -54,6 +54,12 @@ public sealed class WebFetchDefuddleOptions
     /// <summary>Remove elements that are hidden from view. Defaults to <c>true</c>.</summary>
     public bool RemoveHiddenElements { get; set; } = true;
 
+    /// <summary>Remove small images (icons, tracking pixels) and images without a usable source. Defaults to <c>true</c>.</summary>
+    public bool RemoveSmallImages { get; set; } = true;
+
+    /// <summary>Remove elements by content patterns (read time, boilerplate, article cards, metadata). Defaults to <c>true</c>.</summary>
+    public bool RemoveContentPatterns { get; set; } = true;
+
     /// <summary>Remove non-content blocks by scoring (link density, text ratios, navigation indicators). Defaults to <c>true</c>.</summary>
     public bool RemoveLowScoring { get; set; } = true;
 
@@ -91,14 +97,6 @@ internal static class WebFetchHtml
         "meta",
     };
 
-    private static readonly string[] HiddenSelectors =
-    {
-        "[hidden]",
-        "[aria-hidden=true]",
-        "[style*='display:none']",
-        "[style*='display: none']",
-    };
-
     public static (string? Title, string Content) ToMarkdown(
         string html,
         string url,
@@ -126,7 +124,7 @@ internal static class WebFetchHtml
         {
             options ??= new WebFetchDefuddleOptions();
             title = ExtractTitle(document, url);
-            content = ExtractContent(document, url, options);
+            content = ExtractContent(document, url, options, title, ExtractDescription(document));
 
             // Markdown conversion failed: fall back to the page text. The document was modified by
             // the extraction, so parse the HTML again.
@@ -264,6 +262,30 @@ internal static class WebFetchHtml
         }
     }
 
+    // The first non-empty description meta tag, in the order defuddle looks at them.
+    private static string? ExtractDescription(IDocument document)
+    {
+        foreach (
+            var selector in new[]
+            {
+                "meta[name=\"description\"]",
+                "meta[property=\"description\"]",
+                "meta[property=\"og:description\"]",
+                "meta[name=\"twitter:description\"]",
+                "meta[name=\"sailthru.description\"]",
+            }
+        )
+        {
+            var content = document.QuerySelector(selector)?.GetAttribute("content")?.Trim();
+            if (!string.IsNullOrEmpty(content))
+            {
+                return content;
+            }
+        }
+
+        return null;
+    }
+
     // Extracts the page title from the meta tags, the schema.org data, the title element and the first heading.
     private static string? ExtractTitle(IDocument document, string url) =>
         NullIfEmpty(
@@ -278,9 +300,14 @@ internal static class WebFetchHtml
     private static string ExtractContent(
         IDocument document,
         string url,
-        WebFetchDefuddleOptions options
+        WebFetchDefuddleOptions options,
+        string? title,
+        string? description
     )
     {
+        // Find small images in the original document, before anything is removed
+        var smallImages = DefuddleSmallImages.FindSmallImages(document);
+
         RemoveAll(document, string.Join(",", AlwaysRemoved));
         // Find main content
         IElement? main = null;
@@ -295,9 +322,23 @@ internal static class WebFetchHtml
             return string.Empty;
         }
 
+        // Remove small images
+        if (options.RemoveSmallImages)
+        {
+            DefuddleSmallImages.RemoveSmallImages(document, smallImages);
+        }
+
+        // Remove hidden elements
         if (options.RemoveHiddenElements)
         {
-            RemoveAll(document, string.Join(",", HiddenSelectors));
+            DefuddleHidden.RemoveHiddenElements(document);
+        }
+
+        // Remove "eyebrow" category labels before selector removal: they are anchored on the first heading,
+        // which some sites strip via class in the selector phase.
+        if (options.RemoveContentPatterns)
+        {
+            DefuddleContentPatterns.RemoveEyebrowLabel(main);
         }
 
         if (options.RemoveExactSelectors || options.RemovePartialSelectors)
@@ -315,6 +356,17 @@ internal static class WebFetchHtml
         if (options.RemoveLowScoring)
         {
             ContentScorer.ScoreAndRemove(document, main);
+        }
+
+        // Remove elements by content patterns (read time, boilerplate, article cards)
+        if (options.RemoveContentPatterns)
+        {
+            DefuddleContentPatterns.RemoveByContentPattern(
+                main,
+                url,
+                title ?? string.Empty,
+                description ?? string.Empty
+            );
         }
 
         if (options.RemoveImages)

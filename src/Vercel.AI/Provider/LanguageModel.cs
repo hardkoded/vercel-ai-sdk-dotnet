@@ -1279,6 +1279,26 @@ public class AssistantFilePart : AssistantContentPart
         };
     }
 
+    /// <summary>
+    /// Creates a file part whose inline data is a base64 string that is passed through as it is. Maps to <c>data: { type: "data", data: string }</c>.
+    /// </summary>
+    /// <param name="mediaType">IANA media type.</param>
+    /// <param name="base64">The base64 text.</param>
+    /// <param name="fileName">Optional file name.</param>
+    /// <param name="providerOptions">Provider-specific options for this part.</param>
+    public static AssistantFilePart FromBase64(
+        string mediaType,
+        string base64,
+        string? fileName = null,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions = null
+    )
+    {
+        return new AssistantFilePart("file", mediaType, null, null, fileName, providerOptions)
+        {
+            Base64 = base64 ?? throw new ArgumentNullException(nameof(base64)),
+        };
+    }
+
     private protected AssistantFilePart(
         string type,
         string mediaType,
@@ -1307,6 +1327,9 @@ public class AssistantFilePart : AssistantContentPart
     /// <summary>Optional file name.</summary>
     public string? FileName { get; }
 
+    /// <summary>Inline base64 text, set when the file data is a string. Used when <see cref="Data"/> is null.</summary>
+    public string? Base64 { get; private protected init; }
+
     /// <summary>Map from provider name to an uploaded file id, used when there is no URL or inline data.</summary>
     public IReadOnlyDictionary<string, string>? ProviderReference { get; private init; }
 }
@@ -1326,6 +1349,35 @@ public sealed class AssistantReasoningFilePart : AssistantFilePart
         IReadOnlyDictionary<string, JsonElement>? providerOptions = null
     )
         : base("reasoning-file", mediaType, url, data, null, providerOptions) { }
+
+    private AssistantReasoningFilePart(
+        string mediaType,
+        string base64,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+        : base("reasoning-file", mediaType, null, null, null, providerOptions)
+    {
+        Base64 = base64;
+    }
+
+    /// <summary>
+    /// Creates a reasoning-file part whose inline data is a base64 string that is passed through as it is. Maps to <c>data: { type: "data", data: string }</c>.
+    /// </summary>
+    /// <param name="mediaType">IANA media type.</param>
+    /// <param name="base64">The base64 text.</param>
+    /// <param name="providerOptions">Provider-specific options for this part.</param>
+    public static AssistantReasoningFilePart FromBase64(
+        string mediaType,
+        string base64,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions = null
+    )
+    {
+        return new AssistantReasoningFilePart(
+            mediaType,
+            base64 ?? throw new ArgumentNullException(nameof(base64)),
+            providerOptions
+        );
+    }
 }
 
 /// <summary>A tool call in an assistant message.</summary>

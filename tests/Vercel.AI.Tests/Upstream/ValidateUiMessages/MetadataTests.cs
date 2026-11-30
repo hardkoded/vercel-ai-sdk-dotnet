@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Tests.ConvertToModelMessages;
@@ -46,6 +47,35 @@ public sealed class MetadataTests : WarningsOff
             """;
 
         AssertMessages(json, await Validate(json, metadataSchema: FooSchema));
+    }
+
+    [UpstreamTest(
+        Suite + "should return parsed metadata",
+        Note = "A .NET schema reports its parsed value through MetadataTransform, as a tool schema does through Tool.InputTransform."
+    )]
+    [Fact]
+    public async Task Should_return_parsed_metadata()
+    {
+        const string json = """
+            [{"id":"1","role":"user","metadata":{"label":"ready"},"parts":[{"type":"text","text":"Hello, world!"}]}]
+            """;
+        var input = Json(json);
+
+        var messages = await Validate(
+            json,
+            metadataSchema: JsonNode.Parse(
+                "{\"type\":\"object\",\"properties\":{\"attempts\":{\"type\":\"number\"},\"label\":{\"type\":\"string\"}},\"required\":[\"label\"]}"
+            ),
+            metadataTransform: ParseMetadata
+        );
+
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse("{\"attempts\":0,\"label\":\"READY\"}"),
+                JsonNode.Parse(messages[0].Metadata!.Value.GetRawText())
+            )
+        );
+        Assert.Equal("{\"label\":\"ready\"}", input[0].GetProperty("metadata").GetRawText());
     }
 
     [UpstreamTest(

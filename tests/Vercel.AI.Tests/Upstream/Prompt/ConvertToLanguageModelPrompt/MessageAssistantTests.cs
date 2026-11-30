@@ -155,24 +155,23 @@ public sealed class MessageAssistantTests
     [Fact]
     [UpstreamTest(
         Id + " > reasoning-file parts::should convert reasoning-file part with base64 data",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "FileContentPart takes decoded bytes, so the base64 string input of upstream is decoded by the caller; the string handling is not exercised."
+        Coverage = UpstreamCoverage.Covered
     )]
-    public void Partial_Should_convert_reasoning_file_part_with_base64_data()
+    public void Should_convert_reasoning_file_part_with_base64_data()
     {
         var part = Assert.IsType<AssistantReasoningFilePart>(
             Assert.Single(
                 Convert(
-                    new AssistantReasoningFilePart(
+                    AssistantReasoningFilePart.FromBase64(
                         "image/png",
-                        null,
-                        System.Convert.FromBase64String("iVBORw0KGgo="),
+                        "iVBORw0KGgo=",
                         Options("{\"key-a\":\"test-value-1\"}")
                     )
                 )
             )
         );
-        Assert.Equal(System.Convert.FromBase64String("iVBORw0KGgo="), part.Data);
+        Assert.Equal("iVBORw0KGgo=", part.Base64);
+        Assert.Null(part.Data);
         Assert.Equal("image/png", part.MediaType);
         Assert.Equal(
             "{\"key-a\":\"test-value-1\"}",
@@ -280,17 +279,15 @@ public sealed class MessageAssistantTests
     [Fact]
     [UpstreamTest(
         Id + " > file parts::should convert file data correctly",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "FileContentPart takes decoded bytes, so the base64 string input of upstream is decoded by the caller; the string handling is not exercised."
+        Coverage = UpstreamCoverage.Covered
     )]
-    public void Partial_Should_convert_file_data_correctly()
+    public void Should_convert_file_data_correctly()
     {
         var file = Assert.IsType<AssistantFilePart>(
-            Assert.Single(
-                Convert(new AssistantFilePart("application/pdf", null, "test"u8.ToArray()))
-            )
+            Assert.Single(Convert(AssistantFilePart.FromBase64("application/pdf", "dGVzdA==")))
         );
-        Assert.Equal("test"u8.ToArray(), file.Data);
+        Assert.Equal("dGVzdA==", file.Base64);
+        Assert.Null(file.Data);
         Assert.Equal("application/pdf", file.MediaType);
         Assert.Null(file.FileName);
     }
@@ -298,42 +295,34 @@ public sealed class MessageAssistantTests
     [Fact]
     [UpstreamTest(
         Id + " > file parts::should preserve filename when present",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "FileContentPart takes decoded bytes, so the base64 string input of upstream is decoded by the caller; the string handling is not exercised."
+        Coverage = UpstreamCoverage.Covered
     )]
-    public void Partial_Should_preserve_filename_when_present()
+    public void Should_preserve_filename_when_present()
     {
         var file = Assert.IsType<AssistantFilePart>(
             Assert.Single(
                 Convert(
-                    new AssistantFilePart(
-                        "application/pdf",
-                        null,
-                        "test"u8.ToArray(),
-                        "test-document.pdf"
-                    )
+                    AssistantFilePart.FromBase64("application/pdf", "dGVzdA==", "test-document.pdf")
                 )
             )
         );
-        Assert.Equal("test"u8.ToArray(), file.Data);
+        Assert.Equal("dGVzdA==", file.Base64);
         Assert.Equal("test-document.pdf", file.FileName);
     }
 
     [Fact]
     [UpstreamTest(
         Id + " > file parts::should handle provider options",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "FileContentPart takes decoded bytes, so the base64 string input of upstream is decoded by the caller; the string handling is not exercised."
+        Coverage = UpstreamCoverage.Covered
     )]
-    public void Partial_Should_handle_provider_options()
+    public void Should_handle_provider_options()
     {
         var file = Assert.IsType<AssistantFilePart>(
             Assert.Single(
                 Convert(
-                    new AssistantFilePart(
+                    AssistantFilePart.FromBase64(
                         "application/pdf",
-                        null,
-                        "test"u8.ToArray(),
+                        "dGVzdA==",
                         null,
                         Options("{\"key-a\":\"test-value-1\",\"key-b\":\"test-value-2\"}")
                     )

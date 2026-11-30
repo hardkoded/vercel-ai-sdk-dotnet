@@ -9,9 +9,9 @@ Browse the upstream catalog of Mistral models and their pricing on the [Vercel A
 | Kind | Factory method | Model ids in this port's tests and docs |
 | --- | --- | --- |
 | Language | `LanguageModel` | `mistral-small-latest` |
-| Embedding | `EmbeddingModel` | `mistral-embed`, `codestral-embed` |
+| Embedding | `EmbeddingModel` | [`mistral-embed`](https://vercel.com/ai-gateway/models/mistral-embed), [`codestral-embed`](https://vercel.com/ai-gateway/models/codestral-embed) |
 
-A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents.
+A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
 
 ## Example
 

@@ -8,10 +8,10 @@ Browse the upstream catalog of Azure OpenAI models and their pricing on the [Ver
 
 | Kind | Factory method | Model ids in this port's tests and docs |
 | --- | --- | --- |
-| Speech | `SpeechModel` | `mai-voice-2`, `tts-1`, `mai-voice-2-flash` |
-| Transcription | `TranscriptionModel` | `mai-transcribe-2`, `mai-transcribe-1.5`, `whisper-1`, `MAI-Transcribe-2-Streaming`, `mai-transcribe-2-streaming` |
+| Speech | `SpeechModel` | [`mai-voice-2`](https://vercel.com/ai-gateway/models/mai-voice-2), `tts-1`, [`mai-voice-2-flash`](https://vercel.com/ai-gateway/models/mai-voice-2-flash) |
+| Transcription | `TranscriptionModel` | [`mai-transcribe-2`](https://vercel.com/ai-gateway/models/mai-transcribe-2), `mai-transcribe-1.5`, `whisper-1`, `MAI-Transcribe-2-Streaming`, [`mai-transcribe-2-streaming`](https://vercel.com/ai-gateway/models/mai-transcribe-2-streaming) |
 
-A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents.
+A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
 
 ## Example
 

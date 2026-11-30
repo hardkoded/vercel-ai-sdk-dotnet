@@ -127,6 +127,12 @@ public sealed class DurableTelemetryTests
             span.Name.StartsWith("invoke_agent", StringComparison.Ordinal)
         );
         Assert.Equal(parentSpanId, root.Activity.ParentSpanId.ToHexString());
+        Assert.Equal(run.RootSpanId, root.Activity.SpanId.ToHexString());
+        var step = spans.First(span => span.Name.StartsWith("step", StringComparison.Ordinal));
+        Assert.Equal(
+            root.Activity.SpanId,
+            step.Activity.Parent?.SpanId ?? step.Activity.ParentSpanId
+        );
         Assert.Equal("preserved", root.Attributes["sampling.attribute"]);
     }
 
