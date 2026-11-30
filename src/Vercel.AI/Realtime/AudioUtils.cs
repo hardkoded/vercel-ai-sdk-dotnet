@@ -21,7 +21,9 @@ public static class AudioUtils
         var bytes = new byte[float32Array.Length * 2];
         for (var i = 0; i < float32Array.Length; i++)
         {
-            var s = Math.Max(-1f, Math.Min(1f, float32Array[i]));
+            // DataView.setInt16 writes 0 for NaN.
+            var sample = float.IsNaN(float32Array[i]) ? 0f : float32Array[i];
+            var s = Math.Max(-1f, Math.Min(1f, sample));
             // DataView.setInt16 truncates toward zero.
             var value = (short)(s < 0 ? s * 0x8000 : s * 0x7fff);
             bytes[i * 2] = (byte)(value & 0xff);

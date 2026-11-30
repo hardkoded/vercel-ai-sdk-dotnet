@@ -681,10 +681,28 @@ public abstract class AbstractRealtimeSession : IDisposable
         _providerTransport = null;
         _commands = null;
         attempt?.Retire();
-        transport?.Dispose();
-        audio?.Dispose();
-        pcm?.Dispose();
-        providerTransport?.Dispose();
+        try
+        {
+            transport?.Dispose();
+        }
+        finally
+        {
+            try
+            {
+                audio?.Dispose();
+            }
+            finally
+            {
+                try
+                {
+                    pcm?.Dispose();
+                }
+                finally
+                {
+                    providerTransport?.Dispose();
+                }
+            }
+        }
         if (_attempt != attempt)
         {
             return;

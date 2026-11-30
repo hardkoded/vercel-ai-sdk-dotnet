@@ -177,68 +177,76 @@ public sealed class BrowserRealtimeAudio : IBrowserRealtimeAudio
                 return;
             }
 
-            _captureStream = stream;
-            _ownsCaptureStream = ownsStream;
-            var context = _environment.CreateAudioContext(_captureSampleRate);
-            _captureContext = context;
-            _ = ResumeCaptureContextAsync(context);
-
-            var source = context.CreateMediaStreamSource(stream);
-            _captureSource = source;
-            var processor = context.CreateScriptProcessor(1024, 1, 1);
-            _captureProcessor = processor;
-            processor.OnAudioProcess = inputData =>
+            try
             {
-                lock (_gate)
-                {
-                    if (_captureContext != context)
-                    {
-                        return;
-                    }
+                _captureStream = stream;
+                _ownsCaptureStream = ownsStream;
+                var context = _environment.CreateAudioContext(_captureSampleRate);
+                _captureContext = context;
+                _ = ResumeCaptureContextAsync(context);
 
-                    var samples = AudioUtils.ResampleAudio(
-                        (float[])inputData.Clone(),
-                        context.SampleRate,
-                        _captureSampleRate
-                    );
-                    try
+                var source = context.CreateMediaStreamSource(stream);
+                _captureSource = source;
+                var processor = context.CreateScriptProcessor(1024, 1, 1);
+                _captureProcessor = processor;
+                processor.OnAudioProcess = inputData =>
+                {
+                    lock (_gate)
                     {
-                        _options.OnAudio?.Invoke(AudioUtils.EncodeRealtimeAudio(samples));
+                        if (_captureContext != context)
+                        {
+                            return;
+                        }
+
+                        var samples = AudioUtils.ResampleAudio(
+                            (float[])inputData.Clone(),
+                            context.SampleRate,
+                            _captureSampleRate
+                        );
+                        try
+                        {
+                            _options.OnAudio?.Invoke(AudioUtils.EncodeRealtimeAudio(samples));
+                        }
+                        catch (Exception error)
+                        {
+                            _options.OnError?.Invoke(error);
+                        }
                     }
-                    catch (Exception error)
+                };
+                source.Connect(processor);
+                processor.Connect(context.Destination);
+
+                void UpdateCapturing() =>
+                    _options.OnCapturingChange?.Invoke(
+                        stream
+                            .GetAudioTracks()
+                            .Any(track =>
+                                track.Enabled
+                                && !track.Muted
+                                && track.ReadyState == RealtimeMediaStreamTrackState.Live
+                            )
+                    );
+
+                foreach (var track in stream.GetAudioTracks())
+                {
+                    foreach (var type in new[] { "ended", "mute", "unmute" })
                     {
-                        _options.OnError?.Invoke(error);
+                        var tracked = track;
+                        var eventType = type;
+                        tracked.AddEventListener(eventType, UpdateCapturing);
+                        _captureCleanup.Add(() =>
+                            tracked.RemoveEventListener(eventType, UpdateCapturing)
+                        );
                     }
                 }
-            };
-            source.Connect(processor);
-            processor.Connect(context.Destination);
 
-            void UpdateCapturing() =>
-                _options.OnCapturingChange?.Invoke(
-                    stream
-                        .GetAudioTracks()
-                        .Any(track =>
-                            track.Enabled
-                            && !track.Muted
-                            && track.ReadyState == RealtimeMediaStreamTrackState.Live
-                        )
-                );
-
-            foreach (var track in stream.GetAudioTracks())
-            {
-                foreach (var type in new[] { "ended", "mute", "unmute" })
-                {
-                    var tracked = track;
-                    var eventType = type;
-                    tracked.AddEventListener(eventType, UpdateCapturing);
-                    _captureCleanup.Add(() =>
-                        tracked.RemoveEventListener(eventType, UpdateCapturing)
-                    );
-                }
+                UpdateCapturing();
             }
-
-            UpdateCapturing();
+            catch
+            {
+                StopCaptureCore();
+                throw;
+            }
         }
     }
 

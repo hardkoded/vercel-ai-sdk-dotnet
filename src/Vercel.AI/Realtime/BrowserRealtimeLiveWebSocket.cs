@@ -162,7 +162,15 @@ public sealed class BrowserRealtimeLiveWebSocket : IDisposable
             OnPlayingChange = options.OnPlaying,
             Environment = options.AudioEnvironment,
         };
-        _audio = (options.AudioFactory ?? (o => new BrowserRealtimeAudio(o)))(audioOptions);
+        try
+        {
+            _audio = (options.AudioFactory ?? (o => new BrowserRealtimeAudio(o)))(audioOptions);
+        }
+        catch
+        {
+            _transport.Dispose();
+            throw;
+        }
     }
 
     /// <summary>Opens the relay, after <see cref="Prepare"/>. Maps to <c>connect</c>.</summary>
@@ -319,7 +327,15 @@ public sealed class BrowserRealtimeLiveWebSocket : IDisposable
             throw new InvalidOperationException("Realtime requires a live audio track");
         }
 
-        _audio.StartCapture(stream, supplied == null);
+        try
+        {
+            _audio.StartCapture(stream, supplied == null);
+        }
+        catch
+        {
+            _capturingStarted = false;
+            throw;
+        }
     }
 
     /// <summary>Sends a client event. Maps to <c>sendEvent</c>.</summary>
@@ -392,13 +408,30 @@ public sealed class BrowserRealtimeLiveWebSocket : IDisposable
     public void Dispose()
     {
         Interlocked.Increment(ref _generation);
-        StopCapture();
+        try
+        {
+            StopCapture();
+        }
+        finally
+        {
+            DisposeCore();
+        }
+    }
+
+    private void DisposeCore()
+    {
         _ready = false;
         _capturingStarted = false;
         Interlocked.Exchange(ref _pendingAudio, 0);
         _stream = null;
-        _transport.Disconnect();
-        _audio.Dispose();
+        try
+        {
+            _transport.Disconnect();
+        }
+        finally
+        {
+            _audio.Dispose();
+        }
     }
 
     private static bool Changes(string? type, int? rate, string? currentType, int? currentRate) =>
