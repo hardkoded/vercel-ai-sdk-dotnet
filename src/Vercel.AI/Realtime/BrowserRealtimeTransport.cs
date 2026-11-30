@@ -2,10 +2,8 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Net.WebSockets;
-using System.Text;
-using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using Vercel.AI.Provider;
 
 namespace Vercel.AI;
@@ -44,13 +42,21 @@ public sealed class BrowserRealtimeTransportOptions
 
     /// <summary>Called when the connection closed. Maps to <c>onClose</c>.</summary>
     public Action<Exception?> OnClose { get; }
+
+    /// <summary>
+    /// Opens the socket for a URL and subprotocols. Stands in for the global <c>WebSocket</c> constructor. Defaults to a
+    /// <see cref="System.Net.WebSockets.ClientWebSocket"/>.
+    /// </summary>
+    public Func<string, IReadOnlyList<string>?, IRealtimeWebSocket>? CreateWebSocket { get; init; }
 }
 
 /// <summary>Arguments of <see cref="IBrowserRealtimeTransport.Connect"/>. Maps to the options of <c>connect</c>.</summary>
 public sealed class BrowserRealtimeConnectOptions
 {
-    /// <summary><c>client-secret</c> or <c>relay</c>. Maps to <c>mode</c>.</summary>
-    public string Mode { get; init; } = "relay";
+    /// <summary>
+    /// <c>client-secret</c> or <c>relay</c>. A caller without a token must select <c>relay</c> explicitly. Maps to <c>mode</c>.
+    /// </summary>
+    public string? Mode { get; init; }
 
     /// <summary>The client secret, for <c>client-secret</c> mode. Maps to <c>token</c>.</summary>
     public string? Token { get; init; }
@@ -96,36 +102,70 @@ public delegate IBrowserRealtimeTransport BrowserRealtimeTransportFactory(
     BrowserRealtimeTransportOptions options
 );
 
-/// <summary>A WebSocket transport over <see cref="ClientWebSocket"/>. Maps to <c>BrowserRealtimeTransport</c>.</summary>
-public sealed class BrowserRealtimeTransport : IBrowserRealtimeTransport
+/// <summary>A realtime client connection over a WebSocket. Maps to <c>BrowserRealtimeTransport</c>.</summary>
+public class BrowserRealtimeTransport : IBrowserRealtimeTransport
 {
+    private static readonly Regex s_webSocketUrl = new(
+        @"^wss?://",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1)
+    );
+
     private readonly object _gate = new();
     private readonly BrowserRealtimeTransportOptions _options;
-    private ClientWebSocket? _ws;
-    private CancellationTokenSource? _socketCts;
+    private readonly IClientRealtimeModel _model;
+    private readonly Func<string, IReadOnlyList<string>?, IRealtimeWebSocket> _createWebSocket;
+    private readonly bool _continuous;
+    private IRealtimeWebSocket? _ws;
     private RealtimeEventChannel? _codec;
-    private CancellationTokenSource? _drainTimer;
     private int _epoch;
-    private volatile bool _failing;
+    private Timer? _drainTimer;
+    private int _failingFlag;
     private volatile bool _closing;
+
+    private bool _failing
+    {
+        get => Volatile.Read(ref _failingFlag) != 0;
+        set => Volatile.Write(ref _failingFlag, value ? 1 : 0);
+    }
 
     /// <summary>Creates a transport.</summary>
     public BrowserRealtimeTransport(BrowserRealtimeTransportOptions options)
     {
         _options = options ?? throw new ArgumentNullException(nameof(options));
+        _model = options.Model;
+        _createWebSocket = options.CreateWebSocket
+            ?? ((url, protocols) => new ClientRealtimeWebSocket(url, protocols));
+        _continuous = (_model as ICapableRealtimeModel)?.Capabilities?.Conversation == "continuous";
     }
 
     /// <inheritdoc />
-    public bool IsOpen => !_closing && !_failing && _ws?.State == WebSocketState.Open;
+    public bool IsOpen
+    {
+        get
+        {
+            var ws = Volatile.Read(ref _ws);
+            return !_closing && !_failing && ws?.ReadyState == RealtimeWebSocketReadyState.Open;
+        }
+    }
+
+    private int Epoch => Volatile.Read(ref _epoch);
 
     /// <inheritdoc />
     public void Connect(BrowserRealtimeConnectOptions options)
     {
+        if (options == null)
+        {
+            throw new ArgumentNullException(nameof(options));
+        }
+
         Disconnect();
-        var epoch = _epoch;
+
+        var epoch = Epoch;
+        var mode = options.Mode;
         if (
-            options.Mode != "relay"
-            && (options.Mode != "client-secret" || string.IsNullOrWhiteSpace(options.Token))
+            mode != "relay"
+            && (mode != "client-secret" || string.IsNullOrWhiteSpace(options.Token))
         )
         {
             throw new InvalidOperationException(
@@ -133,59 +173,56 @@ public sealed class BrowserRealtimeTransport : IBrowserRealtimeTransport
             );
         }
 
-        string finalUrl;
-        IReadOnlyList<string>? finalProtocols;
-        if (options.Mode == "relay")
-        {
-            finalUrl = options.Url;
-            finalProtocols = options.Protocols;
-        }
-        else
-        {
-            var config = (_options.Model as IWebSocketConfigRealtimeModel)?.GetWebSocketConfig(
-                options.Token!,
-                options.Url
-            )
-                ?? throw new InvalidOperationException(
-                    "Model does not support client-secret WebSockets"
+        var wsConfig =
+            mode == "relay"
+                ? new RealtimeModelV4WebSocketConfig(options.Url, options.Protocols)
+                : (_model as IWebSocketConfigRealtimeModel)?.GetWebSocketConfig(
+                    options.Token!,
+                    options.Url
                 );
-            finalUrl = config.Url;
-            finalProtocols = config.Protocols;
+        if (Epoch != epoch)
+        {
+            return;
         }
 
-        if (
-            !(
-                finalUrl.StartsWith("ws://", StringComparison.OrdinalIgnoreCase)
-                || finalUrl.StartsWith("wss://", StringComparison.OrdinalIgnoreCase)
-            )
-            || finalUrl.Contains('#')
-            || !Uri.TryCreate(finalUrl, UriKind.Absolute, out var uri)
-            || uri.Host.Length == 0
-        )
+        if (wsConfig == null)
+        {
+            throw new InvalidOperationException("Model does not support client-secret WebSockets");
+        }
+
+        var finalUrl = wsConfig.Url;
+        var finalProtocols = wsConfig.Protocols;
+        if (Epoch != epoch)
+        {
+            return;
+        }
+
+        if (!IsValidWebSocketUrl(finalUrl))
         {
             throw new InvalidOperationException(
                 "Invalid realtime WebSocket URL; expected an absolute ws:// or wss:// URL with a host and no fragment"
             );
         }
 
-        var ws = new ClientWebSocket();
-        if (finalProtocols != null)
+        if (Epoch != epoch)
         {
-            foreach (var protocol in finalProtocols)
-            {
-                ws.Options.AddSubProtocol(protocol);
-            }
+            return;
         }
 
-        var cts = new CancellationTokenSource();
+        var ws = _createWebSocket(finalUrl, finalProtocols);
+
+        // Track the socket immediately (not just in `OnOpen`) so that calling `Disconnect()` while it is still
+        // connecting actually closes it. Otherwise `Close()` would be a no-op and the socket could open afterwards
+        // and fire the `onOpen` (session-update) callback against a disconnected session.
+        Volatile.Write(ref _ws, ws);
         var starting = false;
         Exception? connectionError = null;
         var codec = new RealtimeEventChannel(
             new RealtimeEventChannelOptions(
-                _options.Model,
+                _model,
                 data =>
                 {
-                    if (_epoch != epoch || _ws != ws || !IsOpen)
+                    if (Epoch != epoch || !ReferenceEquals(Volatile.Read(ref _ws), ws) || !IsOpen)
                     {
                         throw new InvalidOperationException("Realtime WebSocket is not open");
                     }
@@ -195,7 +232,7 @@ public sealed class BrowserRealtimeTransport : IBrowserRealtimeTransport
                 _options.OnServerEvent,
                 error =>
                 {
-                    if (!starting)
+                    if (!Volatile.Read(ref starting))
                     {
                         _options.OnError(error);
                     }
@@ -205,58 +242,114 @@ public sealed class BrowserRealtimeTransport : IBrowserRealtimeTransport
                 OnFatalError = Fail,
             }
         );
+        if (Epoch != epoch)
+        {
+            codec.Dispose();
+            return;
+        }
+
         lock (_gate)
         {
-            _ws = ws;
-            _socketCts = cts;
             _codec = codec;
         }
 
-        _ = RunAsync();
-
-        async Task RunAsync()
+        ws.OnOpen = () =>
         {
-            WebSocketCloseStatus? code = null;
-            string? reason = null;
-            try
-            {
-                await ws.ConnectAsync(uri, cts.Token).ConfigureAwait(false);
-                if (_ws != ws)
-                {
-                    return;
-                }
-
-                starting = true;
-                _ = OpenAsync();
-                (code, reason) = await ReceiveLoopAsync(ws, codec, cts.Token).ConfigureAwait(false);
-            }
-            catch (OperationCanceledException) when (cts.IsCancellationRequested) { }
-            catch (Exception error) when (_ws == ws)
-            {
-                connectionError = new InvalidOperationException(
-                    "WebSocket connection error",
-                    error
-                );
-                _failing = true;
-            }
-
-            if (_ws != ws)
+            // Ignore a late open for a socket that has since been replaced/closed.
+            if (!ReferenceEquals(Volatile.Read(ref _ws), ws))
             {
                 return;
             }
 
-            _ws = null;
-            var closeError =
-                code == WebSocketCloseStatus.NormalClosure
-                    ? null
-                    : connectionError
-                        ?? new InvalidOperationException(
-                            $"Realtime WebSocket closed unexpectedly (code {(code == null ? 1006 : (int)code)}{(string.IsNullOrEmpty(reason) ? string.Empty : $": {reason}")})"
-                        );
+            Volatile.Write(ref starting, true);
+            try
+            {
+                _ = ObserveOpenAsync(options.OnOpen?.Invoke() ?? Task.CompletedTask);
+            }
+            catch (Exception error)
+            {
+                if (Epoch == epoch)
+                {
+                    Fail(error);
+                }
+            }
+        };
+
+        async Task ObserveOpenAsync(Task opening)
+        {
+            try
+            {
+                await opening.ConfigureAwait(false);
+            }
+            catch (Exception error)
+            {
+                if (ReferenceEquals(Volatile.Read(ref _ws), ws))
+                {
+                    Fail(error);
+                }
+            }
+            finally
+            {
+                Volatile.Write(ref starting, false);
+            }
+        }
+
+        ws.OnMessage = message =>
+        {
+            if (!ReferenceEquals(Volatile.Read(ref _ws), ws))
+            {
+                return;
+            }
+
+            RealtimeEventChannel? current;
+            lock (_gate)
+            {
+                current = _codec;
+            }
+
+            if (message.Text != null)
+            {
+                current?.Receive(message.Text);
+            }
+            else if (message.Bytes != null)
+            {
+                current?.Receive(message.Bytes);
+            }
+            else if (message.Blob != null)
+            {
+                current?.Receive(message.Blob);
+            }
+        };
+
+        ws.OnError = () =>
+        {
+            if (ReferenceEquals(Volatile.Read(ref _ws), ws))
+            {
+                Volatile.Write(
+                    ref connectionError,
+                    new InvalidOperationException("WebSocket connection error")
+                );
+                _failing = true;
+            }
+        };
+
+        ws.OnClose = closeEvent =>
+        {
+            if (!ReferenceEquals(Volatile.Read(ref _ws), ws))
+            {
+                return;
+            }
+
+            if (!ReferenceEquals(Interlocked.CompareExchange(ref _ws, null, ws), ws))
+            {
+                return;
+            }
+
+            var closeError = GetCloseError(closeEvent) ?? Volatile.Read(ref connectionError);
             var reportCloseErrorImmediately = closeError != null && !codec.HasPendingIncoming;
             codec.StopWriting();
             NotifyClosing();
-            if (_epoch != epoch)
+            if (Epoch != epoch)
             {
                 return;
             }
@@ -268,9 +361,12 @@ public sealed class BrowserRealtimeTransport : IBrowserRealtimeTransport
                 {
                     _options.OnError(closeError!);
                 }
-                catch { }
+                catch
+                {
+                    // Application callbacks cannot interrupt teardown.
+                }
 
-                if (_epoch != epoch)
+                if (Epoch != epoch)
                 {
                     return;
                 }
@@ -278,13 +374,13 @@ public sealed class BrowserRealtimeTransport : IBrowserRealtimeTransport
 
             void Complete()
             {
-                if (_epoch != epoch)
+                // Claim the epoch atomically so the timer and the drain cannot both finish the connection.
+                if (Interlocked.CompareExchange(ref _epoch, epoch + 1, epoch) != epoch)
                 {
                     return;
                 }
 
-                _drainTimer?.Cancel();
-                Interlocked.Increment(ref _epoch);
+                ClearDrainTimer();
                 codec.Dispose();
                 try
                 {
@@ -297,55 +393,30 @@ public sealed class BrowserRealtimeTransport : IBrowserRealtimeTransport
             }
 
             StartDrainTimer(Complete);
-            await AwaitDrainAsync(drain, Complete).ConfigureAwait(false);
-        }
+            _ = AwaitDrainAsync(drain, Complete);
+        };
 
-        async Task OpenAsync()
-        {
-            try
-            {
-                var pending = options.OnOpen?.Invoke();
-                if (pending != null)
-                {
-                    await pending.ConfigureAwait(false);
-                }
-            }
-            catch (Exception error)
-            {
-                if (_ws == ws)
-                {
-                    Fail(error, null);
-                }
-            }
-            finally
-            {
-                starting = false;
-            }
-        }
+        // Start only now: every handler is set, as a browser socket delivers events after construction.
+        ws.Start();
     }
 
     /// <inheritdoc />
     public void Disconnect()
     {
         Interlocked.Increment(ref _epoch);
-        _drainTimer?.Cancel();
-        ClientWebSocket? ws;
-        CancellationTokenSource? cts;
+        ClearDrainTimer();
+        var ws = Interlocked.Exchange(ref _ws, null);
         RealtimeEventChannel? codec;
         lock (_gate)
         {
-            ws = _ws;
-            cts = _socketCts;
             codec = _codec;
-            _ws = null;
-            _socketCts = null;
             _codec = null;
         }
 
         codec?.Dispose();
         _failing = false;
         _closing = false;
-        Release(ws, cts);
+        ws?.Close();
     }
 
     /// <inheritdoc />
@@ -360,30 +431,30 @@ public sealed class BrowserRealtimeTransport : IBrowserRealtimeTransport
             throw new InvalidOperationException("Realtime connection is closed");
         }
 
-        var codec = _codec;
+        RealtimeEventChannel? codec;
+        lock (_gate)
+        {
+            codec = _codec;
+        }
+
         if (codec == null)
         {
             return Task.CompletedTask;
         }
 
-        var epoch = _epoch;
+        var epoch = Epoch;
         void Failed(Exception error)
         {
-            if (automaticAudio && _epoch == epoch && IsOpen)
+            if (automaticAudio && Epoch == epoch && IsOpen)
             {
-                Fail(error, null);
+                Fail(error);
             }
         }
 
         try
         {
             var sent = codec.Send(clientEvent, shouldSend);
-            _ = sent.ContinueWith(
-                t => Failed(t.Exception!.GetBaseException()),
-                CancellationToken.None,
-                TaskContinuationOptions.OnlyOnFaulted,
-                TaskScheduler.Default
-            );
+            _ = ObserveSendAsync(sent, Failed);
             return sent;
         }
         catch (Exception error)
@@ -394,114 +465,37 @@ public sealed class BrowserRealtimeTransport : IBrowserRealtimeTransport
     }
 
     /// <inheritdoc />
-    public Task Finish() => _codec?.FinishAsync() ?? Task.CompletedTask;
-
-    /// <summary>Sends a serialized message. Maps to <c>sendRaw</c>.</summary>
-    public void SendRaw(JsonNode? data)
+    public virtual Task Finish()
     {
-        var ws = _ws;
-        var epoch = _epoch;
-        if (ws == null || !IsOpen)
+        RealtimeEventChannel? codec;
+        lock (_gate)
         {
-            return;
+            codec = _codec;
         }
 
-        var frame = Encoding.UTF8.GetBytes(data?.ToJsonString() ?? "null");
-        if (_epoch != epoch || _ws != ws || !IsOpen)
-        {
-            throw new InvalidOperationException("Realtime connection is closed");
-        }
-
-        ws.SendAsync(
-                new ArraySegment<byte>(frame),
-                WebSocketMessageType.Text,
-                true,
-                _socketCts?.Token ?? default
-            )
-            .GetAwaiter()
-            .GetResult();
+        return codec?.FinishAsync() ?? Task.CompletedTask;
     }
 
     /// <summary>Drains accepted events when media or protocol continuity is lost. Maps to <c>fail</c>.</summary>
-    public void Fail(Exception error) => Fail(error, null);
-
-    /// <inheritdoc />
-    public void Dispose() => Disconnect();
-
-    private static async Task<(WebSocketCloseStatus? Code, string? Reason)> ReceiveLoopAsync(
-        ClientWebSocket ws,
-        RealtimeEventChannel codec,
-        CancellationToken cancellationToken
-    )
+    public void Fail(Exception error)
     {
-        var buffer = new byte[16 * 1024];
-        using var message = new MemoryStream();
-        while (true)
-        {
-            var result = await ws.ReceiveAsync(new ArraySegment<byte>(buffer), cancellationToken)
-                .ConfigureAwait(false);
-            if (result.MessageType == WebSocketMessageType.Close)
-            {
-                return (result.CloseStatus, result.CloseStatusDescription);
-            }
-
-            message.Write(buffer, 0, result.Count);
-            if (!result.EndOfMessage)
-            {
-                continue;
-            }
-
-            if (result.MessageType == WebSocketMessageType.Text)
-            {
-                codec.Receive(Encoding.UTF8.GetString(message.GetBuffer(), 0, (int)message.Length));
-            }
-            else
-            {
-                codec.Receive(message.ToArray());
-            }
-
-            message.SetLength(0);
-        }
-    }
-
-    private static void Release(ClientWebSocket? ws, CancellationTokenSource? cts)
-    {
-        if (ws == null)
+        if (Interlocked.Exchange(ref _failingFlag, 1) != 0)
         {
             return;
         }
 
-        try
-        {
-            cts?.Cancel();
-        }
-        catch (AggregateException) { }
-
-        ws.Dispose();
-    }
-
-    private void Fail(Exception error, Task? _)
-    {
-        if (_failing)
-        {
-            return;
-        }
-
-        _failing = true;
-        var epoch = _epoch;
-        ClientWebSocket? ws;
-        CancellationTokenSource? cts;
+        var epoch = Epoch;
+        var ws = Interlocked.Exchange(ref _ws, null);
+        RealtimeEventChannel? codec;
         lock (_gate)
         {
-            ws = _ws;
-            cts = _socketCts;
-            _ws = null;
+            codec = _codec;
         }
 
-        _codec?.StopWriting();
-        Release(ws, cts);
+        codec?.StopWriting();
+        ws?.Close();
         NotifyClosing();
-        if (_epoch != epoch)
+        if (Epoch != epoch)
         {
             return;
         }
@@ -515,7 +509,7 @@ public sealed class BrowserRealtimeTransport : IBrowserRealtimeTransport
 
         void Complete()
         {
-            if (epoch != _epoch)
+            if (Interlocked.CompareExchange(ref _epoch, epoch + 1, epoch) != epoch)
             {
                 return;
             }
@@ -531,22 +525,113 @@ public sealed class BrowserRealtimeTransport : IBrowserRealtimeTransport
             }
         }
 
+        // Reported first: upstream's `awaitDrain` yields before it can complete, so the error always precedes the close.
+        ReportCallbackError(error);
         StartDrainTimer(Complete);
         _ = AwaitDrainAsync(drain, Complete);
-        ReportCallbackError(error);
+    }
+
+    /// <summary>Writes already serialized data to the socket, within the live wire budgets. Maps to <c>sendRaw</c>.</summary>
+    public void SendRaw(JsonNode? data)
+    {
+        var ws = Volatile.Read(ref _ws);
+        var epoch = Epoch;
+        if (ws == null || !IsOpen)
+        {
+            return;
+        }
+
+        var frame = EncodeRealtimeFrame.Encode(data);
+        if (Epoch != epoch || !ReferenceEquals(Volatile.Read(ref _ws), ws) || !IsOpen)
+        {
+            throw new InvalidOperationException("Realtime connection is closed");
+        }
+
+        if (_continuous)
+        {
+            EncodeRealtimeFrame.AssertRealtimeFrameBudget(frame, ws.BufferedAmount);
+        }
+
+        ws.Send(frame);
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        Disconnect();
+    }
+
+    private static bool IsValidWebSocketUrl(string? url)
+    {
+        if (url == null || !s_webSocketUrl.IsMatch(url))
+        {
+            return false;
+        }
+
+        return Uri.TryCreate(url, UriKind.Absolute, out var parsed)
+            && (parsed.Scheme == "ws" || parsed.Scheme == "wss")
+            && parsed.Host.Length > 0
+            && !url.Contains('#');
+    }
+
+    private static Exception? GetCloseError(RealtimeWebSocketCloseEvent closeEvent)
+    {
+        if (closeEvent.Code == 1000 && closeEvent.WasClean)
+        {
+            return null;
+        }
+
+        return new InvalidOperationException(
+            $"Realtime WebSocket closed unexpectedly (code {closeEvent.Code}{(closeEvent.Reason.Length == 0 ? string.Empty : ": " + closeEvent.Reason)})"
+        );
+    }
+
+    private static async Task ObserveSendAsync(Task sent, Action<Exception> failed)
+    {
+        try
+        {
+            await sent.ConfigureAwait(false);
+        }
+        catch (Exception error)
+        {
+            failed(error);
+        }
     }
 
     private void StartDrainTimer(Action complete)
     {
-        var timer = new CancellationTokenSource();
-        _drainTimer = timer;
-        _ = Task.Delay(1_000, timer.Token)
-            .ContinueWith(
-                _ => complete(),
-                CancellationToken.None,
-                TaskContinuationOptions.OnlyOnRanToCompletion,
-                TaskScheduler.Default
-            );
+        var timer = new Timer(
+            _ =>
+            {
+                try
+                {
+                    complete();
+                }
+                catch (Exception error)
+                {
+                    ReportCallbackError(error);
+                }
+            },
+            null,
+            1_000,
+            Timeout.Infinite
+        );
+        lock (_gate)
+        {
+            _drainTimer = timer;
+        }
+    }
+
+    private void ClearDrainTimer()
+    {
+        Timer? timer;
+        lock (_gate)
+        {
+            timer = _drainTimer;
+            _drainTimer = null;
+        }
+
+        timer?.Dispose();
     }
 
     private void NotifyClosing()
@@ -569,11 +654,16 @@ public sealed class BrowserRealtimeTransport : IBrowserRealtimeTransport
 
     private async Task AwaitDrainAsync(Task drain, Action complete)
     {
+        // A drain that already finished must still complete after the caller returns, as a promise does.
+        await Task.Yield();
         try
         {
             await drain.ConfigureAwait(false);
         }
-        catch { }
+        catch
+        {
+            // Transport loss still requires finalization.
+        }
 
         try
         {
@@ -591,6 +681,9 @@ public sealed class BrowserRealtimeTransport : IBrowserRealtimeTransport
         {
             _options.OnError(error);
         }
-        catch { }
+        catch
+        {
+            // Application callbacks cannot interrupt teardown.
+        }
     }
 }

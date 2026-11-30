@@ -9,8 +9,32 @@ using Vercel.AI.Provider;
 namespace Vercel.AI.Tests.Upstream.RealtimeFixtures;
 
 /// <summary>Port of <c>__fixtures__/fake-realtime.ts</c> <c>liveModel</c>.</summary>
-public sealed class FakeRealtimeModel : IClientRealtimeModel
+public sealed class FakeRealtimeModel
+    : IClientRealtimeModel,
+        ICapableRealtimeModel,
+        IWebSocketConfigRealtimeModel
 {
+    /// <summary>The capabilities of <c>liveModel</c>: a continuous conversation over a WebSocket.</summary>
+    public RealtimeModelV4Capabilities? Capabilities { get; set; } =
+        new()
+        {
+            Conversation = "continuous",
+            Transports = ["websocket"],
+            Connections = ["server-websocket"],
+            Startup = "session-start",
+            Finalization = "session-close",
+        };
+
+    /// <summary><c>getWebSocketConfig: vi.fn()</c>: returns no config unless a test sets a handler.</summary>
+    public Func<
+        string,
+        string,
+        RealtimeModelV4WebSocketConfig?
+    > GetWebSocketConfigHandler { get; set; } = (_, _) => null;
+
+    public RealtimeModelV4WebSocketConfig? GetWebSocketConfig(string token, string url) =>
+        GetWebSocketConfigHandler(token, url);
+
     public string Provider => "test";
 
     public string ModelId => "live";
@@ -59,6 +83,11 @@ public sealed class FakeRealtimeModel : IClientRealtimeModel
         {
             Raw = raw,
         };
+        if (raw.TryGetProperty("sessionId", out var sessionId))
+        {
+            serverEvent.SessionId = sessionId.GetString();
+        }
+
         if (raw.TryGetProperty("usage", out var usage))
         {
             serverEvent.Usage = new RealtimeModelV4Usage
