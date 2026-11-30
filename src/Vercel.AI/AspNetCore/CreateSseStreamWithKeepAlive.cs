@@ -173,8 +173,9 @@ public sealed partial class UIMessageStreamResult
         }
 
         ValidateKeepAlive(keepAliveMs);
-        return ReadableStream<string>.From(
-            KeepAlive(new AsyncIterableStream<string>(stream), keepAliveMs.Value, default)
+        var source = new AsyncIterableStream<string>(stream);
+        return ReadableStream<string>.From(KeepAlive(source, keepAliveMs.Value, default), reason =>
+            source.CancelReason = reason
         );
     }
 }

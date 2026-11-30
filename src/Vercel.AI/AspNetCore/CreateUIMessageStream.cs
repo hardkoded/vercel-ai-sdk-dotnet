@@ -76,7 +76,7 @@ public static class UIMessageStreams
 
         var stream = new ReadableStream<JsonObject>(
             start: controllerArg => controller = controllerArg,
-            cancel: async () =>
+            cancel: async reason =>
             {
                 ReadableStreamReader<JsonObject>[] readers;
                 lock (gate)
@@ -85,7 +85,7 @@ public static class UIMessageStreams
                     readers = [.. activeReaders];
                 }
 
-                await Task.WhenAll(readers.Select(reader => reader.CancelAsync()))
+                await Task.WhenAll(readers.Select(reader => reader.CancelAsync(reason)))
                     .ConfigureAwait(false);
             }
         );
@@ -333,9 +333,10 @@ public static class UIMessageStreams
         var onEnd = options.OnEnd ?? options.OnFinish;
 #pragma warning restore CS0618
 
+        var source = new AsyncIterableStream<JsonObject>(stream);
         return ReadableStream<JsonObject>.From(
             UIMessageStreamConverter.HandleUIMessageStreamFinish(
-                new AsyncIterableStream<JsonObject>(stream),
+                source,
                 generateId(),
                 options.OriginalMessages,
                 onStepEnd,
@@ -348,7 +349,8 @@ public static class UIMessageStreams
                         return outcome;
                     }
                 }
-            )
+            ),
+            reason => source.CancelReason = reason
         );
     }
 
