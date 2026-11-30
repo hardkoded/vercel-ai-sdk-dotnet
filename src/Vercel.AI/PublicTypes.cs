@@ -744,25 +744,30 @@ public abstract class OutputSpec
         return new TypedOutput<string>(TextOutput.Instance);
     }
 
-    /// <summary>JSON object output validated against <paramref name="schema"/>.</summary>
+    /// <summary>
+    /// JSON object output validated against <paramref name="schema"/>. <paramref name="transform"/> runs on the
+    /// validated value and its result is the output, like a schema that transforms its parsed value.
+    /// </summary>
     public static OutputSpec Object(
         JsonElement schema,
         string? name = null,
-        string? description = null
+        string? description = null,
+        Func<JsonElement, JsonElement>? transform = null
     )
     {
-        return new ObjectOutput(schema, name, description);
+        return new ObjectOutput(schema, name, description, transform);
     }
 
     /// <summary>JSON object output validated against a schema string.</summary>
     public static OutputSpec Object(
         string jsonSchema,
         string? name = null,
-        string? description = null
+        string? description = null,
+        Func<JsonElement, JsonElement>? transform = null
     )
     {
         using var document = JsonDocument.Parse(jsonSchema);
-        return new ObjectOutput(document.RootElement.Clone(), name, description);
+        return new ObjectOutput(document.RootElement.Clone(), name, description, transform);
     }
 
     /// <summary>
@@ -775,10 +780,11 @@ public abstract class OutputSpec
         int? minItems = null,
         int? maxItems = null,
         string? name = null,
-        string? description = null
+        string? description = null,
+        Func<JsonElement, JsonElement>? transform = null
     )
     {
-        return new ArrayOutput(elementSchema, minItems, maxItems, name, description);
+        return new ArrayOutput(elementSchema, minItems, maxItems, name, description, transform);
     }
 
     /// <summary>Array output with the element schema as a string. Maps to <c>Output.array</c>.</summary>
@@ -788,11 +794,19 @@ public abstract class OutputSpec
         int? minItems = null,
         int? maxItems = null,
         string? name = null,
-        string? description = null
+        string? description = null,
+        Func<JsonElement, JsonElement>? transform = null
     )
     {
         using var document = JsonDocument.Parse(elementJsonSchema);
-        return new ArrayOutput(document.RootElement.Clone(), minItems, maxItems, name, description);
+        return new ArrayOutput(
+            document.RootElement.Clone(),
+            minItems,
+            maxItems,
+            name,
+            description,
+            transform
+        );
     }
 
     /// <summary>Choice output. The model answers with <c>{ "result": option }</c> and the output is the option. Maps to <c>Output.choice</c>.</summary>
@@ -923,11 +937,19 @@ public abstract class OutputSpec
 
     private sealed class ObjectOutput : OutputSpec
     {
-        public ObjectOutput(JsonElement schema, string? name, string? description)
+        private readonly Func<JsonElement, JsonElement>? _transform;
+
+        public ObjectOutput(
+            JsonElement schema,
+            string? name,
+            string? description,
+            Func<JsonElement, JsonElement>? transform
+        )
         {
             SchemaValue = schema;
             Name = name;
             Description = description;
+            _transform = transform;
         }
 
         public JsonElement SchemaValue { get; }
@@ -941,6 +963,12 @@ public abstract class OutputSpec
         internal override string? SchemaName => Name;
 
         internal override string? SchemaDescription => Description;
+
+        internal override JsonElement ParseCompleteOutput(string? text)
+        {
+            var value = base.ParseCompleteOutput(text);
+            return _transform is null ? value : _transform(value);
+        }
     }
 
     private sealed class ArrayOutput : OutputSpec
@@ -949,13 +977,15 @@ public abstract class OutputSpec
         private readonly JsonNode _elementSchemaNode;
         private readonly int? _minItems;
         private readonly int? _maxItems;
+        private readonly Func<JsonElement, JsonElement>? _transform;
 
         public ArrayOutput(
             JsonElement elementSchema,
             int? minItems,
             int? maxItems,
             string? name,
-            string? description
+            string? description,
+            Func<JsonElement, JsonElement>? transform
         )
         {
             ValidateArrayBound("minItems", minItems);
@@ -973,6 +1003,7 @@ public abstract class OutputSpec
             _elementSchemaNode = JsonNode.Parse(elementSchema.GetRawText())!;
             _minItems = minItems;
             _maxItems = maxItems;
+            _transform = transform;
             SchemaValue = OutputStrategies.WrapArrayOutputSchema(elementSchema, minItems, maxItems);
             Name = name;
             Description = description;
@@ -1019,7 +1050,8 @@ public abstract class OutputSpec
             var validated = new List<JsonElement>();
             foreach (var element in elements.EnumerateArray())
             {
-                validated.Add(ProviderUtils.JsonParsing.ValidateTypes(element, _elementSchemaNode));
+                var value = ProviderUtils.JsonParsing.ValidateTypes(element, _elementSchemaNode);
+                validated.Add(_transform is null ? value : _transform(value));
             }
 
             return JsonSerializer.SerializeToElement(validated);

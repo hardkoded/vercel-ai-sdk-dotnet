@@ -84,6 +84,12 @@ public sealed class GenerateObjectOptions<T>
     /// </summary>
     public string? Schema { get; set; }
 
+    /// <summary>
+    /// Transforms the validated value, like a zod schema with <c>.transform()</c> or <c>z.preprocess()</c>. For
+    /// <see cref="StreamObjectOutput.Array"/> it runs once per element. The schema sent to the model is unchanged.
+    /// </summary>
+    public Func<JsonElement, JsonElement>? Transform { get; set; }
+
     /// <summary>The enum values the model should use. Only for <see cref="StreamObjectOutput.Enum"/>. Maps to <c>enum</c>.</summary>
     public IReadOnlyList<string>? EnumValues { get; set; }
 

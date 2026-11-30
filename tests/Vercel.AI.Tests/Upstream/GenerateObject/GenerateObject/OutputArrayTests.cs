@@ -72,4 +72,46 @@ public sealed class OutputArrayTests
             )
         );
     }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "should return transformed array elements",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_return_transformed_array_elements()
+    {
+        var model = new GenerateObjectTestModel
+        {
+            Generate = _ =>
+                Result(
+                    "{\"elements\":[{\"content\":\"element 1\"},{\"content\":\"element 2\"}]}"
+                ),
+        };
+
+        var result = await Client()
+            .GenerateObjectAsync(
+                new GenerateObjectOptions<List<TransformedResult>>
+                {
+                    Model = model,
+                    Schema = ElementSchema,
+                    Output = StreamObjectOutput.Array,
+                    Prompt = "prompt",
+                    Transform = element =>
+                        JsonSerializer.SerializeToElement(
+                            new { content = element.GetProperty("content").GetString()!.Length }
+                        ),
+                    SerializerOptions = new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true,
+                    },
+                }
+            );
+
+        Assert.Equal([9, 9], result.Object.Select(element => element.Content));
+    }
+
+    private sealed class TransformedResult
+    {
+        public int Content { get; set; }
+    }
 }
