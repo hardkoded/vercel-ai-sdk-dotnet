@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Vercel.AI.Operations;
-using Vercel.AI.ProviderUtils;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.GenerateText;
 
@@ -43,7 +43,10 @@ public static class ToolCallerConfiguration
     /// Checks that every routed tool exists. Returns null when there are no tools or no routing.
     /// Maps to <c>resolveToolCallerConfiguration</c>.
     /// </summary>
-    public static IReadOnlyDictionary<string, IReadOnlyList<string>>? ResolveToolCallerConfiguration(
+    public static IReadOnlyDictionary<
+        string,
+        IReadOnlyList<string>
+    >? ResolveToolCallerConfiguration(
         IReadOnlyList<Tool>? tools,
         IReadOnlyDictionary<string, IReadOnlyList<string>>? toolCallers
     )
@@ -117,9 +120,10 @@ public static class ToolCallerConfiguration
                 }
 
                 var callerIndex = IndexOf(executionTools, callerName);
-                var caller = callerIndex < 0
-                    ? null
-                    : ToolCallerUtils.GetToolCaller(executionTools[callerIndex]);
+                var caller =
+                    callerIndex < 0
+                        ? null
+                        : ToolCallerUtils.GetToolCaller(executionTools[callerIndex]);
                 if (caller == null)
                 {
                     continue;

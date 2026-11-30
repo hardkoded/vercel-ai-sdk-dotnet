@@ -1873,7 +1873,9 @@ internal static class Generation
                     .Execute(
                         InvokeToolCallbacksFromStream.Invoke(
                             retry == null ? streamResult.Stream : retry.Read(attemptToken),
-                            (toolCallerTools?.ExecutionOptions ?? StepOptions(options, update)).Tools,
+                            (
+                                toolCallerTools?.ExecutionOptions ?? StepOptions(options, update)
+                            ).Tools,
                             stepMessages.Skip(instructionCount).ToArray(),
                             cancellationToken,
                             options.ToolsContext,

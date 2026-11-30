@@ -54,8 +54,7 @@ public sealed class ToolCallerDefinition
     ) =>
         new(ToolCallerType.Provider)
         {
-            PrepareProviderOptions =
-                prepareProviderOptions
+            PrepareProviderOptions = prepareProviderOptions
                 ?? throw new ArgumentNullException(nameof(prepareProviderOptions)),
         };
 }
@@ -67,7 +66,8 @@ public static class ToolCallerUtils
     public static Tool ToolCaller(Tool tool, ToolCallerDefinition definition)
     {
         var copy = tool.Copy();
-        copy.ExperimentalToolCaller = definition ?? throw new ArgumentNullException(nameof(definition));
+        copy.ExperimentalToolCaller = definition
+            ?? throw new ArgumentNullException(nameof(definition));
         return copy;
     }
 

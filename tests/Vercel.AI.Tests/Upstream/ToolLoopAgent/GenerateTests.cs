@@ -133,13 +133,12 @@ public sealed class GenerateTests
     {
         var model = new TestLanguageModel();
         var codeMode = ToolCallerUtils.ToolCaller(
-            Tool.Function("code_mode", null, "{\"type\":\"object\"}", (_, _) => Task.FromResult("null")),
+            Tool.Function("code_mode", null, "{\"type\":\"object\"}", (_, _) =>
+                Task.FromResult("null")
+            ),
             ToolCallerDefinition.CreateLocal(tools =>
-                Tool.Function(
-                    "code_mode",
-                    null,
-                    "{\"type\":\"object\"}",
-                    (_, _) => Task.FromResult(JsonSerializer.Serialize(tools.Select(tool => tool.Name)))
+                Tool.Function("code_mode", null, "{\"type\":\"object\"}", (_, _) =>
+                    Task.FromResult(JsonSerializer.Serialize(tools.Select(tool => tool.Name)))
                 )
             )
         );
