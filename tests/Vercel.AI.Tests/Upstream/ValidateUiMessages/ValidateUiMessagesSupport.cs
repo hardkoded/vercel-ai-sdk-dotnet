@@ -57,7 +57,9 @@ internal static class ValidateUiMessagesSupport
         IReadOnlyDictionary<string, Tool>? tools = null,
         JsonNode? metadataSchema = null,
         IReadOnlyDictionary<string, JsonNode>? dataSchemas = null,
-        IReadOnlyDictionary<string, Func<JsonElement, Task<JsonElement>>>? refine = null
+        IReadOnlyDictionary<string, Func<JsonElement, Task<JsonElement>>>? refine = null,
+        Func<JsonElement?, JsonElement?>? metadataTransform = null,
+        IReadOnlyDictionary<string, Func<JsonElement, JsonElement>>? dataTransforms = null
     ) =>
         Ai.ValidateUIMessagesAsync(
             new ValidateUIMessagesOptions
@@ -67,6 +69,8 @@ internal static class ValidateUiMessagesSupport
                 MetadataSchema = metadataSchema,
                 DataSchemas = dataSchemas,
                 ExperimentalRefineToolInput = refine,
+                MetadataTransform = metadataTransform,
+                DataTransforms = dataTransforms,
             }
         );
 
@@ -74,7 +78,9 @@ internal static class ValidateUiMessagesSupport
         string messagesJson,
         IReadOnlyDictionary<string, Tool>? tools = null,
         JsonNode? metadataSchema = null,
-        IReadOnlyDictionary<string, JsonNode>? dataSchemas = null
+        IReadOnlyDictionary<string, JsonNode>? dataSchemas = null,
+        Func<JsonElement?, JsonElement?>? metadataTransform = null,
+        IReadOnlyDictionary<string, Func<JsonElement, JsonElement>>? dataTransforms = null
     ) =>
         Ai.SafeValidateUIMessagesAsync(
             new ValidateUIMessagesOptions
@@ -83,6 +89,33 @@ internal static class ValidateUiMessagesSupport
                 Tools = tools,
                 MetadataSchema = metadataSchema,
                 DataSchemas = dataSchemas,
+                MetadataTransform = metadataTransform,
+                DataTransforms = dataTransforms,
+            }
+        );
+
+    /// <summary>The zod <c>attempts: z.number().default(0)</c> and <c>label: z.string().transform(toUpperCase)</c> metadata output.</summary>
+    internal static JsonElement? ParseMetadata(JsonElement? value)
+    {
+        var node = (JsonObject)JsonNode.Parse(value!.Value.GetRawText())!;
+        node["attempts"] ??= 0;
+        if (node["label"] is { } label)
+        {
+            node["label"] = label.GetValue<string>().ToUpperInvariant();
+        }
+
+        return JsonSerializer.SerializeToElement(node);
+    }
+
+    /// <summary>The zod <c>count: z.coerce.number()</c> output.</summary>
+    internal static JsonElement CoerceCount(JsonElement value) =>
+        JsonSerializer.SerializeToElement(
+            new JsonObject
+            {
+                ["count"] = double.Parse(
+                    value.GetProperty("count").GetString()!,
+                    System.Globalization.CultureInfo.InvariantCulture
+                ),
             }
         );
 
