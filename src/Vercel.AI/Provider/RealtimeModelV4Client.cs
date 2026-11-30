@@ -34,4 +34,10 @@ public interface IClientRealtimeModel : IRealtimeModel
     /// <c>getHealthCheckResponse</c>.
     /// </summary>
     JsonNode? GetHealthCheckResponse(JsonElement raw);
+
+    /// <summary>
+    /// Returns the provider-specific setup for the WebRTC event channel, or null when the model has none. Maps to
+    /// <c>getWebRTCConfig</c>.
+    /// </summary>
+    RealtimeModelV4WebRTCConfig? GetWebRTCConfig();
 }
