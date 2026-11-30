@@ -8,15 +8,15 @@ Browse the upstream catalog of Vercel AI Gateway models and their pricing on the
 
 | Kind | Factory method | Model ids in this port's tests and docs |
 | --- | --- | --- |
-| Language | `LanguageModel` | `openai/gpt-6-astra` |
-| Embedding | `EmbeddingModel` | `openai/text-embedding-3-small` |
+| Language | `LanguageModel` | [`openai/gpt-6-astra`](https://vercel.com/ai-gateway/models/gpt-6-astra) |
+| Embedding | `EmbeddingModel` | [`openai/text-embedding-3-small`](https://vercel.com/ai-gateway/models/text-embedding-3-small) |
 | Image | `ImageModel` | `openai/gpt-image-1` |
-| Speech | `SpeechModel` | `openai/tts-1` |
+| Speech | `SpeechModel` | [`openai/tts-1`](https://vercel.com/ai-gateway/models/tts-1) |
 | Video | `VideoModel` | `google/veo-2.0-generate-001` |
-| Reranking | `Reranking`, `RerankingModel` | `cohere/rerank-v3.5` |
-| Decision | `DecisionModel` | `typesafe-ai/jev` |
+| Reranking | `Reranking`, `RerankingModel` | [`cohere/rerank-v3.5`](https://vercel.com/ai-gateway/models/rerank-v3.5) |
+| Decision | `DecisionModel` | [`typesafe-ai/jev`](https://vercel.com/ai-gateway/models/jev) |
 
-A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents.
+A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
 
 ## Example
 

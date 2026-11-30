@@ -8,9 +8,9 @@ Browse the upstream catalog of Liquid models and their pricing on the [Vercel AI
 
 | Kind | Factory method | Model ids in this port's tests and docs |
 | --- | --- | --- |
-| Decision | `DecisionModel` | `d1.2`, `d1.2-ultra` |
+| Decision | `DecisionModel` | [`d1.2`](https://vercel.com/ai-gateway/models/d1.2), [`d1.2-ultra`](https://vercel.com/ai-gateway/models/d1.2-ultra) |
 
-A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents.
+A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
 
 ## Example
 

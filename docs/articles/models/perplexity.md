@@ -9,10 +9,10 @@ Browse the upstream catalog of Perplexity models and their pricing on the [Verce
 | Kind | Factory method | Model ids in this port's tests and docs |
 | --- | --- | --- |
 | Language | `LanguageModel` | `low`, `fast`, `sonar-pro`, `openai/gpt-5.1` |
-| Embedding | `EmbeddingModel` | `pplx-embed-v1-4b` |
+| Embedding | `EmbeddingModel` | [`pplx-embed-v1-4b`](https://vercel.com/ai-gateway/models/pplx-embed-v1-4b) |
 | Decision | `DecisionModel` | `pplx-decider-latest` |
 
-A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents.
+A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
 
 ## Example
 

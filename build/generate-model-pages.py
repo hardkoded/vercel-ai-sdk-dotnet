@@ -11,7 +11,7 @@ Every example is compiled against src/Vercel.AI before it is written. An
 example that does not compile falls back to the next candidate factory method
 and finally to a snippet that only creates the model.
 
-Usage: python3 build/generate-model-pages.py [--no-compile]
+Usage: python3 build/generate-model-pages.py [--no-compile] | --check-slugs <gateway-model-catalog.ts>
 """
 import collections
 import glob
@@ -27,6 +27,9 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SRC = os.path.join(ROOT, "src", "Vercel.AI")
 OUT = os.path.join(ROOT, "docs", "articles", "models")
 CATALOG = "https://vercel.com/ai-gateway/models"
+# Maps "<page slug>|<model id>" to the Gateway slug ("anthropic/claude-sonnet-4.6"). Every entry is a slug listed in
+# upstream's packages/gateway/src/gateway-model-catalog.ts; `--check-slugs <path to that file>` verifies the file.
+SLUGS_FILE = os.path.join(ROOT, "build", "gateway-model-slugs.json")
 
 DISPLAY = {
     "AmazonBedrock": "Amazon Bedrock",
@@ -103,6 +106,32 @@ CALLERS = {
 
 METHOD_TO_KIND = {m: k for k, ms in KINDS.items() for m in ms}
 CALL = re.compile(r"\.(" + "|".join(sorted(METHOD_TO_KIND, key=len, reverse=True)) + r')\("([^"{}$\\]+)"\)')
+
+
+def load_gateway_slugs():
+    with open(SLUGS_FILE, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def model_id_cell(page, ids, slugs):
+    """Renders the model ids of a table row. An id with a verified Gateway slug links to its catalog page."""
+    cells = []
+    for model_id in ids:
+        gateway = slugs.get(f"{page}|{model_id}")
+        if gateway:
+            cells.append(f"[`{model_id}`]({CATALOG}/{gateway.split('/', 1)[1]})")
+        else:
+            cells.append(f"`{model_id}`")
+    return ", ".join(cells)
+
+
+def check_slugs(catalog_path):
+    text = open(catalog_path, encoding="utf-8").read()
+    known = set(re.findall(r"'([a-z0-9.-]+/[^']+)'", text))
+    missing = [f"{k} -> {v}" for k, v in load_gateway_slugs().items() if v not in known]
+    if missing:
+        raise SystemExit("slugs missing from the Gateway catalog:\n" + "\n".join(missing))
+    print("every slug in build/gateway-model-slugs.json is in the Gateway catalog")
 
 
 def display(dir_name):
@@ -651,11 +680,11 @@ def write_page(name, info, kinds, chosen, create_only=False):
             continue
         entry = kinds[kind]
         methods = ", ".join(f"`{m}`" for m in sorted(entry["methods"]))
-        ids = ", ".join(f"`{i}`" for i in entry["ids"])
+        ids = model_id_cell(slug(name), entry["ids"], load_gateway_slugs())
         lines.append(f"| {KIND_TITLE[kind]} | {methods} | {ids} |")
     lines += [
         "",
-        "A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents.",
+        "A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.",
         "",
         "## Example",
         "",
@@ -693,4 +722,7 @@ def write_index(rows):
 
 
 if __name__ == "__main__":
-    main()
+    if "--check-slugs" in sys.argv:
+        check_slugs(sys.argv[sys.argv.index("--check-slugs") + 1])
+    else:
+        main()
