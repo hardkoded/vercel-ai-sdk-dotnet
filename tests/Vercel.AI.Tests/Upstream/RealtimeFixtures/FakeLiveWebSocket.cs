@@ -115,7 +115,15 @@ internal sealed class FakeAudioNode : IRealtimeScriptProcessorNode, IRealtimeBuf
 
     public void Disconnect() => Interlocked.Increment(ref _disconnectCount);
 
-    public void Start(double when) { }
+    public List<double> StartTimes { get; } = [];
+
+    public void Start(double when)
+    {
+        lock (StartTimes)
+        {
+            StartTimes.Add(when);
+        }
+    }
 
     public void Stop() => Interlocked.Increment(ref _stopCount);
 }

@@ -15,6 +15,7 @@ Browse the upstream catalog of Vercel AI Gateway models and their pricing on the
 | Video | `VideoModel` | `google/veo-2.0-generate-001` |
 | Reranking | `Reranking`, `RerankingModel` | [`cohere/rerank-v3.5`](https://vercel.com/ai-gateway/models/rerank-v3.5) |
 | Decision | `DecisionModel` | [`typesafe-ai/jev`](https://vercel.com/ai-gateway/models/jev) |
+| Extraction | `ExtractionModel` | [`scaledown/extract-1`](https://vercel.com/ai-gateway/models/extract-1) |
 
 A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
 
@@ -38,5 +39,7 @@ Console.WriteLine(result.Text);
 ```
 <sup><a href='/examples/ProviderDocs/VercelAiGatewayDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-vercel-ai-gateway-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
+
+Extraction model: see [Extraction](extraction.md) for text and PDF examples.
 
 See the [Providers](providers.md) guide for authentication and provider options.
