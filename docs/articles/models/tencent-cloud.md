@@ -8,10 +8,10 @@ Browse the upstream catalog of Tencent Cloud models and their pricing on the [Ve
 
 | Kind | Factory method | Model ids in this port's tests and docs |
 | --- | --- | --- |
-| Language | `Chat`, `LanguageModel` | `hy4`, `hy3` |
+| Language | `Chat`, `LanguageModel` | [`hy4`](https://vercel.com/ai-gateway/models/hy4), [`hy3`](https://vercel.com/ai-gateway/models/hy3) |
 | Video | `Video`, `VideoModel` | `vod/VS/2.0`, `kling-video-v3`, `not-a-model` |
 
-A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents.
+A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
 
 ## Example
 

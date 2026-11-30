@@ -8,10 +8,10 @@ Browse the upstream catalog of HeyGen models and their pricing on the [Vercel AI
 
 | Kind | Factory method | Model ids in this port's tests and docs |
 | --- | --- | --- |
-| Video | `Video`, `VideoModel` | `heygen-video-1` |
-| Decision | `DecisionModel` | `heygen-decision-1`, `heygen-decision-1-turbo` |
+| Video | `Video`, `VideoModel` | [`heygen-video-1`](https://vercel.com/ai-gateway/models/heygen-video-1) |
+| Decision | `DecisionModel` | [`heygen-decision-1`](https://vercel.com/ai-gateway/models/heygen-decision-1), [`heygen-decision-1-turbo`](https://vercel.com/ai-gateway/models/heygen-decision-1-turbo) |
 
-A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents.
+A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
 
 ## Example
 

@@ -8,10 +8,10 @@ Browse the upstream catalog of Anthropic models and their pricing on the [Vercel
 
 | Kind | Factory method | Model ids in this port's tests and docs |
 | --- | --- | --- |
-| Language | `LanguageModel` | `claude-3-haiku-20240307`, `claude-sonnet-4-6`, `claude-haiku-4-5`, `claude-opus-4-8`, `claude-opus-5` |
-| Decision | `DecisionModel` | `claude-haiku-4-5-20251001`, `claude-sonnet-4-6` |
+| Language | `LanguageModel` | `claude-3-haiku-20240307`, [`claude-sonnet-4-6`](https://vercel.com/ai-gateway/models/claude-sonnet-4.6), [`claude-haiku-4-5`](https://vercel.com/ai-gateway/models/claude-haiku-4.5), [`claude-opus-4-8`](https://vercel.com/ai-gateway/models/claude-opus-4.8), [`claude-opus-5`](https://vercel.com/ai-gateway/models/claude-opus-5) |
+| Decision | `DecisionModel` | `claude-haiku-4-5-20251001`, [`claude-sonnet-4-6`](https://vercel.com/ai-gateway/models/claude-sonnet-4.6) |
 
-A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents.
+A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
 
 ## Example
 
