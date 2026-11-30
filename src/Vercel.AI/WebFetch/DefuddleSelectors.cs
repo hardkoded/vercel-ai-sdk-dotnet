@@ -218,7 +218,7 @@ internal static class DefuddleSelectors
         }
     }
 
-    private static bool HasResponsiveShowClass(string className)
+    internal static bool HasResponsiveShowClass(string className)
     {
         foreach (var token in className.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
         {
