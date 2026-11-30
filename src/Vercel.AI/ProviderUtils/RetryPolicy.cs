@@ -23,7 +23,7 @@ public sealed class RetryPolicy
     public double Jitter { get; set; } = 0.25;
 
     /// <summary>SDK default policy.</summary>
-    public static RetryPolicy Default { get; } = new() { MaxRetries = 0 };
+    public static RetryPolicy Default { get; } = new();
 
     /// <summary>Computes the delay before the next attempt. <paramref name="attempt"/> is zero-based.</summary>
     public TimeSpan GetDelay(int attempt, TimeSpan? retryAfter)
