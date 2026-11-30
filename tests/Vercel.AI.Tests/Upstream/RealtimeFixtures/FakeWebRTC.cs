@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Tests.Upstream.RealtimeFixtures;
 
@@ -11,6 +12,7 @@ public sealed class FakeTrack : IRealtimeMediaStreamTrack
 {
     private readonly Dictionary<string, List<Action>> _listeners = [];
     private int _stopCount;
+    private int _removeListenerCount;
 
     public bool Enabled { get; set; } = true;
 
@@ -21,6 +23,24 @@ public sealed class FakeTrack : IRealtimeMediaStreamTrack
 
     /// <summary>How many times <see cref="Stop"/> was called.</summary>
     public int StopCount => Volatile.Read(ref _stopCount);
+
+    /// <summary>How many times <see cref="RemoveEventListener"/> was called (<c>vi.spyOn(track, 'removeEventListener')</c>).</summary>
+    public int RemoveListenerCount => Volatile.Read(ref _removeListenerCount);
+
+    /// <summary><c>dispatchEvent(new Event(type))</c>.</summary>
+    public void DispatchEvent(string type)
+    {
+        Action[] listeners;
+        lock (_listeners)
+        {
+            listeners = _listeners.TryGetValue(type, out var list) ? [.. list] : [];
+        }
+
+        foreach (var listener in listeners)
+        {
+            listener();
+        }
+    }
 
     public void Stop()
     {
@@ -43,6 +63,7 @@ public sealed class FakeTrack : IRealtimeMediaStreamTrack
 
     public void RemoveEventListener(string type, Action listener)
     {
+        Interlocked.Increment(ref _removeListenerCount);
         lock (_listeners)
         {
             if (_listeners.TryGetValue(type, out var list))
@@ -54,7 +75,9 @@ public sealed class FakeTrack : IRealtimeMediaStreamTrack
 }
 
 /// <summary>Port of <c>fakeStream</c> of <c>__fixtures__/fake-webrtc.ts</c>.</summary>
-public sealed class FakeStream(params FakeTrack[] tracks) : IRealtimeMediaStream
+public sealed class FakeStream(params FakeTrack[] tracks)
+    : RealtimeModelV4MediaStream,
+        IRealtimeMediaStream
 {
     public FakeStream()
         : this(new FakeTrack()) { }
@@ -181,7 +204,11 @@ public sealed class FakePeerConnection : IRealtimePeerConnection
 
     public FakeRtpSender Sender { get; } = new();
 
-    public RealtimePeerConnectionState ConnectionState => _connectionState;
+    public RealtimePeerConnectionState ConnectionState
+    {
+        get => _connectionState;
+        set => _connectionState = value;
+    }
 
     public RealtimeIceConnectionState IceConnectionState { get; set; } =
         RealtimeIceConnectionState.New;
@@ -202,18 +229,42 @@ public sealed class FakePeerConnection : IRealtimePeerConnection
 
     public int CloseCount => Volatile.Read(ref _closeCount);
 
-    public IRealtimeDataChannel CreateDataChannel(string label) => Dc;
+    public IRealtimeDataChannel CreateDataChannel(string label)
+    {
+        DataChannelLabels.Add(label);
+        return Dc;
+    }
+
+    /// <summary>The arguments of every <c>addTrack</c> call.</summary>
+    public List<(
+        IRealtimeMediaStreamTrack Track,
+        IRealtimeMediaStream Stream
+    )> AddTrackCalls { get; } = [];
+
+    /// <summary>How many times <c>addTransceiver('audio', { direction: 'sendrecv' })</c> was called.</summary>
+    public int AddTransceiverCount { get; private set; }
+
+    /// <summary>The labels of every <c>createDataChannel</c> call.</summary>
+    public List<string> DataChannelLabels { get; } = [];
+
+    public int CreateOfferCount { get; private set; }
 
     public IRealtimeRtpSender AddTrack(IRealtimeMediaStreamTrack track, IRealtimeMediaStream stream)
     {
+        AddTrackCalls.Add((track, stream));
         Sender.Track = track;
         return Sender;
     }
 
-    public IRealtimeRtpSender AddSendRecvAudioTransceiver() => Sender;
+    public IRealtimeRtpSender AddSendRecvAudioTransceiver()
+    {
+        AddTransceiverCount++;
+        return Sender;
+    }
 
     public async Task<string> CreateOfferAsync()
     {
+        CreateOfferCount++;
         await Task.Yield();
         if (
             Dc.OnMessage == null
@@ -278,15 +329,33 @@ public sealed class FakeAudio : IRealtimeAudioElement
 
     public Action? OnWaiting { get; set; }
 
-    public Task PlayAsync() => Task.CompletedTask;
+    private int _playCount;
+    private int _pauseCount;
+    private int _failures;
 
-    public void Pause() { }
+    public int PlayCount => Volatile.Read(ref _playCount);
+
+    public int PauseCount => Volatile.Read(ref _pauseCount);
+
+    /// <summary><c>play.mockRejectedValueOnce</c>.</summary>
+    public void FailNextPlay() => Interlocked.Increment(ref _failures);
+
+    public Task PlayAsync()
+    {
+        Interlocked.Increment(ref _playCount);
+        return Interlocked.Decrement(ref _failures) >= 0
+            ? Task.FromException(new InvalidOperationException("autoplay blocked"))
+            : Task.CompletedTask;
+    }
+
+    public void Pause() => Interlocked.Increment(ref _pauseCount);
 }
 
 /// <summary>Port of <c>installWebRTC</c> of <c>__fixtures__/fake-webrtc.ts</c>.</summary>
 public sealed class FakeBrowser
 {
     private readonly Queue<Task<IRealtimeMediaStream>> _userMediaOnce = [];
+    private int _getUserMediaCount;
 
     public FakeBrowser()
     {
@@ -298,11 +367,36 @@ public sealed class FakeBrowser
             tracks => new FakeStream([.. tracks.Cast<FakeTrack>()])
         )
         {
-            SendAsync = (_, _) => Fetch(),
+            SendAsync = async (request, cancellationToken) =>
+            {
+                var body =
+                    request.Content == null ? null : await request.Content.ReadAsStringAsync();
+                lock (Requests)
+                {
+                    Requests.Add(
+                        new FetchRequest(
+                            request.RequestUri?.OriginalString,
+                            body,
+                            cancellationToken
+                        )
+                    );
+                }
+
+                return await Fetch();
+            },
         };
     }
 
     public List<FakePeerConnection> Instances { get; } = [];
+
+    /// <summary>The calls of <c>fetch</c>.</summary>
+    public List<FetchRequest> Requests { get; } = [];
+
+    /// <summary>How many times <c>getUserMedia</c> was called.</summary>
+    public int GetUserMediaCount => Volatile.Read(ref _getUserMediaCount);
+
+    /// <summary><c>getUserMedia.mockResolvedValue</c>.</summary>
+    public Func<IRealtimeMediaStream>? GetUserMediaDefault { get; set; }
 
     public bool AutoOpen { get; set; } = true;
 
@@ -343,6 +437,14 @@ public sealed class FakeBrowser
             Interlocked.Exchange(ref used, 1) == 0 ? Task.FromResult(response) : previous();
     }
 
+    /// <summary><c>fetch.mockReturnValueOnce</c> of a pending response.</summary>
+    public void FetchOnce(Task<HttpResponseMessage> response)
+    {
+        var previous = Fetch;
+        var used = 0;
+        Fetch = () => Interlocked.Exchange(ref used, 1) == 0 ? response : previous();
+    }
+
     public static HttpResponseMessage JsonResponse(string json) =>
         new(System.Net.HttpStatusCode.OK)
         {
@@ -351,6 +453,7 @@ public sealed class FakeBrowser
 
     private Task<IRealtimeMediaStream> GetUserMedia()
     {
+        Interlocked.Increment(ref _getUserMediaCount);
         lock (_userMediaOnce)
         {
             if (_userMediaOnce.Count > 0)
@@ -359,6 +462,9 @@ public sealed class FakeBrowser
             }
         }
 
-        return Task.FromResult<IRealtimeMediaStream>(Stream);
+        return Task.FromResult(GetUserMediaDefault?.Invoke() ?? (IRealtimeMediaStream)Stream);
     }
 }
+
+/// <summary>One call of the <c>fetch</c> mock: the URL, the body and the abort signal.</summary>
+public sealed record FetchRequest(string? Url, string? Body, CancellationToken Signal);

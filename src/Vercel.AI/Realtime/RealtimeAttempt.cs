@@ -11,6 +11,7 @@ internal sealed class RealtimeAttempt
     private readonly Dictionary<string, CancellationTokenSource> _timers = [];
     private readonly CancellationTokenSource _abort = new();
     private TaskCompletionSource<bool>? _settleClose;
+    private TaskCompletionSource<bool>? _deferredSettle;
     private readonly HashSet<Exception> _reportedTransportErrors = [];
 
     /// <summary>Cancelled when the attempt retires. Maps to <c>abort.signal</c>.</summary>
@@ -106,8 +107,12 @@ internal sealed class RealtimeAttempt
         }
     }
 
-    /// <summary>Ends the attempt. Maps to <c>retire</c>.</summary>
-    public void Retire()
+    /// <summary>
+    /// Ends the attempt. Maps to <c>retire</c>. A caller that publishes state right after passes
+    /// <paramref name="settleClose"/> false and calls <see cref="SettleClose"/> once it did: a JavaScript promise
+    /// continuation never runs before the settling function returns, but a .NET one may.
+    /// </summary>
+    public void Retire(bool settleClose = true)
     {
         if (!Active)
         {
@@ -136,6 +141,21 @@ internal sealed class RealtimeAttempt
             timer.Cancel();
         }
 
+        if (settleClose)
+        {
+            settle?.TrySetResult(true);
+        }
+        else
+        {
+            _deferredSettle = settle;
+        }
+    }
+
+    /// <summary>Settles the close promise a deferred <see cref="Retire"/> held back.</summary>
+    public void SettleClose()
+    {
+        var settle = _deferredSettle;
+        _deferredSettle = null;
         settle?.TrySetResult(true);
     }
 }
