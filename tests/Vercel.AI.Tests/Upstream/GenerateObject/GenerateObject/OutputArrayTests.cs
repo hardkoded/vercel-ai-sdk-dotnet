@@ -83,9 +83,7 @@ public sealed class OutputArrayTests
         var model = new GenerateObjectTestModel
         {
             Generate = _ =>
-                Result(
-                    "{\"elements\":[{\"content\":\"element 1\"},{\"content\":\"element 2\"}]}"
-                ),
+                Result("{\"elements\":[{\"content\":\"element 1\"},{\"content\":\"element 2\"}]}"),
         };
 
         var result = await Client()
