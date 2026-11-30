@@ -46,6 +46,7 @@ These JavaScript packages are Node or browser products, not the model SDK:
 
 ### Upstream tests not ported
 
+- `ai/registry` V2/V3 adaptation tests. The port is V4 only: it has no `ProviderV2`/`ProviderV3` or V2/V3 model types, so `createProviderRegistry` and `customProvider` have nothing to convert. Not ported: `custom-provider.test.ts` "should convert v2/v3 ... to v4 on demand" (language, embedding, image, transcription, speech, reranking, video, and fallback variants), `provider-registry.test.ts` "should convert v3 video models to v4 on demand" and "ProviderV3 compatibility", and `decision-model.test.ts` "preserves experimental capabilities when adapting a legacy fallback" plus the two partial decision registry tests ("preserves legacy provider extensions and custom separators", "preserves deprecated factories when adapting a v3 provider").
 - `generateSpeech` test "should not measure output bytes when no telemetry integration is configured". Upstream counts `byteLength` reads on a `Uint8Array` subclass. A .NET `byte[]` has no observable length getter, and `GeneratedAudio` takes a `byte[]`, so no test can count reads. `GenerateSpeech` builds `GenerateSpeechAudioInfo.ByteLength` only inside the `OnEnd` branch, as upstream does. Decided in [#1754](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/1754).
 
 ## UI message stream
