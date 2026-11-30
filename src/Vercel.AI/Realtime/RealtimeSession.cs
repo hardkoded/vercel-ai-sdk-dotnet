@@ -122,6 +122,13 @@ public sealed class RealtimeSessionOptions
     /// <summary>Receives each server event. Maps to <c>onEvent</c>.</summary>
     public Action<RealtimeModelV4ServerEvent>? OnEvent { get; init; }
 
+    /// <summary>
+    /// Receives each server event and returns a task whose failure is reported as an error. .NET has no
+    /// <c>Promise.resolve(onEvent(event))</c>: upstream observes the promise an <c>onEvent</c> callback returns, so an
+    /// asynchronous callback takes this property.
+    /// </summary>
+    public Func<RealtimeModelV4ServerEvent, Task>? OnEventAsync { get; init; }
+
     /// <summary>Receives errors. Maps to <c>onError</c>.</summary>
     public Action<Exception>? OnError { get; init; }
 
@@ -219,6 +226,7 @@ public abstract class AbstractRealtimeSession : IDisposable
         _reducer = new RealtimeEventReducer(MaxEvents);
         OnToolCall = options.OnToolCall;
         OnEvent = options.OnEvent;
+        OnEventAsync = options.OnEventAsync;
         OnError = options.OnError;
     }
 
@@ -227,6 +235,9 @@ public abstract class AbstractRealtimeSession : IDisposable
 
     /// <summary>Receives each server event. Maps to <c>onEvent</c>.</summary>
     public Action<RealtimeModelV4ServerEvent>? OnEvent { get; set; }
+
+    /// <summary>Receives each server event; see <see cref="RealtimeSessionOptions.OnEventAsync"/>.</summary>
+    public Func<RealtimeModelV4ServerEvent, Task>? OnEventAsync { get; set; }
 
     /// <summary>Receives errors. Maps to <c>onError</c>.</summary>
     public Action<Exception>? OnError { get; set; }
@@ -1194,16 +1205,16 @@ public abstract class AbstractRealtimeSession : IDisposable
 
         var audio = _audio
             ?? throw new InvalidOperationException("Realtime capture transport is not ready");
-        var generation = Interlocked.Increment(ref _captureGeneration);
+        var captureGeneration = Interlocked.Increment(ref _captureGeneration);
         var attempt = _attempt;
-        var supplied = _suppliedStream;
-        var stream = AsAudioStream(supplied) ?? await GetUserMediaAsync().ConfigureAwait(false);
+        var supplied = AsAudioStream(_suppliedStream);
+        var stream = supplied ?? await OpenMicrophone().ConfigureAwait(false);
         if (
             attempt?.Active != true
             || _attempt != attempt
             || _audio != audio
             || !Accepting()
-            || generation != _captureGeneration
+            || captureGeneration != Volatile.Read(ref _captureGeneration)
         )
         {
             if (supplied == null)
@@ -1248,7 +1259,8 @@ public abstract class AbstractRealtimeSession : IDisposable
         }
     }
 
-    private async Task<IRealtimeMediaStream> GetUserMediaAsync()
+    /// <summary>Opens the microphone. Maps to <c>navigator.mediaDevices.getUserMedia({ audio: true })</c>.</summary>
+    private async Task<IRealtimeMediaStream> OpenMicrophone()
     {
         var getUserMedia = _options.AudioEnvironment?.GetUserMediaAsync
             ?? throw new UnsupportedFunctionalityException(
@@ -2118,16 +2130,40 @@ public abstract class AbstractRealtimeSession : IDisposable
             return;
         }
 
+        void Report(Exception error)
+        {
+            if (attempt.Active || terminal)
+            {
+                ReportError(error, attempt);
+            }
+        }
+
         try
         {
             OnEvent?.Invoke(serverEvent);
         }
         catch (Exception error)
         {
-            if (attempt.Active || terminal)
+            Report(error);
+        }
+
+        try
+        {
+            var pending = OnEventAsync?.Invoke(serverEvent);
+            if (pending != null)
             {
-                ReportError(error, attempt);
+                _ = pending.ContinueWith(
+                    task => Report(task.Exception!.GetBaseException()),
+                    CancellationToken.None,
+                    TaskContinuationOptions.OnlyOnFaulted
+                        | TaskContinuationOptions.ExecuteSynchronously,
+                    TaskScheduler.Default
+                );
             }
+        }
+        catch (Exception error)
+        {
+            Report(error);
         }
     }
 }

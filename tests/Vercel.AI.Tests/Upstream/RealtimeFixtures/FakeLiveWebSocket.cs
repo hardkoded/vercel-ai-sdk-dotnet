@@ -119,7 +119,15 @@ internal sealed class FakeAudioNode : IRealtimeScriptProcessorNode, IRealtimeBuf
 
     public void Disconnect() => Interlocked.Increment(ref _disconnectCount);
 
-    public void Start(double when) { }
+    public List<double> StartTimes { get; } = [];
+
+    public void Start(double when)
+    {
+        lock (StartTimes)
+        {
+            StartTimes.Add(when);
+        }
+    }
 
     public void Stop() => Interlocked.Increment(ref _stopCount);
 }
@@ -140,8 +148,7 @@ public sealed class FakeLiveAudioContext(int sampleRate) : IRealtimeAudioContext
     private int _resumeCount;
     private int _closeCount;
 
-    public RealtimeAudioContextState State { get; private set; } =
-        RealtimeAudioContextState.Suspended;
+    public RealtimeAudioContextState State { get; set; } = RealtimeAudioContextState.Suspended;
 
     public double CurrentTime { get; set; }
 
