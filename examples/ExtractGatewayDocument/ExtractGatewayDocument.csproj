@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Extracts text fields and a list from a PDF with an AI Gateway extraction model.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="data/invoice.pdf" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+</Project>

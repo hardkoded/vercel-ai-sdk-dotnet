@@ -61,6 +61,7 @@
   "vercel-ai-gateway|openai/gpt-6-astra": "openai/gpt-6-astra",
   "vercel-ai-gateway|openai/text-embedding-3-small": "openai/text-embedding-3-small",
   "vercel-ai-gateway|openai/tts-1": "openai/tts-1",
+  "vercel-ai-gateway|scaledown/extract-1": "scaledown/extract-1",
   "vercel-ai-gateway|typesafe-ai/jev": "typesafe-ai/jev",
   "voyage|rerank-2.5": "voyage/rerank-2.5",
   "voyage|voyage-3.5": "voyage/voyage-3.5",
