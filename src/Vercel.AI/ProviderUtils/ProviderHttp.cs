@@ -50,6 +50,13 @@ public sealed class ProviderHttp
         _timeout = timeout;
     }
 
+    /// <summary>
+    /// The same client without its own retries. Language model calls use it, because <c>generateText</c> and <c>streamText</c> retry the
+    /// call themselves (<c>prepareRetries</c>) and upstream providers never retry.
+    /// </summary>
+    internal ProviderHttp WithoutRetries() =>
+        new(_httpClient, new RetryPolicy { MaxRetries = 0 }, _timeout) { Fetch = Fetch };
+
     /// <summary>Posts JSON and returns the parsed body.</summary>
     public async Task<JsonDocument> SendJsonAsync(
         HttpMethod method,
