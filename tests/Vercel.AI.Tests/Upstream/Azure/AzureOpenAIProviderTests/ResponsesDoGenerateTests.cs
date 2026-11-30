@@ -132,7 +132,10 @@ public sealed class ResponsesDoGenerateTests
     }
 
     [Fact]
-    [UpstreamTest(Id + "should handle Azure file IDs with assistant- prefix", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Id + "should handle Azure file IDs with assistant- prefix",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task Should_handle_Azure_file_IDs_with_assistant_prefix()
     {
         var capture = JsonFixture("azure-text.1");
@@ -167,7 +170,10 @@ public sealed class ResponsesDoGenerateTests
     }
 
     [Fact]
-    [UpstreamTest(Id + "should handle PDF files with assistant- prefix", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Id + "should handle PDF files with assistant- prefix",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task Should_handle_PDF_files_with_assistant_prefix()
     {
         var capture = JsonFixture("azure-text.1");
@@ -202,7 +208,10 @@ public sealed class ResponsesDoGenerateTests
     }
 
     [Fact]
-    [UpstreamTest(Id + "should fall back to base64 for non-assistant file IDs", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Id + "should fall back to base64 for non-assistant file IDs",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task Should_fall_back_to_base64_for_non_assistant_file_IDs()
     {
         var capture = JsonFixture("azure-text.1");
