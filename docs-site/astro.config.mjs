@@ -62,6 +62,7 @@ export default defineConfig({
                         { label: "Providers", slug: "providers" },
                         { label: "TypeSafe", slug: "typesafe-ai" },
                         { label: "ScaleDown", slug: "scaledown" },
+                        { label: "Realtime", slug: "realtime" },
                         { label: "Parallel", slug: "parallel" },
                     ],
                 },
@@ -74,6 +75,7 @@ export default defineConfig({
                     label: "Releases",
                     items: [
                         { label: "Overview", slug: "releases" },
+                        { label: "v0.5.0", slug: "releases/v0-5-0" },
                         { label: "v0.4.0", slug: "releases/v0-4-0" },
                     ],
                 },

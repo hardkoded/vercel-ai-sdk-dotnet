@@ -621,6 +621,7 @@ public sealed class ClientDelegatedWebRtcSessionsTests : IDisposable
         session.StopAudioCapture();
         media.SetResult(_browser.Stream);
         await connecting;
+        await Flush();
         Assert.Equal(1, _browser.Track.StopCount);
         Assert.False(session.Snapshot.IsCapturing);
         Assert.Equal(RealtimeStatus.Connected, session.Snapshot.Status);
@@ -934,6 +935,7 @@ public sealed class ClientDelegatedWebRtcSessionsTests : IDisposable
         };
         var session = Create(model);
         await session.Connect(new RealtimeConnectOptions { Capture = false });
+        await Flush();
         Assert.Equal(RealtimeStatus.Connected, session.Snapshot.Status);
         Assert.Equal("client", session.Snapshot.Session?.DelegationMode);
         var closed = session.Close();
@@ -1082,6 +1084,7 @@ public sealed class ClientDelegatedWebRtcSessionsTests : IDisposable
 
         await session.Connect(new RealtimeConnectOptions { Capture = false });
         await reconnecting!;
+        await Flush();
         Assert.Single(_browser.Requests);
         Assert.Equal(0, _browser.GetUserMediaCount);
         var peers = _browser.Instances;
