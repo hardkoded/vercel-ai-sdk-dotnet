@@ -1156,6 +1156,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                     new ElevenLabsSpeechStreamOptions
                     {
                         AbortSignal = abort.Token,
+                        AbortReason = call.AbortReason,
                         OnStreamEnded = abort.Dispose,
                         ApiKey = apiKey,
                         AudioFormat = ElevenLabsSpeechStream.GetElevenLabsAudioFormat(outputFormat),
