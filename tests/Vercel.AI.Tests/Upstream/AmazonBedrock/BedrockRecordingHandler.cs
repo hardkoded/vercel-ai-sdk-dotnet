@@ -28,6 +28,9 @@ internal sealed class BedrockRecordingHandler : HttpMessageHandler
 
     public Dictionary<string, string> Headers { get; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>A streamed body that replaces <see cref="ResponseBody"/>.</summary>
+    public HttpContent? ResponseContent { get; set; }
+
     public Dictionary<string, string> ResponseHeaders { get; } =
         new(StringComparer.OrdinalIgnoreCase);
 
@@ -63,7 +66,8 @@ internal sealed class BedrockRecordingHandler : HttpMessageHandler
 
         var response = new HttpResponseMessage(Status)
         {
-            Content = new StringContent(ResponseBody, Encoding.UTF8, "application/json"),
+            Content = ResponseContent
+                ?? new StringContent(ResponseBody, Encoding.UTF8, "application/json"),
         };
         foreach (var header in ResponseHeaders)
         {

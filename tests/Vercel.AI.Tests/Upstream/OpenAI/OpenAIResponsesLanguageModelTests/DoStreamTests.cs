@@ -6,12 +6,46 @@ using System.Text.Json.Nodes;
 using Vercel.AI.OpenAI;
 using Vercel.AI.Provider;
 using Vercel.AI.Tests.Upstream;
+using Vercel.AI.Tests.Upstream.ProviderUtils;
 
 namespace Vercel.AI.Tests.OpenAIResponsesLanguageModelTests;
 
 /// <summary>Port of <c>openai-responses-language-model.test.ts</c> &gt; <c>OpenAIResponsesLanguageModel &gt; doStream</c>.</summary>
 public sealed class DoStreamTests
 {
+    [Fact]
+    [UpstreamTest(
+        StreamId
+            + "should parse a response.completed event that is larger than the default maximum event size",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "80d778a6d509a1932dffb5063c9a8ba1a26caaba"
+    )]
+    public async Task Should_parse_a_response_completed_event_that_is_larger_than_the_default_maximum_event_size()
+    {
+        // `response.completed` repeats every output item, so several base64
+        // images make it larger than 64 MiB. It arrives in several chunks.
+        using var content = new RepeatingContent(
+            "data: {\"type\":\"response.completed\",\"response\":{\"id\":\"resp_1\",\"created_at\":1741269019,\"model\":\"gpt-5.4\",\"service_tier\":\"default\",\"usage\":{\"input_tokens\":10,\"input_tokens_details\":{\"cached_tokens\":0},\"output_tokens\":20,\"output_tokens_details\":{\"reasoning_tokens\":0}},\"output\":[{\"type\":\"image_generation_call\",\"id\":\"ig_1\",\"status\":\"completed\",\"result\":\"",
+            new string('A', 1024 * 1024),
+            65,
+            "\"}]}}\n\n"
+        );
+        var capture = new OpenAICapture { ResponseContent = content };
+
+        var result = await OpenAIResponsesStreamSupport
+            .Model(capture, "gpt-5.4")
+            .DoStreamAsync(OpenAIResponsesStreamSupport.Options(), CancellationToken.None);
+        var parts = await OpenAITestSupport.Read(result);
+
+        // Usage and the finish reason are read only from `response.completed`,
+        // so they show that the 65 MiB event parsed.
+        Assert.DoesNotContain(parts, part => part is ErrorStreamPart);
+        var finish = Assert.Single(parts.OfType<FinishStreamPart>());
+        Assert.Equal(10, finish.Usage.InputTokens);
+        Assert.Equal(20, finish.Usage.OutputTokens);
+        Assert.Equal(FinishReason.Stop, finish.FinishReason);
+    }
+
     [Theory]
     [InlineData(null, null, FinishReason.Interrupted)]
     [InlineData("response.completed", null, FinishReason.Stop)]
