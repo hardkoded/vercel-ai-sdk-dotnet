@@ -18,12 +18,11 @@ public static class CreateUIApiCallError
         CancellationToken cancellationToken = default
     )
     {
-        var responseBody =
-            response.Content is null
-                ? string.Empty
-                : await CancellableReads
-                    .ReadAsStringAsync(response.Content, cancellationToken)
-                    .ConfigureAwait(false);
+        var responseBody = response.Content is null
+            ? string.Empty
+            : await CancellableReads
+                .ReadAsStringAsync(response.Content, cancellationToken)
+                .ConfigureAwait(false);
 
         return new ApiCallError(
             message: responseBody.Length > 0 ? responseBody : fallbackMessage,

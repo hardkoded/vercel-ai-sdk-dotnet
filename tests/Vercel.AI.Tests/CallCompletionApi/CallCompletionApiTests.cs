@@ -15,12 +15,14 @@ namespace Vercel.AI.Tests.CallCompletionApi;
 /// <summary>Port of <c>call-completion-api.test.ts</c> &gt; <c>callCompletionApi</c>.</summary>
 public sealed class CallCompletionApiTests
 {
-    private const string Id =
-        "packages/ai/src/ui/call-completion-api.test.ts::callCompletionApi::";
+    private const string Id = "packages/ai/src/ui/call-completion-api.test.ts::callCompletionApi::";
     private const string StateId =
         "packages/ai/src/ui/call-completion-api.test.ts::callCompletionApi > %s request state::";
 
-    private static HttpResponseMessage Response(string? body, HttpStatusCode status = HttpStatusCode.OK)
+    private static HttpResponseMessage Response(
+        string? body,
+        HttpStatusCode status = HttpStatusCode.OK
+    )
     {
         var response = new HttpResponseMessage(status);
         response.Content = body is null ? null! : new StringContent(body, Encoding.UTF8);
@@ -64,7 +66,10 @@ public sealed class CallCompletionApiTests
     [InlineData("abort")]
     [InlineData("success")]
     [InlineData("error")]
-    [UpstreamTest(Id + "should clear the current request after %s", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Id + "should clear the current request after %s",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldClearTheCurrentRequestAfter(string outcome)
     {
         var recorder = new Recorder();
@@ -201,20 +206,14 @@ public sealed class CallCompletionApiTests
     {
         var recorder = new Recorder();
         Task<string?>? second = null;
-        void StartSecond() =>
-            second = Api.CallAsync(
-                recorder.Options(
-                    "second",
-                    (_, init) =>
-                    {
-                        var source = new TaskCompletionSource<HttpResponseMessage>(
-                            TaskCreationOptions.RunContinuationsAsynchronously
-                        );
-                        init.Signal.AddAbortHandler(() => source.TrySetException(AbortError()));
-                        return source.Task;
-                    }
-                )
-            );
+        void StartSecond() => second = Api.CallAsync(recorder.Options("second", (_, init) =>
+                {
+                    var source = new TaskCompletionSource<HttpResponseMessage>(
+                        TaskCreationOptions.RunContinuationsAsynchronously
+                    );
+                    init.Signal.AddAbortHandler(() => source.TrySetException(AbortError()));
+                    return source.Task;
+                }));
 
         var options = recorder.Options(
             "first",
@@ -242,15 +241,17 @@ public sealed class CallCompletionApiTests
     }
 
     [Fact]
-    [UpstreamTest(Id + "should set APICallError for a non-OK response", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Id + "should set APICallError for a non-OK response",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task ShouldSetAPICallErrorForANonOKResponse()
     {
         var recorder = new Recorder();
 
         await Api.CallAsync(
-            recorder.Options(
-                "hello",
-                (_, _) => Task.FromResult(Response(string.Empty, HttpStatusCode.BadGateway))
+            recorder.Options("hello", (_, _) =>
+                Task.FromResult(Response(string.Empty, HttpStatusCode.BadGateway))
             )
         );
 
