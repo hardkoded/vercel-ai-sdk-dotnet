@@ -14,7 +14,8 @@ You may obtain a copy of the License at
 ----
 
 The HTML content extraction in Vercel.AI.WebFetch is a port of defuddle
-(https://github.com/kepano/defuddle), used under the MIT License.
+(https://github.com/kepano/defuddle), used under the MIT License. The markdown conversion also ports Turndown
+(https://github.com/mixmark-io/turndown), used under the MIT License.
 
 MIT License
 

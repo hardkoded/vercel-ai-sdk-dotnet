@@ -100,6 +100,18 @@ internal static class WebFetchHtml
             options ??= new WebFetchDefuddleOptions();
             title = ExtractTitle(document);
             content = ExtractContent(document, url, options);
+
+            // Markdown conversion failed: fall back to the page text. The document was modified by
+            // the extraction, so parse the HTML again.
+            if (
+                content.StartsWith(
+                    DefuddleMarkdown.PartialConversionPrefix,
+                    StringComparison.Ordinal
+                )
+            )
+            {
+                content = GetPlainText(new HtmlParser().ParseDocument(html));
+            }
         }
 
         if (truncated)
@@ -308,9 +320,95 @@ internal static class WebFetchHtml
             ContentScorer.ScoreAndRemove(document, main);
         }
 
-        var writer = new MarkdownWriter(new Uri(url), options.RemoveImages);
-        writer.RenderChildren(main);
-        return writer.ToString();
+        if (options.RemoveImages)
+        {
+            RemoveAll(main, "img");
+        }
+
+        ResolveRelativeUrls(document, main, url);
+        return DefuddleMarkdown.CreateMarkdownContent(main.InnerHtml);
+    }
+
+    // Maps to resolveRelativeUrls in defuddle. Fragment-only references stay relative.
+    private static void ResolveRelativeUrls(IDocument document, IElement element, string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var baseUri))
+        {
+            return;
+        }
+
+        // Respect <base href> for relative URL resolution, as a browser does.
+        var baseHref = document.QuerySelector("base[href]")?.GetAttribute("href");
+        if (
+            !string.IsNullOrEmpty(baseHref)
+            && Uri.TryCreate(baseUri, baseHref, out var resolvedBase)
+        )
+        {
+            baseUri = resolvedBase;
+        }
+
+        string Resolve(string reference)
+        {
+            // Some pages ship escaped quoted hrefs like \"mailto:...\" in server templates.
+            var normalized = reference.Trim().TrimStart('\\').TrimStart('"', '\'');
+            normalized = normalized.TrimEnd('"', '\'').TrimEnd('\\');
+            if (normalized.StartsWith("#", StringComparison.Ordinal))
+            {
+                return normalized;
+            }
+
+            return Uri.TryCreate(baseUri, normalized, out var resolved) ? resolved.AbsoluteUri
+                : normalized.Length > 0 ? normalized
+                : reference;
+        }
+
+        foreach (var attribute in new[] { "href", "src" })
+        {
+            foreach (var node in element.QuerySelectorAll("[" + attribute + "]"))
+            {
+                var value = node.GetAttribute(attribute);
+                if (!string.IsNullOrEmpty(value))
+                {
+                    node.SetAttribute(attribute, Resolve(value!));
+                }
+            }
+        }
+
+        foreach (var node in element.QuerySelectorAll("[srcset]"))
+        {
+            var srcset = node.GetAttribute("srcset");
+            if (string.IsNullOrEmpty(srcset))
+            {
+                continue;
+            }
+
+            // Descriptors delimit the entries, not commas: URLs may contain commas.
+            var entries = new List<string>();
+            var lastIndex = 0;
+            foreach (
+                Match match in Regex.Matches(
+                    srcset!,
+                    @"(.+?)\s+([0-9]+(?:\.[0-9]+)?[wx])",
+                    RegexOptions.None,
+                    TimeSpan.FromSeconds(2)
+                )
+            )
+            {
+                var entryUrl = match.Groups[1].Value.Trim();
+                if (lastIndex > 0 && entryUrl.StartsWith(",", StringComparison.Ordinal))
+                {
+                    entryUrl = entryUrl.Substring(1).TrimStart();
+                }
+
+                lastIndex = match.Index + match.Length;
+                entries.Add(Resolve(entryUrl) + " " + match.Groups[2].Value);
+            }
+
+            if (entries.Count > 0)
+            {
+                node.SetAttribute("srcset", string.Join(", ", entries));
+            }
+        }
     }
 
     private static IElement? FindMainContent(IDocument document)
@@ -514,376 +612,5 @@ internal static class WebFetchHtml
             )
             ? width
             : 0;
-    }
-
-    // Converts the DOM to markdown. Documents deeper than MaxDomDepth never get here, so recursion stays bounded.
-    private sealed class MarkdownWriter
-    {
-        private readonly StringBuilder _output = new();
-        private readonly Uri _baseUri;
-        private readonly bool _removeImages;
-        private int _listDepth;
-        private bool _inPre;
-
-        public MarkdownWriter(Uri baseUri, bool removeImages)
-        {
-            _baseUri = baseUri;
-            _removeImages = removeImages;
-        }
-
-        public override string ToString()
-        {
-            return Tidy(_output.ToString());
-        }
-
-        public void RenderChildren(INode parent)
-        {
-            for (var child = parent.FirstChild; child != null; child = child.NextSibling)
-            {
-                Render(child);
-            }
-        }
-
-        private void Render(INode node)
-        {
-            if (node.NodeType == NodeType.Text)
-            {
-                AppendText(node.TextContent);
-                return;
-            }
-
-            if (node is not IElement element)
-            {
-                return;
-            }
-
-            switch (element.LocalName)
-            {
-                case "h1":
-                case "h2":
-                case "h3":
-                case "h4":
-                case "h5":
-                case "h6":
-                    Block(() =>
-                    {
-                        _output.Append(new string('#', element.LocalName[1] - '0')).Append(' ');
-                        RenderChildren(element);
-                    });
-                    break;
-                case "p":
-                case "div":
-                case "section":
-                case "article":
-                case "main":
-                case "header":
-                case "figure":
-                case "figcaption":
-                case "details":
-                case "summary":
-                case "dl":
-                case "dt":
-                case "dd":
-                case "address":
-                    Block(() => RenderChildren(element));
-                    break;
-                case "br":
-                    _output.Append("  \n");
-                    break;
-                case "hr":
-                    Block(() => _output.Append("---"));
-                    break;
-                case "strong":
-                case "b":
-                    Wrap(element, "**");
-                    break;
-                case "em":
-                case "i":
-                    Wrap(element, "*");
-                    break;
-                case "del":
-                case "s":
-                    Wrap(element, "~~");
-                    break;
-                case "code":
-                    Wrap(element, _inPre ? string.Empty : "`");
-                    break;
-                case "pre":
-                    Block(() =>
-                    {
-                        _output.Append("```\n");
-                        _inPre = true;
-                        _output.Append(element.TextContent.TrimEnd('\n'));
-                        _inPre = false;
-                        _output.Append("\n```");
-                    });
-                    break;
-                case "blockquote":
-                    RenderBlockquote(element);
-                    break;
-                case "a":
-                    RenderLink(element);
-                    break;
-                case "img":
-                    RenderImage(element);
-                    break;
-                case "ul":
-                case "ol":
-                    RenderList(element);
-                    break;
-                case "table":
-                    RenderTable(element);
-                    break;
-                default:
-                    RenderChildren(element);
-                    break;
-            }
-        }
-
-        private void Block(Action render)
-        {
-            _output.Append("\n\n");
-            render();
-            _output.Append("\n\n");
-        }
-
-        private void Wrap(IElement element, string marker)
-        {
-            if (
-                string.IsNullOrWhiteSpace(element.TextContent)
-                && element.QuerySelector("img") == null
-            )
-            {
-                return;
-            }
-
-            _output.Append(marker);
-            RenderChildren(element);
-            _output.Append(marker);
-        }
-
-        private void AppendText(string text)
-        {
-            if (_inPre)
-            {
-                _output.Append(text);
-                return;
-            }
-
-            // Collapse whitespace like a browser does. Linear: one pass, no regular expression.
-            var previousWasSpace =
-                _output.Length > 0 && char.IsWhiteSpace(_output[_output.Length - 1]);
-            foreach (var character in text)
-            {
-                if (char.IsWhiteSpace(character) && character != ' ')
-                {
-                    if (!previousWasSpace)
-                    {
-                        _output.Append(' ');
-                    }
-
-                    previousWasSpace = true;
-                }
-                else
-                {
-                    _output.Append(character);
-                    previousWasSpace = false;
-                }
-            }
-        }
-
-        private string? Resolve(string? reference)
-        {
-            if (string.IsNullOrWhiteSpace(reference))
-            {
-                return null;
-            }
-
-            Uri resolved;
-            if (!Uri.TryCreate(_baseUri, reference!.Trim(), out resolved!))
-            {
-                return null;
-            }
-
-            return resolved.Scheme == "http" || resolved.Scheme == "https"
-                ? resolved.AbsoluteUri
-                : null;
-        }
-
-        private static string FormatDestination(string url) =>
-            url.IndexOf('(') >= 0 || url.IndexOf(')') >= 0 ? "<" + url + ">" : url;
-
-        private void RenderLink(IElement element)
-        {
-            var href = Resolve(element.GetAttribute("href"));
-            if (href == null)
-            {
-                RenderChildren(element);
-                return;
-            }
-
-            _output.Append('[');
-            RenderChildren(element);
-            _output.Append("](").Append(FormatDestination(href)).Append(')');
-        }
-
-        private void RenderImage(IElement element)
-        {
-            var source = Resolve(element.GetAttribute("src"));
-            if (_removeImages || source == null)
-            {
-                return;
-            }
-
-            _output
-                .Append("![")
-                .Append(element.GetAttribute("alt") ?? string.Empty)
-                .Append("](")
-                .Append(FormatDestination(source))
-                .Append(')');
-        }
-
-        private void RenderList(IElement list)
-        {
-            var ordered = list.LocalName == "ol";
-            var number = 1;
-            if (
-                ordered
-                && int.TryParse(
-                    list.GetAttribute("start"),
-                    NumberStyles.Integer,
-                    CultureInfo.InvariantCulture,
-                    out var start
-                )
-            )
-            {
-                number = start;
-            }
-
-            _output.Append(_listDepth == 0 ? "\n\n" : "\n");
-            _listDepth++;
-            for (
-                var child = list.FirstElementChild;
-                child != null;
-                child = child.NextElementSibling
-            )
-            {
-                if (child.LocalName != "li")
-                {
-                    continue;
-                }
-
-                _output
-                    .Append(new string(' ', (_listDepth - 1) * 2))
-                    .Append(
-                        ordered ? number++.ToString(CultureInfo.InvariantCulture) + ". " : "- "
-                    );
-                RenderChildren(child);
-                _output.Append('\n');
-            }
-
-            _listDepth--;
-            if (_listDepth == 0)
-            {
-                _output.Append('\n');
-            }
-        }
-
-        private void RenderBlockquote(IElement element)
-        {
-            var inner = new MarkdownWriter(_baseUri, _removeImages);
-            inner.RenderChildren(element);
-            var lines = inner.ToString().Split('\n');
-            Block(() =>
-                _output.Append(
-                    string.Join("\n", lines.Select(line => line.Length == 0 ? ">" : "> " + line))
-                )
-            );
-        }
-
-        private void RenderTable(IElement table)
-        {
-            var rows = table
-                .QuerySelectorAll("tr")
-                .Where(row => row.Closest("table") == table)
-                .ToList();
-            if (rows.Count == 0)
-            {
-                return;
-            }
-
-            var cells = rows.Select(row =>
-                    row.Children.Where(cell => cell.LocalName == "th" || cell.LocalName == "td")
-                        .Select(cell =>
-                        {
-                            var inner = new MarkdownWriter(_baseUri, _removeImages);
-                            inner.RenderChildren(cell);
-                            return inner.ToString().Replace("\n", " ").Replace("|", "\\|");
-                        })
-                        .ToList()
-                )
-                .Where(row => row.Count > 0)
-                .ToList();
-            if (cells.Count == 0)
-            {
-                return;
-            }
-
-            var width = cells.Max(row => row.Count);
-            Block(() =>
-            {
-                for (var index = 0; index < cells.Count; index++)
-                {
-                    var row = cells[index];
-                    while (row.Count < width)
-                    {
-                        row.Add(string.Empty);
-                    }
-
-                    _output.Append("| ").Append(string.Join(" | ", row)).Append(" |\n");
-                    if (index == 0)
-                    {
-                        _output
-                            .Append("| ")
-                            .Append(string.Join(" | ", Enumerable.Repeat("---", width)))
-                            .Append(" |\n");
-                    }
-                }
-            });
-        }
-
-        // Trims the line ends, drops runs of blank lines, and leaves fenced code as it is.
-        private static string Tidy(string markdown)
-        {
-            var result = new StringBuilder(markdown.Length);
-            var inFence = false;
-            var blank = 0;
-            foreach (var raw in markdown.Split('\n'))
-            {
-                var isFence = raw.StartsWith("```", StringComparison.Ordinal);
-                var line = inFence && !isFence ? raw : raw.TrimEnd(' ', '\t', '\r');
-                if (isFence)
-                {
-                    inFence = !inFence;
-                }
-
-                if (line.Length == 0 && !inFence)
-                {
-                    blank++;
-                    if (blank > 1)
-                    {
-                        continue;
-                    }
-                }
-                else
-                {
-                    blank = 0;
-                }
-
-                result.Append(line).Append('\n');
-            }
-
-            return result.ToString().Trim();
-        }
     }
 }
