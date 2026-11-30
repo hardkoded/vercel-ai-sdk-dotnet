@@ -527,34 +527,48 @@ public abstract class AbstractRealtimeSession : IDisposable
                         CreateWebSocket = _options.CreateWebSocket,
                     }
                 );
-                if (!Current())
+                // Publishing the PCM and opening it are one step with retirement: Disconnect swaps _pcm and retires
+                // the attempt under the same lock, so it either sees this PCM or the attempt is already retired.
+                var published = false;
+                lock (_gate)
+                {
+                    if (Current())
+                    {
+                        _pcm = pcm;
+                        published = true;
+                        if (api.Websocket != null)
+                        {
+                            pcm.Connect(
+                                new BrowserRealtimeLiveConnectOptions
+                                {
+                                    Url = api.Websocket,
+                                    Protocols = api.Protocols,
+                                    Stream = AsAudioStream(connectOptions?.Stream),
+                                    Capture = connectOptions?.Capture,
+                                }
+                            );
+                        }
+                        else if (api.Token != null)
+                        {
+                            pcm.Prepare(
+                                new BrowserRealtimeLivePrepareOptions
+                                {
+                                    Stream = AsAudioStream(connectOptions?.Stream),
+                                    Capture = connectOptions?.Capture,
+                                }
+                            );
+                        }
+                    }
+                }
+
+                if (!published)
                 {
                     pcm.Dispose();
                     return;
                 }
 
-                _pcm = pcm;
-                if (api.Websocket != null)
+                if (api.Websocket == null && api.Token != null)
                 {
-                    pcm.Connect(
-                        new BrowserRealtimeLiveConnectOptions
-                        {
-                            Url = api.Websocket,
-                            Protocols = api.Protocols,
-                            Stream = AsAudioStream(connectOptions?.Stream),
-                            Capture = connectOptions?.Capture,
-                        }
-                    );
-                }
-                else if (api.Token != null)
-                {
-                    pcm.Prepare(
-                        new BrowserRealtimeLivePrepareOptions
-                        {
-                            Stream = AsAudioStream(connectOptions?.Stream),
-                            Capture = connectOptions?.Capture,
-                        }
-                    );
                     var setup = await FetchRealtimeSetup(api.Token, sessionConfig, attempt)
                         .ConfigureAwait(false);
                     if (setup == null || !Current() || _pcm != pcm)
@@ -569,14 +583,22 @@ public abstract class AbstractRealtimeSession : IDisposable
                         );
                     }
 
-                    pcm.Open(
-                        new BrowserRealtimeConnectOptions
+                    lock (_gate)
+                    {
+                        if (!Current() || _pcm != pcm)
                         {
-                            Mode = "client-secret",
-                            Token = setup.Token,
-                            Url = setup.Url,
+                            return;
                         }
-                    );
+
+                        pcm.Open(
+                            new BrowserRealtimeConnectOptions
+                            {
+                                Mode = "client-secret",
+                                Token = setup.Token,
+                                Url = setup.Url,
+                            }
+                        );
+                    }
                 }
             }
             else
@@ -677,16 +699,24 @@ public abstract class AbstractRealtimeSession : IDisposable
         Interlocked.Increment(ref _captureGeneration);
         _captureRequested = false;
         _suppliedStream = null;
-        var transport = _transport;
-        var pcm = _pcm;
-        var audio = _audio;
-        var providerTransport = _providerTransport;
-        _transport = null;
-        _pcm = null;
-        _audio = null;
-        _providerTransport = null;
-        _commands = null;
-        attempt?.Retire();
+        IBrowserRealtimeTransport? transport;
+        BrowserRealtimeLiveWebSocket? pcm;
+        IBrowserRealtimeAudio? audio;
+        IRealtimeModelV4Transport? providerTransport;
+        lock (_gate)
+        {
+            transport = _transport;
+            pcm = _pcm;
+            audio = _audio;
+            providerTransport = _providerTransport;
+            _transport = null;
+            _pcm = null;
+            _audio = null;
+            _providerTransport = null;
+            _commands = null;
+            attempt?.Retire();
+        }
+
         try
         {
             transport?.Dispose();

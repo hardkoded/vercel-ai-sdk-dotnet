@@ -66,7 +66,11 @@ public sealed class BrowserRealtimeLiveWebSocketOptions
     /// <summary>The audio APIs. Needed unless <see cref="AudioFactory"/> is set. .NET-only.</summary>
     public RealtimeAudioEnvironment? AudioEnvironment { get; init; }
 
-    /// <summary>Creates the audio. Defaults to <see cref="BrowserRealtimeAudio"/>. .NET-only seam.</summary>
+    /// <summary>
+    /// Creates the audio. Defaults to <see cref="BrowserRealtimeAudio"/>. .NET-only seam. The audio must stay usable
+    /// after <c>Dispose</c>: <see cref="BrowserRealtimeLiveWebSocket.Prepare"/> disposes it before every connection, as
+    /// upstream's <c>prepare</c> does.
+    /// </summary>
     public BrowserRealtimeAudioFactory? AudioFactory { get; init; }
 
     /// <summary>Creates the transport. Defaults to <see cref="BrowserRealtimeTransport"/>. .NET-only seam.</summary>
