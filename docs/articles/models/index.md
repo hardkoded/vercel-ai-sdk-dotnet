@@ -4,6 +4,8 @@ One page per provider, with the model kinds this port implements, the model ids 
 
 The upstream catalog is the [Vercel AI Gateway models page](https://vercel.com/ai-gateway/models).
 
+To extract typed values from text and files, see [Extraction](extraction.md).
+
 | Provider | Kinds |
 | --- | --- |
 | [Alibaba](alibaba.md) | Language, Embedding, Video |
@@ -50,7 +52,7 @@ The upstream catalog is the [Vercel AI Gateway models page](https://vercel.com/a
 | [Tencent Cloud](tencent-cloud.md) | Language, Video |
 | [Together AI](together-ai.md) | Language, Reranking |
 | [TypeSafe](typesafe.md) | Decision |
-| [Vercel AI Gateway](vercel-ai-gateway.md) | Language, Embedding, Image, Video, Reranking, Decision |
+| [Vercel AI Gateway](vercel-ai-gateway.md) | Language, Embedding, Image, Video, Reranking, Decision, Extraction |
 | [Voyage](voyage.md) | Embedding, Reranking |
 | [xAI](xai.md) | Language, Transcription |
 | [Z.ai](z-ai.md) | Language |
