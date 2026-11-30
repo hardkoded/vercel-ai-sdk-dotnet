@@ -125,10 +125,10 @@ public sealed class ReadableStreamReader<T>
         return _stream.ReadAsync();
     }
 
-    /// <summary>Cancels the stream and releases this reader.</summary>
-    public Task CancelAsync()
+    /// <summary>Cancels the stream and releases this reader. <paramref name="reason"/> is passed to the source's cancel callback.</summary>
+    public Task CancelAsync(object? reason = null)
     {
-        return _stream.CancelFromReaderAsync(this);
+        return _stream.CancelFromReaderAsync(this, reason);
     }
 
     /// <summary>Releases the lock without cancelling.</summary>
@@ -148,7 +148,7 @@ public class ReadableStream<T>
     private readonly Queue<TaskCompletionSource<StreamRead<T>>> _waiters =
         new Queue<TaskCompletionSource<StreamRead<T>>>();
     private readonly Func<ReadableStreamController<T>, Task>? _pull;
-    private readonly Func<Task>? _onCancel;
+    private readonly Func<object?, Task>? _onCancel;
     private readonly ReadableStreamController<T> _controller;
     private ReadableStreamReader<T>? _reader;
     private bool _pulling;
@@ -162,7 +162,7 @@ public class ReadableStream<T>
     public ReadableStream(
         Action<ReadableStreamController<T>>? start = null,
         Func<ReadableStreamController<T>, Task>? pull = null,
-        Func<Task>? cancel = null
+        Func<object?, Task>? cancel = null
     )
     {
         _pull = pull;
@@ -201,8 +201,8 @@ public class ReadableStream<T>
         }
     }
 
-    /// <summary>Cancels the stream. Throws when a reader holds the lock.</summary>
-    public Task CancelAsync()
+    /// <summary>Cancels the stream. Throws when a reader holds the lock. <paramref name="reason"/> is passed to the source's cancel callback.</summary>
+    public Task CancelAsync(object? reason = null)
     {
         lock (_gate)
         {
@@ -212,7 +212,7 @@ public class ReadableStream<T>
             }
         }
 
-        return CancelCoreAsync();
+        return CancelCoreAsync(reason);
     }
 
     /// <summary>Reads every chunk into a list.</summary>
@@ -296,10 +296,10 @@ public class ReadableStream<T>
             }
         }
 
-        Task CancelBranchAsync()
+        Task CancelBranchAsync(object? reason)
         {
             return Interlocked.Increment(ref cancelled) == 2
-                ? reader.CancelAsync()
+                ? reader.CancelAsync(reason)
                 : Task.CompletedTask;
         }
 
@@ -321,6 +321,12 @@ public class ReadableStream<T>
     /// Mirrors <c>ReadableStream.from</c>.
     /// </summary>
     public static ReadableStream<T> From(IAsyncEnumerable<T> source)
+    {
+        return From(source, null);
+    }
+
+    // onCancel receives the cancel reason before the enumerator is stopped, so a source stream wrapped by the enumerator can forward it.
+    internal static ReadableStream<T> From(IAsyncEnumerable<T> source, Action<object?>? onCancel)
     {
         if (source is null)
         {
@@ -368,8 +374,9 @@ public class ReadableStream<T>
                 await DisposeEnumeratorAsync().ConfigureAwait(false);
                 controller.Close();
             },
-            cancel: async () =>
+            cancel: async reason =>
             {
+                onCancel?.Invoke(reason);
                 cancellation.Cancel();
                 var pending = moving;
                 if (pending != null && !pending.IsCompleted)
@@ -501,15 +508,15 @@ public class ReadableStream<T>
         }
     }
 
-    internal async Task CancelFromReaderAsync(ReadableStreamReader<T> reader)
+    internal async Task CancelFromReaderAsync(ReadableStreamReader<T> reader, object? reason)
     {
         Release(reader);
-        await CancelCoreAsync().ConfigureAwait(false);
+        await CancelCoreAsync(reason).ConfigureAwait(false);
     }
 
-    private async Task CancelCoreAsync()
+    private async Task CancelCoreAsync(object? reason)
     {
-        Func<Task>? onCancel = null;
+        Func<object?, Task>? onCancel = null;
         lock (_gate)
         {
             if (_closed || _errored || _cancelled)
@@ -527,7 +534,7 @@ public class ReadableStream<T>
         {
             try
             {
-                await onCancel().ConfigureAwait(false);
+                await onCancel(reason).ConfigureAwait(false);
             }
             catch (Exception) { }
         }
@@ -685,9 +692,9 @@ public sealed class StreamIterator<T>
     }
 
     /// <summary>Stops iteration and cancels the stream.</summary>
-    public async Task<IteratorResult<T>> ReturnAsync()
+    public async Task<IteratorResult<T>> ReturnAsync(object? reason = null)
     {
-        await CleanupAsync(true).ConfigureAwait(false);
+        await CleanupAsync(true, reason).ConfigureAwait(false);
         return IteratorResult<T>.Complete();
     }
 
@@ -698,7 +705,7 @@ public sealed class StreamIterator<T>
         throw error;
     }
 
-    private async Task CleanupAsync(bool cancelStream)
+    private async Task CleanupAsync(bool cancelStream, object? reason = null)
     {
         lock (this)
         {
@@ -712,7 +719,7 @@ public sealed class StreamIterator<T>
 
         if (cancelStream)
         {
-            await _reader.CancelAsync().ConfigureAwait(false);
+            await _reader.CancelAsync(reason).ConfigureAwait(false);
             return;
         }
 
@@ -732,6 +739,9 @@ public sealed class AsyncIterableStream<T> : IAsyncEnumerable<T>
     /// <summary>Underlying stream.</summary>
     public ReadableStream<T> Stream { get; }
 
+    // The reason passed to the stream when an enumerator stops early.
+    internal object? CancelReason { get; set; }
+
     /// <summary>Whether a reader holds the lock.</summary>
     public bool Locked
     {
@@ -744,10 +754,10 @@ public sealed class AsyncIterableStream<T> : IAsyncEnumerable<T>
         return Stream.GetReader();
     }
 
-    /// <summary>Cancels the stream.</summary>
-    public Task CancelAsync()
+    /// <summary>Cancels the stream. <paramref name="reason"/> is passed to the source's cancel callback.</summary>
+    public Task CancelAsync(object? reason = null)
     {
-        return Stream.CancelAsync();
+        return Stream.CancelAsync(reason);
     }
 
     /// <summary>Starts an iterator that cancels the stream when exited early.</summary>
@@ -759,7 +769,7 @@ public sealed class AsyncIterableStream<T> : IAsyncEnumerable<T>
     /// <inheritdoc />
     public IAsyncEnumerator<T> GetAsyncEnumerator(CancellationToken cancellationToken = default)
     {
-        return new Enumerator(GetIterator(), cancellationToken);
+        return new Enumerator(this, GetIterator(), cancellationToken);
     }
 
     /// <summary>Reads every value.</summary>
@@ -784,21 +794,31 @@ public sealed class AsyncIterableStream<T> : IAsyncEnumerable<T>
 
     private sealed class Enumerator : IAsyncEnumerator<T>
     {
+        private readonly AsyncIterableStream<T> _owner;
         private readonly StreamIterator<T> _iterator;
         private readonly CancellationToken _cancellationToken;
         private readonly CancellationTokenRegistration _registration;
         private T _current = default!;
 
-        public Enumerator(StreamIterator<T> iterator, CancellationToken cancellationToken)
+        public Enumerator(
+            AsyncIterableStream<T> owner,
+            StreamIterator<T> iterator,
+            CancellationToken cancellationToken
+        )
         {
+            _owner = owner;
             _iterator = iterator;
             _cancellationToken = cancellationToken;
             if (cancellationToken.CanBeCanceled)
             {
                 // Cancelling the stream completes a pending read, so the wait in MoveNextAsync ends.
                 _registration = cancellationToken.Register(
-                    static state => _ = ((StreamIterator<T>)state!).ReturnAsync(),
-                    iterator
+                    static state =>
+                    {
+                        var enumerator = (Enumerator)state!;
+                        _ = enumerator._iterator.ReturnAsync(enumerator._owner.CancelReason);
+                    },
+                    this
                 );
             }
         }
@@ -825,7 +845,7 @@ public sealed class AsyncIterableStream<T> : IAsyncEnumerable<T>
         public async ValueTask DisposeAsync()
         {
             _registration.Dispose();
-            await _iterator.ReturnAsync().ConfigureAwait(false);
+            await _iterator.ReturnAsync(_owner.CancelReason).ConfigureAwait(false);
         }
     }
 }
@@ -864,10 +884,7 @@ public static class AsyncIterableStreams
 
                 controller.Enqueue(read.Value);
             },
-            cancel: delegate
-            {
-                return reader.CancelAsync();
-            }
+            cancel: reason => reader.CancelAsync(reason)
         );
         return new AsyncIterableStream<T>(outer);
     }

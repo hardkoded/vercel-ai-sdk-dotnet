@@ -224,7 +224,7 @@ public sealed class StitchableStream<T>
         }
     }
 
-    private Task CancelAsync()
+    private Task CancelAsync(object? reason)
     {
         List<Inner> inners;
         lock (_gate)
@@ -244,7 +244,7 @@ public sealed class StitchableStream<T>
                 onCancel();
             }
 
-            inners[i].Reader.CancelAsync();
+            inners[i].Reader.CancelAsync(reason);
         }
 
         return Task.CompletedTask;
