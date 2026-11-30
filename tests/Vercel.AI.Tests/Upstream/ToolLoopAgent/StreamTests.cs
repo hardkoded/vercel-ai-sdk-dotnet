@@ -166,6 +166,51 @@ public sealed class StreamTests
 
     [Fact]
     [UpstreamTest(
+        "packages/ai/src/agent/tool-loop-agent.test.ts::ToolLoopAgent > stream::should forward experimental_toolCallers to streamText",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldForwardExperimentalToolCallersToStreamText()
+    {
+        var model = new TestLanguageModel();
+        var codeMode = ToolCallerUtils.ToolCaller(
+            Tool.Function("code_mode", null, "{\"type\":\"object\"}", (_, _) =>
+                Task.FromResult("null")
+            ),
+            ToolCallerDefinition.CreateLocal(tools =>
+                Tool.Function("code_mode", null, "{\"type\":\"object\"}", (_, _) =>
+                    Task.FromResult(JsonSerializer.Serialize(tools.Select(tool => tool.Name)))
+                )
+            )
+        );
+        var agent = new Agent(
+            new AgentOptions
+            {
+                Model = model,
+                Tools =
+                [
+                    codeMode,
+                    Tool.Function(
+                        "getInventory",
+                        null,
+                        "{\"type\":\"object\",\"properties\":{\"sku\":{\"type\":\"string\"}},\"required\":[\"sku\"]}",
+                        (_, _) => Task.FromResult("{}")
+                    ),
+                ],
+                ExperimentalToolCallers = new Dictionary<string, IReadOnlyList<string>>
+                {
+                    ["getInventory"] = ["code_mode"],
+                },
+            },
+            ToolLoopAgentInstructions.Client()
+        );
+
+        await ToolExecutionCallbackSupport.ConsumeAsync(agent.Stream("Hello, world!"));
+
+        Assert.Equal(new[] { "code_mode" }, model.Calls[0].Tools!.Select(tool => tool.Name));
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/ai/src/agent/tool-loop-agent.test.ts::ToolLoopAgent > stream::should forward toolOrder to streamText",
         Coverage = UpstreamCoverage.Covered
     )]
