@@ -68,14 +68,19 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
 
     /// <summary>
     /// Serializes the model id and config for a workflow boundary. Maps to <c>[WORKFLOW_SERIALIZE]</c>.
-    /// The API key is not part of the serialized config. Pass it to <see cref="Deserialize"/>.
+    /// Like upstream, the config carries the resolved request headers, including the <c>x-key</c> API key.
+    /// An asynchronous API key cannot cross the boundary and throws.
     /// </summary>
     public SerializedModelOptions Serialize()
     {
         var headers = new Dictionary<string, object?>();
-        foreach (var pair in _provider.Options.Headers)
+        foreach (var pair in _provider.CreateHeadersForSerialization())
         {
-            if (!IsSensitiveHeader(pair.Key))
+            // The provider adds the user agent to every request, so it is not part of the config.
+            if (
+                pair.Value != null
+                && !pair.Key.Equals("User-Agent", StringComparison.OrdinalIgnoreCase)
+            )
             {
                 headers[pair.Key] = pair.Value;
             }
@@ -102,7 +107,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
 
     /// <summary>Restores a model from <see cref="Serialize"/>. Maps to <c>[WORKFLOW_DESERIALIZE]</c>.</summary>
     /// <param name="serialized">The serialized model id and config.</param>
-    /// <param name="apiKey">API key. Defaults to the <c>BFL_API_KEY</c> environment variable.</param>
+    /// <param name="apiKey">API key. Overrides the serialized <c>x-key</c> header. Defaults to the header, then the <c>BFL_API_KEY</c> environment variable.</param>
     /// <param name="handler">HTTP handler. Pass one from tests.</param>
     public static BlackForestLabsVideoModel Deserialize(
         SerializedModelOptions serialized,
@@ -133,7 +138,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
                 {
                     if (property.Value.ValueKind == JsonValueKind.String)
                     {
-                        options.Headers[property.Name] = property.Value.GetString()!;
+                        RestoreHeader(options, property.Name, property.Value.GetString()!);
                     }
                 }
             }
@@ -143,10 +148,15 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
                 {
                     if (entry.Value is string value)
                     {
-                        options.Headers[(string)entry.Key] = value;
+                        RestoreHeader(options, (string)entry.Key, value);
                     }
                 }
             }
+        }
+
+        if (apiKey is not null)
+        {
+            options.ApiKey = Resolvable<string>.From(apiKey);
         }
 
         var provider = BlackForestLabsProvider.Create(
@@ -156,6 +166,18 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
             ConfigInt(serialized.Config, "pollTimeoutMillis")
         );
         return new BlackForestLabsVideoModel(provider, serialized.ModelId);
+    }
+
+    private static void RestoreHeader(OpenAICompatibleOptions options, string name, string value)
+    {
+        if (name.Equals("x-key", StringComparison.OrdinalIgnoreCase))
+        {
+            options.ApiKey = Resolvable<string>.From(value);
+        }
+        else
+        {
+            options.Headers[name] = value;
+        }
     }
 
     private static string? ConfigString(IReadOnlyDictionary<string, object?> config, string key)
@@ -181,19 +203,6 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
             long number => checked((int)number),
             _ => null,
         };
-    }
-
-    private static bool IsSensitiveHeader(string name)
-    {
-        foreach (var marker in new[] { "authorization", "key", "token", "secret", "cookie" })
-        {
-            if (name.IndexOf(marker, StringComparison.OrdinalIgnoreCase) >= 0)
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// <inheritdoc />
