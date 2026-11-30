@@ -109,6 +109,7 @@ public sealed class BrowserRealtimeLiveWebSocket : IDisposable
     private volatile bool _ready;
     private volatile bool _capturingStarted;
     private IRealtimeMediaStream? _stream;
+    private readonly object _pendingGate = new();
     private int _pendingAudio;
     private int _captureGeneration;
     private volatile bool _captureEnabled = true;
@@ -407,7 +408,11 @@ public sealed class BrowserRealtimeLiveWebSocket : IDisposable
     /// <summary>Releases the connection and media. Maps to <c>dispose</c>.</summary>
     public void Dispose()
     {
-        Interlocked.Increment(ref _generation);
+        lock (_pendingGate)
+        {
+            Interlocked.Increment(ref _generation);
+        }
+
         try
         {
             StopCapture();
@@ -422,7 +427,11 @@ public sealed class BrowserRealtimeLiveWebSocket : IDisposable
     {
         _ready = false;
         _capturingStarted = false;
-        Interlocked.Exchange(ref _pendingAudio, 0);
+        lock (_pendingGate)
+        {
+            _pendingAudio = 0;
+        }
+
         _stream = null;
         try
         {
@@ -431,6 +440,17 @@ public sealed class BrowserRealtimeLiveWebSocket : IDisposable
         finally
         {
             _audio.Dispose();
+        }
+    }
+
+    private int PendingAudio
+    {
+        get
+        {
+            lock (_pendingGate)
+            {
+                return _pendingAudio;
+            }
         }
     }
 
@@ -508,7 +528,7 @@ public sealed class BrowserRealtimeLiveWebSocket : IDisposable
             return;
         }
 
-        if (Volatile.Read(ref _pendingAudio) >= MaxPendingAudio)
+        if (PendingAudio >= MaxPendingAudio)
         {
             _transport.Fail(new InvalidOperationException("Realtime audio send queue is full"));
             return;
@@ -534,7 +554,11 @@ public sealed class BrowserRealtimeLiveWebSocket : IDisposable
             throw;
         }
 
-        Interlocked.Increment(ref _pendingAudio);
+        lock (_pendingGate)
+        {
+            _pendingAudio++;
+        }
+
         _ = ObserveSendAsync(sent, generation);
     }
 
@@ -543,9 +567,12 @@ public sealed class BrowserRealtimeLiveWebSocket : IDisposable
         try
         {
             await sent.ConfigureAwait(false);
-            if (generation == Volatile.Read(ref _generation))
+            lock (_pendingGate)
             {
-                Interlocked.Decrement(ref _pendingAudio);
+                if (generation == Volatile.Read(ref _generation))
+                {
+                    _pendingAudio--;
+                }
             }
         }
         catch (Exception error)

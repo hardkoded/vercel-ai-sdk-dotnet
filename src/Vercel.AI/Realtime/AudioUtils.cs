@@ -25,7 +25,7 @@ public static class AudioUtils
             var sample = float.IsNaN(float32Array[i]) ? 0f : float32Array[i];
             var s = Math.Max(-1f, Math.Min(1f, sample));
             // DataView.setInt16 truncates toward zero.
-            var value = (short)(s < 0 ? s * 0x8000 : s * 0x7fff);
+            var value = (short)(s < 0 ? s * 0x8000 : (double)s * 0x7fff);
             bytes[i * 2] = (byte)(value & 0xff);
             bytes[(i * 2) + 1] = (byte)((value >> 8) & 0xff);
         }
@@ -45,6 +45,12 @@ public static class AudioUtils
         }
 
         var bytes = Convert.FromBase64String(base64Audio);
+        if (bytes.Length % 2 != 0)
+        {
+            // `new Int16Array(buffer)` throws a RangeError for a partial sample.
+            throw new FormatException("Realtime PCM16 audio must hold whole 16-bit samples");
+        }
+
         var float32 = new float[bytes.Length / 2];
         for (var i = 0; i < float32.Length; i++)
         {

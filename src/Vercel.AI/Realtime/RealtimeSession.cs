@@ -527,6 +527,12 @@ public abstract class AbstractRealtimeSession : IDisposable
                         CreateWebSocket = _options.CreateWebSocket,
                     }
                 );
+                if (!Current())
+                {
+                    pcm.Dispose();
+                    return;
+                }
+
                 _pcm = pcm;
                 if (api.Websocket != null)
                 {

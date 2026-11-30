@@ -184,6 +184,11 @@ public sealed class BrowserRealtimeAudio : IBrowserRealtimeAudio
                 var context = _environment.CreateAudioContext(_captureSampleRate);
                 _captureContext = context;
                 _ = ResumeCaptureContextAsync(context);
+                if (_captureContext != context)
+                {
+                    // A faulted resume reported to a handler that stopped capture.
+                    return;
+                }
 
                 var source = context.CreateMediaStreamSource(stream);
                 _captureSource = source;
@@ -216,16 +221,28 @@ public sealed class BrowserRealtimeAudio : IBrowserRealtimeAudio
                 source.Connect(processor);
                 processor.Connect(context.Destination);
 
-                void UpdateCapturing() =>
-                    _options.OnCapturingChange?.Invoke(
-                        stream
-                            .GetAudioTracks()
-                            .Any(track =>
-                                track.Enabled
-                                && !track.Muted
-                                && track.ReadyState == RealtimeMediaStreamTrackState.Live
-                            )
-                    );
+                var captureGeneration = _captureGeneration;
+
+                void UpdateCapturing()
+                {
+                    lock (_gate)
+                    {
+                        if (captureGeneration != _captureGeneration)
+                        {
+                            return;
+                        }
+
+                        _options.OnCapturingChange?.Invoke(
+                            stream
+                                .GetAudioTracks()
+                                .Any(track =>
+                                    track.Enabled
+                                    && !track.Muted
+                                    && track.ReadyState == RealtimeMediaStreamTrackState.Live
+                                )
+                        );
+                    }
+                }
 
                 foreach (var track in stream.GetAudioTracks())
                 {
@@ -351,19 +368,35 @@ public sealed class BrowserRealtimeAudio : IBrowserRealtimeAudio
     {
         lock (_gate)
         {
-            StopCaptureCore();
+            try
+            {
+                StopCaptureCore();
+            }
+            finally
+            {
+                DisposePlayback();
+            }
+        }
+    }
+
+    private void DisposePlayback()
+    {
+        var context = _playbackContext;
+        _playbackContext = null;
+        _playbackTime = 0;
+        _scheduledItem = null;
+        _playbackPaused = false;
+        try
+        {
             StopPlaybackCore();
-            var context = _playbackContext;
+        }
+        finally
+        {
             if (context != null)
             {
                 context.OnStateChange = null;
                 _ = CloseContextAsync(context);
             }
-
-            _playbackContext = null;
-            _playbackTime = 0;
-            _scheduledItem = null;
-            _playbackPaused = false;
         }
     }
 
@@ -432,34 +465,65 @@ public sealed class BrowserRealtimeAudio : IBrowserRealtimeAudio
     private void StopCaptureCore()
     {
         _captureGeneration++;
-        if (_captureProcessor != null)
-        {
-            _captureProcessor.OnAudioProcess = null;
-        }
-
-        foreach (var cleanup in _captureCleanup)
-        {
-            cleanup();
-        }
-
-        _captureCleanup.Clear();
-        _captureProcessor?.Disconnect();
-        _captureSource?.Disconnect();
-        if (_captureContext != null)
-        {
-            _ = CloseContextAsync(_captureContext);
-        }
-
-        if (_ownsCaptureStream && _captureStream != null)
-        {
-            StopTracks(_captureStream);
-        }
-
+        var processor = _captureProcessor;
+        var source = _captureSource;
+        var context = _captureContext;
+        var stream = _captureStream;
+        var cleanups = _captureCleanup.ToArray();
         _captureProcessor = null;
         _captureSource = null;
         _captureContext = null;
         _captureStream = null;
-        _options.OnCapturingChange?.Invoke(false);
+        _captureCleanup.Clear();
+        // Every step runs even when an earlier one throws; the first error is rethrown.
+        var errors = new List<Exception>();
+        void Step(Action action)
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception error)
+            {
+                errors.Add(error);
+            }
+        }
+
+        if (processor != null)
+        {
+            Step(() => processor.OnAudioProcess = null);
+        }
+
+        foreach (var cleanup in cleanups)
+        {
+            Step(cleanup);
+        }
+
+        if (processor != null)
+        {
+            Step(processor.Disconnect);
+        }
+
+        if (source != null)
+        {
+            Step(source.Disconnect);
+        }
+
+        if (context != null)
+        {
+            Step(() => _ = CloseContextAsync(context));
+        }
+
+        if (_ownsCaptureStream && stream != null)
+        {
+            Step(() => StopTracks(stream));
+        }
+
+        Step(() => _options.OnCapturingChange?.Invoke(false));
+        if (errors.Count > 0)
+        {
+            throw errors.Count == 1 ? errors[0] : new AggregateException(errors);
+        }
     }
 
     private void StopPlaybackCore()
@@ -467,16 +531,26 @@ public sealed class BrowserRealtimeAudio : IBrowserRealtimeAudio
         _playbackQueue = [];
         foreach (var (source, _) in _activeSources.ToArray())
         {
+            var node = (IRealtimeBufferSourceNode)source;
             try
             {
-                var node = (IRealtimeBufferSourceNode)source;
                 node.OnEnded = null;
                 node.Stop();
-                node.Disconnect();
             }
             catch
             {
                 // Source may already be stopped by the host.
+            }
+            finally
+            {
+                try
+                {
+                    node.Disconnect();
+                }
+                catch
+                {
+                    // Source may already be disconnected by the host.
+                }
             }
         }
 
@@ -514,11 +588,28 @@ public sealed class BrowserRealtimeAudio : IBrowserRealtimeAudio
             samples.CopyTo(buffer.GetChannelData(0), 0);
 
             var source = context.CreateBufferSource();
-            source.Buffer = buffer;
-            source.Connect(context.Destination);
-
             var startTime = Math.Max(_playbackTime, context.CurrentTime);
-            source.Start(startTime);
+            try
+            {
+                source.Buffer = buffer;
+                source.Connect(context.Destination);
+                source.Start(startTime);
+            }
+            catch
+            {
+                // The source is not tracked yet: release it before reporting the failure.
+                try
+                {
+                    source.Disconnect();
+                }
+                catch
+                {
+                    // Nothing was connected.
+                }
+
+                throw;
+            }
+
             _playbackTime = startTime + buffer.Duration;
 
             var itemOffset =

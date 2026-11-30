@@ -58,4 +58,4 @@ await session.Connect();
 - Only `audio/pcm` at 8000 to 96000 Hz is accepted. Another codec fails before a socket or an audio context is created.
 - `MaxPlaybackBufferSeconds` (default 2) bounds the playback buffer. Past it, playback pauses and `OnError` is called until `ResumePlayback()`.
 - Changing the audio format with `session-update` needs a reconnect. Text, tool output and JSON audio commands are application-owned: use `context-append` for context.
-- Eight unacknowledged audio frames fail the connection, as does a send past the wire budgets above.
+- Eight microphone frames with a send still pending are allowed. The next frame fails the connection. A microphone frame that fails to send, for example past the wire budgets above, fails it too. A rejected `SendEvent` such as an oversized `context-append` leaves the connection open.

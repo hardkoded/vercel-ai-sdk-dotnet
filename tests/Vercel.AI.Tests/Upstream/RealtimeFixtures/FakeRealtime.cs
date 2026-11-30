@@ -141,6 +141,11 @@ public static class FakeLiveSerializer
             node["audio"] = clientEvent.Audio;
         }
 
+        if (clientEvent.DelegationId != null)
+        {
+            node["delegationId"] = clientEvent.DelegationId;
+        }
+
         if (clientEvent.Content != null)
         {
             node["content"] = clientEvent.Content;

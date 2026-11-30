@@ -158,6 +158,7 @@ public sealed class LiveOverAnApplicationWebSocketRelayTests : IDisposable
         });
         Assert.Contains("fresh eventId", error.Message);
         session.Disconnect();
+        _browser.GetUserMedia = () => Task.FromResult<IRealtimeMediaStream>(new FakeStream());
         await Ready(session);
         await session.SendEvent(
             new RealtimeModelV4ClientEvent("context-append")
