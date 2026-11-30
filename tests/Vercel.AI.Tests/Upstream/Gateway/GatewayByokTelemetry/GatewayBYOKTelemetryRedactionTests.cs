@@ -283,4 +283,40 @@ public sealed class GatewayBYOKTelemetryRedactionTests
         );
         ExpectErrorBodyRedacted(error);
     }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "redacts BYOK credentials in batch request options on errors",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
+    )]
+    public async Task Redacts_BYOK_credentials_in_batch_request_options_on_errors()
+    {
+        var batch = GatewayProvider
+            .Create(
+                new GatewayOptions { ApiKey = "test-token", BaseUrl = "https://api.test.com" },
+                ErrorServer()
+            )
+            .ExperimentalBatch()!;
+        var options = JsonDocument
+            .Parse(
+                """{"prompt":[{"role":"user","content":[{"type":"text","text":"Hello"}]}],"providerOptions":{"gateway":{"byok":{"openai":[{"apiKey":"sk-byok-telemetry-secret"}]}}}}"""
+            )
+            .RootElement;
+
+        var error = await CaptureError(() =>
+            batch.DoStartAsync(
+                new BatchOperationCall(
+                    null,
+                    ProviderOptions(),
+                    new Dictionary<string, string>(),
+                    CancellationToken.None,
+                    requests: [new NormalizedBatchRequest("req-1", "text", "openai/gpt-5", options)]
+                ),
+                CancellationToken.None
+            )
+        );
+
+        ExpectErrorBodyRedacted(error);
+    }
 }
