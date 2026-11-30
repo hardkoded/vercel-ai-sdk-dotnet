@@ -438,9 +438,12 @@ public static class V4Json
                             : new JsonObject
                             {
                                 ["type"] = "data",
-                                ["data"] = file.Data is null
-                                    ? null
-                                    : Convert.ToBase64String(file.Data),
+                                ["data"] = file.Base64
+                                    ?? (
+                                        file.Data is null
+                                            ? null
+                                            : Convert.ToBase64String(file.Data)
+                                    ),
                             },
                     };
                     if (file.FileName is { } fileName)

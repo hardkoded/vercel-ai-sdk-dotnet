@@ -74,20 +74,14 @@ public sealed class UserMessageFilePartsTests
     [Fact]
     [UpstreamTest(
         Id + "should handle file parts with base64 string data",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "FileContentPart takes decoded bytes, so the base64 string input of upstream is decoded by the caller; the string handling is not exercised."
+        Coverage = UpstreamCoverage.Covered
     )]
-    public async Task Partial_Should_handle_file_parts_with_base64_string_data()
+    public async Task Should_handle_file_parts_with_base64_string_data()
     {
         var result = await ConvertAsync(
             [
                 new UserModelMessage([
-                    new FileContentPart(
-                        "text/plain",
-                        null,
-                        Convert.FromBase64String("SGVsbG8sIFdvcmxkIQ=="),
-                        null
-                    ),
+                    FileContentPart.FromBase64("text/plain", "SGVsbG8sIFdvcmxkIQ=="),
                 ]),
             ],
             new Dictionary<string, string> { ["image/*"] = "^https://.*$" }
@@ -95,7 +89,8 @@ public sealed class UserMessageFilePartsTests
 
         var file = OnlyFile(result);
         Assert.Equal("text/plain", file.MediaType);
-        Assert.Equal("Hello, World!", System.Text.Encoding.UTF8.GetString(file.Data!));
+        Assert.Equal("SGVsbG8sIFdvcmxkIQ==", file.Base64);
+        Assert.Null(file.Data);
     }
 
     [Fact]
@@ -192,20 +187,14 @@ public sealed class UserMessageFilePartsTests
     [Fact]
     [UpstreamTest(
         Id + "should handle file parts with filename",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "FileContentPart takes decoded bytes, so the base64 string input of upstream is decoded by the caller; the string handling is not exercised."
+        Coverage = UpstreamCoverage.Covered
     )]
-    public async Task Partial_Should_handle_file_parts_with_filename()
+    public async Task Should_handle_file_parts_with_filename()
     {
         var result = await ConvertAsync(
             [
                 new UserModelMessage([
-                    new FileContentPart(
-                        "text/plain",
-                        null,
-                        Convert.FromBase64String("SGVsbG8sIFdvcmxkIQ=="),
-                        "hello.txt"
-                    ),
+                    FileContentPart.FromBase64("text/plain", "SGVsbG8sIFdvcmxkIQ==", "hello.txt"),
                 ]),
             ],
             new Dictionary<string, string> { ["image/*"] = "^https://.*$" }
@@ -214,7 +203,8 @@ public sealed class UserMessageFilePartsTests
         var file = OnlyFile(result);
         Assert.Equal("text/plain", file.MediaType);
         Assert.Equal("hello.txt", file.FileName);
-        Assert.Equal("Hello, World!", System.Text.Encoding.UTF8.GetString(file.Data!));
+        Assert.Equal("SGVsbG8sIFdvcmxkIQ==", file.Base64);
+        Assert.Null(file.Data);
     }
 
     [Fact]
