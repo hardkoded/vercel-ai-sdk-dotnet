@@ -92,6 +92,7 @@ public sealed class LiveWithAClientSecretWebSocketTests : IDisposable
         );
         _browser.Socket.Close();
         await closing;
+        await Flush();
 
         Assert.Equal(3, session.Snapshot.Session!.Usage!.Seconds);
         Assert.Equal(RealtimeFinalization.Confirmed, session.Snapshot.Session.Finalization);

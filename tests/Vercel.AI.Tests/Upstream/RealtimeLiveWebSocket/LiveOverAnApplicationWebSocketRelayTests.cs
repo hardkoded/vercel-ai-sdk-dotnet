@@ -623,6 +623,8 @@ public sealed class LiveOverAnApplicationWebSocketRelayTests : IDisposable
         );
         _browser.Socket.Close();
         await closing;
+        // The close promise settles before the final state is published; JS continues only after that.
+        await Flush();
 
         Assert.Equal(12, session.Snapshot.Session!.Usage!.Seconds);
         Assert.Equal(RealtimeFinalization.Confirmed, session.Snapshot.Session.Finalization);
@@ -719,6 +721,7 @@ public sealed class LiveOverAnApplicationWebSocketRelayTests : IDisposable
         Assert.Equal(RealtimeStatus.Closing, session.Snapshot.Status);
         Assert.False(closing.IsCompleted);
         await closing.WaitAsync(TimeSpan.FromSeconds(5));
+        await Flush();
 
         Assert.True(clock.ElapsedMilliseconds >= 14_900);
         Assert.Equal(5, session.Snapshot.Session!.Usage!.Seconds);
