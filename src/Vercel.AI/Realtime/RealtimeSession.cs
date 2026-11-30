@@ -1194,15 +1194,42 @@ public abstract class AbstractRealtimeSession : IDisposable
 
         var audio = _audio
             ?? throw new InvalidOperationException("Realtime capture transport is not ready");
-        var supplied = _suppliedStream
-            ?? throw new UnsupportedFunctionalityException(
-                "getUserMedia",
-                "Realtime capture needs a caller-supplied stream in .NET"
-            );
-        Interlocked.Increment(ref _captureGeneration);
+        var captureGeneration = Interlocked.Increment(ref _captureGeneration);
+        var attempt = _attempt;
+        var supplied = _suppliedStream;
+        IRealtimeMediaStream? stream = null;
+        if (supplied == null)
+        {
+            var getUserMedia = _options.AudioEnvironment?.GetUserMediaAsync
+                ?? throw new UnsupportedFunctionalityException(
+                    "getUserMedia",
+                    "Realtime capture needs a caller-supplied stream or an audio environment with GetUserMediaAsync in .NET"
+                );
+            stream = await getUserMedia().ConfigureAwait(false);
+        }
+
+        if (
+            attempt?.Active != true
+            || _attempt != attempt
+            || _audio != audio
+            || !Accepting()
+            || captureGeneration != Volatile.Read(ref _captureGeneration)
+        )
+        {
+            if (supplied == null)
+            {
+                foreach (var track in stream!.GetTracks())
+                {
+                    track.Stop();
+                }
+            }
+
+            return;
+        }
+
         audio.StartCapture(
-            AsAudioStream(supplied)!,
-            !_sessionLifecycle || _options.Api.Token != null
+            supplied != null ? AsAudioStream(supplied)! : stream!,
+            supplied == null || !_sessionLifecycle || _options.Api.Token != null
         );
     }
 
