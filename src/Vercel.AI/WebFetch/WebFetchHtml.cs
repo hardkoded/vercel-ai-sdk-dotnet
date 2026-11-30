@@ -13,6 +13,21 @@ using AngleSharp.Html.Parser;
 namespace Vercel.AI.WebFetch;
 
 /// <summary>
+/// Which replies the extractor includes. Maps to the <c>includeReplies</c> option of defuddle (<c>boolean | 'extractors'</c>).
+/// </summary>
+public enum WebFetchIncludeReplies
+{
+    /// <summary>Include replies from site-specific extractors (such as Reddit, GitHub, Hacker News). This is the default.</summary>
+    Extractors,
+
+    /// <summary>Include all replies, including page comment sections. Maps to <c>true</c>.</summary>
+    True,
+
+    /// <summary>Exclude all replies. Maps to <c>false</c>.</summary>
+    False,
+}
+
+/// <summary>
 /// Options for the HTML content extractor. Options that control the output format, logging, or network access are set by the tool.
 /// Maps to <c>WebFetchDefuddleOptions</c>.
 /// </summary>
@@ -20,6 +35,18 @@ public sealed class WebFetchDefuddleOptions
 {
     /// <summary>CSS selector of the element that holds the main content. By default the extractor picks it.</summary>
     public string? ContentSelector { get; set; }
+
+    /// <summary>
+    /// Preferred language of the content (a BCP 47 tag such as <c>en</c>, <c>fr</c> or <c>ja</c>). Defuddle uses it to pick the
+    /// language of site-specific extractors, which are not ported, so it has no effect on the extracted content yet.
+    /// </summary>
+    public string? Language { get; set; }
+
+    /// <summary>
+    /// Which replies to include in the extracted content. Defaults to <see cref="WebFetchIncludeReplies.Extractors"/>. Replies come from
+    /// site-specific extractors, which are not ported, so it has no effect on the extracted content yet.
+    /// </summary>
+    public WebFetchIncludeReplies? IncludeReplies { get; set; }
 
     /// <summary>Remove images from the result. Defaults to <c>false</c>.</summary>
     public bool RemoveImages { get; set; }
@@ -98,7 +125,7 @@ internal static class WebFetchHtml
         else
         {
             options ??= new WebFetchDefuddleOptions();
-            title = ExtractTitle(document);
+            title = ExtractTitle(document, url);
             content = ExtractContent(document, url, options);
 
             // Markdown conversion failed: fall back to the page text. The document was modified by
@@ -237,46 +264,16 @@ internal static class WebFetchHtml
         }
     }
 
-    // Drops a site name from the title, as in "Test Page | Example", when the first heading names the page.
-    private static string? ExtractTitle(IDocument document)
-    {
-        var title = NullIfEmpty(document.Title?.Trim());
-        if (title == null)
-        {
-            return null;
-        }
-
-        var heading = document.QuerySelector("h1")?.TextContent;
-        heading =
-            heading == null
-                ? null
-                : string.Join(
-                    " ",
-                    heading.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
-                );
-        if (string.IsNullOrEmpty(heading))
-        {
-            return title;
-        }
-
-        foreach (var separator in new[] { " | ", " - ", " – ", " — ", " · ", " :: ", " » " })
-        {
-            if (title.IndexOf(separator, StringComparison.Ordinal) < 0)
-            {
-                continue;
-            }
-
-            foreach (var segment in title.Split(new[] { separator }, StringSplitOptions.None))
-            {
-                if (string.Equals(segment.Trim(), heading, StringComparison.OrdinalIgnoreCase))
-                {
-                    return heading;
-                }
-            }
-        }
-
-        return title;
-    }
+    // Extracts the page title from the meta tags, the schema.org data, the title element and the first heading.
+    private static string? ExtractTitle(IDocument document, string url) =>
+        NullIfEmpty(
+            MetadataExtractor.ExtractTitle(
+                document,
+                MetadataExtractor.ExtractSchemaOrgData(document),
+                MetadataExtractor.CollectMetaTags(document),
+                url
+            )
+        );
 
     private static string ExtractContent(
         IDocument document,
