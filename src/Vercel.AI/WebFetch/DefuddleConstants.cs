@@ -20,6 +20,10 @@ internal static class DefuddleConstants
     /// <summary>Joined selector of the footnote list containers.</summary>
     public static readonly string FootnoteListSelectorsJoined;
 
+    public static readonly string FootnoteInlineReferencesJoined;
+
+    public static readonly string BlockElementsSelector;
+
     /// <summary>Joined selector of the exact selectors, including the hidden-element selectors.</summary>
     public static readonly string ExactSelectorsJoined;
 
@@ -767,6 +771,78 @@ internal static class DefuddleConstants
         @"w-form-fail",
     ];
 
+    /// <summary>Elements searched for the main content, in priority order. Maps to <c>ENTRY_POINT_ELEMENTS</c>.</summary>
+    public static readonly string[] EntryPointElements =
+    [
+        "#post",
+        ".post-content",
+        ".post-body",
+        ".article-content",
+        "#article-content",
+        ".js-article-content",
+        ".article_post",
+        ".article-wrapper",
+        ".entry-content",
+        ".content-article",
+        ".instapaper_body",
+        ".post",
+        ".markdown-body",
+        "article",
+        "[role=\"article\"]",
+        "main",
+        "[role=\"main\"]",
+        ".article-body",
+        "#content",
+        "body",
+    ];
+
+    /// <summary>Block elements that the scorer examines. Maps to <c>BLOCK_ELEMENTS</c>.</summary>
+    public static readonly string[] BlockElements =
+    [
+        "div",
+        "section",
+        "article",
+        "main",
+        "aside",
+        "header",
+        "footer",
+        "nav",
+        "content",
+    ];
+
+    /// <summary>Inline footnote reference selectors. Maps to <c>FOOTNOTE_INLINE_REFERENCES</c>.</summary>
+    public static readonly string[] FootnoteInlineReferences =
+    [
+        "sup.reference",
+        "cite.ltx_cite",
+        "sup[id^=\"fnr\"]",
+        "span[id^=\"fnr\"]",
+        "span[class*=\"footnote_ref\"]",
+        "span[class*=\"footnote-ref\"]",
+        "span.footnote-link",
+        "a.citation",
+        "a[id^=\"ref-link\"]",
+        "a[href^=\"#fn\"]",
+        "a[href^=\"#cite\"]",
+        "a[href^=\"#reference\"]",
+        "a[href^=\"#footnote\"]",
+        "a[href^=\"#r\"]",
+        "a[href^=\"#b\"]",
+        "a[href*=\"cite_note\"]",
+        "a[href*=\"cite_ref\"]",
+        "a.footnote-anchor",
+        "span.footnote-hovercard-target a",
+        "a[role=\"doc-biblioref\"]",
+        "a[id^=\"fnref\"]",
+        "sup.footnoteref",
+        "sup.footnote-reference",
+        "sup[data-fn] > a[href^=\"#\"]",
+        "sup[id^=\"ftnt_ref\"] a[href^=\"#ftnt\"]",
+        "span.easy-footnote > a[href^=\"#easy-footnote-bottom-\"]",
+        "a.footnote[href^=\"#\"]",
+        "a[data-type=\"noteref\"]",
+    ];
+
     /// <summary>Footnote list containers that selector removal keeps.</summary>
     public static readonly string[] FootnoteListSelectors =
     [
@@ -797,6 +873,8 @@ internal static class DefuddleConstants
     static DefuddleConstants()
     {
         FootnoteListSelectorsJoined = string.Join(",", FootnoteListSelectors);
+        FootnoteInlineReferencesJoined = string.Join(",", FootnoteInlineReferences);
+        BlockElementsSelector = string.Join(",", BlockElements);
         ExactSelectorsJoined = string.Join(",", ExactSelectors) + "," + HiddenExactSelector;
         TestAttributesSelector = string.Join(
             ",",

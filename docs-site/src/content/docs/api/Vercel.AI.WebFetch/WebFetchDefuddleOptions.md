@@ -45,6 +45,21 @@ CSS selector of the element that holds the main content. By default the extracto
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L20)
 
+<a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_RemoveLowScoring_"></a>
+<a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_RemoveLowScoring"></a>
+
+### RemoveLowScoring
+
+
+```csharp
+public bool RemoveLowScoring { get; set; }
+```
+
+
+Remove non-content blocks by scoring (link density, text ratios, navigation indicators). Defaults to `true`.
+
+**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+
 <a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_RemoveExactSelectors_"></a>
 <a id="Vercel_AI_WebFetch_WebFetchDefuddleOptions_RemoveExactSelectors"></a>
 
