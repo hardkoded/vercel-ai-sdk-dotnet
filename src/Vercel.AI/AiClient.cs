@@ -609,7 +609,7 @@ public sealed class AiClient : IAiClient
         }
 
         Operations.Embed.ValidateEmbeddingDimensions(options.Dimensions);
-        var model = options.Model ?? _gateway.EmbeddingModel(Require(options.ModelId, "embedding"));
+        var model = ResolveModel.ResolveEmbeddingModel(options.Model, options.ModelId, _gateway);
         return model.DoEmbedAsync(
             options.Values,
             options.ProviderOptions,
@@ -650,7 +650,7 @@ public sealed class AiClient : IAiClient
             throw new ArgumentNullException(nameof(options));
         }
 
-        var model = options.Model ?? _gateway.ImageModel(Require(options.ModelId, "image"));
+        var model = ResolveModel.ResolveImageModel(options.Model, options.ModelId, _gateway);
         return model.DoGenerateAsync(
             new ImageCallOptions(options.Prompt)
             {
@@ -847,27 +847,7 @@ public sealed class AiClient : IAiClient
 
     private ILanguageModel ResolveLanguage(ILanguageModel? model, string? modelId)
     {
-        if (model != null)
-        {
-            return model;
-        }
-
-        if (string.IsNullOrWhiteSpace(modelId))
-        {
-            throw new AiSdkException("Model or ModelId is required.");
-        }
-
-        return _gateway.LanguageModel(modelId!);
-    }
-
-    private static string Require(string? modelId, string modality)
-    {
-        if (string.IsNullOrWhiteSpace(modelId))
-        {
-            throw new AiSdkException("A " + modality + " model id is required.");
-        }
-
-        return modelId!;
+        return ResolveModel.ResolveLanguageModel(model, modelId, _gateway);
     }
 }
 
