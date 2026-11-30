@@ -213,7 +213,8 @@ public sealed class OpenAIBatchServiceTests
     [Fact]
     [UpstreamTest(
         Prefix + "sends output_expires_after when outputFileExpiresAfter is set",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "47c1403ca63826b267bff8c9bdf4c52dfa89197b"
     )]
     public async Task Sends_output_expires_after_when_outputFileExpiresAfter_is_set()
     {
@@ -250,7 +251,8 @@ public sealed class OpenAIBatchServiceTests
     )]
     [UpstreamTest(
         Prefix + "reads outputFileExpiresAfter from %s for azure-named providers",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "47c1403ca63826b267bff8c9bdf4c52dfa89197b"
     )]
     public async Task Reads_outputFileExpiresAfter_from_namespace_for_azure_named_providers(
         string namespaceName,
@@ -283,7 +285,8 @@ public sealed class OpenAIBatchServiceTests
     [InlineData(2_592_000)]
     [UpstreamTest(
         Prefix + "accepts outputFileExpiresAfter %s",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "47c1403ca63826b267bff8c9bdf4c52dfa89197b"
     )]
     public async Task Accepts_outputFileExpiresAfter(int outputFileExpiresAfter)
     {
@@ -314,7 +317,8 @@ public sealed class OpenAIBatchServiceTests
     [InlineData("3600.5")]
     [UpstreamTest(
         Prefix + "rejects outputFileExpiresAfter %s before uploading the batch input file",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "47c1403ca63826b267bff8c9bdf4c52dfa89197b"
     )]
     public async Task Rejects_outputFileExpiresAfter_before_uploading_the_batch_input_file(
         string outputFileExpiresAfter
@@ -635,7 +639,8 @@ public sealed class OpenAIBatchServiceTests
     [InlineData(null, "file-errors", "{\"openai\":{\"errorFileId\":\"file-errors\"}}")]
     [UpstreamTest(
         Prefix + "returns %s in status provider metadata",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "47c1403ca63826b267bff8c9bdf4c52dfa89197b"
     )]
     public async Task Returns_file_ids_in_status_provider_metadata(
         string? outputFileId,
@@ -657,7 +662,8 @@ public sealed class OpenAIBatchServiceTests
     [Fact]
     [UpstreamTest(
         Prefix + "treats empty-string file ids as missing in status provider metadata",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "47c1403ca63826b267bff8c9bdf4c52dfa89197b"
     )]
     public async Task Treats_empty_string_file_ids_as_missing_in_status_provider_metadata()
     {
@@ -681,7 +687,8 @@ public sealed class OpenAIBatchServiceTests
     [Fact]
     [UpstreamTest(
         Prefix + "omits status provider metadata when OpenAI returns no file ids",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "47c1403ca63826b267bff8c9bdf4c52dfa89197b"
     )]
     public async Task Omits_status_provider_metadata_when_OpenAI_returns_no_file_ids()
     {
