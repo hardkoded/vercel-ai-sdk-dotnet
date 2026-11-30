@@ -78,7 +78,8 @@ public sealed class ProviderHttp
                 ErrorMessage((int)response.StatusCode, body),
                 body,
                 CopyHeaders(response),
-                RequestUrl(uri)
+                RequestUrl(uri),
+                ParseRequestBody(jsonBody)
             );
         }
 
@@ -120,7 +121,8 @@ public sealed class ProviderHttp
                     ErrorMessage((int)response.StatusCode, body),
                     body,
                     CopyHeaders(response),
-                    RequestUrl(uri)
+                    RequestUrl(uri),
+                    ParseRequestBody(jsonBody)
                 );
             }
 
@@ -164,7 +166,8 @@ public sealed class ProviderHttp
                 ErrorMessage((int)response.StatusCode, body),
                 body,
                 CopyHeaders(response),
-                RequestUrl(uri)
+                RequestUrl(uri),
+                ParseRequestBody(jsonBody)
             );
         }
 
@@ -385,7 +388,8 @@ public sealed class ProviderHttp
                     ErrorMessage((int)response.StatusCode, body),
                     body,
                     CopyHeaders(response),
-                    RequestUrl(uri)
+                    RequestUrl(uri),
+                    ParseRequestBody(jsonBody)
                 );
             }
 
@@ -494,7 +498,8 @@ public sealed class ProviderHttp
                     ErrorMessage((int)response.StatusCode, body),
                     body,
                     CopyHeaders(response),
-                    RequestUrl(uri)
+                    RequestUrl(uri),
+                    ParseRequestBody(jsonBody)
                 );
             }
 
@@ -567,7 +572,8 @@ public sealed class ProviderHttp
         string message,
         string? body,
         IReadOnlyDictionary<string, string>? responseHeaders,
-        string? url = null
+        string? url = null,
+        object? requestBodyValues = null
     )
     {
         return MapStatusWithHeaders(
@@ -576,8 +582,28 @@ public sealed class ProviderHttp
             body,
             responseHeaders,
             url,
+            requestBodyValues,
             isRetryable: IsRetryableStatus?.Invoke(statusCode)
         );
+    }
+
+    // Maps to the parsed request body that upstream keeps in APICallError.requestBodyValues.
+    private static object? ParseRequestBody(string? jsonBody)
+    {
+        if (string.IsNullOrEmpty(jsonBody))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = System.Text.Json.JsonDocument.Parse(jsonBody);
+            return document.RootElement.Clone();
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return jsonBody;
+        }
     }
 
     private string ErrorMessage(int statusCode, string body)

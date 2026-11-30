@@ -209,6 +209,7 @@ public sealed class RetryWithExponentialBackoffRespectingRetryHeaders
     {
         if (
             (error is ApiCallError api && api.IsRetryable)
+            || (error is ApiException apiException && apiException.IsRetryable)
             || (error is GatewayError gateway && gateway.IsRetryable)
             || (error is RetryableCallException call && call.IsRetryable)
         )
@@ -249,6 +250,11 @@ public sealed class RetryWithExponentialBackoffRespectingRetryHeaders
         if (api != null)
         {
             return api.ResponseHeaders;
+        }
+
+        if (error is ApiException apiException)
+        {
+            return apiException.ResponseHeaders;
         }
 
         if (error is RetryableCallException call)

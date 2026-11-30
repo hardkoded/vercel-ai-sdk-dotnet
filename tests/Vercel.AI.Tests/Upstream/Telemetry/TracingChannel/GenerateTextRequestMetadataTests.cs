@@ -13,15 +13,16 @@ public sealed class GenerateTextRequestMetadataTests
     public static TheoryData<string?, string?, bool> SanitizeCases =>
         RequestMetadataSupport.SanitizeCases;
 
-    [Fact]
+    [Theory]
+    [InlineData(200)]
+    [InlineData(503)]
     [UpstreamTest(
         Prefix + "applies OpenAI redaction through middleware with HTTP %s",
-        Coverage = UpstreamCoverage.Partial,
-        Commit = "15bfd6b262f688cfb8281dbdb32c7dffe082337e",
-        Note = "Covers HTTP 200 only. The HTTP 503 case expects a RetryError with two attempts, and the port has no model call retry in generateText and streamText."
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "15bfd6b262f688cfb8281dbdb32c7dffe082337e"
     )]
-    public Task Applies_OpenAI_redaction_through_middleware_with_HTTP_200() =>
-        RequestMetadataSupport.ApplyOpenAIRedactionThroughMiddleware(false);
+    public Task Applies_OpenAI_redaction_through_middleware_with_HTTP_status(int status) =>
+        RequestMetadataSupport.ApplyOpenAIRedactionThroughMiddleware(false, status);
 
     [Theory]
     [MemberData(nameof(SanitizeCases))]
