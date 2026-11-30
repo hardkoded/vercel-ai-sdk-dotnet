@@ -123,6 +123,12 @@ internal static class AmazonBedrockStreamSchema
             {
                 return Invalid("metadata.usage", "an object with inputTokens and outputTokens");
             }
+
+            var field = AmazonBedrockUsage.Validate(usage, requireTotalTokens: false);
+            if (field != null)
+            {
+                return "Type validation failed: \"" + field + "\" in metadata.usage is invalid.";
+            }
         }
 
         return null;

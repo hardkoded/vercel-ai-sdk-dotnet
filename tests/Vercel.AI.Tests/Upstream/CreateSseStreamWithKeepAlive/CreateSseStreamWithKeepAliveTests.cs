@@ -114,25 +114,24 @@ public sealed class CreateSseStreamWithKeepAliveTests
     }
 
     [Fact]
-    [UpstreamTest(
-        Prefix + "should cancel the source stream",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "ReadableStream.CancelAsync takes no reason, so the cancel reason is not forwarded or asserted."
-    )]
+    [UpstreamTest(Prefix + "should cancel the source stream", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_cancel_the_source_stream()
     {
         var cancelCalls = 0;
-        var stream = new ReadableStream<string>(cancel: () =>
+        object? cancelReason = null;
+        var stream = new ReadableStream<string>(cancel: reason =>
         {
             Interlocked.Increment(ref cancelCalls);
+            cancelReason = reason;
             return Task.CompletedTask;
         });
         var reader = UIMessageStreamResult.CreateSseStreamWithKeepAlive(stream, 100).GetReader();
 
         await Next(reader);
-        await reader.CancelAsync();
+        await reader.CancelAsync("cancel reason");
 
         Assert.Equal(1, Volatile.Read(ref cancelCalls));
+        Assert.Equal("cancel reason", cancelReason);
     }
 
     private static async Task<string> Next(ReadableStreamReader<string> reader)

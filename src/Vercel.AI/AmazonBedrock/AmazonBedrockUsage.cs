@@ -51,6 +51,87 @@ public static class AmazonBedrockUsage
         );
     }
 
+    /// <summary>
+    /// Checks the fields of a Converse <c>usage</c> object that upstream's response and stream schemas
+    /// validate. Returns the offending field, or <c>null</c> when the object is valid.
+    /// </summary>
+    internal static string? Validate(JsonElement usage, bool requireTotalTokens)
+    {
+        if (usage.ValueKind != JsonValueKind.Object)
+        {
+            return "usage";
+        }
+
+        foreach (var name in new[] { "inputTokens", "outputTokens" })
+        {
+            if (!IsNumber(usage, name, false))
+            {
+                return name;
+            }
+        }
+
+        if (!IsNumber(usage, "totalTokens", !requireTotalTokens))
+        {
+            return "totalTokens";
+        }
+
+        foreach (var name in new[] { "cacheReadInputTokens", "cacheWriteInputTokens" })
+        {
+            if (!IsNumber(usage, name, true))
+            {
+                return name;
+            }
+        }
+
+        if (
+            usage.TryGetProperty("cacheDetails", out var details)
+            && details.ValueKind != JsonValueKind.Null
+        )
+        {
+            if (details.ValueKind != JsonValueKind.Array)
+            {
+                return "cacheDetails";
+            }
+
+            foreach (var detail in details.EnumerateArray())
+            {
+                if (detail.ValueKind != JsonValueKind.Object)
+                {
+                    return "cacheDetails";
+                }
+
+                if (!IsNumber(detail, "inputTokens", false))
+                {
+                    return "inputTokens";
+                }
+
+                if (
+                    !detail.TryGetProperty("ttl", out var ttl)
+                    || ttl.ValueKind != JsonValueKind.String
+                )
+                {
+                    return "ttl";
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static bool IsNumber(JsonElement element, string name, bool optional)
+    {
+        if (
+            !element.TryGetProperty(name, out var value)
+            || value.ValueKind == JsonValueKind.Undefined
+            || (optional && value.ValueKind == JsonValueKind.Null)
+        )
+        {
+            return optional;
+        }
+
+        return value.ValueKind == JsonValueKind.Number;
+    }
+
     private static int ReadCache(JsonElement usage, string name)
     {
         if (

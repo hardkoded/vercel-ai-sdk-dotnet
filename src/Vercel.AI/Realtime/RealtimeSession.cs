@@ -142,6 +142,12 @@ public sealed class RealtimeSessionOptions
 
     /// <summary>The client used to fetch the setup. .NET-only: dependency injection.</summary>
     public HttpClient? HttpClient { get; init; }
+
+    /// <summary>
+    /// The browser APIs a WebRTC session (<c>api.Session</c>) uses. A .NET-only concern: <c>RTCPeerConnection</c>,
+    /// <c>getUserMedia</c>, the audio element and <c>fetch</c> have no .NET counterpart.
+    /// </summary>
+    public RealtimeWebRTCEnvironment? WebRTCEnvironment { get; init; }
 }
 
 /// <summary>A realtime session over a model. Maps to <c>AbstractRealtimeSession</c>.</summary>
@@ -163,6 +169,7 @@ public abstract class AbstractRealtimeSession : IDisposable
     private IBrowserRealtimeTransport? _transport;
     private BrowserRealtimeLiveWebSocket? _pcm;
     private IBrowserRealtimeAudio? _audio;
+    private BrowserRealtimeWebRTC? _rtc;
     private IRealtimeModelV4Transport? _providerTransport;
     private RealtimeModelV4MediaStream? _suppliedStream;
     private int _captureGeneration;
@@ -343,12 +350,7 @@ public abstract class AbstractRealtimeSession : IDisposable
                 {
                     if (Current())
                     {
-                        Fail(
-                            error,
-                            _providerTransport?.FinishAsync()
-                                ?? _pcm?.Finish()
-                                ?? _transport?.Finish()
-                        );
+                        Fail(error, FinishTransport());
                     }
                 }
             }
@@ -490,7 +492,51 @@ public abstract class AbstractRealtimeSession : IDisposable
             }
             else if (api.Session != null)
             {
-                throw UnsupportedTransport("WebRTC realtime sessions");
+                var environment = _options.WebRTCEnvironment
+                    ?? throw new InvalidOperationException(
+                        "Realtime WebRTC sessions need the browser APIs in WebRTCEnvironment"
+                    );
+                var rtc = new BrowserRealtimeWebRTC(
+                    new BrowserRealtimeWebRTCOptions(
+                        _options.Model,
+                        OnServerEvent,
+                        OnErrorCallback,
+                        OnClose,
+                        isCapturing =>
+                        {
+                            if (Current())
+                            {
+                                ApplyState(State with { IsCapturing = isCapturing });
+                            }
+                        },
+                        isPlaying =>
+                        {
+                            if (Current())
+                            {
+                                ApplyState(State with { IsPlaying = isPlaying });
+                            }
+                        },
+                        environment
+                    )
+                    {
+                        OnFatalError = OnFatalError,
+                        OnClosing = OnClosing,
+                        DisconnectTimeoutMs = _options.RtcDisconnectTimeoutMs,
+                    }
+                );
+                _rtc = rtc;
+                await rtc.ConnectAsync(
+                        new BrowserRealtimeWebRTCConnectOptions(
+                            api.Session,
+                            _options.StartupTimeoutMs ?? 30_000
+                        )
+                        {
+                            SessionConfig = sessionConfig,
+                            Stream = AsWebRTCStream(connectOptions?.Stream),
+                            Capture = connectOptions?.Capture != false,
+                        }
+                    )
+                    .ConfigureAwait(false);
             }
             else if (_continuous)
             {
@@ -702,21 +748,44 @@ public abstract class AbstractRealtimeSession : IDisposable
         IBrowserRealtimeTransport? transport;
         BrowserRealtimeLiveWebSocket? pcm;
         IBrowserRealtimeAudio? audio;
+        BrowserRealtimeWebRTC? rtc;
         IRealtimeModelV4Transport? providerTransport;
         lock (_gate)
         {
             transport = _transport;
             pcm = _pcm;
             audio = _audio;
+            rtc = _rtc;
             providerTransport = _providerTransport;
             _transport = null;
             _pcm = null;
             _audio = null;
+            _rtc = null;
             _providerTransport = null;
             _commands = null;
-            attempt?.Retire();
+            attempt?.Retire(settleClose: false);
         }
 
+        try
+        {
+            FinishDisconnect(attempt, transport, audio, pcm, rtc, providerTransport);
+        }
+        finally
+        {
+            attempt?.SettleClose();
+        }
+    }
+
+    private void FinishDisconnect(
+        RealtimeAttempt? attempt,
+        IBrowserRealtimeTransport? transport,
+        IBrowserRealtimeAudio? audio,
+        BrowserRealtimeLiveWebSocket? pcm,
+        BrowserRealtimeWebRTC? rtc,
+        IRealtimeModelV4Transport? providerTransport
+    )
+    {
+        // Every resource is released even when an earlier disposal throws.
         try
         {
             transport?.Dispose();
@@ -735,10 +804,18 @@ public abstract class AbstractRealtimeSession : IDisposable
                 }
                 finally
                 {
-                    providerTransport?.Dispose();
+                    try
+                    {
+                        rtc?.Dispose();
+                    }
+                    finally
+                    {
+                        providerTransport?.Dispose();
+                    }
                 }
             }
         }
+
         if (_attempt != attempt)
         {
             return;
@@ -887,8 +964,14 @@ public abstract class AbstractRealtimeSession : IDisposable
         }
 
         if (
-            _continuous
-            && (clientEvent.Type == "input-audio-commit" || clientEvent.Type == "input-audio-clear")
+            (_rtc != null && clientEvent.Type == "input-audio-append")
+            || (
+                (_continuous || _rtc != null)
+                && (
+                    clientEvent.Type == "input-audio-commit"
+                    || clientEvent.Type == "input-audio-clear"
+                )
+            )
         )
         {
             throw UnsupportedTransport("JSON audio commands for this session transport");
@@ -945,31 +1028,21 @@ public abstract class AbstractRealtimeSession : IDisposable
     public void SendAudio(string audio)
     {
         var attempt = _attempt;
-        try
-        {
-            var sent = SendEvent(
-                new RealtimeModelV4ClientEvent("input-audio-append") { Audio = audio }
-            );
-            _ = sent.ContinueWith(
-                t =>
-                {
-                    if (attempt?.Active == true && _attempt == attempt)
-                    {
-                        ReportError(t.Exception!.GetBaseException(), attempt);
-                    }
-                },
-                CancellationToken.None,
-                TaskContinuationOptions.OnlyOnFaulted,
-                TaskScheduler.Default
-            );
-        }
-        catch (Exception error)
-        {
-            if (attempt?.Active == true && _attempt == attempt)
+        var sent = SendEvent(
+            new RealtimeModelV4ClientEvent("input-audio-append") { Audio = audio }
+        );
+        _ = sent.ContinueWith(
+            t =>
             {
-                ReportError(error, attempt);
-            }
-        }
+                if (attempt?.Active == true && _attempt == attempt)
+                {
+                    ReportError(t.Exception!.GetBaseException(), attempt);
+                }
+            },
+            CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted,
+            TaskScheduler.Default
+        );
     }
 
     /// <summary>Commits the input audio buffer. Maps to <c>commitAudio</c>.</summary>
@@ -1107,6 +1180,12 @@ public abstract class AbstractRealtimeSession : IDisposable
             return;
         }
 
+        if (_rtc != null)
+        {
+            await _rtc.StartCaptureAsync(AsWebRTCStream(_suppliedStream)).ConfigureAwait(false);
+            return;
+        }
+
         if (_pcm != null)
         {
             await _pcm.ResumeCapture(AsAudioStream(_suppliedStream)).ConfigureAwait(false);
@@ -1138,8 +1217,26 @@ public abstract class AbstractRealtimeSession : IDisposable
         }
 
         var audio = _audio;
+        var rtc = _rtc;
         var providerTransport = _providerTransport;
         var attempt = _attempt;
+        if (rtc != null)
+        {
+            _ = rtc.StopCaptureAsync()
+                .ContinueWith(
+                    t =>
+                    {
+                        if (attempt?.Active == true && _attempt == attempt)
+                        {
+                            ReportError(t.Exception!.GetBaseException(), attempt);
+                        }
+                    },
+                    CancellationToken.None,
+                    TaskContinuationOptions.OnlyOnFaulted,
+                    TaskScheduler.Default
+                );
+        }
+
         if (providerTransport != null)
         {
             _ = providerTransport
@@ -1169,6 +1266,10 @@ public abstract class AbstractRealtimeSession : IDisposable
         {
             _providerTransport.StopPlayback();
         }
+        else if (_rtc != null)
+        {
+            _rtc.StopPlayback();
+        }
         else if (_pcm != null)
         {
             _pcm.StopPlayback();
@@ -1185,6 +1286,10 @@ public abstract class AbstractRealtimeSession : IDisposable
         if (_providerTransport != null)
         {
             await _providerTransport.ResumePlaybackAsync().ConfigureAwait(false);
+        }
+        else if (_rtc != null)
+        {
+            await _rtc.ResumePlaybackAsync().ConfigureAwait(false);
         }
         else if (_pcm != null)
         {
@@ -1468,7 +1573,7 @@ public abstract class AbstractRealtimeSession : IDisposable
         }
 
         attempt.ClearTimer("close");
-        var drain = _providerTransport?.FinishAsync() ?? _pcm?.Finish() ?? _transport?.Finish();
+        var drain = FinishTransport();
         _ = DrainAttempt(attempt, drain);
         if (!attempt.ReportedTransportErrors.Add(error))
         {
@@ -1503,6 +1608,11 @@ public abstract class AbstractRealtimeSession : IDisposable
             return sent;
         }
 
+        if (_rtc is { } rtc)
+        {
+            return rtc.SendEventAsync(clientEvent, guard);
+        }
+
         if (_pcm is { } pcm)
         {
             return pcm.SendEvent(clientEvent, guard);
@@ -1512,6 +1622,20 @@ public abstract class AbstractRealtimeSession : IDisposable
             ?? throw new InvalidOperationException("Realtime connection is not open");
         return transport.SendEvent(clientEvent, guard, automaticAudio);
     }
+
+    private Task? FinishTransport() =>
+        _providerTransport?.FinishAsync()
+        ?? _rtc?.FinishAsync()
+        ?? _pcm?.Finish()
+        ?? _transport?.Finish();
+
+    private static IRealtimeMediaStream? AsWebRTCStream(RealtimeModelV4MediaStream? stream) =>
+        stream == null
+            ? null
+            : stream as IRealtimeMediaStream
+                ?? throw new InvalidOperationException(
+                    "A WebRTC session needs a stream that implements IRealtimeMediaStream"
+                );
 
     private void SendAutomaticAudio(string audio)
     {
