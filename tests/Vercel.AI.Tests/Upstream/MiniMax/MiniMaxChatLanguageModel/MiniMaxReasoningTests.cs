@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Vercel.AI.Anthropic;
+using Vercel.AI.MiniMax;
 using Vercel.AI.Provider;
 
 namespace Vercel.AI.Tests.MiniMaxChatLanguageModel;
@@ -20,8 +21,7 @@ public sealed class MiniMaxReasoningTests
     [InlineData("max")]
     [UpstreamTest(
         "packages/minimax/src/minimax-chat-language-model.test.ts::MiniMax reasoning::sends M3.1 Flash effort %s through the public MiniMax options",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The port has no typed MiniMax options schema, so the effort is passed as raw provider options and is not parsed by a schema first."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Sends_M3_1_Flash_effort_through_the_public_MiniMax_options(string effort)
     {
@@ -29,10 +29,10 @@ public sealed class MiniMaxReasoningTests
             "{\"id\":\"msg_minimax_effort\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Hello!\"}],\"model\":\"minimax-m3.1-flash\",\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":4,\"output_tokens\":10}}"
         );
         var options = MiniMaxParity.Hello();
-        options.ProviderOptions = MiniMaxParity.Options(
-            "minimax",
-            "{\"effort\":\"" + effort + "\"}"
-        );
+        options.ProviderOptions = new MiniMaxLanguageModelOptions
+        {
+            Effort = effort,
+        }.ToProviderOptions();
 
         await MiniMaxParity
             .Provider(_server)
