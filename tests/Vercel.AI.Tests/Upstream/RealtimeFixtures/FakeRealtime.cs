@@ -50,6 +50,8 @@ public sealed class FakeRealtimeModel : IClientRealtimeModel
 
     public JsonNode? GetHealthCheckResponse(JsonElement raw) => null;
 
+    public RealtimeModelV4WebRTCConfig? GetWebRTCConfig() => new("model-events");
+
     /// <summary>The identity parser of the fixture: <c>event =&gt; event as RealtimeServerEvent</c>.</summary>
     public static RealtimeModelV4ServerEvent EventFromRaw(JsonElement raw)
     {
