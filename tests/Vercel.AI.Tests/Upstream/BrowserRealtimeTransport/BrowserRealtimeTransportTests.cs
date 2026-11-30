@@ -102,8 +102,12 @@ public sealed class BrowserRealtimeTransportTests
             model,
             onServerEvent ?? (_ => Task.CompletedTask),
             onError ?? (_ => { }),
-            onClose ?? (_ => { }),
-            (url, protocols) =>
+            onClose ?? (_ => { })
+        )
+        {
+            OnFatalError = onFatalError,
+            OnClosing = onClosing,
+            CreateWebSocket = (url, protocols) =>
             {
                 var socket = new MockWebSocket(url, protocols);
                 lock (_instances)
@@ -112,11 +116,7 @@ public sealed class BrowserRealtimeTransportTests
                 }
 
                 return socket;
-            }
-        )
-        {
-            OnFatalError = onFatalError,
-            OnClosing = onClosing,
+            },
         };
 
     private Transport NewTransport(
@@ -128,27 +128,27 @@ public sealed class BrowserRealtimeTransportTests
         Action? onClosing = null
     ) => new(Options(model, onServerEvent, onError, onClose, onFatalError, onClosing));
 
-    private static BrowserRealtimeTransportConnectOptions Secret(
+    private static BrowserRealtimeConnectOptions Secret(
         string url,
         string token = "token",
-        Func<Task>? onOpen = null
+        Func<Task?>? onOpen = null
     ) =>
         new()
         {
-            Mode = BrowserRealtimeConnectionMode.ClientSecret,
+            Mode = "client-secret",
             Token = token,
             Url = url,
             OnOpen = onOpen ?? (() => Task.CompletedTask),
         };
 
-    private static BrowserRealtimeTransportConnectOptions Relay(
+    private static BrowserRealtimeConnectOptions Relay(
         string url,
-        Func<Task>? onOpen = null,
+        Func<Task?>? onOpen = null,
         IReadOnlyList<string>? protocols = null
     ) =>
         new()
         {
-            Mode = BrowserRealtimeConnectionMode.Relay,
+            Mode = "relay",
             Url = url,
             Protocols = protocols,
             OnOpen = onOpen ?? (() => Task.CompletedTask),
@@ -507,9 +507,9 @@ public sealed class BrowserRealtimeTransportTests
 
         var error = Assert.Throws<InvalidOperationException>(() =>
             transport.Connect(
-                new BrowserRealtimeTransportConnectOptions
+                new BrowserRealtimeConnectOptions
                 {
-                    Mode = BrowserRealtimeConnectionMode.ClientSecret,
+                    Mode = "client-secret",
                     Token = token,
                     Url = "wss://example.com",
                     OnOpen = () => Task.CompletedTask,
@@ -532,7 +532,7 @@ public sealed class BrowserRealtimeTransportTests
 
         var error = Assert.Throws<InvalidOperationException>(() =>
             transport.Connect(
-                new BrowserRealtimeTransportConnectOptions
+                new BrowserRealtimeConnectOptions
                 {
                     Url = "wss://example.com",
                     OnOpen = () => Task.CompletedTask,
@@ -579,7 +579,7 @@ public sealed class BrowserRealtimeTransportTests
                     }
                     else
                     {
-                        Func<Task> onOpen = () =>
+                        Func<Task?> onOpen = () =>
                         {
                             Interlocked.Increment(ref replacementOpenCalls);
                             return transport.SendEvent(
@@ -591,16 +591,16 @@ public sealed class BrowserRealtimeTransportTests
                         };
                         transport.Connect(
                             action == "client-secret"
-                                ? new BrowserRealtimeTransportConnectOptions
+                                ? new BrowserRealtimeConnectOptions
                                 {
-                                    Mode = BrowserRealtimeConnectionMode.ClientSecret,
+                                    Mode = "client-secret",
                                     Token = "new-token",
                                     Url = "wss://replacement.test",
                                     OnOpen = onOpen,
                                 }
-                                : new BrowserRealtimeTransportConnectOptions
+                                : new BrowserRealtimeConnectOptions
                                 {
-                                    Mode = BrowserRealtimeConnectionMode.Relay,
+                                    Mode = "relay",
                                     Protocols = ["app-protocol"],
                                     Url = "wss://replacement.test",
                                     OnOpen = onOpen,
@@ -1015,7 +1015,7 @@ public sealed class BrowserRealtimeTransportTests
     private sealed class SpyTransport(BrowserRealtimeTransportOptions options, Task drain)
         : Transport(options)
     {
-        public override Task FinishAsync() => drain;
+        public override Task Finish() => drain;
     }
 
     private sealed class MockWebSocket(string url, IReadOnlyList<string>? protocols)
@@ -1043,6 +1043,8 @@ public sealed class BrowserRealtimeTransportTests
         public Action? OnError { get; set; }
 
         public Action<RealtimeWebSocketCloseEvent>? OnClose { get; set; }
+
+        public void Start() { }
 
         public void Send(EncodedRealtimeFrame frame)
         {

@@ -9,29 +9,13 @@ using Vercel.AI.Provider;
 namespace Vercel.AI.Tests.Upstream.RealtimeFixtures;
 
 /// <summary>Port of <c>__fixtures__/fake-realtime.ts</c> <c>liveModel</c>.</summary>
-public sealed class FakeRealtimeModel : IClientRealtimeModel
+public sealed class FakeRealtimeModel
+    : IClientRealtimeModel,
+        ICapableRealtimeModel,
+        IWebSocketConfigRealtimeModel
 {
-    public string Provider => "test";
-
-    public string ModelId => "live";
-
-    public Func<
-        JsonElement,
-        IReadOnlyList<RealtimeModelV4ServerEvent>
-    > ParseServerEventHandler { get; set; } = raw => [EventFromRaw(raw)];
-
-    public Func<
-        Func<JsonElement, IReadOnlyList<RealtimeModelV4ServerEvent>>
-    >? CreateServerEventParserHandler { get; set; }
-
-    public Func<
-        RealtimeModelV4ClientEvent,
-        Task<JsonNode?>
-    > SerializeClientEventHandler { get; set; } =
-        clientEvent => Task.FromResult<JsonNode?>(new JsonObject { ["type"] = clientEvent.Type });
-
     /// <summary>The capabilities of <c>liveModel</c>: a continuous conversation over a WebSocket.</summary>
-    public RealtimeCapabilities? Capabilities { get; set; } =
+    public RealtimeModelV4Capabilities? Capabilities { get; set; } =
         new()
         {
             Conversation = "continuous",
@@ -50,6 +34,25 @@ public sealed class FakeRealtimeModel : IClientRealtimeModel
 
     public RealtimeModelV4WebSocketConfig? GetWebSocketConfig(string token, string url) =>
         GetWebSocketConfigHandler(token, url);
+
+    public string Provider => "test";
+
+    public string ModelId => "live";
+
+    public Func<
+        JsonElement,
+        IReadOnlyList<RealtimeModelV4ServerEvent>
+    > ParseServerEventHandler { get; set; } = raw => [EventFromRaw(raw)];
+
+    public Func<
+        Func<JsonElement, IReadOnlyList<RealtimeModelV4ServerEvent>>
+    >? CreateServerEventParserHandler { get; set; }
+
+    public Func<
+        RealtimeModelV4ClientEvent,
+        Task<JsonNode?>
+    > SerializeClientEventHandler { get; set; } =
+        clientEvent => Task.FromResult<JsonNode?>(new JsonObject { ["type"] = clientEvent.Type });
 
     public Uri BuildUri() => new("wss://example.test");
 
@@ -70,6 +73,8 @@ public sealed class FakeRealtimeModel : IClientRealtimeModel
     ) => SerializeClientEventHandler(clientEvent);
 
     public JsonNode? GetHealthCheckResponse(JsonElement raw) => null;
+
+    public RealtimeModelV4WebRTCConfig? GetWebRTCConfig() => new("model-events");
 
     /// <summary>The identity parser of the fixture: <c>event =&gt; event as RealtimeServerEvent</c>.</summary>
     public static RealtimeModelV4ServerEvent EventFromRaw(JsonElement raw)

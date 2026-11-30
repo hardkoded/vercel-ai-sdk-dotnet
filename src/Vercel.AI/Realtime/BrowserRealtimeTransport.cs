@@ -8,44 +8,24 @@ using Vercel.AI.Provider;
 
 namespace Vercel.AI;
 
-/// <summary>How <see cref="BrowserRealtimeTransport.Connect"/> authenticates. Maps to the <c>mode</c> option.</summary>
-public enum BrowserRealtimeConnectionMode
-{
-    /// <summary>Authenticates with a short-lived client secret. Maps to <c>client-secret</c>.</summary>
-    ClientSecret,
-
-    /// <summary>Connects to an application relay that authenticates the caller. Maps to <c>relay</c>.</summary>
-    Relay,
-}
-
-/// <summary>The options of a <see cref="BrowserRealtimeTransport"/>. Maps to <c>BrowserRealtimeTransportOptions</c>.</summary>
+/// <summary>Options of a <see cref="BrowserRealtimeTransport"/>. Maps to <c>BrowserRealtimeTransportOptions</c>.</summary>
 public sealed class BrowserRealtimeTransportOptions
 {
     /// <summary>Creates the options.</summary>
-    /// <param name="model">The model whose codec and WebSocket configuration the transport uses.</param>
-    /// <param name="onServerEvent">Receives each normalized server event.</param>
-    /// <param name="onError">Receives recoverable errors.</param>
-    /// <param name="onClose">Receives the end of the connection, with the error that ended it.</param>
-    /// <param name="createWebSocket">
-    /// Opens a socket for a URL and subprotocols. Stands in for the global <c>WebSocket</c> constructor.
-    /// </param>
     public BrowserRealtimeTransportOptions(
         IClientRealtimeModel model,
         Func<RealtimeModelV4ServerEvent, Task> onServerEvent,
         Action<Exception> onError,
-        Action<Exception?> onClose,
-        Func<string, IReadOnlyList<string>?, IRealtimeWebSocket> createWebSocket
+        Action<Exception?> onClose
     )
     {
         Model = model ?? throw new ArgumentNullException(nameof(model));
         OnServerEvent = onServerEvent ?? throw new ArgumentNullException(nameof(onServerEvent));
         OnError = onError ?? throw new ArgumentNullException(nameof(onError));
         OnClose = onClose ?? throw new ArgumentNullException(nameof(onClose));
-        CreateWebSocket = createWebSocket
-            ?? throw new ArgumentNullException(nameof(createWebSocket));
     }
 
-    /// <summary>The model. Maps to <c>model</c>.</summary>
+    /// <summary>The model whose codec the transport uses. Maps to <c>model</c>.</summary>
     public IClientRealtimeModel Model { get; }
 
     /// <summary>Receives each normalized server event. Maps to <c>onServerEvent</c>.</summary>
@@ -54,43 +34,76 @@ public sealed class BrowserRealtimeTransportOptions
     /// <summary>Receives recoverable errors. Maps to <c>onError</c>.</summary>
     public Action<Exception> OnError { get; }
 
-    /// <summary>Receives the end of the connection. Maps to <c>onClose</c>.</summary>
-    public Action<Exception?> OnClose { get; }
-
-    /// <summary>Opens a socket. Stands in for the global <c>WebSocket</c> constructor.</summary>
-    public Func<string, IReadOnlyList<string>?, IRealtimeWebSocket> CreateWebSocket { get; }
-
-    /// <summary>Receives a fatal error and the drain of the accepted events. Maps to <c>onFatalError</c>.</summary>
+    /// <summary>Receives fatal errors with the drain of accepted events. Maps to <c>onFatalError</c>.</summary>
     public Action<Exception, Task?>? OnFatalError { get; init; }
 
-    /// <summary>Called once the transport stops accepting writes. Maps to <c>onClosing</c>.</summary>
+    /// <summary>Called once when the connection starts closing. Maps to <c>onClosing</c>.</summary>
     public Action? OnClosing { get; init; }
+
+    /// <summary>Called when the connection closed. Maps to <c>onClose</c>.</summary>
+    public Action<Exception?> OnClose { get; }
+
+    /// <summary>
+    /// Opens the socket for a URL and subprotocols. Stands in for the global <c>WebSocket</c> constructor. Defaults to a
+    /// <see cref="System.Net.WebSockets.ClientWebSocket"/>.
+    /// </summary>
+    public Func<string, IReadOnlyList<string>?, IRealtimeWebSocket>? CreateWebSocket { get; init; }
 }
 
-/// <summary>The arguments of <see cref="BrowserRealtimeTransport.Connect"/>. Maps to the options of <c>connect</c>.</summary>
-public sealed class BrowserRealtimeTransportConnectOptions
+/// <summary>Arguments of <see cref="IBrowserRealtimeTransport.Connect"/>. Maps to the options of <c>connect</c>.</summary>
+public sealed class BrowserRealtimeConnectOptions
 {
     /// <summary>
-    /// How to authenticate. Required: a caller without a token must select <see cref="BrowserRealtimeConnectionMode.Relay"/>.
-    /// Maps to <c>mode</c>.
+    /// <c>client-secret</c> or <c>relay</c>. A caller without a token must select <c>relay</c> explicitly. Maps to <c>mode</c>.
     /// </summary>
-    public BrowserRealtimeConnectionMode? Mode { get; init; }
+    public string? Mode { get; init; }
 
-    /// <summary>The client secret, for <see cref="BrowserRealtimeConnectionMode.ClientSecret"/>. Maps to <c>token</c>.</summary>
+    /// <summary>The client secret, for <c>client-secret</c> mode. Maps to <c>token</c>.</summary>
     public string? Token { get; init; }
 
     /// <summary>The WebSocket URL. Maps to <c>url</c>.</summary>
     public string Url { get; init; } = string.Empty;
 
-    /// <summary>Called when the socket opens. Maps to <c>onOpen</c>.</summary>
-    public Func<Task>? OnOpen { get; init; }
-
-    /// <summary>Subprotocols to offer, for <see cref="BrowserRealtimeConnectionMode.Relay"/>. Maps to <c>protocols</c>.</summary>
+    /// <summary>Subprotocols, for <c>relay</c> mode. Maps to <c>protocols</c>.</summary>
     public IReadOnlyList<string>? Protocols { get; init; }
+
+    /// <summary>Called once the socket opened. Maps to <c>onOpen</c>.</summary>
+    public Func<Task?>? OnOpen { get; init; }
 }
 
+/// <summary>
+/// The WebSocket transport of a realtime session. Maps to the public surface of <c>BrowserRealtimeTransport</c>. It is
+/// an interface so a session can run over a test transport, as upstream mocks the module.
+/// </summary>
+public interface IBrowserRealtimeTransport : IDisposable
+{
+    /// <summary>Whether the socket is open. Maps to <c>isOpen</c>.</summary>
+    bool IsOpen { get; }
+
+    /// <summary>Opens the connection. Maps to <c>connect</c>.</summary>
+    void Connect(BrowserRealtimeConnectOptions options);
+
+    /// <summary>Closes the connection. Maps to <c>disconnect</c>.</summary>
+    void Disconnect();
+
+    /// <summary>Sends an event. Maps to <c>sendEvent</c>.</summary>
+    Task SendEvent(
+        RealtimeModelV4ClientEvent clientEvent,
+        Func<bool>? shouldSend = null,
+        bool automaticAudio = false
+    );
+
+    /// <summary>Drains accepted incoming events. Maps to <c>finish</c>.</summary>
+    Task Finish();
+}
+
+/// <summary>Creates the transport of a session. Maps to <c>new BrowserRealtimeTransport(options)</c>.</summary>
+public delegate IBrowserRealtimeTransport BrowserRealtimeTransportFactory(
+    BrowserRealtimeTransportOptions options
+);
+
 /// <summary>A realtime client connection over a WebSocket. Maps to <c>BrowserRealtimeTransport</c>.</summary>
-public class BrowserRealtimeTransport : IDisposable
+public class BrowserRealtimeTransport : IBrowserRealtimeTransport
 {
     private static readonly Regex s_webSocketUrl = new(
         @"^wss?://",
@@ -101,6 +114,7 @@ public class BrowserRealtimeTransport : IDisposable
     private readonly object _gate = new();
     private readonly BrowserRealtimeTransportOptions _options;
     private readonly IClientRealtimeModel _model;
+    private readonly Func<string, IReadOnlyList<string>?, IRealtimeWebSocket> _createWebSocket;
     private readonly bool _continuous;
     private IRealtimeWebSocket? _ws;
     private RealtimeEventChannel? _codec;
@@ -120,10 +134,12 @@ public class BrowserRealtimeTransport : IDisposable
     {
         _options = options ?? throw new ArgumentNullException(nameof(options));
         _model = options.Model;
-        _continuous = _model.Capabilities?.Conversation == "continuous";
+        _createWebSocket = options.CreateWebSocket
+            ?? ((url, protocols) => new ClientRealtimeWebSocket(url, protocols));
+        _continuous = (_model as ICapableRealtimeModel)?.Capabilities?.Conversation == "continuous";
     }
 
-    /// <summary>Whether the socket is open and accepting writes. Maps to <c>isOpen</c>.</summary>
+    /// <inheritdoc />
     public bool IsOpen
     {
         get
@@ -135,8 +151,8 @@ public class BrowserRealtimeTransport : IDisposable
 
     private int Epoch => Volatile.Read(ref _epoch);
 
-    /// <summary>Opens a socket, replacing any current one. Maps to <c>connect</c>.</summary>
-    public void Connect(BrowserRealtimeTransportConnectOptions options)
+    /// <inheritdoc />
+    public void Connect(BrowserRealtimeConnectOptions options)
     {
         if (options == null)
         {
@@ -148,11 +164,8 @@ public class BrowserRealtimeTransport : IDisposable
         var epoch = Epoch;
         var mode = options.Mode;
         if (
-            mode != BrowserRealtimeConnectionMode.Relay
-            && (
-                mode != BrowserRealtimeConnectionMode.ClientSecret
-                || string.IsNullOrWhiteSpace(options.Token)
-            )
+            mode != "relay"
+            && (mode != "client-secret" || string.IsNullOrWhiteSpace(options.Token))
         )
         {
             throw new InvalidOperationException(
@@ -161,9 +174,12 @@ public class BrowserRealtimeTransport : IDisposable
         }
 
         var wsConfig =
-            mode == BrowserRealtimeConnectionMode.Relay
+            mode == "relay"
                 ? new RealtimeModelV4WebSocketConfig(options.Url, options.Protocols)
-                : _model.GetWebSocketConfig(options.Token!, options.Url);
+                : (_model as IWebSocketConfigRealtimeModel)?.GetWebSocketConfig(
+                    options.Token!,
+                    options.Url
+                );
         if (Epoch != epoch)
         {
             return;
@@ -193,7 +209,7 @@ public class BrowserRealtimeTransport : IDisposable
             return;
         }
 
-        var ws = _options.CreateWebSocket(finalUrl, finalProtocols);
+        var ws = _createWebSocket(finalUrl, finalProtocols);
 
         // Track the socket immediately (not just in `OnOpen`) so that calling `Disconnect()` while it is still
         // connecting actually closes it. Otherwise `Close()` would be a no-op and the socket could open afterwards
@@ -379,9 +395,12 @@ public class BrowserRealtimeTransport : IDisposable
             StartDrainTimer(Complete);
             _ = AwaitDrainAsync(drain, Complete);
         };
+
+        // Start only now: every handler is set, as a browser socket delivers events after construction.
+        ws.Start();
     }
 
-    /// <summary>Closes the socket and retires the codec. Maps to <c>disconnect</c>.</summary>
+    /// <inheritdoc />
     public void Disconnect()
     {
         Interlocked.Increment(ref _epoch);
@@ -400,7 +419,7 @@ public class BrowserRealtimeTransport : IDisposable
         ws?.Close();
     }
 
-    /// <summary>Sends a client event through the codec. Maps to <c>sendEvent</c>.</summary>
+    /// <inheritdoc />
     public Task SendEvent(
         RealtimeModelV4ClientEvent clientEvent,
         Func<bool>? shouldSend = null,
@@ -445,8 +464,8 @@ public class BrowserRealtimeTransport : IDisposable
         }
     }
 
-    /// <summary>Drains the accepted incoming events. Maps to <c>finish</c>.</summary>
-    public virtual Task FinishAsync()
+    /// <inheritdoc />
+    public virtual Task Finish()
     {
         RealtimeEventChannel? codec;
         lock (_gate)
@@ -481,7 +500,7 @@ public class BrowserRealtimeTransport : IDisposable
             return;
         }
 
-        var drain = FinishAsync();
+        var drain = Finish();
         if (_options.OnFatalError != null)
         {
             _options.OnFatalError(error, drain);
@@ -536,7 +555,7 @@ public class BrowserRealtimeTransport : IDisposable
         ws.Send(frame);
     }
 
-    /// <summary>Closes the connection. Maps to <c>dispose</c>.</summary>
+    /// <inheritdoc />
     public void Dispose()
     {
         Disconnect();

@@ -31,6 +31,37 @@ public sealed class SafeValidateUIMessagesTests : WarningsOff
     }
 
     [UpstreamTest(
+        Suite + "should return parsed metadata and data",
+        Note = "A .NET schema reports its parsed value through MetadataTransform and DataTransforms."
+    )]
+    [Fact]
+    public async Task Should_return_parsed_metadata_and_data()
+    {
+        var result = await SafeValidate(
+            "[{\"id\":\"1\",\"role\":\"assistant\",\"metadata\":{},\"parts\":[{\"type\":\"data-counter\",\"data\":{\"count\":\"12\"}}]}]",
+            metadataSchema: JsonNode.Parse("{\"type\":\"object\"}"),
+            dataSchemas: new Dictionary<string, JsonNode>
+            {
+                ["counter"] = JsonNode.Parse("{\"type\":\"object\",\"required\":[\"count\"]}")!,
+            },
+            metadataTransform: ParseMetadata,
+            dataTransforms: new Dictionary<
+                string,
+                Func<System.Text.Json.JsonElement, System.Text.Json.JsonElement>
+            >
+            {
+                ["counter"] = CoerceCount,
+            }
+        );
+
+        Assert.True(result.Success);
+        AssertMessages(
+            "[{\"id\":\"1\",\"role\":\"assistant\",\"metadata\":{\"attempts\":0},\"parts\":[{\"type\":\"data-counter\",\"data\":{\"count\":12}}]}]",
+            result.Data!
+        );
+    }
+
+    [UpstreamTest(
         Suite + "should return failure result when messages parameter is null",
         Coverage = UpstreamCoverage.Covered
     )]

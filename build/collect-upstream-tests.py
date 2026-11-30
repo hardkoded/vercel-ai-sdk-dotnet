@@ -582,6 +582,26 @@ TESTS_REJECTED_BY_TYPES = {
 }
 
 
+# Upstream cases that convert a V2 or V3 provider or model to V4. The port is V4 only and has
+# no V2/V3 types, so nothing can be converted (COMPATIBILITY.md, issue #1879). The three
+# "decision registry" cases stay in scope as Partial: their linked tests check the V4 parts.
+TESTS_NOT_PORTED_V4_ONLY = {
+    "packages/ai/src/registry/custom-provider.test.ts::languageModel::should convert v2 and v3 language models to v4 on demand",
+    "packages/ai/src/registry/custom-provider.test.ts::languageModel::should convert v2 fallback provider language models to v4",
+    "packages/ai/src/registry/custom-provider.test.ts::languageModel::should convert v3 fallback provider language models to v4",
+    "packages/ai/src/registry/custom-provider.test.ts::embeddingModel::should convert v2 and v3 embedding models to v4 on demand",
+    "packages/ai/src/registry/custom-provider.test.ts::imageModel::should convert v2 and v3 image models to v4 on demand",
+    "packages/ai/src/registry/custom-provider.test.ts::transcriptionModel::should convert v2 and v3 transcription models to v4 on demand",
+    "packages/ai/src/registry/custom-provider.test.ts::speechModel::should convert v2 and v3 speech models to v4 on demand",
+    "packages/ai/src/registry/custom-provider.test.ts::rerankingModel::should convert v3 reranking models to v4 on demand",
+    "packages/ai/src/registry/custom-provider.test.ts::videoModel::should convert v3 video models to v4 on demand",
+    "packages/ai/src/registry/custom-provider.test.ts::videoModel::should convert v3 fallback provider video models to v4",
+    "packages/ai/src/registry/decision-model.test.ts::custom decision models::preserves experimental capabilities when adapting a legacy fallback",
+    "packages/ai/src/registry/provider-registry.test.ts::videoModel::should convert v3 video models to v4 on demand",
+    "packages/ai/src/registry/provider-registry.test.ts::ProviderV3 compatibility::should adapt ProviderV3 models to ProviderV4 models",
+}
+
+
 def scope_for(package: str) -> tuple[str, str | None, str | None]:
     if not_ported(package):
         return "out-of-scope", "package-not-ported", None
@@ -645,6 +665,10 @@ def collect(checkout: Path) -> tuple[list[dict[str, object]], dict[str, object]]
             if test_id in TESTS_REJECTED_BY_TYPES:
                 row_scope = "out-of-scope"
                 row_reason = "rejected-by-types"
+                row_dotnet = None
+            if test_id in TESTS_NOT_PORTED_V4_ONLY:
+                row_scope = "out-of-scope"
+                row_reason = "v4-only"
                 row_dotnet = None
             row: dict[str, object] = {
                 "id": test_id,

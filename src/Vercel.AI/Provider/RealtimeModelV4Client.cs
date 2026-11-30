@@ -14,15 +14,6 @@ namespace Vercel.AI.Provider;
 /// </summary>
 public interface IClientRealtimeModel : IRealtimeModel
 {
-    /// <summary>Conversation semantics and supported transports, when declared. Maps to <c>capabilities</c>.</summary>
-    RealtimeCapabilities? Capabilities { get; }
-
-    /// <summary>
-    /// Returns the WebSocket URL and subprotocols to connect with, or null when the model has no client-secret
-    /// WebSocket. Maps to <c>getWebSocketConfig</c>.
-    /// </summary>
-    RealtimeModelV4WebSocketConfig? GetWebSocketConfig(string token, string url);
-
     /// <summary>Parses a raw JSON event into one or more normalized events. Maps to <c>parseServerEvent</c>.</summary>
     IReadOnlyList<RealtimeModelV4ServerEvent> ParseServerEvent(JsonElement raw);
 
@@ -43,4 +34,10 @@ public interface IClientRealtimeModel : IRealtimeModel
     /// <c>getHealthCheckResponse</c>.
     /// </summary>
     JsonNode? GetHealthCheckResponse(JsonElement raw);
+
+    /// <summary>
+    /// Returns the provider-specific setup for the WebRTC event channel, or null when the model has none. Maps to
+    /// <c>getWebRTCConfig</c>.
+    /// </summary>
+    RealtimeModelV4WebRTCConfig? GetWebRTCConfig();
 }

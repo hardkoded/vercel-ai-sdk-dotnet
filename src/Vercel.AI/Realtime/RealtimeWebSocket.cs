@@ -96,6 +96,12 @@ public interface IRealtimeWebSocket
     /// <summary>Called when the socket closes. Maps to <c>onclose</c>.</summary>
     Action<RealtimeWebSocketCloseEvent>? OnClose { get; set; }
 
+    /// <summary>
+    /// Begins connecting. The transport calls it once every handler is set, because a browser socket connects on
+    /// construction and delivers its events later.
+    /// </summary>
+    void Start();
+
     /// <summary>Sends a frame. Maps to <c>send</c>.</summary>
     void Send(EncodedRealtimeFrame frame);
 

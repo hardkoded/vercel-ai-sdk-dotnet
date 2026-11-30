@@ -1,20 +1,20 @@
 # Realtime
 
-`BrowserRealtimeTransport` ports the realtime client WebSocket of `ai`. It opens a socket for a model that implements `IClientRealtimeModel`, either with a short-lived client secret (`BrowserRealtimeConnectionMode.ClientSecret`) or through an application relay (`BrowserRealtimeConnectionMode.Relay`). A caller without a token must select the relay explicitly.
+`BrowserRealtimeTransport` ports the realtime client WebSocket of `ai`. It opens a socket for a model that implements `IClientRealtimeModel`, either with a short-lived client secret (`Mode = "client-secret"`) or through an application relay (`Mode = "relay"`). A caller without a token must select the relay explicitly.
 
 ```csharp
 using var transport = new BrowserRealtimeTransport(
-    new BrowserRealtimeTransportOptions(model, onServerEvent, onError, onClose, createWebSocket)
+    new BrowserRealtimeTransportOptions(model, onServerEvent, onError, onClose)
 );
-transport.Connect(new BrowserRealtimeTransportConnectOptions
+transport.Connect(new BrowserRealtimeConnectOptions
 {
-    Mode = BrowserRealtimeConnectionMode.Relay,
+    Mode = "relay",
     Url = "wss://relay.example.com",
     OnOpen = () => transport.SendEvent(new RealtimeModelV4ClientEvent("session-update")),
 });
 ```
 
-`createWebSocket` opens an `IRealtimeWebSocket` for a URL and subprotocols. It stands in for the browser `WebSocket` constructor.
+By default the transport opens a `ClientRealtimeWebSocket`, a `ClientWebSocket` adapter. Set `BrowserRealtimeTransportOptions.CreateWebSocket` to supply another `IRealtimeWebSocket`. It stands in for the browser `WebSocket` constructor.
 
 The final URL, from the model or the relay, must be an absolute `ws://` or `wss://` URL with a host and no fragment. Otherwise `Connect` throws before it opens a socket.
 
