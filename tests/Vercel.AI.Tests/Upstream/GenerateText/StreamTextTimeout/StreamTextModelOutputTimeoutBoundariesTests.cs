@@ -14,12 +14,67 @@ namespace Vercel.AI.Tests.StreamTextTimeout;
 /// <summary>
 /// Port of <c>stream-text-timeout.test.ts</c> &gt; <c>streamText model output timeout boundaries</c>.
 /// The tests use real timers with scaled budgets, because the port has no fake clock.
-/// The test that needs a streaming tool is not ported, because the port has no tool that streams its results.
 /// </summary>
 public sealed class StreamTextModelOutputTimeoutBoundariesTests
 {
     private const string Prefix =
         "packages/ai/src/generate-text/stream-text-timeout.test.ts::streamText model output timeout boundaries::";
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [UpstreamTest(
+        Prefix
+            + "should clear chunkMs before a long streaming tool (streamRetries: ${streamRetries})",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "The budgets are scaled up for real timers: firstChunkMs 150, chunkMs 150, and a tool that yields four values 100 ms apart."
+    )]
+    public async Task Should_clear_chunkMs_before_a_long_streaming_tool(int streamRetries)
+    {
+        AbortSignal? signal = null;
+        var model = new DelegateModel
+        {
+            Stream = (options, _) =>
+            {
+                signal = options.AbortSignal;
+                return Task.FromResult(new LanguageModelStreamResult(Yield(ToolChunks)));
+            },
+        };
+        var tool = Tool.Function("slow", null, "{\"type\":\"object\",\"properties\":{}}", null);
+        tool.ExecuteStream = (_, options) => SlowValues(options.AbortSignal);
+        var parts = new List<string>();
+
+        var result = Client()
+            .StreamTextAsync(
+                new StreamTextOptions
+                {
+                    Model = model,
+                    Prompt = "test",
+                    Tools = new[] { tool },
+                    StreamRetries = streamRetries,
+                    Timeout = new TimeoutConfiguration { FirstChunkMs = 150, ChunkMs = 150 },
+                }
+            );
+        await foreach (var part in result.Stream())
+        {
+            parts.Add(part.Type);
+        }
+
+        Assert.False(signal?.Aborted);
+        Assert.Equal(5, parts.Count(type => type == "tool-result"));
+        Assert.Equal(new[] { "finish-step", "finish" }, parts.Skip(parts.Count - 2));
+    }
+
+    private static async IAsyncEnumerable<string> SlowValues(
+        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken token
+    )
+    {
+        for (var i = 0; i < 4; i++)
+        {
+            await Task.Delay(100, token);
+            yield return i.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+    }
 
     [Fact]
     [UpstreamTest(
