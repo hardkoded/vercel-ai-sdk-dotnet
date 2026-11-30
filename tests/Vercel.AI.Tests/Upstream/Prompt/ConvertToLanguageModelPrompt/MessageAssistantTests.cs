@@ -284,9 +284,7 @@ public sealed class MessageAssistantTests
     public void Should_convert_file_data_correctly()
     {
         var file = Assert.IsType<AssistantFilePart>(
-            Assert.Single(
-                Convert(AssistantFilePart.FromBase64("application/pdf", "dGVzdA=="))
-            )
+            Assert.Single(Convert(AssistantFilePart.FromBase64("application/pdf", "dGVzdA==")))
         );
         Assert.Equal("dGVzdA==", file.Base64);
         Assert.Null(file.Data);

@@ -440,9 +440,7 @@ public static class V4Json
                                 ["type"] = "data",
                                 ["data"] = file.Base64
                                     ?? (
-                                        file.Data is null
-                                            ? null
-                                            : Convert.ToBase64String(file.Data)
+                                        file.Data is null ? null : Convert.ToBase64String(file.Data)
                                     ),
                             },
                     };
