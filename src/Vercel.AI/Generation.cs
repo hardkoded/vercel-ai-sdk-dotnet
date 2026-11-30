@@ -675,26 +675,23 @@ internal static class Generation
                     // Maps to retry(...) around doGenerate: a retryable error reruns the model call up to maxRetries times.
                     modelResponse = await PrepareRetries
                         .Prepare(options.MaxRetries, modelCallToken)
-                        .Retry.ExecuteAsync(
-                            () =>
-                                modelCallDispatcher.ExecuteLanguageModelCallAsync(
-                                    modelCallStartEvent,
-                                    async () =>
-                                    {
-                                        var result = await current
-                                            .DoGenerateAsync(callOptions, modelCallToken)
-                                            .ConfigureAwait(false);
-                                        // Telemetry observes the sanitized request metadata.
-                                        return result.Request == null
-                                            ? result
-                                            : result.WithRequest(
-                                                RequestOrigin.SanitizeRequestMetadata(
-                                                    result.Request
-                                                )
-                                            );
-                                    },
-                                    modelCallToken
-                                )
+                        .Retry.ExecuteAsync(() =>
+                            modelCallDispatcher.ExecuteLanguageModelCallAsync(
+                                modelCallStartEvent,
+                                async () =>
+                                {
+                                    var result = await current
+                                        .DoGenerateAsync(callOptions, modelCallToken)
+                                        .ConfigureAwait(false);
+                                    // Telemetry observes the sanitized request metadata.
+                                    return result.Request == null
+                                        ? result
+                                        : result.WithRequest(
+                                            RequestOrigin.SanitizeRequestMetadata(result.Request)
+                                        );
+                                },
+                                modelCallToken
+                            )
                         )
                         .ConfigureAwait(false);
                 }
