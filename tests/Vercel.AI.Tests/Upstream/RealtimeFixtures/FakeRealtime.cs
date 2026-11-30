@@ -31,9 +31,11 @@ public sealed class FakeRealtimeModel : IClientRealtimeModel
         clientEvent => Task.FromResult<JsonNode?>(new JsonObject { ["type"] = clientEvent.Type });
 
     /// <summary>The capabilities of <c>liveModel</c>: a continuous conversation over a WebSocket.</summary>
-    public RealtimeModelV4Capabilities? Capabilities { get; set; } =
-        new("continuous", ["websocket"])
+    public RealtimeCapabilities? Capabilities { get; set; } =
+        new()
         {
+            Conversation = "continuous",
+            Transports = ["websocket"],
             Connections = ["server-websocket"],
             Startup = "session-start",
             Finalization = "session-close",

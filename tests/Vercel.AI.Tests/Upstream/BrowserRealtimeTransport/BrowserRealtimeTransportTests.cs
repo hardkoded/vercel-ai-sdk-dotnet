@@ -235,6 +235,9 @@ public sealed class BrowserRealtimeTransportTests
             var error = await Assert.ThrowsAsync<InvalidOperationException>(() => sent);
             Assert.Contains("limit", error.Message);
             Assert.Empty(ws.Sent);
+
+            // The channel reports the rejection on its own continuation, after the operation task fails.
+            await FakeRealtime.FlushEvents();
             Assert.Single(errors);
         }
 

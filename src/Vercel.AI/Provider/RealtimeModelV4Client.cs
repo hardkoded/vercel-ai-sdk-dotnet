@@ -15,7 +15,7 @@ namespace Vercel.AI.Provider;
 public interface IClientRealtimeModel : IRealtimeModel
 {
     /// <summary>Conversation semantics and supported transports, when declared. Maps to <c>capabilities</c>.</summary>
-    RealtimeModelV4Capabilities? Capabilities { get; }
+    RealtimeCapabilities? Capabilities { get; }
 
     /// <summary>
     /// Returns the WebSocket URL and subprotocols to connect with, or null when the model has no client-secret

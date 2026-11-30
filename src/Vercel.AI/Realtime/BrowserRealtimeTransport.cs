@@ -106,8 +106,14 @@ public class BrowserRealtimeTransport : IDisposable
     private RealtimeEventChannel? _codec;
     private int _epoch;
     private Timer? _drainTimer;
-    private volatile bool _failing;
+    private int _failingFlag;
     private volatile bool _closing;
+
+    private bool _failing
+    {
+        get => Volatile.Read(ref _failingFlag) != 0;
+        set => Volatile.Write(ref _failingFlag, value ? 1 : 0);
+    }
 
     /// <summary>Creates a transport.</summary>
     public BrowserRealtimeTransport(BrowserRealtimeTransportOptions options)
@@ -303,7 +309,10 @@ public class BrowserRealtimeTransport : IDisposable
         {
             if (ReferenceEquals(Volatile.Read(ref _ws), ws))
             {
-                connectionError = new InvalidOperationException("WebSocket connection error");
+                Volatile.Write(
+                    ref connectionError,
+                    new InvalidOperationException("WebSocket connection error")
+                );
                 _failing = true;
             }
         };
@@ -315,8 +324,12 @@ public class BrowserRealtimeTransport : IDisposable
                 return;
             }
 
-            Volatile.Write(ref _ws, null);
-            var closeError = GetCloseError(closeEvent) ?? connectionError;
+            if (!ReferenceEquals(Interlocked.CompareExchange(ref _ws, null, ws), ws))
+            {
+                return;
+            }
+
+            var closeError = GetCloseError(closeEvent) ?? Volatile.Read(ref connectionError);
             var reportCloseErrorImmediately = closeError != null && !codec.HasPendingIncoming;
             codec.StopWriting();
             NotifyClosing();
@@ -345,13 +358,13 @@ public class BrowserRealtimeTransport : IDisposable
 
             void Complete()
             {
-                if (Epoch != epoch)
+                // Claim the epoch atomically so the timer and the drain cannot both finish the connection.
+                if (Interlocked.CompareExchange(ref _epoch, epoch + 1, epoch) != epoch)
                 {
                     return;
                 }
 
                 ClearDrainTimer();
-                Interlocked.Increment(ref _epoch);
                 codec.Dispose();
                 try
                 {
@@ -447,12 +460,11 @@ public class BrowserRealtimeTransport : IDisposable
     /// <summary>Drains accepted events when media or protocol continuity is lost. Maps to <c>fail</c>.</summary>
     public void Fail(Exception error)
     {
-        if (_failing)
+        if (Interlocked.Exchange(ref _failingFlag, 1) != 0)
         {
             return;
         }
 
-        _failing = true;
         var epoch = Epoch;
         var ws = Interlocked.Exchange(ref _ws, null);
         RealtimeEventChannel? codec;
@@ -478,7 +490,7 @@ public class BrowserRealtimeTransport : IDisposable
 
         void Complete()
         {
-            if (epoch != Epoch)
+            if (Interlocked.CompareExchange(ref _epoch, epoch + 1, epoch) != epoch)
             {
                 return;
             }
