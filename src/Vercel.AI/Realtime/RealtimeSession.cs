@@ -125,6 +125,15 @@ public sealed class RealtimeSessionOptions
     /// <summary>Receives errors. Maps to <c>onError</c>.</summary>
     public Action<Exception>? OnError { get; init; }
 
+    /// <summary>
+    /// The audio APIs of the continuous (Live) transport and of <see cref="BrowserRealtimeAudio"/>: audio contexts and
+    /// the microphone. .NET-only: the browser provides them as globals.
+    /// </summary>
+    public RealtimeAudioEnvironment? AudioEnvironment { get; init; }
+
+    /// <summary>Opens the WebSocket. Defaults to a <see cref="System.Net.WebSockets.ClientWebSocket"/>. .NET-only seam for testing.</summary>
+    public Func<string, IReadOnlyList<string>?, IRealtimeWebSocket>? CreateWebSocket { get; init; }
+
     /// <summary>Creates the WebSocket transport. Defaults to <see cref="BrowserRealtimeTransport"/>. .NET-only seam for testing.</summary>
     public BrowserRealtimeTransportFactory? TransportFactory { get; init; }
 
@@ -158,6 +167,7 @@ public abstract class AbstractRealtimeSession : IDisposable
     private RealtimeCommandTracker? _commands;
     private int _publication;
     private IBrowserRealtimeTransport? _transport;
+    private BrowserRealtimeLiveWebSocket? _pcm;
     private IBrowserRealtimeAudio? _audio;
     private BrowserRealtimeWebRTC? _rtc;
     private IRealtimeModelV4Transport? _providerTransport;
@@ -530,7 +540,112 @@ public abstract class AbstractRealtimeSession : IDisposable
             }
             else if (_continuous)
             {
-                throw UnsupportedTransport("Continuous PCM realtime sessions");
+                var pcm = new BrowserRealtimeLiveWebSocket(
+                    new BrowserRealtimeLiveWebSocketOptions(
+                        _options.Model,
+                        OnServerEvent,
+                        OnErrorCallback,
+                        OnFatalError,
+                        OnClose,
+                        isCapturing =>
+                        {
+                            if (Current())
+                            {
+                                ApplyState(State with { IsCapturing = isCapturing });
+                            }
+                        },
+                        isPlaying =>
+                        {
+                            if (Current())
+                            {
+                                ApplyState(State with { IsPlaying = isPlaying });
+                            }
+                        }
+                    )
+                    {
+                        SessionConfig = sessionConfig,
+                        SampleRate = _options.SampleRate,
+                        MaxPlaybackBufferSeconds = _options.MaxPlaybackBufferSeconds,
+                        OnClosing = OnClosing,
+                        AudioEnvironment = _options.AudioEnvironment,
+                        AudioFactory = _options.AudioFactory,
+                        TransportFactory = _options.TransportFactory,
+                        CreateWebSocket = _options.CreateWebSocket,
+                    }
+                );
+                // Publishing the PCM and opening it are one step with retirement: Disconnect swaps _pcm and retires
+                // the attempt under the same lock, so it either sees this PCM or the attempt is already retired.
+                var published = false;
+                lock (_gate)
+                {
+                    if (Current())
+                    {
+                        _pcm = pcm;
+                        published = true;
+                        if (api.Websocket != null)
+                        {
+                            pcm.Connect(
+                                new BrowserRealtimeLiveConnectOptions
+                                {
+                                    Url = api.Websocket,
+                                    Protocols = api.Protocols,
+                                    Stream = AsAudioStream(connectOptions?.Stream),
+                                    Capture = connectOptions?.Capture,
+                                }
+                            );
+                        }
+                        else if (api.Token != null)
+                        {
+                            pcm.Prepare(
+                                new BrowserRealtimeLivePrepareOptions
+                                {
+                                    Stream = AsAudioStream(connectOptions?.Stream),
+                                    Capture = connectOptions?.Capture,
+                                }
+                            );
+                        }
+                    }
+                }
+
+                if (!published)
+                {
+                    pcm.Dispose();
+                    return;
+                }
+
+                if (api.Websocket == null && api.Token != null)
+                {
+                    var setup = await FetchRealtimeSetup(api.Token, sessionConfig, attempt)
+                        .ConfigureAwait(false);
+                    if (setup == null || !Current() || _pcm != pcm)
+                    {
+                        return;
+                    }
+
+                    if (setup.Tools is { Count: > 0 })
+                    {
+                        throw UnsupportedTransport(
+                            "Realtime setup tools for continuous sessions; client delegation is application-owned"
+                        );
+                    }
+
+                    lock (_gate)
+                    {
+                        if (!Current() || _pcm != pcm)
+                        {
+                            return;
+                        }
+
+                        pcm.Open(
+                            new BrowserRealtimeConnectOptions
+                            {
+                                Mode = "client-secret",
+                                Token = setup.Token,
+                                Url = setup.Url,
+                            }
+                        );
+                    }
+                }
             }
             else
             {
@@ -579,6 +694,7 @@ public abstract class AbstractRealtimeSession : IDisposable
                 {
                     OnFatalError = OnFatalError,
                     OnClosing = OnClosing,
+                    CreateWebSocket = _options.CreateWebSocket,
                 };
                 _transport = (_options.TransportFactory ?? (o => new BrowserRealtimeTransport(o)))(
                     transportOptions
@@ -629,19 +745,30 @@ public abstract class AbstractRealtimeSession : IDisposable
         Interlocked.Increment(ref _captureGeneration);
         _captureRequested = false;
         _suppliedStream = null;
-        var transport = _transport;
-        var audio = _audio;
-        var rtc = _rtc;
-        var providerTransport = _providerTransport;
-        _transport = null;
-        _audio = null;
-        _rtc = null;
-        _providerTransport = null;
-        _commands = null;
-        attempt?.Retire(settleClose: false);
+        IBrowserRealtimeTransport? transport;
+        BrowserRealtimeLiveWebSocket? pcm;
+        IBrowserRealtimeAudio? audio;
+        BrowserRealtimeWebRTC? rtc;
+        IRealtimeModelV4Transport? providerTransport;
+        lock (_gate)
+        {
+            transport = _transport;
+            pcm = _pcm;
+            audio = _audio;
+            rtc = _rtc;
+            providerTransport = _providerTransport;
+            _transport = null;
+            _pcm = null;
+            _audio = null;
+            _rtc = null;
+            _providerTransport = null;
+            _commands = null;
+            attempt?.Retire(settleClose: false);
+        }
+
         try
         {
-            FinishDisconnect(attempt, transport, audio, rtc, providerTransport);
+            FinishDisconnect(attempt, transport, audio, pcm, rtc, providerTransport);
         }
         finally
         {
@@ -653,14 +780,42 @@ public abstract class AbstractRealtimeSession : IDisposable
         RealtimeAttempt? attempt,
         IBrowserRealtimeTransport? transport,
         IBrowserRealtimeAudio? audio,
+        BrowserRealtimeLiveWebSocket? pcm,
         BrowserRealtimeWebRTC? rtc,
         IRealtimeModelV4Transport? providerTransport
     )
     {
-        transport?.Dispose();
-        audio?.Dispose();
-        rtc?.Dispose();
-        providerTransport?.Dispose();
+        // Every resource is released even when an earlier disposal throws.
+        try
+        {
+            transport?.Dispose();
+        }
+        finally
+        {
+            try
+            {
+                audio?.Dispose();
+            }
+            finally
+            {
+                try
+                {
+                    pcm?.Dispose();
+                }
+                finally
+                {
+                    try
+                    {
+                        rtc?.Dispose();
+                    }
+                    finally
+                    {
+                        providerTransport?.Dispose();
+                    }
+                }
+            }
+        }
+
         if (_attempt != attempt)
         {
             return;
@@ -983,7 +1138,7 @@ public abstract class AbstractRealtimeSession : IDisposable
         {
             Interlocked.Increment(ref _captureGeneration);
             _captureRequested = true;
-            EnsureAudio()?.StartCapture(stream);
+            EnsureAudio()?.StartCapture(AsAudioStream(stream)!);
             return;
         }
 
@@ -1031,6 +1186,12 @@ public abstract class AbstractRealtimeSession : IDisposable
             return;
         }
 
+        if (_pcm != null)
+        {
+            await _pcm.ResumeCapture(AsAudioStream(_suppliedStream)).ConfigureAwait(false);
+            return;
+        }
+
         var audio = _audio
             ?? throw new InvalidOperationException("Realtime capture transport is not ready");
         var supplied = _suppliedStream
@@ -1039,7 +1200,10 @@ public abstract class AbstractRealtimeSession : IDisposable
                 "Realtime capture needs a caller-supplied stream in .NET"
             );
         Interlocked.Increment(ref _captureGeneration);
-        audio.StartCapture(supplied, !_sessionLifecycle || _options.Api.Token != null);
+        audio.StartCapture(
+            AsAudioStream(supplied)!,
+            !_sessionLifecycle || _options.Api.Token != null
+        );
     }
 
     /// <summary>Stops capturing. Maps to <c>stopAudioCapture</c>.</summary>
@@ -1091,6 +1255,7 @@ public abstract class AbstractRealtimeSession : IDisposable
                 );
         }
 
+        _pcm?.StopCapture();
         audio?.StopCapture();
     }
 
@@ -1104,6 +1269,10 @@ public abstract class AbstractRealtimeSession : IDisposable
         else if (_rtc != null)
         {
             _rtc.StopPlayback();
+        }
+        else if (_pcm != null)
+        {
+            _pcm.StopPlayback();
         }
         else
         {
@@ -1121,6 +1290,10 @@ public abstract class AbstractRealtimeSession : IDisposable
         else if (_rtc != null)
         {
             await _rtc.ResumePlaybackAsync().ConfigureAwait(false);
+        }
+        else if (_pcm != null)
+        {
+            await _pcm.ResumePlayback().ConfigureAwait(false);
         }
         else if (_audio != null)
         {
@@ -1157,6 +1330,18 @@ public abstract class AbstractRealtimeSession : IDisposable
             ProviderOptions = source.ProviderOptions,
         };
     }
+
+    /// <summary>
+    /// The in-process audio transports read tracks, so a caller-owned stream must implement
+    /// <see cref="IRealtimeMediaStream"/>. .NET-only: the browser <c>MediaStream</c> has them built in.
+    /// </summary>
+    private static IRealtimeMediaStream? AsAudioStream(RealtimeModelV4MediaStream? stream) =>
+        stream == null
+            ? null
+            : stream as IRealtimeMediaStream
+                ?? throw UnsupportedTransport(
+                    "A caller-supplied stream that does not implement IRealtimeMediaStream"
+                );
 
     private static UnsupportedFunctionalityException UnsupportedTransport(string functionality) =>
         new(functionality, $"'{functionality}' functionality not supported.");
@@ -1428,13 +1613,21 @@ public abstract class AbstractRealtimeSession : IDisposable
             return rtc.SendEventAsync(clientEvent, guard);
         }
 
+        if (_pcm is { } pcm)
+        {
+            return pcm.SendEvent(clientEvent, guard);
+        }
+
         var transport = _transport
             ?? throw new InvalidOperationException("Realtime connection is not open");
         return transport.SendEvent(clientEvent, guard, automaticAudio);
     }
 
     private Task? FinishTransport() =>
-        _providerTransport?.FinishAsync() ?? _rtc?.FinishAsync() ?? _transport?.Finish();
+        _providerTransport?.FinishAsync()
+        ?? _rtc?.FinishAsync()
+        ?? _pcm?.Finish()
+        ?? _transport?.Finish();
 
     private static IRealtimeMediaStream? AsWebRTCStream(RealtimeModelV4MediaStream? stream) =>
         stream == null
@@ -1514,16 +1707,19 @@ public abstract class AbstractRealtimeSession : IDisposable
             return _audio;
         }
 
-        if (_options.AudioFactory == null)
+        if (_options.AudioFactory == null && _options.AudioEnvironment == null)
         {
             return null;
         }
 
+        var createAudio = _options.AudioFactory ?? (o => new BrowserRealtimeAudio(o));
+
         var config = _options.SessionConfig;
         IBrowserRealtimeAudio? audio = null;
-        audio = _options.AudioFactory(
+        audio = createAudio(
             new BrowserRealtimeAudioOptions
             {
+                Environment = _options.AudioEnvironment,
                 CaptureSampleRate = config?.InputAudioFormatRate ?? _options.SampleRate ?? 24000,
                 PlaybackSampleRate = config?.OutputAudioFormatRate ?? _options.SampleRate ?? 24000,
                 OnAudio = value =>
@@ -1708,7 +1904,14 @@ public abstract class AbstractRealtimeSession : IDisposable
 
         if (serverEvent.Type == "audio-chunk" && serverEvent.Delta != null)
         {
-            _audio?.PlayAudio(serverEvent.Delta);
+            if (_pcm != null)
+            {
+                _pcm.PlayAudio(serverEvent.Delta);
+            }
+            else
+            {
+                _audio?.PlayAudio(serverEvent.Delta);
+            }
         }
 
         if (!Current())
@@ -1764,6 +1967,8 @@ public abstract class AbstractRealtimeSession : IDisposable
                 {
                     return;
                 }
+
+                _pcm?.StartCapture();
             }
         }
 

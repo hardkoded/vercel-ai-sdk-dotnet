@@ -69,7 +69,7 @@ public sealed class FakeRealtimeModel
         RealtimeModelV4ClientEvent,
         Task<JsonNode?>
     > SerializeClientEventHandler { get; set; } =
-        clientEvent => Task.FromResult<JsonNode?>(new JsonObject { ["type"] = clientEvent.Type });
+        clientEvent => Task.FromResult(FakeLiveSerializer.Serialize(clientEvent));
 
     public Uri BuildUri() => new("wss://example.test");
 
@@ -157,6 +157,31 @@ public sealed class FakeRealtimeModel
             serverEvent.SessionId = sessionId.GetString();
         }
 
+        if (raw.TryGetProperty("delta", out var delta))
+        {
+            serverEvent.Delta = delta.GetString();
+        }
+
+        if (raw.TryGetProperty("delegationMode", out var delegationMode))
+        {
+            serverEvent.DelegationMode = delegationMode.GetString();
+        }
+
+        if (raw.TryGetProperty("command", out var command))
+        {
+            serverEvent.Command = command.GetString();
+        }
+
+        if (raw.TryGetProperty("clientEventId", out var clientEventId))
+        {
+            serverEvent.ClientEventId = clientEventId.GetString();
+        }
+
+        if (raw.TryGetProperty("reason", out var reason))
+        {
+            serverEvent.Reason = reason.GetString();
+        }
+
         if (raw.TryGetProperty("usage", out var usage))
         {
             serverEvent.Usage = new RealtimeModelV4Usage
@@ -166,6 +191,84 @@ public sealed class FakeRealtimeModel
         }
 
         return serverEvent;
+    }
+}
+
+/// <summary>Port of <c>liveModel</c> serialization: the event as the wire carries it.</summary>
+public static class FakeLiveSerializer
+{
+    public static JsonNode? Serialize(RealtimeModelV4ClientEvent clientEvent)
+    {
+        var node = new JsonObject { ["type"] = clientEvent.Type };
+        if (clientEvent.EventId != null)
+        {
+            node["eventId"] = clientEvent.EventId;
+        }
+
+        if (clientEvent.Audio != null)
+        {
+            node["audio"] = clientEvent.Audio;
+        }
+
+        if (clientEvent.DelegationId != null)
+        {
+            node["delegationId"] = clientEvent.DelegationId;
+        }
+
+        if (clientEvent.Content != null)
+        {
+            node["content"] = clientEvent.Content;
+        }
+
+        if (clientEvent.Item?.Text != null)
+        {
+            node["text"] = clientEvent.Item.Text;
+        }
+
+        if (clientEvent.Config is { } config)
+        {
+            var json = new JsonObject();
+            if (config.Instructions != null)
+            {
+                json["instructions"] = config.Instructions;
+            }
+
+            if (config.InputAudioFormatType != null || config.InputAudioFormatRate != null)
+            {
+                json["inputAudioFormat"] = Format(
+                    config.InputAudioFormatType,
+                    config.InputAudioFormatRate
+                );
+            }
+
+            if (config.OutputAudioFormatType != null || config.OutputAudioFormatRate != null)
+            {
+                json["outputAudioFormat"] = Format(
+                    config.OutputAudioFormatType,
+                    config.OutputAudioFormatRate
+                );
+            }
+
+            node["config"] = json;
+        }
+
+        return node;
+    }
+
+    private static JsonObject Format(string? type, int? rate)
+    {
+        var format = new JsonObject();
+        if (type != null)
+        {
+            format["type"] = type;
+        }
+
+        if (rate != null)
+        {
+            format["rate"] = rate;
+        }
+
+        return format;
     }
 }
 
