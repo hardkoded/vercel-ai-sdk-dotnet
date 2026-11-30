@@ -967,7 +967,20 @@ public abstract class OutputSpec
         internal override JsonElement ParseCompleteOutput(string? text)
         {
             var value = base.ParseCompleteOutput(text);
-            return _transform is null ? value : _transform(value);
+            if (_transform is null)
+            {
+                return value;
+            }
+
+            // Upstream runs a schema transform inside validation, so a throw is a validation failure.
+            try
+            {
+                return _transform(value);
+            }
+            catch (Exception error) when (error is not OperationCanceledException)
+            {
+                throw new ProviderUtils.TypeValidationException(value, error, null);
+            }
         }
     }
 
@@ -1050,11 +1063,38 @@ public abstract class OutputSpec
             var validated = new List<JsonElement>();
             foreach (var element in elements.EnumerateArray())
             {
-                var value = ProviderUtils.JsonParsing.ValidateTypes(element, _elementSchemaNode);
-                validated.Add(_transform is null ? value : _transform(value));
+                var result = ValidateElement(element);
+                if (!result.Success)
+                {
+                    throw result.Error!;
+                }
+
+                validated.Add(result.Value!.Value);
             }
 
             return JsonSerializer.SerializeToElement(validated);
+        }
+
+        // Validates one element, then applies the transform. A throwing transform is a validation failure.
+        private ProviderUtils.JsonParseResult ValidateElement(JsonElement element)
+        {
+            var result = ProviderUtils.JsonParsing.SafeValidateTypes(element, _elementSchemaNode);
+            if (!result.Success || _transform is null)
+            {
+                return result;
+            }
+
+            try
+            {
+                return ProviderUtils.JsonParseResult.Ok(_transform(result.Value!.Value), element);
+            }
+            catch (Exception error) when (error is not OperationCanceledException)
+            {
+                return ProviderUtils.JsonParseResult.Fail(
+                    new ProviderUtils.TypeValidationException(element, error, null),
+                    element
+                );
+            }
         }
 
         internal override JsonElement? ParsePartialOutput(string text)
@@ -1084,10 +1124,7 @@ public abstract class OutputSpec
             for (var index = 0; index < count; index++)
             {
                 var raw = JsonSerializer.SerializeToElement(elements[index]);
-                var validation = ProviderUtils.JsonParsing.SafeValidateTypes(
-                    raw,
-                    _elementSchemaNode
-                );
+                var validation = ValidateElement(raw);
                 if (validation.Success)
                 {
                     parsed.Add(validation.Value!.Value);
@@ -1099,7 +1136,7 @@ public abstract class OutputSpec
 
         internal override Util.ArrayOutputStreamParser? CreateArrayStreamParser()
         {
-            return Util.ArrayOutputStream.CreateArrayOutputStreamParser(_elementSchemaNode, true);
+            return Util.ArrayOutputStream.CreateArrayOutputStreamParser(ValidateElement, true);
         }
 
         internal override Func<
