@@ -28,6 +28,18 @@ public sealed class ValidateUIMessagesOptions
     public IReadOnlyDictionary<string, JsonNode>? DataSchemas { get; set; }
 
     /// <summary>
+    /// Transforms the metadata after it matches <see cref="MetadataSchema"/>, as a Zod <c>.default</c>, <c>.coerce</c> or <c>.transform</c> on
+    /// the metadata schema does. It returns the schema output and throws when the value is invalid. Like <see cref="Tool.InputTransform"/>.
+    /// </summary>
+    public Func<JsonElement?, JsonElement?>? MetadataTransform { get; set; }
+
+    /// <summary>
+    /// Transforms the data of a data part after it matches its <see cref="DataSchemas"/> entry, by data name. It returns the schema output
+    /// and throws when the value is invalid. Like <see cref="Tool.InputTransform"/>.
+    /// </summary>
+    public IReadOnlyDictionary<string, Func<JsonElement, JsonElement>>? DataTransforms { get; set; }
+
+    /// <summary>
     /// The tools of the tool parts, by name. Only the input and output schemas are used. Without them the tool parts are not validated.
     /// </summary>
     public IReadOnlyDictionary<string, Tool>? Tools { get; set; }
@@ -210,6 +222,26 @@ internal static class UIMessageValidation
                             EntityId = message.Id,
                         }
                     );
+                    if (options.MetadataTransform != null)
+                    {
+                        try
+                        {
+                            metadata = options.MetadataTransform(metadata);
+                        }
+                        catch (Exception error) when (error is not OperationCanceledException)
+                        {
+                            throw new TypeValidationException(
+                                message.Metadata
+                                    ?? JsonSerializer.SerializeToElement<object?>(null),
+                                error,
+                                new TypeValidationContext
+                                {
+                                    Field = $"messages[{messageIndex}].metadata",
+                                    EntityId = message.Id,
+                                }
+                            );
+                        }
+                    }
                 }
 
                 var parts = new List<UIMessagePart>(message.Parts.Count);
@@ -246,6 +278,30 @@ internal static class UIMessageValidation
                                 EntityId = dataPart.Id,
                             }
                         );
+                        if (
+                            options.DataTransforms != null
+                            && options.DataTransforms.TryGetValue(dataPart.Name, out var transform)
+                        )
+                        {
+                            try
+                            {
+                                data = transform(data);
+                            }
+                            catch (Exception error) when (error is not OperationCanceledException)
+                            {
+                                throw new TypeValidationException(
+                                    dataPart.Data,
+                                    error,
+                                    new TypeValidationContext
+                                    {
+                                        Field = $"messages[{messageIndex}].parts[{partIndex}].data",
+                                        EntityName = dataPart.Name,
+                                        EntityId = dataPart.Id,
+                                    }
+                                );
+                            }
+                        }
+
                         part = new DataUIPart(dataPart.Name, data) { Id = dataPart.Id };
                     }
 
