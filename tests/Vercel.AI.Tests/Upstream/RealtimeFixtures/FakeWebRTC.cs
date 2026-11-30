@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Tests.Upstream.RealtimeFixtures;
 
@@ -54,7 +55,9 @@ public sealed class FakeTrack : IRealtimeMediaStreamTrack
 }
 
 /// <summary>Port of <c>fakeStream</c> of <c>__fixtures__/fake-webrtc.ts</c>.</summary>
-public sealed class FakeStream(params FakeTrack[] tracks) : IRealtimeMediaStream
+public sealed class FakeStream(params FakeTrack[] tracks)
+    : RealtimeModelV4MediaStream,
+        IRealtimeMediaStream
 {
     public FakeStream()
         : this(new FakeTrack()) { }

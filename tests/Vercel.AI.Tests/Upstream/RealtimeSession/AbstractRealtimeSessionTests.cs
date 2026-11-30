@@ -360,6 +360,8 @@ public sealed class AbstractRealtimeSessionTests
 
         public Task Finish() => Task.CompletedTask;
 
+        public void Fail(Exception error) { }
+
         public Task EmitServerEvent(RealtimeModelV4ServerEvent serverEvent) =>
             options.OnServerEvent(serverEvent);
 

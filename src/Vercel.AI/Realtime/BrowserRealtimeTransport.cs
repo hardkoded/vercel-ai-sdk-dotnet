@@ -95,6 +95,9 @@ public interface IBrowserRealtimeTransport : IDisposable
 
     /// <summary>Drains accepted incoming events. Maps to <c>finish</c>.</summary>
     Task Finish();
+
+    /// <summary>Drains accepted events when media or protocol continuity is lost. Maps to <c>fail</c>.</summary>
+    void Fail(Exception error);
 }
 
 /// <summary>Creates the transport of a session. Maps to <c>new BrowserRealtimeTransport(options)</c>.</summary>
@@ -420,7 +423,7 @@ public class BrowserRealtimeTransport : IBrowserRealtimeTransport
     }
 
     /// <inheritdoc />
-    public Task SendEvent(
+    public virtual Task SendEvent(
         RealtimeModelV4ClientEvent clientEvent,
         Func<bool>? shouldSend = null,
         bool automaticAudio = false
@@ -476,7 +479,7 @@ public class BrowserRealtimeTransport : IBrowserRealtimeTransport
         return codec?.FinishAsync() ?? Task.CompletedTask;
     }
 
-    /// <summary>Drains accepted events when media or protocol continuity is lost. Maps to <c>fail</c>.</summary>
+    /// <inheritdoc />
     public void Fail(Exception error)
     {
         if (Interlocked.Exchange(ref _failingFlag, 1) != 0)
