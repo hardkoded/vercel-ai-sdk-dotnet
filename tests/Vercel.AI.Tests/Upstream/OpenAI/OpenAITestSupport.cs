@@ -151,6 +151,9 @@ internal sealed class OpenAICapture : HttpMessageHandler
 
     public string? ServerSentEvents { get; set; }
 
+    /// <summary>A streamed body that replaces the scripted response.</summary>
+    public HttpContent? ResponseContent { get; set; }
+
     public byte[]? ResponseBytes { get; set; }
 
     public string ResponseMediaType { get; set; } = "application/json";
@@ -208,7 +211,11 @@ internal sealed class OpenAICapture : HttpMessageHandler
         }
 
         HttpContent content;
-        if (ResponseBytes != null)
+        if (ResponseContent != null)
+        {
+            content = ResponseContent;
+        }
+        else if (ResponseBytes != null)
         {
             content = new ByteArrayContent(ResponseBytes);
             content.Headers.ContentType = MediaTypeHeaderValue.Parse(ResponseMediaType);

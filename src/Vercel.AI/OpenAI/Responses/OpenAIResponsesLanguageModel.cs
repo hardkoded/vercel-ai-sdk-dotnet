@@ -37,6 +37,13 @@ public sealed class OpenAIResponsesPreparedRequest
 /// <summary>OpenAI Responses API language model.</summary>
 public sealed class OpenAIResponsesLanguageModel : ILanguageModel
 {
+    /// <summary>
+    /// <c>response.completed</c> repeats every output item, including base64 image generation
+    /// results, so it can be much larger than the default maximum event size. The limit is about
+    /// the maximum length of a string in V8.
+    /// </summary>
+    private const int MaxResponsesEventSize = 512 * 1024 * 1024;
+
     /// <summary>URLs the Responses API reads itself. Maps to <c>openaiResponsesSupportedUrls</c>.</summary>
     internal static readonly IReadOnlyDictionary<string, string> ResponsesSupportedUrls =
         new Dictionary<string, string>
@@ -1074,7 +1081,13 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         try
         {
             sse = await _http
-                .OpenSseResponseAsync(_url(), json, streamHeaders, cancellationToken)
+                .OpenSseResponseAsync(
+                    _url(),
+                    json,
+                    streamHeaders,
+                    cancellationToken,
+                    MaxResponsesEventSize
+                )
                 .ConfigureAwait(false);
         }
         catch (ApiException error) when (error.RequestBodyValues is null)

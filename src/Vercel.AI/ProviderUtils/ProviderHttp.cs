@@ -103,7 +103,8 @@ public sealed class ProviderHttp
         Uri uri,
         string? jsonBody,
         IReadOnlyDictionary<string, string?>? headers,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        int maxEventSize = JsonStreams.DefaultMaxEventSize
     )
     {
         var response = await SendAsync(
@@ -356,10 +357,18 @@ public sealed class ProviderHttp
         Uri uri,
         string jsonBody,
         IReadOnlyDictionary<string, string?>? headers,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        int maxEventSize = JsonStreams.DefaultMaxEventSize
     )
     {
-        return OpenSseResponseAsync(HttpMethod.Post, uri, jsonBody, headers, cancellationToken);
+        return OpenSseResponseAsync(
+            HttpMethod.Post,
+            uri,
+            jsonBody,
+            headers,
+            cancellationToken,
+            maxEventSize
+        );
     }
 
     /// <summary>Opens an SSE response with the method of your choice. A GET sends no body.</summary>
@@ -368,7 +377,8 @@ public sealed class ProviderHttp
         Uri uri,
         string? jsonBody,
         IReadOnlyDictionary<string, string?>? headers,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        int maxEventSize = JsonStreams.DefaultMaxEventSize
     )
     {
         var response = await SendAsync(
@@ -398,7 +408,7 @@ public sealed class ProviderHttp
 
             var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
             return new ProviderSseResponse(
-                ReadSseAsync(response, stream, cancellationToken),
+                ReadSseAsync(response, stream, cancellationToken, maxEventSize),
                 response,
                 CopyHeaders(response)
             );
@@ -413,14 +423,18 @@ public sealed class ProviderHttp
     private static async IAsyncEnumerable<string> ReadSseAsync(
         HttpResponseMessage response,
         Stream stream,
-        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken
+        [System.Runtime.CompilerServices.EnumeratorCancellation]
+            CancellationToken cancellationToken,
+        int maxEventSize
     )
     {
         using (response)
         using (stream)
         {
             await foreach (
-                var data in SseParser.ReadDataAsync(stream, cancellationToken).ConfigureAwait(false)
+                var data in SseParser
+                    .ReadDataAsync(stream, cancellationToken, maxEventSize)
+                    .ConfigureAwait(false)
             )
             {
                 yield return data;

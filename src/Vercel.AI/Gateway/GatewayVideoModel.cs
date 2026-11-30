@@ -17,6 +17,13 @@ namespace Vercel.AI.Gateway;
 /// </summary>
 public sealed class GatewayVideoModel : IVideoModel, IVideoCaller
 {
+    /// <summary>
+    /// Maximum size of the result event: 512 * 1024 * 1024 characters. The result event contains
+    /// all generated videos, which can be base64 encoded, so it can be much larger than the
+    /// default maximum event size. The limit is about the maximum length of a string in V8.
+    /// </summary>
+    private const int MaxResultEventSize = 512 * 1024 * 1024;
+
     private readonly GatewayProvider _provider;
 
     /// <summary>Creates a Gateway video model.</summary>
@@ -116,7 +123,13 @@ public sealed class GatewayVideoModel : IVideoModel, IVideoCaller
         try
         {
             var sse = await _provider
-                .Http.OpenSseResponseAsync(url, body, headers, cancellationToken)
+                .Http.OpenSseResponseAsync(
+                    url,
+                    body,
+                    headers,
+                    cancellationToken,
+                    MaxResultEventSize
+                )
                 .ConfigureAwait(false);
             using (sse.Resource)
             {
