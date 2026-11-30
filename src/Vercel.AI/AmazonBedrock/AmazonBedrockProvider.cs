@@ -347,6 +347,23 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
 
         var headers = CopyHeaders(response);
         using var document = JsonDocument.Parse(text);
+        if (document.RootElement.TryGetProperty("usage", out var responseUsage))
+        {
+            var field = AmazonBedrockUsage.Validate(responseUsage, requireTotalTokens: true);
+            if (field != null)
+            {
+                throw new ApiException(
+                    "Invalid JSON response",
+                    (int)response.StatusCode,
+                    text,
+                    new TypeValidationException(
+                        "Type validation failed: \"" + field + "\" in usage is invalid.",
+                        responseUsage.Clone()
+                    )
+                );
+            }
+        }
+
         return Parse(document.RootElement, warnings, headers, usesJsonTool, usesJsonInstruction);
     }
 
