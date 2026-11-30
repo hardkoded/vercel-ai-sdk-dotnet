@@ -14,7 +14,7 @@ public class ApiCallError : AiSdkError
     public ApiCallError(
         string message,
         string url,
-        object requestBodyValues,
+        object? requestBodyValues,
         int? statusCode = null,
         IReadOnlyDictionary<string, string>? responseHeaders = null,
         string? responseBody = null,
@@ -38,7 +38,7 @@ public class ApiCallError : AiSdkError
     public string Url { get; }
 
     /// <summary>Request body that was sent.</summary>
-    public object RequestBodyValues { get; }
+    public object? RequestBodyValues { get; }
 
     /// <summary>HTTP status, when the provider responded.</summary>
     public int? StatusCode { get; }

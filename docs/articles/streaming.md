@@ -198,6 +198,12 @@ await foreach (var message in UIMessageStreamConverter.ReadUIMessageStream(new R
 
 `ToolInputStartPart.InputEncoding` (from `ToolInputStartStreamPart.InputEncoding`) is `ToolInputEncoding.Json` or `ToolInputEncoding.Text`. It says how to read the `tool-input-delta` parts that follow. When it is `null` or `Json`, the deltas concatenate to partial JSON. With `Text`, they concatenate to the raw string input, such as code or HTML from a custom tool. The final tool call input stays JSON-encoded either way. `UIMessageStream` writes it as the `inputEncoding` field (`"json"` or `"text"`) of the `tool-input-start` chunk and leaves the field out when it is `null`.
 
+## Calling a completion endpoint
+
+`CallCompletionApi.CallAsync` (`callCompletionApi`) posts a prompt to a completion endpoint and streams the completion into callbacks (`SetCompletion`, `SetLoading`, `SetError`, `OnFinish`, `OnError`). `StreamProtocol` is `CompletionStreamProtocol.Data` (UI message stream, the default) or `CompletionStreamProtocol.Text`. It returns the completion, or `null` when the request was aborted or failed. A newer request is never cleared by an older one settling.
+
+A failed HTTP response sets an `ApiCallError` (status, `ResponseBody`, no request body values). A response without a body sets an `EmptyResponseBodyError` (`AI_EmptyResponseBodyError`, message `The response body is empty.`); check it with `EmptyResponseBodyError.IsInstance(error)`. An `error` chunk sets a `UIMessageStreamError`, and an unknown protocol sets an `InvalidArgumentError`. `CompletionFetch`, `CompletionRequestInit` and `CompletionStreamProtocol` are .NET stand-ins for `fetch`, `RequestInit` and the `'data' | 'text'` literals.
+
 ## Full stream parts
 
 `result.Stream()` yields these parts in order: one `StartPart` (`start`), then for each step a `StartStepPart` (`start-step`, with the step's `Warnings` and `Request`), the step's text, reasoning, tool-input, tool-call, source and tool parts, and a `StepFinishPart` (`finish-step`), and finally a `FinishPart` (`finish`).
