@@ -45,10 +45,3 @@ public interface IWebSocketConfigRealtimeModel : IRealtimeModel
     /// <summary>Builds the WebSocket URL and subprotocols for a client secret. Maps to <c>getWebSocketConfig</c>.</summary>
     RealtimeModelV4WebSocketConfig? GetWebSocketConfig(string token, string url);
 }
-
-/// <summary>A realtime model that supports WebRTC. Maps to the optional <c>RealtimeModelV4.getWebRTCConfig</c>.</summary>
-public interface IWebRTCConfigRealtimeModel : IRealtimeModel
-{
-    /// <summary>The label of the WebRTC data channel. Maps to <c>getWebRTCConfig().dataChannelLabel</c>.</summary>
-    string GetWebRTCDataChannelLabel();
-}

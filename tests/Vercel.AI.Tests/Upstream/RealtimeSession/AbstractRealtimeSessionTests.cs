@@ -326,6 +326,8 @@ public sealed class AbstractRealtimeSessionTests
         ) => Task.FromResult<JsonNode?>(new JsonObject { ["type"] = clientEvent.Type });
 
         public JsonNode? GetHealthCheckResponse(JsonElement raw) => null;
+
+        public RealtimeModelV4WebRTCConfig? GetWebRTCConfig() => null;
     }
 
     private sealed class FakeTransport(

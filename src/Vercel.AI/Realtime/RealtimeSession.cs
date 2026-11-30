@@ -1116,7 +1116,7 @@ public abstract class AbstractRealtimeSession : IDisposable
 
         if (api.Session != null)
         {
-            if (model is not IWebRTCConfigRealtimeModel)
+            if (model.GetWebRTCConfig() == null)
             {
                 throw new InvalidOperationException(
                     "Realtime model does not support WebRTC configuration"
