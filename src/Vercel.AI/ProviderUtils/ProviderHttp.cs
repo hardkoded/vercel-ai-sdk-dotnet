@@ -103,8 +103,7 @@ public sealed class ProviderHttp
         Uri uri,
         string? jsonBody,
         IReadOnlyDictionary<string, string?>? headers,
-        CancellationToken cancellationToken,
-        int maxEventSize = JsonStreams.DefaultMaxEventSize
+        CancellationToken cancellationToken
     )
     {
         var response = await SendAsync(
