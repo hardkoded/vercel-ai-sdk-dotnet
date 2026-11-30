@@ -843,35 +843,17 @@ public sealed class ToUIMessageStreamTests
     }
 
     [Fact]
-    [UpstreamTest(
-        Prefix + "reports an errored source stream as failed exactly once",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The source is an IAsyncEnumerable: disposal of its enumerator stands in for upstream's sourceStream.locked check."
-    )]
+    [UpstreamTest(Prefix + "reports an errored source stream as failed exactly once")]
     public async Task Reports_an_errored_source_stream_as_failed_exactly_once()
     {
         var sourceError = new JsError("source stream failed");
         var onEndEvents = new List<UIMessageStreamOnEndEvent>();
-        var sourceReleased = false;
-
-        async IAsyncEnumerable<TextStreamPart> Source()
-        {
-            try
-            {
-                await Task.Yield();
-                throw sourceError;
-            }
-            finally
-            {
-                sourceReleased = true;
-            }
-#pragma warning disable CS0162
-            yield break;
-#pragma warning restore CS0162
-        }
+        var sourceStream = new ReadableStream<TextStreamPart>(start: controller =>
+            controller.Error(sourceError)
+        );
 
         var stream = UIMessageStreamConverter.ToUIMessageStream(
-            Source(),
+            sourceStream,
             new UIMessageStreamOptions { OnEnd = Record(onEndEvents) }
         );
 
@@ -884,71 +866,46 @@ public sealed class ToUIMessageStreamTests
         var onEnd = Assert.Single(onEndEvents);
         Assert.Equal(UIMessageStreamOutcomeStatus.Failed, onEnd.Outcome.Status);
         Assert.Same(sourceError, onEnd.Outcome.Error);
-        Assert.True(sourceReleased);
+        Assert.False(sourceStream.Locked);
     }
 
     [Fact]
-    [UpstreamTest(
-        Prefix + "releases the source reader lock after completion",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The source is an IAsyncEnumerable: disposal of its enumerator stands in for upstream's sourceStream.locked check."
-    )]
+    [UpstreamTest(Prefix + "releases the source reader lock after completion")]
     public async Task Releases_the_source_reader_lock_after_completion()
     {
-        var sourceReleased = false;
+        var sourceStream = ReadableStream<TextStreamPart>.FromArray([]);
 
-        async IAsyncEnumerable<TextStreamPart> Source()
-        {
-            try
-            {
-                await Task.Yield();
-                yield break;
-            }
-            finally
-            {
-                sourceReleased = true;
-            }
-        }
+        await foreach (var unused in UIMessageStreamConverter.ToUIMessageStream(sourceStream)) { }
 
-        await foreach (var unused in UIMessageStreamConverter.ToUIMessageStream(Source())) { }
-
-        Assert.True(sourceReleased);
+        Assert.False(sourceStream.Locked);
     }
 
     [Fact]
-    [UpstreamTest(
-        Prefix + "releases the source reader lock after cancellation",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The source is an IAsyncEnumerable: disposal of its enumerator stands in for upstream's sourceStream.locked check."
-    )]
+    [UpstreamTest(Prefix + "releases the source reader lock after cancellation")]
     public async Task Releases_the_source_reader_lock_after_cancellation()
     {
         var onEndEvents = new List<UIMessageStreamOnEndEvent>();
-        var sourceReleased = new TaskCompletionSource(
-            TaskCreationOptions.RunContinuationsAsynchronously
+        var sourceStream = new ReadableStream<TextStreamPart>(start: controller =>
+            controller.Enqueue(new StartPart())
         );
 
-        async IAsyncEnumerable<TextStreamPart> Source()
-        {
-            try
-            {
-                yield return new StartPart();
-                await Task.Delay(Timeout.Infinite);
-            }
-            finally
-            {
-                sourceReleased.TrySetResult();
-            }
-        }
-
         var enumerator = UIMessageStreamConverter
-            .ToUIMessageStream(Source(), new UIMessageStreamOptions { OnEnd = Record(onEndEvents) })
+            .ToUIMessageStream(
+                sourceStream,
+                new UIMessageStreamOptions { OnEnd = Record(onEndEvents) }
+            )
             .GetAsyncEnumerator();
 
         Assert.True(await enumerator.MoveNextAsync());
         await enumerator.DisposeAsync(); // the consumer cancels
 
-        await sourceReleased.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while (sourceStream.Locked && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(10);
+        }
+
+        Assert.False(sourceStream.Locked);
         var onEnd = Assert.Single(onEndEvents);
         Assert.False(onEnd.IsAborted);
         Assert.True(onEnd.IsCancelled);
