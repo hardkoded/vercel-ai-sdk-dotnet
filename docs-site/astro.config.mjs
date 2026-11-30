@@ -62,6 +62,7 @@ export default defineConfig({
                         { label: "Providers", slug: "providers" },
                         { label: "TypeSafe", slug: "typesafe-ai" },
                         { label: "ScaleDown", slug: "scaledown" },
+                        { label: "Realtime", slug: "realtime" },
                         { label: "Parallel", slug: "parallel" },
                     ],
                 },

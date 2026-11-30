@@ -66,6 +66,14 @@ const pages = [
         target: "/scaledown/",
     },
     {
+        source: "docs/articles/realtime.md",
+        output: "realtime.md",
+        title: "Realtime",
+        label: "Realtime",
+        legacy: "articles/realtime.html",
+        target: "/realtime/",
+    },
+    {
         source: "docs/articles/parallel.md",
         output: "parallel.md",
         title: "Parallel",
