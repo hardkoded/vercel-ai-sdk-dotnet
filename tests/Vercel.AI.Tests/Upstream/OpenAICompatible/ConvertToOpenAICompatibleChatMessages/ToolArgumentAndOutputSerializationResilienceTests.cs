@@ -5,7 +5,6 @@
 using System.Globalization;
 using System.Numerics;
 using System.Text.Json.Nodes;
-using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Provider;
 using static Vercel.AI.ProviderUtils.StringifyWithBigIntAndCyclesUtil;
 
@@ -18,7 +17,7 @@ public sealed class ToolArgumentAndOutputSerializationResilienceTests
         "packages/openai-compatible/src/chat/convert-to-openai-compatible-chat-messages.test.ts::top-level-only media type resolution > tool argument and output serialization resilience::";
 
     private static JsonArray Run(params ModelMessage[] prompt) =>
-        OpenAICompatibleChat.ConvertMessages(prompt, "openaiCompatible");
+        ConvertMessagesSupport.Convert(prompt);
 
     private static AssistantModelMessage Assistant(string id, string name, string arguments) =>
         new(

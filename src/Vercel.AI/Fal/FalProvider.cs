@@ -8,6 +8,7 @@ using Vercel.AI.GenerateText;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Fal;
 
@@ -32,7 +33,13 @@ public sealed class FalProvider : OpenAICompatibleProvider
     /// <inheritdoc />
     public override ILanguageModel LanguageModel(string modelId)
     {
-        throw new AiSdkException("Fal does not provide language models.");
+        throw new NoSuchModelError(modelId, "languageModel");
+    }
+
+    /// <inheritdoc />
+    public override IEmbeddingModel EmbeddingModel(string modelId)
+    {
+        throw new NoSuchModelError(modelId, "embeddingModel");
     }
 
     /// <summary>Creates a provider.</summary>
@@ -139,7 +146,8 @@ public sealed class FalProvider : OpenAICompatibleProvider
                 ProviderExchange.DownloadClient(Options),
                 ProviderExchange.UserAgentOnly(
                     await CreateHeadersAsync(cancellationToken).ConfigureAwait(false)
-                )
+                ),
+                Options.DownloadFetch
             )
             .ConfigureAwait(false);
         return response.Bytes;

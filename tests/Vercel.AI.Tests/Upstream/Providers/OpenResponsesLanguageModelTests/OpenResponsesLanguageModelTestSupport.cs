@@ -15,11 +15,11 @@ internal static class OpenResponsesLanguageModelTestSupport
 {
     public static LanguageModelCallOptions TestPrompt()
     {
-        return UpstreamChat.Prompt("Hello");
+        return ChatTestSupport.Prompt("Hello");
     }
 
     public static OpenResponsesLanguageModel CreateModel(
-        UpstreamCapture capture,
+        RequestCaptureHandler capture,
         string modelId = "gemma-7b-it",
         params OpenResponsesExtension[] extensions
     )
@@ -42,12 +42,12 @@ internal static class OpenResponsesLanguageModelTestSupport
         );
     }
 
-    public static void PrepareJsonFixtureResponse(UpstreamCapture capture, string filename)
+    public static void PrepareJsonFixtureResponse(RequestCaptureHandler capture, string filename)
     {
         capture.ResponseBody = ReadFixture(filename + ".json");
     }
 
-    public static void PrepareChunksFixtureResponse(UpstreamCapture capture, string filename)
+    public static void PrepareChunksFixtureResponse(RequestCaptureHandler capture, string filename)
     {
         var builder = new StringBuilder();
         foreach (var line in ReadFixture(filename + ".chunks.txt").Split('\n'))
@@ -63,7 +63,10 @@ internal static class OpenResponsesLanguageModelTestSupport
         capture.MediaType = "text/event-stream";
     }
 
-    public static void PrepareOutputResponse(UpstreamCapture capture, params JsonObject[] output)
+    public static void PrepareOutputResponse(
+        RequestCaptureHandler capture,
+        params JsonObject[] output
+    )
     {
         capture.ResponseBody = new JsonObject
         {
@@ -82,15 +85,18 @@ internal static class OpenResponsesLanguageModelTestSupport
         }.ToJsonString();
     }
 
-    public static void PrepareStreamChunks(UpstreamCapture capture, params JsonObject[] events)
+    public static void PrepareStreamChunks(
+        RequestCaptureHandler capture,
+        params JsonObject[] events
+    )
     {
-        capture.ResponseBody = UpstreamChat.Sse(
+        capture.ResponseBody = ChatTestSupport.Sse(
             events.Select(item => item.ToJsonString()).ToArray()
         );
         capture.MediaType = "text/event-stream";
     }
 
-    public static JsonObject RequestBody(UpstreamCapture capture, int call)
+    public static JsonObject RequestBody(RequestCaptureHandler capture, int call)
     {
         return JsonNode.Parse(capture.Requests[call].Body)!.AsObject();
     }

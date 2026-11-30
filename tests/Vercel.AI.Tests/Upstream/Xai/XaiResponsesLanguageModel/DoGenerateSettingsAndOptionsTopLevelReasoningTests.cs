@@ -135,7 +135,7 @@ public sealed class DoGenerateSettingsAndOptionsTopLevelReasoningTests
         var capture = EmptyResponse("grok-4.3");
         var options = HelloPrompt();
         options.Reasoning = "none";
-        options.ProviderOptions = UpstreamChat.Bag("xai", """{"reasoningEffort":"high"}""");
+        options.ProviderOptions = ChatTestSupport.Bag("xai", """{"reasoningEffort":"high"}""");
 
         await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
@@ -173,7 +173,7 @@ public sealed class DoGenerateSettingsAndOptionsTopLevelReasoningTests
     {
         var capture = EmptyResponse("grok-4.20-reasoning");
         var options = HelloPrompt();
-        options.ProviderOptions = UpstreamChat.Bag("xai", """{"reasoningEffort":"none"}""");
+        options.ProviderOptions = ChatTestSupport.Bag("xai", """{"reasoningEffort":"none"}""");
 
         await Model(capture, "grok-4.20-reasoning")
             .DoGenerateAsync(options, CancellationToken.None);

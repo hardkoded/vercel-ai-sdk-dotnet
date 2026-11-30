@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
@@ -137,14 +138,15 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
         );
         return ConvertGenerateResponse(
-            document.RootElement,
-            prepared.MetadataKey,
-            prepared.JsonResponseToolName,
-            prepared.JsonTextOverridesToolCalls,
-            prepared.Warnings,
-            response.Body,
-            response.Headers
-        );
+                document.RootElement,
+                prepared.MetadataKey,
+                prepared.JsonResponseToolName,
+                prepared.JsonTextOverridesToolCalls,
+                prepared.Warnings,
+                response.Body,
+                response.Headers
+            )
+            .WithRequest(LanguageModelStreamRequest.FromJson(prepared.Json));
     }
 
     private LanguageModelGenerateResult ConvertGenerateResponse(
@@ -157,6 +159,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         IReadOnlyDictionary<string, string>? responseHeaders
     )
     {
+        _provider.Options.ValidateChatResponse?.Invoke(root);
         if (
             !root.TryGetProperty("choices", out var choices)
             || choices.ValueKind != JsonValueKind.Array
@@ -204,6 +207,17 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                         : new GeneratedText(part.Text)
                 );
             }
+        }
+
+        // When the model refuses to answer, the API returns the refusal in `refusal` and sets `content` to null,
+        // so surface it as text instead of dropping it. A non-string refusal, such as `false`, is ignored.
+        var hasRefusal =
+            message.TryGetProperty("refusal", out var refusalElement)
+            && refusalElement.ValueKind == JsonValueKind.String
+            && refusalElement.GetString() is { Length: > 0 };
+        if (hasRefusal && jsonResponseToolName == null)
+        {
+            content.Add(new GeneratedText(refusalElement.GetString()!));
         }
 
         if (
@@ -266,9 +280,10 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             metadataKey,
             extracted,
             usage.AcceptedPredictionTokens,
-            usage.RejectedPredictionTokens
+            usage.RejectedPredictionTokens,
+            _provider.Options.ExtractResponseHeaderMetadata?.Invoke(responseHeaders)
         );
-        var finishReason = MapFinish(raw);
+        var finishReason = MapFinish(raw, hasRefusal);
         if (
             jsonResponseToolName != null
             && raw == "tool_calls"
@@ -365,6 +380,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         string? finishRaw = null;
         var sawFinish = false;
         JsonElement? usageElement = null;
+        JsonElement? choiceUsageElement = null;
         var metadataSent = false;
         var textOpen = false;
         var textBlockId = _provider.Options.TextBlockId;
@@ -373,6 +389,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         var sawText = false;
         string? reasoningId = null;
         var failed = false;
+        var hasRefusal = false;
         var metadataExtractor = _provider.Options.MetadataExtractor?.CreateStreamExtractor();
 
         await foreach (var data in sse.ReadAsync(cancellationToken).ConfigureAwait(false))
@@ -383,22 +400,22 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             }
 
             JsonNode? node = null;
-            var invalidJson = false;
+            JsonException? parseError = null;
             try
             {
                 node = JsonNode.Parse(data);
             }
-            catch (JsonException)
+            catch (JsonException exception)
             {
-                invalidJson = true;
+                parseError = exception;
             }
 
-            if (invalidJson)
+            if (parseError != null)
             {
                 failed = true;
                 sawFinish = true;
                 finishRaw = null;
-                yield return new ErrorStreamPart("The provider stream chunk could not be parsed.");
+                yield return new ErrorStreamPart(new JsonParseException(data, parseError));
                 continue;
             }
 
@@ -416,7 +433,23 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                 failed = true;
                 sawFinish = true;
                 finishRaw = null;
-                yield return new ErrorStreamPart(ErrorText(root["error"]));
+                // The error object is kept as sent, like upstream `error: chunk.value.error`.
+                yield return new ErrorStreamPart(
+                    _provider.Options.CreateStreamError?.Invoke(root)
+                        ?? new ProviderStreamError(
+                            ErrorText(root["error"]),
+                            root["error"]!.DeepClone()
+                        )
+                );
+                continue;
+            }
+
+            if (_provider.Options.ValidateChatChunk?.Invoke(root) is { } chunkError)
+            {
+                failed = true;
+                sawFinish = true;
+                finishRaw = null;
+                yield return new ErrorStreamPart(chunkError);
                 continue;
             }
 
@@ -442,7 +475,11 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             }
 
             if (
-                (root["usage"] ?? (root["x_groq"] as JsonObject)?["usage"])
+                (
+                    _provider.Options.StreamUsageFromXGroqOnly
+                        ? (root["x_groq"] as JsonObject)?["usage"]
+                        : root["usage"] ?? (root["x_groq"] as JsonObject)?["usage"]
+                )
                 is JsonObject usageObject
             )
             {
@@ -456,6 +493,17 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             if (choice == null)
             {
                 continue;
+            }
+
+            if (
+                _provider.Options.StreamToolIndexAndChoiceUsage
+                && choice["usage"] is JsonObject choiceUsageObject
+            )
+            {
+                using var choiceUsageDocument = JsonDocument.Parse(
+                    choiceUsageObject.ToJsonString()
+                );
+                choiceUsageElement = choiceUsageDocument.RootElement.Clone();
             }
 
             var finishText = AsString(choice["finish_reason"]);
@@ -531,6 +579,29 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                 }
             }
 
+            // When the model refuses to answer, the API streams the refusal in `refusal` instead of `content`.
+            // Content and refusal deltas can both occur, so each is appended to the same text part.
+            if (
+                delta["refusal"] is JsonValue refusalValue
+                && refusalValue.TryGetValue<string>(out var refusal)
+                && refusal.Length > 0
+            )
+            {
+                hasRefusal = true;
+                foreach (
+                    var part in OpenText(
+                        textBlockId,
+                        reasoningBlockId,
+                        ref textOpen,
+                        ref reasoningId,
+                        refusal
+                    )
+                )
+                {
+                    yield return part;
+                }
+            }
+
             if (delta["tool_calls"] is JsonArray toolDeltas && toolDeltas.Count > 0)
             {
                 if (reasoningId != null)
@@ -539,14 +610,16 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                     reasoningId = null;
                 }
 
-                if (streamToolInput && textOpen)
+                if (_provider.Options.EndTextAtToolCall && textOpen)
                 {
                     textOpen = false;
                     yield return new TextEndStreamPart(textBlockId);
                 }
 
+                var toolPosition = -1;
                 foreach (var item in toolDeltas)
                 {
+                    toolPosition++;
                     if (item is JsonObject tool)
                     {
                         var input = HandleToolDelta(
@@ -554,7 +627,8 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                             toolCalls,
                             pending,
                             forwarded,
-                            signatures
+                            signatures,
+                            _provider.Options.StreamToolIndexAndChoiceUsage ? toolPosition : null
                         );
                         foreach (
                             var part in ToolInput(
@@ -635,14 +709,20 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         if (!sawFinish && !interrupted)
         {
             failed = true;
-            yield return new ErrorStreamPart("Response stream ended without a finish reason.");
+            yield return new ErrorStreamPart(
+                new InvalidResponseDataException(
+                    null,
+                    "Response stream ended without a finish reason."
+                )
+            );
         }
 
+        usageElement ??= choiceUsageElement;
         var converted = OpenAICompatibleChat.ConvertUsage(usageElement);
         var finishReason =
             interrupted ? FinishReason.Interrupted
             : !sawFinish || (failed && finishRaw == null) ? FinishReason.Error
-            : MapFinish(finishRaw);
+            : MapFinish(finishRaw, hasRefusal);
         if (dropToolCalls && finishRaw == "tool_calls")
         {
             finishReason = FinishReason.Stop;
@@ -656,7 +736,8 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                 prepared.MetadataKey,
                 metadataExtractor?.BuildMetadata(),
                 converted.AcceptedPredictionTokens,
-                converted.RejectedPredictionTokens
+                converted.RejectedPredictionTokens,
+                _provider.Options.ExtractResponseHeaderMetadata?.Invoke(sse.Headers)
             )
         );
     }
@@ -784,12 +865,21 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             rawName,
             options.ProviderOptions
         );
-        body["messages"] = OpenAICompatibleChat.ConvertMessages(
-            options.Prompt,
-            metadataKey,
-            rawName,
-            _provider.Options.SupportsMultiPartToolContent
-        );
+        body["messages"] =
+            _provider.Options.ConvertChatMessages != null
+                ? _provider.Options.ConvertChatMessages(
+                    ModelId,
+                    options,
+                    metadataKey,
+                    (body["response_format"] as JsonObject)?["type"]?.GetValue<string>(),
+                    warnings
+                )
+                : ConvertToOpenAICompatibleChatMessages.Convert(
+                    options.Prompt,
+                    rawName,
+                    metadataKey,
+                    _provider.Options.SupportsMultiPartToolContent
+                );
         if (responseTool == null)
         {
             if (!_provider.Options.PreparesOwnTools)
@@ -798,7 +888,8 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                     body,
                     options.Tools,
                     options.ToolChoice,
-                    _provider.Options.NormalizeRequestSchema
+                    _provider.Options.NormalizeRequestSchema,
+                    warnings
                 );
             }
         }
@@ -808,7 +899,8 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                 body,
                 options.Tools!.Concat(new[] { responseTool }).ToList(),
                 JsonResponseTools.ChoiceFor(options.ToolChoice, responseTool.Name),
-                _provider.Options.NormalizeRequestSchema
+                _provider.Options.NormalizeRequestSchema,
+                warnings
             );
             body["parallel_tool_calls"] = false;
         }
@@ -887,9 +979,12 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                 ["strict"] = strict,
                 ["name"] = options.JsonSchemaName ?? "response",
             };
-            if (!string.IsNullOrEmpty(settings.ResponseFormatDescription))
+            var description = (
+                _provider.Options.SendsCallSchemaDescription ? options.JsonSchemaDescription : null
+            ) ?? settings.ResponseFormatDescription;
+            if (!string.IsNullOrEmpty(description))
             {
-                schemaObject["description"] = settings.ResponseFormatDescription;
+                schemaObject["description"] = description;
             }
 
             body["response_format"] = new JsonObject
@@ -926,42 +1021,25 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         JsonObject body,
         IReadOnlyList<LanguageModelTool>? callTools,
         ToolChoice? toolChoice,
-        Func<JsonNode?, JsonNode?>? normalizeSchema
+        Func<JsonNode?, JsonNode?>? normalizeSchema,
+        List<CallWarning> warnings
     )
     {
-        if (callTools == null || callTools.Count == 0)
+        var prepared = OpenAICompatiblePrepareTools.PrepareTools(
+            callTools,
+            toolChoice,
+            normalizeSchema
+        );
+        warnings.AddRange(prepared.ToolWarnings);
+        if (prepared.Tools == null)
         {
             return;
         }
 
-        var tools = new JsonArray();
-        foreach (var tool in callTools)
+        body["tools"] = prepared.Tools;
+        if (prepared.ToolChoice != null)
         {
-            var function = new JsonObject
-            {
-                ["name"] = tool.Name,
-                ["parameters"] = NormalizeSchema(
-                    JsonNode.Parse(tool.InputSchema.GetRawText()),
-                    normalizeSchema
-                ),
-            };
-            if (tool.Description != null)
-            {
-                function["description"] = tool.Description;
-            }
-
-            if (tool.Strict is { } strict)
-            {
-                function["strict"] = strict;
-            }
-
-            tools.Add(new JsonObject { ["type"] = "function", ["function"] = function });
-        }
-
-        body["tools"] = tools;
-        if (toolChoice != null)
-        {
-            body["tool_choice"] = MapToolChoice(toolChoice);
+            body["tool_choice"] = prepared.ToolChoice;
         }
     }
 
@@ -1086,30 +1164,6 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         }
     }
 
-    private static JsonNode MapToolChoice(ToolChoice toolChoice)
-    {
-        if (toolChoice.Type == "none")
-        {
-            return "none";
-        }
-
-        if (toolChoice.Type == "required")
-        {
-            return "required";
-        }
-
-        if (toolChoice is ToolChoice.NamedChoice named)
-        {
-            return new JsonObject
-            {
-                ["type"] = "function",
-                ["function"] = new JsonObject { ["name"] = named.ToolName },
-            };
-        }
-
-        return "auto";
-    }
-
     private Uri RequestUri()
     {
         return Endpoint ?? _provider.ChatUri(ModelId);
@@ -1123,9 +1177,15 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             : converted.Usage;
     }
 
-    private FinishReason MapFinish(string? raw)
+    // Maps to `mapOpenAICompatibleFinishReason`: OpenAI reports a completed response for refusals, so the refusal is the reason the response ended.
+    private FinishReason MapFinish(string? raw, bool hasRefusal = false)
     {
         var mapped = _provider.Options.MapFinishReason?.Invoke(raw);
+        if (mapped == null && hasRefusal && raw == "stop")
+        {
+            return FinishReason.ContentFilter;
+        }
+
         return mapped ?? FinishReasons.Parse(raw);
     }
 
@@ -1208,10 +1268,11 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         StreamingToolCallTracker tracker,
         Dictionary<int, PendingTool> pending,
         HashSet<int> forwarded,
-        Dictionary<string, string> signatures
+        Dictionary<string, string> signatures,
+        int? positionalIndex = null
     )
     {
-        var delta = ReadToolDelta(tool);
+        var delta = ReadToolDelta(tool, positionalIndex);
         var signature = ReadWireSignature(tool);
         if (delta.Index == null || forwarded.Contains(delta.Index.Value))
         {
@@ -1404,9 +1465,12 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         return null;
     }
 
-    private static StreamingToolCallDelta ReadToolDelta(JsonObject tool)
+    private static StreamingToolCallDelta ReadToolDelta(
+        JsonObject tool,
+        int? positionalIndex = null
+    )
     {
-        int? index = null;
+        int? index = tool["index"] is null ? positionalIndex : null;
         if (
             tool["index"] is JsonValue indexValue
             && indexValue.TryGetValue<int>(out var parsedIndex)

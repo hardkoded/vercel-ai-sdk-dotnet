@@ -80,6 +80,18 @@ public sealed class AzureImageModel : IImageModel, IImageCaller
     }
 
     /// <inheritdoc />
+    public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken)
+    {
+        return Task.FromResult(SupportsFileInputs);
+    }
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken)
+    {
+        return Task.FromResult(SupportsMaskInputs);
+    }
+
+    /// <inheritdoc />
     public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken)
     {
         return Task.FromResult<int?>(MaxImagesPerCall);

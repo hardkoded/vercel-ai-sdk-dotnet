@@ -15,13 +15,13 @@ public sealed class DoGenerateShellToolWithLocalMultiturnTests
     private const string Id =
         "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doGenerate > shell tool with local multiturn::";
 
-    private static LanguageModelCallOptions Options()
+    internal static LanguageModelCallOptions Options()
     {
         var call = new GeneratedToolCall(
             "call_abc123def456ghi789jkl012",
             "shell",
             """{"action":{"commands":["uname -a"]}}""",
-            OpenAIUpstream.Json(
+            OpenAITestSupport.Json(
                 """{"openai":{"itemId":"sh_0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e50"}}"""
             )
         );
@@ -34,7 +34,7 @@ public sealed class DoGenerateShellToolWithLocalMultiturnTests
         );
         var text = new AssistantTextPart(
             "Darwin mac-host 24.6.0 Darwin Kernel Version 24.6.0 arm64",
-            OpenAIUpstream.OpenAIOptionsJson(
+            OpenAITestSupport.OpenAIOptionsJson(
                 """{"itemId":"msg_0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e52"}"""
             )
         );
@@ -56,7 +56,7 @@ public sealed class DoGenerateShellToolWithLocalMultiturnTests
                 LanguageModelTool.ProviderDefined(
                     "openai.shell",
                     "shell",
-                    OpenAIUpstream.Json("{}")
+                    OpenAITestSupport.Json("{}")
                 ),
             },
         };
@@ -110,7 +110,7 @@ public sealed class DoGenerateShellToolWithLocalMultiturnTests
             ResponseJson = OpenAIResponsesSupport.Fixture("openai-shell-local-multiturn.1.json"),
         };
 
-        var result = await OpenAIUpstream
+        var result = await OpenAITestSupport
             .Provider(capture)
             .ResponsesModel("gpt-5.2")
             .DoGenerateAsync(Options(), CancellationToken.None);

@@ -12,7 +12,7 @@ namespace Vercel.AI.Tests.Upstream.OpenAI.OpenAITranscriptionModel;
 
 /// <summary>
 /// Port of <c>openai-transcription-model.test.ts</c> &gt; <c>doGenerate</c>. The other tests of this <c>describe</c> are in
-/// <c>OpenAIMediaUpstreamTests</c>.
+/// <c>OpenAIMediaTests</c>.
 /// </summary>
 public sealed class DoGenerateTests
 {
@@ -26,7 +26,7 @@ public sealed class DoGenerateTests
         );
         if (openai != null)
         {
-            call.ProviderOptions = OpenAIUpstream.Json("{\"openai\":" + openai + "}");
+            call.ProviderOptions = OpenAITestSupport.Json("{\"openai\":" + openai + "}");
         }
 
         return call;
@@ -66,7 +66,7 @@ public sealed class DoGenerateTests
                 : timestampGranularities,
         };
         var result = await new TranscriptionModel(
-            OpenAIUpstream.Provider(capture),
+            OpenAITestSupport.Provider(capture),
             modelId
         ).DoGenerateAsync(call, CancellationToken.None);
         return (capture, result);
@@ -107,7 +107,10 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_reject_model_for_non_streaming_transcription(string modelId)
     {
-        var model = new TranscriptionModel(OpenAIUpstream.Provider(new OpenAICapture()), modelId);
+        var model = new TranscriptionModel(
+            OpenAITestSupport.Provider(new OpenAICapture()),
+            modelId
+        );
 
         await Assert.ThrowsAsync<UnsupportedFunctionalityException>(() =>
             model.TranscribeAsync(Call(), CancellationToken.None)
@@ -125,7 +128,7 @@ public sealed class DoGenerateTests
         var capture = new OpenAICapture { ResponseJson = "{\"text\":\"Hello world\"}" };
 
         await new TranscriptionModel(
-            OpenAIUpstream.Provider(capture),
+            OpenAITestSupport.Provider(capture),
             "gpt-transcribe"
         ).TranscribeAsync(Call(), CancellationToken.None);
 
@@ -147,7 +150,7 @@ public sealed class DoGenerateTests
         var capture = new OpenAICapture { ResponseJson = "{\"text\":\"Hello world\"}" };
 
         var result = await new TranscriptionModel(
-            OpenAIUpstream.Provider(capture),
+            OpenAITestSupport.Provider(capture),
             modelId
         ).TranscribeAsync(
             Call(
@@ -181,7 +184,10 @@ public sealed class DoGenerateTests
     {
         var capture = new OpenAICapture { ResponseJson = "{\"text\":\"Hello world\"}" };
 
-        await new TranscriptionModel(OpenAIUpstream.Provider(capture), "whisper-1").TranscribeAsync(
+        await new TranscriptionModel(
+            OpenAITestSupport.Provider(capture),
+            "whisper-1"
+        ).TranscribeAsync(
             Call("{\"language\":\"en\",\"languages\":[],\"keywords\":[]}"),
             CancellationToken.None
         );
@@ -452,6 +458,12 @@ public sealed class DoGenerateTests
     }
 
     [Fact]
+    [UpstreamTest(
+        Prefix
+            + "should not set pass response_format to \"verbose_json\" when model is \"gpt-4o-transcribe\"",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "Upstream renamed this case to 'should omit unsupported provider timestamps for gpt-4o-transcribe and warn' and now omits response_format and timestamp_granularities[] instead of sending json and word."
+    )]
     [UpstreamTest(
         Prefix + "should omit unsupported provider timestamps for gpt-4o-transcribe and warn",
         Coverage = UpstreamCoverage.Covered,

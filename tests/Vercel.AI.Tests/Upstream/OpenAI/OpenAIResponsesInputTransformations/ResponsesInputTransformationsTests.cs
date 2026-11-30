@@ -75,7 +75,7 @@ public sealed class ResponsesInputTransformationsTests
                 + "}\n\ndata: [DONE]\n\n";
         }
 
-        var model = OpenAIUpstream.Provider(capture).ResponsesModel("gpt-6.2-astra");
+        var model = OpenAITestSupport.Provider(capture).ResponsesModel("gpt-6.2-astra");
         var options = new LanguageModelCallOptions
         {
             Prompt = new ModelMessage[] { new UserModelMessage("Hello") },
@@ -113,7 +113,7 @@ public sealed class ResponsesInputTransformationsTests
         }
         else
         {
-            OpenAIUpstream.Equal(
+            OpenAITestSupport.Equal(
                 JsonNode.Parse(openai.GetProperty("inputTransformations").GetRawText()),
                 transformations
             );
@@ -148,7 +148,7 @@ public sealed class ResponsesInputTransformationsFailedResponseTests
                 + "}}\n\n",
         };
 
-        var model = OpenAIUpstream.Provider(capture).ResponsesModel("gpt-6.2-astra");
+        var model = OpenAITestSupport.Provider(capture).ResponsesModel("gpt-6.2-astra");
         var parts = new List<LanguageModelStreamPart>();
         await foreach (
             var part in await model.DoStreamAsync(
@@ -164,7 +164,7 @@ public sealed class ResponsesInputTransformationsFailedResponseTests
         }
 
         var metadata = parts.OfType<FinishStreamPart>().First().ProviderMetadata!.Value;
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             JsonNode.Parse(
                 metadata.GetProperty("openai").GetProperty("inputTransformations").GetRawText()
             ),

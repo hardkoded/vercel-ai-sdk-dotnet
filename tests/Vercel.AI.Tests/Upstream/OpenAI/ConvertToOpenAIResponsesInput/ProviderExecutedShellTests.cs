@@ -30,7 +30,7 @@ public sealed class ProviderExecutedShellTests
             "call_shell",
             "shell",
             input,
-            OpenAIUpstream.Json("""{"openai":{"itemId":"shell_item"}}""")
+            OpenAITestSupport.Json("""{"openai":{"itemId":"shell_item"}}""")
         )
         {
             ProviderExecuted = true,
@@ -108,7 +108,7 @@ public sealed class ProviderExecutedShellTests
             "call_shell",
             "shell",
             """{"action":{"commands":["printf hello"],"timeoutMs":1000,"maxOutputLength":10000}}""",
-            OpenAIUpstream.Json("""{"openai":{"itemId":"shell_item"}}""")
+            OpenAITestSupport.Json("""{"openai":{"itemId":"shell_item"}}""")
         )
         {
             ProviderExecuted = true,

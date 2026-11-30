@@ -2,8 +2,8 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using Vercel.AI.Fal;
 using Vercel.AI.OpenAICompatible;
+using FalProviderType = Vercel.AI.Fal.FalProvider;
 
 namespace Vercel.AI.Tests.Upstream.Fal.FalImageModel;
 
@@ -43,7 +43,7 @@ public sealed class CapabilitiesTests
     )
     {
         var model = new Vercel.AI.Fal.FalImageModel(
-            FalProvider.Create(
+            FalProviderType.Create(
                 new OpenAICompatibleOptions
                 {
                     BaseUrl = "https://api.example.com",

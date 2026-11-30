@@ -22,7 +22,7 @@ public sealed class DoGenerateTopLevelReasoningTests
     {
         var capture = CaptureFixture("alibaba-text");
         var model = Model(capture);
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "high";
 
         await model.DoGenerateAsync(options, CancellationToken.None);
@@ -41,7 +41,7 @@ public sealed class DoGenerateTopLevelReasoningTests
     {
         var capture = CaptureFixture("alibaba-text");
         var model = Model(capture);
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "none";
 
         await model.DoGenerateAsync(options, CancellationToken.None);
@@ -60,7 +60,7 @@ public sealed class DoGenerateTopLevelReasoningTests
     {
         var capture = CaptureFixture("alibaba-text");
         var model = Model(capture);
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "none";
         options.ProviderOptions = AlibabaOptions("{\"enableThinking\":true}");
 
@@ -79,7 +79,7 @@ public sealed class DoGenerateTopLevelReasoningTests
         var capture = CaptureFixture("alibaba-text");
         var model = Model(capture);
 
-        await model.DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None);
+        await model.DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
 
         var body = Body(capture);
         Assert.Null(body["enable_thinking"]);

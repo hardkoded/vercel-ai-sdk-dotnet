@@ -91,13 +91,6 @@ public sealed class HttpMcpTransportTests
                 var method = message.RootElement.GetProperty("method").GetString()!;
                 methods.Add(method);
                 var id = message.RootElement.GetProperty("id").GetRawText();
-                if (method == "tools/list")
-                {
-                    return Json(
-                        "{\"jsonrpc\":\"2.0\",\"id\":" + id + ",\"result\":{\"tools\":[]}}"
-                    );
-                }
-
                 if (method != "server/discover")
                 {
                     return Json(
@@ -120,11 +113,11 @@ public sealed class HttpMcpTransportTests
             }
         );
 
-        await McpClient.ConnectAsync(
+        await McpClient.CreateAsync(
             new HttpMcpTransport(new HttpClient(handler), new Uri("http://localhost:4000/mcp"))
         );
 
-        Assert.Equal(["server/discover", "tools/list"], methods);
+        Assert.Equal(["server/discover"], methods);
     }
 
     [Fact]
@@ -159,7 +152,7 @@ public sealed class HttpMcpTransportTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "protocol version downgrade::should use LATEST_LEGACY_PROTOCOL_VERSION by default",
+        "packages/mcp/src/tool/mcp-http-transport.test.ts::HttpMCPTransport > protocol version downgrade::should use LATEST_LEGACY_PROTOCOL_VERSION by default",
         Coverage = UpstreamCoverage.Covered,
         Commit = "fac1d6a5882903594278edef0d58859d25c80ae8"
     )]
@@ -180,8 +173,7 @@ public sealed class HttpMcpTransportTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "protocol version downgrade::should use negotiated protocolVersion in headers after it is set",
+        "packages/mcp/src/tool/mcp-http-transport.test.ts::HttpMCPTransport > protocol version downgrade::should use negotiated protocolVersion in headers after it is set",
         Coverage = UpstreamCoverage.Covered,
         Commit = "fac1d6a5882903594278edef0d58859d25c80ae8"
     )]

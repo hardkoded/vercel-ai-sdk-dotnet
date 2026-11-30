@@ -26,7 +26,7 @@ internal static class DeepSeekChatLanguageModelSupport
         """{"type":"object","properties":{"location":{"type":"string"}},"required":["location"],"additionalProperties":false,"$schema":"http://json-schema.org/draft-07/schema#"}""";
 
     /// <summary><c>createDeepSeek({ apiKey: 'test-api-key' })</c>, talking to <paramref name="capture"/>.</summary>
-    internal static DeepSeekProvider CreateProvider(UpstreamCapture capture)
+    internal static DeepSeekProvider CreateProvider(RequestCaptureHandler capture)
     {
         return DeepSeekProvider.Create(
             new OpenAICompatibleOptions { ApiKey = "test-api-key" },
@@ -35,7 +35,7 @@ internal static class DeepSeekChatLanguageModelSupport
     }
 
     /// <summary><c>createDeepSeek({ apiKey: 'test-api-key', baseURL: 'https://api.deepseek.com/beta' })</c>.</summary>
-    internal static DeepSeekProvider CreateBetaProvider(UpstreamCapture capture)
+    internal static DeepSeekProvider CreateBetaProvider(RequestCaptureHandler capture)
     {
         return DeepSeekProvider.Create(
             new OpenAICompatibleOptions
@@ -48,13 +48,13 @@ internal static class DeepSeekChatLanguageModelSupport
     }
 
     /// <summary><c>provider.chat(modelId)</c>.</summary>
-    internal static ChatModel Model(UpstreamCapture capture, string modelId)
+    internal static ChatModel Model(RequestCaptureHandler capture, string modelId)
     {
         return CreateProvider(capture).ChatModel(modelId);
     }
 
     /// <summary><c>betaProvider.chat(modelId)</c>.</summary>
-    internal static ChatModel BetaModel(UpstreamCapture capture, string modelId)
+    internal static ChatModel BetaModel(RequestCaptureHandler capture, string modelId)
     {
         return CreateBetaProvider(capture).ChatModel(modelId);
     }
@@ -62,11 +62,11 @@ internal static class DeepSeekChatLanguageModelSupport
     /// <summary>The <c>TEST_PROMPT</c> of the upstream file.</summary>
     internal static LanguageModelCallOptions TestPrompt()
     {
-        return UpstreamChat.Prompt("Hello");
+        return ChatTestSupport.Prompt("Hello");
     }
 
     /// <summary>The upstream <c>prepareJsonFixtureResponse</c>. The test server sends the minified JSON.</summary>
-    internal static UpstreamCapture JsonFixture(string name)
+    internal static RequestCaptureHandler JsonFixture(string name)
     {
         return ResponsesSupport.JsonFixture(name);
     }
@@ -91,7 +91,7 @@ internal static class DeepSeekChatLanguageModelSupport
     internal static void MatchSnapshot(
         string fileName,
         LanguageModelGenerateResult result,
-        UpstreamCapture capture
+        RequestCaptureHandler capture
     )
     {
         var actual = ResponsesSupport.GenerateSnapshot(result, capture);
@@ -101,19 +101,19 @@ internal static class DeepSeekChatLanguageModelSupport
     /// <summary>The upstream <c>weather</c> function tool.</summary>
     internal static LanguageModelTool WeatherTool()
     {
-        return new LanguageModelTool("weather", null, UpstreamChat.Json(WeatherSchema));
+        return new LanguageModelTool("weather", null, ChatTestSupport.Json(WeatherSchema));
     }
 
     /// <summary><c>providerOptions: { deepseek: ... }</c>.</summary>
     internal static Dictionary<string, JsonElement> DeepSeekOptions(string json)
     {
-        return UpstreamChat.Bag("deepseek", json);
+        return ChatTestSupport.Bag("deepseek", json);
     }
 
     /// <summary>The JSON of the first request, like <c>await server.calls[0].requestBodyJson</c>.</summary>
-    internal static JsonObject RequestBody(UpstreamCapture capture)
+    internal static JsonObject RequestBody(RequestCaptureHandler capture)
     {
-        return UpstreamChat.Body(capture);
+        return ChatTestSupport.Body(capture);
     }
 
     /// <summary>Like <c>toStrictEqual</c> and <c>toMatchInlineSnapshot</c> on JSON: the same keys and values.</summary>
@@ -185,6 +185,24 @@ internal static class DeepSeekChatLanguageModelSupport
             result
                 .Warnings.Select(warning => (warning.Type, warning.Feature, warning.Message))
                 .ToArray()
+        );
+    }
+
+    /// <summary>Checks the <c>setting</c> of each <c>deprecated</c> warning, in order, and that no other warning has one.</summary>
+    internal static void AssertDeprecatedSettings(
+        LanguageModelGenerateResult result,
+        params string[] expected
+    )
+    {
+        Assert.Equal(
+            expected,
+            result
+                .Warnings.Where(warning => warning.Type == "deprecated")
+                .Select(warning => warning.Setting)
+                .ToArray()
+        );
+        Assert.All(result.Warnings.Where(warning => warning.Type != "deprecated"), warning =>
+            Assert.Null(warning.Setting)
         );
     }
 

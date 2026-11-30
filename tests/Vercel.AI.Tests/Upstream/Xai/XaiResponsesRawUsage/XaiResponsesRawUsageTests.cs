@@ -34,13 +34,13 @@ public sealed class XaiResponsesRawUsageTests
     )]
     public async Task Preserves_complete_raw_usage_through_doGenerate_parsing()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             ResponseBody = CreateResponse(CompleteUsage, "completed"),
         };
 
         var result = await Model(capture)
-            .DoGenerateAsync(UpstreamChat.Prompt("hello"), CancellationToken.None);
+            .DoGenerateAsync(ChatTestSupport.Prompt("hello"), CancellationToken.None);
 
         AssertCompleteUsage(result.Usage);
     }
@@ -54,10 +54,10 @@ public sealed class XaiResponsesRawUsageTests
     {
         var initialUsage =
             """{"input_tokens":0,"output_tokens":0,"provider_usage_metadata":{"stage":"initial"}}""";
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             MediaType = "text/event-stream",
-            ResponseBody = UpstreamChat.Sse(
+            ResponseBody = ChatTestSupport.Sse(
                 "{\"type\":\"response.created\",\"response\":"
                     + CreateResponse(initialUsage, "in_progress")
                     + "}",
@@ -67,10 +67,10 @@ public sealed class XaiResponsesRawUsageTests
             ),
         };
 
-        var parts = await UpstreamChat.Read(
+        var parts = await ChatTestSupport.Read(
             (
                 await Model(capture)
-                    .DoStreamAsync(UpstreamChat.Prompt("hello"), CancellationToken.None)
+                    .DoStreamAsync(ChatTestSupport.Prompt("hello"), CancellationToken.None)
             )
         );
 
@@ -89,10 +89,13 @@ public sealed class XaiResponsesRawUsageTests
             "\"input_tokens\":\"100\"",
             StringComparison.Ordinal
         );
-        var capture = new UpstreamCapture { ResponseBody = CreateResponse(usage, "completed") };
+        var capture = new RequestCaptureHandler
+        {
+            ResponseBody = CreateResponse(usage, "completed"),
+        };
 
         await Assert.ThrowsAsync<ApiException>(() =>
-            Model(capture).DoGenerateAsync(UpstreamChat.Prompt("hello"), CancellationToken.None)
+            Model(capture).DoGenerateAsync(ChatTestSupport.Prompt("hello"), CancellationToken.None)
         );
     }
 
@@ -117,7 +120,7 @@ public sealed class XaiResponsesRawUsageTests
             + "}";
     }
 
-    private static XaiResponsesLanguageModelType Model(UpstreamCapture capture)
+    private static XaiResponsesLanguageModelType Model(RequestCaptureHandler capture)
     {
         var provider = Vercel.AI.Xai.XaiProvider.Create(
             new Vercel.AI.OpenAICompatible.OpenAICompatibleOptions

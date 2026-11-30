@@ -56,7 +56,35 @@ public sealed class ReplicateImageModel : IImageModel, IImageCaller
     /// <summary>Flux-2 models accept up to 8 input images; other models return one image per call.</summary>
     public int? MaxImagesPerCall => IsFlux2 ? MaxFlux2InputImages : 1;
 
+    /// <summary>True when the model takes input images, false when it does not, null when unknown. Maps to <c>supportsFileInputs</c>.</summary>
+    public bool? SupportsFileInputs =>
+        ModelId
+            is "black-forest-labs/flux-2-pro"
+                or "black-forest-labs/flux-2-dev"
+                or "black-forest-labs/flux-fill-pro"
+                or "black-forest-labs/flux-fill-dev"
+            ? true
+            : null;
+
+    /// <summary>True when the model takes a mask, false when it takes input images but no mask, null when unknown. Maps to <c>supportsMaskInputs</c>.</summary>
+    public bool? SupportsMaskInputs =>
+        ModelId is "black-forest-labs/flux-fill-pro" or "black-forest-labs/flux-fill-dev" ? true
+        : SupportsFileInputs == true ? false
+        : null;
+
     private bool IsFlux2 => Flux2Model.IsMatch(ModelId);
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken)
+    {
+        return Task.FromResult(SupportsFileInputs);
+    }
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken)
+    {
+        return Task.FromResult(SupportsMaskInputs);
+    }
 
     /// <inheritdoc />
     public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken)

@@ -198,6 +198,47 @@ public sealed class UnsupportedFunctionalityException : AiSdkException
     public string Functionality { get; }
 }
 
+/// <summary>One embedding call got more values than the model accepts. Maps to <c>TooManyEmbeddingValuesForCallError</c>.</summary>
+public sealed class TooManyEmbeddingValuesForCallException : AiSdkException
+{
+    /// <summary>Creates the exception.</summary>
+    public TooManyEmbeddingValuesForCallException(
+        string provider,
+        string modelId,
+        int maxEmbeddingsPerCall,
+        IReadOnlyList<string> values
+    )
+        : base(
+            "Too many values for a single embedding call. The "
+                + provider
+                + " model \""
+                + modelId
+                + "\" can only embed up to "
+                + maxEmbeddingsPerCall.ToString(CultureInfo.InvariantCulture)
+                + " values per call, but "
+                + (values?.Count ?? 0).ToString(CultureInfo.InvariantCulture)
+                + " values were provided."
+        )
+    {
+        Provider = provider;
+        ModelId = modelId;
+        MaxEmbeddingsPerCall = maxEmbeddingsPerCall;
+        Values = values ?? Array.Empty<string>();
+    }
+
+    /// <summary>Provider id.</summary>
+    public string Provider { get; }
+
+    /// <summary>Model id.</summary>
+    public string ModelId { get; }
+
+    /// <summary>Maximum values the model accepts in one call.</summary>
+    public int MaxEmbeddingsPerCall { get; }
+
+    /// <summary>Values of the rejected call.</summary>
+    public IReadOnlyList<string> Values { get; }
+}
+
 /// <summary>The model specification version is not supported.</summary>
 public sealed class UnsupportedModelVersionException : AiSdkException
 {
@@ -479,9 +520,19 @@ public sealed class OperationUsage
         int? outputTokens = null,
         int? totalTokens = null,
         double? tokens = null,
-        double? seconds = null
+        double? seconds = null,
+        double? inputAudioSeconds = null,
+        int? inputAudioTokens = null,
+        int? outputAudioTokens = null,
+        int? inputTextTokens = null,
+        int? outputTextTokens = null
     )
     {
+        InputAudioSeconds = inputAudioSeconds;
+        InputAudioTokens = inputAudioTokens;
+        OutputAudioTokens = outputAudioTokens;
+        InputTextTokens = inputTextTokens;
+        OutputTextTokens = outputTextTokens;
         InputTokens = inputTokens;
         OutputTokens = outputTokens;
         TotalTokens = totalTokens;
@@ -503,6 +554,21 @@ public sealed class OperationUsage
 
     /// <summary>Seconds of audio processed. Reported by streaming transcription.</summary>
     public double? Seconds { get; }
+
+    /// <summary>Seconds of input audio processed by a speech translation model, if reported.</summary>
+    public double? InputAudioSeconds { get; }
+
+    /// <summary>Input audio tokens of a speech translation model, if reported.</summary>
+    public int? InputAudioTokens { get; }
+
+    /// <summary>Output audio tokens of a speech translation model, if reported.</summary>
+    public int? OutputAudioTokens { get; }
+
+    /// <summary>Input text tokens of a speech translation model, if reported.</summary>
+    public int? InputTextTokens { get; }
+
+    /// <summary>Output text tokens of a speech translation model, if reported.</summary>
+    public int? OutputTextTokens { get; }
 
     /// <summary>Adds two image usage values. A missing count stays missing until one side reports it.</summary>
     public static OperationUsage AddImage(OperationUsage left, OperationUsage right)

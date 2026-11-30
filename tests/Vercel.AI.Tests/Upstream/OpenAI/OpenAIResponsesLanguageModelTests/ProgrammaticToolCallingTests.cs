@@ -20,19 +20,19 @@ public sealed class ProgrammaticToolCallingTests
         LanguageModelTool.ProviderDefined(
             "openai.programmatic_tool_calling",
             "program",
-            OpenAIUpstream.Json("{}")
+            OpenAITestSupport.Json("{}")
         ),
         new LanguageModelTool(
             "getInventory",
             null,
-            OpenAIUpstream.Json(
+            OpenAITestSupport.Json(
                 """{"type":"object","properties":{"sku":{"type":"string"}},"required":["sku"]}"""
             )
         ),
         new LanguageModelTool(
             "getDemand",
             null,
-            OpenAIUpstream.Json(
+            OpenAITestSupport.Json(
                 """{"type":"object","properties":{"sku":{"type":"string"}},"required":["sku"]}"""
             )
         ),
@@ -40,7 +40,7 @@ public sealed class ProgrammaticToolCallingTests
 
     private static LanguageModelCallOptions Options()
     {
-        var options = OpenAIUpstream.Hello();
+        var options = OpenAITestSupport.Hello();
         options.Tools = Tools;
         return options;
     }
@@ -59,7 +59,7 @@ public sealed class ProgrammaticToolCallingTests
         foreach (var step in new[] { 1, 2, 3 })
         {
             var capture = new OpenAICapture { ResponseJson = Fixture("json", step) };
-            var result = await OpenAIUpstream
+            var result = await OpenAITestSupport
                 .Provider(capture)
                 .ResponsesModel("gpt-5.6")
                 .DoGenerateAsync(Options(), CancellationToken.None);
@@ -140,11 +140,11 @@ public sealed class ProgrammaticToolCallingTests
             {
                 ServerSentEvents = string.Concat(events) + "data: [DONE]\n\n",
             };
-            var result = await OpenAIUpstream
+            var result = await OpenAITestSupport
                 .Provider(capture)
                 .ResponsesModel("gpt-5.6")
                 .DoStreamAsync(Options(), CancellationToken.None);
-            parts.AddRange(await OpenAIUpstream.Read(result));
+            parts.AddRange(await OpenAITestSupport.Read(result));
         }
 
         var program = Assert.Single(parts.OfType<ToolCallStreamPart>(), call =>

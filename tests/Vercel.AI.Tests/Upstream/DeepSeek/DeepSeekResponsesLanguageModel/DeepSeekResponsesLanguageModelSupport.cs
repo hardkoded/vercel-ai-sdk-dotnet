@@ -27,7 +27,7 @@ internal static class DeepSeekResponsesLanguageModelSupport
 
     /// <summary>Creates <c>provider.responses(modelId)</c> for a provider that talks to <paramref name="capture"/>.</summary>
     internal static DeepSeekResponsesLanguageModelType Model(
-        UpstreamCapture capture,
+        RequestCaptureHandler capture,
         string modelId = "deepseek-flash"
     )
     {
@@ -47,13 +47,13 @@ internal static class DeepSeekResponsesLanguageModelSupport
     /// <summary>The <c>TEST_PROMPT</c> of the upstream file.</summary>
     internal static LanguageModelCallOptions TestPrompt()
     {
-        return UpstreamChat.Prompt("Hello");
+        return ChatTestSupport.Prompt("Hello");
     }
 
     /// <summary>The <c>REASONING_PROMPT</c> of the upstream file.</summary>
     internal static LanguageModelCallOptions ReasoningPrompt()
     {
-        return UpstreamChat.Prompt("Why is the sky blue? Answer in one sentence.");
+        return ChatTestSupport.Prompt("Why is the sky blue? Answer in one sentence.");
     }
 
     /// <summary>The <c>webSearchTool</c> of the upstream file.</summary>
@@ -67,12 +67,12 @@ internal static class DeepSeekResponsesLanguageModelSupport
         return LanguageModelTool.ProviderDefined(
             "deepseek.web_search",
             "web_search",
-            UpstreamChat.Json("{}")
+            ChatTestSupport.Json("{}")
         );
     }
 
     /// <summary>The upstream <c>prepareJsonResponse</c>: a completed response with <paramref name="overrides"/> merged in.</summary>
-    internal static UpstreamCapture JsonResponse(string overrides = "{}")
+    internal static RequestCaptureHandler JsonResponse(string overrides = "{}")
     {
         var body = JsonNode
             .Parse(
@@ -88,16 +88,16 @@ internal static class DeepSeekResponsesLanguageModelSupport
             body[pair.Key] = pair.Value?.DeepClone();
         }
 
-        return new UpstreamCapture { ResponseBody = body.ToJsonString(JsOptions) };
+        return new RequestCaptureHandler { ResponseBody = body.ToJsonString(JsOptions) };
     }
 
     /// <summary>The upstream <c>prepareJsonFixtureResponse</c>. Like <c>JSON.parse</c> and the test server, it sends the minified JSON.</summary>
-    internal static UpstreamCapture JsonFixture(string name)
+    internal static RequestCaptureHandler JsonFixture(string name)
     {
         var json = JsonNode.Parse(
             File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", name + ".json"))
         )!;
-        return new UpstreamCapture { ResponseBody = json.ToJsonString(JsOptions) };
+        return new RequestCaptureHandler { ResponseBody = json.ToJsonString(JsOptions) };
     }
 
     /// <summary>A snapshot stored next to the fixtures. The upstream inline snapshot, with unset fields left out.</summary>
@@ -114,7 +114,7 @@ internal static class DeepSeekResponsesLanguageModelSupport
     /// </summary>
     internal static JsonObject GenerateSnapshot(
         LanguageModelGenerateResult result,
-        UpstreamCapture capture
+        RequestCaptureHandler capture
     )
     {
         var finishReason = new JsonObject { ["unified"] = XaiSupport.Unified(result.FinishReason) };
@@ -165,7 +165,7 @@ internal static class DeepSeekResponsesLanguageModelSupport
     }
 
     /// <summary>The upstream <c>prepareChunksFixtureResponse</c>: replays a recorded <c>.chunks.txt</c> fixture.</summary>
-    internal static UpstreamCapture ChunksFixture(string name)
+    internal static RequestCaptureHandler ChunksFixture(string name)
     {
         var lines = File.ReadAllLines(
                 Path.Combine(AppContext.BaseDirectory, "Fixtures", name + ".chunks.txt")
@@ -175,18 +175,18 @@ internal static class DeepSeekResponsesLanguageModelSupport
     }
 
     /// <summary>A server-sent-event response. Each argument is the JSON of one event.</summary>
-    internal static UpstreamCapture StreamResponse(params string[] events)
+    internal static RequestCaptureHandler StreamResponse(params string[] events)
     {
-        return new UpstreamCapture
+        return new RequestCaptureHandler
         {
             MediaType = "text/event-stream",
-            ResponseBody = UpstreamChat.Sse(events),
+            ResponseBody = ChatTestSupport.Sse(events),
         };
     }
 
     /// <summary>The JSON of a request body, like <c>server.calls[0].requestBodyJson</c>.</summary>
-    internal static JsonObject RequestBody(UpstreamCapture capture)
+    internal static JsonObject RequestBody(RequestCaptureHandler capture)
     {
-        return UpstreamChat.Body(capture);
+        return ChatTestSupport.Body(capture);
     }
 }

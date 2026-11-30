@@ -86,9 +86,9 @@ public sealed class ResponsesFormatUpdatesTests
 
         var firstCapture = new OpenAICapture();
         var (first, _) = await Request(method, options, firstCapture, provider: providerName);
-        OpenAIUpstream.Equal(first["text"]!["format"], "{\"type\":\"text\"}");
+        OpenAITestSupport.Equal(first["text"]!["format"], "{\"type\":\"text\"}");
         Assert.Equal("low", first["reasoning"]!["effort"]!.GetValue<string>());
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             first["input"]![1],
             "{\"type\":\"configuration_update\",\"reasoning\":{\"effort\":\"high\"},\"text\":{\"format\":"
                 + Format
@@ -105,7 +105,7 @@ public sealed class ResponsesFormatUpdatesTests
             Assert.True(JsonNode.DeepEquals(firstInput[i], second["input"]![i]));
         }
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             second["input"]![3],
             "{\"type\":\"configuration_update\",\"text\":{\"format\":{\"type\":\"text\"}}}"
         );
@@ -132,8 +132,8 @@ public sealed class ResponsesFormatUpdatesTests
 
         var (body, warnings) = await Request(method, options, new OpenAICapture());
 
-        OpenAIUpstream.Equal(body["text"]!["format"]!["schema"], Schema);
-        OpenAIUpstream.Equal(body["input"]![0]!["text"]!["format"]!["schema"], Schema);
+        OpenAITestSupport.Equal(body["text"]!["format"]!["schema"], Schema);
+        OpenAITestSupport.Equal(body["input"]![0]!["text"]!["format"]!["schema"], Schema);
         Assert.Equal(2, warnings.Count(warning => warning.Type == "compatibility"));
         Assert.Contains("propertyNames", unnormalized, StringComparison.Ordinal);
     }
@@ -158,7 +158,7 @@ public sealed class ResponsesFormatUpdatesTests
 
         var (body, _) = await Request(method, options, new OpenAICapture());
 
-        OpenAIUpstream.Equal(body["text"]!["format"], "{\"type\":\"text\"}");
+        OpenAITestSupport.Equal(body["text"]!["format"], "{\"type\":\"text\"}");
     }
 
     [Theory]
@@ -210,7 +210,7 @@ public sealed class ResponsesFormatUpdatesTests
 
         Assert.Equal("resp_previous", body["previous_response_id"]!.GetValue<string>());
         Assert.Null(body["text"]);
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             body["input"]![0],
             "{\"type\":\"configuration_update\",\"text\":{\"format\":" + Format + "}}"
         );
@@ -404,7 +404,7 @@ public sealed class ResponsesFormatUpdatesTests
         var (body, _) = await Request(method, options, new OpenAICapture());
 
         var input = body["input"]!.AsArray();
-        OpenAIUpstream.Equal(input[^1], "{\"type\":\"compaction_trigger\"}");
+        OpenAITestSupport.Equal(input[^1], "{\"type\":\"compaction_trigger\"}");
     }
 
     [Theory]

@@ -285,7 +285,7 @@ public sealed class DoGenerateSettingsAndOptionsProviderOptionsTests
     private static LanguageModelCallOptions WithOptions(string xaiOptions)
     {
         var options = HelloPrompt();
-        options.ProviderOptions = UpstreamChat.Bag("xai", xaiOptions);
+        options.ProviderOptions = ChatTestSupport.Bag("xai", xaiOptions);
         return options;
     }
 }

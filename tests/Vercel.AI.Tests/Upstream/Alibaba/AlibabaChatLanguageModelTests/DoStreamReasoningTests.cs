@@ -32,7 +32,7 @@ public sealed class DoStreamReasoningTests
         );
         var model = StreamModel(handler);
 
-        var parts = await ReadStream(model, UpstreamChat.Prompt());
+        var parts = await ReadStream(model, ChatTestSupport.Prompt());
 
         var reasoning = new JsonArray();
         foreach (
@@ -59,7 +59,7 @@ public sealed class DoStreamReasoningTests
     {
         var model = StreamModel(FixtureStream("alibaba-reasoning"));
 
-        var parts = await ReadStream(model, UpstreamChat.Prompt());
+        var parts = await ReadStream(model, ChatTestSupport.Prompt());
 
         AssertStreamSnapshot(parts, "alibaba-reasoning");
     }

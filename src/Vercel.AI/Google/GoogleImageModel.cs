@@ -30,13 +30,7 @@ public sealed class GoogleImageModel : IImageModel, IImageCaller
     /// <inheritdoc />
     public string Provider
     {
-        get
-        {
-            return
-                _provider.ModelProvider.IndexOf("vertex", StringComparison.OrdinalIgnoreCase) >= 0
-                ? "google.vertex.image"
-                : _provider.ModelProvider;
-        }
+        get { return _provider.ModelProvider; }
     }
 
     /// <inheritdoc />
@@ -59,6 +53,18 @@ public sealed class GoogleImageModel : IImageModel, IImageCaller
 
     /// <summary><see langword="false"/> for Gemini image models that take input images but no mask, otherwise <see langword="null"/>. Maps to <c>supportsMaskInputs</c>.</summary>
     public bool? SupportsMaskInputs => SupportsFileInputs == true ? false : null;
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken)
+    {
+        return Task.FromResult(SupportsFileInputs);
+    }
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken)
+    {
+        return Task.FromResult(SupportsMaskInputs);
+    }
 
     /// <inheritdoc />
     public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken)

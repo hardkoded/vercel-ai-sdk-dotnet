@@ -3,12 +3,29 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Globalization;
+using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using AngleSharp.Dom;
 using AngleSharp.Html.Dom;
 using AngleSharp.Html.Parser;
 
 namespace Vercel.AI.WebFetch;
+
+/// <summary>
+/// Which replies the extractor includes. Maps to the <c>includeReplies</c> option of defuddle (<c>boolean | 'extractors'</c>).
+/// </summary>
+public enum WebFetchIncludeReplies
+{
+    /// <summary>Include replies from site-specific extractors (such as Reddit, GitHub, Hacker News). This is the default.</summary>
+    Extractors,
+
+    /// <summary>Include all replies, including page comment sections. Maps to <c>true</c>.</summary>
+    True,
+
+    /// <summary>Exclude all replies. Maps to <c>false</c>.</summary>
+    False,
+}
 
 /// <summary>
 /// Options for the HTML content extractor. Options that control the output format, logging, or network access are set by the tool.
@@ -19,11 +36,38 @@ public sealed class WebFetchDefuddleOptions
     /// <summary>CSS selector of the element that holds the main content. By default the extractor picks it.</summary>
     public string? ContentSelector { get; set; }
 
+    /// <summary>
+    /// Preferred language of the content (a BCP 47 tag such as <c>en</c>, <c>fr</c> or <c>ja</c>). Defuddle uses it to pick the
+    /// language of site-specific extractors, which are not ported, so it has no effect on the extracted content yet.
+    /// </summary>
+    public string? Language { get; set; }
+
+    /// <summary>
+    /// Which replies to include in the extracted content. Defaults to <see cref="WebFetchIncludeReplies.Extractors"/>. Replies come from
+    /// site-specific extractors, which are not ported, so it has no effect on the extracted content yet.
+    /// </summary>
+    public WebFetchIncludeReplies? IncludeReplies { get; set; }
+
     /// <summary>Remove images from the result. Defaults to <c>false</c>.</summary>
     public bool RemoveImages { get; set; }
 
     /// <summary>Remove elements that are hidden from view. Defaults to <c>true</c>.</summary>
     public bool RemoveHiddenElements { get; set; } = true;
+
+    /// <summary>Remove small images (icons, tracking pixels) and images without a usable source. Defaults to <c>true</c>.</summary>
+    public bool RemoveSmallImages { get; set; } = true;
+
+    /// <summary>Remove elements by content patterns (read time, boilerplate, article cards, metadata). Defaults to <c>true</c>.</summary>
+    public bool RemoveContentPatterns { get; set; } = true;
+
+    /// <summary>Remove non-content blocks by scoring (link density, text ratios, navigation indicators). Defaults to <c>true</c>.</summary>
+    public bool RemoveLowScoring { get; set; } = true;
+
+    /// <summary>Remove elements that match the exact clutter selectors (ads, social widgets, ...). Defaults to <c>true</c>.</summary>
+    public bool RemoveExactSelectors { get; set; } = true;
+
+    /// <summary>Remove elements whose class, id or test attributes contain a clutter pattern. Defaults to <c>true</c>.</summary>
+    public bool RemovePartialSelectors { get; set; } = true;
 }
 
 internal static class WebFetchHtml
@@ -53,40 +97,6 @@ internal static class WebFetchHtml
         "meta",
     };
 
-    private static readonly string[] BoilerplateSelectors =
-    {
-        "nav",
-        "footer",
-        "aside",
-        "form",
-        "dialog",
-        "[role=navigation]",
-        "[role=banner]",
-        "[role=contentinfo]",
-        "[role=complementary]",
-        "body > header",
-    };
-
-    private static readonly string[] HiddenSelectors =
-    {
-        "[hidden]",
-        "[aria-hidden=true]",
-        "[style*='display:none']",
-        "[style*='display: none']",
-    };
-
-    private static readonly string[] ContentCandidates =
-    {
-        "article",
-        "main",
-        "[role=main]",
-        "#content",
-        ".post-content",
-        ".entry-content",
-        ".article-body",
-        ".content",
-    };
-
     public static (string? Title, string Content) ToMarkdown(
         string html,
         string url,
@@ -113,8 +123,20 @@ internal static class WebFetchHtml
         else
         {
             options ??= new WebFetchDefuddleOptions();
-            title = ExtractTitle(document);
-            content = ExtractContent(document, url, options);
+            title = ExtractTitle(document, url);
+            content = ExtractContent(document, url, options, title, ExtractDescription(document));
+
+            // Markdown conversion failed: fall back to the page text. The document was modified by
+            // the extraction, so parse the HTML again.
+            if (
+                content.StartsWith(
+                    DefuddleMarkdown.PartialConversionPrefix,
+                    StringComparison.Ordinal
+                )
+            )
+            {
+                content = GetPlainText(new HtmlParser().ParseDocument(html));
+            }
         }
 
         if (truncated)
@@ -240,463 +262,404 @@ internal static class WebFetchHtml
         }
     }
 
-    // Drops a site name from the title, as in "Test Page | Example", when the first heading names the page.
-    private static string? ExtractTitle(IDocument document)
+    // The first non-empty description meta tag, in the order defuddle looks at them.
+    private static string? ExtractDescription(IDocument document)
     {
-        var title = NullIfEmpty(document.Title?.Trim());
-        if (title == null)
-        {
-            return null;
-        }
-
-        var heading = document.QuerySelector("h1")?.TextContent;
-        heading =
-            heading == null
-                ? null
-                : string.Join(
-                    " ",
-                    heading.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
-                );
-        if (string.IsNullOrEmpty(heading))
-        {
-            return title;
-        }
-
-        foreach (var separator in new[] { " | ", " - ", " – ", " — ", " · ", " :: ", " » " })
-        {
-            if (title.IndexOf(separator, StringComparison.Ordinal) < 0)
+        foreach (
+            var selector in new[]
             {
-                continue;
+                "meta[name=\"description\"]",
+                "meta[property=\"description\"]",
+                "meta[property=\"og:description\"]",
+                "meta[name=\"twitter:description\"]",
+                "meta[name=\"sailthru.description\"]",
             }
-
-            foreach (var segment in title.Split(new[] { separator }, StringSplitOptions.None))
+        )
+        {
+            var content = document.QuerySelector(selector)?.GetAttribute("content")?.Trim();
+            if (!string.IsNullOrEmpty(content))
             {
-                if (string.Equals(segment.Trim(), heading, StringComparison.OrdinalIgnoreCase))
-                {
-                    return heading;
-                }
+                return content;
             }
         }
 
-        return title;
+        return null;
     }
+
+    // Extracts the page title from the meta tags, the schema.org data, the title element and the first heading.
+    private static string? ExtractTitle(IDocument document, string url) =>
+        NullIfEmpty(
+            MetadataExtractor.ExtractTitle(
+                document,
+                MetadataExtractor.ExtractSchemaOrgData(document),
+                MetadataExtractor.CollectMetaTags(document),
+                url
+            )
+        );
 
     private static string ExtractContent(
         IDocument document,
         string url,
-        WebFetchDefuddleOptions options
+        WebFetchDefuddleOptions options,
+        string? title,
+        string? description
     )
     {
-        RemoveAll(document, string.Join(",", AlwaysRemoved));
-        if (options.RemoveHiddenElements)
-        {
-            RemoveAll(document, string.Join(",", HiddenSelectors));
-        }
+        // Find small images in the original document, before anything is removed
+        var smallImages = DefuddleSmallImages.FindSmallImages(document);
 
+        RemoveAll(document, string.Join(",", AlwaysRemoved));
+        // Find main content
         IElement? main = null;
         if (!string.IsNullOrEmpty(options.ContentSelector))
         {
             main = document.QuerySelector(options.ContentSelector!);
         }
 
-        if (main == null)
-        {
-            RemoveAll(document, string.Join(",", BoilerplateSelectors));
-            main = FindMainContent(document);
-        }
-
+        main ??= FindMainContent(document);
         if (main == null)
         {
             return string.Empty;
         }
 
-        var writer = new MarkdownWriter(new Uri(url), options.RemoveImages);
-        writer.RenderChildren(main);
-        return writer.ToString();
+        // Remove small images
+        if (options.RemoveSmallImages)
+        {
+            DefuddleSmallImages.RemoveSmallImages(document, smallImages);
+        }
+
+        // Remove hidden elements
+        if (options.RemoveHiddenElements)
+        {
+            DefuddleHidden.RemoveHiddenElements(document);
+        }
+
+        // Remove "eyebrow" category labels before selector removal: they are anchored on the first heading,
+        // which some sites strip via class in the selector phase.
+        if (options.RemoveContentPatterns)
+        {
+            DefuddleContentPatterns.RemoveEyebrowLabel(main);
+        }
+
+        if (options.RemoveExactSelectors || options.RemovePartialSelectors)
+        {
+            DefuddleSelectors.RemoveBySelector(
+                document,
+                options.RemoveExactSelectors,
+                options.RemovePartialSelectors,
+                main,
+                !options.RemoveHiddenElements
+            );
+        }
+
+        // Remove non-content blocks by scoring
+        if (options.RemoveLowScoring)
+        {
+            ContentScorer.ScoreAndRemove(document, main);
+        }
+
+        // Remove elements by content patterns (read time, boilerplate, article cards)
+        if (options.RemoveContentPatterns)
+        {
+            DefuddleContentPatterns.RemoveByContentPattern(
+                main,
+                url,
+                title ?? string.Empty,
+                description ?? string.Empty
+            );
+        }
+
+        if (options.RemoveImages)
+        {
+            RemoveAll(main, "img");
+        }
+
+        ResolveRelativeUrls(document, main, url);
+        return DefuddleMarkdown.CreateMarkdownContent(main.InnerHtml);
+    }
+
+    // Maps to resolveRelativeUrls in defuddle. Fragment-only references stay relative.
+    private static void ResolveRelativeUrls(IDocument document, IElement element, string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var baseUri))
+        {
+            return;
+        }
+
+        // Respect <base href> for relative URL resolution, as a browser does.
+        var baseHref = document.QuerySelector("base[href]")?.GetAttribute("href");
+        if (
+            !string.IsNullOrEmpty(baseHref)
+            && Uri.TryCreate(baseUri, baseHref, out var resolvedBase)
+        )
+        {
+            baseUri = resolvedBase;
+        }
+
+        string Resolve(string reference)
+        {
+            // Some pages ship escaped quoted hrefs like \"mailto:...\" in server templates.
+            var normalized = reference.Trim().TrimStart('\\').TrimStart('"', '\'');
+            normalized = normalized.TrimEnd('"', '\'').TrimEnd('\\');
+            if (normalized.StartsWith("#", StringComparison.Ordinal))
+            {
+                return normalized;
+            }
+
+            return Uri.TryCreate(baseUri, normalized, out var resolved) ? resolved.AbsoluteUri
+                : normalized.Length > 0 ? normalized
+                : reference;
+        }
+
+        foreach (var attribute in new[] { "href", "src" })
+        {
+            foreach (var node in element.QuerySelectorAll("[" + attribute + "]"))
+            {
+                var value = node.GetAttribute(attribute);
+                if (!string.IsNullOrEmpty(value))
+                {
+                    node.SetAttribute(attribute, Resolve(value!));
+                }
+            }
+        }
+
+        foreach (var node in element.QuerySelectorAll("[srcset]"))
+        {
+            var srcset = node.GetAttribute("srcset");
+            if (string.IsNullOrEmpty(srcset))
+            {
+                continue;
+            }
+
+            // Descriptors delimit the entries, not commas: URLs may contain commas.
+            var entries = new List<string>();
+            var lastIndex = 0;
+            foreach (
+                Match match in Regex.Matches(
+                    srcset!,
+                    @"(.+?)\s+([0-9]+(?:\.[0-9]+)?[wx])",
+                    RegexOptions.None,
+                    TimeSpan.FromSeconds(2)
+                )
+            )
+            {
+                var entryUrl = match.Groups[1].Value.Trim();
+                if (lastIndex > 0 && entryUrl.StartsWith(",", StringComparison.Ordinal))
+                {
+                    entryUrl = entryUrl.Substring(1).TrimStart();
+                }
+
+                lastIndex = match.Index + match.Length;
+                entries.Add(Resolve(entryUrl) + " " + match.Groups[2].Value);
+            }
+
+            if (entries.Count > 0)
+            {
+                node.SetAttribute("srcset", string.Join(", ", entries));
+            }
+        }
     }
 
     private static IElement? FindMainContent(IDocument document)
     {
-        foreach (var selector in ContentCandidates)
+        // Find all potential content containers
+        var candidates = new List<(IElement Element, double Score, int SelectorIndex)>();
+        var entryPoints = DefuddleConstants.EntryPointElements;
+        for (var index = 0; index < entryPoints.Length; index++)
         {
-            var matches = document.QuerySelectorAll(selector);
-            if (matches.Length == 1 && matches[0].TextContent.Trim().Length > 0)
+            foreach (var element in document.QuerySelectorAll(entryPoints[index]))
             {
-                return matches[0];
+                // Base score from selector priority (earlier = higher)
+                var score = (entryPoints.Length - index) * 40d;
+
+                // Add score based on content analysis
+                score += ContentScorer.ScoreElement(element);
+                candidates.Add((element, score, index));
             }
         }
 
-        return document.Body;
-    }
-
-    // Converts the DOM to markdown. Documents deeper than MaxDomDepth never get here, so recursion stays bounded.
-    private sealed class MarkdownWriter
-    {
-        private readonly StringBuilder _output = new();
-        private readonly Uri _baseUri;
-        private readonly bool _removeImages;
-        private int _listDepth;
-        private bool _inPre;
-
-        public MarkdownWriter(Uri baseUri, bool removeImages)
+        if (candidates.Count == 0)
         {
-            _baseUri = baseUri;
-            _removeImages = removeImages;
+            // Fall back to scoring block elements
+            return FindContentByScoring(document);
         }
 
-        public override string ToString()
-        {
-            return Tidy(_output.ToString());
-        }
+        // Sort by score descending (stable, like Array.prototype.sort)
+        candidates = candidates
+            .Select((candidate, order) => (candidate, order))
+            .OrderByDescending(x => x.candidate.Score)
+            .ThenBy(x => x.order)
+            .Select(x => x.candidate)
+            .ToList();
 
-        public void RenderChildren(INode parent)
+        // If we only matched body, try table-based detection
+        if (candidates.Count == 1 && candidates[0].Element.LocalName == "body")
         {
-            for (var child = parent.FirstChild; child != null; child = child.NextSibling)
+            var tableContent = FindTableBasedContent(document);
+            if (tableContent != null)
             {
-                Render(child);
+                return tableContent;
             }
         }
 
-        private void Render(INode node)
+        // If the top candidate contains a child candidate that matched a higher-priority
+        // selector, prefer the most specific (deepest) child. This prevents e.g. <main> from
+        // winning over a contained <article> just because sibling noise inflates the parent's
+        // content score. Only prefer the child if it has meaningful content (>50 words).
+        // Skip this when the parent contains multiple children matching the same selector,
+        // which indicates a listing/portfolio page where the parent is the real content container.
+        var top = candidates[0];
+        var best = top;
+        for (var i = 1; i < candidates.Count; i++)
         {
-            if (node.NodeType == NodeType.Text)
-            {
-                AppendText(node.TextContent);
-                return;
-            }
-
-            if (node is not IElement element)
-            {
-                return;
-            }
-
-            switch (element.LocalName)
-            {
-                case "h1":
-                case "h2":
-                case "h3":
-                case "h4":
-                case "h5":
-                case "h6":
-                    Block(() =>
-                    {
-                        _output.Append(new string('#', element.LocalName[1] - '0')).Append(' ');
-                        RenderChildren(element);
-                    });
-                    break;
-                case "p":
-                case "div":
-                case "section":
-                case "article":
-                case "main":
-                case "header":
-                case "figure":
-                case "figcaption":
-                case "details":
-                case "summary":
-                case "dl":
-                case "dt":
-                case "dd":
-                case "address":
-                    Block(() => RenderChildren(element));
-                    break;
-                case "br":
-                    _output.Append("  \n");
-                    break;
-                case "hr":
-                    Block(() => _output.Append("---"));
-                    break;
-                case "strong":
-                case "b":
-                    Wrap(element, "**");
-                    break;
-                case "em":
-                case "i":
-                    Wrap(element, "*");
-                    break;
-                case "del":
-                case "s":
-                    Wrap(element, "~~");
-                    break;
-                case "code":
-                    Wrap(element, _inPre ? string.Empty : "`");
-                    break;
-                case "pre":
-                    Block(() =>
-                    {
-                        _output.Append("```\n");
-                        _inPre = true;
-                        _output.Append(element.TextContent.TrimEnd('\n'));
-                        _inPre = false;
-                        _output.Append("\n```");
-                    });
-                    break;
-                case "blockquote":
-                    RenderBlockquote(element);
-                    break;
-                case "a":
-                    RenderLink(element);
-                    break;
-                case "img":
-                    RenderImage(element);
-                    break;
-                case "ul":
-                case "ol":
-                    RenderList(element);
-                    break;
-                case "table":
-                    RenderTable(element);
-                    break;
-                default:
-                    RenderChildren(element);
-                    break;
-            }
-        }
-
-        private void Block(Action render)
-        {
-            _output.Append("\n\n");
-            render();
-            _output.Append("\n\n");
-        }
-
-        private void Wrap(IElement element, string marker)
-        {
+            var child = candidates[i];
+            var childWords = ContentScorer.CountWords(child.Element.TextContent);
             if (
-                string.IsNullOrWhiteSpace(element.TextContent)
-                && element.QuerySelector("img") == null
+                child.SelectorIndex < best.SelectorIndex
+                && best.Element.Contains(child.Element)
+                && childWords > 50
             )
             {
-                return;
-            }
-
-            _output.Append(marker);
-            RenderChildren(element);
-            _output.Append(marker);
-        }
-
-        private void AppendText(string text)
-        {
-            if (_inPre)
-            {
-                _output.Append(text);
-                return;
-            }
-
-            // Collapse whitespace like a browser does. Linear: one pass, no regular expression.
-            var previousWasSpace =
-                _output.Length > 0 && char.IsWhiteSpace(_output[_output.Length - 1]);
-            foreach (var character in text)
-            {
-                if (char.IsWhiteSpace(character) && character != ' ')
+                // Count how many candidates share this selector index inside the top element.
+                var siblingsAtIndex = 0;
+                foreach (var c in candidates)
                 {
-                    if (!previousWasSpace)
+                    if (c.SelectorIndex == child.SelectorIndex && top.Element.Contains(c.Element))
                     {
-                        _output.Append(' ');
+                        if (++siblingsAtIndex > 1)
+                        {
+                            break;
+                        }
                     }
-
-                    previousWasSpace = true;
                 }
-                else
+
+                if (siblingsAtIndex > 1)
                 {
-                    _output.Append(character);
-                    previousWasSpace = false;
-                }
-            }
-        }
-
-        private string? Resolve(string? reference)
-        {
-            if (string.IsNullOrWhiteSpace(reference))
-            {
-                return null;
-            }
-
-            Uri resolved;
-            if (!Uri.TryCreate(_baseUri, reference!.Trim(), out resolved!))
-            {
-                return null;
-            }
-
-            return resolved.Scheme == "http" || resolved.Scheme == "https"
-                ? resolved.AbsoluteUri
-                : null;
-        }
-
-        private static string FormatDestination(string url) =>
-            url.IndexOf('(') >= 0 || url.IndexOf(')') >= 0 ? "<" + url + ">" : url;
-
-        private void RenderLink(IElement element)
-        {
-            var href = Resolve(element.GetAttribute("href"));
-            if (href == null)
-            {
-                RenderChildren(element);
-                return;
-            }
-
-            _output.Append('[');
-            RenderChildren(element);
-            _output.Append("](").Append(FormatDestination(href)).Append(')');
-        }
-
-        private void RenderImage(IElement element)
-        {
-            var source = Resolve(element.GetAttribute("src"));
-            if (_removeImages || source == null)
-            {
-                return;
-            }
-
-            _output
-                .Append("![")
-                .Append(element.GetAttribute("alt") ?? string.Empty)
-                .Append("](")
-                .Append(FormatDestination(source))
-                .Append(')');
-        }
-
-        private void RenderList(IElement list)
-        {
-            var ordered = list.LocalName == "ol";
-            var number = 1;
-            if (
-                ordered
-                && int.TryParse(
-                    list.GetAttribute("start"),
-                    NumberStyles.Integer,
-                    CultureInfo.InvariantCulture,
-                    out var start
-                )
-            )
-            {
-                number = start;
-            }
-
-            _output.Append(_listDepth == 0 ? "\n\n" : "\n");
-            _listDepth++;
-            for (
-                var child = list.FirstElementChild;
-                child != null;
-                child = child.NextElementSibling
-            )
-            {
-                if (child.LocalName != "li")
-                {
+                    // Multiple articles/cards inside the parent: it's a listing page
                     continue;
                 }
 
-                _output
-                    .Append(new string(' ', (_listDepth - 1) * 2))
-                    .Append(
-                        ordered ? number++.ToString(CultureInfo.InvariantCulture) + ". " : "- "
-                    );
-                RenderChildren(child);
-                _output.Append('\n');
-            }
-
-            _listDepth--;
-            if (_listDepth == 0)
-            {
-                _output.Append('\n');
+                best = child;
             }
         }
 
-        private void RenderBlockquote(IElement element)
-        {
-            var inner = new MarkdownWriter(_baseUri, _removeImages);
-            inner.RenderChildren(element);
-            var lines = inner.ToString().Split('\n');
-            Block(() =>
-                _output.Append(
-                    string.Join("\n", lines.Select(line => line.Length == 0 ? ">" : "> " + line))
-                )
-            );
-        }
+        return best.Element;
+    }
 
-        private void RenderTable(IElement table)
-        {
-            var rows = table
-                .QuerySelectorAll("tr")
-                .Where(row => row.Closest("table") == table)
-                .ToList();
-            if (rows.Count == 0)
+    private static IElement? FindTableBasedContent(IDocument document)
+    {
+        // First check if this looks like an old-style table-based layout
+        var hasTableLayout = document
+            .GetElementsByTagName("table")
+            .Any(table =>
             {
-                return;
-            }
-
-            var cells = rows.Select(row =>
-                    row.Children.Where(cell => cell.LocalName == "th" || cell.LocalName == "td")
-                        .Select(cell =>
+                var width = ParseLeadingInt(table.GetAttribute("width"));
+                var styleWidth = GetInlinePixelWidth(table);
+                var tableClass = ContentScorer.GetClassName(table).ToLowerInvariant();
+                return width > 400
+                    || styleWidth > 400
+                    || table.GetAttribute("align") == "center"
+                    || tableClass.Contains("content", StringComparison.Ordinal)
+                    || tableClass.Contains("article", StringComparison.Ordinal)
+                    // Multi-column layout: a row with 2+ cells where at least one has an explicit width
+                    || table
+                        .GetElementsByTagName("tr")
+                        .Any(row =>
                         {
-                            var inner = new MarkdownWriter(_baseUri, _removeImages);
-                            inner.RenderChildren(cell);
-                            return inner.ToString().Replace("\n", " ").Replace("|", "\\|");
-                        })
-                        .ToList()
-                )
-                .Where(row => row.Count > 0)
-                .ToList();
-            if (cells.Count == 0)
-            {
-                return;
-            }
-
-            var width = cells.Max(row => row.Count);
-            Block(() =>
-            {
-                for (var index = 0; index < cells.Count; index++)
-                {
-                    var row = cells[index];
-                    while (row.Count < width)
-                    {
-                        row.Add(string.Empty);
-                    }
-
-                    _output.Append("| ").Append(string.Join(" | ", row)).Append(" |\n");
-                    if (index == 0)
-                    {
-                        _output
-                            .Append("| ")
-                            .Append(string.Join(" | ", Enumerable.Repeat("---", width)))
-                            .Append(" |\n");
-                    }
-                }
+                            var cells = row.Children.Where(c => c.TagName == "TD").ToList();
+                            return cells.Count >= 2
+                                && cells.Any(c => !string.IsNullOrEmpty(c.GetAttribute("width")));
+                        });
             });
-        }
 
-        // Trims the line ends, drops runs of blank lines, and leaves fenced code as it is.
-        private static string Tidy(string markdown)
+        if (!hasTableLayout)
         {
-            var result = new StringBuilder(markdown.Length);
-            var inFence = false;
-            var blank = 0;
-            foreach (var raw in markdown.Split('\n'))
-            {
-                var isFence = raw.StartsWith("```", StringComparison.Ordinal);
-                var line = inFence && !isFence ? raw : raw.TrimEnd(' ', '\t', '\r');
-                if (isFence)
-                {
-                    inFence = !inFence;
-                }
-
-                if (line.Length == 0 && !inFence)
-                {
-                    blank++;
-                    if (blank > 1)
-                    {
-                        continue;
-                    }
-                }
-                else
-                {
-                    blank = 0;
-                }
-
-                result.Append(line).Append('\n');
-            }
-
-            return result.ToString().Trim();
+            // Don't try table-based extraction for modern layouts
+            return null;
         }
+
+        var bestCell = ContentScorer.FindBestElement(document.GetElementsByTagName("td"));
+        if (bestCell == null)
+        {
+            return null;
+        }
+
+        // If there's more text outside the best cell than inside it, tables are peripheral
+        // (TOC, intro boxes, data tables), not the main content container. Fall back to body.
+        var bestCellWords = ContentScorer.CountWords(bestCell.TextContent);
+        var bodyWords = ContentScorer.CountWords(
+            (document.Body ?? document.DocumentElement)?.TextContent
+        );
+        return bestCellWords * 2 < bodyWords ? null : bestCell;
+    }
+
+    private static IElement? FindContentByScoring(IDocument document)
+    {
+        IElement? best = null;
+        double bestScore = 0;
+        foreach (var element in document.QuerySelectorAll(DefuddleConstants.BlockElementsSelector))
+        {
+            var score = ContentScorer.ScoreElement(element);
+            if (score > 0 && score > bestScore)
+            {
+                best = element;
+                bestScore = score;
+            }
+        }
+
+        return best;
+    }
+
+    private static int ParseLeadingInt(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return 0;
+        }
+
+        var trimmed = value!.Trim();
+        var end = 0;
+        while (end < trimmed.Length && trimmed[end] >= '0' && trimmed[end] <= '9')
+        {
+            end++;
+        }
+
+        return
+            end > 0
+            && int.TryParse(
+                trimmed.Substring(0, end),
+                NumberStyles.None,
+                CultureInfo.InvariantCulture,
+                out var result
+            )
+            ? result
+            : 0;
+    }
+
+    // Upstream reads the computed width. Without a layout engine only the inline style is available.
+    private static int GetInlinePixelWidth(IElement element)
+    {
+        var style = element.GetAttribute("style");
+        if (string.IsNullOrEmpty(style))
+        {
+            return 0;
+        }
+
+        var match = Regex.Match(
+            style!,
+            @"(?:^|;)\s*width\s*:\s*(\d+)\s*px",
+            RegexOptions.IgnoreCase,
+            TimeSpan.FromSeconds(2)
+        );
+        return
+            match.Success
+            && int.TryParse(
+                match.Groups[1].Value,
+                NumberStyles.None,
+                CultureInfo.InvariantCulture,
+                out var width
+            )
+            ? width
+            : 0;
     }
 }

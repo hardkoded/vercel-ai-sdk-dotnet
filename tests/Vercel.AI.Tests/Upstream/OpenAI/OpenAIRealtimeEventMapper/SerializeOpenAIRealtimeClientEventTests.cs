@@ -40,7 +40,7 @@ public sealed class SerializeOpenAIRealtimeClientEventTests
             "{\"type\":\"session.update\",\"session\":{\"type\":\"realtime\",\"model\":\"gpt-realtime\",\"instructions\":\"Be concise.\"}"
             + (eventId != null ? ",\"event_id\":\"" + eventId + "\"" : string.Empty)
             + "}";
-        OpenAIUpstream.Equal(result, expected);
+        OpenAITestSupport.Equal(result, expected);
     }
 
     [Theory]
@@ -66,7 +66,7 @@ public sealed class SerializeOpenAIRealtimeClientEventTests
             "{\"type\":\"input_audio_buffer.append\",\"audio\":\"AA==\""
             + (eventId != null ? ",\"event_id\":\"" + eventId + "\"" : string.Empty)
             + "}";
-        OpenAIUpstream.Equal(result, expected);
+        OpenAITestSupport.Equal(result, expected);
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public sealed class SerializeOpenAIRealtimeClientEventTests
             new SessionOptions { Intent = RealtimeModelV4SessionIntent.Transcription }
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             result,
             "{\"type\":\"session.update\",\"session\":{\"type\":\"transcription\",\"audio\":{\"input\":{\"transcription\":{\"model\":\"gpt-realtime-whisper\"}}}}}"
         );

@@ -115,6 +115,6 @@ public sealed class ConvertXaiResponsesUsageTests
 
     private static Vercel.AI.Provider.LanguageModelUsage Convert(string json)
     {
-        return XaiResponsesResults.ConvertUsage(UpstreamChat.Json(json));
+        return XaiResponsesResults.ConvertUsage(ChatTestSupport.Json(json));
     }
 }

@@ -73,7 +73,7 @@ public sealed class ToolChoiceModelTests
 
         var warnings = await Run(capture, method, modelId, call);
 
-        var body = UpstreamChat.Body(capture);
+        var body = ChatTestSupport.Body(capture);
         Assert.Null(body["tools"]);
         Assert.Equal(0, body["max_tool_calls"]!.GetValue<int>());
         Assert.DoesNotContain("test-mcp-token", capture.Requests[0].Body);
@@ -99,7 +99,7 @@ public sealed class ToolChoiceModelTests
 
         await Run(capture, method, modelId, call);
 
-        var body = UpstreamChat.Body(capture);
+        var body = ChatTestSupport.Body(capture);
         Assert.Null(body["tools"]);
         Assert.Equal(0, body["max_tool_calls"]!.GetValue<int>());
     }
@@ -130,7 +130,7 @@ public sealed class ToolChoiceModelTests
 
         var warnings = await Run(capture, method, modelId, call);
 
-        var body = UpstreamChat.Body(capture);
+        var body = ChatTestSupport.Body(capture);
         Assert.Null(body["tools"]);
         Assert.Equal(0, body["max_tool_calls"]!.GetValue<int>());
         Assert.Empty(warnings);
@@ -168,7 +168,7 @@ public sealed class ToolChoiceModelTests
 
         await Run(capture, method, modelId, call);
 
-        var body = UpstreamChat.Body(capture);
+        var body = ChatTestSupport.Body(capture);
         Assert.Null(body["tools"]);
         Assert.Equal(0, body["max_tool_calls"]!.GetValue<int>());
         var expected = JsonNode.Parse(
@@ -198,7 +198,7 @@ public sealed class ToolChoiceModelTests
 
         await Run(capture, method, modelId, call);
 
-        var body = UpstreamChat.Body(capture);
+        var body = ChatTestSupport.Body(capture);
         var expected = JsonNode.Parse(NativeTools)!.AsArray();
         expected.Add(
             JsonNode.Parse(
@@ -209,18 +209,18 @@ public sealed class ToolChoiceModelTests
         Assert.Equal(5, body["max_tool_calls"]!.GetValue<int>());
     }
 
-    private static UpstreamCapture Capture(string method)
+    private static RequestCaptureHandler Capture(string method)
     {
         return method == "doGenerate"
-            ? new UpstreamCapture { ResponseBody = AgentResponse }
-            : new UpstreamCapture
+            ? new RequestCaptureHandler { ResponseBody = AgentResponse }
+            : new RequestCaptureHandler
             {
-                ResponseBody = UpstreamChat.Sse("{\"type\":\"response.completed\"}"),
+                ResponseBody = ChatTestSupport.Sse("{\"type\":\"response.completed\"}"),
                 MediaType = "text/event-stream",
             };
     }
 
-    private static LanguageModelCallOptions Prompt() => UpstreamChat.Prompt();
+    private static LanguageModelCallOptions Prompt() => ChatTestSupport.Prompt();
 
     private static LanguageModelTool WeatherTool()
     {
@@ -246,7 +246,7 @@ public sealed class ToolChoiceModelTests
     }
 
     private static async Task<IReadOnlyList<CallWarning>> Run(
-        UpstreamCapture capture,
+        RequestCaptureHandler capture,
         string method,
         string modelId,
         LanguageModelCallOptions call
@@ -260,7 +260,7 @@ public sealed class ToolChoiceModelTests
             return (await model.DoGenerateAsync(call, CancellationToken.None)).Warnings;
         }
 
-        var parts = await UpstreamChat.Read(
+        var parts = await ChatTestSupport.Read(
             await model.DoStreamAsync(call, CancellationToken.None)
         );
         return Assert.IsType<StreamStartStreamPart>(parts[0]).Warnings;

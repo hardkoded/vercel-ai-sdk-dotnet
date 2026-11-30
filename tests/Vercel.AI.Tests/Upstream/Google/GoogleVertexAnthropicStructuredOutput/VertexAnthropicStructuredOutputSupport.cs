@@ -41,7 +41,7 @@ internal static class VertexAnthropicStructuredOutputSupport
 
         if (mode != null)
         {
-            options.ProviderOptions = GoogleUpstream.ProviderOptions(
+            options.ProviderOptions = GoogleTestSupport.ProviderOptions(
                 "{\"anthropic\":{\"structuredOutputMode\":\"" + mode + "\"}}"
             );
         }

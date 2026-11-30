@@ -180,6 +180,38 @@ internal static class Generation
         return stepOptions;
     }
 
+    /// <summary>The options of one step after tool callers route its tools. Maps to the result of <c>prepareToolsForToolCallers</c>.</summary>
+    private sealed record ToolCallerStepTools(
+        GenerateTextOptions ModelOptions,
+        GenerateTextOptions ExecutionOptions,
+        IReadOnlyList<UserModelMessage> Messages
+    );
+
+    // Maps to `prepareToolsForToolCallers({ tools: activeTools, toolCallers })`. Null when the call routes no tools.
+    private static ToolCallerStepTools? PrepareToolCallerTools(
+        GenerateTextOptions stepOptions,
+        IReadOnlyDictionary<string, IReadOnlyList<string>>? resolvedToolCallers
+    )
+    {
+        if (resolvedToolCallers == null)
+        {
+            return null;
+        }
+
+        var prepared = ToolCallerConfiguration.PrepareToolsForToolCallers(
+            ActiveTools(stepOptions),
+            resolvedToolCallers
+        );
+        var modelOptions = stepOptions.ShallowCopy();
+        modelOptions.Tools = prepared.ModelTools;
+        // the active tools are applied already:
+        modelOptions.ActiveTools = null;
+        var executionOptions = stepOptions.ShallowCopy();
+        executionOptions.Tools = prepared.ExecutionTools;
+        executionOptions.ActiveTools = null;
+        return new ToolCallerStepTools(modelOptions, executionOptions, prepared.ToolCallerMessages);
+    }
+
     // Maps to `include = experimental_include` of streamText.
     private static StreamTextInclude ResolveStreamInclude(StreamTextOptions options)
     {
@@ -372,12 +404,21 @@ internal static class Generation
         var steeringRun = Steering.StartSteeringRun(options.ExperimentalSteering);
         // the step that has started but not ended, reported to onStepError when the call fails before the step produces a result:
         GenerateTextStepStartEvent? openStep = null;
+        // The generateText span and the step span end when these complete. The port's step loop is flat, so a step that a steering
+        // interrupt redoes stays in one span without upstream's callback around the step.
+        TaskCompletionSource<object?>? generateTextSpan = null;
+        TaskCompletionSource<object?>? stepSpan = null;
+        string? failedCallId = null;
         try
         {
             var resolvedMaxRetries = Vercel.AI.Operations.OperationRetry.ResolveMaxRetries(
                 options.MaxRetries
             );
             ToolCallConcurrencyScheduler.PrepareToolCallConcurrency(options.ToolCallConcurrency);
+            var resolvedToolCallers = ToolCallerConfiguration.ResolveToolCallerConfiguration(
+                options.Tools,
+                options.ExperimentalToolCallers
+            );
             WarnUnsupportedTimeouts(options, model);
             using var scope = telemetry?.Begin("generateText", model.ModelId);
             var messages = BuildPrompt(options);
@@ -387,7 +428,24 @@ internal static class Generation
             var initialMessages = messages.Skip(instructionCount).ToArray();
             var responseMessages = new List<ModelMessage>();
             var callId = (options.GenerateCallId ?? NewCallId)();
-            var telemetryDispatcher = TelemetryDispatcher.Create(options);
+            failedCallId = callId;
+            var telemetryDispatcher =
+                GenerateTextRestrictedTelemetryDispatcher.CreateRestrictedTelemetryDispatcher(
+                    options
+                );
+            generateTextSpan = new TaskCompletionSource<object?>();
+            telemetryDispatcher.StartTracingChannelContext(
+                TelemetryTracingEventType.GenerateText,
+                CreateStartEvent(
+                    options,
+                    callId,
+                    model,
+                    initialInstructions,
+                    initialMessages,
+                    resolvedMaxRetries
+                ),
+                generateTextSpan.Task
+            );
             if (options.OnStart != null)
             {
                 await NotifyAsync(
@@ -449,6 +507,13 @@ internal static class Generation
                 if (redo == null)
                 {
                     timeouts?.StartStep();
+                    stepSpan?.TrySetResult(null);
+                    stepSpan = new TaskCompletionSource<object?>();
+                    telemetryDispatcher.StartTracingChannelContext(
+                        TelemetryTracingEventType.Step,
+                        new TracingChannelStepEvent(callId, steps.Count),
+                        stepSpan.Task
+                    );
                 }
 
                 // A model from prepareStep applies to one step only. Maps to `prepareStepResult?.model ?? model`.
@@ -513,9 +578,17 @@ internal static class Generation
                 // The model gets a snapshot, because the step appends its own response to `messages` afterwards.
                 // activeTools from prepareStep applies to this step only. Maps to `activeTools: prepareStepResult?.activeTools ?? activeTools`.
                 var stepActiveOptions = WithActiveTools(options, update);
+                // Maps to prepareToolsForToolCallers: the model sees the model tools, and the step executes the execution tools.
+                var toolCallerTools = PrepareToolCallerTools(
+                    StepOptions(options, update),
+                    resolvedToolCallers
+                );
                 var callOptions = CallOptions(
-                    stepActiveOptions,
-                    messages.ToArray(),
+                    toolCallerTools?.ModelOptions ?? stepActiveOptions,
+                    ToolCallerConfiguration.AppendToolCallerMessages(
+                        messages.ToArray(),
+                        toolCallerTools?.Messages ?? []
+                    ),
                     update?.ToolOrder
                 );
                 callOptions.AbortSignal = timeouts?.Signal;
@@ -618,7 +691,10 @@ internal static class Generation
                     Tools = callOptions.Tools,
                     CallOptions = callOptions,
                 };
-                var modelCallDispatcher = TelemetryDispatcher.Create(options);
+                var modelCallDispatcher =
+                    GenerateTextRestrictedTelemetryDispatcher.CreateRestrictedTelemetryDispatcher(
+                        options
+                    );
                 if (modelCallDispatcher.OnLanguageModelCallStart is { } telemetryCallStart)
                 {
                     await telemetryCallStart(modelCallStartEvent, cancellationToken)
@@ -640,11 +716,26 @@ internal static class Generation
                     }
 
                     var modelCallToken = interrupt?.Token ?? cancellationToken;
-                    modelResponse = await modelCallDispatcher
-                        .ExecuteLanguageModelCallAsync(
-                            modelCallStartEvent,
-                            () => current.DoGenerateAsync(callOptions, modelCallToken),
-                            modelCallToken
+                    // Maps to retry(...) around doGenerate: a retryable error reruns the model call up to maxRetries times.
+                    modelResponse = await PrepareRetries
+                        .Prepare(options.MaxRetries, modelCallToken)
+                        .Retry.ExecuteAsync(() =>
+                            modelCallDispatcher.ExecuteLanguageModelCallAsync(
+                                modelCallStartEvent,
+                                async () =>
+                                {
+                                    var result = await current
+                                        .DoGenerateAsync(callOptions, modelCallToken)
+                                        .ConfigureAwait(false);
+                                    // Telemetry observes the sanitized request metadata.
+                                    return result.Request == null
+                                        ? result
+                                        : result.WithRequest(
+                                            RequestOrigin.SanitizeRequestMetadata(result.Request)
+                                        );
+                                },
+                                modelCallToken
+                            )
                         )
                         .ConfigureAwait(false);
                 }
@@ -722,7 +813,7 @@ internal static class Generation
                 EnforceToolChoice(callOptions.ToolChoice, generated, current);
                 var step = await FinishStepAsync(
                         generated,
-                        StepOptions(options, update),
+                        toolCallerTools?.ExecutionOptions ?? StepOptions(options, update),
                         messages,
                         instructionCount,
                         responseMessages,
@@ -784,6 +875,7 @@ internal static class Generation
 
             steeringRun?.End(steeringEndReason);
             timeouts?.EndStep();
+            stepSpan?.TrySetResult(null);
             // Upstream notifies onEnd before it parses the output, so onEnd still fires when parsing throws.
             Exception? outputError = null;
             GenerateTextResult result;
@@ -834,7 +926,12 @@ internal static class Generation
                 }
             }
 
-            if (TelemetryDispatcher.Create(options).OnEnd is { } telemetryOnEnd)
+            if (
+                GenerateTextRestrictedTelemetryDispatcher
+                    .CreateRestrictedTelemetryDispatcher(options)
+                    .OnEnd is
+                { } telemetryOnEnd
+            )
             {
                 await telemetryOnEnd(result, cancellationToken).ConfigureAwait(false);
             }
@@ -844,6 +941,7 @@ internal static class Generation
                 ExceptionDispatchInfo.Capture(outputError).Throw();
             }
 
+            generateTextSpan?.TrySetResult(result);
             return result;
         }
         catch (ApiUserAbortException abortException)
@@ -851,6 +949,8 @@ internal static class Generation
             steeringRun?.End(SteeringNotDeliveredReason.Aborted);
             // generateText has no onAbort, so aborts also end the step here:
             await NotifyStepErrorAsync(options, openStep, abortException).ConfigureAwait(false);
+            stepSpan?.TrySetException(abortException);
+            generateTextSpan?.TrySetException(abortException);
             throw;
         }
         catch (Exception exception)
@@ -875,12 +975,19 @@ internal static class Generation
                 await options.OnError(error, callerToken).ConfigureAwait(false);
             }
 
-            if (TelemetryDispatcher.Create(options).OnError is { } telemetryOnError)
+            if (
+                GenerateTextRestrictedTelemetryDispatcher
+                    .CreateRestrictedTelemetryDispatcher(options)
+                    .OnError is
+                { } telemetryOnError
+            )
             {
-                await telemetryOnError(new TelemetryErrorEvent(null, error), callerToken)
+                await telemetryOnError(new TelemetryErrorEvent(failedCallId, error), callerToken)
                     .ConfigureAwait(false);
             }
 
+            stepSpan?.TrySetException(error);
+            generateTextSpan?.TrySetException(error);
             if (!ReferenceEquals(error, exception))
             {
                 throw error;
@@ -913,7 +1020,12 @@ internal static class Generation
                 .ConfigureAwait(false);
         }
 
-        if (TelemetryDispatcher.Create(options).OnStepError is { } telemetryOnStepError)
+        if (
+            GenerateTextRestrictedTelemetryDispatcher
+                .CreateRestrictedTelemetryDispatcher(options)
+                .OnStepError is
+            { } telemetryOnStepError
+        )
         {
             await NotifyAsync(
                     () => telemetryOnStepError(stepError, CancellationToken.None),
@@ -1027,6 +1139,10 @@ internal static class Generation
         );
         var errors = new StreamTextErrorHandling(options);
         ToolCallConcurrencyScheduler.PrepareToolCallConcurrency(options.ToolCallConcurrency);
+        var resolvedToolCallers = ToolCallerConfiguration.ResolveToolCallerConfiguration(
+            options.Tools,
+            options.ExperimentalToolCallers
+        );
         // The consumers read this buffer. The event processor feeds it.
         var buffer = new PartBuffer
         {
@@ -1203,7 +1319,9 @@ internal static class Generation
             || options.OnStepEnd != null
             || options.OnAbort != null
             || options.OnLanguageModelCallEnd != null
-            || TelemetryDispatcher.Create(options).HasIntegrations;
+            || GenerateTextRestrictedTelemetryDispatcher
+                .CreateRestrictedTelemetryDispatcher(options)
+                .HasIntegrations;
 #pragma warning restore CS0618
     }
 
@@ -1319,8 +1437,14 @@ internal static class Generation
     )
     {
         // The step loop sees the steps that the event processor recorded from the transformed stream, as upstream.
+        // StreamAsync validated the routing already.
+        var resolvedToolCallers = ToolCallerConfiguration.ResolveToolCallerConfiguration(
+            options.Tools,
+            options.ExperimentalToolCallers
+        );
         var steps = recorder.Steps;
-        var abortDispatcher = TelemetryDispatcher.Create(options);
+        var abortDispatcher =
+            GenerateTextRestrictedTelemetryDispatcher.CreateRestrictedTelemetryDispatcher(options);
         if (options.OnAbort is { } || abortDispatcher.OnAbort != null)
         {
             // An abort that follows the consumer's cancellation still reaches onAbort, like upstream's same-tick cancel-then-abort.
@@ -1345,6 +1469,9 @@ internal static class Generation
             };
         }
         var cancellationToken = abort.Token;
+        // The streamText span and the step span end when these complete.
+        TaskCompletionSource<object?>? streamTextSpan = null;
+        TaskCompletionSource<object?>? stepSpan = null;
         try
         {
             using var scope = telemetry?.Begin("streamText", model.ModelId);
@@ -1358,8 +1485,25 @@ internal static class Generation
             var current = model;
             buffer.Add(new StartPart());
             var callId = (options.GenerateCallId ?? NewCallId)();
-            var telemetryDispatcher = TelemetryDispatcher.Create(options);
+            var telemetryDispatcher =
+                GenerateTextRestrictedTelemetryDispatcher.CreateRestrictedTelemetryDispatcher(
+                    options
+                );
             recorder.CallId = callId;
+            streamTextSpan = new TaskCompletionSource<object?>();
+            telemetryDispatcher.StartTracingChannelContext(
+                TelemetryTracingEventType.StreamText,
+                CreateStartEvent(
+                    options,
+                    callId,
+                    model,
+                    initialInstructions,
+                    initialMessages,
+                    Vercel.AI.Operations.OperationRetry.ResolveMaxRetries(options.MaxRetries),
+                    "ai.streamText"
+                ),
+                streamTextSpan.Task
+            );
             if (options.OnStart != null)
             {
                 await NotifyAsync(
@@ -1428,6 +1572,13 @@ internal static class Generation
                 if (redo == null)
                 {
                     timeouts?.StartStep();
+                    stepSpan?.TrySetResult(null);
+                    stepSpan = new TaskCompletionSource<object?>();
+                    telemetryDispatcher.StartTracingChannelContext(
+                        TelemetryTracingEventType.Step,
+                        new TracingChannelStepEvent(callId, steps.Count),
+                        stepSpan.Task
+                    );
                 }
 
                 // A model from prepareStep applies to one step only. Maps to `prepareStepResult?.model ?? model`.
@@ -1496,7 +1647,13 @@ internal static class Generation
                 }
 
                 // The model gets a snapshot, because the step appends its own response to `messages` afterwards.
-                var stepMessages = messages.ToArray();
+                var toolCallerTools = PrepareToolCallerTools(
+                    StepOptions(options, update),
+                    resolvedToolCallers
+                );
+                var stepMessages = ToolCallerConfiguration
+                    .AppendToolCallerMessages(messages.ToArray(), toolCallerTools?.Messages ?? [])
+                    .ToArray();
                 var now = options.NowMs ?? DefaultNowMs;
                 var stepStartMs = now();
                 // The start-step part of a step is streamed once, even when a cancelled model call already streamed it:
@@ -1523,7 +1680,6 @@ internal static class Generation
                 var receivedTerminal = false;
                 var usage = LanguageModelUsage.Null;
                 ModelCallPerformance? modelCallPerformance = null;
-                ToolChoiceViolationException? toolChoiceViolation = null;
 
                 var streamOptions = StreamLanguageModelCallOptions.From(options);
                 streamOptions.Model = current;
@@ -1536,6 +1692,12 @@ internal static class Generation
                 streamOptions.ToolChoice = update?.ToolChoice ?? options.ToolChoice;
                 streamOptions.ToolOrder = update?.ToolOrder ?? options.ToolOrder;
                 streamOptions.ActiveTools = update?.ActiveTools ?? options.ActiveTools;
+                if (toolCallerTools != null)
+                {
+                    streamOptions.Tools = toolCallerTools.ModelOptions.Tools;
+                    streamOptions.ActiveTools = null;
+                }
+
                 streamOptions.MaxOutputTokens = update?.MaxOutputTokens ?? options.MaxOutputTokens;
                 streamOptions.Temperature = update?.Temperature ?? options.Temperature;
                 streamOptions.TopP = update?.TopP ?? options.TopP;
@@ -1622,12 +1784,23 @@ internal static class Generation
                     && timeouts?.Signal.Aborted != true
                     && options.AbortSignal?.Aborted != true;
 
+                // Maps to retry(...) around streamLanguageModelCall: a retryable request error reruns the model call within the step budget.
+                Task<StreamLanguageModelCallResult> callLanguageModel(
+                    CancellationToken callToken
+                ) =>
+                    PrepareRetries
+                        .Prepare(options.MaxRetries, callToken)
+                        .Retry.ExecuteAsync(() =>
+                            LanguageModelCallStreaming.StreamLanguageModelCall(
+                                streamOptions,
+                                callToken
+                            )
+                        );
+
                 StreamLanguageModelCallResult streamResult;
                 try
                 {
-                    streamResult = await LanguageModelCallStreaming
-                        .StreamLanguageModelCall(streamOptions, attemptToken)
-                        .ConfigureAwait(false);
+                    streamResult = await callLanguageModel(attemptToken).ConfigureAwait(false);
                 }
                 catch (Exception) when (IsInterrupted())
                 {
@@ -1693,23 +1866,22 @@ internal static class Generation
                             streamResult,
                             streamRetries,
                             errors,
-                            retryToken =>
-                                LanguageModelCallStreaming.StreamLanguageModelCall(
-                                    streamOptions,
-                                    retryToken
-                                )
+                            retryToken => callLanguageModel(retryToken),
+                            timeouts
                         );
                 var enumerator = ExecuteToolsFromStream
                     .Execute(
                         InvokeToolCallbacksFromStream.Invoke(
                             retry == null ? streamResult.Stream : retry.Read(attemptToken),
-                            StepOptions(options, update).Tools,
+                            (
+                                toolCallerTools?.ExecutionOptions ?? StepOptions(options, update)
+                            ).Tools,
                             stepMessages.Skip(instructionCount).ToArray(),
                             cancellationToken,
                             options.ToolsContext,
                             attemptToken
                         ),
-                        StepOptions(options, update),
+                        toolCallerTools?.ExecutionOptions ?? StepOptions(options, update),
                         callId,
                         stepMessages,
                         now,
@@ -2051,8 +2223,10 @@ internal static class Generation
                                 providerMetadata = modelCallEnd.ProviderMetadata;
                                 modelCallPerformance = modelCallEnd.Performance;
                                 break;
-                            case ErrorPart { Error: ToolChoiceViolationException violation }:
-                                toolChoiceViolation = violation;
+                            case ErrorPart { Error: ToolChoiceViolationException } violationPart:
+                                // Like upstream, the violation is an error part of the stream. The step finishes with the error finish reason and its usage.
+                                receivedTerminal = true;
+                                buffer.Add(violationPart);
                                 break;
                             case ErrorPart error:
                                 receivedTerminal = true;
@@ -2082,16 +2256,12 @@ internal static class Generation
                                 receivedTerminal = false;
                                 usage = LanguageModelUsage.Null;
                                 modelCallPerformance = null;
-                                toolChoiceViolation = null;
                                 stepResponseId = NewStepResponseId(options);
                                 stepResponseTimestamp = (
                                     options.CurrentDate ?? DefaultCurrentDate
                                 )();
                                 stepResponseModelId = current.ModelId;
                                 warnings = attemptBoundary.Warnings;
-                                // The retried attempt gets its own timeout windows.
-                                timeouts?.ClearModelOutput();
-                                timeouts?.StartFirstChunk();
                                 stepRequest = RequestMetadata(retry?.Current.Request);
                                 buffer.Add(new StreamRetryBoundaryPart(stepRequest, warnings));
                                 break;
@@ -2117,6 +2287,7 @@ internal static class Generation
                                 )
                                 {
                                     ProviderMetadata = result.ProviderMetadata,
+                                    InputJson = result.InputJson,
                                 }
                             );
                             emittedResultIds.Add(result.ToolCallId);
@@ -2223,11 +2394,6 @@ internal static class Generation
                     warnings,
                     providerMetadata: providerMetadata
                 );
-                if (toolChoiceViolation != null)
-                {
-                    throw toolChoiceViolation;
-                }
-
                 var stepResponse = new LanguageModelResponseMetadata(
                     stepResponseId,
                     stepResponseTimestamp,
@@ -2238,7 +2404,7 @@ internal static class Generation
                 // the metadata of the model call, and its messages are not used.
                 var step = await FinishStepAsync(
                         generated,
-                        StepOptions(options, update),
+                        toolCallerTools?.ExecutionOptions ?? StepOptions(options, update),
                         [.. messages],
                         instructionCount,
                         [],
@@ -2330,6 +2496,8 @@ internal static class Generation
         }
         catch (Exception exception)
         {
+            stepSpan?.TrySetException(exception);
+            streamTextSpan?.TrySetException(exception);
             abort.TryFinish();
             steeringRun?.End(
                 abort.Stopped || abort.Error != null
@@ -2361,6 +2529,8 @@ internal static class Generation
         }
         finally
         {
+            stepSpan?.TrySetResult(null);
+            streamTextSpan?.TrySetResult(null);
             // A stream that ends before the initial approvals settle has no initial response messages.
             initialResponseMessagesSource.TrySetResult(Array.Empty<ModelMessage>());
             timeouts?.Dispose();
@@ -2418,7 +2588,9 @@ internal static class Generation
     )
     {
         Exception? callbackError = null;
-        var telemetryOnAbort = TelemetryDispatcher.Create(options).OnAbort;
+        var telemetryOnAbort = GenerateTextRestrictedTelemetryDispatcher
+            .CreateRestrictedTelemetryDispatcher(options)
+            .OnAbort;
         if (options.OnAbort != null || telemetryOnAbort != null)
         {
             try
@@ -2714,6 +2886,39 @@ internal static class Generation
         return JsonSerializer.SerializeToElement(merged);
     }
 
+    internal static GeneratedToolResult WithCallInput(
+        GeneratedToolResult result,
+        IReadOnlyList<GeneratedToolCall> toolCalls
+    )
+    {
+        GeneratedToolCall? matched = null;
+        foreach (var call in toolCalls)
+        {
+            if (string.Equals(call.ToolCallId, result.ToolCallId, StringComparison.Ordinal))
+            {
+                matched = call;
+            }
+        }
+
+        return matched == null
+            ? result
+            : new GeneratedToolResult(
+                result.ToolCallId,
+                result.ToolName,
+                result.ResultJson,
+                result.IsError
+            )
+            {
+                Error = result.Error,
+                ProviderMetadata = result.ProviderMetadata,
+                Dynamic = result.Dynamic || matched.Dynamic,
+                ToolMetadata = result.ToolMetadata,
+                ProviderExecuted = result.ProviderExecuted,
+                Preliminary = result.Preliminary,
+                InputJson = matched.ArgumentsJson,
+            };
+    }
+
     internal static ExecutedTool ProviderExecutedResult(
         GeneratedToolResult result,
         IReadOnlyList<GeneratedToolCall> toolCalls,
@@ -2847,6 +3052,9 @@ internal static class Generation
                         cancellationToken
                     )
                     .ConfigureAwait(false),
+                // A provider's own result carries the input of the call it answers.
+                GeneratedToolResult { ProviderExecuted: true, InputJson: null } providerResult =>
+                    WithCallInput(providerResult, toolCalls),
                 _ => part,
             };
             content.Add(resolved);
@@ -2969,7 +3177,8 @@ internal static class Generation
                                 ToolExecutionCallbacks.ExecuteInTelemetryContext(
                                     options,
                                     cancellationToken
-                                )
+                                ),
+                                ToolExecutionCallbacks.RunInTracingChannelSpan(options)
                             )
                             .ConfigureAwait(false);
                         return result;
@@ -3858,7 +4067,8 @@ internal static class Generation
                             ToolExecutionCallbacks.ExecuteInTelemetryContext(
                                 options,
                                 cancellationToken
-                            )
+                            ),
+                            ToolExecutionCallbacks.RunInTracingChannelSpan(options)
                         )
                         .ConfigureAwait(false);
                     if (result == null)
@@ -3985,6 +4195,9 @@ internal static class Generation
                             response.Approved,
                             response.Reason
                         )
+                        {
+                            ProviderExecuted = response.ProviderExecuted,
+                        }
                     );
                     break;
                 case ToolModelMessage tool when index >= trailingStart:
@@ -4356,6 +4569,7 @@ internal static class Generation
                     )
                     {
                         ProviderOptions = tool.ProviderOptions,
+                        InputExamples = tool.InputExamples,
                     }
             );
         }

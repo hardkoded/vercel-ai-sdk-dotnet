@@ -20,7 +20,7 @@ public sealed class DoGenerateToolCallTests
         var capture = CaptureFixture("alibaba-tool-call");
         var model = Model(capture);
 
-        var result = await model.DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None);
+        var result = await model.DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
 
         var call = Assert.IsType<GeneratedToolCall>(Assert.Single(result.Content));
         Assert.Equal("{\"location\": \"San Francisco\"}", call.ArgumentsJson);

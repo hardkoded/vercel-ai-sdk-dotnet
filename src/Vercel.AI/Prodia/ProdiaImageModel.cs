@@ -60,6 +60,26 @@ public sealed class ProdiaImageModel : IImageModel, IImageCaller
     /// <summary>Prodia returns one image per job.</summary>
     public int? MaxImagesPerCall => 1;
 
+    /// <summary>False for text-to-image models, which take no input images. Maps to <c>supportsFileInputs</c>.</summary>
+    public bool? SupportsFileInputs =>
+        ModelId.Contains(".txt2img.", StringComparison.Ordinal) ? false : null;
+
+    /// <summary>False for text-to-image models, which take no mask. Maps to <c>supportsMaskInputs</c>.</summary>
+    public bool? SupportsMaskInputs =>
+        ModelId.Contains(".txt2img.", StringComparison.Ordinal) ? false : null;
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken)
+    {
+        return Task.FromResult(SupportsFileInputs);
+    }
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken)
+    {
+        return Task.FromResult(SupportsMaskInputs);
+    }
+
     /// <inheritdoc />
     public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken)
     {

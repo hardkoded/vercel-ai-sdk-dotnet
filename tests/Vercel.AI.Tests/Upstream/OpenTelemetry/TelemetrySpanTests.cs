@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using Vercel.AI.OpenTelemetry;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Tests;
 
@@ -121,70 +122,6 @@ public sealed class TelemetrySpanTests
         );
 
         Assert.Equal("attribute", probe.Stopped!.GetTagItem("async"));
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/otel/src/record-span.test.ts::recordErrorOnSpan::should record exception for Error instances",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Record_error_records_an_exception_event_for_an_error()
-    {
-        using var probe = new Probe();
-        var error = new InvalidOperationException("Test error");
-
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            TelemetrySpan.RecordAsync<string>(
-                "test-span",
-                activity =>
-                {
-                    TelemetrySpan.RecordError(activity!, error);
-                    throw error;
-                },
-                activitySource: probe.Source
-            )
-        );
-
-        Assert.Equal(ActivityStatusCode.Error, probe.Stopped!.Status);
-        Assert.Equal("Test error", probe.Stopped.StatusDescription);
-        Assert.Equal(2, probe.Stopped.Events.Count());
-        Assert.All(probe.Stopped.Events, item => Assert.Equal("exception", item.Name));
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/otel/src/record-span.test.ts::recordErrorOnSpan::should set error status for non-Error exceptions",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public void Record_error_sets_status_without_a_message_for_a_non_exception()
-    {
-        using var probe = new Probe();
-        var activity = probe.Source.StartActivity("test-span");
-        Assert.NotNull(activity);
-
-        TelemetrySpan.RecordError(activity!, "string error");
-
-        Assert.Equal(ActivityStatusCode.Error, activity.Status);
-        Assert.True(string.IsNullOrEmpty(activity.StatusDescription));
-        Assert.Empty(activity.Events);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/otel/src/record-span.test.ts::recordErrorOnSpan::should record the HTTP status code from an API call error",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public void Record_error_sets_the_http_status_from_an_api_exception()
-    {
-        using var probe = new Probe();
-        var activity = probe.Source.StartActivity("test-span");
-        Assert.NotNull(activity);
-
-        TelemetrySpan.RecordError(activity!, new BadRequestException("Bad request", null));
-
-        Assert.Equal(400, activity.GetTagItem("http.response.status_code"));
-        Assert.Equal(ActivityStatusCode.Error, activity.Status);
-        Assert.Equal("Bad request", activity.StatusDescription);
     }
 
     [Fact]

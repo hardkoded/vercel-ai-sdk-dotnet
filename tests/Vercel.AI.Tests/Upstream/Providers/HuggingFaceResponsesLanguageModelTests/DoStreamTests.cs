@@ -28,14 +28,14 @@ public sealed class DoStreamTests
         var model = HuggingFaceProvider
             .Create(new OpenAICompatibleOptions { ApiKey = "secret" }, handler)
             .ResponsesModel("test-model");
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
         options.Tools = new[]
         {
-            new LanguageModelTool("test", null, UpstreamChat.Json("{\"type\":\"object\"}")),
+            new LanguageModelTool("test", null, ChatTestSupport.Json("{\"type\":\"object\"}")),
         };
         options.ToolChoice = ToolChoice.None;
 
-        await UpstreamChat.Read(await model.DoStreamAsync(options, CancellationToken.None));
+        await ChatTestSupport.Read(await model.DoStreamAsync(options, CancellationToken.None));
 
         var body = JsonNode.Parse(handler.Body)!;
         Assert.Equal("none", body["tool_choice"]!.GetValue<string>());
@@ -65,8 +65,8 @@ public sealed class DoStreamTests
             .Create(new OpenAICompatibleOptions { ApiKey = "secret" }, handler)
             .ResponsesModel("test-model");
 
-        var parts = await UpstreamChat.Read(
-            await model.DoStreamAsync(UpstreamChat.Prompt(), CancellationToken.None)
+        var parts = await ChatTestSupport.Read(
+            await model.DoStreamAsync(ChatTestSupport.Prompt(), CancellationToken.None)
         );
 
         Assert.Contains(parts.OfType<TextDeltaStreamPart>(), part =>

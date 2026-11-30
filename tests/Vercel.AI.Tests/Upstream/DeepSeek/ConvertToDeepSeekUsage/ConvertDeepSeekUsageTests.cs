@@ -27,7 +27,7 @@ public sealed class ConvertDeepSeekUsageTests
               "prompt_tokens_details": { "cached_tokens": 80 }
             }
             """;
-        var usage = UpstreamChat.Json(usageJson);
+        var usage = ChatTestSupport.Json(usageJson);
 
         var result = ConvertToDeepSeekUsageType.ConvertDeepSeekUsage(usage);
 
@@ -48,7 +48,7 @@ public sealed class ConvertDeepSeekUsageTests
     )]
     public void Prefers_native_DeepSeek_cached_prompt_tokens()
     {
-        var usage = UpstreamChat.Json(
+        var usage = ChatTestSupport.Json(
             """
             {
               "prompt_tokens": 100,
@@ -81,7 +81,7 @@ public sealed class ConvertDeepSeekUsageTests
               "completion_tokens_details": { "reasoning_tokens": 6001 }
             }
             """;
-        var usage = UpstreamChat.Json(usageJson);
+        var usage = ChatTestSupport.Json(usageJson);
 
         var result = ConvertToDeepSeekUsageType.ConvertDeepSeekUsage(usage);
 

@@ -73,8 +73,8 @@ public sealed class GenerateTextBehaviorTests
     [Fact]
     [UpstreamTest(
         "packages/ai/src/generate-text/generate-text.test.ts::generateText::should not synthesize a client tool error for an invalid provider-executed tool call",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The port keeps the provider's error as a GeneratedToolResult with IsError, not as a tool-error part, so the dynamic, error and input fields of that part, and the title and providerMetadata of the call, are not asserted."
+        Coverage = UpstreamCoverage.Covered,
+        Note = "The port models upstream's tool-error content part as a GeneratedToolResult with IsError, as it does for every failed tool."
     )]
     public async Task Should_not_synthesize_a_client_tool_error_for_an_invalid_provider_executed_tool_call()
     {
@@ -127,11 +127,23 @@ public sealed class GenerateTextBehaviorTests
         Assert.True(call.Invalid);
         Assert.True(call.ProviderExecuted);
         Assert.Equal("{}", call.ArgumentsJson);
+        Assert.Null(call.ProviderMetadata);
+        Assert.Null(call.Title);
+        Assert.Equal("call-1", call.ToolCallId);
+        Assert.Equal("web_search", call.ToolName);
         Assert.IsType<Vercel.AI.Util.InvalidToolInputError>(call.Error);
         Assert.Contains("Invalid input for tool web_search", call.Error!.Message);
         var toolResult = Assert.IsType<GeneratedToolResult>(result.Content[1]);
         Assert.True(toolResult.IsError);
-        Assert.Contains("invalid_tool_input", toolResult.ResultJson);
+        Assert.True(toolResult.Dynamic);
+        Assert.True(toolResult.ProviderExecuted);
+        Assert.Equal("{}", toolResult.InputJson);
+        Assert.Equal("call-1", toolResult.ToolCallId);
+        Assert.Equal("web_search", toolResult.ToolName);
+        Assert.Equal(
+            "{\"type\":\"web_search_tool_result_error\",\"errorCode\":\"invalid_tool_input\"}",
+            toolResult.ResultJson
+        );
         Assert.Single(result.ResponseMessages);
         Assert.DoesNotContain(result.ToolResults, r => !r.ProviderExecuted);
     }

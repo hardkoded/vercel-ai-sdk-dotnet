@@ -32,7 +32,7 @@ public sealed class LocalShellTests
                             "call_XWgeTylovOiS8xLNz2TONOgO",
                             "local_shell",
                             """{"action":{"type":"exec","command":["ls"]}}""",
-                            OpenAIUpstream.Json(
+                            OpenAITestSupport.Json(
                                 """{"openai":{"itemId":"lsh_68c2e2cf522c81908f3e2c1bccd1493b0b24aae9c6c01e4f"}}"""
                             )
                         )

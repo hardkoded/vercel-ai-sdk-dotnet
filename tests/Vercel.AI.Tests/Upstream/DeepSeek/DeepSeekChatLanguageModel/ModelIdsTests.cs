@@ -19,7 +19,7 @@ public sealed class ModelIdsTests
     )]
     public async Task Should_forward_the_modelId_model_ID(string modelId)
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             ResponseBody =
                 "{\"id\":\"test-id\",\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"content\":\"Hello\",\"role\":\"assistant\"}}],\"created\":0,\"model\":\""

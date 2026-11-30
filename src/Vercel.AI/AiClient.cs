@@ -167,7 +167,7 @@ public sealed class AiClient : IAiClient
         return (GenerateTextResult<string>)result;
     }
 
-    private static JsonElement? ParseSchema(string schema)
+    private static JsonElement? ParseSchema(string? schema)
     {
         if (string.IsNullOrEmpty(schema))
         {
@@ -199,6 +199,14 @@ public sealed class AiClient : IAiClient
                     ),
                 }
             )
+        );
+
+        GenerateObject.StreamObject.ValidateObjectGenerationInput(
+            options.Output,
+            options.Schema,
+            options.SchemaName,
+            options.SchemaDescription,
+            options.EnumValues
         );
 
         var model = ResolveLanguage(options.Model, options.ModelId);
@@ -235,7 +243,13 @@ public sealed class AiClient : IAiClient
                     ),
                     Headers = Generation.WithUserAgentHeader(options.Headers),
                     ProviderOptions = options.ProviderOptions,
-                    Output = "object",
+                    Output = options.Output switch
+                    {
+                        StreamObjectOutput.Array => "array",
+                        StreamObjectOutput.Enum => "enum",
+                        StreamObjectOutput.NoSchema => "no-schema",
+                        _ => "object",
+                    },
                     Schema = ParseSchema(options.Schema),
                     SchemaName = options.SchemaName,
                     SchemaDescription = options.SchemaDescription,
@@ -263,11 +277,23 @@ public sealed class AiClient : IAiClient
                 Instructions = options.Instructions,
                 Prompt = options.Prompt,
                 Messages = options.Messages,
-                Output = OutputSpec.Object(
-                    options.Schema,
-                    options.SchemaName,
-                    options.SchemaDescription
-                ),
+                Output = options.Output switch
+                {
+                    StreamObjectOutput.Array => OutputSpec.Array(
+                        options.Schema!,
+                        name: options.SchemaName,
+                        description: options.SchemaDescription,
+                        transform: options.Transform
+                    ),
+                    StreamObjectOutput.Enum => OutputSpec.Choice(options.EnumValues!),
+                    StreamObjectOutput.NoSchema => OutputSpec.Json(),
+                    _ => OutputSpec.Object(
+                        options.Schema!,
+                        options.SchemaName,
+                        options.SchemaDescription,
+                        options.Transform
+                    ),
+                },
                 MaxOutputTokens = options.MaxOutputTokens,
                 Temperature = options.Temperature,
                 TopP = options.TopP,
@@ -281,7 +307,7 @@ public sealed class AiClient : IAiClient
                 Headers = options.Headers,
                 ProviderOptions = options.ProviderOptions,
                 // generateObject always returns the response body.
-                Include = new GenerateTextInclude { ResponseBody = true },
+                Include = new GenerateTextInclude { RequestBody = true, ResponseBody = true },
                 RepairOutput = (options.RepairText ?? options.ExperimentalRepairText)
                     is { } repairText
                     ? (text, error, token) =>
@@ -387,7 +413,7 @@ public sealed class AiClient : IAiClient
                 );
             }
 
-            var result = new GenerateObjectResult<T>(value, generated);
+            var result = new GenerateObjectResult<T>(value, generated, generated.Output!.Value);
             var endEvent = new GenerateObjectEndEvent<T>(
                 callId,
                 model.Provider,
@@ -583,7 +609,7 @@ public sealed class AiClient : IAiClient
         }
 
         Operations.Embed.ValidateEmbeddingDimensions(options.Dimensions);
-        var model = options.Model ?? _gateway.EmbeddingModel(Require(options.ModelId, "embedding"));
+        var model = ResolveModel.ResolveEmbeddingModel(options.Model, options.ModelId, _gateway);
         return model.DoEmbedAsync(
             options.Values,
             options.ProviderOptions,
@@ -624,7 +650,7 @@ public sealed class AiClient : IAiClient
             throw new ArgumentNullException(nameof(options));
         }
 
-        var model = options.Model ?? _gateway.ImageModel(Require(options.ModelId, "image"));
+        var model = ResolveModel.ResolveImageModel(options.Model, options.ModelId, _gateway);
         return model.DoGenerateAsync(
             new ImageCallOptions(options.Prompt)
             {
@@ -821,27 +847,7 @@ public sealed class AiClient : IAiClient
 
     private ILanguageModel ResolveLanguage(ILanguageModel? model, string? modelId)
     {
-        if (model != null)
-        {
-            return model;
-        }
-
-        if (string.IsNullOrWhiteSpace(modelId))
-        {
-            throw new AiSdkException("Model or ModelId is required.");
-        }
-
-        return _gateway.LanguageModel(modelId!);
-    }
-
-    private static string Require(string? modelId, string modality)
-    {
-        if (string.IsNullOrWhiteSpace(modelId))
-        {
-            throw new AiSdkException("A " + modality + " model id is required.");
-        }
-
-        return modelId!;
+        return ResolveModel.ResolveLanguageModel(model, modelId, _gateway);
     }
 }
 

@@ -17,6 +17,13 @@ namespace Vercel.AI.Gateway;
 /// </summary>
 public sealed class GatewayVideoModel : IVideoModel, IVideoCaller
 {
+    /// <summary>
+    /// Maximum size of the result event: 512 * 1024 * 1024 characters. The result event contains
+    /// all generated videos, which can be base64 encoded, so it can be much larger than the
+    /// default maximum event size. The limit is about the maximum length of a string in V8.
+    /// </summary>
+    private const int MaxResultEventSize = 512 * 1024 * 1024;
+
     private readonly GatewayProvider _provider;
 
     /// <summary>Creates a Gateway video model.</summary>
@@ -116,7 +123,13 @@ public sealed class GatewayVideoModel : IVideoModel, IVideoCaller
         try
         {
             var sse = await _provider
-                .Http.OpenSseResponseAsync(url, body, headers, cancellationToken)
+                .Http.OpenSseResponseAsync(
+                    url,
+                    body,
+                    headers,
+                    cancellationToken,
+                    MaxResultEventSize
+                )
                 .ConfigureAwait(false);
             using (sse.Resource)
             {
@@ -128,7 +141,7 @@ public sealed class GatewayVideoModel : IVideoModel, IVideoCaller
                         throw new Util.ApiCallError(
                             "SSE stream ended without a data event",
                             url.AbsoluteUri,
-                            body,
+                            GatewayProvider.RequestBodyValues(body),
                             200
                         );
                     }
@@ -149,7 +162,7 @@ public sealed class GatewayVideoModel : IVideoModel, IVideoCaller
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            throw GatewayProvider.MapFailure(exception, headers);
+            throw GatewayProvider.MapFailure(exception, headers, body);
         }
     }
 
@@ -275,7 +288,7 @@ public sealed class GatewayVideoModel : IVideoModel, IVideoCaller
                             new Util.ApiCallError(
                                 "Invalid video status response",
                                 _provider.Route("video-model/status").AbsoluteUri,
-                                body.ToJsonString(),
+                                GatewayProvider.RequestBodyValues(body.ToJsonString()),
                                 200,
                                 root.Headers,
                                 element.GetRawText()
@@ -538,7 +551,7 @@ public sealed class GatewayVideoModel : IVideoModel, IVideoCaller
                     throw new Util.ApiCallError(
                         message,
                         url,
-                        requestBody,
+                        GatewayProvider.RequestBodyValues(requestBody),
                         root.TryGetProperty("statusCode", out var status)
                         && status.ValueKind == JsonValueKind.Number
                             ? status.GetInt32()
@@ -570,7 +583,7 @@ public sealed class GatewayVideoModel : IVideoModel, IVideoCaller
             throw new Util.ApiCallError(
                 "Failed to parse video SSE event",
                 url,
-                requestBody,
+                GatewayProvider.RequestBodyValues(requestBody),
                 200,
                 responseHeaders,
                 cause: exception
@@ -589,7 +602,7 @@ public sealed class GatewayVideoModel : IVideoModel, IVideoCaller
             throw new Util.ApiCallError(
                 "Failed to parse video SSE event",
                 url,
-                requestBody,
+                GatewayProvider.RequestBodyValues(requestBody),
                 200,
                 cause: exception
             );
@@ -654,7 +667,7 @@ public sealed class GatewayVideoModel : IVideoModel, IVideoCaller
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            throw GatewayProvider.MapFailure(exception, headers);
+            throw GatewayProvider.MapFailure(exception, headers, body);
         }
     }
 }

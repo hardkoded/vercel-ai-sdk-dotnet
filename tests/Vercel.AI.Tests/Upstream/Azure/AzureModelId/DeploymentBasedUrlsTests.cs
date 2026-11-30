@@ -74,7 +74,7 @@ public sealed class DeploymentBasedUrlsTests
         string operation
     )
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             operation == "generate" ? Response(api) : StreamBody(api)
         );
         var provider = AzureOpenAIProvider.Create(

@@ -23,7 +23,7 @@ public sealed class DoStreamBasicTextTests
 
     private static LanguageModelCallOptions Options(bool includeRawChunks)
     {
-        var options = GoogleUpstream.Prompt(new UserModelMessage("Hello, how are you?"));
+        var options = GoogleTestSupport.Prompt(new UserModelMessage("Hello, how are you?"));
         options.IncludeRawChunks = includeRawChunks;
         return options;
     }

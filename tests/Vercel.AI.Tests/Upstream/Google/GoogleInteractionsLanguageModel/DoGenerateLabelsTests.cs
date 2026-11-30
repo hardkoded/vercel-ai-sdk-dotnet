@@ -17,8 +17,8 @@ public sealed class DoGenerateLabelsTests
 
     private static LanguageModelCallOptions Options(string providerOptions)
     {
-        var options = GoogleUpstream.Prompt(new UserModelMessage("Hello, how are you?"));
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(providerOptions);
+        var options = GoogleTestSupport.Prompt(new UserModelMessage("Hello, how are you?"));
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(providerOptions);
         return options;
     }
 

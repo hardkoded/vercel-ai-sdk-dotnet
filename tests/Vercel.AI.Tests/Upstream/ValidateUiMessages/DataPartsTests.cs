@@ -28,6 +28,33 @@ public sealed class DataPartsTests : WarningsOff
         )!;
 
     [UpstreamTest(
+        Suite + "should return parsed data",
+        Note = "A .NET schema reports its parsed value through DataTransforms, as a tool schema does through Tool.InputTransform."
+    )]
+    [Fact]
+    public async Task Should_return_parsed_data()
+    {
+        var messages = await Validate(
+            Assistant("[{\"type\":\"data-counter\",\"data\":{\"count\":\"12\"}}]"),
+            dataSchemas: new Dictionary<string, JsonNode>
+            {
+                ["counter"] = JsonNode.Parse("{\"type\":\"object\",\"required\":[\"count\"]}")!,
+            },
+            dataTransforms: new Dictionary<
+                string,
+                Func<System.Text.Json.JsonElement, System.Text.Json.JsonElement>
+            >
+            {
+                ["counter"] = CoerceCount,
+            }
+        );
+
+        var part = Assert.IsType<DataUIPart>(messages[0].Parts[0]);
+        Assert.Equal("data-counter", part.Type);
+        Assert.Equal(12, part.Data.GetProperty("count").GetDouble());
+    }
+
+    [UpstreamTest(
         Suite + "should validate an assistant message with two data parts",
         Coverage = UpstreamCoverage.Covered
     )]

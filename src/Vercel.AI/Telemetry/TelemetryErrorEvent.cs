@@ -17,7 +17,7 @@ public sealed class TelemetryErrorEvent
         Error = error;
     }
 
-    /// <summary>Unique identifier of the failed call. Null for a stream, which has no call id.</summary>
+    /// <summary>Unique identifier of the failed call.</summary>
     public string? CallId { get; }
 
     /// <summary>The error. A download error arrives without its URL.</summary>
@@ -25,6 +25,9 @@ public sealed class TelemetryErrorEvent
 
     /// <summary>The version of the AI SDK that emitted this event.</summary>
     public string? AiVersion { get; init; }
+
+    /// <summary>Time at which the event occurred, in milliseconds since the Unix epoch. Maps to <c>timestamp</c>.</summary>
+    public long? Timestamp { get; init; }
 
     /// <summary>Copied from <see cref="TelemetryOptions.RecordInputs"/>.</summary>
     public bool? RecordInputs { get; init; }

@@ -34,12 +34,12 @@ public sealed class DoGenerateOutputTokenModalityBreakdownTests
         var result = await GoogleInteractionsStreamSupport
             .Model(handler)
             .DoGenerateAsync(
-                GoogleUpstream.Prompt(new UserModelMessage("Hello, how are you?")),
+                GoogleTestSupport.Prompt(new UserModelMessage("Hello, how are you?")),
                 CancellationToken.None
             );
 
         var google = result.ProviderMetadata!.Value.GetProperty("google");
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             google.GetProperty("outputTokensByModality"),
             "{\"video\":57920,\"text\":19}"
         );
@@ -59,7 +59,7 @@ public sealed class DoGenerateOutputTokenModalityBreakdownTests
         var result = await GoogleInteractionsStreamSupport
             .Model(handler)
             .DoGenerateAsync(
-                GoogleUpstream.Prompt(new UserModelMessage("Hello, how are you?")),
+                GoogleTestSupport.Prompt(new UserModelMessage("Hello, how are you?")),
                 CancellationToken.None
             );
 

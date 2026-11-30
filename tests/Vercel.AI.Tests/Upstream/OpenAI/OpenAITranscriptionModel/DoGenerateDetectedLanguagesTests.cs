@@ -46,13 +46,13 @@ public sealed class DoGenerateDetectedLanguagesTests
             new AudioInput(new byte[] { 1, 2, 3 }, "audio/mpeg", "audio.mp3")
         )
         {
-            ProviderOptions = OpenAIUpstream.Json(
+            ProviderOptions = OpenAITestSupport.Json(
                 "{\"openai\":{\"responseFormat\":\"json\",\"timestampGranularities\":[]}}"
             ),
         };
 
         var result = await new TranscriptionModel(
-            OpenAIUpstream.Provider(capture),
+            OpenAITestSupport.Provider(capture),
             "gpt-transcribe"
         ).TranscribeAsync(call, CancellationToken.None);
 
@@ -98,7 +98,7 @@ public sealed class DoGenerateDetectedLanguagesTests
         );
 
         var result = await new TranscriptionModel(
-            OpenAIUpstream.Provider(capture),
+            OpenAITestSupport.Provider(capture),
             "gpt-4o-transcribe-diarize"
         ).TranscribeAsync(call, CancellationToken.None);
 

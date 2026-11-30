@@ -56,7 +56,7 @@ public sealed class MessageLevelContinuationTests
             option == "previousResponseId" ? "resp_previous" : "conv_test",
             body[field]!.GetValue<string>()
         );
-        OpenAIUpstream.Equal(body["input"], "[" + WireUpdate("high") + "," + WireUser + "]");
+        OpenAITestSupport.Equal(body["input"], "[" + WireUpdate("high") + "," + WireUser + "]");
         Assert.Equal("low", body["reasoning"]!["effort"]!.GetValue<string>());
         Assert.Empty(warnings);
     }

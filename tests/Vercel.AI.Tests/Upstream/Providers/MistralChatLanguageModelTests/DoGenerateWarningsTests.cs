@@ -20,8 +20,8 @@ public sealed class DoGenerateWarningsTests
     )]
     public async Task Should_warn_about_unsupported_reasoning_for_non_supporting_models()
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "medium";
 
         var result = await Model(capture, "mistral-large-latest")
@@ -41,8 +41,8 @@ public sealed class DoGenerateWarningsTests
     )]
     public async Task Should_emit_compatibility_warning_for_reasoning_medium_on_supporting_model()
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "medium";
 
         var result = await Model(capture, "mistral-small-latest")
@@ -60,8 +60,8 @@ public sealed class DoGenerateWarningsTests
     )]
     public async Task Should_not_warn_for_reasoning_high_on_supporting_model()
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "high";
 
         var result = await Model(capture, "mistral-small-latest")
@@ -85,8 +85,8 @@ public sealed class DoGenerateWarningsTests
     )]
     public async Task Should_not_warn_about_reasoning_for_model(string modelId)
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "high";
 
         var result = await Model(capture, modelId).DoGenerateAsync(options, CancellationToken.None);
@@ -94,9 +94,9 @@ public sealed class DoGenerateWarningsTests
         Assert.DoesNotContain(result.Warnings, warning => warning.Type == "unsupported");
     }
 
-    private static OpenAICompatibleLanguageModel Model(UpstreamCapture capture, string modelId)
+    private static MistralChatLanguageModel Model(RequestCaptureHandler capture, string modelId)
     {
-        return (OpenAICompatibleLanguageModel)
+        return (MistralChatLanguageModel)
             MistralProvider
                 .Create(new OpenAICompatibleOptions { ApiKey = "test-api-key" }, capture)
                 .LanguageModel(modelId);

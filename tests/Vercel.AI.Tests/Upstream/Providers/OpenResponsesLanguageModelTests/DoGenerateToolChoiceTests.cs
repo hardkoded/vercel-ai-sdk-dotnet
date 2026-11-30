@@ -21,7 +21,7 @@ public sealed class DoGenerateToolChoiceTests
         var capture = await Send(ToolChoice.Auto);
 
         JsonAssert.Equal(
-            UpstreamChat.Body(capture),
+            ChatTestSupport.Body(capture),
             """
             {"input":[{"content":[{"text":"Hello","type":"input_text"}],"role":"user","type":"message"}],"model":"gemma-7b-it","tool_choice":"auto","tools":[{"description":"Get the current weather","name":"get_weather","parameters":{"properties":{"location":{"type":"string"}},"required":["location"],"type":"object"},"type":"function"}]}
             """
@@ -35,7 +35,7 @@ public sealed class DoGenerateToolChoiceTests
         var capture = await Send(ToolChoice.None);
 
         JsonAssert.Equal(
-            UpstreamChat.Body(capture),
+            ChatTestSupport.Body(capture),
             """
             {"input":[{"content":[{"text":"Hello","type":"input_text"}],"role":"user","type":"message"}],"model":"gemma-7b-it","tool_choice":"none","tools":[{"description":"Get the current weather","name":"get_weather","parameters":{"properties":{"location":{"type":"string"}},"required":["location"],"type":"object"},"type":"function"}]}
             """
@@ -49,7 +49,7 @@ public sealed class DoGenerateToolChoiceTests
         var capture = await Send(ToolChoice.Required);
 
         JsonAssert.Equal(
-            UpstreamChat.Body(capture),
+            ChatTestSupport.Body(capture),
             """
             {"input":[{"content":[{"text":"Hello","type":"input_text"}],"role":"user","type":"message"}],"model":"gemma-7b-it","tool_choice":"required","tools":[{"description":"Get the current weather","name":"get_weather","parameters":{"properties":{"location":{"type":"string"}},"required":["location"],"type":"object"},"type":"function"}]}
             """
@@ -66,17 +66,17 @@ public sealed class DoGenerateToolChoiceTests
         var capture = await Send(ToolChoice.Tool("get_weather"));
 
         JsonAssert.Equal(
-            UpstreamChat.Body(capture),
+            ChatTestSupport.Body(capture),
             """
             {"input":[{"content":[{"text":"Hello","type":"input_text"}],"role":"user","type":"message"}],"model":"gemma-7b-it","tool_choice":{"name":"get_weather","type":"function"},"tools":[{"description":"Get the current weather","name":"get_weather","parameters":{"properties":{"location":{"type":"string"}},"required":["location"],"type":"object"},"type":"function"}]}
             """
         );
     }
 
-    private static async Task<UpstreamCapture> Send(ToolChoice toolChoice)
+    private static async Task<RequestCaptureHandler> Send(ToolChoice toolChoice)
     {
         var capture = JsonFixture("lmstudio-basic.1");
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
         options.Tools = new[]
         {
             Tool(

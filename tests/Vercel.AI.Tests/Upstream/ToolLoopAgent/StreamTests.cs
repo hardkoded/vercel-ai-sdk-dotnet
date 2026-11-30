@@ -2,12 +2,14 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI.Gateway;
 using Vercel.AI.GenerateText;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Testing;
 using Vercel.AI.Tests.Upstream.GenerateText;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Tests.Upstream.ToolLoopAgent;
 
@@ -164,6 +166,51 @@ public sealed class StreamTests
 
     [Fact]
     [UpstreamTest(
+        "packages/ai/src/agent/tool-loop-agent.test.ts::ToolLoopAgent > stream::should forward experimental_toolCallers to streamText",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldForwardExperimentalToolCallersToStreamText()
+    {
+        var model = new TestLanguageModel();
+        var codeMode = ToolCallerUtils.ToolCaller(
+            Tool.Function("code_mode", null, "{\"type\":\"object\"}", (_, _) =>
+                Task.FromResult("null")
+            ),
+            ToolCallerDefinition.CreateLocal(tools =>
+                Tool.Function("code_mode", null, "{\"type\":\"object\"}", (_, _) =>
+                    Task.FromResult(JsonSerializer.Serialize(tools.Select(tool => tool.Name)))
+                )
+            )
+        );
+        var agent = new Agent(
+            new AgentOptions
+            {
+                Model = model,
+                Tools =
+                [
+                    codeMode,
+                    Tool.Function(
+                        "getInventory",
+                        null,
+                        "{\"type\":\"object\",\"properties\":{\"sku\":{\"type\":\"string\"}},\"required\":[\"sku\"]}",
+                        (_, _) => Task.FromResult("{}")
+                    ),
+                ],
+                ExperimentalToolCallers = new Dictionary<string, IReadOnlyList<string>>
+                {
+                    ["getInventory"] = ["code_mode"],
+                },
+            },
+            ToolLoopAgentInstructions.Client()
+        );
+
+        await ToolExecutionCallbackSupport.ConsumeAsync(agent.Stream("Hello, world!"));
+
+        Assert.Equal(new[] { "code_mode" }, model.Calls[0].Tools!.Select(tool => tool.Name));
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/ai/src/agent/tool-loop-agent.test.ts::ToolLoopAgent > stream::should forward toolOrder to streamText",
         Coverage = UpstreamCoverage.Covered
     )]
@@ -192,5 +239,83 @@ public sealed class StreamTests
             new[] { "middle", "alpha", "zebra" },
             model.Calls[0].Tools!.Select(tool => tool.Name)
         );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/ai/src/agent/tool-loop-agent.test.ts::ToolLoopAgent > stream::should use prepareCall",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldUsePrepareCall()
+    {
+        var model = new TestLanguageModel();
+        var agent = new Agent<PrepareCallOptions>(
+            new AgentOptions<PrepareCallOptions>
+            {
+                Model = model,
+                PrepareCall = (call, options) =>
+                {
+                    call.ProviderOptions = ToolLoopAgentInstructions.Options(options.Value);
+                    return call;
+                },
+            },
+            ToolLoopAgentInstructions.Client()
+        );
+
+        var result = agent.Stream("Hello, world!", new PrepareCallOptions { Value = "test" });
+        await ToolExecutionCallbackSupport.ConsumeAsync(result);
+
+        var options = Assert.IsAssignableFrom<IReadOnlyDictionary<string, JsonElement>>(
+            Assert.Single(model.Calls).ProviderOptions
+        );
+        Assert.Equal("test", options["test"].GetProperty("value").GetString());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/ai/src/agent/tool-loop-agent.test.ts::ToolLoopAgent > stream::should pass abortSignal to streamText",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldPassAbortSignalToStreamText()
+    {
+        var abortController = new AbortController();
+        var model = new TestLanguageModel();
+        var agent = new Agent(
+            new AgentOptions { Model = model },
+            ToolLoopAgentInstructions.Client()
+        );
+
+        var result = agent.Stream("Hello, world!", abortSignal: abortController.Signal);
+        await ToolExecutionCallbackSupport.ConsumeAsync(result);
+
+        Assert.Same(abortController.Signal, Assert.Single(model.Calls).AbortSignal);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/ai/src/agent/tool-loop-agent.test.ts::ToolLoopAgent > stream::should forward include to streamText",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldForwardIncludeToStreamText()
+    {
+        var model = new TestLanguageModel();
+        var agent = new Agent(
+            new AgentOptions
+            {
+                Model = model,
+                Include = new AgentInclude { RawChunks = true },
+            },
+            ToolLoopAgentInstructions.Client()
+        );
+
+        var result = agent.Stream("Hello, world!");
+        await ToolExecutionCallbackSupport.ConsumeAsync(result);
+
+        Assert.True(Assert.Single(model.Calls).IncludeRawChunks);
+    }
+
+    private sealed class PrepareCallOptions
+    {
+        public string Value { get; set; } = "";
     }
 }

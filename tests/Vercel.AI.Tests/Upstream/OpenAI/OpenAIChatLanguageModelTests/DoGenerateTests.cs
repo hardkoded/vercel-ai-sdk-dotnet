@@ -16,10 +16,10 @@ public sealed class DoGenerateTests
     private static Task<LanguageModelGenerateResult> Generate(string json)
     {
         var capture = new OpenAICapture { ResponseJson = json };
-        return OpenAIUpstream
+        return OpenAITestSupport
             .Provider(capture)
             .ChatModel("gpt-4o-2024-08-06")
-            .DoGenerateAsync(OpenAIUpstream.Hello(), CancellationToken.None);
+            .DoGenerateAsync(OpenAITestSupport.Hello(), CancellationToken.None);
     }
 
     [Fact]
@@ -111,5 +111,32 @@ public sealed class DoGenerateTests
         );
         Assert.Equal(FinishReason.ToolCalls, result.FinishReason);
         Assert.Equal("tool_calls", result.RawFinishReason);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should warn that reasoningSummary is not supported by the chat API",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_warn_that_reasoningSummary_is_not_supported_by_the_chat_API()
+    {
+        var capture = new OpenAICapture { ResponseJson = OpenAITestSupport.ChatOk };
+        var options = OpenAITestSupport.Hello();
+        options.ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
+            "{\"reasoningSummary\":\"detailed\"}"
+        );
+
+        var result = await OpenAITestSupport
+            .Provider(capture)
+            .ChatModel("o3")
+            .DoGenerateAsync(options, CancellationToken.None);
+
+        var warning = Assert.Single(result.Warnings);
+        Assert.Equal("unsupported", warning.Type);
+        Assert.Equal("reasoningSummary", warning.Feature);
+        Assert.Equal(
+            "reasoningSummary is only supported by the Responses API, not the Chat Completions API",
+            warning.Message
+        );
     }
 }

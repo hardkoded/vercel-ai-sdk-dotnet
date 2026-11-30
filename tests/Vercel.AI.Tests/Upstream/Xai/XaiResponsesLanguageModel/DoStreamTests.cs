@@ -4,6 +4,7 @@
 
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.Tests.Upstream.ProviderUtils;
 using static Vercel.AI.Tests.Upstream.Xai.XaiResponsesLanguageModel.XaiResponsesLanguageModelSupport;
 
 namespace Vercel.AI.Tests.Upstream.Xai.XaiResponsesLanguageModel;
@@ -12,6 +13,36 @@ namespace Vercel.AI.Tests.Upstream.Xai.XaiResponsesLanguageModel;
 public sealed class DoStreamTests
 {
     private const string Prefix = TestFile + " > doStream::";
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "should parse a response.completed event that is larger than the default maximum event size",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "80d778a6d509a1932dffb5063c9a8ba1a26caaba"
+    )]
+    public async Task Should_parse_a_response_completed_event_that_is_larger_than_the_default_maximum_event_size()
+    {
+        // `response.completed` repeats every output item, so several base64
+        // images make it larger than 64 MiB. It arrives in several chunks.
+        using var content = new RepeatingContent(
+            "data: {\"type\":\"response.completed\",\"response\":{\"id\":\"resp_1\",\"created_at\":1700000000,\"model\":\"grok-4.5\",\"object\":\"response\",\"status\":\"completed\",\"usage\":{\"input_tokens\":10,\"output_tokens\":20,\"total_tokens\":30},\"output\":[{\"type\":\"image_generation_call\",\"id\":\"ig_1\",\"status\":\"completed\",\"result\":\"",
+            new string('A', 1024 * 1024),
+            65,
+            "\"}]}}\n\n"
+        );
+        var capture = new RequestCaptureHandler { ResponseContent = content };
+
+        var parts = await Collect(Model(capture, "grok-4.5"), HelloPrompt());
+
+        // Usage and the finish reason are read only from `response.completed`,
+        // so they show that the 65 MiB event parsed.
+        Assert.DoesNotContain(parts, part => part is ErrorStreamPart);
+        var finish = Assert.Single(parts.OfType<FinishStreamPart>());
+        Assert.Equal(10, finish.Usage.InputTokens);
+        Assert.Equal(20, finish.Usage.OutputTokens);
+        Assert.Equal(FinishReason.Stop, finish.FinishReason);
+    }
 
     [Theory]
     [InlineData("missing")]

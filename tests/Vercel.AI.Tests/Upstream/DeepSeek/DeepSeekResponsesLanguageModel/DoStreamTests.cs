@@ -25,7 +25,7 @@ public sealed class DoStreamTests
         var capture = ChunksFixture("deepseek-responses");
 
         var result = await Model(capture).DoStreamAsync(ReasoningPrompt(), CancellationToken.None);
-        var parts = await UpstreamChat.Read(result.Stream);
+        var parts = await ChatTestSupport.Read(result.Stream);
 
         var actual = XaiSupport.ToJson(parts);
         Assert.True(
@@ -65,7 +65,7 @@ public sealed class DoStreamTests
 
         var result = await Model(capture, "deepseek-v4-pro")
             .DoStreamAsync(options, CancellationToken.None);
-        var parts = await UpstreamChat.Read(result.Stream);
+        var parts = await ChatTestSupport.Read(result.Stream);
 
         var actual = XaiSupport.ToJson(parts);
         Assert.True(
@@ -88,7 +88,7 @@ public sealed class DoStreamTests
         );
 
         var result = await Model(capture).DoStreamAsync(TestPrompt(), CancellationToken.None);
-        var parts = await UpstreamChat.Read(result.Stream);
+        var parts = await ChatTestSupport.Read(result.Stream);
 
         Assert.Contains(parts, part => part.Type == "error");
         var finish = Assert.IsType<FinishStreamPart>(parts[^1]);

@@ -52,7 +52,7 @@ internal static class DeepSeekChatLanguageModelStreamSupport
     /// <summary>The <c>TEST_PROMPT</c> of the upstream file.</summary>
     internal static LanguageModelCallOptions TestPrompt()
     {
-        return UpstreamChat.Prompt("Hello");
+        return ChatTestSupport.Prompt("Hello");
     }
 
     /// <summary>A stream of server-sent events. Each argument is one raw chunk, like the upstream <c>stream-chunks</c> response.</summary>
@@ -74,7 +74,7 @@ internal static class DeepSeekChatLanguageModelStreamSupport
     )
     {
         var result = await model.DoStreamAsync(options, CancellationToken.None);
-        return await UpstreamChat.Read(result.Stream);
+        return await ChatTestSupport.Read(result.Stream);
     }
 
     /// <summary>The JSON of the first request body, like <c>server.calls[0].requestBodyJson</c>.</summary>

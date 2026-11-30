@@ -25,9 +25,9 @@ public sealed class TransformRequestBodyTests
     )]
     public async Task Should_transform_request_body_in_doGenerate_when_transformRequestBody_is_provided()
     {
-        var capture = new UpstreamCapture();
+        var capture = new RequestCaptureHandler();
         var calls = new List<JsonObject>();
-        var model = UpstreamChat.Model(capture, "test-provider", "grok-3", options =>
+        var model = ChatTestSupport.Model(capture, "test-provider", "grok-3", options =>
             options.TransformRequestBody = (body, _) =>
             {
                 calls.Add((JsonObject)body.DeepClone());
@@ -36,14 +36,14 @@ public sealed class TransformRequestBodyTests
             }
         );
 
-        await model.DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None);
+        await model.DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
 
         var call = Assert.Single(calls);
         Assert.Equal("grok-3", call["model"]!.GetValue<string>());
         Assert.Equal("Hello", call["messages"]![0]!["content"]!.GetValue<string>());
         Assert.Equal(
             "added-by-transform",
-            UpstreamChat.Body(capture)["custom_field"]!.GetValue<string>()
+            ChatTestSupport.Body(capture)["custom_field"]!.GetValue<string>()
         );
     }
 
@@ -55,13 +55,13 @@ public sealed class TransformRequestBodyTests
     )]
     public async Task Should_transform_request_body_in_doStream_when_transformRequestBody_is_provided()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
-            ResponseBody = UpstreamChat.Sse(StreamBody),
+            ResponseBody = ChatTestSupport.Sse(StreamBody),
             MediaType = "text/event-stream",
         };
         var calls = new List<JsonObject>();
-        var model = UpstreamChat.Model(capture, "test-provider", "grok-3", options =>
+        var model = ChatTestSupport.Model(capture, "test-provider", "grok-3", options =>
             options.TransformRequestBody = (body, _) =>
             {
                 calls.Add((JsonObject)body.DeepClone());
@@ -70,8 +70,8 @@ public sealed class TransformRequestBodyTests
             }
         );
 
-        await UpstreamChat.Read(
-            await model.DoStreamAsync(UpstreamChat.Prompt(), CancellationToken.None)
+        await ChatTestSupport.Read(
+            await model.DoStreamAsync(ChatTestSupport.Prompt(), CancellationToken.None)
         );
 
         var call = Assert.Single(calls);
@@ -80,7 +80,7 @@ public sealed class TransformRequestBodyTests
         Assert.True(call["stream"]!.GetValue<bool>());
         Assert.Equal(
             "added-by-transform",
-            UpstreamChat.Body(capture)["custom_field"]!.GetValue<string>()
+            ChatTestSupport.Body(capture)["custom_field"]!.GetValue<string>()
         );
     }
 
@@ -92,12 +92,12 @@ public sealed class TransformRequestBodyTests
     )]
     public async Task Should_work_without_transformRequestBody()
     {
-        var capture = new UpstreamCapture();
-        var model = UpstreamChat.Model(capture, "test-provider", "grok-3");
+        var capture = new RequestCaptureHandler();
+        var model = ChatTestSupport.Model(capture, "test-provider", "grok-3");
 
-        await model.DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None);
+        await model.DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
 
-        var body = UpstreamChat.Body(capture);
+        var body = ChatTestSupport.Body(capture);
         Assert.Equal("grok-3", body["model"]!.GetValue<string>());
         Assert.False(body.ContainsKey("custom_field"));
     }

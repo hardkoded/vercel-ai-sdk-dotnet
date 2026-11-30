@@ -27,7 +27,7 @@ public sealed class ParseOpenAIRealtimeServerEventUsageTests
         );
 
         Assert.Equal("response-done", evt.Type);
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             RealtimeMapperSupport.UsageFields(evt.Usage),
             "{\"inputTokens\":10,\"outputTokens\":0,\"cachedInputTokens\":4}"
         );
@@ -50,7 +50,7 @@ public sealed class ParseOpenAIRealtimeServerEventUsageTests
         Assert.Equal("response-done", evt.Type);
         Assert.Equal("resp_1", evt.ResponseId);
         // Input buckets are gross (cache-inclusive); cached surfaced separately.
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             RealtimeMapperSupport.UsageFields(evt.Usage),
             "{\"cachedInputAudioTokens\":30,\"cachedInputTextTokens\":10,\"inputAudioTokens\":100,\"inputTextTokens\":40,\"outputAudioTokens\":200,\"outputTextTokens\":12}"
         );
@@ -89,7 +89,7 @@ public sealed class ParseOpenAIRealtimeServerEventUsageTests
         );
 
         Assert.Equal("input-transcription-completed", evt.Type);
-        OpenAIUpstream.Equal(RealtimeMapperSupport.UsageFields(evt.Usage), "{\"seconds\":3.5}");
+        OpenAITestSupport.Equal(RealtimeMapperSupport.UsageFields(evt.Usage), "{\"seconds\":3.5}");
     }
 
     [Fact]
@@ -107,7 +107,7 @@ public sealed class ParseOpenAIRealtimeServerEventUsageTests
         );
 
         Assert.Equal("input-transcription-completed", evt.Type);
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             RealtimeMapperSupport.UsageFields(evt.Usage),
             "{\"inputAudioTokens\":50,\"inputTextTokens\":4,\"outputTextTokens\":8,\"outputTokens\":8}"
         );

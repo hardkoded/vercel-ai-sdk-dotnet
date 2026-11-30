@@ -5,6 +5,7 @@
 using System.Net;
 using System.Text.Json.Nodes;
 using Vercel.AI.Gateway;
+using Vercel.AI.Tests.Upstream.ProviderUtils;
 using static Vercel.AI.Tests.Upstream.Gateway.GatewayVideoModel.GatewayVideoModelSupport;
 
 namespace Vercel.AI.Tests.Upstream.Gateway.GatewayVideoModel;
@@ -130,6 +131,32 @@ public sealed class GatewayVideoModelDoGenerateTests
             },
             result.Videos.Select(Video).ToArray()
         );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should return base64 videos that are larger than the default maximum event size",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "aa7cb79b9c92ca548fc703261b467af7b1cbb980"
+    )]
+    public async Task Should_return_base64_videos_that_are_larger_than_the_default_maximum_event_size()
+    {
+        // a result event of about 65 MiB that arrives in several chunks:
+        const int dataChunkCount = 65;
+        const int dataChunkLength = 1024 * 1024;
+        using var content = new RepeatingContent(
+            "data: {\"type\":\"result\",\"videos\":[{\"type\":\"base64\",\"mediaType\":\"video/mp4\",\"data\":\"",
+            new string('A', dataChunkLength),
+            dataChunkCount,
+            "\"}]}\n\n"
+        );
+        var handler = new BedrockRecordingHandler(string.Empty) { ResponseContent = content };
+
+        var result = await DoGenerate(CreateTestModel(handler));
+
+        var video = Assert.Single(result.Videos);
+        Assert.Equal("base64", video.Type);
+        Assert.Equal(dataChunkCount * dataChunkLength, ((string)video.Data!).Length);
     }
 
     [Fact]
@@ -391,7 +418,7 @@ public sealed class GatewayVideoModelDoGenerateTests
     )]
     public async Task Should_handle_API_errors_correctly()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"error\":{\"message\":\"Invalid request\",\"code\":\"invalid_request\"}}",
             HttpStatusCode.BadRequest
         );
@@ -406,7 +433,7 @@ public sealed class GatewayVideoModelDoGenerateTests
     )]
     public async Task Should_handle_authentication_errors()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "{\"error\":{\"message\":\"Unauthorized\",\"code\":\"unauthorized\"}}",
             HttpStatusCode.Unauthorized
         );
@@ -421,7 +448,7 @@ public sealed class GatewayVideoModelDoGenerateTests
     )]
     public async Task Should_throw_on_SSE_error_event_with_correct_message_and_status()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "data: {\"type\":\"error\",\"message\":\"Rate limit exceeded\",\"errorType\":\"rate_limit_exceeded\",\"statusCode\":429,\"param\":null}\n\n"
         );
 
@@ -439,7 +466,7 @@ public sealed class GatewayVideoModelDoGenerateTests
     )]
     public async Task Should_throw_on_SSE_error_event_with_provider_routing_failure()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             "data: {\"type\":\"error\",\"message\":\"All providers failed\",\"errorType\":\"internal_server_error\",\"statusCode\":500,\"param\":null}\n\n"
         );
 
@@ -454,7 +481,7 @@ public sealed class GatewayVideoModelDoGenerateTests
     [UpstreamTest(Prefix + "should throw on empty SSE stream", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_throw_on_empty_SSE_stream()
     {
-        var handler = new UpstreamRecordingHandler(string.Empty);
+        var handler = new BedrockRecordingHandler(string.Empty);
 
         await Assert.ThrowsAnyAsync<Exception>(() => DoGenerate(CreateTestModel(handler)));
     }
@@ -466,7 +493,7 @@ public sealed class GatewayVideoModelDoGenerateTests
     )]
     public async Task Should_ignore_SSE_heartbeat_comments_and_parse_data_event()
     {
-        var handler = new UpstreamRecordingHandler(
+        var handler = new BedrockRecordingHandler(
             ":\n\n:\n\ndata: {\"type\":\"result\",\"videos\":" + DefaultVideos + "}\n\n"
         );
 

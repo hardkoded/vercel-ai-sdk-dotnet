@@ -568,6 +568,40 @@ def feature_for(package: str, relative_file: str) -> str:
     return f"{package}/{parent}"
 
 
+# Features whose subject has no .NET counterpart. The port has no Zod schema model,
+# so zod3-to-json-schema has nothing to convert.
+FEATURES_WITHOUT_DOTNET_COUNTERPART = {
+    "provider-utils/to-json-schema/zod3-to-json-schema": "no-zod-model",
+}
+
+# Upstream cases that build a value the typed API cannot hold. The compiler rejects it,
+# so there is nothing to assert at run time. Keyed by catalog id; see issue #504.
+# The decide cases stay in scope as Partial: their linked tests check the values that can be built.
+TESTS_REJECTED_BY_TYPES = {
+    "packages/ai/src/prompt/standardize-prompt.test.ts::standardizePrompt::should throw InvalidPromptError when an allowed system message has parts",
+}
+
+
+# Upstream cases that convert a V2 or V3 provider or model to V4. The port is V4 only and has
+# no V2/V3 types, so nothing can be converted (COMPATIBILITY.md, issue #1879). The three
+# "decision registry" cases stay in scope as Partial: their linked tests check the V4 parts.
+TESTS_NOT_PORTED_V4_ONLY = {
+    "packages/ai/src/registry/custom-provider.test.ts::languageModel::should convert v2 and v3 language models to v4 on demand",
+    "packages/ai/src/registry/custom-provider.test.ts::languageModel::should convert v2 fallback provider language models to v4",
+    "packages/ai/src/registry/custom-provider.test.ts::languageModel::should convert v3 fallback provider language models to v4",
+    "packages/ai/src/registry/custom-provider.test.ts::embeddingModel::should convert v2 and v3 embedding models to v4 on demand",
+    "packages/ai/src/registry/custom-provider.test.ts::imageModel::should convert v2 and v3 image models to v4 on demand",
+    "packages/ai/src/registry/custom-provider.test.ts::transcriptionModel::should convert v2 and v3 transcription models to v4 on demand",
+    "packages/ai/src/registry/custom-provider.test.ts::speechModel::should convert v2 and v3 speech models to v4 on demand",
+    "packages/ai/src/registry/custom-provider.test.ts::rerankingModel::should convert v3 reranking models to v4 on demand",
+    "packages/ai/src/registry/custom-provider.test.ts::videoModel::should convert v3 video models to v4 on demand",
+    "packages/ai/src/registry/custom-provider.test.ts::videoModel::should convert v3 fallback provider video models to v4",
+    "packages/ai/src/registry/decision-model.test.ts::custom decision models::preserves experimental capabilities when adapting a legacy fallback",
+    "packages/ai/src/registry/provider-registry.test.ts::videoModel::should convert v3 video models to v4 on demand",
+    "packages/ai/src/registry/provider-registry.test.ts::ProviderV3 compatibility::should adapt ProviderV3 models to ProviderV4 models",
+}
+
+
 def scope_for(package: str) -> tuple[str, str | None, str | None]:
     if not_ported(package):
         return "out-of-scope", "package-not-ported", None
@@ -622,15 +656,29 @@ def collect(checkout: Path) -> tuple[list[dict[str, object]], dict[str, object]]
             test_id = base if seen[base] == 1 else f"{base} #{seen[base]}"
             modifiers = test["modifiers"]
             assert isinstance(modifiers, list)
+            feature = feature_for(package, relative)
+            row_scope, row_reason, row_dotnet = scope, scope_reason, dotnet
+            if feature in FEATURES_WITHOUT_DOTNET_COUNTERPART:
+                row_scope = "out-of-scope"
+                row_reason = FEATURES_WITHOUT_DOTNET_COUNTERPART[feature]
+                row_dotnet = None
+            if test_id in TESTS_REJECTED_BY_TYPES:
+                row_scope = "out-of-scope"
+                row_reason = "rejected-by-types"
+                row_dotnet = None
+            if test_id in TESTS_NOT_PORTED_V4_ONLY:
+                row_scope = "out-of-scope"
+                row_reason = "v4-only"
+                row_dotnet = None
             row: dict[str, object] = {
                 "id": test_id,
                 "package": package,
-                "feature": feature_for(package, relative),
+                "feature": feature,
                 "file": relative,
                 "line": test["line"],
                 "title": title,
                 "kind": test["kind"],
-                "scope": scope,
+                "scope": row_scope,
             }
             if suite_path:
                 row["suite"] = suite_path
@@ -638,10 +686,10 @@ def collect(checkout: Path) -> tuple[list[dict[str, object]], dict[str, object]]
                 row["modifiers"] = modifiers
             if runtime:
                 row["runtime"] = runtime
-            if scope_reason:
-                row["scopeReason"] = scope_reason
-            if dotnet:
-                row["dotnetProject"] = dotnet
+            if row_reason:
+                row["scopeReason"] = row_reason
+            if row_dotnet:
+                row["dotnetProject"] = row_dotnet
             rows.append(row)
     rows.sort(key=lambda row: (str(row["file"]), int(row["line"]), str(row["id"])))
     manifest: dict[str, object] = {

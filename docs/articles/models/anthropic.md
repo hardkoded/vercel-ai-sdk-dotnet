@@ -1,0 +1,37 @@
+# Anthropic
+
+`AnthropicProvider` in the `Vercel.AI.Anthropic` namespace creates the Anthropic models that this port implements. The API reference lists every option: [AnthropicProvider](/api/Vercel.AI.Anthropic/AnthropicProvider/).
+
+Browse the upstream catalog of Anthropic models and their pricing on the [Vercel AI Gateway models page](https://vercel.com/ai-gateway/models).
+
+## Models
+
+| Kind | Factory method | Model ids in this port's tests and docs |
+| --- | --- | --- |
+| Language | `LanguageModel` | `claude-3-haiku-20240307`, [`claude-sonnet-4-6`](https://vercel.com/ai-gateway/models/claude-sonnet-4.6), [`claude-haiku-4-5`](https://vercel.com/ai-gateway/models/claude-haiku-4.5), [`claude-opus-4-8`](https://vercel.com/ai-gateway/models/claude-opus-4.8), [`claude-opus-5`](https://vercel.com/ai-gateway/models/claude-opus-5) |
+| Decision | `DecisionModel` | `claude-haiku-4-5-20251001`, [`claude-sonnet-4-6`](https://vercel.com/ai-gateway/models/claude-sonnet-4.6) |
+
+A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
+
+## Example
+
+Language model:
+
+<!-- snippet: models-anthropic-1 -->
+<a id='snippet-models-anthropic-1'></a>
+```cs
+var model = AnthropicProvider.Create().LanguageModel("claude-3-haiku-20240307");
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = model,
+        Prompt = "Invent a new holiday and describe its traditions.",
+    }
+);
+
+Console.WriteLine(result.Text);
+```
+<sup><a href='/examples/ProviderDocs/AnthropicDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-anthropic-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+See the [Providers](providers.md) guide for authentication and provider options.

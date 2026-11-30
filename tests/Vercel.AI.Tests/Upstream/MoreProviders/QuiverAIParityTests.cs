@@ -12,6 +12,7 @@ using Vercel.AI.Provider;
 using Vercel.AI.QuiverAI;
 using Vercel.AI.Tests.MoreProviders;
 using Vercel.AI.Tests.Upstream;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Tests;
 
@@ -186,28 +187,44 @@ public sealed class QuiverAIParityTests
         Assert.Empty(handler.Calls);
     }
 
-    [Fact]
+    [Theory]
+    [InlineData("arrow-2", false)]
+    [InlineData("arrow-2", true)]
+    [InlineData("arrow-2-telos", false)]
+    [InlineData("arrow-2-telos", true)]
     [UpstreamTest(
         Integration + "generates multiple edits with $modelId (middleware: $useMiddleware)",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Covers the case without middleware. The port has no image model middleware."
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "525efc552b"
     )]
-    public async Task GenerateImageSplitsEditsIntoSeparateRequests()
+    public async Task GenerateImageSplitsEditsIntoSeparateRequests(
+        string modelId,
+        bool useMiddleware
+    )
     {
         const string source = "<svg><rect width=\"10\" height=\"10\"/></svg>";
         var handler = Handler();
+        var providerOptions = Json("{\"quiverai\":{\"operation\":\"edit\"}}");
+        IImageCaller model = Model(handler, modelId);
+        var editingModel = useMiddleware
+            ? model.WrapImageModel(new SetProviderOptionsMiddleware(providerOptions))
+            : model;
+
+        Assert.True(await editingModel.ResolveSupportsFileInputsAsync(CancellationToken.None));
+        Assert.False(await editingModel.ResolveSupportsMaskInputsAsync(CancellationToken.None));
+
         var result = await GenerateImage
             .GenerateImageAsync(
                 new GenerateImageRequest
                 {
-                    Model = Model(handler, "arrow-2"),
+                    Model = editingModel,
                     Prompt = new ImagePrompt(
                         "Make the icon blue.",
                         new object?[] { Encoding.UTF8.GetBytes(source) }
                     ),
                     N = 2,
                     MaxImagesPerCall = 1,
-                    ProviderOptions = Json("{\"quiverai\":{\"operation\":\"edit\"}}"),
+                    ProviderOptions = useMiddleware ? null : providerOptions,
                 }
             )
             .ConfigureAwait(false);
@@ -220,11 +237,37 @@ public sealed class QuiverAIParityTests
         Assert.Equal("https://api.quiver.ai/v1/svgs/edits", handler.Calls[0].Uri.AbsoluteUri);
         JsonAssert.Equal(
             Body(handler, 0),
-            "{\"model\":\"arrow-2\",\"prompt\":\"Make the icon blue.\",\"svg_source\":{\"base64\":\""
+            "{\"model\":\""
+                + modelId
+                + "\",\"prompt\":\"Make the icon blue.\",\"svg_source\":{\"base64\":\""
                 + Base64(source)
                 + "\"},\"stream\":false}"
         );
         Assert.Equal(handler.Calls[0].Text, handler.Calls[1].Text);
+    }
+
+    private sealed class SetProviderOptionsMiddleware(JsonElement providerOptions)
+        : ImageModelMiddleware
+    {
+        public override Task<ImageModelCall> TransformParamsAsync(
+            ImageModelCall call,
+            IImageCaller model,
+            CancellationToken cancellationToken
+        ) =>
+            Task.FromResult(
+                new ImageModelCall(
+                    call.Prompt,
+                    call.Files,
+                    call.Mask,
+                    call.N,
+                    call.Size,
+                    call.AspectRatio,
+                    call.Seed,
+                    providerOptions,
+                    call.Headers,
+                    call.CancellationToken
+                )
+            );
     }
 
     [Fact]
@@ -405,14 +448,14 @@ public sealed class QuiverAIParityTests
     [UpstreamTest(
         Provider + "creates language models and throws for unsupported embedding models",
         Coverage = UpstreamCoverage.Partial,
-        Note = "The factory throws AiSdkException. The port has no NoSuchModelError or textEmbeddingModel alias."
+        Note = "The port has no textEmbeddingModel alias."
     )]
     public void CreatesLanguageModelsAndThrowsForUnsupportedEmbeddingModels()
     {
         var provider = CreateProvider(Handler());
         Assert.Equal("arrow-2", provider.LanguageModel("arrow-2").ModelId);
         Assert.Equal("quiverai.responses", provider.LanguageModel("arrow-2-telos").Provider);
-        Assert.Throws<AiSdkException>(() => provider.EmbeddingModel("embed-model"));
+        Assert.Throws<NoSuchModelError>(() => provider.EmbeddingModel("embed-model"));
     }
 
     [Fact]

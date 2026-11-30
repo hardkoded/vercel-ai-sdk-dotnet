@@ -13,9 +13,9 @@ public sealed class DoGenerateTests
     private const string Upstream =
         "packages/alibaba/src/alibaba-chat-language-model.test.ts::doGenerate::";
 
-    private static UpstreamCapture CaptureUsage(string promptTokensDetails)
+    private static RequestCaptureHandler CaptureUsage(string promptTokensDetails)
     {
-        return new UpstreamCapture
+        return new RequestCaptureHandler
         {
             ResponseBody =
                 "{\"id\":\"chatcmpl-cache-test\",\"object\":\"chat.completion\",\"created\":1770764844,\"model\":\"qwen-plus\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Hello\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":100,\"completion_tokens\":50,\"total_tokens\":150,\"prompt_tokens_details\":"
@@ -35,7 +35,7 @@ public sealed class DoGenerateTests
         var model = Model(capture);
 
         var usage = (
-            await model.DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None)
+            await model.DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None)
         ).Usage;
 
         Assert.Equal(100, usage.InputTokens);
@@ -65,7 +65,7 @@ public sealed class DoGenerateTests
         var model = Model(capture);
 
         var usage = (
-            await model.DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None)
+            await model.DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None)
         ).Usage;
 
         Assert.Equal(
@@ -85,7 +85,7 @@ public sealed class DoGenerateTests
     {
         var capture = CaptureFixture("alibaba-text");
         var model = Model(capture);
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
         options.ProviderOptions = AlibabaOptions(
             "{\"enableThinking\":true,\"thinkingBudget\":2048}"
         );

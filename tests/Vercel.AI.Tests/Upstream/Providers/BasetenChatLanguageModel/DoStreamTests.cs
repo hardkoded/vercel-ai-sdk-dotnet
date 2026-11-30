@@ -62,11 +62,14 @@ public sealed class DoStreamTests
         var options = BasetenChatCalls.Options(reasoning: variant == 0 ? "none" : null);
         if (variant == 1)
         {
-            options.ProviderOptions = UpstreamChat.Bag("baseten", "{\"reasoningEffort\":\"none\"}");
+            options.ProviderOptions = ChatTestSupport.Bag(
+                "baseten",
+                "{\"reasoningEffort\":\"none\"}"
+            );
         }
         else if (variant == 2)
         {
-            options.ProviderOptions = UpstreamChat.Bag(
+            options.ProviderOptions = ChatTestSupport.Bag(
                 "baseten",
                 "{\"reasoning_effort\":\"none\"}"
             );

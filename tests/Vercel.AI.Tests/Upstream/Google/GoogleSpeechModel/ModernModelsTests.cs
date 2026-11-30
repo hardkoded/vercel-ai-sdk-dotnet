@@ -58,7 +58,7 @@ public sealed class ModernModelsTests
 
     private static IReadOnlyDictionary<string, System.Text.Json.JsonElement> Options(string json)
     {
-        return GoogleUpstream.ProviderOptions(json)!;
+        return GoogleTestSupport.ProviderOptions(json)!;
     }
 
     private static JsonNode Sent(RecordingHandler handler)
@@ -87,7 +87,7 @@ public sealed class ModernModelsTests
             )
             .ConfigureAwait(false);
 
-        GoogleUpstream.JsonEqual(
+        GoogleTestSupport.JsonEqual(
             Sent(handler),
             "{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"Hello. <laugh> How are you? <short pause>\",\"speechMetadata\":{\"style\":\"whispering\"}}]}],\"generationConfig\":{\"responseModalities\":[\"AUDIO\"],\"speechConfig\":{\"voiceConfig\":{\"prebuiltVoiceConfig\":{\"voiceName\":\"Kore\"}}}}}"
         );

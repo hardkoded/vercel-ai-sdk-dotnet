@@ -23,10 +23,10 @@ public sealed class GroqStructuredOutputWithToolsTests
         return new LanguageModelCallOptions
         {
             Prompt = new ModelMessage[] { new UserModelMessage("Find the date.") },
-            JsonSchema = UpstreamChat.Json(Schema),
+            JsonSchema = ChatTestSupport.Json(Schema),
             Tools = new[]
             {
-                new LanguageModelTool("resolveDate", null, UpstreamChat.Json(EmptyObject)),
+                new LanguageModelTool("resolveDate", null, ChatTestSupport.Json(EmptyObject)),
             },
         };
     }
@@ -64,7 +64,7 @@ public sealed class GroqStructuredOutputWithToolsTests
         }.ToJsonString();
     }
 
-    private static ILanguageModel Model(UpstreamCapture capture, string modelId)
+    private static ILanguageModel Model(RequestCaptureHandler capture, string modelId)
     {
         return GroqProvider
             .Create(new OpenAICompatibleOptions { ApiKey = "test" }, capture)
@@ -86,7 +86,7 @@ public sealed class GroqStructuredOutputWithToolsTests
     )]
     public async Task Allows_only_the_response_tool_when_application_tools_are_disabled()
     {
-        var capture = new UpstreamCapture { ResponseBody = Response() };
+        var capture = new RequestCaptureHandler { ResponseBody = Response() };
         var options = Options();
         options.ToolChoice = ToolChoice.None;
 
@@ -95,7 +95,7 @@ public sealed class GroqStructuredOutputWithToolsTests
 
         Assert.Equal(Url, capture.Requests[0].Uri!.AbsoluteUri);
         JsonAssert.Equal(
-            UpstreamChat.Body(capture)["tool_choice"],
+            ChatTestSupport.Body(capture)["tool_choice"],
             "{\"type\":\"function\",\"function\":{\"name\":\"json\"}}"
         );
     }
@@ -109,12 +109,12 @@ public sealed class GroqStructuredOutputWithToolsTests
     )]
     public async Task Uses_a_response_tool_for(string modelId)
     {
-        var capture = new UpstreamCapture { ResponseBody = Response() };
+        var capture = new RequestCaptureHandler { ResponseBody = Response() };
 
         var result = await Model(capture, modelId)
             .DoGenerateAsync(Options(), CancellationToken.None);
 
-        var body = UpstreamChat.Body(capture);
+        var body = ChatTestSupport.Body(capture);
         Assert.False(body.ContainsKey("response_format"));
         Assert.Equal(new[] { "resolveDate", "json" }, ToolNames(body));
         Assert.Equal("required", body["tool_choice"]!.GetValue<string>());
@@ -133,7 +133,7 @@ public sealed class GroqStructuredOutputWithToolsTests
     )]
     public async Task Preserves_named_tool_choice_and_ordinary_tool_calls()
     {
-        var capture = new UpstreamCapture { ResponseBody = Response("resolveDate") };
+        var capture = new RequestCaptureHandler { ResponseBody = Response("resolveDate") };
         var options = Options();
         options.ToolChoice = ToolChoice.Tool("resolveDate");
 
@@ -141,7 +141,7 @@ public sealed class GroqStructuredOutputWithToolsTests
             .DoGenerateAsync(options, CancellationToken.None);
 
         JsonAssert.Equal(
-            UpstreamChat.Body(capture)["tool_choice"],
+            ChatTestSupport.Body(capture)["tool_choice"],
             "{\"type\":\"function\",\"function\":{\"name\":\"resolveDate\"}}"
         );
         var call = Assert.IsType<GeneratedToolCall>(Assert.Single(result.Content));
@@ -158,17 +158,17 @@ public sealed class GroqStructuredOutputWithToolsTests
     )]
     public async Task Avoids_a_caller_tool_named_json()
     {
-        var capture = new UpstreamCapture { ResponseBody = Response("json_1") };
+        var capture = new RequestCaptureHandler { ResponseBody = Response("json_1") };
         var options = Options();
         options.Tools = new[]
         {
-            new LanguageModelTool("json", null, UpstreamChat.Json(EmptyObject)),
+            new LanguageModelTool("json", null, ChatTestSupport.Json(EmptyObject)),
         };
 
         var result = await Model(capture, "openai/gpt-oss-120b")
             .DoGenerateAsync(options, CancellationToken.None);
 
-        Assert.Equal(new[] { "json", "json_1" }, ToolNames(UpstreamChat.Body(capture)));
+        Assert.Equal(new[] { "json", "json_1" }, ToolNames(ChatTestSupport.Body(capture)));
         Assert.Equal("text", result.Content[0].Type);
     }
 
@@ -179,7 +179,7 @@ public sealed class GroqStructuredOutputWithToolsTests
     )]
     public async Task Keeps_native_output_formatting_when_there_are_no_function_tools()
     {
-        var capture = new UpstreamCapture { ResponseBody = Response() };
+        var capture = new RequestCaptureHandler { ResponseBody = Response() };
         var options = Options();
         options.Tools = Array.Empty<LanguageModelTool>();
 
@@ -188,7 +188,7 @@ public sealed class GroqStructuredOutputWithToolsTests
 
         Assert.Equal(
             "json_schema",
-            UpstreamChat.Body(capture)["response_format"]!["type"]!.GetValue<string>()
+            ChatTestSupport.Body(capture)["response_format"]!["type"]!.GetValue<string>()
         );
     }
 
@@ -199,7 +199,7 @@ public sealed class GroqStructuredOutputWithToolsTests
     )]
     public async Task Preserves_an_incomplete_finish_reason()
     {
-        var capture = new UpstreamCapture { ResponseBody = Response("json", "length") };
+        var capture = new RequestCaptureHandler { ResponseBody = Response("json", "length") };
 
         var result = await Model(capture, "openai/gpt-oss-120b")
             .DoGenerateAsync(Options(), CancellationToken.None);
@@ -214,16 +214,16 @@ public sealed class GroqStructuredOutputWithToolsTests
     )]
     public async Task Streams_response_tool_arguments_as_text()
     {
-        var capture = new UpstreamCapture
+        var capture = new RequestCaptureHandler
         {
             MediaType = "text/event-stream",
-            ResponseBody = UpstreamChat.Sse(
+            ResponseBody = ChatTestSupport.Sse(
                 "{\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call-1\",\"type\":\"function\",\"function\":{\"name\":\"json\",\"arguments\":\"{\\\"date\\\":\"}}]}}]}",
                 "{\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"\\\"2031-06-17\\\"}\"}}]},\"finish_reason\":\"tool_calls\"}],\"x_groq\":{\"usage\":{\"prompt_tokens\":4,\"completion_tokens\":8}}}"
             ),
         };
 
-        var parts = await UpstreamChat.Read(
+        var parts = await ChatTestSupport.Read(
             (
                 await Model(capture, "openai/gpt-oss-120b")
                     .DoStreamAsync(Options(), CancellationToken.None)

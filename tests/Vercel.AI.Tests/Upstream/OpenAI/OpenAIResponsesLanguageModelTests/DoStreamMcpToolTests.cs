@@ -25,20 +25,20 @@ public sealed class DoStreamMcpToolTests
             .Split('\n', StringSplitOptions.RemoveEmptyEntries)
             .Select(line => JsonNode.Parse(line)!);
         var capture = new OpenAICapture { ServerSentEvents = OpenAIResponsesSupport.Sse(events) };
-        var options = OpenAIUpstream.Hello();
+        var options = OpenAITestSupport.Hello();
         options.Tools = new[]
         {
             LanguageModelTool.ProviderDefined(
                 "openai.mcp",
                 "MCP",
-                OpenAIUpstream.Json(
+                OpenAITestSupport.Json(
                     """{"serverLabel":"private","tunnelId":"tunnel_0123456789abcdef0123456789abcdef","allowedTools":{"readOnly":true},"requireApproval":"always"}"""
                 )
             ),
         };
 
-        await OpenAIUpstream.Read(
-            await OpenAIUpstream
+        await OpenAITestSupport.Read(
+            await OpenAITestSupport
                 .Provider(capture)
                 .ResponsesModel("gpt-5-mini")
                 .DoStreamAsync(options, CancellationToken.None)
@@ -63,20 +63,20 @@ public sealed class DoStreamMcpToolTests
             .Split('\n', StringSplitOptions.RemoveEmptyEntries)
             .Select(line => JsonNode.Parse(line)!);
         var capture = new OpenAICapture { ServerSentEvents = OpenAIResponsesSupport.Sse(events) };
-        var options = OpenAIUpstream.Hello();
+        var options = OpenAITestSupport.Hello();
         options.Tools = new[]
         {
             LanguageModelTool.ProviderDefined(
                 "openai.mcp",
                 "MCP",
-                OpenAIUpstream.Json(
+                OpenAITestSupport.Json(
                     """{"serverLabel":"dmcp","serverUrl":"https://mcp.exa.ai/mcp","serverDescription":"A web-search API for AI agents"}"""
                 )
             ),
         };
 
-        var parts = await OpenAIUpstream.Read(
-            await OpenAIUpstream
+        var parts = await OpenAITestSupport.Read(
+            await OpenAITestSupport
                 .Provider(capture)
                 .ResponsesModel("gpt-5-mini")
                 .DoStreamAsync(options, CancellationToken.None)

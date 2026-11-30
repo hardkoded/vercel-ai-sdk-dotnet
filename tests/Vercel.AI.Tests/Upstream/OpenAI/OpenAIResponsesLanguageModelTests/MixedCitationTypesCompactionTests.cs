@@ -25,8 +25,8 @@ public sealed class MixedCitationTypesCompactionTests
     )]
     public async Task Should_append_an_explicit_compaction_trigger_to_streaming_input()
     {
-        var options = OpenAIUpstream.Hello();
-        options.ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+        var options = OpenAITestSupport.Hello();
+        options.ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
             """{"compactionTrigger":true}"""
         );
 
@@ -71,8 +71,8 @@ public sealed class MixedCitationTypesCompactionTests
 
     private static LanguageModelCallOptions WithContextManagement()
     {
-        var options = OpenAIUpstream.Hello();
-        options.ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(ContextManagementOptions);
+        var options = OpenAITestSupport.Hello();
+        options.ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(ContextManagementOptions);
         return options;
     }
 
@@ -86,10 +86,10 @@ public sealed class MixedCitationTypesCompactionTests
                 SseStreamHandler.FixtureChunks("openai-compaction.1", done: false)
             ),
         };
-        var result = await OpenAIUpstream
+        var result = await OpenAITestSupport
             .Provider(capture)
             .ResponsesModel("gpt-5.2")
             .DoStreamAsync(options, CancellationToken.None);
-        return (await OpenAIUpstream.Read(result.Stream), capture);
+        return (await OpenAITestSupport.Read(result.Stream), capture);
     }
 }

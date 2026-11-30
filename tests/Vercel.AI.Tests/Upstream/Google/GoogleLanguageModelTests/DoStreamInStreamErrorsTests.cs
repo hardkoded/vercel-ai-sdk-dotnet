@@ -52,10 +52,10 @@ public sealed class DoStreamInStreamErrorsTests
             handler
         );
 
-        var events = await GoogleUpstream.Collect(
+        var events = await GoogleTestSupport.Collect(
             await provider
                 .LanguageModel("gemini-pro")
-                .DoStreamAsync(GoogleUpstream.Hello(), CancellationToken.None)
+                .DoStreamAsync(GoogleTestSupport.Hello(), CancellationToken.None)
         );
 
         var expected = new List<string> { "stream-start" };
@@ -82,7 +82,7 @@ public sealed class DoStreamInStreamErrorsTests
         Assert.Equal(code, providerError.Code);
         Assert.Equal(code ?? statusCode, providerError.StatusCode);
         Assert.Equal(isRetryable, providerError.IsRetryable);
-        GoogleUpstream.JsonEqual((JsonElement)providerError.Data!, error);
+        GoogleTestSupport.JsonEqual((JsonElement)providerError.Data!, error);
 
         var finish = Assert.IsType<FinishStreamPart>(events[^1]);
         Assert.Equal(FinishReason.Error, finish.FinishReason);

@@ -35,7 +35,7 @@ public sealed class RequestTests
             StopSequences = new[] { "END" },
             JsonResponse = true,
             JsonSchemaName = "answer",
-            JsonSchema = UpstreamChat.Json(
+            JsonSchema = ChatTestSupport.Json(
                 """{"type":"object","properties":{"a":{"type":"string"}}}"""
             ),
             Tools = new[]
@@ -44,11 +44,11 @@ public sealed class RequestTests
                 new LanguageModelTool(
                     "lookup",
                     "Look something up",
-                    UpstreamChat.Json("""{"type":"object","properties":{}}""")
+                    ChatTestSupport.Json("""{"type":"object","properties":{}}""")
                 ),
             },
             ToolChoice = ToolChoice.Required,
-            ProviderOptions = UpstreamChat.Bag(
+            ProviderOptions = ChatTestSupport.Bag(
                 "deepseek",
                 """{"reasoningEffort":"max","topLogprobs":2,"userId":"u_1"}"""
             ),
@@ -83,7 +83,7 @@ public sealed class RequestTests
     {
         var capture = JsonResponse();
         var options = TestPrompt();
-        options.ProviderOptions = UpstreamChat.Bag(
+        options.ProviderOptions = ChatTestSupport.Bag(
             "deepseek",
             """{"thinking":{"type":"disabled"}}"""
         );
@@ -119,7 +119,7 @@ public sealed class RequestTests
     public async Task Replays_reasoning_function_calls_web_search_calls_and_tool_outputs()
     {
         var capture = JsonResponse();
-        var deepseek = UpstreamChat.Json("{\"itemId\":\"rs_1\"}");
+        var deepseek = ChatTestSupport.Json("{\"itemId\":\"rs_1\"}");
         var options = TestPrompt();
         options.Prompt = new ModelMessage[]
         {
@@ -136,7 +136,7 @@ public sealed class RequestTests
                         {
                             ProviderExecuted = true,
                         },
-                        UpstreamChat.Bag("deepseek", "{\"webSearchCall\":" + WebSearchCall + "}")
+                        ChatTestSupport.Bag("deepseek", "{\"webSearchCall\":" + WebSearchCall + "}")
                     ),
                     new AssistantToolResultPart(
                         "ws_1",
@@ -182,7 +182,10 @@ public sealed class RequestTests
                 {
                     new FileContentPart("image/png", "https://example.com/a.png", null, null)
                     {
-                        ProviderOptions = UpstreamChat.Bag("deepseek", """{"imageDetail":"low"}"""),
+                        ProviderOptions = ChatTestSupport.Bag(
+                            "deepseek",
+                            """{"imageDetail":"low"}"""
+                        ),
                     },
                     FileContentPart.FromProviderReference(
                         "image/png",

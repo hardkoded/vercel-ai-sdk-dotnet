@@ -26,7 +26,7 @@ public sealed class DoGeneratePdfInputFileTests
         await Generate(capture);
 
         JsonAssert.Equal(
-            UpstreamChat.Body(capture),
+            ChatTestSupport.Body(capture),
             """
             {
               "input":[
@@ -75,7 +75,7 @@ public sealed class DoGeneratePdfInputFileTests
         );
     }
 
-    private static Task<LanguageModelGenerateResult> Generate(UpstreamCapture capture)
+    private static Task<LanguageModelGenerateResult> Generate(RequestCaptureHandler capture)
     {
         var options = new LanguageModelCallOptions
         {

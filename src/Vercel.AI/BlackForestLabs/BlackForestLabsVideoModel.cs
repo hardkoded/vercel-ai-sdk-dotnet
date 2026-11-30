@@ -73,10 +73,10 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
     /// </summary>
     public SerializedModelOptions Serialize()
     {
-        var headers = new Dictionary<string, string>();
+        var headers = new Dictionary<string, object?>();
         foreach (var pair in _provider.CreateHeadersForSerialization())
         {
-            // The user agent is added to every request by the provider, so it is not part of the config.
+            // The provider adds the user agent to every request, so it is not part of the config.
             if (
                 pair.Value != null
                 && !pair.Key.Equals("User-Agent", StringComparison.OrdinalIgnoreCase)
@@ -106,72 +106,73 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
     }
 
     /// <summary>Restores a model from <see cref="Serialize"/>. Maps to <c>[WORKFLOW_DESERIALIZE]</c>.</summary>
-    /// <param name="options">The serialized model id and config.</param>
+    /// <param name="serialized">The serialized model id and config.</param>
+    /// <param name="apiKey">API key. Overrides the serialized <c>x-key</c> header. Defaults to the header, then the <c>BFL_API_KEY</c> environment variable.</param>
     /// <param name="handler">HTTP handler. Pass one from tests.</param>
     public static BlackForestLabsVideoModel Deserialize(
-        SerializedModelOptions options,
+        SerializedModelOptions serialized,
+        string? apiKey = null,
         HttpMessageHandler? handler = null
     )
     {
-        options = options ?? throw new ArgumentNullException(nameof(options));
-        var providerOptions = new OpenAICompatibleOptions();
-        if (options.Config.TryGetValue("baseURL", out var baseUrl) && AsString(baseUrl) is { } url)
+        if (serialized is null)
         {
-            providerOptions.BaseUrl = url;
+            throw new ArgumentNullException(nameof(serialized));
         }
 
-        if (options.Config.TryGetValue("headers", out var headers))
+        var options = new OpenAICompatibleOptions
         {
-            switch (headers)
+            ApiKey = apiKey is null ? null : Resolvable<string>.From(apiKey),
+        };
+        var baseUrl = ConfigString(serialized.Config, "baseURL");
+        if (!string.IsNullOrEmpty(baseUrl))
+        {
+            options.BaseUrl = baseUrl;
+        }
+
+        if (serialized.Config.TryGetValue("headers", out var headers))
+        {
+            if (headers is JsonElement { ValueKind: JsonValueKind.Object } json)
             {
-                case JsonElement { ValueKind: JsonValueKind.Object } element:
-                    foreach (var property in element.EnumerateObject())
+                foreach (var property in json.EnumerateObject())
+                {
+                    if (property.Value.ValueKind == JsonValueKind.String)
                     {
-                        if (property.Value.ValueKind == JsonValueKind.String)
-                        {
-                            RestoreHeader(
-                                providerOptions,
-                                property.Name,
-                                property.Value.GetString()!
-                            );
-                        }
+                        RestoreHeader(options, property.Name, property.Value.GetString()!);
                     }
-
-                    break;
-                case IDictionary<string, string> strings:
-                    foreach (var pair in strings)
+                }
+            }
+            else if (headers is System.Collections.IDictionary map)
+            {
+                foreach (System.Collections.DictionaryEntry entry in map)
+                {
+                    if (entry.Value is string value)
                     {
-                        RestoreHeader(providerOptions, pair.Key, pair.Value);
+                        RestoreHeader(options, (string)entry.Key, value);
                     }
-
-                    break;
-                case IDictionary<string, object?> values:
-                    foreach (var pair in values)
-                    {
-                        if (AsString(pair.Value) is { } value)
-                        {
-                            RestoreHeader(providerOptions, pair.Key, value);
-                        }
-                    }
-
-                    break;
+                }
             }
         }
 
+        if (apiKey is not null)
+        {
+            options.ApiKey = Resolvable<string>.From(apiKey);
+        }
+
         var provider = BlackForestLabsProvider.Create(
-            providerOptions,
+            options,
             handler,
-            AsInt(options.Config, "pollIntervalMillis"),
-            AsInt(options.Config, "pollTimeoutMillis")
+            ConfigInt(serialized.Config, "pollIntervalMillis"),
+            ConfigInt(serialized.Config, "pollTimeoutMillis")
         );
-        return new BlackForestLabsVideoModel(provider, options.ModelId);
+        return new BlackForestLabsVideoModel(provider, serialized.ModelId);
     }
 
     private static void RestoreHeader(OpenAICompatibleOptions options, string name, string value)
     {
         if (name.Equals("x-key", StringComparison.OrdinalIgnoreCase))
         {
-            options.ApiKey = value;
+            options.ApiKey = Resolvable<string>.From(value);
         }
         else
         {
@@ -179,29 +180,27 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
         }
     }
 
-    private static string? AsString(object? value)
+    private static string? ConfigString(IReadOnlyDictionary<string, object?> config, string key)
     {
-        return value switch
-        {
-            string text => text,
-            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
-            _ => null,
-        };
+        return config.TryGetValue(key, out var value)
+            ? value is JsonElement { ValueKind: JsonValueKind.String } element
+                ? element.GetString()
+                : value as string
+            : null;
     }
 
-    private static int? AsInt(IReadOnlyDictionary<string, object?> config, string name)
+    private static int? ConfigInt(IReadOnlyDictionary<string, object?> config, string key)
     {
-        if (!config.TryGetValue(name, out var value))
+        if (!config.TryGetValue(key, out var value))
         {
             return null;
         }
 
         return value switch
         {
+            JsonElement { ValueKind: JsonValueKind.Number } element => element.GetInt32(),
             int number => number,
             long number => checked((int)number),
-            JsonElement { ValueKind: JsonValueKind.Number } element
-                when element.TryGetInt32(out var number) => number,
             _ => null,
         };
     }

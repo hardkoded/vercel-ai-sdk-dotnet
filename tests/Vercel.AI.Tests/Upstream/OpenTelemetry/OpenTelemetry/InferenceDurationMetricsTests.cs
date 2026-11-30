@@ -16,7 +16,7 @@ public sealed class InferenceDurationMetricsTests
 {
     private const string UpstreamCommit = "15bfd6b262f688cfb8281dbdb32c7dffe082337e";
     private const string Test =
-        "packages/otel/src/open-telemetry.test.ts::OpenTelemetry::inference duration metrics::";
+        "packages/otel/src/open-telemetry.test.ts::OpenTelemetry > inference duration metrics::";
 
     private static readonly LanguageModelUsage Usage = new(2, 1, 3);
 
@@ -93,14 +93,16 @@ public sealed class InferenceDurationMetricsTests
     [Fact]
     [UpstreamTest(
         Test + "records the full streamed response duration once",
-        Coverage = UpstreamCoverage.Partial,
-        Commit = UpstreamCommit,
-        Note = "The port's generation clock cannot be replaced, so the test checks that one measurement is recorded after the stream finishes, not the mocked 1.6 seconds."
+        Commit = UpstreamCommit
     )]
     public async Task Records_the_full_streamed_response_duration_once()
     {
         using var tracer = new MockTracer();
-        var integration = new OtelIntegration(new OtelOptions { Tracer = tracer.Source });
+        var now = 0.0;
+        var integration = new OtelIntegration(new OtelOptions { Tracer = tracer.Source })
+        {
+            Clock = () => now,
+        };
         var client = Client();
         var modelId = "metrics-stream-model-" + Guid.NewGuid().ToString("N");
         var finish = new TaskCompletionSource();
@@ -108,9 +110,11 @@ public sealed class InferenceDurationMetricsTests
 
         async IAsyncEnumerable<LanguageModelStreamPart> Parts()
         {
+            now += 200;
             yield return new TextStartStreamPart("0");
             yield return new TextDeltaStreamPart("0", "hello");
             await finish.Task;
+            now += 1400;
             yield return new TextEndStreamPart("0");
             yield return new FinishStreamPart(FinishReason.Stop, Usage);
         }
@@ -124,6 +128,7 @@ public sealed class InferenceDurationMetricsTests
                 ),
                 Prompt = "hello",
                 Telemetry = new TelemetryOptions { Integrations = [integration] },
+                NowMs = () => now,
             }
         );
 
@@ -139,7 +144,7 @@ public sealed class InferenceDurationMetricsTests
         }
 
         var point = Assert.Single(collector.DataPoints);
-        Assert.True(point.Value >= 0);
+        Assert.Equal(1.6, point.Value, 6);
     }
 
     private sealed class ModelIdOverride(ILanguageModel inner, string modelId) : ILanguageModel

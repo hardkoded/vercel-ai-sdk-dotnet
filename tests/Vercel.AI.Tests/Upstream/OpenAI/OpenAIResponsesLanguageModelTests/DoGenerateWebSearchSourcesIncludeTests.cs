@@ -41,7 +41,7 @@ public sealed class DoGenerateWebSearchSourcesIncludeTests
                     ? null
                     : new Dictionary<string, JsonElement>
                     {
-                        ["openai"] = OpenAIUpstream.Json(providerOptions),
+                        ["openai"] = OpenAITestSupport.Json(providerOptions),
                     },
         };
         ILanguageModel model = mantle
@@ -51,7 +51,7 @@ public sealed class DoGenerateWebSearchSourcesIncludeTests
                     capture
                 )
                 .Responses("gpt-5")
-            : new OpenAIResponsesLanguageModel(OpenAIUpstream.Provider(capture), "gpt-5")
+            : new OpenAIResponsesLanguageModel(OpenAITestSupport.Provider(capture), "gpt-5")
             {
                 SupportsWebSearchSourcesInclude = supportsInclude,
             };
@@ -62,17 +62,12 @@ public sealed class DoGenerateWebSearchSourcesIncludeTests
     [Theory]
     [InlineData("openai.web_search")]
     [InlineData("openai.web_search_preview")]
-    [UpstreamTest(
-        "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doGenerate > web search tool::should send request body with include and tool",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Asserts the include list only."
-    )]
     public async Task Should_add_web_search_call_action_sources_to_include_when_a_web_search_tool_is_present(
         string toolId
     )
     {
         var body = await Request(toolId, null);
-        OpenAIUpstream.Equal(body["include"], "[\"web_search_call.action.sources\"]");
+        OpenAITestSupport.Equal(body["include"], "[\"web_search_call.action.sources\"]");
     }
 
     [Fact]
@@ -104,7 +99,7 @@ public sealed class DoGenerateWebSearchSourcesIncludeTests
             "openai.web_search",
             "{\"include\":[\"web_search_call.action.sources\"]}"
         );
-        OpenAIUpstream.Equal(body["include"], "[\"web_search_call.action.sources\"]");
+        OpenAITestSupport.Equal(body["include"], "[\"web_search_call.action.sources\"]");
     }
 
     [Fact]

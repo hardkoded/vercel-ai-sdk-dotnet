@@ -70,7 +70,7 @@ internal static class GoogleInteractionsStreamSupport
     )
     {
         var result = await model.DoStreamAsync(options, CancellationToken.None);
-        return await GoogleUpstream.Collect(result.Stream);
+        return await GoogleTestSupport.Collect(result.Stream);
     }
 
     /// <summary>Runs events through a transform the way upstream's <c>runTransform</c> does: stream-start, one transform per event, then flush.</summary>

@@ -15,7 +15,7 @@ namespace Vercel.AI.Mcp;
 /// MCP over the legacy HTTP+SSE transport. <see cref="StartAsync"/> opens a <c>GET</c> event stream, waits for the
 /// <c>endpoint</c> event, then <see cref="SendAsync"/> posts JSON-RPC messages to that endpoint. Responses arrive on the stream.
 /// </summary>
-public sealed class SseMcpTransport : IMcpTransport, IDisposable
+public sealed class SseMcpTransport : IMcpNotificationTransport, IDisposable
 {
     /// <summary>Protocol version sent in <c>mcp-protocol-version</c> until <see cref="ProtocolVersion"/> is set.</summary>
     public const string LatestLegacyProtocolVersion = "2024-11-05";
@@ -23,6 +23,7 @@ public sealed class SseMcpTransport : IMcpTransport, IDisposable
     private readonly HttpClient _httpClient;
     private readonly Uri _url;
     private readonly IReadOnlyDictionary<string, string>? _headers;
+    private readonly McpRedirectMode _redirect;
     private readonly SemaphoreSlim _startGate = new SemaphoreSlim(1, 1);
     private readonly ConcurrentDictionary<int, TaskCompletionSource<JsonElement>> _pending =
         new ConcurrentDictionary<int, TaskCompletionSource<JsonElement>>();
@@ -36,12 +37,14 @@ public sealed class SseMcpTransport : IMcpTransport, IDisposable
     public SseMcpTransport(
         HttpClient httpClient,
         Uri url,
-        IReadOnlyDictionary<string, string>? headers = null
+        IReadOnlyDictionary<string, string>? headers = null,
+        McpRedirectMode redirect = McpRedirectMode.Error
     )
     {
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
         _url = url ?? throw new ArgumentNullException(nameof(url));
         _headers = headers;
+        _redirect = redirect;
     }
 
     /// <summary>Called when the stream closes after <see cref="CloseAsync"/>.</summary>
@@ -83,6 +86,7 @@ public sealed class SseMcpTransport : IMcpTransport, IDisposable
             response = await _httpClient
                 .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, linked.Token)
                 .ConfigureAwait(false);
+            ThrowIfRedirected(response, _url);
             if (!response.IsSuccessStatusCode)
             {
                 var text = await TryReadBodyAsync(response, linked.Token).ConfigureAwait(false);
@@ -163,6 +167,7 @@ public sealed class SseMcpTransport : IMcpTransport, IDisposable
             using var response = await _httpClient
                 .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, linked.Token)
                 .ConfigureAwait(false);
+            ThrowIfRedirected(response, endpoint);
             if (!response.IsSuccessStatusCode)
             {
                 var text = await TryReadBodyAsync(response, linked.Token).ConfigureAwait(false);
@@ -235,6 +240,36 @@ public sealed class SseMcpTransport : IMcpTransport, IDisposable
         }
     }
 
+    /// <inheritdoc />
+    public async Task NotifyAsync(
+        string method,
+        JsonElement parameters,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!_connected)
+        {
+            await _startGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                await StartAsync(cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                _startGate.Release();
+            }
+        }
+
+        var notification = new JsonObject
+        {
+            ["jsonrpc"] = "2.0",
+            ["method"] = method,
+            ["params"] = JsonNode.Parse(parameters.GetRawText()),
+        };
+        using var document = JsonDocument.Parse(notification.ToJsonString());
+        await SendAsync(document.RootElement, cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>Closes the event stream and fails pending calls.</summary>
     public async Task CloseAsync()
     {
@@ -295,6 +330,34 @@ public sealed class SseMcpTransport : IMcpTransport, IDisposable
             ProtocolVersion ?? LatestLegacyProtocolVersion
         );
         request.Headers.UserAgent.ParseAdd("ai-sdk/" + AiSdkVersion.Version);
+    }
+
+    /// <summary>
+    /// Upstream passes <c>redirect: 'error'</c> to <c>fetch</c>. The transport cannot change the handler of the
+    /// <see cref="HttpClient"/> it was given, so it rejects a redirect it can see: a <c>3xx</c> response, or a response
+    /// whose request URI is not the one that was sent (the handler followed the redirect).
+    /// </summary>
+    private void ThrowIfRedirected(HttpResponseMessage response, Uri requested)
+    {
+        if (_redirect != McpRedirectMode.Error)
+        {
+            return;
+        }
+
+        var status = (int)response.StatusCode;
+        var finalUri = response.RequestMessage?.RequestUri;
+        if (
+            (status >= 300 && status < 400)
+            || (finalUri is not null && finalUri.AbsoluteUri != requested.AbsoluteUri)
+        )
+        {
+            response.Dispose();
+            throw new MCPClientError(
+                "MCP SSE Transport Error: Redirect not allowed (redirect: error) for " + requested,
+                statusCode: status,
+                url: requested.ToString()
+            );
+        }
     }
 
     private static async Task<string?> TryReadBodyAsync(

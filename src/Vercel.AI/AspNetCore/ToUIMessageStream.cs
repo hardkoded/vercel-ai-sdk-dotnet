@@ -13,7 +13,7 @@ using Vercel.AI.Util;
 
 namespace Vercel.AI.AspNetCore;
 
-/// <summary>Options of <see cref="UIMessageStreamConverter.ToUIMessageStream"/>. Maps to <c>UIMessageStreamOptions</c>.</summary>
+/// <summary>Options of <see cref="UIMessageStreamConverter.ToUIMessageStream(IAsyncEnumerable{TextStreamPart},UIMessageStreamOptions,CancellationToken)"/>. Maps to <c>UIMessageStreamOptions</c>.</summary>
 public sealed class UIMessageStreamOptions
 {
     /// <summary>The tools of the call. A call, input, result or error of a dynamic tool is marked as dynamic. Maps to the <c>tools</c> argument of <c>toUIMessageStream</c>.</summary>
@@ -98,6 +98,33 @@ public static partial class UIMessageStreamConverter
         return ToUIMessageStreamWithDefaultTools(stream, options, null, cancellationToken);
     }
 
+    /// <summary>
+    /// Converts a <see cref="ReadableStream{T}"/> of <see cref="TextStreamPart"/> parts into a stream of UI message chunks, as
+    /// <c>toUIMessageStream</c> does with its <c>stream</c>. The source reader lock is released when the conversion completes,
+    /// fails, or the consumer cancels it.
+    /// </summary>
+    /// <param name="stream">The parts to convert.</param>
+    /// <param name="options">Conversion options.</param>
+    /// <param name="cancellationToken">Cancels the read of <paramref name="stream"/>.</param>
+    public static IAsyncEnumerable<JsonObject> ToUIMessageStream(
+        ReadableStream<TextStreamPart> stream,
+        UIMessageStreamOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (stream is null)
+        {
+            throw new ArgumentNullException(nameof(stream));
+        }
+
+        return ToUIMessageStreamWithDefaultTools(
+            new AsyncIterableStream<TextStreamPart>(stream),
+            options,
+            null,
+            cancellationToken
+        );
+    }
+
     // The tools of the call are the default of options.Tools, as the result passes them to toUIMessageStream upstream.
     internal static async IAsyncEnumerable<JsonObject> ToUIMessageStreamWithDefaultTools(
         IAsyncEnumerable<TextStreamPart> stream,
@@ -139,17 +166,11 @@ public static partial class UIMessageStreamConverter
             outcome = new UIMessageStreamOutcome(UIMessageStreamOutcomeStatus.Failed, error);
         }
 
-        // upstream getResponseUIMessageId: a continued assistant message keeps its id
-        string? responseMessageId = null;
-        if (options.GenerateMessageId != null && options.OriginalMessages is { } originals)
-        {
-            // when there are no original messages (no persistence), the client generates the message id
-            var lastOriginal = originals.Count > 0 ? originals[originals.Count - 1] : null;
-            responseMessageId =
-                lastOriginal?.Role == UIMessageRole.Assistant
-                    ? lastOriginal.Id
-                    : options.GenerateMessageId();
-        }
+        // when there are no original messages (no persistence), the client generates the message id
+        var responseMessageId =
+            options.GenerateMessageId != null
+                ? GetResponseUIMessageId(options.OriginalMessages, options.GenerateMessageId)
+                : null;
 
         var chunkOptions = new ToUIMessageChunkOptions
         {

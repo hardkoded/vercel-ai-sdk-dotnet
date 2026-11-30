@@ -1,0 +1,740 @@
+// Copyright 2023 Vercel, Inc.
+// Copyright 2026 Darío Kondratiuk
+// SPDX-License-Identifier: Apache-2.0
+
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Vercel.AI.Google;
+using Vercel.AI.Operations;
+using Vercel.AI.Provider;
+
+namespace Vercel.AI.Tests;
+
+/// <summary>Embeddings, images, speech, and transcription.</summary>
+public sealed class GoogleMediaTests
+{
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-embedding-model.test.ts::GoogleEmbeddingModel::should extract embedding",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Extracts_a_single_embedding_vector()
+    {
+        var handler = new RecordingHandler
+        {
+            ResponseText = "{\"embedding\":{\"values\":[1,2,3]}}",
+        };
+        var result = await GoogleProvider
+            .Create(Key(), handler)
+            .EmbeddingModel("embedding-001")
+            .DoEmbedAsync(new[] { "sunny day" }, null, CancellationToken.None)
+            .ConfigureAwait(false);
+        Assert.Equal(new[] { 1f, 2f, 3f }, result.Embeddings[0]);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-embedding-model.test.ts::GoogleEmbeddingModel::should pass the model and the values",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Sends_the_embedding_model_and_text()
+    {
+        var handler = new RecordingHandler { ResponseText = "{\"embedding\":{\"values\":[1]}}" };
+        await GoogleProvider
+            .Create(Key(), handler)
+            .EmbeddingModel("embedding-001")
+            .DoEmbedAsync(new[] { "sunny day" }, null, CancellationToken.None)
+            .ConfigureAwait(false);
+        GoogleTestSupport.JsonEqual(
+            JsonNode.Parse(handler.Body),
+            "{\"model\":\"models/embedding-001\",\"content\":{\"parts\":[{\"text\":\"sunny day\"}]}}"
+        );
+        Assert.Contains(":embedContent", handler.Uris[0]);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-embedding-model.test.ts::GoogleEmbeddingModel::should pass the outputDimensionality setting",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Sends_outputDimensionality()
+    {
+        var options = Key();
+        options.EmbeddingProviderOptions = GoogleTestSupport.Element(
+            "{\"outputDimensionality\":256}"
+        );
+        var handler = new RecordingHandler { ResponseText = "{\"embedding\":{\"values\":[1]}}" };
+        await GoogleProvider
+            .Create(options, handler)
+            .EmbeddingModel("embedding-001")
+            .DoEmbedAsync(new[] { "sunny" }, null, CancellationToken.None)
+            .ConfigureAwait(false);
+        Assert.Equal(256, JsonNode.Parse(handler.Body)!["outputDimensionality"]!.GetValue<int>());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-embedding-model.test.ts::GoogleEmbeddingModel::should pass the taskType setting",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Sends_the_embedding_task_type()
+    {
+        var options = Key();
+        options.EmbeddingProviderOptions = GoogleTestSupport.Element(
+            "{\"taskType\":\"RETRIEVAL_DOCUMENT\"}"
+        );
+        var handler = new RecordingHandler { ResponseText = "{\"embedding\":{\"values\":[1]}}" };
+        await GoogleProvider
+            .Create(options, handler)
+            .EmbeddingModel("embedding-001")
+            .DoEmbedAsync(new[] { "sunny" }, null, CancellationToken.None)
+            .ConfigureAwait(false);
+        Assert.Equal("RETRIEVAL_DOCUMENT", (string?)JsonNode.Parse(handler.Body)!["taskType"]);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-embedding-model.test.ts::GoogleEmbeddingModel::should throw an error if too many values are provided",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Rejects_more_than_one_hundred_embedding_values()
+    {
+        var handler = new RecordingHandler();
+        var values = Enumerable.Range(0, 101).Select(index => "v" + index).ToArray();
+        var error = await Assert
+            .ThrowsAsync<AiSdkException>(() =>
+                GoogleProvider
+                    .Create(Key(), handler)
+                    .EmbeddingModel("embedding-001")
+                    .DoEmbedAsync(values, null, CancellationToken.None)
+            )
+            .ConfigureAwait(false);
+        Assert.Contains("100", error.Message);
+        Assert.Equal(0, handler.Calls);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-embedding-model.test.ts::GoogleEmbeddingModel::should expose the Google batch embedding API limit",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Exposes_the_batch_embedding_limit()
+    {
+        Assert.Equal(100, GoogleEmbeddingModel.MaxEmbeddingsPerCall);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-embedding-model.test.ts::GoogleEmbeddingModel::should use the batch embeddings endpoint",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Uses_batchEmbedContents_for_several_values()
+    {
+        var handler = new RecordingHandler
+        {
+            ResponseText = "{\"embeddings\":[{\"values\":[1]},{\"values\":[2]}]}",
+        };
+        var result = await GoogleProvider
+            .Create(Key(), handler)
+            .EmbeddingModel("embedding-001")
+            .DoEmbedAsync(new[] { "a", "b" }, null, CancellationToken.None)
+            .ConfigureAwait(false);
+        Assert.Contains(":batchEmbedContents", handler.Uris[0]);
+        Assert.Equal(2, result.Embeddings.Count);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-embedding-model.test.ts::GoogleEmbeddingModel::should use the single embeddings endpoint",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Uses_embedContent_for_one_value()
+    {
+        var handler = new RecordingHandler { ResponseText = "{\"embedding\":{\"values\":[1]}}" };
+        await GoogleProvider
+            .Create(Key(), handler)
+            .EmbeddingModel("embedding-001")
+            .DoEmbedAsync(new[] { "a" }, null, CancellationToken.None)
+            .ConfigureAwait(false);
+        Assert.Contains(":embedContent", handler.Uris[0]);
+        Assert.DoesNotContain("batchEmbedContents", handler.Uris[0]);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-speech-input.test.ts::getGoogleSpeechInput::extracts only transcript text, preserving Unicode and inline tags",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Joins_structured_speech_turns_without_a_separator()
+    {
+        var inspection = GoogleSpeechInput.Inspect(
+            "Ignored top-level text",
+            null,
+            GoogleTestSupport.Element(
+                "{\"turns\":[{\"text\":\"Hello <sigh>\"},{\"text\":\"世界 👋\"}]}"
+            )
+        );
+        Assert.Equal("Hello <sigh>世界 👋", inspection.Text);
+        Assert.False(inspection.UsesCustomVoice);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-speech-input.test.ts::getGoogleSpeechInput::preserves an empty structured transcript instead of using top-level text",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Keeps_an_empty_structured_transcript()
+    {
+        var inspection = GoogleSpeechInput.Inspect(
+            "Ignored",
+            null,
+            GoogleTestSupport.Element("{\"turns\":[{\"text\":\"\"}]}")
+        );
+        Assert.Equal(string.Empty, inspection.Text);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-speech-input.test.ts::getGoogleSpeechInput::leaves malformed options to provider validation: %j",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Keeps_the_top_level_transcript_for_malformed_speech_options()
+    {
+        foreach (
+            var google in new string?[]
+            {
+                null,
+                "null",
+                "\"invalid\"",
+                "{\"turns\":[]}",
+                "{\"turns\":\"Hello\"}",
+                "{\"turns\":[null]}",
+                "{\"turns\":[{\"text\":123}]}",
+                "{\"turns\":[{\"text\":\"Partial\"},{}]}",
+            }
+        )
+        {
+            JsonElement? element = google == null ? null : GoogleTestSupport.Element(google);
+            var inspection = GoogleSpeechInput.Inspect("Hello", null, element);
+            Assert.Equal("Hello", inspection.Text);
+            Assert.False(inspection.UsesCustomVoice);
+        }
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-speech-input.test.ts::getGoogleSpeechInput::identifies a top-level custom voice: %s",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Identifies_voice_and_voicekey_prefixes_as_custom_voices()
+    {
+        Assert.True(GoogleSpeechInput.Inspect("Hello", "voice_test", null).UsesCustomVoice);
+        Assert.True(GoogleSpeechInput.Inspect("Hello", "voicekey_test", null).UsesCustomVoice);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-speech-input.test.ts::getGoogleSpeechInput::identifies explicit custom voice fields regardless of their value: %j",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Treats_any_multi_speaker_voice_field_as_a_custom_voice()
+    {
+        foreach (
+            var voice in new[]
+            {
+                "\"voice_test\"",
+                "\"voicekey_test\"",
+                "\"unprefixed-id\"",
+                "\"\"",
+                "null",
+            }
+        )
+        {
+            var google = GoogleTestSupport.Element(
+                "{\"multiSpeakerVoiceConfig\":{\"speakerVoiceConfigs\":[{\"speaker\":\"Alice\",\"voiceConfig\":{\"voice\":"
+                    + voice
+                    + "}}]}}"
+            );
+            Assert.True(GoogleSpeechInput.Inspect("Hello", "Kore", google).UsesCustomVoice);
+        }
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-speech-input.test.ts::getGoogleSpeechInput::recognizes custom voices even when multi-speaker configuration overrides voice",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Keeps_a_custom_top_level_voice_when_speakers_are_prebuilt()
+    {
+        var google = GoogleTestSupport.Element(
+            "{\"multiSpeakerVoiceConfig\":{\"speakerVoiceConfigs\":[{\"speaker\":\"Alice\",\"voiceConfig\":{\"prebuiltVoiceConfig\":{\"voiceName\":\"Kore\"}}}]}}"
+        );
+        Assert.True(GoogleSpeechInput.Inspect("Hello", "voice_test", google).UsesCustomVoice);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-speech-input.test.ts::getGoogleSpeechInput::does not infer custom voices from unrelated fields: %j",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Does_not_treat_prebuilt_speaker_voices_as_custom()
+    {
+        foreach (
+            var config in new[]
+            {
+                "null",
+                "\"invalid\"",
+                "{\"speakerVoiceConfigs\":null}",
+                "{\"speakerVoiceConfigs\":[null,{},{\"voiceConfig\":null}]}",
+                "{\"speakerVoiceConfigs\":[{\"speaker\":\"Alice\",\"voiceConfig\":{\"prebuiltVoiceConfig\":{\"voiceName\":\"Kore\"}}}]}",
+            }
+        )
+        {
+            var google = GoogleTestSupport.Element("{\"multiSpeakerVoiceConfig\":" + config + "}");
+            Assert.False(GoogleSpeechInput.Inspect("Hello", "Kore", google).UsesCustomVoice);
+        }
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/transcription/google-transcription-model.test.ts::doGenerate::omits generation_config when no transcription options are set",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Omits_generation_config_and_reads_the_transcript()
+    {
+        var handler = new RecordingHandler
+        {
+            ResponseText =
+                "{\"status\":\"completed\",\"steps\":[{\"type\":\"model_output\",\"content\":[{\"type\":\"text\",\"text\":\"Hello world.\"}]}]}",
+        };
+        var result = await GoogleProvider
+            .Create(Key(), handler)
+            .TranscriptionModel("gemini-3.5-transcribe")
+            .DoTranscribeAsync(
+                new AudioInput(new byte[] { 1, 2, 3, 4 }, "audio/wav", null),
+                CancellationToken.None
+            )
+            .ConfigureAwait(false);
+        Assert.Equal("Hello world.", result.Text);
+        Assert.EndsWith("/interactions", handler.Uris[0]);
+        Assert.False(JsonNode.Parse(handler.Body)!.AsObject().ContainsKey("generation_config"));
+        GoogleTestSupport.JsonEqual(
+            JsonNode.Parse(handler.Body)!["input"]!,
+            "[{\"type\":\"audio\",\"data\":\"AQIDBA==\",\"mime_type\":\"audio/wav\"}]"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/transcription/google-transcription-model.test.ts::doGenerate::transcribes audio via the Interactions API with transcription_config",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Transcription_sends_options_as_transcription_config()
+    {
+        var handler = new RecordingHandler
+        {
+            ResponseText =
+                "{\"id\":\"interactions/test\",\"status\":\"completed\",\"steps\":[{\"type\":\"model_output\",\"content\":[{\"type\":\"text\",\"text\":\"Hello world.\"}]}],\"usage\":{\"total_tokens\":10,\"total_input_tokens\":10,\"total_output_tokens\":0}}",
+        };
+        var result = await Transcribe(
+            handler,
+            "{\"google\":{\"customVocabulary\":[\"Gemini\",\"Kubernetes\"],\"languageCodes\":[\"es-ES\"],\"mode\":\"SMART\"}}"
+        );
+        Assert.Equal("Hello world.", result.Text);
+        GoogleTestSupport.JsonEqual(
+            JsonNode.Parse(handler.Body),
+            "{\"model\":\"gemini-3.5-transcribe\",\"input\":[{\"type\":\"audio\",\"data\":\"AQIDBA==\",\"mime_type\":\"audio/wav\"}],\"generation_config\":{\"transcription_config\":{\"language_codes\":[\"es-ES\"],\"custom_vocabulary\":[\"Gemini\",\"Kubernetes\"],\"mode\":{\"type\":\"smart\"}}}}"
+        );
+        Assert.Equal("test-api-key", handler.RequestHeaders["x-goog-api-key"]);
+        GoogleTestSupport.JsonEqual(
+            result.ProviderMetadata!.Value,
+            "{\"google\":{\"usage\":{\"total_tokens\":10,\"total_input_tokens\":10,\"total_output_tokens\":0}}}"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/transcription/google-transcription-model.test.ts::doGenerate::maps diarization and word timestamps into the mode object",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Transcription_maps_diarization_and_word_timestamps_into_the_mode()
+    {
+        var handler = new RecordingHandler
+        {
+            ResponseText = "{\"status\":\"completed\",\"steps\":[]}",
+        };
+        await Transcribe(handler, "{\"google\":{\"diarization\":true,\"wordTimestamp\":true}}");
+        GoogleTestSupport.JsonEqual(
+            JsonNode.Parse(handler.Body)!["generation_config"]!["transcription_config"],
+            "{\"mode\":{\"type\":\"verbatim\",\"diarization_mode\":\"speaker\",\"timestamp_granularities\":[\"word\"]}}"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/transcription/google-transcription-model.test.ts::doGenerate::extracts word segments from word_info annotations",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Transcription_reads_word_segments_from_annotations()
+    {
+        var handler = new RecordingHandler
+        {
+            ResponseText =
+                "{\"id\":\"interactions/test\",\"status\":\"completed\",\"steps\":[{\"type\":\"model_output\",\"content\":[{\"type\":\"text\",\"text\":\"The quick brown fox.\",\"annotations\":["
+                + "{\"type\":\"word_info\",\"text\":\"The\",\"speaker\":\"spk:0\",\"start_offset\":\"0.100s\",\"end_offset\":\"0.100s\"},"
+                + "{\"type\":\"word_info\",\"text\":\"quick\",\"speaker\":\"spk:0\",\"start_offset\":\"0.100s\",\"end_offset\":\"0.400s\"},"
+                + "{\"type\":\"word_info\",\"text\":\"brown\",\"speaker\":\"spk:0\",\"start_offset\":\"0.400s\",\"end_offset\":\"0.700s\"},"
+                + "{\"type\":\"word_info\",\"text\":\"fox.\",\"speaker\":\"spk:0\",\"start_offset\":\"0.700s\",\"end_offset\":\"1s\"}]}]}],\"usage\":{\"total_input_tokens\":64}}",
+        };
+        var result = await Transcribe(handler, "{}");
+        Assert.Equal("The quick brown fox.", result.Text);
+        Assert.Equal(
+            new[]
+            {
+                ("The", 0.1, 0.1),
+                ("quick", 0.1, 0.4),
+                ("brown", 0.4, 0.7),
+                ("fox.", 0.7, 1.0),
+            },
+            result.Segments.Select(segment =>
+                (segment.Text, segment.StartSecond, segment.EndSecond)
+            )
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/transcription/google-transcription-model.test.ts::doGenerate::rejects unary transcription on live model ids",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Rejects_unary_transcription_for_a_live_model()
+    {
+        var handler = new RecordingHandler();
+        var error = await Assert
+            .ThrowsAsync<ArgumentException>(() =>
+                GoogleProvider
+                    .Create(Key(), handler)
+                    .TranscriptionModel("gemini-3.5-transcribe-live")
+                    .DoTranscribeAsync(
+                        new AudioInput(new byte[] { 1 }, "audio/wav", null),
+                        CancellationToken.None
+                    )
+            )
+            .ConfigureAwait(false);
+        Assert.Contains("only supports streaming transcription", error.Message);
+        Assert.Equal(0, handler.Calls);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google-vertex/src/gemini-transcription/google-vertex-gemini-transcription-model.test.ts::doGenerate::rejects unary transcription on live model ids",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Rejects_Vertex_unary_transcription_for_a_live_model()
+    {
+        var handler = new RecordingHandler();
+        var provider = GoogleVertexProvider.Create(
+            new VertexOptions
+            {
+                Project = "test-project",
+                Region = "us-central1",
+                ApiKey = "test-api-key",
+            },
+            handler
+        );
+        var error = await Assert
+            .ThrowsAsync<ArgumentException>(() =>
+                provider
+                    .TranscriptionModel("gemini-3.5-transcribe-live")
+                    .DoTranscribeAsync(
+                        new AudioInput(new byte[] { 1 }, "audio/wav", null),
+                        CancellationToken.None
+                    )
+            )
+            .ConfigureAwait(false);
+        Assert.Contains("only supports streaming transcription", error.Message);
+        Assert.Equal(0, handler.Calls);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google-vertex/src/gemini-transcription/google-vertex-gemini-transcription-model.test.ts::doGenerate::transcribes audio via Vertex generateContent with audioTranscriptionConfig",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Transcribes_Vertex_audio_with_an_audio_transcription_config()
+    {
+        var handler = new RecordingHandler
+        {
+            ResponseText =
+                "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"Hello \"},{\"text\":\"world.\"}]}}],\"usageMetadata\":{\"promptTokenCount\":10,\"candidatesTokenCount\":4}}",
+        };
+        var result = await VertexGeminiTranscription(handler)
+            .DoGenerateAsync(
+                TranscriptionCall(
+                    "{\"googleVertex\":{\"customVocabulary\":[\"Gemini\",\"Kubernetes\"],\"languageCodes\":[\"es-ES\"],\"mode\":\"SMART\"}}"
+                ),
+                CancellationToken.None
+            )
+            .ConfigureAwait(false);
+        Assert.Equal("Hello world.", result.Text);
+        Assert.Equal(
+            VertexTranscriptionBaseUrl + "/models/gemini-3.5-transcribe:generateContent",
+            handler.Uris[0]
+        );
+        GoogleTestSupport.JsonEqual(
+            JsonNode.Parse(handler.Body),
+            "{\"contents\":[{\"role\":\"user\",\"parts\":[{\"inlineData\":{\"mimeType\":\"audio/wav\",\"data\":\"AQIDBA==\"}}]}],\"generationConfig\":{\"audioTranscriptionConfig\":{\"languageCodes\":[\"es-ES\"],\"customVocabulary\":[\"Gemini\",\"Kubernetes\"],\"mode\":\"SMART\"}}}"
+        );
+        Assert.Equal("Bearer test-oauth-token", handler.RequestHeaders["Authorization"]);
+        GoogleTestSupport.JsonEqual(
+            result.ProviderMetadata!.Value,
+            "{\"google\":{\"usageMetadata\":{\"promptTokenCount\":10,\"candidatesTokenCount\":4}}}"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google-vertex/src/gemini-transcription/google-vertex-gemini-transcription-model.test.ts::doGenerate::accepts options under the google namespace as a fallback",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Reads_Vertex_transcription_options_from_the_google_namespace()
+    {
+        var handler = new RecordingHandler
+        {
+            ResponseText =
+                "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"Hello world.\"}]}}]}",
+        };
+        await VertexGeminiTranscription(handler)
+            .DoGenerateAsync(
+                TranscriptionCall("{\"google\":{\"mode\":\"SMART\"}}"),
+                CancellationToken.None
+            )
+            .ConfigureAwait(false);
+        GoogleTestSupport.JsonEqual(
+            JsonNode.Parse(handler.Body)!["generationConfig"],
+            "{\"audioTranscriptionConfig\":{\"mode\":\"SMART\"}}"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google-vertex/src/gemini-transcription/google-vertex-gemini-transcription-model.test.ts::doGenerate::extracts text, language, and word segments from the audioTranscription part",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Reads_Vertex_text_language_and_word_segments_from_the_audio_transcription()
+    {
+        var handler = new RecordingHandler
+        {
+            ResponseText =
+                "{\"candidates\":[{\"content\":{\"parts\":[{\"audioTranscription\":{\"text\":\"The quick brown fox.\",\"languageCode\":\"en-US\",\"speakerLabel\":\"spk:0\",\"words\":["
+                + "{\"word\":\"The\",\"startOffset\":\"0.100s\",\"endOffset\":\"0.100s\"},"
+                + "{\"word\":\"quick\",\"startOffset\":\"0.100s\",\"endOffset\":\"0.400s\"},"
+                + "{\"word\":\"brown\",\"startOffset\":\"0.400s\",\"endOffset\":\"0.700s\"},"
+                + "{\"word\":\"fox.\",\"startOffset\":\"0.700s\",\"endOffset\":\"1s\"}]}}]}}],\"usageMetadata\":{\"promptTokenCount\":64}}",
+        };
+        var result = await VertexGeminiTranscription(handler)
+            .DoGenerateAsync(TranscriptionCall("{}", "word"), CancellationToken.None)
+            .ConfigureAwait(false);
+        Assert.Equal("The quick brown fox.", result.Text);
+        Assert.Equal("en-US", result.Language);
+        var expected = new[]
+        {
+            ("The", 0.1, 0.1),
+            ("quick", 0.1, 0.4),
+            ("brown", 0.4, 0.7),
+            ("fox.", 0.7, 1d),
+        };
+        Assert.Equal(
+            expected,
+            result.Segments.Select(segment =>
+                (segment.Text, segment.StartSecond, segment.EndSecond)
+            )
+        );
+        Assert.Equal(
+            expected,
+            result.Words!.Select(word => (word.Text, word.StartSecond, word.EndSecond))
+        );
+        Assert.Empty(result.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google-vertex/src/gemini-transcription/google-vertex-gemini-transcription-model.test.ts::doGenerate::maps shared word timings and warns that caption segments are unavailable",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "41465fd1b634dfe8311885230589e19c9b4f431e"
+    )]
+    public async Task Maps_Vertex_shared_word_timings_and_warns_that_caption_segments_are_unavailable()
+    {
+        var handler = new RecordingHandler
+        {
+            ResponseText = "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"Hello\"}]}}]}",
+        };
+        var result = await VertexGeminiTranscription(handler)
+            .DoGenerateAsync(TranscriptionCall("{}", "word", "segment"), CancellationToken.None)
+            .ConfigureAwait(false);
+        GoogleTestSupport.JsonEqual(
+            JsonNode.Parse(handler.Body)!["generationConfig"],
+            "{\"audioTranscriptionConfig\":{\"wordTimestamp\":true}}"
+        );
+        Assert.Equal(2, result.Warnings.Count);
+        Assert.Equal("unsupported", result.Warnings[0].Type);
+        Assert.Equal("timestampGranularities", result.Warnings[0].Feature);
+        Assert.Equal(
+            "Vertex Gemini transcription returns word timings and does not provide separate caption segments.",
+            result.Warnings[0].Details
+        );
+        Assert.Equal("other", result.Warnings[1].Type);
+        Assert.Equal(
+            "The Vertex Gemini transcription response omitted the requested word timings.",
+            result.Warnings[1].Message
+        );
+    }
+
+    [Theory]
+    [InlineData("googleVertex")]
+    [InlineData("vertex")]
+    [InlineData("google")]
+    [UpstreamTest(
+        "packages/google-vertex/src/gemini-transcription/google-vertex-gemini-transcription-model.test.ts::doGenerate::warns when %s.wordTimestamp disables requested word timings",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "41465fd1b634dfe8311885230589e19c9b4f431e"
+    )]
+    public async Task Warns_when_wordTimestamp_disables_requested_word_timings(string name)
+    {
+        var handler = new RecordingHandler
+        {
+            ResponseText = "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"Hello\"}]}}]}",
+        };
+        var result = await VertexGeminiTranscription(handler)
+            .DoGenerateAsync(
+                TranscriptionCall(
+                    "{\"" + name + "\":{\"wordTimestamp\":false,\"languageCodes\":[\"en-US\"]}}",
+                    "word"
+                ),
+                CancellationToken.None
+            )
+            .ConfigureAwait(false);
+        GoogleTestSupport.JsonEqual(
+            JsonNode.Parse(handler.Body)!["generationConfig"],
+            "{\"audioTranscriptionConfig\":{\"languageCodes\":[\"en-US\"],\"wordTimestamp\":false}}"
+        );
+        var warning = Assert.Single(result.Warnings);
+        Assert.Equal("unsupported", warning.Type);
+        Assert.Equal("timestampGranularities", warning.Feature);
+        Assert.Equal(
+            "The provider wordTimestamp option is false and overrides the requested word timings.",
+            warning.Details
+        );
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(",\"words\":null")]
+    [InlineData(",\"words\":[]")]
+    [InlineData(",\"words\":[{\"word\":\"Hello\"}]")]
+    [UpstreamTest(
+        "packages/google-vertex/src/gemini-transcription/google-vertex-gemini-transcription-model.test.ts::doGenerate::warns when a nonempty response omits requested word timings ($words)",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "41465fd1b634dfe8311885230589e19c9b4f431e"
+    )]
+    public async Task Warns_when_a_nonempty_response_omits_requested_word_timings(string words)
+    {
+        var handler = new RecordingHandler
+        {
+            ResponseText =
+                "{\"candidates\":[{\"content\":{\"parts\":[{\"audioTranscription\":{\"text\":\"Hello\""
+                + words
+                + "}}]}}]}",
+        };
+        var result = await VertexGeminiTranscription(handler)
+            .DoGenerateAsync(TranscriptionCall("{}", "word"), CancellationToken.None)
+            .ConfigureAwait(false);
+        Assert.Null(result.Words);
+        Assert.Empty(result.Segments);
+        var warning = Assert.Single(result.Warnings);
+        Assert.Equal("other", warning.Type);
+        Assert.Equal(
+            "The Vertex Gemini transcription response omitted the requested word timings.",
+            warning.Message
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google-vertex/src/gemini-transcription/google-vertex-gemini-transcription-model.test.ts::doGenerate::does not warn about omitted word timings for an empty transcript",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "41465fd1b634dfe8311885230589e19c9b4f431e"
+    )]
+    public async Task Does_not_warn_about_omitted_word_timings_for_an_empty_transcript()
+    {
+        var handler = new RecordingHandler { ResponseText = "{\"candidates\":[]}" };
+        var result = await VertexGeminiTranscription(handler)
+            .DoGenerateAsync(TranscriptionCall("{}", "word"), CancellationToken.None)
+            .ConfigureAwait(false);
+        Assert.Equal(string.Empty, result.Text);
+        Assert.Null(result.Words);
+        Assert.Empty(result.Warnings);
+    }
+
+    private const string VertexTranscriptionBaseUrl =
+        "https://us-central1-aiplatform.googleapis.com/v1beta1/projects/test-project/locations/us-central1/publishers/google";
+
+    private static Task<TranscriptionModelResult> Transcribe(
+        RecordingHandler handler,
+        string providerOptions
+    )
+    {
+        var model = (GoogleTranscriptionModel)
+            GoogleProvider.Create(Key(), handler).TranscriptionModel("gemini-3.5-transcribe");
+        var call = new TranscriptionModelCall(
+            new byte[] { 1, 2, 3, 4 },
+            "audio/wav",
+            GoogleTestSupport.Element(providerOptions),
+            new Dictionary<string, string>(),
+            CancellationToken.None
+        );
+        return model.DoGenerateAsync(call, CancellationToken.None);
+    }
+
+    private static GoogleOptions Key()
+    {
+        return new GoogleOptions { ApiKey = "test-api-key" };
+    }
+
+    private static GoogleVertexGeminiTranscriptionModel VertexGeminiTranscription(
+        RecordingHandler handler
+    )
+    {
+        var provider = GoogleVertexProvider.Create(
+            new VertexOptions
+            {
+                Project = "test-project",
+                Region = "us-central1",
+                BaseUrl = VertexTranscriptionBaseUrl,
+                ApiKey = "test-oauth-token",
+            },
+            handler
+        );
+        return (GoogleVertexGeminiTranscriptionModel)
+            provider.TranscriptionModel("gemini-3.5-transcribe");
+    }
+
+    private static TranscriptionModelCall TranscriptionCall(
+        string providerOptions,
+        params string[] timestampGranularities
+    )
+    {
+        using var options = JsonDocument.Parse(providerOptions);
+        return new TranscriptionModelCall(
+            new byte[] { 1, 2, 3, 4 },
+            "audio/wav",
+            options.RootElement.Clone(),
+            new Dictionary<string, string>(),
+            CancellationToken.None
+        )
+        {
+            TimestampGranularities =
+                timestampGranularities.Length > 0 ? timestampGranularities : null,
+        };
+    }
+}

@@ -68,13 +68,13 @@ public sealed class ResponsesCacheDiagnosticsTests
                 + "}\n\ndata: [DONE]\n\n";
         }
 
-        var model = OpenAIUpstream.Provider(capture).ResponsesModel("gpt-6-astra");
+        var model = OpenAITestSupport.Provider(capture).ResponsesModel("gpt-6-astra");
         var options = new LanguageModelCallOptions
         {
             Prompt = new ModelMessage[] { new UserModelMessage("Hello") },
             ProviderOptions = new Dictionary<string, JsonElement>
             {
-                ["openai"] = OpenAIUpstream.Json(
+                ["openai"] = OpenAITestSupport.Json(
                     "{\"promptCacheOptions\":{\"mode\":\"implicit\",\"ttl\":\"12h\",\"prewarm\":false,\"comparisonResponseId\":\"resp_baseline\"}}"
                 ),
             },
@@ -98,7 +98,7 @@ public sealed class ResponsesCacheDiagnosticsTests
             metadata = parts.OfType<FinishStreamPart>().First().ProviderMetadata;
         }
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             JsonNode.Parse(capture.Body)!["prompt_cache_options"],
             "{\"mode\":\"implicit\",\"ttl\":\"12h\",\"prewarm\":false,\"comparison_response_id\":\"resp_baseline\"}"
         );
@@ -116,7 +116,7 @@ public sealed class ResponsesCacheDiagnosticsTests
         }
         else
         {
-            OpenAIUpstream.Equal(
+            OpenAITestSupport.Equal(
                 JsonNode.Parse(openai.GetProperty("promptCacheDiagnostics").GetRawText()),
                 diagnostics
             );

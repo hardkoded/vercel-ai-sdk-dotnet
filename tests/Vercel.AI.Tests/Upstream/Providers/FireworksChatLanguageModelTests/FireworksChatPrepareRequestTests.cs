@@ -22,9 +22,9 @@ public sealed class FireworksChatPrepareRequestTests
     )]
     public void Should_apply_the_Fireworks_request_body_transform()
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
-        options.ProviderOptions = UpstreamChat.Bag(
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
+        options.ProviderOptions = ChatTestSupport.Bag(
             "fireworks",
             "{\"promptCacheKey\":\"cache-key\",\"serviceTier\":\"priority\",\"thinking\":{\"type\":\"enabled\",\"budgetTokens\":1024},\"reasoningHistory\":\"interleaved\"}"
         );
@@ -50,8 +50,8 @@ public sealed class FireworksChatPrepareRequestTests
     )]
     public void Should_map_reasoning_with_the_compatibility_warning()
     {
-        var capture = new UpstreamCapture();
-        var options = UpstreamChat.Prompt();
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
         options.Reasoning = "none";
 
         var prepared = Model(capture).PrepareRequest(options);
@@ -67,7 +67,7 @@ public sealed class FireworksChatPrepareRequestTests
         Assert.Empty(capture.Requests);
     }
 
-    private static OpenAICompatibleLanguageModel Model(UpstreamCapture capture)
+    private static OpenAICompatibleLanguageModel Model(RequestCaptureHandler capture)
     {
         return (OpenAICompatibleLanguageModel)
             FireworksProvider

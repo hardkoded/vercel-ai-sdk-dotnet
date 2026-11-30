@@ -115,25 +115,100 @@ internal sealed class TelemetryDispatcher
         CancellationToken cancellationToken
     )
     {
-        if (ExecuteLanguageModelCallWrappers.Count == 0)
-        {
-            return execute();
-        }
-
-        var augmented = AugmentEvent(@event, Options);
         var wrapped = execute;
-        foreach (var wrapper in ExecuteLanguageModelCallWrappers)
+        if (ExecuteLanguageModelCallWrappers.Count > 0)
         {
-            var inner = wrapped;
-            var current = wrapper;
-            wrapped = () =>
-                current.ExecuteAsync(
-                    new ExecuteLanguageModelCallOptions<T>(augmented, inner),
-                    cancellationToken
-                );
+            var augmented = AugmentEvent(@event, Options);
+            foreach (var wrapper in ExecuteLanguageModelCallWrappers)
+            {
+                var inner = wrapped;
+                var current = wrapper;
+                wrapped = () => RunRedactedAsync(current, augmented, inner, cancellationToken);
+            }
         }
 
-        return wrapped();
+        return RunInTracingChannelSpan(
+            TelemetryTracingEventType.LanguageModelCall,
+            @event,
+            wrapped
+        );
+    }
+
+    // Each integration sees the result and the error through their provider-owned telemetry views. The caller gets the originals back.
+    private static async Task<T> RunRedactedAsync<T>(
+        IExecuteLanguageModelCall wrapper,
+        LanguageModelCallStartEvent augmented,
+        Func<Task<T>> inner,
+        CancellationToken cancellationToken
+    )
+    {
+        var originals = new List<(object Redacted, object Original)>();
+        T Redact(T original)
+        {
+            var redacted = RedactTelemetryCredentialsHelper.RedactTelemetryCredentials(original);
+            if (!ReferenceEquals(redacted, original))
+            {
+                originals.Add((redacted!, original!));
+            }
+
+            return redacted;
+        }
+
+        T Restore(T value)
+        {
+            foreach (var (redacted, original) in originals)
+            {
+                if (ReferenceEquals(redacted, value))
+                {
+                    return (T)original;
+                }
+            }
+
+            return value;
+        }
+
+        try
+        {
+            return Restore(
+                await wrapper
+                    .ExecuteAsync(new ExecuteLanguageModelCallOptions<T>(augmented, async () =>
+                        {
+                            try
+                            {
+                                return Redact(await inner().ConfigureAwait(false));
+                            }
+                            catch (Exception error) when (error is not OperationCanceledException)
+                            {
+                                var redacted =
+                                    RedactTelemetryCredentialsHelper.RedactTelemetryCredentials(
+                                        error
+                                    );
+                                if (!ReferenceEquals(redacted, error))
+                                {
+                                    originals.Add((redacted, error));
+                                    throw redacted;
+                                }
+
+                                throw;
+                            }
+                        }), cancellationToken)
+                    .ConfigureAwait(false)
+            );
+        }
+        catch (Exception error)
+        {
+            foreach (var (redacted, original) in originals)
+            {
+                if (ReferenceEquals(redacted, error) && original is Exception originalError)
+                {
+                    System
+                        .Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(originalError)
+                        .Throw();
+                }
+            }
+
+            throw;
+        }
     }
 
     /// <summary>
@@ -159,6 +234,7 @@ internal sealed class TelemetryDispatcher
             RecordOutputs = Options?.RecordOutputs,
             FunctionId = Options?.FunctionId,
             AiVersion = Operations.AiSdkVersion.Version,
+            Timestamp = @event.Timestamp,
         };
         var wrapped = execute;
         foreach (var wrapper in ExecuteToolWrappers)
@@ -244,6 +320,30 @@ internal sealed class TelemetryDispatcher
             .ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Opens a tracing channel span whose completion is observed separately. Streamed operations use it, so that the span lives as long
+    /// as the stream. Maps to <c>startTracingChannelContext</c>. Null when tracing is off or nothing subscribes.
+    /// </summary>
+    internal TracingChannelContext? StartTracingChannelContext(
+        string type,
+        object @event,
+        Task<object?> completion
+    )
+    {
+        if (!IsTracingEnabled)
+        {
+            return null;
+        }
+
+        var recordResult =
+            TracingTelemetry?.RecordInputs != false && TracingTelemetry?.RecordOutputs != false;
+        return TracingChannelPublisher.OpenTelemetryChannelSpanContext(
+            new TelemetryTracingChannelMessage(type, AugmentTracingEvent(@event)),
+            completion,
+            recordResult
+        );
+    }
+
     /// <summary>The integrations a call resolves: the per-call ones, or the global ones. Maps to the lookup in <c>createTelemetryDispatcher</c>.</summary>
     internal static IReadOnlyList<ITelemetry> ResolveIntegrations(TelemetryOptions? telemetry)
     {
@@ -300,11 +400,18 @@ internal sealed class TelemetryDispatcher
                 .ToList(),
             IsTracingEnabled = true,
             TracingTelemetry = telemetry,
-            OnObjectStepStart = Merge(integrations.Select(i => i.OnObjectStepStart)),
-            OnObjectStepEnd = Merge(integrations.Select(i => i.OnObjectStepEnd)),
+            OnObjectStepStart = Filter<GenerateObjectStepStartEvent>(
+                Merge(integrations.Select(i => i.OnObjectStepStart)),
+                e => e.AugmentEvent(telemetry)
+            ),
+            OnObjectStepEnd = Filter<GenerateObjectStepEndEvent>(
+                Merge(integrations.Select(i => i.OnObjectStepEnd)),
+                e => e.AugmentEvent(telemetry)
+            ),
             OnEnd = Filter<IOperationEndEvent>(Merge(integrations.Select(i => i.OnEnd)), e =>
                 e switch
                 {
+                    IAugmentableEndEvent augmentable => augmentable.AugmentEvent(telemetry),
                     GenerateTextResult result => AugmentResult(result, telemetry),
                     EmbedEndEvent embed => FilterTelemetryEventHelper.FilterTelemetryEvent(
                         embed,
@@ -337,20 +444,10 @@ internal sealed class TelemetryDispatcher
             ),
             OnStart = Filter<IOperationStartEvent>(Merge(integrations.Select(i => i.OnStart)), e =>
                 e is GenerateTextStartEvent textStart
-                    ? textStart
-                        .WithContexts(
-                            FilterIncludedContextHelper.FilterIncludedContext(
-                                textStart.RuntimeContext,
-                                telemetry?.IncludeRuntimeContext
-                            ),
-                            FilterIncludedContextHelper.FilterToolsContext(
-                                textStart.ToolsContext,
-                                telemetry?.IncludeToolsContext
-                            )
-                        )
-                        .WithTelemetry(telemetry)
+                    ? textStart.WithTelemetry(telemetry).WithRedactedTools()
                     : e switch
                     {
+                        GenerateObjectStartEvent objectStart => objectStart.AugmentEvent(telemetry),
                         EmbedStartEvent embed => FilterTelemetryEventHelper.FilterTelemetryEvent(
                             embed,
                             telemetry
@@ -371,18 +468,7 @@ internal sealed class TelemetryDispatcher
             ),
             OnStepStart = Filter<GenerateTextStepStartEvent>(
                 Merge(integrations.Select(i => i.OnStepStart)),
-                e =>
-                    e.WithContexts(
-                        FilterIncludedContextHelper.FilterIncludedContext(
-                            e.RuntimeContext,
-                            telemetry?.IncludeRuntimeContext
-                        ),
-                        FilterIncludedContextHelper.FilterToolsContext(
-                            e.ToolsContext,
-                            telemetry?.IncludeToolsContext
-                        ),
-                        e.Steps.Select(step => FilterStep(step, telemetry)).ToList()
-                    )
+                e => RedactSteps(e)
             ),
             OnToolExecutionStart = Filter<ToolExecutionStartEvent>(
                 Merge(integrations.Select(i => i.OnToolExecutionStart)),
@@ -391,7 +477,7 @@ internal sealed class TelemetryDispatcher
                         new ToolExecutionStartEvent(e.ToolCall, e.Messages)
                         {
                             CallId = e.CallId,
-                            ToolContext = FilterToolContext(e, telemetry),
+                            ToolContext = e.ToolContext,
                         },
                         telemetry
                     )
@@ -408,7 +494,7 @@ internal sealed class TelemetryDispatcher
                         )
                         {
                             CallId = e.CallId,
-                            ToolContext = FilterToolContext(e, telemetry),
+                            ToolContext = e.ToolContext,
                         },
                         telemetry
                     )
@@ -420,12 +506,12 @@ internal sealed class TelemetryDispatcher
                         .Select(i => i.OnStepEnd)
                         .Concat(integrations.Select(i => i.OnStepFinish))
                 ),
-                step => FilterStep(step, telemetry)
+                RedactStep
             ),
             OnAbort = Filter<StreamAbortContext>(
                 Merge(integrations.Select(i => i.OnAbort)),
                 context => new StreamAbortContext(
-                    context.Steps.Select(step => FilterStep(step, telemetry)).ToList(),
+                    context.Steps.Select(RedactStep).ToList(),
                     context.Exception,
                     context.CallId
                 )
@@ -561,6 +647,45 @@ internal sealed class TelemetryDispatcher
                     ),
                     telemetry
                 );
+            case EmbedStartEvent embed:
+                return FilterTelemetryEventHelper.FilterTelemetryEvent(
+                    new EmbedStartEvent(
+                        embed.CallId,
+                        embed.OperationId,
+                        FilterIncludedContextHelper.FilterIncludedContext(
+                            embed.RuntimeContext,
+                            telemetry?.IncludeRuntimeContext
+                        ),
+                        embed.Provider,
+                        embed.ModelId,
+                        embed.Value,
+                        embed.MaxRetries,
+                        embed.Headers,
+                        embed.ProviderOptions,
+                        embed.Dimensions
+                    ),
+                    telemetry
+                );
+            case RerankStartEvent rerank:
+                return FilterTelemetryEventHelper.FilterTelemetryEvent(
+                    new RerankStartEvent(
+                        rerank.CallId,
+                        rerank.OperationId,
+                        FilterIncludedContextHelper.FilterIncludedContext(
+                            rerank.RuntimeContext,
+                            telemetry?.IncludeRuntimeContext
+                        ),
+                        rerank.Provider,
+                        rerank.ModelId,
+                        rerank.Documents,
+                        rerank.Query,
+                        rerank.TopN,
+                        rerank.MaxRetries,
+                        rerank.Headers,
+                        rerank.ProviderOptions
+                    ),
+                    telemetry
+                );
             case DecideEvent decide:
                 return FilterTelemetryEventHelper.FilterTelemetryEvent(
                     new DecideEvent(
@@ -585,6 +710,43 @@ internal sealed class TelemetryDispatcher
                     ),
                     telemetry
                 );
+            case GenerateTextStartEvent textStart:
+                return textStart
+                    .WithContexts(
+                        FilterIncludedContextHelper.FilterIncludedContext(
+                            textStart.RuntimeContext,
+                            telemetry?.IncludeRuntimeContext
+                        ),
+                        FilterIncludedContextHelper.FilterToolsContext(
+                            textStart.ToolsContext,
+                            telemetry?.IncludeToolsContext
+                        )
+                    )
+                    .WithTelemetry(telemetry)
+                    .WithRedactedTools();
+            case LanguageModelCallStartEvent modelCall:
+                return AugmentEvent(modelCall, telemetry);
+            case ToolExecutionStartEvent toolExecution:
+                return FilterTelemetryEventHelper.FilterToolEvent(
+                    new ToolExecutionStartEvent(toolExecution.ToolCall, toolExecution.Messages)
+                    {
+                        CallId = toolExecution.CallId,
+                        ToolContext = FilterToolContext(toolExecution, telemetry),
+                        RecordInputs = telemetry?.RecordInputs,
+                        RecordOutputs = telemetry?.RecordOutputs,
+                        FunctionId = telemetry?.FunctionId,
+                        AiVersion = Operations.AiSdkVersion.Version,
+                    },
+                    telemetry
+                );
+            case TracingChannelStepEvent step:
+                return new TracingChannelStepEvent(step.CallId, step.StepNumber)
+                {
+                    RecordInputs = telemetry?.RecordInputs,
+                    RecordOutputs = telemetry?.RecordOutputs,
+                    FunctionId = telemetry?.FunctionId,
+                    AiVersion = Operations.AiSdkVersion.Version,
+                };
             default:
                 return value;
         }
@@ -614,14 +776,30 @@ internal sealed class TelemetryDispatcher
             ModelId = value.ModelId,
             Instructions = value.Instructions,
             Messages = value.Messages,
-            Tools = value.Tools,
-            CallOptions = value.CallOptions,
+            Tools = RedactTelemetryCredentialsHelper.RedactTools(value.Tools),
+            CallOptions = RedactCallOptionsTools(value.CallOptions),
             RecordInputs = telemetry?.RecordInputs,
             RecordOutputs = telemetry?.RecordOutputs,
             FunctionId = telemetry?.FunctionId,
             AiVersion = Operations.AiSdkVersion.Version,
         };
         return FilterTelemetryEventHelper.FilterTelemetryEvent(augmented, telemetry);
+    }
+
+    // The call options repeat the tools of the event, so their arguments go through the same redaction.
+    private static Provider.LanguageModelCallOptions RedactCallOptionsTools(
+        Provider.LanguageModelCallOptions options
+    )
+    {
+        var tools = RedactTelemetryCredentialsHelper.RedactTools(options.Tools);
+        if (ReferenceEquals(tools, options.Tools))
+        {
+            return options;
+        }
+
+        var copy = options.Copy();
+        copy.Tools = tools;
+        return copy;
     }
 
     // Maps to augmentEvent.
@@ -658,19 +836,18 @@ internal sealed class TelemetryDispatcher
         TelemetryOptions? telemetry
     )
     {
-        var augmented = FilterResult(result, telemetry);
-        augmented = new GenerateTextResult(
-            augmented.Text,
-            augmented.ReasoningText,
-            augmented.Steps,
-            augmented.FinishReason,
-            augmented.Usage,
-            augmented.Output,
-            augmented.Sources,
-            augmented.ProviderMetadata
+        var augmented = new GenerateTextResult(
+            result.Text,
+            result.ReasoningText,
+            result.Steps.Select(RedactStep).ToList(),
+            result.FinishReason,
+            result.Usage,
+            result.Output,
+            result.Sources,
+            result.ProviderMetadata
         )
         {
-            ResponseMessages = augmented.ResponseMessages,
+            ResponseMessages = result.ResponseMessages,
             RecordInputs = telemetry?.RecordInputs,
             RecordOutputs = telemetry?.RecordOutputs,
             FunctionId = telemetry?.FunctionId,
@@ -682,54 +859,35 @@ internal sealed class TelemetryDispatcher
         );
     }
 
-    // Integrations see only the runtime and tool context properties the call includes. Maps to the filterContext step of augmentEvent.
-    private static GenerateTextResult FilterResult(
-        GenerateTextResult result,
-        TelemetryOptions? telemetry
-    )
-    {
-        var steps = result.Steps.Select(step => FilterStep(step, telemetry)).ToList();
-        return result.WithSteps(steps);
-    }
-
-    // Maps to augmentEvent for a step error: the step start event keeps only the included contexts and the error is redacted.
+    // Maps to augmentEvent for a step error: the error is redacted.
     private static GenerateTextStepErrorEvent FilterStepError(
         GenerateTextStepErrorEvent e,
         TelemetryOptions? telemetry
     )
     {
         var hidden = telemetry?.RecordInputs == false || telemetry?.RecordOutputs == false;
-        var step = e.WithContexts(
-            FilterIncludedContextHelper.FilterIncludedContext(
-                e.RuntimeContext,
-                telemetry?.IncludeRuntimeContext
-            ),
-            FilterIncludedContextHelper.FilterToolsContext(
-                e.ToolsContext,
-                telemetry?.IncludeToolsContext
-            ),
-            e.Steps.Select(s => FilterStep(s, telemetry)).ToList()
-        );
         return new GenerateTextStepErrorEvent(
-            step,
+            RedactSteps(e),
             hidden
                 ? new InvalidOperationException("AI SDK operation failed")
                 : RedactTelemetryCredentialsHelper.RedactTelemetryCredentials(e.Error)
         );
     }
 
-    private static StepResult FilterStep(StepResult step, TelemetryOptions? telemetry)
+    // The step start event with the credentials of its previous steps redacted.
+    private static GenerateTextStepStartEvent RedactSteps(GenerateTextStepStartEvent e)
     {
-        return step.WithContexts(
-            FilterIncludedContextHelper.FilterIncludedContext(
-                step.RuntimeContext,
-                telemetry?.IncludeRuntimeContext
-            ),
-            FilterIncludedContextHelper.FilterToolsContext(
-                step.ToolsContext,
-                telemetry?.IncludeToolsContext
-            )
+        return e.WithContexts(
+            e.RuntimeContext ?? new Dictionary<string, object?>(),
+            e.ToolsContext ?? new Dictionary<string, JsonElement>(),
+            e.Steps.Select(RedactStep).ToList()
         );
+    }
+
+    // Integrations see the steps with their tool credentials redacted. The restricted dispatcher already filtered the contexts.
+    private static StepResult RedactStep(StepResult step)
+    {
+        return RedactTelemetryCredentialsHelper.RedactStep(step);
     }
 
     // Maps to the toolContext branch of augmentEvent: the context of the called tool is filtered by name.

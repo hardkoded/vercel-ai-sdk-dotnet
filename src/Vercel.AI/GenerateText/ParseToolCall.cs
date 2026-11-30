@@ -360,7 +360,11 @@ public static class ToolCallParser
         }
         catch (JsonException exception)
         {
-            throw new InvalidToolInputError(toolCall.ToolName, text, exception);
+            throw new InvalidToolInputError(
+                toolCall.ToolName,
+                text,
+                new Vercel.AI.ProviderUtils.JsonParseException(text, exception)
+            );
         }
 
         return new ParsedToolCall(toolCall.ToolCallId, toolCall.ToolName, input)
@@ -404,7 +408,11 @@ public static class ToolCallParser
         }
         catch (JsonException exception)
         {
-            throw new InvalidToolInputError(toolCall.ToolName, text, exception);
+            throw new InvalidToolInputError(
+                toolCall.ToolName,
+                text,
+                new Vercel.AI.ProviderUtils.JsonParseException(text, exception)
+            );
         }
 
         var schemaInput = input;

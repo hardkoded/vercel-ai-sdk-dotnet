@@ -130,7 +130,8 @@ internal static class OpenAIResponsesOutput
 
     /// <summary>The citations for a text block. A <c>file_path</c> annotation is a generated file, not a citation.</summary>
     public static IReadOnlyList<Citation>? Citations(
-        IEnumerable<OpenAIResponsesApi.Annotation> annotations
+        IEnumerable<OpenAIResponsesApi.Annotation> annotations,
+        string providerName = "openai"
     )
     {
         var citations = new List<Citation>();
@@ -144,7 +145,7 @@ internal static class OpenAIResponsesOutput
             var id = annotation is OpenAIResponsesApi.UrlCitation url
                 ? url.Url
                 : AnnotationFileId(annotation);
-            var source = AnnotationSource(annotation, id);
+            var source = AnnotationSource(annotation, id, providerName);
             int? start = null;
             int? end = null;
             switch (annotation)
@@ -282,6 +283,119 @@ internal static class OpenAIResponsesOutput
 
         result["output"] = output;
         return result.ToJsonString(JsonOptions);
+    }
+
+    /// <summary>The input of a <c>computer_call</c> item, as upstream's <c>mapComputerCallInput</c> builds it: the batched actions, the pending safety checks, and the status.</summary>
+    public static string ComputerCallInput(OpenAIResponsesApi.ComputerCall item)
+    {
+        var actions = new JsonArray();
+        var source = item.Actions
+            ?? (
+                item.Action != null
+                    ? [item.Action]
+                    : Array.Empty<OpenAIResponsesApi.ComputerAction>()
+            );
+        foreach (var action in source)
+        {
+            actions.Add(MapComputerAction(action));
+        }
+
+        var checks = new JsonArray();
+        foreach (var check in item.PendingSafetyChecks ?? [])
+        {
+            var entry = new JsonObject { ["id"] = check.Id };
+            if (check.Code != null)
+            {
+                entry["code"] = check.Code;
+            }
+
+            if (check.Message != null)
+            {
+                entry["message"] = check.Message;
+            }
+
+            checks.Add(entry);
+        }
+
+        return new JsonObject
+        {
+            ["actions"] = actions,
+            ["pendingSafetyChecks"] = checks,
+            ["status"] = item.Status,
+        }.ToJsonString(JsonOptions);
+    }
+
+    private static JsonObject MapComputerAction(OpenAIResponsesApi.ComputerAction action)
+    {
+        JsonObject result;
+        IReadOnlyList<string>? keys = null;
+        switch (action)
+        {
+            case OpenAIResponsesApi.ClickAction click:
+                result = new JsonObject
+                {
+                    ["type"] = "click",
+                    ["button"] = click.Button,
+                    ["x"] = Number(click.X),
+                    ["y"] = Number(click.Y),
+                };
+                keys = click.Keys;
+                break;
+            case OpenAIResponsesApi.DoubleClickAction doubleClick:
+                result = new JsonObject
+                {
+                    ["type"] = "double_click",
+                    ["x"] = Number(doubleClick.X),
+                    ["y"] = Number(doubleClick.Y),
+                };
+                keys = doubleClick.Keys;
+                break;
+            case OpenAIResponsesApi.DragAction drag:
+                var path = new JsonArray();
+                foreach (var point in drag.Path)
+                {
+                    path.Add(new JsonObject { ["x"] = Number(point.X), ["y"] = Number(point.Y) });
+                }
+
+                result = new JsonObject { ["type"] = "drag", ["path"] = path };
+                keys = drag.Keys;
+                break;
+            case OpenAIResponsesApi.KeypressAction keypress:
+                return new JsonObject { ["type"] = "keypress", ["keys"] = ToArray(keypress.Keys) };
+            case OpenAIResponsesApi.MoveAction move:
+                result = new JsonObject
+                {
+                    ["type"] = "move",
+                    ["x"] = Number(move.X),
+                    ["y"] = Number(move.Y),
+                };
+                keys = move.Keys;
+                break;
+            case OpenAIResponsesApi.ScrollAction scroll:
+                result = new JsonObject
+                {
+                    ["type"] = "scroll",
+                    ["x"] = Number(scroll.X),
+                    ["y"] = Number(scroll.Y),
+                    ["scrollX"] = Number(scroll.ScrollX),
+                    ["scrollY"] = Number(scroll.ScrollY),
+                };
+                keys = scroll.Keys;
+                break;
+            case OpenAIResponsesApi.TypeAction type:
+                return new JsonObject { ["type"] = "type", ["text"] = type.Text };
+            case OpenAIResponsesApi.ScreenshotAction:
+                return new JsonObject { ["type"] = "screenshot" };
+            default:
+                return new JsonObject { ["type"] = "wait" };
+        }
+
+        if (keys != null)
+        {
+            result["keys"] = ToArray(keys);
+        }
+
+        return result;
     }
 
     /// <summary>The input of an <c>apply_patch_call</c> item: its call id and operation.</summary>
@@ -451,6 +565,18 @@ internal static class OpenAIResponsesOutput
         return urls;
     }
 
+    /// <summary>
+    /// The result of a <c>web_search_call</c>. A search that did not complete is a tool error that carries its status.
+    /// Maps to <c>mapWebSearchResult</c>.
+    /// </summary>
+    public static (bool IsError, string Result) MapWebSearchResult(
+        string status,
+        OpenAIResponsesApi.WebSearchAction? action
+    ) =>
+        status == "completed"
+            ? (false, WebSearchResult(action))
+            : (true, new JsonObject { ["status"] = status }.ToJsonString());
+
     /// <summary>The result a <c>web_search_call</c> reports.</summary>
     public static string WebSearchResult(OpenAIResponsesApi.WebSearchAction? action)
     {
@@ -514,6 +640,82 @@ internal static class OpenAIResponsesOutput
 
         return result.ToJsonString();
     }
+
+    /// <summary>The input a <c>tool_search_call</c> reports: its arguments and call id.</summary>
+    public static string ToolSearchCallInput(OpenAIResponsesApi.ToolSearchCall item)
+    {
+        var input = new JsonObject();
+        if (item.Arguments is { } arguments)
+        {
+            input["arguments"] = JsonNode.Parse(arguments.GetRawText());
+        }
+
+        input["call_id"] = item.CallId;
+        return input.ToJsonString(JsonOptions);
+    }
+
+    /// <summary>The result a <c>tool_search_output</c> reports: the loaded tools.</summary>
+    public static string ToolSearchOutputResult(OpenAIResponsesApi.ToolSearchOutput item)
+    {
+        var tools = new JsonArray();
+        foreach (var tool in item.Tools)
+        {
+            tools.Add(JsonNode.Parse(tool.GetRawText()));
+        }
+
+        return new JsonObject { ["tools"] = tools }.ToJsonString(JsonOptions);
+    }
+
+    /// <summary>The result a <c>computer_call</c> without a call id reports: its status.</summary>
+    public static string ComputerUseResult(string status) =>
+        new JsonObject { ["type"] = "computer_use_tool_result", ["status"] = status }.ToJsonString(
+            JsonOptions
+        );
+
+    /// <summary>The input a <c>code_interpreter_call</c> reports: the code and the container id.</summary>
+    public static string CodeInterpreterInput(string? code, string containerId) =>
+        new JsonObject { ["code"] = code, ["containerId"] = containerId }.ToJsonString(JsonOptions);
+
+    /// <summary>The result a <c>code_interpreter_call</c> reports: its outputs, or null.</summary>
+    public static string CodeInterpreterResult(
+        IReadOnlyList<OpenAIResponsesApi.CodeInterpreterOutput>? outputs
+    )
+    {
+        JsonNode? mapped = null;
+        if (outputs != null)
+        {
+            var array = new JsonArray();
+            foreach (var output in outputs)
+            {
+                array.Add(
+                    output switch
+                    {
+                        OpenAIResponsesApi.CodeInterpreterLogs logs => new JsonObject
+                        {
+                            ["type"] = "logs",
+                            ["logs"] = logs.Logs,
+                        },
+                        OpenAIResponsesApi.CodeInterpreterImage image => new JsonObject
+                        {
+                            ["type"] = "image",
+                            ["url"] = image.Url,
+                        },
+                        _ => throw new InvalidOperationException(
+                            "Unknown code interpreter output."
+                        ),
+                    }
+                );
+            }
+
+            mapped = array;
+        }
+
+        return new JsonObject { ["outputs"] = mapped }.ToJsonString(JsonOptions);
+    }
+
+    /// <summary>The result an <c>image_generation_call</c> reports.</summary>
+    public static string ImageGenerationResult(string result) =>
+        new JsonObject { ["result"] = result }.ToJsonString(JsonOptions);
 
     /// <summary>The result a <c>file_search_call</c> reports.</summary>
     public static string FileSearchResult(

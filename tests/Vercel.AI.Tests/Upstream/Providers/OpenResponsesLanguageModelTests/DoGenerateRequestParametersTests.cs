@@ -19,13 +19,13 @@ public sealed class DoGenerateRequestParametersTests
     public async Task Should_send_correct_request_body()
     {
         var capture = JsonFixture("lmstudio-basic.1");
-        var options = UpstreamChat.Prompt();
+        var options = ChatTestSupport.Prompt();
         options.MaxOutputTokens = 100;
         options.Temperature = 0.5;
         options.TopP = 0.9;
         options.PresencePenalty = 0.1;
         options.FrequencyPenalty = 0.2;
-        options.JsonSchema = UpstreamChat.Json(
+        options.JsonSchema = ChatTestSupport.Json(
             """{"type":"object","properties":{"status":{"type":"string"}},"required":["status"]}"""
         );
         options.JsonSchemaName = "response";
@@ -34,7 +34,7 @@ public sealed class DoGenerateRequestParametersTests
         await Model(capture).DoGenerateAsync(options, CancellationToken.None);
 
         JsonAssert.Equal(
-            UpstreamChat.Body(capture),
+            ChatTestSupport.Body(capture),
             """
             {
               "frequency_penalty":0.2,

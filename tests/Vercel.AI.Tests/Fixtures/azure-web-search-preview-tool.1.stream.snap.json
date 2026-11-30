@@ -1,0 +1,760 @@
+[
+  {
+    "type": "stream-start",
+    "warnings": []
+  },
+  {
+    "id": "resp_0d2f27550f7252c9006ae0f4e0cf8c8193913da232d7164885",
+    "modelId": "gpt-4.1-mini",
+    "timestamp": "2026-10-27T19:00:48.000Z",
+    "type": "response-metadata"
+  },
+  {
+    "id": "ws_0d2f27550f7252c9006ae0f4e1a220819389b1cad3ce03639d",
+    "providerExecuted": true,
+    "toolName": "web_search_preview",
+    "type": "tool-input-start"
+  },
+  {
+    "id": "ws_0d2f27550f7252c9006ae0f4e1a220819389b1cad3ce03639d",
+    "type": "tool-input-end"
+  },
+  {
+    "input": "{}",
+    "providerExecuted": true,
+    "toolCallId": "ws_0d2f27550f7252c9006ae0f4e1a220819389b1cad3ce03639d",
+    "toolName": "web_search_preview",
+    "type": "tool-call"
+  },
+  {
+    "result": {
+      "action": {
+        "queries": [
+          "top news stories today"
+        ],
+        "query": "top news stories today",
+        "type": "search"
+      },
+      "sources": [
+        {
+          "type": "url",
+          "url": "https://www.nbcnews.com/"
+        },
+        {
+          "type": "url",
+          "url": "https://www.cnn.com/"
+        },
+        {
+          "type": "url",
+          "url": "https://www.cbsnews.com/"
+        },
+        {
+          "type": "url",
+          "url": "https://news.google.com/topics/CAAqJggKIiBDQkFTRWdvSUwyMHZNRFZxYUdjU0FtVnVHZ0pWVXlnQVAB"
+        },
+        {
+          "type": "url",
+          "url": "https://abcnews.com/"
+        },
+        {
+          "type": "url",
+          "url": "https://www.nbcnews.com/latest-stories"
+        },
+        {
+          "type": "url",
+          "url": "https://news.google.com/"
+        },
+        {
+          "type": "url",
+          "url": "https://www.washingtonpost.com/"
+        }
+      ]
+    },
+    "toolCallId": "ws_0d2f27550f7252c9006ae0f4e1a220819389b1cad3ce03639d",
+    "toolName": "web_search_preview",
+    "type": "tool-result"
+  },
+  {
+    "id": "id-0",
+    "sourceType": "url",
+    "type": "source",
+    "url": "https://www.nbcnews.com/"
+  },
+  {
+    "id": "id-1",
+    "sourceType": "url",
+    "type": "source",
+    "url": "https://www.cnn.com/"
+  },
+  {
+    "id": "id-2",
+    "sourceType": "url",
+    "type": "source",
+    "url": "https://www.cbsnews.com/"
+  },
+  {
+    "id": "id-3",
+    "sourceType": "url",
+    "type": "source",
+    "url": "https://news.google.com/topics/CAAqJggKIiBDQkFTRWdvSUwyMHZNRFZxYUdjU0FtVnVHZ0pWVXlnQVAB"
+  },
+  {
+    "id": "id-4",
+    "sourceType": "url",
+    "type": "source",
+    "url": "https://abcnews.com/"
+  },
+  {
+    "id": "id-5",
+    "sourceType": "url",
+    "type": "source",
+    "url": "https://www.nbcnews.com/latest-stories"
+  },
+  {
+    "id": "id-6",
+    "sourceType": "url",
+    "type": "source",
+    "url": "https://news.google.com/"
+  },
+  {
+    "id": "id-7",
+    "sourceType": "url",
+    "type": "source",
+    "url": "https://www.washingtonpost.com/"
+  },
+  {
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "providerMetadata": {
+      "azure": {
+        "itemId": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad"
+      }
+    },
+    "type": "text-start"
+  },
+  {
+    "delta": "Here",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " is",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " a",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " summary",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " of",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " the",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " top",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " news",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " stories",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " today",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " with",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " citations",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": ":\n\n",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": "1",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": ".",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " **",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": "Israeli",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " General Election",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": ":** Israelis",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " are voting",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " in a",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " highly consequential",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " election,",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " the first since",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " the October ",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": "7 attacks.",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " Record voter turnout",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " is reported,",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " the highest in",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " decades, as Prime",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " Minister Benjamin Netanyahu's",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " political future hangs in",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " the balance. The vote",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " is widely seen as a",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " referendum on Netanyahu's leadership",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " and his handling of ongoing conflicts",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": ", including the",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " Iran war. Tens of thousands",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " of Israelis living abroad have flown in",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " to",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " vote. There are concerns that key",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " factors influence Netanyahu's fate in this",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " election [NBC News](https://www",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": ".nbcnews.com/), [CNN](",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": "https://www.cnn.com",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": "/), [CBS News](https://www.c",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": "bsnews.com/),",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " [Google News](https://news.google.com/).\n\n",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": "2. **U",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": ".S. Midterm Elections:** The 2026 U.S",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": ". midterm",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " elections are drawing significant attention with early voting surging in important swing",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " states.",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " Democrats and Republicans are heavily investing in key Senate races that may determine congressional",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " control",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": ". Public trust in the elections is a major focus, with",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " discussions about election",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " interference and legal challenges ongoing. Former President Donald Trump and his allies are",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " casting",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " doubt on election integrity, drawing criticism",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " and legal scrutiny [NBC News](https://www.nbcnews.com",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": "/), [CNN](https://www.cnn.com/),",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " [CBS News](https://www.cbsnews.com/",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": "), [ABC News](https://abcnews.com/).\n\n3.",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " **Brazil Presidential Election:** Luiz Inacio Lula da Silva has defeated",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " Flavio Bolsonaro in Brazil's election. Bolsonaro's party has",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " accepted the election results, though Bolsonaro himself has not conceded and",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " claims the vote was \"rigged,\" echo",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": "ing similar claims from Trump about U.S. elections [",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": "NPR](https://www.npr.org/), [Google",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " News](https://news.google.com/).\n\n4. **Legal and Political",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " Developments:** There are various ongoing legal and political developments",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": ", including new charges and investigations related to former",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " FBI officials in the Hunter Biden probe",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": ", as well as controversies around election",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " lawsuits and the Trump Justice Department's interventions. In addition, two men linked to an alleged Iran-related",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " terror plot against a U.K. air base have been charged [CBS News](",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": "https://www.cbsnews.com/), [The Washington Post](https://www.washingtonpost.com/).\n\n5. **",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": "Other Notable News:** \n   - Susan Saint James, a well-known actress",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": ", passed away at age 80 [NBC News](https://",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": "www.nbcnews.com/).\n   - A ceasefire broker",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": "ed by Melania Trump has gone into effect in a",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " Russian-occupied town in Ukraine [NBC News](",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": "https://www.nbcnews.com/).\n   -",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " The CDC warns of rising threats from drug-resistant germs",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " causing significant deaths in the U.S. annually [NBC",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " News](https://www.nbc",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": "news.com/).\n\nIf",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " you want details about any specific story, feel",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "delta": " free to ask!",
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "type": "text-delta"
+  },
+  {
+    "citations": [
+      {
+        "endIndex": 641,
+        "source": {
+          "id": "https://www.nbcnews.com/",
+          "sourceType": "url",
+          "title": "NBC News - Breaking Headlines and Video Reports on World, U.S. and ...",
+          "type": "source",
+          "url": "https://www.nbcnews.com/"
+        },
+        "startIndex": 605
+      },
+      {
+        "endIndex": 670,
+        "source": {
+          "id": "https://www.cnn.com/",
+          "sourceType": "url",
+          "title": "Breaking News, Latest News and Videos | CNN",
+          "type": "source",
+          "url": "https://www.cnn.com/"
+        },
+        "startIndex": 643
+      },
+      {
+        "endIndex": 708,
+        "source": {
+          "id": "https://www.cbsnews.com/",
+          "sourceType": "url",
+          "title": "CBS News | Breaking News, Top Stories & Exclusive Coverage",
+          "type": "source",
+          "url": "https://www.cbsnews.com/"
+        },
+        "startIndex": 672
+      },
+      {
+        "endIndex": 749,
+        "source": {
+          "id": "https://news.google.com/",
+          "sourceType": "url",
+          "title": "Google News - Headlines",
+          "type": "source",
+          "url": "https://news.google.com/"
+        },
+        "startIndex": 710
+      },
+      {
+        "endIndex": 1395,
+        "source": {
+          "id": "https://abcnews.com/",
+          "sourceType": "url",
+          "title": "ABC News - Breaking News, Latest News and Videos",
+          "type": "source",
+          "url": "https://abcnews.com/"
+        },
+        "startIndex": 1363
+      },
+      {
+        "endIndex": 1724,
+        "source": {
+          "id": "https://www.npr.org/",
+          "sourceType": "url",
+          "title": "NPR",
+          "type": "source",
+          "url": "https://www.npr.org/"
+        },
+        "startIndex": 1697
+      },
+      {
+        "endIndex": 2270,
+        "source": {
+          "id": "https://www.washingtonpost.com/",
+          "sourceType": "url",
+          "title": "The Washington Post - Breaking news and latest headlines, U.S. news ...",
+          "type": "source",
+          "url": "https://www.washingtonpost.com/"
+        },
+        "startIndex": 2216
+      }
+    ],
+    "id": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad",
+    "providerMetadata": {
+      "azure": {
+        "annotations": [
+          {
+            "end_index": 641,
+            "start_index": 605,
+            "title": "NBC News - Breaking Headlines and Video Reports on World, U.S. and ...",
+            "type": "url_citation",
+            "url": "https://www.nbcnews.com/"
+          },
+          {
+            "end_index": 670,
+            "start_index": 643,
+            "title": "Breaking News, Latest News and Videos | CNN",
+            "type": "url_citation",
+            "url": "https://www.cnn.com/"
+          },
+          {
+            "end_index": 708,
+            "start_index": 672,
+            "title": "CBS News | Breaking News, Top Stories & Exclusive Coverage",
+            "type": "url_citation",
+            "url": "https://www.cbsnews.com/"
+          },
+          {
+            "end_index": 749,
+            "start_index": 710,
+            "title": "Google News - Headlines",
+            "type": "url_citation",
+            "url": "https://news.google.com/"
+          },
+          {
+            "end_index": 1395,
+            "start_index": 1363,
+            "title": "ABC News - Breaking News, Latest News and Videos",
+            "type": "url_citation",
+            "url": "https://abcnews.com/"
+          },
+          {
+            "end_index": 1724,
+            "start_index": 1697,
+            "title": "NPR",
+            "type": "url_citation",
+            "url": "https://www.npr.org/"
+          },
+          {
+            "end_index": 2270,
+            "start_index": 2216,
+            "title": "The Washington Post - Breaking news and latest headlines, U.S. news ...",
+            "type": "url_citation",
+            "url": "https://www.washingtonpost.com/"
+          }
+        ],
+        "itemId": "msg_0d2f27550f7252c9006ae0f4e2cf408193882e4587babec7ad"
+      }
+    },
+    "type": "text-end"
+  },
+  {
+    "finishReason": {
+      "unified": "stop"
+    },
+    "providerMetadata": {
+      "azure": {
+        "responseId": "resp_0d2f27550f7252c9006ae0f4e0cf8c8193913da232d7164885",
+        "serviceTier": "default"
+      }
+    },
+    "type": "finish",
+    "usage": {
+      "inputTokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "noCache": 5434,
+        "total": 5434
+      },
+      "outputTokens": {
+        "reasoning": 0,
+        "text": 619,
+        "total": 619
+      },
+      "raw": {
+        "input_tokens": 5434,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cached_tokens": 0
+        },
+        "output_tokens": 619,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 6053
+      }
+    }
+  }
+]

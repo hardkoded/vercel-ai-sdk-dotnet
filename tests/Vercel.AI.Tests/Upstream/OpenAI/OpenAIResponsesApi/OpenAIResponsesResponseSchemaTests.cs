@@ -14,7 +14,7 @@ public sealed class OpenAIResponsesResponseSchemaTests
         "packages/openai/src/responses/openai-responses-api.test.ts::openaiResponsesResponseSchema::";
 
     private static bool IsValid(string json) =>
-        OpenAIResponsesSchema.IsValidResponse(OpenAIUpstream.Json(json));
+        OpenAIResponsesSchema.IsValidResponse(OpenAITestSupport.Json(json));
 
     [Fact]
     [UpstreamTest(

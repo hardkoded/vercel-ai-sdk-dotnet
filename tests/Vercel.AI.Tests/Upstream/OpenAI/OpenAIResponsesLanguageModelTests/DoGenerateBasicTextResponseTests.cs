@@ -2,10 +2,12 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.OpenAI;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.Tests.Upstream;
 
 namespace Vercel.AI.Tests.OpenAIResponsesLanguageModelTests;
 
@@ -54,7 +56,7 @@ public sealed class DoGenerateBasicTextResponseTests
             modelId,
             new LanguageModelCallOptions
             {
-                Prompt = OpenAIUpstream.Hello().Prompt,
+                Prompt = OpenAITestSupport.Hello().Prompt,
                 Reasoning = reasoning,
             },
             false
@@ -75,7 +77,7 @@ public sealed class DoGenerateBasicTextResponseTests
             "gpt-5.6-luna",
             new LanguageModelCallOptions
             {
-                Prompt = OpenAIUpstream.Hello().Prompt,
+                Prompt = OpenAITestSupport.Hello().Prompt,
                 Reasoning = "max",
             },
             false
@@ -115,15 +117,15 @@ public sealed class DoGenerateBasicTextResponseTests
             "gpt-5.6",
             new LanguageModelCallOptions
             {
-                Prompt = OpenAIUpstream.Hello().Prompt,
-                ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+                Prompt = OpenAITestSupport.Hello().Prompt,
+                ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
                     """{"reasoningEffortUpdate":"high"}"""
                 ),
             },
             false
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             prepared.Body["input"],
             """[{ "role": "user", "content": [{ "type": "input_text", "text": "Hello" }] }]"""
         );
@@ -150,8 +152,8 @@ public sealed class DoGenerateBasicTextResponseTests
             "gpt-6-astra",
             new LanguageModelCallOptions
             {
-                Prompt = OpenAIUpstream.Hello().Prompt,
-                ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+                Prompt = OpenAITestSupport.Hello().Prompt,
+                ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
                     "{\"reasoningEffort\":\"" + effort + "\"}"
                 ),
             },
@@ -179,7 +181,7 @@ public sealed class DoGenerateBasicTextResponseTests
             "gpt-6-astra",
             new LanguageModelCallOptions
             {
-                Prompt = OpenAIUpstream.Hello().Prompt,
+                Prompt = OpenAITestSupport.Hello().Prompt,
                 Reasoning = reasoning,
             },
             false
@@ -209,15 +211,15 @@ public sealed class DoGenerateBasicTextResponseTests
             "gpt-6-astra",
             new LanguageModelCallOptions
             {
-                Prompt = OpenAIUpstream.Hello().Prompt,
-                ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+                Prompt = OpenAITestSupport.Hello().Prompt,
+                ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
                     """{"reasoningEffortUpdate":"high","contextManagement":[{"type":"compaction","compactThreshold":1000}]}"""
                 ),
             },
             false
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             prepared.Body["input"],
             """[{ "role": "user", "content": [{ "type": "input_text", "text": "Hello" }] }]"""
         );
@@ -241,15 +243,15 @@ public sealed class DoGenerateBasicTextResponseTests
             "gpt-6.1-sol",
             new LanguageModelCallOptions
             {
-                Prompt = OpenAIUpstream.Hello().Prompt,
-                ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+                Prompt = OpenAITestSupport.Hello().Prompt,
+                ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
                     """{"promptCacheOptions":{"mode":"implicit","ttl":"12h","prewarm":true}}"""
                 ),
             },
             false
         );
 
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             prepared.Body,
             """
             {
@@ -280,7 +282,7 @@ public sealed class DoGenerateBasicTextResponseTests
                         {
                             new TextContentPart("Stable prefix")
                             {
-                                ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+                                ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
                                     """{"promptCacheBreakpoint":{"mode":"explicit","ttl":"12h"}}"""
                                 ),
                             },
@@ -294,7 +296,7 @@ public sealed class DoGenerateBasicTextResponseTests
         var part = prepared.Body["input"]![0]!["content"]![0]!;
         Assert.Equal("input_text", part["type"]!.GetValue<string>());
         Assert.Equal("Stable prefix", part["text"]!.GetValue<string>());
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             part["prompt_cache_breakpoint"],
             """{ "mode": "explicit", "ttl": "12h" }"""
         );
@@ -307,16 +309,16 @@ public sealed class DoGenerateBasicTextResponseTests
     )]
     public async Task Should_reject_an_unsupported_promptCacheOptions_ttl()
     {
-        var capture = new OpenAICapture { ResponseJson = OpenAIUpstream.ResponsesEmpty };
+        var capture = new OpenAICapture { ResponseJson = OpenAITestSupport.ResponsesEmpty };
         await Assert.ThrowsAsync<InvalidArgumentException>(() =>
-            OpenAIUpstream
+            OpenAITestSupport
                 .Provider(capture)
                 .ResponsesModel("gpt-6.1-sol")
                 .DoGenerateAsync(
                     new LanguageModelCallOptions
                     {
-                        Prompt = OpenAIUpstream.Hello().Prompt,
-                        ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+                        Prompt = OpenAITestSupport.Hello().Prompt,
+                        ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
                             """{"promptCacheOptions":{"ttl":"24h"}}"""
                         ),
                     },
@@ -333,14 +335,14 @@ public sealed class DoGenerateBasicTextResponseTests
     public async Task Should_return_empty_content_for_a_prewarm_response()
     {
         var capture = new OpenAICapture { ResponseJson = PrewarmResponse };
-        var result = await OpenAIUpstream
+        var result = await OpenAITestSupport
             .Provider(capture)
             .ResponsesModel("gpt-6.1-sol")
             .DoGenerateAsync(
                 new LanguageModelCallOptions
                 {
-                    Prompt = OpenAIUpstream.Hello().Prompt,
-                    ProviderOptions = OpenAIUpstream.OpenAIOptionsJson(
+                    Prompt = OpenAITestSupport.Hello().Prompt,
+                    ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(
                         """{"promptCacheOptions":{"ttl":"12h","prewarm":true}}"""
                     ),
                 },
@@ -354,5 +356,1214 @@ public sealed class DoGenerateBasicTextResponseTests
         Assert.Equal(0, result.Usage.CacheReadTokens);
         Assert.Equal(2048, result.Usage.CacheWriteTokens);
         Assert.Equal(0, result.Usage.OutputTokens);
+    }
+
+    private const string P =
+        "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doGenerate > basic text response::";
+
+    private const string BasicResponse = """
+        {
+          "id": "resp_67c97c0203188190a025beb4a75242bc",
+          "object": "response",
+          "created_at": 1741257730,
+          "status": "completed",
+          "error": null,
+          "incomplete_details": null,
+          "input": [],
+          "instructions": null,
+          "max_output_tokens": null,
+          "model": "gpt-4o-2024-07-18",
+          "output": [
+            {
+              "id": "msg_67c97c02656c81908e080dfdf4a03cd1",
+              "type": "message",
+              "status": "completed",
+              "role": "assistant",
+              "content": [{ "type": "output_text", "text": "answer text", "annotations": [] }]
+            }
+          ],
+          "parallel_tool_calls": true,
+          "previous_response_id": null,
+          "reasoning": { "effort": null, "summary": null, "context": "current_turn" },
+          "store": true,
+          "temperature": 1,
+          "text": { "format": { "type": "text" } },
+          "tool_choice": "auto",
+          "tools": [],
+          "top_p": 1,
+          "truncation": "disabled",
+          "usage": {
+            "input_tokens": 345,
+            "input_tokens_details": {
+              "cached_tokens": 234,
+              "cache_write_tokens": 45,
+              "cache_write_tokens_details": { "ttl_30m_tokens": 15, "ttl_12h_tokens": 30 },
+              "future_input_detail": { "tokens": 7 }
+            },
+            "output_tokens": 538,
+            "output_tokens_details": {
+              "reasoning_tokens": 123,
+              "future_output_detail": ["preserved"]
+            },
+            "total_tokens": 572,
+            "future_usage_field": { "value": true }
+          },
+          "user": null,
+          "metadata": {}
+        }
+        """;
+
+    private const string HelloInput =
+        """[{ "role": "user", "content": [{ "type": "input_text", "text": "Hello" }] }]""";
+
+    private static readonly string[] ReasoningModelIds =
+    [
+        "o1",
+        "o1-2024-12-17",
+        "o3",
+        "o3-2025-04-16",
+        "o3-mini",
+        "o3-mini-2025-01-31",
+        "o4-mini",
+        "o4-mini-2025-04-16",
+        "gpt-5",
+        "gpt-5-2025-08-07",
+        "gpt-5-codex",
+        "gpt-5-mini",
+        "gpt-5-mini-2025-08-07",
+        "gpt-5-nano",
+        "gpt-5-nano-2025-08-07",
+        "gpt-5-pro",
+        "gpt-5-pro-2025-10-06",
+        "gpt-5.1",
+        "gpt-5.1-chat-latest",
+        "gpt-5.1-codex-mini",
+        "gpt-5.1-codex",
+        "gpt-5.1-codex-max",
+        "gpt-5.2",
+        "gpt-5.2-chat-latest",
+        "gpt-5.2-pro",
+        "gpt-5.2-codex",
+        "gpt-5.3-chat-latest",
+        "gpt-5.3-codex",
+        "gpt-5.4",
+        "gpt-5.4-2026-03-05",
+        "gpt-5.4-mini",
+        "gpt-5.4-mini-2026-03-17",
+        "gpt-5.4-nano",
+        "gpt-5.4-nano-2026-03-17",
+        "gpt-5.4-pro",
+        "gpt-5.4-pro-2026-03-05",
+        "gpt-5.5",
+        "gpt-5.5-2026-04-23",
+        "gpt-5.6",
+        "gpt-5.6-luna",
+        "gpt-5.6-sol",
+        "gpt-5.6-terra",
+        "gpt-6-astra",
+        "gpt-6.1-sol",
+        "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
+        "gpt-6-luna",
+        "gpt-6-sol",
+    ];
+
+    private static readonly string[] NonReasoningModelIds =
+    [
+        "gpt-4.1",
+        "gpt-4.1-2025-04-14",
+        "gpt-4.1-mini",
+        "gpt-4.1-mini-2025-04-14",
+        "gpt-4.1-nano",
+        "gpt-4.1-nano-2025-04-14",
+        "gpt-4o",
+        "gpt-4o-2024-05-13",
+        "gpt-4o-2024-08-06",
+        "gpt-4o-2024-11-20",
+        "gpt-4o-audio-preview",
+        "gpt-4o-audio-preview-2024-12-17",
+        "gpt-4o-search-preview",
+        "gpt-4o-search-preview-2025-03-11",
+        "gpt-4o-mini-search-preview",
+        "gpt-4o-mini-search-preview-2025-03-11",
+        "gpt-4o-mini",
+        "gpt-4o-mini-2024-07-18",
+        "gpt-3.5-turbo-0125",
+        "gpt-3.5-turbo",
+        "gpt-3.5-turbo-1106",
+        "gpt-5-chat-latest",
+    ];
+
+    public static TheoryData<string> ReasoningModels => [.. ReasoningModelIds];
+
+    public static TheoryData<string> NonReasoningModels => [.. NonReasoningModelIds];
+
+    private static OpenAIResponsesPreparedRequest Request(
+        string modelId,
+        string? openai = null,
+        Action<LanguageModelCallOptions>? configure = null
+    )
+    {
+        var options = new LanguageModelCallOptions { Prompt = OpenAITestSupport.Hello().Prompt };
+        if (openai != null)
+        {
+            options.ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(openai);
+        }
+
+        configure?.Invoke(options);
+        return OpenAIResponsesLanguageModel.Prepare(modelId, options, false);
+    }
+
+    private static void AssertBody(OpenAIResponsesPreparedRequest prepared, string expected) =>
+        OpenAITestSupport.Equal(prepared.Body, expected);
+
+    private static void AssertWarnings(
+        OpenAIResponsesPreparedRequest prepared,
+        params (string Type, string Feature, string? Details)[] expected
+    )
+    {
+        Assert.Equal(expected.Length, prepared.Warnings.Count);
+        for (var index = 0; index < expected.Length; index++)
+        {
+            Assert.Equal(expected[index].Type, prepared.Warnings[index].Type);
+            Assert.Equal(expected[index].Feature, prepared.Warnings[index].Feature);
+            Assert.Equal(expected[index].Details, prepared.Warnings[index].Details);
+        }
+    }
+
+    private static string Basic(string model, string extra = "") =>
+        "{\"model\":\"" + model + "\",\"input\":" + HelloInput + extra + "}";
+
+    private static IReadOnlyDictionary<string, JsonElement> ItemId(string id) =>
+        OpenAITestSupport.OpenAIOptionsJson("{\"itemId\":\"" + id + "\"}");
+
+    [Fact]
+    [UpstreamTest(P + "should generate text", Coverage = UpstreamCoverage.Covered)]
+    public void Should_generate_text()
+    {
+        var result = OpenAIResponsesSupport.Generate(JsonNode.Parse(BasicResponse)!);
+
+        OpenAIResponsesSupport.AssertContent(
+            result.Content,
+            JsonNode
+                .Parse(
+                    """[{"type":"text","text":"answer text","providerMetadata":{"openai":{"itemId":"msg_67c97c02656c81908e080dfdf4a03cd1"}}}]"""
+                )!
+                .AsArray()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(P + "should extract response id metadata", Coverage = UpstreamCoverage.Covered)]
+    public void Should_extract_response_id_metadata()
+    {
+        var result = OpenAIResponsesSupport.Generate(JsonNode.Parse(BasicResponse)!);
+
+        JsonAssert.Equal(
+            result.ProviderMetadata!.Value,
+            """{"openai":{"reasoningContext":"current_turn","responseId":"resp_67c97c0203188190a025beb4a75242bc"}}"""
+        );
+    }
+
+    [Theory]
+    [MemberData(nameof(ReasoningModels))]
+    [UpstreamTest(
+        P + "should remove and warn about unsupported settings for reasoning model %s",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_remove_and_warn_about_unsupported_settings_for_reasoning_model(
+        string modelId
+    )
+    {
+        var prepared = Request(modelId, configure: options =>
+        {
+            options.Prompt = new ModelMessage[]
+            {
+                new SystemModelMessage("You are a helpful assistant."),
+                new UserModelMessage("Hello"),
+            };
+            options.Temperature = 0.5;
+            options.TopP = 0.3;
+        });
+
+        AssertBody(
+            prepared,
+            "{\"model\":\""
+                + modelId
+                + "\",\"input\":[{\"role\":\"developer\",\"content\":\"You are a helpful assistant.\"},{\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Hello\"}]}]}"
+        );
+        AssertWarnings(
+            prepared,
+            ("unsupported", "temperature", "temperature is not supported for reasoning models"),
+            ("unsupported", "topP", "topP is not supported for reasoning models")
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send response format json schema",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_response_format_json_schema()
+    {
+        var prepared = Request("gpt-4o", configure: options =>
+        {
+            options.JsonResponse = true;
+            options.JsonSchemaName = "response";
+            options.JsonSchemaDescription = "A response";
+            options.JsonSchema = OpenAITestSupport.Json(
+                """{"type":"object","properties":{"value":{"type":"string"}},"required":["value"],"additionalProperties":false,"$schema":"http://json-schema.org/draft-07/schema#"}"""
+            );
+        });
+
+        AssertBody(
+            prepared,
+            Basic(
+                "gpt-4o",
+                ",\"text\":{\"format\":{\"description\":\"A response\",\"name\":\"response\",\"schema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"additionalProperties\":false,\"properties\":{\"value\":{\"type\":\"string\"}},\"required\":[\"value\"],\"type\":\"object\"},\"strict\":true,\"type\":\"json_schema\"}}"
+            )
+        );
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send response format json object",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_response_format_json_object()
+    {
+        var prepared = Request("gpt-4o", configure: options => options.JsonResponse = true);
+
+        AssertBody(prepared, Basic("gpt-4o", ",\"text\":{\"format\":{\"type\":\"json_object\"}}"));
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send parallelToolCalls provider option",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_parallelToolCalls_provider_option()
+    {
+        var prepared = Request("gpt-4o", """{"parallelToolCalls":false}""");
+
+        AssertBody(prepared, Basic("gpt-4o", ",\"parallel_tool_calls\":false"));
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P
+            + "should send store = false provider option and opt into reasoning.encrypted_content for reasoning models",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_store_false_provider_option_and_opt_into_reasoning_encrypted_content_for_reasoning_models()
+    {
+        var prepared = Request("gpt-5-mini", """{"store":false}""");
+
+        AssertBody(
+            prepared,
+            Basic("gpt-5-mini", ",\"include\":[\"reasoning.encrypted_content\"],\"store\":false")
+        );
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P
+            + "should send store = false provider option and not opt into reasoning.encrypted_content for non-reasoning models",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_store_false_provider_option_and_not_opt_into_reasoning_encrypted_content_for_non_reasoning_models()
+    {
+        var prepared = Request("gpt-4o", """{"store":false}""");
+
+        AssertBody(prepared, Basic("gpt-4o", ",\"store\":false"));
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send store = true provider option without reasoning.encrypted_content",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_store_true_provider_option_without_reasoning_encrypted_content()
+    {
+        var prepared = Request("gpt-4o", """{"store":true}""");
+
+        AssertBody(prepared, Basic("gpt-4o", ",\"store\":true"));
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(P + "should send user provider option", Coverage = UpstreamCoverage.Covered)]
+    public void Should_send_user_provider_option()
+    {
+        var prepared = Request("gpt-4o", """{"user":"user_123"}""");
+
+        AssertBody(prepared, Basic("gpt-4o", ",\"user\":\"user_123\""));
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send conversation provider option",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_conversation_provider_option()
+    {
+        var prepared = Request("gpt-4o", """{"conversation":"conv_123"}""");
+
+        AssertBody(prepared, Basic("gpt-4o", ",\"conversation\":\"conv_123\""));
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should warn when both conversation and previousResponseId are provided",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_warn_when_both_conversation_and_previousResponseId_are_provided()
+    {
+        var prepared = Request(
+            "gpt-4o",
+            """{"conversation":"conv_123","previousResponseId":"resp_123"}"""
+        );
+
+        AssertBody(
+            prepared,
+            Basic("gpt-4o", ",\"conversation\":\"conv_123\",\"previous_response_id\":\"resp_123\"")
+        );
+        AssertWarnings(
+            prepared,
+            (
+                "unsupported",
+                "conversation",
+                "conversation and previousResponseId cannot be used together"
+            )
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send previous response id provider option",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_previous_response_id_provider_option()
+    {
+        var prepared = Request("gpt-4o", """{"previousResponseId":"resp_123"}""");
+
+        AssertBody(prepared, Basic("gpt-4o", ",\"previous_response_id\":\"resp_123\""));
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should not send item references for reasoning items when previousResponseId is set",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_not_send_item_references_for_reasoning_items_when_previousResponseId_is_set()
+    {
+        var prepared = Request(
+            "gpt-4o",
+            """{"previousResponseId":"resp_123","store":true}""",
+            options =>
+                options.Prompt = new ModelMessage[]
+                {
+                    new UserModelMessage("Hello"),
+                    new AssistantModelMessage(
+                        new AssistantContentPart[]
+                        {
+                            new AssistantReasoningPart(
+                                "Let me think...",
+                                ItemId("rs_existing_123")
+                            ),
+                        }
+                    ),
+                }
+        );
+
+        AssertBody(
+            prepared,
+            Basic("gpt-4o", ",\"previous_response_id\":\"resp_123\",\"store\":true")
+        );
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send client-executed function calls in full when previousResponseId is set",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_client_executed_function_calls_in_full_when_previousResponseId_is_set()
+    {
+        var prepared = Request(
+            "gpt-4o",
+            """{"previousResponseId":"resp_123","store":true}""",
+            options =>
+                options.Prompt = new ModelMessage[]
+                {
+                    new UserModelMessage("What is the weather?"),
+                    new AssistantModelMessage(
+                        new AssistantContentPart[]
+                        {
+                            new AssistantToolCallPart(
+                                new GeneratedToolCall(
+                                    "call_123",
+                                    "weather",
+                                    "{\"location\":\"San Francisco\"}"
+                                ),
+                                ItemId("fc_existing_123")
+                            ),
+                        }
+                    ),
+                    new ToolModelMessage("call_123", "weather", "{\"temp\":72}", false),
+                }
+        );
+
+        AssertBody(
+            prepared,
+            """
+            {
+              "model": "gpt-4o",
+              "input": [
+                { "role": "user", "content": [{ "type": "input_text", "text": "What is the weather?" }] },
+                { "type": "function_call", "call_id": "call_123", "name": "weather", "arguments": "{\"location\":\"San Francisco\"}" },
+                { "type": "function_call_output", "call_id": "call_123", "output": "{\"temp\":72}" }
+              ],
+              "previous_response_id": "resp_123",
+              "store": true
+            }
+            """
+        );
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should replay a regular function named tool_search as a function call",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_replay_a_regular_function_named_tool_search_as_a_function_call()
+    {
+        var prepared = Request("gpt-4o", configure: options =>
+        {
+            options.Prompt = new ModelMessage[]
+            {
+                new UserModelMessage("Search the synthetic records."),
+                new AssistantModelMessage(
+                    new AssistantContentPart[]
+                    {
+                        new AssistantToolCallPart(
+                            new GeneratedToolCall(
+                                "call_123",
+                                "tool_search",
+                                "{\"query\":\"synthetic query\",\"limit\":10}"
+                            )
+                        ),
+                    }
+                ),
+                new ToolModelMessage("call_123", "tool_search", "{\"tools\":[]}", false),
+            };
+            options.Tools =
+            [
+                new LanguageModelTool(
+                    "tool_search",
+                    "Search synthetic records",
+                    OpenAITestSupport.Json(
+                        """{"type":"object","properties":{"query":{"type":"string"},"limit":{"type":"number"}},"required":["query","limit"],"additionalProperties":false}"""
+                    )
+                ),
+            ];
+        });
+
+        var tools = prepared.Body["tools"]!.AsArray();
+        Assert.Single(tools);
+        Assert.Equal("function", tools[0]!["type"]!.GetValue<string>());
+        Assert.Equal("tool_search", tools[0]!["name"]!.GetValue<string>());
+        var input = prepared.Body["input"]!.AsArray();
+        OpenAITestSupport.Equal(
+            new JsonArray(input.Skip(1).Select(item => item!.DeepClone()).ToArray()),
+            """
+            [
+              { "type": "function_call", "call_id": "call_123", "name": "tool_search", "arguments": "{\"query\":\"synthetic query\",\"limit\":10}" },
+              { "type": "function_call_output", "call_id": "call_123", "output": "{\"tools\":[]}" }
+            ]
+            """
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(P + "should send metadata provider option", Coverage = UpstreamCoverage.Covered)]
+    public void Should_send_metadata_provider_option()
+    {
+        var prepared = Request("gpt-4o", """{"user":"user_123"}""");
+
+        AssertBody(prepared, Basic("gpt-4o", ",\"user\":\"user_123\""));
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Theory]
+    [MemberData(nameof(ReasoningModels))]
+    [UpstreamTest(
+        P + "should send reasoningEffort and reasoningSummary provider options for %s",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_reasoningEffort_and_reasoningSummary_provider_options(string modelId)
+    {
+        var prepared = Request(modelId, """{"reasoningEffort":"low","reasoningSummary":"auto"}""");
+
+        AssertBody(
+            prepared,
+            Basic(modelId, ",\"reasoning\":{\"effort\":\"low\",\"summary\":\"auto\"}")
+        );
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should allow forcing reasoning mode for unrecognized model IDs via providerOptions",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_allow_forcing_reasoning_mode_for_unrecognized_model_IDs_via_providerOptions()
+    {
+        var prepared = Request(
+            "stealth-reasoning-model",
+            """{"forceReasoning":true,"reasoningEffort":"low","reasoningSummary":"auto"}"""
+        );
+
+        AssertBody(
+            prepared,
+            Basic(
+                "stealth-reasoning-model",
+                ",\"reasoning\":{\"effort\":\"low\",\"summary\":\"auto\"}"
+            )
+        );
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send xhigh reasoningEffort for codex-max model",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_xhigh_reasoningEffort_for_codex_max_model()
+    {
+        var prepared = Request("gpt-5.1-codex-max", """{"reasoningEffort":"xhigh"}""");
+
+        AssertBody(
+            prepared,
+            Basic(
+                "gpt-5.1-codex-max",
+                ",\"reasoning\":{\"effort\":\"xhigh\",\"summary\":\"detailed\"}"
+            )
+        );
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send GPT-5.6 reasoning effort, mode, and context",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_GPT_5_6_reasoning_effort_mode_and_context()
+    {
+        var prepared = Request(
+            "gpt-5.6",
+            """{"reasoningEffort":"max","reasoningMode":"pro","reasoningContext":"all_turns"}"""
+        );
+
+        AssertBody(
+            prepared,
+            Basic(
+                "gpt-5.6",
+                ",\"reasoning\":{\"effort\":\"max\",\"summary\":\"detailed\",\"mode\":\"pro\",\"context\":\"all_turns\"}"
+            )
+        );
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should strip sampling and logprob settings for GPT-6 models",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_strip_sampling_and_logprob_settings_for_GPT_6_models()
+    {
+        var prepared = Request(
+            "gpt-6-astra",
+            """{"reasoningEffort":"low","logprobs":5,"include":["message.output_text.logprobs"]}""",
+            options =>
+            {
+                options.Temperature = 0.5;
+                options.TopP = 0.7;
+            }
+        );
+
+        AssertBody(
+            prepared,
+            Basic("gpt-6-astra", ",\"reasoning\":{\"effort\":\"low\",\"summary\":\"detailed\"}")
+        );
+        AssertWarnings(
+            prepared,
+            ("unsupported", "temperature", "temperature is not supported for reasoning models"),
+            ("unsupported", "topP", "topP is not supported for reasoning models"),
+            ("unsupported", "logprobs", "logprobs is not supported for reasoning models")
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should let GPT-5.6 use its default effort with pro mode",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_let_GPT_5_6_use_its_default_effort_with_pro_mode()
+    {
+        var prepared = Request("gpt-5.6", """{"reasoningMode":"pro","reasoningContext":"auto"}""");
+
+        AssertBody(
+            prepared,
+            Basic("gpt-5.6", ",\"reasoning\":{\"mode\":\"pro\",\"context\":\"auto\"}")
+        );
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should warn about GPT-5.6 reasoning controls on non-reasoning models",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_warn_about_GPT_5_6_reasoning_controls_on_non_reasoning_models()
+    {
+        var prepared = Request(
+            "gpt-4o",
+            """{"reasoningMode":"pro","reasoningContext":"all_turns"}"""
+        );
+
+        AssertBody(prepared, Basic("gpt-4o"));
+        AssertWarnings(
+            prepared,
+            (
+                "unsupported",
+                "reasoningMode",
+                "reasoningMode is not supported for non-reasoning models"
+            ),
+            (
+                "unsupported",
+                "reasoningContext",
+                "reasoningContext is not supported for non-reasoning models"
+            )
+        );
+    }
+
+    [Theory]
+    [MemberData(nameof(NonReasoningModels))]
+    [UpstreamTest(
+        P
+            + "should not send and warn about unsupported reasoningEffort and reasoningSummary provider options for %s",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_not_send_and_warn_about_unsupported_reasoningEffort_and_reasoningSummary_provider_options(
+        string modelId
+    )
+    {
+        var prepared = Request(modelId, """{"reasoningEffort":"low"}""");
+
+        AssertBody(prepared, Basic(modelId));
+        AssertWarnings(
+            prepared,
+            (
+                "unsupported",
+                "reasoningEffort",
+                "reasoningEffort is not supported for non-reasoning models"
+            )
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send instructions provider option",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_instructions_provider_option()
+    {
+        var prepared = Request("gpt-4o", """{"instructions":"You are a friendly assistant."}""");
+
+        AssertBody(
+            prepared,
+            Basic("gpt-4o", ",\"instructions\":\"You are a friendly assistant.\"")
+        );
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(P + "should send include provider option", Coverage = UpstreamCoverage.Covered)]
+    public void Should_send_include_provider_option()
+    {
+        var prepared = Request("o3-mini", """{"include":["reasoning.encrypted_content"]}""");
+
+        AssertBody(prepared, Basic("o3-mini", ",\"include\":[\"reasoning.encrypted_content\"]"));
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send include provider option with multiple values",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_include_provider_option_with_multiple_values()
+    {
+        var prepared = Request(
+            "o3-mini",
+            """{"include":["reasoning.encrypted_content","file_search_call.results","web_search_call.results"]}"""
+        );
+
+        AssertBody(
+            prepared,
+            Basic(
+                "o3-mini",
+                ",\"include\":[\"reasoning.encrypted_content\",\"file_search_call.results\",\"web_search_call.results\"]"
+            )
+        );
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send textVerbosity provider option",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_textVerbosity_provider_option()
+    {
+        var prepared = Request("gpt-5", """{"textVerbosity":"low"}""");
+
+        AssertBody(prepared, Basic("gpt-5", ",\"text\":{\"verbosity\":\"low\"}"));
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send textVerbosity provider option #2",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_textVerbosity_provider_option_2()
+    {
+        var prepared = Request("gpt-5", """{"textVerbosity":"medium"}""");
+
+        AssertBody(prepared, Basic("gpt-5", ",\"text\":{\"verbosity\":\"medium\"}"));
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send textVerbosity provider option #3",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_textVerbosity_provider_option_3()
+    {
+        var prepared = Request("gpt-5", """{"textVerbosity":"high"}""");
+
+        AssertBody(prepared, Basic("gpt-5", ",\"text\":{\"verbosity\":\"high\"}"));
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send promptCacheKey provider option",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_promptCacheKey_provider_option()
+    {
+        var prepared = Request("gpt-5", """{"promptCacheKey":"test-cache-key-123"}""");
+
+        AssertBody(prepared, Basic("gpt-5", ",\"prompt_cache_key\":\"test-cache-key-123\""));
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send promptCacheRetention provider option",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_promptCacheRetention_provider_option()
+    {
+        var prepared = Request("gpt-5", """{"promptCacheRetention":"24h"}""");
+
+        AssertBody(prepared, Basic("gpt-5", ",\"prompt_cache_retention\":\"24h\""));
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send promptCacheOptions provider option",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_promptCacheOptions_provider_option()
+    {
+        var prepared = Request(
+            "gpt-5.6",
+            """{"promptCacheOptions":{"mode":"explicit","ttl":"30m"}}"""
+        );
+
+        AssertBody(
+            prepared,
+            Basic("gpt-5.6", ",\"prompt_cache_options\":{\"mode\":\"explicit\",\"ttl\":\"30m\"}")
+        );
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should insert a reasoning effort configuration update before the prompt",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_insert_a_reasoning_effort_configuration_update_before_the_prompt()
+    {
+        var prepared = Request(
+            "gpt-6-astra",
+            """{"previousResponseId":"resp_123","reasoningEffort":"low","reasoningEffortUpdate":"high"}"""
+        );
+
+        AssertBody(
+            prepared,
+            """
+            {
+              "model": "gpt-6-astra",
+              "input": [
+                { "type": "configuration_update", "reasoning": { "effort": "high" } },
+                { "role": "user", "content": [{ "type": "input_text", "text": "Hello" }] }
+              ],
+              "previous_response_id": "resp_123",
+              "reasoning": { "effort": "low", "summary": "detailed" }
+            }
+            """
+        );
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should omit legacy prompt cache retention for GPT-6 models",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_omit_legacy_prompt_cache_retention_for_GPT_6_models()
+    {
+        var prepared = Request("gpt-6-astra", """{"promptCacheRetention":"24h"}""");
+
+        AssertBody(prepared, Basic("gpt-6-astra"));
+        AssertWarnings(
+            prepared,
+            (
+                "unsupported",
+                "promptCacheRetention",
+                "promptCacheRetention is not supported by GPT-6 and later models; use promptCacheOptions instead"
+            )
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send safetyIdentifier provider option",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_safetyIdentifier_provider_option()
+    {
+        var prepared = Request("gpt-5", """{"safetyIdentifier":"test-safety-identifier-123"}""");
+
+        AssertBody(
+            prepared,
+            Basic("gpt-5", ",\"safety_identifier\":\"test-safety-identifier-123\"")
+        );
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send serviceTier fast provider option",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_serviceTier_fast_provider_option()
+    {
+        var prepared = Request("gpt-5", """{"serviceTier":"fast"}""");
+
+        AssertBody(prepared, Basic("gpt-5", ",\"service_tier\":\"fast\""));
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should warn and drop serviceTier fast for a model without priority processing",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_warn_and_drop_serviceTier_fast_for_a_model_without_priority_processing()
+    {
+        var prepared = Request("gpt-5-nano", """{"serviceTier":"fast"}""");
+
+        Assert.Null(prepared.Body["service_tier"]);
+        AssertWarnings(
+            prepared,
+            (
+                "unsupported",
+                "serviceTier",
+                "priority processing is only available for supported models (gpt-4, gpt-5, gpt-5-mini, o3, o4-mini) and requires Enterprise access. gpt-5-nano is not supported"
+            )
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send serviceTier ultrafast provider option",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_serviceTier_ultrafast_provider_option()
+    {
+        var prepared = Request("gpt-5.6-sol", """{"serviceTier":"ultrafast"}""");
+
+        AssertBody(prepared, Basic("gpt-5.6-sol", ",\"service_tier\":\"ultrafast\""));
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send truncation auto provider option",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_truncation_auto_provider_option()
+    {
+        var prepared = Request("gpt-5", """{"truncation":"auto"}""");
+
+        AssertBody(prepared, Basic("gpt-5", ",\"truncation\":\"auto\""));
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send truncation disabled provider option",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_truncation_disabled_provider_option()
+    {
+        var prepared = Request("gpt-5", """{"truncation":"disabled"}""");
+
+        AssertBody(prepared, Basic("gpt-5", ",\"truncation\":\"disabled\""));
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should not send truncation when not specified",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_not_send_truncation_when_not_specified()
+    {
+        var prepared = Request("gpt-5");
+
+        AssertBody(prepared, Basic("gpt-5"));
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(P + "should send logprobs provider option", Coverage = UpstreamCoverage.Covered)]
+    public void Should_send_logprobs_provider_option()
+    {
+        var prepared = Request("gpt-5", """{"logprobs":5}""");
+
+        AssertBody(
+            prepared,
+            Basic("gpt-5", ",\"top_logprobs\":5,\"include\":[\"message.output_text.logprobs\"]")
+        );
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send responseFormat json format",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_responseFormat_json_format()
+    {
+        var prepared = Request("gpt-4o", configure: options => options.JsonResponse = true);
+
+        AssertBody(prepared, Basic("gpt-4o", ",\"text\":{\"format\":{\"type\":\"json_object\"}}"));
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send responseFormat json_schema format",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_responseFormat_json_schema_format()
+    {
+        var prepared = Request("gpt-4o", configure: options =>
+        {
+            options.JsonResponse = true;
+            options.JsonSchemaName = "response";
+            options.JsonSchemaDescription = "A response";
+            options.JsonSchema = OpenAITestSupport.Json(
+                """{"type":"object","properties":{"value":{"type":"string"}},"required":["value"],"additionalProperties":false,"$schema":"http://json-schema.org/draft-07/schema#"}"""
+            );
+        });
+
+        AssertBody(
+            prepared,
+            Basic(
+                "gpt-4o",
+                ",\"text\":{\"format\":{\"description\":\"A response\",\"name\":\"response\",\"schema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"additionalProperties\":false,\"properties\":{\"value\":{\"type\":\"string\"}},\"required\":[\"value\"],\"type\":\"object\"},\"strict\":true,\"type\":\"json_schema\"}}"
+            )
+        );
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should remove string propertyNames from response schemas and warn",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_remove_string_propertyNames_from_response_schemas_and_warn()
+    {
+        var prepared = Request("gpt-4o", configure: options =>
+        {
+            options.JsonResponse = true;
+            options.JsonSchema = OpenAITestSupport.Json(
+                """{"type":"object","properties":{"variables":{"type":"object","propertyNames":{"type":"string","pattern":"^[A-Z_]+$"},"additionalProperties":{"type":"string"}}},"required":["variables"],"additionalProperties":false}"""
+            );
+        });
+
+        AssertBody(
+            prepared,
+            Basic(
+                "gpt-4o",
+                ",\"text\":{\"format\":{\"type\":\"json_schema\",\"strict\":true,\"name\":\"response\",\"schema\":{\"type\":\"object\",\"properties\":{\"variables\":{\"type\":\"object\",\"additionalProperties\":{\"type\":\"string\"}}},\"required\":[\"variables\"],\"additionalProperties\":false}}}"
+            )
+        );
+        AssertWarnings(
+            prepared,
+            (
+                "compatibility",
+                "JSON Schema propertyNames",
+                "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+            )
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should send responseFormat json_schema format with strictJsonSchema false",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_send_responseFormat_json_schema_format_with_strictJsonSchema_false()
+    {
+        var prepared = Request("gpt-4o", """{"strictJsonSchema":false}""", options =>
+        {
+            options.JsonResponse = true;
+            options.JsonSchemaName = "response";
+            options.JsonSchemaDescription = "A response";
+            options.JsonSchema = OpenAITestSupport.Json(
+                """{"type":"object","properties":{"value":{"type":"string"}},"required":["value"],"additionalProperties":false,"$schema":"http://json-schema.org/draft-07/schema#"}"""
+            );
+        });
+
+        AssertBody(
+            prepared,
+            Basic(
+                "gpt-4o",
+                ",\"text\":{\"format\":{\"type\":\"json_schema\",\"strict\":false,\"name\":\"response\",\"description\":\"A response\",\"schema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"}},\"required\":[\"value\"],\"additionalProperties\":false,\"$schema\":\"http://json-schema.org/draft-07/schema#\"}}}"
+            )
+        );
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should warn about unsupported settings",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_warn_about_unsupported_settings()
+    {
+        var prepared = Request("gpt-4o", configure: options =>
+        {
+            options.StopSequences = ["\n\n"];
+            options.TopK = 0;
+            options.PresencePenalty = 0;
+            options.FrequencyPenalty = 0;
+            options.Seed = 42;
+        });
+
+        AssertWarnings(
+            prepared,
+            ("unsupported", "topK", null),
+            ("unsupported", "seed", null),
+            ("unsupported", "presencePenalty", null),
+            ("unsupported", "frequencyPenalty", null),
+            ("unsupported", "stopSequences", null)
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P + "should extract logprobs in providerMetadata",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_extract_logprobs_in_providerMetadata()
+    {
+        var body = JsonNode.Parse(BasicResponse)!;
+        body["output"]![0]!["content"]![0]!["logprobs"] = JsonNode.Parse(
+            """
+            [
+              {
+                "token": "Hello",
+                "logprob": -0.0009994634,
+                "top_logprobs": [
+                  { "token": "Hello", "logprob": -0.0009994634 },
+                  { "token": "Hi", "logprob": -0.2 }
+                ]
+              },
+              {
+                "token": "!",
+                "logprob": -0.13410144,
+                "top_logprobs": [{ "token": "!", "logprob": -0.13410144 }]
+              }
+            ]
+            """
+        );
+        var capture = new OpenAICapture { ResponseJson = body.ToJsonString() };
+
+        var result = await OpenAITestSupport
+            .Provider(capture)
+            .ResponsesModel("gpt-4o")
+            .DoGenerateAsync(
+                new LanguageModelCallOptions
+                {
+                    Prompt = OpenAITestSupport.Hello().Prompt,
+                    ProviderOptions = OpenAITestSupport.OpenAIOptionsJson("""{"logprobs":2}"""),
+                },
+                CancellationToken.None
+            );
+
+        JsonAssert.Equal(
+            result.ProviderMetadata!.Value.GetProperty("openai").GetProperty("logprobs"),
+            """
+            [
+              [
+                {
+                  "logprob": -0.0009994634,
+                  "token": "Hello",
+                  "top_logprobs": [
+                    { "logprob": -0.0009994634, "token": "Hello" },
+                    { "logprob": -0.2, "token": "Hi" }
+                  ]
+                },
+                {
+                  "logprob": -0.13410144,
+                  "token": "!",
+                  "top_logprobs": [{ "logprob": -0.13410144, "token": "!" }]
+                }
+              ]
+            ]
+            """
+        );
     }
 }

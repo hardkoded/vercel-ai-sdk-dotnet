@@ -62,16 +62,20 @@ export default defineConfig({
                         { label: "Providers", slug: "providers" },
                         { label: "TypeSafe", slug: "typesafe-ai" },
                         { label: "ScaleDown", slug: "scaledown" },
+                        { label: "Realtime", slug: "realtime" },
                         { label: "Parallel", slug: "parallel" },
-                        { label: "Compatibility", slug: "compatibility" },
-                        { label: "Warnings", slug: "warnings" },
-                        { label: "Secure URL fetching", slug: "secure-url-fetching" },
                     ],
+                },
+                {
+                    label: "Models",
+                    collapsed: true,
+                    items: [{ autogenerate: { directory: "models" } }],
                 },
                 {
                     label: "Releases",
                     items: [
                         { label: "Overview", slug: "releases" },
+                        { label: "v0.5.0", slug: "releases/v0-5-0" },
                         { label: "v0.4.0", slug: "releases/v0-4-0" },
                     ],
                 },

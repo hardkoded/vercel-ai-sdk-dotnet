@@ -2,8 +2,8 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using Vercel.AI.ProviderUtils;
 using static Vercel.AI.Tests.BlackForestLabsVideoModel.BlackForestLabsVideoModelFixture;
-using Model = Vercel.AI.BlackForestLabs.BlackForestLabsVideoModel;
 
 namespace Vercel.AI.Tests.BlackForestLabsVideoModel;
 
@@ -32,38 +32,26 @@ public sealed class ConstructorTests
     )]
     public void ShouldSupportWorkflowSerialization()
     {
-        var serialized = CreateModel(CreateServer(), () =>
-                DateTimeOffset.FromUnixTimeMilliseconds(0)
-            )
-            .Serialize();
+        var model = CreateModel(CreateServer(), () => DateTimeOffset.FromUnixTimeMilliseconds(0));
+
+        var serialized = model.Serialize();
 
         Assert.Equal("flux-3-video", serialized.ModelId);
-        Assert.Equal(
-            new[] { "provider", "baseURL", "headers", "pollIntervalMillis", "pollTimeoutMillis" },
-            serialized.Config.Keys.OrderBy(key =>
-                Array.IndexOf(
-                    new[]
-                    {
-                        "provider",
-                        "baseURL",
-                        "headers",
-                        "pollIntervalMillis",
-                        "pollTimeoutMillis",
-                    },
-                    key
-                )
-            )
-        );
         Assert.Equal("black-forest-labs.video", serialized.Config["provider"]);
         Assert.Equal(TestBaseUrl, serialized.Config["baseURL"]);
-        var headers = Assert.IsType<Dictionary<string, object?>>(serialized.Config["headers"]);
-        Assert.Equal(new Dictionary<string, object?> { ["x-key"] = "test-key" }, headers);
         Assert.Equal(1, serialized.Config["pollIntervalMillis"]);
         Assert.Equal(5000, serialized.Config["pollTimeoutMillis"]);
+        var headers = Assert.IsType<Dictionary<string, object?>>(serialized.Config["headers"]);
+        Assert.Equal(new Dictionary<string, object?> { ["x-key"] = "test-key" }, headers);
+        Assert.Equal(5, serialized.Config.Count);
 
-        var model = Model.Deserialize(serialized, CreateServer());
+        var restored = Vercel.AI.BlackForestLabs.BlackForestLabsVideoModel.Deserialize(
+            System.Text.Json.JsonSerializer.Deserialize<SerializedModelOptions>(
+                System.Text.Json.JsonSerializer.Serialize(serialized)
+            )!
+        );
 
-        Assert.Equal("black-forest-labs.video", model.Provider);
-        Assert.Equal("flux-3-video", model.ModelId);
+        Assert.Equal("black-forest-labs.video", restored.Provider);
+        Assert.Equal("flux-3-video", restored.ModelId);
     }
 }

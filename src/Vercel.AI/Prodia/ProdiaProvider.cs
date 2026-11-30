@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Prodia;
 
@@ -49,6 +50,12 @@ public sealed class ProdiaProvider : OpenAICompatibleProvider
     /// <inheritdoc />
     public override ILanguageModel LanguageModel(string modelId) =>
         new ProdiaLanguageModel(this, modelId);
+
+    /// <inheritdoc />
+    public override IEmbeddingModel EmbeddingModel(string modelId)
+    {
+        throw new NoSuchModelError(modelId, "embeddingModel");
+    }
 
     /// <inheritdoc />
     public override IImageModel ImageModel(string modelId) => new ProdiaImageModel(this, modelId);

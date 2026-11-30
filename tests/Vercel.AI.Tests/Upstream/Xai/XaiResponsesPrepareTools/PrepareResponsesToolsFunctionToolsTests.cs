@@ -20,7 +20,7 @@ public sealed class PrepareResponsesToolsFunctionToolsTests
         var tool = new LanguageModelTool(
             "weather",
             "get weather information",
-            UpstreamChat.Json(
+            ChatTestSupport.Json(
                 """{"type":"object","properties":{"location":{"type":"string"}},"required":["location"],"additionalProperties":false}"""
             )
         );

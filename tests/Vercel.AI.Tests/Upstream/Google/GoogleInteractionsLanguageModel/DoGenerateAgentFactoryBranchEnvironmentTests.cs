@@ -32,8 +32,8 @@ public sealed class DoGenerateAgentFactoryBranchEnvironmentTests
 
     private static LanguageModelCallOptions Options(string environment)
     {
-        var options = GoogleUpstream.Prompt(new UserModelMessage("Hello, how are you?"));
-        options.ProviderOptions = GoogleUpstream.ProviderOptions(
+        var options = GoogleTestSupport.Prompt(new UserModelMessage("Hello, how are you?"));
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
             "{\"google\":{\"environment\":" + environment + "}}"
         );
         return options;

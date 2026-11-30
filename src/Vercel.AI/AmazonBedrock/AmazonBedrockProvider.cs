@@ -236,6 +236,14 @@ public sealed class AmazonBedrockProvider : ProviderBase
     public override IEmbeddingModel EmbeddingModel(string modelId) =>
         new AmazonBedrockEmbeddingModel(this, modelId);
 
+    /// <inheritdoc />
+    public override IImageModel ImageModel(string modelId) =>
+        new AmazonBedrockImageModel(this, modelId);
+
+    /// <summary>Creates an image model. Same as <see cref="ImageModel(string)"/>.</summary>
+    public AmazonBedrockImageModel Image(string modelId) =>
+        new AmazonBedrockImageModel(this, modelId);
+
     /// <summary>Creates a language model with <paramref name="settings"/>.</summary>
     public AmazonBedrockLanguageModel LanguageModel(
         string modelId,
@@ -279,6 +287,9 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
         ModelId = modelId;
         _modelFamily = settings?.ModelFamily;
     }
+
+    /// <summary>The model family passed in the settings, if any.</summary>
+    internal AmazonBedrockChatModelFamily? ModelFamily => _modelFamily;
 
     /// <inheritdoc />
     public string SpecificationVersion => "V4";
@@ -336,6 +347,23 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
 
         var headers = CopyHeaders(response);
         using var document = JsonDocument.Parse(text);
+        if (document.RootElement.TryGetProperty("usage", out var responseUsage))
+        {
+            var field = AmazonBedrockUsage.Validate(responseUsage, requireTotalTokens: true);
+            if (field != null)
+            {
+                throw new ApiException(
+                    "Invalid JSON response",
+                    (int)response.StatusCode,
+                    text,
+                    new TypeValidationException(
+                        "Type validation failed: \"" + field + "\" in usage is invalid.",
+                        responseUsage.Clone()
+                    )
+                );
+            }
+        }
+
         return Parse(document.RootElement, warnings, headers, usesJsonTool, usesJsonInstruction);
     }
 
@@ -1105,12 +1133,10 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             || thinkingType == "adaptive"
             || thinkingType == "between_tools";
 
-        var structuredOutputMode = ReadString(bedrock, "structuredOutputMode")
-            ?? ReadString(
-                ReadProviderOptions(options.ProviderOptions, "anthropic"),
-                "structuredOutputMode"
-            )
-            ?? "auto";
+        var structuredOutputMode = ReadStructuredOutputMode(
+            bedrock,
+            ReadProviderOptions(options.ProviderOptions, "anthropic")
+        );
 
         if (
             structuredOutputMode == "jsonTool"
@@ -1814,6 +1840,35 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
         }
 
         return null;
+    }
+
+    private static string ReadStructuredOutputMode(JsonElement? bedrock, JsonElement? anthropic)
+    {
+        string? selected = null;
+        foreach (var source in new[] { bedrock, anthropic })
+        {
+            if (
+                source is not { ValueKind: JsonValueKind.Object } value
+                || !value.TryGetProperty("structuredOutputMode", out var mode)
+            )
+            {
+                continue;
+            }
+
+            if (
+                mode.ValueKind != JsonValueKind.String
+                || mode.GetString() is not ("outputFormat" or "jsonTool" or "auto")
+            )
+            {
+                throw new ArgumentException(
+                    "Bedrock structuredOutputMode must be one of outputFormat, jsonTool, or auto."
+                );
+            }
+
+            selected ??= mode.GetString();
+        }
+
+        return selected ?? "auto";
     }
 
     private static string? ReadServiceTier(JsonElement? bedrock)

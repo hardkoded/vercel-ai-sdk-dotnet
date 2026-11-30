@@ -44,7 +44,7 @@ internal static class RealtimeMapperSupport
 
     internal static JsonElement Json(string json)
     {
-        return OpenAIUpstream.Json(json);
+        return OpenAITestSupport.Json(json);
     }
 
     private static void Add(JsonObject target, string name, int? value)

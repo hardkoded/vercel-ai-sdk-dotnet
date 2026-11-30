@@ -1,0 +1,32 @@
+[
+  {
+    "input": "{\"action\":{\"commands\":[\"echo hi\"],\"maxOutputLength\":10000}}",
+    "providerExecuted": true,
+    "providerMetadata": {
+      "openai": {
+        "itemId": "sh_1"
+      }
+    },
+    "toolCallId": "call_1",
+    "toolName": "shell",
+    "type": "tool-call"
+  },
+  {
+    "result": {
+      "maxOutputLength": 10000,
+      "output": [
+        {
+          "outcome": {
+            "exitCode": 0,
+            "type": "exit"
+          },
+          "stderr": "",
+          "stdout": "hi"
+        }
+      ]
+    },
+    "toolCallId": "call_1",
+    "toolName": "shell",
+    "type": "tool-result"
+  }
+]

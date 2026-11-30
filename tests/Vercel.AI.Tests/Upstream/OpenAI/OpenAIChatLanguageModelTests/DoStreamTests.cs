@@ -9,7 +9,7 @@ using Vercel.AI.Tests.Upstream;
 namespace Vercel.AI.Tests.OpenAIChatLanguageModelTests;
 
 /// <summary>Port of <c>openai-chat-language-model.test.ts</c> &gt; <c>doStream</c>.</summary>
-public sealed class DoStreamTests
+public sealed partial class DoStreamTests
 {
     private const string Prefix =
         "packages/openai/src/chat/openai-chat-language-model.test.ts::doStream::";
@@ -70,11 +70,11 @@ public sealed class DoStreamTests
             + (raw == "undefined" ? string.Empty : "data: [DONE]\n\n");
         var capture = new OpenAICapture { ServerSentEvents = body };
 
-        var parts = await OpenAIUpstream.Read(
-            await OpenAIUpstream
+        var parts = await OpenAITestSupport.Read(
+            await OpenAITestSupport
                 .Provider(capture)
                 .ChatModel("gpt-4o")
-                .DoStreamAsync(OpenAIUpstream.Hello(), CancellationToken.None)
+                .DoStreamAsync(OpenAITestSupport.Hello(), CancellationToken.None)
         );
 
         Assert.Contains(parts, part =>
@@ -90,13 +90,13 @@ public sealed class DoStreamTests
     {
         var capture = new OpenAICapture
         {
-            ServerSentEvents = UpstreamChat.Sse(chunks) + "data: [DONE]\n\n",
+            ServerSentEvents = ChatTestSupport.Sse(chunks) + "data: [DONE]\n\n",
         };
-        return await OpenAIUpstream.Read(
-            await OpenAIUpstream
+        return await OpenAITestSupport.Read(
+            await OpenAITestSupport
                 .Provider(capture)
                 .ChatModel("gpt-4o-2024-08-06")
-                .DoStreamAsync(OpenAIUpstream.Hello(), CancellationToken.None)
+                .DoStreamAsync(OpenAITestSupport.Hello(), CancellationToken.None)
         );
     }
 

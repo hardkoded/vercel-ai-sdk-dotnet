@@ -4,6 +4,8 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Operations;
+using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
@@ -154,8 +156,77 @@ public class OpenAICompatibleOptions
         JsonObject
     >? TransformChatRequest { get; set; }
 
-    /// <summary>Streams <c>tool-input-start</c>, <c>tool-input-delta</c> and <c>tool-input-end</c> parts for every tool call, not only for the JSON response tool.</summary>
-    internal bool StreamToolInput { get; set; }
+    /// <summary>
+    /// .NET-only hook. Converts the prompt to the chat <c>messages</c> in place of the shared conversion. Arguments are the model id,
+    /// the call options, the provider options key, the <c>response_format</c> type (or null), and the call warnings.
+    /// Moonshot uses it for <c>convertToMoonshotAIChatMessages</c>, which upstream calls from its own chat model.
+    /// </summary>
+    internal Func<
+        string,
+        LanguageModelCallOptions,
+        string,
+        string?,
+        IList<CallWarning>,
+        JsonArray
+    >? ConvertChatMessages { get; set; }
+
+    /// <summary>
+    /// .NET-only hook. Validates a chat response body before it is converted and throws <see cref="InvalidResponseDataException"/>
+    /// when it does not match. Moonshot uses it for <c>moonshotAIChatResponseSchema</c>.
+    /// </summary>
+    internal Action<JsonElement>? ValidateChatResponse { get; set; }
+
+    /// <summary>
+    /// When true, the <c>response_format</c> JSON schema carries the call's schema description
+    /// (<c>description: responseFormat.description</c>), like upstream openai-compatible and Groq. Moonshot AI does not.
+    /// </summary>
+    internal bool SendsCallSchemaDescription { get; set; } = true;
+
+    /// <summary>
+    /// When true, a streamed chunk carries its usage only in <c>x_groq.usage</c>, and a top-level <c>usage</c> is ignored.
+    /// Maps to the Groq chunk schema in <c>groq-chat-language-model.ts</c>.
+    /// </summary>
+    internal bool StreamUsageFromXGroqOnly { get; set; }
+
+    /// <summary>
+    /// .NET-only hook. Maps a streamed <c>error</c> chunk to a structured provider error. Null keeps the message-only error part.
+    /// Groq uses it for <c>createGroqStreamError</c>, which upstream calls from its own chat model.
+    /// </summary>
+    internal Func<JsonObject, ProviderStreamError?>? CreateStreamError { get; set; }
+
+    /// <summary>
+    /// .NET-only switch. When true, a streamed tool-call delta without an <c>index</c> takes its position in the
+    /// <c>tool_calls</c> array, and a finish chunk's choice-level <c>usage</c> is used when no top-level usage arrives.
+    /// Moonshot sets it for <c>toolCallDelta.index ?? index</c> and <c>topLevelUsage ?? choiceUsage</c>.
+    /// </summary>
+    internal bool StreamToolIndexAndChoiceUsage { get; set; }
+
+    /// <summary>
+    /// .NET-only hook. Validates a streamed chat chunk and returns the error message when it does not match, or null.
+    /// Moonshot uses it for <c>moonshotAIChatChunkSchema</c>.
+    /// </summary>
+    internal Func<JsonObject, string?>? ValidateChatChunk { get; set; }
+
+    /// <summary>
+    /// Reads provider metadata from the response headers. The entries are added to the provider metadata of the
+    /// result and of the stream finish part. Maps to <c>extractCacheWriteTokensByTtl(responseHeaders)</c> in the Moonshot AI chat model.
+    /// </summary>
+    internal Func<
+        IReadOnlyDictionary<string, string>?,
+        JsonObject?
+    >? ExtractResponseHeaderMetadata { get; set; }
+
+    /// <summary>
+    /// Streams <c>tool-input-start</c>, <c>tool-input-delta</c> and <c>tool-input-end</c> parts for every tool call, not only for the JSON response tool.
+    /// Upstream openai-compatible does, so it is the default.
+    /// </summary>
+    internal bool StreamToolInput { get; set; } = true;
+
+    /// <summary>
+    /// .NET-only switch. When true, the streamed text block ends when the first tool call starts. Upstream openai-compatible
+    /// ends it when the stream ends. Groq and Alibaba end it at the tool call.
+    /// </summary>
+    internal bool EndTextAtToolCall { get; set; }
 
     /// <summary>Reports <see cref="FinishReason.Interrupted"/> without an error part when a stream ends cleanly without a finish reason. Upstream openai-compatible keeps its own behavior; providers built on it opt in.</summary>
     internal bool InterruptedWithoutFinish { get; set; }
@@ -203,11 +274,20 @@ public class OpenAICompatibleOptions
     /// <summary>Origin for image calls when it differs from <see cref="BaseUrl"/>.</summary>
     public string? ImageBaseUrl { get; set; }
 
+    /// <summary>Origin for video calls when it differs from <see cref="BaseUrl"/>. Alibaba reads it as <c>videoBaseURL</c>.</summary>
+    public string? VideoBaseUrl { get; set; }
+
     /// <summary>
     /// Client for hops off the provider origin when a URL from a response body is downloaded (Fal, Replicate, Luma, Prodia).
     /// It must not follow redirects: each hop is validated before it is requested. Null uses the HttpClient the provider was created with when <c>Create</c> was given a handler, else a shared client that does not follow them.
     /// </summary>
     public HttpClient? DownloadHttpClient { get; set; }
+
+    /// <summary>
+    /// Fetch used to download URLs from a response body (Fal). Maps to the provider setting <c>fetch</c> that upstream also uses for downloads.
+    /// Pass a <see cref="Vercel.AI.Util.GuardedFetch"/> for connect-time DNS validation. It takes precedence over <see cref="DownloadHttpClient"/>.
+    /// </summary>
+    public Vercel.AI.Util.DownloadFetch? DownloadFetch { get; set; }
 
     /// <summary>Generates ids for sources and for streamed tool calls that have none. Maps to the provider setting <c>generateId</c>. Used by the Mistral Conversations model.</summary>
     public Func<string>? GenerateId { get; set; }

@@ -26,6 +26,25 @@ internal static class MoonshotChatRequest
             ["max"] = "max",
         };
 
+    /// <summary>Request fields the shared request owns, which an unknown provider option must not remove.</summary>
+    private static readonly HashSet<string> WireFields =
+    [
+        "model",
+        "messages",
+        "tools",
+        "tool_choice",
+        "stop",
+        "seed",
+        "response_format",
+        "stream",
+        "stream_options",
+        "temperature",
+        "top_p",
+        "frequency_penalty",
+        "presence_penalty",
+        "max_completion_tokens",
+    ];
+
     /// <summary>Sets <c>thinking</c> and <c>reasoning_effort</c> on the body from the reasoning option and the provider options.</summary>
     public static JsonObject Apply(
         string modelId,
@@ -34,22 +53,28 @@ internal static class MoonshotChatRequest
         IList<CallWarning> warnings
     )
     {
-        ApplySamplingOptions(modelId, options, body, warnings);
+        var moonshot = ParseOptions(options.ProviderOptions);
+        if (options.Seed != null)
+        {
+            body.Remove("seed");
+            warnings.Add(new CallWarning("unsupported", "seed", null));
+        }
 
-        var moonshot = ReadOptions(options.ProviderOptions);
-        var requestedThinking = moonshot.TryGetPropertyValue("thinking", out var thinkingNode)
-            ? thinkingNode as JsonObject
-            : null;
-        var requestedThinkingType = StringOf(requestedThinking, "type");
-        var requestedReasoningEffort = StringOf(moonshot, "reasoningEffort");
-        var preserveReasoning = StringOf(moonshot, "reasoningHistory") == "preserved";
+        ApplySamplingOptions(modelId, options, body, warnings);
+        ApplyMaxOutputTokens(options, body);
+        ApplyOptionFields(moonshot, options.ProviderOptions, body);
+        ApplyTools(modelId, options, body, warnings);
+
+        var requestedThinking = moonshot?.Thinking;
+        var requestedThinkingType = requestedThinking?.Type;
+        var requestedReasoningEffort = moonshot?.ReasoningEffort;
+        var preserveReasoning = moonshot?.ReasoningHistory == "preserved";
         var reasoning = options.Reasoning;
 
         body.Remove("thinking");
-        body.Remove("reasoningHistory");
         body.Remove("reasoning_effort");
 
-        if (requestedThinking?["budgetTokens"] != null)
+        if (requestedThinking?.BudgetTokens != null)
         {
             warnings.Add(
                 CallWarning.Deprecated(
@@ -287,7 +312,15 @@ internal static class MoonshotChatRequest
         return effort;
     }
 
-    private static JsonObject ReadOptions(IReadOnlyDictionary<string, JsonElement>? providerOptions)
+    /// <summary>
+    /// Sets the fields <c>getArgs</c> builds from <c>moonshotaiLanguageModelOptions</c> and drops the raw provider
+    /// options the shared request copied into the body, because the schema strips properties it does not know.
+    /// </summary>
+    private static void ApplyOptionFields(
+        MoonshotAILanguageModelOptions? moonshot,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
+        JsonObject body
+    )
     {
         var key = OpenAICompatibleChat.ResolveProviderOptionsKey(
             MoonshotProvider.ProviderId,
@@ -296,23 +329,107 @@ internal static class MoonshotChatRequest
         if (
             OpenAICompatibleChat.HasOptions(providerOptions, key)
             && providerOptions![key].ValueKind == JsonValueKind.Object
-            && JsonNode.Parse(providerOptions[key].GetRawText()) is JsonObject bag
         )
         {
-            return bag;
+            foreach (var property in providerOptions[key].EnumerateObject())
+            {
+                if (!WireFields.Contains(property.Name))
+                {
+                    body.Remove(property.Name);
+                }
+            }
         }
 
-        return new JsonObject();
+        if (moonshot == null)
+        {
+            return;
+        }
+
+        if (moonshot.Logprobs == true || moonshot.TopLogprobs != null)
+        {
+            body["logprobs"] = true;
+        }
+
+        if (moonshot.TopLogprobs is { } topLogprobs)
+        {
+            body["top_logprobs"] = topLogprobs;
+        }
+
+        if (moonshot.Prediction != null)
+        {
+            body["prediction"] = moonshot.Prediction.DeepClone();
+        }
+
+        if (moonshot.PromptCacheKey != null)
+        {
+            body["prompt_cache_key"] = moonshot.PromptCacheKey;
+        }
+
+        if (moonshot.PromptCacheOptions is { } cache)
+        {
+            var promptCacheOptions = new JsonObject { ["mode"] = cache.Mode ?? "implicit" };
+            if (cache.Ttl != null)
+            {
+                promptCacheOptions["ttl"] = cache.Ttl;
+            }
+
+            body["prompt_cache_options"] = promptCacheOptions;
+        }
+
+        if (moonshot.SafetyIdentifier != null)
+        {
+            body["safety_identifier"] = moonshot.SafetyIdentifier;
+        }
     }
 
-    private static string? StringOf(JsonObject? node, string name)
+    /// <summary>Sends <c>maxOutputTokens</c> as <c>max_completion_tokens</c>, never <c>max_tokens</c>.</summary>
+    private static void ApplyMaxOutputTokens(LanguageModelCallOptions options, JsonObject body)
     {
-        return
-            node != null
-            && node.TryGetPropertyValue(name, out var value)
-            && value is JsonValue json
-            && json.TryGetValue<string>(out var text)
-            ? text
-            : null;
+        body.Remove("max_tokens");
+        if (options.MaxOutputTokens is { } maxOutputTokens)
+        {
+            body["max_completion_tokens"] = maxOutputTokens;
+        }
+    }
+
+    /// <summary>Sends <c>tools</c> and <c>tool_choice</c> from <see cref="MoonshotPrepareTools.PrepareTools"/>. Maps to the <c>prepareTools</c> call in <c>getArgs</c>.</summary>
+    private static void ApplyTools(
+        string modelId,
+        LanguageModelCallOptions options,
+        JsonObject body,
+        IList<CallWarning> warnings
+    )
+    {
+        var prepared = MoonshotPrepareTools.PrepareTools(
+            modelId,
+            options.Tools,
+            options.ToolChoice
+        );
+        foreach (var warning in prepared.ToolWarnings)
+        {
+            warnings.Add(warning);
+        }
+
+        if (prepared.Tools != null)
+        {
+            body["tools"] = prepared.Tools;
+        }
+
+        if (prepared.ToolChoice != null)
+        {
+            body["tool_choice"] = prepared.ToolChoice;
+        }
+    }
+
+    /// <summary>Validates the <c>moonshotai</c> provider options. Maps to <c>parseProviderOptions</c> in <c>getArgs</c>.</summary>
+    private static MoonshotAILanguageModelOptions? ParseOptions(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+    {
+        var key = OpenAICompatibleChat.ResolveProviderOptionsKey(
+            MoonshotProvider.ProviderId,
+            providerOptions
+        );
+        return MoonshotChatOptions.ParseLanguageModelOptions(providerOptions, key);
     }
 }

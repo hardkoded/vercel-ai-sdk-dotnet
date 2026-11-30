@@ -1,0 +1,13 @@
+[
+  {
+    "input": "{\"action\":{\"commands\":[\"echo hi\"],\"timeoutMs\":1000,\"maxOutputLength\":10000}}",
+    "providerMetadata": {
+      "openai": {
+        "itemId": "sh_1"
+      }
+    },
+    "toolCallId": "call_1",
+    "toolName": "shell",
+    "type": "tool-call"
+  }
+]

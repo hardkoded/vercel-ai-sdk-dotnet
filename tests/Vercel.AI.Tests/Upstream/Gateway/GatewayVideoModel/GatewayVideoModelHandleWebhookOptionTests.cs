@@ -28,7 +28,7 @@ public sealed class GatewayVideoModelHandleWebhookOptionTests
             return Task.FromResult(new VideoWebhook("https://example.com/hook", received));
         }
 
-        var result = await CreateTestModel(new UpstreamRecordingHandler("{}"))
+        var result = await CreateTestModel(new BedrockRecordingHandler("{}"))
             .HandleWebhookAsync(Webhook, CancellationToken.None);
 
         Assert.Equal(1, calls);

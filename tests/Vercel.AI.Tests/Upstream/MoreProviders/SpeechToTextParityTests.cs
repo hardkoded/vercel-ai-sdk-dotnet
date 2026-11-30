@@ -9,7 +9,6 @@ using Vercel.AI.Gladia;
 using Vercel.AI.Hume;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
-using Vercel.AI.RevAI;
 using Vercel.AI.Tests.GladiaTranscriptionModel;
 using Vercel.AI.Tests.MoreProviders;
 using Vercel.AI.Util;
@@ -20,9 +19,6 @@ public sealed class SpeechToTextParityTests
 {
     private const string ExhaustedMessage =
         "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Resource has been exhausted (e.g. check quota).\",\n    \"status\": \"RESOURCE_EXHAUSTED\"\n  }\n}\n";
-
-    private const string RevTranscript =
-        "{\"monologues\":[{\"speaker\":0,\"elements\":[{\"type\":\"text\",\"value\":\"Hello\",\"ts\":0.075,\"end_ts\":0.425},{\"type\":\"punct\",\"value\":\" \"},{\"type\":\"text\",\"value\":\"from\",\"ts\":0.425,\"end_ts\":0.665},{\"type\":\"punct\",\"value\":\" \"},{\"type\":\"text\",\"value\":\"the\",\"ts\":0.665,\"end_ts\":0.785},{\"type\":\"punct\",\"value\":\" \"},{\"type\":\"text\",\"value\":\"Sal\",\"ts\":0.945,\"end_ts\":1.105},{\"type\":\"punct\",\"value\":\",\"},{\"type\":\"punct\",\"value\":\" \"},{\"type\":\"text\",\"value\":\"A-I-S-D-K\",\"ts\":1.185,\"end_ts\":2.145},{\"type\":\"punct\",\"value\":\".\"}]}]}";
 
     private static string ExhaustedJson()
     {
@@ -450,166 +446,6 @@ public sealed class SpeechToTextParityTests
             .TranscribeAsync(Audio(), null, CancellationToken.None);
         Assert.Equal(DateTimeOffset.UnixEpoch, result.Response.Timestamp);
         Assert.Equal("assemblyai-stt-3-7", result.Response.ModelId);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/revai/src/revai-error.test.ts::revaiErrorDataSchema::should parse Rev.ai resource exhausted error",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public void Revai_parses_the_resource_exhausted_error()
-    {
-        var result = RevAIError.Parse(ExhaustedJson());
-        Assert.True(result.Success);
-        Assert.Equal(ExhaustedMessage, result.Value!.Message);
-        Assert.Equal(429, result.Value.Code);
-        Assert.Equal(result.Value.Message, result.RawValue!.Message);
-        Assert.Equal(result.Value.Code, result.RawValue.Code);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/revai/src/revai-transcription-model.test.ts::doGenerate > transcription::should pass the model",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Revai_sends_the_transcriber_in_the_config_part()
-    {
-        var handler = RevaiHandler();
-        var provider = RevAIProvider.Create(
-            new RevAIOptions { ApiKey = "test-api-key", PollDelay = _ => Task.CompletedTask },
-            handler
-        );
-        await (
-            (RevAIProvider.RevAITranscriptionModel)provider.TranscriptionModel("machine")
-        ).TranscribeAsync(Audio(), null, CancellationToken.None);
-        Assert.Contains("name=\"media\"", handler.Calls[0].Text, StringComparison.Ordinal);
-        Assert.Contains(
-            "{\"transcriber\":\"machine\"}",
-            handler.Calls[0].Text,
-            StringComparison.Ordinal
-        );
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/revai/src/revai-transcription-model.test.ts::doGenerate > transcription::should pass headers",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Revai_sends_authorization_custom_headers_and_user_agent()
-    {
-        var handler = RevaiHandler();
-        var options = new RevAIOptions
-        {
-            ApiKey = "test-api-key",
-            PollDelay = _ => Task.CompletedTask,
-        };
-        options.Headers["Custom-Provider-Header"] = "provider-header-value";
-        var provider = RevAIProvider.Create(options, handler);
-        var request = new RevAITranscriptionRequest
-        {
-            Headers = new Dictionary<string, string>
-            {
-                ["Custom-Request-Header"] = "request-header-value",
-            },
-        };
-        await (
-            (RevAIProvider.RevAITranscriptionModel)provider.TranscriptionModel("machine")
-        ).TranscribeAsync(Audio(), request, CancellationToken.None);
-        var call = handler.Calls[0];
-        Assert.Equal("Bearer test-api-key", call.Header("Authorization"));
-        Assert.StartsWith(
-            "multipart/form-data",
-            call.Header("Content-Type"),
-            StringComparison.OrdinalIgnoreCase
-        );
-        Assert.Equal("provider-header-value", call.Header("Custom-Provider-Header"));
-        Assert.Equal("request-header-value", call.Header("Custom-Request-Header"));
-        Assert.Contains(
-            "ai-sdk/revai/" + AiSdkVersion.Version,
-            call.Header("User-Agent"),
-            StringComparison.Ordinal
-        );
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/revai/src/revai-transcription-model.test.ts::doGenerate > transcription::should extract the transcription text",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Revai_joins_monologue_values_into_the_transcript()
-    {
-        var handler = RevaiHandler();
-        var provider = RevAIProvider.Create(
-            new RevAIOptions { ApiKey = "test-api-key", PollDelay = _ => Task.CompletedTask },
-            handler
-        );
-        var result = await (
-            (RevAIProvider.RevAITranscriptionModel)provider.TranscriptionModel("machine")
-        ).TranscribeAsync(Audio(), null, CancellationToken.None);
-        Assert.Equal("Hello from the Sal, A-I-S-D-K.", result.Text);
-        Assert.Equal(2.145, result.DurationInSeconds, 3);
-        Assert.Equal(5, result.Segments.Count);
-        Assert.Equal("Hello", result.Segments[0].Text);
-        Assert.Equal("A-I-S-D-K", result.Segments[4].Text);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/revai/src/revai-transcription-model.test.ts::doGenerate > response headers::should include response data with timestamp, modelId and headers",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Revai_returns_the_transcript_timestamp_model_and_headers()
-    {
-        var handler = RevaiHandler(
-            ("x-request-id", "test-request-id"),
-            ("x-ratelimit-remaining", "123")
-        );
-        var provider = RevAIProvider.Create(
-            new RevAIOptions
-            {
-                ApiKey = "test-api-key",
-                Clock = () => DateTimeOffset.UnixEpoch,
-                PollDelay = _ => Task.CompletedTask,
-            },
-            handler
-        );
-        var result = await (
-            (RevAIProvider.RevAITranscriptionModel)provider.TranscriptionModel("machine")
-        ).TranscribeAsync(Audio(), null, CancellationToken.None);
-        Assert.Equal(DateTimeOffset.UnixEpoch, result.Response.Timestamp);
-        Assert.Equal("machine", result.Response.ModelId);
-        Assert.Equal("test-request-id", Header(result.Response.Headers, "x-request-id"));
-        Assert.Equal("123", Header(result.Response.Headers, "x-ratelimit-remaining"));
-        Assert.Contains(
-            "application/json",
-            Header(result.Response.Headers, "content-type"),
-            StringComparison.OrdinalIgnoreCase
-        );
-        Assert.Contains("A-I-S-D-K", result.Response.Body, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/revai/src/revai-transcription-model.test.ts::doGenerate > response metadata::should use real date when no custom date provider is specified",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Revai_uses_the_injected_clock_and_model_id()
-    {
-        var handler = RevaiHandler();
-        var provider = RevAIProvider.Create(
-            new RevAIOptions
-            {
-                ApiKey = "test-api-key",
-                Clock = () => DateTimeOffset.UnixEpoch,
-                PollDelay = _ => Task.CompletedTask,
-            },
-            handler
-        );
-        var result = await (
-            (RevAIProvider.RevAITranscriptionModel)provider.TranscriptionModel("machine")
-        ).TranscribeAsync(Audio(), null, CancellationToken.None);
-        Assert.Equal(DateTimeOffset.UnixEpoch, result.Response.Timestamp);
-        Assert.Equal("machine", result.Response.ModelId);
     }
 
     [Fact]
@@ -1044,30 +880,6 @@ public sealed class SpeechToTextParityTests
                 }
             ),
         }.ToJsonString();
-    }
-
-    private static ParityHandler RevaiHandler(params (string Name, string Value)[] headers)
-    {
-        return new ParityHandler(call =>
-        {
-            if (call.Uri.AbsolutePath.EndsWith("/transcript", StringComparison.Ordinal))
-            {
-                return ParityHandler.Json(RevTranscript, headers);
-            }
-
-            if (call.Method == HttpMethod.Get)
-            {
-                return ParityHandler.Json(
-                    "{\"id\":\"test-id\",\"status\":\"transcribed\",\"language\":\"en\"}",
-                    headers
-                );
-            }
-
-            return ParityHandler.Json(
-                "{\"id\":\"test-id\",\"status\":\"in_progress\",\"language\":\"en\"}",
-                headers
-            );
-        });
     }
 
     private static ParityHandler HumeHandler(

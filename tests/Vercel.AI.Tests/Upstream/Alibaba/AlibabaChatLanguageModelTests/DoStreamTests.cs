@@ -43,12 +43,15 @@ public sealed class DoStreamTests
             )
         );
         var model = (OpenAICompatibleLanguageModel)
-            AlibabaProvider
-                .Create(new OpenAICompatibleOptions { ApiKey = "secret" }, handler)
+            Vercel
+                .AI.Alibaba.AlibabaProvider.Create(
+                    new OpenAICompatibleOptions { ApiKey = "secret" },
+                    handler
+                )
                 .LanguageModel("qwen-plus");
 
-        var parts = await UpstreamChat.Read(
-            await model.DoStreamAsync(UpstreamChat.Prompt(), CancellationToken.None)
+        var parts = await ChatTestSupport.Read(
+            await model.DoStreamAsync(ChatTestSupport.Prompt(), CancellationToken.None)
         );
 
         Assert.Contains(parts.OfType<TextDeltaStreamPart>(), part =>

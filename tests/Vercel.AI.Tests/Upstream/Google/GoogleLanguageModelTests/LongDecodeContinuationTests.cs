@@ -53,7 +53,7 @@ public sealed class LongDecodeContinuationTests
         }
 
         var handler = new SequencedHandler().Json(first.ToJsonString()).Json(last.ToJsonString());
-        var options = GoogleUpstream.Hello();
+        var options = GoogleTestSupport.Hello();
         options.MaxOutputTokens = 33_280;
 
         var result = await Model(handler).DoGenerateAsync(options, CancellationToken.None);
@@ -90,7 +90,7 @@ public sealed class LongDecodeContinuationTests
             .Json(
                 "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\", world\"}],\"role\":\"model\"},\"finishReason\":\"STOP\",\"index\":0}],\"usageMetadata\":{\"promptTokenCount\":35,\"candidatesTokenCount\":7,\"totalTokenCount\":42}}"
             );
-        var options = GoogleUpstream.Hello();
+        var options = GoogleTestSupport.Hello();
         options.MaxOutputTokens = 100_000;
 
         var result = await Model(handler).DoGenerateAsync(options, CancellationToken.None);
@@ -134,7 +134,7 @@ public sealed class LongDecodeContinuationTests
             );
 
         var result = await Model(handler)
-            .DoGenerateAsync(GoogleUpstream.Hello(), CancellationToken.None);
+            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None);
 
         Assert.Equal(2, handler.Bodies.Count);
         Assert.Equal(FinishReason.Length, result.FinishReason);

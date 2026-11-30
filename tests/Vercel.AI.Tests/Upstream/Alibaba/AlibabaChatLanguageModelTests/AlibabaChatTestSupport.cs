@@ -21,9 +21,9 @@ internal static class AlibabaChatTestSupport
         return File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", name + ".json"));
     }
 
-    public static UpstreamCapture CaptureFixture(string name)
+    public static RequestCaptureHandler CaptureFixture(string name)
     {
-        return new UpstreamCapture { ResponseBody = Fixture(name) };
+        return new RequestCaptureHandler { ResponseBody = Fixture(name) };
     }
 
     public static OpenAICompatibleLanguageModel Model(
@@ -35,7 +35,7 @@ internal static class AlibabaChatTestSupport
         var options = new OpenAICompatibleOptions { ApiKey = "test-api-key" };
         configure?.Invoke(options);
         return (OpenAICompatibleLanguageModel)
-            AlibabaProvider.Create(options, handler).LanguageModel(modelId);
+            Vercel.AI.Alibaba.AlibabaProvider.Create(options, handler).LanguageModel(modelId);
     }
 
     /// <summary>The reasoning id upstream gets from its mocked <c>generateId</c>.</summary>
@@ -207,7 +207,7 @@ internal static class AlibabaChatTestSupport
         };
     }
 
-    public static JsonObject Body(UpstreamCapture capture, int call = 0)
+    public static JsonObject Body(RequestCaptureHandler capture, int call = 0)
     {
         return JsonNode.Parse(capture.Requests[call].Body)!.AsObject();
     }
@@ -223,7 +223,7 @@ internal static class AlibabaChatTestSupport
     /// <summary>Asserts the request, response, usage, and warnings parts of an upstream result snapshot.</summary>
     public static void AssertResultSnapshot(
         LanguageModelGenerateResult result,
-        UpstreamCapture capture,
+        RequestCaptureHandler capture,
         string fixture,
         string rawFinishReason,
         FinishReason finishReason,

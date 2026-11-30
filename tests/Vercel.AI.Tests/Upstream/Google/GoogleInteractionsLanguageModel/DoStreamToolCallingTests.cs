@@ -20,10 +20,10 @@ public sealed class DoStreamToolCallingTests
 
     private static LanguageModelCallOptions Options()
     {
-        var options = GoogleUpstream.Prompt(new UserModelMessage("Hello, how are you?"));
+        var options = GoogleTestSupport.Prompt(new UserModelMessage("Hello, how are you?"));
         options.Tools = new[]
         {
-            GoogleUpstream.Function(
+            GoogleTestSupport.Function(
                 "getWeather",
                 "{\"type\":\"object\",\"properties\":{\"location\":{\"type\":\"string\",\"description\":\"The location to get the weather for\"}},\"required\":[\"location\"]}",
                 "Get the current weather in a location"

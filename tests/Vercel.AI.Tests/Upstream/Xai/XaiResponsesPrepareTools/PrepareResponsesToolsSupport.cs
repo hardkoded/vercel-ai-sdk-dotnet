@@ -18,7 +18,7 @@ internal static class PrepareResponsesToolsSupport
         return new LanguageModelTool(
             name,
             description,
-            UpstreamChat.Json("""{"type":"object","properties":{}}"""),
+            ChatTestSupport.Json("""{"type":"object","properties":{}}"""),
             strict
         );
     }
@@ -26,7 +26,7 @@ internal static class PrepareResponsesToolsSupport
     /// <summary>A provider-defined tool, like <c>{ type: 'provider', id, name, args }</c>.</summary>
     internal static LanguageModelTool ProviderTool(string id, string name, string args = "{}")
     {
-        return LanguageModelTool.ProviderDefined(id, name, UpstreamChat.Json(args));
+        return LanguageModelTool.ProviderDefined(id, name, ChatTestSupport.Json(args));
     }
 
     /// <summary>The <c>type</c> of each prepared tool.</summary>

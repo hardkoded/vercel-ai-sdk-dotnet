@@ -29,18 +29,51 @@ public sealed class EventSourceMessage
 }
 
 /// <summary>
+/// Error of the event source parser. Maps to <c>ParseError</c> of <c>eventsource-parser</c>.
+/// </summary>
+public sealed class ParseError : Exception
+{
+    /// <summary>The <see cref="Type"/> of an event that is larger than the maximum buffer size.</summary>
+    public const string MaxBufferSizeExceeded = "max-buffer-size-exceeded";
+
+    /// <summary>Creates an error.</summary>
+    public ParseError(string message, string type)
+        : base(message)
+    {
+        Type = type;
+    }
+
+    /// <summary>Error type, for example <c>max-buffer-size-exceeded</c>.</summary>
+    public string Type { get; }
+}
+
+/// <summary>
 /// Incremental Server-Sent Events parser. A UTF-8 BOM is ignored at the start of the
 /// stream. A trailing carriage return is held until the next chunk so it can form
 /// a <c>\r\n</c> line ending. <c>[DONE]</c> is ordinary data.
 /// </summary>
 public sealed class EventSourceParser
 {
+    private static readonly char[] LineBreaks = ['\r', '\n'];
+
     private readonly StringBuilder _pending = new StringBuilder();
     private readonly StringBuilder _data = new StringBuilder();
     private bool _firstChunk = true;
     private int _dataLines;
     private string? _id;
     private string? _eventType;
+    private readonly int? _maxBufferSize;
+
+    /// <summary>Creates a parser.</summary>
+    /// <param name="maxBufferSize">
+    /// Maximum number of characters buffered for one event (the <c>maxBufferSize</c> option of
+    /// <c>eventsource-parser</c>). <see cref="Feed"/> throws a <see cref="ParseError"/> of type
+    /// <c>max-buffer-size-exceeded</c> when it is exceeded. Null means no limit.
+    /// </param>
+    public EventSourceParser(int? maxBufferSize = null)
+    {
+        _maxBufferSize = maxBufferSize;
+    }
 
     /// <summary>Feeds the next text chunk. Callbacks run for events completed by this chunk.</summary>
     public void Feed(
@@ -69,6 +102,17 @@ public sealed class EventSourceParser
             {
                 return;
             }
+        }
+
+        // A chunk without a line break completes no line: buffer it without copying the pending text.
+        if (
+            (_pending.Length == 0 || _pending[_pending.Length - 1] != '\r')
+            && chunk!.IndexOfAny(LineBreaks) < 0
+        )
+        {
+            _pending.Append(chunk);
+            ThrowIfBufferExceeded();
+            return;
         }
 
         _pending.Append(chunk);
@@ -105,6 +149,8 @@ public sealed class EventSourceParser
         {
             _pending.Append(text, index, text.Length - index);
         }
+
+        ThrowIfBufferExceeded();
     }
 
     /// <summary>
@@ -131,6 +177,21 @@ public sealed class EventSourceParser
         _id = null;
         _eventType = null;
         _firstChunk = true;
+    }
+
+    private void ThrowIfBufferExceeded()
+    {
+        if (_maxBufferSize is int max && (long)_pending.Length + _data.Length > max)
+        {
+            var error = new ParseError(
+                "Buffered data exceeded max buffer size of "
+                    + max.ToString(CultureInfo.InvariantCulture)
+                    + " characters",
+                ParseError.MaxBufferSizeExceeded
+            );
+            Reset();
+            throw error;
+        }
     }
 
     private void ParseLine(

@@ -251,7 +251,7 @@ public class OpenAICompatibleProvider : ProviderBase
                 ?? OpenAICompatibleChat.ReadErrorMessage(exception.ResponseBody);
             if (string.IsNullOrEmpty(message) || message == exception.Message)
             {
-                throw;
+                throw OpenAICompatibleChat.WithErrorData(exception, exception.ResponseBody);
             }
 
             throw OpenAICompatibleChat.WithMessage(exception, message!);
@@ -310,7 +310,7 @@ public class OpenAICompatibleProvider : ProviderBase
                 throw OpenAICompatibleChat.WithMessage(error, message!);
             }
 
-            throw error;
+            throw OpenAICompatibleChat.WithErrorData(error, body);
         }
 
         return new OpenAICompatibleSseResponse(response);
@@ -681,6 +681,9 @@ public sealed class OpenAICompatibleEmbeddingModel : IEmbeddingModel
 
     /// <summary>Maximum inputs accepted by one request.</summary>
     public int MaxEmbeddingsPerCall { get; set; }
+
+    /// <summary>Maximum combined UTF-8 input bytes of one request. Null means the provider sets no limit.</summary>
+    public int? MaxInputBytesPerCall { get; set; }
 
     /// <summary>When set, the embedding call uses this URL instead of the provider embeddings route.</summary>
     public Uri? Endpoint { get; set; }
@@ -1152,9 +1155,12 @@ public sealed class OpenAICompatibleImageModel : IImageModel
                             cancellationToken,
                             ProviderExchange.DownloadClient(_provider.Options),
                             ProviderExchange.UserAgentOnly(headers),
-                            _provider.Options.DownloadHttpClient == null
-                                ? Vercel.AI.Util.Download.Fetch
-                                : null
+                            _provider.Options.DownloadFetch
+                                ?? (
+                                    _provider.Options.DownloadHttpClient == null
+                                        ? Vercel.AI.Util.Download.Fetch
+                                        : null
+                                )
                         )
                         .ConfigureAwait(false);
                     var mediaType = MediaTypes.DetectMediaType(download.Bytes, "image")

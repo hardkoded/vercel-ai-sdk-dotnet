@@ -21,7 +21,7 @@ public sealed class DoGenerateTextTests
         var capture = CaptureFixture("alibaba-text");
         var model = Model(capture);
 
-        var result = await model.DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None);
+        var result = await model.DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
 
         var expected = JsonNode.Parse(Fixture("alibaba-text"))!["choices"]![0]!["message"]![
             "content"
@@ -52,7 +52,7 @@ public sealed class DoGenerateTextTests
         var capture = CaptureFixture("alibaba-text");
         var model = Model(capture);
 
-        await model.DoGenerateAsync(UpstreamChat.Prompt(), CancellationToken.None);
+        await model.DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
 
         AssertJson(
             "{\"messages\":[{\"content\":[{\"text\":\"Hello\",\"type\":\"text\"}],\"role\":\"user\"}],\"model\":\"qwen-plus\"}",

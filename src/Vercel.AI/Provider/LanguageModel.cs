@@ -526,6 +526,9 @@ public sealed class GeneratedToolResult : GeneratedContent
     /// <summary>False when the generation loop ran a client tool. A provider's own result is provider-executed. Maps to the result's <c>providerExecuted</c>.</summary>
     public bool ProviderExecuted { get; init; } = true;
 
+    /// <summary>True when the result is preliminary: the tool streamed it before its final result. Maps to the result's <c>preliminary</c>.</summary>
+    public bool? Preliminary { get; init; }
+
     /// <summary>The JSON input of the tool call this result answers. Maps to the result's <c>input</c>.</summary>
     public string? InputJson { get; init; }
 }
@@ -707,7 +710,21 @@ public sealed class LanguageModelTool
     public bool IsProviderDefined => ProviderToolId != null;
 
     /// <summary>Arguments of a provider-defined tool. Undefined for a function tool.</summary>
-    public JsonElement Args { get; }
+    public JsonElement Args { get; private set; }
+
+    // A copy of the tool whose arguments are the provider-owned telemetry view. A redactor that throws leaves no arguments.
+    // Maps to the `tools` redaction of `redactTelemetryCredentials`.
+    internal LanguageModelTool WithRedactedTelemetryArgs()
+    {
+        if (!IsProviderDefined || RedactArgs == null)
+        {
+            return this;
+        }
+
+        var copy = (LanguageModelTool)MemberwiseClone();
+        copy.Args = RedactTelemetryArgs() ?? default;
+        return copy;
+    }
 
     /// <summary>
     /// Provider-owned telemetry view of <see cref="Args"/>, which hides credentials. Maps to the <c>redactArgs</c> option of a provider tool factory.
@@ -731,6 +748,9 @@ public sealed class LanguageModelTool
 
     /// <summary>Responses strict mode. Null means unset, which Responses sends as false.</summary>
     public bool? Strict { get; }
+
+    /// <summary>Example inputs of a function tool. Maps to <c>inputExamples</c>.</summary>
+    public IReadOnlyList<ToolInputExample>? InputExamples { get; init; }
 
     /// <summary>
     /// JSON Schema for the tool result. OpenAI Responses parses the result as JSON, so text results of this tool are sent as JSON string literals.
@@ -880,6 +900,36 @@ public sealed class FileContentPart : UserContentPart
             ProviderOptions = providerOptions,
         };
     }
+
+    /// <summary>
+    /// Creates a file part whose inline data is a string that is sent as it is. Maps to <c>data: { type: "data", data: string }</c>.
+    /// The Responses converter treats it as an uploaded file id when it starts with one of its file id prefixes.
+    /// </summary>
+    /// <param name="mediaType">IANA media type.</param>
+    /// <param name="base64">The base64 text.</param>
+    /// <param name="fileName">Optional file name.</param>
+    /// <param name="providerOptions">Provider-specific options for this part.</param>
+    public static FileContentPart FromBase64(
+        string mediaType,
+        string base64,
+        string? fileName = null,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions = null
+    )
+    {
+        if (base64 == null)
+        {
+            throw new ArgumentNullException(nameof(base64));
+        }
+
+        return new FileContentPart(mediaType, null, null, fileName)
+        {
+            Base64 = base64,
+            ProviderOptions = providerOptions,
+        };
+    }
+
+    /// <summary>Inline base64 text, set when the file data is a string. Used when <see cref="Data"/> is null.</summary>
+    public string? Base64 { get; private init; }
 
     /// <summary>Map from provider name to an uploaded file id, used when there is no URL or inline data.</summary>
     public IReadOnlyDictionary<string, string>? ProviderReference { get; }
@@ -1229,6 +1279,26 @@ public class AssistantFilePart : AssistantContentPart
         };
     }
 
+    /// <summary>
+    /// Creates a file part whose inline data is a base64 string that is passed through as it is. Maps to <c>data: { type: "data", data: string }</c>.
+    /// </summary>
+    /// <param name="mediaType">IANA media type.</param>
+    /// <param name="base64">The base64 text.</param>
+    /// <param name="fileName">Optional file name.</param>
+    /// <param name="providerOptions">Provider-specific options for this part.</param>
+    public static AssistantFilePart FromBase64(
+        string mediaType,
+        string base64,
+        string? fileName = null,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions = null
+    )
+    {
+        return new AssistantFilePart("file", mediaType, null, null, fileName, providerOptions)
+        {
+            Base64 = base64 ?? throw new ArgumentNullException(nameof(base64)),
+        };
+    }
+
     private protected AssistantFilePart(
         string type,
         string mediaType,
@@ -1257,6 +1327,9 @@ public class AssistantFilePart : AssistantContentPart
     /// <summary>Optional file name.</summary>
     public string? FileName { get; }
 
+    /// <summary>Inline base64 text, set when the file data is a string. Used when <see cref="Data"/> is null.</summary>
+    public string? Base64 { get; private protected init; }
+
     /// <summary>Map from provider name to an uploaded file id, used when there is no URL or inline data.</summary>
     public IReadOnlyDictionary<string, string>? ProviderReference { get; private init; }
 }
@@ -1276,6 +1349,35 @@ public sealed class AssistantReasoningFilePart : AssistantFilePart
         IReadOnlyDictionary<string, JsonElement>? providerOptions = null
     )
         : base("reasoning-file", mediaType, url, data, null, providerOptions) { }
+
+    private AssistantReasoningFilePart(
+        string mediaType,
+        string base64,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+        : base("reasoning-file", mediaType, null, null, null, providerOptions)
+    {
+        Base64 = base64;
+    }
+
+    /// <summary>
+    /// Creates a reasoning-file part whose inline data is a base64 string that is passed through as it is. Maps to <c>data: { type: "data", data: string }</c>.
+    /// </summary>
+    /// <param name="mediaType">IANA media type.</param>
+    /// <param name="base64">The base64 text.</param>
+    /// <param name="providerOptions">Provider-specific options for this part.</param>
+    public static AssistantReasoningFilePart FromBase64(
+        string mediaType,
+        string base64,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions = null
+    )
+    {
+        return new AssistantReasoningFilePart(
+            mediaType,
+            base64 ?? throw new ArgumentNullException(nameof(base64)),
+            providerOptions
+        );
+    }
 }
 
 /// <summary>A tool call in an assistant message.</summary>
@@ -1679,6 +1781,9 @@ public sealed class ToolApprovalResponseModelMessage : ModelMessage
     /// The generation loop sets it while it prepares the prompt.
     /// </summary>
     public ToolModelMessage? DeniedToolResult { get; init; }
+
+    /// <summary>Provider options of the tool message that carried this response and no results. They are combined with the next tool message.</summary>
+    internal IReadOnlyDictionary<string, JsonElement>? MessageProviderOptions { get; init; }
 }
 
 /// <summary>A tool result fed back to the model.</summary>
@@ -1870,7 +1975,31 @@ public sealed class ToolModelMessage : ModelMessage
                 continue;
             }
 
-            expanded.AddRange(tool.ApprovalResponses);
+            var responses = tool.ApprovalResponses;
+            for (var i = 0; i < responses.Count; i++)
+            {
+                var response = responses[i];
+                if (
+                    i == responses.Count - 1
+                    && tool.Results.Count == 0
+                    && tool.MessageProviderOptions != null
+                )
+                {
+                    response = new ToolApprovalResponseModelMessage(
+                        response.ApprovalId,
+                        response.Approved,
+                        response.Reason,
+                        response.ProviderExecuted
+                    )
+                    {
+                        DeniedToolResult = response.DeniedToolResult,
+                        MessageProviderOptions = tool.MessageProviderOptions,
+                    };
+                }
+
+                expanded.Add(response);
+            }
+
             if (tool.Results.Count > 0)
             {
                 expanded.Add(tool.WithoutApprovalResponses());
@@ -2499,6 +2628,27 @@ public sealed class LanguageModelGenerateResult
         return result;
     }
 
+    // A copy that hides credentials from telemetry: the request body and the raw response go through their provider-owned views.
+    internal LanguageModelGenerateResult WithRedactedTelemetry()
+    {
+        var copy = (LanguageModelGenerateResult)MemberwiseClone();
+        if (Request?.RedactBody != null)
+        {
+            copy.Request = new LanguageModelStreamRequest(Request.RedactTelemetryBody())
+            {
+                Url = Request.Url,
+            };
+        }
+
+        if (RedactRawResponse != null)
+        {
+            copy.RawResponse = RedactTelemetryRawResponse()?.GetRawText();
+            copy.RedactRawResponse = null;
+        }
+
+        return copy;
+    }
+
     internal LanguageModelGenerateResult WithRequest(LanguageModelStreamRequest? request)
     {
         return new LanguageModelGenerateResult(
@@ -2566,7 +2716,7 @@ public sealed class LanguageModelGenerateResult
     }
 
     /// <summary>Request info, when the model reports it. Maps to the <c>request</c> field of <c>doGenerate</c>.</summary>
-    public LanguageModelStreamRequest? Request { get; }
+    public LanguageModelStreamRequest? Request { get; private set; }
 
     /// <summary>Normalized finish reason.</summary>
     public FinishReason FinishReason { get; }
@@ -2587,7 +2737,7 @@ public sealed class LanguageModelGenerateResult
     public JsonElement? ProviderMetadata { get; }
 
     /// <summary>Raw provider response body, when the model captured it.</summary>
-    public string? RawResponse { get; }
+    public string? RawResponse { get; private set; }
 
     /// <summary>Provider-owned telemetry view of <see cref="RawResponse"/>, which hides credentials. Maps to the annotation of <c>withTelemetryRedaction</c> on the response body.</summary>
     public Func<JsonElement, JsonElement>? RedactRawResponse { get; private set; }
@@ -2968,6 +3118,9 @@ public sealed class ToolResultStreamPart : LanguageModelStreamPart
 
     /// <summary>True when the result is preliminary: the provider-executed tool streams it before its final result, such as a partial image.</summary>
     public bool? Preliminary { get; init; }
+
+    /// <summary>Whether the tool is not known to the caller, like an MCP tool. Maps to <c>dynamic</c>.</summary>
+    public bool? Dynamic { get; init; }
 }
 
 /// <summary>A cited URL.</summary>
@@ -3354,6 +3507,10 @@ public sealed class LanguageModelStreamResult
         IDisposable
 {
     private IDisposable? _resource;
+    private IAsyncEnumerable<LanguageModelStreamPart> _stream;
+
+    // Set on a telemetry view: stream replacements and disposal are forwarded to the original result.
+    private LanguageModelStreamResult? _origin;
 
     /// <summary>Creates a stream result.</summary>
     /// <param name="stream">The stream parts.</param>
@@ -3367,14 +3524,36 @@ public sealed class LanguageModelStreamResult
         IDisposable? resource = null
     )
     {
-        Stream = stream ?? throw new ArgumentNullException(nameof(stream));
+        _stream = stream ?? throw new ArgumentNullException(nameof(stream));
         Request = request;
         Response = response;
         _resource = resource;
     }
 
     /// <summary>The stream parts.</summary>
-    public IAsyncEnumerable<LanguageModelStreamPart> Stream { get; }
+    public IAsyncEnumerable<LanguageModelStreamPart> Stream
+    {
+        get => _origin != null ? _origin.Stream : _stream;
+        // Instrumentation replaces the stream with a tapped one. Maps to the writable <c>result.stream</c> upstream.
+        internal set
+        {
+            if (_origin != null)
+            {
+                _origin.Stream = value;
+            }
+            else
+            {
+                _stream = value;
+            }
+        }
+    }
+
+    /// <summary>
+    /// A telemetry view of this result with another request. It reads and replaces the stream of this result and disposes it too.
+    /// Maps to <c>replaceProperties</c> in <c>redact-telemetry-credentials.ts</c>.
+    /// </summary>
+    internal LanguageModelStreamResult WithTelemetryRequest(LanguageModelStreamRequest? request) =>
+        new(_stream, request, Response) { _origin = this };
 
     /// <summary>Request info, when the model reports it.</summary>
     public LanguageModelStreamRequest? Request { get; }
@@ -3404,6 +3583,7 @@ public sealed class LanguageModelStreamResult
     /// <summary>Releases the resource the provider opened for this stream. Safe to call more than once.</summary>
     public void Dispose()
     {
+        _origin?.Dispose();
         Interlocked.Exchange(ref _resource, null)?.Dispose();
     }
 

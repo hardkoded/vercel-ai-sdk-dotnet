@@ -72,16 +72,7 @@ public sealed class LumaImageGeneration : ImageGenerationResult
     {
         return warning switch
         {
-            UnsupportedWarning unsupported => new CallWarning(
-                unsupported.Type,
-                unsupported.Feature,
-                unsupported.Details
-            ),
-            CompatibilityWarning compatibility => new CallWarning(
-                compatibility.Type,
-                compatibility.Feature,
-                compatibility.Details
-            ),
+            UnsupportedWarning or CompatibilityWarning => ReasoningMap.ToCallWarning(warning)!,
             DeprecatedWarning deprecated => CallWarning.Deprecated(
                 deprecated.Setting,
                 deprecated.Message
@@ -129,6 +120,12 @@ public sealed class LumaImageModel : IImageModel
 
     /// <summary>Luma returns one image per call.</summary>
     public int MaxImagesPerCall => 1;
+
+    /// <summary>True when the model takes input images, false when it does not, null when unknown. Maps to <c>supportsFileInputs</c>.</summary>
+    public bool? SupportsFileInputs => ModelId is "photon-1" or "photon-flash-1" ? true : null;
+
+    /// <summary>True when the model takes a mask, false when it takes input images but no mask, null when unknown. Maps to <c>supportsMaskInputs</c>.</summary>
+    public bool? SupportsMaskInputs => SupportsFileInputs == true ? false : null;
 
     /// <inheritdoc />
     public async Task<ImageGenerationResult> DoGenerateAsync(

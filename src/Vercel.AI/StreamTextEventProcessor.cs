@@ -186,23 +186,21 @@ internal sealed class StreamTextEventProcessor
                     .ConfigureAwait(false);
             }
 
-            if (HasOnError(_options))
+            try
             {
-                try
-                {
-                    await StreamTextErrorHandling
-                        .InvokeOnErrorAsync(
-                            _options,
-                            exception,
-                            CancellationToken.None,
-                            swallow: false
-                        )
-                        .ConfigureAwait(false);
-                }
-                catch (Exception callback)
-                {
-                    streamError = callback;
-                }
+                await StreamTextErrorHandling
+                    .InvokeOnErrorAsync(
+                        _options,
+                        exception,
+                        CancellationToken.None,
+                        swallow: false,
+                        callId: CallId
+                    )
+                    .ConfigureAwait(false);
+            }
+            catch (Exception callback)
+            {
+                streamError = callback;
             }
 
             target.Fail(streamError);
@@ -379,18 +377,8 @@ internal sealed class StreamTextEventProcessor
         }
     }
 
-    private static bool HasOnError(StreamTextOptions options) =>
-        options.OnError != null
-        || options.OnErrorRetry != null
-        || TelemetryDispatcher.Create(options).OnError != null;
-
     private async Task NotifyErrorAsync(ErrorPart error)
     {
-        if (!HasOnError(_options))
-        {
-            return;
-        }
-
         await StreamTextErrorHandling
             .InvokeOnErrorAsync(
                 _options,
@@ -431,6 +419,7 @@ internal sealed class StreamTextEventProcessor
         new(result.ToolCallId, result.ToolName, result.OutputJson, result.IsError)
         {
             ProviderMetadata = result.ProviderMetadata,
+            InputJson = result.InputJson,
         };
 
     // Maps to the finish-step branch of the event processor.
@@ -593,7 +582,12 @@ internal sealed class StreamTextEventProcessor
             await onStepEnd(step, Token).ConfigureAwait(false);
         }
 
-        if (TelemetryDispatcher.Create(_options).OnStepEnd is { } telemetryOnStepEnd)
+        if (
+            GenerateTextRestrictedTelemetryDispatcher
+                .CreateRestrictedTelemetryDispatcher(_options)
+                .OnStepEnd is
+            { } telemetryOnStepEnd
+        )
         {
             await telemetryOnStepEnd(step, Token).ConfigureAwait(false);
         }
@@ -675,13 +669,21 @@ internal sealed class StreamTextEventProcessor
                     "No output generated. Check the stream for errors."
                 );
             // The stream itself does not report an error part to telemetry, so report here to close open spans:
-            if (TelemetryDispatcher.Create(_options).OnError is { } telemetryOnError)
+            if (
+                GenerateTextRestrictedTelemetryDispatcher
+                    .CreateRestrictedTelemetryDispatcher(_options)
+                    .OnError is
+                { } telemetryOnError
+            )
             {
                 await Generation
                     .NotifyAsync(
                         () =>
                             telemetryOnError(
-                                new TelemetryErrorEvent(null, _recordedNoOutputError ?? stepError),
+                                new TelemetryErrorEvent(
+                                    CallId,
+                                    _recordedNoOutputError ?? stepError
+                                ),
                                 Token
                             ),
                         Token
@@ -771,7 +773,12 @@ internal sealed class StreamTextEventProcessor
             }
         }
 
-        if (TelemetryDispatcher.Create(_options).OnEnd is { } telemetryOnEnd)
+        if (
+            GenerateTextRestrictedTelemetryDispatcher
+                .CreateRestrictedTelemetryDispatcher(_options)
+                .OnEnd is
+            { } telemetryOnEnd
+        )
         {
             await telemetryOnEnd(result, cancellationToken).ConfigureAwait(false);
         }

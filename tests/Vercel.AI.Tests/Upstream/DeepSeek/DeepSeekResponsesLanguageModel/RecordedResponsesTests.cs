@@ -61,7 +61,7 @@ public sealed class RecordedResponsesTests
 
         var result = await Model(capture, "deepseek-v4-pro")
             .DoStreamAsync(options, CancellationToken.None);
-        var parts = await UpstreamChat.Read(result.Stream);
+        var parts = await ChatTestSupport.Read(result.Stream);
 
         Assert.Equal(
             new[]

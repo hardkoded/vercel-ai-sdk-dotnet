@@ -17,7 +17,7 @@ public sealed class ServerToolDynamicTests
     )]
     public void Should_handle_server_side_toolCall_and_toolResponse_parts_in_doGenerate()
     {
-        var result = GoogleUpstream.Parse(
+        var result = GoogleTestSupport.Parse(
             "{\"candidates\":[{\"content\":{\"parts\":[{\"toolCall\":{\"toolType\":\"GOOGLE_SEARCH_WEB\",\"args\":{\"query\":\"San Francisco weather\"},\"id\":\"server-call-1\"},\"thoughtSignature\":\"sig-abc\"},{\"toolResponse\":{\"toolType\":\"GOOGLE_SEARCH_WEB\",\"response\":{\"results\":[{\"title\":\"Weather in SF\"}]},\"id\":\"server-call-1\"},\"thoughtSignature\":\"sig-def\"},{\"text\":\"The weather in San Francisco is sunny.\"}],\"role\":\"model\"},\"finishReason\":\"STOP\"}]}"
         );
 
@@ -49,10 +49,10 @@ public sealed class ServerToolDynamicTests
                 + "data: {\"candidates\":[{\"content\":{\"parts\":[{\"toolResponse\":{\"toolType\":\"GOOGLE_SEARCH_WEB\",\"response\":{\"results\":[{\"title\":\"Weather\"}]},\"id\":\"sc-1\"}}]}}]}\n\n"
                 + "data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"It is sunny.\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":10,\"candidatesTokenCount\":20,\"totalTokenCount\":30}}\n\n",
         };
-        var model = GoogleUpstream.Client(handler).LanguageModel("gemini-3-pro-preview");
+        var model = GoogleTestSupport.Client(handler).LanguageModel("gemini-3-pro-preview");
 
-        var parts = await GoogleUpstream.Collect(
-            await model.DoStreamAsync(GoogleUpstream.Hello(), CancellationToken.None)
+        var parts = await GoogleTestSupport.Collect(
+            await model.DoStreamAsync(GoogleTestSupport.Hello(), CancellationToken.None)
         );
 
         var call = Assert.Single(parts.OfType<ToolCallStreamPart>());

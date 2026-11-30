@@ -37,7 +37,7 @@ internal static class GatewayVideoModelSupport
     }
 
     /// <summary>Port of <c>prepareJsonResponse</c>: one SSE data event with a <c>result</c> payload.</summary>
-    public static UpstreamRecordingHandler PrepareJsonResponse(
+    public static BedrockRecordingHandler PrepareJsonResponse(
         string? videos = null,
         string? warnings = null,
         string? providerMetadata = null
@@ -53,7 +53,7 @@ internal static class GatewayVideoModelSupport
                     : ",\"providerMetadata\":" + providerMetadata
             )
             + "}";
-        return new UpstreamRecordingHandler("data: " + payload + "\n\n");
+        return new BedrockRecordingHandler("data: " + payload + "\n\n");
     }
 
     public static VideoModelCall Call(
@@ -104,7 +104,7 @@ internal static class GatewayVideoModelSupport
         return model.DoGenerateAsync(call, call.CancellationToken);
     }
 
-    public static JsonNode? Body(UpstreamRecordingHandler handler) => JsonNode.Parse(handler.Body);
+    public static JsonNode? Body(BedrockRecordingHandler handler) => JsonNode.Parse(handler.Body);
 
     public static bool Equal(string expected, JsonNode? actual) =>
         JsonNode.DeepEquals(JsonNode.Parse(expected), actual);

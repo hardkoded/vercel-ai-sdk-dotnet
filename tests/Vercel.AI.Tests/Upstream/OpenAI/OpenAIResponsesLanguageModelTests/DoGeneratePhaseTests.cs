@@ -141,9 +141,9 @@ public sealed class DoGeneratePhaseTests
     private static async Task<LanguageModelGenerateResult> Generate(JsonNode body)
     {
         var capture = new OpenAICapture { ResponseJson = body.ToJsonString() };
-        var options = OpenAIUpstream.Hello();
+        var options = OpenAITestSupport.Hello();
         options.JsonResponse = true;
-        return await OpenAIUpstream
+        return await OpenAITestSupport
             .Provider(capture)
             .ResponsesModel("gpt-5.3-codex")
             .DoGenerateAsync(options, CancellationToken.None);
@@ -161,10 +161,10 @@ public sealed class DoGeneratePhaseTests
             ResponseJson = OpenAIResponsesSupport.Fixture("openai-phase.1.json"),
         };
 
-        var result = await OpenAIUpstream
+        var result = await OpenAITestSupport
             .Provider(capture)
             .ResponsesModel("gpt-5.3-codex")
-            .DoGenerateAsync(OpenAIUpstream.Hello(), CancellationToken.None);
+            .DoGenerateAsync(OpenAITestSupport.Hello(), CancellationToken.None);
 
         var textParts = result.Content.OfType<GeneratedText>().ToList();
         Assert.Equal(2, textParts.Count);

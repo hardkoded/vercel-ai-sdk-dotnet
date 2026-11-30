@@ -50,6 +50,13 @@ public sealed class ProviderHttp
         _timeout = timeout;
     }
 
+    /// <summary>
+    /// The same client without its own retries. Language model calls use it, because <c>generateText</c> and <c>streamText</c> retry the
+    /// call themselves (<c>prepareRetries</c>) and upstream providers never retry.
+    /// </summary>
+    internal ProviderHttp WithoutRetries() =>
+        new(_httpClient, new RetryPolicy { MaxRetries = 0 }, _timeout) { Fetch = Fetch };
+
     /// <summary>Posts JSON and returns the parsed body.</summary>
     public async Task<JsonDocument> SendJsonAsync(
         HttpMethod method,
@@ -349,10 +356,18 @@ public sealed class ProviderHttp
         Uri uri,
         string jsonBody,
         IReadOnlyDictionary<string, string?>? headers,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        int maxEventSize = JsonStreams.DefaultMaxEventSize
     )
     {
-        return OpenSseResponseAsync(HttpMethod.Post, uri, jsonBody, headers, cancellationToken);
+        return OpenSseResponseAsync(
+            HttpMethod.Post,
+            uri,
+            jsonBody,
+            headers,
+            cancellationToken,
+            maxEventSize
+        );
     }
 
     /// <summary>Opens an SSE response with the method of your choice. A GET sends no body.</summary>
@@ -361,7 +376,8 @@ public sealed class ProviderHttp
         Uri uri,
         string? jsonBody,
         IReadOnlyDictionary<string, string?>? headers,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        int maxEventSize = JsonStreams.DefaultMaxEventSize
     )
     {
         var response = await SendAsync(
@@ -391,7 +407,7 @@ public sealed class ProviderHttp
 
             var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
             return new ProviderSseResponse(
-                ReadSseAsync(response, stream, cancellationToken),
+                ReadSseAsync(response, stream, cancellationToken, maxEventSize),
                 response,
                 CopyHeaders(response)
             );
@@ -406,14 +422,18 @@ public sealed class ProviderHttp
     private static async IAsyncEnumerable<string> ReadSseAsync(
         HttpResponseMessage response,
         Stream stream,
-        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken
+        [System.Runtime.CompilerServices.EnumeratorCancellation]
+            CancellationToken cancellationToken,
+        int maxEventSize
     )
     {
         using (response)
         using (stream)
         {
             await foreach (
-                var data in SseParser.ReadDataAsync(stream, cancellationToken).ConfigureAwait(false)
+                var data in SseParser
+                    .ReadDataAsync(stream, cancellationToken, maxEventSize)
+                    .ConfigureAwait(false)
             )
             {
                 yield return data;

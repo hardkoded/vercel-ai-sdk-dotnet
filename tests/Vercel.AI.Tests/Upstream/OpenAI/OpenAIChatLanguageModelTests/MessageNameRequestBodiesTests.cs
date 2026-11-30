@@ -34,7 +34,7 @@ public sealed class MessageNameRequestBodiesTests
                 + "data: [DONE]\n\n";
         }
 
-        var model = OpenAIUpstream.Provider(capture).ChatModel("gpt-4o");
+        var model = OpenAITestSupport.Provider(capture).ChatModel("gpt-4o");
         var options = new LanguageModelCallOptions
         {
             Prompt = new ModelMessage[]
@@ -50,11 +50,13 @@ public sealed class MessageNameRequestBodiesTests
         }
         else
         {
-            await OpenAIUpstream.Read(await model.DoStreamAsync(options, CancellationToken.None));
+            await OpenAITestSupport.Read(
+                await model.DoStreamAsync(options, CancellationToken.None)
+            );
         }
 
         var body = JsonNode.Parse(capture.Body)!;
-        OpenAIUpstream.Equal(
+        OpenAITestSupport.Equal(
             body["messages"],
             "[{\"role\":\"user\",\"name\":\"alice\",\"content\":\"Hello\"},{\"role\":\"assistant\",\"name\":\"bot\",\"content\":\"Hi\"},{\"role\":\"user\",\"name\":\"bob\",\"content\":\"Say OK\"}]"
         );
@@ -64,7 +66,7 @@ public sealed class MessageNameRequestBodiesTests
     {
         return new Dictionary<string, JsonElement>
         {
-            ["openai"] = OpenAIUpstream.Json("{\"name\":\"" + name + "\"}"),
+            ["openai"] = OpenAITestSupport.Json("{\"name\":\"" + name + "\"}"),
         };
     }
 }

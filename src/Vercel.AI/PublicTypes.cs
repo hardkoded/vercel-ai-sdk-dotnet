@@ -11,6 +11,19 @@ using Vercel.AI.Util;
 
 namespace Vercel.AI;
 
+/// <summary>One example input of a tool. Maps to <c>{ input: JSONObject }</c> in <c>inputExamples</c>.</summary>
+public sealed class ToolInputExample
+{
+    /// <summary>Creates an example.</summary>
+    public ToolInputExample(JsonElement input)
+    {
+        Input = input;
+    }
+
+    /// <summary>The example input, a JSON object.</summary>
+    public JsonElement Input { get; }
+}
+
 /// <summary>A tool the model can call. Maps to <c>tool()</c>.</summary>
 public sealed class Tool
 {
@@ -35,6 +48,12 @@ public sealed class Tool
 
     /// <summary>Tool description.</summary>
     public string? Description { get; }
+
+    /// <summary>
+    /// Example inputs of the tool. Providers that support them send them natively. <see cref="AddToolInputExamplesMiddleware"/> appends them
+    /// to the description for providers that do not. Maps to <c>inputExamples</c>.
+    /// </summary>
+    public IReadOnlyList<ToolInputExample>? InputExamples { get; set; }
 
     /// <summary>
     /// Resolves the description per call from the context of the tool and the sandbox, instead of the fixed <see cref="Description"/>.
@@ -153,6 +172,23 @@ public sealed class Tool
     /// </summary>
     public Func<JsonElement, JsonElement>? RedactArgs { get; set; }
 
+    /// <summary>
+    /// Marks this tool as a tool caller that other tools can be routed through, see <see cref="GenerateTextOptions.ExperimentalToolCallers"/>.
+    /// Maps to <c>experimental_toolCaller</c>. Set it with <see cref="ProviderUtils.ToolCallerUtils.ToolCaller"/>.
+    /// </summary>
+    public ProviderUtils.ToolCallerDefinition? ExperimentalToolCaller { get; internal set; }
+
+    // A copy of the tool that the caller can change without changing this tool. Maps to `{ ...tool }`.
+    internal Tool Copy() => (Tool)MemberwiseClone();
+
+    // A copy of the tool with other provider options. Maps to `{ ...tool, providerOptions }`.
+    internal Tool WithProviderOptions(JsonElement? providerOptions)
+    {
+        var copy = Copy();
+        copy.ProviderOptions = providerOptions;
+        return copy;
+    }
+
     private Tool(string providerToolId, string name, JsonElement args, JsonElement? inputSchema)
     {
         Name = name ?? throw new ArgumentNullException(nameof(name));
@@ -168,7 +204,24 @@ public sealed class Tool
     public string? ProviderToolId { get; }
 
     /// <summary>Arguments of a provider-defined tool. Undefined for a function tool.</summary>
-    public JsonElement ProviderToolArgs { get; }
+    public JsonElement ProviderToolArgs { get; private set; }
+
+    // A copy of the tool whose arguments are the provider-owned telemetry view. A redactor that throws leaves no arguments.
+    // Maps to the `tools` redaction of `redactTelemetryCredentials`.
+    internal Tool WithRedactedTelemetryArgs()
+    {
+        if (!IsProviderDefined || RedactArgs == null)
+        {
+            return this;
+        }
+
+        var copy = (Tool)MemberwiseClone();
+        copy.ProviderToolArgs = ProviderUtils.TelemetryRedaction.RedactTelemetryValue(
+            ProviderToolArgs,
+            RedactArgs
+        ) ?? default;
+        return copy;
+    }
 
     /// <summary>Whether this is a provider-defined tool, which the provider executes. Maps to <c>{ type: 'provider', id, args }</c>.</summary>
     public bool IsProviderDefined => ProviderToolId != null;
@@ -440,6 +493,9 @@ public sealed class StepResult
     /// <summary>Text generated in this step.</summary>
     public string Text { get; }
 
+    /// <summary>Time at which the event occurred, in milliseconds since the Unix epoch. Set when events are reported after they happened, for example when a durable workflow reports a run that spanned several processes. Integrations use it instead of the current time when present. Maps to <c>timestamp</c>.</summary>
+    public long? Timestamp { get; init; }
+
     /// <summary>
     /// Experimental. The user messages that were sent with <see cref="GenerateTextOptions.ExperimentalSteering"/> and added to the input of this step.
     /// Null when the step received no steering messages. Maps to <c>experimental_steeringMessages</c>.
@@ -705,25 +761,30 @@ public abstract class OutputSpec
         return new TypedOutput<string>(TextOutput.Instance);
     }
 
-    /// <summary>JSON object output validated against <paramref name="schema"/>.</summary>
+    /// <summary>
+    /// JSON object output validated against <paramref name="schema"/>. <paramref name="transform"/> runs on the
+    /// validated value and its result is the output, like a schema that transforms its parsed value.
+    /// </summary>
     public static OutputSpec Object(
         JsonElement schema,
         string? name = null,
-        string? description = null
+        string? description = null,
+        Func<JsonElement, JsonElement>? transform = null
     )
     {
-        return new ObjectOutput(schema, name, description);
+        return new ObjectOutput(schema, name, description, transform);
     }
 
     /// <summary>JSON object output validated against a schema string.</summary>
     public static OutputSpec Object(
         string jsonSchema,
         string? name = null,
-        string? description = null
+        string? description = null,
+        Func<JsonElement, JsonElement>? transform = null
     )
     {
         using var document = JsonDocument.Parse(jsonSchema);
-        return new ObjectOutput(document.RootElement.Clone(), name, description);
+        return new ObjectOutput(document.RootElement.Clone(), name, description, transform);
     }
 
     /// <summary>
@@ -736,10 +797,11 @@ public abstract class OutputSpec
         int? minItems = null,
         int? maxItems = null,
         string? name = null,
-        string? description = null
+        string? description = null,
+        Func<JsonElement, JsonElement>? transform = null
     )
     {
-        return new ArrayOutput(elementSchema, minItems, maxItems, name, description);
+        return new ArrayOutput(elementSchema, minItems, maxItems, name, description, transform);
     }
 
     /// <summary>Array output with the element schema as a string. Maps to <c>Output.array</c>.</summary>
@@ -749,11 +811,19 @@ public abstract class OutputSpec
         int? minItems = null,
         int? maxItems = null,
         string? name = null,
-        string? description = null
+        string? description = null,
+        Func<JsonElement, JsonElement>? transform = null
     )
     {
         using var document = JsonDocument.Parse(elementJsonSchema);
-        return new ArrayOutput(document.RootElement.Clone(), minItems, maxItems, name, description);
+        return new ArrayOutput(
+            document.RootElement.Clone(),
+            minItems,
+            maxItems,
+            name,
+            description,
+            transform
+        );
     }
 
     /// <summary>Choice output. The model answers with <c>{ "result": option }</c> and the output is the option. Maps to <c>Output.choice</c>.</summary>
@@ -884,11 +954,19 @@ public abstract class OutputSpec
 
     private sealed class ObjectOutput : OutputSpec
     {
-        public ObjectOutput(JsonElement schema, string? name, string? description)
+        private readonly Func<JsonElement, JsonElement>? _transform;
+
+        public ObjectOutput(
+            JsonElement schema,
+            string? name,
+            string? description,
+            Func<JsonElement, JsonElement>? transform
+        )
         {
             SchemaValue = schema;
             Name = name;
             Description = description;
+            _transform = transform;
         }
 
         public JsonElement SchemaValue { get; }
@@ -902,6 +980,25 @@ public abstract class OutputSpec
         internal override string? SchemaName => Name;
 
         internal override string? SchemaDescription => Description;
+
+        internal override JsonElement ParseCompleteOutput(string? text)
+        {
+            var value = base.ParseCompleteOutput(text);
+            if (_transform is null)
+            {
+                return value;
+            }
+
+            // Upstream runs a schema transform inside validation, so a throw is a validation failure.
+            try
+            {
+                return _transform(value);
+            }
+            catch (Exception error) when (error is not OperationCanceledException)
+            {
+                throw new ProviderUtils.TypeValidationException(value, error, null);
+            }
+        }
     }
 
     private sealed class ArrayOutput : OutputSpec
@@ -910,13 +1007,15 @@ public abstract class OutputSpec
         private readonly JsonNode _elementSchemaNode;
         private readonly int? _minItems;
         private readonly int? _maxItems;
+        private readonly Func<JsonElement, JsonElement>? _transform;
 
         public ArrayOutput(
             JsonElement elementSchema,
             int? minItems,
             int? maxItems,
             string? name,
-            string? description
+            string? description,
+            Func<JsonElement, JsonElement>? transform
         )
         {
             ValidateArrayBound("minItems", minItems);
@@ -934,6 +1033,7 @@ public abstract class OutputSpec
             _elementSchemaNode = JsonNode.Parse(elementSchema.GetRawText())!;
             _minItems = minItems;
             _maxItems = maxItems;
+            _transform = transform;
             SchemaValue = OutputStrategies.WrapArrayOutputSchema(elementSchema, minItems, maxItems);
             Name = name;
             Description = description;
@@ -980,10 +1080,38 @@ public abstract class OutputSpec
             var validated = new List<JsonElement>();
             foreach (var element in elements.EnumerateArray())
             {
-                validated.Add(ProviderUtils.JsonParsing.ValidateTypes(element, _elementSchemaNode));
+                var result = ValidateElement(element);
+                if (!result.Success)
+                {
+                    throw result.Error!;
+                }
+
+                validated.Add(result.Value!.Value);
             }
 
             return JsonSerializer.SerializeToElement(validated);
+        }
+
+        // Validates one element, then applies the transform. A throwing transform is a validation failure.
+        private ProviderUtils.JsonParseResult ValidateElement(JsonElement element)
+        {
+            var result = ProviderUtils.JsonParsing.SafeValidateTypes(element, _elementSchemaNode);
+            if (!result.Success || _transform is null)
+            {
+                return result;
+            }
+
+            try
+            {
+                return ProviderUtils.JsonParseResult.Ok(_transform(result.Value!.Value), element);
+            }
+            catch (Exception error) when (error is not OperationCanceledException)
+            {
+                return ProviderUtils.JsonParseResult.Fail(
+                    new ProviderUtils.TypeValidationException(element, error, null),
+                    element
+                );
+            }
         }
 
         internal override JsonElement? ParsePartialOutput(string text)
@@ -1013,10 +1141,7 @@ public abstract class OutputSpec
             for (var index = 0; index < count; index++)
             {
                 var raw = JsonSerializer.SerializeToElement(elements[index]);
-                var validation = ProviderUtils.JsonParsing.SafeValidateTypes(
-                    raw,
-                    _elementSchemaNode
-                );
+                var validation = ValidateElement(raw);
                 if (validation.Success)
                 {
                     parsed.Add(validation.Value!.Value);
@@ -1028,7 +1153,7 @@ public abstract class OutputSpec
 
         internal override Util.ArrayOutputStreamParser? CreateArrayStreamParser()
         {
-            return Util.ArrayOutputStream.CreateArrayOutputStreamParser(_elementSchemaNode, true);
+            return Util.ArrayOutputStream.CreateArrayOutputStreamParser(ValidateElement, true);
         }
 
         internal override Func<
@@ -1527,6 +1652,13 @@ public class GenerateTextOptions
     public IReadOnlyList<string>? ToolOrder { get; set; }
 
     /// <summary>
+    /// Routes tools through tool callers, keyed by tool name. Each value lists the callers that may call the tool: the name of a tool
+    /// that <see cref="Tool.ExperimentalToolCaller"/> marks, or <see cref="ToolCallerConfiguration.DirectToolCall"/> for the model itself.
+    /// A tool the model cannot call directly is not sent to the model. Maps to <c>experimental_toolCallers</c>.
+    /// </summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>>? ExperimentalToolCallers { get; set; }
+
+    /// <summary>
     /// Maximum number of tool calls that may execute concurrently within a step. Set to 1 to execute them one at a time in model order.
     /// Null runs every tool call at once. Values below 1 throw <see cref="InvalidArgumentError"/>. Maps to <c>toolCallConcurrency</c>.
     /// </summary>
@@ -1746,7 +1878,21 @@ public sealed class GenerateTextStartEvent : IOperationStartEvent
     public IReadOnlyList<ModelMessage> Messages { get; init; } = [];
 
     /// <summary>The tools available for this generation. Maps to <c>tools</c>.</summary>
-    public IReadOnlyList<Tool>? Tools { get; init; }
+    public IReadOnlyList<Tool>? Tools
+    {
+        get => _tools;
+        init => _tools = value;
+    }
+
+    private IReadOnlyList<Tool>? _tools;
+
+    // A copy of the event whose tools carry the telemetry view of their arguments. Maps to the `tools` redaction of `redactTelemetryCredentials`.
+    internal GenerateTextStartEvent WithRedactedTools()
+    {
+        var copy = (GenerateTextStartEvent)MemberwiseClone();
+        copy._tools = RedactTelemetryCredentialsHelper.RedactTools(_tools);
+        return copy;
+    }
 
     /// <summary>The tool choice strategy for this generation. Maps to <c>toolChoice</c>.</summary>
     public ToolChoice? ToolChoice { get; init; }
@@ -1828,6 +1974,12 @@ public sealed class GenerateTextStartEvent : IOperationStartEvent
     // The version of the SDK that emitted the event. Set only on events sent to telemetry integrations. Maps to aiVersion.
     internal string? AiVersion { get; private set; }
 
+    /// <summary>Time at which the event occurred, in milliseconds since the Unix epoch. Set when events are reported after they happened, for example when a durable workflow reports a run that spanned several processes. Integrations use it instead of the current time when present. Maps to <c>timestamp</c>.</summary>
+    public long? Timestamp { get; init; }
+
+    /// <summary>Identifies live model events and the run events reported after completion of a durable run. Maps to <c>durableContext</c>.</summary>
+    public DurableTelemetryEventContext? DurableContext { get; init; }
+
     // A copy of the event with the recording flags of the call. Telemetry hands integrations the flags and leaves the original event alone.
     internal GenerateTextStartEvent WithTelemetry(TelemetryOptions? telemetry)
     {
@@ -1867,6 +2019,8 @@ public class GenerateTextStepStartEvent
         StepNumber = source.StepNumber;
         Instructions = source.Instructions;
         Messages = source.Messages;
+        Timestamp = source.Timestamp;
+        DurableContext = source.DurableContext;
         Tools = source.Tools;
         ToolChoice = source.ToolChoice;
         ActiveTools = source.ActiveTools;
@@ -1880,6 +2034,12 @@ public class GenerateTextStepStartEvent
 
     /// <summary>Unique identifier for this generation call, used to correlate events. Maps to <c>callId</c>.</summary>
     public string CallId { get; init; } = string.Empty;
+
+    /// <summary>Time at which the event occurred, in milliseconds since the Unix epoch. Set when events are reported after they happened, for example when a durable workflow reports a run that spanned several processes. Integrations use it instead of the current time when present. Maps to <c>timestamp</c>.</summary>
+    public long? Timestamp { get; init; }
+
+    /// <summary>Identifies live model events and the run events reported after completion of a durable run. Maps to <c>durableContext</c>.</summary>
+    public DurableTelemetryEventContext? DurableContext { get; init; }
 
     /// <summary>The provider identifier. Maps to <c>provider</c>.</summary>
     public string Provider { get; init; } = string.Empty;
@@ -1897,7 +2057,13 @@ public class GenerateTextStepStartEvent
     public IReadOnlyList<ModelMessage> Messages { get; init; } = [];
 
     /// <summary>The tools available for this generation. Maps to <c>tools</c>.</summary>
-    public IReadOnlyList<Tool>? Tools { get; init; }
+    public IReadOnlyList<Tool>? Tools
+    {
+        get => _tools;
+        init => _tools = value;
+    }
+
+    private IReadOnlyList<Tool>? _tools;
 
     /// <summary>The tool choice configuration for this step. Maps to <c>toolChoice</c>.</summary>
     public ToolChoice? ToolChoice { get; init; }
@@ -1948,6 +2114,8 @@ public class GenerateTextStepStartEvent
     )
     {
         var copy = (GenerateTextStepStartEvent)MemberwiseClone();
+        // The tools carry the telemetry view of their arguments.
+        copy._tools = RedactTelemetryCredentialsHelper.RedactTools(_tools);
         copy._steps = steps;
         copy._runtimeContext = runtimeContext;
         copy._toolsContext = toolsContext;
@@ -2007,6 +2175,12 @@ public sealed class LanguageModelCallStartEvent
 
     /// <summary>The version of the SDK that emitted the event. Set only on events sent to telemetry integrations. Maps to <c>aiVersion</c>.</summary>
     public string? AiVersion { get; init; }
+
+    /// <summary>Time at which the event occurred, in milliseconds since the Unix epoch. Set when events are reported after they happened, for example when a durable workflow reports a run that spanned several processes. Integrations use it instead of the current time when present. Maps to <c>timestamp</c>.</summary>
+    public long? Timestamp { get; init; }
+
+    /// <summary>Identifies live model events and the run events reported after completion of a durable run. Maps to <c>durableContext</c>.</summary>
+    public DurableTelemetryEventContext? DurableContext { get; init; }
 }
 
 /// <summary>Passed to <see cref="GenerateTextOptions.OnLanguageModelCallEnd"/> after a provider model call returns.</summary>
@@ -2078,6 +2252,9 @@ public sealed class LanguageModelCallEndEvent
 
     /// <summary>The version of the SDK that emitted the event. Set only on events sent to telemetry integrations. Maps to <c>aiVersion</c>.</summary>
     public string? AiVersion { get; init; }
+
+    /// <summary>Time at which the event occurred, in milliseconds since the Unix epoch. Set when events are reported after they happened, for example when a durable workflow reports a run that spanned several processes. Integrations use it instead of the current time when present. Maps to <c>timestamp</c>.</summary>
+    public long? Timestamp { get; init; }
 }
 
 /// <summary>Passed to <see cref="GenerateTextOptions.OnToolExecutionStart"/> before a tool runs.</summary>
@@ -2113,6 +2290,9 @@ public class ToolExecutionStartEvent
 
     /// <summary>The version of the SDK that emitted the event. Set only on events sent to telemetry integrations. Maps to <c>aiVersion</c>.</summary>
     public string? AiVersion { get; init; }
+
+    /// <summary>Time at which the event occurred, in milliseconds since the Unix epoch. Set when events are reported after they happened, for example when a durable workflow reports a run that spanned several processes. Integrations use it instead of the current time when present. Maps to <c>timestamp</c>.</summary>
+    public long? Timestamp { get; init; }
 }
 
 /// <summary>Passed to <see cref="GenerateTextOptions.OnToolExecutionEnd"/> after a tool ran.</summary>
@@ -2265,6 +2445,9 @@ public sealed class StreamAbortContext
 
     /// <summary>The cancellation exception, or the abort reason when it is an exception.</summary>
     public Exception Exception { get; }
+
+    /// <summary>Time at which the event occurred, in milliseconds since the Unix epoch. Set when events are reported after they happened, for example when a durable workflow reports a run that spanned several processes. Integrations use it instead of the current time when present. Maps to <c>timestamp</c>.</summary>
+    public long? Timestamp { get; init; }
 }
 
 /// <summary>Result of <c>generateText</c>.</summary>
@@ -2283,6 +2466,7 @@ public class GenerateTextResult : IOperationEndEvent
             result.ProviderMetadata
         )
     {
+        Timestamp = result.Timestamp;
         ResponseMessages = result.ResponseMessages;
     }
 
@@ -2404,6 +2588,7 @@ public class GenerateTextResult : IOperationEndEvent
             RecordOutputs = RecordOutputs,
             FunctionId = FunctionId,
             AiVersion = AiVersion,
+            Timestamp = Timestamp,
         };
 
     /// <summary>Text from the last step.</summary>
@@ -2469,6 +2654,9 @@ public class GenerateTextResult : IOperationEndEvent
 
     /// <summary>The version of the SDK that emitted the event. Set only on events sent to telemetry integrations. Maps to <c>aiVersion</c>.</summary>
     public string? AiVersion { get; init; }
+
+    /// <summary>Time at which the event occurred, in milliseconds since the Unix epoch. Set when events are reported after they happened, for example when a durable workflow reports a run that spanned several processes. Integrations use it instead of the current time when present. Maps to <c>timestamp</c>.</summary>
+    public long? Timestamp { get; init; }
 }
 
 /// <summary>

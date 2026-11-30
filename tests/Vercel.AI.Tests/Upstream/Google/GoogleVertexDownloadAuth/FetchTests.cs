@@ -97,7 +97,7 @@ public sealed class FetchTests
             else
             {
                 var result = await model.DoStreamAsync(options, CancellationToken.None);
-                await GoogleUpstream.Collect(result.Stream);
+                await GoogleTestSupport.Collect(result.Stream);
             }
         }
         finally

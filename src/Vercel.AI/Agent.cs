@@ -25,7 +25,16 @@ public interface IAgent
         TimeoutConfiguration? timeout = null,
         ISteering? experimentalSteering = null,
         Func<StepResult, CancellationToken, Task>? onStepEnd = null,
-        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox = null
+        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox = null,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? onStepStart = null,
+        Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null,
+        Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null,
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null,
+        Func<StepResult, CancellationToken, Task>? onStepFinish = null,
+        Func<GenerateTextResult, CancellationToken, Task>? onFinish = null
     );
 }
 
@@ -45,7 +54,16 @@ public interface IAgent<TCallOptions>
         TimeoutConfiguration? timeout = null,
         ISteering? experimentalSteering = null,
         Func<StepResult, CancellationToken, Task>? onStepEnd = null,
-        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox = null
+        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox = null,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? onStepStart = null,
+        Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null,
+        Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null,
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null,
+        Func<StepResult, CancellationToken, Task>? onStepFinish = null,
+        Func<GenerateTextResult, CancellationToken, Task>? onFinish = null
     );
 }
 
@@ -82,14 +100,37 @@ public sealed class Agent : IAgent
         CancellationToken cancellationToken = default,
         TimeoutConfiguration? timeout = null,
         ISteering? experimentalSteering = null,
-        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox = null
+        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox = null,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? onStepStart = null,
+        Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null,
+        Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null,
+        Func<StepResult, CancellationToken, Task>? onStepEnd = null,
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null,
+        Func<StepResult, CancellationToken, Task>? onStepFinish = null,
+        Func<GenerateTextResult, CancellationToken, Task>? onFinish = null
     )
     {
-        return GenerateAsync(
+        return GenerateCoreAsync(
             CreateOptions(prompt, null, experimentalSandbox),
             cancellationToken,
             timeout,
-            experimentalSteering
+            experimentalSteering,
+            null,
+            AgentCallCallbacks.Create(
+                onStepStart,
+                onToolExecutionStart,
+                onToolExecutionEnd,
+                onStart,
+                onStepEnd,
+                onEnd,
+                experimentalOnStart,
+                experimentalOnStepStart,
+                onStepFinish,
+                onFinish
+            )
         );
     }
 
@@ -102,10 +143,20 @@ public sealed class Agent : IAgent
         CancellationToken cancellationToken = default,
         TimeoutConfiguration? timeout = null,
         ISteering? experimentalSteering = null,
-        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox = null
+        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox = null,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? onStepStart = null,
+        Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null,
+        Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null,
+        Func<StepResult, CancellationToken, Task>? onStepEnd = null,
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null,
+        Func<StepResult, CancellationToken, Task>? onStepFinish = null,
+        Func<GenerateTextResult, CancellationToken, Task>? onFinish = null
     )
     {
-        return GenerateAsync(
+        return GenerateCoreAsync(
             CreateOptions(
                 null,
                 messages ?? throw new ArgumentNullException(nameof(messages)),
@@ -113,41 +164,66 @@ public sealed class Agent : IAgent
             ),
             cancellationToken,
             timeout,
-            experimentalSteering
+            experimentalSteering,
+            null,
+            AgentCallCallbacks.Create(
+                onStepStart,
+                onToolExecutionStart,
+                onToolExecutionEnd,
+                onStart,
+                onStepEnd,
+                onEnd,
+                experimentalOnStart,
+                experimentalOnStepStart,
+                onStepFinish,
+                onFinish
+            )
         );
     }
-
-    private Task<GenerateTextResult> GenerateAsync(
-        GenerateTextOptions call,
-        CancellationToken cancellationToken,
-        TimeoutConfiguration? timeout,
-        ISteering? experimentalSteering
-    ) => GenerateCoreAsync(call, cancellationToken, timeout, experimentalSteering, null);
 
     internal async Task<GenerateTextResult> GenerateCoreAsync(
         GenerateTextOptions call,
         CancellationToken cancellationToken,
         TimeoutConfiguration? timeout,
         ISteering? experimentalSteering,
-        Func<GenerateTextOptions, GenerateTextOptions?>? prepareCall
+        Func<GenerateTextOptions, GenerateTextOptions?>? prepareCall,
+        AgentCallCallbacks callbacks
     )
     {
         var prepared = Prepare(call, prepareCall).ShallowCopy();
         prepared.Headers = AgentHeaders(prepared.Headers);
         prepared.Timeout = timeout ?? prepared.Timeout;
         prepared.ExperimentalSteering = experimentalSteering ?? prepared.ExperimentalSteering;
-        prepared.OnStepEnd = MergeCallbacks(Options.OnStepEnd, prepared.OnStepEnd);
+#pragma warning disable CS0618 // OnStepFinish is the deprecated alias of OnStepEnd
+        prepared.OnStepEnd = MergeCallbacks(
+            Options.OnStepEnd ?? Options.OnStepFinish,
+            callbacks.OnStepEnd ?? prepared.OnStepEnd
+        );
+#pragma warning restore CS0618
         prepared.OnStepError = Options.OnStepError;
-        prepared.OnStart = MergeCallbacks(Options.OnStart, prepared.OnStart);
-        prepared.OnStepStart = MergeCallbacks(Options.OnStepStart, prepared.OnStepStart);
+        prepared.OnError = null;
+#pragma warning disable CS0618 // ExperimentalOnStart is the deprecated alias of OnStart
+        prepared.OnStart = MergeCallbacks(
+            Options.OnStart ?? Options.ExperimentalOnStart,
+            MergeCallbacks(prepared.OnStart, callbacks.OnStart)
+        );
+#pragma warning restore CS0618
+        prepared.OnStepStart = MergeCallbacks(
+#pragma warning disable CS0618 // ExperimentalOnStepStart is the deprecated alias of OnStepStart
+            Options.OnStepStart ?? Options.ExperimentalOnStepStart,
+#pragma warning restore CS0618
+            MergeCallbacks(prepared.OnStepStart, callbacks.OnStepStart)
+        );
         prepared.OnToolExecutionStart = MergeCallbacks(
             Options.OnToolExecutionStart,
-            prepared.OnToolExecutionStart
+            MergeCallbacks(prepared.OnToolExecutionStart, callbacks.OnToolExecutionStart)
         );
         prepared.OnToolExecutionEnd = MergeCallbacks(
             Options.OnToolExecutionEnd,
-            prepared.OnToolExecutionEnd
+            MergeCallbacks(prepared.OnToolExecutionEnd, callbacks.OnToolExecutionEnd)
         );
+        prepared.GenerateCallId = Options.GenerateCallId ?? prepared.GenerateCallId;
+        prepared.NowMs = Options.NowMs ?? prepared.NowMs;
         prepared.OnLanguageModelCallStart = MergeCallbacks(
             Options.OnLanguageModelCallStart,
             prepared.OnLanguageModelCallStart
@@ -157,10 +233,37 @@ public sealed class Agent : IAgent
             prepared.OnLanguageModelCallEnd
         );
 #pragma warning disable CS0618 // OnFinish is the deprecated alias of OnEnd
-        prepared.OnEnd = MergeCallbacks(Options.OnEnd, prepared.OnEnd ?? prepared.OnFinish);
+        prepared.OnEnd = MergeCallbacks(
+            Options.OnEnd ?? Options.OnFinish,
+            callbacks.OnEnd ?? prepared.OnEnd ?? prepared.OnFinish
+        );
 #pragma warning restore CS0618
 
-        return await _client.GenerateTextAsync(prepared, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            return await _client
+                .GenerateTextAsync(prepared, cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (Exception error)
+            when (Options.OnError is { } onError
+                && !IsCausedByAbort(error)
+                && !cancellationToken.IsCancellationRequested
+            )
+        {
+            // generateText has no onError option, so report the error before it is thrown.
+            // Aborts and timeouts are not reported, like in streamText.
+            try
+            {
+                await onError(error, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception) when (!cancellationToken.IsCancellationRequested)
+            {
+                // Like upstream notify, a failing callback does not replace the generate error.
+            }
+
+            throw;
+        }
     }
 
     /// <summary>
@@ -174,15 +277,38 @@ public sealed class Agent : IAgent
         Vercel.AI.Util.AbortSignal? abortSignal = null,
         TimeoutConfiguration? timeout = null,
         ISteering? experimentalSteering = null,
-        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox = null
+        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox = null,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? onStepStart = null,
+        Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null,
+        Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null,
+        Func<StepResult, CancellationToken, Task>? onStepEnd = null,
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null,
+        Func<StepResult, CancellationToken, Task>? onStepFinish = null,
+        Func<GenerateTextResult, CancellationToken, Task>? onFinish = null
     )
     {
-        return Stream(
+        return StreamCore(
             CreateOptions(prompt, null, experimentalSandbox),
             cancellationToken,
             abortSignal,
             timeout,
-            experimentalSteering
+            experimentalSteering,
+            null,
+            AgentCallCallbacks.Create(
+                onStepStart,
+                onToolExecutionStart,
+                onToolExecutionEnd,
+                onStart,
+                onStepEnd,
+                onEnd,
+                experimentalOnStart,
+                experimentalOnStepStart,
+                onStepFinish,
+                onFinish
+            )
         );
     }
 
@@ -198,10 +324,19 @@ public sealed class Agent : IAgent
         TimeoutConfiguration? timeout = null,
         ISteering? experimentalSteering = null,
         Func<StepResult, CancellationToken, Task>? onStepEnd = null,
-        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox = null
+        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox = null,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? onStepStart = null,
+        Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null,
+        Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null,
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null,
+        Func<StepResult, CancellationToken, Task>? onStepFinish = null,
+        Func<GenerateTextResult, CancellationToken, Task>? onFinish = null
     )
     {
-        return Stream(
+        return StreamCore(
             CreateOptions(
                 null,
                 messages ?? throw new ArgumentNullException(nameof(messages)),
@@ -211,7 +346,19 @@ public sealed class Agent : IAgent
             abortSignal,
             timeout,
             experimentalSteering,
-            onStepEnd
+            null,
+            AgentCallCallbacks.Create(
+                onStepStart,
+                onToolExecutionStart,
+                onToolExecutionEnd,
+                onStart,
+                onStepEnd,
+                onEnd,
+                experimentalOnStart,
+                experimentalOnStepStart,
+                onStepFinish,
+                onFinish
+            )
         );
     }
 
@@ -223,7 +370,16 @@ public sealed class Agent : IAgent
         TimeoutConfiguration? timeout,
         ISteering? experimentalSteering,
         Func<StepResult, CancellationToken, Task>? onStepEnd,
-        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox
+        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? onStepStart,
+        Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart,
+        Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? onStart,
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart,
+        Func<StepResult, CancellationToken, Task>? onStepFinish,
+        Func<GenerateTextResult, CancellationToken, Task>? onFinish
     )
     {
         return Stream(
@@ -233,27 +389,18 @@ public sealed class Agent : IAgent
             timeout,
             experimentalSteering,
             onStepEnd,
-            experimentalSandbox
+            experimentalSandbox,
+            onStepStart,
+            onToolExecutionStart,
+            onToolExecutionEnd,
+            onStart,
+            onEnd,
+            experimentalOnStart,
+            experimentalOnStepStart,
+            onStepFinish,
+            onFinish
         );
     }
-
-    private StreamTextResult Stream(
-        GenerateTextOptions call,
-        CancellationToken cancellationToken,
-        Vercel.AI.Util.AbortSignal? abortSignal,
-        TimeoutConfiguration? timeout,
-        ISteering? experimentalSteering,
-        Func<StepResult, CancellationToken, Task>? onStepEnd = null
-    ) =>
-        StreamCore(
-            call,
-            cancellationToken,
-            abortSignal,
-            timeout,
-            experimentalSteering,
-            onStepEnd,
-            null
-        );
 
     internal StreamTextResult StreamCore(
         GenerateTextOptions call,
@@ -261,8 +408,8 @@ public sealed class Agent : IAgent
         Vercel.AI.Util.AbortSignal? abortSignal,
         TimeoutConfiguration? timeout,
         ISteering? experimentalSteering,
-        Func<StepResult, CancellationToken, Task>? onStepEnd,
-        Func<GenerateTextOptions, GenerateTextOptions?>? prepareCall
+        Func<GenerateTextOptions, GenerateTextOptions?>? prepareCall,
+        AgentCallCallbacks callbacks
     )
     {
         var prepared = Prepare(call, prepareCall);
@@ -280,6 +427,7 @@ public sealed class Agent : IAgent
                 ActiveTools = prepared.ActiveTools,
                 ToolOrder = prepared.ToolOrder,
                 ToolCallConcurrency = prepared.ToolCallConcurrency,
+                ExperimentalToolCallers = prepared.ExperimentalToolCallers,
                 ToolChoice = prepared.ToolChoice,
                 StopWhen = prepared.StopWhen,
                 Output = prepared.Output,
@@ -299,18 +447,35 @@ public sealed class Agent : IAgent
                 PrepareStep = prepared.PrepareStep,
                 ExperimentalSteering = experimentalSteering ?? prepared.ExperimentalSteering,
                 ExperimentalSandbox = prepared.ExperimentalSandbox,
-                OnStepEnd = MergeCallbacks(Options.OnStepEnd, onStepEnd ?? prepared.OnStepEnd),
+#pragma warning disable CS0618 // OnStepFinish is the deprecated alias of OnStepEnd
+                OnStepEnd = MergeCallbacks(
+                    Options.OnStepEnd ?? Options.OnStepFinish,
+                    callbacks.OnStepEnd ?? prepared.OnStepEnd
+                ),
+#pragma warning restore CS0618
                 OnStepError = Options.OnStepError,
-                OnStart = MergeCallbacks(Options.OnStart, prepared.OnStart),
-                OnStepStart = MergeCallbacks(Options.OnStepStart, prepared.OnStepStart),
+#pragma warning disable CS0618 // ExperimentalOnStart is the deprecated alias of OnStart
+                OnStart = MergeCallbacks(
+                    Options.OnStart ?? Options.ExperimentalOnStart,
+                    MergeCallbacks(prepared.OnStart, callbacks.OnStart)
+                ),
+#pragma warning restore CS0618
+                OnStepStart = MergeCallbacks(
+#pragma warning disable CS0618 // ExperimentalOnStepStart is the deprecated alias of OnStepStart
+                    Options.OnStepStart ?? Options.ExperimentalOnStepStart,
+#pragma warning restore CS0618
+                    MergeCallbacks(prepared.OnStepStart, callbacks.OnStepStart)
+                ),
                 OnToolExecutionStart = MergeCallbacks(
                     Options.OnToolExecutionStart,
-                    prepared.OnToolExecutionStart
+                    MergeCallbacks(prepared.OnToolExecutionStart, callbacks.OnToolExecutionStart)
                 ),
                 OnToolExecutionEnd = MergeCallbacks(
                     Options.OnToolExecutionEnd,
-                    prepared.OnToolExecutionEnd
+                    MergeCallbacks(prepared.OnToolExecutionEnd, callbacks.OnToolExecutionEnd)
                 ),
+                GenerateCallId = Options.GenerateCallId ?? prepared.GenerateCallId,
+                NowMs = Options.NowMs ?? prepared.NowMs,
                 OnLanguageModelCallStart = MergeCallbacks(
                     Options.OnLanguageModelCallStart,
                     prepared.OnLanguageModelCallStart
@@ -320,7 +485,10 @@ public sealed class Agent : IAgent
                     prepared.OnLanguageModelCallEnd
                 ),
 #pragma warning disable CS0618 // OnFinish is the deprecated alias of OnEnd
-                OnEnd = MergeCallbacks(Options.OnEnd, prepared.OnEnd ?? prepared.OnFinish),
+                OnEnd = MergeCallbacks(
+                    Options.OnEnd ?? Options.OnFinish,
+                    callbacks.OnEnd ?? prepared.OnEnd ?? prepared.OnFinish
+                ),
 #pragma warning restore CS0618
                 Telemetry = prepared.Telemetry,
                 ExperimentalTelemetry = prepared.ExperimentalTelemetry,
@@ -330,13 +498,14 @@ public sealed class Agent : IAgent
                     {
                         RequestBody = include.RequestBody,
                         RequestMessages = include.RequestMessages,
+                        RawChunks = (include as AgentInclude)?.RawChunks ?? false,
                     }
                     : null,
 #pragma warning restore CS0618
 #pragma warning disable CS0618 // OnFinish is the deprecated alias of OnEnd
                 OnFinish = prepared.OnFinish,
 #pragma warning restore CS0618
-                OnError = prepared.OnError,
+                OnError = Options.OnError,
                 ToolApproval = prepared.ToolApproval,
                 ToolsContext = prepared.ToolsContext,
                 RuntimeContext = prepared.RuntimeContext,
@@ -346,6 +515,7 @@ public sealed class Agent : IAgent
                 RepairToolCall = prepared.RepairToolCall ?? prepared.ExperimentalRepairToolCall,
 #pragma warning restore CS0618
                 RefineToolInput = prepared.RefineToolInput,
+                ExperimentalDownload = prepared.ExperimentalDownload,
                 AbortSignal = abortSignal,
                 OnAbort = Options.OnAbort,
             },
@@ -361,6 +531,24 @@ public sealed class Agent : IAgent
         ProviderValues
             .WithUserAgentSuffix(headers, "ai-sdk-agent/tool-loop")
             .ToDictionary(pair => pair.Key, pair => (string?)pair.Value);
+
+    // Maps to isCausedByAbort: an abort or a timeout, at any depth of the cause chain.
+    private static bool IsCausedByAbort(Exception? error)
+    {
+        for (var current = error; current is not null; current = current.InnerException)
+        {
+            if (
+                current is OperationCanceledException or ApiTimeoutException or TimeoutError
+                || current is AggregateException { InnerExceptions: { } inner }
+                    && inner.Any(IsCausedByAbort)
+            )
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private static Func<TEvent, CancellationToken, Task>? MergeCallbacks<TEvent>(
         Func<TEvent, CancellationToken, Task>? settings,
@@ -424,10 +612,24 @@ public sealed class Agent : IAgent
             StopWhen = Options.StopWhen ?? StopWhen.CreateDefaultStopCondition(10),
             Temperature = Options.Temperature,
             MaxOutputTokens = Options.MaxOutputTokens,
+            TopP = Options.TopP,
+            TopK = Options.TopK,
+            PresencePenalty = Options.PresencePenalty,
+            FrequencyPenalty = Options.FrequencyPenalty,
+            StopSequences = Options.StopSequences,
+            Seed = Options.Seed,
+            ProviderOptions = Options.ProviderOptions,
+            Include = Options.Include,
+            ExperimentalDownload = Options.ExperimentalDownload,
+            MaxRetries = Options.MaxRetries,
             Headers = Options.Headers,
             ToolOrder = Options.ToolOrder,
             ToolCallConcurrency = Options.ToolCallConcurrency,
+            ExperimentalToolCallers = Options.ExperimentalToolCallers,
+#pragma warning disable CS0618 // ExperimentalRepairToolCall is the deprecated alias of RepairToolCall
             RepairToolCall = Options.RepairToolCall,
+            ExperimentalRepairToolCall = Options.ExperimentalRepairToolCall,
+#pragma warning restore CS0618
             RefineToolInput = Options.RefineToolInput,
             Timeout = Options.Timeout,
             ToolApproval = Options.ToolApproval,
@@ -439,6 +641,59 @@ public sealed class Agent : IAgent
             ExperimentalSandbox = experimentalSandbox,
         };
     }
+}
+
+/// <summary>
+/// The <c>include</c> setting of <see cref="AgentOptions"/>. Upstream types it as <c>GenerateTextInclude &amp; StreamTextInclude</c>, which C# cannot express,
+/// so it extends <see cref="GenerateTextInclude"/> with the <see cref="RawChunks"/> of <see cref="StreamTextInclude"/>.
+/// </summary>
+public sealed class AgentInclude : GenerateTextInclude
+{
+    /// <summary>Whether <c>Stream</c> forwards the provider's raw chunks. See <see cref="StreamTextInclude.RawChunks"/>. Maps to <c>rawChunks</c>.</summary>
+    public bool RawChunks { get; init; }
+}
+
+/// <summary>The per-call callbacks of <c>generate</c> and <c>stream</c> of <c>ToolLoopAgent</c>, with the deprecated aliases already resolved.</summary>
+internal sealed class AgentCallCallbacks
+{
+    internal Func<GenerateTextStartEvent, CancellationToken, Task>? OnStart { get; init; }
+
+    internal Func<GenerateTextStepStartEvent, CancellationToken, Task>? OnStepStart { get; init; }
+
+    internal Func<
+        ToolExecutionStartEvent,
+        CancellationToken,
+        Task
+    >? OnToolExecutionStart { get; init; }
+
+    internal Func<ToolExecutionEndEvent, CancellationToken, Task>? OnToolExecutionEnd { get; init; }
+
+    internal Func<StepResult, CancellationToken, Task>? OnStepEnd { get; init; }
+
+    internal Func<GenerateTextResult, CancellationToken, Task>? OnEnd { get; init; }
+
+    // onStart ?? experimental_onStart, onStepStart ?? experimental_onStepStart, onStepEnd ?? onStepFinish, onEnd = onFinish
+    internal static AgentCallCallbacks Create(
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? onStepStart,
+        Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart,
+        Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? onStart,
+        Func<StepResult, CancellationToken, Task>? onStepEnd,
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart,
+        Func<StepResult, CancellationToken, Task>? onStepFinish,
+        Func<GenerateTextResult, CancellationToken, Task>? onFinish
+    ) =>
+        new()
+        {
+            OnStart = onStart ?? experimentalOnStart,
+            OnStepStart = onStepStart ?? experimentalOnStepStart,
+            OnToolExecutionStart = onToolExecutionStart,
+            OnToolExecutionEnd = onToolExecutionEnd,
+            OnStepEnd = onStepEnd ?? onStepFinish,
+            OnEnd = onEnd ?? onFinish,
+        };
 }
 
 /// <summary>Agent settings.</summary>
@@ -454,8 +709,8 @@ public class AgentOptions
     public Instructions? Instructions { get; set; }
 
     /// <summary>
-    /// Whether system messages are allowed in the messages passed to <see cref="Agent.GenerateAsync(IReadOnlyList{ModelMessage}, CancellationToken, TimeoutConfiguration?, ISteering?, Vercel.AI.ProviderUtils.ISandboxSession?)"/>
-    /// and <see cref="Agent.Stream(IReadOnlyList{ModelMessage}, CancellationToken, Vercel.AI.Util.AbortSignal?, TimeoutConfiguration?, ISteering?, Func{StepResult, CancellationToken, Task}?, Vercel.AI.ProviderUtils.ISandboxSession?)"/>.
+    /// Whether system messages are allowed in the messages passed to <c>GenerateAsync</c>
+    /// and <c>Stream</c>.
     /// Defaults to false, which rejects them with an <see cref="InvalidPromptException"/>. Use <see cref="Instructions"/> for the system prompt instead.
     /// <see cref="PrepareCall"/> can replace it. Maps to <c>allowSystemInMessages</c>.
     /// </summary>
@@ -463,6 +718,10 @@ public class AgentOptions
 
     /// <summary>Tools.</summary>
     public IReadOnlyList<Tool>? Tools { get; set; }
+
+    /// <summary>Deprecated alias for <see cref="OnStepEnd"/>; <see cref="OnStepEnd"/> wins when both are set. Maps to <c>onStepFinish</c> of the <c>ToolLoopAgent</c> settings.</summary>
+    [Obsolete("Use OnStepEnd instead.")]
+    public Func<StepResult, CancellationToken, Task>? OnStepFinish { get; set; }
 
     /// <summary>
     /// Called when each generation step ends. It runs together with the callback of the call, and a failure of one does not stop the other.
@@ -476,6 +735,16 @@ public class AgentOptions
     /// </summary>
     public Func<GenerateTextStepErrorEvent, CancellationToken, Task>? OnStepError { get; set; }
 
+    /// <summary>
+    /// Called when an error occurs. For <c>Stream</c> it receives the errors of the stream.
+    /// For <c>GenerateAsync</c> it receives the error before it is thrown.
+    /// Aborts and timeouts are not reported. It can only be set here and not per call. Maps to <c>onError</c> of the <c>ToolLoopAgent</c> settings.
+    /// </summary>
+    public Func<Exception, CancellationToken, Task>? OnError { get; set; }
+
+    /// <summary>Maximum number of automatic retries of a failed model call. Defaults to 2. <see cref="PrepareCall"/> can replace it. Maps to <c>maxRetries</c>.</summary>
+    public int? MaxRetries { get; set; }
+
     /// <summary>Telemetry configuration of every call. See <see cref="GenerateTextOptions.Telemetry"/>. <see cref="PrepareCall"/> can replace it. Maps to <c>telemetry</c>.</summary>
     public TelemetryOptions? Telemetry { get; set; }
 
@@ -488,6 +757,22 @@ public class AgentOptions
     /// <summary>Called when each step begins. It runs together with the callback of the call. Maps to <c>onStepStart</c> of the <c>ToolLoopAgent</c> settings.</summary>
     public Func<GenerateTextStepStartEvent, CancellationToken, Task>? OnStepStart { get; set; }
 
+    /// <summary>Deprecated alias for <see cref="OnStepStart"/>; <see cref="OnStepStart"/> wins when both are set. Maps to <c>experimental_onStepStart</c> of the <c>ToolLoopAgent</c> settings.</summary>
+    [Obsolete("Use OnStepStart instead.")]
+    public Func<
+        GenerateTextStepStartEvent,
+        CancellationToken,
+        Task
+    >? ExperimentalOnStepStart { get; set; }
+
+    /// <summary>Deprecated alias for <see cref="OnStart"/>; <see cref="OnStart"/> wins when both are set. Maps to <c>experimental_onStart</c> of the <c>ToolLoopAgent</c> settings.</summary>
+    [Obsolete("Use OnStart instead.")]
+    public Func<GenerateTextStartEvent, CancellationToken, Task>? ExperimentalOnStart { get; set; }
+
+    /// <summary>Deprecated alias for <see cref="OnEnd"/>; <see cref="OnEnd"/> wins when both are set. Maps to <c>onFinish</c> of the <c>ToolLoopAgent</c> settings.</summary>
+    [Obsolete("Use OnEnd instead.")]
+    public Func<GenerateTextResult, CancellationToken, Task>? OnFinish { get; set; }
+
     /// <summary>Called before a tool runs. It runs together with the callback of the call. Maps to <c>onToolExecutionStart</c> of the <c>ToolLoopAgent</c> settings.</summary>
     public Func<
         ToolExecutionStartEvent,
@@ -497,6 +782,12 @@ public class AgentOptions
 
     /// <summary>Called after a tool ran. It runs together with the callback of the call. Maps to <c>onToolExecutionEnd</c> of the <c>ToolLoopAgent</c> settings.</summary>
     public Func<ToolExecutionEndEvent, CancellationToken, Task>? OnToolExecutionEnd { get; set; }
+
+    /// <summary>Generates the id of each call. Tests replace it. Maps to <c>_internal.generateCallId</c>.</summary>
+    internal Func<string>? GenerateCallId { get; set; }
+
+    /// <summary>The clock for step timing in milliseconds. Tests replace it. Maps to the mocked <c>now</c>.</summary>
+    internal Func<double>? NowMs { get; set; }
 
     /// <summary>Called before each provider model call. It runs together with the callback of the call. Maps to <c>onLanguageModelCallStart</c> of the <c>ToolLoopAgent</c> settings.</summary>
     public Func<
@@ -545,6 +836,39 @@ public class AgentOptions
     /// <summary>Maximum output tokens.</summary>
     public int? MaxOutputTokens { get; set; }
 
+    /// <summary>Nucleus sampling. See <see cref="GenerateTextOptions.TopP"/>. Maps to <c>topP</c>.</summary>
+    public double? TopP { get; set; }
+
+    /// <summary>Only sample from the top K options for each token. See <see cref="GenerateTextOptions.TopK"/>. Maps to <c>topK</c>.</summary>
+    public int? TopK { get; set; }
+
+    /// <summary>Presence penalty. See <see cref="GenerateTextOptions.PresencePenalty"/>. Maps to <c>presencePenalty</c>.</summary>
+    public double? PresencePenalty { get; set; }
+
+    /// <summary>Frequency penalty. See <see cref="GenerateTextOptions.FrequencyPenalty"/>. Maps to <c>frequencyPenalty</c>.</summary>
+    public double? FrequencyPenalty { get; set; }
+
+    /// <summary>Sequences that stop the generation. See <see cref="GenerateTextOptions.StopSequences"/>. Maps to <c>stopSequences</c>.</summary>
+    public IReadOnlyList<string>? StopSequences { get; set; }
+
+    /// <summary>Seed for deterministic sampling. See <see cref="GenerateTextOptions.Seed"/>. Maps to <c>seed</c>.</summary>
+    public int? Seed { get; set; }
+
+    /// <summary>Provider-specific options. See <see cref="GenerateTextOptions.ProviderOptions"/>. Maps to <c>providerOptions</c>.</summary>
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
+
+    /// <summary>
+    /// What the steps keep of the request and the response, and whether <c>Stream</c> forwards the provider's raw chunks.
+    /// <see cref="PrepareCall"/> can replace it. Maps to <c>include</c>.
+    /// </summary>
+    public AgentInclude? Include { get; set; }
+
+    /// <summary>Custom download function. See <see cref="GenerateTextOptions.ExperimentalDownload"/>. <see cref="PrepareCall"/> can replace it. Maps to <c>experimental_download</c>.</summary>
+    public Func<
+        IReadOnlyList<Vercel.AI.Util.DownloadRequestItem>,
+        Task<IReadOnlyList<Vercel.AI.Util.DownloadResult>>
+    >? ExperimentalDownload { get; set; }
+
     /// <summary>Additional HTTP headers sent with every request. The agent appends <c>ai-sdk-agent/tool-loop</c> to the <c>user-agent</c> header.</summary>
     public IReadOnlyDictionary<string, string?>? Headers { get; set; }
 
@@ -557,8 +881,18 @@ public class AgentOptions
     /// </summary>
     public int? ToolCallConcurrency { get; set; }
 
+    /// <summary>
+    /// Routes tools through tool callers, keyed by tool name. See <see cref="GenerateTextOptions.ExperimentalToolCallers"/>.
+    /// <see cref="PrepareCall"/> can replace it. Maps to <c>experimental_toolCallers</c>.
+    /// </summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>>? ExperimentalToolCallers { get; set; }
+
     /// <summary>Repairs a tool call that failed to parse. See <see cref="GenerateTextOptions.RepairToolCall"/>. <see cref="PrepareCall"/> can replace it.</summary>
     public ToolCallRepairFunction? RepairToolCall { get; set; }
+
+    /// <summary>Deprecated alias for <see cref="RepairToolCall"/>; <see cref="RepairToolCall"/> wins when both are set. Maps to <c>experimental_repairToolCall</c> of the <c>ToolLoopAgent</c> settings.</summary>
+    [Obsolete("Use RepairToolCall instead.")]
+    public ToolCallRepairFunction? ExperimentalRepairToolCall { get; set; }
 
     /// <summary>Refines the parsed input of tool calls. See <see cref="GenerateTextOptions.RefineToolInput"/>. <see cref="PrepareCall"/> can replace it.</summary>
     public IReadOnlyDictionary<
@@ -567,19 +901,19 @@ public class AgentOptions
     >? RefineToolInput { get; set; }
 
     /// <summary>
-    /// Timeout of each <see cref="Agent.GenerateAsync(string, CancellationToken, TimeoutConfiguration?, ISteering?, Vercel.AI.ProviderUtils.ISandboxSession?)"/> and <see cref="Agent.Stream(string, CancellationToken, Vercel.AI.Util.AbortSignal?, TimeoutConfiguration?, ISteering?, Vercel.AI.ProviderUtils.ISandboxSession?)"/> call. See <see cref="GenerateTextOptions.Timeout"/>.
+    /// Timeout of each <c>GenerateAsync</c> and <c>Stream</c> call. See <see cref="GenerateTextOptions.Timeout"/>.
     /// <see cref="PrepareCall"/> can replace it. Maps to <c>timeout</c> of <c>ToolLoopAgentSettings</c>.
     /// </summary>
     public TimeoutConfiguration? Timeout { get; set; }
 
     /// <summary>
-    /// Called before each <see cref="Agent.GenerateAsync(string, CancellationToken, TimeoutConfiguration?, ISteering?, Vercel.AI.ProviderUtils.ISandboxSession?)"/> and <see cref="Agent.Stream(string, CancellationToken, Vercel.AI.Util.AbortSignal?, TimeoutConfiguration?, ISteering?, Vercel.AI.ProviderUtils.ISandboxSession?)"/> call with the options the agent would use,
+    /// Called before each <c>GenerateAsync</c> and <c>Stream</c> call with the options the agent would use,
     /// including the default <see cref="GenerateTextOptions.StopWhen"/>. Return replacement options, or null to keep them.
     /// A returned options object that sets <see cref="GenerateTextOptions.StopWhen"/> replaces the default limit. Maps to <c>prepareCall</c>.
     /// </summary>
     public Func<GenerateTextOptions, GenerateTextOptions?>? PrepareCall { get; set; }
 
-    /// <summary>Called after <see cref="Agent.Stream(string, CancellationToken, Vercel.AI.Util.AbortSignal?, TimeoutConfiguration?, ISteering?, Vercel.AI.ProviderUtils.ISandboxSession?)"/> is aborted. See <see cref="StreamTextOptions.OnAbort"/>.</summary>
+    /// <summary>Called after <c>Stream</c> is aborted. See <see cref="StreamTextOptions.OnAbort"/>.</summary>
     public Func<StreamAbortContext, CancellationToken, Task>? OnAbort { get; set; }
 }
 
@@ -607,6 +941,9 @@ public sealed class ProviderRegistry
 
     /// <summary>Middleware applied to every language model the registry returns. The first one sees the call first.</summary>
     public IReadOnlyList<ILanguageModelMiddleware>? LanguageModelMiddleware { get; set; }
+
+    /// <summary>Middleware applied to every image model the registry returns. The first one sees the call first.</summary>
+    public IReadOnlyList<IImageModelMiddleware>? ImageModelMiddleware { get; set; }
 
     /// <summary>Registers a provider under <paramref name="id"/>.</summary>
     public void Register(string id, ProviderBase provider)
@@ -641,9 +978,14 @@ public sealed class ProviderRegistry
     /// <summary>Resolves <c>provider:model</c> to an image model.</summary>
     public IImageModel ImageModel(string providerAndModel)
     {
-        return Model(providerAndModel, "imageModel", (provider, modelId) =>
+        var model = Model(providerAndModel, "imageModel", (provider, modelId) =>
             provider.ImageModel(modelId)
         );
+        return
+            ImageModelMiddleware is { Count: > 0 } middleware
+            && model is Operations.IImageCaller caller
+            ? (IImageModel)caller.WrapImageModel(middleware)
+            : model;
     }
 
     /// <summary>Resolves <c>provider:model</c> to a transcription model.</summary>
@@ -787,15 +1129,21 @@ public sealed class CustomProvider
         Operations.IDecisionProvider,
         Operations.IExtractionProvider
 {
-    private readonly Dictionary<string, ILanguageModel> _language = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, IEmbeddingModel> _embedding = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, IImageModel> _image = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, ITranscriptionModel> _transcription = new(
+    private readonly Dictionary<string, Func<ILanguageModel>> _language = new(
         StringComparer.Ordinal
     );
-    private readonly Dictionary<string, ISpeechModel> _speech = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, IRerankingModel> _reranking = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, IVideoModel> _video = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Func<IEmbeddingModel>> _embedding = new(
+        StringComparer.Ordinal
+    );
+    private readonly Dictionary<string, Func<IImageModel>> _image = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Func<ITranscriptionModel>> _transcription = new(
+        StringComparer.Ordinal
+    );
+    private readonly Dictionary<string, Func<ISpeechModel>> _speech = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Func<IRerankingModel>> _reranking = new(
+        StringComparer.Ordinal
+    );
+    private readonly Dictionary<string, Func<IVideoModel>> _video = new(StringComparer.Ordinal);
     private readonly Dictionary<string, IRubricModel> _rubric = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Func<Operations.IDecisionCaller>> _decision = new(
         StringComparer.Ordinal
@@ -834,7 +1182,12 @@ public sealed class CustomProvider
     /// <summary>Registers a language model under <paramref name="modelId"/>.</summary>
     public CustomProvider AddLanguageModel(string modelId, ILanguageModel model)
     {
-        return Add(_language, modelId, model);
+        if (model is null)
+        {
+            throw new ArgumentNullException(nameof(model));
+        }
+
+        return Add(_language, modelId, () => model);
     }
 
     /// <summary>Registers an embedding model under its own model id.</summary>
@@ -851,37 +1204,173 @@ public sealed class CustomProvider
     /// <summary>Registers an embedding model under <paramref name="modelId"/>.</summary>
     public CustomProvider AddEmbeddingModel(string modelId, IEmbeddingModel model)
     {
-        return Add(_embedding, modelId, model);
+        if (model is null)
+        {
+            throw new ArgumentNullException(nameof(model));
+        }
+
+        return Add(_embedding, modelId, () => model);
     }
 
     /// <summary>Registers an image model under <paramref name="modelId"/>.</summary>
     public CustomProvider AddImageModel(string modelId, IImageModel model)
     {
-        return Add(_image, modelId, model);
+        if (model is null)
+        {
+            throw new ArgumentNullException(nameof(model));
+        }
+
+        return Add(_image, modelId, () => model);
     }
 
     /// <summary>Registers a transcription model under <paramref name="modelId"/>.</summary>
     public CustomProvider AddTranscriptionModel(string modelId, ITranscriptionModel model)
     {
-        return Add(_transcription, modelId, model);
+        if (model is null)
+        {
+            throw new ArgumentNullException(nameof(model));
+        }
+
+        return Add(_transcription, modelId, () => model);
     }
 
     /// <summary>Registers a speech model under <paramref name="modelId"/>.</summary>
     public CustomProvider AddSpeechModel(string modelId, ISpeechModel model)
     {
-        return Add(_speech, modelId, model);
+        if (model is null)
+        {
+            throw new ArgumentNullException(nameof(model));
+        }
+
+        return Add(_speech, modelId, () => model);
     }
 
     /// <summary>Registers a reranking model under <paramref name="modelId"/>.</summary>
     public CustomProvider AddRerankingModel(string modelId, IRerankingModel model)
     {
-        return Add(_reranking, modelId, model);
+        if (model is null)
+        {
+            throw new ArgumentNullException(nameof(model));
+        }
+
+        return Add(_reranking, modelId, () => model);
     }
 
     /// <summary>Registers a video model under <paramref name="modelId"/>.</summary>
     public CustomProvider AddVideoModel(string modelId, IVideoModel model)
     {
-        return Add(_video, modelId, model);
+        if (model is null)
+        {
+            throw new ArgumentNullException(nameof(model));
+        }
+
+        return Add(_video, modelId, () => model);
+    }
+
+    /// <summary>
+    /// Registers a string alias for a language model. The id is resolved through
+    /// <see cref="Operations.DecisionModels.DefaultProvider"/>, or Gateway when none is set, when <see cref="LanguageModel"/> is called.
+    /// </summary>
+    public CustomProvider AddLanguageModel(string modelId, string providerModelId)
+    {
+        if (providerModelId is null)
+        {
+            throw new ArgumentNullException(nameof(providerModelId));
+        }
+
+        return Add(_language, modelId, () =>
+            ResolveModel.ResolveLanguageModel(null, providerModelId)
+        );
+    }
+
+    /// <summary>
+    /// Registers a string alias for an embedding model. The id is resolved through
+    /// <see cref="Operations.DecisionModels.DefaultProvider"/>, or Gateway when none is set, when <see cref="EmbeddingModel"/> is called.
+    /// </summary>
+    public CustomProvider AddEmbeddingModel(string modelId, string providerModelId)
+    {
+        if (providerModelId is null)
+        {
+            throw new ArgumentNullException(nameof(providerModelId));
+        }
+
+        return Add(_embedding, modelId, () =>
+            ResolveModel.ResolveEmbeddingModel(null, providerModelId)
+        );
+    }
+
+    /// <summary>
+    /// Registers a string alias for an image model. The id is resolved through
+    /// <see cref="Operations.DecisionModels.DefaultProvider"/>, or Gateway when none is set, when <see cref="ImageModel"/> is called.
+    /// </summary>
+    public CustomProvider AddImageModel(string modelId, string providerModelId)
+    {
+        if (providerModelId is null)
+        {
+            throw new ArgumentNullException(nameof(providerModelId));
+        }
+
+        return Add(_image, modelId, () => ResolveModel.ResolveImageModel(null, providerModelId));
+    }
+
+    /// <summary>
+    /// Registers a string alias for a transcription model. The id is resolved through
+    /// <see cref="Operations.DecisionModels.DefaultProvider"/>, or Gateway when none is set, when <see cref="TranscriptionModel"/> is called.
+    /// </summary>
+    public CustomProvider AddTranscriptionModel(string modelId, string providerModelId)
+    {
+        if (providerModelId is null)
+        {
+            throw new ArgumentNullException(nameof(providerModelId));
+        }
+
+        return Add(_transcription, modelId, () =>
+            ResolveModel.ResolveTranscriptionModel(null, providerModelId)
+        );
+    }
+
+    /// <summary>
+    /// Registers a string alias for a speech model. The id is resolved through
+    /// <see cref="Operations.DecisionModels.DefaultProvider"/>, or Gateway when none is set, when <see cref="SpeechModel"/> is called.
+    /// </summary>
+    public CustomProvider AddSpeechModel(string modelId, string providerModelId)
+    {
+        if (providerModelId is null)
+        {
+            throw new ArgumentNullException(nameof(providerModelId));
+        }
+
+        return Add(_speech, modelId, () => ResolveModel.ResolveSpeechModel(null, providerModelId));
+    }
+
+    /// <summary>
+    /// Registers a string alias for a reranking model. The id is resolved through
+    /// <see cref="Operations.DecisionModels.DefaultProvider"/>, or Gateway when none is set, when <see cref="RerankingModel"/> is called.
+    /// </summary>
+    public CustomProvider AddRerankingModel(string modelId, string providerModelId)
+    {
+        if (providerModelId is null)
+        {
+            throw new ArgumentNullException(nameof(providerModelId));
+        }
+
+        return Add(_reranking, modelId, () =>
+            ResolveModel.ResolveRerankingModel(null, providerModelId)
+        );
+    }
+
+    /// <summary>
+    /// Registers a string alias for a video model. The id is resolved through
+    /// <see cref="Operations.DecisionModels.DefaultProvider"/>, or Gateway when none is set, when <see cref="VideoModel"/> is called.
+    /// </summary>
+    public CustomProvider AddVideoModel(string modelId, string providerModelId)
+    {
+        if (providerModelId is null)
+        {
+            throw new ArgumentNullException(nameof(providerModelId));
+        }
+
+        return Add(_video, modelId, () => ResolveModel.ResolveVideoModel(null, providerModelId));
     }
 
     /// <summary>Registers a model that scores a candidate against a rubric under <paramref name="modelId"/>.</summary>
@@ -965,51 +1454,78 @@ public sealed class CustomProvider
     /// <inheritdoc />
     public override ILanguageModel LanguageModel(string modelId)
     {
-        return Find(_language, modelId, "languageModel", fallback =>
-            fallback.LanguageModel(modelId)
-        );
+        var factory = Find(_language, modelId, "languageModel", fallback =>
+        {
+            var found = fallback.LanguageModel(modelId);
+            return found is null ? null : (Func<ILanguageModel>)(() => found);
+        });
+        return factory();
     }
 
     /// <inheritdoc />
     public override IEmbeddingModel EmbeddingModel(string modelId)
     {
-        return Find(_embedding, modelId, "embeddingModel", fallback =>
-            fallback.EmbeddingModel(modelId)
-        );
+        var factory = Find(_embedding, modelId, "embeddingModel", fallback =>
+        {
+            var found = fallback.EmbeddingModel(modelId);
+            return found is null ? null : (Func<IEmbeddingModel>)(() => found);
+        });
+        return factory();
     }
 
     /// <inheritdoc />
     public override IImageModel ImageModel(string modelId)
     {
-        return Find(_image, modelId, "imageModel", fallback => fallback.ImageModel(modelId));
+        var factory = Find(_image, modelId, "imageModel", fallback =>
+        {
+            var found = fallback.ImageModel(modelId);
+            return found is null ? null : (Func<IImageModel>)(() => found);
+        });
+        return factory();
     }
 
     /// <inheritdoc />
     public override ITranscriptionModel TranscriptionModel(string modelId)
     {
-        return Find(_transcription, modelId, "transcriptionModel", fallback =>
-            fallback.TranscriptionModel(modelId)
-        );
+        var factory = Find(_transcription, modelId, "transcriptionModel", fallback =>
+        {
+            var found = fallback.TranscriptionModel(modelId);
+            return found is null ? null : (Func<ITranscriptionModel>)(() => found);
+        });
+        return factory();
     }
 
     /// <inheritdoc />
     public override ISpeechModel SpeechModel(string modelId)
     {
-        return Find(_speech, modelId, "speechModel", fallback => fallback.SpeechModel(modelId));
+        var factory = Find(_speech, modelId, "speechModel", fallback =>
+        {
+            var found = fallback.SpeechModel(modelId);
+            return found is null ? null : (Func<ISpeechModel>)(() => found);
+        });
+        return factory();
     }
 
     /// <inheritdoc />
     public override IRerankingModel RerankingModel(string modelId)
     {
-        return Find(_reranking, modelId, "rerankingModel", fallback =>
-            fallback.RerankingModel(modelId)
-        );
+        var factory = Find(_reranking, modelId, "rerankingModel", fallback =>
+        {
+            var found = fallback.RerankingModel(modelId);
+            return found is null ? null : (Func<IRerankingModel>)(() => found);
+        });
+        return factory();
     }
 
     /// <inheritdoc />
     public override IVideoModel VideoModel(string modelId)
     {
-        return Find(_video, modelId, "videoModel", fallback => fallback.VideoModel(modelId));
+        var factory = Find(_video, modelId, "videoModel", fallback =>
+        {
+            var found = fallback.VideoModel(modelId);
+            return found is null ? null : (Func<IVideoModel>)(() => found);
+        });
+        return factory();
     }
 
     /// <inheritdoc />
@@ -1168,7 +1684,17 @@ public sealed class Agent<TCallOptions> : IAgent<TCallOptions>
         CancellationToken cancellationToken = default,
         TimeoutConfiguration? timeout = null,
         ISteering? experimentalSteering = null,
-        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox = null
+        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox = null,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? onStepStart = null,
+        Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null,
+        Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null,
+        Func<StepResult, CancellationToken, Task>? onStepEnd = null,
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null,
+        Func<StepResult, CancellationToken, Task>? onStepFinish = null,
+        Func<GenerateTextResult, CancellationToken, Task>? onFinish = null
     )
     {
         var prepare = PrepareFor(options);
@@ -1177,7 +1703,19 @@ public sealed class Agent<TCallOptions> : IAgent<TCallOptions>
             cancellationToken,
             timeout,
             experimentalSteering,
-            prepare
+            prepare,
+            AgentCallCallbacks.Create(
+                onStepStart,
+                onToolExecutionStart,
+                onToolExecutionEnd,
+                onStart,
+                onStepEnd,
+                onEnd,
+                experimentalOnStart,
+                experimentalOnStepStart,
+                onStepFinish,
+                onFinish
+            )
         );
     }
 
@@ -1188,7 +1726,17 @@ public sealed class Agent<TCallOptions> : IAgent<TCallOptions>
         CancellationToken cancellationToken = default,
         TimeoutConfiguration? timeout = null,
         ISteering? experimentalSteering = null,
-        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox = null
+        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox = null,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? onStepStart = null,
+        Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null,
+        Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null,
+        Func<StepResult, CancellationToken, Task>? onStepEnd = null,
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null,
+        Func<StepResult, CancellationToken, Task>? onStepFinish = null,
+        Func<GenerateTextResult, CancellationToken, Task>? onFinish = null
     )
     {
         var prepare = PrepareFor(options);
@@ -1201,7 +1749,19 @@ public sealed class Agent<TCallOptions> : IAgent<TCallOptions>
             cancellationToken,
             timeout,
             experimentalSteering,
-            prepare
+            prepare,
+            AgentCallCallbacks.Create(
+                onStepStart,
+                onToolExecutionStart,
+                onToolExecutionEnd,
+                onStart,
+                onStepEnd,
+                onEnd,
+                experimentalOnStart,
+                experimentalOnStepStart,
+                onStepFinish,
+                onFinish
+            )
         );
     }
 
@@ -1213,7 +1773,17 @@ public sealed class Agent<TCallOptions> : IAgent<TCallOptions>
         Vercel.AI.Util.AbortSignal? abortSignal = null,
         TimeoutConfiguration? timeout = null,
         ISteering? experimentalSteering = null,
-        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox = null
+        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox = null,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? onStepStart = null,
+        Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null,
+        Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null,
+        Func<StepResult, CancellationToken, Task>? onStepEnd = null,
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null,
+        Func<StepResult, CancellationToken, Task>? onStepFinish = null,
+        Func<GenerateTextResult, CancellationToken, Task>? onFinish = null
     )
     {
         var prepare = PrepareFor(options);
@@ -1223,8 +1793,19 @@ public sealed class Agent<TCallOptions> : IAgent<TCallOptions>
             abortSignal,
             timeout,
             experimentalSteering,
-            null,
-            prepare
+            prepare,
+            AgentCallCallbacks.Create(
+                onStepStart,
+                onToolExecutionStart,
+                onToolExecutionEnd,
+                onStart,
+                onStepEnd,
+                onEnd,
+                experimentalOnStart,
+                experimentalOnStepStart,
+                onStepFinish,
+                onFinish
+            )
         );
     }
 
@@ -1237,7 +1818,16 @@ public sealed class Agent<TCallOptions> : IAgent<TCallOptions>
         TimeoutConfiguration? timeout = null,
         ISteering? experimentalSteering = null,
         Func<StepResult, CancellationToken, Task>? onStepEnd = null,
-        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox = null
+        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox = null,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? onStepStart = null,
+        Func<ToolExecutionStartEvent, CancellationToken, Task>? onToolExecutionStart = null,
+        Func<ToolExecutionEndEvent, CancellationToken, Task>? onToolExecutionEnd = null,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? onStart = null,
+        Func<GenerateTextResult, CancellationToken, Task>? onEnd = null,
+        Func<GenerateTextStartEvent, CancellationToken, Task>? experimentalOnStart = null,
+        Func<GenerateTextStepStartEvent, CancellationToken, Task>? experimentalOnStepStart = null,
+        Func<StepResult, CancellationToken, Task>? onStepFinish = null,
+        Func<GenerateTextResult, CancellationToken, Task>? onFinish = null
     )
     {
         var prepare = PrepareFor(options);
@@ -1251,8 +1841,19 @@ public sealed class Agent<TCallOptions> : IAgent<TCallOptions>
             abortSignal,
             timeout,
             experimentalSteering,
-            onStepEnd,
-            prepare
+            prepare,
+            AgentCallCallbacks.Create(
+                onStepStart,
+                onToolExecutionStart,
+                onToolExecutionEnd,
+                onStart,
+                onStepEnd,
+                onEnd,
+                experimentalOnStart,
+                experimentalOnStepStart,
+                onStepFinish,
+                onFinish
+            )
         );
     }
 

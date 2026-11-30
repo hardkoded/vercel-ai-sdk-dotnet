@@ -241,17 +241,21 @@ public sealed class ApprovedToolContinuationTests
     }
 
     [Theory]
-    [InlineData(true, true)]
-    [InlineData(false, false)]
-    [InlineData(true, false)]
-    [InlineData(false, true)]
+    [InlineData("generateText", true, true)]
+    [InlineData("generateText", false, false)]
+    [InlineData("generateText", true, false)]
+    [InlineData("generateText", false, true)]
+    [InlineData("streamText", true, true)]
+    [InlineData("streamText", false, false)]
+    [InlineData("streamText", true, false)]
+    [InlineData("streamText", false, true)]
     [UpstreamTest(
         Id + "should process only the first of repeated approval responses: %j",
         Commit = "3c09e0011c718c33f9287c5487c1f95190aeb772",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The streamText half is not ported: StreamTextAsync does not process approval responses in the history yet (#847)."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_process_only_the_first_of_repeated_approval_responses(
+        string api,
         bool approved,
         bool replayApproved
     )
@@ -259,7 +263,7 @@ public sealed class ApprovedToolContinuationTests
         var executed = 0;
         var tool = Tool.Function("set_theme", null, "{\"type\":\"object\"}", (_, _) =>
         {
-            executed++;
+            Interlocked.Increment(ref executed);
             return Task.FromResult("saved");
         });
         var messages = new List<ModelMessage>
@@ -275,25 +279,54 @@ public sealed class ApprovedToolContinuationTests
             new ToolApprovalResponseModelMessage("approval", replayApproved, "test-reason"),
         };
         var originalCount = messages.Count;
-        var model = new TestLanguageModel { OnGenerate = _ => Text("OK") };
+        var model = new TestLanguageModel
+        {
+            OnGenerate = _ => Text("OK"),
+            StreamParts = new LanguageModelStreamPart[]
+            {
+                new StreamStartStreamPart(null),
+                new FinishStreamPart(FinishReason.Stop, new LanguageModelUsage(3, 10, 13), null),
+            },
+        };
+        var options = new GenerateTextOptions
+        {
+            Model = model,
+            Messages = messages,
+            Tools = new[] { tool },
+            ToolApproval = new ToolApprovalConfiguration { { "set_theme", "user-approval" } },
+        };
 
-        var result = await Client()
-            .GenerateTextAsync(
-                new GenerateTextOptions
-                {
-                    Model = model,
-                    Messages = messages,
-                    Tools = new[] { tool },
-                    ToolApproval = new ToolApprovalConfiguration
+        IReadOnlyList<ModelMessage> responseMessages;
+        if (api == "generateText")
+        {
+            responseMessages = (await Client().GenerateTextAsync(options)).ResponseMessages;
+        }
+        else
+        {
+            var errors = new List<Exception>();
+            var result = Client()
+                .StreamTextAsync(
+                    new StreamTextOptions
                     {
-                        { "set_theme", "user-approval" },
-                    },
-                }
-            );
+                        Model = options.Model,
+                        Messages = options.Messages,
+                        Tools = options.Tools,
+                        ToolApproval = options.ToolApproval,
+                        OnError = (error, _) =>
+                        {
+                            errors.Add(error);
+                            return Task.CompletedTask;
+                        },
+                    }
+                );
+            await result.ConsumeStreamAsync();
+            Assert.Empty(errors);
+            responseMessages = await result.ResponseMessages;
+        }
 
         Assert.Equal(approved ? 1 : 0, executed);
         Assert.Equal(originalCount, messages.Count);
-        var toolResult = Assert.Single(result.ResponseMessages.OfType<ToolModelMessage>());
+        var toolResult = Assert.Single(responseMessages.OfType<ToolModelMessage>());
         if (approved)
         {
             Assert.Equal("text", toolResult.OutputType);

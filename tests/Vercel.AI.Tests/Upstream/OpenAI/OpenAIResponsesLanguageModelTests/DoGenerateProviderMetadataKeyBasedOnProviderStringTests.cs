@@ -104,7 +104,7 @@ public sealed class DoGenerateProviderMetadataKeyBasedOnProviderStringTests
             .ResponsesModel("gpt-4o");
 
     private static ILanguageModel OpenAIModel(OpenAICapture capture) =>
-        OpenAIUpstream.Provider(capture).ResponsesModel("gpt-4o");
+        OpenAITestSupport.Provider(capture).ResponsesModel("gpt-4o");
 
     private static async Task<LanguageModelGenerateResult> Generate(
         Func<OpenAICapture, ILanguageModel> model,
@@ -119,7 +119,7 @@ public sealed class DoGenerateProviderMetadataKeyBasedOnProviderStringTests
                 {"id":"{{{id}}}","object":"response","created_at":1234567890,"status":"completed","error":null,"incomplete_details":null,"input":[],"instructions":null,"max_output_tokens":null,"model":"gpt-4o","output":[{{{outputItem}}}],"parallel_tool_calls":true,"previous_response_id":null,"reasoning":{"effort":null,"summary":null},"store":true,"temperature":0,"text":{"format":{"type":"text"}},"tool_choice":"auto","tools":[],"top_p":1,"truncation":"disabled","usage":{"input_tokens":10,"input_tokens_details":{"cached_tokens":0},"output_tokens":5,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":15},"user":null,"metadata":{}}
                 """,
         };
-        var options = OpenAIUpstream.Hello();
+        var options = OpenAITestSupport.Hello();
         options.Tools = tools;
         return await model(capture).DoGenerateAsync(options, CancellationToken.None);
     }
