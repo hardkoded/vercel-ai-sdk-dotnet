@@ -132,6 +132,111 @@ public sealed class ResponsesDoGenerateTests
     }
 
     [Fact]
+    [UpstreamTest(Id + "should handle Azure file IDs with assistant- prefix", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_handle_Azure_file_IDs_with_assistant_prefix()
+    {
+        var capture = JsonFixture("azure-text.1");
+
+        await Generate(
+            capture,
+            new LanguageModelCallOptions
+            {
+                Prompt = new ModelMessage[]
+                {
+                    new UserModelMessage(
+                        new UserContentPart[]
+                        {
+                            new TextContentPart("Analyze this image"),
+                            FileContentPart.FromBase64("image/jpeg", "assistant-abc123"),
+                        }
+                    ),
+                },
+            }
+        );
+
+        var body = RequestBody(capture);
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse(
+                    "[{\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Analyze this image\"},{\"type\":\"input_image\",\"file_id\":\"assistant-abc123\"}]}]"
+                ),
+                body["input"]
+            ),
+            body["input"]!.ToJsonString()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(Id + "should handle PDF files with assistant- prefix", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_handle_PDF_files_with_assistant_prefix()
+    {
+        var capture = JsonFixture("azure-text.1");
+
+        await Generate(
+            capture,
+            new LanguageModelCallOptions
+            {
+                Prompt = new ModelMessage[]
+                {
+                    new UserModelMessage(
+                        new UserContentPart[]
+                        {
+                            new TextContentPart("Analyze this PDF"),
+                            FileContentPart.FromBase64("application/pdf", "assistant-pdf123"),
+                        }
+                    ),
+                },
+            }
+        );
+
+        var body = RequestBody(capture);
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse(
+                    "[{\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Analyze this PDF\"},{\"type\":\"input_file\",\"file_id\":\"assistant-pdf123\"}]}]"
+                ),
+                body["input"]
+            ),
+            body["input"]!.ToJsonString()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(Id + "should fall back to base64 for non-assistant file IDs", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_fall_back_to_base64_for_non_assistant_file_IDs()
+    {
+        var capture = JsonFixture("azure-text.1");
+
+        await Generate(
+            capture,
+            new LanguageModelCallOptions
+            {
+                Prompt = new ModelMessage[]
+                {
+                    new UserModelMessage(
+                        new UserContentPart[]
+                        {
+                            new TextContentPart("Analyze this image"),
+                            FileContentPart.FromBase64("image/jpeg", "file-abc123"),
+                        }
+                    ),
+                },
+            }
+        );
+
+        var body = RequestBody(capture);
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse(
+                    "[{\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Analyze this image\"},{\"type\":\"input_image\",\"image_url\":\"data:image/jpeg;base64,file-abc123\"}]}]"
+                ),
+                body["input"]
+            ),
+            body["input"]!.ToJsonString()
+        );
+    }
+
+    [Fact]
     [UpstreamTest(
         Id + "should send include provider option for file search results",
         Coverage = UpstreamCoverage.Covered
