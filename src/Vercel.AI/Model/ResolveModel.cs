@@ -20,12 +20,18 @@ internal static class ResolveModel
         LazyThreadSafetyMode.PublicationOnly
     );
 
-    /// <summary>Maps to <c>resolveLanguageModel</c>.</summary>
-    internal static ILanguageModel ResolveLanguageModel(ILanguageModel? model, string? modelId)
+    /// <summary>
+    /// Maps to <c>resolveLanguageModel</c>. <paramref name="gateway"/> is the client's own Gateway, used when no default provider is set.
+    /// </summary>
+    internal static ILanguageModel ResolveLanguageModel(
+        ILanguageModel? model,
+        string? modelId,
+        ProviderBase? gateway = null
+    )
     {
         if (model is null)
         {
-            return GetGlobalProvider().LanguageModel(RequireId(modelId));
+            return GetGlobalProvider(gateway).LanguageModel(RequireId(modelId));
         }
 
         CheckVersion(model.SpecificationVersion, model.Provider, model.ModelId);
@@ -33,11 +39,15 @@ internal static class ResolveModel
     }
 
     /// <summary>Maps to <c>resolveEmbeddingModel</c>.</summary>
-    internal static IEmbeddingModel ResolveEmbeddingModel(IEmbeddingModel? model, string? modelId)
+    internal static IEmbeddingModel ResolveEmbeddingModel(
+        IEmbeddingModel? model,
+        string? modelId,
+        ProviderBase? gateway = null
+    )
     {
         if (model is null)
         {
-            return GetGlobalProvider().EmbeddingModel(RequireId(modelId));
+            return GetGlobalProvider(gateway).EmbeddingModel(RequireId(modelId));
         }
 
         CheckVersion(model.SpecificationVersion, model.Provider, model.ModelId);
@@ -45,9 +55,13 @@ internal static class ResolveModel
     }
 
     /// <summary>Maps to <c>resolveImageModel</c>.</summary>
-    internal static IImageModel ResolveImageModel(IImageModel? model, string? modelId)
+    internal static IImageModel ResolveImageModel(
+        IImageModel? model,
+        string? modelId,
+        ProviderBase? gateway = null
+    )
     {
-        return model ?? GetGlobalProvider().ImageModel(RequireId(modelId));
+        return model ?? GetGlobalProvider(gateway).ImageModel(RequireId(modelId));
     }
 
     /// <summary>Maps to <c>resolveSpeechModel</c>.</summary>
@@ -101,9 +115,10 @@ internal static class ResolveModel
         return modelId!;
     }
 
-    private static ProviderBase GetGlobalProvider()
+    private static ProviderBase GetGlobalProvider(ProviderBase? gateway = null)
     {
         return DecisionModels.DefaultProvider
+            ?? gateway
             ?? (DecisionModels.GatewayFactory is { } factory ? factory() : SharedGateway.Value);
     }
 }
