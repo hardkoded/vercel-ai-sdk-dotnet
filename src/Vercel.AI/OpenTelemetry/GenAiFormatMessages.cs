@@ -347,7 +347,7 @@ internal static class GenAiFormatMessages
             AssistantFilePart file => File(
                 file.MediaType,
                 file.Url,
-                file.Data is { } data ? Convert.ToBase64String(data) : null
+                file.Base64 ?? (file.Data is { } data ? Convert.ToBase64String(data) : null)
             ),
             AssistantCustomPart custom => new(StringComparer.Ordinal)
             {
