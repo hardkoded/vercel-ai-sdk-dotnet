@@ -109,6 +109,12 @@ public sealed class FakeRealtimeModel
                 : null;
         var serverEvent = EventFromRaw(raw);
         serverEvent.SessionId = Str("sessionId");
+        serverEvent.ResponseId = Str("responseId");
+        serverEvent.ItemId = Str("itemId");
+        serverEvent.CallId = Str("callId");
+        serverEvent.Name = Str("name");
+        serverEvent.Arguments = Str("arguments");
+        serverEvent.Message = Str("message");
         serverEvent.DelegationMode = Str("delegationMode");
         serverEvent.Reason = Str("reason");
         serverEvent.Speaker = Str("speaker");
@@ -210,6 +216,21 @@ public static class FakeLiveSerializer
             node["audio"] = clientEvent.Audio;
         }
 
+        if (clientEvent.ItemId != null)
+        {
+            node["itemId"] = clientEvent.ItemId;
+        }
+
+        if (clientEvent.ContentIndex != null)
+        {
+            node["contentIndex"] = clientEvent.ContentIndex;
+        }
+
+        if (clientEvent.AudioEndMs != null)
+        {
+            node["audioEndMs"] = clientEvent.AudioEndMs;
+        }
+
         if (clientEvent.DelegationId != null)
         {
             node["delegationId"] = clientEvent.DelegationId;
@@ -247,6 +268,24 @@ public static class FakeLiveSerializer
                     config.OutputAudioFormatType,
                     config.OutputAudioFormatRate
                 );
+            }
+
+            if (config.Tools != null)
+            {
+                var tools = new JsonArray();
+                foreach (var tool in config.Tools)
+                {
+                    tools.Add(
+                        new JsonObject
+                        {
+                            ["type"] = "function",
+                            ["name"] = tool.Name,
+                            ["parameters"] = JsonNode.Parse(tool.Parameters.GetRawText()),
+                        }
+                    );
+                }
+
+                json["tools"] = tools;
             }
 
             node["config"] = json;
