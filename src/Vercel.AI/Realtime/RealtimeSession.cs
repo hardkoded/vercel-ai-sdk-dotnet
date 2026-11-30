@@ -1227,10 +1227,33 @@ public abstract class AbstractRealtimeSession : IDisposable
             return;
         }
 
-        audio.StartCapture(
-            supplied != null ? AsAudioStream(supplied)! : stream!,
-            supplied == null || !_sessionLifecycle || _options.Api.Token != null
-        );
+        try
+        {
+            audio.StartCapture(
+                supplied != null ? AsAudioStream(supplied)! : stream!,
+                supplied == null || !_sessionLifecycle || _options.Api.Token != null
+            );
+        }
+        catch
+        {
+            // .NET-only: release a microphone this method opened when the capture cannot start.
+            if (supplied == null)
+            {
+                foreach (var track in stream!.GetTracks())
+                {
+                    try
+                    {
+                        track.Stop();
+                    }
+                    catch
+                    {
+                        // Keep stopping the other tracks.
+                    }
+                }
+            }
+
+            throw;
+        }
     }
 
     /// <summary>Stops capturing. Maps to <c>stopAudioCapture</c>.</summary>
