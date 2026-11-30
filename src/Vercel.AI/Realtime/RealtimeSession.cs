@@ -680,7 +680,6 @@ public abstract class AbstractRealtimeSession : IDisposable
                     : session with { Finalization = RealtimeFinalization.Unconfirmed },
             }
         );
-    
     }
 
     /// <summary>Waits for provider cleanup or supported session-close finalization. Maps to <c>close</c>.</summary>
@@ -874,7 +873,9 @@ public abstract class AbstractRealtimeSession : IDisposable
     public void SendAudio(string audio)
     {
         var attempt = _attempt;
-        var sent = SendEvent(new RealtimeModelV4ClientEvent("input-audio-append") { Audio = audio });
+        var sent = SendEvent(
+            new RealtimeModelV4ClientEvent("input-audio-append") { Audio = audio }
+        );
         _ = sent.ContinueWith(
             t =>
             {

@@ -155,7 +155,8 @@ public sealed class ClientDelegatedWebRtcSessionsTests : IDisposable
 
     [Fact]
     [UpstreamTest(
-        Prefix + "negotiates one session with model-owned channel configuration and microphone media",
+        Prefix
+            + "negotiates one session with model-owned channel configuration and microphone media",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Negotiates_one_session_with_model_owned_channel_configuration_and_microphone_media()
@@ -210,7 +211,10 @@ public sealed class ClientDelegatedWebRtcSessionsTests : IDisposable
         );
         await session.SendEvent(ClientEvent("context-append", content: "hello"));
         await Flush();
-        AssertSent(Channel, "{\"type\":\"context-append\",\"content\":\"hello\",\"delegationId\":null}");
+        AssertSent(
+            Channel,
+            "{\"type\":\"context-append\",\"content\":\"hello\",\"delegationId\":null}"
+        );
     }
 
     [Fact]
@@ -253,9 +257,7 @@ public sealed class ClientDelegatedWebRtcSessionsTests : IDisposable
         Assert.True(signal.IsCancellationRequested);
         _browser.GetUserMediaDefault = () => new FakeStream();
         await session.Connect();
-        response.SetResult(
-            FakeBrowser.JsonResponse("{\"sdp\":\"late\",\"sessionId\":\"late\"}")
-        );
+        response.SetResult(FakeBrowser.JsonResponse("{\"sdp\":\"late\",\"sessionId\":\"late\"}"));
         await Flush();
         Assert.Empty(pc.RemoteDescriptions);
         Assert.Equal("session-1", session.Snapshot.Session?.SessionId);
@@ -295,7 +297,10 @@ public sealed class ClientDelegatedWebRtcSessionsTests : IDisposable
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "does not stop caller-owned tracks", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Prefix + "does not stop caller-owned tracks",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task Does_not_stop_caller_owned_tracks()
     {
         var session = Create();
@@ -648,10 +653,7 @@ public sealed class ClientDelegatedWebRtcSessionsTests : IDisposable
         pc.OnConnectionStateChange?.Invoke();
         await Until(() => errors.Count > 0);
         await Flush();
-        Assert.Equal(
-            ["Realtime peer disconnected beyond recovery grace period"],
-            errors.Messages
-        );
+        Assert.Equal(["Realtime peer disconnected beyond recovery grace period"], errors.Messages);
         Assert.Equal(RealtimeStatus.Error, session.Snapshot.Status);
         Assert.Equal(1, _browser.Track.StopCount);
         Assert.Equal(1, pc.CloseCount);
@@ -790,7 +792,9 @@ public sealed class ClientDelegatedWebRtcSessionsTests : IDisposable
         await session.Connect(new RealtimeConnectOptions { Stream = _browser.Stream });
         var pc = _browser.Instances[0];
         var terminal = FakeRealtime.Deferred<string>();
-        pc.Dc.OnMessage?.Invoke(RealtimeDataChannelMessage.FromBlob(new DeferredBlob(terminal.Task)));
+        pc.Dc.OnMessage?.Invoke(
+            RealtimeDataChannelMessage.FromBlob(new DeferredBlob(terminal.Task))
+        );
         Task? first = null;
         Task? second = null;
         var settled = false;
@@ -972,7 +976,8 @@ public sealed class ClientDelegatedWebRtcSessionsTests : IDisposable
 
     [Fact]
     [UpstreamTest(
-        Prefix + "isolates failed close draining and stale media callbacks from an onError reconnect",
+        Prefix
+            + "isolates failed close draining and stale media callbacks from an onError reconnect",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Isolates_failed_close_draining_and_stale_media_callbacks_from_an_onError_reconnect()
@@ -1203,7 +1208,8 @@ public sealed class ClientDelegatedWebRtcSessionsTests : IDisposable
 
     [Fact]
     [UpstreamTest(
-        Prefix + "refreshes silently changed borrowed tracks only through explicit capture controls",
+        Prefix
+            + "refreshes silently changed borrowed tracks only through explicit capture controls",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Refreshes_silently_changed_borrowed_tracks_only_through_explicit_capture_controls()

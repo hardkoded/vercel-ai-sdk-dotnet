@@ -236,7 +236,10 @@ public sealed class FakePeerConnection : IRealtimePeerConnection
     }
 
     /// <summary>The arguments of every <c>addTrack</c> call.</summary>
-    public List<(IRealtimeMediaStreamTrack Track, IRealtimeMediaStream Stream)> AddTrackCalls { get; } = [];
+    public List<(
+        IRealtimeMediaStreamTrack Track,
+        IRealtimeMediaStream Stream
+    )> AddTrackCalls { get; } = [];
 
     /// <summary>How many times <c>addTransceiver('audio', { direction: 'sendrecv' })</c> was called.</summary>
     public int AddTransceiverCount { get; private set; }
@@ -366,10 +369,17 @@ public sealed class FakeBrowser
         {
             SendAsync = async (request, cancellationToken) =>
             {
-                var body = request.Content == null ? null : await request.Content.ReadAsStringAsync();
+                var body =
+                    request.Content == null ? null : await request.Content.ReadAsStringAsync();
                 lock (Requests)
                 {
-                    Requests.Add(new FetchRequest(request.RequestUri?.OriginalString, body, cancellationToken));
+                    Requests.Add(
+                        new FetchRequest(
+                            request.RequestUri?.OriginalString,
+                            body,
+                            cancellationToken
+                        )
+                    );
                 }
 
                 return await Fetch();
