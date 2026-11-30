@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Vercel.AI.GenerateText;
+using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
@@ -63,6 +64,146 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
         _provider = provider ?? throw new ArgumentNullException(nameof(provider));
         ModelId = modelId ?? throw new ArgumentNullException(nameof(modelId));
         _clock = clock ?? (() => DateTimeOffset.UtcNow);
+    }
+
+    /// <summary>
+    /// Serializes the model id and config for a workflow boundary. Maps to <c>[WORKFLOW_SERIALIZE]</c>.
+    /// Like upstream, the config carries the resolved request headers, including the <c>x-key</c> API key.
+    /// An asynchronous API key cannot cross the boundary and throws.
+    /// </summary>
+    public SerializedModelOptions Serialize()
+    {
+        var headers = new Dictionary<string, string>();
+        foreach (var pair in _provider.CreateHeadersForSerialization())
+        {
+            // The user agent is added to every request by the provider, so it is not part of the config.
+            if (
+                pair.Value != null
+                && !pair.Key.Equals("User-Agent", StringComparison.OrdinalIgnoreCase)
+            )
+            {
+                headers[pair.Key] = pair.Value;
+            }
+        }
+
+        var config = new Dictionary<string, object?>
+        {
+            ["provider"] = Provider,
+            ["baseURL"] = _provider.Options.BaseUrl,
+            ["headers"] = headers,
+        };
+        if (_provider.PollIntervalMillis is { } interval)
+        {
+            config["pollIntervalMillis"] = interval;
+        }
+
+        if (_provider.PollTimeoutMillis is { } timeout)
+        {
+            config["pollTimeoutMillis"] = timeout;
+        }
+
+        return ModelOptionsSerialization.SerializeModelOptions(ModelId, config);
+    }
+
+    /// <summary>Restores a model from <see cref="Serialize"/>. Maps to <c>[WORKFLOW_DESERIALIZE]</c>.</summary>
+    /// <param name="options">The serialized model id and config.</param>
+    /// <param name="handler">HTTP handler. Pass one from tests.</param>
+    public static BlackForestLabsVideoModel Deserialize(
+        SerializedModelOptions options,
+        HttpMessageHandler? handler = null
+    )
+    {
+        options = options ?? throw new ArgumentNullException(nameof(options));
+        var providerOptions = new OpenAICompatibleOptions();
+        if (options.Config.TryGetValue("baseURL", out var baseUrl) && AsString(baseUrl) is { } url)
+        {
+            providerOptions.BaseUrl = url;
+        }
+
+        if (options.Config.TryGetValue("headers", out var headers))
+        {
+            switch (headers)
+            {
+                case JsonElement { ValueKind: JsonValueKind.Object } element:
+                    foreach (var property in element.EnumerateObject())
+                    {
+                        if (property.Value.ValueKind == JsonValueKind.String)
+                        {
+                            RestoreHeader(
+                                providerOptions,
+                                property.Name,
+                                property.Value.GetString()!
+                            );
+                        }
+                    }
+
+                    break;
+                case IDictionary<string, string> strings:
+                    foreach (var pair in strings)
+                    {
+                        RestoreHeader(providerOptions, pair.Key, pair.Value);
+                    }
+
+                    break;
+                case IDictionary<string, object?> values:
+                    foreach (var pair in values)
+                    {
+                        if (AsString(pair.Value) is { } value)
+                        {
+                            RestoreHeader(providerOptions, pair.Key, value);
+                        }
+                    }
+
+                    break;
+            }
+        }
+
+        var provider = BlackForestLabsProvider.Create(
+            providerOptions,
+            handler,
+            AsInt(options.Config, "pollIntervalMillis"),
+            AsInt(options.Config, "pollTimeoutMillis")
+        );
+        return new BlackForestLabsVideoModel(provider, options.ModelId);
+    }
+
+    private static void RestoreHeader(OpenAICompatibleOptions options, string name, string value)
+    {
+        if (name.Equals("x-key", StringComparison.OrdinalIgnoreCase))
+        {
+            options.ApiKey = value;
+        }
+        else
+        {
+            options.Headers[name] = value;
+        }
+    }
+
+    private static string? AsString(object? value)
+    {
+        return value switch
+        {
+            string text => text,
+            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
+            _ => null,
+        };
+    }
+
+    private static int? AsInt(IReadOnlyDictionary<string, object?> config, string name)
+    {
+        if (!config.TryGetValue(name, out var value))
+        {
+            return null;
+        }
+
+        return value switch
+        {
+            int number => number,
+            long number => checked((int)number),
+            JsonElement { ValueKind: JsonValueKind.Number } element
+                when element.TryGetInt32(out var number) => number,
+            _ => null,
+        };
     }
 
     /// <inheritdoc />
