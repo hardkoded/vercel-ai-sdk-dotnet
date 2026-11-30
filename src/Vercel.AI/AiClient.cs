@@ -282,14 +282,16 @@ public sealed class AiClient : IAiClient
                     StreamObjectOutput.Array => OutputSpec.Array(
                         options.Schema!,
                         name: options.SchemaName,
-                        description: options.SchemaDescription
+                        description: options.SchemaDescription,
+                        transform: options.Transform
                     ),
                     StreamObjectOutput.Enum => OutputSpec.Choice(options.EnumValues!),
                     StreamObjectOutput.NoSchema => OutputSpec.Json(),
                     _ => OutputSpec.Object(
                         options.Schema!,
                         options.SchemaName,
-                        options.SchemaDescription
+                        options.SchemaDescription,
+                        options.Transform
                     ),
                 },
                 MaxOutputTokens = options.MaxOutputTokens,
