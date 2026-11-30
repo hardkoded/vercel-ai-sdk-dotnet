@@ -30,6 +30,25 @@ public sealed class FakeRealtimeModel : IClientRealtimeModel
     > SerializeClientEventHandler { get; set; } =
         clientEvent => Task.FromResult<JsonNode?>(new JsonObject { ["type"] = clientEvent.Type });
 
+    /// <summary>The capabilities of <c>liveModel</c>: a continuous conversation over a WebSocket.</summary>
+    public RealtimeModelV4Capabilities? Capabilities { get; set; } =
+        new("continuous", ["websocket"])
+        {
+            Connections = ["server-websocket"],
+            Startup = "session-start",
+            Finalization = "session-close",
+        };
+
+    /// <summary><c>getWebSocketConfig: vi.fn()</c>: returns no config unless a test sets a handler.</summary>
+    public Func<
+        string,
+        string,
+        RealtimeModelV4WebSocketConfig?
+    > GetWebSocketConfigHandler { get; set; } = (_, _) => null;
+
+    public RealtimeModelV4WebSocketConfig? GetWebSocketConfig(string token, string url) =>
+        GetWebSocketConfigHandler(token, url);
+
     public Uri BuildUri() => new("wss://example.test");
 
     public Task<IRealtimeSession> ConnectAsync(CancellationToken cancellationToken) =>
@@ -57,6 +76,11 @@ public sealed class FakeRealtimeModel : IClientRealtimeModel
         {
             Raw = raw,
         };
+        if (raw.TryGetProperty("sessionId", out var sessionId))
+        {
+            serverEvent.SessionId = sessionId.GetString();
+        }
+
         if (raw.TryGetProperty("usage", out var usage))
         {
             serverEvent.Usage = new RealtimeModelV4Usage
