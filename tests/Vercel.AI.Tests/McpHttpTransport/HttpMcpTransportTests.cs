@@ -57,12 +57,12 @@ public sealed class HttpMcpTransportTests
         var methods = new List<string>();
         var data =
             "{\"requested\":\""
-            + McpClient.LatestProtocolVersion
+            + Vercel.AI.Mcp.McpClient.LatestProtocolVersion
             + "\",\"supported\":[\"2025-06-18\"]}";
         var handler = new RecordingHandler(methods, HttpStatusCode.BadRequest, data);
 
         var error = await Assert.ThrowsAsync<MCPClientError>(() =>
-            McpClient.ConnectAsync(
+            Vercel.AI.Mcp.McpClient.ConnectAsync(
                 new HttpMcpTransport(new HttpClient(handler), new Uri("http://localhost:4000/mcp"))
             )
         );
@@ -98,7 +98,7 @@ public sealed class HttpMcpTransportTests
                         "{\"jsonrpc\":\"2.0\",\"id\":"
                             + id
                             + ",\"error\":{\"code\":-32022,\"message\":\"Unsupported protocol version: "
-                            + McpClient.LatestLegacyProtocolVersion
+                            + Vercel.AI.Mcp.McpClient.LatestLegacyProtocolVersion
                             + "\"}}"
                     );
                 }
@@ -108,13 +108,13 @@ public sealed class HttpMcpTransportTests
                     "{\"jsonrpc\":\"2.0\",\"id\":"
                         + id
                         + ",\"result\":{\"resultType\":\"complete\",\"supportedVersions\":[\""
-                        + McpClient.LatestProtocolVersion
+                        + Vercel.AI.Mcp.McpClient.LatestProtocolVersion
                         + "\"],\"capabilities\":{\"tools\":{}}}}"
                 );
             }
         );
 
-        await McpClient.CreateAsync(
+        await Vercel.AI.Mcp.McpClient.CreateAsync(
             new HttpMcpTransport(new HttpClient(handler), new Uri("http://localhost:4000/mcp"))
         );
 
@@ -142,7 +142,7 @@ public sealed class HttpMcpTransportTests
         );
 
         var error = await Assert.ThrowsAsync<HttpRequestException>(() =>
-            McpClient.ConnectAsync(
+            Vercel.AI.Mcp.McpClient.ConnectAsync(
                 new HttpMcpTransport(new HttpClient(handler), new Uri("http://localhost:4000/mcp"))
             )
         );
@@ -169,7 +169,7 @@ public sealed class HttpMcpTransportTests
 
         await transport.CallAsync("initialize", parameters.RootElement, CancellationToken.None);
 
-        Assert.Equal([McpClient.LatestLegacyProtocolVersion], headers);
+        Assert.Equal([Vercel.AI.Mcp.McpClient.LatestLegacyProtocolVersion], headers);
     }
 
     [Fact]
