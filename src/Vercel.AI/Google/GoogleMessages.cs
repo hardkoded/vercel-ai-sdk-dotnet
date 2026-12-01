@@ -633,12 +633,13 @@ public static class GoogleMessages
                     {
                         var kind =
                             file.ProviderReference != null ? "reference"
-                            : file.Data != null ? "data"
+                            : file.Data != null || file.Base64 != null ? "data"
                             : "url";
                         parts.Add(
                             new GoogleFileUserPart(file.MediaType, kind)
                             {
                                 Data = file.Data,
+                                Base64 = file.Base64,
                                 Url = file.Url,
                                 Reference = file.ProviderReference,
                                 ProviderOptions = file.ProviderOptions,
