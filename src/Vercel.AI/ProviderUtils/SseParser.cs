@@ -34,7 +34,7 @@ public static class SseParser
             bufferSize: 1024,
             leaveOpen: true
         );
-        var data = new StringBuilder();
+        var data = new EventData();
         var line = new StringBuilder();
         var chunk = new char[4096];
         var skipLineFeed = false;
@@ -80,7 +80,7 @@ public static class SseParser
                 }
 
                 line.Append(character);
-                if ((long)line.Length + data.Length > maxEventSize)
+                if ((long)line.Length + data.Text.Length > maxEventSize)
                 {
                     throw TooLarge(maxEventSize);
                 }
@@ -92,21 +92,23 @@ public static class SseParser
         {
             yield return last;
         }
-        else if (last == null && data.Length > 0 && data.ToString() != "[DONE]")
+        else if (last == null && data.HasData && data.Text.ToString() != "[DONE]")
         {
-            yield return data.ToString();
+            yield return data.Text.ToString();
         }
     }
 
     // Returns the event data when the line is the blank line that ends an event.
-    private static string? ProcessLine(StringBuilder line, StringBuilder data)
+    private static string? ProcessLine(StringBuilder line, EventData data)
     {
         if (line.Length == 0)
         {
-            if (data.Length > 0)
+            // Like eventsource-parser, an event with an empty `data:` field is still dispatched.
+            if (data.HasData)
             {
-                var payload = data.ToString();
-                data.Clear();
+                var payload = data.Text.ToString();
+                data.Text.Clear();
+                data.HasData = false;
                 return payload;
             }
 
@@ -117,15 +119,23 @@ public static class SseParser
         if (StartsWithOrdinal(text, "data:"))
         {
             var value = text.Length > 5 && text[5] == ' ' ? text.Substring(6) : text.Substring(5);
-            if (data.Length > 0)
+            if (data.HasData)
             {
-                data.Append('\n');
+                data.Text.Append('\n');
             }
 
-            data.Append(value);
+            data.HasData = true;
+            data.Text.Append(value);
         }
 
         return null;
+    }
+
+    private sealed class EventData
+    {
+        public StringBuilder Text { get; } = new();
+
+        public bool HasData { get; set; }
     }
 
     private static ParseError TooLarge(int maxEventSize)

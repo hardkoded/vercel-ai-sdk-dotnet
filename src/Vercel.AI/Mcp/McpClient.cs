@@ -1308,6 +1308,12 @@ public sealed class HttpMcpTransport
                     .ConfigureAwait(false)
             )
             {
+                // The SSE reader now dispatches an empty `data:` event, which is a keep-alive here, not a message.
+                if (data.Length == 0)
+                {
+                    continue;
+                }
+
                 using var sseEvent = JsonDocument.Parse(data);
                 var root = sseEvent.RootElement;
                 if (

@@ -151,8 +151,7 @@ internal static class DoStreamSupport
     /// <summary>Asserts a stream against an upstream <c>toMatchInlineSnapshot</c> of the parts, part by part.</summary>
     public static void AssertStreamSnapshot(
         IReadOnlyList<LanguageModelStreamPart> parts,
-        string name,
-        bool trailingErrorNotReported = false
+        string name
     )
     {
         var expected = JsonNode.Parse(Snapshot(name))!.AsArray();
@@ -186,11 +185,6 @@ internal static class DoStreamSupport
                 part["id"] =
                     "id-" + (number - firstId.Value).ToString(CultureInfo.InvariantCulture);
             }
-        }
-
-        if (trailingErrorNotReported && expected[^1]?["type"]?.GetValue<string>() == "error")
-        {
-            expected.RemoveAt(expected.Count - 1);
         }
 
         var actual = new JsonArray();
@@ -378,7 +372,13 @@ internal static class DoStreamSupport
                 }
                 else
                 {
-                    node["error"] = error.Message;
+                    // Test-side heuristic: only normalizes the upstream error name (AI_JSONParseError); the message text is not compared (see #2118).
+                    node["error"] = error.Message.StartsWith(
+                        "JSON parsing failed:",
+                        StringComparison.Ordinal
+                    )
+                        ? "AI_JSONParseError"
+                        : error.Message;
                 }
 
                 break;
