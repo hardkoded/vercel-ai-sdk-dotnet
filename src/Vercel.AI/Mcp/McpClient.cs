@@ -1168,15 +1168,32 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
                     "-c \"" + commandLine.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
             }
         }
+        else if (
+            windows
+            && CrossSpawn.ParseWindows(
+                options.Command,
+                options.Arguments,
+                StdioEnvironment.GetEnvironment(options.Environment, windows),
+                options.WorkingDirectory,
+                File.Exists,
+                System.Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe"
+            )
+                is { } spawn
+        )
+        {
+            start.FileName = spawn.FileName;
+            if (spawn.Arguments is not null)
+            {
+                start.Arguments = spawn.Arguments;
+            }
+            else if (options.Arguments is { Count: > 0 } exeArguments)
+            {
+                start.Arguments = QuoteArguments(exeArguments);
+            }
+        }
         else if (options.Arguments is { Count: > 0 } arguments)
         {
-            var quoted = new string[arguments.Count];
-            for (var index = 0; index < arguments.Count; index++)
-            {
-                quoted[index] = "\"" + arguments[index].Replace("\"", "\\\"") + "\"";
-            }
-
-            start.Arguments = string.Join(" ", quoted);
+            start.Arguments = QuoteArguments(arguments);
         }
 
         start.Environment.Clear();
@@ -1186,6 +1203,17 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
         }
 
         return start;
+    }
+
+    private static string QuoteArguments(IReadOnlyList<string> arguments)
+    {
+        var quoted = new string[arguments.Count];
+        for (var index = 0; index < arguments.Count; index++)
+        {
+            quoted[index] = "\"" + arguments[index].Replace("\"", "\\\"") + "\"";
+        }
+
+        return string.Join(" ", quoted);
     }
 
     /// <inheritdoc />

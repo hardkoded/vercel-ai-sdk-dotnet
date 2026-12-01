@@ -502,6 +502,8 @@ After `server/discover` the client treats the server as modern. It adds `io.mode
 
 `StdioMcpOptions.Environment` values are added to a small set of inherited variables (`PATH`, `HOME` and similar). A value you set replaces the inherited one with the same name. On Windows the names are compared without regard to case, so `Path` replaces `PATH`.
 
+On Windows, `StdioMcpTransport` resolves the command through `PATH` and `PATHEXT`, like upstream's `cross-spawn`. `npx` starts its `npx.cmd` shim, and the arguments of a `.cmd` or `.bat` file are escaped for `cmd.exe`, so an argument such as `safe & echo unsafe` stays one argument.
+
 An `initialize` result must carry `protocolVersion`, `capabilities` and `serverInfo`, and the version must be one the client supports. Otherwise `CreateAsync` throws an `MCPClientError`.
 
 ## MCP tool output
