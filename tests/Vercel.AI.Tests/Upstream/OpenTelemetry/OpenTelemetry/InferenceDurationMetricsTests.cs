@@ -26,28 +26,33 @@ public sealed class InferenceDurationMetricsTests
     [Fact]
     [UpstreamTest(
         Test + "exports seconds and model attributes with a meter registered after initialization",
-        Coverage = UpstreamCoverage.Partial,
-        Commit = UpstreamCommit,
-        Note = "The model call is driven through generateText instead of integration callbacks, because the port builds the step result events itself. A listener registered after the integration exists stands in for the meter provider registered after initialization."
+        Commit = UpstreamCommit
     )]
     public async Task Exports_seconds_and_model_attributes_with_a_meter_registered_after_initialization()
     {
         using var tracer = new MockTracer();
-        var integration = new OtelIntegration(new OtelOptions { Tracer = tracer.Source });
+        var now = 0.0;
+        var integration = new OtelIntegration(new OtelOptions { Tracer = tracer.Source })
+        {
+            Clock = () => now,
+        };
         var client = Client();
         var modelId = "metrics-model-" + Guid.NewGuid().ToString("N");
 
         StepErrorModel Model() =>
             new(
                 doGenerate: (_, _) =>
-                    Task.FromResult(
+                {
+                    now += 1234;
+                    return Task.FromResult(
                         new LanguageModelGenerateResult(
                             [new GeneratedText("hello")],
                             FinishReason.Stop,
                             Usage,
                             responseModelId: "response-model"
                         )
-                    )
+                    );
+                }
             );
 
         using var collector = new MetricCollector(modelId);
@@ -57,6 +62,7 @@ public sealed class InferenceDurationMetricsTests
                 Model = new ModelIdOverride(Model(), modelId),
                 Prompt = "hello",
                 Telemetry = new TelemetryOptions { Integrations = [integration] },
+                NowMs = () => now,
             }
         );
 
@@ -66,7 +72,7 @@ public sealed class InferenceDurationMetricsTests
         Assert.Equal(modelId, point.Attributes["gen_ai.request.model"]);
         Assert.Equal("response-model", point.Attributes["gen_ai.response.model"]);
         Assert.False(point.Attributes.ContainsKey("error.type"));
-        Assert.True(point.Value >= 0);
+        Assert.Equal(1.234, point.Value, 6);
 #if NET9_0_OR_GREATER
         Assert.Equal(
             [
