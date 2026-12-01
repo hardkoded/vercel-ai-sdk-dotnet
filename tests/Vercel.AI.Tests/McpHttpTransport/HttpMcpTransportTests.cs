@@ -21,9 +21,9 @@ public sealed class HttpMcpTransportTests
     [UpstreamTest(
         Prefix
             + "should expose HTTP status and JSON-RPC error details on a JSON-RPC error from POST",
-        Coverage = UpstreamCoverage.Partial,
+        Coverage = UpstreamCoverage.Covered,
         Commit = "d55f3cfc456d1b7bc7db3a4b70fbf602ddc8647d",
-        Note = "The exception has no object cause, so the cause is not checked."
+        Note = "The cause is the JSON-RPC error object wrapped in an exception, because .NET causes are exceptions."
     )]
     public async Task Should_expose_HTTP_status_and_JSON_RPC_error_details_on_a_JSON_RPC_error_from_POST()
     {
@@ -48,6 +48,11 @@ public sealed class HttpMcpTransportTests
         Assert.Equal(401, error.StatusCode);
         Assert.Equal("http://localhost:4000/mcp", error.Url);
         Assert.Equal(body, error.ResponseBody);
+        var cause = Assert.IsType<JsonRpcErrorCause>(error.InnerException);
+        Assert.Equal(
+            "{\"code\":-32000,\"message\":\"Unauthorized: token expired\",\"data\":{\"reason\":\"expired\"}}",
+            cause.Error.GetRawText()
+        );
         Assert.Empty(messages);
         Assert.DoesNotContain(error, errors);
     }

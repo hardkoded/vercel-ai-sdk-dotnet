@@ -47,6 +47,7 @@ public sealed class HttpMcpTransport
     private readonly ConcurrentDictionary<int, TaskCompletionSource<JsonElement>> _pending =
         new ConcurrentDictionary<int, TaskCompletionSource<JsonElement>>();
     private readonly object _inboundGate = new object();
+    private readonly object _sessionGate = new object();
     private string? _sessionId;
     private CancellationTokenSource? _inbound;
     private string? _lastInboundEventId;
@@ -54,9 +55,9 @@ public sealed class HttpMcpTransport
     private int _started;
     private int _id;
 
-    /// <summary>Creates a transport that posts to <paramref name="url"/>.</summary>
+    /// <summary>Creates a transport that posts to <paramref name="endpoint"/>.</summary>
     /// <param name="httpClient">Client that sends the requests.</param>
-    /// <param name="url">MCP endpoint.</param>
+    /// <param name="endpoint">MCP endpoint.</param>
     /// <param name="authProvider">
     /// OAuth provider. When it is set, requests carry its access token, and a <c>401</c> response starts the OAuth flow once and
     /// retries the request. A flow that ends in a redirect throws <see cref="UnauthorizedError"/>.
@@ -70,7 +71,7 @@ public sealed class HttpMcpTransport
     /// <param name="terminateSessionOnClose">Whether <see cref="CloseAsync"/> sends a <c>DELETE</c> to end the session. Default true.</param>
     public HttpMcpTransport(
         HttpClient httpClient,
-        Uri url,
+        Uri endpoint,
         IOAuthClientProvider? authProvider = null,
         IReadOnlyDictionary<string, string>? headers = null,
         McpRedirectMode redirect = McpRedirectMode.Error,
@@ -82,7 +83,7 @@ public sealed class HttpMcpTransport
     )
     {
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
-        _url = url ?? throw new ArgumentNullException(nameof(url));
+        _url = endpoint ?? throw new ArgumentNullException(nameof(endpoint));
         _headers = headers;
         _redirect = redirect;
         _oauth = authProvider == null ? null : new OAuthRecovery(_httpClient, _url, authProvider);
@@ -188,6 +189,8 @@ public sealed class HttpMcpTransport
                 using var response = await _httpClient
                     .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
                     .ConfigureAwait(false);
+                // A rejected redirect is ignored like any other cleanup failure, but the request is checked like the others.
+                ThrowIfRedirected(response, _url);
             }
         }
         catch (Exception)
@@ -377,9 +380,10 @@ public sealed class HttpMcpTransport
                 // The server accepted the message (for example `initialized`), so (re)start the inbound stream.
                 if (response.StatusCode == HttpStatusCode.Accepted)
                 {
-                    // A legacy server may still answer on the inbound stream.
-                    state.AwaitsStream = true;
-                    if (!IsModernProtocol && Volatile.Read(ref _started) != 0)
+                    // Only a started legacy transport has a stream a reply could still arrive on.
+                    var canReceiveInbound = !IsModernProtocol && Volatile.Read(ref _started) != 0;
+                    state.AwaitsStream = canReceiveInbound;
+                    if (canReceiveInbound)
                     {
                         StartInboundSse();
                     }
@@ -538,19 +542,20 @@ public sealed class HttpMcpTransport
                             return;
                         }
 
-                        if (
+                        var isReply =
                             (
                                 jsonRpcMessage.TryGetProperty("result", out _)
                                 || jsonRpcMessage.TryGetProperty("error", out _)
                             )
                             && jsonRpcMessage.TryGetProperty("id", out var id)
-                            && id.GetRawText() == requestId.GetRawText()
-                        )
+                            && id.GetRawText() == requestId.GetRawText();
+                        DispatchMessage(jsonRpcMessage);
+                        if (isReply)
                         {
                             receivedResponse = true;
+                            // The reply ends the request. Release the response even if the server keeps the stream open.
+                            linked.Cancel();
                         }
-
-                        DispatchMessage(jsonRpcMessage);
                     })
                     .ConfigureAwait(false);
             }
@@ -558,7 +563,7 @@ public sealed class HttpMcpTransport
         catch (OperationCanceledException) when (linked.IsCancellationRequested) { }
         catch (Exception error)
         {
-            OnError?.Invoke(error);
+            ReportError(error);
         }
         finally
         {
@@ -584,16 +589,38 @@ public sealed class HttpMcpTransport
 
     private void DispatchMessage(JsonElement message)
     {
+        // Settle the pending call first: a throwing callback must not leave it without its response.
         try
         {
-            OnMessage?.Invoke(message);
+            CompletePending(message);
         }
-        catch (Exception error) when (!(error is OperationCanceledException))
+        finally
         {
-            // A throwing handler must not leave the pending call without its response.
+            try
+            {
+                OnMessage?.Invoke(message);
+            }
+            catch (Exception error)
+            {
+                ReportError(error);
+            }
+        }
+    }
+
+    private void ReportError(Exception error)
+    {
+        try
+        {
             OnError?.Invoke(error);
         }
+        catch (Exception)
+        {
+            // An observer that throws must not break the transport.
+        }
+    }
 
+    private void CompletePending(JsonElement message)
+    {
         if (
             !message.TryGetProperty("method", out _)
             && message.TryGetProperty("id", out var id)
@@ -847,12 +874,16 @@ public sealed class HttpMcpTransport
 
     private void SetSessionId(string? sessionId)
     {
-        if (_sessionId == sessionId)
+        lock (_sessionGate)
         {
-            return;
+            if (_sessionId == sessionId)
+            {
+                return;
+            }
+
+            _sessionId = sessionId;
         }
 
-        _sessionId = sessionId;
         _onSessionIdChange?.Invoke(sessionId);
     }
 
@@ -874,9 +905,19 @@ public sealed class HttpMcpTransport
 
     private void ExpireSessionId(string sessionId)
     {
-        if (_sessionId == sessionId)
+        var cleared = false;
+        lock (_sessionGate)
         {
-            SetSessionId(null);
+            if (_sessionId == sessionId)
+            {
+                _sessionId = null;
+                cleared = true;
+            }
+        }
+
+        if (cleared)
+        {
+            _onSessionIdChange?.Invoke(null);
         }
 
         _onSessionExpired?.Invoke(sessionId);
@@ -919,11 +960,24 @@ public sealed class HttpMcpTransport
             _inbound = null;
         }
 
+        ReleaseConnection(inbound);
+    }
+
+    /// <summary>Cancels an inbound connection and disposes its token source, which is registered on the lifetime token.</summary>
+    private static void ReleaseConnection(CancellationTokenSource? connection)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
         try
         {
-            inbound?.Cancel();
+            connection.Cancel();
         }
         catch (ObjectDisposedException) { }
+
+        connection.Dispose();
     }
 
     /// <summary>Opens the optional inbound stream in the background, unless the protocol is stateless or one is already open.</summary>
@@ -942,7 +996,7 @@ public sealed class HttpMcpTransport
                 return;
             }
 
-            _inbound?.Cancel();
+            ReleaseConnection(_inbound);
             connection = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
             _inbound = connection;
         }
@@ -953,12 +1007,19 @@ public sealed class HttpMcpTransport
 
     private void ClearInbound(CancellationTokenSource connection)
     {
+        var owned = false;
         lock (_inboundGate)
         {
             if (ReferenceEquals(_inbound, connection))
             {
                 _inbound = null;
+                owned = true;
             }
+        }
+
+        if (owned)
+        {
+            ReleaseConnection(connection);
         }
     }
 

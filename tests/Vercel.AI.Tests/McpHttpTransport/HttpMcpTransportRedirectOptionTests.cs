@@ -14,6 +14,9 @@ public sealed class HttpMcpTransportRedirectOptionTests
     private const string Prefix =
         "packages/mcp/src/tool/mcp-http-transport.test.ts::HttpMCPTransport > redirect option::";
 
+    private const string NoFollowNote =
+        "Upstream asserts that fetch receives redirect: error. The transport cannot configure the HttpClient handler, so the test checks that a redirect response is rejected, not that the sender refuses to follow it.";
+
     private static HttpResponseMessage Redirect() =>
         new(HttpStatusCode.Found)
         {
@@ -23,7 +26,8 @@ public sealed class HttpMcpTransportRedirectOptionTests
     [Fact]
     [UpstreamTest(
         Prefix + "should pass redirect: error to POST fetch on send()",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Partial,
+        Note = NoFollowNote
     )]
     public async Task Should_pass_redirect_error_to_POST_fetch_on_send()
     {
@@ -53,7 +57,8 @@ public sealed class HttpMcpTransportRedirectOptionTests
     [Fact]
     [UpstreamTest(
         Prefix + "should pass redirect: error to GET fetch on start()",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Partial,
+        Note = NoFollowNote
     )]
     public async Task Should_pass_redirect_error_to_GET_fetch_on_start()
     {
@@ -78,7 +83,11 @@ public sealed class HttpMcpTransportRedirectOptionTests
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "should default redirect to error", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Prefix + "should default redirect to error",
+        Coverage = UpstreamCoverage.Partial,
+        Note = NoFollowNote
+    )]
     public async Task Should_default_redirect_to_error()
     {
         var server = new HttpTestServer();
