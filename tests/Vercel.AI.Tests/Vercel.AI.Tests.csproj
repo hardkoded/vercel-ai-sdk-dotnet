@@ -20,6 +20,10 @@
     </ItemGroup>
     <ItemGroup>
         <None Include="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+        <None
+            Include="Upstream\Mcp\CreateChildProcess\__fixtures__\*"
+            CopyToOutputDirectory="PreserveNewest"
+        />
         <Content
             Include="..\..\COMPATIBILITY.md"
             Link="parity\COMPATIBILITY.md"

@@ -596,23 +596,6 @@ public sealed class McpProtocolTests
 
     [Fact]
     [UpstreamTest(
-        "packages/mcp/src/tool/mcp-stdio/create-child-process.test.ts::createChildProcess::should reject line breaks in arguments on Windows",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public void Stdio_command_rejects_line_breaks_on_windows()
-    {
-        var error = Assert.Throws<ArgumentException>(() =>
-            StdioEnvironment.ValidateCommand("npx", new[] { "safe\r\necho unsafe" }, windows: true)
-        );
-        Assert.Equal(
-            "Stdio MCP commands and arguments must not contain line breaks on Windows.",
-            error.Message
-        );
-        StdioEnvironment.ValidateCommand("npx", new[] { "safe\r\necho unsafe" }, windows: false);
-    }
-
-    [Fact]
-    [UpstreamTest(
         "packages/mcp/src/tool/mcp-stdio/mcp-stdio-transport.test.ts::StdioMCPTransport > message handling::should handle incoming messages correctly",
         Coverage = UpstreamCoverage.Covered
     )]
@@ -671,109 +654,6 @@ public sealed class McpProtocolTests
         );
         Assert.StartsWith("Failed to start MCP process: ", error.Message, StringComparison.Ordinal);
         Assert.IsType<System.ComponentModel.Win32Exception>(error.InnerException);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/mcp/src/tool/mcp-stdio/create-child-process.test.ts::createChildProcess::should spawn a child process",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public void Stdio_spawns_a_child_with_the_default_environment()
-    {
-        var options = new StdioMcpOptions(HostPath()) { Arguments = new[] { "--version" } };
-        Assert.Equal(
-            StdioEnvironment.GetEnvironment(null),
-            EnvironmentOf(StdioMcpTransport.CreateStartInfo(options))
-        );
-        using var transport = StdioMcpTransport.Start(options);
-        Assert.True(transport.ProcessId > 0);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/mcp/src/tool/mcp-stdio/create-child-process.test.ts::createChildProcess::should spawn a child process with custom env",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public void Stdio_adds_the_custom_environment()
-    {
-        var custom = new Dictionary<string, string> { ["FOO"] = "bar" };
-        var environment = EnvironmentOf(
-            StdioMcpTransport.CreateStartInfo(
-                new StdioMcpOptions(HostPath()) { Environment = custom }
-            )
-        );
-        Assert.Equal(StdioEnvironment.GetEnvironment(custom), environment);
-        Assert.Equal("bar", environment["FOO"]);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/mcp/src/tool/mcp-stdio/create-child-process.test.ts::createChildProcess::should spawn a child process with args",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public void Stdio_passes_the_command_and_arguments()
-    {
-        var start = StdioMcpTransport.CreateStartInfo(
-            new StdioMcpOptions(HostPath()) { Arguments = new[] { "-c", "echo", "test" } }
-        );
-        Assert.Equal(HostPath(), start.FileName);
-        Assert.Equal("\"-c\" \"echo\" \"test\"", start.Arguments);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/mcp/src/tool/mcp-stdio/create-child-process.test.ts::createChildProcess::should spawn a child process with cwd",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public void Stdio_spawns_in_the_working_directory()
-    {
-        var options = new StdioMcpOptions(HostPath())
-        {
-            Arguments = new[] { "--version" },
-            WorkingDirectory = Path.GetTempPath(),
-        };
-        Assert.Equal(
-            Path.GetTempPath(),
-            StdioMcpTransport.CreateStartInfo(options).WorkingDirectory
-        );
-        using var transport = StdioMcpTransport.Start(options);
-        Assert.True(transport.ProcessId > 0);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/mcp/src/tool/mcp-stdio/create-child-process.test.ts::createChildProcess::should spawn a child process with stderr",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public void Stdio_pipes_stderr_when_asked()
-    {
-        using var piped = StdioMcpTransport.Start(
-            new StdioMcpOptions(HostPath())
-            {
-                Arguments = new[] { "--version" },
-                RedirectStandardError = true,
-            }
-        );
-        Assert.True(piped.ProcessId > 0);
-        Assert.NotNull(piped.StandardError);
-        using var inherited = StdioMcpTransport.Start(
-            new StdioMcpOptions(HostPath()) { Arguments = new[] { "--version" } }
-        );
-        Assert.Null(inherited.StandardError);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/mcp/src/tool/mcp-stdio/create-child-process.test.ts::createChildProcess::should spawn a child process with custom shell option",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public void Stdio_spawns_a_child_with_custom_shell_option()
-    {
-        var options = new StdioMcpOptions(HostPath()) { Shell = true };
-        var start = StdioMcpTransport.CreateStartInfo(options);
-        Assert.NotEqual(HostPath(), start.FileName);
-        using var transport = StdioMcpTransport.Start(options);
-        Assert.True(transport.ProcessId > 0);
     }
 
     private static string HostPath()
