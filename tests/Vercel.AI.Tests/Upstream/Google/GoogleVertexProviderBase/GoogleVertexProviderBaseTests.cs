@@ -670,6 +670,20 @@ public sealed class GoogleVertexProviderBaseTests
         Assert.Equal("https://custom-endpoint.example.com", provider.Options.BaseUrl);
     }
 
+    [Fact]
+    public void Should_expose_tools()
+    {
+        var provider = Upstream("test-project", "test-location");
+
+        Assert.NotNull(provider);
+        Assert.NotNull(GoogleVertexTools.GoogleSearch());
+        Assert.NotNull(GoogleVertexTools.UrlContext());
+        Assert.NotNull(GoogleVertexTools.CodeExecution());
+        Assert.Equal("google.google_search", GoogleVertexTools.GoogleSearch().ProviderToolId);
+        Assert.Equal("google.url_context", GoogleVertexTools.UrlContext().ProviderToolId);
+        Assert.Equal("google.code_execution", GoogleVertexTools.CodeExecution().ProviderToolId);
+    }
+
     private static GoogleVertexProvider Upstream(
         string project,
         string location,
