@@ -849,6 +849,18 @@ public static class OAuthResources
     }
 
     /// <summary>
+    /// Serializes a resource URL without the trailing slash that <see cref="Uri.AbsoluteUri"/> adds to a pathless URL. The MCP
+    /// specification says implementations should use the form without it for better interoperability.
+    /// </summary>
+    public static string ResourceUrlStripSlash(Uri resource)
+    {
+        var href = resource.AbsoluteUri;
+        return resource.AbsolutePath == "/" && href.EndsWith("/", StringComparison.Ordinal)
+            ? href.Substring(0, href.Length - 1)
+            : href;
+    }
+
+    /// <summary>
     /// True when the requested resource has the same origin and its path is under the configured path.
     /// A path matches itself and its children, not a different prefix such as <c>/mcpxxxx</c> for <c>/mcp</c>.
     /// </summary>

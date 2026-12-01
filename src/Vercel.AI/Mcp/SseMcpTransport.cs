@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Concurrent;
+using System.Net;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -24,6 +25,7 @@ public sealed class SseMcpTransport : IMcpNotificationTransport, IDisposable
     private readonly Uri _url;
     private readonly IReadOnlyDictionary<string, string>? _headers;
     private readonly McpRedirectMode _redirect;
+    private readonly OAuthRecovery? _oauth;
     private readonly SemaphoreSlim _startGate = new SemaphoreSlim(1, 1);
     private readonly ConcurrentDictionary<int, TaskCompletionSource<JsonElement>> _pending =
         new ConcurrentDictionary<int, TaskCompletionSource<JsonElement>>();
@@ -34,17 +36,27 @@ public sealed class SseMcpTransport : IMcpNotificationTransport, IDisposable
     private int _id;
 
     /// <summary>Creates a transport for the SSE endpoint at <paramref name="url"/>.</summary>
+    /// <param name="httpClient">Client that sends the requests.</param>
+    /// <param name="url">SSE endpoint.</param>
+    /// <param name="headers">Extra request headers.</param>
+    /// <param name="redirect">How to treat an HTTP redirect.</param>
+    /// <param name="authProvider">
+    /// OAuth provider. When it is set, requests carry its access token, and a <c>401</c> response starts the OAuth flow once and
+    /// retries the request. A flow that ends in a redirect throws <see cref="UnauthorizedError"/>.
+    /// </param>
     public SseMcpTransport(
         HttpClient httpClient,
         Uri url,
         IReadOnlyDictionary<string, string>? headers = null,
-        McpRedirectMode redirect = McpRedirectMode.Error
+        McpRedirectMode redirect = McpRedirectMode.Error,
+        IOAuthClientProvider? authProvider = null
     )
     {
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
         _url = url ?? throw new ArgumentNullException(nameof(url));
         _headers = headers;
         _redirect = redirect;
+        _oauth = authProvider == null ? null : new OAuthRecovery(_httpClient, _url, authProvider);
     }
 
     /// <summary>Called when the stream closes after <see cref="CloseAsync"/>.</summary>
@@ -81,12 +93,31 @@ public sealed class SseMcpTransport : IMcpNotificationTransport, IDisposable
                 cts.Token,
                 cancellationToken
             );
-            using var request = new HttpRequestMessage(HttpMethod.Get, _url);
-            AddCommonHeaders(request, "text/event-stream");
-            response = await _httpClient
-                .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, linked.Token)
-                .ConfigureAwait(false);
-            ThrowIfRedirected(response, _url);
+            for (var triedAuth = false; ; triedAuth = true)
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Get, _url);
+                await AddCommonHeadersAsync(request, "text/event-stream").ConfigureAwait(false);
+                response = await _httpClient
+                    .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, linked.Token)
+                    .ConfigureAwait(false);
+                ThrowIfRedirected(response, _url);
+                if (response.StatusCode != HttpStatusCode.Unauthorized || _oauth == null || triedAuth)
+                {
+                    break;
+                }
+
+                var challenge = OAuth.ExtractWWWAuthenticateParams(response);
+                response.Dispose();
+                response = null;
+                if (
+                    await _oauth.AuthorizeOnceAsync(challenge, linked.Token).ConfigureAwait(false)
+                    != AuthResult.Authorized
+                )
+                {
+                    throw new UnauthorizedError();
+                }
+            }
+
             if (!response.IsSuccessStatusCode)
             {
                 var text = await TryReadBodyAsync(response, linked.Token).ConfigureAwait(false);
@@ -155,19 +186,47 @@ public sealed class SseMcpTransport : IMcpNotificationTransport, IDisposable
                 cts.Token,
                 cancellationToken
             );
-            using var request = new HttpRequestMessage(HttpMethod.Post, endpoint)
+            var body = message.GetRawText();
+            HttpResponseMessage response;
+            for (var triedAuth = false; ; triedAuth = true)
             {
-                Content = new StringContent(
-                    message.GetRawText(),
-                    Encoding.UTF8,
-                    "application/json"
-                ),
-            };
-            AddCommonHeaders(request, null);
-            using var response = await _httpClient
-                .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, linked.Token)
-                .ConfigureAwait(false);
-            ThrowIfRedirected(response, endpoint);
+                using var request = new HttpRequestMessage(HttpMethod.Post, endpoint)
+                {
+                    Content = new StringContent(body, Encoding.UTF8, "application/json"),
+                };
+                await AddCommonHeadersAsync(request, null).ConfigureAwait(false);
+                response = await _httpClient
+                    .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, linked.Token)
+                    .ConfigureAwait(false);
+                ThrowIfRedirected(response, endpoint);
+                if (response.StatusCode != HttpStatusCode.Unauthorized || _oauth == null || triedAuth)
+                {
+                    break;
+                }
+
+                var requestAuthorization = request.Headers.Contains("Authorization")
+                    ? request.Headers.GetValues("Authorization").FirstOrDefault()
+                    : null;
+                var challenge = OAuth.ExtractWWWAuthenticateParams(response);
+                response.Dispose();
+                // Another request may already have refreshed the token. Retry with it instead of starting a second flow.
+                if (
+                    await _oauth.AccessTokenChangedAsync(requestAuthorization).ConfigureAwait(false)
+                )
+                {
+                    continue;
+                }
+
+                if (
+                    await _oauth.AuthorizeOnceAsync(challenge, linked.Token).ConfigureAwait(false)
+                    != AuthResult.Authorized
+                )
+                {
+                    throw new UnauthorizedError();
+                }
+            }
+
+            using var disposeResponse = response;
             if (!response.IsSuccessStatusCode)
             {
                 var text = await TryReadBodyAsync(response, linked.Token).ConfigureAwait(false);
@@ -310,7 +369,7 @@ public sealed class SseMcpTransport : IMcpNotificationTransport, IDisposable
         return JsonRpcMessages.Parse(line);
     }
 
-    private void AddCommonHeaders(HttpRequestMessage request, string? accept)
+    private async Task AddCommonHeadersAsync(HttpRequestMessage request, string? accept)
     {
         if (_headers != null)
         {
@@ -330,6 +389,10 @@ public sealed class SseMcpTransport : IMcpNotificationTransport, IDisposable
             ProtocolVersion ?? LatestLegacyProtocolVersion
         );
         request.Headers.UserAgent.ParseAdd("ai-sdk/" + AiSdkVersion.Version);
+        if (_oauth != null)
+        {
+            await _oauth.ApplyAuthorizationAsync(request).ConfigureAwait(false);
+        }
     }
 
     /// <summary>

@@ -1242,13 +1242,26 @@ public sealed class HttpMcpTransport
 {
     private readonly HttpClient _httpClient;
     private readonly Uri _endpoint;
+    private readonly OAuthRecovery? _oauth;
     private int _id;
 
     /// <summary>Creates a transport that posts to <paramref name="endpoint"/>.</summary>
-    public HttpMcpTransport(HttpClient httpClient, Uri endpoint)
+    /// <param name="httpClient">Client that sends the requests.</param>
+    /// <param name="endpoint">MCP endpoint.</param>
+    /// <param name="authProvider">
+    /// OAuth provider. When it is set, requests carry its access token, and a <c>401</c> response starts the OAuth flow once and
+    /// retries the request. A flow that ends in a redirect throws <see cref="UnauthorizedError"/>.
+    /// </param>
+    public HttpMcpTransport(
+        HttpClient httpClient,
+        Uri endpoint,
+        IOAuthClientProvider? authProvider = null
+    )
     {
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
         _endpoint = endpoint ?? throw new ArgumentNullException(nameof(endpoint));
+        _oauth =
+            authProvider == null ? null : new OAuthRecovery(_httpClient, _endpoint, authProvider);
     }
 
     /// <inheritdoc />
@@ -1278,18 +1291,7 @@ public sealed class HttpMcpTransport
             ["method"] = method,
             ["params"] = JsonNode.Parse(parameters.GetRawText()),
         };
-        using var message = new HttpRequestMessage(HttpMethod.Post, _endpoint)
-        {
-            Content = new StringContent(request.ToJsonString(), Encoding.UTF8, "application/json"),
-        };
-        message.Headers.Accept.ParseAdd("application/json");
-        message.Headers.Accept.ParseAdd("text/event-stream");
-        message.Headers.TryAddWithoutValidation(
-            "mcp-protocol-version",
-            ProtocolVersion ?? McpClient.LatestLegacyProtocolVersion
-        );
-        using var response = await _httpClient
-            .SendAsync(message, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+        using var response = await PostAsync(request.ToJsonString(), cancellationToken)
             .ConfigureAwait(false);
         var isEventStream =
             response.IsSuccessStatusCode
@@ -1378,22 +1380,7 @@ public sealed class HttpMcpTransport
             ["method"] = method,
             ["params"] = JsonNode.Parse(parameters.GetRawText()),
         };
-        using var message = new HttpRequestMessage(HttpMethod.Post, _endpoint)
-        {
-            Content = new StringContent(
-                notification.ToJsonString(),
-                Encoding.UTF8,
-                "application/json"
-            ),
-        };
-        message.Headers.Accept.ParseAdd("application/json");
-        message.Headers.Accept.ParseAdd("text/event-stream");
-        message.Headers.TryAddWithoutValidation(
-            "mcp-protocol-version",
-            ProtocolVersion ?? McpClient.LatestLegacyProtocolVersion
-        );
-        using var response = await _httpClient
-            .SendAsync(message, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+        using var response = await PostAsync(notification.ToJsonString(), cancellationToken)
             .ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
@@ -1406,6 +1393,45 @@ public sealed class HttpMcpTransport
                 url: _endpoint.ToString(),
                 responseBody: body
             );
+        }
+    }
+
+    private async Task<HttpResponseMessage> PostAsync(string json, CancellationToken cancellationToken)
+    {
+        for (var triedAuth = false; ; triedAuth = true)
+        {
+            using var message = new HttpRequestMessage(HttpMethod.Post, _endpoint)
+            {
+                Content = new StringContent(json, Encoding.UTF8, "application/json"),
+            };
+            message.Headers.Accept.ParseAdd("application/json");
+            message.Headers.Accept.ParseAdd("text/event-stream");
+            message.Headers.TryAddWithoutValidation(
+                "mcp-protocol-version",
+                ProtocolVersion ?? McpClient.LatestLegacyProtocolVersion
+            );
+            if (_oauth != null)
+            {
+                await _oauth.ApplyAuthorizationAsync(message).ConfigureAwait(false);
+            }
+
+            var response = await _httpClient
+                .SendAsync(message, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+                .ConfigureAwait(false);
+            if (response.StatusCode != System.Net.HttpStatusCode.Unauthorized || _oauth == null || triedAuth)
+            {
+                return response;
+            }
+
+            var challenge = OAuth.ExtractWWWAuthenticateParams(response);
+            response.Dispose();
+            if (
+                await _oauth.AuthorizeOnceAsync(challenge, cancellationToken).ConfigureAwait(false)
+                != AuthResult.Authorized
+            )
+            {
+                throw new UnauthorizedError();
+            }
         }
     }
 
