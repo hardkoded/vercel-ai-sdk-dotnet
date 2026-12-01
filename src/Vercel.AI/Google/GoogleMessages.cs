@@ -1282,7 +1282,10 @@ public static class GoogleMessages
                         ["data"] = part.Base64
                             ?? System.Convert.ToBase64String(part.Data ?? Array.Empty<byte>()),
                     };
-            node["mediaType"] = part.MediaType;
+            if (part.MediaType != null)
+            {
+                node["mediaType"] = part.MediaType;
+            }
         }
         else
         {
