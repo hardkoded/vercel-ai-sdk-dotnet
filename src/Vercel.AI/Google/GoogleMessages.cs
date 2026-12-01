@@ -227,6 +227,30 @@ public sealed class GoogleToolCallAssistantPart : GoogleAssistantPart
 
     /// <summary>Client tool-call id.</summary>
     public string? ToolCallId { get; set; }
+
+    /// <summary>True when the provider ran the tool, as for <c>code_execution</c>. Maps to <c>providerExecuted</c>.</summary>
+    public bool ProviderExecuted { get; set; }
+}
+
+/// <summary>A tool result inside an assistant turn. Maps to the assistant <c>tool-result</c> part.</summary>
+public sealed class GoogleToolResultAssistantPart : GoogleAssistantPart
+{
+    /// <summary>Creates a tool result.</summary>
+    public GoogleToolResultAssistantPart(string toolName, string outputKind, string? output)
+    {
+        ToolName = toolName ?? throw new ArgumentNullException(nameof(toolName));
+        OutputKind = outputKind ?? "json";
+        Output = output;
+    }
+
+    /// <summary>Tool name.</summary>
+    public string ToolName { get; }
+
+    /// <summary>Output type, such as <c>json</c>.</summary>
+    public string OutputKind { get; }
+
+    /// <summary>Output as JSON text.</summary>
+    public string? Output { get; }
 }
 
 /// <summary>An assistant file or reasoning file.</summary>
@@ -251,6 +275,9 @@ public sealed class GoogleFileAssistantPart : GoogleAssistantPart
 
     /// <summary>Inline bytes.</summary>
     public byte[]? Data { get; set; }
+
+    /// <summary>Inline data as base64 text, passed through as it is. Used when <see cref="Data"/> is null.</summary>
+    public string? Base64 { get; set; }
 
     /// <summary>Inline text.</summary>
     public string? Text { get; set; }
@@ -332,6 +359,12 @@ public sealed class GoogleToolContentPart
 
     /// <summary>URL or data URL.</summary>
     public string? Url { get; set; }
+
+    /// <summary>The URL before it was rewritten to <c>gs:</c>. Maps to <c>data.originalUrl</c>.</summary>
+    public string? OriginalUrl { get; set; }
+
+    /// <summary>Inline data as base64 text. Used instead of <see cref="Data"/> when set.</summary>
+    public string? Base64 { get; set; }
 }
 
 /// <summary>Converts prompts into Gemini contents.</summary>
@@ -648,9 +681,25 @@ public static class GoogleMessages
                                 )
                                 {
                                     ToolCallId = call.ToolCall.ToolCallId,
+                                    ProviderExecuted = call.ToolCall.ProviderExecuted,
                                     ProviderOptions = call.ProviderOptions,
                                 }
                             );
+                            break;
+                        case AssistantToolResultPart toolResult:
+                            parts.Add(
+                                new GoogleToolResultAssistantPart(
+                                    toolResult.ToolName,
+                                    toolResult.Output.OutputType,
+                                    toolResult.Output.OutputJson
+                                )
+                                {
+                                    ProviderOptions = toolResult.ProviderOptions,
+                                }
+                            );
+                            break;
+                        case AssistantFilePart file:
+                            parts.Add(ToAssistantFile(file));
                             break;
                     }
                 }
@@ -689,6 +738,23 @@ public static class GoogleMessages
         }
 
         return turns;
+    }
+
+    private static GoogleFileAssistantPart ToAssistantFile(AssistantFilePart file)
+    {
+        var reasoning = file is AssistantReasoningFilePart;
+        var kind =
+            file.ProviderReference != null ? "reference"
+            : file.Data != null || file.Base64 != null ? "data"
+            : "url";
+        return new GoogleFileAssistantPart(file.MediaType, kind, reasoning)
+        {
+            Data = file.Data,
+            Base64 = file.Base64,
+            Url = file.Url,
+            Reference = file.ProviderReference,
+            ProviderOptions = file.ProviderOptions,
+        };
     }
 
     private static JsonObject UserFile(
@@ -845,7 +911,10 @@ public static class GoogleMessages
                 media = file.MediaType;
             }
 
-            var inline = Inline(media, bytes);
+            var inline =
+                file.Kind == "data" && file.Data == null && file.Base64 != null
+                    ? Inline(media, file.Base64)
+                    : Inline(media, bytes);
             if (file.Reasoning || Thought(options))
             {
                 inline["thought"] = true;
@@ -853,6 +922,50 @@ public static class GoogleMessages
 
             GoogleJson.Set(inline, "thoughtSignature", signature);
             return inline;
+        }
+
+        if (
+            part is GoogleToolCallAssistantPart
+            {
+                ProviderExecuted: true,
+                ToolName: "code_execution"
+            } code
+        )
+        {
+            return new JsonObject { ["executableCode"] = ParseArgs(code.ArgumentsJson) };
+        }
+
+        if (part is GoogleToolResultAssistantPart result)
+        {
+            if (result.ToolName == "code_execution" && result.OutputKind == "json")
+            {
+                return new JsonObject
+                {
+                    ["codeExecutionResult"] = ParseArgs(result.Output ?? "{}"),
+                };
+            }
+
+            var resultServerId = GoogleJson.String(options, "serverToolCallId");
+            var resultServerType = GoogleJson.String(options, "serverToolType");
+            if (string.IsNullOrEmpty(resultServerId) || string.IsNullOrEmpty(resultServerType))
+            {
+                return null;
+            }
+
+            var responseNode = new JsonObject
+            {
+                ["toolResponse"] = new JsonObject
+                {
+                    ["toolType"] = resultServerType,
+                    ["response"] =
+                        result.OutputKind == "json"
+                            ? ParseArgs(result.Output ?? "{}")
+                            : new JsonObject(),
+                    ["id"] = resultServerId,
+                },
+            };
+            GoogleJson.Set(responseNode, "thoughtSignature", signature);
+            return responseNode;
         }
 
         if (part is GoogleToolCallAssistantPart call)
@@ -1011,19 +1124,21 @@ public static class GoogleMessages
             else if (part.DataKind == "data")
             {
                 files.Add(
-                    new JsonObject
-                    {
-                        ["inlineData"] = new JsonObject
-                        {
-                            ["mimeType"] = ResolveMediaType(
+                    part.Base64 != null
+                        ? Inline(
+                            ResolveMediaType(
+                                part.MediaType ?? "application/octet-stream",
+                                part.Base64
+                            ),
+                            part.Base64
+                        )
+                        : Inline(
+                            ResolveMediaType(
                                 part.MediaType ?? "application/octet-stream",
                                 part.Data
                             ),
-                            ["data"] = System.Convert.ToBase64String(
-                                part.Data ?? Array.Empty<byte>()
-                            ),
-                        },
-                    }
+                            part.Data ?? Array.Empty<byte>()
+                        )
                 );
             }
             else if (part.DataKind == "url" && TryDataUrl(part.Url, out var media, out var data))
@@ -1041,7 +1156,7 @@ public static class GoogleMessages
                 && part.Url != null
                 && !string.IsNullOrEmpty(part.MediaType)
                 && MediaTypes.IsFullMediaType(part.MediaType!)
-                && UrlSupport.IsUrlSupported(part.MediaType!, part.Url, supportedUrls)
+                && UrlSupport.IsUrlSupported(part.MediaType!, SupportedUrl(part), supportedUrls)
             )
             {
                 files.Add(
@@ -1050,19 +1165,14 @@ public static class GoogleMessages
                         ["fileData"] = new JsonObject
                         {
                             ["mimeType"] = part.MediaType,
-                            ["fileUri"] = part.Url,
+                            ["fileUri"] = SupportedUrl(part),
                         },
                     }
                 );
             }
             else
             {
-                texts.Add(
-                    JsonSerializer.Serialize(
-                        new { type = part.Type, url = part.Url },
-                        GoogleJson.Options
-                    )
-                );
+                texts.Add(SerializeContentPart(part));
             }
         }
 
@@ -1117,12 +1227,19 @@ public static class GoogleMessages
             }
             else if (part.DataKind == "data")
             {
-                var media = ResolveMediaType(
-                    part.MediaType ?? "application/octet-stream",
-                    part.Data
-                );
+                var media =
+                    part.Base64 != null
+                        ? ResolveMediaType(
+                            part.MediaType ?? "application/octet-stream",
+                            part.Base64
+                        )
+                        : ResolveMediaType(part.MediaType ?? "application/octet-stream", part.Data);
                 var top = media.StartsWith("image/", StringComparison.Ordinal) ? "image" : "file";
-                parts.Add(Inline(media, part.Data ?? Array.Empty<byte>()));
+                parts.Add(
+                    part.Base64 != null
+                        ? Inline(media, part.Base64)
+                        : Inline(media, part.Data ?? Array.Empty<byte>())
+                );
                 parts.Add(
                     new JsonObject
                     {
@@ -1135,17 +1252,44 @@ public static class GoogleMessages
             }
             else
             {
-                parts.Add(
-                    new JsonObject
-                    {
-                        ["text"] = JsonSerializer.Serialize(
-                            new { type = part.Type, url = part.Url },
-                            GoogleJson.Options
-                        ),
-                    }
-                );
+                parts.Add(new JsonObject { ["text"] = SerializeContentPart(part) });
             }
         }
+    }
+
+    // The URL that is checked against the supported URLs. A rewritten gs: URL keeps its original.
+    private static string SupportedUrl(GoogleToolContentPart part)
+    {
+        return
+            part.Url!.StartsWith("gs:", StringComparison.Ordinal)
+            && !string.IsNullOrEmpty(part.OriginalUrl)
+            ? part.OriginalUrl!
+            : part.Url;
+    }
+
+    // JSON.stringify(contentPart) of upstream: { type, data: { type, url }, mediaType }.
+    private static string SerializeContentPart(GoogleToolContentPart part)
+    {
+        var node = new JsonObject { ["type"] = part.Type };
+        if (part.Type == "file")
+        {
+            node["data"] =
+                part.DataKind == "url"
+                    ? new JsonObject { ["type"] = "url", ["url"] = part.Url }
+                    : new JsonObject
+                    {
+                        ["type"] = part.DataKind ?? "data",
+                        ["data"] = part.Base64
+                            ?? System.Convert.ToBase64String(part.Data ?? Array.Empty<byte>()),
+                    };
+            node["mediaType"] = part.MediaType;
+        }
+        else
+        {
+            node["text"] = part.Text;
+        }
+
+        return node.ToJsonString(GoogleJson.Options);
     }
 
     // Google reserves { $ref: displayName } in structured function responses for multimodal parts.

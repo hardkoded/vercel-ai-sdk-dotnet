@@ -47,4 +47,45 @@ public sealed class ThoughtSignaturesTests
             "[{\"role\":\"model\",\"parts\":[{\"text\":\"\",\"thoughtSignature\":\"text-signature\"},{\"text\":\"\",\"thought\":true,\"thoughtSignature\":\"reasoning-signature\"}]}]"
         );
     }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/convert-to-google-messages.test.ts::thought signatures::should preserve thought signatures in assistant messages",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_preserve_thought_signatures_in_assistant_messages()
+    {
+        var text = new GoogleTextAssistantPart("Hello")
+        {
+            ProviderOptions = GoogleTestSupport.ProviderOptions(
+                "{\"google\":{\"thoughtSignature\":\"sig1\"}}"
+            ),
+        };
+        var reasoning = new GoogleReasoningAssistantPart("think")
+        {
+            ProviderOptions = GoogleTestSupport.ProviderOptions(
+                "{\"google\":{\"thoughtSignature\":\"sig2\"}}"
+            ),
+        };
+        var call = new GoogleToolCallAssistantPart("test", "{\"value\":\"test\"}")
+        {
+            ToolCallId = "call1",
+            ProviderOptions = GoogleTestSupport.ProviderOptions(
+                "{\"google\":{\"thoughtSignature\":\"sig3\"}}"
+            ),
+        };
+
+        var prompt = GoogleMessages.Convert(
+            new GoogleTurn[]
+            {
+                new GoogleAssistantTurn(new GoogleAssistantPart[] { text, reasoning, call }),
+            },
+            new GoogleMessageOptions()
+        );
+
+        GoogleTestSupport.JsonEqual(
+            prompt.Contents,
+            "[{\"role\":\"model\",\"parts\":[{\"text\":\"Hello\",\"thoughtSignature\":\"sig1\"},{\"text\":\"think\",\"thought\":true,\"thoughtSignature\":\"sig2\"},{\"functionCall\":{\"name\":\"test\",\"args\":{\"value\":\"test\"},\"id\":\"call1\"},\"thoughtSignature\":\"sig3\"}]}]"
+        );
+    }
 }
