@@ -619,7 +619,7 @@ public static class OAuth
     }
 
     /// <summary>Starts the authorization code flow with PKCE. Returns the authorization URL and the code verifier to save.</summary>
-    public static Task<(Uri AuthorizationUrl, string CodeVerifier)> StartAuthorizationAsync(
+    public static async Task<(Uri AuthorizationUrl, string CodeVerifier)> StartAuthorizationAsync(
         string authorizationServerUrl,
         OAuthClientInformation clientInformation,
         string redirectUrl,
@@ -687,7 +687,8 @@ public static class OAuth
             query.Set("resource", OAuthResources.ResourceUrlStripSlash(resource));
         }
 
-        return Task.FromResult((query.ApplyTo(authorizationUrl), codeVerifier));
+        await Task.CompletedTask.ConfigureAwait(false);
+        return (query.ApplyTo(authorizationUrl), codeVerifier);
     }
 
     /// <summary>
