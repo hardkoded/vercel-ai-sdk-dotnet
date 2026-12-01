@@ -435,6 +435,24 @@ var tools = await McpClient.ConnectAsync(
 
 With an `OutputSchema`, the tool returns the `structuredContent` of the result, validated against the schema. Without `structuredContent`, it parses the first text content as JSON and validates that. A mismatch, invalid JSON, or a result with neither throws an `MCPClientError`. A result with `isError` set is returned as is, with no validation. The schema is also set as `Tool.OutputSchema`.
 
+## MCP Apps
+
+MCP Apps extend MCP tools with interactive `ui://` resources that a host renders. `McpApps` (`mcp-apps.ts` upstream) holds the helpers.
+
+- `McpClientOptions.Capabilities` (`capabilities` upstream) advertises client capabilities. Pass `McpApps.ClientCapabilities` (`mcpAppClientCapabilities`) only if your host can render `text/html;profile=mcp-app` resources safely. `McpClientOptions.ClientName` (`clientName`, with the deprecated `Name` as fallback) names the client in `clientInfo` and in the tool metadata.
+- `McpApps.GetMcpAppToolMeta`, `GetMcpAppResourceUri`, `IsMcpAppTool`, `SplitMcpAppTools` and `GetMcpAppResourceUris` read `_meta.ui` of an `McpTool` (the legacy `ui/resourceUri` key works too). A `resourceUri` that does not start with `ui://` throws an `MCPClientError`. Like upstream, listing tools fails as a whole when one tool has such a URI. Tools without visibility stay model-visible.
+- `McpApps.ReadMcpAppResourceAsync(client, uri)` reads a `ui://` resource through `McpClient.ReadResourceAsync` and returns an `McpAppResource` with the HTML (from `text` or a base64 `blob`) and the `_meta.ui` rendering metadata. A malformed field of that metadata is dropped, and unknown keys pass through.
+- `McpClient.CallToolAsync(name, arguments)` calls any tool, including tools only the app can see.
+- Every MCP tool carries `Tool.Metadata` with `clientName`, `toolName`, the optional `title` and `annotations`, and, for an app tool, `app` (the normalized `_meta.ui` plus `mimeType`).
+
+```csharp
+var client = await McpClient.CreateAsync(
+    transport,
+    new McpClientOptions { Capabilities = McpApps.ClientCapabilities }
+);
+var resource = await McpApps.ReadMcpAppResourceAsync(client, "ui://my-server/dashboard");
+```
+
 ## MCP tool call retries
 
 `McpClientOptions.MaxRetries` (`maxRetries` upstream) retries transient `tools/call` failures with exponential backoff (2000 ms first delay, doubled each time). It defaults to `0`, which disables retries, and a negative value throws an `MCPClientError`. Retries apply to `tools/call` requests only. The client retries an `MCPClientError` with `StatusCode` 408, 409, 429 or 5xx, and connection failures (`SocketException`, `IOException`). It does not retry other HTTP statuses, JSON-RPC errors (an `MCPClientError` with `Code`), or a result with `isError`, which is a successful call. When retries run out, the client throws an `MCPClientError` whose cause is the last error.
@@ -544,6 +562,8 @@ After `server/discover` the client treats the server as modern. It adds `io.mode
 `new StdioMcpTransport(options)` mirrors upstream's `StdioMCPTransport`. `StartAsync()` spawns the child and throws an `MCPClientError` when the transport already started. A spawn failure goes to `OnError` (`onerror`) and is thrown. `OnClose` (`onclose`) runs once when `CloseAsync()` kills the child or the child exits. `StdioMcpTransport.Start(options)` still spawns in one call. After `CloseAsync()` or a child exit, `StartAsync()` can spawn a new child, like upstream. `CloseAsync()` on a transport that never started does not raise `OnClose`, like upstream. Writes before start throw `StdioClientTransport not connected`. There is no `onmessage`: the transport reads responses inside `CallAsync`.
 
 `StdioMcpOptions.Environment` values are added to a small set of inherited variables (`PATH`, `HOME` and similar). A value you set replaces the inherited one with the same name. On Windows the names are compared without regard to case, so `Path` replaces `PATH`.
+
+On Windows, `StdioMcpTransport` resolves the command through `PATH` and `PATHEXT`, like upstream's `cross-spawn`. `npx` starts its `npx.cmd` shim, and the arguments of a `.cmd` or `.bat` file are escaped for `cmd.exe`, so an argument such as `safe & echo unsafe` stays one argument.
 
 An `initialize` result must carry `protocolVersion`, `capabilities` and `serverInfo`, and the version must be one the client supports. Otherwise `CreateAsync` throws an `MCPClientError`.
 
