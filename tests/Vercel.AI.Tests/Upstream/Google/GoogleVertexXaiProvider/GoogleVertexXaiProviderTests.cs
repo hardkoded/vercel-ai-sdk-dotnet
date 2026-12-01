@@ -155,6 +155,22 @@ public sealed class GoogleVertexXaiProviderTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "should throw an error when using new keyword",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_throw_an_error_when_using_new_keyword()
+    {
+        var provider = new Vercel.AI.Google.GoogleVertexXaiProvider("test-project", null);
+
+        var error = Assert.Throws<InvalidOperationException>(() => provider.New("test-model-id"));
+        Assert.Equal(
+            "The Google Vertex xAI model function cannot be called with the new keyword.",
+            error.Message
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "should throw NoSuchModelError for embedding and image models",
         Coverage = UpstreamCoverage.Covered
     )]
