@@ -513,10 +513,6 @@ public sealed class FetchWithValidatedRedirectsTests
         "https://service.internal/predictions/123",
         "https://service.internal/final"
     )]
-    [UpstreamTest(
-        Prefix + "skips validation for hops same-origin with trustedOrigin",
-        Coverage = UpstreamCoverage.Covered
-    )]
     public async Task Skips_validation_for_hops_same_origin_with_trustedOrigin(
         string trustedOrigin,
         string url,
@@ -540,10 +536,6 @@ public sealed class FetchWithValidatedRedirectsTests
     [Theory]
     [InlineData("http://169.254.169.254/")]
     [InlineData("https://other.internal/file")]
-    [UpstreamTest(
-        Prefix + "validates hops on other origins even when trustedOrigin is set",
-        Coverage = UpstreamCoverage.Covered
-    )]
     public async Task Validates_hops_on_other_origins_even_when_trustedOrigin_is_set(
         string redirectTarget
     )

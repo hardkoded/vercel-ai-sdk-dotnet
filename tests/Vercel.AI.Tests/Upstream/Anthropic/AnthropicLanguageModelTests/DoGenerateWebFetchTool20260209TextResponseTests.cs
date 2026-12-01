@@ -53,8 +53,7 @@ public sealed class DoGenerateWebFetchTool20260209TextResponseTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > web fetch tool > 20260209 text response::should include web fetch tool call with input in content",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > web fetch tool > 20260209 text response::should include web fetch tool call with input in content",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_include_web_fetch_tool_call_with_input_in_content()
@@ -73,8 +72,7 @@ public sealed class DoGenerateWebFetchTool20260209TextResponseTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > web fetch tool > 20260209 text response::should include web fetch 20260209 tool call and result in content",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > web fetch tool > 20260209 text response::should include web fetch 20260209 tool call and result in content",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_include_web_fetch_20260209_tool_call_and_result_in_content()
@@ -91,8 +89,7 @@ public sealed class DoGenerateWebFetchTool20260209TextResponseTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > web fetch tool > 20260209 text response::should preserve dynamic filtering callers",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > web fetch tool > 20260209 text response::should preserve dynamic filtering callers",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_preserve_dynamic_filtering_callers()

@@ -174,11 +174,6 @@ public sealed class InputValidationTests
     }
 
     [Fact]
-    [UpstreamTest(
-        "packages/ai/src/decide/decide.test.ts::input validation::rejects non-JSON state %s before I/O",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "JsonElement holds only JSON. A missing state, true, and 42 are rejected. A Date, undefined, NaN, a function, a cycle, and a sparse array cannot be built."
-    )]
     public async Task Rejects_non_JSON_state_before_I_O()
     {
         var model = new DecideModel();

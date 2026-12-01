@@ -33,8 +33,7 @@ public sealed class DoStreamJsonSchemaResponseFormatWithOtherToolResponseUnsuppo
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doStream > json schema response format with other tool response (unsupported model)::should pass json schema response format as a tool",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doStream > json schema response format with other tool response (unsupported model)::should pass json schema response format as a tool",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_pass_json_schema_response_format_as_a_tool()
@@ -82,8 +81,7 @@ public sealed class DoStreamJsonSchemaResponseFormatWithOtherToolResponseUnsuppo
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doStream > json schema response format with other tool response (unsupported model)::should stream the tool call",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doStream > json schema response format with other tool response (unsupported model)::should stream the tool call",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_stream_the_tool_call()

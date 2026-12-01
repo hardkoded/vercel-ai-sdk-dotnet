@@ -11,11 +11,6 @@ namespace Vercel.AI.Tests.AnthropicLanguageModelTests;
 public sealed class DoGenerateToolSearchToolDeferredResultRegexVariantTests
 {
     [Fact]
-    [UpstreamTest(
-        Prefix
-            + "doGenerate > tool search tool > deferred result - regex variant::should correctly map tool_search_tool_result when result comes without server_tool_use in same response",
-        Coverage = UpstreamCoverage.Covered
-    )]
     public async Task Should_correctly_map_tool_search_tool_result_when_result_comes_without_server_tool_use_in_same_response()
     {
         var result = await DoGenerate(

@@ -1,6 +1,6 @@
 {
   "upstreamRepo": "https://github.com/vercel/ai",
-  "upstreamCommit": "0c2a9de5de76570cc2ad0281382aa90cbd199d43",
+  "upstreamCommit": "8c871462b95f831a5ac79e86affc8fbdaef2df53",
   "excludedFiles": [
     {
       "file": "packages/ai/src/generate-text/stream-provider-error.integration.test.ts",
@@ -20,6 +20,10 @@
     },
     {
       "file": "packages/harness/src/bridge/reconnect.integration.test.ts",
+      "reason": "integration"
+    },
+    {
+      "file": "packages/harness-claude-code/src/claude-code-start.integration.test.ts",
       "reason": "integration"
     },
     {
@@ -59,11 +63,23 @@
       "reason": "integration"
     },
     {
+      "file": "packages/workflow/src/workflow-agent-default-step-limit.integration.test.ts",
+      "reason": "integration"
+    },
+    {
       "file": "packages/workflow/src/workflow-agent-e2e.integration.test.ts",
       "reason": "integration"
     },
     {
+      "file": "packages/workflow/src/workflow-agent-telemetry-contexts.integration.test.ts",
+      "reason": "integration"
+    },
+    {
       "file": "packages/workflow/src/workflow-agent-telemetry.integration.test.ts",
+      "reason": "integration"
+    },
+    {
+      "file": "packages/workflow/src/workflow-agent-timeout.integration.test.ts",
       "reason": "integration"
     },
     {
@@ -104,10 +120,10 @@
     "gmicloud": "Vercel.AI.GmiCloud",
     "groq": "Vercel.AI.Groq",
     "heygen": "Vercel.AI",
+    "liquid": "Vercel.AI",
     "huggingface": "Vercel.AI.HuggingFace",
     "hume": "Vercel.AI.Hume",
     "klingai": "Vercel.AI.KlingAI",
-    "liquid": "Vercel.AI",
     "luma": "Vercel.AI.Luma",
     "minimax": "Vercel.AI.MiniMax",
     "moonshotai": "Vercel.AI.Moonshot",
@@ -118,6 +134,7 @@
     "quiverai": "Vercel.AI.QuiverAI",
     "replicate": "Vercel.AI.Replicate",
     "revai": "Vercel.AI.RevAI",
+    "scaledown": "Vercel.AI.ScaleDown",
     "tencent": "Vercel.AI.Tencent",
     "togetherai": "Vercel.AI.TogetherAI",
     "typesafe-ai": "Vercel.AI.TypeSafeAi",
@@ -125,7 +142,8 @@
     "xai": "Vercel.AI.Xai",
     "zai": "Vercel.AI.Zai",
     "mcp": "Vercel.AI.Mcp",
-    "tool-web-fetch": "Vercel.AI"
+    "tool-web-fetch": "Vercel.AI",
+    "parallel": "Vercel.AI"
   },
   "notPortedPackages": [
     "angular",

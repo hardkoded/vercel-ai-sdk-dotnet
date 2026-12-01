@@ -21,8 +21,7 @@ public sealed class DoGenerateCodeExecutionFileUploadsTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > code execution file uploads::should send container upload content with code execution tool and parse results",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > code execution file uploads::should send container upload content with code execution tool and parse results",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_send_container_upload_content_with_code_execution_tool_and_parse_results()
@@ -125,8 +124,7 @@ public sealed class DoGenerateCodeExecutionFileUploadsTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > code execution file uploads::should send container id for a follow-up code execution turn",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > code execution file uploads::should send container id for a follow-up code execution turn",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_send_container_id_for_a_follow_up_code_execution_turn()

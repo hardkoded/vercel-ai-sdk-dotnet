@@ -342,10 +342,6 @@ public sealed class DoGenerateTopLevelReasoningParameterTests
     }
 
     [Fact]
-    [UpstreamTest(
-        Prefix + "should handle reasoning \"none\" for Anthropic models",
-        Coverage = UpstreamCoverage.Covered
-    )]
     public async Task Should_handle_reasoning_none_for_Anthropic_models()
     {
         var (_, body) = await Generate(HaikuModelId, "none");

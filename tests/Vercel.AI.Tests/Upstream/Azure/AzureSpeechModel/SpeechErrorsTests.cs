@@ -73,10 +73,6 @@ public sealed class SpeechErrorsTests
     }
 
     [Fact]
-    [UpstreamTest(
-        "packages/azure/src/azure-speech-model.test.ts::Speech errors::maps the Envoy protocol-error 502 for unknown voices to a non-retryable 400",
-        Coverage = UpstreamCoverage.Covered
-    )]
     public async Task MapsTheEnvoyProtocolError502ForUnknownVoicesToANonRetryable400()
     {
         const string body =

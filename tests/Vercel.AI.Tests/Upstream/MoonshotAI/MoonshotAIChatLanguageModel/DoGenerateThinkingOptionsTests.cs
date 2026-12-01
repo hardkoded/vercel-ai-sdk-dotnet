@@ -145,10 +145,6 @@ public sealed class DoGenerateThinkingOptionsTests
     }
 
     [Fact]
-    [UpstreamTest(
-        Prefix + "should warn and omit reasoning_effort for reasoning none",
-        Coverage = UpstreamCoverage.Covered
-    )]
     public async Task Should_warn_and_omit_reasoning_effort_for_reasoning_none()
     {
         var (model, handler) = Model("kimi-k3", "moonshotai-reasoning");
@@ -167,7 +163,6 @@ public sealed class DoGenerateThinkingOptionsTests
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "should omit thinking for Kimi K3", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_omit_thinking_for_Kimi_K3()
     {
         var (model, handler) = Model("kimi-k3", "moonshotai-reasoning");

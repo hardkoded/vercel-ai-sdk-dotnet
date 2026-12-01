@@ -24,8 +24,7 @@ public sealed class DoStreamJsonSchemaResponseFormatWithTextContentPrefixTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doStream > json schema response format with text content prefix::should pass json schema response format as a tool",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doStream > json schema response format with text content prefix::should pass json schema response format as a tool",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_pass_json_schema_response_format_as_a_tool()
@@ -59,8 +58,7 @@ public sealed class DoStreamJsonSchemaResponseFormatWithTextContentPrefixTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doStream > json schema response format with text content prefix::should stream the response",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doStream > json schema response format with text content prefix::should stream the response",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_stream_the_response()

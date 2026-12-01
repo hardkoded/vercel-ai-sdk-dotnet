@@ -446,11 +446,6 @@ public sealed class DecideTests
     }
 
     [Fact]
-    [UpstreamTest(
-        "packages/ai/src/decide/decide.test.ts::rejects malformed state parts before I/O: %j",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Typed parts cannot be malformed. Only a missing state and a null part can be built. The other upstream cases (a string, an untyped object, an unknown part type, text that is not a string, a file without data, a json part without a value, and a json part with NaN) do not compile or throw when the part is created."
-    )]
     public async Task Rejects_malformed_state_parts_before_IO()
     {
         var model = new DecideModel();

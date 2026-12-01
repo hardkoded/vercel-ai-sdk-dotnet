@@ -20,8 +20,7 @@ public sealed class DoGenerateCodeExecution20250825Tests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > code execution 20250825::should send request body with include and tool",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > code execution 20250825::should send request body with include and tool",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_send_request_body_with_include_and_tool()
@@ -45,8 +44,7 @@ public sealed class DoGenerateCodeExecution20250825Tests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > code execution 20250825::should include code execution tool call and result in content",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > code execution 20250825::should include code execution tool call and result in content",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_include_code_execution_tool_call_and_result_in_content()
@@ -63,8 +61,7 @@ public sealed class DoGenerateCodeExecution20250825Tests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > code execution 20250825::should expose container information as provider metadata",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > code execution 20250825::should expose container information as provider metadata",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_expose_container_information_as_provider_metadata()
@@ -81,8 +78,7 @@ public sealed class DoGenerateCodeExecution20250825Tests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > code execution 20250825::should include file id list in code execution tool generate call result.",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > code execution 20250825::should include file id list in code execution tool generate call result.",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_include_file_id_list_in_code_execution_tool_generate_call_result()

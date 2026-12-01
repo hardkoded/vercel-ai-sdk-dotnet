@@ -25,11 +25,6 @@ public sealed class DoStreamJsonSchemaResponseFormatWithOutputFormatSupportedMod
     }
 
     [Fact]
-    [UpstreamTest(
-        Prefix
-            + "doStream > json schema response format with output format (supported model)::should pass json schema response format as output_config.format",
-        Coverage = UpstreamCoverage.Covered
-    )]
     public async Task Should_pass_json_schema_response_format_as_output_config_format()
     {
         var (handler, _) = await Run();
@@ -68,8 +63,7 @@ public sealed class DoStreamJsonSchemaResponseFormatWithOutputFormatSupportedMod
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doStream > json schema response format with output format (supported model)::should stream the text output",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doStream > json schema response format with output format (supported model)::should stream the text output",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_stream_the_text_output()

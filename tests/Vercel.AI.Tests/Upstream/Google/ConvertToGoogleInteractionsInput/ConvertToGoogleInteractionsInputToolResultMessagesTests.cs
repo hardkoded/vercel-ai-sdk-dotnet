@@ -15,11 +15,6 @@ public sealed class ConvertToGoogleInteractionsInputToolResultMessagesTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "maps a text tool result to a function_result block on a user turn",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The parity snapshot title. Upstream later renamed it to the top-level function_result it below, and the result is no longer nested in a user turn."
-    )]
-    [UpstreamTest(
         Prefix + "maps a text tool result to a top-level function_result input",
         Coverage = UpstreamCoverage.Covered,
         Commit = "3d45b091f3107bbd4685ca8aaacdbed4ccf71b54"

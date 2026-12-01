@@ -11,8 +11,7 @@ public sealed class DoGenerateTemperatureClampingTests
 {
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > temperature clamping::should clamp temperature above 1 to 1 and add warning",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > temperature clamping::should clamp temperature above 1 to 1 and add warning",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_clamp_temperature_above_1_to_1_and_add_warning()
@@ -32,8 +31,7 @@ public sealed class DoGenerateTemperatureClampingTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > temperature clamping::should clamp temperature below 0 to 0 and add warning",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > temperature clamping::should clamp temperature below 0 to 0 and add warning",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_clamp_temperature_below_0_to_0_and_add_warning()
@@ -53,8 +51,7 @@ public sealed class DoGenerateTemperatureClampingTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > temperature clamping::should not clamp valid temperature between 0 and 1",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > temperature clamping::should not clamp valid temperature between 0 and 1",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_not_clamp_valid_temperature_between_0_and_1()

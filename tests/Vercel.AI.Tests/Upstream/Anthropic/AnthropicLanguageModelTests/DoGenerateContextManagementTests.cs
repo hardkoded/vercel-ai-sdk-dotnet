@@ -45,7 +45,7 @@ public sealed class DoGenerateContextManagementTests
 
     [Fact]
     [UpstreamTest(
-        Id + "should send context_management in request body",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > context management::should send context_management in request body",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_send_context_management_in_request_body()
@@ -62,7 +62,7 @@ public sealed class DoGenerateContextManagementTests
 
     [Fact]
     [UpstreamTest(
-        Id + "should add context-management beta header",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > context management::should add context-management beta header",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_add_context_management_beta_header()
@@ -74,7 +74,7 @@ public sealed class DoGenerateContextManagementTests
 
     [Fact]
     [UpstreamTest(
-        Id + "should parse context_management from response",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > context management::should parse context_management from response",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_parse_context_management_from_response()
@@ -96,7 +96,7 @@ public sealed class DoGenerateContextManagementTests
 
     [Fact]
     [UpstreamTest(
-        Id + "should map clear_tool_uses_20250919 with all options to request body",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > context management::should map clear_tool_uses_20250919 with all options to request body",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_map_clear_tool_uses_20250919_with_all_options_to_request_body()
@@ -124,7 +124,7 @@ public sealed class DoGenerateContextManagementTests
 
     [Fact]
     [UpstreamTest(
-        Id + "should map clear_thinking_20251015 with keep option to request body",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > context management::should map clear_thinking_20251015 with keep option to request body",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_map_clear_thinking_20251015_with_keep_option_to_request_body()
@@ -143,7 +143,7 @@ public sealed class DoGenerateContextManagementTests
 
     [Fact]
     [UpstreamTest(
-        Id + "should map multiple context management edits to request body",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > context management::should map multiple context management edits to request body",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_map_multiple_context_management_edits_to_request_body()
@@ -162,7 +162,7 @@ public sealed class DoGenerateContextManagementTests
 
     [Fact]
     [UpstreamTest(
-        Id + "should map compact_20260112 to request body",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > context management::should map compact_20260112 to request body",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_map_compact_20260112_to_request_body()
@@ -181,7 +181,7 @@ public sealed class DoGenerateContextManagementTests
 
     [Fact]
     [UpstreamTest(
-        Id + "should map compact_20260112 with all options to request body",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > context management::should map compact_20260112 with all options to request body",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_map_compact_20260112_with_all_options_to_request_body()
@@ -207,7 +207,7 @@ public sealed class DoGenerateContextManagementTests
 
     [Fact]
     [UpstreamTest(
-        Id + "should add compact beta header when using compact edit",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > context management::should add compact beta header when using compact edit",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_add_compact_beta_header_when_using_compact_edit()
@@ -220,7 +220,7 @@ public sealed class DoGenerateContextManagementTests
 
     [Fact]
     [UpstreamTest(
-        Id + "should parse compaction response with iterations and compaction content",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > context management::should parse compaction response with iterations and compaction content",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_parse_compaction_response_with_iterations_and_compaction_content()
@@ -258,7 +258,7 @@ public sealed class DoGenerateContextManagementTests
     [InlineData("\"\"")]
     [InlineData("null")]
     [UpstreamTest(
-        Id + "should omit compaction response with %s content",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > context management::should omit compaction response with %s content",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_omit_compaction_response_with_content(string compactionContent)
@@ -277,7 +277,7 @@ public sealed class DoGenerateContextManagementTests
 
     [Fact]
     [UpstreamTest(
-        Id + "should parse context_management with compact_20260112 from response",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > context management::should parse context_management with compact_20260112 from response",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_parse_context_management_with_compact_20260112_from_response()
@@ -297,7 +297,7 @@ public sealed class DoGenerateContextManagementTests
 
     [Fact]
     [UpstreamTest(
-        Id + "should parse clear_tool_uses response with context_management",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > context management::should parse clear_tool_uses response with context_management",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_parse_clear_tool_uses_response_with_context_management()
@@ -335,7 +335,7 @@ public sealed class DoGenerateContextManagementTests
 
     [Fact]
     [UpstreamTest(
-        Id + "should parse clear_thinking response with thinking and context_management",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > context management::should parse clear_thinking response with thinking and context_management",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_parse_clear_thinking_response_with_thinking_and_context_management()
@@ -376,7 +376,7 @@ public sealed class DoGenerateContextManagementTests
 
     [Fact]
     [UpstreamTest(
-        Id + "should parse combined clear_thinking and clear_tool_uses response",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > context management::should parse combined clear_thinking and clear_tool_uses response",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_parse_combined_clear_thinking_and_clear_tool_uses_response()
@@ -427,7 +427,7 @@ public sealed class DoGenerateContextManagementTests
 
     [Fact]
     [UpstreamTest(
-        Id + "should return compaction stop reason as other",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > context management::should return compaction stop reason as other",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_return_compaction_stop_reason_as_other()

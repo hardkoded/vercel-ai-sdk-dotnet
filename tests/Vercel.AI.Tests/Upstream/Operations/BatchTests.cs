@@ -512,10 +512,6 @@ public sealed class BatchTests
     }
 
     [Fact]
-    [UpstreamTest(
-        Prefix + "getBatchStatus::rejects a version 1 batch reference",
-        Coverage = UpstreamCoverage.Covered
-    )]
     public async Task Rejects_a_version_1_reference()
     {
         var error = await Assert.ThrowsAsync<InvalidArgumentException>(() =>

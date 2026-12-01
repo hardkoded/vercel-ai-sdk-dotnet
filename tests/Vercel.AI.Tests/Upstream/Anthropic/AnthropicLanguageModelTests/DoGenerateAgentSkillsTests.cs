@@ -26,7 +26,7 @@ public sealed class DoGenerateAgentSkillsTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "doGenerate > agent skills::should send request body with skills in container",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > agent skills::should send request body with skills in container",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_send_request_body_with_skills_in_container()
@@ -57,8 +57,7 @@ public sealed class DoGenerateAgentSkillsTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > agent skills::should add a warning when the code execution tool is not present",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > agent skills::should add a warning when the code execution tool is not present",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_add_a_warning_when_the_code_execution_tool_is_not_present()
@@ -91,8 +90,7 @@ public sealed class DoGenerateAgentSkillsTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > agent skills::should include beta headers when skills are configured",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > agent skills::should include beta headers when skills are configured",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_include_beta_headers_when_skills_are_configured()
@@ -112,8 +110,7 @@ public sealed class DoGenerateAgentSkillsTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > agent skills::should expose container information as provider metadata",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > agent skills::should expose container information as provider metadata",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_expose_container_information_as_provider_metadata()
@@ -130,8 +127,7 @@ public sealed class DoGenerateAgentSkillsTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > agent skills::should resolve custom skill provider references at the Anthropic boundary",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > agent skills::should resolve custom skill provider references at the Anthropic boundary",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_resolve_custom_skill_provider_references_at_the_Anthropic_boundary()
@@ -161,8 +157,7 @@ public sealed class DoGenerateAgentSkillsTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > agent skills::should throw when a custom skill provider reference does not include anthropic",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > agent skills::should throw when a custom skill provider reference does not include anthropic",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_throw_when_a_custom_skill_provider_reference_does_not_include_anthropic()

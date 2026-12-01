@@ -21,7 +21,10 @@ public sealed class ExperimentalStreamTranscribeTests
         "packages/ai/src/transcribe/stream-transcribe.test.ts::experimental_streamTranscribe::";
 
     [Fact]
-    [UpstreamTest(Stream + "should send args to doStream", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        "packages/ai/src/transcribe/stream-transcribe.test.ts::streamTranscription::should send args to doStream",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task Sends_arguments_to_do_stream()
     {
         var audio = new AudioChunkStream();
@@ -50,7 +53,7 @@ public sealed class ExperimentalStreamTranscribeTests
 
     [Fact]
     [UpstreamTest(
-        Stream + "should stream transcript parts and resolve final metadata",
+        "packages/ai/src/transcribe/stream-transcribe.test.ts::streamTranscription::should stream transcript parts and resolve final metadata",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Streams_transcript_parts_and_resolves_metadata()
@@ -96,7 +99,7 @@ public sealed class ExperimentalStreamTranscribeTests
 
     [Fact]
     [UpstreamTest(
-        Stream + "should throw UnsupportedFunctionalityError when doStream is unavailable",
+        "packages/ai/src/transcribe/stream-transcribe.test.ts::streamTranscription::should throw UnsupportedFunctionalityError when doStream is unavailable",
         Coverage = UpstreamCoverage.Covered
     )]
     public void Throws_when_streaming_is_unavailable()
@@ -118,7 +121,7 @@ public sealed class ExperimentalStreamTranscribeTests
 
     [Fact]
     [UpstreamTest(
-        Stream + "should reject final promises when no transcript is returned",
+        "packages/ai/src/transcribe/stream-transcribe.test.ts::streamTranscription::should reject final promises when no transcript is returned",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Rejects_when_no_transcript_is_returned()
@@ -139,7 +142,7 @@ public sealed class ExperimentalStreamTranscribeTests
 
     [Fact]
     [UpstreamTest(
-        Stream + "should keep already-resolved promises resolved when the stream errors later",
+        "packages/ai/src/transcribe/stream-transcribe.test.ts::streamTranscription::should keep already-resolved promises resolved when the stream errors later",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Keeps_resolved_warnings_when_the_transcript_is_empty()
@@ -172,7 +175,7 @@ public sealed class ExperimentalStreamTranscribeTests
 
     [Fact]
     [UpstreamTest(
-        Stream + "should cancel the audio stream when doStream rejects",
+        "packages/ai/src/transcribe/stream-transcribe.test.ts::streamTranscription::should cancel the audio stream when doStream rejects",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Cancels_audio_when_do_stream_rejects()
@@ -199,8 +202,7 @@ public sealed class ExperimentalStreamTranscribeTests
 
     [Fact]
     [UpstreamTest(
-        Stream
-            + "should not interfere with a model-owned audio stream when the model stream errors mid-pipe",
+        "packages/ai/src/transcribe/stream-transcribe.test.ts::streamTranscription::should not interfere with a model-owned audio stream when the model stream errors mid-pipe",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Leaves_a_locked_audio_stream_alone()
@@ -232,7 +234,7 @@ public sealed class ExperimentalStreamTranscribeTests
 
     [Fact]
     [UpstreamTest(
-        Stream + "should cancel the model stream when fullStream is cancelled early",
+        "packages/ai/src/transcribe/stream-transcribe.test.ts::streamTranscription::should cancel the model stream when fullStream is cancelled early",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Cancels_the_model_stream_when_full_stream_is_cancelled()
@@ -292,7 +294,7 @@ public sealed class ExperimentalStreamTranscribeTests
 
     [Fact]
     [UpstreamTest(
-        Stream + "should abort a still-pending doStream when fullStream is cancelled",
+        "packages/ai/src/transcribe/stream-transcribe.test.ts::streamTranscription::should abort a still-pending doStream when fullStream is cancelled",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Aborts_a_pending_do_stream_when_full_stream_is_cancelled()
@@ -314,7 +316,7 @@ public sealed class ExperimentalStreamTranscribeTests
 
     [Fact]
     [UpstreamTest(
-        Stream + "should resolve the result promises without consuming fullStream",
+        "packages/ai/src/transcribe/stream-transcribe.test.ts::streamTranscription::should resolve the result promises without consuming fullStream",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Resolves_promises_without_full_stream()
@@ -333,8 +335,7 @@ public sealed class ExperimentalStreamTranscribeTests
 
     [Fact]
     [UpstreamTest(
-        Stream
-            + "should reject the result promises without consuming fullStream when no transcript is produced",
+        "packages/ai/src/transcribe/stream-transcribe.test.ts::streamTranscription::should reject the result promises without consuming fullStream when no transcript is produced",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Rejects_promises_without_full_stream()
@@ -352,7 +353,7 @@ public sealed class ExperimentalStreamTranscribeTests
 
     [Fact]
     [UpstreamTest(
-        Stream + "should reject fullStream access after a result promise claimed the stream",
+        "packages/ai/src/transcribe/stream-transcribe.test.ts::streamTranscription::should reject fullStream access after a result promise claimed the stream",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Rejects_full_stream_after_a_result_promise()
@@ -372,7 +373,7 @@ public sealed class ExperimentalStreamTranscribeTests
 
     [Fact]
     [UpstreamTest(
-        Stream + "should support iterating fullStream before awaiting promises",
+        "packages/ai/src/transcribe/stream-transcribe.test.ts::streamTranscription::should support iterating fullStream before awaiting promises",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Iterates_full_stream_before_promises()
@@ -399,7 +400,7 @@ public sealed class ExperimentalStreamTranscribeTests
 
     [Fact]
     [UpstreamTest(
-        Stream + "should resolve a result promise while fullStream is actively consumed",
+        "packages/ai/src/transcribe/stream-transcribe.test.ts::streamTranscription::should resolve a result promise while fullStream is actively consumed",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Resolves_text_while_full_stream_is_consumed()
@@ -426,7 +427,7 @@ public sealed class ExperimentalStreamTranscribeTests
 
     [Fact]
     [UpstreamTest(
-        Stream + "should reject a second fullStream access",
+        "packages/ai/src/transcribe/stream-transcribe.test.ts::streamTranscription::should reject a second fullStream access",
         Coverage = UpstreamCoverage.Covered
     )]
     public void Rejects_a_second_full_stream_access()
@@ -446,7 +447,7 @@ public sealed class ExperimentalStreamTranscribeTests
 
     [Fact]
     [UpstreamTest(
-        Stream + "should pass the original audio stream through when telemetry is disabled",
+        "packages/ai/src/transcribe/stream-transcribe.test.ts::streamTranscription::should pass the original audio stream through when telemetry is disabled",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Passes_the_original_audio_stream_through_when_telemetry_is_disabled()
@@ -468,8 +469,7 @@ public sealed class ExperimentalStreamTranscribeTests
 
     [Fact]
     [UpstreamTest(
-        Stream
-            + "should pass the original audio stream through when no telemetry integration is configured",
+        "packages/ai/src/transcribe/stream-transcribe.test.ts::streamTranscription::should pass the original audio stream through when no telemetry integration is configured",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Passes_the_original_audio_stream_through_when_no_integration_is_configured()
@@ -491,7 +491,7 @@ public sealed class ExperimentalStreamTranscribeTests
 
     [Fact]
     [UpstreamTest(
-        Stream + "should emit one correlated telemetry error for a provider stream failure",
+        "packages/ai/src/transcribe/stream-transcribe.test.ts::streamTranscription::should emit one correlated telemetry error for a provider stream failure",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Emits_one_correlated_telemetry_error_for_a_provider_stream_failure()
@@ -551,7 +551,7 @@ public sealed class ExperimentalStreamTranscribeTests
 
     [Fact]
     [UpstreamTest(
-        Stream + "should emit telemetry events with the consumed audio byte count",
+        "packages/ai/src/transcribe/stream-transcribe.test.ts::streamTranscription::should emit telemetry events with the consumed audio byte count",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Emits_telemetry_events_with_the_consumed_audio_byte_count()

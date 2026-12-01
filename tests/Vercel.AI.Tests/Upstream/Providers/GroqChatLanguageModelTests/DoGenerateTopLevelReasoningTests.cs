@@ -31,10 +31,6 @@ public sealed class DoGenerateTopLevelReasoningTests
     }
 
     [Fact]
-    [UpstreamTest(
-        Prefix + "should omit unsupported top-level reasoning none and warn",
-        Coverage = UpstreamCoverage.Covered
-    )]
     public async Task Should_omit_unsupported_top_level_reasoning_none_and_warn()
     {
         var capture = JsonFixture("groq-text");

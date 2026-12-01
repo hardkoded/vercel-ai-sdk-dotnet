@@ -36,8 +36,7 @@ public sealed class DoGenerateToolSearchToolBm25VariantTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > tool search tool > bm25 variant::should send request body with tool search bm25 tool",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > tool search tool > bm25 variant::should send request body with tool search bm25 tool",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_send_request_body_with_tool_search_bm25_tool()
@@ -73,8 +72,7 @@ public sealed class DoGenerateToolSearchToolBm25VariantTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > tool search tool > bm25 variant::should include advanced-tool-use beta header",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > tool search tool > bm25 variant::should include advanced-tool-use beta header",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_include_advanced_tool_use_beta_header()
@@ -92,8 +90,7 @@ public sealed class DoGenerateToolSearchToolBm25VariantTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > tool search tool > bm25 variant::should include tool search tool call and result in content",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > tool search tool > bm25 variant::should include tool search tool call and result in content",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_include_tool_search_tool_call_and_result_in_content()

@@ -11,7 +11,7 @@ public sealed class DoGenerateMemory20250818Tests
 {
     [Fact]
     [UpstreamTest(
-        Prefix + "doGenerate > memory 20250818::should send request body with include and tool",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > memory 20250818::should send request body with include and tool",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_send_request_body_with_include_and_tool()
@@ -38,8 +38,7 @@ public sealed class DoGenerateMemory20250818Tests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > memory 20250818::should include memory tool call and result in content",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > memory 20250818::should include memory tool call and result in content",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_include_memory_tool_call_and_result_in_content()
