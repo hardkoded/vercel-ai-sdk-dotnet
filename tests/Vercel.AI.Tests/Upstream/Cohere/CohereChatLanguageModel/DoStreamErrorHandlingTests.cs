@@ -24,6 +24,8 @@ public sealed class DoStreamErrorHandlingTests
 
         var parts = await Stream(Model(Sse("event: foo-message\ndata: {unparsable}\n\n")), options);
 
+        AssertStreamSnapshot(parts, "stream-error");
+        Assert.Contains("{unparsable}", Assert.IsType<ErrorStreamPart>(parts[1]).Message);
         Assert.Equal(3, parts.Count);
         Assert.Empty(Assert.IsType<StreamStartStreamPart>(parts[0]).Warnings);
         Assert.IsType<ErrorStreamPart>(parts[1]);

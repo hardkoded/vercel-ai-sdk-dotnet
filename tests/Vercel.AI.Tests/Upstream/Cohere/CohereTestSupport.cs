@@ -190,4 +190,298 @@ internal static class CohereTestSupport
             ["Custom-Request-Header"] = "request-header-value",
         };
     }
+
+    /// <summary>Asserts a result against an upstream <c>toMatchSnapshot()</c> entry, which the port keeps as JSON in <c>Fixtures</c>. An undefined upstream field is an absent one.</summary>
+    public static void AssertGenerateSnapshot(
+        LanguageModelGenerateResult result,
+        string name,
+        bool contentOnly = false
+    )
+    {
+        var content = new JsonArray();
+        foreach (var part in result.Content)
+        {
+            content.Add(SnapshotOf(part));
+        }
+
+        JsonNode actual = content;
+        if (!contentOnly)
+        {
+            var headers = new JsonObject();
+            foreach (var header in result.ResponseHeaders)
+            {
+                headers[header.Key.ToLowerInvariant()] = header.Value;
+            }
+
+            // The upstream value is the byte length of its compact fixture. The port's fixture file is pretty-printed, so
+            // content-length is checked against the bytes the mock sent instead of the snapshot value.
+            Assert.Equal(
+                Encoding.UTF8.GetByteCount(result.RawResponse!).ToString(),
+                headers["content-length"]!.GetValue<string>()
+            );
+            headers.Remove("content-length");
+
+            actual = new JsonObject
+            {
+                ["content"] = content,
+                ["finishReason"] = FinishReasonSnapshot(
+                    result.FinishReason,
+                    result.RawFinishReason
+                ),
+                ["request"] = new JsonObject
+                {
+                    ["body"] = JsonNode.Parse(result.Request!.Body!.Value.GetRawText()),
+                },
+                ["response"] = new JsonObject
+                {
+                    ["body"] = JsonNode.Parse(result.RawResponse!),
+                    ["headers"] = headers,
+                    ["id"] = result.ResponseId,
+                },
+                ["usage"] = UsageSnapshot(result.Usage),
+                ["warnings"] = new JsonArray(
+                    result
+                        .Warnings.Select(warning => (JsonNode?)JsonValue.Create(warning.Message))
+                        .ToArray()
+                ),
+            };
+        }
+
+        AssertSnapshot(actual, "cohere-snapshot-" + name + ".json");
+    }
+
+    public static void AssertStreamSnapshot(
+        IReadOnlyList<LanguageModelStreamPart> parts,
+        string name
+    )
+    {
+        var actual = new JsonArray();
+        foreach (var part in parts)
+        {
+            actual.Add(SnapshotOf(part));
+        }
+
+        AssertSnapshot(actual, "cohere-snapshot-" + name + ".json");
+    }
+
+    private static void AssertSnapshot(JsonNode actual, string fixture)
+    {
+        var expected = JsonNode.Parse(Fixture(fixture))!;
+        if (expected is JsonObject)
+        {
+            expected["response"]?["headers"]?.AsObject().Remove("content-length");
+        }
+
+        var normalized = JsonNode.Parse(Strip(actual)!.ToJsonString())!;
+        if (expected is JsonArray expectedItems && normalized is JsonArray actualItems)
+        {
+            for (var index = 0; index < Math.Min(expectedItems.Count, actualItems.Count); index++)
+            {
+                Assert.True(
+                    JsonNode.DeepEquals(expectedItems[index], actualItems[index]),
+                    "Item "
+                        + index
+                        + ": expected "
+                        + expectedItems[index]?.ToJsonString()
+                        + " but got "
+                        + actualItems[index]?.ToJsonString()
+                );
+            }
+
+            Assert.Equal(expectedItems.Count, actualItems.Count);
+            return;
+        }
+
+        foreach (var key in expected.AsObject().Select(pair => pair.Key))
+        {
+            Assert.True(
+                JsonNode.DeepEquals(expected[key], normalized[key]),
+                key
+                    + ": expected "
+                    + expected[key]?.ToJsonString()
+                    + " but got "
+                    + normalized[key]?.ToJsonString()
+            );
+        }
+
+        Assert.Equal(expected.AsObject().Count, normalized.AsObject().Count);
+    }
+
+    // Upstream snapshots print an undefined field, which the port leaves out, so null fields are dropped.
+    private static JsonNode? Strip(JsonNode? node)
+    {
+        switch (node)
+        {
+            case JsonObject obj:
+                var result = new JsonObject();
+                foreach (var pair in obj.ToList())
+                {
+                    var value = Strip(pair.Value);
+                    if (value != null)
+                    {
+                        result[pair.Key] = value;
+                    }
+                }
+
+                return result;
+            case JsonArray array:
+                return new JsonArray(array.Select(item => Strip(item)).ToArray());
+            default:
+                return node?.DeepClone();
+        }
+    }
+
+    private static JsonObject FinishReasonSnapshot(FinishReason reason, string? raw)
+    {
+        return new JsonObject
+        {
+            ["raw"] = raw,
+            ["unified"] =
+                reason == FinishReason.ToolCalls
+                    ? "tool-calls"
+                    : reason.ToString().ToLowerInvariant(),
+        };
+    }
+
+    private static JsonObject UsageSnapshot(LanguageModelUsage usage)
+    {
+        return new JsonObject
+        {
+            ["inputTokens"] = new JsonObject
+            {
+                ["cacheRead"] = usage.CacheReadTokens,
+                ["cacheWrite"] = usage.CacheWriteTokens,
+                ["noCache"] = usage.NoCacheInputTokens,
+                ["total"] = usage.InputTokens,
+            },
+            ["outputTokens"] = new JsonObject
+            {
+                ["reasoning"] = usage.ReasoningTokens,
+                ["text"] = usage.TextTokens,
+                ["total"] = usage.OutputTokens,
+            },
+            ["raw"] = usage.Raw == null ? null : JsonNode.Parse(usage.Raw.Value.GetRawText()),
+        };
+    }
+
+    private static JsonNode? Meta(JsonElement? metadata)
+    {
+        return metadata == null ? null : JsonNode.Parse(metadata.Value.GetRawText());
+    }
+
+    public static JsonNode SnapshotOf(GeneratedContent part)
+    {
+        switch (part)
+        {
+            case GeneratedText text:
+                return new JsonObject
+                {
+                    ["text"] = text.Text,
+                    ["type"] = "text",
+                    ["providerMetadata"] = Meta(text.ProviderMetadata),
+                };
+            case GeneratedReasoning reasoning:
+                return new JsonObject
+                {
+                    ["text"] = reasoning.Text,
+                    ["type"] = "reasoning",
+                    ["providerMetadata"] = Meta(reasoning.ProviderMetadata),
+                };
+            case GeneratedToolCall call:
+                return new JsonObject
+                {
+                    ["input"] = call.ArgumentsJson,
+                    ["toolCallId"] = call.ToolCallId,
+                    ["toolName"] = call.ToolName,
+                    ["type"] = "tool-call",
+                };
+            case GeneratedDocumentSource source:
+                return new JsonObject
+                {
+                    ["id"] = source.Id,
+                    ["mediaType"] = source.MediaType,
+                    ["providerMetadata"] = Meta(source.ProviderMetadata),
+                    ["sourceType"] = "document",
+                    ["title"] = source.Title,
+                    ["type"] = "source",
+                };
+            default:
+                throw new InvalidOperationException("Unexpected content " + part.GetType().Name);
+        }
+    }
+
+    public static JsonNode SnapshotOf(LanguageModelStreamPart part)
+    {
+        var node = new JsonObject { ["type"] = part.Type };
+        switch (part)
+        {
+            case StreamStartStreamPart start:
+                node["warnings"] = new JsonArray(
+                    start
+                        .Warnings.Select(warning => (JsonNode?)JsonValue.Create(warning.Message))
+                        .ToArray()
+                );
+                break;
+            case ResponseMetadataStreamPart metadata:
+                node["id"] = metadata.Id;
+                node["modelId"] = metadata.ModelId;
+                node["timestamp"] = metadata.Timestamp?.UtcDateTime.ToString(
+                    "yyyy-MM-dd'T'HH:mm:ss.fff'Z'",
+                    System.Globalization.CultureInfo.InvariantCulture
+                );
+                break;
+            case TextStartStreamPart textStart:
+                node["id"] = textStart.Id;
+                break;
+            case TextDeltaStreamPart textDelta:
+                node["id"] = textDelta.Id;
+                node["delta"] = textDelta.Delta;
+                break;
+            case TextEndStreamPart textEnd:
+                node["id"] = textEnd.Id;
+                break;
+            case ReasoningStartStreamPart reasoningStart:
+                node["id"] = reasoningStart.Id;
+                break;
+            case ReasoningDeltaStreamPart reasoningDelta:
+                node["id"] = reasoningDelta.Id;
+                node["delta"] = reasoningDelta.Delta;
+                break;
+            case ReasoningEndStreamPart reasoningEnd:
+                node["id"] = reasoningEnd.Id;
+                break;
+            case ToolInputStartStreamPart inputStart:
+                node["id"] = inputStart.Id;
+                node["toolName"] = inputStart.ToolName;
+                break;
+            case ToolInputDeltaStreamPart inputDelta:
+                node["id"] = inputDelta.Id;
+                node["delta"] = inputDelta.Delta;
+                break;
+            case ToolInputEndStreamPart inputEnd:
+                node["id"] = inputEnd.Id;
+                break;
+            case ToolCallStreamPart call:
+                node["input"] = call.ArgumentsJson;
+                node["toolCallId"] = call.ToolCallId;
+                node["toolName"] = call.ToolName;
+                break;
+            case RawStreamPart raw:
+                node["rawValue"] = JsonNode.Parse(raw.RawJson);
+                break;
+            case ErrorStreamPart:
+                break;
+            case FinishStreamPart finish:
+                node["finishReason"] = FinishReasonSnapshot(
+                    finish.FinishReason,
+                    finish.RawFinishReason
+                );
+                node["usage"] = UsageSnapshot(finish.Usage);
+                break;
+            default:
+                throw new InvalidOperationException("Unexpected stream part " + part.Type);
+        }
+
+        return node;
+    }
 }

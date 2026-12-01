@@ -32,6 +32,7 @@ public sealed class DoGenerateNullToolCallArgumentsTests
         var result = await Model(JsonFixture("cohere-null-args"))
             .DoGenerateAsync(options, CancellationToken.None);
 
+        AssertGenerateSnapshot(result, "generate-null-args", contentOnly: true);
         var call = Assert.IsType<GeneratedToolCall>(Assert.Single(result.Content));
         Assert.Equal("currentTime_tf4dywn8wgnk", call.ToolCallId);
         Assert.Equal("currentTime", call.ToolName);

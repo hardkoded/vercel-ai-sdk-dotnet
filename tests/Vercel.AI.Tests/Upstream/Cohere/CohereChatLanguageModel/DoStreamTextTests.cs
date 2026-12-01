@@ -39,6 +39,7 @@ public sealed class DoStreamTextTests
     {
         var parts = await Stream(Model(ChunksFixture("cohere-text")), Options(false));
 
+        AssertStreamSnapshot(parts, "stream-text");
         Assert.Equal(12, parts.Count);
         Assert.Empty(Assert.IsType<StreamStartStreamPart>(parts[0]).Warnings);
         Assert.Equal(
@@ -81,6 +82,7 @@ public sealed class DoStreamTextTests
             )
             .Where(line => line.Trim().Length > 0)
             .ToList();
+        AssertStreamSnapshot(parts.Where(part => part is RawStreamPart).ToList(), "stream-raw");
         var raw = parts.OfType<RawStreamPart>().ToList();
         Assert.Equal(expected.Count, raw.Count);
         for (var i = 0; i < expected.Count; i++)

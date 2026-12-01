@@ -26,6 +26,7 @@ public sealed class DoGenerateTextTests
             "The capital of France is Paris.",
             Assert.IsType<GeneratedText>(Assert.Single(result.Content)).Text
         );
+        AssertGenerateSnapshot(result, "generate-text");
         Assert.Equal(FinishReason.Stop, result.FinishReason);
         Assert.Equal("COMPLETE", result.RawFinishReason);
         Assert.Empty(result.Warnings);

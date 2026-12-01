@@ -23,6 +23,7 @@ public sealed class DoStreamReasoningTests
         options.IncludeRawChunks = false;
 
         var parts = await Stream(Model(ChunksFixture("cohere-reasoning")), options);
+        AssertStreamSnapshot(parts, "stream-reasoning");
 
         Assert.IsType<StreamStartStreamPart>(parts[0]);
         Assert.IsType<ResponseMetadataStreamPart>(parts[1]);

@@ -1,0 +1,82 @@
+[
+  {
+    "type": "stream-start",
+    "warnings": []
+  },
+  {
+    "id": "321d178c-2c12-44d3-ae42-2f5510f6b1cc",
+    "type": "response-metadata"
+  },
+  {
+    "id": "0",
+    "type": "text-start"
+  },
+  {
+    "delta": "The",
+    "id": "0",
+    "type": "text-delta"
+  },
+  {
+    "delta": " capital",
+    "id": "0",
+    "type": "text-delta"
+  },
+  {
+    "delta": " of",
+    "id": "0",
+    "type": "text-delta"
+  },
+  {
+    "delta": " France",
+    "id": "0",
+    "type": "text-delta"
+  },
+  {
+    "delta": " is",
+    "id": "0",
+    "type": "text-delta"
+  },
+  {
+    "delta": " Paris",
+    "id": "0",
+    "type": "text-delta"
+  },
+  {
+    "delta": ".",
+    "id": "0",
+    "type": "text-delta"
+  },
+  {
+    "id": "0",
+    "type": "text-end"
+  },
+  {
+    "finishReason": {
+      "raw": "COMPLETE",
+      "unified": "stop"
+    },
+    "type": "finish",
+    "usage": {
+      "inputTokens": {
+        "cacheRead": 448,
+        "noCache": 59,
+        "total": 507
+      },
+      "outputTokens": {
+        "text": 10,
+        "total": 10
+      },
+      "raw": {
+        "billed_units": {
+          "input_tokens": 12,
+          "output_tokens": 7
+        },
+        "cached_tokens": 448,
+        "tokens": {
+          "input_tokens": 507,
+          "output_tokens": 10
+        }
+      }
+    }
+  }
+]
