@@ -120,6 +120,29 @@ Schema of a Fish Audio error body.
 
 ## Methods
 
+<a id="Vercel_AI_FishAudio_FishAudioProvider_Call_"></a>
+<a id="Vercel_AI_FishAudio_FishAudioProvider_Call_System_String_"></a>
+
+### Call(string)
+
+
+```csharp
+public FishAudioProviderCallResult Call(string modelId)
+```
+
+
+Call form of the provider, `provider('s1')` upstream. C# has no callable objects, so it is a method.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [FishAudioProviderCallResult](/api/Vercel.AI.FishAudio/FishAudioProviderCallResult/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/FishAudio/FishAudioProvider.cs#L77)
+
 <a id="Vercel_AI_FishAudio_FishAudioProvider_Create_"></a>
 <a id="Vercel_AI_FishAudio_FishAudioProvider_Create_Vercel_AI_OpenAICompatible_OpenAICompatibleOptions_System_Net_Http_HttpMessageHandler_"></a>
 
@@ -142,7 +165,7 @@ Creates a provider.
 
 **Returns:** [FishAudioProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/FishAudio/FishAudioProvider.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/FishAudio/FishAudioProvider.cs#L89)
 
 <a id="Vercel_AI_FishAudio_FishAudioProvider_EmbeddingModel_"></a>
 <a id="Vercel_AI_FishAudio_FishAudioProvider_EmbeddingModel_System_String_"></a>
@@ -257,7 +280,7 @@ Returns a speech model.
 
 **Returns:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/FishAudio/FishAudioProvider.cs#L109)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/FishAudio/FishAudioProvider.cs#L117)
 
 <a id="Vercel_AI_FishAudio_FishAudioProvider_Transcription_"></a>
 <a id="Vercel_AI_FishAudio_FishAudioProvider_Transcription"></a>
@@ -274,7 +297,7 @@ Creates the default transcription model `transcribe-1`.
 
 **Returns:** [ITranscriptionModel](/api/Vercel.AI.Provider/ITranscriptionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/FishAudio/FishAudioProvider.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/FishAudio/FishAudioProvider.cs#L83)
 
 <a id="Vercel_AI_FishAudio_FishAudioProvider_TranscriptionModel_"></a>
 <a id="Vercel_AI_FishAudio_FishAudioProvider_TranscriptionModel_System_String_"></a>
@@ -297,4 +320,4 @@ Returns a transcription model.
 
 **Returns:** [ITranscriptionModel](/api/Vercel.AI.Provider/ITranscriptionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/FishAudio/FishAudioProvider.cs#L112)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/FishAudio/FishAudioProvider.cs#L120)
