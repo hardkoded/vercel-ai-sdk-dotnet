@@ -73,7 +73,7 @@ public sealed class DiscoverOAuthProtectedResourceMetadataTests
     [Theory]
     [MemberData(nameof(RedirectLocations))]
     [UpstreamTest(
-        Prefix + "rejects redirects from protected resource discovery to private addresses",
+        Prefix + "rejects protected resource discovery redirects to $location",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task RejectsProtectedResourceDiscoveryRedirects(string location, string error)

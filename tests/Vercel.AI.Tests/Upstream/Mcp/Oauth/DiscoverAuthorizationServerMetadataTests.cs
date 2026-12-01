@@ -145,7 +145,7 @@ public sealed class DiscoverAuthorizationServerMetadataTests
     [Theory]
     [MemberData(nameof(RedirectLocations))]
     [UpstreamTest(
-        Prefix + "rejects authorization server discovery redirects to private addresses",
+        Prefix + "rejects authorization server discovery redirects to $location",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task RejectsAuthorizationServerDiscoveryRedirects(string location, string error)
