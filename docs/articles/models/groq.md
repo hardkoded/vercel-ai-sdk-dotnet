@@ -8,10 +8,12 @@ Browse the upstream catalog of Groq models and their pricing on the [Vercel AI G
 
 | Kind | Factory method | Model ids in this port's tests and docs |
 | --- | --- | --- |
-| Language | `LanguageModel` | `gemma2-9b-it`, `llama-3.3-70b-versatile`, `qwen/qwen3-32b` |
+| Language | `LanguageModel` or `Chat` | `gemma2-9b-it`, `llama-3.3-70b-versatile`, `qwen/qwen3-32b` |
 | Transcription | `TranscriptionModel` | `whisper-large-v3-turbo`, `whisper-large-v3` |
 
 A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents.
+
+`Chat` returns a `GroqChatLanguageModel`. `LanguageModel` returns the same model as an `ILanguageModel`. The model catalog knows the documented Groq language models. It uses it to warn about a `topK` setting, to choose the default structured-output settings, to drop the browser search tool on a model that does not support it, and to map the `reasoning` setting. A model id the catalog does not list keeps working with unknown support.
 
 ## Example
 
