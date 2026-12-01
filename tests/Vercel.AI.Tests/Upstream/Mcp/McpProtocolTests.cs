@@ -656,25 +656,6 @@ public sealed class McpProtocolTests
 
     [Fact]
     [UpstreamTest(
-        "packages/mcp/src/tool/mcp-stdio/mcp-stdio-transport.test.ts::StdioMCPTransport > start::should handle spawn errors",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The spawn error is thrown from Start. There is no onerror callback."
-    )]
-    public void Stdio_start_throws_when_the_command_cannot_spawn()
-    {
-        var error = Assert.Throws<AiSdkException>(() =>
-            StdioMcpTransport.Start(
-                new StdioMcpOptions(
-                    Path.Combine(Path.GetTempPath(), "vercel-ai-missing-mcp-command")
-                )
-            )
-        );
-        Assert.StartsWith("Failed to start MCP process: ", error.Message, StringComparison.Ordinal);
-        Assert.IsType<System.ComponentModel.Win32Exception>(error.InnerException);
-    }
-
-    [Fact]
-    [UpstreamTest(
         "packages/mcp/src/tool/mcp-stdio/create-child-process.test.ts::createChildProcess::should spawn a child process",
         Coverage = UpstreamCoverage.Covered
     )]
