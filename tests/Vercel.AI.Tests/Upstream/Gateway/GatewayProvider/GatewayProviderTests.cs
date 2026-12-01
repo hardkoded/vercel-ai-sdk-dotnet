@@ -217,6 +217,26 @@ public sealed class GatewayProviderTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "::should throw error when instantiated with new keyword",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_throw_error_when_instantiated_with_new_keyword()
+    {
+        using var scope = new GatewayProviderTestScope();
+        var provider = GatewayProvider.Create(
+            new GatewayOptions { BaseUrl = "https://api.example.com" }
+        );
+
+        var error = Assert.Throws<InvalidOperationException>(() => provider.New("test-model"));
+
+        Assert.Equal(
+            "The Gateway Provider model function cannot be called with the new keyword.",
+            error.Message
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "::should create GatewayEmbeddingModel for embeddingModel",
         Coverage = UpstreamCoverage.Covered
     )]

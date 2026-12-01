@@ -113,6 +113,14 @@ public sealed class GatewayProvider
         return new GatewayLanguageModel(this, modelId);
     }
 
+    /// <summary>Throws because the JavaScript provider function rejects <c>new</c>.</summary>
+    public ILanguageModel New(string modelId)
+    {
+        throw new InvalidOperationException(
+            "The Gateway Provider model function cannot be called with the new keyword."
+        );
+    }
+
     /// <inheritdoc />
     public override IEmbeddingModel EmbeddingModel(string modelId)
     {
