@@ -940,17 +940,31 @@ public sealed class StdioMcpOptions
 /// <summary>MCP over a child process using newline-delimited JSON-RPC messages.</summary>
 public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
 {
-    private readonly Process? _process;
-    private readonly Stream _input;
-    private readonly Stream _output;
+    private readonly StdioMcpOptions? _options;
+    private Process? _process;
+    private Stream _input;
+    private Stream _output;
     private readonly McpNdjson.Buffer _buffer = new();
     private readonly SemaphoreSlim _gate = new(1, 1);
     private int _id;
 
+    private int _closed;
+
+    /// <summary>
+    /// Creates a transport for the server described by <paramref name="options"/>. Call <see cref="StartAsync"/> to spawn it.
+    /// Maps to the <c>StdioMCPTransport</c> constructor.
+    /// </summary>
+    public StdioMcpTransport(StdioMcpOptions options)
+    {
+        _options = options ?? throw new ArgumentNullException(nameof(options));
+        _input = Stream.Null;
+        _output = Stream.Null;
+    }
+
     private StdioMcpTransport(Process process)
         : this(process.StandardInput.BaseStream, process.StandardOutput.BaseStream)
     {
-        _process = process;
+        AttachProcess(process);
     }
 
     /// <summary>Speaks MCP over <paramref name="input"/> (the server's stdin) and <paramref name="output"/> (its stdout).</summary>
@@ -960,12 +974,51 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
         _output = output;
     }
 
+    /// <summary>Called once when the transport closes, after <see cref="CloseAsync"/> or when the child exits. Maps to <c>onclose</c>.</summary>
+    public Action? OnClose { get; set; }
+
+    /// <summary>Called with spawn and stream errors. Maps to <c>onerror</c>.</summary>
+    public Action<Exception>? OnError { get; set; }
+
     /// <summary>Child process id.</summary>
     public int ProcessId => _process?.Id ?? 0;
 
     /// <summary>The child's stderr, when <see cref="StdioMcpOptions.RedirectStandardError"/> is true.</summary>
     public StreamReader? StandardError =>
         _process?.StartInfo.RedirectStandardError == true ? _process.StandardError : null;
+
+    /// <summary>
+    /// Spawns the child process. Throws <see cref="MCPClientError"/> when already started. A spawn failure is reported
+    /// through <see cref="OnError"/> and thrown. Maps to <c>start()</c>.
+    /// </summary>
+    public Task StartAsync()
+    {
+        if (_options is null || _process is not null)
+        {
+            throw new MCPClientError("StdioMCPTransport already started.");
+        }
+
+        try
+        {
+            var process = SpawnProcess(_options);
+            _input = process.StandardInput.BaseStream;
+            _output = process.StandardOutput.BaseStream;
+            AttachProcess(process);
+            return Task.CompletedTask;
+        }
+        catch (Exception exception)
+        {
+            OnError?.Invoke(exception);
+            throw;
+        }
+    }
+
+    /// <summary>Kills the child process and raises <see cref="OnClose"/>. Maps to <c>close()</c>.</summary>
+    public Task CloseAsync()
+    {
+        Dispose();
+        return Task.CompletedTask;
+    }
 
     /// <summary>Starts <paramref name="fileName"/> and speaks MCP on its stdin and stdout.</summary>
     public static StdioMcpTransport Start(string fileName, IReadOnlyList<string>? arguments = null)
@@ -975,6 +1028,11 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
 
     /// <summary>Starts the server described by <paramref name="options"/>.</summary>
     public static StdioMcpTransport Start(StdioMcpOptions options)
+    {
+        return new StdioMcpTransport(SpawnProcess(options));
+    }
+
+    private static Process SpawnProcess(StdioMcpOptions options)
     {
         var start = CreateStartInfo(options);
         Process? process;
@@ -990,9 +1048,26 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
             );
         }
 
-        return new StdioMcpTransport(
-            process ?? throw new AiSdkException("Failed to start MCP process.")
-        );
+        return process ?? throw new AiSdkException("Failed to start MCP process.");
+    }
+
+    private void AttachProcess(Process process)
+    {
+        _process = process;
+        process.EnableRaisingEvents = true;
+        process.Exited += (_, _) => RaiseClosed();
+        if (process.HasExited)
+        {
+            RaiseClosed();
+        }
+    }
+
+    private void RaiseClosed()
+    {
+        if (Interlocked.Exchange(ref _closed, 1) == 0)
+        {
+            OnClose?.Invoke();
+        }
     }
 
     /// <summary>
@@ -1150,13 +1225,19 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
     {
         if (_process != null)
         {
-            if (!_process.HasExited)
+            try
             {
-                _process.Kill();
+                if (!_process.HasExited)
+                {
+                    _process.Kill();
+                }
             }
+            catch (InvalidOperationException) { }
 
             _process.Dispose();
         }
+
+        RaiseClosed();
 
         _gate.Dispose();
     }
