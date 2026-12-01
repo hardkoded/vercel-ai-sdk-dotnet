@@ -20,6 +20,9 @@ public sealed class ProviderHttp
     /// <summary>Provider hook that turns a failed response into the exception message. Maps to a provider's <c>failedResponseHandler</c>. Null uses the shared extraction.</summary>
     internal Func<int, string, string>? ErrorToMessage { get; set; }
 
+    /// <summary>Provider hook that parses the failed response body into <see cref="ApiException.ErrorData"/>. Maps to the parsed <c>data</c> of a provider's <c>failedResponseHandler</c>. Null keeps no data.</summary>
+    internal Func<string, object?>? ParseErrorData { get; set; }
+
     /// <summary>Provider hook that decides whether a failed status is retryable. Maps to a provider's <c>isRetryable</c> in its <c>failedResponseHandler</c>. Null uses <see cref="IsRetryable(int)"/>.</summary>
     internal Func<int, bool>? IsRetryableStatus { get; set; }
 
@@ -590,7 +593,7 @@ public sealed class ProviderHttp
         string? url = null
     )
     {
-        return MapStatusWithHeaders(
+        var exception = MapStatusWithHeaders(
             statusCode,
             message,
             body,
@@ -598,6 +601,12 @@ public sealed class ProviderHttp
             url,
             isRetryable: IsRetryableStatus?.Invoke(statusCode)
         );
+        if (ParseErrorData is not null && !string.IsNullOrWhiteSpace(body))
+        {
+            exception.SetErrorData(ParseErrorData(body!));
+        }
+
+        return exception;
     }
 
     private string ErrorMessage(int statusCode, string body)
