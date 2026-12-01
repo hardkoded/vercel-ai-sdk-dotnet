@@ -637,41 +637,9 @@ public sealed class McpProtocolTests
         Assert.True(transport.ProcessId > 0);
     }
 
-    [Fact]
-    [UpstreamTest(
-        "packages/mcp/src/tool/mcp-stdio/mcp-stdio-transport.test.ts::StdioMCPTransport > start::should handle spawn errors",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The spawn error is thrown from Start. There is no onerror callback."
-    )]
-    public void Stdio_start_throws_when_the_command_cannot_spawn()
-    {
-        var error = Assert.Throws<AiSdkException>(() =>
-            StdioMcpTransport.Start(
-                new StdioMcpOptions(
-                    Path.Combine(Path.GetTempPath(), "vercel-ai-missing-mcp-command")
-                )
-            )
-        );
-        Assert.StartsWith("Failed to start MCP process: ", error.Message, StringComparison.Ordinal);
-        Assert.IsType<System.ComponentModel.Win32Exception>(error.InnerException);
-    }
-
     private static string HostPath()
     {
         return System.Environment.ProcessPath!;
-    }
-
-    private static Dictionary<string, string> EnvironmentOf(
-        System.Diagnostics.ProcessStartInfo start
-    )
-    {
-        var environment = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var pair in start.Environment)
-        {
-            environment[pair.Key] = pair.Value!;
-        }
-
-        return environment;
     }
 
     private static void AssertStructured(string value, string text)

@@ -19,8 +19,6 @@ public sealed class GoogleVertexTests
         "packages/google-vertex/src/anthropic/google-vertex-anthropic-provider-node.test.ts::google-vertex-anthropic-provider-node::";
     private const string AnthropicEdgeTests =
         "packages/google-vertex/src/anthropic/edge/google-vertex-anthropic-provider-edge.test.ts::google-vertex-anthropic-provider-edge::";
-    private const string VertexNodeTests =
-        "packages/google-vertex/src/google-vertex-provider.test.ts::google-vertex-provider::";
     private const string VertexEdgeTests =
         "packages/google-vertex/src/edge/google-vertex-provider-edge.test.ts::google-vertex-provider-edge::";
     private const string MaasTests =
@@ -660,10 +658,6 @@ public sealed class GoogleVertexTests
     }
 
     [Fact]
-    [UpstreamTest(
-        VertexNodeTests + "should pass options through to base provider when apiKey is provided",
-        Coverage = UpstreamCoverage.Covered
-    )]
     [UpstreamTest(
         VertexEdgeTests + "should pass options through to base provider when apiKey is provided",
         Coverage = UpstreamCoverage.Covered
