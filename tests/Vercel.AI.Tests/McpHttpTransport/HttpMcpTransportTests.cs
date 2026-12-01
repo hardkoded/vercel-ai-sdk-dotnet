@@ -6,6 +6,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using Vercel.AI.Mcp;
+using Vercel.AI.Tests.Upstream.Mcp.Oauth;
 
 namespace Vercel.AI.Tests.McpHttpTransport;
 
@@ -234,6 +235,98 @@ public sealed class HttpMcpTransportTests
             return Task.FromResult(Json("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"ok\":true}}"));
         }
     }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should use the scope from an OAuth challenge for authorization",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_use_the_scope_from_an_OAuth_challenge_for_authorization()
+    {
+        Uri? authorizationUrl = null;
+        var authProvider = new TestOAuthProvider
+        {
+            RedirectUrl = "http://localhost:4000/callback",
+            ClientMetadata = new OAuthClientMetadata
+            {
+                RedirectUris = ["http://localhost:4000/callback"],
+            },
+            OnRedirectToAuthorization = url =>
+            {
+                authorizationUrl = url;
+                return Task.CompletedTask;
+            },
+            OnClientInformation = () =>
+                Task.FromResult<OAuthClientInformation?>(
+                    new OAuthClientInformation { ClientId = "test-client" }
+                ),
+            SaveAuthorizationServerInformation = _ => Task.CompletedTask,
+        };
+
+        using var client = new HttpClient(
+            new FuncHttpHandler(
+                (request, _) =>
+                {
+                    var url = request.RequestUri!.AbsoluteUri;
+                    if (url == "http://localhost:4000/mcp")
+                    {
+                        var response = new HttpResponseMessage(
+                            request.Method == HttpMethod.Post
+                                ? HttpStatusCode.Unauthorized
+                                : HttpStatusCode.MethodNotAllowed
+                        );
+                        if (request.Method == HttpMethod.Post)
+                        {
+                            response.Headers.TryAddWithoutValidation(
+                                "www-authenticate",
+                                "Bearer resource_metadata=\"http://localhost:4000/.well-known/oauth-protected-resource\", scope=\"mcp.challenge\""
+                            );
+                        }
+
+                        return Task.FromResult(response);
+                    }
+
+                    if (url == "http://localhost:4000/.well-known/oauth-protected-resource")
+                    {
+                        return Task.FromResult(
+                            JsonResponse(
+                                "{\"resource\":\"http://localhost:4000/mcp\",\"authorization_servers\":[\"http://localhost:4000\"],\"scopes_supported\":[\"mcp.read\",\"mcp.write\"]}"
+                            )
+                        );
+                    }
+
+                    if (url == "http://localhost:4000/.well-known/oauth-authorization-server")
+                    {
+                        return Task.FromResult(
+                            JsonResponse(
+                                "{\"issuer\":\"http://localhost:4000\",\"authorization_endpoint\":\"http://localhost:4000/authorize\",\"token_endpoint\":\"http://localhost:4000/token\",\"response_types_supported\":[\"code\"],\"code_challenge_methods_supported\":[\"S256\"]}"
+                            )
+                        );
+                    }
+
+                    throw new InvalidOperationException("Unexpected request: " + url);
+                }
+            )
+        );
+        var transport = new HttpMcpTransport(
+            client,
+            new Uri("http://localhost:4000/mcp"),
+            authProvider
+        );
+        using var parameters = JsonDocument.Parse("{}");
+
+        await Assert.ThrowsAsync<UnauthorizedError>(() =>
+            transport.CallAsync("initialize", parameters.RootElement, CancellationToken.None)
+        );
+
+        Assert.Equal("mcp.challenge", UrlSearchParams.Parse(authorizationUrl?.Query).Get("scope"));
+    }
+
+    private static HttpResponseMessage JsonResponse(string body) =>
+        new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(body, Encoding.UTF8, "application/json"),
+        };
 
     private sealed class RecordingHandler(List<string> methods, HttpStatusCode status, string data)
         : HttpMessageHandler

@@ -460,7 +460,25 @@ A non-2xx response to the event stream throws an `MCPClientError` with `StatusCo
 
 To keep MCP calls on validated connections, pass the pinned client of a `GuardedFetch` as the `HttpClient`: `new HttpMcpTransport(guardedFetch.Client, endpoint)`. List the MCP server origin in `new GuardedFetch(trustedOrigins)` when it is a developer-configured private endpoint. This is the `fetch` option of the `http` transport upstream.
 
-The `redirect` option and OAuth (`authProvider`) are not ported ([#585](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/585)). Redirects follow the `HttpClient` handler.
+`HttpMcpTransport` has no `redirect` option. Redirects follow the `HttpClient` handler.
+
+### MCP OAuth
+
+`HttpMcpTransport` and `SseMcpTransport` take an `IOAuthClientProvider` (`OAuthClientProvider` upstream) as `authProvider`. With it, every request carries `Authorization: Bearer {access token}`. A `401` response starts the OAuth flow once, reads the `resource_metadata` URL and `scope` of its `WWW-Authenticate: Bearer` challenge (`OAuth.ExtractWWWAuthenticateParams`), and retries the request when the flow ends `AuthResult.Authorized`. Concurrent `401` responses share one flow. A flow that ends in `AuthResult.Redirect` throws `UnauthorizedError`.
+
+```csharp
+var transport = new HttpMcpTransport(httpClient, new Uri("https://mcp.example.com/mcp"), myProvider);
+```
+
+`IOAuthClientProvider` mirrors upstream's interface. The members upstream marks optional (`addClientAuthentication`, `invalidateCredentials`, `isClientInformationDynamicallyRegistered`, `saveClientInformation`, `authorizationServerInformation`, `saveAuthorizationServerInformation`, `validateAuthorizationServerURL`, `state`, `saveState`, `storedState`, `validateResourceURL`) are properties that hold a delegate. Return `null` to leave one out. Upstream's `tokens`, `saveTokens`, `redirectToAuthorization`, `saveCodeVerifier`, `codeVerifier` and `clientInformation` are `TokensAsync`, `SaveTokensAsync`, `RedirectToAuthorizationAsync`, `SaveCodeVerifierAsync`, `CodeVerifierAsync` and `ClientInformationAsync`. `redirectUrl` and `clientMetadata` are `RedirectUrl` and `ClientMetadata`. `URLSearchParams` is `UrlSearchParams`, and `Headers` is `HeaderCollection`.
+
+`OAuth` holds the functions of upstream's `oauth.ts` with an `Async` suffix: `AuthAsync` (`auth`), `DiscoverOAuthProtectedResourceMetadataAsync`, `BuildDiscoveryUrls`, `DiscoverAuthorizationServerMetadataAsync`, `StartAuthorizationAsync`, `ExchangeAuthorizationAsync`, `RefreshAuthorizationAsync`, `RegisterClientAsync`, `SelectResourceURLAsync`, `ParseErrorResponse`, `ExtractWWWAuthenticateParams` and `ExtractResourceMetadataUrl`. The types of `oauth-types.ts` are `OAuthTokens`, `OAuthProtectedResourceMetadata`, `OAuthMetadata`, `OpenIdProviderDiscoveryMetadata`, `OAuthClientInformation`, `OAuthClientMetadata` and `OAuthClientInformationFull`. A response that does not match a type throws a `JsonException`, like a failed `zod` parse. The errors of `oauth-error.ts` are `MCPClientOAuthError`, `ServerError`, `InvalidClientError`, `InvalidGrantError`, `UnauthorizedClientError` and `AuthorizationServerMismatchError`.
+
+The OAuth requests of the transport use its `HttpClient`, like upstream's `fetch` option. On server runtimes, OAuth discovery blocks untrusted authorization-server URLs, redirects, token endpoints and registration endpoints unless you pass a fetch with connect-time address validation and DNS pinning. Without one, the request fails with a `DownloadError`. Pass `GuardedFetch.Client` as the transport's `HttpClient`, and pass the `GuardedFetch` as `fetchFn` when you call `OAuth.AuthAsync` yourself. The configured MCP server origin stays supported, including local endpoints. A transport always has an `HttpClient`, so the .NET port has no equivalent of upstream's "native default" `fetch` that blocks an untrusted host. Pass `GuardedFetch.Client` for that protection.
+
+The `resource` parameter is sent in authorization, code exchange and refresh requests. It is the validated resource of the protected resource metadata, or the MCP server URL without its fragment. `ValidateResourceURL` overrides it: return a `Uri`, or throw to reject. Returning `null` uses the canonical MCP server URL. A pre-registered confidential client must be bound to its authorization server: set `Issuer` on the `OAuthClientInformation` that `ClientInformationAsync` returns, or store authorization server information. `ValidateAuthorizationServerURL` can restrict the authorization servers an MCP server advertises. It runs before metadata is fetched. When several clients share OAuth credentials, `InvalidateCredentials` receives an `OAuthInvalidationContext` with the tokens that a failed refresh used. Delete the stored tokens only if they still match, as one atomic step. Pass the `iss` parameter of an authorization callback as `callbackIssuer` to `OAuth.AuthAsync`.
+
+Not ported: the inbound SSE stream of `HttpMcpTransport` (upstream's deduplication of a refresh between the inbound SSE and `initialize`), and the `onerror` callback on `HttpMcpTransport`.
 
 ## Tool result title, metadata and dynamic flag
 
