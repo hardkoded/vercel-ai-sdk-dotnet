@@ -643,6 +643,13 @@ public sealed class SseMcpTransportTests : IDisposable
                                 bothOldTokenRequestsStarted.TrySetResult(true);
                             }
 
+                            if (timing == "after-save" && old == 1)
+                            {
+                                // JavaScript's promise scheduling lets both sends reach the server before either response is
+                                // handled. Task continuations run inline, so the first send waits for the second explicitly.
+                                await bothOldTokenRequestsStarted.Task;
+                            }
+
                             if (timing == "after-save" && old == 2)
                             {
                                 await firstRefreshSaved.Task;
