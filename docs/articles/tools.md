@@ -462,6 +462,49 @@ To keep MCP calls on validated connections, pass the pinned client of a `Guarded
 
 The `redirect` option and OAuth (`authProvider`) are not ported ([#585](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/585)). Redirects follow the `HttpClient` handler.
 
+## MCP events
+
+MCP events let a server notify your application when something changes, such as a new document comment. The client manages the subscription; your webhook endpoint receives the events. The APIs are experimental (`experimental_events` upstream) and implement the webhook part of the MCP Events draft. Polling and push-stream delivery are not supported.
+
+Set `McpClientOptions.Events` (`experimental_events`) to an `McpEventsConfig`. Choose one of two modes:
+
+- `Store`: your application registers webhooks directly, keeps their secrets and schedules renewal. Implement `IMcpEventStore` (`MCPEventStore`) over durable, private storage scoped to one MCP server and principal. `UpdateAsync` must merge only the fields set on the `McpEventSubscriptionPatch`. `ValidateArguments` is optional.
+- `Adapter`: a backend manages subscriptions, delivery and renewal. Implement `IMcpEventAdapter`. Its `CreateAdapter(context)` runs once, before the transport is used, and returns bound `IMcpEventOperations`. The context carries the transport type (`http`, `sse` or `custom`) and the configured URL (`HttpMcpTransport` and `SseMcpTransport` only). Use `McpClient.ManagedEvents` for the operations. Setting `Store` or `ValidateArguments` with `Adapter` throws an `MCPClientError`.
+
+Event discovery (`McpClient.Events.ListAsync()`) works in both modes and without either. It sends `events/list` and throws an `MCPClientError` when the server advertises neither `events` nor the `io.modelcontextprotocol/events` extension.
+
+`McpClient.Events` has `ListAsync`, `SubscribeAsync`, `RefreshAsync` and `UnsubscribeAsync`. `SubscribeAsync(new SubscribeEventOptions { ... })` finds the event in the catalog, checks that it supports webhook delivery, runs `ValidateArguments`, generates the signing secret when `Delivery.Secret` is null (`whsec_` and 32 random bytes in base64), stores it as a pending subscription, appends the `mcp_event_subscription` query parameter to the callback URL, and sends `events/subscribe`. The callback must be HTTPS without credentials or a fragment. `Delivery.AllowInsecureLocalhost` allows HTTP to `127.0.0.1` and `[::1]` for development. `TtlMs` is a `McpOptional<long?>`: leave it unset to omit it, or set `null` for a subscription that does not expire. `RefreshAsync` and `UnsubscribeAsync` take an `McpEventSubscriptionOptions` with the server `Id` or the routing `Key`.
+
+`McpEventWebhook.Create(new McpEventWebhookOptions { Store, OnEvent, ... })` (`createMCPEventWebhook`) returns a `Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>>`. Mount it at the callback URL before you subscribe. It checks the method (405), content type (415) and size (413, 256 KiB), finds the subscription from the `mcp_event_subscription` query parameter and the `X-MCP-Subscription-Id` header (401), verifies the Standard Webhooks signature (401), answers a signed verification challenge, and calls `OnEvent` with the `McpEventSubscriptionInfo` (no secret) and the `McpEvent`. It returns 204 after `OnEvent` succeeds, 503 when a callback or the store throws or the subscription is not active yet, 400 for a bad payload (including a `ValidatePayload` failure) and 410 for an expired subscription. `OnGap` and `OnTerminated` handle the signed `gap` and `terminated` control messages; the helper then saves the new cursor, or removes the subscription. Deliveries can repeat or arrive out of order: deduplicate by subscription ID and event ID (or `webhook-id` for control messages).
+
+```csharp
+var webhook = McpEventWebhook.Create(new McpEventWebhookOptions
+{
+    Store = store,
+    OnEvent = (delivered, token) =>
+    {
+        Console.WriteLine($"{delivered.Subscription.Id} {delivered.Event.Name}");
+        return Task.CompletedTask;
+    },
+});
+
+var client = await McpClient.CreateAsync(transport, new McpClientOptions
+{
+    Events = new McpEventsConfig { Store = store },
+});
+var subscription = await client.Events.SubscribeAsync(new SubscribeEventOptions
+{
+    Name = "comment.created",
+    Arguments = new JsonObject { ["document_id"] = "doc_123" },
+    Delivery = new SubscribeEventDelivery { Url = "https://my-app.example/api/mcp-events" },
+    TtlMs = 60 * 60 * 1000,
+});
+```
+
+`McpEventSignature.CreateMcpEventSecret`, `DecodeMcpEventSecret` and `VerifyMcpEventSignature` are public for custom handlers. On the modern protocol, `HttpMcpTransport` sends `Mcp-Method` on every request and `Mcp-Name` on `tools/call`, `prompts/get`, `resources/read` (the `uri`) and the `events/*` methods that carry a name.
+
+Differences from upstream: the webhook helper takes and returns `HttpRequestMessage` and `HttpResponseMessage` instead of the Web `Request` and `Response`. Upstream's checks that `createAdapter` returns a synchronous object with all four operations are not needed: the interface enforces them, and a null result throws an `MCPClientError`. Event definitions keep unknown members in `AdditionalProperties`.
+
 ## Tool result title, metadata and dynamic flag
 
 `ExecutedTool` carries `Title`, `ToolMetadata` and `Dynamic` from the tool call it answers, and `ToolInputStartPart` carries the tool's `Title`. `Dynamic` is true for a dynamic tool and for an invalid call. The `GeneratedToolResult` of a client tool in `Content` carries `Dynamic` and `ToolMetadata` too, and `ToolInputStartPart` also carries the tool's `ToolMetadata`. That result also sets `ProviderExecuted` to false (a provider's own result keeps it true) and carries the `InputJson` of the call it answers. It also has `Preliminary`, true for a result that a tool streamed before its final result. The response messages of a step (the assistant message and one tool message that carries the approval responses in `ToolModelMessage.ApprovalResponses` and the results in tool call order for `GenerateTextAsync` and in completion order for a streamed step; a denied call, provider-executed or not, gets an `execution-denied` result) are built from `Content` in one place, as upstream's `toResponseMessages` does. The assistant message now includes the step's files and skips empty text that has no provider metadata.

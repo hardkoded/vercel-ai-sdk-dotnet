@@ -84,6 +84,12 @@ public sealed class McpClientOptions
     /// A result with <c>isError</c> is a successful call and is not retried. Maps to <c>maxRetries</c>. Default 0.
     /// </summary>
     public int? MaxRetries { get; set; }
+
+    /// <summary>
+    /// Experimental events: choose a private durable store or a managed adapter, not both.
+    /// Maps to <c>experimental_events</c>.
+    /// </summary>
+    public McpEventsConfig? Events { get; set; }
 }
 
 /// <summary>The schemas of one MCP tool. Maps to an entry of the <c>schemas</c> option of <c>client.tools()</c>.</summary>
@@ -193,10 +199,61 @@ public sealed class McpClient
 
     private McpClient(IMcpTransport transport, McpClientOptions options)
     {
+        var events = options.Events;
+        if (
+            events?.Adapter is not null
+            && (events.Store is not null || events.ValidateArguments is not null)
+        )
+        {
+            throw new MCPClientError(
+                "Configure experimental_events with either an adapter or a store, not both. Managed adapters own argument validation."
+            );
+        }
+
+        var operations = events?.Adapter?.CreateAdapter(
+            new McpEventAdapterContext(
+                transport switch
+                {
+                    HttpMcpTransport http => new McpEventAdapterTransport(
+                        "http",
+                        http.Endpoint.ToString()
+                    ),
+                    SseMcpTransport sse => new McpEventAdapterTransport("sse", sse.Url.ToString()),
+                    _ => new McpEventAdapterTransport("custom"),
+                }
+            )
+        );
+        if (events?.Adapter is not null)
+        {
+            McpEventsAdapter.ValidateMcpEventOperations(operations);
+        }
+
         _transport = transport;
         _options = options;
         _maxRetries = PrepareMaxRetries(options.MaxRetries);
+        var directEvents = McpEvents.CreateMcpEvents(
+            RequestEventAsync,
+            events?.Store,
+            events?.ValidateArguments
+        );
+        Events = directEvents;
+        if (operations is not null)
+        {
+            ManagedEvents = McpEventsAdapter.CreateManagedMcpEvents(
+                operations,
+                directEvents.ListAsync
+            );
+        }
     }
+
+    /// <summary>Experimental event discovery and webhook subscription lifecycle. Maps to <c>experimental_events</c>.</summary>
+    public IMcpEvents Events { get; }
+
+    /// <summary>
+    /// The managed event operations, when <see cref="McpClientOptions.Events"/> configured an adapter; otherwise null.
+    /// Maps to <c>experimental_events</c> of a <c>ManagedMCPClient</c>.
+    /// </summary>
+    public ManagedMcpEvents? ManagedEvents { get; }
 
     /// <summary>The server name and version from initialization or discovery. Maps to <c>serverInfo</c>.</summary>
     public McpConfiguration ServerInfo => _serverInfo;
@@ -354,6 +411,33 @@ public sealed class McpClient
         }
 
         return tools;
+    }
+
+    private Task<JsonElement> RequestEventAsync(
+        string method,
+        JsonObject? parameters,
+        CancellationToken cancellationToken
+    )
+    {
+        if (
+            _initializeResult is not null
+            && !_serverCapabilities.TryGetProperty("events", out _)
+            && !(
+                _serverCapabilities.TryGetProperty("extensions", out var extensions)
+                && extensions.ValueKind == JsonValueKind.Object
+                && extensions.TryGetProperty(
+                    McpEventTypes.McpEventsExtensionName,
+                    out var extension
+                )
+                && extension.ValueKind != JsonValueKind.Null
+            )
+        )
+        {
+            throw new MCPClientError("Server does not support events");
+        }
+
+        using var document = JsonDocument.Parse((parameters ?? []).ToJsonString());
+        return RequestAsync(method, document.RootElement, cancellationToken);
     }
 
     private void AssertToolsCapability()
@@ -1379,6 +1463,16 @@ public sealed class HttpMcpTransport
     : IMcpProtocolVersionDiscoveryTransport,
         IMcpNotificationTransport
 {
+    private static readonly HashSet<string> McpNameParamMethods =
+    [
+        "tools/call",
+        "prompts/get",
+        "events/subscribe",
+        "events/unsubscribe",
+        "events/poll",
+        "events/stream",
+    ];
+
     private readonly HttpClient _httpClient;
     private readonly Uri _endpoint;
     private int _id;
@@ -1389,6 +1483,42 @@ public sealed class HttpMcpTransport
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
         _endpoint = endpoint ?? throw new ArgumentNullException(nameof(endpoint));
     }
+
+    private static Dictionary<string, string> GetStandardRequestHeaders(
+        string method,
+        JsonElement parameters
+    )
+    {
+        var headers = new Dictionary<string, string> { ["Mcp-Method"] = method };
+        string? name = null;
+        if (parameters.ValueKind == JsonValueKind.Object)
+        {
+            var key =
+                method == "resources/read" ? "uri"
+                : McpNameParamMethods.Contains(method) ? "name"
+                : null;
+            if (
+                key is not null
+                && parameters.TryGetProperty(key, out var value)
+                && value.ValueKind == JsonValueKind.String
+            )
+            {
+                name = value.GetString();
+            }
+        }
+
+        if (name is not null)
+        {
+            headers["Mcp-Name"] = McpToolHeaders.EncodeValue(name);
+        }
+
+        return headers;
+    }
+
+    internal Uri Endpoint => _endpoint;
+
+    private bool IsModernProtocol =>
+        (ProtocolVersion ?? McpClient.LatestProtocolVersion) == McpClient.LatestProtocolVersion;
 
     /// <inheritdoc />
     public bool SupportsProtocolVersionDiscovery => true;
@@ -1427,6 +1557,14 @@ public sealed class HttpMcpTransport
             "mcp-protocol-version",
             ProtocolVersion ?? McpClient.LatestLegacyProtocolVersion
         );
+        if (IsModernProtocol)
+        {
+            foreach (var header in GetStandardRequestHeaders(method, parameters))
+            {
+                message.Headers.TryAddWithoutValidation(header.Key, header.Value);
+            }
+        }
+
         using var response = await _httpClient
             .SendAsync(message, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
             .ConfigureAwait(false);

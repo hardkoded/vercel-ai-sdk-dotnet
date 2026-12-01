@@ -23,7 +23,7 @@ How to start an MCP stdio server. Mirrors the upstream `StdioConfig`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L907)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L991)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates options for &lt;code class="paramref"&gt;command&lt;/code&gt;.
 | --- | --- | --- |
 | `command` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L910)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L994)
 
 ## Properties
 
@@ -65,7 +65,7 @@ Command arguments.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L919)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1003)
 
 <a id="Vercel_AI_Mcp_StdioMcpOptions_Command_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpOptions_Command"></a>
@@ -82,7 +82,7 @@ Executable to start.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L916)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1000)
 
 <a id="Vercel_AI_Mcp_StdioMcpOptions_Environment_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpOptions_Environment"></a>
@@ -99,7 +99,7 @@ Extra environment variables. The child gets these plus a small set of safe inher
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L922)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1006)
 
 <a id="Vercel_AI_Mcp_StdioMcpOptions_RedirectStandardError_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpOptions_RedirectStandardError"></a>
@@ -116,7 +116,7 @@ True pipes stderr to [StandardError](/api/Vercel.AI.Mcp/StdioMcpTransport/#Verce
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L928)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1012)
 
 <a id="Vercel_AI_Mcp_StdioMcpOptions_Shell_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpOptions_Shell"></a>
@@ -134,7 +134,7 @@ such as the Windows `npx` work. Arguments are joined with spaces and are not quo
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L934)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1018)
 
 <a id="Vercel_AI_Mcp_StdioMcpOptions_ShellPath_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpOptions_ShellPath"></a>
@@ -151,7 +151,7 @@ The shell executable to use. Setting it implies [Shell](#Vercel_AI_Mcp_StdioMcpO
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L937)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1021)
 
 <a id="Vercel_AI_Mcp_StdioMcpOptions_WorkingDirectory_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpOptions_WorkingDirectory"></a>
@@ -168,4 +168,4 @@ Working directory. Null uses the current directory.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L925)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1009)

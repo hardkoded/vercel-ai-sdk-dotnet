@@ -33,6 +33,8 @@ public sealed class SseMcpTransport : IMcpNotificationTransport, IDisposable
     private volatile bool _connected;
     private int _id;
 
+    internal Uri Url => _url;
+
     /// <summary>Creates a transport for the SSE endpoint at <paramref name="url"/>.</summary>
     public SseMcpTransport(
         HttpClient httpClient,

@@ -260,6 +260,61 @@ public sealed class HttpMcpTransportTests
         }
     }
 
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should send Mcp-Name on events requests that carry a name",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_send_Mcp_Name_on_events_requests_that_carry_a_name()
+    {
+        var names = new Dictionary<string, string?>();
+        var transport = new HttpMcpTransport(
+            new HttpClient(new McpNameHandler(names)),
+            new Uri("http://localhost:4000/mcp")
+        )
+        {
+            ProtocolVersion = McpClient.LatestProtocolVersion,
+        };
+
+        foreach (var method in new[] { "events/list", "events/subscribe", "events/unsubscribe" })
+        {
+            using var parameters = JsonDocument.Parse(
+                method == "events/list" ? "{}" : "{\"name\":\"incident.created\"}"
+            );
+            await transport.CallAsync(method, parameters.RootElement, CancellationToken.None);
+        }
+
+        Assert.Equal(3, names.Count);
+        Assert.Null(names["events/list"]);
+        Assert.Equal("incident.created", names["events/subscribe"]);
+        Assert.Equal("incident.created", names["events/unsubscribe"]);
+    }
+
+    private sealed class McpNameHandler(Dictionary<string, string?> names) : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
+        {
+            using var message = JsonDocument.Parse(
+                await request.Content!.ReadAsStringAsync().ConfigureAwait(false)
+            );
+            names[message.RootElement.GetProperty("method").GetString()!] =
+                request.Headers.TryGetValues("Mcp-Name", out var values) ? values.Single() : null;
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(
+                    "{\"jsonrpc\":\"2.0\",\"id\":"
+                        + message.RootElement.GetProperty("id").GetRawText()
+                        + ",\"result\":{}}",
+                    Encoding.UTF8,
+                    "application/json"
+                ),
+            };
+        }
+    }
+
     private sealed class ScriptedHandler(HttpStatusCode status, string body) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(

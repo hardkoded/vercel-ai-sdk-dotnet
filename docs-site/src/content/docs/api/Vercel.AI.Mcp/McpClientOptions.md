@@ -27,6 +27,24 @@ Options of `CancellationToken)`. Maps to `MCPClientConfig`.
 
 ## Properties
 
+<a id="Vercel_AI_Mcp_McpClientOptions_Events_"></a>
+<a id="Vercel_AI_Mcp_McpClientOptions_Events"></a>
+
+### Events
+
+
+```csharp
+public McpEventsConfig? Events { get; set; }
+```
+
+
+Experimental events: choose a private durable store or a managed adapter, not both.
+Maps to `experimental_events`.
+
+**Value:** [McpEventsConfig](/api/Vercel.AI.Mcp/McpEventsConfig/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L92)
+
 <a id="Vercel_AI_Mcp_McpClientOptions_MaxRetries_"></a>
 <a id="Vercel_AI_Mcp_McpClientOptions_MaxRetries"></a>
 
