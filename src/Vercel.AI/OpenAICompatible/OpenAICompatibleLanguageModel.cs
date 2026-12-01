@@ -474,14 +474,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                 }
             }
 
-            if (
-                (
-                    _provider.Options.StreamUsageFromXGroqOnly
-                        ? (root["x_groq"] as JsonObject)?["usage"]
-                        : root["usage"] ?? (root["x_groq"] as JsonObject)?["usage"]
-                )
-                is JsonObject usageObject
-            )
+            if (root["usage"] is JsonObject usageObject)
             {
                 using var usageDocument = JsonDocument.Parse(usageObject.ToJsonString());
                 usageElement = usageDocument.RootElement.Clone();
@@ -790,14 +783,8 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             body["user"] = settings.User;
         }
 
-        var responseTool = _provider.Options.UsesJsonResponseToolWithTools
-            ? JsonResponseToolFor(options)
-            : null;
         AddSampling(body, options);
-        if (responseTool == null)
-        {
-            AddResponseFormat(body, options, settings, warnings);
-        }
+        AddResponseFormat(body, options, settings, warnings);
 
         var jsonResponse = body.ContainsKey("response_format");
         if (options.StopSequences is { Count: > 0 })
@@ -880,29 +867,15 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                     metadataKey,
                     _provider.Options.SupportsMultiPartToolContent
                 );
-        if (responseTool == null)
-        {
-            if (!_provider.Options.PreparesOwnTools)
-            {
-                AddTools(
-                    body,
-                    options.Tools,
-                    options.ToolChoice,
-                    _provider.Options.NormalizeRequestSchema,
-                    warnings
-                );
-            }
-        }
-        else
+        if (!_provider.Options.PreparesOwnTools)
         {
             AddTools(
                 body,
-                options.Tools!.Concat(new[] { responseTool }).ToList(),
-                JsonResponseTools.ChoiceFor(options.ToolChoice, responseTool.Name),
+                options.Tools,
+                options.ToolChoice,
                 _provider.Options.NormalizeRequestSchema,
                 warnings
             );
-            body["parallel_tool_calls"] = false;
         }
 
         if (stream)
@@ -929,20 +902,8 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             warnings,
             metadataKey,
             jsonResponse && _provider.Options.JsonTextOverridesToolCalls,
-            responseTool?.Name
+            null
         );
-    }
-
-    // Groq rejects JSON response formatting together with function tools.
-    private static LanguageModelTool? JsonResponseToolFor(LanguageModelCallOptions options)
-    {
-        return
-            options.JsonSchema is { } schema
-            && schema.ValueKind != JsonValueKind.Undefined
-            && schema.ValueKind != JsonValueKind.Null
-            && options.Tools is { Count: > 0 } tools
-            ? JsonResponseTools.CreateTool(tools, schema, options.JsonSchemaDescription)
-            : null;
     }
 
     private void AddResponseFormat(

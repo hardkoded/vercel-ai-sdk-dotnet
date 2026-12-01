@@ -1,6 +1,6 @@
 # Compatibility
 
-Upstream parity target: [vercel/ai](https://github.com/vercel/ai) commit `8c871462b95f831a5ac79e86affc8fbdaef2df53` (`chore(harness): move utility functions incorrectly included in harness/v1 layer into appropriate harness/utils layer (#25675)`), recorded on 2026-12-01.
+Upstream parity target: [vercel/ai](https://github.com/vercel/ai) commit `2052b77ab22e6a6f86389752557e260db939d152` (`Version Packages (#25662)`), recorded on 2026-12-01.
 
 This port targets AI SDK 7 / Language Model specification **V4**. Names are C# versions of the JavaScript API: `generateText` is `GenerateTextAsync`, deprecated `generateObject` is the generic `GenerateObjectAsync<T>`, `streamText` is `StreamTextAsync` (it returns `StreamTextResult`, not a task), `NoObjectGeneratedError` is `NoObjectGeneratedException`, `AbortSignal` is `CancellationToken`, and option properties are PascalCase.
 

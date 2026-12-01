@@ -44,10 +44,9 @@ public sealed class DoStreamTests
                 }
             )
         );
-        var model = (OpenAICompatibleLanguageModel)
-            GroqProvider
-                .Create(new OpenAICompatibleOptions { ApiKey = "secret" }, handler)
-                .LanguageModel("gemma2-9b-it");
+        var model = GroqProvider
+            .Create(new OpenAICompatibleOptions { ApiKey = "secret" }, handler)
+            .LanguageModel("gemma2-9b-it");
 
         var parts = await ChatTestSupport.Read(
             await model.DoStreamAsync(ChatTestSupport.Prompt(), CancellationToken.None)

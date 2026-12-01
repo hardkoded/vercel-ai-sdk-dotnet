@@ -103,12 +103,6 @@ public class OpenAICompatibleOptions
     public bool JsonTextOverridesToolCalls { get; set; }
 
     /// <summary>
-    /// When true, a call that has a JSON schema and function tools sends an internal JSON response tool instead of <c>response_format</c>.
-    /// The provider rejects the two together.
-    /// </summary>
-    internal bool UsesJsonResponseToolWithTools { get; set; }
-
-    /// <summary>
     /// When true, the shared request leaves out <c>tools</c> and <c>tool_choice</c>. <see cref="TransformChatRequest"/> adds them,
     /// so a tool the shared mapping cannot serialize (a provider-defined tool) does not fail the call.
     /// </summary>
@@ -189,14 +183,7 @@ public class OpenAICompatibleOptions
     internal bool SendsCallSchemaDescription { get; set; } = true;
 
     /// <summary>
-    /// When true, a streamed chunk carries its usage only in <c>x_groq.usage</c>, and a top-level <c>usage</c> is ignored.
-    /// Maps to the Groq chunk schema in <c>groq-chat-language-model.ts</c>.
-    /// </summary>
-    internal bool StreamUsageFromXGroqOnly { get; set; }
-
-    /// <summary>
     /// .NET-only hook. Maps a streamed <c>error</c> chunk to a structured provider error. Null keeps the message-only error part.
-    /// Groq uses it for <c>createGroqStreamError</c>, which upstream calls from its own chat model.
     /// </summary>
     internal Func<JsonObject, ProviderStreamError?>? CreateStreamError { get; set; }
 

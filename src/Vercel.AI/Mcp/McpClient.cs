@@ -823,11 +823,137 @@ public sealed class McpClient
         CancellationToken cancellationToken = default
     )
     {
-        var parameters = new JsonObject { ["uri"] = uri };
-        using var document = JsonDocument.Parse(parameters.ToJsonString());
-        var result = await RequestAsync("resources/read", document.RootElement, cancellationToken)
+        AssertCapability("resources", "resources");
+        var result = await RequestObjectAsync(
+                "resources/read",
+                new JsonObject { ["uri"] = uri },
+                cancellationToken
+            )
             .ConfigureAwait(false);
         return McpReadResourceResult.FromJson(result);
+    }
+
+    /// <summary>Calls <c>resources/list</c>. Maps to <c>listResources</c>.</summary>
+    public async Task<McpListResourcesResult> ListResourcesAsync(
+        string? cursor = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        AssertCapability("resources", "resources");
+        var result = await RequestObjectAsync(
+                "resources/list",
+                CursorParameters(cursor),
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        return McpListResourcesResult.FromJson(result);
+    }
+
+    /// <summary>Calls <c>resources/templates/list</c>. Maps to <c>listResourceTemplates</c>.</summary>
+    public async Task<McpListResourceTemplatesResult> ListResourceTemplatesAsync(
+        CancellationToken cancellationToken = default
+    )
+    {
+        AssertCapability("resources", "resources");
+        var result = await RequestObjectAsync(
+                "resources/templates/list",
+                new JsonObject(),
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        return McpListResourceTemplatesResult.FromJson(result);
+    }
+
+    /// <summary>Calls <c>prompts/list</c>. Maps to <c>listPrompts</c>.</summary>
+    public async Task<McpListPromptsResult> ListPromptsAsync(
+        string? cursor = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        AssertCapability("prompts", "prompts");
+        var result = await RequestObjectAsync(
+                "prompts/list",
+                CursorParameters(cursor),
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        return McpListPromptsResult.FromJson(result);
+    }
+
+    /// <summary>Calls <c>prompts/get</c>. Maps to <c>getPrompt</c>.</summary>
+    public async Task<McpGetPromptResult> GetPromptAsync(
+        string name,
+        IReadOnlyDictionary<string, JsonElement>? arguments = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        AssertCapability("prompts", "prompts");
+        var parameters = new JsonObject { ["name"] = name };
+        if (arguments is not null)
+        {
+            var values = new JsonObject();
+            foreach (var pair in arguments)
+            {
+                values[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+            }
+
+            parameters["arguments"] = values;
+        }
+
+        var result = await RequestObjectAsync("prompts/get", parameters, cancellationToken)
+            .ConfigureAwait(false);
+        return McpGetPromptResult.FromJson(result);
+    }
+
+    /// <summary>Calls <c>completion/complete</c>. Maps to <c>complete</c>.</summary>
+    public async Task<McpCompleteResult> CompleteAsync(
+        McpCompleteParams parameters,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (parameters is null)
+        {
+            throw new ArgumentNullException(nameof(parameters));
+        }
+
+        AssertCapability("completions", "completions");
+        var result = await RequestObjectAsync(
+                "completion/complete",
+                parameters.ToJson(),
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        return McpCompleteResult.FromJson(result);
+    }
+
+    private static JsonObject CursorParameters(string? cursor)
+    {
+        var parameters = new JsonObject();
+        if (cursor is not null)
+        {
+            parameters["cursor"] = cursor;
+        }
+
+        return parameters;
+    }
+
+    private async Task<JsonElement> RequestObjectAsync(
+        string method,
+        JsonObject parameters,
+        CancellationToken cancellationToken
+    )
+    {
+        using var document = JsonDocument.Parse(parameters.ToJsonString());
+        return await RequestAsync(method, document.RootElement, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    private void AssertCapability(string capability, string label)
+    {
+        if (_initializeResult is not null && !_serverCapabilities.TryGetProperty(capability, out _))
+        {
+            throw new MCPClientError($"Server does not support {label}");
+        }
     }
 
     private static IReadOnlyDictionary<string, JsonElement> CreateToolMetadata(

@@ -198,6 +198,36 @@ public sealed class GoogleEmbeddingModelTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "should slice per-value multimodal content for automatic batches",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_slice_per_value_multimodal_content_for_automatic_batches()
+    {
+        var (model, _) = Create(BatchResponse);
+        var providerOptions = JsonDocument
+            .Parse(
+                "{\"google\":{\"outputDimensionality\":128,\"content\":[[{\"text\":\"context 0\"}],null,[{\"text\":\"context 2\"}]]}}"
+            )
+            .RootElement;
+
+        var result = await (
+            (Vercel.AI.Google.GoogleEmbeddingModel)model
+        ).TransformProviderOptionsAsync(
+            providerOptions,
+            ["value 0", "value 1", "value 2"],
+            1,
+            3,
+            CancellationToken.None
+        );
+
+        Assert.Equal(
+            "{\"google\":{\"outputDimensionality\":128,\"content\":[null,[{\"text\":\"context 2\"}]]}}",
+            JsonNode.Parse(result!.Value.GetRawText())!.ToJsonString()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "should throw error when content length does not match values length",
         Coverage = UpstreamCoverage.Covered
     )]
