@@ -190,7 +190,7 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
     {
         var (session, _, errors, _) = await SetupManual(profile);
         var error = new InvalidOperationException("Manual audio send failed");
-        Socket.FailNextSend(error);
+        Socket.SendFailure = error;
         session.SendAudio(ManualAudio);
         await Flush();
         Assert.Same(error, Assert.Single(errors.All));
@@ -239,7 +239,7 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
         Assert.Equal(0, errors.Count);
         Assert.Equal(1, oldSocket.CloseCount);
         var error = new InvalidOperationException("Replacement audio send failed");
-        replacement.FailNextSend(error);
+        replacement.SendFailure = error;
         session.SendAudio(ManualAudio);
         await Flush();
         Assert.Same(error, Assert.Single(errors.All));
@@ -807,7 +807,7 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
         await session.ResumeAudioCapture();
         var text = FakeRealtime.Deferred<string>();
         Socket.Receive(new DelayedLiveBlob(text.Task));
-        Socket.FailNextSend(new InvalidOperationException("Native WebSocket send failed"));
+        Socket.SendFailure = new InvalidOperationException("Native WebSocket send failed");
         _browser.Contexts[1].Processors[0].OnAudioProcess?.Invoke(new float[1024]);
         await Flush();
         Assert.Equal(RealtimeStatus.Error, session.Snapshot.Status);

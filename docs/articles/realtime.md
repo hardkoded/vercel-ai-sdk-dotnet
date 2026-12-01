@@ -59,3 +59,5 @@ await session.Connect();
 - `MaxPlaybackBufferSeconds` (default 2) bounds the playback buffer. Past it, playback pauses and `OnError` is called until `ResumePlayback()`.
 - Changing the audio format with `session-update` needs a reconnect. Text, tool output and JSON audio commands are application-owned: use `context-append` for context.
 - Eight microphone frames with a send still pending are allowed. The next frame fails the connection. A microphone frame that fails to send, for example past the wire budgets above, fails it too. A rejected `SendEvent` such as an oversized `context-append` leaves the connection open.
+
+For a non-continuous (legacy) WebSocket session, `ResumeAudioCapture()` without a stream passed to `StartAudioCapture` or `RealtimeConnectOptions.Stream` opens the microphone through `AudioEnvironment.GetUserMediaAsync`, as `resumeAudioCapture` does with `getUserMedia`; without it the call throws `UnsupportedFunctionalityException`. The session owns that microphone: it stops the tracks when capture stops, when a newer capture request supersedes the pending one, or when the capture cannot start (.NET-only cleanup).

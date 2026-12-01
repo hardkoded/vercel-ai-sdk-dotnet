@@ -1234,6 +1234,7 @@ public abstract class AbstractRealtimeSession : IDisposable
         }
         catch
         {
+            // .NET-only: release a microphone this method opened when the capture cannot start.
             if (supplied == null)
             {
                 StopTracks(stream);
