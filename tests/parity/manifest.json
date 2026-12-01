@@ -1,6 +1,6 @@
 {
   "upstreamRepo": "https://github.com/vercel/ai",
-  "upstreamCommit": "8c871462b95f831a5ac79e86affc8fbdaef2df53",
+  "upstreamCommit": "2052b77ab22e6a6f86389752557e260db939d152",
   "excludedFiles": [
     {
       "file": "packages/ai/src/generate-text/stream-provider-error.integration.test.ts",
