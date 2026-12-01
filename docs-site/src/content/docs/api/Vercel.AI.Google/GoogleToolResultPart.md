@@ -23,7 +23,7 @@ One tool result.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L279)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L306)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates a tool result.
 | --- | --- | --- |
 | `toolName` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L282)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L309)
 
 ## Properties
 
@@ -65,7 +65,7 @@ Multimodal content parts when [OutputKind](#Vercel_AI_Google_GoogleToolResultPar
 
 **Value:** [IReadOnlyList&lt;GoogleToolContentPart&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L303)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L330)
 
 <a id="Vercel_AI_Google_GoogleToolResultPart_DenialReason_"></a>
 <a id="Vercel_AI_Google_GoogleToolResultPart_DenialReason"></a>
@@ -82,7 +82,7 @@ Reason a tool call was denied.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L300)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L327)
 
 <a id="Vercel_AI_Google_GoogleToolResultPart_Output_"></a>
 <a id="Vercel_AI_Google_GoogleToolResultPart_Output"></a>
@@ -99,7 +99,7 @@ JSON or text payload.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L297)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L324)
 
 <a id="Vercel_AI_Google_GoogleToolResultPart_OutputKind_"></a>
 <a id="Vercel_AI_Google_GoogleToolResultPart_OutputKind"></a>
@@ -116,7 +116,7 @@ public string OutputKind { get; set; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L294)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L321)
 
 <a id="Vercel_AI_Google_GoogleToolResultPart_ProviderOptions_"></a>
 <a id="Vercel_AI_Google_GoogleToolResultPart_ProviderOptions"></a>
@@ -133,7 +133,7 @@ Provider options keyed by namespace.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L306)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L333)
 
 <a id="Vercel_AI_Google_GoogleToolResultPart_ToolCallId_"></a>
 <a id="Vercel_AI_Google_GoogleToolResultPart_ToolCallId"></a>
@@ -150,7 +150,7 @@ Matching tool-call id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L291)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L318)
 
 <a id="Vercel_AI_Google_GoogleToolResultPart_ToolName_"></a>
 <a id="Vercel_AI_Google_GoogleToolResultPart_ToolName"></a>
@@ -167,4 +167,4 @@ Tool name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L288)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L315)

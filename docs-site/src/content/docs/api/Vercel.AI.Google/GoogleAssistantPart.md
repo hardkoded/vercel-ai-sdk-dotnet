@@ -23,7 +23,7 @@ An assistant content part.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Derived:** [GoogleFileAssistantPart](/api/Vercel.AI.Google/GoogleFileAssistantPart/), [GoogleReasoningAssistantPart](/api/Vercel.AI.Google/GoogleReasoningAssistantPart/), [GoogleTextAssistantPart](/api/Vercel.AI.Google/GoogleTextAssistantPart/), [GoogleToolCallAssistantPart](/api/Vercel.AI.Google/GoogleToolCallAssistantPart/)
+**Derived:** [GoogleFileAssistantPart](/api/Vercel.AI.Google/GoogleFileAssistantPart/), [GoogleReasoningAssistantPart](/api/Vercel.AI.Google/GoogleReasoningAssistantPart/), [GoogleTextAssistantPart](/api/Vercel.AI.Google/GoogleTextAssistantPart/), [GoogleToolCallAssistantPart](/api/Vercel.AI.Google/GoogleToolCallAssistantPart/), [GoogleToolResultAssistantPart](/api/Vercel.AI.Google/GoogleToolResultAssistantPart/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L180)
 
