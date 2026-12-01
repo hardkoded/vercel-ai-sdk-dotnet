@@ -678,6 +678,47 @@ public sealed class McpClientTests
         }
     }
 
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should expose MCP Apps metadata on tools",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldExposeMcpAppsMetadataOnTools()
+    {
+        var transport = new Vercel.AI.Tests.Upstream.Mcp.McpApps.McpAppsTransport
+        {
+            ToolsJson =
+                "[{\"name\":\"showDashboard\",\"description\":\"Show dashboard\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"topic\":{\"type\":\"string\"}}},\"_meta\":{\"ui\":{\"resourceUri\":\"ui://ai-sdk-e2e/dashboard\",\"visibility\":[\"model\",\"app\"]}}}]",
+        };
+        var client = await Client.CreateAsync(
+            transport,
+            new McpClientOptions { ClientName = "MyMCPClient" }
+        );
+
+        var dynamicTools = await client.ListToolsAsync();
+        var typedTools = await client.ListToolsAsync(
+            new Dictionary<string, McpToolSchema>
+            {
+                ["showDashboard"] = new(
+                    "{\"type\":\"object\",\"properties\":{\"topic\":{\"type\":\"string\"}},\"required\":[\"topic\"]}"
+                ),
+            }
+        );
+
+        var metadata = Assert.Single(dynamicTools).Metadata!;
+        Assert.Equal("MyMCPClient", metadata["clientName"].GetString());
+        Assert.Equal("showDashboard", metadata["toolName"].GetString());
+        Assert.Equal(3, metadata.Count);
+        Assert.Equal(
+            "{\"resourceUri\":\"ui://ai-sdk-e2e/dashboard\",\"visibility\":[\"model\",\"app\"],\"mimeType\":\"text/html;profile=mcp-app\"}",
+            metadata["app"].GetRawText()
+        );
+        Assert.Equal(
+            metadata.Select(p => p.Key + p.Value.GetRawText()),
+            Assert.Single(typedTools).Metadata!.Select(p => p.Key + p.Value.GetRawText())
+        );
+    }
+
     private sealed class MockMcpTransport : IMcpTransport
     {
         private readonly string _toolName;
