@@ -91,6 +91,7 @@ DOTNET_PROJECTS = {
     "zai": "Vercel.AI.Zai",
     "mcp": "Vercel.AI.Mcp",
     "tool-web-fetch": "Vercel.AI",
+    "parallel": "Vercel.AI",
 }
 
 
