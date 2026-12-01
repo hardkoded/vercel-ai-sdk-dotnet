@@ -99,10 +99,13 @@ public sealed class GatewayDecisionProviderOptionsSchemaTests
         Assert.True(result.Success);
     }
 
-    // The upstream cases with Number.NaN and Number.POSITIVE_INFINITY cannot be written in JSON, so a JsonElement
-    // never carries them.
+    // JSON has no NaN or Infinity. JSON.stringify writes both as null, and an overflowing literal such as 1e999
+    // is the nearest number a JsonElement can carry, so these cases stand in for Number.NaN and
+    // Number.POSITIVE_INFINITY.
     [Theory]
     [InlineData("{\"question\":\"\",\"confidenceBelow\":0.5}")]
+    [InlineData("{\"question\":\"intent\",\"confidenceBelow\":null}")]
+    [InlineData("{\"question\":\"intent\",\"confidenceBelow\":1e999}")]
     [InlineData("{\"question\":\"intent\",\"confidenceBelow\":-0.1}")]
     [InlineData("{\"question\":\"intent\",\"confidenceBelow\":1.1}")]
     [InlineData("{\"question\":\"refunded\",\"probabilityBetween\":[0.7,0.3]}")]
@@ -129,11 +132,7 @@ public sealed class GatewayDecisionProviderOptionsSchemaTests
     [InlineData("{\"question\":\"intent\"}")]
     [InlineData("{\"confidenceBelow\":0.5,\"probabilityBetween\":[0.4,0.6]}")]
     [InlineData("{\"confidenceBelow\":0.5,\"extra\":true}")]
-    [UpstreamTest(
-        Prefix + "rejects condition %#",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The upstream cases with Number.NaN and Number.POSITIVE_INFINITY are not ported: JSON has no such numbers."
-    )]
+    [UpstreamTest(Prefix + "rejects condition %#", Coverage = UpstreamCoverage.Covered)]
     public void Rejects_condition(string when)
     {
         Assert.False(ValidateWhen(when).Success);
