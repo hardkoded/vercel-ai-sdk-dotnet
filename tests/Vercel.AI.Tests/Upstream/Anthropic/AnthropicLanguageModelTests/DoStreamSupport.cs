@@ -372,7 +372,7 @@ internal static class DoStreamSupport
                 }
                 else
                 {
-                    // Upstream's snapshot prints the error name of an AI_JSONParseError.
+                    // Test-side heuristic: only normalizes the upstream error name (AI_JSONParseError); the message text is not compared (see #2118).
                     node["error"] = error.Message.StartsWith(
                         "JSON parsing failed:",
                         StringComparison.Ordinal
