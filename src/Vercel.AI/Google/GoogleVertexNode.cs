@@ -18,12 +18,7 @@ public static class GoogleVertexNode
     public static GoogleVertexProvider CreateGoogleVertex(
         VertexOptions? options = null,
         HttpMessageHandler? handler = null
-    ) =>
-        CreateGoogleVertex(
-            options,
-            handler,
-            GoogleAuthLibrary.CreateAuthTokenGenerator
-        );
+    ) => CreateGoogleVertex(options, handler, GoogleAuthLibrary.CreateAuthTokenGenerator);
 
     internal static GoogleVertexProvider CreateGoogleVertex(
         VertexOptions? options,

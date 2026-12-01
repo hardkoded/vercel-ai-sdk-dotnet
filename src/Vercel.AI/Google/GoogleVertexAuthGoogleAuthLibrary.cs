@@ -106,7 +106,9 @@ public static class GoogleAuthLibrary
             json = await Task.Run(() => File.ReadAllText(keyFile)).ConfigureAwait(false);
 #endif
             using var document = System.Text.Json.JsonDocument.Parse(json);
-            var type = document.RootElement.TryGetProperty("type", out var t) ? t.GetString() : null;
+            var type = document.RootElement.TryGetProperty("type", out var t)
+                ? t.GetString()
+                : null;
             return type switch
             {
                 "service_account" => CredentialFactory

@@ -145,13 +145,9 @@ public sealed class GoogleVertexProviderNodeTests : IDisposable
     }
 
     private GoogleVertexProvider Create(VertexOptions options) =>
-        GoogleVertexNode.CreateGoogleVertex(
-            options,
-            null,
-            authOptions =>
-            {
-                _calls.Add(authOptions);
-                return _ => Task.FromResult<string?>("mock-auth-token");
-            }
-        );
+        GoogleVertexNode.CreateGoogleVertex(options, null, authOptions =>
+        {
+            _calls.Add(authOptions);
+            return _ => Task.FromResult<string?>("mock-auth-token");
+        });
 }
