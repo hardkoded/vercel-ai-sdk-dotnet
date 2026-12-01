@@ -366,7 +366,7 @@ public sealed class HttpMcpTransportTests
             new Uri("http://localhost:4000/mcp")
         )
         {
-            ProtocolVersion = McpClient.LatestProtocolVersion,
+            ProtocolVersion = Vercel.AI.Mcp.McpClient.LatestProtocolVersion,
         };
 
         foreach (var method in new[] { "events/list", "events/subscribe", "events/unsubscribe" })
