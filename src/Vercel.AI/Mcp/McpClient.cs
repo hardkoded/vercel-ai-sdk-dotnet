@@ -1033,11 +1033,16 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
             _started = false;
             _input = null;
             _output = null;
+
+            // Kill under the lock so a concurrent StartAsync cannot dispose the handle first.
+            if (closing is not null)
+            {
+                Kill(closing);
+            }
         }
 
         if (closing is not null)
         {
-            Kill(closing);
             OnClose?.Invoke();
         }
 
