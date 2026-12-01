@@ -496,7 +496,16 @@ public class BrowserRealtimeTransport : IBrowserRealtimeTransport
         }
 
         codec?.StopWriting();
-        ws?.Close();
+        try
+        {
+            ws?.Close();
+        }
+        catch (Exception closeError)
+        {
+            // .NET-only: a failing close must not replace the send error or skip the drain handoff.
+            ReportCallbackError(closeError);
+        }
+
         NotifyClosing();
         if (Epoch != epoch)
         {

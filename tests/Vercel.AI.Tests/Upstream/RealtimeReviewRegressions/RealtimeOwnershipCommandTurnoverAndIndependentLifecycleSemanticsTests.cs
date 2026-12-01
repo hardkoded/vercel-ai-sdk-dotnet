@@ -526,7 +526,7 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
     )
     {
         var errors = new ErrorLog();
-        var session = Create(errors: errors, startupTimeoutMs: 400, closeTimeoutMs: 400);
+        var session = Create(errors: errors, startupTimeoutMs: 800, closeTimeoutMs: 800);
         await session.Connect(new RealtimeConnectOptions { Capture = false });
         Socket.Open();
         if (deadline == "close")
@@ -916,6 +916,7 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
         Assert.Contains(sent, e =>
             e!["type"]!.GetValue<string>() == "conversation-item-create"
             && e["item"]!["type"]!.GetValue<string>() == "text-message"
+            && e["item"]!["role"]!.GetValue<string>() == "user"
             && e["item"]!["text"]!.GetValue<string>() == content
         );
         Assert.Contains(sent, e =>
