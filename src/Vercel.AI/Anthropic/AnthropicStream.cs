@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Anthropic;
 
@@ -152,18 +153,20 @@ public sealed class AnthropicStream
 
         JsonObject? node = null;
         var invalidJson = false;
+        JsonException? parseError = null;
         try
         {
             node = JsonNode.Parse(json) as JsonObject;
         }
-        catch (JsonException)
+        catch (JsonException exception)
         {
             invalidJson = true;
+            parseError = exception;
         }
 
         if (invalidJson)
         {
-            yield return new ErrorStreamPart("The stream event was not valid JSON.");
+            yield return new ErrorStreamPart(new JsonParseException(json, parseError!).Message);
             yield break;
         }
 
