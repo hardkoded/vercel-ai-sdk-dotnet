@@ -31,6 +31,7 @@ public sealed class DoGenerateReasoningTests
                 ),
             part => Assert.Equal("2 + 2 = 4", Assert.IsType<GeneratedText>(part).Text)
         );
+        AssertGenerateSnapshot(result, "generate-reasoning");
         Assert.Equal(FinishReason.Stop, result.FinishReason);
         Assert.Equal(1394, result.Usage.InputTokens);
         Assert.Equal(582, result.Usage.OutputTokens);

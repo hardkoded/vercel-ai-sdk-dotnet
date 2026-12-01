@@ -40,6 +40,7 @@ public sealed class DoStreamToolCallTests
         };
 
         var parts = await Stream(Model(ChunksFixture("cohere-tool-call")), options);
+        AssertStreamSnapshot(parts, "stream-tool-call");
 
         Assert.Equal(
             "2941521a-b87a-45f6-9b0d-235fd66c3025",

@@ -30,6 +30,7 @@ public sealed class DoStreamEmptyToolCallTests
         };
 
         var parts = await Stream(Model(ChunksFixture("cohere-empty-tool-call")), options);
+        AssertStreamSnapshot(parts, "stream-empty-tool-call");
 
         Assert.Equal(6, parts.Count);
         Assert.IsType<StreamStartStreamPart>(parts[0]);

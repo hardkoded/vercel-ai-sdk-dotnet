@@ -48,6 +48,7 @@ public sealed class DoGenerateToolCallTests
                 Assert.Equal("{\"city\":\"San Francisco\"}", call.ArgumentsJson);
             }
         );
+        AssertGenerateSnapshot(result, "generate-tool-call");
         Assert.Equal(FinishReason.ToolCalls, result.FinishReason);
         Assert.Equal("TOOL_CALL", result.RawFinishReason);
         Assert.Equal(1549, result.Usage.InputTokens);

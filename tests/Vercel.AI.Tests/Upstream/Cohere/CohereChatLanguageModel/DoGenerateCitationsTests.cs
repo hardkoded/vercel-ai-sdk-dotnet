@@ -56,6 +56,7 @@ public sealed class DoGenerateCitationsTests
                 CancellationToken.None
             );
 
+        AssertGenerateSnapshot(result, "generate-citations");
         Assert.Equal(4, result.Content.Count);
         Assert.Equal(
             "The key benefits mentioned in this document are:\n1. Automation of tasks\n2. Better decision-making\n3. Cost reduction",

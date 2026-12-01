@@ -1,0 +1,19 @@
+[
+  {
+    "type": "stream-start",
+    "warnings": []
+  },
+  {
+    "type": "error"
+  },
+  {
+    "finishReason": {
+      "unified": "error"
+    },
+    "type": "finish",
+    "usage": {
+      "inputTokens": {},
+      "outputTokens": {}
+    }
+  }
+]
