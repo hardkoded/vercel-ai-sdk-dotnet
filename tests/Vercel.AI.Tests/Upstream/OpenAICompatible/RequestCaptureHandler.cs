@@ -35,7 +35,7 @@ internal sealed class RequestCaptureHandler : HttpMessageHandler
     public List<CapturedRequest> Requests { get; } = new();
 
     public string ResponseBody { get; set; } =
-        "{\"id\":\"resp-1\",\"model\":\"m\",\"created\":1711363706,\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"Hello\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":10,\"completion_tokens\":5,\"total_tokens\":15}}";
+        "{\"id\":\"resp-1\",\"model\":\"m\",\"created\":1711363706,\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Hello\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":10,\"completion_tokens\":5,\"total_tokens\":15}}";
 
     public HttpStatusCode Status { get; set; } = HttpStatusCode.OK;
 

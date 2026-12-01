@@ -50,7 +50,14 @@ internal static class GroqPrepareTools
             {
                 if (tool.ProviderToolId == "groq.browser_search")
                 {
-                    if (GroqModelCatalog.SupportsBrowserSearch(modelId) == false)
+                    var browserSearch = GroqModelCatalog
+                        .GetGroqLanguageModelEntry(modelId)
+                        .Capabilities.Tools.BrowserSearch;
+                    if (
+                        !browserSearch.IsSupported
+                        && !browserSearch.IsUnknown
+                        && browserSearch.Condition == null
+                    )
                     {
                         toolWarnings.Add(
                             new CallWarning(

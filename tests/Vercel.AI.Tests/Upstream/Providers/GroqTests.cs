@@ -71,9 +71,9 @@ public sealed class GroqTests
         {
             ["Custom-Request-Header"] = "request-header-value",
         };
-        await (
-            (OpenAICompatibleLanguageModel)provider.LanguageModel("gemma2-9b-it")
-        ).DoGenerateAsync(options, CancellationToken.None);
+        await provider
+            .LanguageModel("gemma2-9b-it")
+            .DoGenerateAsync(options, CancellationToken.None);
         Assert.Equal("Bearer test-api-key", capture.Requests[0].Headers["Authorization"]);
         Assert.Equal(
             "provider-header-value",
@@ -227,12 +227,11 @@ public sealed class GroqTests
         Assert.Contains(result.Warnings, warning => warning.Message.Contains("structuredOutputs"));
     }
 
-    private static OpenAICompatibleLanguageModel Chat(RequestCaptureHandler capture, string modelId)
+    private static ILanguageModel Chat(RequestCaptureHandler capture, string modelId)
     {
-        return (OpenAICompatibleLanguageModel)
-            GroqProvider
-                .Create(new OpenAICompatibleOptions { ApiKey = "secret" }, capture)
-                .LanguageModel(modelId);
+        return GroqProvider
+            .Create(new OpenAICompatibleOptions { ApiKey = "secret" }, capture)
+            .LanguageModel(modelId);
     }
 
     private static RequestCaptureHandler Stream()

@@ -39,74 +39,21 @@ public sealed class GroqProvider : OpenAICompatibleProvider
     }
 
     /// <inheritdoc />
+    public override ILanguageModel LanguageModel(string modelId) => Chat(modelId);
+
+    /// <summary>Creates a Chat Completions model. Maps to <c>chat</c>.</summary>
+    public GroqChatLanguageModel Chat(string modelId)
+    {
+        return new GroqChatLanguageModel(this, modelId);
+    }
+
+    /// <inheritdoc />
     public override ITranscriptionModel TranscriptionModel(string modelId) =>
         new GroqTranscriptionModel(this, modelId);
-
-    private static string? ResolveReasoningEffort(
-        string modelId,
-        string? reasoning,
-        string? providerEffort,
-        IList<CallWarning> warnings
-    )
-    {
-        if (providerEffort != null || !ReasoningMap.IsCustomReasoning(reasoning))
-        {
-            return providerEffort;
-        }
-
-        var supportsNoneReasoning = modelId == "qwen/qwen3.6-27b";
-
-        // GPT-OSS models always reason, so reasoning "none" maps to the lowest effort. Other models do not reason,
-        // so there is nothing to disable.
-        var alwaysReasons = modelId.StartsWith("openai/gpt-oss", StringComparison.Ordinal);
-        if (reasoning == "none" && !supportsNoneReasoning && !alwaysReasons)
-        {
-            warnings.Add(
-                new CallWarning(
-                    "unsupported",
-                    "reasoning",
-                    "reasoning \"" + reasoning + "\" is not supported by this model."
-                )
-            );
-            return null;
-        }
-
-        var effortMap = new Dictionary<string, string>
-        {
-            { "low", "low" },
-            { "medium", "medium" },
-            { "high", "high" },
-        };
-        if (supportsNoneReasoning)
-        {
-            effortMap["none"] = "none";
-        }
-
-        var mappingWarnings = new List<ModelWarning>();
-        var effort = ReasoningMap.MapReasoningToProviderEffort(
-            reasoning,
-            effortMap,
-            mappingWarnings
-        );
-        foreach (var warning in mappingWarnings)
-        {
-            if (ReasoningMap.ToCallWarning(warning) is { } callWarning)
-            {
-                warnings.Add(callWarning);
-            }
-        }
-
-        return effort;
-    }
 
     private static OpenAICompatibleOptions Prepare(OpenAICompatibleOptions? options)
     {
         options = options?.Copy() ?? new OpenAICompatibleOptions();
-        options.SupportedUrls ??= new Dictionary<string, string>
-        {
-            ["image/*"] = "^https?://.*\\z",
-        };
-
         if (
             string.IsNullOrEmpty(options.ProviderName)
             || options.ProviderName == "openai-compatible"
@@ -133,66 +80,6 @@ public sealed class GroqProvider : OpenAICompatibleProvider
         {
             options.UserAgent = OpenAICompatibleInfo.UserAgent(ProviderId);
         }
-        options.SupportsStructuredOutputs = true;
-        options.UsesJsonResponseToolWithTools = true;
-        options.PreparesOwnTools = true;
-        options.StreamToolInput = true;
-        options.EndTextAtToolCall = true;
-        options.SendsCallSchemaDescription = true;
-        options.StreamUsageFromXGroqOnly = true;
-        options.CreateStreamError = GroqChatLanguageModel.CreateGroqStreamError;
-        options.ConvertUsage = usage =>
-            ConvertGroqUsage.Convert(GroqChatApiTypes.ParseUsage(usage));
-        options.TransformChatRequest = (modelId, call, body, warnings) =>
-        {
-            // Validates the provider options like `parseProviderOptions` with `groqLanguageModelChatOptions`.
-            var groqOptions = GroqChatLanguageModelOptions.Parse(call.ProviderOptions);
-            body.Remove("reasoningFormat");
-            body.Remove("parallelToolCalls");
-            body.Remove("serviceTier");
-            if (groqOptions?.ReasoningFormat is { } reasoningFormat)
-            {
-                body["reasoning_format"] = reasoningFormat;
-            }
-
-            if (
-                groqOptions?.ParallelToolCalls is { } parallelToolCalls
-                && !body.ContainsKey("parallel_tool_calls")
-            )
-            {
-                body["parallel_tool_calls"] = parallelToolCalls;
-            }
-
-            if (groqOptions?.ServiceTier is { } serviceTier)
-            {
-                body["service_tier"] = serviceTier;
-            }
-
-            body["messages"] = ConvertToGroqChatMessages.Convert(call.Prompt);
-
-            // A JSON response tool is already in the body. Otherwise `prepareTools` maps the call tools.
-            if (!body.ContainsKey("tools"))
-            {
-                var prepared = GroqPrepareTools.PrepareTools(modelId, call.Tools, call.ToolChoice);
-                foreach (var warning in prepared.ToolWarnings)
-                {
-                    warnings.Add(warning);
-                }
-
-                if (prepared.Tools != null)
-                {
-                    body["tools"] = prepared.Tools;
-                }
-
-                if (prepared.ToolChoice != null)
-                {
-                    body["tool_choice"] = prepared.ToolChoice;
-                }
-            }
-
-            return body;
-        };
-        options.ResolveReasoningEffort ??= ResolveReasoningEffort;
         return options;
     }
 }
