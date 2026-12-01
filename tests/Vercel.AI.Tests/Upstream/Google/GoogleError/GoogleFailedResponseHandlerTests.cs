@@ -14,9 +14,7 @@ public sealed class GoogleFailedResponseHandlerTests
 {
     [Fact]
     [UpstreamTest(
-        "packages/google/src/google-error.test.ts::googleFailedResponseHandler::preserves google.rpc.RetryInfo in APICallError.data",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Google failures surface as ApiException subclasses that carry the raw ResponseBody and have no parsed Data property. The test reads the preserved details from ResponseBody."
+        "packages/google/src/google-error.test.ts::googleFailedResponseHandler::preserves google.rpc.RetryInfo in APICallError.data"
     )]
     public async Task Preserves_google_rpc_RetryInfo_in_the_API_error_response()
     {
@@ -39,8 +37,8 @@ public sealed class GoogleFailedResponseHandlerTests
                 .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None)
         );
 
-        using var data = JsonDocument.Parse(error.ResponseBody!);
-        var details = data.RootElement.GetProperty("error").GetProperty("details");
+        var data = Assert.IsType<JsonElement>(error.ErrorData);
+        var details = data.GetProperty("error").GetProperty("details");
         Assert.Equal(
             "type.googleapis.com/google.rpc.QuotaFailure",
             details[0].GetProperty("@type").GetString()

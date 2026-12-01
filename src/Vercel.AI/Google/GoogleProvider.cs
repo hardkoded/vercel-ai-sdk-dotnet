@@ -66,7 +66,10 @@ public class GoogleProvider
         : base(ProviderName)
     {
         Options = options ?? new GoogleOptions();
-        Http = new ProviderHttp(httpClient ?? throw new ArgumentNullException(nameof(httpClient)));
+        Http = new ProviderHttp(httpClient ?? throw new ArgumentNullException(nameof(httpClient)))
+        {
+            ParseErrorData = GoogleError.ParseErrorData,
+        };
         ModelProvider = modelProvider ?? "google.generative-ai";
     }
 
