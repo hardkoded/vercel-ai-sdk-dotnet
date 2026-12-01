@@ -120,6 +120,12 @@ public sealed class DownloadRequest
     /// for it, because such an origin may legitimately resolve to a private address.
     /// </summary>
     internal bool IsTrustedOrigin { get; set; }
+
+    /// <summary>
+    /// True when the default fetch must also read the body of a non-success response. A caller that parses an error body,
+    /// such as an OAuth token endpoint, sets it.
+    /// </summary>
+    internal bool ReadErrorBody { get; set; }
 }
 
 /// <summary>One HTTP response seen by <see cref="Download"/>.</summary>
@@ -622,6 +628,7 @@ public static class Download
             Body = request?.Body,
             MaxBytes = request?.MaxBytes ?? DefaultMaxBytes,
             IsTrustedOrigin = isTrusted,
+            ReadErrorBody = request?.ReadErrorBody ?? false,
         };
         return await (fetch ?? Fetch ?? DefaultFetchAsync)(url, init).ConfigureAwait(false);
     }
@@ -871,17 +878,18 @@ public static class Download
                     }
                 }
 
-                // Only a successful body is read. It is read in chunks, so the size limit stops the transfer.
-                var body = response.IsSuccessStatusCode
-                    ? await ResponseBodies
-                        .ReadResponseWithSizeLimitAsync(
-                            response,
-                            url,
-                            request.MaxBytes,
-                            request.AbortSignal
-                        )
-                        .ConfigureAwait(false)
-                    : null;
+                // Only a successful body is read, unless the caller parses error bodies. It is read in chunks, so the size limit stops the transfer.
+                var body =
+                    response.IsSuccessStatusCode || request.ReadErrorBody
+                        ? await ResponseBodies
+                            .ReadResponseWithSizeLimitAsync(
+                                response,
+                                url,
+                                request.MaxBytes,
+                                request.AbortSignal
+                            )
+                            .ConfigureAwait(false)
+                        : null;
                 return new DownloadResponse(
                     (int)response.StatusCode,
                     response.ReasonPhrase,

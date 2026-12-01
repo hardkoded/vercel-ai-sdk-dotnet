@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Mcp;
 using Vercel.AI.ProviderUtils;
+using Vercel.AI.Tests.Upstream.Mcp.Oauth;
 
 namespace Vercel.AI.Tests.Upstream.Mcp.McpSseTransport;
 
@@ -513,4 +514,186 @@ public sealed class SseMcpTransportTests : IDisposable
 
         await _transport.CloseAsync();
     }
+
+    public static TheoryData<string> OAuthRefreshTimings => ["simultaneous", "after-save"];
+
+    [Theory]
+    [MemberData(nameof(OAuthRefreshTimings))]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-sse-transport.test.ts::SseMCPTransport::should share one OAuth refresh for %s stale 401 responses",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldShareOneOAuthRefreshForStale401Responses(string timing)
+    {
+        const string serverUrl = "https://mcp.test/";
+        const string endpointUrl = serverUrl + "messages";
+        const string authorizationServerUrl = "https://auth.test/";
+        const string tokenEndpoint = authorizationServerUrl + "token";
+        var firstRefreshSaved = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        var bothOldTokenRequestsStarted = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        var controller = new TestResponseController();
+        var tokens = new OAuthTokens
+        {
+            AccessToken = "access-old",
+            RefreshToken = "refresh-stable",
+            TokenType = "Bearer",
+            Issuer = authorizationServerUrl,
+            AuthorizationServer = authorizationServerUrl,
+            TokenEndpoint = tokenEndpoint,
+        };
+        var validAccessToken = tokens.AccessToken;
+        var refreshes = 0;
+        var oldTokenRequests = 0;
+
+        var authProvider = new TestOAuthProvider
+        {
+            RedirectUrl = "https://app.test/oauth/callback",
+            ClientMetadata = new OAuthClientMetadata
+            {
+                RedirectUris = ["https://app.test/oauth/callback"],
+            },
+            OnTokens = () => Task.FromResult<OAuthTokens?>(tokens),
+            OnSaveTokens = nextTokens =>
+            {
+                tokens = nextTokens;
+                firstRefreshSaved.TrySetResult(true);
+                return Task.CompletedTask;
+            },
+            OnClientInformation = () =>
+                Task.FromResult<OAuthClientInformation?>(
+                    new OAuthClientInformation { ClientId = "client" }
+                ),
+        };
+
+        using var client = new HttpClient(
+            new FuncHttpHandler(
+                async (request, _) =>
+                {
+                    var url = request.RequestUri!.AbsoluteUri;
+                    if (url == serverUrl && request.Method == HttpMethod.Get)
+                    {
+                        controller.Write("event: endpoint\ndata: " + endpointUrl + "\n\n");
+                        return SseTestServer.EventStream(controller);
+                    }
+
+                    if (
+                        url.EndsWith(
+                            "/.well-known/oauth-protected-resource",
+                            StringComparison.Ordinal
+                        )
+                    )
+                    {
+                        return Json(
+                            new
+                            {
+                                resource = serverUrl,
+                                authorization_servers = new[] { authorizationServerUrl },
+                            }
+                        );
+                    }
+
+                    if (url == authorizationServerUrl + ".well-known/oauth-authorization-server")
+                    {
+                        return Json(
+                            new
+                            {
+                                issuer = authorizationServerUrl,
+                                authorization_endpoint = authorizationServerUrl + "authorize",
+                                token_endpoint = tokenEndpoint,
+                                response_types_supported = new[] { "code" },
+                                grant_types_supported = new[] { "refresh_token" },
+                                token_endpoint_auth_methods_supported = new[] { "none" },
+                            }
+                        );
+                    }
+
+                    if (url == tokenEndpoint && request.Method == HttpMethod.Post)
+                    {
+                        if (timing == "simultaneous")
+                        {
+                            await bothOldTokenRequestsStarted.Task;
+                        }
+
+                        var refresh = Interlocked.Increment(ref refreshes);
+                        validAccessToken = "access-" + refresh;
+                        return Json(
+                            new
+                            {
+                                access_token = validAccessToken,
+                                refresh_token = "refresh-stable",
+                                token_type = "Bearer",
+                            }
+                        );
+                    }
+
+                    if (url == endpointUrl && request.Method == HttpMethod.Post)
+                    {
+                        if (
+                            request.Headers.Authorization?.ToString()
+                            != "Bearer " + validAccessToken
+                        )
+                        {
+                            var old = Interlocked.Increment(ref oldTokenRequests);
+                            if (old == 2)
+                            {
+                                bothOldTokenRequestsStarted.TrySetResult(true);
+                            }
+
+                            if (timing == "after-save" && old == 1)
+                            {
+                                // JavaScript's promise scheduling lets both sends reach the server before either response is
+                                // handled. Task continuations run inline, so the first send waits for the second explicitly.
+                                await bothOldTokenRequestsStarted.Task;
+                            }
+
+                            if (timing == "after-save" && old == 2)
+                            {
+                                await firstRefreshSaved.Task;
+                            }
+
+                            return new HttpResponseMessage(HttpStatusCode.Unauthorized);
+                        }
+
+                        return new HttpResponseMessage(HttpStatusCode.Accepted);
+                    }
+
+                    return new HttpResponseMessage(HttpStatusCode.NotFound);
+                }
+            )
+        );
+        using var transport = new SseMcpTransport(
+            client,
+            new Uri(serverUrl),
+            authProvider: authProvider
+        );
+        await transport.StartAsync();
+        validAccessToken = "access-invalidated";
+
+        await Task.WhenAll(
+            transport.SendAsync(
+                Message("{\"jsonrpc\":\"2.0\",\"method\":\"resources/list\",\"id\":1}")
+            ),
+            transport.SendAsync(
+                Message("{\"jsonrpc\":\"2.0\",\"method\":\"resources/list\",\"id\":2}")
+            )
+        );
+
+        Assert.Equal(1, refreshes);
+        Assert.Equal(2, oldTokenRequests);
+        await transport.CloseAsync();
+    }
+
+    private static HttpResponseMessage Json(object value) =>
+        new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(
+                JsonSerializer.Serialize(value),
+                System.Text.Encoding.UTF8,
+                "application/json"
+            ),
+        };
 }
