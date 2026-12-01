@@ -362,7 +362,8 @@ public static class AnthropicMessagesRequest
                 }
 
                 return new AnthropicInlineToolResult(definition, prepared.Warnings, prepared.Betas);
-            }
+            },
+            Bool(anthropic, "midConversationSystemMessages") ?? false
         );
         warnings.AddRange(converted.Warnings);
         betas.AddRange(converted.Betas);

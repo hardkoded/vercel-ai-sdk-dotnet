@@ -309,4 +309,81 @@ public sealed class SystemMessagesTests
             warning.Type == "other" && warning.Message!.Contains("initial system message")
         );
     }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "should put the cache control of a system message without text on its last tool change",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "55d9909f1c40590f79f8773ec2dd1c2120433c84"
+    )]
+    public void Should_put_the_cache_control_of_a_system_message_without_text_on_its_last_tool_change()
+    {
+        var result = Run(
+            new SystemModelMessage("initial"),
+            new UserModelMessage("hi"),
+            new SystemModelMessage(
+                string.Empty,
+                Options(
+                    "{\"anthropic\":{\"cacheControl\":{\"type\":\"ephemeral\"},\"toolChanges\":[{\"type\":\"tool_addition\",\"toolName\":\"get_forecast\"},{\"type\":\"tool_removal\",\"toolName\":\"get_weather\"}]}}"
+                )
+            )
+        );
+
+        AssertJson(
+            "{\"role\":\"system\",\"content\":[{\"type\":\"tool_addition\",\"tool\":{\"type\":\"tool_reference\",\"name\":\"get_forecast\"}},{\"type\":\"tool_removal\",\"tool\":{\"type\":\"tool_reference\",\"name\":\"get_weather\"},\"cache_control\":{\"type\":\"ephemeral\"}}]}",
+            result.Messages[result.Messages.Count - 1]
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "should not add the cache control of a system message to a tool definition that has its own",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "55d9909f1c40590f79f8773ec2dd1c2120433c84"
+    )]
+    public void Should_not_add_the_cache_control_of_a_system_message_to_a_tool_definition_that_has_its_own()
+    {
+        const string definitionJson =
+            "{\"name\":\"get_forecast\",\"description\":\"Get forecast\",\"input_schema\":{\"type\":\"object\"},\"cache_control\":{\"type\":\"ephemeral\"}}";
+        var validator = new AnthropicCacheControlValidator();
+
+        var result = AnthropicPrompt.Convert(
+            new ModelMessage[]
+            {
+                new SystemModelMessage("initial"),
+                new UserModelMessage("hi"),
+                new SystemModelMessage(
+                    string.Empty,
+                    Options(
+                        "{\"anthropic\":{\"cacheControl\":{\"type\":\"ephemeral\"},\"toolChanges\":[{\"type\":\"tool_addition\",\"tool\":{\"type\":\"function\",\"name\":\"get_forecast\",\"description\":\"Get forecast\",\"inputSchema\":{\"type\":\"object\"}}}]}}"
+                    )
+                ),
+            },
+            cacheControl: validator,
+            convertInlineTool: _ => new AnthropicInlineToolResult(
+                (JsonObject)JsonNode.Parse(definitionJson)!
+            )
+        );
+
+        AssertJson(
+            "{\"role\":\"system\",\"content\":[{\"type\":\"tool_addition\",\"tool\":{\"type\":\"tool_definition\",\"definition\":"
+                + definitionJson
+                + "}}]}",
+            result.Messages[result.Messages.Count - 1]
+        );
+
+        // the skipped marker does not count toward the breakpoint limit
+        using var metadata = JsonDocument.Parse(
+            "{\"anthropic\":{\"cacheControl\":{\"type\":\"ephemeral\"}}}"
+        );
+        for (var i = 0; i < 4; i++)
+        {
+            AssertJson(
+                "{\"type\":\"ephemeral\"}",
+                validator.Get(metadata.RootElement, "test", true)
+            );
+        }
+    }
 }
