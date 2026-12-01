@@ -99,10 +99,11 @@ public sealed class GatewayDecisionProviderOptionsSchemaTests
         Assert.True(result.Success);
     }
 
-    // The upstream cases with Number.NaN and Number.POSITIVE_INFINITY cannot be written in JSON, so a JsonElement
-    // never carries them.
+    // JSON has no NaN or Infinity. An overflowing literal such as 1e999 is the nearest number a JsonElement can
+    // carry, so it stands in for Number.POSITIVE_INFINITY. A real NaN cannot be written in JSON.
     [Theory]
     [InlineData("{\"question\":\"\",\"confidenceBelow\":0.5}")]
+    [InlineData("{\"question\":\"intent\",\"confidenceBelow\":1e999}")]
     [InlineData("{\"question\":\"intent\",\"confidenceBelow\":-0.1}")]
     [InlineData("{\"question\":\"intent\",\"confidenceBelow\":1.1}")]
     [InlineData("{\"question\":\"refunded\",\"probabilityBetween\":[0.7,0.3]}")]
@@ -132,7 +133,7 @@ public sealed class GatewayDecisionProviderOptionsSchemaTests
     [UpstreamTest(
         Prefix + "rejects condition %#",
         Coverage = UpstreamCoverage.Partial,
-        Note = "The upstream cases with Number.NaN and Number.POSITIVE_INFINITY are not ported: JSON has no such numbers."
+        Note = "The upstream case with Number.NaN is not ported: a JsonElement cannot carry NaN. Number.POSITIVE_INFINITY is covered by the overflowing literal 1e999."
     )]
     public void Rejects_condition(string when)
     {
