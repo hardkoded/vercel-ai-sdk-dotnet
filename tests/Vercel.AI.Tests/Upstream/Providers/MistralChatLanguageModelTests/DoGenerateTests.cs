@@ -97,6 +97,8 @@ public sealed class DoGenerateTests
 
         var result = await Model(capture).DoGenerateAsync(TestPrompt(), CancellationToken.None);
 
+        Assert.Equal(3, result.ResponseHeaders.Count);
+        Assert.Equal("2287", result.ResponseHeaders["content-length"]);
         Assert.StartsWith("application/json", result.ResponseHeaders["content-type"]);
         Assert.Equal("test-value", result.ResponseHeaders["test-header"]);
     }
