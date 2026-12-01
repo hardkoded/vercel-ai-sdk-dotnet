@@ -769,7 +769,10 @@ public sealed class McpClientTests
     {
         var transport = new Vercel.AI.Tests.Upstream.Mcp.McpApps.McpAppsTransport();
 
-        await Client.CreateAsync(transport, new McpClientOptions { ClientName = "CustomMCPClient" });
+        await Client.CreateAsync(
+            transport,
+            new McpClientOptions { ClientName = "CustomMCPClient" }
+        );
 
         using var parameters = JsonDocument.Parse(transport.InitializeParameters);
         Assert.Equal(

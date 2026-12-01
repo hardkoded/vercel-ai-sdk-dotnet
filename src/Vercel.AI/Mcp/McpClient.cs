@@ -419,7 +419,7 @@ public sealed class McpClient
     private JsonObject CreateClientInfo() =>
         new() { ["name"] = ClientName, ["version"] = DefaultClientVersion };
 
-    #pragma warning disable CS0618 // The deprecated Name is still honored, like upstream.
+#pragma warning disable CS0618 // The deprecated Name is still honored, like upstream.
     private string ClientName => _options.ClientName ?? _options.Name ?? DefaultClientName;
 #pragma warning restore CS0618
 
@@ -636,8 +636,8 @@ public sealed class McpClient
         var prepared = JsonNode.Parse(parameters.GetRawText()) as JsonObject ?? new JsonObject();
         var meta = prepared["_meta"] as JsonObject ?? new JsonObject();
         meta["io.modelcontextprotocol/protocolVersion"] = _protocolVersion;
-        meta["io.modelcontextprotocol/clientCapabilities"] =
-            _options.Capabilities?.ToJson() ?? new JsonObject();
+        meta["io.modelcontextprotocol/clientCapabilities"] = _options.Capabilities?.ToJson()
+            ?? new JsonObject();
         meta["io.modelcontextprotocol/clientInfo"] = CreateClientInfo();
         prepared["_meta"] = meta;
         using var document = JsonDocument.Parse(prepared.ToJsonString());
@@ -720,8 +720,9 @@ public sealed class McpClient
         var parameters = new JsonObject
         {
             ["name"] = name,
-            ["arguments"] =
-                arguments is { } value ? JsonNode.Parse(value.GetRawText()) : new JsonObject(),
+            ["arguments"] = arguments is { } value
+                ? JsonNode.Parse(value.GetRawText())
+                : new JsonObject(),
         };
         using var document = JsonDocument.Parse(parameters.ToJsonString());
         var result = await CallToolWithRetryAsync(

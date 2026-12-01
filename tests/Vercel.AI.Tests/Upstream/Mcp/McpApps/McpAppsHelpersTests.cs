@@ -35,7 +35,10 @@ public sealed class McpAppsHelpersTests
     private static McpTool PlainTool => new("plainTool") { Description = "Plain tool" };
 
     [Fact]
-    [UpstreamTest(Prefix + "exports MCP Apps client capabilities", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Prefix + "exports MCP Apps client capabilities",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public void ExportsMcpAppsClientCapabilities()
     {
         var extensions = Assert.IsAssignableFrom<IReadOnlyDictionary<string, JsonElement>>(
@@ -56,10 +59,7 @@ public sealed class McpAppsHelpersTests
         var meta = Vercel.AI.Mcp.McpApps.GetMcpAppToolMeta(UiTool)!;
 
         Assert.Equal("ui://ai-sdk-e2e/dashboard", meta.ResourceUri);
-        Assert.Equal(
-            [McpAppToolVisibility.Model, McpAppToolVisibility.App],
-            meta.Visibility
-        );
+        Assert.Equal([McpAppToolVisibility.Model, McpAppToolVisibility.App], meta.Visibility);
         Assert.Empty(meta.AdditionalProperties!);
         Assert.Equal(
             "ui://ai-sdk-e2e/dashboard",
@@ -74,13 +74,19 @@ public sealed class McpAppsHelpersTests
     )]
     public void SupportsTheLegacyFlatResourceUriMetadataKey()
     {
-        var tool = new McpTool("legacy") { Meta = Meta("{\"ui/resourceUri\":\"ui://legacy/app\"}") };
+        var tool = new McpTool("legacy")
+        {
+            Meta = Meta("{\"ui/resourceUri\":\"ui://legacy/app\"}"),
+        };
 
         Assert.Equal("ui://legacy/app", Vercel.AI.Mcp.McpApps.GetMcpAppResourceUri(tool));
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "rejects invalid app resource URIs", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Prefix + "rejects invalid app resource URIs",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public void RejectsInvalidAppResourceUris()
     {
         var tool = new McpTool("invalid")
@@ -161,15 +167,13 @@ public sealed class McpAppsHelpersTests
 
         var resource = Vercel.AI.Mcp.McpApps.GetMcpAppResourceFromReadResult(
             "ui://ai-sdk-e2e/dashboard",
-            new McpReadResourceResult(
-                [
-                    new McpResourceContents("ui://ai-sdk-e2e/dashboard")
-                    {
-                        MimeType = "text/html;profile=mcp-app",
-                        Blob = Convert.ToBase64String(Encoding.UTF8.GetBytes(html)),
-                    },
-                ]
-            )
+            new McpReadResourceResult([
+                new McpResourceContents("ui://ai-sdk-e2e/dashboard")
+                {
+                    MimeType = "text/html;profile=mcp-app",
+                    Blob = Convert.ToBase64String(Encoding.UTF8.GetBytes(html)),
+                },
+            ])
         );
 
         Assert.Equal(html, resource.Html);
@@ -187,18 +191,16 @@ public sealed class McpAppsHelpersTests
     {
         var resource = Vercel.AI.Mcp.McpApps.GetMcpAppResourceFromReadResult(
             "ui://ai-sdk-e2e/dashboard",
-            new McpReadResourceResult(
-                [
-                    new McpResourceContents("ui://ai-sdk-e2e/dashboard")
-                    {
-                        MimeType = "text/html;profile=mcp-app",
-                        Text = "<!doctype html>",
-                        Meta = Meta(
-                            "{\"ui\":{\"prefersBorder\":\"yes\",\"csp\":{\"connectDomains\":[\"https://ok.example\",42,null],\"resourceDomains\":\"not-an-array\",\"baseUriDomains\":[\"https://base.example\",false]},\"permissions\":\"nope\",\"extra\":\"kept\"}}"
-                        ),
-                    },
-                ]
-            )
+            new McpReadResourceResult([
+                new McpResourceContents("ui://ai-sdk-e2e/dashboard")
+                {
+                    MimeType = "text/html;profile=mcp-app",
+                    Text = "<!doctype html>",
+                    Meta = Meta(
+                        "{\"ui\":{\"prefersBorder\":\"yes\",\"csp\":{\"connectDomains\":[\"https://ok.example\",42,null],\"resourceDomains\":\"not-an-array\",\"baseUriDomains\":[\"https://base.example\",false]},\"permissions\":\"nope\",\"extra\":\"kept\"}}"
+                    ),
+                },
+            ])
         );
 
         var meta = resource.Meta!;

@@ -313,7 +313,10 @@ public static class McpApps
         {
             resourceUri = uiUri;
         }
-        else if (tool.Meta is not null && tool.Meta.TryGetValue(LegacyResourceUriMetaKey, out var legacy))
+        else if (
+            tool.Meta is not null
+            && tool.Meta.TryGetValue(LegacyResourceUriMetaKey, out var legacy)
+        )
         {
             resourceUri = legacy;
         }
@@ -338,9 +341,7 @@ public static class McpApps
         {
             visibility = rawVisibility
                 .EnumerateArray()
-                .Select(v =>
-                    v.ValueKind == JsonValueKind.String ? v.GetString() : null
-                )
+                .Select(v => v.ValueKind == JsonValueKind.String ? v.GetString() : null)
                 .Where(v => v is "model" or "app")
                 .Select(v => v == "model" ? McpAppToolVisibility.Model : McpAppToolVisibility.App)
                 .ToList();
@@ -354,9 +355,7 @@ public static class McpApps
                 || !value.GetString()!.StartsWith("ui://", StringComparison.Ordinal)
             )
             {
-                throw new MCPClientError(
-                    "Invalid MCP App resource URI: " + value.GetRawText()
-                );
+                throw new MCPClientError("Invalid MCP App resource URI: " + value.GetRawText());
             }
 
             uri = value.GetString();
@@ -470,9 +469,7 @@ public static class McpApps
 
         if (content.MimeType != MimeType)
         {
-            throw new MCPClientError(
-                "Unsupported MCP App resource MIME type: " + content.MimeType
-            );
+            throw new MCPClientError("Unsupported MCP App resource MIME type: " + content.MimeType);
         }
 
         string? html = null;
