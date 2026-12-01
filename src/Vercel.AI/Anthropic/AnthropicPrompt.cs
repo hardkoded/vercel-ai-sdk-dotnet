@@ -1563,8 +1563,9 @@ public static class AnthropicPrompt
             return NodeOrNull(value);
         }
 
-        throw new InvalidOperationException(
-            "Type validation failed for the output of tool " + toolName + ": missing " + name
+        throw new Vercel.AI.ProviderUtils.TypeValidationException(
+            "Type validation failed for the output of tool " + toolName + ": missing " + name,
+            element
         );
     }
 
@@ -2014,11 +2015,12 @@ public static class AnthropicPrompt
         }
         else
         {
-            throw new InvalidOperationException(
+            throw new Vercel.AI.ProviderUtils.TypeValidationException(
                 "Type validation failed for the output of tool "
                     + toolName
                     + ": unknown result type "
-                    + resultType
+                    + resultType,
+                output
             );
         }
     }

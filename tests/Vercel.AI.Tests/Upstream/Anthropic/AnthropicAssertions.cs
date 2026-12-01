@@ -2323,16 +2323,22 @@ internal static class AnthropicAssertions
         Assert.Contains(parts, part => part is ErrorStreamPart);
         Assert.DoesNotContain(parts, part => part is FinishStreamPart);
         Assert.DoesNotContain(parts, part => part is ToolCallStreamPart);
+        var invalid = new AnthropicStream(false, false).Push(
+            "{\"type\":\"message_start\",\"message\":{\"id\":\"msg_1\"}}"
+        );
+        Assert.IsType<TypeValidationException>(
+            Assert.IsType<ErrorStreamPart>(Assert.Single(invalid)).Exception
+        );
         var duplicate = new AnthropicStream(false, false);
         var again = new List<LanguageModelStreamPart>();
         again.AddRange(
             duplicate.Push(
-                "{\"type\":\"message_start\",\"message\":{\"id\":\"msg_1\",\"model\":\"m\"}}"
+                "{\"type\":\"message_start\",\"message\":{\"id\":\"msg_1\",\"model\":\"m\",\"usage\":{\"input_tokens\":1,\"output_tokens\":0}}}"
             )
         );
         again.AddRange(
             duplicate.Push(
-                "{\"type\":\"message_start\",\"message\":{\"id\":\"msg_1\",\"model\":\"m\"}}"
+                "{\"type\":\"message_start\",\"message\":{\"id\":\"msg_1\",\"model\":\"m\",\"usage\":{\"input_tokens\":1,\"output_tokens\":0}}}"
             )
         );
         Assert.Collection(
