@@ -490,6 +490,14 @@ public sealed class GoogleVertexXaiProvider
         return Client().LanguageModel(modelId);
     }
 
+    /// <summary>Throws because the JavaScript provider function rejects <c>new</c>.</summary>
+    public ILanguageModel New(string modelId)
+    {
+        throw new InvalidOperationException(
+            "The Google Vertex xAI model function cannot be called with the new keyword."
+        );
+    }
+
     /// <summary>The OpenAI-compatible settings the inner provider was created with. Null before the first model.</summary>
     internal OpenAICompatibleOptions? CompatibleOptions { get; private set; }
 
