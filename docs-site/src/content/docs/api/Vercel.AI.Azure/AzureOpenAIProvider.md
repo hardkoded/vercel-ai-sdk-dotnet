@@ -168,6 +168,30 @@ Azure-hosted DeepSeek chat model for a deployment. Images are sent as URLs when 
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAIProvider.cs#L373)
 
+<a id="Vercel_AI_Azure_AzureOpenAIProvider_EmbeddingModel_"></a>
+<a id="Vercel_AI_Azure_AzureOpenAIProvider_EmbeddingModel_System_String_"></a>
+
+### EmbeddingModel(string)
+
+
+```csharp
+public override IEmbeddingModel EmbeddingModel(string deploymentId)
+```
+
+
+Embedding model. Azure OpenAI embeddings accept up to 300,000 input bytes in one call, as
+[OpenAIEmbeddingModel](/api/Vercel.AI.OpenAI/OpenAIEmbeddingModel/) does. Maps to `embedding`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `deploymentId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAIProvider.cs#L410)
+
 <a id="Vercel_AI_Azure_AzureOpenAIProvider_Image_"></a>
 <a id="Vercel_AI_Azure_AzureOpenAIProvider_Image_System_String_"></a>
 
@@ -190,7 +214,7 @@ Image model. MAI-Image models use the MAI image API by default; other IDs use Op
 
 **Returns:** [AzureImageModel](/api/Vercel.AI.Azure/AzureImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAIProvider.cs#L410)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAIProvider.cs#L422)
 
 <a id="Vercel_AI_Azure_AzureOpenAIProvider_ImageModel_"></a>
 <a id="Vercel_AI_Azure_AzureOpenAIProvider_ImageModel_System_String_"></a>
@@ -213,7 +237,7 @@ Image model. Alias of [Image(string)](#Vercel_AI_Azure_AzureOpenAIProvider_Image
 
 **Returns:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAIProvider.cs#L416)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAIProvider.cs#L428)
 
 <a id="Vercel_AI_Azure_AzureOpenAIProvider_LanguageModel_"></a>
 <a id="Vercel_AI_Azure_AzureOpenAIProvider_LanguageModel_System_String_"></a>
@@ -332,7 +356,7 @@ Speech model. MAI-Voice models use the Azure Speech API and every other model us
 
 **Returns:** [AzureSpeechModel](/api/Vercel.AI.Azure/AzureSpeechModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAIProvider.cs#L425)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAIProvider.cs#L437)
 
 <a id="Vercel_AI_Azure_AzureOpenAIProvider_SpeechModel_"></a>
 <a id="Vercel_AI_Azure_AzureOpenAIProvider_SpeechModel_System_String_"></a>
@@ -355,7 +379,7 @@ Speech model. Alias of [Speech(string)](#Vercel_AI_Azure_AzureOpenAIProvider_Spe
 
 **Returns:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAIProvider.cs#L441)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAIProvider.cs#L453)
 
 <a id="Vercel_AI_Azure_AzureOpenAIProvider_Transcription_"></a>
 <a id="Vercel_AI_Azure_AzureOpenAIProvider_Transcription_System_String_"></a>
@@ -379,7 +403,7 @@ by default; other deployment names use the Azure OpenAI transcription API. Maps 
 
 **Returns:** [AzureTranscriptionModel](/api/Vercel.AI.Azure/AzureTranscriptionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAIProvider.cs#L450)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAIProvider.cs#L462)
 
 <a id="Vercel_AI_Azure_AzureOpenAIProvider_TranscriptionModel_"></a>
 <a id="Vercel_AI_Azure_AzureOpenAIProvider_TranscriptionModel_System_String_"></a>
@@ -402,4 +426,4 @@ Transcription model. Alias of [Transcription(string)](#Vercel_AI_Azure_AzureOpen
 
 **Returns:** [ITranscriptionModel](/api/Vercel.AI.Provider/ITranscriptionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAIProvider.cs#L503)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureOpenAIProvider.cs#L515)

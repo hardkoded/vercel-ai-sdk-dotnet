@@ -26,7 +26,7 @@ A provider backed by caller-supplied models. Maps to `customProvider`. A model i
 
 **Implements:** [IDecisionProvider](/api/Vercel.AI.Operations/IDecisionProvider/), [IExtractionProvider](/api/Vercel.AI.Operations/IExtractionProvider/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1104)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1127)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a custom provider.
 | --- | --- | --- |
 | `name` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1130)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1159)
 
 ## Properties
 
@@ -68,7 +68,7 @@ Provider asked for model ids that are not registered here.
 
 **Value:** [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1134)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1163)
 
 <a id="Vercel_AI_CustomProvider_Files_"></a>
 <a id="Vercel_AI_CustomProvider_Files"></a>
@@ -85,7 +85,7 @@ File store. When null, the fallback provider's file store is used.
 
 **Value:** [IFileStore](/api/Vercel.AI.Provider/IFileStore/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1137)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1166)
 
 <a id="Vercel_AI_CustomProvider_Skills_"></a>
 <a id="Vercel_AI_CustomProvider_Skills"></a>
@@ -102,7 +102,7 @@ Skill store. When null, the fallback provider's skill store is used.
 
 **Value:** [ISkillStore](/api/Vercel.AI.Provider/ISkillStore/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1140)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1169)
 
 ## Methods
 
@@ -129,7 +129,7 @@ Registers a string alias for a decision model. The id is resolved through
 
 **Returns:** [CustomProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1234)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1404)
 
 <a id="Vercel_AI_CustomProvider_AddDecisionModel_System_String_Vercel_AI_Operations_IDecisionCaller_"></a>
 
@@ -152,9 +152,33 @@ Registers a decision model under &lt;code class="paramref"&gt;modelId&lt;/code&g
 
 **Returns:** [CustomProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1220)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1390)
 
 <a id="Vercel_AI_CustomProvider_AddEmbeddingModel_"></a>
+<a id="Vercel_AI_CustomProvider_AddEmbeddingModel_System_String_System_String_"></a>
+
+### AddEmbeddingModel(string, string)
+
+
+```csharp
+public CustomProvider AddEmbeddingModel(string modelId, string providerModelId)
+```
+
+
+Registers a string alias for an embedding model. The id is resolved through
+[DefaultProvider](/api/Vercel.AI.Operations/DecisionModels/#Vercel_AI_Operations_DecisionModels_DefaultProvider), or Gateway when none is set, when [EmbeddingModel(string)](#Vercel_AI_CustomProvider_EmbeddingModel_System_String_) is called.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `providerModelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [CustomProvider](./)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1290)
+
 <a id="Vercel_AI_CustomProvider_AddEmbeddingModel_System_String_Vercel_AI_Provider_IEmbeddingModel_"></a>
 
 ### AddEmbeddingModel(string, IEmbeddingModel)
@@ -176,7 +200,7 @@ Registers an embedding model under &lt;code class="paramref"&gt;modelId&lt;/code
 
 **Returns:** [CustomProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1171)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1205)
 
 <a id="Vercel_AI_CustomProvider_AddEmbeddingModel_Vercel_AI_Provider_IEmbeddingModel_"></a>
 
@@ -198,7 +222,7 @@ Registers an embedding model under its own model id.
 
 **Returns:** [CustomProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1160)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1194)
 
 <a id="Vercel_AI_CustomProvider_AddEvaluationModel_"></a>
 <a id="Vercel_AI_CustomProvider_AddEvaluationModel_System_String_Vercel_AI_Operations_IEvaluationCaller_"></a>
@@ -228,7 +252,7 @@ These models are ignored once any model is added with `AddDecisionModel`.
 This API is obsolete.
 :::
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1250)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1420)
 
 <a id="Vercel_AI_CustomProvider_AddEvaluationModel_System_String_Vercel_AI_Provider_IEvaluationModel_"></a>
 
@@ -256,7 +280,7 @@ Deprecated name of `IRubricModel)`. Registers a rubric model, not a decision mod
 This API is obsolete.
 :::
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1213)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1383)
 
 <a id="Vercel_AI_CustomProvider_AddExtractionModel_"></a>
 <a id="Vercel_AI_CustomProvider_AddExtractionModel_System_String_System_String_"></a>
@@ -281,7 +305,7 @@ Registers a string alias for an extraction model. The id is resolved through
 
 **Returns:** [CustomProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1272)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1442)
 
 <a id="Vercel_AI_CustomProvider_AddExtractionModel_System_String_Vercel_AI_Operations_IExtractionCaller_"></a>
 
@@ -304,9 +328,33 @@ Registers an extraction model under &lt;code class="paramref"&gt;modelId&lt;/cod
 
 **Returns:** [CustomProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1258)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1428)
 
 <a id="Vercel_AI_CustomProvider_AddImageModel_"></a>
+<a id="Vercel_AI_CustomProvider_AddImageModel_System_String_System_String_"></a>
+
+### AddImageModel(string, string)
+
+
+```csharp
+public CustomProvider AddImageModel(string modelId, string providerModelId)
+```
+
+
+Registers a string alias for an image model. The id is resolved through
+[DefaultProvider](/api/Vercel.AI.Operations/DecisionModels/#Vercel_AI_Operations_DecisionModels_DefaultProvider), or Gateway when none is set, when [ImageModel(string)](#Vercel_AI_CustomProvider_ImageModel_System_String_) is called.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `providerModelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [CustomProvider](./)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1306)
+
 <a id="Vercel_AI_CustomProvider_AddImageModel_System_String_Vercel_AI_Provider_IImageModel_"></a>
 
 ### AddImageModel(string, IImageModel)
@@ -328,9 +376,33 @@ Registers an image model under &lt;code class="paramref"&gt;modelId&lt;/code&gt;
 
 **Returns:** [CustomProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1177)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1216)
 
 <a id="Vercel_AI_CustomProvider_AddLanguageModel_"></a>
+<a id="Vercel_AI_CustomProvider_AddLanguageModel_System_String_System_String_"></a>
+
+### AddLanguageModel(string, string)
+
+
+```csharp
+public CustomProvider AddLanguageModel(string modelId, string providerModelId)
+```
+
+
+Registers a string alias for a language model. The id is resolved through
+[DefaultProvider](/api/Vercel.AI.Operations/DecisionModels/#Vercel_AI_Operations_DecisionModels_DefaultProvider), or Gateway when none is set, when [LanguageModel(string)](#Vercel_AI_CustomProvider_LanguageModel_System_String_) is called.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `providerModelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [CustomProvider](./)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1274)
+
 <a id="Vercel_AI_CustomProvider_AddLanguageModel_System_String_Vercel_AI_Provider_ILanguageModel_"></a>
 
 ### AddLanguageModel(string, ILanguageModel)
@@ -352,7 +424,7 @@ Registers a language model under &lt;code class="paramref"&gt;modelId&lt;/code&g
 
 **Returns:** [CustomProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1154)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1183)
 
 <a id="Vercel_AI_CustomProvider_AddLanguageModel_Vercel_AI_Provider_ILanguageModel_"></a>
 
@@ -374,9 +446,33 @@ Registers a language model under its own model id.
 
 **Returns:** [CustomProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1143)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1172)
 
 <a id="Vercel_AI_CustomProvider_AddRerankingModel_"></a>
+<a id="Vercel_AI_CustomProvider_AddRerankingModel_System_String_System_String_"></a>
+
+### AddRerankingModel(string, string)
+
+
+```csharp
+public CustomProvider AddRerankingModel(string modelId, string providerModelId)
+```
+
+
+Registers a string alias for a reranking model. The id is resolved through
+[DefaultProvider](/api/Vercel.AI.Operations/DecisionModels/#Vercel_AI_Operations_DecisionModels_DefaultProvider), or Gateway when none is set, when [RerankingModel(string)](#Vercel_AI_CustomProvider_RerankingModel_System_String_) is called.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `providerModelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [CustomProvider](./)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1350)
+
 <a id="Vercel_AI_CustomProvider_AddRerankingModel_System_String_Vercel_AI_Provider_IRerankingModel_"></a>
 
 ### AddRerankingModel(string, IRerankingModel)
@@ -398,7 +494,7 @@ Registers a reranking model under &lt;code class="paramref"&gt;modelId&lt;/code&
 
 **Returns:** [CustomProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1195)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1249)
 
 <a id="Vercel_AI_CustomProvider_AddRubricModel_"></a>
 <a id="Vercel_AI_CustomProvider_AddRubricModel_System_String_Vercel_AI_Provider_IRubricModel_"></a>
@@ -422,9 +518,33 @@ Registers a model that scores a candidate against a rubric under &lt;code class=
 
 **Returns:** [CustomProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1207)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1377)
 
 <a id="Vercel_AI_CustomProvider_AddSpeechModel_"></a>
+<a id="Vercel_AI_CustomProvider_AddSpeechModel_System_String_System_String_"></a>
+
+### AddSpeechModel(string, string)
+
+
+```csharp
+public CustomProvider AddSpeechModel(string modelId, string providerModelId)
+```
+
+
+Registers a string alias for a speech model. The id is resolved through
+[DefaultProvider](/api/Vercel.AI.Operations/DecisionModels/#Vercel_AI_Operations_DecisionModels_DefaultProvider), or Gateway when none is set, when [SpeechModel(string)](#Vercel_AI_CustomProvider_SpeechModel_System_String_) is called.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `providerModelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [CustomProvider](./)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1336)
+
 <a id="Vercel_AI_CustomProvider_AddSpeechModel_System_String_Vercel_AI_Provider_ISpeechModel_"></a>
 
 ### AddSpeechModel(string, ISpeechModel)
@@ -446,9 +566,33 @@ Registers a speech model under &lt;code class="paramref"&gt;modelId&lt;/code&gt;
 
 **Returns:** [CustomProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1189)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1238)
 
 <a id="Vercel_AI_CustomProvider_AddTranscriptionModel_"></a>
+<a id="Vercel_AI_CustomProvider_AddTranscriptionModel_System_String_System_String_"></a>
+
+### AddTranscriptionModel(string, string)
+
+
+```csharp
+public CustomProvider AddTranscriptionModel(string modelId, string providerModelId)
+```
+
+
+Registers a string alias for a transcription model. The id is resolved through
+[DefaultProvider](/api/Vercel.AI.Operations/DecisionModels/#Vercel_AI_Operations_DecisionModels_DefaultProvider), or Gateway when none is set, when [TranscriptionModel(string)](#Vercel_AI_CustomProvider_TranscriptionModel_System_String_) is called.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `providerModelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [CustomProvider](./)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1320)
+
 <a id="Vercel_AI_CustomProvider_AddTranscriptionModel_System_String_Vercel_AI_Provider_ITranscriptionModel_"></a>
 
 ### AddTranscriptionModel(string, ITranscriptionModel)
@@ -470,9 +614,33 @@ Registers a transcription model under &lt;code class="paramref"&gt;modelId&lt;/c
 
 **Returns:** [CustomProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1183)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1227)
 
 <a id="Vercel_AI_CustomProvider_AddVideoModel_"></a>
+<a id="Vercel_AI_CustomProvider_AddVideoModel_System_String_System_String_"></a>
+
+### AddVideoModel(string, string)
+
+
+```csharp
+public CustomProvider AddVideoModel(string modelId, string providerModelId)
+```
+
+
+Registers a string alias for a video model. The id is resolved through
+[DefaultProvider](/api/Vercel.AI.Operations/DecisionModels/#Vercel_AI_Operations_DecisionModels_DefaultProvider), or Gateway when none is set, when [VideoModel(string)](#Vercel_AI_CustomProvider_VideoModel_System_String_) is called.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `providerModelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [CustomProvider](./)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1366)
+
 <a id="Vercel_AI_CustomProvider_AddVideoModel_System_String_Vercel_AI_Provider_IVideoModel_"></a>
 
 ### AddVideoModel(string, IVideoModel)
@@ -494,7 +662,7 @@ Registers a video model under &lt;code class="paramref"&gt;modelId&lt;/code&gt;.
 
 **Returns:** [CustomProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1201)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1260)
 
 <a id="Vercel_AI_CustomProvider_DecisionModel_"></a>
 <a id="Vercel_AI_CustomProvider_DecisionModel_System_String_"></a>
@@ -518,7 +686,7 @@ when it implements [IDecisionProvider](/api/Vercel.AI.Operations/IDecisionProvid
 
 **Returns:** [IDecisionCaller](/api/Vercel.AI.Operations/IDecisionCaller/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1344)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1541)
 
 <a id="Vercel_AI_CustomProvider_EmbeddingModel_"></a>
 <a id="Vercel_AI_CustomProvider_EmbeddingModel_System_String_"></a>
@@ -541,7 +709,7 @@ Returns an embedding model.
 
 **Returns:** [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1293)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1466)
 
 <a id="Vercel_AI_CustomProvider_EvaluationModel_"></a>
 <a id="Vercel_AI_CustomProvider_EvaluationModel_System_String_"></a>
@@ -570,7 +738,7 @@ Deprecated alias of [DecisionModel(string)](#Vercel_AI_CustomProvider_DecisionMo
 This API is obsolete.
 :::
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1359)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1556)
 
 <a id="Vercel_AI_CustomProvider_ExtractionModel_"></a>
 <a id="Vercel_AI_CustomProvider_ExtractionModel_System_String_"></a>
@@ -594,7 +762,7 @@ when it implements [IExtractionProvider](/api/Vercel.AI.Operations/IExtractionPr
 
 **Returns:** [IExtractionCaller](/api/Vercel.AI.Operations/IExtractionCaller/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1369)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1566)
 
 <a id="Vercel_AI_CustomProvider_FileStore_"></a>
 <a id="Vercel_AI_CustomProvider_FileStore"></a>
@@ -611,7 +779,7 @@ Returns a file store.
 
 **Returns:** [IFileStore](/api/Vercel.AI.Provider/IFileStore/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1385)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1582)
 
 <a id="Vercel_AI_CustomProvider_ImageModel_"></a>
 <a id="Vercel_AI_CustomProvider_ImageModel_System_String_"></a>
@@ -634,7 +802,7 @@ Returns an image model.
 
 **Returns:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1301)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1477)
 
 <a id="Vercel_AI_CustomProvider_LanguageModel_"></a>
 <a id="Vercel_AI_CustomProvider_LanguageModel_System_String_"></a>
@@ -657,7 +825,7 @@ Returns a language model.
 
 **Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1285)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1455)
 
 <a id="Vercel_AI_CustomProvider_RerankingModel_"></a>
 <a id="Vercel_AI_CustomProvider_RerankingModel_System_String_"></a>
@@ -680,7 +848,7 @@ Returns a reranking model.
 
 **Returns:** [IRerankingModel](/api/Vercel.AI.Provider/IRerankingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1321)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1510)
 
 <a id="Vercel_AI_CustomProvider_RubricModel_"></a>
 <a id="Vercel_AI_CustomProvider_RubricModel_System_String_"></a>
@@ -703,7 +871,7 @@ Returns a model that scores a candidate against a rubric.
 
 **Returns:** [IRubricModel](/api/Vercel.AI.Provider/IRubricModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1335)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1532)
 
 <a id="Vercel_AI_CustomProvider_SkillStore_"></a>
 <a id="Vercel_AI_CustomProvider_SkillStore"></a>
@@ -720,7 +888,7 @@ Returns a skill store.
 
 **Returns:** [ISkillStore](/api/Vercel.AI.Provider/ISkillStore/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1391)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1588)
 
 <a id="Vercel_AI_CustomProvider_SpeechModel_"></a>
 <a id="Vercel_AI_CustomProvider_SpeechModel_System_String_"></a>
@@ -743,7 +911,7 @@ Returns a speech model.
 
 **Returns:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1315)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1499)
 
 <a id="Vercel_AI_CustomProvider_TranscriptionModel_"></a>
 <a id="Vercel_AI_CustomProvider_TranscriptionModel_System_String_"></a>
@@ -766,7 +934,7 @@ Returns a transcription model.
 
 **Returns:** [ITranscriptionModel](/api/Vercel.AI.Provider/ITranscriptionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1307)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1488)
 
 <a id="Vercel_AI_CustomProvider_VideoModel_"></a>
 <a id="Vercel_AI_CustomProvider_VideoModel_System_String_"></a>
@@ -789,4 +957,4 @@ Returns a video model.
 
 **Returns:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1329)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1521)

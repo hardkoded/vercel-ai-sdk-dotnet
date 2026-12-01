@@ -171,7 +171,8 @@ public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
                 ),
                 ProviderExchange.Json(body.ToJsonString()),
                 headers,
-                cancellationToken
+                cancellationToken,
+                AlibabaEmbeddingFailedResponseHandler
             )
             .ConfigureAwait(false);
 
@@ -233,6 +234,34 @@ public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
             response: new ProviderResponse(response.Headers, root.Clone()),
             usageOmitted: tokens is null
         );
+    }
+
+    // Maps to alibabaEmbeddingFailedResponseHandler: the error body is {code, message, request_id}.
+    private static ApiException AlibabaEmbeddingFailedResponseHandler(int statusCode, string body)
+    {
+        return ProviderHttp.MapStatus(statusCode, ErrorToMessage(statusCode, body), body);
+    }
+
+    private static string ErrorToMessage(int statusCode, string body)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            if (
+                document.RootElement.ValueKind == JsonValueKind.Object
+                && document.RootElement.TryGetProperty("message", out var message)
+                && message.ValueKind == JsonValueKind.String
+            )
+            {
+                return message.GetString()!;
+            }
+        }
+        catch (JsonException)
+        {
+            // Falls through to the shared extraction.
+        }
+
+        return JsonValues.ExtractErrorMessage(body, statusCode);
     }
 
     private static double[] ReadVector(JsonElement embedding)

@@ -93,18 +93,20 @@ Passes the body through as a stream. Maps to `createBinaryStreamResponseHandler`
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L204)
 
 <a id="Vercel_AI_ProviderUtils_ResponseHandlers_CreateEventSourceResponseAsync_"></a>
-<a id="Vercel_AI_ProviderUtils_ResponseHandlers_CreateEventSourceResponseAsync_System_Net_Http_HttpResponseMessage_System_String_System_Object_System_Text_Json_Nodes_JsonNode_System_Threading_CancellationToken_"></a>
+<a id="Vercel_AI_ProviderUtils_ResponseHandlers_CreateEventSourceResponseAsync_System_Net_Http_HttpResponseMessage_System_String_System_Object_System_Text_Json_Nodes_JsonNode_System_Threading_CancellationToken_System_Int32_"></a>
 
-### CreateEventSourceResponseAsync(HttpResponseMessage, string, object?, JsonNode?, CancellationToken)
+### CreateEventSourceResponseAsync(HttpResponseMessage, string, object?, JsonNode?, CancellationToken, int)
 
 
 ```csharp
-public static Task<ResponseHandlerResult<IAsyncEnumerable<JsonParseResult>>> CreateEventSourceResponseAsync(HttpResponseMessage response, string url, object? requestBodyValues, JsonNode? schema, CancellationToken cancellationToken = default)
+public static Task<ResponseHandlerResult<IAsyncEnumerable<JsonParseResult>>> CreateEventSourceResponseAsync(HttpResponseMessage response, string url, object? requestBodyValues, JsonNode? schema, CancellationToken cancellationToken = default, int maxEventSize = 67108864)
 ```
 
 
 Parses a Server-Sent Event body into JSON values. A read failure on the successful response is
 rethrown as a retryable [ApiException](/api/Vercel.AI.Provider/ApiException/) that keeps the status, URL, headers, and cause.
+An event larger than &lt;code class="paramref"&gt;maxEventSize&lt;/code&gt; characters fails the stream with a
+[ParseError](/api/Vercel.AI.ProviderUtils/ParseError/) and releases the response.
 Maps to `createEventSourceResponseHandler`.
 
 **Parameters**
@@ -116,6 +118,7 @@ Maps to `createEventSourceResponseHandler`.
 | `requestBodyValues` | [object](https://learn.microsoft.com/dotnet/api/system.object) |  |
 | `schema` | [JsonNode](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonnode) |  |
 | `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
+| `maxEventSize` | [int](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 
 **Returns:** [Task&lt;ResponseHandlerResult&lt;IAsyncEnumerable&lt;JsonParseResult&gt;&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
@@ -125,7 +128,7 @@ Maps to `createEventSourceResponseHandler`.
 | --- | --- |
 | [InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception) | The response has no body. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L231)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L233)
 
 <a id="Vercel_AI_ProviderUtils_ResponseHandlers_CreateJsonErrorResponseAsync_"></a>
 <a id="Vercel_AI_ProviderUtils_ResponseHandlers_CreateJsonErrorResponseAsync_System_Net_Http_HttpResponseMessage_System_String_System_Object_System_Text_Json_Nodes_JsonNode_System_Func_System_Text_Json_JsonElement_System_String__System_Threading_CancellationToken_"></a>
@@ -161,7 +164,7 @@ Maps to `createJsonErrorResponseHandler`.
 | --- | --- |
 | [DownloadError](/api/Vercel.AI.Util/DownloadError/) | The body is larger than [DefaultMaxBytes](/api/Vercel.AI.Util/Download/#Vercel_AI_Util_Download_DefaultMaxBytes). |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L273)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L277)
 
 <a id="Vercel_AI_ProviderUtils_ResponseHandlers_CreateJsonResponseHandler_"></a>
 <a id="Vercel_AI_ProviderUtils_ResponseHandlers_CreateJsonResponseHandler__1_System_Func_System_Object___0__System_Collections_Generic_IReadOnlyList_System_String__"></a>
@@ -237,4 +240,4 @@ Maps to `createStatusCodeErrorResponseHandler`.
 | --- | --- |
 | [DownloadError](/api/Vercel.AI.Util/DownloadError/) | The body is larger than [DefaultMaxBytes](/api/Vercel.AI.Util/Download/#Vercel_AI_Util_Download_DefaultMaxBytes). |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L323)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L327)

@@ -25,7 +25,7 @@ Gateway image model.
 
 **Implements:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/), [IImageCaller](/api/Vercel.AI.Operations/IImageCaller/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L1215)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L1342)
 
 ## Constructors
 
@@ -50,7 +50,7 @@ Creates a Gateway image model.
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) | Model id. |
 | `providerName` | [string](https://learn.microsoft.com/dotnet/api/system.string) | Value of [Provider](#Vercel_AI_Gateway_GatewayImageModel_Provider) (upstream `GatewayConfig.provider`). Defaults to `gateway`. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L1225)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L1352)
 
 ## Properties
 
@@ -69,7 +69,7 @@ Large so that requests are never split client-side.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L1242)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L1369)
 
 <a id="Vercel_AI_Gateway_GatewayImageModel_ModelId_"></a>
 <a id="Vercel_AI_Gateway_GatewayImageModel_ModelId"></a>
@@ -86,7 +86,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L1236)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L1363)
 
 <a id="Vercel_AI_Gateway_GatewayImageModel_Provider_"></a>
 <a id="Vercel_AI_Gateway_GatewayImageModel_Provider"></a>
@@ -103,7 +103,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L1233)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L1360)
 
 <a id="Vercel_AI_Gateway_GatewayImageModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_Gateway_GatewayImageModel_SpecificationVersion"></a>
@@ -120,7 +120,41 @@ Specification version.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L1239)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L1366)
+
+<a id="Vercel_AI_Gateway_GatewayImageModel_SupportsFileInputs_"></a>
+<a id="Vercel_AI_Gateway_GatewayImageModel_SupportsFileInputs"></a>
+
+### SupportsFileInputs
+
+
+```csharp
+public bool? SupportsFileInputs { get; }
+```
+
+
+Unknown: the catalog does not expose file input support. Maps to `supportsFileInputs`.
+
+**Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L1372)
+
+<a id="Vercel_AI_Gateway_GatewayImageModel_SupportsMaskInputs_"></a>
+<a id="Vercel_AI_Gateway_GatewayImageModel_SupportsMaskInputs"></a>
+
+### SupportsMaskInputs
+
+
+```csharp
+public bool? SupportsMaskInputs { get; }
+```
+
+
+Unknown: the catalog does not expose mask input support. Maps to `supportsMaskInputs`.
+
+**Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L1375)
 
 ## Methods
 
@@ -146,7 +180,7 @@ Generates images.
 
 **Returns:** [Task&lt;ImageModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L1300)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L1445)
 
 <a id="Vercel_AI_Gateway_GatewayImageModel_DoGenerateAsync_Vercel_AI_Provider_ImageCallOptions_System_Threading_CancellationToken_"></a>
 
@@ -169,7 +203,7 @@ Generates images. Maps to `doGenerate` on an image model.
 
 **Returns:** [Task&lt;ImageGenerationResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L1251)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L1396)
 
 <a id="Vercel_AI_Gateway_GatewayImageModel_ResolveMaxImagesPerCallAsync_"></a>
 <a id="Vercel_AI_Gateway_GatewayImageModel_ResolveMaxImagesPerCallAsync_System_Threading_CancellationToken_"></a>
@@ -192,4 +226,50 @@ Resolves a functional per-call limit. The default returns [MaxImagesPerCall](/ap
 
 **Returns:** [Task&lt;int?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L1245)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L1390)
+
+<a id="Vercel_AI_Gateway_GatewayImageModel_ResolveSupportsFileInputsAsync_"></a>
+<a id="Vercel_AI_Gateway_GatewayImageModel_ResolveSupportsFileInputsAsync_System_Threading_CancellationToken_"></a>
+
+### ResolveSupportsFileInputsAsync(CancellationToken)
+
+
+```csharp
+public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken)
+```
+
+
+Resolves [SupportsFileInputs](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_SupportsFileInputs) for models that resolve it asynchronously. The default returns [SupportsFileInputs](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_SupportsFileInputs).
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
+
+**Returns:** [Task&lt;bool?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L1378)
+
+<a id="Vercel_AI_Gateway_GatewayImageModel_ResolveSupportsMaskInputsAsync_"></a>
+<a id="Vercel_AI_Gateway_GatewayImageModel_ResolveSupportsMaskInputsAsync_System_Threading_CancellationToken_"></a>
+
+### ResolveSupportsMaskInputsAsync(CancellationToken)
+
+
+```csharp
+public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken)
+```
+
+
+Resolves [SupportsMaskInputs](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_SupportsMaskInputs) for models that resolve it asynchronously. The default returns [SupportsMaskInputs](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_SupportsMaskInputs).
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
+
+**Returns:** [Task&lt;bool?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L1384)

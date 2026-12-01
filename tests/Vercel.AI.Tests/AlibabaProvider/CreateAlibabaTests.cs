@@ -4,6 +4,7 @@
 
 using Vercel.AI.Alibaba;
 using Vercel.AI.OpenAICompatible;
+using Vercel.AI.Provider;
 using AlibabaProviderType = Vercel.AI.Alibaba.AlibabaProvider;
 
 namespace Vercel.AI.Tests.AlibabaProvider;
@@ -17,8 +18,8 @@ public sealed class CreateAlibabaTests
     [Fact]
     [UpstreamTest(
         Prefix + "should create an AlibabaProvider instance with default options",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The port has no loadApiKey description, so 'Alibaba Cloud (DashScope)' is not checked. The test reads the key from ALIBABA_API_KEY instead of a mocked loadApiKey."
+        Coverage = UpstreamCoverage.Covered,
+        Note = "The port has no loadApiKey mock: the description shows in the missing-key error and in the options."
     )]
     public async Task Should_create_an_AlibabaProvider_instance_with_default_options()
     {
@@ -36,6 +37,16 @@ public sealed class CreateAlibabaTests
             Assert.Null(provider.Options.ApiKey);
             Assert.Equal("ALIBABA_API_KEY", provider.Options.ApiKeyEnvironmentVariable);
             Assert.Equal("Bearer env-api-key", headers["Authorization"]);
+            Assert.Equal("Alibaba Cloud (DashScope)", provider.Options.ApiKeyDescription);
+
+            Environment.SetEnvironmentVariable(AlibabaProviderType.ApiKeyVariable, null);
+            var error = await Assert.ThrowsAsync<AiSdkException>(() =>
+                provider.CreateHeadersAsync(CancellationToken.None)
+            );
+            Assert.Equal(
+                "Alibaba Cloud (DashScope) API key is missing. Pass it using the 'apiKey' parameter or the ALIBABA_API_KEY environment variable.",
+                error.Message
+            );
         }
         finally
         {
@@ -47,8 +58,8 @@ public sealed class CreateAlibabaTests
     [Fact]
     [UpstreamTest(
         Prefix + "should create an AlibabaProvider instance with custom options",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The port has no loadApiKey description, so 'Alibaba Cloud (DashScope)' is not checked. The test reads the resolved headers instead of a mocked loadApiKey."
+        Coverage = UpstreamCoverage.Covered,
+        Note = "The port has no loadApiKey mock: the description shows in the missing-key error and in the options."
     )]
     public async Task Should_create_an_AlibabaProvider_instance_with_custom_options()
     {
@@ -67,6 +78,7 @@ public sealed class CreateAlibabaTests
         Assert.Equal("value", headers["Custom-Header"]);
         Assert.Equal("ALIBABA_API_KEY", provider.Options.ApiKeyEnvironmentVariable);
         Assert.Equal("https://custom.url", provider.Options.BaseUrl);
+        Assert.Equal("Alibaba Cloud (DashScope)", provider.Options.ApiKeyDescription);
     }
 
     [Fact]

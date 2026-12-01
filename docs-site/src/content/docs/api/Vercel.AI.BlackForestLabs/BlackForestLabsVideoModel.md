@@ -27,7 +27,7 @@ The video is returned as a signed URL and is never downloaded. The operation is 
 
 **Implements:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/), [IVideoCaller](/api/Vercel.AI.Operations/IVideoCaller/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L24)
 
 ## Constructors
 
@@ -52,7 +52,7 @@ Creates a model. &lt;code class="paramref"&gt;clock&lt;/code&gt; sets the respon
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `clock` | [Func&lt;DateTimeOffset&gt;](https://learn.microsoft.com/dotnet/api/system.func-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L58)
 
 ## Properties
 
@@ -71,7 +71,7 @@ True when `doGenerate` exists.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L212)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_CanStart_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_CanStart"></a>
@@ -88,7 +88,7 @@ True when `doStart` exists.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L215)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_CanStatus_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_CanStatus"></a>
@@ -105,7 +105,7 @@ True when `doStatus` exists.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L87)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L218)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_CanWebhook_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_CanWebhook"></a>
@@ -122,7 +122,7 @@ True when `handleWebhookOption` exists.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L221)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_MaxVideosPerCall_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_MaxVideosPerCall"></a>
@@ -139,7 +139,7 @@ Black Forest Labs returns one video per call.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L209)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_ModelId_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_ModelId"></a>
@@ -156,7 +156,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L206)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_Provider_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_Provider"></a>
@@ -173,7 +173,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L203)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_SpecificationVersion"></a>
@@ -190,9 +190,34 @@ Specification version. Always `v4`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L200)
 
 ## Methods
+
+<a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_Deserialize_"></a>
+<a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_Deserialize_Vercel_AI_ProviderUtils_SerializedModelOptions_System_String_System_Net_Http_HttpMessageHandler_"></a>
+
+### Deserialize(SerializedModelOptions, string?, HttpMessageHandler?)
+
+
+```csharp
+public static BlackForestLabsVideoModel Deserialize(SerializedModelOptions serialized, string? apiKey = null, HttpMessageHandler? handler = null)
+```
+
+
+Restores a model from [Serialize()](#Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_Serialize). Maps to `[WORKFLOW_DESERIALIZE]`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `serialized` | [SerializedModelOptions](/api/Vercel.AI.ProviderUtils/SerializedModelOptions/) | The serialized model id and config. |
+| `apiKey` | [string](https://learn.microsoft.com/dotnet/api/system.string) | API key. Defaults to the `BFL_API_KEY` environment variable. |
+| `handler` | [HttpMessageHandler](https://learn.microsoft.com/dotnet/api/system.net.http.httpmessagehandler) | HTTP handler. Pass one from tests. |
+
+**Returns:** [BlackForestLabsVideoModel](./)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L107)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_DoGenerateAsync_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_DoGenerateAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_"></a>
@@ -216,7 +241,7 @@ Starts a job and polls it until the video is ready.
 
 **Returns:** [Task&lt;VideoModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L128)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L259)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_DoGenerateAsync_Vercel_AI_Provider_VideoCallOptions_System_Threading_CancellationToken_"></a>
 
@@ -239,7 +264,7 @@ Generates a video.
 
 **Returns:** [Task&lt;VideoResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L99)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L230)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_DoStartAsync_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_DoStartAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_"></a>
@@ -263,7 +288,7 @@ Starts an asynchronous generation.
 
 **Returns:** [Task&lt;VideoStartResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L193)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L324)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_DoStatusAsync_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_DoStatusAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_"></a>
@@ -287,7 +312,7 @@ Reads operation status.
 
 **Returns:** [Task&lt;VideoStatusResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L252)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L383)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_HandleWebhookAsync_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_HandleWebhookAsync_System_Func_System_Threading_Tasks_Task_Vercel_AI_Operations_VideoWebhook___System_Threading_CancellationToken_"></a>
@@ -311,7 +336,7 @@ Turns a webhook factory into a URL and a received task.
 
 **Returns:** [Task&lt;VideoWebhook&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L361)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L492)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_ResolveMaxVideosPerCallAsync_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_ResolveMaxVideosPerCallAsync_System_Threading_CancellationToken_"></a>
@@ -334,4 +359,22 @@ Resolves a functional limit. The default is [MaxVideosPerCall](/api/Vercel.AI.Op
 
 **Returns:** [Task&lt;int?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L224)
+
+<a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_Serialize_"></a>
+<a id="Vercel_AI_BlackForestLabs_BlackForestLabsVideoModel_Serialize"></a>
+
+### Serialize()
+
+
+```csharp
+public SerializedModelOptions Serialize()
+```
+
+
+Serializes the model id and config for a workflow boundary. Maps to `[WORKFLOW_SERIALIZE]`.
+The API key is not part of the serialized config. Pass it to `HttpMessageHandler)`.
+
+**Returns:** [SerializedModelOptions](/api/Vercel.AI.ProviderUtils/SerializedModelOptions/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsVideoModel.cs#L73)

@@ -44,6 +44,24 @@ JSON Schemas of the data parts, by data name. Without them the data parts are no
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/ValidateUIMessages.cs#L28)
 
+<a id="Vercel_AI_Ui_ValidateUIMessagesOptions_DataTransforms_"></a>
+<a id="Vercel_AI_Ui_ValidateUIMessagesOptions_DataTransforms"></a>
+
+### DataTransforms
+
+
+```csharp
+public IReadOnlyDictionary<string, Func<JsonElement, JsonElement>>? DataTransforms { get; set; }
+```
+
+
+Transforms the data of a data part after it matches its [DataSchemas](#Vercel_AI_Ui_ValidateUIMessagesOptions_DataSchemas) entry, by data name. It returns the schema output
+and throws when the value is invalid. Like [InputTransform](/api/Vercel.AI/Tool/#Vercel_AI_Tool_InputTransform).
+
+**Value:** [IReadOnlyDictionary&lt;string, Func&lt;JsonElement, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/ValidateUIMessages.cs#L40)
+
 <a id="Vercel_AI_Ui_ValidateUIMessagesOptions_ExperimentalRefineToolInput_"></a>
 <a id="Vercel_AI_Ui_ValidateUIMessagesOptions_ExperimentalRefineToolInput"></a>
 
@@ -60,7 +78,7 @@ differs from its input. Maps to `experimental_refineToolInput`.
 
 **Value:** [IReadOnlyDictionary&lt;string, Func&lt;JsonElement, Task&lt;JsonElement&gt;&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/ValidateUIMessages.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/ValidateUIMessages.cs#L51)
 
 <a id="Vercel_AI_Ui_ValidateUIMessagesOptions_Messages_"></a>
 <a id="Vercel_AI_Ui_ValidateUIMessagesOptions_Messages"></a>
@@ -114,6 +132,24 @@ JSON Schema of the message metadata. Without it the metadata is not validated. M
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/ValidateUIMessages.cs#L25)
 
+<a id="Vercel_AI_Ui_ValidateUIMessagesOptions_MetadataTransform_"></a>
+<a id="Vercel_AI_Ui_ValidateUIMessagesOptions_MetadataTransform"></a>
+
+### MetadataTransform
+
+
+```csharp
+public Func<JsonElement?, JsonElement?>? MetadataTransform { get; set; }
+```
+
+
+Transforms the metadata after it matches [MetadataSchema](#Vercel_AI_Ui_ValidateUIMessagesOptions_MetadataSchema), as a Zod `.default`, `.coerce` or `.transform` on
+the metadata schema does. It returns the schema output and throws when the value is invalid. Like [InputTransform](/api/Vercel.AI/Tool/#Vercel_AI_Tool_InputTransform).
+
+**Value:** [Func&lt;JsonElement?, JsonElement?&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/ValidateUIMessages.cs#L34)
+
 <a id="Vercel_AI_Ui_ValidateUIMessagesOptions_Tools_"></a>
 <a id="Vercel_AI_Ui_ValidateUIMessagesOptions_Tools"></a>
 
@@ -129,4 +165,4 @@ The tools of the tool parts, by name. Only the input and output schemas are used
 
 **Value:** [IReadOnlyDictionary&lt;string, Tool&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/ValidateUIMessages.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/ValidateUIMessages.cs#L45)

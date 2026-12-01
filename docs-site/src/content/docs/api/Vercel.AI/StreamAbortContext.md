@@ -23,7 +23,7 @@ Passed to [OnAbort](/api/Vercel.AI/StreamTextOptions/#Vercel_AI_StreamTextOption
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2314)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2426)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates a context.
 | `exception` | [Exception](https://learn.microsoft.com/dotnet/api/system.exception) |  |
 | `callId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2317)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2429)
 
 ## Properties
 
@@ -67,7 +67,7 @@ Unique identifier for this generation call, used to correlate events.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2329)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2441)
 
 <a id="Vercel_AI_StreamAbortContext_Exception_"></a>
 <a id="Vercel_AI_StreamAbortContext_Exception"></a>
@@ -84,7 +84,7 @@ The cancellation exception, or the abort reason when it is an exception.
 
 **Value:** [Exception](https://learn.microsoft.com/dotnet/api/system.exception)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2335)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2447)
 
 <a id="Vercel_AI_StreamAbortContext_Steps_"></a>
 <a id="Vercel_AI_StreamAbortContext_Steps"></a>
@@ -101,7 +101,7 @@ Steps that finished before the abort.
 
 **Value:** [IReadOnlyList&lt;StepResult&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2332)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2444)
 
 <a id="Vercel_AI_StreamAbortContext_Timestamp_"></a>
 <a id="Vercel_AI_StreamAbortContext_Timestamp"></a>
@@ -118,4 +118,4 @@ Time at which the event occurred, in milliseconds since the Unix epoch. Set when
 
 **Value:** [long?](https://learn.microsoft.com/dotnet/api/system.int64)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2338)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2450)

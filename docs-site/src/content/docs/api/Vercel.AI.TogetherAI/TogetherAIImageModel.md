@@ -50,7 +50,7 @@ Creates an image model. &lt;code class="paramref"&gt;clock&lt;/code&gt; sets the
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `clock` | [Func&lt;DateTimeOffset&gt;](https://learn.microsoft.com/dotnet/api/system.func-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIImageModel.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIImageModel.cs#L30)
 
 ## Properties
 
@@ -65,11 +65,11 @@ public int MaxImagesPerCall { get; }
 ```
 
 
-Together accepts one image per call.
+Together accepts one image per call. Maps to `maxImagesPerCall`.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIImageModel.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIImageModel.cs#L48)
 
 <a id="Vercel_AI_TogetherAI_TogetherAIImageModel_ModelId_"></a>
 <a id="Vercel_AI_TogetherAI_TogetherAIImageModel_ModelId"></a>
@@ -86,7 +86,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIImageModel.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIImageModel.cs#L45)
 
 <a id="Vercel_AI_TogetherAI_TogetherAIImageModel_Provider_"></a>
 <a id="Vercel_AI_TogetherAI_TogetherAIImageModel_Provider"></a>
@@ -103,7 +103,41 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIImageModel.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIImageModel.cs#L42)
+
+<a id="Vercel_AI_TogetherAI_TogetherAIImageModel_SupportsFileInputs_"></a>
+<a id="Vercel_AI_TogetherAI_TogetherAIImageModel_SupportsFileInputs"></a>
+
+### SupportsFileInputs
+
+
+```csharp
+public bool? SupportsFileInputs { get; }
+```
+
+
+True when the model takes input images, false when it does not, null when unknown. Maps to `supportsFileInputs`.
+
+**Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIImageModel.cs#L54)
+
+<a id="Vercel_AI_TogetherAI_TogetherAIImageModel_SupportsMaskInputs_"></a>
+<a id="Vercel_AI_TogetherAI_TogetherAIImageModel_SupportsMaskInputs"></a>
+
+### SupportsMaskInputs
+
+
+```csharp
+public bool? SupportsMaskInputs { get; }
+```
+
+
+Null when the file input support is unknown, otherwise false. Maps to `supportsMaskInputs`.
+
+**Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIImageModel.cs#L62)
 
 ## Methods
 
@@ -129,4 +163,4 @@ Generates images. Maps to `doGenerate` on an image model.
 
 **Returns:** [Task&lt;ImageGenerationResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIImageModel.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/TogetherAI/TogetherAIImageModel.cs#L68)

@@ -25,7 +25,7 @@ Event sent before object generation begins.
 
 **Implements:** [IOperationStartEvent](/api/Vercel.AI/IOperationStartEvent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L301)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L319)
 
 ## Properties
 
@@ -44,7 +44,7 @@ Frequency penalty. Maps to `frequencyPenalty`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L344)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L362)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_Headers_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_Headers"></a>
@@ -61,7 +61,7 @@ Additional HTTP headers sent with the request. Maps to `headers`.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L353)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L371)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_MaxOutputTokens_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_MaxOutputTokens"></a>
@@ -78,7 +78,7 @@ Maximum number of tokens to generate. Maps to `maxOutputTokens`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L329)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L347)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_MaxRetries_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_MaxRetries"></a>
@@ -95,7 +95,7 @@ Maximum number of retries for failed requests. Maps to `maxRetries`.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L350)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L368)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_Messages_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_Messages"></a>
@@ -112,7 +112,7 @@ The prompt messages, when supplied.
 
 **Value:** [IReadOnlyList&lt;ModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L320)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L338)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_OperationId_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_OperationId"></a>
@@ -129,7 +129,7 @@ Identifies the operation type, `ai.generateObject` or `ai.streamObject`. Maps to
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L323)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L341)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_Output_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_Output"></a>
@@ -146,7 +146,7 @@ The output strategy type: `object`, `array`, `enum` or `no-schema`. Maps to `out
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L377)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L395)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_PresencePenalty_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_PresencePenalty"></a>
@@ -163,7 +163,7 @@ Presence penalty. Maps to `presencePenalty`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L341)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L359)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_Prompt_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_Prompt"></a>
@@ -180,7 +180,7 @@ The simple prompt, when supplied.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L317)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L335)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_ProviderOptions_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_ProviderOptions"></a>
@@ -197,7 +197,7 @@ Additional provider-specific options. Maps to `providerOptions`.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L356)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L374)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_Schema_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_Schema"></a>
@@ -214,7 +214,7 @@ The JSON Schema used for object generation, if any. Maps to `schema`.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L380)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L398)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_SchemaDescription_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_SchemaDescription"></a>
@@ -231,7 +231,7 @@ Optional description of the schema. Maps to `schemaDescription`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L386)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L404)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_SchemaName_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_SchemaName"></a>
@@ -248,7 +248,7 @@ Optional name of the schema. Maps to `schemaName`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L383)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L401)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_Seed_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_Seed"></a>
@@ -265,7 +265,7 @@ Random seed. Maps to `seed`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L347)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L365)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_System_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_System"></a>
@@ -282,7 +282,7 @@ The system message(s) provided to the model. Maps to `system`.
 
 **Value:** [Instructions](/api/Vercel.AI.Prompt/Instructions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L326)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L344)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_Temperature_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_Temperature"></a>
@@ -299,7 +299,7 @@ Sampling temperature. Maps to `temperature`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L332)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L350)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_TopK_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_TopK"></a>
@@ -316,7 +316,7 @@ Top-k sampling parameter. Maps to `topK`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L338)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L356)
 
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_TopP_"></a>
 <a id="Vercel_AI_GenerateObject_GenerateObjectStartEvent_TopP"></a>
@@ -333,4 +333,4 @@ Top-p sampling parameter. Maps to `topP`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L335)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L353)

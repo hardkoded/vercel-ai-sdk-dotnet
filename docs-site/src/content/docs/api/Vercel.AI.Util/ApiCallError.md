@@ -32,11 +32,11 @@ A failed provider HTTP call, including retry metadata and response headers.
 <a id="Vercel_AI_Util_ApiCallError__ctor_"></a>
 <a id="Vercel_AI_Util_ApiCallError__ctor_System_String_System_String_System_Object_System_Nullable_System_Int32__System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_String_System_Exception_System_Nullable_System_Boolean__System_Object_"></a>
 
-### `ApiCallError(string, string, object, int?, IReadOnlyDictionary<string, string>?, string?, Exception?, bool?, object?)`
+### `ApiCallError(string, string, object?, int?, IReadOnlyDictionary<string, string>?, string?, Exception?, bool?, object?)`
 
 
 ```csharp
-public ApiCallError(string message, string url, object requestBodyValues, int? statusCode = null, IReadOnlyDictionary<string, string>? responseHeaders = null, string? responseBody = null, Exception? cause = null, bool? isRetryable = null, object? data = null)
+public ApiCallError(string message, string url, object? requestBodyValues, int? statusCode = null, IReadOnlyDictionary<string, string>? responseHeaders = null, string? responseBody = null, Exception? cause = null, bool? isRetryable = null, object? data = null)
 ```
 
 
@@ -119,7 +119,7 @@ Whether the call may be retried.
 
 
 ```csharp
-public object RequestBodyValues { get; }
+public object? RequestBodyValues { get; }
 ```
 
 

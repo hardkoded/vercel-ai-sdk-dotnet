@@ -89,7 +89,7 @@ OpenAI-compatible base URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L377)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L379)
 
 <a id="Vercel_AI_Google_GoogleVertexMaasProvider_ClientCreated_"></a>
 <a id="Vercel_AI_Google_GoogleVertexMaasProvider_ClientCreated"></a>
@@ -106,7 +106,7 @@ True after [LanguageModel(string)](#Vercel_AI_Google_GoogleVertexMaasProvider_La
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L380)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L382)
 
 <a id="Vercel_AI_Google_GoogleVertexMaasProvider_Location_"></a>
 <a id="Vercel_AI_Google_GoogleVertexMaasProvider_Location"></a>
@@ -123,7 +123,7 @@ Location. Defaults to `global`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L374)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L376)
 
 <a id="Vercel_AI_Google_GoogleVertexMaasProvider_Project_"></a>
 <a id="Vercel_AI_Google_GoogleVertexMaasProvider_Project"></a>
@@ -140,7 +140,7 @@ Project id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L371)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L373)
 
 ## Methods
 
@@ -165,7 +165,7 @@ Returns an image model. An image URL on another origin is downloaded without the
 
 **Returns:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L395)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L397)
 
 <a id="Vercel_AI_Google_GoogleVertexMaasProvider_LanguageModel_"></a>
 <a id="Vercel_AI_Google_GoogleVertexMaasProvider_LanguageModel_System_String_"></a>
@@ -188,7 +188,7 @@ Returns a chat model and caches the inner provider.
 
 **Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L389)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L391)
 
 <a id="Vercel_AI_Google_GoogleVertexMaasProvider_TransformBody_"></a>
 <a id="Vercel_AI_Google_GoogleVertexMaasProvider_TransformBody_System_String_System_Text_Json_Nodes_JsonObject_"></a>
@@ -212,4 +212,4 @@ Sets Llama 4 `max_tokens` when the caller did not.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L419)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L421)

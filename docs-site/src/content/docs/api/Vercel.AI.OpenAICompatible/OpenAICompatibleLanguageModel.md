@@ -27,7 +27,7 @@ Chat Completions language model.
 
 **Derived:** [TencentChatLanguageModel](/api/Vercel.AI.Tencent/TencentChatLanguageModel/), [ZaiChatLanguageModel](/api/Vercel.AI.Zai/ZaiChatLanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L17)
 
 ## Constructors
 
@@ -51,7 +51,7 @@ Creates a language model.
 | `provider` | [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/) |  |
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L34)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel__ctor_Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_System_String_System_String_"></a>
 
@@ -73,7 +73,7 @@ Creates a language model with an explicit provider id such as `anthropic.beta`.
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `providerId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L38)
 
 ## Properties
 
@@ -92,7 +92,7 @@ When set, chat calls use this URL instead of the provider chat route.
 
 **Value:** [Uri](https://learn.microsoft.com/dotnet/api/system.uri)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L70)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L71)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_ModelId_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_ModelId"></a>
@@ -109,7 +109,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L65)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_Provider_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_Provider"></a>
@@ -126,7 +126,7 @@ Provider id, such as `openai`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L59)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_ProviderOptionsName_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_ProviderOptionsName"></a>
@@ -143,7 +143,7 @@ Provider-options key. The segment before the first dot of [Provider](#Vercel_AI_
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L62)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_SpecificationVersion"></a>
@@ -160,7 +160,7 @@ Always `V4`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L52)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_SupportedUrls_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_SupportedUrls"></a>
@@ -178,7 +178,7 @@ must match. Prompt file URLs that match are passed through. All others are downl
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L55)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_SupportsStructuredOutputs_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_SupportsStructuredOutputs"></a>
@@ -195,7 +195,7 @@ When true, JSON schema responses use `json_schema`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L68)
 
 ## Methods
 
@@ -225,7 +225,7 @@ response object and [InvalidResponseDataException](/api/Vercel.AI.Operations/Inv
 
 Maps to `convertResponse`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L91)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L92)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_DoGenerateAsync_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_DoGenerateAsync_Vercel_AI_Provider_LanguageModelCallOptions_System_Threading_CancellationToken_"></a>
@@ -249,7 +249,7 @@ Generates a complete result.
 
 **Returns:** [Task&lt;LanguageModelGenerateResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L120)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L121)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_DoStreamAsync_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_DoStreamAsync_Vercel_AI_Provider_LanguageModelCallOptions_System_Threading_CancellationToken_"></a>
@@ -273,7 +273,7 @@ Streams partial results. The result carries the stream with the request and resp
 
 **Returns:** [Task&lt;LanguageModelStreamResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L311)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L324)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_PrepareRequest_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleLanguageModel_PrepareRequest_Vercel_AI_Provider_LanguageModelCallOptions_"></a>
@@ -299,4 +299,4 @@ fields. Call headers and the cancellation token are not applied.
 
 Maps to `prepareRequest`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L77)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleLanguageModel.cs#L78)

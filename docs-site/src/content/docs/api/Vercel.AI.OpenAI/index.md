@@ -37,6 +37,8 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAIDecisionModel](/api/Vercel.AI.OpenAI/OpenAIDecisionModel/) | Answers questions through the OpenAI Decisions API (POST /decisions). |
 | [OpenAIEmbeddingCallResult](/api/Vercel.AI.OpenAI/OpenAIEmbeddingCallResult/) | Embedding vectors plus the raw response. |
 | [OpenAIEmbeddingModel](/api/Vercel.AI.OpenAI/OpenAIEmbeddingModel/) | OpenAI embeddings model. |
+| [OpenAIFileDeleteResult](/api/Vercel.AI.OpenAI/OpenAIFileDeleteResult/) | Result of CancellationToken). |
+| [OpenAIFileDownload](/api/Vercel.AI.OpenAI/OpenAIFileDownload/) | Result of CancellationToken). |
 | [OpenAIFileMetadata](/api/Vercel.AI.OpenAI/OpenAIFileMetadata/) | Metadata returned by the OpenAI Files API. |
 | [OpenAIFileReference](/api/Vercel.AI.OpenAI/OpenAIFileReference/) | A file reference that carries an OpenAI file id. |
 | [OpenAIFileSearchFilter](/api/Vercel.AI.OpenAI/OpenAIFileSearchFilter/) | A file search filter: a comparison (Key, Type, one value) or a compound (and/or over Filters). |
@@ -47,7 +49,7 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAIImageGeneration](/api/Vercel.AI.OpenAI/OpenAIImageGeneration/) | Image generation result, including usage and warnings. |
 | [OpenAIImageGenerationToolOptions](/api/Vercel.AI.OpenAI/OpenAIImageGenerationToolOptions/) | Options of ImageGeneration(OpenAIImageGenerationToolOptions). Maps to the upstream imageGeneration args. |
 | [OpenAIImageModel](/api/Vercel.AI.OpenAI/OpenAIImageModel/) | OpenAI image generation and edit model. |
-| [OpenAIJsonSchema](/api/Vercel.AI.OpenAI/OpenAIJsonSchema/) | Removes JSON Schema keywords OpenAI does not enforce: string propertyNames and regex lookaround in pattern. |
+| [OpenAIJsonSchema](/api/Vercel.AI.OpenAI/OpenAIJsonSchema/) | Removes JSON Schema keywords OpenAI does not enforce: string propertyNames and regex lookaround in pattern. A singleton local reference allOf becomes a direct $ref, and at the schema root the referenced definition is expanded. |
 | [OpenAIJsonSchemaResult](/api/Vercel.AI.OpenAI/OpenAIJsonSchemaResult/) | JSON Schema adjusted for OpenAI structured outputs. |
 | [OpenAILanguageModelCapabilities](/api/Vercel.AI.OpenAI/OpenAILanguageModelCapabilities/) | Request limits derived from an OpenAI model id. |
 | [OpenAIMcpToolOptions](/api/Vercel.AI.OpenAI/OpenAIMcpToolOptions/) | Options of Mcp(OpenAIMcpToolOptions). One of ServerUrl, ConnectorId, or TunnelId must be set. TunnelId cannot be combined with ServerUrl or ConnectorId. |

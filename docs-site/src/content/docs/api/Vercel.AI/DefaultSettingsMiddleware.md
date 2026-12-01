@@ -1,6 +1,6 @@
 ---
 title: "DefaultSettingsMiddleware"
-description: "Fills sampling settings when the caller left them unset. Maps to defaultSettingsMiddleware."
+description: "Fills call settings the caller left unset. Maps to defaultSettingsMiddleware."
 editUrl: false
 prev: false
 next: false
@@ -19,122 +19,80 @@ public sealed class DefaultSettingsMiddleware : LanguageModelMiddleware, ILangua
 ```
 
 
-Fills sampling settings when the caller left them unset. Maps to `defaultSettingsMiddleware`.
+Fills call settings the caller left unset. Maps to `defaultSettingsMiddleware`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [LanguageModelMiddleware](/api/Vercel.AI/LanguageModelMiddleware/)
 
 **Implements:** [ILanguageModelMiddleware](/api/Vercel.AI/ILanguageModelMiddleware/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L725)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L878)
 
 ## Constructors
 
 <a id="Vercel_AI_DefaultSettingsMiddleware__ctor_"></a>
-<a id="Vercel_AI_DefaultSettingsMiddleware__ctor_System_Nullable_System_Double__System_Nullable_System_Int32__"></a>
+<a id="Vercel_AI_DefaultSettingsMiddleware__ctor_Vercel_AI_Provider_LanguageModelCallOptions_"></a>
 
-### DefaultSettingsMiddleware(double?, int?)
+### DefaultSettingsMiddleware(LanguageModelCallOptions)
 
 
 ```csharp
-public DefaultSettingsMiddleware(double? temperature = null, int? maxOutputTokens = null)
+public DefaultSettingsMiddleware(LanguageModelCallOptions settings)
 ```
 
 
-Creates middleware with default sampling settings.
+Creates middleware. Every setting of &lt;code class="paramref"&gt;settings&lt;/code&gt; other than the prompt is a default.
 
 **Parameters**
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `temperature` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
-| `maxOutputTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
+| `settings` | [LanguageModelCallOptions](/api/Vercel.AI.Provider/LanguageModelCallOptions/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L728)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L881)
 
 ## Properties
 
-<a id="Vercel_AI_DefaultSettingsMiddleware_MaxOutputTokens_"></a>
-<a id="Vercel_AI_DefaultSettingsMiddleware_MaxOutputTokens"></a>
+<a id="Vercel_AI_DefaultSettingsMiddleware_Settings_"></a>
+<a id="Vercel_AI_DefaultSettingsMiddleware_Settings"></a>
 
-### MaxOutputTokens
-
-
-```csharp
-public int? MaxOutputTokens { get; }
-```
-
-
-Default max output tokens.
-
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L738)
-
-<a id="Vercel_AI_DefaultSettingsMiddleware_Temperature_"></a>
-<a id="Vercel_AI_DefaultSettingsMiddleware_Temperature"></a>
-
-### Temperature
+### Settings
 
 
 ```csharp
-public double? Temperature { get; }
+public LanguageModelCallOptions Settings { get; }
 ```
 
 
-Default temperature.
+The default settings.
 
-**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
+**Value:** [LanguageModelCallOptions](/api/Vercel.AI.Provider/LanguageModelCallOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L735)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L887)
 
 ## Methods
 
-<a id="Vercel_AI_DefaultSettingsMiddleware_WrapGenerateAsync_"></a>
-<a id="Vercel_AI_DefaultSettingsMiddleware_WrapGenerateAsync_Vercel_AI_Provider_LanguageModelCallOptions_System_Func_Vercel_AI_Provider_LanguageModelCallOptions_System_Threading_CancellationToken_System_Threading_Tasks_Task_Vercel_AI_Provider_LanguageModelGenerateResult___System_Threading_CancellationToken_"></a>
+<a id="Vercel_AI_DefaultSettingsMiddleware_TransformParamsAsync_"></a>
+<a id="Vercel_AI_DefaultSettingsMiddleware_TransformParamsAsync_Vercel_AI_Provider_LanguageModelCallOptions_Vercel_AI_LanguageModelCallType_Vercel_AI_Provider_ILanguageModel_System_Threading_CancellationToken_"></a>
 
-### `WrapGenerateAsync(LanguageModelCallOptions, Func<LanguageModelCallOptions, CancellationToken, Task<LanguageModelGenerateResult>>, CancellationToken)`
+### TransformParamsAsync(LanguageModelCallOptions, LanguageModelCallType, ILanguageModel, CancellationToken)
 
 
 ```csharp
-public override Task<LanguageModelGenerateResult> WrapGenerateAsync(LanguageModelCallOptions options, Func<LanguageModelCallOptions, CancellationToken, Task<LanguageModelGenerateResult>> next, CancellationToken cancellationToken)
+public override Task<LanguageModelCallOptions> TransformParamsAsync(LanguageModelCallOptions options, LanguageModelCallType type, ILanguageModel model, CancellationToken cancellationToken)
 ```
 
 
-Wraps a generate call.
+Transforms the call options before the call. Maps to `transformParams`.
 
 **Parameters**
 
 | Name | Type | Description |
 | --- | --- | --- |
 | `options` | [LanguageModelCallOptions](/api/Vercel.AI.Provider/LanguageModelCallOptions/) |  |
-| `next` | [Func&lt;LanguageModelCallOptions, CancellationToken, Task&lt;LanguageModelGenerateResult&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
+| `type` | [LanguageModelCallType](/api/Vercel.AI/LanguageModelCallType/) |  |
+| `model` | [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/) |  |
 | `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
 
-**Returns:** [Task&lt;LanguageModelGenerateResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
+**Returns:** [Task&lt;LanguageModelCallOptions&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L741)
-
-<a id="Vercel_AI_DefaultSettingsMiddleware_WrapStreamAsync_"></a>
-<a id="Vercel_AI_DefaultSettingsMiddleware_WrapStreamAsync_Vercel_AI_Provider_LanguageModelCallOptions_System_Func_Vercel_AI_Provider_LanguageModelCallOptions_System_Threading_CancellationToken_System_Threading_Tasks_Task_Vercel_AI_Provider_LanguageModelStreamResult___System_Threading_CancellationToken_"></a>
-
-### `WrapStreamAsync(LanguageModelCallOptions, Func<LanguageModelCallOptions, CancellationToken, Task<LanguageModelStreamResult>>, CancellationToken)`
-
-
-```csharp
-public override Task<LanguageModelStreamResult> WrapStreamAsync(LanguageModelCallOptions options, Func<LanguageModelCallOptions, CancellationToken, Task<LanguageModelStreamResult>> next, CancellationToken cancellationToken)
-```
-
-
-Wraps a stream call.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `options` | [LanguageModelCallOptions](/api/Vercel.AI.Provider/LanguageModelCallOptions/) |  |
-| `next` | [Func&lt;LanguageModelCallOptions, CancellationToken, Task&lt;LanguageModelStreamResult&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) |  |
-| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
-
-**Returns:** [Task&lt;LanguageModelStreamResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L752)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L890)

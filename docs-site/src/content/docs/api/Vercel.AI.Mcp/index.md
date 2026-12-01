@@ -42,3 +42,9 @@ Model Context Protocol client and transports.
 | [IMcpNotificationTransport](/api/Vercel.AI.Mcp/IMcpNotificationTransport/) | A transport that can send a JSON-RPC notification, which has no id and gets no response. The client sends notifications/initialized through it after initialize. It is a separate interface because IMcpTransport cannot gain members on netstandard2.0. |
 | [IMcpProtocolVersionDiscoveryTransport](/api/Vercel.AI.Mcp/IMcpProtocolVersionDiscoveryTransport/) | A transport that can probe the server with server/discover before legacy initialization. Maps to the supportsProtocolVersionDiscovery and waitsForProtocolVersionDiscovery members of upstream's MCPTransport. It is a separate interface because IMcpTransport cannot gain members on netstandard2.0. |
 | [IMcpTransport](/api/Vercel.AI.Mcp/IMcpTransport/) | Sends one JSON-RPC call and returns the result object. |
+
+## Enums
+
+| Type | Summary |
+| --- | --- |
+| [McpRedirectMode](/api/Vercel.AI.Mcp/McpRedirectMode/) | How SseMcpTransport treats an HTTP redirect (upstream's redirect: 'follow' \| 'error'). |

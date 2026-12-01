@@ -107,7 +107,7 @@ Whether the caller should retry this status.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayErrors.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayErrors.cs#L51)
 
 <a id="Vercel_AI_Gateway_GatewayError_StatusCode_"></a>
 <a id="Vercel_AI_Gateway_GatewayError_StatusCode"></a>
@@ -166,4 +166,4 @@ True when &lt;code class="paramref"&gt;error&lt;/code&gt; is a Gateway error.
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayErrors.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayErrors.cs#L54)

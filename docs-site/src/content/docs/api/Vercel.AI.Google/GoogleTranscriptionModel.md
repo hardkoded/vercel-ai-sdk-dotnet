@@ -25,7 +25,7 @@ Gemini transcription. Unary models post to the Interactions API.
 
 **Implements:** [ITranscriptionModel](/api/Vercel.AI.Provider/ITranscriptionModel/), [ITranscriptionCaller](/api/Vercel.AI.Operations/ITranscriptionCaller/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L15)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a transcription model.
 | `provider` | [GoogleProvider](/api/Vercel.AI.Google/GoogleProvider/) |  |
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L26)
 
 ## Properties
 
@@ -64,11 +64,11 @@ public bool CanStream { get; }
 ```
 
 
-False. The Gemini Live WebSocket is not opened by this port.
+True when `CancellationToken)` is implemented.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L54)
 
 <a id="Vercel_AI_Google_GoogleTranscriptionModel_ModelId_"></a>
 <a id="Vercel_AI_Google_GoogleTranscriptionModel_ModelId"></a>
@@ -85,7 +85,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L39)
 
 <a id="Vercel_AI_Google_GoogleTranscriptionModel_Provider_"></a>
 <a id="Vercel_AI_Google_GoogleTranscriptionModel_Provider"></a>
@@ -102,7 +102,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L33)
 
 <a id="Vercel_AI_Google_GoogleTranscriptionModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_Google_GoogleTranscriptionModel_SpecificationVersion"></a>
@@ -119,32 +119,9 @@ Specification version.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L48)
 
 ## Methods
-
-<a id="Vercel_AI_Google_GoogleTranscriptionModel_BuildLiveSetup_"></a>
-<a id="Vercel_AI_Google_GoogleTranscriptionModel_BuildLiveSetup_System_String_"></a>
-
-### BuildLiveSetup(string)
-
-
-```csharp
-public static JsonObject BuildLiveSetup(string modelId)
-```
-
-
-Builds the Live API setup message. Live models reject a unary call.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-
-**Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L232)
 
 <a id="Vercel_AI_Google_GoogleTranscriptionModel_BuildRequest_"></a>
 <a id="Vercel_AI_Google_GoogleTranscriptionModel_BuildRequest_System_String_Vercel_AI_Provider_AudioInput_System_Text_Json_Nodes_JsonObject_"></a>
@@ -169,7 +146,7 @@ Builds the Interactions transcription body.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L201)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L297)
 
 <a id="Vercel_AI_Google_GoogleTranscriptionModel_DoGenerateAsync_"></a>
 <a id="Vercel_AI_Google_GoogleTranscriptionModel_DoGenerateAsync_Vercel_AI_Operations_TranscriptionModelCall_System_Threading_CancellationToken_"></a>
@@ -194,7 +171,7 @@ Transcribes audio through the Interactions API. `google` provider options become
 
 **Returns:** [Task&lt;TranscriptionModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L73)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L80)
 
 <a id="Vercel_AI_Google_GoogleTranscriptionModel_DoStreamAsync_"></a>
 <a id="Vercel_AI_Google_GoogleTranscriptionModel_DoStreamAsync_Vercel_AI_Operations_TranscriptionStreamCall_System_Threading_CancellationToken_"></a>
@@ -207,7 +184,7 @@ public Task<TranscriptionStreamStart?> DoStreamAsync(TranscriptionStreamCall cal
 ```
 
 
-Returns null. The Gemini Live WebSocket is not opened by this port.
+Streams transcription over the Gemini Live API WebSocket. Only `*-live` models support it.
 
 **Parameters**
 
@@ -218,7 +195,7 @@ Returns null. The Gemini Live WebSocket is not opened by this port.
 
 **Returns:** [Task&lt;TranscriptionStreamStart&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L192)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L199)
 
 <a id="Vercel_AI_Google_GoogleTranscriptionModel_DoTranscribeAsync_"></a>
 <a id="Vercel_AI_Google_GoogleTranscriptionModel_DoTranscribeAsync_Vercel_AI_Provider_AudioInput_System_Threading_CancellationToken_"></a>
@@ -242,7 +219,7 @@ Transcribes audio.
 
 **Returns:** [Task&lt;TranscriptionResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L60)
 
 <a id="Vercel_AI_Google_GoogleTranscriptionModel_IsLive_"></a>
 <a id="Vercel_AI_Google_GoogleTranscriptionModel_IsLive_System_String_"></a>
@@ -265,4 +242,4 @@ True when the model id is a Live API transcription model.
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModel.cs#L42)

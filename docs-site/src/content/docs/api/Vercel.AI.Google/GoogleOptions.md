@@ -112,7 +112,7 @@ Embedding provider options read by [GoogleEmbeddingModel](/api/Vercel.AI.Google/
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L48)
 
 <a id="Vercel_AI_Google_GoogleOptions_GenerateId_"></a>
 <a id="Vercel_AI_Google_GoogleOptions_GenerateId"></a>
@@ -181,3 +181,20 @@ User-Agent suffix. Defaults to `ai-sdk/google`.
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L36)
+
+<a id="Vercel_AI_Google_GoogleOptions_WebSocket_"></a>
+<a id="Vercel_AI_Google_GoogleOptions_WebSocket"></a>
+
+### WebSocket
+
+
+```csharp
+public WebSocketFactory? WebSocket { get; set; }
+```
+
+
+Custom WebSocket implementation for Gemini Live transcription and speech translation streaming. Defaults to `ClientWebSocket`. Maps to `webSocket`.
+
+**Value:** [WebSocketFactory](/api/Vercel.AI.ProviderUtils/WebSocketFactory/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L42)

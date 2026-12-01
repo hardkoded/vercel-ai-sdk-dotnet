@@ -61,6 +61,23 @@ True when [Bytes](#Vercel_AI_Prompt_FilePartInput_Bytes) came from an ArrayBuffe
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L21)
 
+<a id="Vercel_AI_Prompt_FilePartInput_OriginalUrl_"></a>
+<a id="Vercel_AI_Prompt_FilePartInput_OriginalUrl"></a>
+
+### OriginalUrl
+
+
+```csharp
+public string? OriginalUrl { get; }
+```
+
+
+Original URL string of a tagged URL, when parsing changed it.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L33)
+
 <a id="Vercel_AI_Prompt_FilePartInput_Reference_"></a>
 <a id="Vercel_AI_Prompt_FilePartInput_Reference"></a>
 
@@ -76,7 +93,7 @@ Provider reference.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L36)
 
 <a id="Vercel_AI_Prompt_FilePartInput_Text_"></a>
 <a id="Vercel_AI_Prompt_FilePartInput_Text"></a>
@@ -93,7 +110,7 @@ Text payload.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L39)
 
 <a id="Vercel_AI_Prompt_FilePartInput_TextData_"></a>
 <a id="Vercel_AI_Prompt_FilePartInput_TextData"></a>
@@ -186,7 +203,7 @@ Creates an ArrayBuffer payload. The bytes are copied during conversion.
 
 **Returns:** [FilePartInput](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L51)
 
 <a id="Vercel_AI_Prompt_FilePartInput_FromBytes_"></a>
 <a id="Vercel_AI_Prompt_FilePartInput_FromBytes_System_Byte___"></a>
@@ -209,7 +226,7 @@ Creates inline bytes.
 
 **Returns:** [FilePartInput](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L42)
 
 <a id="Vercel_AI_Prompt_FilePartInput_FromReference_"></a>
 <a id="Vercel_AI_Prompt_FilePartInput_FromReference_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__"></a>
@@ -232,7 +249,7 @@ Creates a provider reference.
 
 **Returns:** [FilePartInput](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L73)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L76)
 
 <a id="Vercel_AI_Prompt_FilePartInput_FromString_"></a>
 <a id="Vercel_AI_Prompt_FilePartInput_FromString_System_String_"></a>
@@ -255,7 +272,7 @@ Creates a string payload. URLs and data URLs are detected during conversion.
 
 **Returns:** [FilePartInput](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L61)
 
 <a id="Vercel_AI_Prompt_FilePartInput_FromUrl_"></a>
 <a id="Vercel_AI_Prompt_FilePartInput_FromUrl_System_Uri_"></a>
@@ -278,7 +295,7 @@ Creates a URL payload.
 
 **Returns:** [FilePartInput](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L70)
 
 <a id="Vercel_AI_Prompt_FilePartInput_TaggedData_"></a>
 <a id="Vercel_AI_Prompt_FilePartInput_TaggedData_System_Byte___"></a>
@@ -301,7 +318,7 @@ Creates tagged inline bytes.
 
 **Returns:** [FilePartInput](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L82)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L85)
 
 <a id="Vercel_AI_Prompt_FilePartInput_TaggedData_System_String_"></a>
 
@@ -323,7 +340,7 @@ Creates tagged inline text. A data URL is rejected.
 
 **Returns:** [FilePartInput](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L103)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L106)
 
 <a id="Vercel_AI_Prompt_FilePartInput_TaggedDataBuffer_"></a>
 <a id="Vercel_AI_Prompt_FilePartInput_TaggedDataBuffer_System_Byte___"></a>
@@ -346,7 +363,7 @@ Creates tagged inline bytes copied from an ArrayBuffer.
 
 **Returns:** [FilePartInput](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L92)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L95)
 
 <a id="Vercel_AI_Prompt_FilePartInput_TaggedReference_"></a>
 <a id="Vercel_AI_Prompt_FilePartInput_TaggedReference_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__"></a>
@@ -369,7 +386,7 @@ Creates a tagged provider reference.
 
 **Returns:** [FilePartInput](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L123)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L137)
 
 <a id="Vercel_AI_Prompt_FilePartInput_TaggedText_"></a>
 <a id="Vercel_AI_Prompt_FilePartInput_TaggedText_System_String_"></a>
@@ -392,7 +409,7 @@ Creates a tagged text part.
 
 **Returns:** [FilePartInput](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L133)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L147)
 
 <a id="Vercel_AI_Prompt_FilePartInput_TaggedUrl_"></a>
 <a id="Vercel_AI_Prompt_FilePartInput_TaggedUrl_System_Uri_"></a>
@@ -415,4 +432,27 @@ Creates a tagged URL.
 
 **Returns:** [FilePartInput](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L113)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L116)
+
+<a id="Vercel_AI_Prompt_FilePartInput_TaggedUrl_System_Uri_System_String_"></a>
+
+### TaggedUrl(Uri, string?)
+
+
+```csharp
+public static FilePartInput TaggedUrl(Uri url, string? originalUrl)
+```
+
+
+Creates a tagged URL that keeps &lt;code class="paramref"&gt;originalUrl&lt;/code&gt;, the string the URL was parsed from.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `url` | [Uri](https://learn.microsoft.com/dotnet/api/system.uri) |  |
+| `originalUrl` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [FilePartInput](./)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/FilePartData.cs#L126)

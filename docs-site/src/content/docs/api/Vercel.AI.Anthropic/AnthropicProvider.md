@@ -189,7 +189,7 @@ URL patterns that models of this provider accept for images and PDFs.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L344)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L349)
 
 <a id="Vercel_AI_Anthropic_AnthropicProvider_SupportsNativeStructuredOutput_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicProvider_SupportsNativeStructuredOutput"></a>
@@ -206,7 +206,7 @@ False when the host does not accept the native output format. Structured output 
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L334)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L339)
 
 <a id="Vercel_AI_Anthropic_AnthropicProvider_SupportsStrictTools_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicProvider_SupportsStrictTools"></a>
@@ -223,7 +223,7 @@ False when the host does not accept `strict` on tool definitions.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L341)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L346)
 
 <a id="Vercel_AI_Anthropic_AnthropicProvider_Tools_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicProvider_Tools"></a>
@@ -290,7 +290,7 @@ Headers for a Messages call that already has an API key or auth token.
 
 **Returns:** [Dictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L383)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L388)
 
 <a id="Vercel_AI_Anthropic_AnthropicProvider_CreateHeadersAsync_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicProvider_CreateHeadersAsync_System_Collections_Generic_IReadOnlyList_System_String__System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_String_System_Threading_CancellationToken_"></a>
@@ -316,7 +316,7 @@ Headers for a Messages call. Signs the body when AWS credentials are used.
 
 **Returns:** [Task&lt;Dictionary&lt;string, string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L394)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L399)
 
 <a id="Vercel_AI_Anthropic_AnthropicProvider_DecisionModel_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicProvider_DecisionModel_System_String_"></a>
@@ -551,7 +551,7 @@ Resolved API origin, including `/v1` when the host is the public Anthropic API o
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L352)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L357)
 
 <a id="Vercel_AI_Anthropic_AnthropicProvider_RequestUri_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicProvider_RequestUri_System_String_System_Boolean_"></a>
@@ -638,7 +638,7 @@ Per-model form of [SupportsNativeStructuredOutput](#Vercel_AI_Anthropic_Anthropi
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L337)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L342)
 
 <a id="Vercel_AI_Anthropic_AnthropicProvider_TransformRequestBody_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicProvider_TransformRequestBody_System_Text_Json_Nodes_JsonObject_System_Collections_Generic_IReadOnlyList_System_String__"></a>

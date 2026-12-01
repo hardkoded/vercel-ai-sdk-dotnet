@@ -48,6 +48,12 @@ public class OpenAICompatibleOptions
     /// <summary>Environment variable read when <see cref="ApiKey"/> is empty.</summary>
     public string ApiKeyEnvironmentVariable { get; set; } = "OPENAI_API_KEY";
 
+    /// <summary>
+    /// Provider description that <c>loadApiKey</c> puts in its missing-key message, such as
+    /// <c>Alibaba Cloud (DashScope)</c>. Null keeps the generic message.
+    /// </summary>
+    internal string? ApiKeyDescription { get; set; }
+
     /// <summary>Extra environment variables accepted as a fallback.</summary>
     public string[] AdditionalApiKeyEnvironmentVariables { get; set; } = Array.Empty<string>();
 

@@ -23,7 +23,7 @@ Starts an Activity span and records errors on it.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/TelemetrySpan.cs#L11)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/TelemetrySpan.cs#L12)
 
 ## Methods
 
@@ -59,7 +59,7 @@ An exception is recorded, the span is stopped, and the exception is rethrown.
 
 **Returns:** [Task&lt;T&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/TelemetrySpan.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/TelemetrySpan.cs#L24)
 
 <a id="Vercel_AI_OpenTelemetry_TelemetrySpan_RecordError_"></a>
 <a id="Vercel_AI_OpenTelemetry_TelemetrySpan_RecordError_System_Diagnostics_Activity_System_Object_"></a>
@@ -73,7 +73,7 @@ public static void RecordError(Activity activity, object error)
 
 
 Sets the span status to error.
-Exceptions also record an exception event and, for [ApiException](/api/Vercel.AI.Provider/ApiException/), the HTTP status code.
+Exceptions also record an exception event and, for [ApiException](/api/Vercel.AI.Provider/ApiException/) (or the last error of a [RetryException](/api/Vercel.AI.ProviderUtils/RetryException/)), the HTTP status code.
 
 **Parameters**
 
@@ -82,4 +82,4 @@ Exceptions also record an exception event and, for [ApiException](/api/Vercel.AI
 | `activity` | [Activity](https://learn.microsoft.com/dotnet/api/system.diagnostics.activity) | Span to update. |
 | `error` | [object](https://learn.microsoft.com/dotnet/api/system.object) | Exception or other error value. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/TelemetrySpan.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/TelemetrySpan.cs#L91)

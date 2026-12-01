@@ -47,7 +47,7 @@ Creates a provider.
 | `httpClient` | [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient) |  |
 | `options` | [OpenAICompatibleOptions](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleOptions/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaProvider.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaProvider.cs#L45)
 
 ## Fields
 
@@ -116,7 +116,24 @@ Schema of a Cartesia error body.
 
 **Value:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaProvider.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaProvider.cs#L52)
+
+<a id="Vercel_AI_Cartesia_CartesiaProvider_ExperimentalRealtime_"></a>
+<a id="Vercel_AI_Cartesia_CartesiaProvider_ExperimentalRealtime"></a>
+
+### ExperimentalRealtime
+
+
+```csharp
+public CartesiaRealtimeFactory ExperimentalRealtime { get; }
+```
+
+
+Creates realtime Ink speech-to-text models. Maps to `experimental_realtime`.
+
+**Value:** [CartesiaRealtimeFactory](/api/Vercel.AI.Cartesia/CartesiaRealtimeFactory/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaProvider.cs#L68)
 
 ## Methods
 
@@ -142,7 +159,7 @@ Creates a provider.
 
 **Returns:** [CartesiaProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaProvider.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaProvider.cs#L93)
 
 <a id="Vercel_AI_Cartesia_CartesiaProvider_EmbeddingModel_"></a>
 <a id="Vercel_AI_Cartesia_CartesiaProvider_EmbeddingModel_System_String_"></a>
@@ -165,7 +182,7 @@ Returns an embedding model.
 
 **Returns:** [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaProvider.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaProvider.cs#L81)
 
 <a id="Vercel_AI_Cartesia_CartesiaProvider_GenerateSpeechAsync_"></a>
 <a id="Vercel_AI_Cartesia_CartesiaProvider_GenerateSpeechAsync_System_String_Vercel_AI_Provider_SpeechCallOptions_System_Collections_Generic_IDictionary_System_String_System_String__System_Threading_CancellationToken_"></a>
@@ -191,7 +208,7 @@ Synthesizes speech. &lt;code class="paramref"&gt;headers&lt;/code&gt; override t
 
 **Returns:** [Task&lt;SpeechResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaProvider.cs#L122)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaProvider.cs#L131)
 
 <a id="Vercel_AI_Cartesia_CartesiaProvider_ImageModel_"></a>
 <a id="Vercel_AI_Cartesia_CartesiaProvider_ImageModel_System_String_"></a>
@@ -214,7 +231,7 @@ Returns an image model.
 
 **Returns:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaProvider.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaProvider.cs#L87)
 
 <a id="Vercel_AI_Cartesia_CartesiaProvider_LanguageModel_"></a>
 <a id="Vercel_AI_Cartesia_CartesiaProvider_LanguageModel_System_String_"></a>
@@ -237,7 +254,30 @@ Returns a language model.
 
 **Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaProvider.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaProvider.cs#L75)
+
+<a id="Vercel_AI_Cartesia_CartesiaProvider_RealtimeModel_"></a>
+<a id="Vercel_AI_Cartesia_CartesiaProvider_RealtimeModel_System_String_"></a>
+
+### RealtimeModel(string)
+
+
+```csharp
+public override IRealtimeModel RealtimeModel(string modelId)
+```
+
+
+Returns a realtime model.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [IRealtimeModel](/api/Vercel.AI.Provider/IRealtimeModel/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaProvider.cs#L71)
 
 <a id="Vercel_AI_Cartesia_CartesiaProvider_SpeechModel_"></a>
 <a id="Vercel_AI_Cartesia_CartesiaProvider_SpeechModel_System_String_"></a>
@@ -260,7 +300,7 @@ Returns a speech model.
 
 **Returns:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaProvider.cs#L114)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaProvider.cs#L123)
 
 <a id="Vercel_AI_Cartesia_CartesiaProvider_TranscriptionModel_"></a>
 <a id="Vercel_AI_Cartesia_CartesiaProvider_TranscriptionModel_System_String_"></a>
@@ -283,4 +323,4 @@ Returns a transcription model.
 
 **Returns:** [ITranscriptionModel](/api/Vercel.AI.Provider/ITranscriptionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaProvider.cs#L118)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaProvider.cs#L127)

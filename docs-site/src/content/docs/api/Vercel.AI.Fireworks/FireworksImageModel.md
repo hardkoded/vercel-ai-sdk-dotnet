@@ -68,7 +68,7 @@ Clock used for the response timestamp. Defaults to UTC now.
 
 **Value:** [Func&lt;DateTimeOffset&gt;](https://learn.microsoft.com/dotnet/api/system.func-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fireworks/FireworksImageModel.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fireworks/FireworksImageModel.cs#L63)
 
 <a id="Vercel_AI_Fireworks_FireworksImageModel_MaxImagesPerCall_"></a>
 <a id="Vercel_AI_Fireworks_FireworksImageModel_MaxImagesPerCall"></a>
@@ -119,7 +119,7 @@ Delay between async polls.
 
 **Value:** [TimeSpan](https://learn.microsoft.com/dotnet/api/system.timespan)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fireworks/FireworksImageModel.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fireworks/FireworksImageModel.cs#L57)
 
 <a id="Vercel_AI_Fireworks_FireworksImageModel_PollTimeout_"></a>
 <a id="Vercel_AI_Fireworks_FireworksImageModel_PollTimeout"></a>
@@ -136,7 +136,7 @@ How long async polling may run.
 
 **Value:** [TimeSpan](https://learn.microsoft.com/dotnet/api/system.timespan)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fireworks/FireworksImageModel.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fireworks/FireworksImageModel.cs#L60)
 
 <a id="Vercel_AI_Fireworks_FireworksImageModel_Provider_"></a>
 <a id="Vercel_AI_Fireworks_FireworksImageModel_Provider"></a>
@@ -154,6 +154,40 @@ Provider id.
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fireworks/FireworksImageModel.cs#L29)
+
+<a id="Vercel_AI_Fireworks_FireworksImageModel_SupportsFileInputs_"></a>
+<a id="Vercel_AI_Fireworks_FireworksImageModel_SupportsFileInputs"></a>
+
+### SupportsFileInputs
+
+
+```csharp
+public bool? SupportsFileInputs { get; }
+```
+
+
+True when the model takes input images, false when it does not, null when unknown. Maps to `supportsFileInputs`.
+
+**Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fireworks/FireworksImageModel.cs#L38)
+
+<a id="Vercel_AI_Fireworks_FireworksImageModel_SupportsMaskInputs_"></a>
+<a id="Vercel_AI_Fireworks_FireworksImageModel_SupportsMaskInputs"></a>
+
+### SupportsMaskInputs
+
+
+```csharp
+public bool? SupportsMaskInputs { get; }
+```
+
+
+True when the model takes a mask, false when it takes input images but no mask, null when unknown. Maps to `supportsMaskInputs`.
+
+**Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fireworks/FireworksImageModel.cs#L54)
 
 ## Methods
 
@@ -179,4 +213,4 @@ Generates images. Maps to `doGenerate` on an image model.
 
 **Returns:** [Task&lt;ImageGenerationResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fireworks/FireworksImageModel.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fireworks/FireworksImageModel.cs#L66)

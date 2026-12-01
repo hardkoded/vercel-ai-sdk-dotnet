@@ -31,13 +31,13 @@ MCP over the legacy HTTP+SSE transport. [StartAsync(CancellationToken)](#Vercel_
 ## Constructors
 
 <a id="Vercel_AI_Mcp_SseMcpTransport__ctor_"></a>
-<a id="Vercel_AI_Mcp_SseMcpTransport__ctor_System_Net_Http_HttpClient_System_Uri_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__"></a>
+<a id="Vercel_AI_Mcp_SseMcpTransport__ctor_System_Net_Http_HttpClient_System_Uri_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__Vercel_AI_Mcp_McpRedirectMode_"></a>
 
-### `SseMcpTransport(HttpClient, Uri, IReadOnlyDictionary<string, string>?)`
+### `SseMcpTransport(HttpClient, Uri, IReadOnlyDictionary<string, string>?, McpRedirectMode)`
 
 
 ```csharp
-public SseMcpTransport(HttpClient httpClient, Uri url, IReadOnlyDictionary<string, string>? headers = null)
+public SseMcpTransport(HttpClient httpClient, Uri url, IReadOnlyDictionary<string, string>? headers = null, McpRedirectMode redirect = McpRedirectMode.Error)
 ```
 
 
@@ -50,8 +50,9 @@ Creates a transport for the SSE endpoint at &lt;code class="paramref"&gt;url&lt;
 | `httpClient` | [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient) |  |
 | `url` | [Uri](https://learn.microsoft.com/dotnet/api/system.uri) |  |
 | `headers` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
+| `redirect` | [McpRedirectMode](/api/Vercel.AI.Mcp/McpRedirectMode/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L37)
 
 ## Fields
 
@@ -88,7 +89,7 @@ Called when the stream closes after [CloseAsync()](#Vercel_AI_Mcp_SseMcpTranspor
 
 **Value:** [Action](https://learn.microsoft.com/dotnet/api/system.action)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L51)
 
 <a id="Vercel_AI_Mcp_SseMcpTransport_OnError_"></a>
 <a id="Vercel_AI_Mcp_SseMcpTransport_OnError"></a>
@@ -105,7 +106,7 @@ Called with each transport error, such as a failed connection or an unparsable m
 
 **Value:** [Action&lt;Exception&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L54)
 
 <a id="Vercel_AI_Mcp_SseMcpTransport_OnMessage_"></a>
 <a id="Vercel_AI_Mcp_SseMcpTransport_OnMessage"></a>
@@ -122,7 +123,7 @@ Called with each JSON-RPC message the server sends.
 
 **Value:** [Action&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L57)
 
 <a id="Vercel_AI_Mcp_SseMcpTransport_ProtocolVersion_"></a>
 <a id="Vercel_AI_Mcp_SseMcpTransport_ProtocolVersion"></a>
@@ -139,7 +140,7 @@ Negotiated protocol version. Defaults to [LatestLegacyProtocolVersion](#Vercel_A
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L60)
 
 ## Methods
 
@@ -166,7 +167,7 @@ Calls &lt;code class="paramref"&gt;method&lt;/code&gt; and returns the JSON-RPC 
 
 **Returns:** [Task&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L192)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L197)
 
 <a id="Vercel_AI_Mcp_SseMcpTransport_CloseAsync_"></a>
 <a id="Vercel_AI_Mcp_SseMcpTransport_CloseAsync"></a>
@@ -183,7 +184,7 @@ Closes the event stream and fails pending calls.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L269)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L274)
 
 <a id="Vercel_AI_Mcp_SseMcpTransport_DeserializeMessage_"></a>
 <a id="Vercel_AI_Mcp_SseMcpTransport_DeserializeMessage_System_String_"></a>
@@ -206,7 +207,7 @@ Parses one JSON-RPC message. Prototype-pollution keys are rejected.
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L303)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L308)
 
 <a id="Vercel_AI_Mcp_SseMcpTransport_Dispose_"></a>
 <a id="Vercel_AI_Mcp_SseMcpTransport_Dispose"></a>
@@ -221,7 +222,7 @@ public void Dispose()
 
 Closes the transport.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L293)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L298)
 
 <a id="Vercel_AI_Mcp_SseMcpTransport_NotifyAsync_"></a>
 <a id="Vercel_AI_Mcp_SseMcpTransport_NotifyAsync_System_String_System_Text_Json_JsonElement_System_Threading_CancellationToken_"></a>
@@ -246,7 +247,7 @@ Sends the notification &lt;code class="paramref"&gt;method&lt;/code&gt;.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L239)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L244)
 
 <a id="Vercel_AI_Mcp_SseMcpTransport_SendAsync_"></a>
 <a id="Vercel_AI_Mcp_SseMcpTransport_SendAsync_System_Text_Json_JsonElement_System_Threading_CancellationToken_"></a>
@@ -270,7 +271,7 @@ Posts one JSON-RPC message to the endpoint the server announced.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L138)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L142)
 
 <a id="Vercel_AI_Mcp_SseMcpTransport_StartAsync_"></a>
 <a id="Vercel_AI_Mcp_SseMcpTransport_StartAsync_System_Threading_CancellationToken_"></a>
@@ -293,4 +294,4 @@ Opens the event stream and completes once the server has sent its `endpoint` eve
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/SseMcpTransport.cs#L63)

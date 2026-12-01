@@ -94,6 +94,7 @@ Language model, embedding, image, and other model contracts.
 | [RateLimitException](/api/Vercel.AI.Provider/RateLimitException/) | HTTP 429. |
 | [RawStreamPart](/api/Vercel.AI.Provider/RawStreamPart/) | One raw provider stream event. |
 | [RealtimeModelV4AudioTranscription](/api/Vercel.AI.Provider/RealtimeModelV4AudioTranscription/) | Audio transcription options of a realtime session config. |
+| [RealtimeModelV4Capabilities](/api/Vercel.AI.Provider/RealtimeModelV4Capabilities/) | Conversation semantics and supported transports. Maps to RealtimeModelV4.capabilities. |
 | [RealtimeModelV4ClientEvent](/api/Vercel.AI.Provider/RealtimeModelV4ClientEvent/) | A normalized event sent by the client. Maps to the RealtimeModelV4ClientEvent union: Type is the tag (session-update, session-start, session-close, input-audio-mute, input-audio-unmute, context-append, input-audio-append, input-audio-commit, input-audio-clear, conversation-item-create, conversation-item-truncate, response-create, response-cancel). |
 | [RealtimeModelV4ConversationItem](/api/Vercel.AI.Provider/RealtimeModelV4ConversationItem/) | A conversation item created by the client. Maps to RealtimeModelV4ConversationItem; Type is text-message, audio-message or function-call-output. |
 | [RealtimeModelV4MediaStream](/api/Vercel.AI.Provider/RealtimeModelV4MediaStream/) | Media owned by the host application and handed to a provider transport. Maps to RealtimeModelV4MediaStream (the browser MediaStream). The host defines the concrete type; a transport must never stop the tracks of a caller-owned stream. |
@@ -106,6 +107,7 @@ Language model, embedding, image, and other model contracts.
 | [RealtimeModelV4TransportOptions](/api/Vercel.AI.Provider/RealtimeModelV4TransportOptions/) | Callbacks for a provider-owned transport. Maps to RealtimeModelV4TransportOptions. |
 | [RealtimeModelV4TurnDetection](/api/Vercel.AI.Provider/RealtimeModelV4TurnDetection/) | Turn detection options. Maps to RealtimeModelV4SessionConfig.turnDetection. |
 | [RealtimeModelV4Usage](/api/Vercel.AI.Provider/RealtimeModelV4Usage/) | Normalized realtime usage on completion events or provider custom snapshots. Maps to RealtimeModelV4Usage. Snapshots without a response association must not be summed as increments. Counts are the provider's raw counts: input buckets include cached tokens, and the cached portions are reported separately. Every field is optional; the whole usage is omitted when nothing is observable. |
+| [RealtimeModelV4WebRTCConfig](/api/Vercel.AI.Provider/RealtimeModelV4WebRTCConfig/) | Provider-specific setup for the WebRTC event channel. Maps to the result of RealtimeModelV4.getWebRTCConfig. |
 | [RealtimeModelV4WebSocketConfig](/api/Vercel.AI.Provider/RealtimeModelV4WebSocketConfig/) | URL and optional subprotocols a client opens a realtime WebSocket with. Maps to the result of RealtimeModelV4.getWebSocketConfig. |
 | [ReasoningDeltaStreamPart](/api/Vercel.AI.Provider/ReasoningDeltaStreamPart/) | A reasoning delta. |
 | [ReasoningEndStreamPart](/api/Vercel.AI.Provider/ReasoningEndStreamPart/) | Marks the end of one reasoning block. |
@@ -149,6 +151,8 @@ Language model, embedding, image, and other model contracts.
 | Type | Summary |
 | --- | --- |
 | [IBatchModel](/api/Vercel.AI.Provider/IBatchModel/) | Batch model specification. |
+| [ICapableRealtimeModel](/api/Vercel.AI.Provider/ICapableRealtimeModel/) | A realtime model that declares capabilities. Maps to the optional RealtimeModelV4.capabilities. It is a separate interface because netstandard2.0 has no default interface members. |
+| [IClientRealtimeModel](/api/Vercel.AI.Provider/IClientRealtimeModel/) | The client-side codec of a realtime model. Maps to parseServerEvent, createServerEventParser, serializeClientEvent and getHealthCheckResponse of RealtimeModelV4. It is a separate interface because netstandard2.0 has no default interface members. |
 | [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/) | Embedding model specification. |
 | [IEvaluationModel](/api/Vercel.AI.Provider/IEvaluationModel/) | Deprecated name of IRubricModel. Pass it to EvaluationModel or IEvaluationModel). |
 | [IFileStore](/api/Vercel.AI.Provider/IFileStore/) | File store used by uploadFile. |
@@ -166,6 +170,7 @@ Language model, embedding, image, and other model contracts.
 | [ISpeechTranslationModel](/api/Vercel.AI.Provider/ISpeechTranslationModel/) | Speech translation model specification. |
 | [ITranscriptionModel](/api/Vercel.AI.Provider/ITranscriptionModel/) | Transcription model specification. |
 | [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/) | Video model specification. |
+| [IWebSocketConfigRealtimeModel](/api/Vercel.AI.Provider/IWebSocketConfigRealtimeModel/) | A realtime model that can build a client-secret WebSocket config. Maps to the optional RealtimeModelV4.getWebSocketConfig. |
 
 ## Enums
 

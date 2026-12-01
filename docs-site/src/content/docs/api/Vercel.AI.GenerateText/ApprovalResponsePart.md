@@ -86,6 +86,23 @@ Whether the call was approved.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L91)
 
+<a id="Vercel_AI_GenerateText_ApprovalResponsePart_ProviderExecuted_"></a>
+<a id="Vercel_AI_GenerateText_ApprovalResponsePart_ProviderExecuted"></a>
+
+### ProviderExecuted
+
+
+```csharp
+public bool ProviderExecuted { get; init; }
+```
+
+
+True when the provider runs the tool. Maps to the response's `providerExecuted`.
+
+**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/CollectToolApprovals.cs#L97)
+
 <a id="Vercel_AI_GenerateText_ApprovalResponsePart_Reason_"></a>
 <a id="Vercel_AI_GenerateText_ApprovalResponsePart_Reason"></a>
 

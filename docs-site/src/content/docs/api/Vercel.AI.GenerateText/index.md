@@ -40,6 +40,7 @@ Public types in the `Vercel.AI.GenerateText` namespace.
 | [OutputStrategies](/api/Vercel.AI.GenerateText/OutputStrategies/) | Array output schema wrapping. Maps to the array branch of getOutputStrategy. |
 | [ParsedToolCall](/api/Vercel.AI.GenerateText/ParsedToolCall/) | A tool call after its input was parsed and validated. Maps to a TypedToolCall. |
 | [ParseToolCallOptions](/api/Vercel.AI.GenerateText/ParseToolCallOptions/) | Options of CancellationToken). Maps to the options of parseToolCall. |
+| [PreparedToolCallerTools](/api/Vercel.AI.GenerateText/PreparedToolCallerTools/) | The tools of one step, split by who sees them. Maps to the result of prepareToolsForToolCallers. |
 | [PruneMessagesOptions](/api/Vercel.AI.GenerateText/PruneMessagesOptions/) | Options of PruneMessages(PruneMessagesOptions). |
 | [PruneToolCallsRule](/api/Vercel.AI.GenerateText/PruneToolCallsRule/) | One rule for pruning tool calls, results, errors, and approvals. Maps to an entry of the toolCalls array, { type: 'all' \| 'before-last-message' \| 'before-last-N-messages', tools }. |
 | [QueueOptions](/api/Vercel.AI.GenerateText/QueueOptions/) | Options of QueueAsync. Queued messages wait for the task, so they cannot interrupt. |
@@ -59,6 +60,7 @@ Public types in the `Vercel.AI.GenerateText` namespace.
 | [ToolApprovalStatus](/api/Vercel.AI.GenerateText/ToolApprovalStatus/) | The approval status of a tool call: not-applicable (no approval needed), approved (approved automatically), denied (denied automatically), or user-approval (the user must approve). Maps to ToolApprovalStatus. For approved and denied, the reason is emitted on the approval response. For user-approval, it is emitted on the approval request so it can be shown to the approver. A function that returns <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> has the effect of not-applicable. |
 | [ToolApprovalValidation](/api/Vercel.AI.GenerateText/ToolApprovalValidation/) | Validates approvals that come from message history. Maps to validateApprovedToolApprovals. |
 | [ToolCallConcurrencyScheduler](/api/Vercel.AI.GenerateText/ToolCallConcurrencyScheduler/) | Tool call concurrency helpers. Maps to tool-call-concurrency.ts. |
+| [ToolCallerConfiguration](/api/Vercel.AI.GenerateText/ToolCallerConfiguration/) | Routes tools through tool callers. Maps to tool-caller-configuration.ts. |
 | [ToolCallNotFoundForApprovalException](/api/Vercel.AI.GenerateText/ToolCallNotFoundForApprovalException/) | An approval request points at a tool call that is not in the history. |
 | [ToolCallParser](/api/Vercel.AI.GenerateText/ToolCallParser/) | Parses the input of a tool call and validates it against the tool's input schema. Maps to parseToolCall. |
 | [ToolCallRepairContext](/api/Vercel.AI.GenerateText/ToolCallRepairContext/) | Context passed to a ToolCallRepairFunction. Maps to the options of ToolCallRepairFunction. |

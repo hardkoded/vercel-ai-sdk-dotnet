@@ -25,10 +25,11 @@ sampler, uses parent-based sampling with roots enabled. Maps to `OpenTelemetryId
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
 .NET has no id-generator hook, and [SpanId](https://learn.microsoft.com/dotnet/api/system.diagnostics.activity.spanid) cannot be set. The requested trace id, sampling decision, and trace
-state reach a span through its parent [ActivityContext](https://learn.microsoft.com/dotnet/api/system.diagnostics.activitycontext). The requested span id does not: a span keeps a random id, so the
-root and step spans of a run do not link by their derived ids across processes.
+state reach a span through its parent [ActivityContext](https://learn.microsoft.com/dotnet/api/system.diagnostics.activitycontext). The requested span id is written into the started
+[Activity](https://learn.microsoft.com/dotnet/api/system.diagnostics.activity) by reflection, so the root and step spans of a run link by their derived ids across processes. If the runtime
+hides the private fields, the span keeps its random id.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/DurableSpanIds.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/DurableSpanIds.cs#L70)
 
 ## Constructors
 
@@ -51,7 +52,7 @@ Creates the bridge.
 | --- | --- | --- |
 | `options` | [OpenTelemetryIdGeneratorOptions](/api/Vercel.AI.OpenTelemetry/OpenTelemetryIdGeneratorOptions/) | Options. Null uses the defaults. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/DurableSpanIds.cs#L77)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/DurableSpanIds.cs#L88)
 
 ## Methods
 
@@ -79,7 +80,7 @@ Captures the tracing identity of a durable run. Maps to `captureContext`.
 
 **Returns:** [DurableTelemetryContext](/api/Vercel.AI/DurableTelemetryContext/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/DurableSpanIds.cs#L122)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/DurableSpanIds.cs#L133)
 
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryIdGenerator_DeriveSpanId_"></a>
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryIdGenerator_DeriveSpanId_System_String_System_Object___"></a>
@@ -103,7 +104,7 @@ Derives a span ID of a durable run from its telemetry call ID. Maps to `deriveSp
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/DurableSpanIds.cs#L220)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/DurableSpanIds.cs#L259)
 
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryIdGenerator_DeriveTraceId_"></a>
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryIdGenerator_DeriveTraceId_System_String_"></a>
@@ -126,7 +127,7 @@ Derives the trace ID of a durable run from its telemetry call ID. Maps to `deriv
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/DurableSpanIds.cs#L217)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/DurableSpanIds.cs#L256)
 
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryIdGenerator_GenerateSpanId_"></a>
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryIdGenerator_GenerateSpanId"></a>
@@ -143,7 +144,7 @@ Maps to `generateSpanId`.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/DurableSpanIds.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/DurableSpanIds.cs#L95)
 
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryIdGenerator_GenerateTraceId_"></a>
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryIdGenerator_GenerateTraceId"></a>
@@ -160,7 +161,7 @@ Maps to `generateTraceId`.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/DurableSpanIds.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/DurableSpanIds.cs#L92)
 
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryIdGenerator_ShouldSample_"></a>
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryIdGenerator_ShouldSample_System_Diagnostics_ActivityContext_System_String_System_String_System_Diagnostics_ActivityKind_System_Collections_Generic_IReadOnlyDictionary_System_String_System_Object__"></a>
@@ -187,7 +188,7 @@ Maps to `shouldSample`.
 
 **Returns:** [DurableSamplingResult](/api/Vercel.AI.OpenTelemetry/DurableSamplingResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/DurableSpanIds.cs#L87)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/DurableSpanIds.cs#L98)
 
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryIdGenerator_ToString_"></a>
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryIdGenerator_ToString"></a>
@@ -204,7 +205,7 @@ Maps to `toString`.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/DurableSpanIds.cs#L119)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/DurableSpanIds.cs#L130)
 
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryIdGenerator_WithIds_"></a>
 <a id="Vercel_AI_OpenTelemetry_OpenTelemetryIdGenerator_WithIds__1_Vercel_AI_OpenTelemetry_DurableRequestedIds_System_Func___0__"></a>
@@ -234,4 +235,4 @@ Scopes requested ids to this bridge and restores nested requests. Maps to `withI
 
 **Returns:** `T`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/DurableSpanIds.cs#L168)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenTelemetry/DurableSpanIds.cs#L179)
