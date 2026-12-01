@@ -32,24 +32,25 @@ internal static class MistralChatTestSupport
     /// <summary>Mirrors <c>prepareJsonFixtureResponse</c>: the fixture is parsed and sent compact, as the test server's <c>json-value</c> response does with <c>JSON.stringify</c>.</summary>
     public static RequestCaptureHandler JsonFixture(string name)
     {
-        var compact = JsonNode.Parse(Fixture(name + ".json"))!.ToJsonString(
-            new System.Text.Json.JsonSerializerOptions
-            {
-                Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-            }
-        );
+        var compact = JsonNode
+            .Parse(Fixture(name + ".json"))!
+            .ToJsonString(
+                new System.Text.Json.JsonSerializerOptions
+                {
+                    Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+                }
+            );
         // JSON.stringify keeps astral characters; System.Text.Json escapes them as surrogate pairs.
         compact = System.Text.RegularExpressions.Regex.Replace(
             compact,
             @"\\u([dD][89abAB][0-9a-fA-F]{2})\\u([dD][c-fC-F][0-9a-fA-F]{2})",
-            match =>
-                new string(
-                    new[]
-                    {
-                        (char)Convert.ToInt32(match.Groups[1].Value, 16),
-                        (char)Convert.ToInt32(match.Groups[2].Value, 16),
-                    }
-                )
+            match => new string(
+                new[]
+                {
+                    (char)Convert.ToInt32(match.Groups[1].Value, 16),
+                    (char)Convert.ToInt32(match.Groups[2].Value, 16),
+                }
+            )
         );
         return new RequestCaptureHandler { ResponseBody = compact };
     }
