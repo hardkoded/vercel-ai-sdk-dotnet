@@ -16,7 +16,7 @@ public sealed class GoogleToolsTests
     )]
     public void Returns_nothing_when_tools_are_null()
     {
-        var prepared = GoogleTools.Prepare(null, null, null, "gemini-2.5-flash", false);
+        var prepared = GooglePrepareTools.Prepare(null, null, null, "gemini-2.5-flash", false);
         Assert.Null(prepared.Tools);
         Assert.Null(prepared.ToolConfig);
         Assert.Empty(prepared.Warnings);
@@ -29,7 +29,7 @@ public sealed class GoogleToolsTests
     )]
     public void Returns_nothing_when_tools_are_empty()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             Array.Empty<LanguageModelTool>(),
             Array.Empty<GoogleProviderTool>(),
             null,
@@ -48,7 +48,7 @@ public sealed class GoogleToolsTests
     )]
     public void Prepares_function_declarations_as_json_schema()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             new[]
             {
                 GoogleTestSupport.Function(
@@ -79,7 +79,7 @@ public sealed class GoogleToolsTests
     {
         const string schema =
             "{\"type\":\"object\",\"properties\":{\"condition\":{\"$ref\":\"#/$defs/Condition\"}},\"required\":[\"condition\"],\"$defs\":{\"Condition\":{\"type\":\"object\",\"properties\":{\"children\":{\"type\":\"array\",\"items\":{\"$ref\":\"#/$defs/Condition\"}}}}}}";
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             new[] { GoogleTestSupport.Function("search", schema, "Search with a condition tree") },
             null,
             null,
@@ -101,7 +101,7 @@ public sealed class GoogleToolsTests
     )]
     public void Prepares_several_provider_tools()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             null,
             new[]
             {
@@ -131,7 +131,7 @@ public sealed class GoogleToolsTests
     )]
     public void Prepares_one_provider_tool()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             null,
             new[] { GoogleTestSupport.Tool("google.google_search", "{}") },
             null,
@@ -150,7 +150,7 @@ public sealed class GoogleToolsTests
     )]
     public void Warns_for_an_unknown_provider_tool()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             null,
             new[] { GoogleTestSupport.Tool("unsupported.tool", "{}") },
             null,
@@ -170,7 +170,7 @@ public sealed class GoogleToolsTests
     )]
     public void Warns_when_file_search_is_unsupported()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             null,
             new[]
             {
@@ -198,7 +198,7 @@ public sealed class GoogleToolsTests
     )]
     public void Prepares_file_search_for_gemini_2_5()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             null,
             new[]
             {
@@ -225,7 +225,7 @@ public sealed class GoogleToolsTests
     )]
     public void Prepares_file_search_for_gemini_3()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             null,
             new[]
             {
@@ -252,7 +252,7 @@ public sealed class GoogleToolsTests
     )]
     public void Combines_tools_for_an_unknown_future_model()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             new[]
             {
                 GoogleTestSupport.Function(
@@ -294,7 +294,7 @@ public sealed class GoogleToolsTests
     )]
     public void Maps_auto_tool_choice_to_auto_mode()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             new[] { GoogleTestSupport.Function("testFunction", "{}", "Test") },
             null,
             ToolChoice.Auto,
@@ -314,7 +314,7 @@ public sealed class GoogleToolsTests
     )]
     public void Maps_required_tool_choice_to_any_mode()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             new[] { GoogleTestSupport.Function("testFunction", "{}", "Test") },
             null,
             ToolChoice.Required,
@@ -334,7 +334,7 @@ public sealed class GoogleToolsTests
     )]
     public void Maps_none_tool_choice_and_keeps_declarations()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             new[] { GoogleTestSupport.Function("testFunction", "{}", "Test") },
             null,
             ToolChoice.None,
@@ -358,7 +358,7 @@ public sealed class GoogleToolsTests
     )]
     public void Maps_a_named_tool_choice()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             new[] { GoogleTestSupport.Function("testFunction", "{}", "Test") },
             null,
             ToolChoice.Tool("testFunction"),
@@ -378,7 +378,7 @@ public sealed class GoogleToolsTests
     )]
     public void Warns_and_keeps_only_provider_tools_before_gemini_3()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             new[]
             {
                 GoogleTestSupport.Function(
@@ -407,7 +407,7 @@ public sealed class GoogleToolsTests
     )]
     public void Ignores_tool_choice_when_the_mix_is_unsupported()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             new[]
             {
                 GoogleTestSupport.Function(
@@ -433,7 +433,7 @@ public sealed class GoogleToolsTests
     )]
     public void Combines_function_and_provider_tools_on_gemini_3()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             new[]
             {
                 GoogleTestSupport.Function(
@@ -465,7 +465,7 @@ public sealed class GoogleToolsTests
     )]
     public void Omits_server_side_invocations_on_vertex()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             new[]
             {
                 GoogleTestSupport.Function(
@@ -497,7 +497,7 @@ public sealed class GoogleToolsTests
     )]
     public void Combines_several_provider_tools_with_functions()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             new[]
             {
                 GoogleTestSupport.Function(
@@ -537,7 +537,7 @@ public sealed class GoogleToolsTests
     )]
     public void Uses_validated_mode_for_combined_auto()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             new[]
             {
                 GoogleTestSupport.Function(
@@ -565,7 +565,7 @@ public sealed class GoogleToolsTests
     )]
     public void Uses_any_mode_for_combined_required()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             new[]
             {
                 GoogleTestSupport.Function(
@@ -594,7 +594,7 @@ public sealed class GoogleToolsTests
     )]
     public void Omits_provider_tools_with_none_on_Gemini_3()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             new[]
             {
                 GoogleTestSupport.Function(
@@ -639,7 +639,7 @@ public sealed class GoogleToolsTests
         {
             foreach (var isVertexProvider in new[] { false, true })
             {
-                var prepared = GoogleTools.Prepare(
+                var prepared = GooglePrepareTools.Prepare(
                     null,
                     new[] { GoogleTestSupport.Tool(id, "{}", "disabled") },
                     ToolChoice.None,
@@ -660,7 +660,7 @@ public sealed class GoogleToolsTests
     )]
     public void Uses_any_mode_for_a_named_combined_choice()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             new[]
             {
                 GoogleTestSupport.Function(
@@ -687,7 +687,7 @@ public sealed class GoogleToolsTests
     )]
     public void Accepts_search_on_gemini_flash_latest()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             null,
             new[] { GoogleTestSupport.Tool("google.google_search", "{}") },
             null,
@@ -706,7 +706,7 @@ public sealed class GoogleToolsTests
     )]
     public void Accepts_search_on_gemini_3()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             null,
             new[] { GoogleTestSupport.Tool("google.google_search", "{}") },
             null,
@@ -724,7 +724,7 @@ public sealed class GoogleToolsTests
     )]
     public void Prepares_code_execution()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             null,
             new[] { GoogleTestSupport.Tool("google.code_execution", "{}") },
             null,
@@ -743,7 +743,7 @@ public sealed class GoogleToolsTests
     )]
     public void Prepares_url_context_alone()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             null,
             new[] { GoogleTestSupport.Tool("google.url_context", "{}") },
             null,
@@ -760,7 +760,7 @@ public sealed class GoogleToolsTests
     )]
     public void Prepares_google_maps()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             null,
             new[] { GoogleTestSupport.Tool("google.google_maps", "{}") },
             null,
@@ -777,7 +777,7 @@ public sealed class GoogleToolsTests
     )]
     public void Passes_search_types_through()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             null,
             new[]
             {
@@ -804,7 +804,7 @@ public sealed class GoogleToolsTests
     )]
     public void Passes_the_time_range_filter_through()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             null,
             new[]
             {
@@ -830,7 +830,7 @@ public sealed class GoogleToolsTests
     )]
     public void Warns_when_search_is_unsupported()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             null,
             new[] { GoogleTestSupport.Tool("google.google_search", "{}") },
             null,
@@ -848,7 +848,7 @@ public sealed class GoogleToolsTests
     )]
     public void Warns_when_maps_is_unsupported()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             null,
             new[] { GoogleTestSupport.Tool("google.google_maps", "{}") },
             null,
@@ -869,7 +869,7 @@ public sealed class GoogleToolsTests
     )]
     public void Uses_validated_mode_when_a_tool_is_strict()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             new[]
             {
                 GoogleTestSupport.Function(
@@ -898,7 +898,7 @@ public sealed class GoogleToolsTests
     )]
     public void Uses_validated_mode_for_strict_auto()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             new[]
             {
                 GoogleTestSupport.Function(
@@ -926,7 +926,7 @@ public sealed class GoogleToolsTests
     )]
     public void Uses_any_mode_for_strict_required()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             new[]
             {
                 GoogleTestSupport.Function(
@@ -954,7 +954,7 @@ public sealed class GoogleToolsTests
     )]
     public void Uses_any_mode_for_a_named_choice_when_another_tool_is_strict()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             new[]
             {
                 GoogleTestSupport.Function(
@@ -987,7 +987,7 @@ public sealed class GoogleToolsTests
     )]
     public void Uses_auto_mode_when_no_tool_is_strict()
     {
-        var prepared = GoogleTools.Prepare(
+        var prepared = GooglePrepareTools.Prepare(
             new[]
             {
                 GoogleTestSupport.Function(

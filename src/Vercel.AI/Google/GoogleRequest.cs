@@ -84,6 +84,7 @@ public static class GoogleRequest
         var names = vertex ? new[] { "googleVertex", "vertex" } : new[] { "google" };
         var google = ReadOptions(options.ProviderOptions, names, vertex);
         var providerTools = ReadProviderTools(google);
+        AddProviderDefinedTools(options.Tools, providerTools);
 
         if (!vertex && HasTool(providerTools, "google.vertex_rag_store"))
         {
@@ -176,11 +177,13 @@ public static class GoogleRequest
         warnings.AddRange(messageOptions.Warnings);
 
         var responseTool = JsonResponseToolFor(modelId ?? string.Empty, options);
-        var callTools = options.Tools;
+        var callTools = options.Tools?.Where(tool => !tool.IsProviderDefined).ToList();
         var toolChoice = options.ToolChoice;
         if (responseTool != null)
         {
-            callTools = options.Tools!.Concat(new[] { responseTool }).ToList();
+            callTools = (callTools ?? new List<LanguageModelTool>())
+                .Concat(new[] { responseTool })
+                .ToList();
             toolChoice = JsonResponseTools.ChoiceFor(options.ToolChoice, responseTool.Name);
         }
 
@@ -188,7 +191,7 @@ public static class GoogleRequest
         // synthetic response tool.
         var enabledProviderTools =
             options.ToolChoice?.Type == "none" ? new List<GoogleProviderTool>() : providerTools;
-        var tools = GoogleTools.Prepare(
+        var tools = GooglePrepareTools.Prepare(
             callTools,
             enabledProviderTools,
             toolChoice,
@@ -468,6 +471,27 @@ public static class GoogleRequest
         }
 
         return default;
+    }
+
+    // Tools created with GoogleTools (type: 'provider' upstream) arrive in options.Tools next to function tools.
+    private static void AddProviderDefinedTools(
+        IReadOnlyList<LanguageModelTool>? tools,
+        List<GoogleProviderTool> providerTools
+    )
+    {
+        if (tools == null)
+        {
+            return;
+        }
+
+        foreach (var tool in tools)
+        {
+            if (tool.IsProviderDefined)
+            {
+                JsonElement? args = tool.Args.ValueKind == JsonValueKind.Object ? tool.Args : null;
+                providerTools.Add(new GoogleProviderTool(tool.ProviderToolId!, args, tool.Name));
+            }
+        }
     }
 
     private static List<GoogleProviderTool> ReadProviderTools(JsonElement google)

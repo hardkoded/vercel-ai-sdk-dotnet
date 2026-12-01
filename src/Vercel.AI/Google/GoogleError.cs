@@ -2,6 +2,8 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
+
 namespace Vercel.AI.Google;
 
 /// <summary>Port of <c>google-error.ts</c>.</summary>
@@ -24,4 +26,38 @@ internal static class GoogleError
             "UNAVAILABLE" => 503,
             _ => null,
         };
+
+    /// <summary>
+    /// Parses a Google error body against <c>googleErrorDataSchema</c>. Returns the whole body, so
+    /// <c>error.details</c> such as <c>google.rpc.RetryInfo</c> is kept, or null when it does not match.
+    /// </summary>
+    internal static object? ParseErrorData(string body)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            var root = document.RootElement;
+            if (
+                root.ValueKind == JsonValueKind.Object
+                && root.TryGetProperty("error", out var error)
+                && error.ValueKind == JsonValueKind.Object
+                && error.TryGetProperty("code", out var code)
+                && code.ValueKind is JsonValueKind.Number or JsonValueKind.Null
+                && error.TryGetProperty("message", out var message)
+                && message.ValueKind == JsonValueKind.String
+                && error.TryGetProperty("status", out var status)
+                && status.ValueKind == JsonValueKind.String
+                && (
+                    !error.TryGetProperty("details", out var details)
+                    || details.ValueKind is JsonValueKind.Array or JsonValueKind.Null
+                )
+            )
+            {
+                return root.Clone();
+            }
+        }
+        catch (JsonException) { }
+
+        return null;
+    }
 }

@@ -311,9 +311,7 @@ public sealed class DoGenerateTests
 
     [Fact]
     [UpstreamTest(
-        "packages/google/src/google-image-model.test.ts::GoogleImageModel > doGenerate::should include input images for editing",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "ImageModelFile holds bytes, not a base64 string. The test sends the bytes and checks their base64."
+        "packages/google/src/google-image-model.test.ts::GoogleImageModel > doGenerate::should include input images for editing"
     )]
     public async Task Should_include_input_images_for_editing()
     {
@@ -323,7 +321,7 @@ public sealed class DoGenerateTests
             .DoGenerateAsync(
                 Call(
                     "Add a hat to this cat",
-                    files: new[] { ImageModelFile.FromFile(new byte[] { 1, 2, 3 }, "image/png") }
+                    files: new[] { ImageModelFile.FromBase64("base64-source-image", "image/png") }
                 ),
                 CancellationToken.None
             );
@@ -335,7 +333,7 @@ public sealed class DoGenerateTests
               "role": "user",
               "parts": [
                 { "text": "Add a hat to this cat" },
-                { "inlineData": { "mimeType": "image/png", "data": "AQID" } }
+                { "inlineData": { "mimeType": "image/png", "data": "base64-source-image" } }
               ]
             }]
             """
@@ -344,9 +342,7 @@ public sealed class DoGenerateTests
 
     [Fact]
     [UpstreamTest(
-        "packages/google/src/google-image-model.test.ts::GoogleImageModel > doGenerate::should reject unsupported URL editing input and masks",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The mask is bytes, not a base64 string."
+        "packages/google/src/google-image-model.test.ts::GoogleImageModel > doGenerate::should reject unsupported URL editing input and masks"
     )]
     public async Task Should_reject_unsupported_URL_editing_input_and_masks()
     {
@@ -368,7 +364,7 @@ public sealed class DoGenerateTests
             model.DoGenerateAsync(
                 Call(
                     "Edit this image",
-                    mask: ImageModelFile.FromFile(new byte[] { 1, 2, 3 }, "image/png")
+                    mask: ImageModelFile.FromBase64("base64-mask-image", "image/png")
                 ),
                 CancellationToken.None
             )

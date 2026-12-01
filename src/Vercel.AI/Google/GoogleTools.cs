@@ -4,377 +4,276 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Vercel.AI.Provider;
 
 namespace Vercel.AI.Google;
 
-/// <summary>A Gemini provider-defined tool such as Google Search.</summary>
-public sealed class GoogleProviderTool
+/// <summary>Arguments of <see cref="GoogleTools.GoogleSearch"/>. Maps to <c>GoogleSearchToolArgs</c>.</summary>
+public sealed class GoogleSearchOptions
 {
-    /// <summary>Creates a provider tool.</summary>
-    public GoogleProviderTool(string id, JsonElement? args = null, string? name = null)
-    {
-        Id = id ?? throw new ArgumentNullException(nameof(id));
-        Args = args;
-        Name = name;
-    }
+    /// <summary>Search types to enable, such as web and image search. A JSON object such as <c>{"webSearch":{}}</c>.</summary>
+    public JsonObject? SearchTypes { get; init; }
 
-    /// <summary>Tool id, such as <c>google.google_search</c>.</summary>
-    public string Id { get; }
-
-    /// <summary>Tool arguments.</summary>
-    public JsonElement? Args { get; }
-
-    /// <summary>Custom name used when the model echoes a built-in tool such as code execution.</summary>
-    public string? Name { get; }
+    /// <summary>Restricts results to a time range. A JSON object with <c>startTime</c> and <c>endTime</c>.</summary>
+    public JsonObject? TimeRangeFilter { get; init; }
 }
 
-/// <summary>Tools and <c>toolConfig</c> prepared for a generateContent request.</summary>
-public sealed class GoogleToolPreparation
+/// <summary>Arguments of <see cref="GoogleTools.FileSearch"/>. Maps to <c>GoogleFileSearchToolArgs</c>.</summary>
+public sealed class GoogleFileSearchOptions
 {
-    /// <summary>Creates a preparation result.</summary>
-    public GoogleToolPreparation(
-        JsonArray? tools,
-        JsonObject? toolConfig,
-        IReadOnlyList<GoogleWarning> warnings,
-        IReadOnlyDictionary<string, string> names
-    )
+    /// <summary>Creates the arguments.</summary>
+    public GoogleFileSearchOptions(IReadOnlyList<string> fileSearchStoreNames)
     {
-        Tools = tools;
-        ToolConfig = toolConfig;
-        Warnings = warnings;
-        Names = names;
+        FileSearchStoreNames = fileSearchStoreNames
+            ?? throw new ArgumentNullException(nameof(fileSearchStoreNames));
     }
 
-    /// <summary>Gemini tools array.</summary>
-    public JsonArray? Tools { get; }
+    /// <summary>Names of the file search stores to retrieve from, such as <c>fileSearchStores/my-store-123</c>.</summary>
+    public IReadOnlyList<string> FileSearchStoreNames { get; }
 
-    /// <summary>Function-calling configuration.</summary>
-    public JsonObject? ToolConfig { get; }
+    /// <summary>Number of retrieval chunks to return.</summary>
+    public int? TopK { get; init; }
 
-    /// <summary>Warnings for unsupported combinations.</summary>
-    public IReadOnlyList<GoogleWarning> Warnings { get; }
-
-    /// <summary>Maps a built-in wire name such as <c>code_execution</c> onto the caller's tool name.</summary>
-    public IReadOnlyDictionary<string, string> Names { get; }
-
-    /// <summary>Returns the caller name for a built-in tool, or the wire name.</summary>
-    public string CustomName(string wireName)
-    {
-        return Names.TryGetValue(wireName, out var name) ? name : wireName;
-    }
+    /// <summary>Filter expression for the retrieved documents. See https://google.aip.dev/160.</summary>
+    public string? MetadataFilter { get; init; }
 }
 
-/// <summary>Prepares Gemini function and provider-defined tools.</summary>
+/// <summary>Arguments of <see cref="GoogleTools.VertexRagStore"/>.</summary>
+public sealed class GoogleVertexRagStoreOptions
+{
+    /// <summary>Creates the arguments.</summary>
+    public GoogleVertexRagStoreOptions(string ragCorpus)
+    {
+        RagCorpus = ragCorpus ?? throw new ArgumentNullException(nameof(ragCorpus));
+    }
+
+    /// <summary>The RAG corpus resource name.</summary>
+    public string RagCorpus { get; }
+
+    /// <summary>Number of results to retrieve.</summary>
+    public int? TopK { get; init; }
+}
+
+/// <summary>Arguments of <see cref="GoogleTools.McpServer"/>.</summary>
+public sealed class GoogleMcpServerOptions
+{
+    /// <summary>Name of the MCP server.</summary>
+    public string? Name { get; init; }
+
+    /// <summary>URL of the MCP server.</summary>
+    public string? Url { get; init; }
+
+    /// <summary>Headers sent to the server. They carry credentials.</summary>
+    public IReadOnlyDictionary<string, string>? Headers { get; init; }
+
+    /// <summary>Tools the model may call.</summary>
+    public IReadOnlyList<string>? AllowedTools { get; init; }
+}
+
+/// <summary>
+/// Factories for the Google provider-defined tools. Each returns a <see cref="Tool"/> that Google runs. Maps to <c>googleTools</c>.
+/// The <c>name</c> is the name the model and the results use. It defaults to the tool's wire name.
+/// </summary>
 public static class GoogleTools
 {
-    /// <summary>Prepares tools for <paramref name="modelId"/>.</summary>
-    public static GoogleToolPreparation Prepare(
-        IReadOnlyList<LanguageModelTool>? functionTools,
-        IReadOnlyList<GoogleProviderTool>? providerTools,
-        ToolChoice? toolChoice,
-        string modelId,
-        bool isVertexProvider
+    /// <summary>The <c>google.google_search</c> tool. Maps to <c>googleSearch</c>.</summary>
+    public static Tool GoogleSearch(
+        GoogleSearchOptions? options = null,
+        string name = "google_search"
     )
     {
-        var warnings = new List<GoogleWarning>();
-        var names = new Dictionary<string, string>(StringComparer.Ordinal);
-        var functions = functionTools ?? Array.Empty<LanguageModelTool>();
-        // NONE only disables function calling in the Google API. Provider tools must be omitted so they cannot
-        // execute server-side. Function declarations stay for conversation history containing function calls.
-        var providers =
-            toolChoice?.Type == "none"
-                ? Array.Empty<GoogleProviderTool>()
-                : providerTools ?? Array.Empty<GoogleProviderTool>();
-        if (functions.Count == 0 && providers.Count == 0)
-        {
-            return new GoogleToolPreparation(null, null, warnings, names);
-        }
-
-        foreach (var tool in providers)
-        {
-            if (tool.Id == "google.code_execution" && !string.IsNullOrEmpty(tool.Name))
-            {
-                names["code_execution"] = tool.Name!;
-            }
-        }
-
-        var capabilities = GoogleModelCapability.Get(modelId);
-        if (functions.Count > 0 && providers.Count > 0 && !capabilities.UsesGemini3Features)
-        {
-            warnings.Add(
-                GoogleWarning.Unsupported("combination of function and provider-defined tools")
-            );
-        }
-
-        if (providers.Count > 0)
-        {
-            var googleTools = new JsonArray();
-            foreach (var tool in providers)
-            {
-                var node = ProviderTool(tool, capabilities, warnings);
-                if (node != null)
-                {
-                    googleTools.Add(node);
-                }
-            }
-
-            if (functions.Count > 0 && capabilities.UsesGemini3Features && googleTools.Count > 0)
-            {
-                var config = new JsonObject
-                {
-                    ["functionCallingConfig"] = new JsonObject { ["mode"] = "VALIDATED" },
-                };
-                if (!isVertexProvider)
-                {
-                    config["includeServerSideToolInvocations"] = true;
-                }
-
-                ApplyChoice(config, toolChoice, false);
-                return new GoogleToolPreparation(
-                    Join(googleTools, Declarations(functions)),
-                    config,
-                    warnings,
-                    names
-                );
-            }
-
-            return new GoogleToolPreparation(
-                googleTools.Count > 0 ? googleTools : null,
-                null,
-                warnings,
-                names
-            );
-        }
-
-        var strict = false;
-        foreach (var tool in functions)
-        {
-            if (tool.Strict == true)
-            {
-                strict = true;
-            }
-        }
-
-        var declarations = new JsonArray
-        {
-            new JsonObject { ["functionDeclarations"] = Declarations(functions) },
-        };
-        if (toolChoice == null)
-        {
-            JsonObject? config = strict ? Mode("VALIDATED", null) : null;
-            return new GoogleToolPreparation(declarations, config, warnings, names);
-        }
-
-        var mode = toolChoice.Type switch
-        {
-            "none" => "NONE",
-            "required" => "ANY",
-            "tool" => "ANY",
-            _ => strict ? "VALIDATED" : "AUTO",
-        };
-        IReadOnlyList<string>? allowed = toolChoice is ToolChoice.NamedChoice named
-            ? new[] { named.ToolName }
-            : null;
-        return new GoogleToolPreparation(declarations, Mode(mode, allowed), warnings, names);
+        return Tool.ProviderDefined(
+            "google.google_search",
+            name,
+            Args(
+                ("searchTypes", options?.SearchTypes?.DeepClone()),
+                ("timeRangeFilter", options?.TimeRangeFilter?.DeepClone())
+            )
+        );
     }
 
-    private static void ApplyChoice(JsonObject config, ToolChoice? toolChoice, bool strict)
+    /// <summary>The <c>google.enterprise_web_search</c> tool. Only available on Vertex AI. Maps to <c>enterpriseWebSearch</c>.</summary>
+    public static Tool EnterpriseWebSearch(string name = "enterprise_web_search")
     {
-        if (toolChoice == null)
-        {
-            return;
-        }
-
-        switch (toolChoice.Type)
-        {
-            case "auto":
-                break;
-            case "none":
-                config["functionCallingConfig"] = new JsonObject { ["mode"] = "NONE" };
-                break;
-            case "required":
-                config["functionCallingConfig"] = new JsonObject { ["mode"] = "ANY" };
-                break;
-            case "tool" when toolChoice is ToolChoice.NamedChoice named:
-                config["functionCallingConfig"] = new JsonObject
-                {
-                    ["mode"] = "ANY",
-                    ["allowedFunctionNames"] = new JsonArray(JsonValue.Create(named.ToolName)),
-                };
-                break;
-        }
+        return Tool.ProviderDefined("google.enterprise_web_search", name, Args());
     }
 
-    private static JsonObject Mode(string mode, IReadOnlyList<string>? allowed)
+    /// <summary>The <c>google.google_maps</c> tool. Maps to <c>googleMaps</c>.</summary>
+    public static Tool GoogleMaps(string name = "google_maps")
     {
-        var calling = new JsonObject { ["mode"] = mode };
-        if (allowed != null)
-        {
-            var names = new JsonArray();
-            for (var i = 0; i < allowed.Count; i++)
-            {
-                names.Add(allowed[i]);
-            }
-
-            calling["allowedFunctionNames"] = names;
-        }
-
-        return new JsonObject { ["functionCallingConfig"] = calling };
+        return Tool.ProviderDefined("google.google_maps", name, Args());
     }
 
-    private static JsonArray Join(JsonArray providerTools, JsonArray declarations)
+    /// <summary>The <c>google.url_context</c> tool. Maps to <c>urlContext</c>.</summary>
+    public static Tool UrlContext(string name = "url_context")
     {
-        var tools = new JsonArray();
-        foreach (var tool in providerTools)
-        {
-            tools.Add(tool?.DeepClone());
-        }
-
-        tools.Add(new JsonObject { ["functionDeclarations"] = declarations });
-        return tools;
+        return Tool.ProviderDefined("google.url_context", name, Args());
     }
 
-    private static JsonArray Declarations(IReadOnlyList<LanguageModelTool> tools)
+    /// <summary>The <c>google.file_search</c> tool. Maps to <c>fileSearch</c>.</summary>
+    public static Tool FileSearch(GoogleFileSearchOptions options, string name = "file_search")
     {
-        var declarations = new JsonArray();
-        foreach (var tool in tools)
+        if (options == null)
         {
-            declarations.Add(
-                new JsonObject
-                {
-                    ["name"] = tool.Name,
-                    ["description"] = tool.Description ?? string.Empty,
-                    ["parametersJsonSchema"] = GoogleJson.Clone(tool.InputSchema)
-                        ?? new JsonObject(),
-                }
-            );
+            throw new ArgumentNullException(nameof(options));
         }
 
-        return declarations;
+        var stores = new JsonArray();
+        foreach (var store in options.FileSearchStoreNames)
+        {
+            stores.Add(JsonValue.Create(store));
+        }
+
+        return Tool.ProviderDefined(
+            "google.file_search",
+            name,
+            Args(
+                ("fileSearchStoreNames", stores),
+                ("topK", options.TopK is { } topK ? JsonValue.Create(topK) : null),
+                (
+                    "metadataFilter",
+                    options.MetadataFilter != null ? JsonValue.Create(options.MetadataFilter) : null
+                )
+            )
+        );
     }
 
-    private static JsonObject? ProviderTool(
-        GoogleProviderTool tool,
-        GoogleModelCapabilities capabilities,
-        List<GoogleWarning> warnings
+    /// <summary>The <c>google.code_execution</c> tool. Maps to <c>codeExecution</c>.</summary>
+    public static Tool CodeExecution(string name = "code_execution")
+    {
+        return Tool.ProviderDefined("google.code_execution", name, Args());
+    }
+
+    /// <summary>The <c>google.vertex_rag_store</c> tool. Maps to <c>vertexRagStore</c>.</summary>
+    public static Tool VertexRagStore(
+        GoogleVertexRagStoreOptions options,
+        string name = "vertex_rag_store"
     )
     {
-        switch (tool.Id)
+        if (options == null)
         {
-            case "google.google_search":
-                return Gemini2(
-                    tool,
-                    capabilities,
-                    warnings,
-                    "Google Search requires Gemini 2.0 or newer."
-                )
-                    ? new JsonObject { ["googleSearch"] = Args(tool) }
-                    : null;
-            case "google.enterprise_web_search":
-                return Gemini2(
-                    tool,
-                    capabilities,
-                    warnings,
-                    "Enterprise Web Search requires Gemini 2.0 or newer."
-                )
-                    ? new JsonObject { ["enterpriseWebSearch"] = new JsonObject() }
-                    : null;
-            case "google.url_context":
-                return Gemini2(
-                    tool,
-                    capabilities,
-                    warnings,
-                    "The URL context tool is not supported with other Gemini models than Gemini 2."
-                )
-                    ? new JsonObject { ["urlContext"] = new JsonObject() }
-                    : null;
-            case "google.code_execution":
-                return Gemini2(
-                    tool,
-                    capabilities,
-                    warnings,
-                    "The code execution tool is not supported with other Gemini models than Gemini 2."
-                )
-                    ? new JsonObject { ["codeExecution"] = new JsonObject() }
-                    : null;
-            case "google.file_search":
-                if (capabilities.SupportsFileSearch)
-                {
-                    return new JsonObject { ["fileSearch"] = Args(tool) };
-                }
-
-                warnings.Add(
-                    GoogleWarning.Unsupported(
-                        "provider-defined tool " + tool.Id,
-                        "The file search tool is only supported with Gemini 2.5 models and Gemini 3 models."
-                    )
-                );
-                return null;
-            case "google.vertex_rag_store":
-                if (!capabilities.SupportsGemini2Tools)
-                {
-                    warnings.Add(
-                        GoogleWarning.Unsupported(
-                            "provider-defined tool " + tool.Id,
-                            "The RAG store tool is not supported with other Gemini models than Gemini 2."
-                        )
-                    );
-                    return null;
-                }
-
-                var corpus =
-                    tool.Args is { } args && args.TryGetProperty("ragCorpus", out var value)
-                        ? value.GetString()
-                        : null;
-                int? topK =
-                    tool.Args is { } top
-                    && top.TryGetProperty("topK", out var topValue)
-                    && topValue.TryGetInt32(out var parsed)
-                        ? parsed
-                        : null;
-                var store = new JsonObject
-                {
-                    ["rag_resources"] = new JsonObject { ["rag_corpus"] = corpus },
-                };
-                GoogleJson.Set(store, "similarity_top_k", topK);
-                return new JsonObject
-                {
-                    ["retrieval"] = new JsonObject { ["vertex_rag_store"] = store },
-                };
-            case "google.google_maps":
-                return Gemini2(
-                    tool,
-                    capabilities,
-                    warnings,
-                    "The Google Maps grounding tool is not supported with Gemini models other than Gemini 2 or newer."
-                )
-                    ? new JsonObject { ["googleMaps"] = new JsonObject() }
-                    : null;
-            default:
-                warnings.Add(GoogleWarning.Unsupported("provider-defined tool " + tool.Id));
-                return null;
+            throw new ArgumentNullException(nameof(options));
         }
+
+        return Tool.ProviderDefined(
+            "google.vertex_rag_store",
+            name,
+            Args(
+                ("ragCorpus", JsonValue.Create(options.RagCorpus)),
+                ("topK", options.TopK is { } topK ? JsonValue.Create(topK) : null)
+            )
+        );
     }
 
-    private static bool Gemini2(
-        GoogleProviderTool tool,
-        GoogleModelCapabilities capabilities,
-        List<GoogleWarning> warnings,
-        string details
+    /// <summary>The <c>google.mcp_server</c> tool. Only available with <c>Interactions(...)</c>. Maps to <c>mcpServer</c>.</summary>
+    public static Tool McpServer(GoogleMcpServerOptions? options = null, string name = "mcp_server")
+    {
+        JsonNode? headers = null;
+        if (options?.Headers is { } map)
+        {
+            var obj = new JsonObject();
+            foreach (var pair in map)
+            {
+                obj[pair.Key] = JsonValue.Create(pair.Value);
+            }
+
+            headers = obj;
+        }
+
+        JsonNode? allowed = null;
+        if (options?.AllowedTools is { } list)
+        {
+            var array = new JsonArray();
+            foreach (var item in list)
+            {
+                array.Add(JsonValue.Create(item));
+            }
+
+            allowed = array;
+        }
+
+        return Tool.ProviderDefined(
+            "google.mcp_server",
+            name,
+            Args(
+                ("name", options?.Name != null ? JsonValue.Create(options.Name) : null),
+                ("url", options?.Url != null ? JsonValue.Create(options.Url) : null),
+                ("headers", headers),
+                ("allowedTools", allowed)
+            )
+        );
+    }
+
+    /// <summary>The JSON object of the arguments that are set.</summary>
+    internal static JsonElement Args(params (string Name, JsonNode? Value)[] fields)
+    {
+        var args = new JsonObject();
+        foreach (var (name, value) in fields)
+        {
+            if (value != null)
+            {
+                args[name] = value;
+            }
+        }
+
+        using var document = JsonDocument.Parse(args.ToJsonString());
+        return document.RootElement.Clone();
+    }
+}
+
+/// <summary>The provider-defined tools Vertex AI supports. Maps to <c>googleVertexTools</c> in <c>google-vertex-tools.ts</c>.</summary>
+public static class GoogleVertexTools
+{
+    /// <summary>Maps to <c>googleSearch</c>.</summary>
+    public static Tool GoogleSearch(
+        GoogleSearchOptions? options = null,
+        string name = "google_search"
     )
     {
-        if (capabilities.SupportsGemini2Tools)
-        {
-            return true;
-        }
-
-        warnings.Add(GoogleWarning.Unsupported("provider-defined tool " + tool.Id, details));
-        return false;
+        return GoogleTools.GoogleSearch(options, name);
     }
 
-    private static JsonObject Args(GoogleProviderTool tool)
+    /// <summary>Maps to <c>enterpriseWebSearch</c>.</summary>
+    public static Tool EnterpriseWebSearch(string name = "enterprise_web_search")
     {
-        return GoogleJson.Clone(tool.Args) as JsonObject ?? new JsonObject();
+        return GoogleTools.EnterpriseWebSearch(name);
+    }
+
+    /// <summary>Maps to <c>googleMaps</c>.</summary>
+    public static Tool GoogleMaps(string name = "google_maps")
+    {
+        return GoogleTools.GoogleMaps(name);
+    }
+
+    /// <summary>Maps to <c>urlContext</c>.</summary>
+    public static Tool UrlContext(string name = "url_context")
+    {
+        return GoogleTools.UrlContext(name);
+    }
+
+    /// <summary>Maps to <c>fileSearch</c>.</summary>
+    public static Tool FileSearch(GoogleFileSearchOptions options, string name = "file_search")
+    {
+        return GoogleTools.FileSearch(options, name);
+    }
+
+    /// <summary>Maps to <c>codeExecution</c>.</summary>
+    public static Tool CodeExecution(string name = "code_execution")
+    {
+        return GoogleTools.CodeExecution(name);
+    }
+
+    /// <summary>Maps to <c>vertexRagStore</c>.</summary>
+    public static Tool VertexRagStore(
+        GoogleVertexRagStoreOptions options,
+        string name = "vertex_rag_store"
+    )
+    {
+        return GoogleTools.VertexRagStore(options, name);
+    }
+
+    /// <summary>Maps to <c>mcpServer</c>.</summary>
+    public static Tool McpServer(GoogleMcpServerOptions? options = null, string name = "mcp_server")
+    {
+        return GoogleTools.McpServer(options, name);
     }
 }
