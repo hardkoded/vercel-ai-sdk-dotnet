@@ -71,6 +71,14 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
         return SpeechModel(modelId);
     }
 
+    /// <summary>
+    /// Call form of the provider, <c>provider('s1')</c> upstream. C# has no callable objects, so it is a method.
+    /// </summary>
+    public FishAudioProviderCallResult Call(string modelId)
+    {
+        return new FishAudioProviderCallResult((FishSpeechModel)SpeechModel(modelId));
+    }
+
     /// <summary>Creates the default transcription model <c>transcribe-1</c>.</summary>
     public ITranscriptionModel Transcription()
     {
@@ -584,4 +592,16 @@ public static class FishAudioServiceCollectionExtensions
         });
         return services;
     }
+}
+
+/// <summary>Result of <see cref="FishAudioProvider.Call(string)"/>, upstream <c>{ speech: FishAudioSpeechModel }</c>.</summary>
+public sealed class FishAudioProviderCallResult
+{
+    internal FishAudioProviderCallResult(FishAudioProvider.FishSpeechModel speech)
+    {
+        Speech = speech;
+    }
+
+    /// <summary>The speech model.</summary>
+    public FishAudioProvider.FishSpeechModel Speech { get; }
 }

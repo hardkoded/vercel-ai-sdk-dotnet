@@ -1470,6 +1470,10 @@ Without input images the model posts to `{ImageBaseUrl}/images/generations`. Wit
 
 If MiniMax fails one image of a batch, the other images are returned and a warning `Image N failed: <message>` names the failed one. Usage is returned as the call usage, and `providerMetadata.minimax.images` has one entry per returned image with `size`, `revisedPrompt`, and, when MiniMax reports them, `outputFormat` and `requestId`. The first entry also carries the raw request `usage`. A provider error keeps MiniMax's message.
 
+## Fish Audio call form
+
+Upstream `provider('s1')` returns `{ speech }`. C# has no callable objects, so `FishAudioProvider.Call("s1")` returns a `FishAudioProviderCallResult` whose `Speech` property is the speech model.
+
 ## Async API keys for Fal, Replicate, Fish Audio, Cartesia, and xAI
 
 `ApiKey` of `FalProvider`, `ReplicateProvider` (the Replicate API token), `FishAudioProvider`, `CartesiaProvider`, and `XaiProvider` is a `Resolvable<string>`: a string, a `Task<string>`, or a callback made with `Resolvable<string>.From(...)`. A callback is called before each request and may be asynchronous. Use it to supply refreshed credentials when keys rotate. A `Task<string>` resolves to the same key each time. Caching and refreshing the credentials is the callback's job. A string and an environment variable work as before.

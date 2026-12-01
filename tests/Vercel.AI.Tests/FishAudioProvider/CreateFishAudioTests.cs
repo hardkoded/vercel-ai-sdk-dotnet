@@ -17,8 +17,8 @@ public sealed class CreateFishAudioTests
     [Fact]
     [UpstreamTest(
         Prefix + "should create speech models",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Checks Speech and SpeechModel. The callable form provider('s1').speech has no .NET counterpart."
+        Coverage = UpstreamCoverage.Covered,
+        Note = "provider('s1').speech is provider.Call(\"s1\").Speech, as C# has no callable objects."
     )]
     public void Should_create_speech_models()
     {
@@ -27,6 +27,7 @@ public sealed class CreateFishAudioTests
         );
         Assert.IsType<FishAudioProviderType.FishSpeechModel>(provider.Speech("s1"));
         Assert.IsType<FishAudioProviderType.FishSpeechModel>(provider.SpeechModel("s1"));
+        Assert.IsType<FishAudioProviderType.FishSpeechModel>(provider.Call("s1").Speech);
     }
 
     [Fact]
