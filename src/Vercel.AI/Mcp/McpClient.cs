@@ -942,13 +942,14 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
 {
     private readonly StdioMcpOptions? _options;
     private Process? _process;
-    private Stream _input;
-    private Stream _output;
+    private readonly object _lifecycle = new();
+    private Stream? _input;
+    private Stream? _output;
+    private bool _started;
+    private bool _disposed;
     private readonly McpNdjson.Buffer _buffer = new();
     private readonly SemaphoreSlim _gate = new(1, 1);
     private int _id;
-
-    private int _closed;
 
     /// <summary>
     /// Creates a transport for the server described by <paramref name="options"/>. Call <see cref="StartAsync"/> to spawn it.
@@ -957,8 +958,6 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
     public StdioMcpTransport(StdioMcpOptions options)
     {
         _options = options ?? throw new ArgumentNullException(nameof(options));
-        _input = Stream.Null;
-        _output = Stream.Null;
     }
 
     private StdioMcpTransport(Process process)
@@ -993,30 +992,55 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
     /// </summary>
     public Task StartAsync()
     {
-        if (_options is null || _process is not null)
-        {
-            throw new MCPClientError("StdioMCPTransport already started.");
-        }
-
         try
         {
-            var process = SpawnProcess(_options);
-            _input = process.StandardInput.BaseStream;
-            _output = process.StandardOutput.BaseStream;
-            AttachProcess(process);
+            lock (_lifecycle)
+            {
+                if (_disposed)
+                {
+                    throw new ObjectDisposedException(nameof(StdioMcpTransport));
+                }
+
+                if (_options is null || _started)
+                {
+                    throw new MCPClientError("StdioMCPTransport already started.");
+                }
+
+                var process = SpawnProcess(_options);
+                _process?.Dispose();
+                _input = process.StandardInput.BaseStream;
+                _output = process.StandardOutput.BaseStream;
+                _buffer.Clear();
+                AttachProcess(process);
+            }
+
             return Task.CompletedTask;
         }
         catch (Exception exception)
         {
             OnError?.Invoke(exception);
-            throw;
+            return Task.FromException(exception);
         }
     }
 
     /// <summary>Kills the child process and raises <see cref="OnClose"/>. Maps to <c>close()</c>.</summary>
     public Task CloseAsync()
     {
-        Dispose();
+        Process? closing;
+        lock (_lifecycle)
+        {
+            closing = _started ? _process : null;
+            _started = false;
+            _input = null;
+            _output = null;
+        }
+
+        if (closing is not null)
+        {
+            Kill(closing);
+            OnClose?.Invoke();
+        }
+
         return Task.CompletedTask;
     }
 
@@ -1051,23 +1075,45 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
         return process ?? throw new AiSdkException("Failed to start MCP process.");
     }
 
+    private static void Kill(Process process)
+    {
+        try
+        {
+            if (!process.HasExited)
+            {
+                process.Kill();
+            }
+        }
+        catch (InvalidOperationException) { }
+    }
+
     private void AttachProcess(Process process)
     {
         _process = process;
+        _started = true;
         process.EnableRaisingEvents = true;
-        process.Exited += (_, _) => RaiseClosed();
+        process.Exited += (_, _) => OnProcessExited(process);
         if (process.HasExited)
         {
-            RaiseClosed();
+            OnProcessExited(process);
         }
     }
 
-    private void RaiseClosed()
+    private void OnProcessExited(Process process)
     {
-        if (Interlocked.Exchange(ref _closed, 1) == 0)
+        lock (_lifecycle)
         {
-            OnClose?.Invoke();
+            if (!_started || !ReferenceEquals(_process, process))
+            {
+                return;
+            }
+
+            _started = false;
+            _input = null;
+            _output = null;
         }
+
+        OnClose?.Invoke();
     }
 
     /// <summary>
@@ -1155,14 +1201,7 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            using (var document = JsonDocument.Parse(request.ToJsonString()))
-            {
-                await McpNdjson
-                    .WriteAsync(_input, document.RootElement, cancellationToken)
-                    .ConfigureAwait(false);
-            }
-
-            await _input.FlushAsync(cancellationToken).ConfigureAwait(false);
+            await WriteMessageAsync(request, cancellationToken).ConfigureAwait(false);
 
             // Servers may send notifications and requests before the response, so skip other messages.
             while (true)
@@ -1208,11 +1247,7 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            using var document = JsonDocument.Parse(notification.ToJsonString());
-            await McpNdjson
-                .WriteAsync(_input, document.RootElement, cancellationToken)
-                .ConfigureAwait(false);
-            await _input.FlushAsync(cancellationToken).ConfigureAwait(false);
+            await WriteMessageAsync(notification, cancellationToken).ConfigureAwait(false);
         }
         finally
         {
@@ -1223,23 +1258,40 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
     /// <summary>Kills the child process, if one was started.</summary>
     public void Dispose()
     {
-        if (_process != null)
+        lock (_lifecycle)
         {
-            try
+            if (_disposed)
             {
-                if (!_process.HasExited)
-                {
-                    _process.Kill();
-                }
+                return;
             }
-            catch (InvalidOperationException) { }
 
-            _process.Dispose();
+            _disposed = true;
         }
 
-        RaiseClosed();
-
+        CloseAsync().GetAwaiter().GetResult();
+        _process?.Dispose();
         _gate.Dispose();
+    }
+
+    private static MCPClientError NotConnected() =>
+        new MCPClientError("StdioClientTransport not connected");
+
+    private async Task WriteMessageAsync(JsonObject message, CancellationToken cancellationToken)
+    {
+        var input = Volatile.Read(ref _input) ?? throw NotConnected();
+        try
+        {
+            using var document = JsonDocument.Parse(message.ToJsonString());
+            await McpNdjson
+                .WriteAsync(input, document.RootElement, cancellationToken)
+                .ConfigureAwait(false);
+            await input.FlushAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (IOException exception)
+        {
+            OnError?.Invoke(exception);
+            throw;
+        }
     }
 
     internal static JsonElement Unwrap(JsonElement root)
@@ -1301,7 +1353,8 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
                 return line;
             }
 
-            var count = await _output
+            var output = Volatile.Read(ref _output) ?? throw NotConnected();
+            var count = await output
                 .ReadAsync(chunk, 0, chunk.Length, cancellationToken)
                 .ConfigureAwait(false);
             if (count == 0)
