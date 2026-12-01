@@ -12,6 +12,7 @@ public sealed class FakeLiveWebSocket(string url, IReadOnlyList<string>? protoco
     : IRealtimeWebSocket
 {
     private int _closeCount;
+    private int _sendCount;
     private Exception? _sendFailure;
 
     public string Url { get; } = url;
@@ -45,8 +46,15 @@ public sealed class FakeLiveWebSocket(string url, IReadOnlyList<string>? protoco
         set => Volatile.Write(ref _sendFailure, value);
     }
 
+    /// <summary>How many times <c>send</c> was called.</summary>
+    public int SendCount => Volatile.Read(ref _sendCount);
+
+    /// <summary><c>send.mockClear()</c>.</summary>
+    public void ClearSendCount() => Volatile.Write(ref _sendCount, 0);
+
     public void Send(EncodedRealtimeFrame frame)
     {
+        Interlocked.Increment(ref _sendCount);
         var failure = Interlocked.Exchange(ref _sendFailure, null);
         if (failure != null)
         {
@@ -192,8 +200,12 @@ public sealed class FakeLiveAudioContext(int sampleRate) : IRealtimeAudioContext
         return node;
     }
 
+    /// <summary>The streams <c>createMediaStreamSource</c> was called with.</summary>
+    internal List<IRealtimeMediaStream> MediaSourceStreams { get; } = [];
+
     public IRealtimeAudioNode CreateMediaStreamSource(IRealtimeMediaStream stream)
     {
+        MediaSourceStreams.Add(stream);
         var node = new FakeAudioNode();
         MediaSources.Add(node);
         return node;

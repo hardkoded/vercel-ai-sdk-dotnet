@@ -457,8 +457,8 @@ public class BrowserRealtimeTransport : IBrowserRealtimeTransport
         try
         {
             var sent = codec.Send(clientEvent, shouldSend);
-            _ = ObserveSendAsync(sent, Failed);
-            return sent;
+            // The caller sees the send only after Failed ran, as a rejection handler registered here would run first.
+            return ObserveSendAsync(sent, Failed);
         }
         catch (Exception error)
         {
@@ -496,7 +496,16 @@ public class BrowserRealtimeTransport : IBrowserRealtimeTransport
         }
 
         codec?.StopWriting();
-        ws?.Close();
+        try
+        {
+            ws?.Close();
+        }
+        catch (Exception closeError)
+        {
+            // .NET-only: a failing close must not replace the send error or skip the drain handoff.
+            ReportCallbackError(closeError);
+        }
+
         NotifyClosing();
         if (Epoch != epoch)
         {
@@ -598,6 +607,7 @@ public class BrowserRealtimeTransport : IBrowserRealtimeTransport
         catch (Exception error)
         {
             failed(error);
+            throw;
         }
     }
 

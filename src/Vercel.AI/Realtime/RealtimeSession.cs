@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Runtime.ExceptionServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -1219,10 +1220,8 @@ public abstract class AbstractRealtimeSession : IDisposable
         {
             if (supplied == null)
             {
-                foreach (var track in stream.GetTracks())
-                {
-                    track.Stop();
-                }
+                // Like upstream's forEach(stop), a failing track surfaces to the caller, after every track was stopped.
+                StopTracks(stream)?.Throw();
             }
 
             return;
@@ -1234,27 +1233,46 @@ public abstract class AbstractRealtimeSession : IDisposable
                 stream,
                 supplied == null || !_sessionLifecycle || _options.Api.Token != null
             );
+            // .NET-only: a Disconnect on another thread can retire this audio between the check and the start.
+            if (_audio != audio || _attempt != attempt || attempt.Active != true)
+            {
+                audio.StopCapture();
+                if (supplied == null)
+                {
+                    StopTracks(stream)?.Throw();
+                }
+            }
         }
         catch
         {
             // .NET-only: release a microphone this method opened when the capture cannot start.
+            // The original exception wins over a failing track.
             if (supplied == null)
             {
-                foreach (var track in stream.GetTracks())
-                {
-                    try
-                    {
-                        track.Stop();
-                    }
-                    catch
-                    {
-                        // Keep stopping the other tracks.
-                    }
-                }
+                _ = StopTracks(stream);
             }
 
             throw;
         }
+    }
+
+    // .NET-only: every track is stopped even when one throws; the first failure is returned.
+    private static ExceptionDispatchInfo? StopTracks(IRealtimeMediaStream stream)
+    {
+        ExceptionDispatchInfo? failure = null;
+        foreach (var track in stream.GetTracks())
+        {
+            try
+            {
+                track.Stop();
+            }
+            catch (Exception error)
+            {
+                failure ??= ExceptionDispatchInfo.Capture(error);
+            }
+        }
+
+        return failure;
     }
 
     /// <summary>Opens the microphone. Maps to <c>navigator.mediaDevices.getUserMedia({ audio: true })</c>.</summary>
