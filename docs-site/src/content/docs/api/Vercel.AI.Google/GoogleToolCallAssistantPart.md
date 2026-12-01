@@ -68,6 +68,23 @@ JSON arguments.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L226)
 
+<a id="Vercel_AI_Google_GoogleToolCallAssistantPart_ProviderExecuted_"></a>
+<a id="Vercel_AI_Google_GoogleToolCallAssistantPart_ProviderExecuted"></a>
+
+### ProviderExecuted
+
+
+```csharp
+public bool ProviderExecuted { get; set; }
+```
+
+
+True when the provider ran the tool, as for `code_execution`. Maps to `providerExecuted`.
+
+**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L232)
+
 <a id="Vercel_AI_Google_GoogleToolCallAssistantPart_ToolCallId_"></a>
 <a id="Vercel_AI_Google_GoogleToolCallAssistantPart_ToolCallId"></a>
 

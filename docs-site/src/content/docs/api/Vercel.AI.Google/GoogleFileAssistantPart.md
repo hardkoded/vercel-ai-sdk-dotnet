@@ -23,7 +23,7 @@ An assistant file or reasoning file.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GoogleAssistantPart](/api/Vercel.AI.Google/GoogleAssistantPart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L233)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L257)
 
 ## Constructors
 
@@ -48,9 +48,26 @@ Creates a file part.
 | `kind` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `reasoning` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L236)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L260)
 
 ## Properties
+
+<a id="Vercel_AI_Google_GoogleFileAssistantPart_Base64_"></a>
+<a id="Vercel_AI_Google_GoogleFileAssistantPart_Base64"></a>
+
+### Base64
+
+
+```csharp
+public string? Base64 { get; set; }
+```
+
+
+Inline data as base64 text, passed through as it is. Used when [Data](#Vercel_AI_Google_GoogleFileAssistantPart_Data) is null.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L280)
 
 <a id="Vercel_AI_Google_GoogleFileAssistantPart_Data_"></a>
 <a id="Vercel_AI_Google_GoogleFileAssistantPart_Data"></a>
@@ -67,7 +84,7 @@ Inline bytes.
 
 **Value:** [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L253)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L277)
 
 <a id="Vercel_AI_Google_GoogleFileAssistantPart_Kind_"></a>
 <a id="Vercel_AI_Google_GoogleFileAssistantPart_Kind"></a>
@@ -84,7 +101,7 @@ public string Kind { get; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L247)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L271)
 
 <a id="Vercel_AI_Google_GoogleFileAssistantPart_MediaType_"></a>
 <a id="Vercel_AI_Google_GoogleFileAssistantPart_MediaType"></a>
@@ -101,7 +118,7 @@ Media type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L244)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L268)
 
 <a id="Vercel_AI_Google_GoogleFileAssistantPart_Reasoning_"></a>
 <a id="Vercel_AI_Google_GoogleFileAssistantPart_Reasoning"></a>
@@ -118,7 +135,7 @@ True for a reasoning file.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L250)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L274)
 
 <a id="Vercel_AI_Google_GoogleFileAssistantPart_Reference_"></a>
 <a id="Vercel_AI_Google_GoogleFileAssistantPart_Reference"></a>
@@ -135,7 +152,7 @@ Map from provider name to an uploaded file id. The `google` entry is the file UR
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L262)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L289)
 
 <a id="Vercel_AI_Google_GoogleFileAssistantPart_Text_"></a>
 <a id="Vercel_AI_Google_GoogleFileAssistantPart_Text"></a>
@@ -152,7 +169,7 @@ Inline text.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L256)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L283)
 
 <a id="Vercel_AI_Google_GoogleFileAssistantPart_Url_"></a>
 <a id="Vercel_AI_Google_GoogleFileAssistantPart_Url"></a>
@@ -169,4 +186,4 @@ Remote URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L259)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L286)

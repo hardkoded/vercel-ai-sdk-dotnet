@@ -82,6 +82,7 @@ Google Gemini and Vertex provider.
 | [GoogleToolContentPart](/api/Vercel.AI.Google/GoogleToolContentPart/) | One multimodal tool-result part. |
 | [GoogleToolPreparation](/api/Vercel.AI.Google/GoogleToolPreparation/) | Tools and toolConfig prepared for a generateContent request. |
 | [GoogleToolResult](/api/Vercel.AI.Google/GoogleToolResult/) | A provider-executed tool result. |
+| [GoogleToolResultAssistantPart](/api/Vercel.AI.Google/GoogleToolResultAssistantPart/) | A tool result inside an assistant turn. Maps to the assistant tool-result part. |
 | [GoogleToolResultPart](/api/Vercel.AI.Google/GoogleToolResultPart/) | One tool result. |
 | [GoogleTools](/api/Vercel.AI.Google/GoogleTools/) | Prepares Gemini function and provider-defined tools. |
 | [GoogleToolTurn](/api/Vercel.AI.Google/GoogleToolTurn/) | A tool-result turn. |
