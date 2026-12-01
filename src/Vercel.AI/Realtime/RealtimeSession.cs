@@ -1228,10 +1228,33 @@ public abstract class AbstractRealtimeSession : IDisposable
             return;
         }
 
-        audio.StartCapture(
-            stream,
-            supplied == null || !_sessionLifecycle || _options.Api.Token != null
-        );
+        try
+        {
+            audio.StartCapture(
+                stream,
+                supplied == null || !_sessionLifecycle || _options.Api.Token != null
+            );
+        }
+        catch
+        {
+            // .NET-only: release a microphone this method opened when the capture cannot start.
+            if (supplied == null)
+            {
+                foreach (var track in stream.GetTracks())
+                {
+                    try
+                    {
+                        track.Stop();
+                    }
+                    catch
+                    {
+                        // Keep stopping the other tracks.
+                    }
+                }
+            }
+
+            throw;
+        }
     }
 
     /// <summary>Opens the microphone. Maps to <c>navigator.mediaDevices.getUserMedia({ audio: true })</c>.</summary>

@@ -12,6 +12,7 @@ public sealed class FakeLiveWebSocket(string url, IReadOnlyList<string>? protoco
     : IRealtimeWebSocket
 {
     private int _closeCount;
+    private Exception? _sendFailure;
 
     public string Url { get; } = url;
 
@@ -38,8 +39,20 @@ public sealed class FakeLiveWebSocket(string url, IReadOnlyList<string>? protoco
 
     public void Start() { }
 
+    /// <summary>Makes the next <see cref="Send"/> throw: <c>send.mockImplementationOnce(() =&gt; { throw error })</c>.</summary>
+    public Exception? SendFailure
+    {
+        set => Volatile.Write(ref _sendFailure, value);
+    }
+
     public void Send(EncodedRealtimeFrame frame)
     {
+        var failure = Interlocked.Exchange(ref _sendFailure, null);
+        if (failure != null)
+        {
+            throw failure;
+        }
+
         lock (Sent)
         {
             Sent.Add(JsonNode.Parse(frame.Text!));
