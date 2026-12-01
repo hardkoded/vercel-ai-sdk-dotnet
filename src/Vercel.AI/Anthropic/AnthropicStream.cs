@@ -172,6 +172,19 @@ public sealed class AnthropicStream
             yield break;
         }
 
+        // handle failed chunk validation (anthropicChunkSchema)
+        var chunk = ParseElement(json);
+        if (!AnthropicResponseSchema.IsValidChunk(chunk))
+        {
+            yield return new ErrorStreamPart(
+                new Vercel.AI.ProviderUtils.TypeValidationException(
+                    "Type validation failed: Value: " + json + ".",
+                    chunk
+                )
+            );
+            yield break;
+        }
+
         var type = Text(node["type"]);
         if (type == "ping")
         {
