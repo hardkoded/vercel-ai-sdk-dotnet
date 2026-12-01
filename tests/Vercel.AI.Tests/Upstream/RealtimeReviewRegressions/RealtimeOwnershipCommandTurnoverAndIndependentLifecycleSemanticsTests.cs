@@ -115,11 +115,13 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
         Assert.Equal(0, Volatile.Read(ref settled));
         Assert.Same(closed, session.Close());
         Assert.Equal(RealtimeStatus.Error, session.Snapshot.Status);
-        await Task.Delay(800);
+        // Upstream advances fake timers by 999 ms. Real time cannot hit that boundary, and a stalled CI runner
+        // overshoots an 800 ms wait past the 1 s drain timer, so wait well inside it, then past it for "timeout".
+        await Task.Delay(300);
         Assert.Equal(0, Volatile.Read(ref settled));
         if (completion == "timeout")
         {
-            await Task.Delay(500);
+            await Task.Delay(800);
         }
 
         text.SetResult(Closed(7.125));
