@@ -26,6 +26,10 @@ public sealed class Resolvable<T>
     /// <summary>True when the value comes from a callback rather than a static value or a task.</summary>
     public bool IsCallback => _callback is not null;
 
+    /// <summary>The static value, or null for a task or callback.</summary>
+    // Upstream checks `typeof apiKey !== 'string'`: only a task or callback is held to the non-empty rule.
+    internal T? StaticValue => _value;
+
     // Upstream checks `typeof apiKey !== 'string'`: only a task or callback is held to the non-empty rule.
     internal bool IsDynamic => _callback is not null || _task is not null;
 

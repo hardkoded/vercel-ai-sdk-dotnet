@@ -252,6 +252,12 @@ public sealed class VertexOptions : GoogleOptions
     /// </summary>
     public Func<CancellationToken, Task<string>>? GenerateAuthToken { get; set; }
 
+    /// <summary>
+    /// Authentication options for Application Default Credentials. Used only by
+    /// <see cref="GoogleVertexNode.CreateGoogleVertex(VertexOptions, HttpMessageHandler)"/>. Maps to <c>googleAuthOptions</c>.
+    /// </summary>
+    public GoogleAuthOptions? GoogleAuthOptions { get; set; }
+
     /// <summary>Settings for downloading remote files that a tool result returns. Maps to <c>toolResultDownloads</c>.</summary>
     public ToolResultDownloads? ToolResultDownloads { get; set; }
 
@@ -279,6 +285,7 @@ public sealed class VertexOptions : GoogleOptions
             Region = Region,
             UpstreamRoutes = UpstreamRoutes,
             GenerateAuthToken = GenerateAuthToken,
+            GoogleAuthOptions = GoogleAuthOptions,
             ToolResultDownloads = ToolResultDownloads,
             DownloadFetch = DownloadFetch,
             WebSocket = WebSocket,
