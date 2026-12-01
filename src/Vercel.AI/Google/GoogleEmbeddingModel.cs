@@ -40,6 +40,28 @@ public sealed class GoogleEmbeddingModel : IEmbeddingModel
     /// <inheritdoc />
     public string ModelId { get; }
 
+    /// <summary>
+    /// Slices per-value multimodal <c>google.content</c> for one automatic batch of <c>embedMany</c>.
+    /// Maps to <c>EXPERIMENTAL_EMBEDDING_MODEL_PROVIDER_OPTIONS_TRANSFORMER</c>.
+    /// </summary>
+    public Task<JsonElement?> TransformProviderOptionsAsync(
+        JsonElement? providerOptions,
+        IReadOnlyList<string> values,
+        int startIndex,
+        int endIndex,
+        CancellationToken cancellationToken
+    )
+    {
+        return Task.FromResult(
+            Operations.GoogleMultimodalEmbedding.SliceContent(
+                providerOptions,
+                values,
+                startIndex,
+                endIndex
+            )
+        );
+    }
+
     /// <inheritdoc />
     public async Task<EmbeddingResult> DoEmbedAsync(
         IReadOnlyList<string> values,

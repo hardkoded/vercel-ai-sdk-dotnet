@@ -58,10 +58,21 @@ public sealed class GoogleMultimodalEmbedding : IEmbeddingCaller
         CancellationToken cancellationToken
     )
     {
+        return Task.FromResult(SliceContent(providerOptions, values, startIndex, endIndex));
+    }
+
+    /// <summary>Slices <c>google.content</c> to <c>[startIndex, endIndex)</c>. Options without a content array pass through.</summary>
+    internal static JsonElement? SliceContent(
+        JsonElement? providerOptions,
+        IReadOnlyList<string> values,
+        int startIndex,
+        int endIndex
+    )
+    {
         var content = ContentArray(providerOptions);
         if (content == null)
         {
-            return Task.FromResult(providerOptions);
+            return providerOptions;
         }
 
         if (content.Value.GetArrayLength() != values.Count)
@@ -85,7 +96,7 @@ public sealed class GoogleMultimodalEmbedding : IEmbeddingCaller
         var copy = JsonNode.Parse(root.GetRawText())!.AsObject();
         var google = copy["google"]!.AsObject();
         google["content"] = sliced;
-        return Task.FromResult<JsonElement?>(OperationJson.Parse(copy.ToJsonString()));
+        return OperationJson.Parse(copy.ToJsonString());
     }
 
     /// <inheritdoc />
