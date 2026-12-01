@@ -482,7 +482,17 @@ public static class McpApps
         }
         else if (content.Blob is not null)
         {
-            html = new UTF8Encoding(false).GetString(Convert.FromBase64String(content.Blob));
+            try
+            {
+                html = new UTF8Encoding(false).GetString(Convert.FromBase64String(content.Blob));
+            }
+            catch (FormatException error)
+            {
+                throw new MCPClientError(
+                    "Invalid base64 blob in MCP App resource: " + uri,
+                    cause: error
+                );
+            }
         }
 
         if (html is null)

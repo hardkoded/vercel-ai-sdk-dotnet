@@ -88,6 +88,10 @@ public sealed class McpClientOptions
     /// <summary>Name of the client, sent in <c>clientInfo</c> and in the metadata of its tools. Maps to <c>clientName</c>. Default <c>ai-sdk-mcp-client</c>.</summary>
     public string? ClientName { get; set; }
 
+    /// <summary>Deprecated name of the client. Use <see cref="ClientName"/>, which wins when both are set. Maps to the deprecated <c>name</c>.</summary>
+    [Obsolete("Use ClientName instead.")]
+    public string? Name { get; set; }
+
     /// <summary>Client capabilities to advertise during initialization, such as <see cref="McpApps.ClientCapabilities"/>. Maps to <c>capabilities</c>.</summary>
     public McpClientCapabilities? Capabilities { get; set; }
 }
@@ -415,7 +419,9 @@ public sealed class McpClient
     private JsonObject CreateClientInfo() =>
         new() { ["name"] = ClientName, ["version"] = DefaultClientVersion };
 
-    private string ClientName => _options.ClientName ?? DefaultClientName;
+    #pragma warning disable CS0618 // The deprecated Name is still honored, like upstream.
+    private string ClientName => _options.ClientName ?? _options.Name ?? DefaultClientName;
+#pragma warning restore CS0618
 
     private async Task<bool> TryProtocolDiscoveryAsync(
         IMcpProtocolVersionDiscoveryTransport transport,
