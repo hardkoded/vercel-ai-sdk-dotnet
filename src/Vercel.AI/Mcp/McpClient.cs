@@ -84,6 +84,16 @@ public sealed class McpClientOptions
     /// A result with <c>isError</c> is a successful call and is not retried. Maps to <c>maxRetries</c>. Default 0.
     /// </summary>
     public int? MaxRetries { get; set; }
+
+    /// <summary>Name of the client, sent in <c>clientInfo</c> and in the metadata of its tools. Maps to <c>clientName</c>. Default <c>ai-sdk-mcp-client</c>.</summary>
+    public string? ClientName { get; set; }
+
+    /// <summary>Deprecated name of the client. Use <see cref="ClientName"/>, which wins when both are set. Maps to the deprecated <c>name</c>.</summary>
+    [Obsolete("Use ClientName instead.")]
+    public string? Name { get; set; }
+
+    /// <summary>Client capabilities to advertise during initialization, such as <see cref="McpApps.ClientCapabilities"/>. Maps to <c>capabilities</c>.</summary>
+    public McpClientCapabilities? Capabilities { get; set; }
 }
 
 /// <summary>The schemas of one MCP tool. Maps to an entry of the <c>schemas</c> option of <c>client.tools()</c>.</summary>
@@ -350,6 +360,7 @@ public sealed class McpClient
             }
 
             tool.ToModelOutput = McpToModelOutput;
+            tool.Metadata = CreateToolMetadata(item, ClientName);
             tools.Add(tool);
         }
 
@@ -387,7 +398,7 @@ public sealed class McpClient
         var init = new JsonObject
         {
             ["protocolVersion"] = LatestLegacyProtocolVersion,
-            ["capabilities"] = new JsonObject(),
+            ["capabilities"] = _options.Capabilities?.ToJson() ?? new JsonObject(),
             ["clientInfo"] = CreateClientInfo(),
         };
         using var parameters = JsonDocument.Parse(init.ToJsonString());
@@ -405,8 +416,12 @@ public sealed class McpClient
         }
     }
 
-    private static JsonObject CreateClientInfo() =>
-        new() { ["name"] = DefaultClientName, ["version"] = DefaultClientVersion };
+    private JsonObject CreateClientInfo() =>
+        new() { ["name"] = ClientName, ["version"] = DefaultClientVersion };
+
+#pragma warning disable CS0618 // The deprecated Name is still honored, like upstream.
+    private string ClientName => _options.ClientName ?? _options.Name ?? DefaultClientName;
+#pragma warning restore CS0618
 
     private async Task<bool> TryProtocolDiscoveryAsync(
         IMcpProtocolVersionDiscoveryTransport transport,
@@ -621,7 +636,8 @@ public sealed class McpClient
         var prepared = JsonNode.Parse(parameters.GetRawText()) as JsonObject ?? new JsonObject();
         var meta = prepared["_meta"] as JsonObject ?? new JsonObject();
         meta["io.modelcontextprotocol/protocolVersion"] = _protocolVersion;
-        meta["io.modelcontextprotocol/clientCapabilities"] = new JsonObject();
+        meta["io.modelcontextprotocol/clientCapabilities"] = _options.Capabilities?.ToJson()
+            ?? new JsonObject();
         meta["io.modelcontextprotocol/clientInfo"] = CreateClientInfo();
         prepared["_meta"] = meta;
         using var document = JsonDocument.Parse(prepared.ToJsonString());
@@ -694,17 +710,19 @@ public sealed class McpClient
         );
     }
 
-    private async Task<string> CallToolAsync(
+    /// <summary>Calls <c>tools/call</c> and returns the normalized result, including tools only the app can see. Maps to <c>callTool</c>.</summary>
+    public async Task<JsonElement> CallToolAsync(
         string name,
-        JsonElement arguments,
-        JsonNode? outputSchema,
-        CancellationToken cancellationToken
+        JsonElement? arguments = null,
+        CancellationToken cancellationToken = default
     )
     {
         var parameters = new JsonObject
         {
             ["name"] = name,
-            ["arguments"] = JsonNode.Parse(arguments.GetRawText()),
+            ["arguments"] = arguments is { } value
+                ? JsonNode.Parse(value.GetRawText())
+                : new JsonObject(),
         };
         using var document = JsonDocument.Parse(parameters.ToJsonString());
         var result = await CallToolWithRetryAsync(
@@ -712,7 +730,111 @@ public sealed class McpClient
                 cancellationToken
             )
             .ConfigureAwait(false);
-        var normalized = CallToolResults.Normalize(result);
+        return CallToolResults.Normalize(result);
+    }
+
+    /// <summary>Calls <c>resources/read</c>. Maps to <c>readResource</c>.</summary>
+    public async Task<McpReadResourceResult> ReadResourceAsync(
+        string uri,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var parameters = new JsonObject { ["uri"] = uri };
+        using var document = JsonDocument.Parse(parameters.ToJsonString());
+        var result = await RequestAsync("resources/read", document.RootElement, cancellationToken)
+            .ConfigureAwait(false);
+        return McpReadResourceResult.FromJson(result);
+    }
+
+    private static IReadOnlyDictionary<string, JsonElement> CreateToolMetadata(
+        JsonElement definition,
+        string clientName
+    )
+    {
+        var tool = new McpTool(
+            definition.TryGetProperty("name", out var nameElement)
+            && nameElement.ValueKind == JsonValueKind.String
+                ? nameElement.GetString()!
+                : "tool"
+        )
+        {
+            Meta = McpApps.ToDictionary(definition, "_meta"),
+        };
+        string? annotationsTitle = null;
+        JsonElement? annotations = null;
+        if (
+            definition.TryGetProperty("annotations", out var annotationsElement)
+            && annotationsElement.ValueKind == JsonValueKind.Object
+        )
+        {
+            annotations = annotationsElement;
+            if (
+                annotationsElement.TryGetProperty("title", out var at)
+                && at.ValueKind == JsonValueKind.String
+            )
+            {
+                annotationsTitle = at.GetString();
+            }
+        }
+
+        var title =
+            definition.TryGetProperty("title", out var titleElement)
+            && titleElement.ValueKind == JsonValueKind.String
+                ? titleElement.GetString()
+                : annotationsTitle;
+        var metadata = new JsonObject { ["clientName"] = clientName, ["toolName"] = tool.Name };
+        if (title is not null)
+        {
+            metadata["title"] = title;
+        }
+
+        if (annotations is { } annotationValues)
+        {
+            var picked = new JsonObject();
+            foreach (
+                var key in new[]
+                {
+                    "title",
+                    "readOnlyHint",
+                    "destructiveHint",
+                    "idempotentHint",
+                    "openWorldHint",
+                }
+            )
+            {
+                if (
+                    annotationValues.TryGetProperty(key, out var value)
+                    && value.ValueKind != JsonValueKind.Null
+                )
+                {
+                    picked[key] = JsonNode.Parse(value.GetRawText());
+                }
+            }
+
+            metadata["annotations"] = picked;
+        }
+
+        var appMeta = McpApps.GetMcpAppToolMeta(tool);
+        if (appMeta?.ResourceUri is not null)
+        {
+            var app = appMeta.ToJson();
+            app["mimeType"] = McpApps.MimeType;
+            metadata["app"] = app;
+        }
+
+        using var metadataDocument = JsonDocument.Parse(metadata.ToJsonString());
+        return McpApps.ToDictionary(metadataDocument.RootElement);
+    }
+
+    private async Task<string> CallToolAsync(
+        string name,
+        JsonElement arguments,
+        JsonNode? outputSchema,
+        CancellationToken cancellationToken
+    )
+    {
+        var normalized = await CallToolAsync(name, arguments, cancellationToken)
+            .ConfigureAwait(false);
         if (
             normalized.TryGetProperty("isError", out var isError)
             && isError.ValueKind == JsonValueKind.True

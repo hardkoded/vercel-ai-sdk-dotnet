@@ -435,6 +435,24 @@ var tools = await McpClient.ConnectAsync(
 
 With an `OutputSchema`, the tool returns the `structuredContent` of the result, validated against the schema. Without `structuredContent`, it parses the first text content as JSON and validates that. A mismatch, invalid JSON, or a result with neither throws an `MCPClientError`. A result with `isError` set is returned as is, with no validation. The schema is also set as `Tool.OutputSchema`.
 
+## MCP Apps
+
+MCP Apps extend MCP tools with interactive `ui://` resources that a host renders. `McpApps` (`mcp-apps.ts` upstream) holds the helpers.
+
+- `McpClientOptions.Capabilities` (`capabilities` upstream) advertises client capabilities. Pass `McpApps.ClientCapabilities` (`mcpAppClientCapabilities`) only if your host can render `text/html;profile=mcp-app` resources safely. `McpClientOptions.ClientName` (`clientName`, with the deprecated `Name` as fallback) names the client in `clientInfo` and in the tool metadata.
+- `McpApps.GetMcpAppToolMeta`, `GetMcpAppResourceUri`, `IsMcpAppTool`, `SplitMcpAppTools` and `GetMcpAppResourceUris` read `_meta.ui` of an `McpTool` (the legacy `ui/resourceUri` key works too). A `resourceUri` that does not start with `ui://` throws an `MCPClientError`. Like upstream, listing tools fails as a whole when one tool has such a URI. Tools without visibility stay model-visible.
+- `McpApps.ReadMcpAppResourceAsync(client, uri)` reads a `ui://` resource through `McpClient.ReadResourceAsync` and returns an `McpAppResource` with the HTML (from `text` or a base64 `blob`) and the `_meta.ui` rendering metadata. A malformed field of that metadata is dropped, and unknown keys pass through.
+- `McpClient.CallToolAsync(name, arguments)` calls any tool, including tools only the app can see.
+- Every MCP tool carries `Tool.Metadata` with `clientName`, `toolName`, the optional `title` and `annotations`, and, for an app tool, `app` (the normalized `_meta.ui` plus `mimeType`).
+
+```csharp
+var client = await McpClient.CreateAsync(
+    transport,
+    new McpClientOptions { Capabilities = McpApps.ClientCapabilities }
+);
+var resource = await McpApps.ReadMcpAppResourceAsync(client, "ui://my-server/dashboard");
+```
+
 ## MCP tool call retries
 
 `McpClientOptions.MaxRetries` (`maxRetries` upstream) retries transient `tools/call` failures with exponential backoff (2000 ms first delay, doubled each time). It defaults to `0`, which disables retries, and a negative value throws an `MCPClientError`. Retries apply to `tools/call` requests only. The client retries an `MCPClientError` with `StatusCode` 408, 409, 429 or 5xx, and connection failures (`SocketException`, `IOException`). It does not retry other HTTP statuses, JSON-RPC errors (an `MCPClientError` with `Code`), or a result with `isError`, which is a successful call. When retries run out, the client throws an `MCPClientError` whose cause is the last error.
