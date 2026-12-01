@@ -14,7 +14,10 @@ public sealed class TranslateTests
         "packages/ai/src/translate/stream-translate.test.ts::experimental_streamTranslate::";
 
     [Fact]
-    [UpstreamTest(Prefix + "should send args to doStream", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        "packages/ai/src/translate/stream-translate.test.ts::streamSpeechTranslation::should send args to doStream",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task Sends_arguments_to_do_stream()
     {
         var audio = new AudioChunkStream();
@@ -47,7 +50,7 @@ public sealed class TranslateTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should stream translation parts and resolve final metadata",
+        "packages/ai/src/translate/stream-translate.test.ts::streamSpeechTranslation::should stream translation parts and resolve final metadata",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Streams_translation_parts_and_resolves_metadata()
@@ -86,7 +89,7 @@ public sealed class TranslateTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should pass raw chunks through when includeRawChunks is enabled",
+        "packages/ai/src/translate/stream-translate.test.ts::streamSpeechTranslation::should pass raw chunks through when includeRawChunks is enabled",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Passes_raw_chunks_when_requested()
@@ -111,7 +114,7 @@ public sealed class TranslateTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should reject final promises when no translation is returned",
+        "packages/ai/src/translate/stream-translate.test.ts::streamSpeechTranslation::should reject final promises when no translation is returned",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Rejects_when_no_translation_is_returned()
@@ -127,7 +130,7 @@ public sealed class TranslateTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should keep already-resolved promises resolved when the stream errors later",
+        "packages/ai/src/translate/stream-translate.test.ts::streamSpeechTranslation::should keep already-resolved promises resolved when the stream errors later",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Keeps_resolved_warnings_when_translation_fails()
@@ -157,7 +160,7 @@ public sealed class TranslateTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should cancel the audio stream when doStream rejects",
+        "packages/ai/src/translate/stream-translate.test.ts::streamSpeechTranslation::should cancel the audio stream when doStream rejects",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Cancels_audio_when_do_stream_rejects()
@@ -180,8 +183,7 @@ public sealed class TranslateTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "should not interfere with a model-owned audio stream when the model stream errors mid-pipe",
+        "packages/ai/src/translate/stream-translate.test.ts::streamSpeechTranslation::should not interfere with a model-owned audio stream when the model stream errors mid-pipe",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Leaves_a_locked_audio_stream_alone()
@@ -210,7 +212,7 @@ public sealed class TranslateTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should cancel the model stream when fullStream is cancelled early",
+        "packages/ai/src/translate/stream-translate.test.ts::streamSpeechTranslation::should cancel the model stream when fullStream is cancelled early",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Cancels_the_model_stream_when_full_stream_is_cancelled()
@@ -237,7 +239,7 @@ public sealed class TranslateTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should abort a still-pending doStream when fullStream is cancelled",
+        "packages/ai/src/translate/stream-translate.test.ts::streamSpeechTranslation::should abort a still-pending doStream when fullStream is cancelled",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Aborts_a_pending_do_stream()
@@ -252,7 +254,7 @@ public sealed class TranslateTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should resolve the result promises without consuming fullStream",
+        "packages/ai/src/translate/stream-translate.test.ts::streamSpeechTranslation::should resolve the result promises without consuming fullStream",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Resolves_promises_without_full_stream()
@@ -266,8 +268,7 @@ public sealed class TranslateTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "should reject the result promises without consuming fullStream when no translation is produced",
+        "packages/ai/src/translate/stream-translate.test.ts::streamSpeechTranslation::should reject the result promises without consuming fullStream when no translation is produced",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Rejects_promises_without_full_stream()
@@ -280,7 +281,7 @@ public sealed class TranslateTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should reject fullStream access after a result promise claimed the stream",
+        "packages/ai/src/translate/stream-translate.test.ts::streamSpeechTranslation::should reject fullStream access after a result promise claimed the stream",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Rejects_full_stream_after_a_result_promise()
@@ -295,7 +296,7 @@ public sealed class TranslateTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should support iterating fullStream before awaiting promises",
+        "packages/ai/src/translate/stream-translate.test.ts::streamSpeechTranslation::should support iterating fullStream before awaiting promises",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Iterates_full_stream_before_promises()
@@ -323,7 +324,7 @@ public sealed class TranslateTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should resolve a result promise while fullStream is actively consumed",
+        "packages/ai/src/translate/stream-translate.test.ts::streamSpeechTranslation::should resolve a result promise while fullStream is actively consumed",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Resolves_translation_while_full_stream_is_consumed()
@@ -347,7 +348,7 @@ public sealed class TranslateTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should reject a second fullStream access",
+        "packages/ai/src/translate/stream-translate.test.ts::streamSpeechTranslation::should reject a second fullStream access",
         Coverage = UpstreamCoverage.Covered
     )]
     public void Rejects_a_second_full_stream_access()
@@ -362,7 +363,7 @@ public sealed class TranslateTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should succeed with an empty translationText for an audio-only stream",
+        "packages/ai/src/translate/stream-translate.test.ts::streamSpeechTranslation::should succeed with an empty translationText for an audio-only stream",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Succeeds_with_empty_text_when_audio_was_produced()
@@ -386,7 +387,7 @@ public sealed class TranslateTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should resolve sourceText to an empty string when only output text was produced",
+        "packages/ai/src/translate/stream-translate.test.ts::streamSpeechTranslation::should resolve sourceText to an empty string when only output text was produced",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Resolves_a_missing_source_text_to_empty()
@@ -413,7 +414,7 @@ public sealed class TranslateTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should pass error parts through on fullStream",
+        "packages/ai/src/translate/stream-translate.test.ts::streamSpeechTranslation::should pass error parts through on fullStream",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Passes_error_parts_through()
@@ -437,7 +438,7 @@ public sealed class TranslateTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should error the stream when the external abort signal fires mid-stream",
+        "packages/ai/src/translate/stream-translate.test.ts::streamSpeechTranslation::should error the stream when the external abort signal fires mid-stream",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Uses_the_abort_reason_when_the_token_fires()
@@ -467,7 +468,7 @@ public sealed class TranslateTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should throw when a string model cannot be resolved",
+        "packages/ai/src/translate/stream-translate.test.ts::streamSpeechTranslation::should throw when a string model cannot be resolved",
         Coverage = UpstreamCoverage.Covered
     )]
     public void Throws_when_a_string_model_cannot_be_resolved()

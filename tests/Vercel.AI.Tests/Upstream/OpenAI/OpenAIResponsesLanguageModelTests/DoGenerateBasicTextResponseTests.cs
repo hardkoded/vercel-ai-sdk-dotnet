@@ -107,10 +107,6 @@ public sealed class DoGenerateBasicTextResponseTests
     }
 
     [Fact]
-    [UpstreamTest(
-        "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doGenerate > basic text response::should omit reasoning effort updates for models before GPT-6",
-        Coverage = UpstreamCoverage.Covered
-    )]
     public void Should_omit_reasoning_effort_updates_for_models_before_GPT_6()
     {
         var prepared = OpenAIResponsesLanguageModel.Prepare(

@@ -559,11 +559,6 @@ public sealed class ExperimentalStreamSpeechTests
     }
 
     [Fact]
-    [UpstreamTest(
-        Prefix + "should reject a text value that is not a string, iterable, or stream",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The C# request types the text, so only a missing text value is rejected."
-    )]
     public void Should_reject_a_text_value_that_is_not_a_string_iterable_or_stream()
     {
         var error = Assert.Throws<InvalidArgumentException>(() =>

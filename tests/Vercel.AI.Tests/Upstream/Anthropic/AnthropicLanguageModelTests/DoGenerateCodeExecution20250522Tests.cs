@@ -24,8 +24,7 @@ public sealed class DoGenerateCodeExecution20250522Tests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > code execution 20250522::should enable server-side code execution when using anthropic.tools.codeExecution_20250522",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > code execution 20250522::should enable server-side code execution when using anthropic.tools.codeExecution_20250522",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_enable_server_side_code_execution_when_using_anthropic_tools_codeExecution_20250522()
@@ -59,8 +58,7 @@ public sealed class DoGenerateCodeExecution20250522Tests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > code execution 20250522::should handle server-side code execution results",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > code execution 20250522::should handle server-side code execution results",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_handle_server_side_code_execution_results()
@@ -97,8 +95,7 @@ public sealed class DoGenerateCodeExecution20250522Tests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > code execution 20250522::should handle server-side code execution errors",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > code execution 20250522::should handle server-side code execution errors",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_handle_server_side_code_execution_errors()
@@ -133,8 +130,7 @@ public sealed class DoGenerateCodeExecution20250522Tests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > code execution 20250522::should work alongside regular client-side tools",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > code execution 20250522::should work alongside regular client-side tools",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_work_alongside_regular_client_side_tools()

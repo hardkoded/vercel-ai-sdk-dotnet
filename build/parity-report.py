@@ -22,6 +22,7 @@ TEST_DIR = ROOT / "tests" / "Vercel.AI.Tests"
 
 ATTR = re.compile(
     r'\[UpstreamTest\(\s*(?:(?P<prefix>[A-Za-z_][A-Za-z0-9_]*)\s*\+\s*)?"(?P<id>(?:\\.|[^"\\])*)"'
+    r'(?P<more>(?:\s*\+\s*"(?:\\.|[^"\\])*")*)'
     r'(?P<rest>.*?)\)\]',
     re.S,
 )
@@ -97,6 +98,8 @@ def load_links() -> list[dict[str, str]]:
             note = NOTE_RE.search(rest)
             commit = COMMIT_ARGUMENT_RE.search(rest)
             upstream_id = unescape(match.group("id"))
+            for literal in re.findall(STRING, match.group("more")):
+                upstream_id += unescape(literal[1:-1])
             prefix_name = match.group("prefix")
             if prefix_name:
                 upstream_id = resolve_constant(path, prefix_name) + upstream_id

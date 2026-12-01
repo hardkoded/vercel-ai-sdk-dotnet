@@ -11,8 +11,7 @@ public sealed class DoGenerateAdvisorToolTests
 {
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > advisor tool::should expose stopReason for plaintext and redacted advisor results",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > advisor tool::should expose stopReason for plaintext and redacted advisor results",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_expose_stopReason_for_plaintext_and_redacted_advisor_results()
@@ -45,8 +44,7 @@ public sealed class DoGenerateAdvisorToolTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > advisor tool::should emit a tool-call for the advisor server_tool_use so it round-trips on follow-up turns",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > advisor tool::should emit a tool-call for the advisor server_tool_use so it round-trips on follow-up turns",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_emit_a_tool_call_for_the_advisor_server_tool_use_so_it_round_trips_on_follow_up_turns()

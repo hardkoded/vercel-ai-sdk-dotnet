@@ -37,7 +37,7 @@ public sealed partial class DoStreamTests
         """{"type":"search_result_location","cited_text":"Supporting passage","title":"Report","source":"https://example.com/report","search_result_index":0,"start_block_index":0,"end_block_index":1}"""
     )]
     [UpstreamTest(
-        DoStreamId + "preserves $type citations on streamed text with generation parity",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doStream::preserves $type citations on streamed text with generation parity",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Preserves_type_citations_on_streamed_text_with_generation_parity(
@@ -171,7 +171,10 @@ public sealed partial class DoStreamTests
     }
 
     [Fact]
-    [UpstreamTest(DoStreamId + "should stream text deltas", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doStream::should stream text deltas",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task Should_stream_text_deltas()
     {
         var handler = StreamChunks([
@@ -225,7 +228,7 @@ public sealed partial class DoStreamTests
     [InlineData(0)]
     [InlineData(null)]
     [UpstreamTest(
-        DoStreamId + "should emit raw message-start usage with output tokens %s by default",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doStream::should emit raw message-start usage with output tokens %s by default",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_emit_raw_message_start_usage_with_output_tokens_by_default(

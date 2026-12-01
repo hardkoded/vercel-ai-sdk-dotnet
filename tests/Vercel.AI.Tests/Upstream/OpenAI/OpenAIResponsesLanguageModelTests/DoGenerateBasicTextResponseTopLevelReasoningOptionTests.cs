@@ -48,10 +48,6 @@ public sealed class DoGenerateBasicTextResponseTopLevelReasoningOptionTests
     [InlineData("medium")]
     [InlineData("high")]
     [InlineData("xhigh")]
-    [UpstreamTest(
-        P + "should map top-level reasoning=%s to reasoning effort",
-        Coverage = UpstreamCoverage.Covered
-    )]
     public void Should_map_top_level_reasoning_to_reasoning_effort(string reasoningValue)
     {
         var prepared = Request("o3-mini", options => options.Reasoning = reasoningValue);

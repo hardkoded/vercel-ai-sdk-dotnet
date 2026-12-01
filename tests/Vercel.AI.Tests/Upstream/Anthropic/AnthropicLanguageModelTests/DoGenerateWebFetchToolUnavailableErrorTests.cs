@@ -11,8 +11,7 @@ public sealed class DoGenerateWebFetchToolUnavailableErrorTests
 {
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > web fetch tool > unavailable error::should include web fetch tool call and result in content",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > web fetch tool > unavailable error::should include web fetch tool call and result in content",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_include_web_fetch_tool_call_and_result_in_content()

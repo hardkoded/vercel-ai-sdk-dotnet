@@ -195,6 +195,8 @@ def diff_links(diff: str) -> list[dict[str, str]]:
             if report.METHOD_RE.search(text, match.end()) is None:
                 continue
             upstream_id = report.unescape(match.group("id"))
+            for literal in re.findall(report.STRING, match.group("more")):
+                upstream_id += report.unescape(literal[1:-1])
             prefix = match.group("prefix")
             link = {"coverage": "Covered" if "UpstreamCoverage.Covered" in match.group("rest") else "Partial"}
             resolved = resolve_constant(prefix, constants) if prefix else ""

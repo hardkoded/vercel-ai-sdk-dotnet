@@ -34,8 +34,7 @@ public sealed class DoGenerateAdvisorToolWithFixtureTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > advisor tool > with fixture::should send the advisor tool in the request body",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > advisor tool > with fixture::should send the advisor tool in the request body",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_send_the_advisor_tool_in_the_request_body()
@@ -54,8 +53,7 @@ public sealed class DoGenerateAdvisorToolWithFixtureTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > advisor tool > with fixture::should parse advisor calls and results as provider-executed tool parts",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > advisor tool > with fixture::should parse advisor calls and results as provider-executed tool parts",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_parse_advisor_calls_and_results_as_provider_executed_tool_parts()
@@ -89,8 +87,7 @@ public sealed class DoGenerateAdvisorToolWithFixtureTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > advisor tool > with fixture::should expose advisor usage iterations in provider metadata",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > advisor tool > with fixture::should expose advisor usage iterations in provider metadata",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_expose_advisor_usage_iterations_in_provider_metadata()

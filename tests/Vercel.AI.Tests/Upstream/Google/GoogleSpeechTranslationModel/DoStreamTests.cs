@@ -713,10 +713,6 @@ public sealed class DoStreamTests
     }
 
     [Fact]
-    [UpstreamTest(
-        Prefix + "should be created by the provider translation factory",
-        Coverage = UpstreamCoverage.Covered
-    )]
     public async Task should_be_created_by_the_provider_translation_factory()
     {
         MockWebSocket.Reset();

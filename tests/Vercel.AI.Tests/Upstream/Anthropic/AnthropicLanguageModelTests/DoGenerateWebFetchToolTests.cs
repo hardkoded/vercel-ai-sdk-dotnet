@@ -11,8 +11,7 @@ public sealed class DoGenerateWebFetchToolTests
 {
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > web fetch tool::should use web_fetch_20260209 for anthropic.tools.webFetch_20260209",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > web fetch tool::should use web_fetch_20260209 for anthropic.tools.webFetch_20260209",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_use_web_fetch_20260209_for_anthropic_tools_webFetch_20260209()

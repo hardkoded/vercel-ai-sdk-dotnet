@@ -11,8 +11,7 @@ public sealed partial class DoGenerateWebSearchToolTests
 {
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > web search tool::should handle server-side web search results with citations",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > web search tool::should handle server-side web search results with citations",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_handle_server_side_web_search_results_with_citations()
@@ -59,7 +58,7 @@ public sealed partial class DoGenerateWebSearchToolTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "doGenerate > web search tool::should handle server-side web search errors",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > web search tool::should handle server-side web search errors",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_handle_server_side_web_search_errors()
@@ -100,7 +99,7 @@ public sealed partial class DoGenerateWebSearchToolTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "doGenerate > web search tool::should work alongside regular client-side tools",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > web search tool::should work alongside regular client-side tools",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_work_alongside_regular_client_side_tools()

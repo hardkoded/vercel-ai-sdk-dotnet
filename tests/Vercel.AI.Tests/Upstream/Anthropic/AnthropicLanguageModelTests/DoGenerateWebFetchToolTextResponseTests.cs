@@ -28,8 +28,7 @@ public sealed class DoGenerateWebFetchToolTextResponseTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > web fetch tool > text response::should send request body with include and tool",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > web fetch tool > text response::should send request body with include and tool",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_send_request_body_with_include_and_tool()
@@ -46,8 +45,7 @@ public sealed class DoGenerateWebFetchToolTextResponseTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > web fetch tool > text response::should include web fetch tool call and result in content",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > web fetch tool > text response::should include web fetch tool call and result in content",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_include_web_fetch_tool_call_and_result_in_content()

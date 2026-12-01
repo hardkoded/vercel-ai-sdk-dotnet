@@ -11,8 +11,7 @@ public sealed class DoGenerateCodeExecution20260120Tests
 {
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > code execution 20260120::should send request body with tool and no beta header",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > code execution 20260120::should send request body with tool and no beta header",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_send_request_body_with_tool_and_no_beta_header()
@@ -38,8 +37,7 @@ public sealed class DoGenerateCodeExecution20260120Tests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "doGenerate > code execution 20260120::should include code execution tool call and result in content",
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > code execution 20260120::should include code execution tool call and result in content",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_include_code_execution_tool_call_and_result_in_content()

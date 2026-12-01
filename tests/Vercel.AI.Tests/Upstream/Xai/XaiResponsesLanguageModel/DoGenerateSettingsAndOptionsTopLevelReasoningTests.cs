@@ -45,10 +45,6 @@ public sealed class DoGenerateSettingsAndOptionsTopLevelReasoningTests
     }
 
     [Fact]
-    [UpstreamTest(
-        Prefix + "should coerce top-level reasoning xhigh to reasoning effort \"high\"",
-        Coverage = UpstreamCoverage.Covered
-    )]
     public async Task Should_coerce_top_level_reasoning_xhigh_to_reasoning_effort_high()
     {
         var capture = EmptyResponse("grok-4.3");

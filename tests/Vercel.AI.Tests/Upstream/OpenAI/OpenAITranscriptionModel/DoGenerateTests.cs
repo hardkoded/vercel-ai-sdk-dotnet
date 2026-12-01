@@ -459,12 +459,6 @@ public sealed class DoGenerateTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "should not set pass response_format to \"verbose_json\" when model is \"gpt-4o-transcribe\"",
-        Coverage = UpstreamCoverage.Covered,
-        Note = "Upstream renamed this case to 'should omit unsupported provider timestamps for gpt-4o-transcribe and warn' and now omits response_format and timestamp_granularities[] instead of sending json and word."
-    )]
-    [UpstreamTest(
         Prefix + "should omit unsupported provider timestamps for gpt-4o-transcribe and warn",
         Coverage = UpstreamCoverage.Covered,
         Commit = "41465fd1b634dfe8311885230589e19c9b4f431e"
