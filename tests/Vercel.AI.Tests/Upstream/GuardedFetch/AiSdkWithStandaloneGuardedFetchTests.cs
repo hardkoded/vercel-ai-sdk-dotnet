@@ -371,7 +371,7 @@ public sealed class AiSdkWithStandaloneGuardedFetchTests
         var providerOrigin = $"http://provider.example.com:{server.Port}";
         using var fetch = new Vercel.AI.Util.GuardedFetch([providerOrigin], ResolveTo("127.0.0.1"));
 
-        var client = await McpClient.CreateAsync(
+        var client = await Vercel.AI.Mcp.McpClient.CreateAsync(
             new HttpMcpTransport(fetch.Client, new Uri(providerOrigin + "/mcp")),
             new McpClientOptions { ProtocolVersionDiscovery = false }
         );

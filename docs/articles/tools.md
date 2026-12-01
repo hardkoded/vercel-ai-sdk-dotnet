@@ -453,6 +453,23 @@ var client = await McpClient.CreateAsync(
 var resource = await McpApps.ReadMcpAppResourceAsync(client, "ui://my-server/dashboard");
 ```
 
+## MCP resources, prompts and completions
+
+`McpClient` exposes the other MCP server features beyond tools. Each call throws an `MCPClientError` ("Server does not support resources", "prompts" or "completions") when the server did not advertise that capability.
+
+- `ListResourcesAsync(cursor)` (`listResources`), `ReadResourceAsync(uri)` (`readResource`) and `ListResourceTemplatesAsync()` (`listResourceTemplates`).
+- `ListPromptsAsync(cursor)` (`listPrompts`) and `GetPromptAsync(name, arguments)` (`getPrompt`). The deprecated `experimental_listPrompts` and `experimental_getPrompt` aliases are not ported.
+- `CompleteAsync(McpCompleteParams)` (`complete`). Build the reference with `McpCompletionReference.Prompt(name)` or `McpCompletionReference.Resource(uriTemplate)`, and pass already resolved arguments in `ContextArguments`.
+
+```csharp
+var client = await McpClient.CreateAsync(transport);
+var resources = await client.ListResourcesAsync();
+var prompt = await client.GetPromptAsync("code_review", new Dictionary<string, JsonElement> { ["code"] = code });
+var completion = await client.CompleteAsync(
+    new McpCompleteParams(McpCompletionReference.Prompt("code_review"), "language", "py")
+);
+```
+
 ## MCP tool call retries
 
 `McpClientOptions.MaxRetries` (`maxRetries` upstream) retries transient `tools/call` failures with exponential backoff (2000 ms first delay, doubled each time). It defaults to `0`, which disables retries, and a negative value throws an `MCPClientError`. Retries apply to `tools/call` requests only. The client retries an `MCPClientError` with `StatusCode` 408, 409, 429 or 5xx, and connection failures (`SocketException`, `IOException`). It does not retry other HTTP statuses, JSON-RPC errors (an `MCPClientError` with `Code`), or a result with `isError`, which is a successful call. When retries run out, the client throws an `MCPClientError` whose cause is the last error.
