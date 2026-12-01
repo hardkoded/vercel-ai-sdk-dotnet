@@ -879,16 +879,17 @@ public static class Download
                 }
 
                 // Only a successful body is read, unless the caller parses error bodies. It is read in chunks, so the size limit stops the transfer.
-                var body = response.IsSuccessStatusCode || request.ReadErrorBody
-                    ? await ResponseBodies
-                        .ReadResponseWithSizeLimitAsync(
-                            response,
-                            url,
-                            request.MaxBytes,
-                            request.AbortSignal
-                        )
-                        .ConfigureAwait(false)
-                    : null;
+                var body =
+                    response.IsSuccessStatusCode || request.ReadErrorBody
+                        ? await ResponseBodies
+                            .ReadResponseWithSizeLimitAsync(
+                                response,
+                                url,
+                                request.MaxBytes,
+                                request.AbortSignal
+                            )
+                            .ConfigureAwait(false)
+                        : null;
                 return new DownloadResponse(
                     (int)response.StatusCode,
                     response.ReasonPhrase,

@@ -1396,7 +1396,10 @@ public sealed class HttpMcpTransport
         }
     }
 
-    private async Task<HttpResponseMessage> PostAsync(string json, CancellationToken cancellationToken)
+    private async Task<HttpResponseMessage> PostAsync(
+        string json,
+        CancellationToken cancellationToken
+    )
     {
         for (var triedAuth = false; ; triedAuth = true)
         {
@@ -1418,7 +1421,11 @@ public sealed class HttpMcpTransport
             var response = await _httpClient
                 .SendAsync(message, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
                 .ConfigureAwait(false);
-            if (response.StatusCode != System.Net.HttpStatusCode.Unauthorized || _oauth == null || triedAuth)
+            if (
+                response.StatusCode != System.Net.HttpStatusCode.Unauthorized
+                || _oauth == null
+                || triedAuth
+            )
             {
                 return response;
             }

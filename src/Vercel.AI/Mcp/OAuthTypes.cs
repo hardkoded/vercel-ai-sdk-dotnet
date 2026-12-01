@@ -74,11 +74,9 @@ internal static class OAuthSchema
             return null;
         }
 
-        return safe
-            ? SafeUrl(value, name)
-            : Uri.TryCreate(value, UriKind.Absolute, out _)
-                ? value
-                : throw new JsonException("Invalid URL for " + name + ".");
+        return safe ? SafeUrl(value, name)
+            : Uri.TryCreate(value, UriKind.Absolute, out _) ? value
+            : throw new JsonException("Invalid URL for " + name + ".");
     }
 
     public static string RequiredUrl(JsonElement obj, string name, bool safe = true)
@@ -251,11 +249,7 @@ public sealed class OAuthTokens
     /// <summary>Writes the token response as JSON.</summary>
     public JsonObject ToJson()
     {
-        var node = new JsonObject
-        {
-            ["access_token"] = AccessToken,
-            ["token_type"] = TokenType,
-        };
+        var node = new JsonObject { ["access_token"] = AccessToken, ["token_type"] = TokenType };
         OAuthSchema.Set(node, "id_token", IdToken);
         OAuthSchema.Set(node, "expires_in", ExpiresIn);
         OAuthSchema.Set(node, "scope", Scope);
@@ -476,10 +470,7 @@ public sealed class OpenIdProviderDiscoveryMetadata : AuthorizationServerMetadat
         {
             UserinfoEndpoint = OAuthSchema.OptionalUrl(obj, "userinfo_endpoint"),
             JwksUri = OAuthSchema.RequiredUrl(obj, "jwks_uri"),
-            SubjectTypesSupported = OAuthSchema.RequiredStringArray(
-                obj,
-                "subject_types_supported"
-            ),
+            SubjectTypesSupported = OAuthSchema.RequiredStringArray(obj, "subject_types_supported"),
             IdTokenSigningAlgValuesSupported = OAuthSchema.RequiredStringArray(
                 obj,
                 "id_token_signing_alg_values_supported"

@@ -101,7 +101,11 @@ public sealed class SseMcpTransport : IMcpNotificationTransport, IDisposable
                     .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, linked.Token)
                     .ConfigureAwait(false);
                 ThrowIfRedirected(response, _url);
-                if (response.StatusCode != HttpStatusCode.Unauthorized || _oauth == null || triedAuth)
+                if (
+                    response.StatusCode != HttpStatusCode.Unauthorized
+                    || _oauth == null
+                    || triedAuth
+                )
                 {
                     break;
                 }
@@ -199,7 +203,11 @@ public sealed class SseMcpTransport : IMcpNotificationTransport, IDisposable
                     .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, linked.Token)
                     .ConfigureAwait(false);
                 ThrowIfRedirected(response, endpoint);
-                if (response.StatusCode != HttpStatusCode.Unauthorized || _oauth == null || triedAuth)
+                if (
+                    response.StatusCode != HttpStatusCode.Unauthorized
+                    || _oauth == null
+                    || triedAuth
+                )
                 {
                     break;
                 }

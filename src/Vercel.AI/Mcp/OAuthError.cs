@@ -89,7 +89,8 @@ public sealed class AuthorizationServerMismatchError : MCPClientOAuthError
         : base(message, cause, "AuthorizationServerMismatchError") { }
 
     /// <summary>Returns whether <paramref name="error"/> is an <see cref="AuthorizationServerMismatchError"/>.</summary>
-    public static new bool IsInstance(Exception? error) => error is AuthorizationServerMismatchError;
+    public static new bool IsInstance(Exception? error) =>
+        error is AuthorizationServerMismatchError;
 }
 
 /// <summary>Maps an OAuth <c>error</c> code to its error type. Maps to <c>OAUTH_ERRORS</c>.</summary>

@@ -23,7 +23,10 @@ internal sealed class OAuthRecovery(HttpClient httpClient, Uri url, IOAuthClient
         if (!string.IsNullOrEmpty(tokens?.AccessToken))
         {
             request.Headers.Remove("Authorization");
-            request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + tokens!.AccessToken);
+            request.Headers.TryAddWithoutValidation(
+                "Authorization",
+                "Bearer " + tokens!.AccessToken
+            );
         }
     }
 
@@ -31,7 +34,8 @@ internal sealed class OAuthRecovery(HttpClient httpClient, Uri url, IOAuthClient
     public async Task<bool> AccessTokenChangedAsync(string? requestAuthorization)
     {
         var accessToken = (await provider.TokensAsync().ConfigureAwait(false))?.AccessToken;
-        return !string.IsNullOrEmpty(accessToken) && requestAuthorization != "Bearer " + accessToken;
+        return !string.IsNullOrEmpty(accessToken)
+            && requestAuthorization != "Bearer " + accessToken;
     }
 
     /// <summary>Starts the OAuth flow unless one is running, and waits for it. The flow is shared by concurrent callers.</summary>
@@ -52,7 +56,9 @@ internal sealed class OAuthRecovery(HttpClient httpClient, Uri url, IOAuthClient
             return await task.ConfigureAwait(false);
         }
 
-        var cancelled = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var cancelled = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
         using (cancellationToken.Register(() => cancelled.TrySetResult(true)))
         {
             if (await Task.WhenAny(task, cancelled.Task).ConfigureAwait(false) != task)
@@ -65,7 +71,8 @@ internal sealed class OAuthRecovery(HttpClient httpClient, Uri url, IOAuthClient
     }
 
     /// <summary>The fetch OAuth requests use: the transport's own client.</summary>
-    private DownloadFetch CreateFetch() => (target, request) => Download.SendAsync(httpClient, target, request);
+    private DownloadFetch CreateFetch() =>
+        (target, request) => Download.SendAsync(httpClient, target, request);
 
     private async Task<AuthResult> RunAsync(WWWAuthenticateParams challenge)
     {

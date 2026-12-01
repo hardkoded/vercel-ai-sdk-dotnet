@@ -25,7 +25,8 @@ public sealed class MockFetchCall
 
     public string Method => Request.Method;
 
-    public string BodyText => Request.Body == null ? string.Empty : Encoding.UTF8.GetString(Request.Body);
+    public string BodyText =>
+        Request.Body == null ? string.Empty : Encoding.UTF8.GetString(Request.Body);
 
     public UrlSearchParams Form => UrlSearchParams.Parse(BodyText);
 
@@ -171,17 +172,32 @@ public sealed class TestOAuthProvider : IOAuthClientProvider
     public OAuthClientMetadata ClientMetadata { get; set; } =
         new OAuthClientMetadata { RedirectUris = ["http://localhost:3000/callback"] };
 
-    public Func<HeaderCollection, UrlSearchParams, string, AuthorizationServerMetadata?, Task>? AddClientAuthentication { get; set; }
+    public Func<
+        HeaderCollection,
+        UrlSearchParams,
+        string,
+        AuthorizationServerMetadata?,
+        Task
+    >? AddClientAuthentication { get; set; }
 
-    public Func<OAuthInvalidationScope, OAuthInvalidationContext?, Task>? InvalidateCredentials { get; set; }
+    public Func<
+        OAuthInvalidationScope,
+        OAuthInvalidationContext?,
+        Task
+    >? InvalidateCredentials { get; set; }
 
     public Func<Task<bool>>? IsClientInformationDynamicallyRegistered { get; set; }
 
     public Func<OAuthClientInformation, Task>? SaveClientInformation { get; set; }
 
-    public Func<Task<OAuthAuthorizationServerInformation?>>? AuthorizationServerInformation { get; set; }
+    public Func<
+        Task<OAuthAuthorizationServerInformation?>
+    >? AuthorizationServerInformation { get; set; }
 
-    public Func<OAuthAuthorizationServerInformation, Task>? SaveAuthorizationServerInformation { get; set; }
+    public Func<
+        OAuthAuthorizationServerInformation,
+        Task
+    >? SaveAuthorizationServerInformation { get; set; }
 
     public Func<string, string, Task>? ValidateAuthorizationServerURL { get; set; }
 
@@ -194,7 +210,8 @@ public sealed class TestOAuthProvider : IOAuthClientProvider
     public Func<string, string?, Task<Uri?>>? ValidateResourceURL { get; set; }
 
     /// <summary>Returns the tokens. Defaults to none.</summary>
-    public Func<Task<OAuthTokens?>> OnTokens { get; set; } = () => Task.FromResult<OAuthTokens?>(null);
+    public Func<Task<OAuthTokens?>> OnTokens { get; set; } =
+        () => Task.FromResult<OAuthTokens?>(null);
 
     public Func<OAuthTokens, Task> OnSaveTokens { get; set; } = _ => Task.CompletedTask;
 

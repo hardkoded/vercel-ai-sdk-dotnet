@@ -245,7 +245,9 @@ public sealed class UrlSearchParams
     /// <summary>Replaces the first parameter named <paramref name="name"/> and removes the others, or appends it.</summary>
     public void Set(string name, string value)
     {
-        var index = _items.FindIndex(item => string.Equals(item.Key, name, StringComparison.Ordinal));
+        var index = _items.FindIndex(item =>
+            string.Equals(item.Key, name, StringComparison.Ordinal)
+        );
         if (index < 0)
         {
             Append(name, value);
@@ -276,7 +278,9 @@ public sealed class UrlSearchParams
     {
         var query = ToString();
         return new Uri(
-            url.GetLeftPart(UriPartial.Path) + (query.Length == 0 ? string.Empty : "?" + query) + url.Fragment
+            url.GetLeftPart(UriPartial.Path)
+                + (query.Length == 0 ? string.Empty : "?" + query)
+                + url.Fragment
         );
     }
 
@@ -401,7 +405,10 @@ public static class OAuth
         var parts = header!.Split(' ');
         var type = parts[0];
         var scheme = parts.Length > 1 ? parts[1] : null;
-        if (!string.Equals(type, "bearer", StringComparison.OrdinalIgnoreCase) || string.IsNullOrEmpty(scheme))
+        if (
+            !string.Equals(type, "bearer", StringComparison.OrdinalIgnoreCase)
+            || string.IsNullOrEmpty(scheme)
+        )
         {
             return result;
         }
@@ -489,7 +496,9 @@ public static class OAuth
 
         if (!hasPath)
         {
-            urlsToTry.Add((new Uri(origin + "/.well-known/oauth-authorization-server"), "oauth", origin));
+            urlsToTry.Add(
+                (new Uri(origin + "/.well-known/oauth-authorization-server"), "oauth", origin)
+            );
             urlsToTry.Add((new Uri(origin + "/.well-known/openid-configuration"), "oidc", origin));
             return urlsToTry;
         }
@@ -502,9 +511,15 @@ public static class OAuth
 
         var pathIssuer = origin + pathname;
         urlsToTry.Add(
-            (new Uri(origin + "/.well-known/oauth-authorization-server" + pathname), "oauth", pathIssuer)
+            (
+                new Uri(origin + "/.well-known/oauth-authorization-server" + pathname),
+                "oauth",
+                pathIssuer
+            )
         );
-        urlsToTry.Add((new Uri(origin + "/.well-known/oauth-authorization-server"), "oauth", origin));
+        urlsToTry.Add(
+            (new Uri(origin + "/.well-known/oauth-authorization-server"), "oauth", origin)
+        );
         urlsToTry.Add(
             (new Uri(origin + "/.well-known/openid-configuration" + pathname), "oidc", pathIssuer)
         );
@@ -535,7 +550,9 @@ public static class OAuth
         // validation by changing the origin.
         if (urlsToTry.Any(item => Origin(item.Url) != authorizationServerOrigin))
         {
-            throw new MCPClientOAuthError("OAuth discovery URL changed authorization-server origin");
+            throw new MCPClientOAuthError(
+                "OAuth discovery URL changed authorization-server origin"
+            );
         }
 
         foreach (var (endpointUrl, type, expectedIssuer) in urlsToTry)
@@ -685,8 +702,13 @@ public static class OAuth
         string redirectUri,
         AuthorizationServerMetadata? metadata = null,
         Uri? resource = null,
-        Func<HeaderCollection, UrlSearchParams, string, AuthorizationServerMetadata?, Task>? addClientAuthentication =
-            null,
+        Func<
+            HeaderCollection,
+            UrlSearchParams,
+            string,
+            AuthorizationServerMetadata?,
+            Task
+        >? addClientAuthentication = null,
         DownloadFetch? fetchFn = null,
         string? trustedOrigin = null,
         CancellationToken cancellationToken = default
@@ -695,10 +717,9 @@ public static class OAuth
         const string grantType = "authorization_code";
         trustedOrigin ??= GetTrustedLoopbackOrigin(authorizationServerUrl);
 
-        var tokenUrl =
-            metadata?.TokenEndpoint is { Length: > 0 } endpoint
-                ? new Uri(endpoint)
-                : new Uri(new Uri(authorizationServerUrl), "/token");
+        var tokenUrl = metadata?.TokenEndpoint is { Length: > 0 } endpoint
+            ? new Uri(endpoint)
+            : new Uri(new Uri(authorizationServerUrl), "/token");
         AssertSafeOAuthEndpoint(tokenUrl, Origin(tokenUrl) == trustedOrigin);
 
         if (
@@ -762,8 +783,13 @@ public static class OAuth
         string refreshToken,
         AuthorizationServerMetadata? metadata = null,
         Uri? resource = null,
-        Func<HeaderCollection, UrlSearchParams, string, AuthorizationServerMetadata?, Task>? addClientAuthentication =
-            null,
+        Func<
+            HeaderCollection,
+            UrlSearchParams,
+            string,
+            AuthorizationServerMetadata?,
+            Task
+        >? addClientAuthentication = null,
         DownloadFetch? fetchFn = null,
         string? trustedOrigin = null,
         CancellationToken cancellationToken = default
@@ -868,8 +894,8 @@ public static class OAuth
         AssertSafeOAuthEndpoint(registrationUrl, Origin(registrationUrl) == trustedOrigin);
 
         var body = clientMetadata.ToJson();
-        body["application_type"] =
-            clientMetadata.ApplicationType ?? InferOAuthApplicationType(clientMetadata.RedirectUris);
+        body["application_type"] = clientMetadata.ApplicationType
+            ?? InferOAuthApplicationType(clientMetadata.RedirectUris);
         var headers = new HeaderCollection();
         headers.Add("Content-Type", "application/json");
         var response = await PostAsync(
@@ -914,13 +940,21 @@ public static class OAuth
         {
             using var document = JsonDocument.Parse(body);
             var result = OAuthErrorResponse.FromJson(document.RootElement);
-            return OAuthErrors.Create(result.Error, result.ErrorDescription ?? string.Empty, result.ErrorUri);
+            return OAuthErrors.Create(
+                result.Error,
+                result.ErrorDescription ?? string.Empty,
+                result.ErrorUri
+            );
         }
         catch (JsonException error)
         {
             // Not a valid OAuth error response. Tell the user the raw data anyway.
             return new ServerError(
-                (statusCode is > 0 ? "HTTP " + statusCode.Value.ToString(CultureInfo.InvariantCulture) + ": " : string.Empty)
+                (
+                    statusCode is > 0
+                        ? "HTTP " + statusCode.Value.ToString(CultureInfo.InvariantCulture) + ": "
+                        : string.Empty
+                )
                     + "Invalid OAuth error response: "
                     + error.Message
                     + ". Raw body: "
@@ -972,8 +1006,7 @@ public static class OAuth
                 )
                 .ConfigureAwait(false);
         }
-        catch (Exception error)
-            when (error is InvalidClientError or UnauthorizedClientError)
+        catch (Exception error) when (error is InvalidClientError or UnauthorizedClientError)
         {
             if (
                 authorizationCode != null
@@ -986,7 +1019,9 @@ public static class OAuth
 
             if (provider.InvalidateCredentials != null)
             {
-                await provider.InvalidateCredentials(OAuthInvalidationScope.All, null).ConfigureAwait(false);
+                await provider
+                    .InvalidateCredentials(OAuthInvalidationScope.All, null)
+                    .ConfigureAwait(false);
             }
 
             return await AuthInternalAsync(
@@ -1008,9 +1043,8 @@ public static class OAuth
         {
             // Keep the binding validated before the refresh, even when deleting the rejected tokens removes the provider's only
             // copy of that binding.
-            var retryAuthorizationServerInformation = GetAuthorizationServerInformationFromCredentials(
-                refreshAttempt.Tokens
-            );
+            var retryAuthorizationServerInformation =
+                GetAuthorizationServerInformationFromCredentials(refreshAttempt.Tokens);
             // Only invalidate the tokens used by a failed refresh.
             if (provider.InvalidateCredentials != null)
             {
@@ -1061,7 +1095,12 @@ public static class OAuth
             return defaultResource;
         }
 
-        if (!OAuthResources.CheckResourceAllowed(defaultResource.AbsoluteUri, resourceMetadata.Resource))
+        if (
+            !OAuthResources.CheckResourceAllowed(
+                defaultResource.AbsoluteUri,
+                resourceMetadata.Resource
+            )
+        )
         {
             throw new InvalidOperationException(
                 "Protected resource "
@@ -1076,7 +1115,9 @@ public static class OAuth
     }
 
     // Replaces the PKCE generator for the current async flow. Tests use it, like upstream mocks the pkce-challenge module.
-    internal static IDisposable OverridePkceChallenge(Func<(string Verifier, string Challenge)> create)
+    internal static IDisposable OverridePkceChallenge(
+        Func<(string Verifier, string Challenge)> create
+    )
     {
         var previous = PkceOverride.Value;
         PkceOverride.Value = create;
@@ -1129,18 +1170,19 @@ public static class OAuth
             clientInformation = await provider.ClientInformationAsync().ConfigureAwait(false);
             if (clientInformation != null)
             {
-                callbackAuthorizationServerInformation = await GetStoredAuthorizationServerInformationAsync(
-                        provider,
-                        clientInformation,
-                        null
-                    )
-                    .ConfigureAwait(false);
+                callbackAuthorizationServerInformation =
+                    await GetStoredAuthorizationServerInformationAsync(
+                            provider,
+                            clientInformation,
+                            null
+                        )
+                        .ConfigureAwait(false);
             }
         }
 
         // Reuse the callback pin, then fall back to the legacy MCP-as-AS behavior.
-        authorizationServerUrl ??=
-            callbackAuthorizationServerInformation?.AuthorizationServerUrl ?? serverUrl;
+        authorizationServerUrl ??= callbackAuthorizationServerInformation?.AuthorizationServerUrl
+            ?? serverUrl;
 
         var parsedServerUrl = new Uri(serverUrl);
         var parsedAuthorizationServerUrl = new Uri(authorizationServerUrl);
@@ -1169,7 +1211,9 @@ public static class OAuth
         // Let applications constrain discovered AS URLs before metadata fetches.
         if (provider.ValidateAuthorizationServerURL != null)
         {
-            await provider.ValidateAuthorizationServerURL(serverUrl, authorizationServerUrl).ConfigureAwait(false);
+            await provider
+                .ValidateAuthorizationServerURL(serverUrl, authorizationServerUrl)
+                .ConfigureAwait(false);
         }
 
         // Discover AS metadata and derive the credential pin for this flow.
@@ -1201,7 +1245,8 @@ public static class OAuth
             clientInformation = await provider.ClientInformationAsync().ConfigureAwait(false);
         }
 
-        var tokens = authorizationCode == null ? await provider.TokensAsync().ConfigureAwait(false) : null;
+        var tokens =
+            authorizationCode == null ? await provider.TokensAsync().ConfigureAwait(false) : null;
         if (clientInformation != null)
         {
             // A flow pin must never override the issuer attached to the credentials.
@@ -1215,9 +1260,8 @@ public static class OAuth
                 );
             }
 
-            var clientAuthorizationServerInformation = GetAuthorizationServerInformationFromCredentials(
-                clientInformation
-            );
+            var clientAuthorizationServerInformation =
+                GetAuthorizationServerInformationFromCredentials(clientInformation);
             if (clientAuthorizationServerInformation != null)
             {
                 AssertAuthorizationServerInformationMatches(
@@ -1226,9 +1270,12 @@ public static class OAuth
                 );
             }
 
-            var storedAuthorizationServerInformation =
-                callbackAuthorizationServerInformation
-                ?? await GetStoredAuthorizationServerInformationAsync(provider, clientInformation, tokens)
+            var storedAuthorizationServerInformation = callbackAuthorizationServerInformation
+                ?? await GetStoredAuthorizationServerInformationAsync(
+                        provider,
+                        clientInformation,
+                        tokens
+                    )
                     .ConfigureAwait(false)
                 ?? retryAuthorizationServerInformation;
             if (storedAuthorizationServerInformation != null)
@@ -1254,10 +1301,15 @@ public static class OAuth
         }
 
         // Resolve the existing token's binding before registration can create a new one.
-        var refreshAuthorizationServerInformation = tokens?.RefreshToken != null
-            ? await GetStoredAuthorizationServerInformationAsync(provider, clientInformation, tokens)
-                .ConfigureAwait(false)
-            : null;
+        var refreshAuthorizationServerInformation =
+            tokens?.RefreshToken != null
+                ? await GetStoredAuthorizationServerInformationAsync(
+                        provider,
+                        clientInformation,
+                        tokens
+                    )
+                    .ConfigureAwait(false)
+                : null;
         if (tokens?.RefreshToken != null)
         {
             if (refreshAuthorizationServerInformation != null)
@@ -1339,9 +1391,12 @@ public static class OAuth
                 }
             }
 
-            var storedAuthorizationServerInformation =
-                callbackAuthorizationServerInformation
-                ?? await GetStoredAuthorizationServerInformationAsync(provider, clientInformation, null)
+            var storedAuthorizationServerInformation = callbackAuthorizationServerInformation
+                ?? await GetStoredAuthorizationServerInformationAsync(
+                        provider,
+                        clientInformation,
+                        null
+                    )
                     .ConfigureAwait(false);
             if (storedAuthorizationServerInformation == null)
             {
@@ -1352,7 +1407,9 @@ public static class OAuth
 
             ValidateAuthorizationResponseIssuer(
                 callbackIssuer,
-                storedAuthorizationServerInformation.Issuer ?? metadata?.Issuer ?? authorizationServerUrl
+                storedAuthorizationServerInformation.Issuer
+                    ?? metadata?.Issuer
+                    ?? authorizationServerUrl
             );
             AssertAuthorizationServerInformationMatches(
                 storedAuthorizationServerInformation,
@@ -1422,7 +1479,8 @@ public static class OAuth
             }
             catch (Exception error)
                 when (error is not OperationCanceledException
-                    && (error is not MCPClientOAuthError || error is ServerError))
+                    && (error is not MCPClientOAuthError || error is ServerError)
+                )
             {
                 // Could not refresh OAuth tokens. A ServerError or an unknown error is not fatal: continue to a new flow. Any
                 // other OAuth error is rethrown so it can be fixed and retried.
@@ -1519,7 +1577,10 @@ public static class OAuth
         return IsOAuthLoopbackHost(url.Host) ? Origin(url) : null;
     }
 
-    private static void ValidateAuthorizationResponseIssuer(string? callbackIssuer, string expectedIssuer)
+    private static void ValidateAuthorizationResponseIssuer(
+        string? callbackIssuer,
+        string expectedIssuer
+    )
     {
         if (callbackIssuer != null && callbackIssuer != expectedIssuer)
         {
@@ -1620,7 +1681,9 @@ public static class OAuth
         OAuthTokens? tokens
     )
     {
-        var tokenAuthorizationServerInformation = GetAuthorizationServerInformationFromCredentials(tokens);
+        var tokenAuthorizationServerInformation = GetAuthorizationServerInformationFromCredentials(
+            tokens
+        );
         if (tokenAuthorizationServerInformation != null)
         {
             return tokenAuthorizationServerInformation;
@@ -1653,7 +1716,9 @@ public static class OAuth
     {
         if (provider.SaveAuthorizationServerInformation != null)
         {
-            await provider.SaveAuthorizationServerInformation(authorizationServerInformation).ConfigureAwait(false);
+            await provider
+                .SaveAuthorizationServerInformation(authorizationServerInformation)
+                .ConfigureAwait(false);
             return true;
         }
 
@@ -1673,7 +1738,10 @@ public static class OAuth
         return false;
     }
 
-    private static void AssertResourceMetadataUrlSameOrigin(string serverUrl, Uri? resourceMetadataUrl)
+    private static void AssertResourceMetadataUrlSameOrigin(
+        string serverUrl,
+        Uri? resourceMetadataUrl
+    )
     {
         if (resourceMetadataUrl == null)
         {
@@ -1784,7 +1852,13 @@ public static class OAuth
             // A network failure is a TypeError in fetch. Retry once without the custom header, then give up.
             if (headers != null)
             {
-                return await FetchWithCorsRetryAsync(url, null, fetchFn, trustedOrigin, cancellationToken)
+                return await FetchWithCorsRetryAsync(
+                        url,
+                        null,
+                        fetchFn,
+                        trustedOrigin,
+                        cancellationToken
+                    )
                     .ConfigureAwait(false);
             }
 
@@ -1808,7 +1882,8 @@ public static class OAuth
     // Whether discovery should fall back to the root URL.
     private static bool ShouldAttemptFallback(DownloadResponse? response, string pathname)
     {
-        return response == null || (response.Status >= 400 && response.Status < 500 && pathname != "/");
+        return response == null
+            || (response.Status >= 400 && response.Status < 500 && pathname != "/");
     }
 
     private static async Task<DownloadResponse?> DiscoverMetadataWithFallbackAsync(
@@ -1831,7 +1906,11 @@ public static class OAuth
         }
         else
         {
-            url = new Uri(Origin(issuer) + BuildWellKnownPath(wellKnownType, issuer.AbsolutePath) + issuer.Query);
+            url = new Uri(
+                Origin(issuer)
+                    + BuildWellKnownPath(wellKnownType, issuer.AbsolutePath)
+                    + issuer.Query
+            );
         }
 
         var response = await TryMetadataDiscoveryAsync(
@@ -1859,7 +1938,10 @@ public static class OAuth
         return response;
     }
 
-    private static void AssertMetadataIssuerMatches(AuthorizationServerMetadata metadata, string expectedIssuer)
+    private static void AssertMetadataIssuerMatches(
+        AuthorizationServerMetadata metadata,
+        string expectedIssuer
+    )
     {
         var issuerMatches =
             metadata.Issuer == expectedIssuer
@@ -1911,7 +1993,13 @@ public static class OAuth
     }
 
     private static Task AuthenticateClientAsync(
-        Func<HeaderCollection, UrlSearchParams, string, AuthorizationServerMetadata?, Task>? addClientAuthentication,
+        Func<
+            HeaderCollection,
+            UrlSearchParams,
+            string,
+            AuthorizationServerMetadata?,
+            Task
+        >? addClientAuthentication,
         OAuthClientInformation clientInformation,
         HeaderCollection headers,
         UrlSearchParams parameters,
@@ -1954,7 +2042,10 @@ public static class OAuth
 
                 headers.Set(
                     "Authorization",
-                    "Basic " + Convert.ToBase64String(Encoding.UTF8.GetBytes(clientId + ":" + clientSecret))
+                    "Basic "
+                        + Convert.ToBase64String(
+                            Encoding.UTF8.GetBytes(clientId + ":" + clientSecret)
+                        )
                 );
                 return;
             case "client_secret_post":
@@ -2055,7 +2146,8 @@ public static class OAuth
         public OAuthTokens? Tokens { get; set; }
     }
 
-    private sealed class PkceScope(Func<(string Verifier, string Challenge)>? previous) : IDisposable
+    private sealed class PkceScope(Func<(string Verifier, string Challenge)>? previous)
+        : IDisposable
     {
         public void Dispose() => PkceOverride.Value = previous;
     }
