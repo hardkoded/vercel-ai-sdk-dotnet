@@ -33,6 +33,22 @@ public sealed class HeaderCollection
         _items.Add(new KeyValuePair<string, string>(name, value));
     }
 
+    /// <summary>Replaces every value of <paramref name="name"/> with <paramref name="value"/>, like <c>Headers.set</c>.</summary>
+    public void Set(string name, string value)
+    {
+        for (var i = _items.Count - 1; i >= 0; i--)
+        {
+            if (!string.Equals(_items[i].Key, name, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            _items.RemoveAt(i);
+        }
+
+        Add(name, value);
+    }
+
     /// <summary>Returns whether a header with <paramref name="name"/> is present.</summary>
     public bool Contains(string name)
     {
