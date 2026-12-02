@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Prompt;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.OpenTelemetry;
 
@@ -15,6 +16,74 @@ namespace Vercel.AI.OpenTelemetry;
 /// </summary>
 internal static class StringifyForTelemetry
 {
+    /// <summary>
+    /// Serializes prompt content for OpenTelemetry tracing: file data becomes a base64 string, a URL string or a reference. Maps to
+    /// <c>stringifyForTelemetry</c>. The name differs because a member cannot share the name of its type.
+    /// </summary>
+    public static string StringifyPrompt(IReadOnlyList<ModelMessage> prompt)
+    {
+        var array = new JsonArray();
+        foreach (var message in prompt)
+        {
+            var node = Gateway.V4Json.Message(message);
+            if (node["content"] is JsonArray content)
+            {
+                for (var index = 0; index < content.Count; index++)
+                {
+                    if (content[index] is JsonObject { } part && part["type"]?.GetValue<string>() == "file")
+                    {
+                        content[index] = SerializeFilePart(part);
+                    }
+                }
+            }
+
+            array.Add(node);
+        }
+
+        return array.ToJsonString();
+    }
+
+    // Keeps the key order of the prompt file part: type, filename, data, mediaType, then the rest.
+    private static JsonObject SerializeFilePart(JsonObject part)
+    {
+        var result = new JsonObject();
+        if (part["type"] is { } type)
+        {
+            result["type"] = type.DeepClone();
+        }
+
+        if (part["filename"] is { } filename)
+        {
+            result["filename"] = filename.DeepClone();
+        }
+
+        if (part["data"] is JsonObject data)
+        {
+            result["data"] = data["type"]?.GetValue<string>() switch
+            {
+                "url" => data["url"]?.DeepClone(),
+                "text" => data["text"]?.DeepClone(),
+                "reference" => data["reference"]?.DeepClone(),
+                _ => data["data"]?.DeepClone(),
+            };
+        }
+
+        if (part["mediaType"] is { } mediaType)
+        {
+            result["mediaType"] = mediaType.DeepClone();
+        }
+
+        foreach (var pair in part)
+        {
+            if (pair.Key is not ("type" or "filename" or "data" or "mediaType"))
+            {
+                result[pair.Key] = pair.Value?.DeepClone();
+            }
+        }
+
+        return result;
+    }
+
     /// <summary>Serializes decision files like prompt files. Maps to <c>stringifyDecisionStateForTelemetry</c>.</summary>
     public static string StringifyDecisionStateForTelemetry(DecisionState state)
     {

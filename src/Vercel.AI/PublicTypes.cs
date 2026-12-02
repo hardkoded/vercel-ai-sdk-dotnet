@@ -2025,6 +2025,9 @@ public class GenerateTextStepStartEvent
         ToolChoice = source.ToolChoice;
         ActiveTools = source.ActiveTools;
         ToolOrder = source.ToolOrder;
+        PromptMessages = source.PromptMessages;
+        StepTools = source.StepTools;
+        StepToolChoice = source.StepToolChoice;
         _steps = source._steps;
         ProviderOptions = source.ProviderOptions;
         Output = source.Output;
@@ -2073,6 +2076,15 @@ public class GenerateTextStepStartEvent
 
     /// <summary>Controls the order in which tools are sent to the provider for this step. Maps to <c>toolOrder</c>.</summary>
     public IReadOnlyList<string>? ToolOrder { get; init; }
+
+    /// <summary>The fully converted prompt of the step, as the provider receives it. Used by <see cref="OpenTelemetry.LegacyOpenTelemetry"/>. Maps to <c>promptMessages</c> of <c>OtelStepStartEvent</c>.</summary>
+    public IReadOnlyList<ModelMessage>? PromptMessages { get; init; }
+
+    /// <summary>The tool definitions of the step, as the provider receives them. Used by <see cref="OpenTelemetry.LegacyOpenTelemetry"/>. Maps to <c>stepTools</c> of <c>OtelStepStartEvent</c>.</summary>
+    public IReadOnlyList<LanguageModelTool>? StepTools { get; init; }
+
+    /// <summary>The tool choice of the step, as the provider receives it. Used by <see cref="OpenTelemetry.LegacyOpenTelemetry"/>. Maps to <c>stepToolChoice</c> of <c>OtelStepStartEvent</c>.</summary>
+    public ToolChoice? StepToolChoice { get; init; }
 
     /// <summary>Results of the previous steps, empty for the first step. Maps to <c>steps</c>.</summary>
     public IReadOnlyList<StepResult> Steps

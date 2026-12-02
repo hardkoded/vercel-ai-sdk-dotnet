@@ -457,7 +457,7 @@ public static class V4Json
         return parts;
     }
 
-    private static JsonObject Message(ModelMessage message)
+    internal static JsonObject Message(ModelMessage message)
     {
         switch (message)
         {
