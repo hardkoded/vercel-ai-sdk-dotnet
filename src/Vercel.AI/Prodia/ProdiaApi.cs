@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Vercel.AI.Operations;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Prodia;
 
@@ -56,14 +57,23 @@ internal static class ProdiaApi
             callHeaders
         );
         headers["Accept"] = accept;
+        var uri = JobUri(provider);
         var response = await ProviderExchange
             .SendAsync(
                 provider.HttpClient,
                 HttpMethod.Post,
-                JobUri(provider),
+                uri,
                 content,
                 headers,
-                cancellationToken
+                cancellationToken,
+                (status, body) =>
+                    ProviderHttp.MapStatusWithHeaders(
+                        status,
+                        JsonValues.ExtractErrorMessage(body, status),
+                        body,
+                        null,
+                        uri.ToString()
+                    )
             )
             .ConfigureAwait(false);
         var contentType = response.Headers.TryGetValue("Content-Type", out var value)

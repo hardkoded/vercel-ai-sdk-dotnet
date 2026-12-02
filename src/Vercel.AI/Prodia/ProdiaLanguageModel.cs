@@ -185,12 +185,19 @@ public sealed class ProdiaLanguageModel : ILanguageModel
             result.ResponseModelId,
             result.ResponseTimestamp
         );
-        foreach (var part in result.Content.OfType<GeneratedText>())
+        foreach (var part in result.Content)
         {
-            var id = IdGenerator.Generate();
-            yield return new TextStartStreamPart(id);
-            yield return new TextDeltaStreamPart(id, part.Text);
-            yield return new TextEndStreamPart(id);
+            if (part is GeneratedText text)
+            {
+                var id = IdGenerator.Generate();
+                yield return new TextStartStreamPart(id);
+                yield return new TextDeltaStreamPart(id, text.Text);
+                yield return new TextEndStreamPart(id);
+            }
+            else if (part is GeneratedFile file)
+            {
+                yield return new FileStreamPart(file.Data, file.MediaType);
+            }
         }
 
         yield return new FinishStreamPart(
