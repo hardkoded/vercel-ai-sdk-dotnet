@@ -1042,7 +1042,11 @@ public class LegacyOpenTelemetry : ITelemetry
             {
                 ["ai.toolCall.name"] = toolCall.ToolName,
                 ["ai.toolCall.id"] = toolCall.ToolCallId,
-                ["ai.toolCall.args"] = Out(() => ParseJson(toolCall.ArgumentsJson)?.ToJsonString()),
+                ["ai.toolCall.args"] = Out(() =>
+                    // Upstream stringifies the parsed input, so the attribute is compact JSON, not the raw text of the model.
+                    ParseJson(toolCall.ArgumentsJson)?.ToJsonString()
+                    ?? toolCall.ArgumentsJson
+                ),
             }
         );
 
