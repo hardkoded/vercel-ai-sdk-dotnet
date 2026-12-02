@@ -4,8 +4,10 @@
 
 using Vercel.AI.Groq;
 using Vercel.AI.OpenAICompatible;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using static Vercel.AI.Tests.GroqChatLanguageModelTests.GroqChatTestSupport;
+using static Vercel.AI.Tests.GroqTestSupport;
 
 namespace Vercel.AI.Tests.GroqChatLanguageModelTests;
 
@@ -89,6 +91,105 @@ public sealed class DoGenerateTopLevelReasoningTests
             && warning.Feature == "reasoning"
             && warning.Message
                 == "reasoning \"max\" is not directly supported by this model. mapped to effort \"high\"."
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/groq/src/groq-chat-language-model.test.ts::doGenerate > top-level reasoning::should coerce top-level reasoning minimal to low",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Minimal_reasoning_is_sent_as_low()
+    {
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
+        options.Reasoning = "minimal";
+        var result = await Chat(capture, "llama-3.3-70b-versatile")
+            .DoGenerateAsync(options, CancellationToken.None);
+        Assert.Equal("low", ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Contains(result.Warnings, warning =>
+            warning.Type == "compatibility"
+            && warning.Message.Contains("minimal")
+            && warning.Message.Contains("low")
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/groq/src/groq-chat-language-model.test.ts::doGenerate > top-level reasoning::should coerce top-level reasoning xhigh to high",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Xhigh_reasoning_is_sent_as_high()
+    {
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
+        options.Reasoning = "xhigh";
+        var result = await Chat(capture, "llama-3.3-70b-versatile")
+            .DoGenerateAsync(options, CancellationToken.None);
+        Assert.Equal("high", ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Contains(result.Warnings, warning =>
+            warning.Type == "compatibility"
+            && warning.Message.Contains("xhigh")
+            && warning.Message.Contains("high")
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/groq/src/groq-chat-language-model.test.ts::doGenerate > top-level reasoning::should map top-level reasoning none to reasoning_effort for Qwen 3.6",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Qwen_keeps_reasoning_none()
+    {
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
+        options.Reasoning = "none";
+        var result = await Chat(capture, "qwen/qwen3.6-27b")
+            .DoGenerateAsync(options, CancellationToken.None);
+        Assert.Equal("none", ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.DoesNotContain(result.Warnings, warning => warning.Message.Contains("none"));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/groq/src/groq-chat-language-model.test.ts::doGenerate > top-level reasoning::should map top-level reasoning none to the lowest effort for GPT-OSS models",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "61a315e3331c0a147294fc1a391feba2631b3fa2"
+    )]
+    public async Task Gpt_oss_maps_reasoning_none_to_the_lowest_effort()
+    {
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
+        options.Reasoning = "none";
+        var result = await Chat(capture, "openai/gpt-oss-120b")
+            .DoGenerateAsync(options, CancellationToken.None);
+        Assert.Equal("low", ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        Assert.Contains(result.Warnings, warning =>
+            warning.Type == "compatibility"
+            && warning.Feature == "reasoning"
+            && warning.Message
+                == "reasoning \"none\" is not directly supported by this model. mapped to effort \"low\"."
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/groq/src/groq-chat-language-model.test.ts::doGenerate > top-level reasoning::should omit top-level reasoning none for models without reasoning and warn",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "61a315e3331c0a147294fc1a391feba2631b3fa2"
+    )]
+    public async Task Other_models_drop_reasoning_none()
+    {
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
+        options.Reasoning = "none";
+        var result = await Chat(capture, "llama-3.3-70b-versatile")
+            .DoGenerateAsync(options, CancellationToken.None);
+        Assert.Null(ChatTestSupport.Body(capture)["reasoning_effort"]);
+        Assert.Contains(result.Warnings, warning =>
+            warning.Type == "unsupported"
+            && warning.Feature == "reasoning"
+            && warning.Message == "reasoning \"none\" is not supported by this model."
         );
     }
 }

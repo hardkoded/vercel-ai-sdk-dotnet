@@ -8,6 +8,7 @@ using Vercel.AI.OpenAI;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.Tests.Upstream;
+using static Vercel.AI.Tests.OpenAIResponsesTestSupport;
 
 namespace Vercel.AI.Tests.OpenAIResponsesLanguageModelTests;
 
@@ -1560,6 +1561,209 @@ public sealed class DoGenerateBasicTextResponseTests
               ]
             ]
             """
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Generate + "should remove unsupported settings for o1",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task RemovesUnsupportedO1Settings()
+    {
+        var capture = new OpenAICapture { ResponseJson = OpenAITestSupport.ResponsesEmpty };
+        var result = await OpenAITestSupport
+            .Provider(capture)
+            .ResponsesModel("o1")
+            .DoGenerateAsync(
+                new LanguageModelCallOptions
+                {
+                    Prompt = new ModelMessage[]
+                    {
+                        new SystemModelMessage("You are a helpful assistant."),
+                        new UserModelMessage("Hello"),
+                    },
+                    Temperature = 0.5,
+                    TopP = 0.3,
+                },
+                CancellationToken.None
+            );
+        OpenAITestSupport.Equal(
+            JsonNode.Parse(capture.Body),
+            "{\"model\":\"o1\",\"input\":[{\"role\":\"developer\",\"content\":\"You are a helpful assistant.\"},{\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Hello\"}]}]}"
+        );
+        Assert.Equal(
+            "temperature is not supported for reasoning models",
+            result.Warnings[0].Message
+        );
+        Assert.Equal("topP is not supported for reasoning models", result.Warnings[1].Message);
+        Assert.DoesNotContain("stream", capture.Body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Generate
+            + "should keep temperature and topP for gpt-5.1 models when reasoning effort is none",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void KeepsSamplingForGpt51None()
+    {
+        var prepared = OpenAIResponsesLanguageModel.Prepare(
+            "gpt-5.1",
+            new LanguageModelCallOptions
+            {
+                Prompt = OpenAITestSupport.Hello().Prompt,
+                Temperature = 0.5,
+                TopP = 0.3,
+                Reasoning = "none",
+            },
+            false
+        );
+        Assert.Equal(0.5, prepared.Body["temperature"]!.GetValue<double>());
+        Assert.Equal(0.3, prepared.Body["top_p"]!.GetValue<double>());
+        Assert.Equal("none", prepared.Body["reasoning"]!["effort"]!.GetValue<string>());
+        Assert.Empty(prepared.Warnings);
+        Assert.Null(prepared.Body["stream"]);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Generate + "should preserve sampling parameters when reasoning is disabled for %s",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void PreservesSamplingParametersWhenReasoningIsDisabledForSolAndLuna()
+    {
+        foreach (var modelId in new[] { "gpt-6-sol", "gpt-6-luna" })
+        {
+            var prepared = OpenAIResponsesLanguageModel.Prepare(
+                modelId,
+                new LanguageModelCallOptions
+                {
+                    Prompt = OpenAITestSupport.Hello().Prompt,
+                    Temperature = 0,
+                    TopP = 0.9,
+                    Reasoning = "none",
+                },
+                false
+            );
+            Assert.Equal("none", prepared.Body["reasoning"]!["effort"]!.GetValue<string>());
+            Assert.Equal(0, prepared.Body["temperature"]!.GetValue<double>());
+            Assert.Equal(0.9, prepared.Body["top_p"]!.GetValue<double>());
+            Assert.Empty(prepared.Warnings);
+        }
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Generate + "should send model id, settings, and input",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void SendsModelSettingsAndInput()
+    {
+        var prepared = OpenAIResponsesLanguageModel.Prepare(
+            "gpt-4o",
+            new LanguageModelCallOptions
+            {
+                Prompt = new ModelMessage[]
+                {
+                    new SystemModelMessage("You are a helpful assistant."),
+                    new UserModelMessage("Hello"),
+                },
+                Temperature = 0.5,
+                TopP = 0.3,
+                ProviderOptions = OpenAITestSupport.OpenAIOptionsJson("{\"maxToolCalls\":10}"),
+            },
+            false
+        );
+        OpenAITestSupport.Equal(
+            prepared.Body,
+            "{\"model\":\"gpt-4o\",\"input\":[{\"role\":\"system\",\"content\":\"You are a helpful assistant.\"},{\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Hello\"}]}],\"temperature\":0.5,\"top_p\":0.3,\"max_tool_calls\":10}"
+        );
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(Generate + "should extract usage", Coverage = UpstreamCoverage.Covered)]
+    public async Task ExtractsUsage()
+    {
+        var usage = (
+            await GenerateFromJson(
+                "{\"id\":\"resp_test\",\"output\":[],\"usage\":{\"future_usage_field\":{\"value\":true},\"input_tokens\":345,\"input_tokens_details\":{\"cache_write_tokens\":45,\"cache_write_tokens_details\":{\"ttl_30m_tokens\":15,\"ttl_12h_tokens\":30},\"cached_tokens\":234,\"future_input_detail\":{\"tokens\":7}},\"output_tokens\":538,\"output_tokens_details\":{\"future_output_detail\":[\"preserved\"],\"reasoning_tokens\":123},\"total_tokens\":572}}"
+            )
+        ).Usage;
+        Assert.Equal(345, usage.InputTokens);
+        Assert.Equal(234, usage.CacheReadTokens);
+        Assert.Equal(45, usage.CacheWriteTokens);
+        Assert.Equal(66, usage.NoCacheInputTokens);
+        Assert.Equal(538, usage.OutputTokens);
+        Assert.Equal(123, usage.ReasoningTokens);
+        Assert.Equal(415, usage.TextTokens);
+        Assert.Equal(572, usage.TotalTokens);
+        Assert.Equal(
+            15,
+            usage
+                .Raw!.Value.GetProperty("input_tokens_details")
+                .GetProperty("cache_write_tokens_details")
+                .GetProperty("ttl_30m_tokens")
+                .GetInt32()
+        );
+        Assert.Equal(
+            30,
+            usage
+                .Raw.Value.GetProperty("input_tokens_details")
+                .GetProperty("cache_write_tokens_details")
+                .GetProperty("ttl_12h_tokens")
+                .GetInt32()
+        );
+        Assert.Equal(
+            7,
+            usage
+                .Raw.Value.GetProperty("input_tokens_details")
+                .GetProperty("future_input_detail")
+                .GetProperty("tokens")
+                .GetInt32()
+        );
+        Assert.Equal(
+            "preserved",
+            usage
+                .Raw.Value.GetProperty("output_tokens_details")
+                .GetProperty("future_output_detail")[0]
+                .GetString()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Generate + "should preserve orchestration usage fields in raw",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task PreservesOrchestrationUsage()
+    {
+        var usage = (
+            await GenerateFromJson(
+                "{\"id\":\"resp_test\",\"output\":[],\"usage\":{\"input_tokens\":120,\"input_tokens_details\":{\"cached_tokens\":0,\"orchestration_input_tokens\":40,\"orchestration_input_cached_tokens\":10},\"output_tokens\":80,\"output_tokens_details\":{\"reasoning_tokens\":0,\"orchestration_output_tokens\":25},\"total_tokens\":265}}"
+            )
+        ).Usage;
+        Assert.Equal(
+            40,
+            usage
+                .Raw!.Value.GetProperty("input_tokens_details")
+                .GetProperty("orchestration_input_tokens")
+                .GetInt32()
+        );
+        Assert.Equal(
+            10,
+            usage
+                .Raw.Value.GetProperty("input_tokens_details")
+                .GetProperty("orchestration_input_cached_tokens")
+                .GetInt32()
+        );
+        Assert.Equal(
+            25,
+            usage
+                .Raw.Value.GetProperty("output_tokens_details")
+                .GetProperty("orchestration_output_tokens")
+                .GetInt32()
         );
     }
 }
