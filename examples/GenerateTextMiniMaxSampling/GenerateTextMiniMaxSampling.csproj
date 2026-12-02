@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Sends temperature and topP alongside adaptive thinking to a MiniMax model and prints the request body.</Description>
+    </PropertyGroup>
+</Project>

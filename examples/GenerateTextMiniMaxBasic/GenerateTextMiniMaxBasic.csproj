@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Generates text with a MiniMax M3.1 model.</Description>
+    </PropertyGroup>
+</Project>

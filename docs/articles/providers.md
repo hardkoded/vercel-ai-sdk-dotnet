@@ -1696,6 +1696,8 @@ Cancellation applies only while the model polls for a result, which happens afte
 
 Namespaces: `Vercel.AI.MiniMax`.
 
+Runnable `generate-text/minimax` examples live in `examples/GenerateTextMiniMax*`: `Basic`, `CacheControl` (`MiniMaxCacheControlOptions` on a text part, reading `Usage.CacheReadTokens` and `CacheWriteTokens`), `ImageDetail` (`MiniMaxImagePartOptions.Detail`), `Reasoning` (the top-level `Reasoning` option), `ReasoningEffort` and `Thinking` (`MiniMaxLanguageModelOptions.Effort` and `Thinking`), `Sampling` (`Temperature` and `TopP` next to adaptive thinking, with the request body included), and `Video` (`MiniMaxVideoPartOptions.Fps`, from a local file or the `MINIMAX_VIDEO_FILE_ID` file id). They read `MINIMAX_API_KEY`.
+
 <!-- snippet: articles-providers-33 -->
 <a id='snippet-articles-providers-33'></a>
 ```cs
