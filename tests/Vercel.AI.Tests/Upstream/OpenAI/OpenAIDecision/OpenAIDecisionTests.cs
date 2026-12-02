@@ -10,6 +10,7 @@ using System.Text.Json.Nodes;
 using Vercel.AI.OpenAI;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using static Vercel.AI.Tests.DecisionFixtures;
 using static Vercel.AI.Tests.Upstream.OpenAI.OpenAIDecision.OpenAIDecisionSupport;
 
@@ -604,6 +605,23 @@ public sealed class OpenAIDecisionTests
         await restored.DoDecideAsync(Call());
         Assert.Equal("https://example.com/v1/decisions", capture.Uri);
         Assert.Equal("Bearer test-key", capture.Headers["Authorization"]);
+
+        // Non-bearer resolved authentication restores without any API key lookup.
+        var basic = new SerializedModelOptions(
+            serialized.ModelId,
+            new Dictionary<string, object?>
+            {
+                ["baseURL"] = "https://example.com/v1/",
+                ["headers"] = new Dictionary<string, string>
+                {
+                    ["Authorization"] = "Basic proxy-token",
+                },
+            }
+        );
+        var second = new OpenAICapture { ResponseJson = Fixture().ToJsonString() };
+        using var secondClient = new HttpClient(second);
+        await OpenAIDecisionModel.Deserialize(basic, secondClient).DoDecideAsync(Call());
+        Assert.Equal("Basic proxy-token", second.Headers["Authorization"]);
     }
 
     [Fact]
