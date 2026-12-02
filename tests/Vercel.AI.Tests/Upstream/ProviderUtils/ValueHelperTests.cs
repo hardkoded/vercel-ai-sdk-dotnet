@@ -992,6 +992,24 @@ public sealed class ValueHelperTests
 
     [Fact]
     [UpstreamTest(
+        "packages/provider-utils/src/delay.test.ts::delay > edge cases::should handle very large delays",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "Number.MAX_SAFE_INTEGER does not fit the int milliseconds of the port, so the largest int is used. The wait runs in real time, so the test checks that it is still pending after a short wait and that a cancel ends it."
+    )]
+    public async Task Delay_handles_very_large_delays()
+    {
+        using var source = new CancellationTokenSource();
+        var pending = Delay.WaitAsync(int.MaxValue, source.Token);
+
+        await Task.Delay(100);
+        Assert.False(pending.IsCompleted);
+
+        source.Cancel();
+        await Assert.ThrowsAsync<DelayAbortedException>(() => pending);
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/provider-utils/src/delay.test.ts::delay > basic delay functionality::should resolve immediately when delayInMs is null",
         Coverage = UpstreamCoverage.Covered
     )]
