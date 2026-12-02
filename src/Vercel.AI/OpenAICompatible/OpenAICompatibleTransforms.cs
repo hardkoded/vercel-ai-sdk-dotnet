@@ -204,9 +204,8 @@ public static class OpenAICompatibleTransforms
             warnings.Add(
                 new CallWarning(
                     "unsupported",
-                    "toolChoice "
-                        + label
-                        + ". Z.AI currently supports only automatic tool selection."
+                    "toolChoice " + label,
+                    "Z.AI currently supports only automatic tool selection."
                 )
             );
         }
