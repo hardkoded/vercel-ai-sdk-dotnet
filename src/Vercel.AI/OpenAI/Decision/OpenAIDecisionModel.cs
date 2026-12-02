@@ -137,7 +137,12 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
         // Resolved authentication that is not a bearer token (for example Basic) lives in Headers and overrides the
         // generated header, but the provider still looks up an API key first. Upstream restores resolved headers
         // directly, so give the lookup a placeholder that never reaches the request.
-        if (providerOptions.ApiKey is null && providerOptions.Headers.ContainsKey("Authorization"))
+        if (
+            providerOptions.ApiKey is null
+            && providerOptions.Headers.Keys.Any(name =>
+                name.Equals("Authorization", StringComparison.OrdinalIgnoreCase)
+            )
+        )
         {
             providerOptions.ApiKey = "restored-from-serialized-headers";
         }

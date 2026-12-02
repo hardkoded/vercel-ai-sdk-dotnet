@@ -606,22 +606,22 @@ public sealed class OpenAIDecisionTests
         Assert.Equal("https://example.com/v1/decisions", capture.Uri);
         Assert.Equal("Bearer test-key", capture.Headers["Authorization"]);
 
-        // Non-bearer resolved authentication restores without any API key lookup.
-        var basic = new SerializedModelOptions(
-            serialized.ModelId,
-            new Dictionary<string, object?>
-            {
-                ["baseURL"] = "https://example.com/v1/",
-                ["headers"] = new Dictionary<string, string>
+        // Non-bearer resolved authentication restores without any API key lookup, whatever the header name casing.
+        foreach (var name in new[] { "Authorization", "authorization" })
+        {
+            var basic = new SerializedModelOptions(
+                serialized.ModelId,
+                new Dictionary<string, object?>
                 {
-                    ["Authorization"] = "Basic proxy-token",
-                },
-            }
-        );
-        var second = new OpenAICapture { ResponseJson = Fixture().ToJsonString() };
-        using var secondClient = new HttpClient(second);
-        await OpenAIDecisionModel.Deserialize(basic, secondClient).DoDecideAsync(Call());
-        Assert.Equal("Basic proxy-token", second.Headers["Authorization"]);
+                    ["baseURL"] = "https://example.com/v1/",
+                    ["headers"] = new Dictionary<string, string> { [name] = "Basic proxy-token" },
+                }
+            );
+            var second = new OpenAICapture { ResponseJson = Fixture().ToJsonString() };
+            using var secondClient = new HttpClient(second);
+            await OpenAIDecisionModel.Deserialize(basic, secondClient).DoDecideAsync(Call());
+            Assert.Equal("Basic proxy-token", second.Headers["Authorization"]);
+        }
     }
 
     [Fact]
