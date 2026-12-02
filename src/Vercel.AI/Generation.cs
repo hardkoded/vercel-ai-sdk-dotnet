@@ -392,6 +392,7 @@ internal static class Generation
     )
     {
         options = options.ShallowCopy();
+        options.ResolveDeprecatedCallbackAliases();
         options.Headers = WithUserAgentHeader(options.Headers);
         options.TelemetrySnapshot = TelemetryDispatcher.Create(options);
         // Maps to `include = experimental_include` and the defaults of `include`: nothing is retained unless it is asked for.
@@ -1130,6 +1131,7 @@ internal static class Generation
     )
     {
         options = (StreamTextOptions)options.ShallowCopy();
+        options.ResolveDeprecatedCallbackAliases();
         options.TelemetrySnapshot = TelemetryDispatcher.Create(options);
         Vercel.AI.Operations.OperationRetry.ResolveMaxRetries(options.MaxRetries);
         var streamRetries = Vercel.AI.Operations.OperationRetry.ResolveMaxRetries(
