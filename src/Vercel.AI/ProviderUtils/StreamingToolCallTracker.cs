@@ -13,8 +13,15 @@ namespace Vercel.AI.ProviderUtils;
 internal sealed class StreamingToolCallDelta
 {
     /// <summary>Creates a delta. A null name or arguments value means that field was omitted or null.</summary>
-    public StreamingToolCallDelta(int? index, string? id, string? name, string? arguments)
+    public StreamingToolCallDelta(
+        int? index,
+        string? id,
+        string? name,
+        string? arguments,
+        string? type = null
+    )
     {
+        Type = type;
         Index = index;
         Id = id;
         Name = name;
@@ -22,6 +29,9 @@ internal sealed class StreamingToolCallDelta
         Arguments = arguments;
         HasArguments = arguments != null;
     }
+
+    /// <summary>Wire <c>type</c>, when the delta included one as a string. Checked by <see cref="StreamingToolCallTypeValidation"/>.</summary>
+    public string? Type { get; }
 
     /// <summary>Wire index, when the delta included one.</summary>
     public int? Index { get; }
@@ -66,6 +76,19 @@ internal sealed class StreamingToolCallInput
     public string? ArgumentsDelta { get; }
 }
 
+/// <summary>How a tracker validates the <c>type</c> of a new tool call delta. Maps to <c>typeValidation</c>.</summary>
+internal enum StreamingToolCallTypeValidation
+{
+    /// <summary>No validation. The default.</summary>
+    None,
+
+    /// <summary>Throw if the type is present and not <c>function</c>.</summary>
+    IfPresent,
+
+    /// <summary>Throw if the type is not exactly <c>function</c>.</summary>
+    Required,
+}
+
 /// <summary>
 /// Correlates streamed Chat Completions tool-call deltas. A non-blank id, an index, and a
 /// function name are labels. Blank labels are absent. Calls stay distinct when those labels
@@ -79,10 +102,15 @@ internal sealed class StreamingToolCallTracker
     private readonly HashSet<string> _usedIds = new(StringComparer.Ordinal);
     private readonly Dictionary<string, int> _nextSuffix = new(StringComparer.Ordinal);
     private readonly Func<string> _generateId;
+    private readonly StreamingToolCallTypeValidation _typeValidation;
 
     /// <summary>Creates a tracker. <paramref name="generateId"/> supplies an id when the wire id is missing or already used.</summary>
-    public StreamingToolCallTracker(Func<string>? generateId = null)
+    public StreamingToolCallTracker(
+        Func<string>? generateId = null,
+        StreamingToolCallTypeValidation typeValidation = StreamingToolCallTypeValidation.None
+    )
     {
+        _typeValidation = typeValidation;
         _generateId = generateId ?? (() => JsonValues.GenerateId("call_"));
     }
 
@@ -121,7 +149,13 @@ internal sealed class StreamingToolCallTracker
                 return null;
             }
 
-            call = ProcessNewToolCall(wireId, index, name, arguments ?? string.Empty);
+            call = ProcessNewToolCall(
+                toolCallDelta.Type,
+                wireId,
+                index,
+                name,
+                arguments ?? string.Empty
+            );
             input = new StreamingToolCallInput(
                 call.Id,
                 call.Name,
@@ -337,12 +371,32 @@ internal sealed class StreamingToolCallTracker
     }
 
     private TrackedToolCall ProcessNewToolCall(
+        string? type,
         string? wireId,
         int? index,
         string? name,
         string arguments
     )
     {
+        if (
+            _typeValidation == StreamingToolCallTypeValidation.Required && type != "function"
+            || _typeValidation == StreamingToolCallTypeValidation.IfPresent
+                && type != null
+                && type != "function"
+        )
+        {
+            throw new InvalidResponseDataException(
+                new
+                {
+                    index,
+                    id = wireId,
+                    type,
+                    arguments,
+                },
+                "Expected 'function' type."
+            );
+        }
+
         if (name == null)
         {
             throw new InvalidResponseDataException(

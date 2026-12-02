@@ -75,10 +75,9 @@ public sealed class DoGenerateTopLevelReasoningTests
     public async Task Should_coerce_top_level_reasoning_max_to_high_with_a_warning()
     {
         var capture = new RequestCaptureHandler();
-        var model = (OpenAICompatibleLanguageModel)
-            GroqProvider
-                .Create(new OpenAICompatibleOptions { ApiKey = "secret" }, capture)
-                .LanguageModel("llama-3.3-70b-versatile");
+        var model = GroqProvider
+            .Create(new OpenAICompatibleOptions { ApiKey = "secret" }, capture)
+            .LanguageModel("llama-3.3-70b-versatile");
         var options = ChatTestSupport.Prompt();
         options.Reasoning = "max";
 

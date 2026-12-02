@@ -25,10 +25,9 @@ public sealed class DoGenerateReasoningTests
         );
         var message = JsonNode.Parse(body)!["choices"]![0]!["message"]!;
         var capture = new RequestCaptureHandler { ResponseBody = body };
-        var model = (OpenAICompatibleLanguageModel)
-            GroqProvider
-                .Create(new OpenAICompatibleOptions { ApiKey = "secret" }, capture)
-                .LanguageModel("qwen/qwen3-32b");
+        var model = GroqProvider
+            .Create(new OpenAICompatibleOptions { ApiKey = "secret" }, capture)
+            .LanguageModel("qwen/qwen3-32b");
 
         var result = await model.DoGenerateAsync(ChatTestSupport.Prompt(), CancellationToken.None);
 
