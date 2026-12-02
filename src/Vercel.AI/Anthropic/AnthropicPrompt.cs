@@ -2508,6 +2508,11 @@ public static class AnthropicPrompt
             data["type"] = "data";
             data["data"] = System.Convert.ToBase64String(file.Data);
         }
+        else if (file.Base64 != null)
+        {
+            data["type"] = "data";
+            data["data"] = file.Base64;
+        }
 
         var node = new JsonObject
         {

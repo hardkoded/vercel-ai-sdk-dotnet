@@ -2172,6 +2172,8 @@ public sealed class ToolModelMessage : ModelMessage
                             file.FileName,
                             options
                         )
+                    : file.Base64 != null
+                        ? FileContentPart.FromBase64(file.MediaType, file.Base64, file.FileName, options)
                     : file.ProviderReference != null
                         ? FileContentPart.FromProviderReference(
                             file.MediaType,
