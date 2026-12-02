@@ -77,7 +77,8 @@ public sealed class OptionsOnToolExecutionEndTests
     [Fact]
     [UpstreamTest(
         "packages/ai/src/generate-text/stream-text.test.ts::streamText > options.onToolExecutionEnd::should be called with correct data on success",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Partial,
+        Note = "The port uses a real clock, so upstream's toolExecutionMs of 0 is not checked (the positive toolExecutionMs test covers the field), and ExecutedTool has no input, so toolOutput.input is not checked."
     )]
     public async Task Should_be_called_with_correct_data_on_success()
     {
@@ -126,7 +127,8 @@ public sealed class OptionsOnToolExecutionEndTests
     [Fact]
     [UpstreamTest(
         "packages/ai/src/generate-text/stream-text.test.ts::streamText > options.onToolExecutionEnd::should be called with error data when tool execution fails",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Partial,
+        Note = "The port uses a real clock, so upstream's toolExecutionMs of 0 is not checked (the positive toolExecutionMs test covers the field), and ExecutedTool has no input, so toolOutput.input is not checked."
     )]
     public async Task Should_be_called_with_error_data_when_tool_execution_fails()
     {
