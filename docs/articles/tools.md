@@ -495,7 +495,11 @@ A non-2xx response to the event stream throws an `MCPClientError` with `StatusCo
 
 To keep MCP calls on validated connections, pass the pinned client of a `GuardedFetch` as the `HttpClient`: `new HttpMcpTransport(guardedFetch.Client, endpoint)`. List the MCP server origin in `new GuardedFetch(trustedOrigins)` when it is a developer-configured private endpoint. This is the `fetch` option of the `http` transport upstream.
 
-`HttpMcpTransport` has no `redirect` option. Redirects follow the `HttpClient` handler.
+`HttpMcpTransport` mirrors upstream's `HttpMCPTransport` the same way: `StartAsync`, `SendAsync`, `CloseAsync`, `OnMessage`, `OnError`, `OnClose` and `ProtocolVersion`. `CallAsync` posts the request and waits for the response with its id. The constructor takes `headers` (sent on every request, including the inbound `GET` and the session `DELETE`), `redirect` (`McpRedirectMode`, `Error` by default, with the same rule as `SseMcpTransport`), `initialSessionId`, `initialProtocolVersion`, `onSessionIdChange`, `onSessionExpired` and `terminateSessionOnClose` (`true` by default). `fetch` is the `HttpClient` you pass in.
+
+Unless the protocol is the stateless one, the transport keeps the `mcp-session-id` of the server, sends it on every request except `initialize`, and reports a change through `onSessionIdChange`. A plain `404` that answers a request or the inbound `GET` clears the session and calls `onSessionExpired`. A `404` that answers a POST request and whose body is a JSON-RPC error is thrown as that error and does not clear the session, like upstream. The inbound `GET` and notifications have no such exception. `StartAsync` opens an inbound `GET` event stream for server messages (a `405` means the server has none), and a `202` response opens it again after a `405`, a failed `GET` or a stream that ended with an error. A stream the server closed cleanly is not reopened. A `202` that answers a request fails the call unless the transport is started and legacy, because no reply can arrive. A transport you never started opens no stream, because `McpClient` does not close transports. It resumes with `last-event-id` and retries twice with growing delays. `CloseAsync` ends the session with a `DELETE` request when the transport was started and `terminateSessionOnClose` is true. For the stateless protocol, requests carry `Mcp-Method` and, for a named method, `Mcp-Name`.
+
+A POST that answers with an SSE stream ends with a JSON-RPC error with code `-32000` (`SSE stream ended before the response for request {id}`) when the stream closes first. `McpClient` does not call `StartAsync` or `CloseAsync` on a transport yet, so call them yourself to get the inbound stream and the `DELETE`.
 
 ### MCP OAuth
 
@@ -513,7 +517,7 @@ The OAuth requests of the transport use its `HttpClient`, like upstream's `fetch
 
 The `resource` parameter is sent in authorization, code exchange and refresh requests. It is the validated resource of the protected resource metadata, or the MCP server URL without its fragment. `ValidateResourceURL` overrides it: return a `Uri`, or throw to reject. Returning `null` uses the canonical MCP server URL. A pre-registered confidential client must be bound to its authorization server: set `Issuer` on the `OAuthClientInformation` that `ClientInformationAsync` returns, or store authorization server information. `ValidateAuthorizationServerURL` can restrict the authorization servers an MCP server advertises. It runs before metadata is fetched. When several clients share OAuth credentials, `InvalidateCredentials` receives an `OAuthInvalidationContext` with the tokens that a failed refresh used. Delete the stored tokens only if they still match, as one atomic step. Pass the `iss` parameter of an authorization callback as `callbackIssuer` to `OAuth.AuthAsync`.
 
-Not ported: the inbound SSE stream of `HttpMcpTransport` (upstream's deduplication of a refresh between the inbound SSE and `initialize`), and the `onerror` callback on `HttpMcpTransport`.
+Not ported: the `initializationOptions` and request `timeout` and `maxTotalTimeout` options of the client, which bound an unterminated `HttpMcpTransport` response and its session cleanup.
 
 ## Tool result title, metadata and dynamic flag
 
