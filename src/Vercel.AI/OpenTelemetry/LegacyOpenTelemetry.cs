@@ -28,11 +28,18 @@ public sealed class LegacyOpenTelemetryOptions
 /// </summary>
 public class LegacyOpenTelemetry : ITelemetry
 {
-    private static readonly Lazy<ActivitySource> DefaultTracer = new(() => new ActivitySource("ai"));
+    private static readonly Lazy<ActivitySource> DefaultTracer = new(() =>
+        new ActivitySource("ai")
+    );
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
-        NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals,
+        NumberHandling = System
+            .Text
+            .Json
+            .Serialization
+            .JsonNumberHandling
+            .AllowNamedFloatingPointLiterals,
     };
 
     private readonly ConcurrentDictionary<string, CallState> _callStates = new(
@@ -104,7 +111,11 @@ public class LegacyOpenTelemetry : ITelemetry
         };
 
     /// <inheritdoc />
-    public Func<StreamTranscriptionStartEvent, CancellationToken, Task>? OnStreamTranscriptionStart =>
+    public Func<
+        StreamTranscriptionStartEvent,
+        CancellationToken,
+        Task
+    >? OnStreamTranscriptionStart =>
         (e, _) =>
         {
             OnAudioOperationStart(
@@ -366,8 +377,11 @@ public class LegacyOpenTelemetry : ITelemetry
     public Func<ExtractStartEvent, CancellationToken, Task>? OnExtractStart => null;
 
     /// <inheritdoc />
-    public Func<ExtractionModelCallStartEvent, CancellationToken, Task>? OnExtractionModelCallStart =>
-        null;
+    public Func<
+        ExtractionModelCallStartEvent,
+        CancellationToken,
+        Task
+    >? OnExtractionModelCallStart => null;
 
     /// <inheritdoc />
     public Func<ExtractionModelCallEndEvent, CancellationToken, Task>? OnExtractionModelCallEnd =>
@@ -419,7 +433,10 @@ public class LegacyOpenTelemetry : ITelemetry
         };
 
     private static string Iso(DateTimeOffset timestamp) =>
-        timestamp.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);
+        timestamp.UtcDateTime.ToString(
+            "yyyy-MM-dd'T'HH:mm:ss.fff'Z'",
+            CultureInfo.InvariantCulture
+        );
 
     // An undefined enum value is the port's undefined finishReason: the array holds no primitive, so the sanitizer omits it.
     private static string?[] FinishReasonAttribute(FinishReason finishReason) =>
@@ -430,7 +447,8 @@ public class LegacyOpenTelemetry : ITelemetry
         ];
 
     private static string? ProviderMetadataJson(JsonElement? providerMetadata) =>
-        providerMetadata is { ValueKind: not JsonValueKind.Undefined and not JsonValueKind.Null } value
+        providerMetadata
+            is { ValueKind: not JsonValueKind.Undefined and not JsonValueKind.Null } value
             ? value.GetRawText()
             : null;
 
@@ -904,7 +922,10 @@ public class LegacyOpenTelemetry : ITelemetry
             state.StepSpan.AddEvent(
                 new ActivityEvent(
                     "ai.stream.firstChunk",
-                    tags: new ActivityTagsCollection { { "ai.stream.msToFirstChunk", msToFirstChunk } }
+                    tags: new ActivityTagsCollection
+                    {
+                        { "ai.stream.msToFirstChunk", msToFirstChunk },
+                    }
                 )
             );
             state.StepSpan.SetTag("ai.stream.msToFirstChunk", msToFirstChunk);
@@ -975,9 +996,7 @@ public class LegacyOpenTelemetry : ITelemetry
                         : null
                 ),
                 ["ai.prompt.tools"] = In(() =>
-                    e.StepTools
-                        ?.Select(tool => Json(RedactToolDefinition.Redact(tool)))
-                        .ToArray()
+                    e.StepTools?.Select(tool => Json(RedactToolDefinition.Redact(tool))).ToArray()
                 ),
                 ["ai.prompt.toolChoice"] = In(() =>
                     e.StepToolChoice is { } toolChoice ? ToolChoiceJson(toolChoice) : null
@@ -1023,7 +1042,7 @@ public class LegacyOpenTelemetry : ITelemetry
             {
                 ["ai.toolCall.name"] = toolCall.ToolName,
                 ["ai.toolCall.id"] = toolCall.ToolCallId,
-                ["ai.toolCall.args"] = Out(() => toolCall.ArgumentsJson),
+                ["ai.toolCall.args"] = Out(() => ParseJson(toolCall.ArgumentsJson)?.ToJsonString()),
             }
         );
 
@@ -1115,9 +1134,7 @@ public class LegacyOpenTelemetry : ITelemetry
                         ["ai.response.id"] = e.Response.Id,
                         ["ai.response.model"] = e.Response.ModelId,
                         ["ai.response.timestamp"] = Iso(e.Response.Timestamp),
-                        ["ai.response.providerMetadata"] = ProviderMetadataJson(
-                            e.ProviderMetadata
-                        ),
+                        ["ai.response.providerMetadata"] = ProviderMetadataJson(e.ProviderMetadata),
                         ["ai.response.msToFirstChunk"] = isStreamText
                             ? e.Performance.TimeToFirstOutputMs
                             : null,
@@ -1578,26 +1595,19 @@ public class LegacyOpenTelemetry : ITelemetry
 
         var attributes = new Dictionary<string, object?>
         {
-            ["ai.request.audio.size"] = !isSpeech && inputAudio?.ByteLength is { } inputSize
-                ? In(() => inputSize)
-                : null,
-            ["ai.request.audio.mediaType"] = !isSpeech && inputAudio is not null
-                ? In(() => inputAudio.MediaType)
-                : null,
+            ["ai.request.audio.size"] =
+                !isSpeech && inputAudio?.ByteLength is { } inputSize ? In(() => inputSize) : null,
+            ["ai.request.audio.mediaType"] =
+                !isSpeech && inputAudio is not null ? In(() => inputAudio.MediaType) : null,
             ["ai.response.text"] = transcript is null ? null : Out(() => transcript),
-            ["ai.response.audio.size"] = isSpeech && outputAudio is not null
-                ? Out(() => outputAudio.ByteLength)
-                : null,
-            ["ai.response.audio.mediaType"] = isSpeech && outputAudio is not null
-                ? Out(() => outputAudio.MediaType)
-                : null,
-            ["ai.response.audio.format"] = isSpeech && outputAudio is not null
-                ? Out(() => outputAudio.Format)
-                : null,
+            ["ai.response.audio.size"] =
+                isSpeech && outputAudio is not null ? Out(() => outputAudio.ByteLength) : null,
+            ["ai.response.audio.mediaType"] =
+                isSpeech && outputAudio is not null ? Out(() => outputAudio.MediaType) : null,
+            ["ai.response.audio.format"] =
+                isSpeech && outputAudio is not null ? Out(() => outputAudio.Format) : null,
         };
-        foreach (
-            var pair in ProviderUsageAttributes.GetProviderUsageAttributes(usage, "ai.usage")
-        )
+        foreach (var pair in ProviderUsageAttributes.GetProviderUsageAttributes(usage, "ai.usage"))
         {
             attributes[pair.Key] = pair.Value;
         }
@@ -1607,7 +1617,10 @@ public class LegacyOpenTelemetry : ITelemetry
             : null;
         attributes["ai.response.providerMetadata"] = ProviderMetadataJson(providerMetadata);
 
-        SetAttributes(state.RootSpan, TelemetryAttributes.SelectAttributes(state.Telemetry, attributes));
+        SetAttributes(
+            state.RootSpan,
+            TelemetryAttributes.SelectAttributes(state.Telemetry, attributes)
+        );
         End(state.RootSpan);
         _callStates.TryRemove(callId, out _);
     }
