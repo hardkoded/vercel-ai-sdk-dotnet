@@ -4,6 +4,7 @@
 
 using Vercel.AI;
 using Vercel.AI.Gateway;
+using Vercel.AI.Prompt;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AI_GATEWAY_API_KEY")))
 {
@@ -17,8 +18,12 @@ var stream = client.StreamTextAsync(
     new StreamTextOptions
     {
         ModelId = "amazon/ergo-1.0",
+        Instructions = Instructions.From(
+            "You can fetch web pages with browserbase_fetch. The package is hosted at https://github.com/hardkoded/vercel-ai-sdk-dotnet. Fetch its README from https://raw.githubusercontent.com/hardkoded/vercel-ai-sdk-dotnet/main/README.md before you write code, and use only the API it documents."
+        ),
         Prompt =
-            "Fetch the README at https://raw.githubusercontent.com/hardkoded/vercel-ai-sdk-dotnet/main/README.md and summarize what the package does.",
+            "Write a C# app in .NET that tests the amazon/ergo-1.0 model using the Vercel AI SDK For Dotnet nuget package.",
+        StopWhen = StopWhen.IsStepCount(5),
         Tools = new[]
         {
             GatewayBrowserbaseFetch.Create(
