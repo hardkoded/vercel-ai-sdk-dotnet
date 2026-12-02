@@ -3291,7 +3291,9 @@ internal static class Generation
             responseInfo.Timestamp,
             responseInfo.ModelId,
             responseInfo.Headers,
-            responseMessages.Skip(stepResponseStart).ToArray(),
+            CloneModelMessage.CloneModelMessages(
+                responseMessages.Skip(stepResponseStart).ToArray()
+            ),
             responseBody
         )
         {

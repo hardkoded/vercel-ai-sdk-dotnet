@@ -543,7 +543,7 @@ internal sealed class StreamTextEventProcessor
             part.Response.Timestamp,
             part.Response.ModelId,
             part.Response.Headers,
-            stepMessages.ToArray(),
+            CloneModelMessage.CloneModelMessages(stepMessages),
             baseStep.Response.Body
         );
         var step = new StepResult(

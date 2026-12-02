@@ -56,6 +56,7 @@ These JavaScript packages are Node or browser products, not the model SDK:
   - "should throw InvalidToolInputError when args are invalid": upstream asserts the Zod issue list text. The port validates with a JSON Schema validator, so the message names the failing property but has no Zod text.
   - "should re-throw error if tool call repair returns null": upstream asserts the `AI_JSONParseError:` prefix and the Node `SyntaxError: Unexpected token 'i', ...` text. The port reports the .NET parser message.
   - "should reject when aborted during repaired input validation": upstream cancels inside an async Zod `superRefine`. The JSON Schema validator is synchronous, so the port cancels inside the async `RefineToolInput` hook.
+- `clone-model-message.test.ts`: only "clones Uint8Array and ArrayBuffer instances" is ported. `StepResponse.Messages` copies the `byte[]` of assistant file and reasoning-file parts (`CloneModelMessage.CloneModelMessages`). The rest map to nothing in .NET, because messages are immutable and hold no `URL`, `Date`, `__proto__` keys, cross-realm views, or free-form objects. "preserves a reference to the outer message array" needs a message that holds its own outer array, and no .NET message type can. Decided in [#2006](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/2006).
 
 ## UI message stream
 
