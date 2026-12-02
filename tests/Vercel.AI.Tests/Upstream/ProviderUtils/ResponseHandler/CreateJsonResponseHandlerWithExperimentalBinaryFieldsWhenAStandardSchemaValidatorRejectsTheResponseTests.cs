@@ -18,7 +18,7 @@ namespace Vercel.AI.Tests.Upstream.ProviderUtils.ResponseHandler;
 public sealed class CreateJsonResponseHandlerWithExperimentalBinaryFieldsWhenAStandardSchemaValidatorRejectsTheResponseTests
 {
     private const string Prefix =
-        "packages/provider-utils/src/response-handler.test.ts::createJsonResponseHandler with experimental_binaryFields::when a Standard Schema validator rejects the response::";
+        "packages/provider-utils/src/response-handler.test.ts::createJsonResponseHandler with experimental_binaryFields > when a Standard Schema validator rejects the response::";
 
     private const string Commit = "89aff561654b229271a3995bea3d0ff1042fecd2";
 

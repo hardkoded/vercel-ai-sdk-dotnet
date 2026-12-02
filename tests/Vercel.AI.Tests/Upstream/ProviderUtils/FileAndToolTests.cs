@@ -90,6 +90,39 @@ public sealed class FileAndToolTests
 
     [Fact]
     [UpstreamTest(
+        "packages/provider-utils/src/convert-image-model-file-to-data-uri.test.ts::convertImageModelFileToDataUri() > base64 string files::should return a data URI for base64 string data",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Image_file_returns_a_data_uri_for_base64_string_data()
+    {
+        const string data =
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+
+        Assert.Equal(
+            "data:image/png;base64," + data,
+            FileDataConversions.ConvertImageModelFileToDataUri(
+                ImageModelFile.FromBase64(data, "image/png")
+            )
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/provider-utils/src/convert-image-model-file-to-data-uri.test.ts::convertImageModelFileToDataUri() > base64 string files::should handle different media types",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Image_file_keeps_base64_string_data_for_other_media_types()
+    {
+        Assert.Equal(
+            "data:image/jpeg;base64,base64data",
+            FileDataConversions.ConvertImageModelFileToDataUri(
+                ImageModelFile.FromBase64("base64data", "image/jpeg")
+            )
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/provider-utils/src/convert-image-model-file-to-data-uri.test.ts::convertImageModelFileToDataUri() > Uint8Array files::should convert Uint8Array to base64 and return a data URI",
         Coverage = UpstreamCoverage.Covered
     )]

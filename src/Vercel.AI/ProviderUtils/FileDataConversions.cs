@@ -37,7 +37,7 @@ public static class FileDataConversions
     }
 
     /// <summary>
-    /// Returns the URL of a URL file, or a base64 data URI for a file with bytes.
+    /// Returns the URL of a URL file, or a base64 data URI for a file with bytes. Base64 text is sent unchanged.
     /// Maps to <c>convertImageModelFileToDataUri</c>.
     /// </summary>
     public static string ConvertImageModelFileToDataUri(ImageModelFile file)
@@ -55,7 +55,7 @@ public static class FileDataConversions
         return "data:"
             + file.MediaType
             + ";base64,"
-            + ByteEncoding.ToBase64(file.Data ?? Array.Empty<byte>());
+            + (file.Base64 ?? ByteEncoding.ToBase64(file.Data ?? Array.Empty<byte>()));
     }
 
     /// <summary>
