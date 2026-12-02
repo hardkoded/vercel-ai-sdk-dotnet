@@ -30,9 +30,20 @@ internal static class StringifyForTelemetry
             {
                 for (var index = 0; index < content.Count; index++)
                 {
-                    if (content[index] is JsonObject { } part && part["type"]?.GetValue<string>() == "file")
+                    if (content[index] is not JsonObject { } part)
+                    {
+                        continue;
+                    }
+
+                    var partType = part["type"]?.GetValue<string>();
+                    if (partType == "file")
                     {
                         content[index] = SerializeFilePart(part);
+                    }
+                    else if (partType == "tool-call")
+                    {
+                        // The gateway wire format adds toolCallType. The prompt of the language model has no such key.
+                        part.Remove("toolCallType");
                     }
                 }
             }
