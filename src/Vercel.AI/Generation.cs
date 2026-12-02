@@ -2452,8 +2452,10 @@ internal static class Generation
                 }
 
                 step = steps[steps.Count - 1];
-                messages.AddRange(step.Response.Messages);
-                responseMessages.AddRange(step.Response.Messages);
+                // The continuation reads the original messages, which OnStepEnd cannot change through StepResponse.Messages.
+                var continuationMessages = recorder.ContinuationMessages(steps.Count - 1);
+                messages.AddRange(continuationMessages);
+                responseMessages.AddRange(continuationMessages);
                 TrackPendingDeferredToolCalls(step, options.Tools, pendingDeferredToolCalls);
                 if (
                     !ShouldStartNextStep(
@@ -3291,7 +3293,9 @@ internal static class Generation
             responseInfo.Timestamp,
             responseInfo.ModelId,
             responseInfo.Headers,
-            responseMessages.Skip(stepResponseStart).ToArray(),
+            CloneModelMessage.CloneModelMessages(
+                responseMessages.Skip(stepResponseStart).ToArray()
+            ),
             responseBody
         )
         {
