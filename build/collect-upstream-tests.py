@@ -570,7 +570,7 @@ def feature_for(package: str, relative_file: str) -> str:
 
 
 # Features whose subject has no .NET counterpart. The port has no Zod schema model,
-# so zod3-to-json-schema has nothing to convert.
+# so zod3-to-json-schema has nothing to convert. Decided not to add one (issue #1982).
 FEATURES_WITHOUT_DOTNET_COUNTERPART = {
     "provider-utils/to-json-schema/zod3-to-json-schema": "no-zod-model",
 }

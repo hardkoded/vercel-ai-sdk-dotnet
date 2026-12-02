@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using Vercel.AI.Anthropic;
 using Vercel.AI.Provider;
 
 namespace Vercel.AI.Tests.AnthropicLanguageModelTests;
@@ -92,5 +93,90 @@ public sealed class DoGenerateTopLevelReasoningNewerModelsWithAdaptiveThinkingTe
             "topP",
             "topP is not supported when thinking is enabled"
         );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (newer models with adaptive thinking)::should map reasoning \"none\" to thinking disabled",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldMapReasoningNoneToThinkingDisabled()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (newer models with adaptive thinking)::should map reasoning \"none\" to thinking disabled"
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (newer models with adaptive thinking)::should map reasoning \"low\" to adaptive thinking with effort \"low\"",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldMapReasoningLowToAdaptiveThinkingWithEffortLow()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (newer models with adaptive thinking)::should map reasoning \"low\" to adaptive thinking with effort \"low\""
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (newer models with adaptive thinking)::should map reasoning \"medium\" to adaptive thinking with effort \"medium\"",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldMapReasoningMediumToAdaptiveThinkingWithEffortMedium()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (newer models with adaptive thinking)::should map reasoning \"medium\" to adaptive thinking with effort \"medium\""
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (newer models with adaptive thinking)::should map reasoning \"high\" to adaptive thinking with effort \"high\"",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldMapReasoningHighToAdaptiveThinkingWithEffortHigh()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (newer models with adaptive thinking)::should map reasoning \"high\" to adaptive thinking with effort \"high\""
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (newer models with adaptive thinking)::should map reasoning \"xhigh\" to adaptive thinking with effort \"high\"",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "61a315e3331c0a147294fc1a391feba2631b3fa2"
+    )]
+    public async Task ShouldMapReasoningXhighToAdaptiveThinkingWithEffortHigh()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (newer models with adaptive thinking)::should map reasoning \"xhigh\" to adaptive thinking with effort \"high\""
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (newer models with adaptive thinking)::should map reasoning \"minimal\" to adaptive thinking with effort \"low\" and emit compatibility warning",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldMapReasoningMinimalToAdaptiveThinkingWithEffortLowAndEmitCompatibilityWarning()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (newer models with adaptive thinking)::should map reasoning \"minimal\" to adaptive thinking with effort \"low\" and emit compatibility warning"
+            )
+            .ConfigureAwait(false);
     }
 }

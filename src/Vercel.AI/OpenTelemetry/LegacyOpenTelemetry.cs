@@ -845,7 +845,7 @@ public class LegacyOpenTelemetry : ITelemetry
             {
                 ["ai.prompt.messages"] = In(() =>
                     e.PromptMessages is { } promptMessages
-                        ? StringifyForTelemetry.StringifyPrompt(promptMessages)
+                        ? StringifyForTelemetry.StringifyForTelemetryPrompt(promptMessages)
                         : null
                 ),
                 ["gen_ai.system"] = e.Provider,
@@ -992,7 +992,7 @@ public class LegacyOpenTelemetry : ITelemetry
                 ["ai.model.id"] = e.ModelId,
                 ["ai.prompt.messages"] = In(() =>
                     e.PromptMessages is { } promptMessages
-                        ? StringifyForTelemetry.StringifyPrompt(promptMessages)
+                        ? StringifyForTelemetry.StringifyForTelemetryPrompt(promptMessages)
                         : null
                 ),
                 ["ai.prompt.tools"] = In(() =>

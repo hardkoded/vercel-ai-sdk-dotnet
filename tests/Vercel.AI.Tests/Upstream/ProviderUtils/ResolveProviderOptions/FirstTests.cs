@@ -20,7 +20,7 @@ public sealed class FirstTests
     )]
     public void Returns_the_first_present_namespace_as_a_whole()
     {
-        var result = Resolve(
+        var result = ResolveOptions(
             ProviderOptions(("second", "{\"a\":\"second\"}"), ("third", "{\"b\":3}")),
             new[] { "first", "second", "third" },
             ProviderOptionsResolution.First
@@ -38,7 +38,7 @@ public sealed class FirstTests
     )]
     public void Treats_an_empty_object_as_present()
     {
-        var result = Resolve(
+        var result = ResolveOptions(
             ProviderOptions(("first", "{}"), ("second", "{\"a\":\"second\"}")),
             new[] { "first", "second" },
             ProviderOptionsResolution.First
@@ -56,7 +56,7 @@ public sealed class FirstTests
     )]
     public void Does_not_validate_namespaces_after_the_first_present_one()
     {
-        var result = Resolve(
+        var result = ResolveOptions(
             ProviderOptions(("first", "{\"a\":\"first\"}"), ("second", "{\"b\":\"invalid\"}")),
             new[] { "first", "second" },
             ProviderOptionsResolution.First

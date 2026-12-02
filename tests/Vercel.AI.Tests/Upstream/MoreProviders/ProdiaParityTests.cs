@@ -425,11 +425,7 @@ public sealed class ProdiaParityTests
     }
 
     [Fact]
-    [UpstreamTest(
-        Image + "handles API errors",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Checks the message and status. ApiException does not carry the request URL."
-    )]
+    [UpstreamTest(Image + "handles API errors", Coverage = UpstreamCoverage.Covered)]
     public async Task ImageHandlesApiErrors()
     {
         var handler = new ParityHandler(_ => Error());
@@ -440,6 +436,7 @@ public sealed class ProdiaParityTests
             .ConfigureAwait(false);
         Assert.Equal("Prompt cannot be empty", error.Message);
         Assert.Equal(400, error.StatusCode);
+        Assert.Equal(JobUrl, error.Url);
     }
 
     [Fact]
@@ -799,8 +796,7 @@ public sealed class ProdiaParityTests
     [Fact]
     [UpstreamTest(
         LanguageStream + "wraps doGenerate result into stream parts",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Checks stream-start, response metadata, the text parts, and finish. The port has no file stream part, so the image is not streamed."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task LanguageStreamsGenerateResult()
     {
@@ -833,12 +829,14 @@ public sealed class ProdiaParityTests
                 "text-start",
                 "text-delta",
                 "text-end",
+                "file",
                 "finish",
             },
             parts.Select(part => part.Type)
         );
         Assert.Equal("Stream test response", ((TextDeltaStreamPart)parts[3]).Delta);
-        Assert.Equal(FinishReason.Stop, ((FinishStreamPart)parts[5]).FinishReason);
+        Assert.Equal("image/png", ((FileStreamPart)parts[5]).MediaType);
+        Assert.Equal(FinishReason.Stop, ((FinishStreamPart)parts[6]).FinishReason);
     }
 
     [Fact]
@@ -1015,11 +1013,7 @@ public sealed class ProdiaParityTests
     }
 
     [Fact]
-    [UpstreamTest(
-        TextToVideo + "handles API errors",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Checks the message and status. ApiException does not carry the request URL."
-    )]
+    [UpstreamTest(TextToVideo + "handles API errors", Coverage = UpstreamCoverage.Covered)]
     public async Task VideoHandlesApiErrors()
     {
         var handler = new ParityHandler(_ => Error());
@@ -1030,6 +1024,7 @@ public sealed class ProdiaParityTests
             .ConfigureAwait(false);
         Assert.Equal("Prompt cannot be empty", error.Message);
         Assert.Equal(400, error.StatusCode);
+        Assert.Equal(JobUrl, error.Url);
     }
 
     [Fact]

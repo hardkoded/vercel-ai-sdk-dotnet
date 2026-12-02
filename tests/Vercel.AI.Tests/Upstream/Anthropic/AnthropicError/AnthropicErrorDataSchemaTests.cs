@@ -33,4 +33,18 @@ public sealed class AnthropicErrorDataSchemaTests
             Assert.Equal("thread_not_found", result.ErrorCode);
         }
     }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-error.test.ts::anthropicError > anthropicErrorDataSchema::should parse overloaded error",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldParseOverloadedError()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-error.test.ts::anthropicError > anthropicErrorDataSchema::should parse overloaded error"
+            )
+            .ConfigureAwait(false);
+    }
 }

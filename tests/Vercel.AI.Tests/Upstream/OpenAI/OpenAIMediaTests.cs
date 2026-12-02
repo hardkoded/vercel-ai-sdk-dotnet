@@ -386,8 +386,7 @@ public sealed class OpenAIMediaTests
     [Fact]
     [UpstreamTest(
         ImageTests + "doGenerate::should pass headers",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Request headers match. The user-agent suffix is ai-sdk/openai/4.0.73, and content-type includes a charset."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task PassesImageHeaders()
     {
@@ -404,9 +403,28 @@ public sealed class OpenAIMediaTests
             },
             CancellationToken.None
         );
-        OpenAITestSupport.AssertStandardHeaders(capture);
+        // HttpClient adds Content-Length and a UTF-8 charset; the upstream test server reports neither.
+        var headers = capture
+            .Headers.Where(pair =>
+                !pair.Key.Equals("User-Agent", StringComparison.OrdinalIgnoreCase)
+                && !pair.Key.Equals("Content-Length", StringComparison.OrdinalIgnoreCase)
+            )
+            .ToDictionary(pair => pair.Key.ToLowerInvariant(), pair => pair.Value);
+        headers["content-type"] = MediaTypeHeaderValue.Parse(headers["content-type"]).MediaType!;
+        Assert.Equal(
+            new Dictionary<string, string>
+            {
+                ["authorization"] = "Bearer test-api-key",
+                ["content-type"] = "application/json",
+                ["custom-provider-header"] = "provider-header-value",
+                ["custom-request-header"] = "request-header-value",
+                ["openai-organization"] = "test-organization",
+                ["openai-project"] = "test-project",
+            },
+            headers
+        );
         Assert.Contains(
-            OpenAIProvider.UserAgentSuffix,
+            "ai-sdk-openai/",
             OpenAITestSupport.Header(capture, "user-agent"),
             StringComparison.Ordinal
         );

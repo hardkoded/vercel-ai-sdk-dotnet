@@ -2,18 +2,27 @@
 
 `Vercel.AI.ScaleDown` ports `@ai-sdk/scaledown`. It gives `Decide.DecideAsync` a decision model for ScaleDown's [Decisions API](https://docs.scaledown.ai/api-reference/decisions), and `Extract.ExtractAsync` an extraction model for its [Extract API](https://docs.scaledown.ai/api-reference/extract). Both capabilities are experimental, like `Decide` and `Extract` themselves.
 
-```csharp
+<!-- snippet: articles-scaledown-1 -->
+<a id='snippet-articles-scaledown-1'></a>
+```cs
 var provider = ScaleDownProvider.Create(new ScaleDownProviderSettings { ApiKey = "..." });
-var result = await Decide.DecideAsync(new DecideRequest
-{
-    Model = provider.DecisionModel("classify-1"),
-    State = "The export button crashes in Safari. It works in Chrome.",
-    Questions = new Dictionary<string, DecisionQuestion>
+var result = await Decide.DecideAsync(
+    new DecideRequest
     {
-        ["hasWorkaround"] = new DecisionQuestion("boolean", "Can the user work around this issue?"),
-    },
-});
+        Model = provider.DecisionModel("classify-1"),
+        State = "The export button crashes in Safari. It works in Chrome.",
+        Questions = new Dictionary<string, DecisionQuestion>
+        {
+            ["hasWorkaround"] = new DecisionQuestion(
+                "boolean",
+                "Can the user work around this issue?"
+            ),
+        },
+    }
+);
 ```
+<sup><a href='/examples/ArticleDocs/ScaleDownDocs.cs#L80-L96' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-scaledown-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 ## Provider
 
@@ -47,20 +56,31 @@ A failed response throws `ApiCallError` with the `detail` text of the response. 
 
 ## Extraction model
 
-```csharp
-var result = await Extract.ExtractAsync(new ExtractRequest
-{
-    Model = ScaleDownProvider.Default.ExtractionModel("extract-1"),
-    State = "Invoice INV-2041 from Acme Corp. Contacts: Ana, Bo.",
-    Fields = new Dictionary<string, ExtractionField>
+<!-- snippet: articles-scaledown-2 -->
+<a id='snippet-articles-scaledown-2'></a>
+```cs
+var result = await Extract.ExtractAsync(
+    new ExtractRequest
     {
-        ["invoiceNumber"] = new("text", DecisionInput.From("The invoice number")),
-        ["vendor"] = new("text", DecisionInput.From("Company that issued the invoice")),
-        ["contacts"] = new("list", DecisionInput.From("Contact names")) { Items = "text" },
-    },
-    ProviderOptions = JsonDocument.Parse("""{"scaledown":{"threshold":0.5}}""").RootElement.Clone(),
-});
+        Model = ScaleDownProvider.Default.ExtractionModel("extract-1"),
+        State = "Invoice INV-2041 from Acme Corp. Contacts: Ana, Bo.",
+        Fields = new Dictionary<string, ExtractionField>
+        {
+            ["invoiceNumber"] = new("text", DecisionInput.From("The invoice number")),
+            ["vendor"] = new("text", DecisionInput.From("Company that issued the invoice")),
+            ["contacts"] = new("list", DecisionInput.From("Contact names"))
+            {
+                Items = "text",
+            },
+        },
+        ProviderOptions = JsonDocument
+            .Parse("""{"scaledown":{"threshold":0.5}}""")
+            .RootElement.Clone(),
+    }
+);
 ```
+<sup><a href='/examples/ArticleDocs/ScaleDownDocs.cs#L101-L121' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-scaledown-2' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 `ScaleDownExtractionModel` calls `POST {BaseUrl}/v1/chat/completions` with a JSON schema for the fields. `extract` selects the latest model and `extract-1` pins version 1. Both support `text` fields and `list` fields of `text` items, with the same text, JSON, and single-document inputs as the decision model. For document-only input, the model sends the non-empty user message that ScaleDown requires (`Extract the requested fields from the document.`).
 

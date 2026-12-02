@@ -14,6 +14,35 @@ public sealed class CreateEventSourceResponseHandlerTests
 {
     [Fact]
     [UpstreamTest(
+        "packages/provider-utils/src/response-handler.test.ts::createEventSourceResponseHandler::should fail and cancel the response body when an event exceeds the maximum event size",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_fail_and_cancel_the_response_body_when_an_event_exceeds_the_maximum_event_size()
+    {
+        // A line that does not end within 80 MiB.
+        var body = new EndlessLineStream(81);
+        using var response = new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StreamContent(body),
+        };
+        var result = await ResponseHandlers.CreateEventSourceResponseAsync(
+            response,
+            "test-url",
+            null,
+            JsonSchemas.Object([], [])
+        );
+
+        await using var enumerator = result.Value.GetAsyncEnumerator();
+        var error = await Assert.ThrowsAsync<ParseError>(async () =>
+            await enumerator.MoveNextAsync()
+        );
+
+        Assert.Equal("max-buffer-size-exceeded", error.Type);
+        Assert.True(body.Cancelled);
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/provider-utils/src/response-handler.test.ts::createEventSourceResponseHandler::should preserve context and mark response body socket errors as retryable",
         Coverage = UpstreamCoverage.Covered
     )]
@@ -118,6 +147,74 @@ public sealed class CreateEventSourceResponseHandlerTests
             }
 
             throw _error;
+        }
+
+        public override void Flush() { }
+
+        public override long Seek(long offset, SeekOrigin origin) =>
+            throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) =>
+            throw new NotSupportedException();
+    }
+
+    // "data: " followed by 1 MiB chunks of spaces and no line end. Cancelled is set when the body is disposed.
+    private sealed class EndlessLineStream(int chunks) : Stream
+    {
+        private static readonly byte[] DataPrefix = Encoding.UTF8.GetBytes("data: ");
+        private int _chunk;
+        private int _offset;
+
+        public bool Cancelled { get; private set; }
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            if (_chunk >= chunks)
+            {
+                return 0;
+            }
+
+            var size = _chunk == 0 ? DataPrefix.Length : 1024 * 1024;
+            var length = Math.Min(count, size - _offset);
+            if (_chunk == 0)
+            {
+                Array.Copy(DataPrefix, _offset, buffer, offset, length);
+            }
+            else
+            {
+                Array.Fill(buffer, (byte)32, offset, length);
+            }
+
+            _offset += length;
+            if (_offset == size)
+            {
+                _chunk++;
+                _offset = 0;
+            }
+
+            return length;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            Cancelled = true;
+            base.Dispose(disposing);
         }
 
         public override void Flush() { }

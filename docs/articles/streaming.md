@@ -21,6 +21,8 @@ Console.WriteLine(await stream.FinishReason);
 ```
 <sup><a href='/examples/StreamText/Program.cs#L14-L28' title='Snippet source file'>snippet source</a> | <a href='#snippet-streaming' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
+<sup><a href='/examples/StreamText/Program.cs#L14-L28' title='Snippet source file'>snippet source</a> | <a href='#snippet-streaming' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 ## Partial output stream
 
@@ -36,12 +38,16 @@ For `OutputSpec.Array`, enumerate `ElementStream()` to get each element once, as
 
 `OutputSpec.Array(elementSchema, minItems, maxItems)` asks the model for `{ "elements": [...] }`, `OutputSpec.Choice(options)` for `{ "result": option }`, and `OutputSpec.Json()` for any JSON value. They map to `Output.array`, `Output.choice`, and `Output.json`.
 
-```csharp
+<!-- snippet: articles-streaming-2 -->
+<a id='snippet-articles-streaming-2'></a>
+```cs
 await foreach (var partialObject in result.PartialOutputStream())
 {
     Console.WriteLine(partialObject);
 }
 ```
+<sup><a href='/examples/ArticleDocs/StreamingDocs.cs#L103-L108' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-streaming-2' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 ### Typed output
 
@@ -51,22 +57,37 @@ Pass an `OutputSpec<TOutput>` as the second argument of `GenerateTextAsync` or `
 
 `Ai.StreamTextLowMemoryAsync(options)` (or `AiClient.StreamTextLowMemoryAsync`) takes the same options as `StreamTextAsync` and returns a `StreamTextSingleConsumerResult`. It has no replay: a part is released once the consumer reads it, and the result serves one stream projection (`Stream()`, `TextStream()`, `PartialOutputStream()`, `ElementStream()`, or `ConsumeStreamAsync()`). A second projection throws an `AiSdkException` ("This result supports one stream consumer"). The result also has `ToUIMessageStream()`, `ToUIMessageStreamResult()`, `ToTextStreamResponse()`, `PipeUIMessageStreamToResponseAsync()`, and `PipeTextStreamToResponseAsync()`, which each use the one consumer. The engine pulls the model stream only when the consumer has read the previous part, so a slow consumer slows the model read (backpressure). It collects the complete step content only when something needs it: tools, a tool choice, an `Output`, `PrepareStep`, `StopWhen`, or one of the `OnEnd`, `OnStepEnd`, `OnAbort`, and `OnLanguageModelCallEnd` callbacks. Otherwise the text and reasoning of a step are not kept in memory. Stopping the iteration early cancels the model stream, and `Usage` and `FinishReason` then fail with an `OperationCanceledException`. `Usage`, `FinishReason`, and `RawFinishReason` can be requested at any time, but they complete only while a consumer reads the stream, because the engine does not pull the model stream ahead of the consumer. `RawFinishReason` is the finish reason as the provider reported it. `PartialOutputStream()` without an explicit `Output` throws `UnsupportedFunctionalityException`. Maps to `streamTextLowMemory`.
 
-```csharp
-var result = Ai.StreamTextLowMemoryAsync(new StreamTextOptions { Model = model, Prompt = "Hi" });
-await foreach (var delta in result.TextStream()) { Console.Write(delta); }
+<!-- snippet: articles-streaming-3 -->
+<a id='snippet-articles-streaming-3'></a>
+```cs
+var result = Ai.StreamTextLowMemoryAsync(
+    new StreamTextOptions { Model = model, Prompt = "Hi" }
+);
+await foreach (var delta in result.TextStream())
+{
+    Console.Write(delta);
+}
 ```
+<sup><a href='/examples/ArticleDocs/StreamingDocs.cs#L113-L121' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-streaming-3' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 ## UI message stream
 
 `Vercel.AI.AspNetCore` writes the same Server-Sent Events a JavaScript `useChat` client reads:
 
-```csharp
+<!-- snippet: articles-streaming-4 -->
+<a id='snippet-articles-streaming-4'></a>
+```cs
 app.MapPost("/chat", (ChatRequest request) =>
 {
-    var stream = client.StreamTextAsync(new StreamTextOptions { Model = model, Prompt = request.Prompt });
+    var stream = client.StreamTextAsync(
+        new StreamTextOptions { Model = model, Prompt = request.Prompt }
+    );
     return stream.ToUIMessageStreamResult(keepAliveMs: 15_000);
 });
 ```
+<sup><a href='/examples/ArticleDocs/StreamingDocs.cs#L130-L138' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-streaming-4' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 The response is `text/event-stream` with `x-vercel-ai-ui-message-stream: v1`. Chunks include text, reasoning, tool input and output, sources, step boundaries, finish, and errors. See COMPATIBILITY.md for chunk types that are not emitted yet.
 
@@ -88,22 +109,28 @@ Cancel the `CancellationToken` you passed to `StreamTextAsync`, or set `StreamTe
 
 The stream ends with an `AbortPart` after `OnAbort` returns. `OnAbort` receives the call id (`CallId`), the steps that finished before the cancel, and the exception. `OnError` and `OnEnd` are not called.
 
-```csharp
+<!-- snippet: articles-streaming-5 -->
+<a id='snippet-articles-streaming-5'></a>
+```cs
 var controller = new AbortController();
-var stream = client.StreamTextAsync(new StreamTextOptions
-{
-    Model = model,
-    Prompt = "Draft a changelog entry.",
-    AbortSignal = controller.Signal,
-    OnAbort = (context, _) =>
+var stream = client.StreamTextAsync(
+    new StreamTextOptions
     {
-        Console.WriteLine($"Aborted after {context.Steps.Count} steps.");
-        return Task.CompletedTask;
-    },
-});
+        Model = model,
+        Prompt = "Draft a changelog entry.",
+        AbortSignal = controller.Signal,
+        OnAbort = (context, _) =>
+        {
+            Console.WriteLine($"Aborted after {context.Steps.Count} steps.");
+            return Task.CompletedTask;
+        },
+    }
+);
 
 controller.Abort(new JsError("manual abort"));
 ```
+<sup><a href='/examples/ArticleDocs/StreamingDocs.cs#L143-L160' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-streaming-5' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 `Agent.Stream` takes the same `abortSignal` argument. Set `AgentOptions.OnAbort` to receive the abort.
 
@@ -119,8 +146,12 @@ A `Citation` has:
 
 Preserve query strings and fragments in source URLs. They can identify a version, page, or passage, and several citations can point at one source at different places in the text.
 
-```csharp
-var result = await client.GenerateTextAsync(new GenerateTextOptions { Model = model, Prompt = "Summarize the news." });
+<!-- snippet: articles-streaming-6 -->
+<a id='snippet-articles-streaming-6'></a>
+```cs
+var result = await client.GenerateTextAsync(
+    new GenerateTextOptions { Model = model, Prompt = "Summarize the news." }
+);
 foreach (var part in result.Content.OfType<GeneratedText>())
 {
     foreach (var citation in part.Citations ?? Array.Empty<Citation>())
@@ -129,6 +160,8 @@ foreach (var part in result.Content.OfType<GeneratedText>())
     }
 }
 ```
+<sup><a href='/examples/ArticleDocs/StreamingDocs.cs#L165-L176' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-streaming-6' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 In a model stream, citations arrive on `TextEndStreamPart.Citations`, tied to the id of the text block they end. `StreamTextAsync` keeps them on the matching text part in `StepResult.Content`. `SimulateStreamingMiddleware` copies `GeneratedText.Citations` onto the text-end part it emits, and emits a text block that has citations even when its text is empty. Citation-derived sources can arrive at the end of the provider stream, after the SDK knows whether the provider sent retrieval data.
 
@@ -187,14 +220,22 @@ The validated messages are new objects. The messages that you pass in are not ch
 
 `UIMessageStreamConverter.ReadUIMessageStream(new ReadUIMessageStreamOptions(chunks))` turns a stream of UI message chunks into an `IAsyncEnumerable<UIMessage>`. Each element is another state of the same message while it is being built. Set `Message` to continue the last assistant message when you resume a conversation. A chunk that starts a different message id replaces it. `OnError` receives errors, including `error` chunks, and `TerminateOnError` ends the enumeration with the error instead. Stopping the enumeration early disposes the chunk stream. The typed `UIMessage` keeps the fields that the chunks carry: `TextUIPart.Citations`, `ToolUIPart.InputEncoding` (while the call is `InputStreaming`, an input with `Text` encoding stays a raw string), `ToolUIPart.ToolMetadata`, and `SteeringMessageUIPart` (`steering-message`).
 
-```csharp
+<!-- snippet: articles-streaming-7 -->
+<a id='snippet-articles-streaming-7'></a>
+```cs
 var chunks = UIMessageStreamConverter.ToUIMessageStream(result.Stream());
 
-await foreach (var message in UIMessageStreamConverter.ReadUIMessageStream(new ReadUIMessageStreamOptions(chunks)))
+await foreach (
+    var message in UIMessageStreamConverter.ReadUIMessageStream(
+        new ReadUIMessageStreamOptions(chunks)
+    )
+)
 {
     Console.WriteLine(message.Parts.Count);
 }
 ```
+<sup><a href='/examples/ArticleDocs/StreamingDocs.cs#L181-L192' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-streaming-7' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 `ToolInputStartPart.InputEncoding` (from `ToolInputStartStreamPart.InputEncoding`) is `ToolInputEncoding.Json` or `ToolInputEncoding.Text`. It says how to read the `tool-input-delta` parts that follow. When it is `null` or `Json`, the deltas concatenate to partial JSON. With `Text`, they concatenate to the raw string input, such as code or HTML from a custom tool. The final tool call input stays JSON-encoded either way. `UIMessageStream` writes it as the `inputEncoding` field (`"json"` or `"text"`) of the `tool-input-start` chunk and leaves the field out when it is `null`.
 
@@ -241,21 +282,27 @@ Steering is experimental. It adds a user message to a running loop. Use it when 
 
 Create a steering object with `Steering.ExperimentalCreateSteering()`, pass it as `ExperimentalSteering`, and call `SteerAsync` while the loop is running:
 
-```csharp
+<!-- snippet: articles-streaming-8 -->
+<a id='snippet-articles-streaming-8'></a>
+```cs
 var steering = Steering.ExperimentalCreateSteering();
 
-var result = client.StreamTextAsync(new StreamTextOptions
-{
-    Model = model,
-    Tools = [weather],
-    StopWhen = StopWhen.IsStepCount(10),
-    Prompt = "What is the weather in Paris?",
-    ExperimentalSteering = steering,
-});
+var result = client.StreamTextAsync(
+    new StreamTextOptions
+    {
+        Model = model,
+        Tools = [weather],
+        StopWhen = StopWhen.IsStepCount(10),
+        Prompt = "What is the weather in Paris?",
+        ExperimentalSteering = steering,
+    }
+);
 
 // e.g. when the user sends another message while the agent is running:
 var outcome = await steering.SteerAsync("I meant Paris, Texas.");
 ```
+<sup><a href='/examples/ArticleDocs/StreamingDocs.cs#L197-L213' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-streaming-8' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 `GenerateTextAsync` takes the same option. `Agent.GenerateAsync` and `Agent.Stream` take it as the `experimentalSteering` parameter. It is not passed to `AgentOptions.PrepareCall`.
 
@@ -275,26 +322,41 @@ The options also take `UIMessagesJson` (a JSON array that the call validates, li
 
 If a `PrepareStep` returns a `Messages` override that is rebuilt from other fields, such as `InitialMessages` and `ResponseMessages`, the steering messages are dropped and `SteerAsync` reports them as not delivered with the reason `RemovedByPrepareStep`. Build overrides from `Messages`, or add the steering messages of every step back in order:
 
-```csharp
+<!-- snippet: articles-streaming-9 -->
+<a id='snippet-articles-streaming-9'></a>
+```cs
 PrepareStep = context => new PrepareStepUpdate
 {
     Messages =
     [
         .. context.InitialMessages,
-        .. context.Steps.SelectMany(step => (step.ExperimentalSteeringMessages ?? []).Cast<ModelMessage>().Concat(step.Response.Messages)),
+        .. context.Steps.SelectMany(step =>
+            (step.ExperimentalSteeringMessages ?? [])
+                .Cast<ModelMessage>()
+                .Concat(step.Response.Messages)
+        ),
         // steering messages for the current step:
         .. context.ExperimentalSteeringMessages ?? [],
     ],
 },
 ```
+<sup><a href='/examples/ArticleDocs/StreamingDocs.cs#L220-L235' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-streaming-9' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 ### Interrupting the current model call
 
 A steering message waits for the current step by default. Pass `new SteerOptions { Interrupt = true }` to cut the current model call short when the model has not produced any output yet, e.g. for a correction like "stop, use the other file":
 
-```csharp
-await steering.SteerAsync("Stop, use the other file.", new SteerOptions { Interrupt = true });
+<!-- snippet: articles-streaming-10 -->
+<a id='snippet-articles-streaming-10'></a>
+```cs
+await steering.SteerAsync(
+    "Stop, use the other file.",
+    new SteerOptions { Interrupt = true }
+);
 ```
+<sup><a href='/examples/ArticleDocs/StreamingDocs.cs#L241-L246' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-streaming-10' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 - When the model call has not produced any text, reasoning, tool input, or tool call yet, it is cancelled and made again in the same step with the message. The step keeps its step number and does not count toward stop conditions.
 - `GenerateTextAsync` receives the output of a model call all at once, so the call can be cancelled until it returns. A response that is almost complete is discarded.
@@ -353,10 +415,22 @@ A provider opens the HTTP response when `DoStreamAsync` returns, so HTTP errors 
 
 `StreamTextOptions.ExperimentalTransform` takes a list of `StreamTextTransform` functions (maps to `experimental_transform`). Each receives `StreamTextTransformOptions` with the `Tools` of the call (empty when none) and `StopStream`, and returns a function from the stream of `TextStreamPart` to a new stream. The transforms run in order, and they must keep the stream structure intact. After a transform calls `StopStream`, no further part from the model reaches the transforms, so the stream ends once they flush.
 
-```csharp
-StreamTextTransform stopWord = options => (stream, ct) => StopAtWord(stream, options.StopStream, ct);
-var result = client.StreamTextAsync(new StreamTextOptions { Model = model, Prompt = "...", ExperimentalTransform = [stopWord] });
+<!-- snippet: articles-streaming-11 -->
+<a id='snippet-articles-streaming-11'></a>
+```cs
+StreamTextTransform stopWord = options =>
+    (stream, ct) => StopAtWord(stream, options.StopStream, ct);
+var result = client.StreamTextAsync(
+    new StreamTextOptions
+    {
+        Model = model,
+        Prompt = "...",
+        ExperimentalTransform = [stopWord],
+    }
+);
 ```
+<sup><a href='/examples/ArticleDocs/StreamingDocs.cs#L251-L262' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-streaming-11' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 The transforms run before the event processor, as upstream's `experimental_transform` does. The event processor records the steps, settles the result tasks, and calls the callbacks from the transformed stream. So `Text`, `Steps`, `Response`, `ResponseMessages`, `Usage` (the `FinishPart` usage), `FinishReason` (the `FinishPart` finish reason), `ProviderMetadata`, `OnChunk`, `OnStepEnd`, and `OnEnd` all see what the transforms produced, and the next step of a tool loop is prompted with the transformed response messages. A transform that changes a `ToolCallPart`, a `ToolResultPart`, or the `StepFinishPart` of a step (build a new `StepResult` for it) changes the recorded step. The step is recorded from the parts, so a transform must pass the `StepFinishPart` on. After a transform calls `StopStream`, the results settle with what the transforms let through, like upstream's `terminate`.
 
@@ -370,16 +444,24 @@ The transforms run before the event processor, as upstream's `experimental_trans
 
 `StreamTextOptions.OnErrorRetry` (the `onError` that returns `{ retry: true }`; C# has no union of callbacks) takes the place of `OnError` and returns a `StreamTextOnErrorResult`. With `StreamRetries` set, `Retry = true` retries once more, even with `StreamRetries = 0`. At most one retry per step is directed by the callback, after the automatic retries are used up. A retried error is not sent as an `ErrorPart`, and `OnError` or `OnErrorRetry` is called once for each error part. Without `StreamRetries`, `OnErrorRetry` only observes errors.
 
-```csharp
-var result = client.StreamTextAsync(new StreamTextOptions
-{
-    Model = model,
-    Prompt = "...",
-    StreamRetries = 0,
-    OnErrorRetry = (error, ct) => Task.FromResult<StreamTextOnErrorResult?>(
-        IsTransient(error) ? new StreamTextOnErrorResult { Retry = true } : null),
-});
+<!-- snippet: articles-streaming-12 -->
+<a id='snippet-articles-streaming-12'></a>
+```cs
+var result = client.StreamTextAsync(
+    new StreamTextOptions
+    {
+        Model = model,
+        Prompt = "...",
+        StreamRetries = 0,
+        OnErrorRetry = (error, ct) =>
+            Task.FromResult<StreamTextOnErrorResult?>(
+                IsTransient(error) ? new StreamTextOnErrorResult { Retry = true } : null
+            ),
+    }
+);
 ```
+<sup><a href='/examples/ArticleDocs/StreamingDocs.cs#L267-L280' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-streaming-12' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 ## Middleware
 

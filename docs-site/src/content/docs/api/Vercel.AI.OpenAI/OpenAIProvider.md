@@ -75,7 +75,7 @@ Provider id.
 
 
 ```csharp
-public const string UserAgentSuffix = "ai-sdk/openai/4.0.73"
+public const string UserAgentSuffix = "ai-sdk-openai/4.0.73"
 ```
 
 

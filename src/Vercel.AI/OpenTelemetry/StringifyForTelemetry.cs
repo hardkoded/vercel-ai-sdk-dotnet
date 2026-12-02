@@ -17,82 +17,159 @@ namespace Vercel.AI.OpenTelemetry;
 internal static class StringifyForTelemetry
 {
     /// <summary>
-    /// Serializes prompt content for OpenTelemetry tracing: file data becomes a base64 string, a URL string or a reference. Maps to
-    /// <c>stringifyForTelemetry</c>. The name differs because a member cannot share the name of its type.
+    /// Serializes prompt content for OpenTelemetry tracing, with file data as base64 strings or URLs. Maps to <c>stringifyForTelemetry</c>.
     /// </summary>
-    public static string StringifyPrompt(IReadOnlyList<ModelMessage> prompt)
+    public static string StringifyForTelemetryPrompt(IReadOnlyList<ModelMessage> prompt)
     {
         var array = new JsonArray();
-        foreach (var message in prompt)
+        foreach (var message in ToolModelMessage.Flatten(prompt))
         {
-            var node = Gateway.V4Json.Message(message);
-            if (node["content"] is JsonArray content)
-            {
-                for (var index = 0; index < content.Count; index++)
-                {
-                    if (content[index] is not JsonObject { } part)
-                    {
-                        continue;
-                    }
-
-                    var partType = part["type"]?.GetValue<string>();
-                    if (partType == "file")
-                    {
-                        content[index] = SerializeFilePart(part);
-                    }
-                    else if (partType == "tool-call")
-                    {
-                        // The gateway wire format adds toolCallType. The prompt of the language model has no such key.
-                        part.Remove("toolCallType");
-                    }
-                }
-            }
-
-            array.Add(node);
+            array.Add(PromptMessageNode(message));
         }
 
         return array.ToJsonString();
     }
 
-    // Keeps the key order of the prompt file part: type, filename, data, mediaType, then the rest.
-    private static JsonObject SerializeFilePart(JsonObject part)
+    private static JsonObject PromptMessageNode(ModelMessage message)
     {
-        var result = new JsonObject();
-        if (part["type"] is { } type)
+        var node = new JsonObject { ["role"] = message.Role };
+        switch (message)
         {
-            result["type"] = type.DeepClone();
+            case SystemModelMessage system:
+                node["content"] = system.Content;
+                SetProviderOptions(node, system.ProviderOptions);
+                break;
+            case UserModelMessage user:
+                var userParts = new JsonArray();
+                foreach (var part in user.Content)
+                {
+                    userParts.Add(UserPartNode(part));
+                }
+
+                node["content"] = userParts;
+                SetProviderOptions(node, user.ProviderOptions);
+                break;
+            case AssistantModelMessage assistant:
+                var assistantParts = new JsonArray();
+                foreach (var part in assistant.Parts)
+                {
+                    assistantParts.Add(AssistantPartNode(part));
+                }
+
+                node["content"] = assistantParts;
+                SetProviderOptions(node, assistant.ProviderOptions);
+                break;
+            case ToolModelMessage tool:
+                node["content"] = new JsonArray
+                {
+                    new JsonObject
+                    {
+                        ["type"] = "tool-result",
+                        ["toolCallId"] = tool.ToolCallId,
+                        ["toolName"] = tool.ToolName,
+                        ["output"] = tool.OutputContent is { } content
+                            ? Gateway.V4Json.ToolContentOutput(content)
+                            : Gateway.V4Json.ToolOutput(tool.OutputJson, tool.IsError),
+                    },
+                };
+                break;
         }
 
-        if (part["filename"] is { } filename)
+        return node;
+    }
+
+    private static JsonObject UserPartNode(UserContentPart part)
+    {
+        switch (part)
         {
-            result["filename"] = filename.DeepClone();
+            case TextContentPart text:
+                var textNode = new JsonObject { ["type"] = "text", ["text"] = text.Text };
+                SetProviderOptions(textNode, text.ProviderOptions);
+                return textNode;
+            case FileContentPart file:
+                var fileNode = new JsonObject { ["type"] = "file" };
+                if (file.FileName is not null)
+                {
+                    fileNode["filename"] = file.FileName;
+                }
+
+                fileNode["data"] =
+                    file.Url is not null ? file.Url
+                    : file.Data is not null ? Convert.ToBase64String(file.Data)
+                    : file.Base64 is not null ? file.Base64
+                    : file.ProviderReference is not null ? StringMap(file.ProviderReference)
+                    : file.Text;
+                fileNode["mediaType"] = file.MediaType;
+                SetProviderOptions(fileNode, file.ProviderOptions);
+                return fileNode;
+            default:
+                return new JsonObject { ["type"] = part.Type };
+        }
+    }
+
+    private static JsonObject AssistantPartNode(AssistantContentPart part)
+    {
+        var node = new JsonObject { ["type"] = part.Type };
+        switch (part)
+        {
+            case AssistantTextPart text:
+                node["text"] = text.Text;
+                break;
+            case AssistantReasoningPart reasoning:
+                node["text"] = reasoning.Text;
+                break;
+            case AssistantToolCallPart { ToolCall: var call }:
+                node["toolCallId"] = call.ToolCallId;
+                node["toolName"] = call.ToolName;
+                node["input"] = call.ArgumentsJson is null
+                    ? null
+                    : JsonNode.Parse(call.ArgumentsJson);
+                break;
+            case AssistantFilePart file:
+                if (file.FileName is not null)
+                {
+                    node["filename"] = file.FileName;
+                }
+
+                node["data"] = file.Url
+                    ?? file.Base64
+                    ?? (file.Data is null ? null : Convert.ToBase64String(file.Data));
+                node["mediaType"] = file.MediaType;
+                break;
         }
 
-        if (part["data"] is JsonObject data)
+        SetProviderOptions(node, part.ProviderOptions);
+        return node;
+    }
+
+    private static JsonObject StringMap(IReadOnlyDictionary<string, string> map)
+    {
+        var node = new JsonObject();
+        foreach (var pair in map)
         {
-            result["data"] = data["type"]?.GetValue<string>() switch
-            {
-                "url" => data["url"]?.DeepClone(),
-                "text" => data["text"]?.DeepClone(),
-                "reference" => data["reference"]?.DeepClone(),
-                _ => data["data"]?.DeepClone(),
-            };
+            node[pair.Key] = pair.Value;
         }
 
-        if (part["mediaType"] is { } mediaType)
+        return node;
+    }
+
+    private static void SetProviderOptions(
+        JsonObject node,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+    {
+        if (providerOptions is null)
         {
-            result["mediaType"] = mediaType.DeepClone();
+            return;
         }
 
-        foreach (var pair in part)
+        var options = new JsonObject();
+        foreach (var pair in providerOptions)
         {
-            if (pair.Key is not ("type" or "filename" or "data" or "mediaType"))
-            {
-                result[pair.Key] = pair.Value?.DeepClone();
-            }
+            options[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
         }
 
-        return result;
+        node["providerOptions"] = options;
     }
 
     /// <summary>Serializes decision files like prompt files. Maps to <c>stringifyDecisionStateForTelemetry</c>.</summary>

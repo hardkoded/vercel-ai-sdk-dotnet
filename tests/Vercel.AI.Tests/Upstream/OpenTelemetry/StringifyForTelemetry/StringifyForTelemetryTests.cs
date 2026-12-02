@@ -8,25 +8,22 @@ using Stringify = Vercel.AI.OpenTelemetry.StringifyForTelemetry;
 
 namespace Vercel.AI.Tests.Upstream.OpenTelemetry.StringifyForTelemetry;
 
-/// <summary>
-/// Port of <c>stringify-for-telemetry.test.ts</c> &gt; <c>stringifyForTelemetry</c>. The function is <c>StringifyPrompt</c> in the port,
-/// because a member cannot share the name of its type.
-/// </summary>
+/// <summary>Port of <c>stringify-for-telemetry.test.ts</c> &gt; <c>stringifyForTelemetry</c>.</summary>
 public sealed class StringifyForTelemetryTests
 {
-    private const string Suite =
+    private const string Test =
         "packages/otel/src/stringify-for-telemetry.test.ts::stringifyForTelemetry::";
 
-    private static readonly byte[] PngBytes = [0x89, 0x50, 0x4e, 0x47, 0xff, 0xff];
+    private static readonly byte[] Png = [0x89, 0x50, 0x4e, 0x47, 0xff, 0xff];
 
     [Fact]
     [UpstreamTest(
-        Suite + "should stringify a prompt with text parts",
+        Test + "should stringify a prompt with text parts",
         Coverage = UpstreamCoverage.Covered
     )]
     public void Should_stringify_a_prompt_with_text_parts()
     {
-        var result = Stringify.StringifyPrompt([
+        var result = Stringify.StringifyForTelemetryPrompt([
             new SystemModelMessage("You are a helpful assistant."),
             new UserModelMessage("Hello!"),
         ]);
@@ -39,13 +36,13 @@ public sealed class StringifyForTelemetryTests
 
     [Fact]
     [UpstreamTest(
-        Suite + "should convert Uint8Array images to base64 strings",
+        Test + "should convert Uint8Array images to base64 strings",
         Coverage = UpstreamCoverage.Covered
     )]
     public void Should_convert_Uint8Array_images_to_base64_strings()
     {
-        var result = Stringify.StringifyPrompt([
-            new UserModelMessage([new FileContentPart("image/png", null, PngBytes, null)]),
+        var result = Stringify.StringifyForTelemetryPrompt([
+            new UserModelMessage([new FileContentPart("image/png", null, Png, null)]),
         ]);
 
         Assert.Equal(
@@ -56,18 +53,20 @@ public sealed class StringifyForTelemetryTests
 
     [Fact]
     [UpstreamTest(
-        Suite + "should preserve the file name and provider options",
+        Test + "should preserve the file name and provider options",
         Coverage = UpstreamCoverage.Covered
     )]
     public void Should_preserve_the_file_name_and_provider_options()
     {
-        var result = Stringify.StringifyPrompt([
+        var result = Stringify.StringifyForTelemetryPrompt([
             new UserModelMessage([
-                new FileContentPart("image/png", null, PngBytes, "image.png")
+                new FileContentPart("image/png", null, Png, "image.png")
                 {
                     ProviderOptions = new Dictionary<string, JsonElement>
                     {
-                        ["anthropic"] = JsonDocument.Parse("""{"key":"value"}""").RootElement,
+                        ["anthropic"] = JsonDocument
+                            .Parse("""{"key":"value"}""")
+                            .RootElement.Clone(),
                     },
                 },
             ]),
@@ -80,10 +79,10 @@ public sealed class StringifyForTelemetryTests
     }
 
     [Fact]
-    [UpstreamTest(Suite + "should keep URL images as is", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(Test + "should keep URL images as is", Coverage = UpstreamCoverage.Covered)]
     public void Should_keep_URL_images_as_is()
     {
-        var result = Stringify.StringifyPrompt([
+        var result = Stringify.StringifyForTelemetryPrompt([
             new UserModelMessage([
                 new TextContentPart("Check this image:"),
                 new FileContentPart("image/jpeg", "https://example.com/image.jpg", null, null),
@@ -98,18 +97,18 @@ public sealed class StringifyForTelemetryTests
 
     [Fact]
     [UpstreamTest(
-        Suite + "should handle a mixed prompt with various content types",
+        Test + "should handle a mixed prompt with various content types",
         Coverage = UpstreamCoverage.Covered
     )]
     public void Should_handle_a_mixed_prompt_with_various_content_types()
     {
-        var result = Stringify.StringifyPrompt([
+        var result = Stringify.StringifyForTelemetryPrompt([
             new SystemModelMessage("You are a helpful assistant."),
             new UserModelMessage([
-                new FileContentPart("image/png", null, PngBytes, null),
+                new FileContentPart("image/png", null, Png, null),
                 new FileContentPart("image/jpeg", "https://example.com/image.jpg", null, null),
             ]),
-            new AssistantModelMessage("I see the images!", null, null),
+            new AssistantModelMessage("I see the images!", [], null, null),
         ]);
 
         Assert.Equal(
