@@ -934,6 +934,46 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
         return request;
     }
 
+    private static bool HasToolContent(IReadOnlyList<ModelMessage> prompt) =>
+        prompt.Any(message =>
+            message is ToolModelMessage
+            || (
+                message is AssistantModelMessage assistant
+                && assistant.Parts.Any(part => part is AssistantToolCallPart or AssistantToolResultPart)
+            )
+        );
+
+    private static IReadOnlyList<ModelMessage> RemoveToolContent(
+        IReadOnlyList<ModelMessage> prompt
+    )
+    {
+        var result = new List<ModelMessage>();
+        foreach (var message in prompt)
+        {
+            if (message is ToolModelMessage)
+            {
+                continue;
+            }
+
+            if (message is AssistantModelMessage assistant)
+            {
+                var parts = assistant
+                    .Parts.Where(part => part is not (AssistantToolCallPart or AssistantToolResultPart))
+                    .ToList();
+                if (parts.Count > 0)
+                {
+                    result.Add(new AssistantModelMessage(parts));
+                }
+
+                continue;
+            }
+
+            result.Add(message);
+        }
+
+        return result;
+    }
+
     private JsonObject Build(
         LanguageModelCallOptions options,
         out List<CallWarning> warnings,
@@ -955,6 +995,21 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
         var topP = options.TopP;
         var topK = options.TopK;
         var stopSequences = options.StopSequences;
+
+        if (options.FrequencyPenalty != null)
+        {
+            warnings.Add(new CallWarning("unsupported", "frequencyPenalty", null));
+        }
+
+        if (options.PresencePenalty != null)
+        {
+            warnings.Add(new CallWarning("unsupported", "presencePenalty", null));
+        }
+
+        if (options.Seed != null)
+        {
+            warnings.Add(new CallWarning("unsupported", "seed", null));
+        }
 
         if (capabilities.RejectsSamplingParameters)
         {
@@ -1369,6 +1424,24 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
 
                 novaConfig["maxReasoningEffort"] = maxReasoningEffort;
                 additional["reasoningConfig"] = novaConfig;
+
+                if (
+                    thinkingType == "enabled"
+                    && maxReasoningEffort is "high" or "xhigh" or "max"
+                    && maxTokens != null
+                )
+                {
+                    maxTokens = null;
+                    warnings.Add(
+                        new CallWarning(
+                            "unsupported",
+                            "maxOutputTokens",
+                            "maxOutputTokens is not supported by "
+                                + ModelId
+                                + " when high reasoning is enabled and will be ignored"
+                        )
+                    );
+                }
             }
         }
 
@@ -1464,6 +1537,19 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
         }
 
         var prompt = options.Prompt;
+        var hasAnyTools = toolConfig["tools"] is JsonArray { Count: > 0 } || additionalTools != null;
+        if (!hasAnyTools && HasToolContent(prompt))
+        {
+            prompt = RemoveToolContent(prompt);
+            warnings.Add(
+                new CallWarning(
+                    "unsupported",
+                    "toolContent",
+                    "Tool calls and results removed from conversation because Bedrock does not support tool content without active tools."
+                )
+            );
+        }
+
         if (usesJsonInstruction)
         {
             prompt = InjectJsonInstructionIntoMessages(prompt, options.JsonSchema!.Value);

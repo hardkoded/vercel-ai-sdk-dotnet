@@ -1164,6 +1164,60 @@ public sealed class DoGenerateTests
 
     [Fact]
     [UpstreamTest(
+        "packages/amazon-bedrock/src/amazon-bedrock-chat-language-model.test.ts::doGenerate::should omit toolConfig and filter tool content when conversation has tool calls but no active tools",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_omit_toolConfig_and_filter_tool_content_when_conversation_has_tool_calls_but_no_active_tools()
+    {
+        var (result, body) = await Run(
+            AnthropicModelId,
+            TextResponse,
+            new LanguageModelCallOptions
+            {
+                Prompt =
+                [
+                    new UserModelMessage("What is the weather in Toronto?"),
+                    new AssistantModelMessage(
+                        [
+                            new AssistantToolCallPart(
+                                new GeneratedToolCall("tool-call-1", "weather", "{\"city\":\"Toronto\"}")
+                            ),
+                        ]
+                    ),
+                    new ToolModelMessage(
+                        "tool-call-1",
+                        "weather",
+                        "\"The weather in Toronto is 20°C.\"",
+                        false,
+                        "text"
+                    ),
+                    new UserModelMessage("Now give me a summary."),
+                ],
+                Tools = [],
+            }
+        );
+
+        Assert.False(body.TryGetProperty("toolConfig", out _));
+        var messages = body.GetProperty("messages");
+        Assert.Equal(1, messages.GetArrayLength());
+        Assert.Equal("user", messages[0].GetProperty("role").GetString());
+        var content = messages[0].GetProperty("content");
+        Assert.Equal(
+            new string?[] { "What is the weather in Toronto?", "Now give me a summary." },
+            content.EnumerateArray().Select(part => part.GetProperty("text").GetString())
+        );
+        AssertWarnings(
+            result,
+            (
+                "unsupported",
+                "toolContent",
+                "Tool calls and results removed from conversation because Bedrock does not support tool content without active tools."
+            )
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/amazon-bedrock/src/amazon-bedrock-chat-language-model.test.ts::doGenerate::should work with partial headers",
         Coverage = UpstreamCoverage.Covered
     )]
