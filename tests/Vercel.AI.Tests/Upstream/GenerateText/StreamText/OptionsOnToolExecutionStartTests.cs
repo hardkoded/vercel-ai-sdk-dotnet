@@ -13,9 +13,71 @@ public sealed class OptionsOnToolExecutionStartTests
 {
     [Fact]
     [UpstreamTest(
+        "packages/ai/src/generate-text/stream-text.test.ts::streamText > options.onToolExecutionStart::should use experimental_onToolCallStart as a fallback"
+    )]
+    public async Task Should_use_experimental_onToolCallStart_as_a_fallback()
+    {
+        var callOrder = new List<string>();
+#pragma warning disable CS0618 // the Experimental* callbacks are the deprecated aliases
+        await ConsumeAsync(
+            Client()
+                .StreamTextAsync(
+                    new StreamTextOptions
+                    {
+                        Model = StreamModel(("call-1", "{ \"value\": \"test\" }")),
+                        Prompt = "test-input",
+                        Tools = new[] { Tool1() },
+                        ExperimentalOnToolCallStart = (_, _) =>
+                        {
+                            callOrder.Add("experimental_onToolCallStart");
+                            return Task.CompletedTask;
+                        },
+                    }
+                )
+        );
+#pragma warning restore CS0618
+
+        Assert.Equal(new[] { "experimental_onToolCallStart" }, callOrder);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/stream-text.test.ts::streamText > options.onToolExecutionStart::should prefer onToolExecutionStart over experimental_onToolCallStart"
+    )]
+    public async Task Should_prefer_onToolExecutionStart_over_experimental_onToolCallStart()
+    {
+        var callOrder = new List<string>();
+#pragma warning disable CS0618 // the Experimental* callbacks are the deprecated aliases
+        await ConsumeAsync(
+            Client()
+                .StreamTextAsync(
+                    new StreamTextOptions
+                    {
+                        Model = StreamModel(("call-1", "{ \"value\": \"test\" }")),
+                        Prompt = "test-input",
+                        Tools = new[] { Tool1() },
+                        ExperimentalOnToolCallStart = (_, _) =>
+                        {
+                            callOrder.Add("experimental_onToolCallStart");
+                            return Task.CompletedTask;
+                        },
+                        OnToolExecutionStart = (_, _) =>
+                        {
+                            callOrder.Add("onToolExecutionStart");
+                            return Task.CompletedTask;
+                        },
+                    }
+                )
+        );
+#pragma warning restore CS0618
+
+        Assert.Equal(new[] { "onToolExecutionStart" }, callOrder);
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/ai/src/generate-text/stream-text.test.ts::streamText > options.onToolExecutionStart::should be called with correct tool name, id, and input",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The port has no callId or toolContext, so the event is checked without them. See #623."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_be_called_with_correct_tool_name_id_and_input()
     {
@@ -27,6 +89,7 @@ public sealed class OptionsOnToolExecutionStartTests
                     {
                         Model = StreamModel(("call-1", "{ \"value\": \"test-arg\" }")),
                         Prompt = "test-input",
+                        GenerateCallId = () => "test-telemetry-call-id",
                         Tools = new[] { Tool1() },
                         OnToolExecutionStart = (e, _) =>
                         {
@@ -59,13 +122,17 @@ public sealed class OptionsOnToolExecutionStartTests
                 )
                 .Text
         );
+        Assert.All(events, e =>
+        {
+            Assert.Equal("test-telemetry-call-id", e.CallId);
+            Assert.Null(e.ToolContext);
+        });
     }
 
     [Fact]
     [UpstreamTest(
         "packages/ai/src/generate-text/stream-text.test.ts::streamText > options.onToolExecutionStart::should be called once per tool call in a multi-tool step",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The port has no callId or toolContext, so the event is checked without them. See #623."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_be_called_once_per_tool_call_in_a_multi_tool_step()
     {
@@ -80,6 +147,7 @@ public sealed class OptionsOnToolExecutionStartTests
                             ("call-2", "{ \"value\": \"b\" }")
                         ),
                         Prompt = "test-input",
+                        GenerateCallId = () => "test-telemetry-call-id",
                         Tools = new[] { Tool1() },
                         OnToolExecutionStart = (e, _) =>
                         {
@@ -111,6 +179,11 @@ public sealed class OptionsOnToolExecutionStartTests
                     .Text
             )
         );
+        Assert.All(events, e =>
+        {
+            Assert.Equal("test-telemetry-call-id", e.CallId);
+            Assert.Null(e.ToolContext);
+        });
     }
 
     [Fact]

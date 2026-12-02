@@ -19,8 +19,7 @@ public sealed class OptionsOnLanguageModelCallStartAndOnLanguageModelCallEndTest
     [Fact]
     [UpstreamTest(
         Prefix + "should fire the model-call callbacks before tool execution and step finish",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The port has no onStepStart, so it is not part of the call order. See #623."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_fire_the_model_call_callbacks_before_tool_execution_and_step_finish()
     {
@@ -48,6 +47,11 @@ public sealed class OptionsOnLanguageModelCallStartAndOnLanguageModelCallEndTest
                     StopSequences = ["stop"],
                     Seed = 123,
                     Reasoning = "high",
+                    OnStepStart = (_, _) =>
+                    {
+                        callOrder.Add("onStepStart");
+                        return Task.CompletedTask;
+                    },
                     OnLanguageModelCallStart = (@event, _) =>
                     {
                         callOrder.Add("onLanguageModelCallStart");
@@ -80,6 +84,7 @@ public sealed class OptionsOnLanguageModelCallStartAndOnLanguageModelCallEndTest
 
         Assert.Equal(
             [
+                "onStepStart",
                 "onLanguageModelCallStart",
                 "onLanguageModelCallEnd",
                 "onToolExecutionStart",

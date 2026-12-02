@@ -1601,6 +1601,18 @@ public class GenerateTextOptions
     /// <summary>A shallow copy of these options, so a caller can change one property without changing the original.</summary>
     internal GenerateTextOptions ShallowCopy() => (GenerateTextOptions)MemberwiseClone();
 
+    // Maps to `onX ?? experimental_onX` in generateText and streamText.
+    internal void ResolveDeprecatedCallbackAliases()
+    {
+#pragma warning disable CS0618 // the Experimental* callbacks are the deprecated aliases
+        OnStepStart ??= ExperimentalOnStepStart;
+        OnLanguageModelCallStart ??= ExperimentalOnLanguageModelCallStart;
+        OnLanguageModelCallEnd ??= ExperimentalOnLanguageModelCallEnd;
+        OnToolExecutionStart ??= ExperimentalOnToolCallStart;
+        OnToolExecutionEnd ??= ExperimentalOnToolCallFinish;
+#pragma warning restore CS0618
+    }
+
     /// <summary>
     /// Custom download function for URLs in the prompt and for generated file URLs returned by the model. Pass <see cref="Download.CreateDownload"/>
     /// to route them through a custom <see cref="DownloadFetch"/>. By default, prompt files are downloaded when the model does not support
@@ -1780,6 +1792,46 @@ public class GenerateTextOptions
     /// Maps to <c>onToolExecutionEnd</c>.
     /// </summary>
     public Func<ToolExecutionEndEvent, CancellationToken, Task>? OnToolExecutionEnd { get; set; }
+
+    /// <summary>Deprecated alias for <see cref="OnStepStart"/>; <see cref="OnStepStart"/> wins when both are set. Maps to <c>experimental_onStepStart</c>.</summary>
+    [Obsolete("Use OnStepStart instead.")]
+    public Func<
+        GenerateTextStepStartEvent,
+        CancellationToken,
+        Task
+    >? ExperimentalOnStepStart { get; set; }
+
+    /// <summary>Deprecated alias for <see cref="OnLanguageModelCallStart"/>; <see cref="OnLanguageModelCallStart"/> wins when both are set. Maps to <c>experimental_onLanguageModelCallStart</c>.</summary>
+    [Obsolete("Use OnLanguageModelCallStart instead.")]
+    public Func<
+        LanguageModelCallStartEvent,
+        CancellationToken,
+        Task
+    >? ExperimentalOnLanguageModelCallStart { get; set; }
+
+    /// <summary>Deprecated alias for <see cref="OnLanguageModelCallEnd"/>; <see cref="OnLanguageModelCallEnd"/> wins when both are set. Maps to <c>experimental_onLanguageModelCallEnd</c>.</summary>
+    [Obsolete("Use OnLanguageModelCallEnd instead.")]
+    public Func<
+        LanguageModelCallEndEvent,
+        CancellationToken,
+        Task
+    >? ExperimentalOnLanguageModelCallEnd { get; set; }
+
+    /// <summary>Deprecated alias for <see cref="OnToolExecutionStart"/>; <see cref="OnToolExecutionStart"/> wins when both are set. Maps to <c>experimental_onToolCallStart</c>.</summary>
+    [Obsolete("Use OnToolExecutionStart instead.")]
+    public Func<
+        ToolExecutionStartEvent,
+        CancellationToken,
+        Task
+    >? ExperimentalOnToolCallStart { get; set; }
+
+    /// <summary>Deprecated alias for <see cref="OnToolExecutionEnd"/>; <see cref="OnToolExecutionEnd"/> wins when both are set. Maps to <c>experimental_onToolCallFinish</c>.</summary>
+    [Obsolete("Use OnToolExecutionEnd instead.")]
+    public Func<
+        ToolExecutionEndEvent,
+        CancellationToken,
+        Task
+    >? ExperimentalOnToolCallFinish { get; set; }
 
     /// <summary>Called after each step. Maps to <c>onStepEnd</c>.</summary>
     public Func<StepResult, CancellationToken, Task>? OnStepEnd { get; set; }
