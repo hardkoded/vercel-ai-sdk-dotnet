@@ -357,6 +357,7 @@ public sealed class StreamTextModelOutputTimeoutBoundariesTests
         Assert.IsType<AbortPart>(parts[^1]);
 
         // The timeout ran from the first chunk. A timeout that ran from the start of the call would have fired before the first chunk.
+        Assert.True(outputAt > 0, "The second call produced no output before the abort.");
         Assert.True(
             abortedAt - outputAt >= 100,
             "The chunk timeout fired " + (abortedAt - outputAt) + " ms after the first chunk."
