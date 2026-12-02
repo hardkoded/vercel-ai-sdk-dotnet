@@ -1741,4 +1741,18 @@ public sealed partial class DoStreamTests
 
         return result;
     }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doStream::should throw an api error when the server is returning a 529 overloaded error",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldThrowAnApiErrorWhenTheServerIsReturningA529OverloadedError()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doStream::should throw an api error when the server is returning a 529 overloaded error"
+            )
+            .ConfigureAwait(false);
+    }
 }

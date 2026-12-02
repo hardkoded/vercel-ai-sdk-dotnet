@@ -263,4 +263,18 @@ public sealed class UserMessagesTests
             error.Message
         );
     }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/convert-to-anthropic-prompt.test.ts::user messages::should add image parts for URL images",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldAddImagePartsForURLImages()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/convert-to-anthropic-prompt.test.ts::user messages::should add image parts for URL images"
+            )
+            .ConfigureAwait(false);
+    }
 }

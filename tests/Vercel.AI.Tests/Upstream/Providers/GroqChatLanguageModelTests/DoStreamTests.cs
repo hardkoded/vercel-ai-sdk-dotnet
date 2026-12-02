@@ -5,8 +5,10 @@
 using System.Text.Json.Nodes;
 using Vercel.AI.Groq;
 using Vercel.AI.OpenAICompatible;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using static Vercel.AI.Tests.GroqChatLanguageModelTests.GroqChatTestSupport;
+using static Vercel.AI.Tests.GroqTestSupport;
 
 namespace Vercel.AI.Tests.GroqChatLanguageModelTests;
 
@@ -435,5 +437,25 @@ public sealed class DoStreamTests
         Assert.StartsWith("application/json", headers["Content-Type"]);
         Assert.Equal("provider-header-value", headers["Custom-Provider-Header"]);
         Assert.Equal("request-header-value", headers["Custom-Request-Header"]);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/groq/src/groq-chat-language-model.test.ts::doStream::should send request body",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Stream_sends_stream_true_without_usage_options()
+    {
+        var capture = Stream();
+        await ChatTestSupport.Read(
+            (
+                await Chat(capture, "gemma2-9b-it")
+                    .DoStreamAsync(ChatTestSupport.Prompt("Hello"), CancellationToken.None)
+            )
+        );
+        Assert.Equal(
+            "{\"model\":\"gemma2-9b-it\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}],\"stream\":true}",
+            capture.Requests[0].Body
+        );
     }
 }

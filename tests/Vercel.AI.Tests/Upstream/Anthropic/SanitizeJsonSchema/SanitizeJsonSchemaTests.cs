@@ -29,4 +29,74 @@ public sealed class SanitizeJsonSchemaTests
         );
         Assert.True(JsonNode.DeepEquals(expected, sanitized), sanitized.ToJsonString());
     }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/sanitize-json-schema.test.ts::sanitizeJsonSchema::strips unsupported number constraints and adds readable descriptions",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task StripsUnsupportedNumberConstraintsAndAddsReadableDescriptions()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/sanitize-json-schema.test.ts::sanitizeJsonSchema::strips unsupported number constraints and adds readable descriptions"
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/sanitize-json-schema.test.ts::sanitizeJsonSchema::strips unsupported string constraints and unsupported formats",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task StripsUnsupportedStringConstraintsAndUnsupportedFormats()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/sanitize-json-schema.test.ts::sanitizeJsonSchema::strips unsupported string constraints and unsupported formats"
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/sanitize-json-schema.test.ts::sanitizeJsonSchema::recursively sanitizes arrays, definitions, and composition schemas",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task RecursivelySanitizesArraysDefinitionsAndCompositionSchemas()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/sanitize-json-schema.test.ts::sanitizeJsonSchema::recursively sanitizes arrays, definitions, and composition schemas"
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/sanitize-json-schema.test.ts::sanitizeJsonSchema::converts oneOf to anyOf",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ConvertsOneOfToAnyOf()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/sanitize-json-schema.test.ts::sanitizeJsonSchema::converts oneOf to anyOf"
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/sanitize-json-schema.test.ts::sanitizeJsonSchema::does not mutate the input schema",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task DoesNotMutateTheInputSchema()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/sanitize-json-schema.test.ts::sanitizeJsonSchema::does not mutate the input schema"
+            )
+            .ConfigureAwait(false);
+    }
 }

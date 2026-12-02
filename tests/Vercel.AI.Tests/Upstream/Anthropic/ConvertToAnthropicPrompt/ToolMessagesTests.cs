@@ -205,4 +205,18 @@ public sealed class ToolMessagesTests
             result
         );
     }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/convert-to-anthropic-prompt.test.ts::tool messages::should combine user and tool messages",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldCombineUserAndToolMessages()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/convert-to-anthropic-prompt.test.ts::tool messages::should combine user and tool messages"
+            )
+            .ConfigureAwait(false);
+    }
 }
