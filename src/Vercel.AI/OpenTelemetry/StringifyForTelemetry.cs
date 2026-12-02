@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Prompt;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.OpenTelemetry;
 
@@ -15,6 +16,162 @@ namespace Vercel.AI.OpenTelemetry;
 /// </summary>
 internal static class StringifyForTelemetry
 {
+    /// <summary>
+    /// Serializes prompt content for OpenTelemetry tracing, with file data as base64 strings or URLs. Maps to <c>stringifyForTelemetry</c>.
+    /// </summary>
+    public static string StringifyForTelemetryPrompt(IReadOnlyList<ModelMessage> prompt)
+    {
+        var array = new JsonArray();
+        foreach (var message in ToolModelMessage.Flatten(prompt))
+        {
+            array.Add(PromptMessageNode(message));
+        }
+
+        return array.ToJsonString();
+    }
+
+    private static JsonObject PromptMessageNode(ModelMessage message)
+    {
+        var node = new JsonObject { ["role"] = message.Role };
+        switch (message)
+        {
+            case SystemModelMessage system:
+                node["content"] = system.Content;
+                SetProviderOptions(node, system.ProviderOptions);
+                break;
+            case UserModelMessage user:
+                var userParts = new JsonArray();
+                foreach (var part in user.Content)
+                {
+                    userParts.Add(UserPartNode(part));
+                }
+
+                node["content"] = userParts;
+                SetProviderOptions(node, user.ProviderOptions);
+                break;
+            case AssistantModelMessage assistant:
+                var assistantParts = new JsonArray();
+                foreach (var part in assistant.Parts)
+                {
+                    assistantParts.Add(AssistantPartNode(part));
+                }
+
+                node["content"] = assistantParts;
+                SetProviderOptions(node, assistant.ProviderOptions);
+                break;
+            case ToolModelMessage tool:
+                node["content"] = new JsonArray
+                {
+                    new JsonObject
+                    {
+                        ["type"] = "tool-result",
+                        ["toolCallId"] = tool.ToolCallId,
+                        ["toolName"] = tool.ToolName,
+                        ["output"] = tool.OutputJson is null
+                            ? null
+                            : JsonNode.Parse(tool.OutputJson),
+                    },
+                };
+                break;
+        }
+
+        return node;
+    }
+
+    private static JsonObject UserPartNode(UserContentPart part)
+    {
+        switch (part)
+        {
+            case TextContentPart text:
+                var textNode = new JsonObject { ["type"] = "text", ["text"] = text.Text };
+                SetProviderOptions(textNode, text.ProviderOptions);
+                return textNode;
+            case FileContentPart file:
+                var fileNode = new JsonObject { ["type"] = "file" };
+                if (file.FileName is not null)
+                {
+                    fileNode["filename"] = file.FileName;
+                }
+
+                fileNode["data"] =
+                    file.Url is not null ? file.Url
+                    : file.Data is not null ? Convert.ToBase64String(file.Data)
+                    : file.Base64 is not null ? file.Base64
+                    : file.ProviderReference is not null ? StringMap(file.ProviderReference)
+                    : file.Text;
+                fileNode["mediaType"] = file.MediaType;
+                SetProviderOptions(fileNode, file.ProviderOptions);
+                return fileNode;
+            default:
+                return new JsonObject { ["type"] = part.Type };
+        }
+    }
+
+    private static JsonObject AssistantPartNode(AssistantContentPart part)
+    {
+        var node = new JsonObject { ["type"] = part.Type };
+        switch (part)
+        {
+            case AssistantTextPart text:
+                node["text"] = text.Text;
+                break;
+            case AssistantReasoningPart reasoning:
+                node["text"] = reasoning.Text;
+                break;
+            case AssistantToolCallPart { ToolCall: var call }:
+                node["toolCallId"] = call.ToolCallId;
+                node["toolName"] = call.ToolName;
+                node["input"] = call.ArgumentsJson is null
+                    ? null
+                    : JsonNode.Parse(call.ArgumentsJson);
+                break;
+            case AssistantFilePart file:
+                if (file.FileName is not null)
+                {
+                    node["filename"] = file.FileName;
+                }
+
+                node["data"] = file.Url
+                    ?? file.Base64
+                    ?? (file.Data is null ? null : Convert.ToBase64String(file.Data));
+                node["mediaType"] = file.MediaType;
+                break;
+        }
+
+        SetProviderOptions(node, part.ProviderOptions);
+        return node;
+    }
+
+    private static JsonObject StringMap(IReadOnlyDictionary<string, string> map)
+    {
+        var node = new JsonObject();
+        foreach (var pair in map)
+        {
+            node[pair.Key] = pair.Value;
+        }
+
+        return node;
+    }
+
+    private static void SetProviderOptions(
+        JsonObject node,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+    {
+        if (providerOptions is null)
+        {
+            return;
+        }
+
+        var options = new JsonObject();
+        foreach (var pair in providerOptions)
+        {
+            options[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+        }
+
+        node["providerOptions"] = options;
+    }
+
     /// <summary>Serializes decision files like prompt files. Maps to <c>stringifyDecisionStateForTelemetry</c>.</summary>
     public static string StringifyDecisionStateForTelemetry(DecisionState state)
     {
