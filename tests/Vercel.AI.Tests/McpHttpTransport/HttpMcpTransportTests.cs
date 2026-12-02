@@ -3,9 +3,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using Vercel.AI.Mcp;
+using Vercel.AI.Tests.Upstream.Mcp.McpSseTransport;
 using Vercel.AI.Tests.Upstream.Mcp.Oauth;
 
 namespace Vercel.AI.Tests.McpHttpTransport;
@@ -19,22 +21,25 @@ public sealed class HttpMcpTransportTests
     [UpstreamTest(
         Prefix
             + "should expose HTTP status and JSON-RPC error details on a JSON-RPC error from POST",
-        Coverage = UpstreamCoverage.Partial,
+        Coverage = UpstreamCoverage.Covered,
         Commit = "d55f3cfc456d1b7bc7db3a4b70fbf602ddc8647d",
-        Note = "The port has no onmessage/onerror callbacks on HttpMcpTransport and the exception has no object cause, so those assertions and the cause are not checked."
+        Note = "The cause is the JSON-RPC error object wrapped in an exception, because .NET causes are exceptions."
     )]
     public async Task Should_expose_HTTP_status_and_JSON_RPC_error_details_on_a_JSON_RPC_error_from_POST()
     {
         var body =
             "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32000,\"message\":\"Unauthorized: token expired\",\"data\":{\"reason\":\"expired\"}}}";
-        var transport = new HttpMcpTransport(
+        using var transport = new HttpMcpTransport(
             new HttpClient(new ScriptedHandler(HttpStatusCode.Unauthorized, body)),
             new Uri("http://localhost:4000/mcp")
         );
-        using var parameters = JsonDocument.Parse("{}");
+        var messages = new List<JsonElement>();
+        var errors = new List<Exception>();
+        transport.OnMessage = messages.Add;
+        transport.OnError = errors.Add;
 
         var error = await Assert.ThrowsAsync<MCPClientError>(() =>
-            transport.CallAsync("tools/list", parameters.RootElement, CancellationToken.None)
+            SendAsync(transport, RequestJson("tools/list"))
         );
 
         Assert.Equal("Unauthorized: token expired", error.Message);
@@ -43,6 +48,13 @@ public sealed class HttpMcpTransportTests
         Assert.Equal(401, error.StatusCode);
         Assert.Equal("http://localhost:4000/mcp", error.Url);
         Assert.Equal(body, error.ResponseBody);
+        var cause = Assert.IsType<JsonRpcErrorCause>(error.InnerException);
+        Assert.Equal(
+            "{\"code\":-32000,\"message\":\"Unauthorized: token expired\",\"data\":{\"reason\":\"expired\"}}",
+            cause.Error.GetRawText()
+        );
+        Assert.Empty(messages);
+        Assert.DoesNotContain(error, errors);
     }
 
     [Fact]
@@ -193,6 +205,889 @@ public sealed class HttpMcpTransportTests
         await transport.CallAsync("tools/list", parameters.RootElement, CancellationToken.None);
 
         Assert.Equal(["2025-06-18"], headers);
+    }
+
+    private static HttpMcpTransport Legacy(
+        HttpTestServer server,
+        IReadOnlyDictionary<string, string>? headers = null,
+        string? initialSessionId = null,
+        string? initialProtocolVersion = null,
+        Action<string?>? onSessionIdChange = null,
+        Action<string>? onSessionExpired = null,
+        bool terminateSessionOnClose = true,
+        McpRedirectMode redirect = McpRedirectMode.Error
+    ) =>
+        new(
+            new HttpClient(server),
+            new Uri(HttpTestServer.Url),
+            headers: headers,
+            redirect: redirect,
+            initialSessionId: initialSessionId,
+            initialProtocolVersion: initialProtocolVersion
+                ?? Vercel.AI.Mcp.McpClient.LatestLegacyProtocolVersion,
+            onSessionIdChange: onSessionIdChange,
+            onSessionExpired: onSessionExpired,
+            terminateSessionOnClose: terminateSessionOnClose
+        );
+
+    private static async Task SendAsync(HttpMcpTransport transport, string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        await transport.SendAsync(document.RootElement);
+    }
+
+    private static string RequestJson(string method, string id = "1", string parameters = "{}") =>
+        "{\"jsonrpc\":\"2.0\",\"method\":\""
+        + method
+        + "\",\"id\":"
+        + id
+        + ",\"params\":"
+        + parameters
+        + "}";
+
+    private static async Task WaitUntilAsync(Func<bool> condition)
+    {
+        for (var attempt = 0; attempt < 500 && !condition(); attempt++)
+        {
+            await Task.Delay(10);
+        }
+
+        Assert.True(condition());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should (re)open inbound SSE after 202 Accepted",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_reopen_inbound_SSE_after_202_Accepted()
+    {
+        var controller = new TestResponseController();
+        var server = new HttpTestServer();
+        server.Respond(callNumber =>
+            callNumber switch
+            {
+                0 => HttpTestServer.Error(HttpStatusCode.MethodNotAllowed, string.Empty),
+                1 => HttpTestServer.Empty(HttpStatusCode.Accepted),
+                2 => HttpTestServer.Controlled(controller),
+                _ => HttpTestServer.Empty(HttpStatusCode.OK),
+            }
+        );
+        using var transport = Legacy(server);
+
+        await transport.StartAsync();
+        await SendAsync(transport, RequestJson("initialize"));
+
+        await server.WaitForCallAsync(2);
+        Assert.Equal("GET", server.Calls[2].Method);
+        Assert.Equal("text/event-stream", server.Calls[2].Headers["accept"]);
+        controller.Close();
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should DELETE to terminate session on close when session exists",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_DELETE_to_terminate_session_on_close_when_session_exists()
+    {
+        var server = new HttpTestServer();
+        server.Respond(callNumber =>
+            callNumber switch
+            {
+                0 => HttpTestServer.Error(HttpStatusCode.MethodNotAllowed, string.Empty),
+                1 => HttpTestServer.Json(
+                    "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"ok\":true}}",
+                    ("mcp-session-id", "xyz-session")
+                ),
+                _ => HttpTestServer.Empty(HttpStatusCode.OK),
+            }
+        );
+        using var transport = Legacy(server);
+
+        await transport.StartAsync();
+        await SendAsync(transport, RequestJson("initialize"));
+        await transport.CloseAsync();
+
+        Assert.Equal("DELETE", server.Calls[2].Method);
+        Assert.Equal("xyz-session", server.Calls[2].Headers["mcp-session-id"]);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should not DELETE to terminate session on close when disabled",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_not_DELETE_to_terminate_session_on_close_when_disabled()
+    {
+        var server = new HttpTestServer();
+        server.Respond(callNumber =>
+            callNumber switch
+            {
+                0 => HttpTestServer.Error(HttpStatusCode.MethodNotAllowed, string.Empty),
+                1 => HttpTestServer.Json(
+                    "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"ok\":true}}",
+                    ("mcp-session-id", "xyz-session")
+                ),
+                _ => HttpTestServer.Empty(HttpStatusCode.OK),
+            }
+        );
+        using var transport = Legacy(server, terminateSessionOnClose: false);
+
+        await transport.StartAsync();
+        await SendAsync(transport, RequestJson("initialize"));
+        await transport.CloseAsync();
+
+        Assert.Equal(2, server.Calls.Count);
+        Assert.Equal("GET", server.Calls[0].Method);
+        Assert.Equal("POST", server.Calls[1].Method);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should send initial session id on resumed HTTP requests",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_send_initial_session_id_on_resumed_HTTP_requests()
+    {
+        const string initialSessionId = "saved-session";
+        const string initialProtocolVersion = "2025-06-18";
+        var server = new HttpTestServer();
+        server.Respond(callNumber =>
+            callNumber switch
+            {
+                0 => HttpTestServer.Error(HttpStatusCode.MethodNotAllowed, string.Empty),
+                1 => HttpTestServer.Json("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"ok\":true}}"),
+                2 => HttpTestServer.Json("{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"ok\":true}}"),
+                _ => HttpTestServer.Empty(HttpStatusCode.OK),
+            }
+        );
+        using var transport = Legacy(
+            server,
+            initialSessionId: initialSessionId,
+            initialProtocolVersion: initialProtocolVersion
+        );
+
+        await transport.StartAsync();
+        await SendAsync(transport, RequestJson("initialize", "1"));
+        await SendAsync(transport, RequestJson("tools/list", "2"));
+
+        Assert.Equal("GET", server.Calls[0].Method);
+        Assert.Equal(initialSessionId, server.Calls[0].Headers["mcp-session-id"]);
+        Assert.Equal(initialProtocolVersion, server.Calls[0].Headers["mcp-protocol-version"]);
+
+        Assert.Equal("POST", server.Calls[1].Method);
+        Assert.False(server.Calls[1].Headers.ContainsKey("mcp-session-id"));
+        Assert.Equal(initialProtocolVersion, server.Calls[1].Headers["mcp-protocol-version"]);
+
+        Assert.Equal("POST", server.Calls[2].Method);
+        Assert.Equal(initialSessionId, server.Calls[2].Headers["mcp-session-id"]);
+        Assert.Equal(initialProtocolVersion, server.Calls[2].Headers["mcp-protocol-version"]);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should notify when the server changes the session id",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_notify_when_the_server_changes_the_session_id()
+    {
+        var changes = new List<string?>();
+        var server = new HttpTestServer();
+        server.Respond(callNumber =>
+            callNumber == 0
+                ? HttpTestServer.Error(HttpStatusCode.MethodNotAllowed, string.Empty)
+                : HttpTestServer.Json(
+                    "{\"jsonrpc\":\"2.0\",\"id\":" + callNumber + ",\"result\":{\"ok\":true}}",
+                    ("mcp-session-id", "new-session")
+                )
+        );
+        using var transport = Legacy(server, onSessionIdChange: changes.Add);
+
+        await transport.StartAsync();
+        await SendAsync(transport, RequestJson("initialize", "1"));
+        await SendAsync(transport, RequestJson("tools/list", "2"));
+
+        Assert.Equal(["new-session"], changes);
+        Assert.Equal("new-session", server.Calls[2].Headers["mcp-session-id"]);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should notify and clear the session id when POST returns 404",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_notify_and_clear_the_session_id_when_POST_returns_404()
+    {
+        var changes = new List<string?>();
+        var expired = new List<string>();
+        var server = new HttpTestServer();
+        server.Respond(callNumber =>
+            callNumber switch
+            {
+                0 => HttpTestServer.Error(HttpStatusCode.MethodNotAllowed, string.Empty),
+                1 => HttpTestServer.Error(HttpStatusCode.NotFound, "Not Found"),
+                2 => HttpTestServer.Json("{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"ok\":true}}"),
+                _ => HttpTestServer.Empty(HttpStatusCode.OK),
+            }
+        );
+        using var transport = Legacy(
+            server,
+            initialSessionId: "expired-session",
+            onSessionIdChange: changes.Add,
+            onSessionExpired: expired.Add
+        );
+
+        await transport.StartAsync();
+        var error = await Assert.ThrowsAsync<MCPClientError>(() =>
+            SendAsync(transport, RequestJson("tools/list", "1"))
+        );
+        Assert.Contains("The MCP session expired", error.Message);
+
+        Assert.Equal(["expired-session"], expired);
+        Assert.Equal([null], changes);
+
+        await SendAsync(transport, RequestJson("tools/list", "2"));
+
+        Assert.False(server.Calls[2].Headers.ContainsKey("mcp-session-id"));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should notify and clear the session id when inbound SSE returns 404",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_notify_and_clear_the_session_id_when_inbound_SSE_returns_404()
+    {
+        var changes = new List<string?>();
+        var expired = new List<string>();
+        var server = new HttpTestServer();
+        server.Respond(_ => HttpTestServer.Error(HttpStatusCode.NotFound, "Not Found"));
+        using var transport = Legacy(
+            server,
+            initialSessionId: "expired-session",
+            onSessionIdChange: changes.Add,
+            onSessionExpired: expired.Add
+        );
+
+        await transport.StartAsync();
+        await WaitUntilAsync(() => expired.Contains("expired-session"));
+
+        Assert.Equal("GET", server.Calls[0].Method);
+        Assert.Equal("expired-session", server.Calls[0].Headers["mcp-session-id"]);
+        Assert.Contains(null, changes);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should report HTTP errors from POST",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_report_HTTP_errors_from_POST()
+    {
+        var controller = new TestResponseController();
+        var server = new HttpTestServer();
+        server.Respond(callNumber =>
+            callNumber == 0
+                ? HttpTestServer.Controlled(controller)
+                : HttpTestServer.Error(HttpStatusCode.InternalServerError, "Internal Server Error")
+        );
+        using var transport = Legacy(server);
+        Exception? reported = null;
+        transport.OnError = error => reported = error;
+
+        await transport.StartAsync();
+        await server.WaitForCallAsync(0);
+
+        var thrown = await Assert.ThrowsAsync<MCPClientError>(() =>
+            SendAsync(transport, RequestJson("test", "3"))
+        );
+        Assert.Contains("POSTing to endpoint", thrown.Message);
+
+        var error = Assert.IsType<MCPClientError>(reported);
+        Assert.Contains("POSTing to endpoint", error.Message);
+        Assert.Equal(500, error.StatusCode);
+        Assert.Equal("http://localhost:4000/mcp", error.Url);
+        Assert.Equal("Internal Server Error", error.ResponseBody);
+        controller.Close();
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should expose HTTP status, URL, and response body on 404 from POST",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_expose_HTTP_status_URL_and_response_body_on_404_from_POST()
+    {
+        var server = new HttpTestServer();
+        server.Respond(_ => HttpTestServer.Error(HttpStatusCode.NotFound, "Not Found"));
+        using var transport = Legacy(server);
+
+        await transport.StartAsync();
+        Exception? captured = null;
+        transport.OnError = error => captured = error;
+
+        var thrown = await Assert.ThrowsAsync<MCPClientError>(() =>
+            SendAsync(transport, RequestJson("initialize"))
+        );
+        Assert.Contains("POSTing to endpoint", thrown.Message);
+
+        var error = Assert.IsType<MCPClientError>(captured);
+        Assert.Equal(404, error.StatusCode);
+        Assert.Equal("http://localhost:4000/mcp", error.Url);
+        Assert.Equal("Not Found", error.ResponseBody);
+        Assert.Contains("does not support HTTP transport", error.Message);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should expose HTTP status and URL on GET SSE failure",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_expose_HTTP_status_and_URL_on_GET_SSE_failure()
+    {
+        var server = new HttpTestServer();
+        server.Respond(_ =>
+            HttpTestServer.Error(HttpStatusCode.ServiceUnavailable, "Service Unavailable")
+        );
+        using var transport = Legacy(server);
+        Exception? captured = null;
+        transport.OnError = error => captured = error;
+
+        await transport.StartAsync();
+        await WaitUntilAsync(() => captured != null);
+
+        var error = Assert.IsType<MCPClientError>(captured);
+        Assert.Equal(503, error.StatusCode);
+        Assert.Equal("http://localhost:4000/mcp", error.Url);
+        Assert.Contains("GET SSE failed", error.Message);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should handle inbound SSE messages without explicit event field",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_handle_inbound_SSE_messages_without_explicit_event_field()
+    {
+        var controller = new TestResponseController();
+        var server = new HttpTestServer();
+        server.Respond(_ => HttpTestServer.Controlled(controller));
+        using var transport = Legacy(server);
+        var received = new TaskCompletionSource<string>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        transport.OnMessage = message => received.TrySetResult(message.GetRawText());
+
+        await transport.StartAsync();
+        await server.WaitForCallAsync(0);
+        Assert.Equal("GET", server.Calls[0].Method);
+
+        const string message = "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"ok\":true}}";
+        controller.Write("data: " + message + "\n\n");
+
+        Assert.Equal(message, await received.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+        controller.Close();
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should handle invalid JSON-RPC messages from inbound SSE",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_handle_invalid_JSON_RPC_messages_from_inbound_SSE()
+    {
+        var controller = new TestResponseController();
+        var server = new HttpTestServer();
+        server.Respond(_ => HttpTestServer.Controlled(controller));
+        using var transport = Legacy(server);
+        var received = new TaskCompletionSource<Exception>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        transport.OnError = error => received.TrySetResult(error);
+
+        await transport.StartAsync();
+
+        controller.Write("event: message\ndata: {\"foo\":\"bar\"}\n\n");
+
+        var error = await received.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.IsType<MCPClientError>(error);
+        Assert.Contains("Failed to parse message", error.Message);
+        controller.Close();
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should handle non-JSON-RPC response for notifications",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_handle_non_JSON_RPC_response_for_notifications()
+    {
+        var server = new HttpTestServer();
+        server.Respond(callNumber =>
+            callNumber switch
+            {
+                0 => HttpTestServer.Error(HttpStatusCode.MethodNotAllowed, string.Empty),
+                1 => HttpTestServer.Json("{\"ok\":true}"),
+                _ => HttpTestServer.Empty(HttpStatusCode.OK),
+            }
+        );
+        using var transport = Legacy(server);
+
+        await transport.StartAsync();
+
+        // Should not throw even though the server returned a non-JSON-RPC response.
+        await SendAsync(
+            transport,
+            "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should send custom headers with all requests",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_send_custom_headers_with_all_requests()
+    {
+        var customHeaders = new Dictionary<string, string>
+        {
+            ["authorization"] = "Bearer test-token",
+            ["x-custom-header"] = "test-value",
+        };
+        var server = new HttpTestServer();
+        server.Respond(callNumber =>
+            callNumber switch
+            {
+                0 => HttpTestServer.Error(HttpStatusCode.MethodNotAllowed, string.Empty),
+                1 => HttpTestServer.Json("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"ok\":true}}"),
+                _ => HttpTestServer.Empty(HttpStatusCode.OK),
+            }
+        );
+        using var transport = Legacy(server, headers: customHeaders);
+
+        await transport.StartAsync();
+        await SendAsync(
+            transport,
+            "{\"jsonrpc\":\"2.0\",\"method\":\"test\",\"params\":{\"foo\":\"bar\"},\"id\":\"1\"}"
+        );
+
+        static Dictionary<string, string> WithoutUserAgent(RecordedCall call) =>
+            call
+                .Headers.Where(header => header.Key.ToLowerInvariant() != "user-agent")
+                .ToDictionary(header => header.Key.ToLowerInvariant(), header => header.Value);
+
+        Assert.Equal(
+            new Dictionary<string, string>
+            {
+                ["mcp-protocol-version"] = Vercel.AI.Mcp.McpClient.LatestLegacyProtocolVersion,
+                ["accept"] = "text/event-stream",
+                ["authorization"] = "Bearer test-token",
+                ["x-custom-header"] = "test-value",
+            },
+            WithoutUserAgent(server.Calls[0])
+        );
+        Assert.Contains("ai-sdk/", server.Calls[0].Headers["user-agent"]);
+
+        Assert.Equal(
+            new Dictionary<string, string>
+            {
+                ["content-type"] = "application/json",
+                ["mcp-protocol-version"] = Vercel.AI.Mcp.McpClient.LatestLegacyProtocolVersion,
+                ["accept"] = "application/json, text/event-stream",
+                ["authorization"] = "Bearer test-token",
+                ["x-custom-header"] = "test-value",
+            },
+            WithoutUserAgent(server.Calls[1])
+        );
+        Assert.Contains("ai-sdk/", server.Calls[1].Headers["user-agent"]);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should send Mcp-Name on events requests that carry a name",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_send_Mcp_Name_on_events_requests_that_carry_a_name()
+    {
+        var mcpNames = new Dictionary<string, string?>();
+        var server = new HttpTestServer();
+        server.Response = async (_, request, _) =>
+        {
+            using var message = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
+            mcpNames[message.RootElement.GetProperty("method").GetString()!] =
+                request.Headers.TryGetValues("mcp-name", out var values) ? values.Single() : null;
+            return HttpTestServer.Json(
+                "{\"jsonrpc\":\"2.0\",\"id\":"
+                    + message.RootElement.GetProperty("id").GetRawText()
+                    + ",\"result\":{}}"
+            );
+        };
+        using var transport = Legacy(
+            server,
+            initialProtocolVersion: Vercel.AI.Mcp.McpClient.LatestProtocolVersion
+        );
+        await transport.StartAsync();
+
+        var id = 0;
+        foreach (var method in new[] { "events/list", "events/subscribe", "events/unsubscribe" })
+        {
+            await SendAsync(
+                transport,
+                RequestJson(
+                    method,
+                    (id++).ToString(),
+                    method == "events/list" ? "{}" : "{\"name\":\"incident.created\"}"
+                )
+            );
+        }
+
+        Assert.Equal(
+            new Dictionary<string, string?>
+            {
+                ["events/list"] = null,
+                ["events/subscribe"] = "incident.created",
+                ["events/unsubscribe"] = "incident.created",
+            },
+            mcpNames
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should handle rejected inbound SSE cancel after stream errors",
+        Coverage = UpstreamCoverage.Partial,
+        Note = "A .NET stream read has no separate cancel promise, so the second report of the stream error after close() is not checked. The stream error is reported once and close() does not throw."
+    )]
+    public async Task Should_report_an_inbound_SSE_stream_error_and_close_cleanly()
+    {
+        var streamError = new IOException("terminated");
+        var server = new HttpTestServer();
+        server.Respond(_ =>
+        {
+            var content = new StreamContent(new FailingStream(streamError));
+            content.Headers.ContentType = new MediaTypeHeaderValue("text/event-stream");
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+        });
+        using var transport = Legacy(server);
+        var errors = new List<Exception>();
+        transport.OnError = error =>
+        {
+            lock (errors)
+            {
+                errors.Add(error);
+            }
+        };
+
+        await transport.StartAsync();
+        await WaitUntilAsync(() =>
+        {
+            lock (errors)
+            {
+                return errors.Contains(streamError);
+            }
+        });
+
+        await transport.CloseAsync();
+    }
+
+    private sealed class FailingStream(Exception error) : Stream
+    {
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override void Flush() { }
+
+        public override int Read(byte[] buffer, int offset, int count) => throw error;
+
+        public override Task<int> ReadAsync(
+            byte[] buffer,
+            int offset,
+            int count,
+            CancellationToken cancellationToken
+        ) => throw error;
+
+        public override ValueTask<int> ReadAsync(
+            Memory<byte> buffer,
+            CancellationToken cancellationToken = default
+        ) => throw error;
+
+        public override long Seek(long offset, SeekOrigin origin) =>
+            throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) =>
+            throw new NotSupportedException();
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should POST JSON and receive JSON response",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_POST_JSON_and_receive_JSON_response()
+    {
+        var server = new HttpTestServer();
+        server.Respond(callNumber =>
+            callNumber == 0
+                ? HttpTestServer.Error(HttpStatusCode.MethodNotAllowed, string.Empty)
+                : HttpTestServer.Json(
+                    "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"ok\":true}}",
+                    ("mcp-session-id", "abc123")
+                )
+        );
+        using var transport = Legacy(server);
+        var received = new TaskCompletionSource<string>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        transport.OnMessage = message => received.TrySetResult(message.GetRawText());
+
+        await transport.StartAsync();
+        await SendAsync(transport, RequestJson("initialize"));
+
+        Assert.Equal(
+            "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"ok\":true}}",
+            await received.Task.WaitAsync(TimeSpan.FromSeconds(5))
+        );
+
+        Assert.Equal("POST", server.Calls[1].Method);
+        Assert.Equal(
+            new Dictionary<string, string>
+            {
+                ["mcp-protocol-version"] = Vercel.AI.Mcp.McpClient.LatestLegacyProtocolVersion,
+                ["accept"] = "application/json, text/event-stream",
+                ["content-type"] = "application/json",
+            },
+            server
+                .Calls[1]
+                .Headers.Where(header => header.Key.ToLowerInvariant() != "user-agent")
+                .ToDictionary(header => header.Key.ToLowerInvariant(), header => header.Value)
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should initialize MCP client from SSE response without explicit event field",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "The request id is 1, not 0: the port numbers requests from 1."
+    )]
+    public async Task Should_initialize_MCP_client_from_SSE_response_without_explicit_event_field()
+    {
+        var controller = new TestResponseController();
+        var server = new HttpTestServer();
+        server.Respond(callNumber =>
+            callNumber switch
+            {
+                0 => HttpTestServer.Error(HttpStatusCode.MethodNotAllowed, string.Empty),
+                1 => HttpTestServer.Controlled(controller),
+                2 => HttpTestServer.Empty(HttpStatusCode.Accepted),
+                _ => HttpTestServer.Empty(HttpStatusCode.OK),
+            }
+        );
+        using var transport = Legacy(server);
+        await transport.StartAsync();
+
+        var clientTask = Vercel.AI.Mcp.McpClient.CreateAsync(
+            transport,
+            new McpClientOptions { ProtocolVersionDiscovery = false }
+        );
+        await server.WaitForCallAsync(1);
+        Assert.Equal("POST", server.Calls[1].Method);
+
+        controller.Write(
+            "data: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\""
+                + Vercel.AI.Mcp.McpClient.LatestLegacyProtocolVersion
+                + "\",\"capabilities\":{},\"serverInfo\":{\"name\":\"test-server\",\"version\":\"1.0.0\"}}}\n\n"
+        );
+
+        var client = await clientTask.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal("test-server", client.ServerInfo.Name);
+        Assert.Equal("1.0.0", client.ServerInfo.Version);
+        controller.Close();
+    }
+
+    [Theory]
+    [InlineData("ends cleanly")]
+    [InlineData("breaks off")]
+    [UpstreamTest(
+        Prefix + "should reject a tool call when its SSE response %s before a JSON-RPC response",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_reject_a_tool_call_when_its_SSE_response_ends_before_a_JSON_RPC_response(
+        string mode
+    )
+    {
+        var release = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        var streamRequested = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        var server = new HttpTestServer();
+        server.Response = async (callNumber, request, _) =>
+        {
+            if (request.Method != HttpMethod.Post)
+            {
+                return HttpTestServer.Error(HttpStatusCode.MethodNotAllowed, string.Empty);
+            }
+
+            using var message = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
+            var method = message.RootElement.GetProperty("method").GetString();
+            if (method == "initialize")
+            {
+                return HttpTestServer.Json(
+                    "{\"jsonrpc\":\"2.0\",\"id\":"
+                        + message.RootElement.GetProperty("id").GetRawText()
+                        + ",\"result\":{\"protocolVersion\":\""
+                        + Vercel.AI.Mcp.McpClient.LatestLegacyProtocolVersion
+                        + "\",\"capabilities\":{\"tools\":{}},\"serverInfo\":{\"name\":\"test-server\",\"version\":\"1.0.0\"}}}"
+                );
+            }
+
+            if (method == "notifications/initialized")
+            {
+                return HttpTestServer.Empty(HttpStatusCode.Accepted);
+            }
+
+            streamRequested.TrySetResult(true);
+            var content = new StreamContent(
+                new BreakableStream(release.Task, breakOff: mode == "breaks off")
+            );
+            content.Headers.ContentType = new MediaTypeHeaderValue("text/event-stream");
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+        };
+        using var transport = Legacy(server);
+        await transport.StartAsync();
+        var client = await Vercel.AI.Mcp.McpClient.CreateAsync(
+            transport,
+            new McpClientOptions { ProtocolVersionDiscovery = false }
+        );
+
+        var call = client.CallToolAsync("echo");
+        await streamRequested.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        release.TrySetResult(true);
+
+        await Assert.ThrowsAsync<MCPClientError>(() => call.WaitAsync(TimeSpan.FromSeconds(5)));
+        await transport.CloseAsync();
+    }
+
+    /// <summary>Yields a keep-alive comment, then ends or fails once released.</summary>
+    private sealed class BreakableStream(Task release, bool breakOff) : Stream
+    {
+        private bool _sentKeepAlive;
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override void Flush() { }
+
+        public override int Read(byte[] buffer, int offset, int count) =>
+            ReadAsync(buffer, offset, count, CancellationToken.None).GetAwaiter().GetResult();
+
+        public override async Task<int> ReadAsync(
+            byte[] buffer,
+            int offset,
+            int count,
+            CancellationToken cancellationToken
+        )
+        {
+            if (!_sentKeepAlive)
+            {
+                _sentKeepAlive = true;
+                var bytes = Encoding.UTF8.GetBytes(": keep-alive\n\n");
+                Array.Copy(bytes, 0, buffer, offset, bytes.Length);
+                return bytes.Length;
+            }
+
+            await release.WaitAsync(cancellationToken);
+            return breakOff ? throw new IOException("terminated") : 0;
+        }
+
+        public override async ValueTask<int> ReadAsync(
+            Memory<byte> buffer,
+            CancellationToken cancellationToken = default
+        )
+        {
+            var temp = new byte[buffer.Length];
+            var count = await ReadAsync(temp, 0, temp.Length, cancellationToken);
+            temp.AsMemory(0, count).CopyTo(buffer);
+            return count;
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) =>
+            throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) =>
+            throw new NotSupportedException();
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-http-transport.test.ts::HttpMCPTransport > custom fetch::should use provided fetch function instead of globalThis.fetch",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "The fetch option is the HttpClient handler."
+    )]
+    public async Task Should_use_provided_fetch_function_instead_of_globalThis_fetch()
+    {
+        var server = new HttpTestServer();
+        server.Respond(_ => HttpTestServer.Error(HttpStatusCode.MethodNotAllowed, string.Empty));
+        using var transport = Legacy(server);
+
+        await transport.StartAsync();
+        await server.WaitForCallAsync(0);
+
+        Assert.Equal("http://localhost:4000/mcp", server.Calls[0].Url);
+        Assert.Equal("GET", server.Calls[0].Method);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-http-transport.test.ts::HttpMCPTransport > custom fetch::should use provided fetch function for POST send()",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "The fetch option is the HttpClient handler."
+    )]
+    public async Task Should_use_provided_fetch_function_for_POST_send()
+    {
+        var server = new HttpTestServer();
+        server.Respond(_ =>
+            HttpTestServer.Json(
+                "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"ok\":true}}",
+                ("mcp-session-id", "abc123")
+            )
+        );
+        using var transport = Legacy(server);
+
+        await transport.StartAsync();
+        await SendAsync(transport, RequestJson("initialize"));
+
+        Assert.Contains(server.Calls, call =>
+            call.Method == "POST" && call.Url == "http://localhost:4000/mcp"
+        );
     }
 
     private static HttpResponseMessage Json(string body) =>
@@ -349,61 +1244,6 @@ public sealed class HttpMcpTransportTests
             return new HttpResponseMessage(status)
             {
                 Content = new StringContent(body, Encoding.UTF8, "application/json"),
-            };
-        }
-    }
-
-    [Fact]
-    [UpstreamTest(
-        Prefix + "should send Mcp-Name on events requests that carry a name",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Should_send_Mcp_Name_on_events_requests_that_carry_a_name()
-    {
-        var names = new Dictionary<string, string?>();
-        var transport = new HttpMcpTransport(
-            new HttpClient(new McpNameHandler(names)),
-            new Uri("http://localhost:4000/mcp")
-        )
-        {
-            ProtocolVersion = Vercel.AI.Mcp.McpClient.LatestProtocolVersion,
-        };
-
-        foreach (var method in new[] { "events/list", "events/subscribe", "events/unsubscribe" })
-        {
-            using var parameters = JsonDocument.Parse(
-                method == "events/list" ? "{}" : "{\"name\":\"incident.created\"}"
-            );
-            await transport.CallAsync(method, parameters.RootElement, CancellationToken.None);
-        }
-
-        Assert.Equal(3, names.Count);
-        Assert.Null(names["events/list"]);
-        Assert.Equal("incident.created", names["events/subscribe"]);
-        Assert.Equal("incident.created", names["events/unsubscribe"]);
-    }
-
-    private sealed class McpNameHandler(Dictionary<string, string?> names) : HttpMessageHandler
-    {
-        protected override async Task<HttpResponseMessage> SendAsync(
-            HttpRequestMessage request,
-            CancellationToken cancellationToken
-        )
-        {
-            using var message = JsonDocument.Parse(
-                await request.Content!.ReadAsStringAsync().ConfigureAwait(false)
-            );
-            names[message.RootElement.GetProperty("method").GetString()!] =
-                request.Headers.TryGetValues("Mcp-Name", out var values) ? values.Single() : null;
-            return new HttpResponseMessage(HttpStatusCode.OK)
-            {
-                Content = new StringContent(
-                    "{\"jsonrpc\":\"2.0\",\"id\":"
-                        + message.RootElement.GetProperty("id").GetRawText()
-                        + ",\"result\":{}}",
-                    Encoding.UTF8,
-                    "application/json"
-                ),
             };
         }
     }
