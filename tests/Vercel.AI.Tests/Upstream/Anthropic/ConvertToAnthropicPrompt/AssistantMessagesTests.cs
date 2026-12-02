@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using Vercel.AI.Anthropic;
 using static Vercel.AI.Tests.ConvertToAnthropicPrompt.PromptRunner;
 
 namespace Vercel.AI.Tests.ConvertToAnthropicPrompt;
@@ -688,5 +689,47 @@ public sealed class AssistantMessagesTests
             result.Messages[0]!["content"]![1]
         );
         Assert.Empty(result.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/convert-to-anthropic-prompt.test.ts::assistant messages::should omit empty compaction blocks",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldOmitEmptyCompactionBlocks()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/convert-to-anthropic-prompt.test.ts::assistant messages::should omit empty compaction blocks"
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/convert-to-anthropic-prompt.test.ts::assistant messages::should preserve non-empty compaction blocks",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldPreserveNonEmptyCompactionBlocks()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/convert-to-anthropic-prompt.test.ts::assistant messages::should preserve non-empty compaction blocks"
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/convert-to-anthropic-prompt.test.ts::assistant messages::should remove trailing whitespace from last assistant message when there is no further user message",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldRemoveTrailingWhitespaceFromLastAssistantMessageWhenThereIsNoFurtherUserMessage()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/convert-to-anthropic-prompt.test.ts::assistant messages::should remove trailing whitespace from last assistant message when there is no further user message"
+            )
+            .ConfigureAwait(false);
     }
 }

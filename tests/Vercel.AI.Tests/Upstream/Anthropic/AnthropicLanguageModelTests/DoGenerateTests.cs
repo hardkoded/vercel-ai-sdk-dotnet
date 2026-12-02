@@ -764,4 +764,130 @@ public sealed partial class DoGenerateTests
             LanguageModelTestSupport.Snapshot(result.Content)
         );
     }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate::should extract text response",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldExtractTextResponse()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate::should extract text response"
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate::should extract usage",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldExtractUsage()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate::should extract usage"
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate::should send additional response information",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldSendAdditionalResponseInformation()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate::should send additional response information"
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate::should include stop_sequence in provider metadata",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldIncludeStopSequenceInProviderMetadata()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate::should include stop_sequence in provider metadata"
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate::should limit max output tokens to the model max and warn",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldLimitMaxOutputTokensToTheModelMaxAndWarn()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate::should limit max output tokens to the model max and warn"
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate::should not limit max output tokens for unknown models",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldNotLimitMaxOutputTokensForUnknownModels()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate::should not limit max output tokens for unknown models"
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate::should pass tools and toolChoice",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldPassToolsAndToolChoice()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate::should pass tools and toolChoice"
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate::should support cache control",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldSupportCacheControl()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate::should support cache control"
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate::should throw an api error when the server is returning a 529 overloaded error",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldThrowAnApiErrorWhenTheServerIsReturningA529OverloadedError()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate::should throw an api error when the server is returning a 529 overloaded error"
+            )
+            .ConfigureAwait(false);
+    }
 }

@@ -9,6 +9,7 @@ using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using static Vercel.AI.Tests.GroqChatLanguageModelTests.GroqChatTestSupport;
+using static Vercel.AI.Tests.GroqTestSupport;
 
 namespace Vercel.AI.Tests.GroqChatLanguageModelTests;
 
@@ -374,5 +375,102 @@ public sealed class DoGenerateTests
             "JSON response format schema is only supported with structuredOutputs",
             warning.Message
         );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/groq/src/groq-chat-language-model.test.ts::doGenerate::should send request body",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Generate_sends_the_model_and_messages()
+    {
+        var capture = new RequestCaptureHandler();
+        await Chat(capture, "gemma2-9b-it")
+            .DoGenerateAsync(ChatTestSupport.Prompt("Hello"), CancellationToken.None);
+        Assert.Equal(
+            "{\"model\":\"gemma2-9b-it\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}",
+            capture.Requests[0].Body
+        );
+        Assert.Equal("api.groq.com", capture.Requests[0].Uri!.Host);
+        Assert.Equal("Bearer secret", capture.Requests[0].Headers["Authorization"]);
+        Assert.Contains(
+            "ai-sdk/groq/" + AiSdkVersion.Version,
+            capture.Requests[0].Headers["User-Agent"]
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/groq/src/groq-chat-language-model.test.ts::doGenerate::should pass headers",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Generate_passes_headers()
+    {
+        var capture = new RequestCaptureHandler();
+        var provider = GroqProvider.Create(
+            new OpenAICompatibleOptions { ApiKey = "test-api-key" },
+            capture
+        );
+        provider.Options.Headers["Custom-Provider-Header"] = "provider-header-value";
+        var options = ChatTestSupport.Prompt();
+        options.Headers = new Dictionary<string, string?>
+        {
+            ["Custom-Request-Header"] = "request-header-value",
+        };
+        await provider
+            .LanguageModel("gemma2-9b-it")
+            .DoGenerateAsync(options, CancellationToken.None);
+        Assert.Equal("Bearer test-api-key", capture.Requests[0].Headers["Authorization"]);
+        Assert.Equal(
+            "provider-header-value",
+            capture.Requests[0].Headers["Custom-Provider-Header"]
+        );
+        Assert.Equal("request-header-value", capture.Requests[0].Headers["Custom-Request-Header"]);
+        Assert.Contains(
+            "ai-sdk/groq/" + AiSdkVersion.Version,
+            capture.Requests[0].Headers["User-Agent"]
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/groq/src/groq-chat-language-model.test.ts::doGenerate::should pass response format information as json_schema when structuredOutputs enabled by default",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Structured_outputs_default_to_json_schema()
+    {
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
+        options.JsonSchema = ChatTestSupport.Json("{\"type\":\"object\"}");
+        options.ProviderOptions = ChatTestSupport.Bag("groq", "{\"responseFormat\":\"json\"}");
+        await Chat(capture, "llama-3.3-70b-versatile")
+            .DoGenerateAsync(options, CancellationToken.None);
+        Assert.Equal(
+            "json_schema",
+            ChatTestSupport.Body(capture)["response_format"]!["type"]!.GetValue<string>()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/groq/src/groq-chat-language-model.test.ts::doGenerate::should pass response format information as json_object when structuredOutputs explicitly disabled",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Disabling_structured_outputs_sends_json_object()
+    {
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
+        options.JsonSchema = ChatTestSupport.Json("{\"type\":\"object\"}");
+        options.ProviderOptions = ChatTestSupport.Bag(
+            "groq",
+            "{\"responseFormat\":\"json\",\"structuredOutputs\":false}"
+        );
+        var result = await Chat(capture, "llama-3.3-70b-versatile")
+            .DoGenerateAsync(options, CancellationToken.None);
+        Assert.Equal(
+            "json_object",
+            ChatTestSupport.Body(capture)["response_format"]!["type"]!.GetValue<string>()
+        );
+        Assert.Contains(result.Warnings, warning => warning.Message.Contains("structuredOutputs"));
     }
 }

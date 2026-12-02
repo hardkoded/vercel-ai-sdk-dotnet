@@ -2,9 +2,14 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Net;
 using System.Text.Json.Nodes;
+using Vercel.AI.Fireworks;
 using Vercel.AI.OpenAICompatible;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.Tests.Upstream;
+using static Vercel.AI.Tests.FireworksTestSupport;
 
 namespace Vercel.AI.Tests.FireworksProviderTests;
 
@@ -90,6 +95,175 @@ public sealed class ChatModelTests
         Assert.Equal(
             "{\"model\":\"test-model\",\"messages\":[],\"reasoning_effort\":\"max\"}",
             transformed.ToJsonString()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/fireworks/src/fireworks-provider.test.ts::FireworksProvider > chatModel::should set supportsStructuredOutputs so response_format json_schema is forwarded",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Chat_structured_outputs_send_json_schema()
+    {
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
+        options.JsonSchema = ChatTestSupport.Json("{\"type\":\"object\"}");
+        var providerOptions = ChatTestSupport.Bag("fireworks", "{\"responseFormat\":\"json\"}");
+        var model = (OpenAICompatibleLanguageModel)
+            FireworksProvider
+                .Create(new OpenAICompatibleOptions { ApiKey = "secret" }, capture)
+                .LanguageModel("m");
+        await model.DoGenerateAsync(options, CancellationToken.None);
+        Assert.True(model.SupportsStructuredOutputs);
+        Assert.Equal(
+            "json_schema",
+            ChatTestSupport.Body(capture)["response_format"]!["type"]!.GetValue<string>()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/fireworks/src/fireworks-provider.test.ts::FireworksProvider > chatModel::should pass transformRequestBody that converts thinking options",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Thinking_budget_tokens_are_renamed()
+    {
+        var body = Transform(
+            "{\"model\":\"test-model\",\"messages\":[],\"thinking\":{\"type\":\"enabled\",\"budgetTokens\":2048},\"reasoningHistory\":\"interleaved\"}"
+        );
+        Assert.Equal("enabled", body["thinking"]!["type"]!.GetValue<string>());
+        Assert.Equal(2048, body["thinking"]!["budget_tokens"]!.GetValue<int>());
+        Assert.Equal("interleaved", body["reasoning_history"]!.GetValue<string>());
+        Assert.Null(body["reasoningHistory"]);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/fireworks/src/fireworks-provider.test.ts::FireworksProvider > chatModel::should map promptCacheKey to prompt_cache_key",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Prompt_cache_key_is_renamed()
+    {
+        var body = Transform(
+            "{\"model\":\"test-model\",\"messages\":[],\"promptCacheKey\":\"session-123\"}"
+        );
+        Assert.Equal("session-123", body["prompt_cache_key"]!.GetValue<string>());
+        Assert.Null(body["promptCacheKey"]);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/fireworks/src/fireworks-provider.test.ts::FireworksProvider > chatModel::should prefer promptCacheKey over raw prompt_cache_key",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Camel_case_prompt_cache_key_wins()
+    {
+        var body = Transform(
+            "{\"model\":\"test-model\",\"messages\":[],\"prompt_cache_key\":\"raw-session\",\"promptCacheKey\":\"typed-session\"}"
+        );
+        Assert.Equal("typed-session", body["prompt_cache_key"]!.GetValue<string>());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/fireworks/src/fireworks-provider.test.ts::FireworksProvider > chatModel::should map serviceTier to service_tier",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Service_tier_is_renamed()
+    {
+        var body = Transform(
+            "{\"model\":\"test-model\",\"messages\":[],\"serviceTier\":\"priority\"}"
+        );
+        Assert.Equal("priority", body["service_tier"]!.GetValue<string>());
+        Assert.Null(body["serviceTier"]);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/fireworks/src/fireworks-provider.test.ts::FireworksProvider > chatModel::should pass through supported reasoning_effort values unchanged",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Medium_reasoning_is_unchanged()
+    {
+        Assert.Equal(
+            "medium",
+            Transform("{\"reasoning_effort\":\"medium\"}")["reasoning_effort"]!.GetValue<string>()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        ProviderTests + "chatModel::should construct a chat model with correct configuration",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Chat_model_uses_the_fireworks_chat_provider()
+    {
+        var model = FireworksProvider
+            .Create(new OpenAICompatibleOptions { ApiKey = "secret" })
+            .CreateChatModel("fireworks-chat-model");
+        Assert.Equal("fireworks.chat", model.Provider);
+        Assert.Equal("fireworks-chat-model", model.ModelId);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        ProviderTests
+            + "chatModel::should set includeUsage so streaming responses report token usage",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Chat_streams_request_usage()
+    {
+        var capture = Stream(
+            "{\"choices\":[{\"delta\":{\"content\":\"Hi\"},\"finish_reason\":\"stop\"}]}"
+        );
+        await ChatTestSupport.Read(
+            (await Chat(capture).DoStreamAsync(ChatTestSupport.Prompt(), CancellationToken.None))
+        );
+        Assert.True(
+            ChatTestSupport.Body(capture)["stream_options"]!["include_usage"]!.GetValue<bool>()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        ProviderTests + "chatModel::should handle thinking without budgetTokens",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Thinking_without_budget_keeps_only_the_type()
+    {
+        JsonAssert.Equal(
+            Transform(
+                "{\"model\":\"test-model\",\"messages\":[],\"thinking\":{\"type\":\"enabled\"}}"
+            ),
+            "{\"model\":\"test-model\",\"messages\":[],\"thinking\":{\"type\":\"enabled\"}}"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        ProviderTests + "chatModel::should prefer serviceTier over raw service_tier",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Camel_case_service_tier_wins()
+    {
+        JsonAssert.Equal(
+            Transform(
+                "{\"model\":\"test-model\",\"messages\":[],\"service_tier\":\"standard\",\"serviceTier\":\"priority\"}"
+            ),
+            "{\"model\":\"test-model\",\"messages\":[],\"service_tier\":\"priority\"}"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        ProviderTests + "chatModel::should handle request without thinking options",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void A_body_without_thinking_is_unchanged()
+    {
+        JsonAssert.Equal(
+            Transform("{\"model\":\"test-model\",\"messages\":[]}"),
+            "{\"model\":\"test-model\",\"messages\":[]}"
         );
     }
 }

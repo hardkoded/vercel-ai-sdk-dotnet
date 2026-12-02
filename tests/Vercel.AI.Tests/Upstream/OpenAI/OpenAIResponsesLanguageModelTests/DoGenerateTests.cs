@@ -469,4 +469,26 @@ public sealed class DoGenerateTests
             includeCitations: true
         );
     }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doGenerate::should throw a descriptive error when the response has no output",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ThrowsWhenOutputIsMissing()
+    {
+        var capture = new OpenAICapture
+        {
+            ResponseJson =
+                "{\"id\":\"resp_test\",\"error\":null,\"incomplete_details\":{\"reason\":\"content_filter\"}}",
+        };
+        var exception = await Assert.ThrowsAsync<InternalServerException>(() =>
+            OpenAITestSupport
+                .Provider(capture)
+                .ResponsesModel("gpt-4o")
+                .DoGenerateAsync(OpenAITestSupport.Hello(), CancellationToken.None)
+        );
+        Assert.Equal("Responses API returned no output (content_filter)", exception.Message);
+        Assert.Equal(500, exception.StatusCode);
+    }
 }

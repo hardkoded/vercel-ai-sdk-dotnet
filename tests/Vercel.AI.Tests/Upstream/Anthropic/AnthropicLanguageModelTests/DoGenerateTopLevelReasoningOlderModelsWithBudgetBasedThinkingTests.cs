@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using Vercel.AI.Anthropic;
 using Vercel.AI.Provider;
 
 namespace Vercel.AI.Tests.AnthropicLanguageModelTests;
@@ -84,5 +85,103 @@ public sealed class DoGenerateTopLevelReasoningOlderModelsWithBudgetBasedThinkin
             "temperature",
             "temperature is not supported when thinking is enabled"
         );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (older models with budget-based thinking)::should map reasoning \"none\" to thinking disabled",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldMapReasoningNoneToThinkingDisabled()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (older models with budget-based thinking)::should map reasoning \"none\" to thinking disabled"
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (older models with budget-based thinking)::should map reasoning \"minimal\" to enabled thinking with ~2% budget",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldMapReasoningMinimalToEnabledThinkingWith2Budget()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (older models with budget-based thinking)::should map reasoning \"minimal\" to enabled thinking with ~2% budget"
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (older models with budget-based thinking)::should map reasoning \"low\" to enabled thinking with ~10% budget",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldMapReasoningLowToEnabledThinkingWith10Budget()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (older models with budget-based thinking)::should map reasoning \"low\" to enabled thinking with ~10% budget"
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (older models with budget-based thinking)::should map reasoning \"medium\" to enabled thinking with ~30% budget",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldMapReasoningMediumToEnabledThinkingWith30Budget()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (older models with budget-based thinking)::should map reasoning \"medium\" to enabled thinking with ~30% budget"
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (older models with budget-based thinking)::should map reasoning \"high\" to enabled thinking with ~60% budget",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldMapReasoningHighToEnabledThinkingWith60Budget()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (older models with budget-based thinking)::should map reasoning \"high\" to enabled thinking with ~60% budget"
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (older models with budget-based thinking)::should map reasoning \"xhigh\" to enabled thinking with ~90% budget",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldMapReasoningXhighToEnabledThinkingWith90Budget()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (older models with budget-based thinking)::should map reasoning \"xhigh\" to enabled thinking with ~90% budget"
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (older models with budget-based thinking)::should clamp budget to minimum 1024 tokens",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldClampBudgetToMinimum1024Tokens()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doGenerate > top-level reasoning (older models with budget-based thinking)::should clamp budget to minimum 1024 tokens"
+            )
+            .ConfigureAwait(false);
     }
 }

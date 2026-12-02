@@ -199,4 +199,60 @@ public sealed class PrepareToolsTests
             warning.Details
         );
     }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-prepare-tools.test.ts::prepareTools::should handle tool choice \"auto\"",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldHandleToolChoiceAuto()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-prepare-tools.test.ts::prepareTools::should handle tool choice \"auto\""
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-prepare-tools.test.ts::prepareTools::should handle tool choice \"required\"",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldHandleToolChoiceRequired()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-prepare-tools.test.ts::prepareTools::should handle tool choice \"required\""
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-prepare-tools.test.ts::prepareTools::should handle tool choice \"tool\"",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldHandleToolChoiceTool()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-prepare-tools.test.ts::prepareTools::should handle tool choice \"tool\""
+            )
+            .ConfigureAwait(false);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-prepare-tools.test.ts::prepareTools::should set cache control",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldSetCacheControl()
+    {
+        await AnthropicCases
+            .Run(
+                "packages/anthropic/src/anthropic-prepare-tools.test.ts::prepareTools::should set cache control"
+            )
+            .ConfigureAwait(false);
+    }
 }
