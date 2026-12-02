@@ -10,6 +10,7 @@ using System.Text.Json.Nodes;
 using Vercel.AI.OpenAI;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using static Vercel.AI.Tests.DecisionFixtures;
 using static Vercel.AI.Tests.Upstream.OpenAI.OpenAIDecision.OpenAIDecisionSupport;
 
@@ -585,6 +586,42 @@ public sealed class OpenAIDecisionTests
 
         await model.DoDecideAsync(Call());
         Assert.False(RequestBody(capture).ContainsKey("prompt_cache_key"));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "restores the Decisions endpoint and headers across workflow serialization",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Restores_the_Decisions_endpoint_and_headers_across_workflow_serialization()
+    {
+        var (model, _) = Setup();
+        var serialized = model.Serialize();
+        Assert.False(serialized.Config.ContainsKey("fetch"));
+        Assert.False(serialized.Config.ContainsKey("url"));
+        var capture = new OpenAICapture { ResponseJson = Fixture().ToJsonString() };
+        using var client = new HttpClient(capture);
+        var restored = OpenAIDecisionModel.Deserialize(serialized, client);
+        await restored.DoDecideAsync(Call());
+        Assert.Equal("https://example.com/v1/decisions", capture.Uri);
+        Assert.Equal("Bearer test-key", capture.Headers["Authorization"]);
+
+        // Non-bearer resolved authentication restores without any API key lookup, whatever the header name casing.
+        foreach (var name in new[] { "Authorization", "authorization" })
+        {
+            var basic = new SerializedModelOptions(
+                serialized.ModelId,
+                new Dictionary<string, object?>
+                {
+                    ["baseURL"] = "https://example.com/v1/",
+                    ["headers"] = new Dictionary<string, string> { [name] = "Basic proxy-token" },
+                }
+            );
+            var second = new OpenAICapture { ResponseJson = Fixture().ToJsonString() };
+            using var secondClient = new HttpClient(second);
+            await OpenAIDecisionModel.Deserialize(basic, secondClient).DoDecideAsync(Call());
+            Assert.Equal("Basic proxy-token", second.Headers["Authorization"]);
+        }
     }
 
     [Fact]
