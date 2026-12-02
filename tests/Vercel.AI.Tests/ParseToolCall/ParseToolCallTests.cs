@@ -264,7 +264,7 @@ public sealed class ParseToolCallTests
     [UpstreamTest(
         "packages/ai/src/generate-text/parse-tool-call.test.ts::parseToolCall::should throw InvalidToolInputError when args are invalid",
         Coverage = UpstreamCoverage.Partial,
-        Note = "The error message comes from the built-in JSON Schema validator, not the Zod error list. See #604."
+        Note = "The error message comes from the built-in JSON Schema validator, not the Zod error list. See COMPATIBILITY.md and #2000."
     )]
     public async Task ShouldThrowInvalidToolInputErrorWhenArgsAreInvalid()
     {
