@@ -424,7 +424,7 @@ public sealed class McpClient
         return tools;
     }
 
-    private Task<JsonElement> RequestEventAsync(
+    private async Task<JsonElement> RequestEventAsync(
         string method,
         JsonObject? parameters,
         CancellationToken cancellationToken
@@ -448,7 +448,8 @@ public sealed class McpClient
         }
 
         using var document = JsonDocument.Parse((parameters ?? []).ToJsonString());
-        return RequestAsync(method, document.RootElement, cancellationToken);
+        return await RequestAsync(method, document.RootElement, cancellationToken)
+            .ConfigureAwait(false);
     }
 
     private void AssertToolsCapability()

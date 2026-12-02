@@ -126,7 +126,7 @@ public static class McpEventSignature
     }
 
     private static string? FirstValue(HttpHeaders headers, string name) =>
-        headers.TryGetValues(name, out var values) ? string.Join(",", values) : null;
+        headers.TryGetValues(name, out var values) ? string.Join(" ", values) : null;
 
     private static bool FixedTimeEquals(byte[] left, byte[] right)
     {
