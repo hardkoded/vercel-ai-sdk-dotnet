@@ -99,7 +99,7 @@ public sealed class ToolCallRepairTests
     [UpstreamTest(
         "packages/ai/src/generate-text/parse-tool-call.test.ts::parseToolCall > tool call repair::should re-throw error if tool call repair returns null",
         Coverage = UpstreamCoverage.Partial,
-        Note = "The message names the JSON parse failure and the text, but carries the .NET parser text, not the Node SyntaxError text and the AI_JSONParseError prefix. See #604."
+        Note = "The message names the JSON parse failure and the text, but carries the .NET parser text, not the Node SyntaxError text and the AI_JSONParseError prefix. See COMPATIBILITY.md and #2000."
     )]
     public async Task ShouldReThrowErrorIfToolCallRepairReturnsNull()
     {
@@ -166,7 +166,7 @@ public sealed class ToolCallRepairTests
     [UpstreamTest(
         "packages/ai/src/generate-text/parse-tool-call.test.ts::parseToolCall > tool call repair::should reject when aborted during repaired input validation",
         Coverage = UpstreamCoverage.Partial,
-        Note = "Schema validation is synchronous, so the test cancels while the repaired input is refined. See #604."
+        Note = "Schema validation is synchronous, so the test cancels while the repaired input is refined. See COMPATIBILITY.md and #2000."
     )]
     public async Task ShouldRejectWhenAbortedDuringRepairedInputValidation()
     {
