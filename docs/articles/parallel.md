@@ -6,9 +6,15 @@
 
 Set the `PARALLEL_API_KEY` environment variable, or create a provider:
 
-```csharp
-var provider = ParallelProvider.Create(new ParallelProviderSettings { ApiKey = "your-api-key" });
+<!-- snippet: articles-parallel-1 -->
+<a id='snippet-articles-parallel-1'></a>
+```cs
+var provider = ParallelProvider.Create(
+    new ParallelProviderSettings { ApiKey = "your-api-key" }
+);
 ```
+<sup><a href='/examples/ArticleDocs/ParallelDocs.cs#L80-L84' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-parallel-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 `ParallelProvider.Default` reads `PARALLEL_API_KEY` when a request is made, not when the provider is created. It maps to `parallel`. `ParallelProvider.Create(settings, handler)` takes these `ParallelProviderSettings`:
 
@@ -22,27 +28,40 @@ var provider = ParallelProvider.Create(new ParallelProviderSettings { ApiKey = "
 
 ## Decision models
 
-```csharp
-var result = await Decide.DecideAsync(new DecideRequest
-{
-    Model = provider.DecisionModel("fast"), // or ParallelProvider.Default when PARALLEL_API_KEY is set
-    State = DecisionState.FromJson(
-        JsonDocument.Parse("""{"company":"Parallel","website":"https://parallel.ai"}""").RootElement),
-    Questions = new Dictionary<string, DecisionQuestion>
+<!-- snippet: articles-parallel-2 -->
+<a id='snippet-articles-parallel-2'></a>
+```cs
+var result = await Decide.DecideAsync(
+    new DecideRequest
     {
-        ["hasSearch"] = new("boolean", "Does this company offer a web search API?"),
-        ["availability"] = new(
-            "choice",
-            "Is its search API publicly available?",
-            new DecisionChoiceCriteria(new Dictionary<string, DecisionInput?>
-            {
-                ["available"] = "Public documentation establishes availability.",
-                ["unavailable"] = "Public documentation establishes unavailability.",
-                ["unknown"] = "The evidence is insufficient.",
-            })),
-    },
-});
+        Model = provider.DecisionModel("fast"), // or ParallelProvider.Default when PARALLEL_API_KEY is set
+        State = DecisionState.FromJson(
+            JsonDocument
+                .Parse("""{"company":"Parallel","website":"https://parallel.ai"}""")
+                .RootElement
+        ),
+        Questions = new Dictionary<string, DecisionQuestion>
+        {
+            ["hasSearch"] = new("boolean", "Does this company offer a web search API?"),
+            ["availability"] = new(
+                "choice",
+                "Is its search API publicly available?",
+                new DecisionChoiceCriteria(
+                    new Dictionary<string, DecisionInput?>
+                    {
+                        ["available"] = "Public documentation establishes availability.",
+                        ["unavailable"] =
+                            "Public documentation establishes unavailability.",
+                        ["unknown"] = "The evidence is insufficient.",
+                    }
+                )
+            ),
+        },
+    }
+);
 ```
+<sup><a href='/examples/ArticleDocs/ParallelDocs.cs#L89-L118' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-parallel-2' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 `DecisionParallelModel` sends the mode, the state, and every question to `POST {BaseUrl}/decisions` in one request. `fast` (`ParallelDecisionModelId.Fast`) is currently the only documented mode. The mode argument is required. Other mode strings are forwarded to Parallel for validation, so newly released modes work without a library update. It is sent as `mode`, not `model`.
 

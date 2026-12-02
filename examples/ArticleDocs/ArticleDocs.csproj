@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Compiles the code blocks of the guides in docs/articles.</Description>
+        <NoWarn>$(NoWarn);CS0219;CS8321;CS1998;CS0168;CS8600;CS8602;CS8604;CS0162</NoWarn>
+    </PropertyGroup>
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+</Project>

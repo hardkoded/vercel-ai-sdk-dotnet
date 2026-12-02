@@ -73,6 +73,7 @@
         <Project Path="examples/OpenResponsesBareExtension/OpenResponsesBareExtension.csproj" />
         <Project Path="examples/Providers/Providers.csproj" />
         <Project Path="examples/ProviderDocs/ProviderDocs.csproj" />
+        <Project Path="examples/ArticleDocs/ArticleDocs.csproj" />
         <Project Path="examples/StreamText/StreamText.csproj" />
         <Project Path="examples/StreamSpeechElevenLabsBasic/StreamSpeechElevenLabsBasic.csproj" />
         <Project Path="examples/StreamSpeechElevenLabsDialogue/StreamSpeechElevenLabsDialogue.csproj" />
