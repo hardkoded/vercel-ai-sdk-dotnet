@@ -58,6 +58,10 @@ internal static class MultipartForm
         }
 
         var formData = new MultipartFormDataContent();
+#if NET
+        // The WHATWG FormData encoder that upstream uses writes names as UTF-8; the default is Latin-1.
+        formData.HeaderEncodingSelector = static (_, _) => System.Text.Encoding.UTF8;
+#endif
         try
         {
             foreach (var pair in input)
