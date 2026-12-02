@@ -346,7 +346,7 @@ public sealed class OpenAIChatRequestTests
     [UpstreamTest(
         Generate + "should pass headers",
         Coverage = UpstreamCoverage.Partial,
-        Note = "Authorization, organization, project, and custom headers match. User-Agent is ai-sdk/openai/4.0.73 and content-type includes a charset."
+        Note = "Authorization, organization, project, and custom headers match. User-Agent is ai-sdk-openai/4.0.73 and content-type includes a charset."
     )]
     public async Task PassesHeaders()
     {
@@ -372,7 +372,7 @@ public sealed class OpenAIChatRequestTests
             );
         OpenAITestSupport.AssertStandardHeaders(capture);
         Assert.Contains(
-            "ai-sdk/openai/4.0.73",
+            "ai-sdk-openai/4.0.73",
             OpenAITestSupport.Header(capture, "user-agent"),
             StringComparison.Ordinal
         );
