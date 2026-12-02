@@ -2327,6 +2327,11 @@ public sealed class ToolModelMessage : ModelMessage
                     data["type"] = "data";
                     data["data"] = Convert.ToBase64String(file.Data);
                 }
+                else if (file.Base64 != null)
+                {
+                    data["type"] = "data";
+                    data["data"] = file.Base64;
+                }
                 else if (file.Url != null)
                 {
                     data["type"] = "url";
