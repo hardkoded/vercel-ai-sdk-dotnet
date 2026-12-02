@@ -189,27 +189,34 @@ public sealed class ProviderHttp
         Uri uri,
         HttpContent content,
         IReadOnlyDictionary<string, string?>? headers,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        bool replayableBody = true
     )
     {
         return (
-            await SendBinaryAsync(method, uri, content, headers, cancellationToken)
+            await SendBinaryAsync(method, uri, content, headers, cancellationToken, replayableBody)
                 .ConfigureAwait(false)
         ).Body;
     }
 
-    /// <summary>Sends a request, with retries, and returns the raw bytes, headers, and media type. A null <paramref name="content"/> sends no body.</summary>
+    /// <summary>
+    /// Sends a request, with retries, and returns the raw bytes, headers, and media type. A null <paramref name="content"/> sends no body.
+    /// With <paramref name="replayableBody"/> false the body is streamed to the request and never copied into a replay buffer
+    /// (upstream's <c>postMultipartStreamToApi</c>). A stream cannot be rebuilt, so that send is not retried.
+    /// </summary>
     internal async Task<ProviderBinaryResponse> SendBinaryAsync(
         HttpMethod method,
         Uri uri,
         HttpContent? content,
         IReadOnlyDictionary<string, string?>? headers,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        bool replayableBody = true
     )
     {
         // A retry needs a fresh body, so keep the bytes and rebuild the content for each attempt.
         Func<HttpContent>? rebuild = null;
-        if (content != null && _retry.MaxRetries > 0)
+        var maxRetries = replayableBody || content is null ? _retry.MaxRetries : 0;
+        if (content != null && replayableBody && _retry.MaxRetries > 0)
         {
             var body = await CancellableReads
                 .ReadAsByteArrayAsync(content, cancellationToken)
@@ -233,7 +240,8 @@ public sealed class ProviderHttp
                 content,
                 headers,
                 cancellationToken,
-                rebuild
+                rebuild,
+                maxRetries
             )
             .ConfigureAwait(false);
         var bytes = await CancellableReads
@@ -726,9 +734,11 @@ public sealed class ProviderHttp
         HttpContent? content,
         IReadOnlyDictionary<string, string?>? headers,
         CancellationToken cancellationToken,
-        Func<HttpContent>? rebuild = null
+        Func<HttpContent>? rebuild = null,
+        int? maxRetries = null
     )
     {
+        var retries = maxRetries ?? _retry.MaxRetries;
         Exception? last = null;
         for (var attempt = 0; ; attempt++)
         {
@@ -754,7 +764,7 @@ public sealed class ProviderHttp
                         IsRetryableStatus?.Invoke((int)response.StatusCode)
                         ?? IsRetryable((int)response.StatusCode)
                     )
-                    || attempt >= _retry.MaxRetries
+                    || attempt >= retries
                 )
                 {
                     return response;
@@ -773,7 +783,7 @@ public sealed class ProviderHttp
             catch (OperationCanceledException exception)
             {
                 last = new ApiTimeoutException("The provider call timed out.", exception);
-                if (attempt >= _retry.MaxRetries)
+                if (attempt >= retries)
                 {
                     throw (Exception)last;
                 }
@@ -787,7 +797,7 @@ public sealed class ProviderHttp
                     "The connection to the provider failed.",
                     exception
                 );
-                if (attempt >= _retry.MaxRetries)
+                if (attempt >= retries)
                 {
                     throw (Exception)last;
                 }
