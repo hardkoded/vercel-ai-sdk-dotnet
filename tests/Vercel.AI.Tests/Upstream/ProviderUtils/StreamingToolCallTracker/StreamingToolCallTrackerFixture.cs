@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
-using Tracker = Vercel.AI.ProviderUtils.StreamingToolCallTracker;
 using Delta = Vercel.AI.ProviderUtils.StreamingToolCallDelta;
+using Tracker = Vercel.AI.ProviderUtils.StreamingToolCallTracker;
 using TypeValidation = Vercel.AI.ProviderUtils.StreamingToolCallTypeValidation;
 
 namespace Vercel.AI.Tests.Upstream.ProviderUtils.StreamingToolCallTracker;

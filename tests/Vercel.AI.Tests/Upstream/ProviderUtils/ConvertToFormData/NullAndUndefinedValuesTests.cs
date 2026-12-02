@@ -18,7 +18,9 @@ public sealed class NullAndUndefinedValuesTests
     [UpstreamTest(Prefix + "should skip null values", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_skip_null_values()
     {
-        using var formData = MultipartForm.ConvertToFormData(new[] { Entry("model", "gpt-image-1"), Entry("mask", null) });
+        using var formData = MultipartForm.ConvertToFormData(
+            new[] { Entry("model", "gpt-image-1"), Entry("mask", null) }
+        );
 
         Assert.Equal("gpt-image-1", await GetStringAsync(formData, "model"));
         Assert.False(Has(formData, "mask"));
@@ -29,7 +31,9 @@ public sealed class NullAndUndefinedValuesTests
     public async Task Should_skip_undefined_values()
     {
         // C# has no undefined; an unset value is null.
-        using var formData = MultipartForm.ConvertToFormData(new[] { Entry("model", "gpt-image-1"), Entry("size", null) });
+        using var formData = MultipartForm.ConvertToFormData(
+            new[] { Entry("model", "gpt-image-1"), Entry("size", null) }
+        );
 
         Assert.Equal("gpt-image-1", await GetStringAsync(formData, "model"));
         Assert.False(Has(formData, "size"));

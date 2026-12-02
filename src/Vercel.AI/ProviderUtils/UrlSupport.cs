@@ -83,11 +83,10 @@ public static class UrlSupport
             var matchesType =
                 prefix.Length == 0
                 || (
-                    topLevelOnly
-                        ? mediaType + "/" == prefix
-                        : prefix.EndsWith("/", StringComparison.Ordinal)
-                            ? mediaType.StartsWith(prefix, StringComparison.Ordinal)
-                            : mediaType == prefix
+                    topLevelOnly ? mediaType + "/" == prefix
+                    : prefix.EndsWith("/", StringComparison.Ordinal)
+                        ? mediaType.StartsWith(prefix, StringComparison.Ordinal)
+                    : mediaType == prefix
                 );
             if (!matchesType || pair.Value is null)
             {

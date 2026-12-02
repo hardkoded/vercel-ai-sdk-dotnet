@@ -553,7 +553,8 @@ public sealed class IsUrlSupportedTests
 
     [Fact]
     [UpstreamTest(
-        File + "stateful regular expressions::returns the same result for repeated global-regexp checks",
+        File
+            + "stateful regular expressions::returns the same result for repeated global-regexp checks",
         Coverage = UpstreamCoverage.Partial,
         Note = StatefulNote
     )]
@@ -568,7 +569,8 @@ public sealed class IsUrlSupportedTests
 
     [Fact]
     [UpstreamTest(
-        File + "stateful regular expressions::returns the same result for repeated sticky-regexp checks",
+        File
+            + "stateful regular expressions::returns the same result for repeated sticky-regexp checks",
         Coverage = UpstreamCoverage.Partial,
         Note = StatefulNote
     )]

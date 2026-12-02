@@ -79,7 +79,8 @@ public sealed class MetadataTests
     public void Should_include_provider_metadata_for_unfinished_tool_calls_finalized_in_flush()
     {
         var collector = new Collector(
-            extractMetadata: _ => JsonSerializer.SerializeToElement(new { custom = new { key = "value" } }),
+            extractMetadata: _ =>
+                JsonSerializer.SerializeToElement(new { custom = new { key = "value" } }),
             buildToolCallProviderMetadata: metadata =>
                 metadata is { } value
                     ? JsonSerializer.SerializeToElement(new { provider = value })
@@ -104,7 +105,8 @@ public sealed class MetadataTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should not include providerMetadata when buildToolCallProviderMetadata returns undefined",
+        Prefix
+            + "should not include providerMetadata when buildToolCallProviderMetadata returns undefined",
         Coverage = UpstreamCoverage.Covered
     )]
     public void Should_not_include_providermetadata_when_buildtoolcallprovidermetadata_returns_undefined()

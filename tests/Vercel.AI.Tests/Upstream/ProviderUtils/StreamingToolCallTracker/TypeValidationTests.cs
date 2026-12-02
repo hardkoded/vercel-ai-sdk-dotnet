@@ -4,8 +4,8 @@
 
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
-using TypeValidation = Vercel.AI.ProviderUtils.StreamingToolCallTypeValidation;
 using static Vercel.AI.Tests.Upstream.ProviderUtils.StreamingToolCallTracker.Collector;
+using TypeValidation = Vercel.AI.ProviderUtils.StreamingToolCallTypeValidation;
 
 namespace Vercel.AI.Tests.Upstream.ProviderUtils.StreamingToolCallTracker;
 

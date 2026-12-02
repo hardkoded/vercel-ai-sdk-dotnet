@@ -9,8 +9,7 @@ namespace Vercel.AI.Tests.Upstream.ProviderUtils.Resolve;
 /// <summary>Port of <c>resolve.test.ts</c> &gt; <c>resolve</c>.</summary>
 public sealed class ResolveTests
 {
-    private const string Prefix =
-        "packages/provider-utils/src/resolve.test.ts::resolve::";
+    private const string Prefix = "packages/provider-utils/src/resolve.test.ts::resolve::";
 
     [Fact]
     [UpstreamTest(Prefix + "should resolve raw values", Coverage = UpstreamCoverage.Covered)]
@@ -24,8 +23,13 @@ public sealed class ResolveTests
     [UpstreamTest(Prefix + "should resolve raw objects", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_resolve_raw_objects()
     {
-        var value = Resolvable<Dictionary<string, string>>.From(new Dictionary<string, string> { ["foo"] = "bar" });
-        Assert.Equal(new Dictionary<string, string> { ["foo"] = "bar" }, await value.ResolveAsync());
+        var value = Resolvable<Dictionary<string, string>>.From(
+            new Dictionary<string, string> { ["foo"] = "bar" }
+        );
+        Assert.Equal(
+            new Dictionary<string, string> { ["foo"] = "bar" },
+            await value.ResolveAsync()
+        );
     }
 
     [Fact]
@@ -40,13 +44,18 @@ public sealed class ResolveTests
     [UpstreamTest(Prefix + "should resolve rejected promises", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_resolve_rejected_promises()
     {
-        var value = Resolvable<string>.From(Task.FromException<string>(new InvalidOperationException("test error")));
+        var value = Resolvable<string>.From(
+            Task.FromException<string>(new InvalidOperationException("test error"))
+        );
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => value.ResolveAsync());
         Assert.Contains("test error", error.Message);
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "should resolve synchronous functions", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Prefix + "should resolve synchronous functions",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task Should_resolve_synchronous_functions()
     {
         var value = Resolvable<int>.From(() => 42);
@@ -54,25 +63,38 @@ public sealed class ResolveTests
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "should resolve synchronous functions returning objects", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Prefix + "should resolve synchronous functions returning objects",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task Should_resolve_synchronous_functions_returning_objects()
     {
         var value = Resolvable<Dictionary<string, string>>.From(
-            (Func<Dictionary<string, string>>)(() => new Dictionary<string, string> { ["foo"] = "bar" })
+            (Func<Dictionary<string, string>>)(
+                () => new Dictionary<string, string> { ["foo"] = "bar" }
+            )
         );
-        Assert.Equal(new Dictionary<string, string> { ["foo"] = "bar" }, await value.ResolveAsync());
+        Assert.Equal(
+            new Dictionary<string, string> { ["foo"] = "bar" },
+            await value.ResolveAsync()
+        );
     }
 
     [Fact]
     [UpstreamTest(Prefix + "should resolve async functions", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_resolve_async_functions()
     {
-        var value = Resolvable<string>.From((Func<Task<string>>)(async () => await Task.FromResult("hello")));
+        var value = Resolvable<string>.From(
+            (Func<Task<string>>)(async () => await Task.FromResult("hello"))
+        );
         Assert.Equal("hello", await value.ResolveAsync());
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "should resolve async functions returning promises", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Prefix + "should resolve async functions returning promises",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task Should_resolve_async_functions_returning_promises()
     {
         var value = Resolvable<int>.From((Func<Task<int>>)(() => Task.FromResult(42)));
@@ -80,7 +102,10 @@ public sealed class ResolveTests
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "should handle async function rejections", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Prefix + "should handle async function rejections",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task Should_handle_async_function_rejections()
     {
         var value = Resolvable<string>.From(
@@ -118,7 +143,10 @@ public sealed class ResolveTests
     public async Task Should_resolve_nested_objects()
     {
         var value = Resolvable<Dictionary<string, Dictionary<string, int>>>.From(
-            new Dictionary<string, Dictionary<string, int>> { ["nested"] = new() { ["value"] = 42 } }
+            new Dictionary<string, Dictionary<string, int>>
+            {
+                ["nested"] = new() { ["value"] = 42 },
+            }
         );
         var result = await value.ResolveAsync();
         Assert.Equal(42, result["nested"]["value"]);

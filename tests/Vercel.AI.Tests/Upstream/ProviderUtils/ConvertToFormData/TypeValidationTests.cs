@@ -15,11 +15,22 @@ public sealed class TypeValidationTests
         "packages/provider-utils/src/convert-to-form-data.test.ts::convertToFormData() > type validation::";
 
     [Fact]
-    [UpstreamTest(Prefix + "should accept typed input objects", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Prefix + "should accept typed input objects",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task Should_accept_typed_input_objects()
     {
         // The input is a typed key/value list in C#; there is no compile-time shape check to port.
-        using var formData = MultipartForm.ConvertToFormData(new[] { Entry("model", "dall-e-3"), Entry("prompt", "A sunset"), Entry("n", 1), Entry("size", "1024x1024") });
+        using var formData = MultipartForm.ConvertToFormData(
+            new[]
+            {
+                Entry("model", "dall-e-3"),
+                Entry("prompt", "A sunset"),
+                Entry("n", 1),
+                Entry("size", "1024x1024"),
+            }
+        );
 
         Assert.Equal("dall-e-3", await GetStringAsync(formData, "model"));
         Assert.Equal("A sunset", await GetStringAsync(formData, "prompt"));

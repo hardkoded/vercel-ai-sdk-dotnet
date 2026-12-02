@@ -4,8 +4,8 @@
 
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
-using TypeValidation = Vercel.AI.ProviderUtils.StreamingToolCallTypeValidation;
 using static Vercel.AI.Tests.Upstream.ProviderUtils.StreamingToolCallTracker.Collector;
+using TypeValidation = Vercel.AI.ProviderUtils.StreamingToolCallTypeValidation;
 
 namespace Vercel.AI.Tests.Upstream.ProviderUtils.StreamingToolCallTracker;
 
@@ -26,7 +26,8 @@ public sealed class ProcessDeltaTests
         collector.ProcessDelta(D(0, "call_1", "get_weather", "{\"ci"));
 
         Assert.Equal(
-            new[] {
+            new[]
+            {
                 new Part("tool-input-start", "call_1", ToolName: "get_weather"),
                 new Part("tool-input-delta", "call_1", Delta: "{\"ci"),
             },
@@ -37,7 +38,7 @@ public sealed class ProcessDeltaTests
         collector.ProcessDelta(D(0, null, null, "ty\": \"San"));
 
         Assert.Equal(
-            new[] {new Part("tool-input-delta", "call_1", Delta: "ty\": \"San")},
+            new[] { new Part("tool-input-delta", "call_1", Delta: "ty\": \"San") },
             collector.Parts
         );
 
@@ -48,7 +49,7 @@ public sealed class ProcessDeltaTests
         collector.ProcessDelta(D(0, null, null, " Francisco\"}"));
 
         Assert.Equal(
-            new[] {new Part("tool-input-delta", "call_1", Delta: " Francisco\"}")},
+            new[] { new Part("tool-input-delta", "call_1", Delta: " Francisco\"}") },
             collector.Parts
         );
 
@@ -57,7 +58,8 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         Assert.Equal(
-            new[] {
+            new[]
+            {
                 new Part("tool-input-end", "call_1"),
                 Call("call_1", "get_weather", "{\"city\": \"San Francisco\"}"),
             },
@@ -76,7 +78,8 @@ public sealed class ProcessDeltaTests
         collector.ProcessDelta(D(0, "call_1", "get_weather", "{\"city\": \"London\"}"));
 
         Assert.Equal(
-            new[] {
+            new[]
+            {
                 new Part("tool-input-start", "call_1", ToolName: "get_weather"),
                 new Part("tool-input-delta", "call_1", Delta: "{\"city\": \"London\"}"),
             },
@@ -88,7 +91,8 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         Assert.Equal(
-            new[] {
+            new[]
+            {
                 new Part("tool-input-end", "call_1"),
                 Call("call_1", "get_weather", "{\"city\": \"London\"}"),
             },
@@ -108,7 +112,7 @@ public sealed class ProcessDeltaTests
 
         // The parsable prefix must not emit tool-input-end / tool-call.
         Assert.Equal(
-            new[] {"tool-input-start", "tool-input-delta"},
+            new[] { "tool-input-start", "tool-input-delta" },
             collector.Parts.Select(part => part.Type)
         );
 
@@ -136,7 +140,8 @@ public sealed class ProcessDeltaTests
         collector.ProcessDelta(D(1, "call_2", "get_time", ""));
 
         Assert.Equal(
-            new[] {
+            new[]
+            {
                 new Part("tool-input-start", "call_1", ToolName: "get_weather"),
                 new Part("tool-input-start", "call_2", ToolName: "get_time"),
             },
@@ -157,9 +162,10 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         Assert.Equal(
-            new[] {
+            new[]
+            {
                 Call("call_1", "fn1", "{\"value\":1}"),
-                Call("call_2", "fn2", "{\"value\":2}")
+                Call("call_2", "fn2", "{\"value\":2}"),
             },
             collector.ToolCalls()
         );
@@ -178,10 +184,7 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         Assert.Equal(
-            new[] {
-                Call("call_1", "fn", "{\"value\":1}"),
-                Call("call_2", "fn", "{\"value\":2}")
-            },
+            new[] { Call("call_1", "fn", "{\"value\":1}"), Call("call_2", "fn", "{\"value\":2}") },
             collector.ToolCalls()
         );
     }
@@ -190,10 +193,14 @@ public sealed class ProcessDeltaTests
     [InlineData("call_1", "call_2")]
     [InlineData(null, null)]
     [UpstreamTest(
-        Prefix + "should keep same-name calls with empty opening arguments distinct when continuations $description",
+        Prefix
+            + "should keep same-name calls with empty opening arguments distinct when continuations $description",
         Coverage = UpstreamCoverage.Covered
     )]
-    public void Should_keep_same_name_calls_with_empty_opening_arguments_distinct_when_continuations(string? firstContinuationId, string? secondContinuationId)
+    public void Should_keep_same_name_calls_with_empty_opening_arguments_distinct_when_continuations(
+        string? firstContinuationId,
+        string? secondContinuationId
+    )
     {
         var collector = new Collector();
         collector.ProcessDelta(D(0, "call_1", "get_weather", ""));
@@ -203,9 +210,10 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         Assert.Equal(
-            new[] {
+            new[]
+            {
                 Call("call_1", "get_weather", "{\"city\":\"Berlin\"}"),
-                Call("call_2", "get_weather", "{\"city\":\"Paris\"}")
+                Call("call_2", "get_weather", "{\"city\":\"Paris\"}"),
             },
             collector.ToolCalls()
         );
@@ -216,10 +224,13 @@ public sealed class ProcessDeltaTests
     [InlineData("")]
     [InlineData(" \n")]
     [UpstreamTest(
-        Prefix + "should retain an incomplete call when its id changes on a named fragment with arguments %j",
+        Prefix
+            + "should retain an incomplete call when its id changes on a named fragment with arguments %j",
         Coverage = UpstreamCoverage.Covered
     )]
-    public void Should_retain_an_incomplete_call_when_its_id_changes_on_a_named_fragment_with_arguments(string? argumentsDelta)
+    public void Should_retain_an_incomplete_call_when_its_id_changes_on_a_named_fragment_with_arguments(
+        string? argumentsDelta
+    )
     {
         var collector = new Collector();
         collector.ProcessDelta(D(0, "call_1", "get_weather", "{\"city\":"));
@@ -228,18 +239,22 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         Assert.Equal(
-            new[] {Call("call_1", "get_weather", $"{{\"city\":{argumentsDelta ?? ""}\"Berlin\"}}")},
+            new[]
+            {
+                Call("call_1", "get_weather", $"{{\"city\":{argumentsDelta ?? ""}\"Berlin\"}}"),
+            },
             collector.ToolCalls()
         );
         Assert.Equal(
-            new[] {new Part("tool-input-start", "call_1", ToolName: "get_weather")},
+            new[] { new Part("tool-input-start", "call_1", ToolName: "get_weather") },
             collector.Parts.Where(part => part.Type == "tool-input-start")
         );
     }
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should use an unlabeled continuation for the only call without complete structured arguments",
+        Prefix
+            + "should use an unlabeled continuation for the only call without complete structured arguments",
         Coverage = UpstreamCoverage.Covered
     )]
     public void Should_use_an_unlabeled_continuation_for_the_only_call_without_complete_structured_arguments()
@@ -252,9 +267,10 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         Assert.Equal(
-            new[] {
+            new[]
+            {
                 Call("call_1", "get_weather", "{\"city\":\"Berlin\"}"),
-                Call("call_2", "get_weather", "{\"city\":\"Paris\"}")
+                Call("call_2", "get_weather", "{\"city\":\"Paris\"}"),
             },
             collector.ToolCalls()
         );
@@ -264,22 +280,20 @@ public sealed class ProcessDeltaTests
     [InlineData(null)]
     [InlineData(7)]
     [UpstreamTest(
-        Prefix + "should continue the latest tool call when an index is omitted after starting at %s",
+        Prefix
+            + "should continue the latest tool call when an index is omitted after starting at %s",
         Coverage = UpstreamCoverage.Covered
     )]
-    public void Should_continue_the_latest_tool_call_when_an_index_is_omitted_after_starting_at(int? index)
+    public void Should_continue_the_latest_tool_call_when_an_index_is_omitted_after_starting_at(
+        int? index
+    )
     {
         var collector = new Collector();
         collector.ProcessDelta(D(index, "call_1", "fn", "{\"val"));
         collector.ProcessDelta(D(null, null, null, "ue\":1}"));
         collector.Flush();
 
-        Assert.Equal(
-            new[] {
-                Call("call_1", "fn", "{\"value\":1}")
-            },
-            collector.ToolCalls()
-        );
+        Assert.Equal(new[] { Call("call_1", "fn", "{\"value\":1}") }, collector.ToolCalls());
     }
 
     [Fact]
@@ -294,12 +308,7 @@ public sealed class ProcessDeltaTests
         collector.ProcessDelta(D(0, "", null, "ue\":1}"));
         collector.Flush();
 
-        Assert.Equal(
-            new[] {
-                Call("call_1", "fn", "{\"value\":1}")
-            },
-            collector.ToolCalls()
-        );
+        Assert.Equal(new[] { Call("call_1", "fn", "{\"value\":1}") }, collector.ToolCalls());
     }
 
     [Fact]
@@ -355,7 +364,8 @@ public sealed class ProcessDeltaTests
         collector.ProcessDelta(D(null, "call_2", "fn2", "{}"));
 
         Assert.Equal(
-            new[] {
+            new[]
+            {
                 new Part("tool-input-start", "call_1", ToolName: "fn1"),
                 new Part("tool-input-start", "call_2", ToolName: "fn2"),
             },
@@ -374,12 +384,7 @@ public sealed class ProcessDeltaTests
         collector.ProcessDelta(D(0, null, "fn", "{}"));
         collector.Flush();
 
-        Assert.Equal(
-            new[] {
-                Call("generated-id", "fn", "{}")
-            },
-            collector.ToolCalls()
-        );
+        Assert.Equal(new[] { Call("generated-id", "fn", "{}") }, collector.ToolCalls());
     }
 
     [Fact]
@@ -401,10 +406,13 @@ public sealed class ProcessDeltaTests
     [InlineData("")]
     [InlineData("   ")]
     [UpstreamTest(
-        Prefix + "should ignore a blank function name without preventing prior calls from finalizing",
+        Prefix
+            + "should ignore a blank function name without preventing prior calls from finalizing",
         Coverage = UpstreamCoverage.Covered
     )]
-    public void Should_ignore_a_blank_function_name_without_preventing_prior_calls_from_finalizing(string name)
+    public void Should_ignore_a_blank_function_name_without_preventing_prior_calls_from_finalizing(
+        string name
+    )
     {
         var collector = new Collector();
         collector.ProcessDelta(D(0, "call_1", "valid_tool", "{\"value\":1}"));
@@ -415,9 +423,7 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         Assert.Equal(
-            new[] {
-                Call("call_1", "valid_tool", "{\"value\":1}")
-            },
+            new[] { Call("call_1", "valid_tool", "{\"value\":1}") },
             collector.ToolCalls()
         );
     }
@@ -429,7 +435,11 @@ public sealed class ProcessDeltaTests
         Prefix + "should retain continuation arguments for a $description",
         Coverage = UpstreamCoverage.Covered
     )]
-    public void Should_retain_continuation_arguments_for_a(string name, int? continuationIndex, string? continuationId)
+    public void Should_retain_continuation_arguments_for_a(
+        string name,
+        int? continuationIndex,
+        string? continuationId
+    )
     {
         var collector = new Collector();
         collector.ProcessDelta(D(0, "call_1", "read_file", "{\"pa"));
@@ -437,9 +447,7 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         Assert.Equal(
-            new[] {
-                Call("call_1", "read_file", "{\"path\":\"a\"}")
-            },
+            new[] { Call("call_1", "read_file", "{\"path\":\"a\"}") },
             collector.ToolCalls()
         );
     }
@@ -451,17 +459,20 @@ public sealed class ProcessDeltaTests
     )]
     public void Should_keep_id_less_calls_distinct_when_an_index_is_reused_and_type_is_omitted()
     {
-        var collector = new Collector(generateId: Sequence("generated-1", "generated-2", "generated-3"));
+        var collector = new Collector(
+            generateId: Sequence("generated-1", "generated-2", "generated-3")
+        );
         collector.ProcessDelta(D(0, null, "read_file", "{\"path\":\"p0\"}", null));
         collector.ProcessDelta(D(0, null, "write_file", "{\"path\":\"p1\"}", null));
         collector.ProcessDelta(D(0, null, "read_file", "{\"path\":\"p2\"}", null));
         collector.Flush();
 
         Assert.Equal(
-            new[] {
+            new[]
+            {
                 Call("generated-1", "read_file", "{\"path\":\"p0\"}"),
                 Call("generated-2", "write_file", "{\"path\":\"p1\"}"),
-                Call("generated-3", "read_file", "{\"path\":\"p2\"}")
+                Call("generated-3", "read_file", "{\"path\":\"p2\"}"),
             },
             collector.ToolCalls()
         );
@@ -471,7 +482,8 @@ public sealed class ProcessDeltaTests
     [InlineData(null)]
     [InlineData("dup")]
     [UpstreamTest(
-        Prefix + "should keep complete same-name calls distinct with $description and a reused index",
+        Prefix
+            + "should keep complete same-name calls distinct with $description and a reused index",
         Coverage = UpstreamCoverage.Covered
     )]
     public void Should_keep_complete_same_name_calls_distinct_with_and_a_reused_index(string? id)
@@ -482,7 +494,10 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         var toolCalls = collector.ToolCalls();
-        Assert.Equal(new[] {"{\"value\":1}", "{\"value\":2}"}, toolCalls.Select(toolCall => toolCall.Input));
+        Assert.Equal(
+            new[] { "{\"value\":1}", "{\"value\":2}" },
+            toolCalls.Select(toolCall => toolCall.Input)
+        );
         Assert.Equal(2, toolCalls.Select(toolCall => toolCall.Id).Distinct().Count());
     }
 
@@ -490,7 +505,8 @@ public sealed class ProcessDeltaTests
     [InlineData(null)]
     [InlineData("dup")]
     [UpstreamTest(
-        Prefix + "should keep a partial same-name call distinct with $description and a reused index",
+        Prefix
+            + "should keep a partial same-name call distinct with $description and a reused index",
         Coverage = UpstreamCoverage.Covered
     )]
     public void Should_keep_a_partial_same_name_call_distinct_with_and_a_reused_index(string? id)
@@ -501,13 +517,17 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         var toolCalls = collector.ToolCalls();
-        Assert.Equal(new[] {"{\"value\":1}", "{\"value\":"}, toolCalls.Select(toolCall => toolCall.Input));
+        Assert.Equal(
+            new[] { "{\"value\":1}", "{\"value\":" },
+            toolCalls.Select(toolCall => toolCall.Input)
+        );
         Assert.Equal(2, toolCalls.Select(toolCall => toolCall.Id).Distinct().Count());
     }
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should keep interleaved same-name calls with distinct ids and a reused index separate",
+        Prefix
+            + "should keep interleaved same-name calls with distinct ids and a reused index separate",
         Coverage = UpstreamCoverage.Covered
     )]
     public void Should_keep_interleaved_same_name_calls_with_distinct_ids_and_a_reused_index_separate()
@@ -519,9 +539,10 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         Assert.Equal(
-            new[] {
+            new[]
+            {
                 Call("call_1", "same_tool", "{\"value\":1}"),
-                Call("call_2", "same_tool", "{\"value\":2}")
+                Call("call_2", "same_tool", "{\"value\":2}"),
             },
             collector.ToolCalls()
         );
@@ -541,9 +562,10 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         Assert.Equal(
-            new[] {
+            new[]
+            {
                 Call("call_1", "first", "{\"value\":1}"),
-                Call("call_2", "second", "{\"value\":2}")
+                Call("call_2", "second", "{\"value\":2}"),
             },
             collector.ToolCalls()
         );
@@ -562,9 +584,7 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         Assert.Equal(
-            new[] {
-                Call("call_1", "read_file", "{\"path\":\"a\"}")
-            },
+            new[] { Call("call_1", "read_file", "{\"path\":\"a\"}") },
             collector.ToolCalls()
         );
     }
@@ -583,10 +603,11 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         Assert.Equal(
-            new[] {
+            new[]
+            {
                 Call("generated-1", "read_file", "{}"),
                 Call("dup", "read_file", "{}"),
-                Call("generated-2", "write_file", "{}")
+                Call("generated-2", "write_file", "{}"),
             },
             collector.ToolCalls()
         );
@@ -605,9 +626,10 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         Assert.Equal(
-            new[] {
+            new[]
+            {
                 Call("dup", "same_tool", "{\"value\":0}"),
-                Call("generated-id", "same_tool", "{\"value\":1}")
+                Call("generated-id", "same_tool", "{\"value\":1}"),
             },
             collector.ToolCalls()
         );
@@ -627,9 +649,10 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         Assert.Equal(
-            new[] {
+            new[]
+            {
                 Call(" spaced ", " same_tool ", "{\"value\":0}"),
-                Call("spaced", " same_tool ", "{\"value\":1}")
+                Call("spaced", " same_tool ", "{\"value\":1}"),
             },
             collector.ToolCalls()
         );
@@ -655,7 +678,7 @@ public sealed class ProcessDeltaTests
 
         Assert.Equal(3, generated);
         Assert.Equal(
-            new[] {"generated-id", "generated-id-1", "generated-id-2"},
+            new[] { "generated-id", "generated-id-1", "generated-id-2" },
             collector.ToolCalls().Select(part => part.Id)
         );
     }
@@ -679,7 +702,7 @@ public sealed class ProcessDeltaTests
 
         Assert.Equal(2, generated);
         Assert.Equal(
-            new[] {"tool-call", "tool-call-1"},
+            new[] { "tool-call", "tool-call-1" },
             collector.ToolCalls().Select(part => part.Id)
         );
     }
@@ -698,9 +721,10 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         Assert.Equal(
-            new[] {
+            new[]
+            {
                 Call("call_1", "read_file", "{\"path\":\"a\"}"),
-                Call("call_2", "write_file", "{\"path\":\"b\"}")
+                Call("call_2", "write_file", "{\"path\":\"b\"}"),
             },
             collector.ToolCalls()
         );
@@ -720,9 +744,10 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         Assert.Equal(
-            new[] {
+            new[]
+            {
                 Call("dup", "read_file", "{\"path\":\"a\"}"),
-                Call("generated-id", "write_file", "{\"path\":\"b\"}")
+                Call("generated-id", "write_file", "{\"path\":\"b\"}"),
             },
             collector.ToolCalls()
         );
@@ -741,9 +766,7 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         Assert.Equal(
-            new[] {
-                Call("call_1", "read_file", "{\"path\":\"a\"}")
-            },
+            new[] { Call("call_1", "read_file", "{\"path\":\"a\"}") },
             collector.ToolCalls()
         );
     }
@@ -761,9 +784,7 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         Assert.Equal(
-            new[] {
-                Call("call_1", "read_file", "{\"path\":\"a\"}")
-            },
+            new[] { Call("call_1", "read_file", "{\"path\":\"a\"}") },
             collector.ToolCalls()
         );
     }
@@ -781,9 +802,7 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         Assert.Equal(
-            new[] {
-                Call("call_1", "read_file", "{\"path\":\"a\"}")
-            },
+            new[] { Call("call_1", "read_file", "{\"path\":\"a\"}") },
             collector.ToolCalls()
         );
     }
@@ -800,17 +819,13 @@ public sealed class ProcessDeltaTests
         collector.ProcessDelta(D(0, "call_1", "calculate", "2"));
         collector.Flush();
 
-        Assert.Equal(
-            new[] {
-                Call("call_1", "calculate", "12")
-            },
-            collector.ToolCalls()
-        );
+        Assert.Equal(new[] { Call("call_1", "calculate", "12") }, collector.ToolCalls());
     }
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should continue a structured argument when repeated labels precede a nested object",
+        Prefix
+            + "should continue a structured argument when repeated labels precede a nested object",
         Coverage = UpstreamCoverage.Covered
     )]
     public void Should_continue_a_structured_argument_when_repeated_labels_precede_a_nested_object()
@@ -821,9 +836,7 @@ public sealed class ProcessDeltaTests
         collector.Flush();
 
         Assert.Equal(
-            new[] {
-                Call("call_1", "calculate", "{\"value\":{\"nested\":true}}")
-            },
+            new[] { Call("call_1", "calculate", "{\"value\":{\"nested\":true}}") },
             collector.ToolCalls()
         );
     }
@@ -840,7 +853,10 @@ public sealed class ProcessDeltaTests
         collector.ProcessDelta(D(0, "call_0", "first", "{}"));
         collector.Flush();
 
-        Assert.Equal(new[] {"first", "second"}, collector.ToolCalls().Select(part => part.ToolName));
+        Assert.Equal(
+            new[] { "first", "second" },
+            collector.ToolCalls().Select(part => part.ToolName)
+        );
     }
 
     [Fact]
@@ -855,7 +871,10 @@ public sealed class ProcessDeltaTests
         collector.ProcessDelta(D(0, "call_with_index", "second", "{}"));
         collector.Flush();
 
-        Assert.Equal(new[] {"first", "second"}, collector.ToolCalls().Select(part => part.ToolName));
+        Assert.Equal(
+            new[] { "first", "second" },
+            collector.ToolCalls().Select(part => part.ToolName)
+        );
     }
 
     [Fact]

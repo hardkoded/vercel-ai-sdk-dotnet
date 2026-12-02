@@ -15,11 +15,25 @@ public sealed class MixedValuesTests
         "packages/provider-utils/src/convert-to-form-data.test.ts::convertToFormData() > mixed values::";
 
     [Fact]
-    [UpstreamTest(Prefix + "should handle a complex input with various types", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Prefix + "should handle a complex input with various types",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task Should_handle_a_complex_input_with_various_types()
     {
         using var blob = Blob("image data", "image/png");
-        using var formData = MultipartForm.ConvertToFormData(new[] { Entry("model", "gpt-image-1"), Entry("prompt", "Edit this image"), Entry("image", new[] { blob }), Entry("mask", null), Entry("n", 1), Entry("size", "1024x1024"), Entry("quality", "high") });
+        using var formData = MultipartForm.ConvertToFormData(
+            new[]
+            {
+                Entry("model", "gpt-image-1"),
+                Entry("prompt", "Edit this image"),
+                Entry("image", new[] { blob }),
+                Entry("mask", null),
+                Entry("n", 1),
+                Entry("size", "1024x1024"),
+                Entry("quality", "high"),
+            }
+        );
 
         Assert.Equal("gpt-image-1", await GetStringAsync(formData, "model"));
         Assert.Equal("Edit this image", await GetStringAsync(formData, "prompt"));

@@ -28,10 +28,7 @@ public sealed class FlushTests
         collector.Flush();
 
         Assert.Equal(
-            new[] {
-                new Part("tool-input-end", "call_1"),
-                Call("call_1", "fn", "{\"key\": \"val"),
-            },
+            new[] { new Part("tool-input-end", "call_1"), Call("call_1", "fn", "{\"key\": \"val") },
             collector.Parts
         );
     }
