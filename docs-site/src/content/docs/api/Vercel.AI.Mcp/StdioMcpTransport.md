@@ -25,9 +25,67 @@ MCP over a child process using newline-delimited JSON-RPC messages.
 
 **Implements:** [IMcpNotificationTransport](/api/Vercel.AI.Mcp/IMcpNotificationTransport/), [IMcpTransport](/api/Vercel.AI.Mcp/IMcpTransport/), [IDisposable](https://learn.microsoft.com/dotnet/api/system.idisposable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L941)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1025)
+
+## Constructors
+
+<a id="Vercel_AI_Mcp_StdioMcpTransport__ctor_"></a>
+<a id="Vercel_AI_Mcp_StdioMcpTransport__ctor_Vercel_AI_Mcp_StdioMcpOptions_"></a>
+
+### StdioMcpTransport(StdioMcpOptions)
+
+
+```csharp
+public StdioMcpTransport(StdioMcpOptions options)
+```
+
+
+Creates a transport for the server described by &lt;code class="paramref"&gt;options&lt;/code&gt;. Call [StartAsync()](#Vercel_AI_Mcp_StdioMcpTransport_StartAsync) to spawn it.
+Maps to the `StdioMCPTransport` constructor.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `options` | [StdioMcpOptions](/api/Vercel.AI.Mcp/StdioMcpOptions/) |  |
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1042)
 
 ## Properties
+
+<a id="Vercel_AI_Mcp_StdioMcpTransport_OnClose_"></a>
+<a id="Vercel_AI_Mcp_StdioMcpTransport_OnClose"></a>
+
+### OnClose
+
+
+```csharp
+public Action? OnClose { get; set; }
+```
+
+
+Called once when the transport closes, after [CloseAsync()](#Vercel_AI_Mcp_StdioMcpTransport_CloseAsync) or when the child exits. Maps to `onclose`.
+
+**Value:** [Action](https://learn.microsoft.com/dotnet/api/system.action)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1061)
+
+<a id="Vercel_AI_Mcp_StdioMcpTransport_OnError_"></a>
+<a id="Vercel_AI_Mcp_StdioMcpTransport_OnError"></a>
+
+### OnError
+
+
+```csharp
+public Action<Exception>? OnError { get; set; }
+```
+
+
+Called with spawn and stream errors. Maps to `onerror`.
+
+**Value:** [Action&lt;Exception&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1064)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_ProcessId_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpTransport_ProcessId"></a>
@@ -44,7 +102,7 @@ Child process id.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L964)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1067)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_StandardError_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpTransport_StandardError"></a>
@@ -61,7 +119,7 @@ The child's stderr, when [RedirectStandardError](/api/Vercel.AI.Mcp/StdioMcpOpti
 
 **Value:** [StreamReader](https://learn.microsoft.com/dotnet/api/system.io.streamreader)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L967)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1070)
 
 ## Methods
 
@@ -88,7 +146,24 @@ Calls &lt;code class="paramref"&gt;method&lt;/code&gt; and returns the JSON-RPC 
 
 **Returns:** [Task&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1066)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1276)
+
+<a id="Vercel_AI_Mcp_StdioMcpTransport_CloseAsync_"></a>
+<a id="Vercel_AI_Mcp_StdioMcpTransport_CloseAsync"></a>
+
+### CloseAsync()
+
+
+```csharp
+public Task CloseAsync()
+```
+
+
+Kills the child process and raises [OnClose](#Vercel_AI_Mcp_StdioMcpTransport_OnClose). Maps to `close()`.
+
+**Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1111)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_CreateStartInfo_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpTransport_CreateStartInfo_Vercel_AI_Mcp_StdioMcpOptions_"></a>
@@ -112,7 +187,7 @@ so the child does not inherit every variable of this process.
 
 **Returns:** [ProcessStartInfo](https://learn.microsoft.com/dotnet/api/system.diagnostics.processstartinfo)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1002)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1212)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_Dispose_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpTransport_Dispose"></a>
@@ -127,7 +202,7 @@ public void Dispose()
 
 Kills the child process, if one was started.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1149)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1348)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_NotifyAsync_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpTransport_NotifyAsync_System_String_System_Text_Json_JsonElement_System_Threading_CancellationToken_"></a>
@@ -152,7 +227,7 @@ Sends the notification &lt;code class="paramref"&gt;method&lt;/code&gt;.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1121)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1324)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_Start_"></a>
 <a id="Vercel_AI_Mcp_StdioMcpTransport_Start_System_String_System_Collections_Generic_IReadOnlyList_System_String__"></a>
@@ -176,7 +251,7 @@ Starts &lt;code class="paramref"&gt;fileName&lt;/code&gt; and speaks MCP on its 
 
 **Returns:** [StdioMcpTransport](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L971)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1137)
 
 <a id="Vercel_AI_Mcp_StdioMcpTransport_Start_Vercel_AI_Mcp_StdioMcpOptions_"></a>
 
@@ -198,4 +273,22 @@ Starts the server described by &lt;code class="paramref"&gt;options&lt;/code&gt;
 
 **Returns:** [StdioMcpTransport](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L977)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1143)
+
+<a id="Vercel_AI_Mcp_StdioMcpTransport_StartAsync_"></a>
+<a id="Vercel_AI_Mcp_StdioMcpTransport_StartAsync"></a>
+
+### StartAsync()
+
+
+```csharp
+public Task StartAsync()
+```
+
+
+Spawns the child process. Throws [MCPClientError](/api/Vercel.AI.Mcp/MCPClientError/) when already started. A spawn failure is reported
+through [OnError](#Vercel_AI_Mcp_StdioMcpTransport_OnError) and thrown. Maps to `start()`.
+
+**Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1077)

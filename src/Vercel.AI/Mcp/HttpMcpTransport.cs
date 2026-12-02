@@ -55,6 +55,8 @@ public sealed class HttpMcpTransport
     private int _started;
     private int _id;
 
+    internal Uri Endpoint => _url;
+
     /// <summary>Creates a transport that posts to <paramref name="endpoint"/>.</summary>
     /// <param name="httpClient">Client that sends the requests.</param>
     /// <param name="endpoint">MCP endpoint.</param>
