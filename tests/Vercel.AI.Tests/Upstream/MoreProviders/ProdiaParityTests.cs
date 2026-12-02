@@ -425,10 +425,7 @@ public sealed class ProdiaParityTests
     }
 
     [Fact]
-    [UpstreamTest(
-        Image + "handles API errors",
-        Coverage = UpstreamCoverage.Covered
-    )]
+    [UpstreamTest(Image + "handles API errors", Coverage = UpstreamCoverage.Covered)]
     public async Task ImageHandlesApiErrors()
     {
         var handler = new ParityHandler(_ => Error());
@@ -1016,10 +1013,7 @@ public sealed class ProdiaParityTests
     }
 
     [Fact]
-    [UpstreamTest(
-        TextToVideo + "handles API errors",
-        Coverage = UpstreamCoverage.Covered
-    )]
+    [UpstreamTest(TextToVideo + "handles API errors", Coverage = UpstreamCoverage.Covered)]
     public async Task VideoHandlesApiErrors()
     {
         var handler = new ParityHandler(_ => Error());
