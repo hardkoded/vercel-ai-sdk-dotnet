@@ -8,7 +8,7 @@ namespace Vercel.AI.Prompt;
 
 /// <summary>
 /// Clones model messages. Maps to <c>cloneModelMessages</c>. Messages are immutable here, so only
-/// the <c>byte[]</c> payloads of assistant file parts can be shared. Those arrays are copied.
+/// the <c>byte[]</c> payloads of user and assistant file parts can be shared. Those arrays are copied.
 /// </summary>
 internal static class CloneModelMessage
 {
@@ -26,6 +26,11 @@ internal static class CloneModelMessage
 
     private static ModelMessage CloneMessage(ModelMessage message)
     {
+        if (message is UserModelMessage user)
+        {
+            return CloneUserMessage(user);
+        }
+
         if (message is not AssistantModelMessage assistant)
         {
             return message;
@@ -54,6 +59,35 @@ internal static class CloneModelMessage
         {
             ProviderOptions = assistant.ProviderOptions,
         };
+    }
+
+    private static ModelMessage CloneUserMessage(UserModelMessage user)
+    {
+        var content = new UserContentPart[user.Content.Count];
+        var changed = false;
+        for (var i = 0; i < content.Length; i++)
+        {
+            var part = user.Content[i];
+            if (part is FileContentPart { Data: { } data } file)
+            {
+                part = new FileContentPart(
+                    file.MediaType,
+                    file.Url,
+                    (byte[])data.Clone(),
+                    file.FileName
+                )
+                {
+                    ProviderOptions = file.ProviderOptions,
+                };
+                changed = true;
+            }
+
+            content[i] = part;
+        }
+
+        return changed
+            ? new UserModelMessage(content) { ProviderOptions = user.ProviderOptions }
+            : user;
     }
 
     private static AssistantContentPart ClonePart(AssistantContentPart part)

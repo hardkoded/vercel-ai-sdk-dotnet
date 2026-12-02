@@ -21,6 +21,12 @@ public sealed class CloneModelMessagesTests
         var bytes = new byte[] { 1, 2, 3, 4 };
         var original = new ModelMessage[]
         {
+            new UserModelMessage(
+                new UserContentPart[]
+                {
+                    new FileContentPart("application/octet-stream", null, bytes, null),
+                }
+            ),
             new AssistantModelMessage(
                 new AssistantContentPart[]
                 {
@@ -32,7 +38,11 @@ public sealed class CloneModelMessagesTests
 
         var cloned = Vercel.AI.Prompt.CloneModelMessage.CloneModelMessages(original);
 
-        var parts = ((AssistantModelMessage)cloned[0]).Parts;
+        var userFile = Assert.IsType<FileContentPart>(((UserModelMessage)cloned[0]).Content[0]);
+        Assert.Equal(new byte[] { 1, 2, 3, 4 }, userFile.Data);
+        Assert.NotSame(bytes, userFile.Data);
+
+        var parts = ((AssistantModelMessage)cloned[1]).Parts;
         foreach (var part in parts)
         {
             var file = Assert.IsAssignableFrom<AssistantFilePart>(part);
