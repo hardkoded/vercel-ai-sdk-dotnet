@@ -104,7 +104,7 @@ public sealed class OpenAIProvider
     public const string ProviderId = "openai";
 
     /// <summary>User-Agent suffix appended to every request. Tracks <c>@ai-sdk/openai</c> 4.0.73.</summary>
-    public const string UserAgentSuffix = "ai-sdk/openai/4.0.73";
+    public const string UserAgentSuffix = "ai-sdk-openai/4.0.73";
 
     private readonly OpenAIOptions _openAI;
 
