@@ -30,6 +30,8 @@ var result = await client.GenerateTextAsync(
 ```
 <sup><a href='/examples/Tools/Program.cs#L15-L38' title='Snippet source file'>snippet source</a> | <a href='#snippet-tools' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
+<sup><a href='/examples/Tools/Program.cs#L15-L38' title='Snippet source file'>snippet source</a> | <a href='#snippet-tools' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 The default stop condition is one step. That step’s tool calls still run, and the loop stops before a second model call. Raise `IsStepCount`, or use `HasToolCall` / `IsLoopFinished`, when the model should see the tool result.
 
@@ -55,15 +57,24 @@ Breaking change: `GenerateTextOptions.ApproveTool` and the `ToolApprovalRequest`
 
 A tool needs approval when its `NeedsApproval` is true or its `NeedsApprovalFunction` returns true. The function receives the parsed input and a `ToolNeedsApprovalOptions` (`ToolCallId`, `Messages`, `Context`). `GenerateTextOptions.ToolApproval` overrides the tool's own setting. It is a `ToolApprovalConfiguration`, which takes either a generic `GenericToolApprovalFunction` or a per-tool map:
 
-```csharp
+<!-- snippet: articles-tools-2 -->
+<a id='snippet-articles-tools-2'></a>
+```cs
 ToolApproval = new ToolApprovalConfiguration
 {
     { "deleteFile", "user-approval" },
     { "readFile", "approved" },
-    { "runQuery", (input, options) => Task.FromResult<ToolApprovalStatus?>(
-        input.GetProperty("write").GetBoolean() ? "user-approval" : "approved") },
+    {
+        "runQuery",
+        (input, options) =>
+            Task.FromResult<ToolApprovalStatus?>(
+                input.GetProperty("write").GetBoolean() ? "user-approval" : "approved"
+            )
+    },
 },
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L110-L123' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-2' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 A `ToolApprovalStatus` is `not-applicable`, `approved`, `denied` or `user-approval`, each with an optional `Reason`. A null result means `not-applicable`, so the tool's own setting decides. Precedence: the generic function, then the per-tool entry, then `NeedsApprovalFunction`, then `NeedsApproval`.
 
@@ -79,12 +90,28 @@ A tool can observe its input as the model generates it:
 
 Each hook receives the `ToolCallId`, the `Messages` of the step, the `AbortSignal` and the `Context` of the tool, validated with `ContextSchema`. The context is validated once per tool call and shared by its hooks. `StreamTextAsync` calls all three. After a stream retry starts a new attempt, the tool calls of the failed attempt are forgotten. `GenerateTextAsync` calls `OnInputStart` and then `OnInputAvailable` for every valid call to a known tool of a step, with the validated tool context and before the approval is resolved. It does not call `OnInputDelta`, because a non-streaming response has no input deltas. A call that violates `ToolChoice` throws before any hook runs.
 
-```csharp
+<!-- snippet: articles-tools-3 -->
+<a id='snippet-articles-tools-3'></a>
+```cs
 var tool = Tool.Function("getWeather", "Get the weather", schema, execute);
-tool.OnInputStart = options => { Console.WriteLine("Tool call starting"); return Task.CompletedTask; };
-tool.OnInputDelta = options => { Console.WriteLine(options.InputTextDelta); return Task.CompletedTask; };
-tool.OnInputAvailable = options => { Console.WriteLine(options.Input); return Task.CompletedTask; };
+tool.OnInputStart = options =>
+{
+    Console.WriteLine("Tool call starting");
+    return Task.CompletedTask;
+};
+tool.OnInputDelta = options =>
+{
+    Console.WriteLine(options.InputTextDelta);
+    return Task.CompletedTask;
+};
+tool.OnInputAvailable = options =>
+{
+    Console.WriteLine(options.Input);
+    return Task.CompletedTask;
+};
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L132-L149' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-3' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 `Tool.DescriptionFactory` resolves the description per call, instead of the fixed `Description`. It receives a `ToolDescriptionContext` with the tool's entry of `ToolsContext` as `Context` and the `Description` of `ExperimentalSandbox` as `SandboxDescription`. This maps to a function-valued `description` upstream.
 
@@ -108,15 +135,21 @@ By default, when a model generates several tool calls in one step, `GenerateText
 
 Use `ToolCallConcurrency = 1` when later calls need to see the side effects of earlier calls. The SDK then runs the calls one at a time, in the order the model generated them. Results always stay in model order, whatever the limit.
 
-```csharp
-var result = await client.GenerateTextAsync(new GenerateTextOptions
-{
-    ModelId = "openai/gpt-6-astra",
-    Prompt = "Update the file, then read it.",
-    Tools = tools,
-    ToolCallConcurrency = 1,
-});
+<!-- snippet: articles-tools-4 -->
+<a id='snippet-articles-tools-4'></a>
+```cs
+var result = await client.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        ModelId = "openai/gpt-6-astra",
+        Prompt = "Update the file, then read it.",
+        Tools = tools,
+        ToolCallConcurrency = 1,
+    }
+);
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L154-L164' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-4' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 A value below 1 throws `InvalidArgumentError` (`Parameter` is `toolCallConcurrency`) before the model is called. `StreamTextAsync` throws before it returns.
 
@@ -128,9 +161,18 @@ A provider-executed tool, such as an MCP tool, can ask for approval before the p
 
 `GenerateTextResult.ResponseMessages` holds the messages the call added. `StreamTextResult.ResponseMessages` is the same list as a task that completes when the stream finishes. The assistant message keeps an `AssistantToolApprovalRequestPart` after the tool call. To continue, send the history back with a `ToolApprovalResponseModelMessage` that has `ProviderExecuted = true`:
 
-```csharp
-new ToolApprovalResponseModelMessage("mcp-approval-1", approved: false, reason: "User denied the request", providerExecuted: true)
+<!-- snippet: articles-tools-5 -->
+<a id='snippet-articles-tools-5'></a>
+```cs
+new ToolApprovalResponseModelMessage(
+    "mcp-approval-1",
+    approved: false,
+    reason: "User denied the request",
+    providerExecuted: true
+)
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L170-L177' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-5' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 The model never sees approval requests. A response without `ProviderExecuted` is dropped from the prompt. A denied response reaches the model with its `DeniedToolResult`, an `execution-denied` tool result whose output provider options are `{ "openai": { "approvalId": ... } }`.
 
@@ -138,14 +180,20 @@ The model never sees approval requests. A response without `ProviderExecuted` is
 
 `Ai.PruneMessages` removes reasoning, tool calls, tool results, and approvals from a message list, for example to shorten a long history before the next call. It returns a new list and leaves the input unchanged.
 
-```csharp
-var pruned = Ai.PruneMessages(new PruneMessagesOptions
-{
-    Messages = messages,
-    Reasoning = PruneReasoning.All,
-    ToolCalls = new[] { PruneToolCallsRule.BeforeLastMessages(2, new[] { "weather" }) },
-});
+<!-- snippet: articles-tools-6 -->
+<a id='snippet-articles-tools-6'></a>
+```cs
+var pruned = Ai.PruneMessages(
+    new PruneMessagesOptions
+    {
+        Messages = messages,
+        Reasoning = PruneReasoning.All,
+        ToolCalls = new[] { PruneToolCallsRule.BeforeLastMessages(2, new[] { "weather" }) },
+    }
+);
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L183-L192' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-6' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 - `Reasoning`: `PruneReasoning.None` (default), `All`, or `BeforeLastMessage`, which keeps the reasoning of the last message. Reasoning means `AssistantReasoningPart` and `AssistantReasoningFilePart`. Regular `AssistantFilePart` parts stay.
 - `ToolCalls`: a list of rules. `PruneToolCallsRule.All()`, `BeforeLastMessage()`, and `BeforeLastMessages(n)` take an optional list of tool names. Without names a rule prunes every tool. Calls, results, and approvals in the kept trailing messages stay, and so does the originating tool call of a kept approval response. An approval response whose request is unknown is pruned when the rule names tools.
@@ -158,11 +206,16 @@ Consecutive tool messages (results and approval responses) count as one message,
 
 `Ai.ConvertToModelMessages` converts the `UIMessage` list of a chat UI into model messages for `Ai.GenerateText` and friends. A `UIMessage` holds parts: `TextUIPart`, `ReasoningUIPart`, `FileUIPart`, `ToolUIPart`, `DataUIPart`, `StepStartUIPart`, and others. A `ToolUIPart` covers both `tool-{name}` and `dynamic-tool` parts.
 
-```csharp
+<!-- snippet: articles-tools-7 -->
+<a id='snippet-articles-tools-7'></a>
+```cs
 var messages = Ai.ConvertToModelMessages(
     uiMessages,
-    new ConvertToModelMessagesOptions { IgnoreIncompleteToolCalls = true });
+    new ConvertToModelMessagesOptions { IgnoreIncompleteToolCalls = true }
+);
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L197-L202' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-7' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 - `Tools`: the tools by name. A `dynamic-tool` part with `Dynamic = false` whose tool is missing gets the output `Tool output omitted because the tool is no longer available.`
 - `IgnoreIncompleteToolCalls`: drops tool parts that have no final result.
@@ -192,15 +245,21 @@ Providers keep the error status:
 
 `ToolOrder` on `GenerateTextOptions`, `StreamTextOptions` and `AgentOptions` controls the order in which tools are sent to the provider. The list can be partial. Tools not listed are sent after the listed tools, sorted alphabetically. Without it, tools keep the order you passed them in. A stable order can improve provider-side caching. `PrepareStepUpdate.ToolOrder` overrides it for one step.
 
-```csharp
-await client.GenerateTextAsync(new GenerateTextOptions
-{
-    Model = model,
-    Tools = [zebra, alpha, middle],
-    Prompt = "...",
-    ToolOrder = ["middle"], // sent as middle, alpha, zebra
-});
+<!-- snippet: articles-tools-8 -->
+<a id='snippet-articles-tools-8'></a>
+```cs
+await client.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = model,
+        Tools = [zebra, alpha, middle],
+        Prompt = "...",
+        ToolOrder = ["middle"], // sent as middle, alpha, zebra
+    }
+);
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L213-L223' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-8' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 ## Tool callers
 
@@ -208,22 +267,31 @@ await client.GenerateTextAsync(new GenerateTextOptions
 
 Mark a tool as a caller with `ToolCallerUtils.ToolCaller`. A local caller (`ToolCallerDefinition.CreateLocal`) gets the tools routed through it in `bind` on every step and returns the tool to execute. Its optional `prepareModelMessage` returns a user message that describes those tools. The unbound caller stays visible to the model and the message is added to the conversation once. A provider caller (`ToolCallerDefinition.CreateProvider`) adds itself to the provider options of each tool routed through it.
 
-```csharp
+<!-- snippet: articles-tools-9 -->
+<a id='snippet-articles-tools-9'></a>
+```cs
 var codeMode = ToolCallerUtils.ToolCaller(
-    Tool.Function("code_mode", null, "{\"type\":\"object\"}", (_, _) => Task.FromResult("null")),
-    ToolCallerDefinition.CreateLocal(tools => BuildCodeModeTool(tools)));
+    Tool.Function("code_mode", null, "{\"type\":\"object\"}", (_, _) =>
+        Task.FromResult("null")
+    ),
+    ToolCallerDefinition.CreateLocal(tools => BuildCodeModeTool(tools))
+);
 
-await client.GenerateTextAsync(new GenerateTextOptions
-{
-    Model = model,
-    Tools = [codeMode, getInventory],
-    Prompt = "...",
-    ExperimentalToolCallers = new Dictionary<string, IReadOnlyList<string>>
+await client.GenerateTextAsync(
+    new GenerateTextOptions
     {
-        ["getInventory"] = ["code_mode"], // the model sees only code_mode
-    },
-});
+        Model = model,
+        Tools = [codeMode, getInventory],
+        Prompt = "...",
+        ExperimentalToolCallers = new Dictionary<string, IReadOnlyList<string>>
+        {
+            ["getInventory"] = ["code_mode"], // the model sees only code_mode
+        },
+    }
+);
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L228-L248' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-9' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 ## Tool input validation
 
@@ -248,15 +316,25 @@ In the UI message stream an invalid call is a `tool-input-error` chunk, followed
 
 A provider-defined tool is run by the provider, such as a web search. Declare it with `Tool.ProviderDefined(id, name, args)`. The `id` is `<provider>.<tool>` and `args` is a JSON object. The tool has no `Execute`, and the SDK never runs it.
 
-```csharp
-using var args = JsonDocument.Parse("{}");
-var result = await client.GenerateTextAsync(new GenerateTextOptions
-{
-    Model = model,
-    Prompt = "What happened today?",
-    Tools = new[] { Tool.ProviderDefined("xai.web_search", "web_search", args.RootElement) },
-});
+Namespaces: `var args = JsonDocument.Parse("{}")`.
+
+<!-- snippet: articles-tools-10 -->
+<a id='snippet-articles-tools-10'></a>
+```cs
+var result = await client.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = model,
+        Prompt = "What happened today?",
+        Tools = new[]
+        {
+            Tool.ProviderDefined("xai.web_search", "web_search", args.RootElement),
+        },
+    }
+);
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L253-L265' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-10' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 The model returns the call with `GeneratedToolCall.ProviderExecuted` set, followed by a `GeneratedToolResult` that has `IsError` when the tool failed. Both stay in the step `Content`, in order. Successful results also appear in the step `ToolResults`. Calls the provider ran do not start another step. When a step also has a client tool call, the next step replays the provider's call and result in the assistant message (`AssistantToolCallPart` and `AssistantToolResultPart`, with their provider metadata).
 
@@ -272,12 +350,15 @@ In the UI message stream, provider-executed chunks are marked `providerExecuted`
 
 `GatewayTakoSearch.Create(config)` declares the AI Gateway's Tako Search tool, a provider-defined tool (`gateway.tako_search`) that searches the web and Tako's curated data. `GatewayTakoSearchConfig` sets the search options up front. `VariableCost`, `MaxVariableCostUsd` and `ExtraBody` are developer-only: the model can't see or set them, and they are not in the tool input schema.
 
-```csharp
-var tool = GatewayTakoSearch.Create(new GatewayTakoSearchConfig
-{
-    MaxVariableCostUsd = 0.1,
-});
+<!-- snippet: articles-tools-11 -->
+<a id='snippet-articles-tools-11'></a>
+```cs
+var tool = GatewayTakoSearch.Create(
+    new GatewayTakoSearchConfig { MaxVariableCostUsd = 0.1 }
+);
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L270-L274' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-11' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 - **Effort** _string?_ - `deep`, `fast` or `instant`. `fast` is the default balanced option.
 - **Sources** _TakoSearchSourcesConfig?_ - Sources to search. Omit to search both curated data and the web. `Data` (`TakoDataSourceConfig`) has `Count` (1-20), `IncludeContents`, `Mode` (`inline` or `url`), `ContentFormat` (`card_json`, `csv`, `json_compact`, `json_records`), `MaxRows`, `NodeIds` and `Strict`. `Web` (`TakoWebSourceConfig`) has `Count` (1-20), `IncludeContents`, `Category` (`finance`, `news`, `sports`), `IncludeDomains`, `ExcludeDomains`, `SnippetMaxChars`, `Highlights`, `ArticleContentMaxChars`, `PublishedAfter` and `PublishedBefore`. With `IncludeContents` on a data source, each result adds a data surcharge: limit `Count` and `MaxRows` to control cost.
@@ -295,10 +376,14 @@ The model fills the input schema (`GatewayTakoSearch.InputSchema`): `query`, plu
 
 Deserialize the tool output (`ExecutedTool.OutputJson`) into `TakoSearchOutput` to read it typed: `Response` is the `TakoSearchResponse`, and `Error` is a `GatewayToolError` (`Error` code, `Message`, `StatusCode`, `RetryAfter`, `StatusText`) when the tool failed. It holds `TakoCard`, `TakoWebResult` and `TakoResultContent`. Fields the schema doesn't declare are kept in `AdditionalProperties`.
 
-```csharp
-var output = JsonSerializer.Deserialize<TakoSearchOutput>(toolResult.OutputJson);
+<!-- snippet: articles-tools-12 -->
+<a id='snippet-articles-tools-12'></a>
+```cs
+var output = JsonSerializer.Deserialize<TakoSearchOutput>(toolResult.Result.OutputJson);
 Console.WriteLine(output?.Response?.Usage?.VariableCost?.CostUsd);
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L279-L282' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-12' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 `GatewayTakoSearch.OutputSchema` describes these fields, including `relevance_score`, `content.export_pricing.variable_cost_max_usd` and `usage.variable_cost`. `export_pricing.free_rows` is deprecated and optional: Tako always sends 0 and will stop sending it. `GatewayTakoSearch.ResultContentSchema` is the schema of a card or web result `content`, for reuse by other Tako tools.
 
@@ -306,16 +391,25 @@ Console.WriteLine(output?.Response?.Usage?.VariableCost?.CostUsd);
 
 A tool can stream its output. Set `Tool.ExecuteStream`, a delegate that takes the input and the `ToolExecutionOptions` of the call and returns an `IAsyncEnumerable<string>` of JSON outputs. It maps to an async-iterable `execute`. The loop calls it instead of `Execute` and `ExecuteWithOptions`.
 
-```csharp
+<!-- snippet: articles-tools-13 -->
+<a id='snippet-articles-tools-13'></a>
+```cs
 var cityAttractions = Tool.Function("cityAttractions", null, schema, null);
-cityAttractions.ExecuteStream = (input, options) => Attractions(input.GetProperty("city").GetString()!);
+cityAttractions.ExecuteStream = (input, options) =>
+    Attractions(input.GetProperty("city").GetString()!);
 
 static async IAsyncEnumerable<string> Attractions(string city)
 {
-    yield return JsonSerializer.Serialize(new { status = "loading", text = $"Getting attractions for {city}" });
-    yield return JsonSerializer.Serialize(new { status = "success", text = $"Attractions in {city}" });
+    yield return JsonSerializer.Serialize(
+        new { status = "loading", text = $"Getting attractions for {city}" }
+    );
+    yield return JsonSerializer.Serialize(
+        new { status = "success", text = $"Attractions in {city}" }
+    );
 }
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L287-L301' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-13' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 `StreamTextAsync` emits each streamed output as a `ToolResultPart` whose `ExecutedTool.Preliminary` is true, then one final `ToolResultPart` with the last output. In the UI message stream, a preliminary result is a `tool-output-available` chunk with `preliminary: true`. Only the final result reaches `StepResult.ToolResults`, the step content, and the model. `GenerateTextAsync` runs the tool the same way and keeps only the final result. A tool that yields nothing has the output `null`.
 
@@ -327,15 +421,21 @@ The approval flow of `streamText` is not ported yet ([#847](https://github.com/h
 
 A custom tool is a non-function tool that takes free-form text. OpenAI Responses supports it. Declare it with `OpenAITools.CustomTool(new OpenAICustomToolOptions { Name = ... })`. Add `GrammarSyntax` (`regex` or `lark`) and `GrammarDefinition` to constrain the input. The tool has no `Execute`. Run it yourself and send the result back in a `ToolModelMessage`.
 
-```csharp
-var writeSql = OpenAITools.CustomTool(new OpenAICustomToolOptions
-{
-    Name = "write_sql",
-    Description = "Write a SQL SELECT query to answer the user question.",
-    GrammarSyntax = "regex",
-    GrammarDefinition = "SELECT .+",
-});
+<!-- snippet: articles-tools-14 -->
+<a id='snippet-articles-tools-14'></a>
+```cs
+var writeSql = OpenAITools.CustomTool(
+    new OpenAICustomToolOptions
+    {
+        Name = "write_sql",
+        Description = "Write a SQL SELECT query to answer the user question.",
+        GrammarSyntax = "regex",
+        GrammarDefinition = "SELECT .+",
+    }
+);
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L306-L316' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-14' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 When you send a custom tool call back in the next request, OpenAI Responses sends it as a `custom_tool_call` item. A string input is sent as is, and any other input as JSON. A call with an `itemId` in its OpenAI provider options is sent as an `item_reference` when the response is stored. An `async` option is kept. The result of the call is sent as `custom_tool_call_output`.
 
@@ -345,17 +445,23 @@ OpenAI Responses does not yet read `custom_tool_call` items in a response ([#571
 
 `WebFetchTools.Create` (`Vercel.AI.WebFetch`) lets agents read web pages and documents by URL. It maps to `experimental_createWebFetchTool` of `@ai-sdk/tool-web-fetch` and is part of `Vercel.AI`.
 
-```csharp
-using Vercel.AI.WebFetch;
+Namespaces: `Vercel.AI.WebFetch`.
 
-var result = await client.GenerateTextAsync(new GenerateTextOptions
-{
-    ModelId = "openai/gpt-6-astra",
-    Tools = new[] { WebFetchTools.Create() },
-    StopWhen = StopWhen.IsStepCount(5),
-    Prompt = "Summarize https://ai-sdk.dev/docs/introduction.",
-});
+<!-- snippet: articles-tools-15 -->
+<a id='snippet-articles-tools-15'></a>
+```cs
+var result = await client.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        ModelId = "openai/gpt-6-astra",
+        Tools = new[] { WebFetchTools.Create() },
+        StopWhen = StopWhen.IsStepCount(5),
+        Prompt = "Summarize https://ai-sdk.dev/docs/introduction.",
+    }
+);
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L321-L331' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-15' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 `WebFetchTools.Create` takes an optional `WebFetchToolOptions` and returns the tool, named `webFetch`, ready for `Tools`.
 
@@ -389,12 +495,18 @@ JavaScript is not executed. Pages that render their content in the browser may r
 
 The port converts HTML with [AngleSharp](https://anglesharp.github.io/) and a built-in extractor instead of [defuddle](https://github.com/kepano/defuddle). The markdown output follows defuddle's Turndown conversion: escaping, tables (including layout tables and `colspan`), nested lists, code fences, footnotes, callouts and math. The extractor sometimes selects the wrong part of a page. If you fetch pages with a known structure, set `DefuddleOptions.ContentSelector` to choose the main content element. `WebFetchDefuddleOptions` also has `RemoveImages`, `RemoveHiddenElements`, `RemoveExactSelectors`, `RemovePartialSelectors`, `RemoveLowScoring`, `RemoveSmallImages` and `RemoveContentPatterns`. The selector options use defuddle's lists of ad, social and navigation clutter selectors. `RemoveLowScoring` removes blocks that score as navigation or boilerplate, such as link lists and card grids. `RemoveSmallImages` drops icons and images without a usable source. `RemoveContentPatterns` drops bylines, dates, read times, breadcrumbs, tables of contents, newsletter prompts and related-post blocks. `RemoveHiddenElements` also detects hidden elements by inline style and by hidden utility classes such as `hidden` and `sm:hidden`. Computed styles are not evaluated. The page title comes from the meta tags, the schema.org data, the `title` element and the first heading, with the site name removed, as in defuddle. `Language` and `IncludeReplies` are accepted, but they only affect defuddle's site-specific extractors, which are not ported. The other defuddle options are not ported ([#756](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/756)).
 
-```csharp
-var webFetch = WebFetchTools.Create(new WebFetchToolOptions
-{
-    DefuddleOptions = new WebFetchDefuddleOptions { ContentSelector = "article" },
-});
+<!-- snippet: articles-tools-16 -->
+<a id='snippet-articles-tools-16'></a>
+```cs
+var webFetch = WebFetchTools.Create(
+    new WebFetchToolOptions
+    {
+        DefuddleOptions = new WebFetchDefuddleOptions { ContentSelector = "article" },
+    }
+);
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L336-L343' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-16' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 Content longer than `MaxLength` is truncated. The model is told to call the tool again with `offset` to continue reading. Converted documents are cached for a few minutes per tool instance, so reading at an offset does not fetch the page again.
 
@@ -404,13 +516,18 @@ The tool makes GET requests without cookies or credentials, and rejects URLs tha
 
 `Download.FetchUntrustedUrlAsync` (`fetchUntrustedUrl` upstream) fetches a URL with the same validated redirects and first-hop credential isolation. Without a `credentialedOrigin` (or a `trustedOrigin`, when `credentialedOrigin` is omitted) that matches the URL, only allowlisted metadata headers (`accept`, `accept-language`, `range`, `user-agent`, conditional and tracing headers, and similar) go out on the first hop. Add non-credential names with `untrustedFirstHopHeaders`. Proxy, metadata, cookie, and hop-by-hop headers are removed even for a matching origin. Both origins must come from developer configuration, never from response data. A `credentialedOrigin` does not exempt the URL from validation, but a `trustedOrigin` does.
 
-```csharp
+<!-- snippet: articles-tools-17 -->
+<a id='snippet-articles-tools-17'></a>
+```cs
 var response = await Download.FetchUntrustedUrlAsync(
     fileUrl,
     headers,
     credentialedOrigin: "https://api.example.com",
-    fetch: guardedFetch);
+    fetch: guardedFetch
+);
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L352-L359' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-17' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 Fetched content is untrusted and can contain prompt injections. When an agent has access to private data, a model could also be instructed to send that data to another site, for example in a URL query string. Restrict fetching with `AllowedDomains`, enable `RequireUrlInUserMessage` so only URLs from user messages can be fetched, or require tool approval (`NeedsApproval`).
 
@@ -420,18 +537,25 @@ Fetched content is untrusted and can contain prompt injections. When an agent ha
 
 `McpClient.ConnectAsync` discovers every tool by default, and a tool returns the call-tool result as JSON text. The client follows `nextCursor` until the server has listed every tool. After initialization, listing tools throws an `MCPClientError` when the server does not advertise the `tools` capability. Pass `McpClientOptions.Schemas` (or `McpClient.ListToolsAsync(transport, schemas)`) to list only the named tools with your own schemas, like `client.tools({ schemas })` upstream. An entry is an `McpToolSchema` with the `InputSchema` JSON Schema and an optional `OutputSchema`.
 
-```csharp
+<!-- snippet: articles-tools-18 -->
+<a id='snippet-articles-tools-18'></a>
+```cs
 var tools = await McpClient.ConnectAsync(
     transport,
     new McpClientOptions
     {
         Schemas = new Dictionary<string, McpToolSchema>
         {
-            ["get-weather"] = new McpToolSchema(inputSchemaJson) { OutputSchema = outputSchemaJson },
+            ["get-weather"] = new McpToolSchema(inputSchemaJson)
+            {
+                OutputSchema = outputSchemaJson,
+            },
         },
     }
 );
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L368-L382' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-18' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 With an `OutputSchema`, the tool returns the `structuredContent` of the result, validated against the schema. Without `structuredContent`, it parses the first text content as JSON and validates that. A mismatch, invalid JSON, or a result with neither throws an `MCPClientError`. A result with `isError` set is returned as is, with no validation. The schema is also set as `Tool.OutputSchema`.
 
@@ -445,13 +569,17 @@ MCP Apps extend MCP tools with interactive `ui://` resources that a host renders
 - `McpClient.CallToolAsync(name, arguments)` calls any tool, including tools only the app can see.
 - Every MCP tool carries `Tool.Metadata` with `clientName`, `toolName`, the optional `title` and `annotations`, and, for an app tool, `app` (the normalized `_meta.ui` plus `mimeType`).
 
-```csharp
+<!-- snippet: articles-tools-19 -->
+<a id='snippet-articles-tools-19'></a>
+```cs
 var client = await McpClient.CreateAsync(
     transport,
     new McpClientOptions { Capabilities = McpApps.ClientCapabilities }
 );
 var resource = await McpApps.ReadMcpAppResourceAsync(client, "ui://my-server/dashboard");
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L387-L393' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-19' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 ## MCP resources, prompts and completions
 
@@ -461,31 +589,50 @@ var resource = await McpApps.ReadMcpAppResourceAsync(client, "ui://my-server/das
 - `ListPromptsAsync(cursor)` (`listPrompts`) and `GetPromptAsync(name, arguments)` (`getPrompt`). The deprecated `experimental_listPrompts` and `experimental_getPrompt` aliases are not ported.
 - `CompleteAsync(McpCompleteParams)` (`complete`). Build the reference with `McpCompletionReference.Prompt(name)` or `McpCompletionReference.Resource(uriTemplate)`, and pass already resolved arguments in `ContextArguments`.
 
-```csharp
+<!-- snippet: articles-tools-20 -->
+<a id='snippet-articles-tools-20'></a>
+```cs
 var client = await McpClient.CreateAsync(transport);
 var resources = await client.ListResourcesAsync();
-var prompt = await client.GetPromptAsync("code_review", new Dictionary<string, JsonElement> { ["code"] = code });
+var prompt = await client.GetPromptAsync(
+    "code_review",
+    new Dictionary<string, JsonElement> { ["code"] = code }
+);
 var completion = await client.CompleteAsync(
     new McpCompleteParams(McpCompletionReference.Prompt("code_review"), "language", "py")
 );
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L398-L408' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-20' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 ## MCP tool call retries
 
 `McpClientOptions.MaxRetries` (`maxRetries` upstream) retries transient `tools/call` failures with exponential backoff (2000 ms first delay, doubled each time). It defaults to `0`, which disables retries, and a negative value throws an `MCPClientError`. Retries apply to `tools/call` requests only. The client retries an `MCPClientError` with `StatusCode` 408, 409, 429 or 5xx, and connection failures (`SocketException`, `IOException`). It does not retry other HTTP statuses, JSON-RPC errors (an `MCPClientError` with `Code`), or a result with `isError`, which is a successful call. When retries run out, the client throws an `MCPClientError` whose cause is the last error.
 
-```csharp
-var tools = await McpClient.ConnectAsync(transport, new McpClientOptions { MaxRetries = 2 });
+<!-- snippet: articles-tools-21 -->
+<a id='snippet-articles-tools-21'></a>
+```cs
+var tools = await McpClient.ConnectAsync(
+    transport,
+    new McpClientOptions { MaxRetries = 2 }
+);
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L413-L418' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-21' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 ## MCP transports
 
 `McpClient.ConnectAsync(transport)` lists the tools of an MCP server over an `IMcpTransport`. The port ships `StdioMcpTransport`, `HttpMcpTransport` (Streamable HTTP), and `SseMcpTransport` (the legacy HTTP+SSE transport, `SseMCPTransport` upstream).
 
-```csharp
-using var transport = new SseMcpTransport(httpClient, new Uri("https://example.com/sse"), headers);
+Namespaces: `var transport = new SseMcpTransport(httpClient, new Uri("https://example.com/sse"), headers)`.
+
+<!-- snippet: articles-tools-22 -->
+<a id='snippet-articles-tools-22'></a>
+```cs
 var tools = await McpClient.ConnectAsync(transport);
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L423-L425' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-22' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 `SseMcpTransport` mirrors upstream's `start`, `send`, `close`, `onmessage`, `onerror`, `onclose`, and `protocolVersion` as `StartAsync`, `SendAsync`, `CloseAsync`, `OnMessage`, `OnError`, `OnClose`, and `ProtocolVersion`. `CallAsync` starts the transport when needed. The `fetch` option is the `HttpClient` you pass in. The `redirect` option is the `McpRedirectMode` parameter (`Error` by default, `Follow` to accept redirects). In `Error` mode the transport throws an `MCPClientError` when a response is a redirect or comes from a different URL than the one it requested, because it cannot turn off redirects on your `HttpClient`. For a strict guarantee, build the client with `AllowAutoRedirect = false`.
 
@@ -505,9 +652,17 @@ A POST that answers with an SSE stream ends with a JSON-RPC error with code `-32
 
 `HttpMcpTransport` and `SseMcpTransport` take an `IOAuthClientProvider` (`OAuthClientProvider` upstream) as `authProvider`. With it, every request carries `Authorization: Bearer {access token}`. A `401` response starts the OAuth flow once, reads the `resource_metadata` URL and `scope` of its `WWW-Authenticate: Bearer` challenge (`OAuth.ExtractWWWAuthenticateParams`), and retries the request when the flow ends `AuthResult.Authorized`. Concurrent `401` responses share one flow. A flow that ends in `AuthResult.Redirect` throws `UnauthorizedError`.
 
-```csharp
-var transport = new HttpMcpTransport(httpClient, new Uri("https://mcp.example.com/mcp"), myProvider);
+<!-- snippet: articles-tools-23 -->
+<a id='snippet-articles-tools-23'></a>
+```cs
+var transport = new HttpMcpTransport(
+    httpClient,
+    new Uri("https://mcp.example.com/mcp"),
+    myProvider
+);
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L430-L436' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-23' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 `IOAuthClientProvider` mirrors upstream's interface. The members upstream marks optional (`addClientAuthentication`, `invalidateCredentials`, `isClientInformationDynamicallyRegistered`, `saveClientInformation`, `authorizationServerInformation`, `saveAuthorizationServerInformation`, `validateAuthorizationServerURL`, `state`, `saveState`, `storedState`, `validateResourceURL`) are properties that hold a delegate. Return `null` to leave one out. Upstream's `tokens`, `saveTokens`, `redirectToAuthorization`, `saveCodeVerifier`, `codeVerifier` and `clientInformation` are `TokensAsync`, `SaveTokensAsync`, `RedirectToAuthorizationAsync`, `SaveCodeVerifierAsync`, `CodeVerifierAsync` and `ClientInformationAsync`. `redirectUrl` and `clientMetadata` are `RedirectUrl` and `ClientMetadata`. `URLSearchParams` is `UrlSearchParams`, and `Headers` is `HeaderCollection`.
 
@@ -534,29 +689,40 @@ Event discovery (`McpClient.Events.ListAsync()`) works in both modes and without
 
 `McpEventWebhook.Create(new McpEventWebhookOptions { Store, OnEvent, ... })` (`createMCPEventWebhook`) returns a `Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>>`. Mount it at the callback URL before you subscribe. It checks the method (405), content type (415) and size (413, 256 KiB), finds the subscription from the `mcp_event_subscription` query parameter and the `X-MCP-Subscription-Id` header (401), verifies the Standard Webhooks signature (401), answers a signed verification challenge, and calls `OnEvent` with the `McpEventSubscriptionInfo` (no secret) and the `McpEvent`. It returns 204 after `OnEvent` succeeds, 503 when a callback or the store throws or the subscription is not active yet, 400 for a bad payload (including a `ValidatePayload` failure) and 410 for an expired subscription. `OnGap` and `OnTerminated` handle the signed `gap` and `terminated` control messages; the helper then saves the new cursor, or removes the subscription. Deliveries can repeat or arrive out of order: deduplicate by subscription ID and event ID (or `webhook-id` for control messages).
 
-```csharp
-var webhook = McpEventWebhook.Create(new McpEventWebhookOptions
-{
-    Store = store,
-    OnEvent = (delivered, token) =>
+<!-- snippet: articles-tools-24 -->
+<a id='snippet-articles-tools-24'></a>
+```cs
+var webhook = McpEventWebhook.Create(
+    new McpEventWebhookOptions
     {
-        Console.WriteLine($"{delivered.Subscription.Id} {delivered.Event.Name}");
-        return Task.CompletedTask;
-    },
-});
+        Store = store,
+        OnEvent = (delivered, token) =>
+        {
+            Console.WriteLine($"{delivered.Subscription.Id} {delivered.Event.Name}");
+            return Task.CompletedTask;
+        },
+    }
+);
 
-var client = await McpClient.CreateAsync(transport, new McpClientOptions
-{
-    Events = new McpEventsConfig { Store = store },
-});
-var subscription = await client.Events.SubscribeAsync(new SubscribeEventOptions
-{
-    Name = "comment.created",
-    Arguments = new JsonObject { ["document_id"] = "doc_123" },
-    Delivery = new SubscribeEventDelivery { Url = "https://my-app.example/api/mcp-events" },
-    TtlMs = 60 * 60 * 1000,
-});
+var client = await McpClient.CreateAsync(
+    transport,
+    new McpClientOptions { Events = new McpEventsConfig { Store = store } }
+);
+var subscription = await client.Events.SubscribeAsync(
+    new SubscribeEventOptions
+    {
+        Name = "comment.created",
+        Arguments = new JsonObject { ["document_id"] = "doc_123" },
+        Delivery = new SubscribeEventDelivery
+        {
+            Url = "https://my-app.example/api/mcp-events",
+        },
+        TtlMs = 60 * 60 * 1000,
+    }
+);
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L441-L470' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-24' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 `McpEventSignature.CreateMcpEventSecret`, `DecodeMcpEventSecret` and `VerifyMcpEventSignature` are public for custom handlers. On the modern protocol, `HttpMcpTransport` sends `Mcp-Method` on every request and `Mcp-Name` on `tools/call`, `prompts/get`, `resources/read` (the `uri`) and the `events/*` methods that carry a name.
 
@@ -607,13 +773,18 @@ Set `ExperimentalSandbox` on `GenerateTextOptions` or `StreamTextOptions` to pas
 
 A tool `DescriptionFactory` on `PromptTool` receives a `ToolDescriptionContext`. Its `Context` is the tool's context value and its `ExperimentalSandbox` is the active `ISandboxSession`, so a description can read the sandbox. `PromptTools.PrepareTools` takes the session as the `experimentalSandbox` parameter. Maps to the `experimental_sandbox` argument of `prepareTools`.
 
-```csharp
+<!-- snippet: articles-tools-25 -->
+<a id='snippet-articles-tools-25'></a>
+```cs
 var tool = new PromptTool("function")
 {
-    DescriptionFactory = context => "Env: " + (context.ExperimentalSandbox?.Description ?? "none"),
+    DescriptionFactory = context =>
+        "Env: " + (context.ExperimentalSandbox?.Description ?? "none"),
 };
 var prepared = PromptTools.PrepareTools(tools, experimentalSandbox: session);
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L478-L485' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-25' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 **Breaking change:** `ToolDescriptionContext.SandboxDescription` and the `sandboxDescription` parameter of `PromptTools.PrepareTools` are removed. Pass the session as `experimentalSandbox` and read `context.ExperimentalSandbox?.Description`.
 
@@ -621,10 +792,18 @@ var prepared = PromptTools.PrepareTools(tools, experimentalSandbox: session);
 
 `GatewayDeepSeekSearch.Create(config)` and `GatewayDeepSeekFetch.Create(config)` declare the AI Gateway's DeepSeek Search and Fetch tools. They are provider-defined tools (`gateway.deepseek_search` and `gateway.deepseek_fetch`) that the Gateway executes for any model, separate from native model web search. Search runs a web search through DeepSeek's standalone Search API. Fetch returns a page as Markdown.
 
-```csharp
-var search = GatewayDeepSeekSearch.Create(new GatewayDeepSeekSearchConfig { Count = 5, NeedContent = true });
-var fetch = GatewayDeepSeekFetch.Create(new GatewayDeepSeekFetchConfig { Url = "https://example.com" });
+<!-- snippet: articles-tools-26 -->
+<a id='snippet-articles-tools-26'></a>
+```cs
+var search = GatewayDeepSeekSearch.Create(
+    new GatewayDeepSeekSearchConfig { Count = 5, NeedContent = true }
+);
+var fetch = GatewayDeepSeekFetch.Create(
+    new GatewayDeepSeekFetchConfig { Url = "https://example.com" }
+);
 ```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L490-L497' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-26' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 `GatewayDeepSeekSearchConfig` is developer-only: the model can't see or set it, except where it pins an input.
 
