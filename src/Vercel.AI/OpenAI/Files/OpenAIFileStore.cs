@@ -268,7 +268,12 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
             }
         }
 
-        var metadata = await SendUploadAsync(content, headers, cancellationToken)
+        var metadata = await SendUploadAsync(
+                content,
+                headers,
+                cancellationToken,
+                replayableBody: call.Data.Type != "stream"
+            )
             .ConfigureAwait(false);
         return new UploadFileModelResult(
             new ProviderFileReference(metadata.Id, "openai"),
@@ -348,7 +353,7 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
     /// <summary>
     /// Uploads a file from a stream and disposes the stream.
     /// The fields precede the file part, and the file name defaults to <c>blob</c>.
-    /// The shared transport still reads the whole body into memory before it sends it (#1971).
+    /// The body is streamed to the request and not buffered, so a failed attempt is not retried.
     /// </summary>
     public async Task<OpenAIFileMetadata> UploadAsync(
         Stream data,
@@ -367,7 +372,8 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
             mediaType,
             string.IsNullOrEmpty(fileName) ? "blob" : fileName!
         );
-        return await SendUploadAsync(content, cancellationToken).ConfigureAwait(false);
+        return await SendUploadAsync(content, cancellationToken, replayableBody: false)
+            .ConfigureAwait(false);
     }
 
     // Upstream sends the boundary unquoted (`boundary=ai-sdk-multipart-...`).
@@ -444,21 +450,24 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
 
     private async Task<OpenAIFileMetadata> SendUploadAsync(
         MultipartFormDataContent content,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        bool replayableBody = true
     ) =>
         await SendUploadAsync(
                 content,
                 await _provider
                     .CreateOpenAIHeadersAsync(null, cancellationToken)
                     .ConfigureAwait(false),
-                cancellationToken
+                cancellationToken,
+                replayableBody
             )
             .ConfigureAwait(false);
 
     private async Task<OpenAIFileMetadata> SendUploadAsync(
         MultipartFormDataContent content,
         Dictionary<string, string?> headers,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        bool replayableBody = true
     )
     {
         var bytes = await _provider
@@ -467,7 +476,8 @@ public sealed class OpenAIFileStore : Provider.IFileStore, Operations.IFileStore
                 ApiKeys.Combine(_provider.Options.BaseUrl, "files"),
                 content,
                 headers,
-                cancellationToken
+                cancellationToken,
+                replayableBody
             )
             .ConfigureAwait(false);
         using var document = JsonDocument.Parse(Encoding.UTF8.GetString(bytes));
