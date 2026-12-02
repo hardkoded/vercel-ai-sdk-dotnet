@@ -35,8 +35,7 @@ public sealed class MiniMaxM31FlashMediaInputTests
     [InlineData("reference-with-prefix")]
     [UpstreamTest(
         "packages/minimax/src/minimax-chat-language-model.test.ts::MiniMax M3.1 Flash media input::converts video $data.type sources",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The generate result has no request info, so only the request the server received is checked. The port has no base64 string input at the model level, so data-base64 sends the same bytes as data-bytes."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Converts_video_data_type_sources(string kind)
     {
@@ -65,6 +64,16 @@ public sealed class MiniMaxM31FlashMediaInputTests
                 );
                 source = "{\"type\":\"url\",\"url\":\"mm_file://123\",\"fps\":1}";
                 break;
+            case "data-base64":
+                file = FileContentPart.FromBase64(
+                    "video/mp4",
+                    "AQID",
+                    null,
+                    MiniMaxParity.Options("minimax", "{\"fps\":1}")
+                );
+                source =
+                    "{\"type\":\"base64\",\"media_type\":\"video/mp4\",\"data\":\"AQID\",\"fps\":1}";
+                break;
             default:
                 file = MiniMaxParity.File("video/mp4", Bytes, "{\"fps\":1}");
                 source =
@@ -79,6 +88,10 @@ public sealed class MiniMaxM31FlashMediaInputTests
             + source
             + "}]}]";
         MiniMaxParity.AssertMatch(_server.Calls[0].Body, "{\"messages\":" + messages + "}");
+        MiniMaxParity.AssertMatch(
+            JsonNode.Parse(result.Request!.Body!.Value.GetRawText()),
+            "{\"messages\":" + messages + "}"
+        );
         Assert.Contains(result.Content, content =>
             content is GeneratedText text && text.Text == "A cat."
         );

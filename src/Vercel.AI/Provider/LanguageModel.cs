@@ -2172,6 +2172,13 @@ public sealed class ToolModelMessage : ModelMessage
                             file.FileName,
                             options
                         )
+                    : file.Base64 != null
+                        ? FileContentPart.FromBase64(
+                            file.MediaType,
+                            file.Base64,
+                            file.FileName,
+                            options
+                        )
                     : file.ProviderReference != null
                         ? FileContentPart.FromProviderReference(
                             file.MediaType,
@@ -2326,6 +2333,11 @@ public sealed class ToolModelMessage : ModelMessage
                 {
                     data["type"] = "data";
                     data["data"] = Convert.ToBase64String(file.Data);
+                }
+                else if (file.Base64 != null)
+                {
+                    data["type"] = "data";
+                    data["data"] = file.Base64;
                 }
                 else if (file.Url != null)
                 {
