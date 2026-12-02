@@ -188,22 +188,35 @@ public sealed class OpenAIChatRequestTests
     [Fact]
     [UpstreamTest(
         Generate + "should expose the raw response headers",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The custom header is returned. Content-length follows the scripted body."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task ExposesResponseHeaders()
     {
+        var json =
+            "{\"id\":\"chatcmpl-95ZTZkhr0mHNKqerQfiwkuox3PHAd\",\"object\":\"chat.completion\",\"created\":1711115037,\"model\":\"gpt-3.5-turbo-0125\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":4,\"total_tokens\":34,\"completion_tokens\":30},\"system_fingerprint\":\"fp_3bc1b5746c\"}";
         var capture = new OpenAICapture
         {
-            ResponseJson =
-                "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":\"stop\"}]}",
+            ResponseBytes = System.Text.Encoding.UTF8.GetBytes(json),
         };
         capture.ResponseHeaders["test-header"] = "test-value";
         var result = await OpenAITestSupport
             .Provider(capture)
             .ChatModel("gpt-3.5-turbo")
             .DoGenerateAsync(OpenAITestSupport.Hello(), CancellationToken.None);
-        Assert.Equal("test-value", result.ResponseHeaders["test-header"]);
+        Assert.Equal(
+            new Dictionary<string, string>
+            {
+                ["content-length"] = json.Length.ToString(
+                    System.Globalization.CultureInfo.InvariantCulture
+                ),
+                ["content-type"] = "application/json",
+                ["test-header"] = "test-value",
+            },
+            result.ResponseHeaders.ToDictionary(
+                pair => pair.Key.ToLowerInvariant(),
+                pair => pair.Value
+            )
+        );
     }
 
     [Fact]
@@ -343,11 +356,7 @@ public sealed class OpenAIChatRequestTests
     }
 
     [Fact]
-    [UpstreamTest(
-        Generate + "should pass headers",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Authorization, organization, project, and custom headers match. User-Agent is ai-sdk-openai/4.0.73 and content-type includes a charset."
-    )]
+    [UpstreamTest(Generate + "should pass headers", Coverage = UpstreamCoverage.Covered)]
     public async Task PassesHeaders()
     {
         var capture = new OpenAICapture();
@@ -370,9 +379,9 @@ public sealed class OpenAIChatRequestTests
                 },
                 CancellationToken.None
             );
-        OpenAITestSupport.AssertStandardHeaders(capture);
+        OpenAICompletionLanguageModelTests.OpenAICompletionSupport.AssertHeaders(capture);
         Assert.Contains(
-            "ai-sdk-openai/4.0.73",
+            OpenAIProvider.UserAgentSuffix,
             OpenAITestSupport.Header(capture, "user-agent"),
             StringComparison.Ordinal
         );
