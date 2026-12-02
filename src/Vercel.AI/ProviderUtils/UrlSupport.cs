@@ -85,7 +85,9 @@ public static class UrlSupport
                 || (
                     topLevelOnly
                         ? mediaType + "/" == prefix
-                        : mediaType.StartsWith(prefix, StringComparison.Ordinal)
+                        : prefix.EndsWith("/", StringComparison.Ordinal)
+                            ? mediaType.StartsWith(prefix, StringComparison.Ordinal)
+                            : mediaType == prefix
                 );
             if (!matchesType || pair.Value is null)
             {

@@ -25,7 +25,7 @@ public sealed class ResolveProviderOptionsTests
         ProviderOptionsResolution resolution
     )
     {
-        var result = Resolve(
+        var result = ResolveOptions(
             ProviderOptions(("other", "{\"a\":\"other\"}")),
             new[] { "first", "second" },
             resolution
@@ -48,7 +48,7 @@ public sealed class ResolveProviderOptionsTests
     )
     {
         Assert.Throws<InvalidArgumentError>(() =>
-            Resolve(
+            ResolveOptions(
                 ProviderOptions(("second", "{\"b\":\"invalid\"}")),
                 new[] { "first", "second" },
                 resolution

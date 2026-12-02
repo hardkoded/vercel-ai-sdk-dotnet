@@ -20,7 +20,7 @@ public sealed class MergeTests
     )]
     public void Merges_present_namespaces_in_order_later_namespaces_win()
     {
-        var result = Resolve(
+        var result = ResolveOptions(
             ProviderOptions(("first", "{\"a\":\"first\",\"b\":1}"), ("third", "{\"a\":\"third\"}")),
             new[] { "first", "second", "third" },
             ProviderOptionsResolution.Merge
@@ -38,7 +38,7 @@ public sealed class MergeTests
     )]
     public void Ignores_duplicate_namespaces()
     {
-        var result = Resolve(
+        var result = ResolveOptions(
             ProviderOptions(("first", "{\"a\":\"first\"}")),
             new[] { "first", "first" },
             ProviderOptionsResolution.Merge

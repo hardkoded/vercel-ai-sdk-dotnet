@@ -524,6 +524,88 @@ public sealed class IsUrlSupportedTests
         );
     }
 
+    [Theory]
+    [InlineData("image/png-not-supported")]
+    [InlineData("image/png+invalid")]
+    [InlineData("image/png;invalid")]
+    [UpstreamTest(
+        File
+            + "when the model supports specific media types and URLs::should not match image/png against %s",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Does_not_match_image_png_against_invalid_media_types(string mediaType)
+    {
+        Assert.False(
+            UrlSupport.IsUrlSupported(
+                mediaType,
+                "gs://example-bucket/image",
+                Urls(("image/png", new[] { "^gs://" }))
+            )
+        );
+    }
+
+    // .NET Regex has no lastIndex, so the stateful checks below only cover the observable
+    // result (repeated evaluation is stable); they are Partial.
+    private const string StatefulNote =
+        ".NET Regex has no lastIndex or global/sticky state; only repeated-evaluation results are checked.";
+
+    private const string StatefulUrl = "https://example.com/asset";
+
+    [Fact]
+    [UpstreamTest(
+        File + "stateful regular expressions::returns the same result for repeated global-regexp checks",
+        Coverage = UpstreamCoverage.Partial,
+        Note = StatefulNote
+    )]
+    public void Returns_the_same_result_for_repeated_global_regexp_checks()
+    {
+        var supported = Urls(("image/*", new[] { @"https://example\.com/asset" }));
+        for (var i = 0; i < 4; i++)
+        {
+            Assert.True(UrlSupport.IsUrlSupported("image/png", StatefulUrl, supported));
+        }
+    }
+
+    [Fact]
+    [UpstreamTest(
+        File + "stateful regular expressions::returns the same result for repeated sticky-regexp checks",
+        Coverage = UpstreamCoverage.Partial,
+        Note = StatefulNote
+    )]
+    public void Returns_the_same_result_for_repeated_sticky_regexp_checks()
+    {
+        var supported = Urls(("image/*", new[] { @"\Ghttps://example\.com/asset" }));
+        for (var i = 0; i < 4; i++)
+        {
+            Assert.True(UrlSupport.IsUrlSupported("image/png", StatefulUrl, supported));
+        }
+    }
+
+    [Fact]
+    [UpstreamTest(
+        File + "stateful regular expressions::preserves state for non-matching patterns",
+        Coverage = UpstreamCoverage.Partial,
+        Note = StatefulNote
+    )]
+    public void Preserves_state_for_non_matching_patterns()
+    {
+        var supported = Urls(("image/*", new[] { @"https://other\.example/asset" }));
+        Assert.False(UrlSupport.IsUrlSupported("image/png", StatefulUrl, supported));
+        Assert.False(UrlSupport.IsUrlSupported("image/png", StatefulUrl, supported));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        File + "stateful regular expressions::preserves frozen non-stateful regexp behavior",
+        Coverage = UpstreamCoverage.Partial,
+        Note = StatefulNote
+    )]
+    public void Preserves_frozen_non_stateful_regexp_behavior()
+    {
+        var supported = Urls(("image/*", new[] { @"https://example\.com/asset" }));
+        Assert.True(UrlSupport.IsUrlSupported("image/png", StatefulUrl, supported));
+    }
+
     private static Dictionary<string, IReadOnlyList<Regex>> SpecificAndWildcard()
     {
         return Urls(

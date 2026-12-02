@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Globalization;
+using System.Text.Json;
 using System.Text;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
@@ -18,10 +19,12 @@ internal sealed class StreamingToolCallDelta
         string? id,
         string? name,
         string? arguments,
-        string? type = null
+        string? type = null,
+        JsonElement? raw = null
     )
     {
         Type = type;
+        Raw = raw;
         Index = index;
         Id = id;
         Name = name;
@@ -29,6 +32,9 @@ internal sealed class StreamingToolCallDelta
         Arguments = arguments;
         HasArguments = arguments != null;
     }
+
+    /// <summary>The whole wire delta, when the caller kept it. Passed to <c>ExtractMetadata</c>.</summary>
+    public JsonElement? Raw { get; }
 
     /// <summary>Wire <c>type</c>, when the delta included one as a string. Checked by <see cref="StreamingToolCallTypeValidation"/>.</summary>
     public string? Type { get; }
@@ -103,14 +109,24 @@ internal sealed class StreamingToolCallTracker
     private readonly Dictionary<string, int> _nextSuffix = new(StringComparer.Ordinal);
     private readonly Func<string> _generateId;
     private readonly StreamingToolCallTypeValidation _typeValidation;
+    private readonly Func<StreamingToolCallDelta, JsonElement?>? _extractMetadata;
+    private readonly Func<JsonElement?, JsonElement?>? _buildToolCallProviderMetadata;
 
-    /// <summary>Creates a tracker. <paramref name="generateId"/> supplies an id when the wire id is missing or already used.</summary>
+    /// <summary>
+    /// Creates a tracker. <paramref name="generateId"/> supplies an id when the wire id is missing or already used.
+    /// <paramref name="extractMetadata"/> reads metadata from the delta that starts a call.
+    /// <paramref name="buildToolCallProviderMetadata"/> turns that metadata into the provider metadata of the finished call.
+    /// </summary>
     public StreamingToolCallTracker(
         Func<string>? generateId = null,
-        StreamingToolCallTypeValidation typeValidation = StreamingToolCallTypeValidation.None
+        StreamingToolCallTypeValidation typeValidation = StreamingToolCallTypeValidation.None,
+        Func<StreamingToolCallDelta, JsonElement?>? extractMetadata = null,
+        Func<JsonElement?, JsonElement?>? buildToolCallProviderMetadata = null
     )
     {
         _typeValidation = typeValidation;
+        _extractMetadata = extractMetadata;
+        _buildToolCallProviderMetadata = buildToolCallProviderMetadata;
         _generateId = generateId ?? (() => JsonValues.GenerateId("call_"));
     }
 
@@ -150,6 +166,7 @@ internal sealed class StreamingToolCallTracker
             }
 
             call = ProcessNewToolCall(
+                toolCallDelta,
                 toolCallDelta.Type,
                 wireId,
                 index,
@@ -202,7 +219,14 @@ internal sealed class StreamingToolCallTracker
                 continue;
             }
 
-            parts.Add(new ToolCallStreamPart(call.Id, call.Name, call.Arguments.ToString()));
+            parts.Add(
+                new ToolCallStreamPart(
+                    call.Id,
+                    call.Name,
+                    call.Arguments.ToString(),
+                    _buildToolCallProviderMetadata?.Invoke(call.Metadata)
+                )
+            );
             call.HasFinished = true;
         }
 
@@ -371,6 +395,7 @@ internal sealed class StreamingToolCallTracker
     }
 
     private TrackedToolCall ProcessNewToolCall(
+        StreamingToolCallDelta toolCallDelta,
         string? type,
         string? wireId,
         int? index,
@@ -416,7 +441,10 @@ internal sealed class StreamingToolCallTracker
             _calls.Count,
             name,
             arguments
-        );
+        )
+        {
+            Metadata = _extractMetadata?.Invoke(toolCallDelta),
+        };
         _calls.Add(call);
         if (wireId != null)
         {
@@ -593,5 +621,7 @@ internal sealed class StreamingToolCallTracker
         public StreamingToolCallArgumentState ArgumentState { get; }
 
         public bool HasFinished { get; set; }
+
+        public JsonElement? Metadata { get; init; }
     }
 }
