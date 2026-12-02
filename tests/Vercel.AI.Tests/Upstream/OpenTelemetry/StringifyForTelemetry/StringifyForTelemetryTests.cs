@@ -20,7 +20,10 @@ public sealed class StringifyForTelemetryTests
     private static readonly byte[] PngBytes = [0x89, 0x50, 0x4e, 0x47, 0xff, 0xff];
 
     [Fact]
-    [UpstreamTest(Suite + "should stringify a prompt with text parts", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Suite + "should stringify a prompt with text parts",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public void Should_stringify_a_prompt_with_text_parts()
     {
         var result = Stringify.StringifyPrompt([
@@ -35,7 +38,10 @@ public sealed class StringifyForTelemetryTests
     }
 
     [Fact]
-    [UpstreamTest(Suite + "should convert Uint8Array images to base64 strings", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Suite + "should convert Uint8Array images to base64 strings",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public void Should_convert_Uint8Array_images_to_base64_strings()
     {
         var result = Stringify.StringifyPrompt([
@@ -49,7 +55,10 @@ public sealed class StringifyForTelemetryTests
     }
 
     [Fact]
-    [UpstreamTest(Suite + "should preserve the file name and provider options", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Suite + "should preserve the file name and provider options",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public void Should_preserve_the_file_name_and_provider_options()
     {
         var result = Stringify.StringifyPrompt([
@@ -88,7 +97,10 @@ public sealed class StringifyForTelemetryTests
     }
 
     [Fact]
-    [UpstreamTest(Suite + "should handle a mixed prompt with various content types", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Suite + "should handle a mixed prompt with various content types",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public void Should_handle_a_mixed_prompt_with_various_content_types()
     {
         var result = Stringify.StringifyPrompt([

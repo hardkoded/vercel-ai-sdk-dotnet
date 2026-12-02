@@ -30,7 +30,10 @@ internal static class StringifyForTelemetry
             {
                 for (var index = 0; index < content.Count; index++)
                 {
-                    if (content[index] is JsonObject { } part && part["type"]?.GetValue<string>() == "file")
+                    if (
+                        content[index] is JsonObject { } part
+                        && part["type"]?.GetValue<string>() == "file"
+                    )
                     {
                         content[index] = SerializeFilePart(part);
                     }

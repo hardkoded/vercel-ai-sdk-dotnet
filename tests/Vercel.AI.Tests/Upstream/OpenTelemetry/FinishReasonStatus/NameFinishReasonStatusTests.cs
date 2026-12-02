@@ -16,30 +16,81 @@ using OtelOptions = Vercel.AI.OpenTelemetry.OpenTelemetryOptions;
 namespace Vercel.AI.Tests.Upstream.OpenTelemetry.FinishReasonStatus;
 
 /// <summary>
-/// Port of <c>finish-reason-status.test.ts</c> &gt; <c>$name finish reason status</c>, for the <c>OpenTelemetry</c> integration.
-/// The <c>LegacyOpenTelemetry</c> half of the <c>describe.each</c> is not ported: the port has no legacy integration.
+/// Port of <c>finish-reason-status.test.ts</c> &gt; <c>$name finish reason status</c>, for the <c>LegacyOpenTelemetry</c> and
+/// <c>OpenTelemetry</c> integrations of the <c>describe.each</c>.
 /// </summary>
 public sealed class NameFinishReasonStatusTests
 {
     private const string Suite =
         "packages/otel/src/finish-reason-status.test.ts::$name finish reason status";
-    private const string LegacyNote =
-        "Covers the OpenTelemetry half of describe.each. The port has no LegacyOpenTelemetry integration.";
+
+    private const string LegacyName = "LegacyOpenTelemetry";
 
     private static readonly LanguageModelUsage Usage = new(7, 3, 10);
 
-    public static TheoryData<string> StreamApis => ["streamText", "streamObject"];
+    private static readonly string[] IntegrationNames = [LegacyName, "OpenTelemetry"];
 
-    public static TheoryData<string, FinishReason> ObjectCases =>
-        new()
+    public static TheoryData<string, string> StreamApis =>
+        Cross(["streamText", "streamObject"], (name, api) => (name, api));
+
+    public static TheoryData<string, string, FinishReason> ObjectCases
+    {
+        get
         {
-            { "generateObject", FinishReason.Error },
-            { "generateObject", FinishReason.Stop },
-            { "streamObject", FinishReason.Error },
-            { "streamObject", FinishReason.Stop },
-        };
+            var data = new TheoryData<string, string, FinishReason>();
+            foreach (var name in IntegrationNames)
+            {
+                foreach (var api in new[] { "generateObject", "streamObject" })
+                {
+                    data.Add(name, api, FinishReason.Error);
+                    data.Add(name, api, FinishReason.Stop);
+                }
+            }
 
-    public static TheoryData<FinishReason> FinishReasons => [FinishReason.Error, FinishReason.Stop];
+            return data;
+        }
+    }
+
+    public static TheoryData<string, FinishReason> FinishReasons
+    {
+        get
+        {
+            var data = new TheoryData<string, FinishReason>();
+            foreach (var name in IntegrationNames)
+            {
+                data.Add(name, FinishReason.Error);
+                data.Add(name, FinishReason.Stop);
+            }
+
+            return data;
+        }
+    }
+
+    private static TheoryData<string, string> Cross(
+        string[] apis,
+        Func<string, string, (string, string)> combine
+    )
+    {
+        var data = new TheoryData<string, string>();
+        foreach (var name in IntegrationNames)
+        {
+            foreach (var api in apis)
+            {
+                var (first, second) = combine(name, api);
+                data.Add(first, second);
+            }
+        }
+
+        return data;
+    }
+
+    /// <summary>Port of <c>setup().integration</c>: the integration of the <c>describe.each</c> row.</summary>
+    private static ITelemetry Integration(string name, MockTracer tracer) =>
+        name == LegacyName
+            ? new Vercel.AI.OpenTelemetry.LegacyOpenTelemetry(
+                new Vercel.AI.OpenTelemetry.LegacyOpenTelemetryOptions { Tracer = tracer.Source }
+            )
+            : new OtelIntegration(new OtelOptions { Tracer = tracer.Source });
 
     private static AiClient Client() => GenerateObjectTestSupport.Client();
 
@@ -63,13 +114,12 @@ public sealed class NameFinishReasonStatusTests
     [MemberData(nameof(StreamApis))]
     [UpstreamTest(
         Suite + "::reports a %s setup failure to telemetry once",
-        Coverage = UpstreamCoverage.Partial,
-        Note = LegacyNote
+        Coverage = UpstreamCoverage.Covered
     )]
-    public async Task Reports_a_setup_failure_to_telemetry_once(string api)
+    public async Task Reports_a_setup_failure_to_telemetry_once(string name, string api)
     {
         using var tracer = new MockTracer();
-        var integration = new OtelIntegration(new OtelOptions { Tracer = tracer.Source });
+        var integration = Integration(name, tracer);
         var error = new InvalidOperationException("provider setup failed");
         var errors = new List<TelemetryErrorEvent>();
         var telemetry = new TelemetryOptions
@@ -127,23 +177,27 @@ public sealed class NameFinishReasonStatusTests
 
         var reported = Assert.Single(errors);
         Assert.Same(error, reported.Error);
-        AssertStatuses(tracer.FinishedSpans, api == "streamText" ? 3 : 2, FinishReason.Error);
+        AssertStatuses(
+            tracer.FinishedSpans,
+            api == "streamText" && name != LegacyName ? 3 : 2,
+            FinishReason.Error
+        );
     }
 
     [Theory]
     [MemberData(nameof(ObjectCases))]
     [UpstreamTest(
         Suite + " > %s::sets span status from the final %s finish reason",
-        Coverage = UpstreamCoverage.Partial,
-        Note = LegacyNote
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Sets_span_status_from_the_final_finish_reason(
+        string name,
         string api,
         FinishReason finishReason
     )
     {
         using var tracer = new MockTracer();
-        var integration = new OtelIntegration(new OtelOptions { Tracer = tracer.Source });
+        var integration = Integration(name, tracer);
         var telemetry = new TelemetryOptions { Integrations = [integration] };
         const string text = "{\"value\":\"response\"}";
 
@@ -199,15 +253,15 @@ public sealed class NameFinishReasonStatusTests
     [MemberData(nameof(FinishReasons))]
     [UpstreamTest(
         Suite + "::sets generateText span status from the final %s finish reason",
-        Coverage = UpstreamCoverage.Partial,
-        Note = LegacyNote
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Sets_generateText_span_status_from_the_final_finish_reason(
+        string name,
         FinishReason finishReason
     )
     {
         using var tracer = new MockTracer();
-        var integration = new OtelIntegration(new OtelOptions { Tracer = tracer.Source });
+        var integration = Integration(name, tracer);
 
         await Client()
             .GenerateTextAsync(
@@ -228,22 +282,22 @@ public sealed class NameFinishReasonStatusTests
                 }
             );
 
-        AssertStatuses(tracer.FinishedSpans, 3, finishReason);
+        AssertStatuses(tracer.FinishedSpans, name == LegacyName ? 2 : 3, finishReason);
     }
 
     [Theory]
     [MemberData(nameof(FinishReasons))]
     [UpstreamTest(
         Suite + "::waits for streamText completion and uses the final %s finish reason",
-        Coverage = UpstreamCoverage.Partial,
-        Note = LegacyNote
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Waits_for_streamText_completion_and_uses_the_final_finish_reason(
+        string name,
         FinishReason finishReason
     )
     {
         using var tracer = new MockTracer();
-        var integration = new OtelIntegration(new OtelOptions { Tracer = tracer.Source });
+        var integration = Integration(name, tracer);
         var errors = new List<TelemetryErrorEvent>();
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -307,7 +361,7 @@ public sealed class NameFinishReasonStatusTests
         Assert.Equal(finishReason, await result.FinishReason);
         Assert.Empty(errors);
         var spans = tracer.FinishedSpans;
-        AssertStatuses(spans, 3, finishReason);
+        AssertStatuses(spans, name == LegacyName ? 2 : 3, finishReason);
         var responseSpan = Assert.Single(spans, s =>
             s.Attributes.ContainsKey("gen_ai.response.id")
         );

@@ -141,11 +141,7 @@ internal static class LegacyOpenTelemetrySupport
         string toolCallId = "tool-call-1",
         string toolName = "myTool",
         string argumentsJson = "{\"query\":\"test\"}"
-    ) =>
-        new(new GeneratedToolCall(toolCallId, toolName, argumentsJson), [])
-        {
-            CallId = callId,
-        };
+    ) => new(new GeneratedToolCall(toolCallId, toolName, argumentsJson), []) { CallId = callId };
 
     /// <summary>Port of <c>makeToolCallFinishEvent</c>.</summary>
     public static ToolExecutionEndEvent MakeToolCallFinishEvent(
@@ -189,7 +185,11 @@ internal static class LegacyOpenTelemetrySupport
                 }
 
                 events.Add(
-                    new JsonObject { ["name"] = activityEvent.Name, ["attributes"] = eventAttributes }
+                    new JsonObject
+                    {
+                        ["name"] = activityEvent.Name,
+                        ["attributes"] = eventAttributes,
+                    }
                 );
             }
 
