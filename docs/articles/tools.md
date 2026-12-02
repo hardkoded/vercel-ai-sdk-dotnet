@@ -641,3 +641,23 @@ The model fills the input schema. Search takes `query`, `count`, `need_content` 
 Deserialize a tool output into `DeepSeekSearchOutput` or `DeepSeekFetchOutput`. Each holds a `Response` (`DeepSeekSearchResponse` with `Results`, or `DeepSeekFetchResponse` with `Title` and Markdown `Content`) or an `Error` (`GatewayToolError`). Fields the schema does not declare stay in `AdditionalProperties`.
 
 Search queries support the operators `site:`, `-site:`, `lang:`, `after:`, `before:` and quoted phrases, and must be 1-128 Unicode characters and not all whitespace. An empty `Results` list is a successful search with no matches. Result metadata (`Date`, `SiteName`, `SiteIcon` and so on) can be `null`. A tool failure comes back as a `tool-error` part in the step content, not in the tool results.
+
+## Gateway Browserbase Fetch tool
+
+`GatewayBrowserbaseFetch.Create(config)` declares the AI Gateway's Browserbase Fetch tool. It is a provider-defined tool (`gateway.browserbase_fetch`) that the Gateway executes for any model. It fetches a page and returns the raw body, Markdown, or JSON extracted with a schema. Maps to `gatewayTools.browserbaseFetch`.
+
+```csharp
+var fetch = GatewayBrowserbaseFetch.Create(new GatewayBrowserbaseFetchConfig { Format = "markdown" });
+```
+
+`GatewayBrowserbaseFetchConfig` holds the developer settings:
+
+- **AllowRedirects** _bool?_ - Follow HTTP redirects (Gateway default `false`).
+- **AllowInsecureSsl** _bool?_ - Bypass TLS certificate verification (Gateway default `false`).
+- **Proxies** _bool?_ - Route the request through Browserbase proxies (Gateway default `false`).
+- **Format** _string?_ - `raw` (default), `markdown`, or `json`.
+- **Schema** _JsonElement?_ - JSON Schema for the extracted content. Only used when `Format` is `json`.
+
+The model fills the input schema: `url` (required), `allow_redirects`, `allow_insecure_ssl`, `proxies`, `format` and `schema`. A result holds `id`, `content` (a string, or an object for `json`), `contentType`, `encoding`, `headers` and `statusCode`. A failure holds `error`, `message` and an optional `statusCode`.
+
+The Gateway model sends provider-defined tools as `{ "type": "provider", "id", "name", "args" }`. It reads `providerExecuted` on a tool call and the `tool-result` parts of the response, so the loop does not try to run the call itself.

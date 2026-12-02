@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Fetches a page as Markdown with the Gateway Browserbase Fetch tool and the Ergo 1.0 model.</Description>
+    </PropertyGroup>
+</Project>

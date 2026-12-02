@@ -101,6 +101,20 @@ public static class V4Json
             var tools = new JsonArray();
             foreach (var tool in options.Tools)
             {
+                if (tool.IsProviderDefined)
+                {
+                    tools.Add(
+                        new JsonObject
+                        {
+                            ["type"] = "provider",
+                            ["id"] = tool.ProviderToolId,
+                            ["name"] = tool.Name,
+                            ["args"] = JsonNode.Parse(tool.Args.GetRawText()),
+                        }
+                    );
+                    continue;
+                }
+
                 tools.Add(
                     new JsonObject
                     {
@@ -216,7 +230,21 @@ public static class V4Json
                     root.GetProperty("toolCallId").GetString() ?? "call",
                     root.GetProperty("toolName").GetString() ?? string.Empty,
                     ReadToolInput(root)
-                );
+                )
+                {
+                    ProviderExecuted = ReadFlag(root, "providerExecuted"),
+                };
+            case "tool-result":
+                return new ToolResultStreamPart(
+                    root.GetProperty("toolCallId").GetString() ?? "call",
+                    root.GetProperty("toolName").GetString() ?? string.Empty,
+                    root.TryGetProperty("result", out var streamResult)
+                        ? streamResult.Clone()
+                        : JsonSerializer.SerializeToElement<object?>(null)
+                )
+                {
+                    IsError = ReadFlag(root, "isError"),
+                };
             case "source":
             case "source-url":
                 return new SourceStreamPart(
@@ -551,6 +579,16 @@ public static class V4Json
                     part.GetProperty("toolCallId").GetString() ?? "call",
                     part.GetProperty("toolName").GetString() ?? string.Empty,
                     args
+                )
+                {
+                    ProviderExecuted = ReadFlag(part, "providerExecuted"),
+                };
+            case "tool-result":
+                return new GeneratedToolResult(
+                    part.GetProperty("toolCallId").GetString() ?? "call",
+                    part.GetProperty("toolName").GetString() ?? string.Empty,
+                    part.TryGetProperty("result", out var result) ? result.GetRawText() : "null",
+                    ReadFlag(part, "isError")
                 );
             case "source":
                 return new GeneratedSource(
@@ -773,6 +811,11 @@ public static class V4Json
 
         var type = isError ? (json ? "error-json" : "error-text") : (json ? "json" : "text");
         return new JsonObject { ["type"] = type, ["value"] = value };
+    }
+
+    private static bool ReadFlag(JsonElement part, string name)
+    {
+        return part.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.True;
     }
 
     private static string ReadToolInput(JsonElement part)
