@@ -34,6 +34,7 @@
         <Project Path="examples/GenerateTextGatewayToolDeepSeekSearchParams/GenerateTextGatewayToolDeepSeekSearchParams.csproj" />
         <Project Path="examples/StreamTextGatewayToolDeepSeekSearchParams/StreamTextGatewayToolDeepSeekSearchParams.csproj" />
         <Project Path="examples/GenerateTextGatewayToolDeepSeekFetch/GenerateTextGatewayToolDeepSeekFetch.csproj" />
+        <Project Path="examples/StreamTextGatewayToolBrowserbaseFetch/StreamTextGatewayToolBrowserbaseFetch.csproj" />
         <Project Path="examples/StreamTextGatewayToolDeepSeekFetch/StreamTextGatewayToolDeepSeekFetch.csproj" />
         <Project Path="examples/GenerateTextGatewayToolDeepSeekFetchParams/GenerateTextGatewayToolDeepSeekFetchParams.csproj" />
         <Project Path="examples/StreamTextGatewayToolDeepSeekFetchParams/StreamTextGatewayToolDeepSeekFetchParams.csproj" />
