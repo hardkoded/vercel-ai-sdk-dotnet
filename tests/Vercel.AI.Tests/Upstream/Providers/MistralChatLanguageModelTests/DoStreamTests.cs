@@ -148,10 +148,7 @@ public sealed class DoStreamTests
         await ChatTestSupport.Read(result.Stream);
 
         var headers = result.Response!.Headers;
-        Assert.Equal("no-cache", headers["cache-control"]);
-        Assert.Equal("keep-alive", headers["connection"]);
-        Assert.StartsWith("text/event-stream", headers["content-type"]);
-        Assert.Equal("test-value", headers["test-header"]);
+        SseStreamHandler.AssertDefaultHeaders(headers);
     }
 
     [Fact]
