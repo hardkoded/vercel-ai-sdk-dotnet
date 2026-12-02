@@ -64,7 +64,7 @@ internal static class ResolveProviderOptionsFixture
         return new TestOptions(second.A ?? first.A, second.B ?? first.B);
     }
 
-    public static ResolvedProviderOptions<TestOptions> Resolve(
+    public static ResolvedProviderOptions<TestOptions> ResolveOptions(
         IReadOnlyDictionary<string, JsonElement> providerOptions,
         string[] namespaces,
         ProviderOptionsResolution resolution
