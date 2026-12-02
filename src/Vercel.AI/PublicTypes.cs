@@ -2026,7 +2026,7 @@ public class GenerateTextStepStartEvent
         ActiveTools = source.ActiveTools;
         ToolOrder = source.ToolOrder;
         PromptMessages = source.PromptMessages;
-        StepTools = source.StepTools;
+        _stepTools = source._stepTools;
         StepToolChoice = source.StepToolChoice;
         _steps = source._steps;
         ProviderOptions = source.ProviderOptions;
@@ -2081,7 +2081,13 @@ public class GenerateTextStepStartEvent
     public IReadOnlyList<ModelMessage>? PromptMessages { get; init; }
 
     /// <summary>The tool definitions of the step, as the provider receives them. Used by <see cref="OpenTelemetry.LegacyOpenTelemetry"/>. Maps to <c>stepTools</c> of <c>OtelStepStartEvent</c>.</summary>
-    public IReadOnlyList<LanguageModelTool>? StepTools { get; init; }
+    public IReadOnlyList<LanguageModelTool>? StepTools
+    {
+        get => _stepTools;
+        init => _stepTools = value;
+    }
+
+    private IReadOnlyList<LanguageModelTool>? _stepTools;
 
     /// <summary>The tool choice of the step, as the provider receives it. Used by <see cref="OpenTelemetry.LegacyOpenTelemetry"/>. Maps to <c>stepToolChoice</c> of <c>OtelStepStartEvent</c>.</summary>
     public ToolChoice? StepToolChoice { get; init; }
@@ -2128,6 +2134,7 @@ public class GenerateTextStepStartEvent
         var copy = (GenerateTextStepStartEvent)MemberwiseClone();
         // The tools carry the telemetry view of their arguments.
         copy._tools = RedactTelemetryCredentialsHelper.RedactTools(_tools);
+        copy._stepTools = RedactTelemetryCredentialsHelper.RedactTools(_stepTools);
         copy._steps = steps;
         copy._runtimeContext = runtimeContext;
         copy._toolsContext = toolsContext;
