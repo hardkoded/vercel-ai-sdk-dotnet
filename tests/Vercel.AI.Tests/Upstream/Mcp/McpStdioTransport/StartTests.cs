@@ -46,4 +46,25 @@ public sealed class StartTests
         Assert.NotNull(reported);
         Assert.Same(thrown, reported);
     }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-stdio/mcp-stdio-transport.test.ts::StdioMCPTransport > start::should successfully start the transport",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void ShouldSuccessfullyStartTheTransport()
+    {
+        var options = new StdioMcpOptions(HostPath()) { Arguments = new[] { "--version" } };
+        var start = StdioMcpTransport.CreateStartInfo(options);
+        Assert.True(start.RedirectStandardInput);
+        Assert.True(start.RedirectStandardOutput);
+        Assert.False(start.UseShellExecute);
+        using var transport = StdioMcpTransport.Start(options);
+        Assert.True(transport.ProcessId > 0);
+    }
+
+    private static string HostPath()
+    {
+        return System.Environment.ProcessPath!;
+    }
 }
