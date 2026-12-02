@@ -123,7 +123,7 @@ public sealed class OpenAIDecisionTests
         Assert.Equal("proj-test", capture.Headers["OpenAI-Project"]);
         Assert.Equal("configured", capture.Headers["x-provider"]);
         Assert.Equal("call", capture.Headers["shared"]);
-        Assert.Contains("ai-sdk/openai/", capture.Headers["User-Agent"]);
+        Assert.Contains("ai-sdk-openai/", capture.Headers["User-Agent"]);
         JsonAssert.Equal(
             RequestBody(capture),
             """
