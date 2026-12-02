@@ -285,7 +285,9 @@ public sealed class DoGenerateTopLevelReasoningParameterTests
             warning.Type == "unsupported"
             && warning.Feature == "maxOutputTokens"
             && warning.Message
-                == "maxOutputTokens is not supported by " + NovaModelId + " when high reasoning is enabled and will be ignored"
+                == "maxOutputTokens is not supported by "
+                    + NovaModelId
+                    + " when high reasoning is enabled and will be ignored"
         );
     }
 

@@ -1177,13 +1177,15 @@ public sealed class DoGenerateTests
                 Prompt =
                 [
                     new UserModelMessage("What is the weather in Toronto?"),
-                    new AssistantModelMessage(
-                        [
-                            new AssistantToolCallPart(
-                                new GeneratedToolCall("tool-call-1", "weather", "{\"city\":\"Toronto\"}")
-                            ),
-                        ]
-                    ),
+                    new AssistantModelMessage([
+                        new AssistantToolCallPart(
+                            new GeneratedToolCall(
+                                "tool-call-1",
+                                "weather",
+                                "{\"city\":\"Toronto\"}"
+                            )
+                        ),
+                    ]),
                     new ToolModelMessage(
                         "tool-call-1",
                         "weather",

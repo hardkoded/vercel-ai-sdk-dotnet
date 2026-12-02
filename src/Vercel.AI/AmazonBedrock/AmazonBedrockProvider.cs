@@ -939,13 +939,13 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             message is ToolModelMessage
             || (
                 message is AssistantModelMessage assistant
-                && assistant.Parts.Any(part => part is AssistantToolCallPart or AssistantToolResultPart)
+                && assistant.Parts.Any(part =>
+                    part is AssistantToolCallPart or AssistantToolResultPart
+                )
             )
         );
 
-    private static IReadOnlyList<ModelMessage> RemoveToolContent(
-        IReadOnlyList<ModelMessage> prompt
-    )
+    private static IReadOnlyList<ModelMessage> RemoveToolContent(IReadOnlyList<ModelMessage> prompt)
     {
         var result = new List<ModelMessage>();
         foreach (var message in prompt)
@@ -958,7 +958,9 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             if (message is AssistantModelMessage assistant)
             {
                 var parts = assistant
-                    .Parts.Where(part => part is not (AssistantToolCallPart or AssistantToolResultPart))
+                    .Parts.Where(part =>
+                        part is not (AssistantToolCallPart or AssistantToolResultPart)
+                    )
                     .ToList();
                 if (parts.Count > 0)
                 {
@@ -1537,7 +1539,8 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
         }
 
         var prompt = options.Prompt;
-        var hasAnyTools = toolConfig["tools"] is JsonArray { Count: > 0 } || additionalTools != null;
+        var hasAnyTools =
+            toolConfig["tools"] is JsonArray { Count: > 0 } || additionalTools != null;
         if (!hasAnyTools && HasToolContent(prompt))
         {
             prompt = RemoveToolContent(prompt);
