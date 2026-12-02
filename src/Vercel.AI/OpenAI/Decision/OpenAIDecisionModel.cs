@@ -50,6 +50,94 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
     public IReadOnlyList<string> SupportedQuestionTypes { get; } =
         new[] { "choice", "score", "boolean" };
 
+    /// <summary>
+    /// Serializes the model id, the endpoint, and the resolved request headers (including authentication) for a workflow boundary.
+    /// Maps to <c>[WORKFLOW_SERIALIZE]</c>. The HTTP client is not serialized.
+    /// </summary>
+    public SerializedModelOptions Serialize()
+    {
+        var task = _provider.CreateOpenAIHeadersAsync();
+        if (!task.IsCompleted)
+        {
+            throw new SerializationError("Cannot serialize asynchronous model options.");
+        }
+
+        var headers = new Dictionary<string, string>();
+        foreach (var pair in task.GetAwaiter().GetResult())
+        {
+            if (pair.Value != null)
+            {
+                headers[pair.Key] = pair.Value;
+            }
+        }
+
+        var config = new Dictionary<string, object?>
+        {
+            ["provider"] = Provider,
+            ["baseURL"] = _provider.Options.BaseUrl,
+            ["headers"] = headers,
+        };
+        return ModelOptionsSerialization.SerializeModelOptions(ModelId, config);
+    }
+
+    /// <summary>
+    /// Restores a model from <see cref="Serialize"/>. Maps to <c>[WORKFLOW_DESERIALIZE]</c>. Pass <paramref name="httpClient"/> to
+    /// send the requests through a custom handler.
+    /// </summary>
+    public static OpenAIDecisionModel Deserialize(
+        SerializedModelOptions options,
+        HttpClient? httpClient = null
+    )
+    {
+        if (options == null)
+        {
+            throw new ArgumentNullException(nameof(options));
+        }
+
+        var providerOptions = new OpenAIOptions();
+        if (options.Config.TryGetValue("baseURL", out var baseUrl) && AsString(baseUrl) is { } url)
+        {
+            providerOptions.BaseUrl = url;
+        }
+
+        if (options.Config.TryGetValue("headers", out var headers))
+        {
+            switch (headers)
+            {
+                case JsonElement { ValueKind: JsonValueKind.Object } element:
+                    foreach (var property in element.EnumerateObject())
+                    {
+                        if (property.Value.ValueKind == JsonValueKind.String)
+                        {
+                            Restore(providerOptions, property.Name, property.Value.GetString()!);
+                        }
+                    }
+
+                    break;
+                case IDictionary<string, object?> values:
+                    foreach (var pair in values)
+                    {
+                        if (AsString(pair.Value) is { } value)
+                        {
+                            Restore(providerOptions, pair.Key, value);
+                        }
+                    }
+
+                    break;
+                case IDictionary<string, string> strings:
+                    foreach (var pair in strings)
+                    {
+                        Restore(providerOptions, pair.Key, pair.Value);
+                    }
+
+                    break;
+            }
+        }
+
+        var provider = new OpenAIProvider(httpClient ?? new HttpClient(), providerOptions);
+        return new OpenAIDecisionModel(provider, options.ModelId);
+    }
+
     /// <summary>Deprecated. Use <see cref="DoDecideAsync(DecisionModelCall, CancellationToken)"/>.</summary>
     [Obsolete("Use DoDecideAsync instead.")]
     public async Task<EvaluationModelResult> DoEvaluateAsync(
@@ -727,5 +815,43 @@ public sealed class OpenAIDecisionModel : IEvaluationDecisionCaller
         public double? Confidence { get; set; }
 
         public List<KeyValuePair<string, double>>? Probabilities { get; set; }
+    }
+
+    private static void Restore(OpenAIOptions options, string name, string value)
+    {
+        const string BearerPrefix = "Bearer ";
+        if (
+            name.Equals("authorization", StringComparison.OrdinalIgnoreCase)
+            && value.StartsWith(BearerPrefix, StringComparison.OrdinalIgnoreCase)
+        )
+        {
+            options.ApiKey = value.Substring(BearerPrefix.Length);
+        }
+        else if (name.Equals("user-agent", StringComparison.OrdinalIgnoreCase))
+        {
+            // The provider appends its suffix to every request, so drop the one serialized with the headers.
+            var suffix = OpenAIProvider.UserAgentSuffix;
+            var stripped = value.EndsWith(suffix, StringComparison.Ordinal)
+                ? value.Substring(0, value.Length - suffix.Length).Trim()
+                : value;
+            if (stripped.Length > 0)
+            {
+                options.Headers[name] = stripped;
+            }
+        }
+        else
+        {
+            options.Headers[name] = value;
+        }
+    }
+
+    private static string? AsString(object? value)
+    {
+        return value switch
+        {
+            string text => text,
+            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
+            _ => null,
+        };
     }
 }

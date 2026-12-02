@@ -589,6 +589,25 @@ public sealed class OpenAIDecisionTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "restores the Decisions endpoint and headers across workflow serialization",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Restores_the_Decisions_endpoint_and_headers_across_workflow_serialization()
+    {
+        var (model, _) = Setup();
+        var serialized = model.Serialize();
+        Assert.False(serialized.Config.ContainsKey("fetch"));
+        Assert.False(serialized.Config.ContainsKey("url"));
+        var capture = new OpenAICapture { ResponseJson = Fixture().ToJsonString() };
+        using var client = new HttpClient(capture);
+        var restored = OpenAIDecisionModel.Deserialize(serialized, client);
+        await restored.DoDecideAsync(Call());
+        Assert.Equal("https://example.com/v1/decisions", capture.Uri);
+        Assert.Equal("Bearer test-key", capture.Headers["Authorization"]);
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix
             + "maps a captured live Decisions response including usage, confidence, and resolved model",
         Coverage = UpstreamCoverage.Covered
