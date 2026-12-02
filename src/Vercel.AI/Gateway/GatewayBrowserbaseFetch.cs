@@ -122,9 +122,9 @@ public sealed class GatewayBrowserbaseFetchConfig
             args["format"] = Format;
         }
 
-        if (Schema.HasValue)
+        if (Schema is { ValueKind: not JsonValueKind.Undefined } schema)
         {
-            args["schema"] = JsonNode.Parse(Schema.Value.GetRawText());
+            args["schema"] = JsonNode.Parse(schema.GetRawText());
         }
 
         return JsonSerializer.SerializeToElement(args);
