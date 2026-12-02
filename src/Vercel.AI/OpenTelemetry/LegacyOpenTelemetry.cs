@@ -1042,7 +1042,7 @@ public class LegacyOpenTelemetry : ITelemetry
             {
                 ["ai.toolCall.name"] = toolCall.ToolName,
                 ["ai.toolCall.id"] = toolCall.ToolCallId,
-                ["ai.toolCall.args"] = Out(() => toolCall.ArgumentsJson),
+                ["ai.toolCall.args"] = Out(() => ParseJson(toolCall.ArgumentsJson)?.ToJsonString()),
             }
         );
 
