@@ -131,8 +131,7 @@ internal static class StringifyForTelemetry
                     node["filename"] = file.FileName;
                 }
 
-                node["data"] =
-                    file.Url
+                node["data"] = file.Url
                     ?? file.Base64
                     ?? (file.Data is null ? null : Convert.ToBase64String(file.Data));
                 node["mediaType"] = file.MediaType;
