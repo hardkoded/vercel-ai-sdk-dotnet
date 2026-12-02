@@ -103,6 +103,13 @@ internal static class MultipartForm
 
     private static void Append(MultipartFormDataContent formData, string name, object? value)
     {
+#if !NET
+        // netstandard2.0 writes headers as Latin-1 and has no HeaderEncodingSelector. Re-read the UTF-8 bytes of
+        // the name as Latin-1 characters so the wire bytes are UTF-8, like the FormData encoder upstream uses.
+        name = System
+            .Text.Encoding.GetEncoding("ISO-8859-1")
+            .GetString(System.Text.Encoding.UTF8.GetBytes(name));
+#endif
         if (value is HttpContent blob)
         {
             AddFile(formData, blob, name, "blob");
