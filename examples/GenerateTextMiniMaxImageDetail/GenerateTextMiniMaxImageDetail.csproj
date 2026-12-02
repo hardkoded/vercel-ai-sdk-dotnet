@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Describes an image with a MiniMax model using the high image detail part option.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="data/comic-cat.png" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+</Project>
