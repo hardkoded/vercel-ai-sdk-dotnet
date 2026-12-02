@@ -26,7 +26,7 @@ public sealed class ArrayValuesTests
             new[] { Entry("image", new[] { blob }) }
         );
 
-        Assert.IsAssignableFrom<HttpContent>(Get(formData, "image"));
+        Assert.True(IsFile(Get(formData, "image")));
         Assert.False(Has(formData, "image[]"));
     }
 
@@ -46,7 +46,7 @@ public sealed class ArrayValuesTests
         Assert.False(Has(formData, "image"));
         var images = GetAll(formData, "image[]");
         Assert.Equal(2, images.Count);
-        Assert.All(images, image => Assert.IsAssignableFrom<HttpContent>(image));
+        Assert.All(images, image => Assert.True(IsFile(image)));
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public sealed class ArrayValuesTests
         Assert.False(Has(formData, "image[]"));
         var images = GetAll(formData, "image");
         Assert.Equal(2, images.Count);
-        Assert.All(images, image => Assert.IsAssignableFrom<HttpContent>(image));
+        Assert.All(images, image => Assert.True(IsFile(image)));
     }
 
     [Fact]

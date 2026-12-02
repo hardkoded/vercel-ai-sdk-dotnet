@@ -37,7 +37,7 @@ public sealed class MixedValuesTests
 
         Assert.Equal("gpt-image-1", await GetStringAsync(formData, "model"));
         Assert.Equal("Edit this image", await GetStringAsync(formData, "prompt"));
-        Assert.IsAssignableFrom<HttpContent>(Get(formData, "image"));
+        Assert.True(IsFile(Get(formData, "image")));
         Assert.False(Has(formData, "mask"));
         Assert.Equal("1", await GetStringAsync(formData, "n"));
         Assert.Equal("1024x1024", await GetStringAsync(formData, "size"));

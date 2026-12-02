@@ -33,11 +33,12 @@ internal static class MultipartForm
         string fileName
     )
     {
-        form.Add(content);
+        content.Headers.Remove("Content-Disposition");
         content.Headers.TryAddWithoutValidation(
             "Content-Disposition",
             "form-data; name=" + Quote(name) + "; filename=" + Quote(fileName)
         );
+        form.Add(content);
     }
 
     /// <summary>
@@ -108,6 +109,10 @@ internal static class MultipartForm
             Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty
         );
         content.Headers.ContentType = null;
-        formData.Add(content, name);
+        content.Headers.TryAddWithoutValidation(
+            "Content-Disposition",
+            "form-data; name=" + Quote(name)
+        );
+        formData.Add(content);
     }
 }

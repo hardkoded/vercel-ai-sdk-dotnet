@@ -20,6 +20,11 @@ internal static class ConvertToFormDataFixture
     public static List<HttpContent> GetAll(MultipartFormDataContent form, string name) =>
         form.Where(part => NameOf(part) == name).ToList();
 
+    public static bool IsFile(HttpContent? part) =>
+        part is not null
+        && part.Headers.GetValues("Content-Disposition")
+            .Any(value => value.Contains("filename=", StringComparison.Ordinal));
+
     public static bool Has(MultipartFormDataContent form, string name) =>
         GetAll(form, name).Count > 0;
 

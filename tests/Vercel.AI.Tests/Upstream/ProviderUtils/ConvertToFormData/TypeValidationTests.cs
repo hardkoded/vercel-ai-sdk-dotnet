@@ -17,9 +17,10 @@ public sealed class TypeValidationTests
     [Fact]
     [UpstreamTest(
         Prefix + "should accept typed input objects",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Partial,
+        Note = "C# has no compile-time shape check for the typed input; only the runtime values are checked."
     )]
-    public async Task Should_accept_typed_input_objects()
+    public async Task Accepts_typed_input_objects_checks_values_only()
     {
         // The input is a typed key/value list in C#; there is no compile-time shape check to port.
         using var formData = MultipartForm.ConvertToFormData(

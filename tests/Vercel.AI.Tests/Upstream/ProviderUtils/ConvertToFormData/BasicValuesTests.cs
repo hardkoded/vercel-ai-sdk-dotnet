@@ -54,6 +54,6 @@ public sealed class BasicValuesTests
         using var blob = Blob("test", "image/png");
         using var formData = MultipartForm.ConvertToFormData(new[] { Entry("image", blob) });
 
-        Assert.IsAssignableFrom<HttpContent>(Get(formData, "image"));
+        Assert.True(IsFile(Get(formData, "image")));
     }
 }
