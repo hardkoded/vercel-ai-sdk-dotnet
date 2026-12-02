@@ -260,22 +260,47 @@ public sealed class UserMessagesTests
     {
         string?[] filenames =
         {
-            "invoice.pdf", "invoice.pdf", "rates.v1.pdf", "rates.v2.pdf",
-            "/workspace/.eve/attachments/ab12/a.pdf", "invoice (2).pdf", "document-1.pdf", null,
-            new string('a', 201) + ".pdf", new string('a', 201) + ".pdf",
+            "invoice.pdf",
+            "invoice.pdf",
+            "rates.v1.pdf",
+            "rates.v2.pdf",
+            "/workspace/.eve/attachments/ab12/a.pdf",
+            "invoice (2).pdf",
+            "document-1.pdf",
+            null,
+            new string('a', 201) + ".pdf",
+            new string('a', 201) + ".pdf",
         };
         var parts = filenames
-            .Select(name => (UserContentPart)new FileContentPart("application/pdf", null, new byte[] { 1 }, name))
+            .Select(name =>
+                (UserContentPart)
+                    new FileContentPart("application/pdf", null, new byte[] { 1 }, name)
+            )
             .ToArray();
 
-        AmazonBedrockMessages.Convert(ModelId, new ModelMessage[] { new UserModelMessage(parts) }, out _, out var messages);
+        AmazonBedrockMessages.Convert(
+            ModelId,
+            new ModelMessage[] { new UserModelMessage(parts) },
+            out _,
+            out var messages
+        );
 
-        var names = ((JsonArray)messages[0]!["content"]!).Select(c => (string?)c!["document"]!["name"]).ToArray();
+        var names = ((JsonArray)messages[0]!["content"]!)
+            .Select(c => (string?)c!["document"]!["name"])
+            .ToArray();
         Assert.Equal(
             new[]
             {
-                "invoice", "invoice (2)", "rates", "rates (2)", "workspace", "invoice (2) (2)",
-                "document-1", "document-1 (2)", new string('a', 200), new string('a', 196) + " (2)",
+                "invoice",
+                "invoice (2)",
+                "rates",
+                "rates (2)",
+                "workspace",
+                "invoice (2) (2)",
+                "document-1",
+                "document-1 (2)",
+                new string('a', 200),
+                new string('a', 196) + " (2)",
             },
             names
         );
@@ -288,7 +313,8 @@ public sealed class UserMessagesTests
     )]
     public void Should_make_document_names_unique_across_messages_and_tool_results()
     {
-        UserContentPart Pdf() => new FileContentPart("application/pdf", null, new byte[] { 1 }, "invoice.pdf");
+        UserContentPart Pdf() =>
+            new FileContentPart("application/pdf", null, new byte[] { 1 }, "invoice.pdf");
         AmazonBedrockMessages.Convert(
             ModelId,
             new ModelMessage[]
@@ -297,7 +323,9 @@ public sealed class UserMessagesTests
                 new AssistantModelMessage(
                     new AssistantContentPart[]
                     {
-                        new AssistantToolCallPart(new GeneratedToolCall("call-123", "read-file", "{}")),
+                        new AssistantToolCallPart(
+                            new GeneratedToolCall("call-123", "read-file", "{}")
+                        ),
                     }
                 ),
                 new ToolModelMessage("call-123", "read-file", new[] { Pdf() }),
@@ -308,7 +336,11 @@ public sealed class UserMessagesTests
         );
 
         Assert.Equal("invoice", (string?)messages[0]!["content"]![0]!["document"]!["name"]);
-        Assert.Equal("invoice (2)", (string?)messages[2]!["content"]![0]!["toolResult"]!["content"]![0]!["document"]!["name"]);
+        Assert.Equal(
+            "invoice (2)",
+            (string?)
+                messages[2]!["content"]![0]!["toolResult"]!["content"]![0]!["document"]!["name"]
+        );
         Assert.Equal("invoice (3)", (string?)messages[2]!["content"]![1]!["document"]!["name"]);
     }
 

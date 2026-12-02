@@ -874,16 +874,20 @@ public static class AmazonBedrockMessages
             var baseName = SanitizeDocumentName(fileName);
             if (baseName.Length == 0)
             {
-                baseName = "document-" + (++_counter).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                baseName =
+                    "document-"
+                    + (++_counter).ToString(System.Globalization.CultureInfo.InvariantCulture);
             }
 
             var name = baseName;
             for (var suffix = 2; _used.Contains(name); suffix++)
             {
-                var suffixText = " (" + suffix.ToString(System.Globalization.CultureInfo.InvariantCulture) + ")";
-                var head = baseName.Length > 200 - suffixText.Length
-                    ? baseName.Substring(0, 200 - suffixText.Length)
-                    : baseName;
+                var suffixText =
+                    " (" + suffix.ToString(System.Globalization.CultureInfo.InvariantCulture) + ")";
+                var head =
+                    baseName.Length > 200 - suffixText.Length
+                        ? baseName.Substring(0, 200 - suffixText.Length)
+                        : baseName;
                 name = head.Trim() + suffixText;
             }
 

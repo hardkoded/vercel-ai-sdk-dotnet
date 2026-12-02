@@ -15,96 +15,166 @@ public sealed class ToolMessagesTests
         "packages/amazon-bedrock/src/convert-to-amazon-bedrock-chat-messages.test.ts::tool messages::";
 
     [Fact]
-    [UpstreamTest(Suite + "should convert tool result with content array containing text", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Suite + "should convert tool result with content array containing text",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public void Should_convert_tool_result_with_content_array_containing_text()
     {
         var messages = Convert(new UserContentPart[] { new TextContentPart("The result is 42") });
 
         Assert.True(
             JsonNode.DeepEquals(
-                JsonNode.Parse("""
+                JsonNode.Parse(
+                    """
                     {"role":"user","content":[{"toolResult":{"toolUseId":"call-123","content":[{"text":"The result is 42"}]}}]}
-                    """),
+                    """
+                ),
                 messages[0]
             )
         );
     }
 
     [Fact]
-    [UpstreamTest(Suite + "should convert tool result with content array containing image", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Suite + "should convert tool result with content array containing image",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public void Should_convert_tool_result_with_content_array_containing_image()
     {
-        var messages = Convert(new UserContentPart[] { new FileContentPart("image/jpeg", null, new byte[] { 0, 1, 2, 3 }, null) });
+        var messages = Convert(
+            new UserContentPart[]
+            {
+                new FileContentPart("image/jpeg", null, new byte[] { 0, 1, 2, 3 }, null),
+            }
+        );
 
         Assert.True(
             JsonNode.DeepEquals(
-                JsonNode.Parse("""
+                JsonNode.Parse(
+                    """
                     {"role":"user","content":[{"toolResult":{"toolUseId":"call-123","content":[{"image":{"format":"jpeg","source":{"bytes":"AAECAw=="}}}]}}]}
-                    """),
+                    """
+                ),
                 messages[0]
             )
         );
     }
 
     [Fact]
-    [UpstreamTest(Suite + "should convert tool result images with S3 URLs", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Suite + "should convert tool result images with S3 URLs",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public void Should_convert_tool_result_images_with_s3_urls()
     {
-        var messages = Convert(new UserContentPart[] { new FileContentPart("image/png", "s3://my-test-bucket/path/to/image.png", null, null) });
+        var messages = Convert(
+            new UserContentPart[]
+            {
+                new FileContentPart(
+                    "image/png",
+                    "s3://my-test-bucket/path/to/image.png",
+                    null,
+                    null
+                ),
+            }
+        );
 
         Assert.True(
             JsonNode.DeepEquals(
-                JsonNode.Parse("""
+                JsonNode.Parse(
+                    """
                     {"role":"user","content":[{"toolResult":{"toolUseId":"call-123","content":[{"image":{"format":"png","source":{"s3Location":{"uri":"s3://my-test-bucket/path/to/image.png"}}}}]}}]}
-                    """),
+                    """
+                ),
                 messages[0]
             )
         );
     }
 
     [Fact]
-    [UpstreamTest(Suite + "should convert tool result with content array containing video", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Suite + "should convert tool result with content array containing video",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public void Should_convert_tool_result_with_content_array_containing_video()
     {
-        var messages = Convert(new UserContentPart[] { new FileContentPart("video/mp4", null, new byte[] { 0, 1, 2, 3 }, null) });
+        var messages = Convert(
+            new UserContentPart[]
+            {
+                new FileContentPart("video/mp4", null, new byte[] { 0, 1, 2, 3 }, null),
+            }
+        );
 
         Assert.True(
             JsonNode.DeepEquals(
-                JsonNode.Parse("""
+                JsonNode.Parse(
+                    """
                     {"role":"user","content":[{"toolResult":{"toolUseId":"call-123","content":[{"video":{"format":"mp4","source":{"bytes":"AAECAw=="}}}]}}]}
-                    """),
+                    """
+                ),
                 messages[0]
             )
         );
     }
 
     [Fact]
-    [UpstreamTest(Suite + "should convert tool result videos with S3 URLs", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Suite + "should convert tool result videos with S3 URLs",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public void Should_convert_tool_result_videos_with_s3_urls()
     {
-        var messages = Convert(new UserContentPart[] { new FileContentPart("video/mp4", "s3://my-test-bucket/path/to/video.mp4", null, null) });
+        var messages = Convert(
+            new UserContentPart[]
+            {
+                new FileContentPart(
+                    "video/mp4",
+                    "s3://my-test-bucket/path/to/video.mp4",
+                    null,
+                    null
+                ),
+            }
+        );
 
         Assert.True(
             JsonNode.DeepEquals(
-                JsonNode.Parse("""
+                JsonNode.Parse(
+                    """
                     {"role":"user","content":[{"toolResult":{"toolUseId":"call-123","content":[{"video":{"format":"mp4","source":{"s3Location":{"uri":"s3://my-test-bucket/path/to/video.mp4"}}}}]}}]}
-                    """),
+                    """
+                ),
                 messages[0]
             )
         );
     }
 
     [Fact]
-    [UpstreamTest(Suite + "should convert tool result with content array containing PDF", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Suite + "should convert tool result with content array containing PDF",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public void Should_convert_tool_result_with_content_array_containing_pdf()
     {
-        var messages = Convert(new UserContentPart[] { new FileContentPart("application/pdf", null, new byte[] { 0, 1, 2, 3 }, "tool's  result.pdf") });
+        var messages = Convert(
+            new UserContentPart[]
+            {
+                new FileContentPart(
+                    "application/pdf",
+                    null,
+                    new byte[] { 0, 1, 2, 3 },
+                    "tool's  result.pdf"
+                ),
+            }
+        );
 
         Assert.True(
             JsonNode.DeepEquals(
-                JsonNode.Parse("""
+                JsonNode.Parse(
+                    """
                     {"role":"user","content":[{"toolResult":{"toolUseId":"call-123","content":[{"document":{"format":"pdf","name":"tools result","source":{"bytes":"AAECAw=="}}}]}}]}
-                    """),
+                    """
+                ),
                 messages[0]
             )
         );
@@ -117,7 +187,14 @@ public sealed class ToolMessagesTests
     )]
     public void Should_throw_error_for_unsupported_image_format_in_tool_result_content()
     {
-        var error = Assert.Throws<AiSdkException>(() => Convert(new UserContentPart[] { new FileContentPart("image/avif", null, new byte[] { 0, 1, 2, 3 }, null) }));
+        var error = Assert.Throws<AiSdkException>(() =>
+            Convert(
+                new UserContentPart[]
+                {
+                    new FileContentPart("image/avif", null, new byte[] { 0, 1, 2, 3 }, null),
+                }
+            )
+        );
 
         Assert.Equal(
             "Unsupported image mime type: image/avif, expected one of: image/jpeg, image/png, image/gif, image/webp",
@@ -132,7 +209,19 @@ public sealed class ToolMessagesTests
     )]
     public void Should_throw_error_for_unsupported_mime_type_in_tool_result_file_content()
     {
-        var error = Assert.Throws<AiSdkException>(() => Convert(new UserContentPart[] { new FileContentPart("unsupported/mime-type", null, new byte[] { 0, 1, 2, 3 }, null) }));
+        var error = Assert.Throws<AiSdkException>(() =>
+            Convert(
+                new UserContentPart[]
+                {
+                    new FileContentPart(
+                        "unsupported/mime-type",
+                        null,
+                        new byte[] { 0, 1, 2, 3 },
+                        null
+                    ),
+                }
+            )
+        );
 
         Assert.Equal(
             "Unsupported file mime type: unsupported/mime-type, expected one of: application/pdf, text/csv, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, text/html, text/plain, text/markdown",
@@ -159,9 +248,11 @@ public sealed class ToolMessagesTests
 
         Assert.True(
             JsonNode.DeepEquals(
-                JsonNode.Parse("""
+                JsonNode.Parse(
+                    """
                     {"role":"user","content":[{"toolResult":{"toolUseId":"call-123","content":[{"text":"{\"value\":42}"}]}}]}
-                    """),
+                    """
+                ),
                 messages[0]
             )
         );
