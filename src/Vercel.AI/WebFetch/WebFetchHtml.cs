@@ -547,6 +547,11 @@ internal static class WebFetchHtml
             return null;
         }
 
+        // Pull in footnote sections that live outside the main content element, then standardize the
+        // footnotes before cleanup (CSS sidenotes use display:none)
+        AdoptExternalFootnotes(main, document);
+        DefuddleFootnotes.StandardizeFootnotes(main);
+
         // Remove small images
         if (options.RemoveSmallImages)
         {
@@ -605,6 +610,47 @@ internal static class WebFetchHtml
     }
 
     // Maps to resolveRelativeUrls in defuddle. Fragment-only references stay relative.
+    // Move footnote sections that live outside the main content element into it.
+    private static void AdoptExternalFootnotes(IElement mainContent, IDocument document)
+    {
+        var body = document.Body;
+        if (body is null || mainContent == body)
+        {
+            return;
+        }
+
+        foreach (var el in body.QuerySelectorAll("div, section, aside").ToList())
+        {
+            var className = ContentScorer.GetClassName(el);
+            var id = el.Id ?? string.Empty;
+            if (
+                className.IndexOf("footnote", StringComparison.OrdinalIgnoreCase) < 0
+                && id.IndexOf("footnote", StringComparison.OrdinalIgnoreCase) < 0
+            )
+            {
+                continue;
+            }
+
+            if (mainContent.Contains(el) || el.Contains(mainContent))
+            {
+                continue;
+            }
+
+            var heading = el.QuerySelector("h1, h2, h3, h4, h5, h6");
+            if (
+                heading is null
+                || !DefuddleFootnotes.FootnoteSectionRe.IsMatch(
+                    (heading.TextContent ?? string.Empty).Trim()
+                )
+            )
+            {
+                continue;
+            }
+
+            mainContent.AppendChild(el);
+        }
+    }
+
     private static void ResolveRelativeUrls(IDocument document, IElement element, string url)
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var baseUri))
