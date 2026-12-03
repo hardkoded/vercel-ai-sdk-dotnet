@@ -4997,7 +4997,7 @@
   }
  },
  {
-  "error": "AI_JSONParseError",
+  "error": "[AI_JSONParseError: JSON parsing failed: Text: .\nError message: SyntaxError: Unexpected end of JSON input]",
   "type": "error"
  }
 ]

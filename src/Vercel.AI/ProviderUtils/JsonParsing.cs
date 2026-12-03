@@ -15,7 +15,10 @@ public sealed class JsonParseException : Exception
     /// <summary>Creates the exception.</summary>
     public JsonParseException(string text, Exception innerException)
         : base(
-            "JSON parsing failed: Text: " + text + ". Error message: " + innerException.Message,
+            "JSON parsing failed: Text: "
+                + text
+                + ".\nError message: "
+                + CauseMessage(text, innerException),
             innerException
         )
     {
@@ -24,6 +27,12 @@ public sealed class JsonParseException : Exception
 
     /// <summary>Original text.</summary>
     public string Text { get; }
+
+    // Node reports the empty-input failure as "SyntaxError: Unexpected end of JSON input".
+    private static string CauseMessage(string? text, Exception cause) =>
+        cause is JsonException && string.IsNullOrWhiteSpace(text)
+            ? "SyntaxError: Unexpected end of JSON input"
+            : cause.Message;
 }
 
 /// <summary>A value did not match a JSON Schema.</summary>

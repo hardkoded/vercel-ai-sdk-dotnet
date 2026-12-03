@@ -25,7 +25,7 @@ public sealed class DeserializeMessageTests
         Assert.Equal(
             "JSON parsing failed: Text: "
                 + malicious
-                + ". Error message: Object contains forbidden prototype property",
+                + ".\nError message: Object contains forbidden prototype property",
             error.Message
         );
     }
@@ -46,7 +46,7 @@ public sealed class DeserializeMessageTests
         Assert.Equal(
             "JSON parsing failed: Text: "
                 + malicious
-                + ". Error message: Object contains forbidden prototype property",
+                + ".\nError message: Object contains forbidden prototype property",
             error.Message
         );
     }

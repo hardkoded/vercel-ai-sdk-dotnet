@@ -250,7 +250,7 @@ public sealed class SseMcpTransportTests : IDisposable
         Assert.Equal(
             "JSON parsing failed: Text: "
                 + malicious
-                + ". Error message: Object contains forbidden prototype property",
+                + ".\nError message: Object contains forbidden prototype property",
             error.InnerException!.Message
         );
 

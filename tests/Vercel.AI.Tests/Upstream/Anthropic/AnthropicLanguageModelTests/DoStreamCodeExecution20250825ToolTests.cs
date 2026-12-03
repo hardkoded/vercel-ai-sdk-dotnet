@@ -44,11 +44,7 @@ public sealed class DoStreamCodeExecution20250825ToolTests
     }
 
     [Fact]
-    [UpstreamTest(
-        Prefix + "should include file id list in code execution tool call result.",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The trailing AI_JSONParseError part is asserted by name only. Upstream snapshots the Node SyntaxError text and the error type; the port carries the .NET parser text in a string. See #2118."
-    )]
+    [UpstreamTest(Prefix + "should include file id list in code execution tool call result.")]
     public async Task Should_include_file_id_list_in_code_execution_tool_call_result()
     {
         var options = AnthropicParity.Hello();

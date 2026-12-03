@@ -915,7 +915,7 @@ public sealed class DoStreamTests
         var error = Assert.IsType<ErrorStreamPart>(events[1]);
         var parseError = Assert.IsType<JsonParseException>(error.Exception);
         Assert.StartsWith(
-            "JSON parsing failed: Text: {unparsable}. Error message: ",
+            "JSON parsing failed: Text: {unparsable}.\nError message: ",
             parseError.Message
         );
         AssertJson(Finish("error", null, NoUsage), PartJson(events[2]));
