@@ -176,6 +176,18 @@ internal sealed class StreamTextRetry
                 Exception? retryFailure = null;
                 try
                 {
+                    // Like upstream, the retry waits with exponential backoff that honors the retry headers of the error and of the failed response.
+                    await DelayAsync(
+                            (int)
+                                RetryWithExponentialBackoffRespectingRetryHeaders.GetRetryDelayInMs(
+                                    failure,
+                                    2000d * Math.Pow(2, _automaticRetries + _callbackRetries - 1),
+                                    null,
+                                    Current.Response?.Headers
+                                ),
+                            cancellationToken
+                        )
+                        .ConfigureAwait(false);
                     retried = await _callAgain(cancellationToken).ConfigureAwait(false);
                 }
                 catch (Exception retryError) when (!cancellationToken.IsCancellationRequested)
@@ -201,6 +213,33 @@ internal sealed class StreamTextRetry
         {
             await enumerator.DisposeAsync().ConfigureAwait(false);
         }
+    }
+
+    // Waits on the options' scheduler when tests replace it, as upstream tests use fake timers.
+    private Task DelayAsync(int milliseconds, CancellationToken cancellationToken)
+    {
+        if (_options.ScheduleTimeout == null)
+        {
+            return milliseconds <= 0
+                ? Task.CompletedTask
+                : Task.Delay(milliseconds, cancellationToken);
+        }
+
+        var done = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        var registration = cancellationToken.Register(() => done.TrySetCanceled(cancellationToken));
+        _options.ScheduleTimeout(() => done.TrySetResult(true), milliseconds);
+        return done
+            .Task.ContinueWith(
+                task =>
+                {
+                    registration.Dispose();
+                    return task;
+                },
+                TaskScheduler.Default
+            )
+            .Unwrap();
     }
 
     private async Task DisposeAttemptAsync(IAsyncEnumerator<TextStreamPart> enumerator)

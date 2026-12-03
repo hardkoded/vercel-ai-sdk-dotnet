@@ -5,6 +5,7 @@
 using System.Runtime.CompilerServices;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
+using Vercel.AI.Tests.Upstream.GenerateText;
 using Vercel.AI.Util;
 using static Vercel.AI.Tests.Upstream.GenerateText.OptionsTimeoutSupport;
 
@@ -12,17 +13,16 @@ namespace Vercel.AI.Tests.StreamTextTimeout;
 
 /// <summary>
 /// Port of <c>stream-text-timeout.test.ts</c> &gt; <c>streamText first chunk timeout</c>.
-/// The tests use real timers with a short firstChunkMs, because the port has no fake clock.
+/// The tests use a fake clock, like upstream's fake timers.
 /// </summary>
 public sealed class StreamTextFirstChunkTimeoutTests
 {
     private const string Prefix =
         "packages/ai/src/generate-text/stream-text-timeout.test.ts::streamText first chunk timeout::";
 
-    private static readonly TimeSpan Overrun = TimeSpan.FromMilliseconds(600);
-
     private static StreamTextResult Stream(
         DelegateModel model,
+        FakeClock clock,
         IReadOnlyList<Tool>? tools = null,
         StopCondition? stopWhen = null
     )
@@ -35,7 +35,8 @@ public sealed class StreamTextFirstChunkTimeoutTests
                     Prompt = "test-input",
                     Tools = tools,
                     StopWhen = stopWhen,
-                    Timeout = new TimeoutConfiguration { FirstChunkMs = 150 },
+                    Timeout = new TimeoutConfiguration { FirstChunkMs = 50 },
+                    ScheduleTimeout = clock.Schedule,
                     OnError = (_, _) => Task.CompletedTask,
                 }
             );
@@ -106,17 +107,18 @@ public sealed class StreamTextFirstChunkTimeoutTests
                 ),
         };
 
-        var result = Stream(model);
+        var clock = new FakeClock();
+        var result = Stream(model, clock);
+        var text = Assert.ThrowsAnyAsync<Exception>(() => result.Text.WaitAsync(SettleTimeout));
 
-        var error = await Assert.ThrowsAnyAsync<Exception>(() =>
-            result.Text.WaitAsync(SettleTimeout)
-        );
+        await clock.AdvanceAsync(100);
+        var error = await text;
 
         var signal = Assert.Single(model.Calls).AbortSignal!;
         Assert.True(signal.Aborted);
         var reason = Assert.IsType<Vercel.AI.Util.TimeoutError>(signal.Reason);
         Assert.Equal("TimeoutError", reason.ErrorName);
-        Assert.Equal("First chunk timeout of 150ms exceeded", reason.Message);
+        Assert.Equal("First chunk timeout of 50ms exceeded", reason.Message);
         Assert.Equal("TimeoutError", Assert.IsType<Vercel.AI.Util.TimeoutError>(error).ErrorName);
     }
 
@@ -181,9 +183,11 @@ public sealed class StreamTextFirstChunkTimeoutTests
                 ),
         };
 
-        var consume = Consume(Stream(model));
+        var clock = new FakeClock();
+        var consume = Consume(Stream(model, clock));
 
-        await Task.Delay(Overrun);
+        await clock.AdvanceAsync(0);
+        await clock.AdvanceAsync(100);
 
         Assert.False(Assert.Single(model.Calls).AbortSignal!.Aborted);
 
@@ -227,10 +231,12 @@ public sealed class StreamTextFirstChunkTimeoutTests
             },
         };
 
-        var consume = Consume(Stream(model, new[] { ToolOne() }, StopWhen.IsStepCount(2)));
+        var clock = new FakeClock();
+        var consume = Consume(Stream(model, clock, new[] { ToolOne() }, StopWhen.IsStepCount(2)));
 
         await secondStepStarted.Task.WaitAsync(SettleTimeout);
-        await Task.Delay(Overrun);
+        await clock.AdvanceAsync(0);
+        await clock.AdvanceAsync(100);
 
         Assert.Equal(2, stepCount);
         var signal = model.Calls[1].AbortSignal!;
@@ -256,7 +262,8 @@ public sealed class StreamTextFirstChunkTimeoutTests
             Stream = (_, _) => Task.FromResult(new LanguageModelStreamResult(Fail(providerError))),
         };
 
-        var result = Stream(model);
+        var clock = new FakeClock();
+        var result = Stream(model, clock);
         var text = result.Text;
 
         // consumeStream swallows the error. Here the stream rethrows it.
@@ -267,7 +274,7 @@ public sealed class StreamTextFirstChunkTimeoutTests
         var signal = Assert.Single(model.Calls).AbortSignal!;
         Assert.False(signal.Aborted);
 
-        await Task.Delay(Overrun);
+        await clock.AdvanceAsync(100);
 
         Assert.False(signal.Aborted);
     }
@@ -296,13 +303,15 @@ public sealed class StreamTextFirstChunkTimeoutTests
                 ),
         };
 
+        var clock = new FakeClock();
         var result = Client()
             .StreamTextAsync(
                 new StreamTextOptions
                 {
                     Model = model,
                     Prompt = "test-input",
-                    Timeout = new TimeoutConfiguration { FirstChunkMs = 150 },
+                    Timeout = new TimeoutConfiguration { FirstChunkMs = 50 },
+                    ScheduleTimeout = clock.Schedule,
                     OnError = (_, _) => Task.CompletedTask,
                     ExperimentalTransform =
                     [
@@ -315,7 +324,7 @@ public sealed class StreamTextFirstChunkTimeoutTests
 
         Assert.False(Assert.Single(model.Calls).AbortSignal!.Aborted);
 
-        await Task.Delay(Overrun);
+        await clock.AdvanceAsync(100);
 
         Assert.False(model.Calls[0].AbortSignal!.Aborted);
     }

@@ -19,6 +19,7 @@ internal sealed class CallTimeouts : IDisposable
     private readonly AbortController? _firstChunkController;
     private readonly AbortController? _chunkController;
     private readonly Timer? _totalTimer;
+    private readonly Action<Action, int>? _schedule;
     private readonly object _gate = new();
     private CancellationTokenSource? _cancellation;
     private Action? _cancel;
@@ -37,9 +38,11 @@ internal sealed class CallTimeouts : IDisposable
         AbortController? stepController,
         AbortController? firstChunkController,
         AbortController? chunkController,
-        Timer? totalTimer
+        Timer? totalTimer,
+        Action<Action, int>? schedule
     )
     {
+        _schedule = schedule;
         Signal = signal;
         _registrations = registrations;
         _stepMs = timeout.StepMs;
@@ -65,7 +68,8 @@ internal sealed class CallTimeouts : IDisposable
         TimeoutConfiguration? timeout,
         AbortSignal? signal,
         bool streaming,
-        CancellationToken token = default
+        CancellationToken token = default,
+        Action<Action, int>? schedule = null
     )
     {
         var totalMs = timeout?.TotalMs;
@@ -139,7 +143,8 @@ internal sealed class CallTimeouts : IDisposable
             stepController,
             firstChunkController,
             chunkController,
-            totalTimer
+            totalTimer,
+            schedule
         );
         if (tokenController != null)
         {
@@ -194,7 +199,7 @@ internal sealed class CallTimeouts : IDisposable
 
             _stepTimer?.Dispose();
             ClearModelOutputLocked();
-            _stepTimer = SetAbortTimeout.Schedule(_stepController, "Step", _stepMs);
+            _stepTimer = SetAbortTimeout.Schedule(_stepController, "Step", _stepMs, _schedule);
         }
     }
 
@@ -226,7 +231,8 @@ internal sealed class CallTimeouts : IDisposable
             _firstChunkTimer = SetAbortTimeout.Schedule(
                 _firstChunkController,
                 "First chunk",
-                _firstChunkMs
+                _firstChunkMs,
+                _schedule
             );
         }
     }
@@ -244,7 +250,7 @@ internal sealed class CallTimeouts : IDisposable
             }
 
             _chunkTimer?.Dispose();
-            _chunkTimer = SetAbortTimeout.Schedule(_chunkController, "Chunk", _chunkMs);
+            _chunkTimer = SetAbortTimeout.Schedule(_chunkController, "Chunk", _chunkMs, _schedule);
         }
     }
 

@@ -1,0 +1,98 @@
+// Copyright 2023 Vercel, Inc.
+// Copyright 2026 Darío Kondratiuk
+// SPDX-License-Identifier: Apache-2.0
+
+using Vercel.AI.Util;
+
+namespace Vercel.AI.Tests.Upstream.GenerateText;
+
+/// <summary>
+/// A clock whose time moves only when a test advances it. Maps to vitest's <c>vi.useFakeTimers()</c> and
+/// <c>vi.advanceTimersByTimeAsync</c>. Pass <see cref="Schedule"/> as <c>ScheduleTimeout</c> and use <see cref="DelayAsync"/>
+/// where upstream uses <c>delay</c> or <c>setTimeout</c>.
+/// </summary>
+internal sealed class FakeClock
+{
+    private readonly object _gate = new();
+    private readonly List<Entry> _entries = [];
+    private long _sequence;
+
+    /// <summary>The fake time in milliseconds.</summary>
+    public long Now { get; private set; }
+
+    /// <summary>Runs <paramref name="fire"/> when the fake time reaches now plus <paramref name="milliseconds"/>.</summary>
+    public void Schedule(Action fire, int milliseconds)
+    {
+        lock (_gate)
+        {
+            _entries.Add(new Entry(Now + milliseconds, _sequence++, fire));
+        }
+    }
+
+    /// <summary>Completes after <paramref name="milliseconds"/> of fake time. Cancels when the signal or the token aborts.</summary>
+    public Task DelayAsync(
+        int milliseconds,
+        AbortSignal? signal = null,
+        CancellationToken token = default
+    )
+    {
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        signal?.AddAbortHandler(() => done.TrySetCanceled());
+        token.Register(() => done.TrySetCanceled(token));
+        Schedule(() => done.TrySetResult(), milliseconds);
+        return done.Task;
+    }
+
+    /// <summary>
+    /// Moves the fake time forward and runs every timer that falls due, in order, with a pause after each so the code under test
+    /// can run and start its next timer. Maps to <c>vi.advanceTimersByTimeAsync</c>.
+    /// </summary>
+    public async Task AdvanceAsync(int milliseconds)
+    {
+        var target = Now + milliseconds;
+        await SettleAsync();
+        while (true)
+        {
+            Entry? next = null;
+            lock (_gate)
+            {
+                foreach (var entry in _entries)
+                {
+                    if (
+                        entry.At <= target
+                        && (
+                            next == null
+                            || entry.At < next.At
+                            || (entry.At == next.At && entry.Sequence < next.Sequence)
+                        )
+                    )
+                    {
+                        next = entry;
+                    }
+                }
+
+                if (next == null)
+                {
+                    break;
+                }
+
+                _entries.Remove(next);
+                Now = Math.Max(Now, next.At);
+            }
+
+            next.Fire();
+            await SettleAsync();
+        }
+
+        Now = target;
+        await SettleAsync();
+    }
+
+    // Lets the continuations that the last timer started run, like the microtask flush of advanceTimersByTimeAsync.
+    private static Task SettleAsync()
+    {
+        return Task.Delay(60);
+    }
+
+    private sealed record Entry(long At, long Sequence, Action Fire);
+}

@@ -2,9 +2,9 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Diagnostics;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
+using Vercel.AI.Tests.Upstream.GenerateText;
 using static Vercel.AI.Tests.Upstream.GenerateText.OptionsTimeoutSupport;
 
 namespace Vercel.AI.Tests.StreamTextTimeout;
@@ -18,35 +18,34 @@ public sealed class StreamTextChunkTimeoutTests
     [UpstreamTest(
         "packages/ai/src/generate-text/stream-text-timeout.test.ts::streamText chunk timeout::should not reset chunkMs for non-output chunks",
         Coverage = UpstreamCoverage.Covered,
-        Note = "Real timers with a longer chunkMs, because the test cannot advance fake time.",
         Commit = "97540149254736e8d566d432ccb7abf7b1cebbb3"
     )]
     public async Task Should_not_reset_chunkMs_for_non_output_chunks(string heartbeatType)
     {
-        var clock = Stopwatch.StartNew();
-        var deltaSentAt = 0L;
-        var abortedAt = 0L;
+        var clock = new FakeClock();
         var model = new DelegateModel
         {
             Stream = (options, _) =>
             {
-                options.AbortSignal!.AddAbortHandler(() => abortedAt = clock.ElapsedMilliseconds);
+                var aborted = new TaskCompletionSource(
+                    TaskCreationOptions.RunContinuationsAsynchronously
+                );
+                options.AbortSignal!.AddAbortHandler(() => aborted.TrySetResult());
                 return Task.FromResult(new LanguageModelStreamResult(ChunksThenStall()));
 
                 async IAsyncEnumerable<LanguageModelStreamPart> ChunksThenStall()
                 {
                     yield return new TextStartStreamPart("1");
-                    deltaSentAt = clock.ElapsedMilliseconds;
                     yield return new TextDeltaStreamPart("1", "Hello");
 
                     // Chunks without output do not reset the timeout.
-                    await Task.Delay(150);
+                    await clock.DelayAsync(20, options.AbortSignal);
                     yield return new ResponseMetadataStreamPart("response-1", null, null);
-                    await Task.Delay(150);
+                    await clock.DelayAsync(20, options.AbortSignal);
                     yield return heartbeatType == "ping"
                         ? new PingStreamPart()
                         : new RawStreamPart("\": ping\"");
-                    await Task.Delay(TimeSpan.FromSeconds(30));
+                    await aborted.Task;
                 }
             },
         };
@@ -57,12 +56,16 @@ public sealed class StreamTextChunkTimeoutTests
                 {
                     Model = model,
                     Prompt = "test-input",
-                    Timeout = new TimeoutConfiguration { ChunkMs = 500 },
+                    Timeout = new TimeoutConfiguration { ChunkMs = 50 },
+                    ScheduleTimeout = clock.Schedule,
                     OnError = (_, _) => Task.CompletedTask,
                 }
             );
 
-        await Consume(result).WaitAsync(SettleTimeout);
+        var consume = Consume(result);
+
+        await clock.AdvanceAsync(0);
+        await clock.AdvanceAsync(60);
 
         var signal = Assert.Single(model.Calls).AbortSignal!;
         Assert.True(signal.Aborted);
@@ -71,10 +74,6 @@ public sealed class StreamTextChunkTimeoutTests
             Assert.IsType<Vercel.AI.Util.TimeoutError>(signal.Reason).ErrorName
         );
 
-        // The timeout ran from the text delta. A reset by the two later chunks would add at least 300 ms.
-        Assert.True(
-            abortedAt - deltaSentAt < 650,
-            "The chunk timeout fired " + (abortedAt - deltaSentAt) + " ms after the text delta."
-        );
+        await consume.WaitAsync(SettleTimeout);
     }
 }
