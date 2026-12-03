@@ -67,9 +67,9 @@ internal static class StringifyForTelemetry
                         ["type"] = "tool-result",
                         ["toolCallId"] = tool.ToolCallId,
                         ["toolName"] = tool.ToolName,
-                        ["output"] = tool.OutputJson is null
-                            ? null
-                            : JsonNode.Parse(tool.OutputJson),
+                        ["output"] = tool.OutputContent is { } content
+                            ? Gateway.V4Json.ToolContentOutput(content)
+                            : Gateway.V4Json.ToolOutput(tool.OutputJson, tool.IsError),
                     },
                 };
                 break;

@@ -981,6 +981,13 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
 
         foreach (var track in stream.GetTracks())
         {
+            // .NET-only: the startup timeout closes the session while the start function cleans up its own tracks on another thread.
+            // Stopping an ended track does nothing in the browser, so skip it and stop each track once.
+            if (track.ReadyState == RealtimeMediaStreamTrackState.Ended)
+            {
+                continue;
+            }
+
             track.Stop();
         }
     }

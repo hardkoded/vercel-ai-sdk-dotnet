@@ -636,6 +636,9 @@ internal static class Generation
                         ToolChoice = update?.ToolChoice ?? options.ToolChoice,
                         ActiveTools = stepActiveOptions.ActiveTools,
                         ToolOrder = update?.ToolOrder ?? options.ToolOrder,
+                        PromptMessages = callOptions.Prompt,
+                        StepTools = callOptions.Tools,
+                        StepToolChoice = callOptions.ToolChoice,
                         Steps = steps.ToArray(),
                         ProviderOptions = callOptions.ProviderOptions,
                         Output = options.Output,
@@ -1716,7 +1719,7 @@ internal static class Generation
                 );
                 streamOptions.IncludeRawChunks = ResolveStreamInclude(options).RawChunks;
                 // onStepStart runs once per step with the converted prompt, even when a steering interrupt redoes the model call:
-                streamOptions.OnStart = async (_, token) =>
+                streamOptions.OnStart = async (start, token) =>
                 {
                     if (
                         stepStartNotified
@@ -1744,6 +1747,9 @@ internal static class Generation
                         ToolChoice = streamOptions.ToolChoice,
                         ActiveTools = streamOptions.ActiveTools,
                         ToolOrder = streamOptions.ToolOrder,
+                        PromptMessages = start.PromptMessages,
+                        StepTools = start.StepTools,
+                        StepToolChoice = start.StepToolChoice,
                         Steps = steps.ToArray(),
                         ProviderOptions = streamOptions.ProviderOptions,
                         Output = options.Output,

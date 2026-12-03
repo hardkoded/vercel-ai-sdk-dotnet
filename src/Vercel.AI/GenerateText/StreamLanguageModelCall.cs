@@ -126,6 +126,12 @@ internal sealed class StreamLanguageModelCallStartEvent
 {
     /// <summary>The fully converted prompt, before the model call starts.</summary>
     public IReadOnlyList<ModelMessage> PromptMessages { get; init; } = [];
+
+    /// <summary>The tool definitions of the call. Maps to <c>stepTools</c>, which upstream reads from the enclosing scope.</summary>
+    public IReadOnlyList<LanguageModelTool>? StepTools { get; init; }
+
+    /// <summary>The tool choice of the call. Maps to <c>stepToolChoice</c>, which upstream reads from the enclosing scope.</summary>
+    public ToolChoice? StepToolChoice { get; init; }
 }
 
 /// <summary>Options of <see cref="LanguageModelCallStreaming.StreamLanguageModelCall"/>.</summary>
@@ -255,6 +261,8 @@ internal static class LanguageModelCallStreaming
                             new StreamLanguageModelCallStartEvent
                             {
                                 PromptMessages = callOptions.Prompt,
+                                StepTools = callOptions.Tools,
+                                StepToolChoice = callOptions.ToolChoice,
                             },
                             cancellationToken
                         ),

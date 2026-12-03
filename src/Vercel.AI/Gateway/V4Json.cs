@@ -487,7 +487,7 @@ public static class V4Json
         return parts;
     }
 
-    private static JsonObject Message(ModelMessage message)
+    internal static JsonObject Message(ModelMessage message)
     {
         switch (message)
         {
@@ -774,7 +774,7 @@ public static class V4Json
         }
     }
 
-    private static JsonObject ToolContentOutput(IReadOnlyList<UserContentPart> content)
+    internal static JsonObject ToolContentOutput(IReadOnlyList<UserContentPart> content)
     {
         var value = new JsonArray();
         foreach (var part in content)
@@ -788,7 +788,7 @@ public static class V4Json
         return new JsonObject { ["type"] = "content", ["value"] = value };
     }
 
-    private static JsonObject ToolOutput(string? outputJson, bool isError)
+    internal static JsonObject ToolOutput(string? outputJson, bool isError)
     {
         JsonNode? value = null;
         var json = false;
