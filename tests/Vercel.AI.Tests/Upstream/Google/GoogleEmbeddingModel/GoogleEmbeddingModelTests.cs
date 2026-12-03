@@ -54,6 +54,7 @@ public sealed class GoogleEmbeddingModelTests
         var result = await model.DoEmbedAsync(TestValues, null, CancellationToken.None);
 
         Assert.Equal("test-value", result.Response!.Headers["test-header"]);
+        Assert.Equal("80", result.Response.Headers["content-length"]);
         Assert.StartsWith("application/json", result.Response.Headers["content-type"]);
         GoogleTestSupport.JsonEqual(JsonNode.Parse(result.Response.Body!), BatchResponse);
     }
