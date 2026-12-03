@@ -502,7 +502,7 @@ public static class GoogleInteractionsInput
         var result = new JsonObject { ["type"] = "static" };
         CopyOffset(result, processing, "startOffset", "start_offset");
         CopyOffset(result, processing, "endOffset", "end_offset");
-        if (OptionalProperty(processing, "fps", out var fps))
+        if (NestedProperty(processing, "fps", out var fps))
         {
             if (
                 fps.ValueKind != JsonValueKind.Number
@@ -556,9 +556,24 @@ public static class GoogleInteractionsInput
             && value.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined);
     }
 
+    // Inside processing the schema fields are optional but not nullable: a missing property is valid, an explicit null is not.
+    private static bool NestedProperty(JsonElement source, string name, out JsonElement value)
+    {
+        if (!source.TryGetProperty(name, out value))
+        {
+            return false;
+        }
+
+        return value.ValueKind is JsonValueKind.Null
+            ? throw InvalidFileOptions(
+                $"providerOptions.google.processing {name} must not be null."
+            )
+            : true;
+    }
+
     private static void CopyOffset(JsonObject target, JsonElement source, string name, string key)
     {
-        if (!OptionalProperty(source, name, out var value))
+        if (!NestedProperty(source, name, out var value))
         {
             return;
         }
@@ -581,7 +596,7 @@ public static class GoogleInteractionsInput
         params string[] allowed
     )
     {
-        if (!OptionalProperty(source, name, out var value))
+        if (!NestedProperty(source, name, out var value))
         {
             return;
         }
@@ -618,7 +633,7 @@ public static class GoogleInteractionsInput
         params (string Name, string Key, bool Integer, string[]? Layers)[] fields
     )
     {
-        if (!OptionalProperty(source, name, out var nested))
+        if (!NestedProperty(source, name, out var nested))
         {
             return;
         }
@@ -633,7 +648,7 @@ public static class GoogleInteractionsInput
         var result = new JsonObject();
         foreach (var (fieldName, fieldKey, integer, layers) in fields)
         {
-            if (!OptionalProperty(nested, fieldName, out var value))
+            if (!NestedProperty(nested, fieldName, out var value))
             {
                 continue;
             }

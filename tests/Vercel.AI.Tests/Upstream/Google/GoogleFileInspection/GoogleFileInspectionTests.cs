@@ -17,6 +17,8 @@ public sealed class GoogleFileInspectionTests
         {
             """{"resolution":"ultra_high"}""",
             """{"resolution":5}""",
+            """{"processing":{"type":"static","pageOptions":null}}""",
+            """{"processing":{"type":"static","pageOptions":{"startPage":null}}}""",
             """{"processing":{"pageOptions":{"startPage":3}}}""",
             """{"processing":{"type":"static","spreadsheetOptions":[{"sheetIndex":1}]}}""",
             """{"processing":{"type":"static","pageOptions":{"startPage":0}}}""",
