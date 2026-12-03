@@ -94,7 +94,8 @@ internal static class GatewayDecisionProviderOptions
 
                 return items;
             case JsonValue val:
-                return val.TryGetValue<double>(out var d) && !double.IsFinite(d)
+                return
+                    val.TryGetValue<double>(out var d) && (double.IsNaN(d) || double.IsInfinity(d))
                     ? JsonValue.Create(d.ToString(CultureInfo.InvariantCulture))
                     : val.DeepClone();
             default:
