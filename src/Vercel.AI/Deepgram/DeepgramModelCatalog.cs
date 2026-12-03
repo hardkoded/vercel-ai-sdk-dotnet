@@ -7,10 +7,14 @@ namespace Vercel.AI.Deepgram;
 /// <summary>Capabilities of a Deepgram transcription model.</summary>
 public sealed class DeepgramTranscriptionCapabilities
 {
-    internal DeepgramTranscriptionCapabilities(bool streaming)
+    internal DeepgramTranscriptionCapabilities(bool streaming, bool mipOptOut)
     {
         Streaming = streaming;
+        MipOptOut = mipOptOut;
     }
+
+    /// <summary>True when the model lists <c>mipOptOut</c> as a supported transcription option.</summary>
+    public bool MipOptOut { get; }
 
     /// <summary>True when the model streams over <c>/v1/listen</c>. Flux models use <c>/v2/listen</c> and are not supported.</summary>
     public bool Streaming { get; }
@@ -25,7 +29,8 @@ public static class DeepgramModelCatalog
     )
     {
         return new DeepgramTranscriptionCapabilities(
-            !(modelId ?? string.Empty).StartsWith("flux", StringComparison.Ordinal)
+            !(modelId ?? string.Empty).StartsWith("flux", StringComparison.Ordinal),
+            mipOptOut: true
         );
     }
 }
