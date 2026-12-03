@@ -76,6 +76,7 @@ var result = Ai.StreamTextAsync(
             ),
         },
         ToolChoice = ToolChoice.Required,
+        StopWhen = StopWhen.IsStepCount(1),
         ProviderOptions = new Dictionary<string, JsonElement>
         {
             ["vertex"] = JsonDocument
