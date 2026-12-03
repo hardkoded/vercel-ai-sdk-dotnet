@@ -1070,7 +1070,8 @@ internal static class DefuddleFootnotes
         {
             // Use parent of last <p> as scan container for nested layouts (e.g. Next.js)
             var allPs = element.QuerySelectorAll("p").ToList();
-            var container = allPs.Count > 0 ? allPs[allPs.Count - 1].ParentElement ?? element : element;
+            var container =
+                allPs.Count > 0 ? allPs[allPs.Count - 1].ParentElement ?? element : element;
             var children = container.Children.ToList();
 
             // Strategy 1: forward-scan after the last <hr>
@@ -2386,7 +2387,11 @@ internal static class DefuddleFootnotes
 
 internal static class DefuddleFootnotesPairExtensions
 {
-    public static void Deconstruct<TKey, TValue>(this KeyValuePair<TKey, TValue> pair, out TKey key, out TValue value)
+    public static void Deconstruct<TKey, TValue>(
+        this KeyValuePair<TKey, TValue> pair,
+        out TKey key,
+        out TValue value
+    )
     {
         key = pair.Key;
         value = pair.Value;
