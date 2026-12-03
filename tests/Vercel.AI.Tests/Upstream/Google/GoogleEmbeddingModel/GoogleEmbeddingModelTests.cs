@@ -194,7 +194,11 @@ public sealed class GoogleEmbeddingModelTests
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "should pass headers", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Prefix + "should pass headers",
+        Coverage = UpstreamCoverage.Partial,
+        Note = "The port sends the User-Agent ai-sdk/google, not upstream's ai-sdk-google/<version>. See #2300."
+    )]
     public async Task Should_pass_headers()
     {
         var providerOptions = new GoogleOptions { ApiKey = "test-api-key" };
