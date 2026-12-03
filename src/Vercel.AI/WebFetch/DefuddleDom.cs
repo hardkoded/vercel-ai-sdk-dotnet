@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
+using AngleSharp.Dom;
 
 namespace Vercel.AI.WebFetch;
 
@@ -45,5 +46,43 @@ internal static class DefuddleDom
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Moves all child nodes from source to target. Clears target first, then moves each child node from source. Maps to
+    /// <c>transferContent</c>.
+    /// </summary>
+    public static void TransferContent(INode source, INode target)
+    {
+        while (target.FirstChild != null)
+        {
+            target.RemoveChild(target.FirstChild);
+        }
+
+        while (source.FirstChild != null)
+        {
+            target.AppendChild(source.FirstChild);
+        }
+    }
+
+    /// <summary>Safely gets an element's class name as a string. Maps to <c>getClassName</c>.</summary>
+    public static string GetClassName(IElement element) =>
+        element.GetAttribute("class") ?? string.Empty;
+
+    /// <summary>Checks if an element belongs directly to an ancestor table, not to an intervening nested table. Maps to <c>isDirectTableChild</c>.</summary>
+    public static bool IsDirectTableChild(IElement element, IElement ancestor)
+    {
+        var parent = element.ParentElement;
+        while (parent != null && !ReferenceEquals(parent, ancestor))
+        {
+            if (parent.NodeName == "TABLE")
+            {
+                return false;
+            }
+
+            parent = parent.ParentElement;
+        }
+
+        return ReferenceEquals(parent, ancestor);
     }
 }
