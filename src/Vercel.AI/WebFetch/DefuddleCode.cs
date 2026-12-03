@@ -162,14 +162,8 @@ internal static class DefuddleCode
         RegexOptions.None,
         s_timeout
     );
-    private static readonly Regex s_edgeSpaces = new(
-        @"^[ \t]+|[ \t]+\z",
-        RegexOptions.ECMAScript,
-        s_timeout
-    );
     private static readonly Regex s_manyNewlines = new(@"\n{3,}", RegexOptions.None, s_timeout);
     private static readonly Regex s_leadingNewlines = new(@"^\n+", RegexOptions.None, s_timeout);
-    private static readonly Regex s_trailingNewlines = new(@"\n+\z", RegexOptions.None, s_timeout);
     private static readonly Regex s_trailingNewline = new(@"\n\z", RegexOptions.None, s_timeout);
 
     private const string LineSelector =
@@ -334,8 +328,7 @@ internal static class DefuddleCode
         if (isVersoLeanBlock)
         {
             // Preserve trailing newlines for Verso blocks so section gaps survive merging.
-            codeContent = s_edgeSpaces
-                .Replace(codeContent, string.Empty) // Trim spaces/tabs at boundaries only
+            codeContent = TrimSpacesAndTabs(codeContent) // Trim spaces/tabs at boundaries only
                 .Replace("\t", "    ") // Convert tabs to spaces
                 .Replace('\u00a0', ' '); // Replace non-breaking spaces
             codeContent = s_leadingNewlines.Replace(codeContent, string.Empty); // Remove extra newlines at start
@@ -376,7 +369,7 @@ internal static class DefuddleCode
             codeContent = TrimJs(codeContent); // Trim start/end whitespace
             codeContent = s_manyNewlines.Replace(codeContent, "\n\n"); // Normalize multiple newlines
             codeContent = s_leadingNewlines.Replace(codeContent, string.Empty); // Remove extra newlines at start
-            codeContent = s_trailingNewlines.Replace(codeContent, string.Empty); // Remove extra newlines at end
+            codeContent = codeContent.TrimEnd('\n'); // Remove extra newlines at end
         }
 
         // Remove code block header/toolbar siblings (e.g. filename labels, copy buttons) before replacing, so they
@@ -726,6 +719,8 @@ internal static class DefuddleCode
 
         return value.Substring(start, end - start);
     }
+
+    private static string TrimSpacesAndTabs(string value) => value.Trim(' ', '\t');
 
     private static string? NullIfEmpty(string? value) => string.IsNullOrEmpty(value) ? null : value;
 }
