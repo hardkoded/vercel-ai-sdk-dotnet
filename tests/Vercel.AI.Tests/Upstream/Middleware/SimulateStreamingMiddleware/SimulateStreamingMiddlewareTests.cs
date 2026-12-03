@@ -17,7 +17,7 @@ public sealed class SimulateStreamingMiddlewareTests
         "packages/ai/src/middleware/simulate-streaming-middleware.test.ts::simulateStreamingMiddleware::";
 
     private const string SnapshotNote =
-        "Asserts the part types, ids, text, finish reasons, usage and provider metadata. The inline snapshot's generated response id, frozen timestamp and performance metrics are not asserted.";
+        "Asserts the part types, ids, text, finish reasons, usage, provider metadata, and the step response id, and frozen timestamp. The performance metrics (the port measures real time, upstream fakes timers) and the finish part's stoppedBy (the port has no such property) are not asserted.";
 
     private static readonly LanguageModelUsage TestUsage = new(
         inputTokens: 5,
@@ -29,6 +29,8 @@ public sealed class SimulateStreamingMiddlewareTests
         noCacheInputTokens: 5,
         textTokens: 10
     );
+
+    private static readonly DateTimeOffset FrozenTime = new(2025, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
     private static AiClient Client() =>
         new(GatewayProvider.Create(new GatewayOptions { ApiKey = "test" }));
@@ -52,8 +54,10 @@ public sealed class SimulateStreamingMiddlewareTests
     private static StreamTextResult Stream(
         LanguageModelGenerateResult generated,
         IReadOnlyList<Tool>? tools = null
-    ) =>
-        Client()
+    )
+    {
+        var idCounter = 0;
+        return Client()
             .StreamTextAsync(
                 new StreamTextOptions
                 {
@@ -63,8 +67,11 @@ public sealed class SimulateStreamingMiddlewareTests
                     }.WrapLanguageModel(new Simulate()),
                     Prompt = "Test prompt",
                     Tools = tools,
+                    CurrentDate = () => FrozenTime,
+                    GenerateId = () => $"id-{idCounter++}",
                 }
             );
+    }
 
     private static JsonElement Json(string json) => JsonDocument.Parse(json).RootElement.Clone();
 
@@ -102,7 +109,7 @@ public sealed class SimulateStreamingMiddlewareTests
                     ToolCallPart p =>
                         $"tool-call {p.ToolCall.ToolCallId} {p.ToolCall.ToolName} {p.ToolCall.ArgumentsJson}",
                     StepFinishPart p =>
-                        $"finish-step {p.Step.FinishReason} raw={p.RawFinishReason} model={p.Response.ModelId} provider={Raw(p.ProviderMetadata)}",
+                        $"finish-step {p.Step.FinishReason} raw={p.RawFinishReason} model={p.Response.ModelId} provider={Raw(p.ProviderMetadata)} id={p.Response.Id} timestamp={p.Response.Timestamp:O}",
                     FinishPart p => $"finish {p.FinishReason}",
                     _ => part.Type,
                 }
@@ -147,7 +154,7 @@ public sealed class SimulateStreamingMiddlewareTests
                 "text-start 0",
                 "text-delta 0 This is a test response",
                 "text-end 0",
-                "finish-step Stop raw=stop model=mock-model-id provider=",
+                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00",
                 "finish Stop",
             ],
             Describe(parts)
@@ -182,7 +189,7 @@ public sealed class SimulateStreamingMiddlewareTests
                 "text-start 1",
                 "text-delta 1 This is a test response",
                 "text-end 1",
-                "finish-step Stop raw=stop model=mock-model-id provider=",
+                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00",
                 "finish Stop",
             ],
             Describe(parts)
@@ -225,7 +232,7 @@ public sealed class SimulateStreamingMiddlewareTests
                 "reasoning-start 3 {\"testProvider\":{\"signature\":\"abc\"}}",
                 "reasoning-delta 3 ",
                 "reasoning-end 3",
-                "finish-step Stop raw=stop model=mock-model-id provider=",
+                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00",
                 "finish Stop",
             ],
             Describe(parts)
@@ -267,7 +274,7 @@ public sealed class SimulateStreamingMiddlewareTests
                 "text-start 2",
                 "text-delta 2 This is a test response",
                 "text-end 2",
-                "finish-step Stop raw=stop model=mock-model-id provider=",
+                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00",
                 "finish Stop",
             ],
             Describe(parts)
@@ -311,7 +318,7 @@ public sealed class SimulateStreamingMiddlewareTests
                 "text-end 0",
                 "tool-call tool-1 calculator {\"expression\": \"2+2\"}",
                 "tool-call tool-2 weather {\"location\": \"New York\"}",
-                "finish-step ToolCalls raw= model=mock-model-id provider=",
+                "finish-step ToolCalls raw= model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00",
                 "finish ToolCalls",
             ],
             Describe(parts)
@@ -343,7 +350,7 @@ public sealed class SimulateStreamingMiddlewareTests
                 "text-start 0",
                 "text-delta 0 This is a test response",
                 "text-end 0",
-                "finish-step Stop raw=stop model=mock-model-id provider={\"custom\":{\"key\":\"value\"}}",
+                "finish-step Stop raw=stop model=mock-model-id provider={\"custom\":{\"key\":\"value\"}} id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00",
                 "finish Stop",
             ],
             Describe(parts)
@@ -365,7 +372,7 @@ public sealed class SimulateStreamingMiddlewareTests
             [
                 "start",
                 "start-step warnings=0",
-                "finish-step Stop raw=stop model=mock-model-id provider=",
+                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00",
                 "finish Stop",
             ],
             Describe(parts)
