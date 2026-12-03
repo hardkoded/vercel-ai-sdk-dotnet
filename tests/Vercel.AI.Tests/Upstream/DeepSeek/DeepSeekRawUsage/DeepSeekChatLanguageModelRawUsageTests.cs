@@ -168,7 +168,8 @@ public sealed class DeepSeekChatLanguageModelRawUsageTests
         var handler = CreateResponse(usage.ToJsonString());
 
         await Assert.ThrowsAnyAsync<Exception>(() =>
-            CreateChatModel(handler).DoGenerateAsync(ChatTestSupport.Prompt("Hello"), CancellationToken.None)
+            CreateChatModel(handler)
+                .DoGenerateAsync(ChatTestSupport.Prompt("Hello"), CancellationToken.None)
         );
     }
 }

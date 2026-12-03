@@ -303,7 +303,8 @@ public abstract class AbstractChat
     }
 
     /// <summary>The last message of the chat, if any.</summary>
-    public UIMessage? LastMessage => State.Messages.Count == 0 ? null : State.Messages[State.Messages.Count - 1];
+    public UIMessage? LastMessage =>
+        State.Messages.Count == 0 ? null : State.Messages[State.Messages.Count - 1];
 
     /// <summary>Experimental. Messages that wait to be sent when <see cref="ChatInit.ExperimentalQueue"/> is enabled, in the order they will be sent.</summary>
     public IReadOnlyList<UIMessage> ExperimentalQueuedMessages =>
@@ -350,9 +351,10 @@ public abstract class AbstractChat
             return;
         }
 
-        SetQueuedMessages(
-            [message, .. ExperimentalQueuedMessages.Where(queued => queued.Id != id)]
-        );
+        SetQueuedMessages([
+            message,
+            .. ExperimentalQueuedMessages.Where(queued => queued.Id != id),
+        ]);
 
         var stopGeneration = Volatile.Read(ref _stopGeneration) + 1;
         await StopAsync().ConfigureAwait(false);
@@ -447,7 +449,9 @@ public abstract class AbstractChat
                 parts =
                 [
                     .. message.Files ?? [],
-                    .. message.Text != null ? new UIMessagePart[] { new TextUIPart(message.Text) } : [],
+                    .. message.Text != null
+                        ? new UIMessagePart[] { new TextUIPart(message.Text) }
+                        : [],
                 ];
             }
             finally
@@ -471,11 +475,7 @@ public abstract class AbstractChat
         if (
             _queueEnabled
             && message.MessageId == null
-            && (
-                IsRequestInProgress()
-                || IsWaitingForUser()
-                || ExperimentalQueuedMessages.Count > 0
-            )
+            && (IsRequestInProgress() || IsWaitingForUser() || ExperimentalQueuedMessages.Count > 0)
         )
         {
             var queuedMessage = new UIMessage(message.Role ?? UIMessageRole.User, parts)
@@ -567,8 +567,7 @@ public abstract class AbstractChat
         await ClearQueueForHistoryChangeAsync().ConfigureAwait(false);
 
         var messageId = options?.MessageId;
-        var messageIndex =
-            messageId == null ? State.Messages.Count - 1 : IndexOfMessage(messageId);
+        var messageIndex = messageId == null ? State.Messages.Count - 1 : IndexOfMessage(messageId);
 
         if (messageIndex == -1)
         {
@@ -735,7 +734,10 @@ public abstract class AbstractChat
             if (messageIndex != -1)
             {
                 // update the message to trigger an immediate UI update
-                State.ReplaceMessage(messageIndex, UpdateOutputParts(messages[messageIndex], output));
+                State.ReplaceMessage(
+                    messageIndex,
+                    UpdateOutputParts(messages[messageIndex], output)
+                );
             }
 
             // update the active response if it exists
@@ -754,7 +756,8 @@ public abstract class AbstractChat
                 && _init.SendAutomaticallyWhen != null
             )
             {
-                var shouldSend = await ShouldSendAutomaticallyAsync().ConfigureAwait(false);
+                var shouldSend = await ShouldSendAutomaticallyAsync(messages[messageIndex].Id)
+                    .ConfigureAwait(false);
 
                 if (shouldSend)
                 {
@@ -909,7 +912,10 @@ public abstract class AbstractChat
             }
 
             // Output states can only retain approvals that were granted.
-            if (part["approval"] is JsonObject approval && approval["approved"] is JsonValue approved)
+            if (
+                part["approval"] is JsonObject approval
+                && approval["approved"] is JsonValue approved
+            )
             {
                 if (!(approved.TryGetValue<bool>(out var granted) && granted))
                 {
@@ -945,7 +951,8 @@ public abstract class AbstractChat
         return UIMessageJson.FromJson(json);
     }
 
-    private static bool IsAbortOrCancellation(Exception error) => error is OperationCanceledException;
+    private static bool IsAbortOrCancellation(Exception error) =>
+        error is OperationCanceledException;
 
     private static bool IsDisconnectError(Exception error) =>
         error is HttpRequestException or IOException
@@ -1066,8 +1073,9 @@ public abstract class AbstractChat
             && lastMessage.Parts.Any(part =>
                 part is ToolUIPart tool
                 && (
-                    tool.State is ToolUIPartState.ApprovalRequested
-                        or ToolUIPartState.ApprovalResponded
+                    tool.State
+                        is ToolUIPartState.ApprovalRequested
+                            or ToolUIPartState.ApprovalResponded
                     || (
                         tool.ProviderExecuted != true
                         && tool.State
@@ -1201,9 +1209,7 @@ public abstract class AbstractChat
         var stopGeneration = Volatile.Read(ref _stopGeneration);
         var startedWhileStopping = Volatile.Read(ref _activeStopCount) > 0;
 
-        if (
-            !(shouldSend ?? await ShouldSendAutomaticallyAsync().ConfigureAwait(false))
-        )
+        if (!(shouldSend ?? await ShouldSendAutomaticallyAsync().ConfigureAwait(false)))
         {
             return false;
         }
@@ -1244,7 +1250,11 @@ public abstract class AbstractChat
             )
             .ConfigureAwait(false);
 
-        if (consumesPendingApproval && Status == ChatStatus.Error && _pendingApprovalMessageId == null)
+        if (
+            consumesPendingApproval
+            && Status == ChatStatus.Error
+            && _pendingApprovalMessageId == null
+        )
         {
             _pendingApprovalMessageId =
                 messageIndex >= 0 && messageIndex < State.Messages.Count
@@ -1253,7 +1263,10 @@ public abstract class AbstractChat
         }
     }
 
-    private async Task MakeRequestAsync(MakeRequestOptions options, CancellationToken cancellationToken)
+    private async Task MakeRequestAsync(
+        MakeRequestOptions options,
+        CancellationToken cancellationToken
+    )
     {
         var completion = new TaskCompletionSource<bool>(
             TaskCreationOptions.RunContinuationsAsynchronously
@@ -1300,7 +1313,8 @@ public abstract class AbstractChat
         }
 
         bool IsCurrentRequest() =>
-            activeResumeRequest == null || ReferenceEquals(_activeResumeRequest, activeResumeRequest);
+            activeResumeRequest == null
+            || ReferenceEquals(_activeResumeRequest, activeResumeRequest);
 
         void ClearActiveResumeRequest()
         {
@@ -1387,7 +1401,8 @@ public abstract class AbstractChat
             trigger == "submit-message" && messageId != null
                 ? IndexOfMessage(messageId)
                 : State.Messages.Count - 1;
-        var responseMessage = responseMessageIndex == -1 ? lastMessage : State.Messages[responseMessageIndex];
+        var responseMessage =
+            responseMessageIndex == -1 ? lastMessage : State.Messages[responseMessageIndex];
         var originalResponseMessageId = responseMessage?.Id;
 
         // The continued stream can start with input deltas or a tool result.
@@ -1399,7 +1414,10 @@ public abstract class AbstractChat
                 part is ToolUIPart tool
                 && (
                     tool.State == ToolUIPartState.InputStreaming
-                    || (tool.State == ToolUIPartState.InputAvailable && tool.ProviderExecuted == true)
+                    || (
+                        tool.State == ToolUIPartState.InputAvailable
+                        && tool.ProviderExecuted == true
+                    )
                     || tool.State == ToolUIPartState.ApprovalResponded
                 )
             )
@@ -1482,50 +1500,45 @@ public abstract class AbstractChat
                         return Task.CompletedTask;
                     }
 
-                    return job(
-                        new UpdateMessageJobContext(
-                            response.State,
-                            writeOptions =>
+                    return job(new UpdateMessageJobContext(response.State, writeOptions =>
+                        {
+                            if (response.AbortController.Signal.Aborted)
                             {
-                                if (response.AbortController.Signal.Aborted)
-                                {
-                                    return;
-                                }
+                                return;
+                            }
 
-                                if (writeOptions?.UpdateStatus ?? true)
-                                {
-                                    SetStatus(ChatStatus.Streaming);
-                                }
+                            if (writeOptions?.UpdateStatus ?? true)
+                            {
+                                SetStatus(ChatStatus.Streaming);
+                            }
 
-                                var message = UIMessageJson.FromJson(response.State.Message);
-                                var existingMessageIndex = LastIndexOfMessage(message.Id);
+                            var message = UIMessageJson.FromJson(response.State.Message);
+                            var existingMessageIndex = LastIndexOfMessage(message.Id);
 
-                                if (existingMessageIndex != -1)
-                                {
-                                    State.ReplaceMessage(existingMessageIndex, message);
-                                }
-                                else if (usesEarlierAssistantMessage)
-                                {
-                                    var originalMessageIndex = LastIndexOfMessage(
-                                        originalResponseMessageId!
-                                    );
+                            if (existingMessageIndex != -1)
+                            {
+                                State.ReplaceMessage(existingMessageIndex, message);
+                            }
+                            else if (usesEarlierAssistantMessage)
+                            {
+                                var originalMessageIndex = LastIndexOfMessage(
+                                    originalResponseMessageId!
+                                );
 
-                                    if (originalMessageIndex != -1)
-                                    {
-                                        State.ReplaceMessage(originalMessageIndex, message);
-                                    }
-                                    else
-                                    {
-                                        State.PushMessage(message);
-                                    }
+                                if (originalMessageIndex != -1)
+                                {
+                                    State.ReplaceMessage(originalMessageIndex, message);
                                 }
                                 else
                                 {
                                     State.PushMessage(message);
                                 }
                             }
-                        )
-                    );
+                            else
+                            {
+                                State.PushMessage(message);
+                            }
+                        }));
                 });
 
             using var consumption = new CancellationTokenSource();
@@ -1538,9 +1551,8 @@ public abstract class AbstractChat
                     var _ in UIMessageStreamProcessing
                         .ProcessUIMessageStream(
                             stream,
-                            new ProcessUIMessageStreamOptions(
-                                RunUpdateMessageJob,
-                                static error => throw error
+                            new ProcessUIMessageStreamOptions(RunUpdateMessageJob, static error =>
+                                throw error
                             )
                             {
                                 ResetStateOnMessageIdChange = isResume,
@@ -1555,9 +1567,7 @@ public abstract class AbstractChat
                         )
                         .WithCancellation(consumption.Token)
                         .ConfigureAwait(false)
-                )
-                {
-                }
+                ) { }
             }
             finally
             {

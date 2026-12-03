@@ -70,12 +70,7 @@ internal sealed class SnapshottingTestChatState : TestChatState
 {
     public override void ReplaceMessage(int index, UIMessage message)
     {
-        Messages =
-        [
-            .. Messages.Take(index),
-            Snapshot(message),
-            .. Messages.Skip(index + 1),
-        ];
+        Messages = [.. Messages.Take(index), Snapshot(message), .. Messages.Skip(index + 1)];
         History.Add(Clone(Messages));
     }
 
@@ -103,7 +98,10 @@ internal sealed class TestChat : AbstractChat
 /// <summary>A transport built from delegates, as the object literals of <c>chat.test.ts</c>.</summary>
 internal sealed class FuncChatTransport : IChatTransport
 {
-    public Func<ChatTransportSendMessagesOptions, Task<IAsyncEnumerable<JsonObject>>>? SendMessages { get; init; }
+    public Func<
+        ChatTransportSendMessagesOptions,
+        Task<IAsyncEnumerable<JsonObject>>
+    >? SendMessages { get; init; }
 
     public Func<
         ChatTransportReconnectToStreamOptions,
@@ -119,10 +117,7 @@ internal sealed class FuncChatTransport : IChatTransport
     public Task<IAsyncEnumerable<JsonObject>> SendMessagesAsync(
         ChatTransportSendMessagesOptions options,
         CancellationToken cancellationToken = default
-    ) =>
-        SendMessages != null
-            ? SendMessages(options)
-            : Task.FromResult(ChatTestHelpers.Chunks());
+    ) => SendMessages != null ? SendMessages(options) : Task.FromResult(ChatTestHelpers.Chunks());
 
     public Task<IAsyncEnumerable<JsonObject>?> ReconnectToStreamAsync(
         ChatTransportReconnectToStreamOptions options,
@@ -196,7 +191,8 @@ internal sealed class ChatTestServer
     public List<RecordedServerCall> Calls { get; } = [];
 
     /// <summary>The response of the next requests. Set one of the members.</summary>
-    public Func<HttpResponseMessage> Response { get; set; } = () => ChatTestHelpers.StreamResponse();
+    public Func<HttpResponseMessage> Response { get; set; } =
+        () => ChatTestHelpers.StreamResponse();
 
     public void StreamChunks(params string[] chunks) =>
         Response = () => ChatTestHelpers.StreamResponse(chunks);
@@ -209,10 +205,7 @@ internal sealed class ChatTestServer
     {
         var controlled = new ControlledByteStream();
         Response = () =>
-            new HttpResponseMessage(HttpStatusCode.OK)
-            {
-                Content = new StreamContent(controlled),
-            };
+            new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(controlled) };
         return controlled;
     }
 
