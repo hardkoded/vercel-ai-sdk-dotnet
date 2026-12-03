@@ -13,7 +13,10 @@ namespace Vercel.AI.Tests;
 /// </summary>
 public sealed class WebFetchMetadataTests
 {
-    private static DefuddleMetadata Extract(string html, string? url = "https://www.example.com/post")
+    private static DefuddleMetadata Extract(
+        string html,
+        string? url = "https://www.example.com/post"
+    )
     {
         var doc = new HtmlParser().ParseDocument(html);
         return MetadataExtractor.Extract(

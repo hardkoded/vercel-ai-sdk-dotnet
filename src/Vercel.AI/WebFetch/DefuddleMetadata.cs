@@ -100,10 +100,9 @@ internal static class MetadataExtractor
         var domain = string.Empty;
 
         // Use the same page URL as extraction. about:blank should still allow metadata URL fallbacks.
-        var url =
-            new[] { pageUrl, doc.Url }.FirstOrDefault(value =>
-                !string.IsNullOrEmpty(value) && value != "about:blank"
-            ) ?? string.Empty;
+        var url = new[] { pageUrl, doc.Url }.FirstOrDefault(value =>
+            !string.IsNullOrEmpty(value) && value != "about:blank"
+        ) ?? string.Empty;
 
         // If no URL from location, try other sources
         if (url.Length == 0)
@@ -115,7 +114,9 @@ internal static class MetadataExtractor
                 () => GetSchemaProperty(schemaOrgData, "mainEntityOfPage.url"),
                 () => GetSchemaProperty(schemaOrgData, "mainEntity.url"),
                 () => GetSchemaProperty(schemaOrgData, "WebSite.url"),
-                () => doc.QuerySelector("link[rel=\"canonical\"]")?.GetAttribute("href") ?? string.Empty
+                () =>
+                    doc.QuerySelector("link[rel=\"canonical\"]")?.GetAttribute("href")
+                    ?? string.Empty
             );
         }
 
@@ -524,10 +525,7 @@ internal static class MetadataExtractor
                                 continue;
                             }
 
-                            var pText = (p.TextContent?.Trim() ?? string.Empty).Replace(
-                                ' ',
-                                ' '
-                            );
+                            var pText = (p.TextContent?.Trim() ?? string.Empty).Replace(' ', ' ');
                             if (
                                 pText.Length > 0
                                 && pText.Length < 150
@@ -748,11 +746,7 @@ internal static class MetadataExtractor
         var h1 = doc.QuerySelector("h1");
         if (h1 != null)
         {
-            static string Scan(
-                IElement? start,
-                Func<IElement, IElement?> step,
-                bool childrenOnly
-            )
+            static string Scan(IElement? start, Func<IElement, IElement?> step, bool childrenOnly)
             {
                 var sibling = start;
                 for (var i = 0; i < 3 && sibling != null; i++)

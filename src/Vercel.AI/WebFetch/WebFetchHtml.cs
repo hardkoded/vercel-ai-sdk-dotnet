@@ -360,13 +360,7 @@ internal static class WebFetchHtml
                 RemoveExactSelectors = options.RemoveExactSelectors,
                 RemovePartialSelectors = options.RemovePartialSelectors,
             };
-            content = ExtractContent(
-                document,
-                url,
-                pipelineOptions,
-                title,
-                description
-            );
+            content = ExtractContent(document, url, pipelineOptions, title, description);
         }
         else
         {
