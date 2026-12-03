@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Google;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 
 namespace Vercel.AI.Tests.Upstream.Google.GoogleEmbeddingModel;
@@ -58,6 +59,113 @@ public sealed class GoogleEmbeddingModelTests
     }
 
     [Fact]
+    [UpstreamTest(Prefix + "should extract embedding", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_extract_embedding()
+    {
+        var (model, _) = Create(BatchResponse);
+
+        var result = await model.DoEmbedAsync(TestValues, null, CancellationToken.None);
+
+        Assert.Equal(2, result.Embeddings.Count);
+        Assert.Equal(new[] { 0.1f, 0.2f, 0.3f, 0.4f, 0.5f }, result.Embeddings[0]);
+        Assert.Equal(new[] { 0.6f, 0.7f, 0.8f, 0.9f, 1f }, result.Embeddings[1]);
+    }
+
+    [Fact]
+    [UpstreamTest(Prefix + "should pass the model and the values", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_pass_the_model_and_the_values()
+    {
+        var (model, handler) = Create(BatchResponse);
+
+        await model.DoEmbedAsync(TestValues, null, CancellationToken.None);
+
+        GoogleTestSupport.JsonEqual(JsonNode.Parse(handler.Body), "{\"requests\":[{\"content\":{\"parts\":[{\"text\":\"sunny day at the beach\"}],\"role\":\"user\"},\"model\":\"models/gemini-embedding-001\"},{\"content\":{\"parts\":[{\"text\":\"rainy day in the city\"}],\"role\":\"user\"},\"model\":\"models/gemini-embedding-001\"}]}");
+    }
+
+    [Fact]
+    [UpstreamTest(Prefix + "should pass the outputDimensionality setting", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_pass_the_outputDimensionality_setting()
+    {
+        var (model, handler) = Create(BatchResponse);
+
+        await model.DoEmbedAsync(
+            TestValues,
+            Google("{\"outputDimensionality\":64}"),
+            CancellationToken.None
+        );
+
+        GoogleTestSupport.JsonEqual(JsonNode.Parse(handler.Body), "{\"requests\":[{\"content\":{\"parts\":[{\"text\":\"sunny day at the beach\"}],\"role\":\"user\"},\"model\":\"models/gemini-embedding-001\",\"outputDimensionality\":64},{\"content\":{\"parts\":[{\"text\":\"rainy day in the city\"}],\"role\":\"user\"},\"model\":\"models/gemini-embedding-001\",\"outputDimensionality\":64}]}");
+    }
+
+    [Fact]
+    [UpstreamTest(Prefix + "should pass the taskType setting", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_pass_the_taskType_setting()
+    {
+        var (model, handler) = Create(BatchResponse);
+
+        await model.DoEmbedAsync(
+            TestValues,
+            Google("{\"taskType\":\"SEMANTIC_SIMILARITY\"}"),
+            CancellationToken.None
+        );
+
+        GoogleTestSupport.JsonEqual(JsonNode.Parse(handler.Body), "{\"requests\":[{\"content\":{\"parts\":[{\"text\":\"sunny day at the beach\"}],\"role\":\"user\"},\"model\":\"models/gemini-embedding-001\",\"taskType\":\"SEMANTIC_SIMILARITY\"},{\"content\":{\"parts\":[{\"text\":\"rainy day in the city\"}],\"role\":\"user\"},\"model\":\"models/gemini-embedding-001\",\"taskType\":\"SEMANTIC_SIMILARITY\"}]}");
+    }
+
+    [Fact]
+    [UpstreamTest(Prefix + "should throw an error if too many values are provided", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_throw_an_error_if_too_many_values_are_provided()
+    {
+        var (model, handler) = Create(BatchResponse);
+        var tooManyValues = Enumerable.Repeat("test", 101).ToArray();
+
+        var error = await Assert.ThrowsAsync<TooManyEmbeddingValuesForCallException>(() =>
+            model.DoEmbedAsync(tooManyValues, null, CancellationToken.None)
+        );
+
+        Assert.Equal(
+            "Too many values for a single embedding call. The google.generative-ai model \"gemini-embedding-001\" can only embed up to 100 values per call, but 101 values were provided.",
+            error.Message
+        );
+        Assert.Equal(0, handler.Calls);
+    }
+
+    [Fact]
+    [UpstreamTest(Prefix + "should expose the Google batch embedding API limit", Coverage = UpstreamCoverage.Covered)]
+    public void Should_expose_the_Google_batch_embedding_API_limit()
+    {
+        Assert.Equal(100, Vercel.AI.Google.GoogleEmbeddingModel.MaxEmbeddingsPerCall);
+    }
+
+    [Fact]
+    [UpstreamTest(Prefix + "should use the batch embeddings endpoint", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_use_the_batch_embeddings_endpoint()
+    {
+        var (model, handler) = Create(BatchResponse);
+
+        await model.DoEmbedAsync(TestValues, null, CancellationToken.None);
+
+        Assert.Equal(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents",
+            handler.Uris[0]
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(Prefix + "should use the single embeddings endpoint", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_use_the_single_embeddings_endpoint()
+    {
+        var (model, handler) = Create(SingleResponse);
+
+        await model.DoEmbedAsync([TestValues[0]], null, CancellationToken.None);
+
+        Assert.Equal(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
+            handler.Uris[0]
+        );
+    }
+
+    [Fact]
     [UpstreamTest(Prefix + "should pass headers", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_pass_headers()
     {
@@ -79,6 +187,7 @@ public sealed class GoogleEmbeddingModelTests
         Assert.Equal("request-header-value", handler.RequestHeaders["custom-request-header"]);
         Assert.Equal("test-api-key", handler.RequestHeaders["x-goog-api-key"]);
         Assert.StartsWith("application/json", handler.RequestHeaders["content-type"]);
+        Assert.Contains("ai-sdk/google", handler.RequestHeaders["user-agent"]);
     }
 
     [Fact]
