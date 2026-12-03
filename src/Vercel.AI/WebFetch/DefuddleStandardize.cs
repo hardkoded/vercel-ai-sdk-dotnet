@@ -194,13 +194,14 @@ internal static class DefuddleStandardize
     private const string GridlineStrokeOpacity = "0.2";
 
     /// <summary>
-    /// The element standardization rules. Maps to <c>ELEMENT_STANDARDIZATION_RULES</c>. The math and image rules are added with
-    /// the ports of <c>elements/math.ts</c> and <c>elements/images.ts</c>.
+    /// The element standardization rules. Maps to <c>ELEMENT_STANDARDIZATION_RULES</c>. The math rules are added with the port of
+    /// <c>elements/math.ts</c>.
     /// </summary>
     private static readonly IReadOnlyList<ElementStandardizationRule> s_elementStandardizationRules =
     [
         .. DefuddleCode.CodeBlockRules,
         .. DefuddleHeadings.HeadingRules,
+        .. DefuddleImages.ImageRules,
         // Convert divs with paragraph role to actual paragraphs
         new(
             Selector: "div[data-testid^=\"paragraph\"], div[role=\"paragraph\"]",
@@ -1488,8 +1489,25 @@ internal static class DefuddleStandardize
         // Convert elements based on standardization rules
         foreach (var rule in s_elementStandardizationRules)
         {
-            foreach (var el in element.QuerySelectorAll(rule.Selector).ToList())
+            List<IElement> elements;
+            try
             {
+                elements = element.QuerySelectorAll(rule.Selector).ToList();
+            }
+            catch (DomException)
+            {
+                // Skip the rule gracefully when the selector is not supported.
+                continue;
+            }
+
+            foreach (var el in elements)
+            {
+                // A previous transform in this rule may have detached the element.
+                if (el.Parent == null)
+                {
+                    continue;
+                }
+
                 // If there's a transform function, use it to create the new element
                 var transformed = rule.Transform(el, doc);
                 ReplaceWith(el, transformed);
