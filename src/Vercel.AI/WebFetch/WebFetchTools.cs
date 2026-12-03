@@ -277,11 +277,14 @@ public static class WebFetchTools
             {
                 if (kind == WebFetchContentKind.Html)
                 {
-                    (title, content) = WebFetchHtml.ToMarkdown(
-                        WebFetchContentType.DecodeText(result.Body, result.ContentType, true),
-                        result.FinalUrl,
-                        defuddleOptions
-                    );
+                    (title, content) = await WebFetchHtml
+                        .ToMarkdownAsync(
+                            WebFetchContentType.DecodeText(result.Body, result.ContentType, true),
+                            result.FinalUrl,
+                            defuddleOptions,
+                            executionOptions.AbortSignal
+                        )
+                        .ConfigureAwait(false);
                 }
                 else
                 {
