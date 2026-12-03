@@ -23,12 +23,12 @@ public sealed class GoogleBatchTests
     private const string UploadSession =
         "https://generativelanguage.googleapis.com/upload/v1beta/files/session-123";
     private const string Batches = "https://generativelanguage.googleapis.com/v1beta/batches";
-    private const string Batch =
+    internal const string Batch =
         "https://generativelanguage.googleapis.com/v1beta/batches/batch-123";
     private const string CancelUrl =
         "https://generativelanguage.googleapis.com/v1beta/batches/batch-123:cancel";
 
-    private static IBatchApi CreateBatch(
+    internal static IBatchApi CreateBatch(
         GoogleBatchRecorder handler,
         Action<GoogleOptions>? configure = null
     )
@@ -72,7 +72,7 @@ public sealed class GoogleBatchTests
             requests: requests
         );
 
-    private static BatchOperationCall OperationCall(
+    internal static BatchOperationCall OperationCall(
         string batchId = "batches/batch-123",
         Dictionary<string, string>? headers = null,
         int? limit = null,
@@ -88,7 +88,7 @@ public sealed class GoogleBatchTests
             cursor
         );
 
-    private static JsonObject Operation(
+    internal static JsonObject Operation(
         JsonObject? metadataOverrides = null,
         JsonObject? operationOverrides = null
     )
@@ -124,6 +124,81 @@ public sealed class GoogleBatchTests
         }
 
         return operation;
+    }
+
+    internal const string Output =
+        "https://generativelanguage.googleapis.com/download/v1beta/files/batch-output:download";
+    internal const string OutputUrl = Output + "?alt=media";
+
+    internal static JsonObject GoogleResponse(string id, string text) =>
+        JsonAssert.ParseObject(
+            $$$"""
+            {"responseId":"{{{id}}}","candidates":[{"content":{"role":"model","parts":[{"text":"{{{text}}}"}]},"finishReason":"STOP","finishMessage":"Generation completed.","safetyRatings":[{"category":"HARM_CATEGORY_HATE_SPEECH","probability":"NEGLIGIBLE"}],"groundingMetadata":{"webSearchQueries":["capital of France"]}}],"promptFeedback":{"safetyRatings":[{"category":"HARM_CATEGORY_HATE_SPEECH","probability":"NEGLIGIBLE"}]},"usageMetadata":{"promptTokenCount":10,"candidatesTokenCount":3,"totalTokenCount":14,"cachedContentTokenCount":2,"thoughtsTokenCount":1,"serviceTier":"priority"}}
+            """
+        );
+
+    // Upstream's prepareOutput: the operation points at an output file served as JSON Lines in three chunks.
+    internal static GoogleBatchRecorder PrepareOutput(
+        GoogleBatchRecorder handler,
+        params JsonObject[] lines
+    )
+    {
+        var body = string.Join("\n", lines.Select(line => line.ToJsonString()));
+        return handler
+            .Json(
+                Batch,
+                Operation(
+                    new JsonObject
+                    {
+                        ["output"] = new JsonObject { ["responsesFile"] = "files/batch-output" },
+                    }
+                )
+            )
+            .Chunks(Output, [body[..17], body[17..61], body[61..]], "application/jsonl");
+    }
+
+    internal static async Task<List<BatchItem>> ReadAllAsync(IAsyncEnumerable<BatchItem> stream)
+    {
+        var items = new List<BatchItem>();
+        await foreach (var item in stream)
+        {
+            items.Add(item);
+        }
+
+        return items;
+    }
+
+    // Stand-in for toMatchObject: every property of the expected value must match, extra actual properties are fine.
+    internal static void AssertMatches(string expected, JsonElement? actual)
+    {
+        Assert.NotNull(actual);
+        Assert.True(
+            Matches(JsonNode.Parse(expected), JsonNode.Parse(actual!.Value.GetRawText())),
+            actual.Value.GetRawText() + " does not match " + expected
+        );
+    }
+
+    private static bool Matches(JsonNode? expected, JsonNode? actual)
+    {
+        switch (expected)
+        {
+            case JsonObject expectedObject:
+                return actual is JsonObject actualObject
+                    && expectedObject.All(pair =>
+                        Matches(
+                            pair.Value,
+                            actualObject.TryGetPropertyValue(pair.Key, out var value) ? value : null
+                        )
+                    );
+            case JsonArray expectedArray:
+                return actual is JsonArray actualArray
+                    && actualArray.Count == expectedArray.Count
+                    && expectedArray
+                        .Select((item, index) => Matches(item, actualArray[index]))
+                        .All(x => x);
+            default:
+                return JsonNode.DeepEquals(expected, actual);
+        }
     }
 
     private static GoogleBatchRecorder PrepareUpload(GoogleBatchRecorder handler)
@@ -964,5 +1039,320 @@ public sealed class GoogleBatchTests
         Assert.Equal("The batch input was invalid.", error.Message);
         Assert.Equal(400, error.StatusCode);
         Assert.Equal(Create, error.Url);
+    }
+
+    private static string TextOf(BatchItem item, int part = 0) => item.Text!.Content[part].Text!;
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-batch.test.ts::GoogleBatch::streams successful and failed results across JSONL chunk boundaries",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Streams_successful_and_failed_results_across_JSONL_chunk_boundaries()
+    {
+        var usageMetadata = """
+            {"promptTokenCount":10,"candidatesTokenCount":3,"totalTokenCount":14,"cachedContentTokenCount":2,"thoughtsTokenCount":1,"serviceTier":"priority"}
+            """;
+        var handler = PrepareOutput(
+            new GoogleBatchRecorder(),
+            new JsonObject
+            {
+                ["key"] = "france",
+                ["response"] = GoogleResponse("response-france", "Paris"),
+            },
+            JsonAssert.ParseObject(
+                """
+                {"key":"germany","error":{"code":3,"message":"The request was invalid.","details":[{"reason":"INVALID_ARGUMENT"}]}}
+                """
+            )
+        );
+        var batch = CreateBatch(handler);
+
+        var stream = await batch.DoGetResultsAsync(OperationCall(), CancellationToken.None);
+        var results = await ReadAllAsync(stream);
+
+        Assert.Equal(2, results.Count);
+        var france = results[0];
+        Assert.Equal("france", france.Id);
+        Assert.Equal("succeeded", france.Status);
+        var text = france.Text!;
+        Assert.Equal("text", text.Content[0].Type);
+        Assert.Equal("Paris", text.Content[0].Text);
+        Assert.Equal("stop", text.FinishReason);
+        Assert.Equal("STOP", text.RawFinishReason);
+        Assert.Equal(10, text.Usage!.InputTotal);
+        Assert.Equal(8, text.Usage.NoCache);
+        Assert.Equal(2, text.Usage.CacheRead);
+        Assert.Equal(4, text.Usage.OutputTotal);
+        Assert.Equal(3, text.Usage.Text);
+        Assert.Equal(1, text.Usage.Reasoning);
+        JsonAssert.Equal(text.Usage.Raw!.Value, usageMetadata);
+        Assert.Equal("response-france", text.ResponseId);
+        AssertMatches(
+            $$$"""
+            {"google":{"promptFeedback":{"safetyRatings":[{"category":"HARM_CATEGORY_HATE_SPEECH","probability":"NEGLIGIBLE"}]},"groundingMetadata":{"webSearchQueries":["capital of France"]},"safetyRatings":[{"category":"HARM_CATEGORY_HATE_SPEECH","probability":"NEGLIGIBLE"}],"usageMetadata":{{{usageMetadata}}},"finishMessage":"Generation completed.","serviceTier":"priority"}}
+            """,
+            text.ProviderMetadata
+        );
+        var germany = results[1];
+        Assert.Equal("germany", germany.Id);
+        Assert.Equal("failed", germany.Status);
+        Assert.Equal("The request was invalid.", germany.ErrorMessage);
+        Assert.Equal("3", germany.ErrorCode);
+        Assert.Equal([Batch, OutputUrl], handler.Calls.Select(call => call.FullUrl));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-batch.test.ts::GoogleBatch::converts generated image results",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Converts_generated_image_results()
+    {
+        var handler = PrepareOutput(
+            new GoogleBatchRecorder(),
+            JsonAssert.ParseObject(
+                """
+                {"key":"image-1","response":{"candidates":[{"content":{"role":"model","parts":[{"inlineData":{"mimeType":"image/png","data":"aGVsbG8="}}]},"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":2,"candidatesTokenCount":3,"totalTokenCount":5}}}
+                """
+            )
+        );
+        var batch = CreateBatch(handler);
+
+        var results = await ReadAllAsync(
+            await batch.DoGetResultsAsync(OperationCall(), CancellationToken.None)
+        );
+
+        var item = Assert.Single(results);
+        Assert.Equal("image", item.Type);
+        Assert.Equal("image-1", item.Id);
+        Assert.Equal("succeeded", item.Status);
+        Assert.Equal(["aGVsbG8="], item.Image!.Images);
+        Assert.Equal(2, item.Image.Usage!.InputTokens);
+        Assert.Equal(3, item.Image.Usage.OutputTokens);
+        Assert.Equal(5, item.Image.Usage.TotalTokens);
+        AssertMatches("""{"google":{"images":[{}]}}""", item.Image.ProviderMetadata);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-batch.test.ts::GoogleBatch::reads inline results without downloading an output file",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Reads_inline_results_without_downloading_an_output_file()
+    {
+        var handler = new GoogleBatchRecorder().Json(
+            Batch,
+            Operation(
+                new JsonObject(),
+                new JsonObject
+                {
+                    ["response"] = new JsonObject
+                    {
+                        ["inlinedResponses"] = new JsonObject
+                        {
+                            ["inlinedResponses"] = new JsonArray(
+                                new JsonObject
+                                {
+                                    ["metadata"] = new JsonObject { ["key"] = "france" },
+                                    ["response"] = GoogleResponse("response-france", "Paris"),
+                                },
+                                JsonAssert.ParseObject(
+                                    """
+                                    {"metadata":{"key":"germany"},"error":{"code":8,"message":"Resource has been exhausted.","status":"RESOURCE_EXHAUSTED"}}
+                                    """
+                                )
+                            ),
+                        },
+                    },
+                }
+            )
+        );
+        var batch = CreateBatch(handler);
+
+        var stream = await batch.DoGetResultsAsync(OperationCall(), CancellationToken.None);
+        var results = await ReadAllAsync(stream);
+
+        Assert.Equal(2, results.Count);
+        Assert.Equal("france", results[0].Id);
+        Assert.Equal("succeeded", results[0].Status);
+        Assert.Equal("Paris", TextOf(results[0]));
+        Assert.Equal("germany", results[1].Id);
+        Assert.Equal("failed", results[1].Status);
+        Assert.Equal("Resource has been exhausted.", results[1].ErrorMessage);
+        Assert.Equal("RESOURCE_EXHAUSTED", results[1].ErrorType);
+        Assert.Equal("8", results[1].ErrorCode);
+        Assert.Equal([Batch], handler.Calls.Select(call => call.FullUrl));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-batch.test.ts::GoogleBatch::maps numeric gRPC cancellation errors to cancelled results",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Maps_numeric_gRPC_cancellation_errors_to_cancelled_results()
+    {
+        var handler = PrepareOutput(
+            new GoogleBatchRecorder(),
+            JsonAssert.ParseObject(
+                """
+                {"key":"cancelled-request","error":{"code":1,"message":"The request was cancelled."}}
+                """
+            )
+        );
+        var batch = CreateBatch(handler);
+
+        var stream = await batch.DoGetResultsAsync(OperationCall(), CancellationToken.None);
+
+        var item = Assert.Single(await ReadAllAsync(stream));
+        Assert.Equal("text", item.Type);
+        Assert.Equal("cancelled-request", item.Id);
+        Assert.Equal("cancelled", item.Status);
+        Assert.Equal("The request was cancelled.", item.ErrorMessage);
+        Assert.Equal("1", item.ErrorCode);
+        Assert.Null(item.ErrorType);
+        Assert.Null(item.Text);
+        Assert.Null(item.ProviderMetadata);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("[]")]
+    [UpstreamTest(
+        "packages/google/src/google-batch.test.ts::GoogleBatch::returns a failed item when a blocked response has candidates %j",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Returns_a_failed_item_when_a_blocked_response_has_candidates(
+        string? candidates
+    )
+    {
+        var response = JsonAssert.ParseObject(
+            """
+            {"promptFeedback":{"blockReason":"SAFETY","safetyRatings":[{"category":"HARM_CATEGORY_HATE_SPEECH","probability":"HIGH"}]}}
+            """
+        );
+        if (candidates != null)
+        {
+            response["candidates"] = JsonNode.Parse(candidates);
+        }
+
+        var handler = PrepareOutput(
+            new GoogleBatchRecorder(),
+            new JsonObject { ["key"] = "blocked-request", ["response"] = response }
+        );
+        var batch = CreateBatch(handler);
+
+        var stream = await batch.DoGetResultsAsync(OperationCall(), CancellationToken.None);
+
+        var item = Assert.Single(await ReadAllAsync(stream));
+        Assert.Equal("text", item.Type);
+        Assert.Equal("blocked-request", item.Id);
+        Assert.Equal("failed", item.Status);
+        Assert.Equal("Google blocked the batch request (SAFETY).", item.ErrorMessage);
+        Assert.Equal("SAFETY", item.ErrorType);
+        Assert.Equal("prompt_blocked", item.ErrorCode);
+        JsonAssert.Equal(
+            item.ProviderMetadata!.Value,
+            """{"google":{"promptFeedback":{"blockReason":"SAFETY"}}}"""
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-batch.test.ts::GoogleBatch::reads the output file from the operation response",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Reads_the_output_file_from_the_operation_response()
+    {
+        var handler = new GoogleBatchRecorder()
+            .Json(
+                Batch,
+                Operation(
+                    new JsonObject(),
+                    new JsonObject
+                    {
+                        ["response"] = new JsonObject { ["responsesFile"] = "files/batch-output" },
+                    }
+                )
+            )
+            .Chunks(
+                Output,
+                [
+                    new JsonObject
+                    {
+                        ["key"] = "france",
+                        ["response"] = GoogleResponse("response-france", "Paris"),
+                    }.ToJsonString(),
+                ]
+            );
+        var batch = CreateBatch(handler);
+
+        var stream = await batch.DoGetResultsAsync(OperationCall(), CancellationToken.None);
+
+        var item = Assert.Single(await ReadAllAsync(stream));
+        Assert.Equal("france", item.Id);
+        Assert.Equal("succeeded", item.Status);
+        Assert.Equal("Paris", TextOf(item));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-batch.test.ts::GoogleBatch::encodes response file path segments in the download URL",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Encodes_response_file_path_segments_in_the_download_URL()
+    {
+        const string encoded =
+            "https://generativelanguage.googleapis.com/download/v1beta/files/batch-output%3Falt%3Djson%23fragment:download";
+        var handler = new GoogleBatchRecorder()
+            .Json(
+                Batch,
+                Operation(
+                    new JsonObject
+                    {
+                        ["output"] = new JsonObject
+                        {
+                            ["responsesFile"] = "files/batch-output?alt=json#fragment",
+                        },
+                    }
+                )
+            )
+            .Chunks(
+                encoded,
+                [
+                    new JsonObject
+                    {
+                        ["key"] = "france",
+                        ["response"] = GoogleResponse("response-france", "Paris"),
+                    }.ToJsonString(),
+                ]
+            );
+        var batch = CreateBatch(handler);
+
+        var stream = await batch.DoGetResultsAsync(OperationCall(), CancellationToken.None);
+
+        var item = Assert.Single(await ReadAllAsync(stream));
+        Assert.Equal("france", item.Id);
+        Assert.Equal("succeeded", item.Status);
+        Assert.Equal([Batch, encoded + "?alt=media"], handler.Calls.Select(call => call.FullUrl));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-batch.test.ts::GoogleBatch::returns an empty stream for a failed batch without output",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Returns_an_empty_stream_for_a_failed_batch_without_output()
+    {
+        var handler = new GoogleBatchRecorder().Json(
+            Batch,
+            Operation(new JsonObject { ["state"] = "BATCH_STATE_FAILED" })
+        );
+        var batch = CreateBatch(handler);
+
+        var stream = await batch.DoGetResultsAsync(OperationCall(), CancellationToken.None);
+
+        Assert.Empty(await ReadAllAsync(stream));
+        Assert.Equal([Batch], handler.Calls.Select(call => call.FullUrl));
     }
 }
