@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.Net.Http.Headers;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -19,6 +20,16 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
 {
     private const long BatchInputFileMaxBytes = 2L * 1024 * 1024 * 1024;
     private const int BatchInlineCreationMaxBytes = 20_000_000;
+
+    // Upstream's supportedGoogleBatchContentTypes.
+    private static readonly HashSet<string> SupportedContentTypes = new(StringComparer.Ordinal)
+    {
+        "text",
+        "reasoning",
+        "source",
+        "tool-call",
+        "tool-result",
+    };
 
     private readonly GoogleProvider _provider;
 
@@ -345,57 +356,77 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
     )
     {
         var batchId = call.BatchId ?? string.Empty;
-        var headers = await _provider.HeadersAsync(cancellationToken).ConfigureAwait(false);
-        foreach (var pair in call.Headers)
-        {
-            headers[pair.Key] = pair.Value;
-        }
-
-        var baseUrl = _provider.Options.BaseUrl.TrimEnd('/');
-        JsonElement operation;
-        using (
-            var document = await _provider
-                .Http.SendJsonAsync(
-                    HttpMethod.Get,
-                    new Uri(
-                        baseUrl
-                            + "/"
-                            + string.Join("/", batchId.Split('/').Select(Uri.EscapeDataString))
-                    ),
-                    null,
-                    headers,
-                    cancellationToken
-                )
-                .ConfigureAwait(false)
-        )
-        {
-            operation = document.RootElement.Clone();
-        }
-
+        var operation = await RetrieveBatchAsync(call, cancellationToken).ConfigureAwait(false);
         var done =
             operation.TryGetProperty("done", out var doneValue)
             && doneValue.ValueKind == JsonValueKind.True;
-        var file = Find(operation, "metadata", "output") ?? Find(operation, "response");
-        var responsesFile = file == null ? null : Str(file.Value, "responsesFile");
-        if (responsesFile == null)
+        var hasError =
+            operation.TryGetProperty("error", out var errorValue)
+            && errorValue.ValueKind == JsonValueKind.Object;
+        var status = MapStatus(
+            Str(operation.TryGetProperty("metadata", out var m) ? m : default, "state"),
+            done,
+            hasError
+        );
+        if (status == "pending")
         {
-            if (!done)
-            {
-                throw new InvalidArgumentException(
-                    "batchId",
-                    batchId,
-                    "Google batch \"" + batchId + "\" is not complete."
-                );
-            }
-
-            throw new AiSdkException(
-                "Google batch \"" + batchId + "\" completed without batch output."
+            throw new InvalidArgumentException(
+                "batchId",
+                batchId,
+                "Google batch \"" + batchId + "\" is not complete."
             );
         }
 
-        var origin = new Uri(baseUrl).GetLeftPart(UriPartial.Authority);
+        var inlined =
+            Find(operation, "metadata", "output", "inlinedResponses", "inlinedResponses")
+            ?? Find(operation, "response", "inlinedResponses", "inlinedResponses");
+        if (inlined is { ValueKind: JsonValueKind.Array } inlinedResponses)
+        {
+            var rows = new List<JsonElement>();
+            foreach (var result in inlinedResponses.EnumerateArray())
+            {
+                var row = new JsonObject
+                {
+                    ["key"] = Str(Find(result, "metadata") ?? default, "key"),
+                };
+                if (result.TryGetProperty("response", out var response))
+                {
+                    row["response"] = JsonNode.Parse(response.GetRawText());
+                }
+
+                if (result.TryGetProperty("error", out var error))
+                {
+                    row["error"] = JsonNode.Parse(error.GetRawText());
+                }
+
+                rows.Add(JsonSerializer.SerializeToElement(row));
+            }
+
+            return ConvertInlineRows(rows, cancellationToken);
+        }
+
+        var file = Find(operation, "metadata", "output", "responsesFile");
+        var responsesFile =
+            (file is { ValueKind: JsonValueKind.String } ? file.Value.GetString() : null)
+            ?? Str(Find(operation, "response") ?? default, "responsesFile");
+        if (responsesFile == null)
+        {
+            if (status == "completed")
+            {
+                throw new InvalidResponseDataException(
+                    operation.GetRawText(),
+                    "Google batch \"" + batchId + "\" completed without batch output."
+                );
+            }
+
+            return ConvertInlineRows([], cancellationToken);
+        }
+
         var encoded = string.Join("/", responsesFile.Split('/').Select(Uri.EscapeDataString));
-        var uri = new Uri(origin + "/download/v1beta/" + encoded + ":download?alt=media");
+        var uri = new Uri(
+            GetBaseOrigin() + "/download/v1beta/" + encoded + ":download?alt=media"
+        );
+        var headers = await BatchHeadersAsync(call, cancellationToken).ConfigureAwait(false);
         var lines = await _provider
             .Http.OpenJsonLinesAsync(
                 HttpMethod.Get,
@@ -407,6 +438,20 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
             )
             .ConfigureAwait(false);
         return ConvertRows(lines, Convert, cancellationToken);
+    }
+
+    // Upstream's iterateBatchResults over an in-memory list of result lines.
+    private async IAsyncEnumerable<BatchItem> ConvertInlineRows(
+        List<JsonElement> rows,
+        [EnumeratorCancellation] CancellationToken cancellationToken
+    )
+    {
+        await Task.CompletedTask.ConfigureAwait(false);
+        foreach (var row in rows)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            yield return Convert(row);
+        }
     }
 
     // Upstream's assertSupportedBatchRequests accepts only text and image requests.
@@ -855,48 +900,371 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
         return current;
     }
 
-    private static BatchItem Convert(JsonElement line)
+    // Upstream's iterateBatchResults for one result line.
+    private BatchItem Convert(JsonElement line)
     {
         var id = Str(line, "key") ?? string.Empty;
-        if (
-            line.TryGetProperty("response", out var response)
-            && response.ValueKind == JsonValueKind.Object
-        )
+        if (line.TryGetProperty("error", out var error) && error.ValueKind == JsonValueKind.Object)
         {
-            var texts = new List<string>();
-            string? finish = null;
-            if (
-                response.TryGetProperty("candidates", out var candidates)
-                && candidates.ValueKind == JsonValueKind.Array
-                && candidates.GetArrayLength() > 0
+            var type = Str(error, "status");
+            var code = RpcCode(error);
+            return new BatchItem(
+                "text",
+                id,
+                type == "CANCELLED" || code == "1" ? "cancelled" : "failed"
             )
             {
-                var candidate = candidates[0];
-                finish = Str(candidate, "finishReason");
-                var parts = Find(candidate, "content", "parts");
-                if (parts != null && parts.Value.ValueKind == JsonValueKind.Array)
+                ErrorMessage = Str(error, "message") ?? "Google batch request failed.",
+                ErrorType = type,
+                ErrorCode = code,
+            };
+        }
+
+        if (
+            !line.TryGetProperty("response", out var response)
+            || response.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined
+        )
+        {
+            return new BatchItem("text", id, "failed")
+            {
+                ErrorMessage = "Google returned a batch result without a response or error.",
+                ErrorCode = "invalid_batch_result",
+            };
+        }
+
+        if (response.ValueKind == JsonValueKind.Object)
+        {
+            var noCandidates =
+                !response.TryGetProperty("candidates", out var candidates)
+                || candidates.ValueKind == JsonValueKind.Null
+                || (
+                    candidates.ValueKind == JsonValueKind.Array && candidates.GetArrayLength() == 0
+                );
+            var feedback = response.TryGetProperty("promptFeedback", out var feedbackValue)
+                ? feedbackValue
+                : default;
+            if (noCandidates && feedback.ValueKind is JsonValueKind.Object or JsonValueKind.Undefined or JsonValueKind.Null)
+            {
+                var blockReason = Str(feedback, "blockReason");
+                var item = new BatchItem("text", id, "failed")
                 {
-                    foreach (var part in parts.Value.EnumerateArray())
-                    {
-                        var text = Str(part, "text");
-                        if (text != null)
+                    ErrorMessage =
+                        blockReason == null
+                            ? "Google returned a batch response without any candidates."
+                            : "Google blocked the batch request (" + blockReason + ").",
+                    ErrorCode = blockReason == null ? "invalid_response" : "prompt_blocked",
+                    ErrorType = blockReason,
+                };
+                if (feedback.ValueKind == JsonValueKind.Object)
+                {
+                    item.ProviderMetadata = JsonSerializer.SerializeToElement(
+                        new JsonObject
                         {
-                            texts.Add(text);
+                            ["google"] = new JsonObject
+                            {
+                                ["promptFeedback"] = new JsonObject
+                                {
+                                    ["blockReason"] = blockReason,
+                                },
+                            },
                         }
+                    );
+                }
+
+                return item;
+            }
+        }
+
+        if (!IsValidGenerateContentResponse(response))
+        {
+            return new BatchItem("text", id, "failed")
+            {
+                ErrorMessage = "Google returned an invalid GenerateContent batch result.",
+                ErrorCode = "invalid_response",
+            };
+        }
+
+        var result = GoogleResponse.Parse(
+            response,
+            new GoogleParseContext(null, _provider.Options.GenerateId)
+        );
+        var image = ConvertImageResult(result);
+        if (image != null)
+        {
+            return new BatchItem("image", id, "succeeded") { Image = image };
+        }
+
+        foreach (var part in result.Content)
+        {
+            if (!SupportedContentTypes.Contains(part.Type))
+            {
+                return new BatchItem("text", id, "failed")
+                {
+                    ErrorMessage =
+                        "Google returned a \""
+                        + part.Type
+                        + "\" content block, but that content is not supported in AI SDK text batches.",
+                    ErrorCode = "unsupported_content",
+                };
+            }
+        }
+
+        var usage = GoogleUsage.Convert(
+            response.TryGetProperty("usageMetadata", out var usageValue) ? usageValue : null
+        );
+        return new BatchItem("text", id, "succeeded")
+        {
+            Text = new BatchTextGeneration
+            {
+                Content = result.Content.Select(ConvertContentPart).ToList(),
+                FinishReason = result.FinishReason switch
+                {
+                    FinishReason.Stop => "stop",
+                    FinishReason.Length => "length",
+                    FinishReason.ContentFilter => "content-filter",
+                    FinishReason.ToolCalls => "tool-calls",
+                    FinishReason.Error => "error",
+                    _ => "other",
+                },
+                RawFinishReason = result.RawFinishReason,
+                Usage =
+                    usage == null
+                        ? new BatchModelUsage()
+                        : new BatchModelUsage(
+                            usage.InputTotal,
+                            usage.NoCache,
+                            usage.CacheRead,
+                            usage.CacheWrite,
+                            usage.OutputTotal,
+                            usage.Text,
+                            usage.Reasoning,
+                            usage.Raw
+                        ),
+                ResponseId = result.ResponseId,
+                ModelId = Str(response, "modelVersion"),
+                ProviderMetadata = result.ProviderMetadata,
+            },
+        };
+    }
+
+    // Upstream's convertGoogleImageBatchResult.
+    private static BatchImageGeneration? ConvertImageResult(LanguageModelGenerateResult result)
+    {
+        var images = new List<object?>();
+        foreach (var part in result.Content)
+        {
+            if (
+                part is GeneratedFile file
+                && part.GetType() != typeof(GeneratedReasoningFile)
+                && file.MediaType.StartsWith("image/", StringComparison.Ordinal)
+                && (file is not GoogleGeneratedFile { Url: not null })
+            )
+            {
+                images.Add(System.Convert.ToBase64String(file.Data));
+            }
+        }
+
+        if (images.Count == 0)
+        {
+            return null;
+        }
+
+        var google =
+            result.ProviderMetadata is { ValueKind: JsonValueKind.Object } metadata
+            && metadata.TryGetProperty("google", out var googleValue)
+            && googleValue.ValueKind == JsonValueKind.Object
+                ? (JsonObject)JsonNode.Parse(googleValue.GetRawText())!
+                : [];
+        var placeholders = new JsonArray();
+        foreach (var unused in images)
+        {
+            placeholders.Add(new JsonObject());
+        }
+
+        google["images"] = placeholders;
+        var input = result.Usage.InputTokens;
+        var output = result.Usage.OutputTokens;
+        return new BatchImageGeneration
+        {
+            Images = images,
+            Warnings = result
+                .Warnings.Select(warning => new OperationWarning(warning.Type, warning.Message))
+                .ToList(),
+            ProviderMetadata = JsonSerializer.SerializeToElement(
+                new JsonObject { ["google"] = google }
+            ),
+            Response = new ProviderResponse(
+                result.ResponseHeaders,
+                timestamp: DateTime.UtcNow,
+                modelId: result.ResponseModelId ?? string.Empty
+            ),
+            Usage = new OperationUsage(input, output, (input ?? 0) + (output ?? 0)),
+        };
+    }
+
+    // Maps a generate-text content part to a batch content part.
+    private static BatchContentPart ConvertContentPart(GeneratedContent part)
+    {
+        switch (part)
+        {
+            case GeneratedText text:
+                return new BatchContentPart("text")
+                {
+                    Text = text.Text,
+                    Citations = text.Citations,
+                    ProviderMetadata = text.ProviderMetadata,
+                };
+            case GeneratedReasoning reasoning:
+                return new BatchContentPart("reasoning")
+                {
+                    Text = reasoning.Text,
+                    ProviderMetadata = reasoning.ProviderMetadata,
+                };
+            case GeneratedToolCall call:
+                return new BatchContentPart("tool-call")
+                {
+                    ToolCallId = call.ToolCallId,
+                    ToolName = call.ToolName,
+                    Text = call.ArgumentsJson,
+                    ProviderExecuted = call.ProviderExecuted,
+                    Dynamic = call.Dynamic,
+                    ProviderMetadata = call.ProviderMetadata,
+                };
+            case GoogleToolResult toolResult:
+                return new BatchContentPart("tool-result")
+                {
+                    ToolCallId = toolResult.ToolCallId,
+                    ToolName = toolResult.ToolName,
+                    Output = ToolResultOutput(toolResult),
+                    ProviderExecuted = true,
+                    ProviderMetadata = toolResult.ProviderMetadata,
+                };
+            case GeneratedDocumentSource document:
+                return new BatchContentPart("source")
+                {
+                    SourceType = "document",
+                    SourceId = document.Id,
+                    MediaType = document.MediaType,
+                    Title = document.Title,
+                    ProviderMetadata = document.ProviderMetadata,
+                };
+            case GeneratedSource source:
+                return new BatchContentPart("source")
+                {
+                    SourceType = "url",
+                    SourceId = source.Id,
+                    Url = source.Url,
+                    Title = source.Title,
+                    ProviderMetadata = source.ProviderMetadata,
+                };
+            default:
+                return new BatchContentPart(part.Type);
+        }
+    }
+
+    // Code execution results are { outcome, output }. Server tool results are the server response.
+    private static JsonElement ToolResultOutput(GoogleToolResult result)
+    {
+        if (result.Outcome.Length == 0)
+        {
+            try
+            {
+                using var document = JsonDocument.Parse(
+                    result.Output.Length == 0 ? "null" : result.Output
+                );
+                return document.RootElement.Clone();
+            }
+            catch (JsonException)
+            {
+                // Port-only: keep the row when a server tool returned text that is not JSON.
+                return JsonSerializer.SerializeToElement(result.Output);
+            }
+        }
+
+        return JsonSerializer.SerializeToElement(
+            new JsonObject { ["outcome"] = result.Outcome, ["output"] = result.Output }
+        );
+    }
+
+    // Upstream validates the result with its response schema. This checks the same fields.
+    private static bool IsValidGenerateContentResponse(JsonElement response)
+    {
+        if (response.ValueKind != JsonValueKind.Object)
+        {
+            return false;
+        }
+
+        if (response.TryGetProperty("candidates", out var candidates))
+        {
+            if (candidates.ValueKind == JsonValueKind.Null)
+            {
+                return true;
+            }
+
+            if (candidates.ValueKind != JsonValueKind.Array)
+            {
+                return false;
+            }
+
+            foreach (var candidate in candidates.EnumerateArray())
+            {
+                if (
+                    candidate.ValueKind != JsonValueKind.Object
+                    || !IsNullOrKind(candidate, "finishReason", JsonValueKind.String)
+                )
+                {
+                    return false;
+                }
+
+                if (
+                    !candidate.TryGetProperty("content", out var content)
+                    || content.ValueKind == JsonValueKind.Null
+                )
+                {
+                    continue;
+                }
+
+                if (content.ValueKind != JsonValueKind.Object)
+                {
+                    return false;
+                }
+
+                if (
+                    !content.TryGetProperty("parts", out var parts)
+                    || parts.ValueKind == JsonValueKind.Null
+                )
+                {
+                    continue;
+                }
+
+                if (parts.ValueKind != JsonValueKind.Array)
+                {
+                    return false;
+                }
+
+                foreach (var part in parts.EnumerateArray())
+                {
+                    if (
+                        part.ValueKind != JsonValueKind.Object
+                        || !IsNullOrKind(part, "text", JsonValueKind.String)
+                        || !IsNullOrKind(part, "functionCall", JsonValueKind.Object)
+                        || !IsNullOrKind(part, "inlineData", JsonValueKind.Object)
+                    )
+                    {
+                        return false;
                     }
                 }
             }
-
-            return TextItem(
-                id,
-                texts,
-                finish,
-                Str(response, "responseId"),
-                Str(response, "modelVersion")
-            );
         }
 
-        var error = line.TryGetProperty("error", out var value) ? value : default;
-        return new BatchItem("text", id, "failed") { ErrorMessage = Str(error, "message") };
+        return IsNullOrKind(response, "usageMetadata", JsonValueKind.Object)
+            && IsNullOrKind(response, "promptFeedback", JsonValueKind.Object);
+    }
+
+    private static bool IsNullOrKind(JsonElement element, string name, JsonValueKind kind)
+    {
+        return !element.TryGetProperty(name, out var value)
+            || value.ValueKind == JsonValueKind.Null
+            || value.ValueKind == kind;
     }
 }

@@ -56,6 +56,26 @@ internal sealed class GoogleBatchRecorder : HttpMessageHandler
         return this;
     }
 
+    /// <summary>Stand-in for upstream's <c>stream-chunks</c> response: each chunk arrives in its own read.</summary>
+    public GoogleBatchRecorder Chunks(
+        string url,
+        IReadOnlyList<string> chunks,
+        string? contentType = null
+    )
+    {
+        _routes[url] = () =>
+        {
+            var content = new StreamContent(new ChunkedStream(chunks));
+            if (contentType != null)
+            {
+                content.Headers.TryAddWithoutValidation("Content-Type", contentType);
+            }
+
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+        };
+        return this;
+    }
+
     protected override async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
         CancellationToken cancellationToken
@@ -117,4 +137,61 @@ internal sealed class GoogleBatchRecorder : HttpMessageHandler
 
         public JsonNode BodyJson => JsonNode.Parse(Body)!;
     }
+}
+
+/// <summary>A read-only stream whose every read returns at most one chunk.</summary>
+internal sealed class ChunkedStream(IReadOnlyList<string> chunks) : Stream
+{
+    private int _chunk;
+    private byte[]? _current;
+    private int _offset;
+
+    public override bool CanRead => true;
+
+    public override bool CanSeek => false;
+
+    public override bool CanWrite => false;
+
+    public override long Length => throw new NotSupportedException();
+
+    public override long Position
+    {
+        get => throw new NotSupportedException();
+        set => throw new NotSupportedException();
+    }
+
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        if (_current == null || _offset == _current.Length)
+        {
+            if (_chunk == chunks.Count)
+            {
+                return 0;
+            }
+
+            _current = Encoding.UTF8.GetBytes(chunks[_chunk++]);
+            _offset = 0;
+        }
+
+        var length = Math.Min(count, _current.Length - _offset);
+        Array.Copy(_current, _offset, buffer, offset, length);
+        _offset += length;
+        return length;
+    }
+
+    public override Task<int> ReadAsync(
+        byte[] buffer,
+        int offset,
+        int count,
+        CancellationToken cancellationToken
+    ) => Task.FromResult(Read(buffer, offset, count));
+
+    public override void Flush() { }
+
+    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+    public override void SetLength(long value) => throw new NotSupportedException();
+
+    public override void Write(byte[] buffer, int offset, int count) =>
+        throw new NotSupportedException();
 }
