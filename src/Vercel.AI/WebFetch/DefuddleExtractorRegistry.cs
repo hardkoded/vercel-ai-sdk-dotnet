@@ -30,6 +30,8 @@ internal sealed class ExtractorMapping
 /// <summary>Finds the site extractor of a URL. Maps to <c>ExtractorRegistry</c> in <c>defuddle/src/extractor-registry.ts</c>.</summary>
 internal static class ExtractorRegistry
 {
+    private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(2);
+
     private static readonly List<ExtractorMapping> s_mappings = [];
 
     static ExtractorRegistry()
@@ -41,7 +43,8 @@ internal static class ExtractorRegistry
     public static void Initialize()
     {
         // The site extractors are registered here, in upstream order, as they are ported (see the Web fetch issues of #1832).
-        // An extractor registered earlier takes priority.
+        // An extractor registered earlier takes priority. The BBCode data extractor matches every URL, so it stays last:
+        // register an extractor ported later before it.
         Register(
             new ExtractorMapping
             {
@@ -56,14 +59,83 @@ internal static class ExtractorRegistry
                 Patterns =
                 [
                     "github.com",
-                    new Regex(
-                        @"^https?://github\.com/.*",
-                        RegexOptions.None,
-                        TimeSpan.FromSeconds(2)
-                    ),
+                    new Regex(@"^https?://github\.com/.*", RegexOptions.None, s_timeout),
                 ],
                 Extractor = (document, url, schemaOrgData, options) =>
                     new GitHubExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns =
+                [
+                    "medium.com",
+                    new Regex(@"\.medium\.com", RegexOptions.None, s_timeout),
+                ],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new MediumExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns = ["wiki.c2.com"],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new C2WikiExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns =
+                [
+                    new Regex(
+                        @"^https?://substack\.com/@[^/]+/note/.+",
+                        RegexOptions.None,
+                        s_timeout
+                    ),
+                    new Regex(
+                        @"^https?://substack\.com/home/post/p-\d+",
+                        RegexOptions.None,
+                        s_timeout
+                    ),
+                    "substack.com",
+                ],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new SubstackExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns = ["nytimes.com"],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new NytimesExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns = ["wikipedia.org"],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new WikipediaExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns = ["leetcode.com"],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new LeetCodeExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns = [new Regex(".*", RegexOptions.None, s_timeout)],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new BbcodeDataExtractor(document, url, schemaOrgData, options),
             }
         );
     }
