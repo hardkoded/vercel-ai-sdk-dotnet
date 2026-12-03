@@ -632,7 +632,6 @@ public class WebSocketChatTransport : IChatTransport
         var requestId = JsonValues.GenerateId(string.Empty);
         // Fallible frame preparation comes before the request is registered.
         var metadata = ToMetadataNode(options.Metadata);
-        var request = CreateActiveRequest(requestId, ActiveRequestKind.Send, abortSignal, null);
 
         var frame = new WebSocketChatTransportSendRequest(
             requestId,
@@ -648,6 +647,9 @@ public class WebSocketChatTransport : IChatTransport
             Body = preparedRequest?.Body ?? body,
             Metadata = metadata,
         };
+
+        // The frame is complete before the request is registered, and registration still precedes transmission.
+        var request = CreateActiveRequest(requestId, ActiveRequestKind.Send, abortSignal, null);
 
         try
         {
@@ -716,13 +718,6 @@ public class WebSocketChatTransport : IChatTransport
             TaskScheduler.Default
         );
 
-        var request = CreateActiveRequest(
-            requestId,
-            ActiveRequestKind.Resume,
-            abortSignal,
-            responseSource
-        );
-
         var frame = new WebSocketChatTransportResumeRequest(requestId, options.ChatId)
         {
             // Chat reconstructs a resumed message with a fresh stream parser. Replay
@@ -735,6 +730,13 @@ public class WebSocketChatTransport : IChatTransport
             Body = preparedRequest?.Body ?? body,
             Metadata = metadata,
         };
+
+        var request = CreateActiveRequest(
+            requestId,
+            ActiveRequestKind.Resume,
+            abortSignal,
+            responseSource
+        );
 
         try
         {
@@ -934,19 +936,6 @@ public class WebSocketChatTransport : IChatTransport
                 }
             }
 
-            socket.OnOpen = _ =>
-            {
-                lock (_gate)
-                {
-                    if (_connection != connection)
-                    {
-                        return;
-                    }
-                }
-
-                ResolveConnection(connection, socket);
-            };
-
             socket.OnMessage = data =>
                 Enqueue(async () =>
                 {
@@ -995,6 +984,20 @@ public class WebSocketChatTransport : IChatTransport
                     );
                     return Task.CompletedTask;
                 });
+
+            // Installed last: opening completes the connection, so the other handlers must exist first.
+            socket.OnOpen = _ =>
+            {
+                lock (_gate)
+                {
+                    if (_connection != connection)
+                    {
+                        return;
+                    }
+                }
+
+                ResolveConnection(connection, socket);
+            };
 
             // Publish the socket only after its handlers are installed, so no caller can send before OnMessage is set.
             bool stale;
