@@ -528,8 +528,7 @@ public sealed class DeepgramStreamingTranscriptionTests
     [InlineData(false)]
     [UpstreamTest(
         Prefix + "sends mipOptOut %s as mip_opt_out on /v1/listen",
-        Coverage = UpstreamCoverage.Covered,
-        Commit = "362bd2c"
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Sends_mipOptOut_as_mip_opt_out_on_v1_listen(bool mipOptOut)
     {
@@ -557,8 +556,7 @@ public sealed class DeepgramStreamingTranscriptionTests
     [Fact]
     [UpstreamTest(
         Prefix + "omits mip_opt_out on /v1/listen when mipOptOut is unset",
-        Coverage = UpstreamCoverage.Covered,
-        Commit = "362bd2c"
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Omits_mip_opt_out_on_v1_listen_when_mipOptOut_is_unset()
     {
@@ -572,8 +570,7 @@ public sealed class DeepgramStreamingTranscriptionTests
     [Fact]
     [UpstreamTest(
         Prefix + "omits mip_opt_out on /v1/listen when mipOptOut is null",
-        Coverage = UpstreamCoverage.Covered,
-        Commit = "362bd2c"
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Omits_mip_opt_out_on_v1_listen_when_mipOptOut_is_null()
     {

@@ -708,45 +708,6 @@ public sealed class DeepgramParityTests
         Assert.Equal("[redacted]", query["replace"]);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    [UpstreamTest(
-        Transcription
-            + "transcription::should pass mipOptOut %s as the mip_opt_out query parameter",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task MipOptOut_is_a_query_parameter(bool mipOptOut)
-    {
-        var handler = TranscriptHandler();
-        await Transcribe(handler, "{\"mipOptOut\":" + (mipOptOut ? "true" : "false") + "}");
-        Assert.Equal(mipOptOut ? "true" : "false", Query(handler)["mip_opt_out"]);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        Transcription + "transcription::should not send mip_opt_out when mipOptOut is unset",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task MipOptOut_is_not_sent_when_unset()
-    {
-        var handler = TranscriptHandler();
-        await Transcribe(handler, null);
-        Assert.DoesNotContain("mip_opt_out", handler.Calls[0].Uri.Query, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        Transcription + "transcription::should not send mip_opt_out when mipOptOut is null",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task MipOptOut_is_not_sent_when_null()
-    {
-        var handler = TranscriptHandler();
-        await Transcribe(handler, "{\"mipOptOut\":null}");
-        Assert.DoesNotContain("mip_opt_out", handler.Calls[0].Uri.Query, StringComparison.Ordinal);
-    }
-
     [Fact]
     [UpstreamTest(
         Transcription
