@@ -90,3 +90,28 @@ await webrtc.ConnectAsync(new BrowserRealtimeWebRTCConnectOptions("https://app.e
 - `Api` must be an absolute URL unless you set `RealtimeWebRTCEnvironment.SendAsync`. The default shared `HttpClient` has no base address, so a relative endpoint throws an `ArgumentException` before any resource is opened. With `SendAsync` you resolve the endpoint yourself.
 - The transport serializes its state changes, so timers and peer events from other threads are safe. `Dispose` reports `OnCapturing(false)` and `OnPlaying(false)` only when it retires an existing session, not when `ConnectAsync` starts the first one.
 - The model must return a `RealtimeModelV4WebRTCConfig` from `GetWebRTCConfig()`. `IClientRealtimeModel.GetWebRTCConfig` is a required member, so a custom `IClientRealtimeModel` must add it (return `null` when the model has no WebRTC setup). `ConnectAsync` then throws `InvalidOperationException`.
+
+## Realtime sessions over WebRTC
+
+`AbstractRealtimeSession` (`AbstractRealtimeSession` in `ai`) drives `BrowserRealtimeWebRTC` when `RealtimeSessionApi.Session` is set. It is the application endpoint that exchanges the SDP offer. The session posts JSON `{ sdp, sessionConfig }` to that endpoint and expects JSON `{ sdp, sessionId }` back. The answer must contain nonempty `sdp` and `sessionId` strings (after trimming), and the response body is limited to 1 MiB. On the server, authenticate the application user, validate the offer and the allowed settings, and exchange the SDP with the provider key. The model must return a `RealtimeModelV4WebRTCConfig` from `GetWebRTCConfig()`. Otherwise the session throws `InvalidOperationException`.
+
+The browser's `RTCPeerConnection`, `getUserMedia`, audio element and `fetch` have no .NET counterpart. The host supplies them in `RealtimeSessionOptions.WebRTCEnvironment`, the same `RealtimeWebRTCEnvironment` described above. A WebRTC session without it throws `InvalidOperationException`.
+
+```csharp
+var session = new MySession(
+    new RealtimeSessionOptions(model, new RealtimeSessionApi { Session = "https://app.example/api/realtime-live" })
+    {
+        WebRTCEnvironment = environment,
+        RtcDisconnectTimeoutMs = 5_000,
+    }
+);
+await session.Connect(new RealtimeConnectOptions { Capture = false });
+```
+
+- WebRTC negotiates audio through SDP, so omit fixed audio formats and the PCM-only `MaxPlaybackBufferSeconds`. Audio travels as media, and JSON audio commands are rejected.
+- `Connect(new RealtimeConnectOptions { Capture = false })` starts without microphone capture. `ResumeAudioCapture()` can attach a microphone later.
+- `RtcDisconnectTimeoutMs` (default 5000) is the grace period for a disconnected peer to recover before the session closes. It must be positive.
+- One live audio track is selected per attachment, preferring an enabled, unmuted track. `IsCapturing` follows that sender track and never switches tracks automatically. Caller-owned tracks are detached without being stopped or disabled.
+- If detaching a track fails, the peer is closed to stop transmission and the borrowed tracks stay untouched.
+- Autoplay may need a user gesture followed by `ResumePlayback()`.
+- Client delegation stays application-handled, and Live session updates remain unsupported.
