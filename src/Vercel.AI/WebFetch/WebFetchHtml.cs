@@ -302,10 +302,7 @@ internal static class WebFetchHtml
     }
 
     // The page description, from the meta tags and the schema.org data. Maps to getDescription in defuddle.
-    private static string? ExtractDescription(
-        IDocument document,
-        List<JsonNode?> schemaOrgData
-    ) =>
+    private static string? ExtractDescription(IDocument document, List<JsonNode?> schemaOrgData) =>
         NullIfEmpty(
             MetadataExtractor.GetDescription(
                 schemaOrgData,
@@ -381,13 +378,7 @@ internal static class WebFetchHtml
                 RemoveExactSelectors = options.RemoveExactSelectors,
                 RemovePartialSelectors = options.RemovePartialSelectors,
             };
-            content = ExtractContent(
-                document,
-                url,
-                pipelineOptions,
-                title,
-                description
-            );
+            content = ExtractContent(document, url, pipelineOptions, title, description);
         }
         else
         {
