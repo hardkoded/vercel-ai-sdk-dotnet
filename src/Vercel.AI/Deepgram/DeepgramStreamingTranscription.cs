@@ -147,7 +147,8 @@ internal static class DeepgramStreamingTranscription
 
                     warnings.Add(
                         OperationWarning.Unsupported(
-                            "providerOptions.deepgram." + key,
+                            "providerOptions.deepgram."
+                                + DeepgramWarningText.SanitizeWarningText(key),
                             "This option is not supported for Deepgram streaming transcription."
                         )
                     );

@@ -52,6 +52,12 @@ public sealed class ConnectToWebSocketOptions
     /// <summary>One decoded message. A throw goes to <see cref="OnProcessingError"/>.</summary>
     public Func<string, Task> OnMessageText { get; set; } = _ => Task.CompletedTask;
 
+    /// <summary>
+    /// One binary frame, such as raw audio. When set, non-string frames go here instead of being decoded as text for
+    /// <see cref="OnMessageText"/>. Maps to <c>onMessageBinary</c>.
+    /// </summary>
+    public Func<byte[], Task>? OnMessageBinary { get; set; }
+
     /// <summary>Factory throws and message decoding or processing failures.</summary>
     public Action<Exception> OnProcessingError { get; set; } = _ => { };
 
@@ -163,14 +169,27 @@ public static class ConnectToWebSocket
         };
         socket.OnMessage = data =>
             Chain(async () =>
+            {
+                if (options.OnMessageBinary is not null && data is not string)
+                {
+                    await options
+                        .OnMessageBinary(
+                            await WebSocketUtils
+                                .ReadWebSocketMessageBytesAsync(data)
+                                .ConfigureAwait(false)
+                        )
+                        .ConfigureAwait(false);
+                    return;
+                }
+
                 await options
                     .OnMessageText(
                         await WebSocketUtils
                             .ReadWebSocketMessageTextAsync(data)
                             .ConfigureAwait(false)
                     )
-                    .ConfigureAwait(false)
-            );
+                    .ConfigureAwait(false);
+            });
         socket.OnError = _ =>
             Chain(() =>
             {

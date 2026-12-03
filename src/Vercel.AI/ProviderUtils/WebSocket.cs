@@ -124,6 +124,27 @@ public static class WebSocketUtils
     }
 
     /// <summary>
+    /// Reads binary WebSocket message data as bytes, handling <c>byte[]</c>, <see cref="ArraySegment{T}"/> and
+    /// <see cref="ReadOnlyMemory{T}"/> payloads. Maps to <c>readWebSocketMessageBytes</c>.
+    /// </summary>
+    public static Task<byte[]> ReadWebSocketMessageBytesAsync(object? data)
+    {
+        switch (data)
+        {
+            case byte[] bytes:
+                return Task.FromResult(bytes);
+            case ArraySegment<byte> segment when segment.Array is not null:
+                return Task.FromResult(
+                    segment.Array.Skip(segment.Offset).Take(segment.Count).ToArray()
+                );
+            case ReadOnlyMemory<byte> memory:
+                return Task.FromResult(memory.ToArray());
+            default:
+                throw new ArgumentException("Unsupported binary WebSocket message data.");
+        }
+    }
+
+    /// <summary>
     /// Waits until the socket's send buffer drains below <paramref name="highWaterMark"/> bytes. It does nothing for
     /// implementations that do not expose <see cref="IWebSocketLike.BufferedAmount"/>. It returns as soon as the
     /// socket is no longer open or the token is cancelled.
