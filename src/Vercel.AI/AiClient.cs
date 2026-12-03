@@ -1149,6 +1149,14 @@ public static class Ai
         return Ui.UIMessageValidation.SafeValidateUIMessagesAsync(options);
     }
 
+    /// <summary>Validates an untrusted client-to-server WebSocket chat frame. Maps to <c>safeValidateWebSocketChatTransportRequest</c>.</summary>
+    public static Task<Ui.SafeValidateWebSocketChatTransportRequestResult> SafeValidateWebSocketChatTransportRequestAsync(
+        System.Text.Json.JsonElement value
+    )
+    {
+        return Ui.WebSocketChatTransportJson.SafeValidateAsync(value);
+    }
+
     /// <summary>Cosine similarity of two vectors.</summary>
     public static double CosineSimilarity(IReadOnlyList<float> left, IReadOnlyList<float> right)
     {

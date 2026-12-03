@@ -25,8 +25,8 @@
     </ItemGroup>
     <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
         <Compile Remove="AspNetCore/**" />
-        <!-- The chat transports need the chunk schema and the text transform, which do not use ASP.NET. -->
-        <Compile Include="AspNetCore/UIMessageChunks.cs;AspNetCore/TextUIMessageStream.cs" />
+        <!-- The chat transports need the chunk schema, the text transform and the UI message stream conversion, which do not use ASP.NET. -->
+        <Compile Include="AspNetCore/UIMessageChunks.cs;AspNetCore/TextUIMessageStream.cs;AspNetCore/ToUIMessageStream.cs;AspNetCore/ToUIMessageChunk.cs;AspNetCore/HandleUIMessageStreamFinish.cs;AspNetCore/UIMessageStreamOutcome.cs;AspNetCore/GetResponseUIMessageId.cs" />
         <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="8.0.0" />
         <PackageReference Include="System.Text.Encoding.CodePages" Version="8.0.0" />
     </ItemGroup>
