@@ -89,6 +89,9 @@ internal static class AssemblyAIProviderOptions
             ),
             ["speakersExpected"] = new("Number of speakers expected in the audio."),
             ["speechThreshold"] = new("Threshold for speech detection (0-1)."),
+            ["streaming"] = new(
+                "Streaming session settings for realtime models (turn detection, keyterms, languages, diarization, redaction)."
+            ),
             ["summarization"] = new("Whether to generate a summary of the transcription."),
             ["summaryModel"] = new("Model to use for summarization."),
             ["summaryType"] = new("Type of summary to generate."),
@@ -130,8 +133,11 @@ internal static class AssemblyAIModelCatalog
     internal static readonly IReadOnlyList<string> AssemblyaiTranscriptionModelIds =
     [
         "assemblyai-stt-3-7",
+        "assemblyai-stt-3-7-realtime",
+        "assemblyai-stt-3-7-realtime-agent",
         "universal-2",
         "universal-3-5-pro",
+        "universal-3-6-pro",
     ];
 
     /// <summary>Known speech model ids. Maps to <c>assemblyaiSpeechModelIds</c>.</summary>
@@ -142,10 +148,16 @@ internal static class AssemblyAIModelCatalog
         new Dictionary<string, TranscriptionModelPolicy>(StringComparer.Ordinal)
         {
             ["assemblyai-stt-3-7"] = new(Prompted: true),
+            ["assemblyai-stt-3-7-realtime"] = new(Streaming: true),
+            ["assemblyai-stt-3-7-realtime-agent"] = new(Streaming: true),
             ["universal-2"] = new(
                 ReplacementWarning: "'assemblyai-stt-3-7' is AssemblyAI's latest flagship model; 'universal-2' remains available for languages it does not support."
             ),
             ["universal-3-5-pro"] = new(Prompted: true, Deprecated: true),
+            ["universal-3-6-pro"] = new(
+                Streaming: true,
+                ReplacementWarning: "'universal-3-6-pro' is AssemblyAI's previous flagship streaming model and is still supported; use 'assemblyai-stt-3-7-realtime' for notetakers and captions or 'assemblyai-stt-3-7-realtime-agent' for voice agents."
+            ),
         };
 
     /// <summary>Maps to <c>assemblyaiModelCatalog</c>, keyed by model id.</summary>
@@ -161,29 +173,35 @@ internal static class AssemblyAIModelCatalog
     {
         var known = ModelPolicies.TryGetValue(modelId, out var policy);
         var prompted = policy?.Prompted ?? false;
-        var support = known ? ModelCapability.Supported : ModelCapability.Unknown;
+        var streaming = policy?.Streaming ?? false;
+        var support = known ? ModelCapability.From(!streaming) : ModelCapability.Unknown;
         var options = new Dictionary<string, ModelCapability>(StringComparer.Ordinal);
         foreach (var key in AssemblyAIProviderOptions.Transcription.Keys)
         {
             options[key] = support;
         }
 
-        options["prompt"] = Declared(known, prompted);
-        options["temperature"] = Declared(known, prompted);
-        options["removeAudioTags"] = Declared(known, prompted);
-        options["wordBoost"] = Declared(known, !prompted);
-        options["boostParam"] = Declared(known, !prompted);
-        options["keytermsPrompt"] = prompted
-            ? ModelCapability.Supported
-            : ModelCapability.When(
-                "Supported by Universal-2 when enabled for the account; use AssemblyAI-STT-3.7 otherwise."
+        options["streaming"] = Declared(known, streaming);
+        // Streaming models accept only `streaming`; the pre-recorded options keep their model-specific support below.
+        if (!streaming)
+        {
+            options["prompt"] = Declared(known, prompted);
+            options["temperature"] = Declared(known, prompted);
+            options["removeAudioTags"] = Declared(known, prompted);
+            options["wordBoost"] = Declared(known, !prompted);
+            options["boostParam"] = Declared(known, !prompted);
+            options["keytermsPrompt"] = prompted
+                ? ModelCapability.Supported
+                : ModelCapability.When(
+                    "Supported by Universal-2 when enabled for the account; use AssemblyAI-STT-3.7 otherwise."
+                );
+            options["domain"] = ModelCapability.When(
+                "Requires a model and account with Medical Mode enabled."
             );
-        options["domain"] = ModelCapability.When(
-            "Requires a model and account with Medical Mode enabled."
-        );
-        options["redactPiiReturnUnredacted"] = ModelCapability.When("Requires redactPii.");
-        options["redactStaticEntities"] = ModelCapability.When("Requires redactPii.");
-        options["redactPiiAudioOptions"] = ModelCapability.When("Requires redactPiiAudio.");
+            options["redactPiiReturnUnredacted"] = ModelCapability.When("Requires redactPii.");
+            options["redactStaticEntities"] = ModelCapability.When("Requires redactPii.");
+            options["redactPiiAudioOptions"] = ModelCapability.When("Requires redactPiiAudio.");
+        }
 
         return new ModelEntry<AssemblyAIRequestConfig>
         {
@@ -191,8 +209,8 @@ internal static class AssemblyAIModelCatalog
             {
                 Transcription = new TranscriptionCapabilities
                 {
-                    Transcription = ModelCapability.Supported,
-                    Streaming = ModelCapability.Unsupported,
+                    Transcription = ModelCapability.From(!streaming),
+                    Streaming = ModelCapability.From(streaming),
                     Duration = ModelCapability.Supported,
                     Segments = ModelCapability.Supported,
                     Language = ModelCapability.Supported,
@@ -262,6 +280,7 @@ internal static class AssemblyAIModelCatalog
     internal sealed record TranscriptionModelPolicy(
         bool Deprecated = false,
         string? ReplacementWarning = null,
-        bool Prompted = false
+        bool Prompted = false,
+        bool Streaming = false
     );
 }

@@ -9,6 +9,8 @@ Browse the upstream catalog of AssemblyAI models and their pricing on the [Verce
 | Kind | Factory method | Model ids in this port's tests and docs |
 | --- | --- | --- |
 | Speech | `Speech` | `assemblyai-tts-1` |
+| Transcription | `Transcription` | `assemblyai-stt-3-7`, `universal-2` |
+| Streaming transcription | `TranscriptionModel` | `assemblyai-stt-3-7-realtime`, `assemblyai-stt-3-7-realtime-agent` |
 
 A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents.
 
