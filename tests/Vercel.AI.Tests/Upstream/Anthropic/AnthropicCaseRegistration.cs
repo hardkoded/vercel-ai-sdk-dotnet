@@ -458,7 +458,7 @@ internal static class AnthropicCaseRegistration
             AnthropicAssertions.EmptyBaseUrl
         );
         AnthropicCases.Add(
-            "packages/anthropic/src/anthropic-provider.test.ts::anthropic provider - authentication > authToken option::sends Authorization Bearer header when authToken is provided",
+            "packages/anthropic/src/anthropic-provider.test.ts::anthropic provider - authentication > authToken option::preserves static bearer authentication without enabling OAuth betas",
             AnthropicAssertions.AuthToken
         );
         AnthropicCases.Add(

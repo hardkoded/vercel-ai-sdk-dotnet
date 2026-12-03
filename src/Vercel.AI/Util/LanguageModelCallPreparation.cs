@@ -77,11 +77,6 @@ public static class LanguageModelCallPreparation
             }
         }
 
-        RequireNumber("temperature", options.Temperature);
-        RequireNumber("topP", options.TopP);
-        RequireNumber("topK", options.TopK);
-        RequireNumber("presencePenalty", options.PresencePenalty);
-        RequireNumber("frequencyPenalty", options.FrequencyPenalty);
         if (options.Seed != null && !IsInteger(options.Seed.Value))
         {
             throw new InvalidArgumentError("seed", options.Seed, "seed must be an integer");
@@ -99,14 +94,6 @@ public static class LanguageModelCallPreparation
             Seed = options.Seed,
             Reasoning = options.Reasoning,
         };
-    }
-
-    private static void RequireNumber(string parameter, double? value)
-    {
-        if (value != null && double.IsNaN(value.Value))
-        {
-            throw new InvalidArgumentError(parameter, value, parameter + " must be a number");
-        }
     }
 
     private static bool IsInteger(double value)

@@ -446,6 +446,11 @@ public sealed class DecideTests
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/decide/decide.test.ts::input validation::rejects state parts with array holes %j before I/O",
+        Coverage = UpstreamCoverage.Partial,
+        Note = "A typed part list has no array holes. Only a missing state and a null part, the closest shapes the C# types can build, are rejected before I/O."
+    )]
     public async Task Rejects_malformed_state_parts_before_IO()
     {
         var model = new DecideModel();

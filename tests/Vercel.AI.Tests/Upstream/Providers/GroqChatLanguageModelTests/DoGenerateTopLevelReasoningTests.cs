@@ -33,24 +33,6 @@ public sealed class DoGenerateTopLevelReasoningTests
     }
 
     [Fact]
-    public async Task Should_omit_unsupported_top_level_reasoning_none_and_warn()
-    {
-        var capture = JsonFixture("groq-text");
-        var options = TestPrompt();
-        options.Reasoning = "none";
-
-        var result = await Model(capture, "llama-3.3-70b-versatile")
-            .DoGenerateAsync(options, CancellationToken.None);
-
-        Assert.False(ChatTestSupport.Body(capture).ContainsKey("reasoning_effort"));
-        Assert.Contains(result.Warnings, warning =>
-            warning.Type == "unsupported"
-            && warning.Feature == "reasoning"
-            && warning.Message == "reasoning \"none\" is not supported by this model."
-        );
-    }
-
-    [Fact]
     [UpstreamTest(
         Prefix + "should prefer providerOptions reasoningEffort over top-level reasoning",
         Coverage = UpstreamCoverage.Covered

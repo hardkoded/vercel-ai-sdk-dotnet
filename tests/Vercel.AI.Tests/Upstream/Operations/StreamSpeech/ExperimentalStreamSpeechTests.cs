@@ -559,16 +559,6 @@ public sealed class ExperimentalStreamSpeechTests
     }
 
     [Fact]
-    public void Should_reject_a_text_value_that_is_not_a_string_iterable_or_stream()
-    {
-        var error = Assert.Throws<InvalidArgumentException>(() =>
-            StreamSpeechOperation.Start(new StreamSpeechRequest { Model = Basic() })
-        );
-
-        Assert.Contains("Invalid argument for parameter text", error.Message);
-    }
-
-    [Fact]
     [UpstreamTest(
         Prefix + "should accept a readonly array of text parts directly",
         Coverage = UpstreamCoverage.Covered

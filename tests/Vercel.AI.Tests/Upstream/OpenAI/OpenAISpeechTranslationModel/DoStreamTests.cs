@@ -377,7 +377,11 @@ public sealed class DoStreamTests
     }
 
     [Fact]
-    public async Task Should_be_created_by_the_provider_translation_factory_with_realtime_auth()
+    [UpstreamTest(
+        Prefix + "should be created by the provider speech translation factory with realtime auth",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_be_created_by_the_provider_speech_translation_factory_with_realtime_auth()
     {
         MockWebSocket.Reset();
         var provider = OpenAIProvider.Create(

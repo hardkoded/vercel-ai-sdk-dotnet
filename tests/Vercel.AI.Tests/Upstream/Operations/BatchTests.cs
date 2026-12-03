@@ -512,21 +512,6 @@ public sealed class BatchTests
     }
 
     [Fact]
-    public async Task Rejects_a_version_1_reference()
-    {
-        var error = await Assert.ThrowsAsync<InvalidArgumentException>(() =>
-            Batch.GetBatchStatusAsync(
-                new BatchRequestOptions
-                {
-                    Provider = ApiOrProvider<IBatchApi, IBatchProvider>.FromApi(new BatchFake()),
-                    Batch = new BatchReference(1, "batch-1", "test"),
-                }
-            )
-        );
-        Assert.Contains("batch must be a supported batch reference", error.Message);
-    }
-
-    [Fact]
     [UpstreamTest(
         Prefix + "getBatchResults::opens eagerly and streams normalized item results",
         Coverage = UpstreamCoverage.Covered

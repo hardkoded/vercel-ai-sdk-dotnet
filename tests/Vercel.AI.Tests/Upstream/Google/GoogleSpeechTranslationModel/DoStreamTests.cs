@@ -713,7 +713,11 @@ public sealed class DoStreamTests
     }
 
     [Fact]
-    public async Task should_be_created_by_the_provider_translation_factory()
+    [UpstreamTest(
+        Prefix + "should be created by the provider speech translation factory",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task should_be_created_by_the_provider_speech_translation_factory()
     {
         MockWebSocket.Reset();
         var provider = GoogleProvider.Create(
