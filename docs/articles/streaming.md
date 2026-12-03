@@ -107,6 +107,8 @@ The `GenerateTextResult` that `OnEnd` receives also exposes `CallId`, `StepNumbe
 
 Cancel the `CancellationToken` you passed to `StreamTextAsync`, or set `StreamTextOptions.AbortSignal` to cancel with a reason. The call rejects `Text`, `Steps`, `FinishReason`, and `Usage` at once. It does not wait for your callbacks or for the provider to close the response. A reason that is an exception is the exception the tasks fault with. A token faults them with an `OperationCanceledException`.
 
+Prompt-attachment downloads that `StreamTextAsync` starts receive the `CancellationToken` you passed, or the token that merges it with the timeouts when a `Timeout` applies. A steering interrupt and `AbortSignal` still cancel a download. `StopStream` from a transform and a consumer that stops reading do not cancel a download that is already running in the plain-token case. The step loop sees the stop after the download returns.
+
 The stream ends with an `AbortPart` after `OnAbort` returns. `OnAbort` receives the call id (`CallId`), the steps that finished before the cancel, and the exception. `OnError` and `OnEnd` are not called.
 
 <!-- snippet: articles-streaming-5 -->
