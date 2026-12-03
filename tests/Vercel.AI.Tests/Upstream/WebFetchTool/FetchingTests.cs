@@ -29,8 +29,7 @@ public sealed class FetchingTests
     [Fact]
     [UpstreamTest(
         Prefix + "converts HTML to markdown with the main content",
-        Coverage = UpstreamCoverage.Covered,
-        Note = "The HTML is converted by AngleSharp and a built-in extractor, not by defuddle."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task ConvertsHtmlToMarkdownWithTheMainContent()
     {
