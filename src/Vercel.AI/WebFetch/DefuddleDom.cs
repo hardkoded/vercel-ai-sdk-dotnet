@@ -4,7 +4,6 @@
 
 using System.Text;
 using AngleSharp.Dom;
-using AngleSharp.Html.Dom;
 
 namespace Vercel.AI.WebFetch;
 
@@ -18,17 +17,18 @@ internal static class DefuddleDom
             .Replace(">", "&gt;")
             .Replace("\"", "&quot;");
 
-    /// <summary>Parses HTML into a fragment of the document. Maps to <c>parseHTML</c>.</summary>
+    /// <summary>Parses an HTML string into a fragment owned by <paramref name="document"/>. Maps to <c>parseHTML</c>.</summary>
     public static IDocumentFragment ParseHtml(IDocument document, string html)
     {
-        if (string.IsNullOrEmpty(html))
+        var container = document.CreateElement("div");
+        container.InnerHtml = html;
+        var fragment = document.CreateDocumentFragment();
+        foreach (var child in container.ChildNodes.ToArray())
         {
-            return document.CreateDocumentFragment();
+            fragment.AppendChild(child);
         }
 
-        var template = (IHtmlTemplateElement)document.CreateElement("template");
-        template.InnerHtml = html;
-        return template.Content;
+        return fragment;
     }
 
     /// <summary>Checks for a dangerous protocol (javascript:, blob:, non-image data:). Maps to <c>isDangerousUrl</c>.</summary>
