@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 
 namespace Vercel.AI.Gateway;
@@ -40,6 +41,16 @@ internal static class GatewayDecisionProviderOptions
         return new GatewayDecisionProviderOptionsResult(problem == null, value, problem);
     }
 
+    /// <summary>
+    /// Validates a <see cref="JsonNode"/>, which unlike a <see cref="JsonElement"/> can carry <c>NaN</c> and
+    /// infinities. A non-finite number fails every position that requires a finite number, as zod's
+    /// <c>z.number()</c> does, so each one is replaced by a string before validation.
+    /// </summary>
+    public static GatewayDecisionProviderOptionsResult SafeValidateTypes(JsonNode? value)
+    {
+        return SafeValidateTypes(JsonSerializer.SerializeToElement(NonFiniteToString(value)));
+    }
+
     public static void Validate(JsonElement providerOptions)
     {
         if (
@@ -59,6 +70,35 @@ internal static class GatewayDecisionProviderOptions
                 gateway.ToString(),
                 "invalid gateway provider options: " + problem
             );
+        }
+    }
+
+    private static JsonNode? NonFiniteToString(JsonNode? node)
+    {
+        switch (node)
+        {
+            case JsonObject obj:
+                var copy = new JsonObject();
+                foreach (var pair in obj)
+                {
+                    copy[pair.Key] = NonFiniteToString(pair.Value);
+                }
+
+                return copy;
+            case JsonArray array:
+                var items = new JsonArray();
+                foreach (var item in array)
+                {
+                    items.Add(NonFiniteToString(item));
+                }
+
+                return items;
+            case JsonValue val:
+                return val.TryGetValue<double>(out var d) && !double.IsFinite(d)
+                    ? JsonValue.Create(d.ToString(CultureInfo.InvariantCulture))
+                    : val.DeepClone();
+            default:
+                return node;
         }
     }
 
@@ -277,7 +317,7 @@ internal static class GatewayDecisionProviderOptions
     }
 }
 
-/// <summary>Result of <see cref="GatewayDecisionProviderOptions.SafeValidateTypes"/>. Maps to the <c>safeValidateTypes</c> result.</summary>
+/// <summary>Result of <see cref="GatewayDecisionProviderOptions.SafeValidateTypes(JsonElement)"/>. Maps to the <c>safeValidateTypes</c> result.</summary>
 internal sealed record GatewayDecisionProviderOptionsResult(
     bool Success,
     JsonElement Value,
