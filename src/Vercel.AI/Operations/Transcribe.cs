@@ -315,13 +315,6 @@ public interface ITranscriptionUrlCaller : ITranscriptionCaller
     );
 }
 
-/// <summary>Resolves string transcription model ids.</summary>
-public static class TranscriptionModels
-{
-    /// <summary>Default provider factory. Null means the provider has no transcription models.</summary>
-    public static Func<string, ITranscriptionCaller?>? Default { get; set; }
-}
-
 /// <summary>Transcription result.</summary>
 public sealed class TranscribeResult
 {
@@ -720,7 +713,7 @@ public sealed class TranscribeRequest : OperationRequest
     /// <summary>Model instance. Takes precedence over <see cref="ModelId"/>.</summary>
     public ITranscriptionCaller? Model { get; set; }
 
-    /// <summary>Model id resolved through <see cref="TranscriptionModels.Default"/>.</summary>
+    /// <summary>Model id resolved through the default provider, or Gateway when none is set.</summary>
     public string? ModelId { get; set; }
 
     /// <summary>Audio bytes.</summary>
@@ -745,7 +738,7 @@ public sealed class StreamTranscribeRequest : OperationRequest
     /// <summary>Model instance. Takes precedence over <see cref="ModelId"/>.</summary>
     public ITranscriptionCaller? Model { get; set; }
 
-    /// <summary>Model id resolved through <see cref="TranscriptionModels.Default"/>.</summary>
+    /// <summary>Model id resolved through the default provider, or Gateway when none is set.</summary>
     public string? ModelId { get; set; }
 
     /// <summary>Audio stream.</summary>
@@ -1536,7 +1529,7 @@ public static class Transcribe
 
         if (modelId is { } id)
         {
-            return TranscriptionModels.Default?.Invoke(id)
+            return ResolveModel.ResolveTranscriptionModel(null, id) as ITranscriptionCaller
                 ?? throw new InvalidOperationException(
                     "The default provider does not support transcription models."
                 );
@@ -1564,7 +1557,8 @@ public static class StreamTranscribe
         if (request.Model is null && request.ModelId is { } id)
         {
             request.ModelWasString = true;
-            model = TranscriptionModels.Default?.Invoke(id)
+            model =
+                ResolveModel.ResolveTranscriptionModel(null, id) as ITranscriptionCaller
                 ?? throw StreamTranscribeResult.Unsupported(
                     new MissingTranscriptionCaller(id),
                     true

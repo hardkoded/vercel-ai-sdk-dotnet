@@ -23,7 +23,7 @@ Rerank options.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L877)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L885)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Documents.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L886)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L897)
 
 <a id="Vercel_AI_RerankOptions_Headers_"></a>
 <a id="Vercel_AI_RerankOptions_Headers"></a>
@@ -59,7 +59,7 @@ Headers for this call. They override the provider headers.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L892)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L903)
 
 <a id="Vercel_AI_RerankOptions_Model_"></a>
 <a id="Vercel_AI_RerankOptions_Model"></a>
@@ -76,7 +76,24 @@ Reranking model.
 
 **Value:** [IRerankingModel](/api/Vercel.AI.Provider/IRerankingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L880)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L888)
+
+<a id="Vercel_AI_RerankOptions_ModelId_"></a>
+<a id="Vercel_AI_RerankOptions_ModelId"></a>
+
+### ModelId
+
+
+```csharp
+public string? ModelId { get; set; }
+```
+
+
+Gateway reranking model id. Used when [Model](#Vercel_AI_RerankOptions_Model) is not set.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L891)
 
 <a id="Vercel_AI_RerankOptions_Query_"></a>
 <a id="Vercel_AI_RerankOptions_Query"></a>
@@ -93,7 +110,7 @@ Query.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L883)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L894)
 
 <a id="Vercel_AI_RerankOptions_TopN_"></a>
 <a id="Vercel_AI_RerankOptions_TopN"></a>
@@ -110,4 +127,4 @@ Maximum results.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L889)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AiClient.cs#L900)

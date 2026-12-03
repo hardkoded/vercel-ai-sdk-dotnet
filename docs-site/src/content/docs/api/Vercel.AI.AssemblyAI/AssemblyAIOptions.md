@@ -60,3 +60,21 @@ Wait between transcript status polls. Defaults to three seconds.
 **Value:** [Func&lt;CancellationToken, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAIProvider.cs#L25)
+
+<a id="Vercel_AI_AssemblyAI_AssemblyAIOptions_WebSocket_"></a>
+<a id="Vercel_AI_AssemblyAI_AssemblyAIOptions_WebSocket"></a>
+
+### WebSocket
+
+
+```csharp
+public WebSocketFactory? WebSocket { get; set; }
+```
+
+
+Custom WebSocket implementation for streaming transcription. Defaults to `ClientWebSocket`, which can send the
+`Authorization` header AssemblyAI authenticates the streaming WebSocket with. Maps to `webSocket`.
+
+**Value:** [WebSocketFactory](/api/Vercel.AI.ProviderUtils/WebSocketFactory/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAIProvider.cs#L31)

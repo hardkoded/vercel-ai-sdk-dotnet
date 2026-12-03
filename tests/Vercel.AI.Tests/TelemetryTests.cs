@@ -198,8 +198,8 @@ public sealed class TelemetryTests
             client.TranscribeAsync(new TranscribeOptions())
         );
 
-        Assert.Contains("speech", speech.Message, StringComparison.Ordinal);
-        Assert.Contains("transcription", transcription.Message, StringComparison.Ordinal);
+        Assert.Contains("ModelId", speech.Message, StringComparison.Ordinal);
+        Assert.Contains("ModelId", transcription.Message, StringComparison.Ordinal);
         Assert.Equal(0, telemetry.BeginCount);
         Assert.False(telemetry.Disposed);
     }

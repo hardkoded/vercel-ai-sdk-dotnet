@@ -23,6 +23,12 @@ public class AssemblyAIOptions : OpenAICompatibleOptions
 
     /// <summary>Wait between transcript status polls. Defaults to three seconds.</summary>
     public Func<CancellationToken, Task>? PollDelay { get; set; }
+
+    /// <summary>
+    /// Custom WebSocket implementation for streaming transcription. Defaults to <c>ClientWebSocket</c>, which can send the
+    /// <c>Authorization</c> header AssemblyAI authenticates the streaming WebSocket with. Maps to <c>webSocket</c>.
+    /// </summary>
+    public WebSocketFactory? WebSocket { get; set; }
 }
 
 /// <summary>
@@ -433,6 +439,9 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
 
     /// <summary>Default text-to-speech API origin.</summary>
     public const string DefaultSpeechBaseUrl = "https://tts.us.assemblyai.com";
+
+    /// <summary>Default streaming transcription origin. Streaming transcription runs on its own host.</summary>
+    public const string DefaultStreamingBaseUrl = "https://streaming.assemblyai.com";
 
     private readonly HttpClient _httpClient;
 
@@ -845,7 +854,7 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
     }
 
     /// <summary>Uploads audio, submits a transcript, and polls until it completes.</summary>
-    public sealed class AssemblyAITranscriptionModel : ITranscriptionModel
+    public sealed class AssemblyAITranscriptionModel : ITranscriptionModel, ITranscriptionCaller
     {
         private const string SpeechModelDocs =
             "https://www.assemblyai.com/docs/pre-recorded-audio/select-the-speech-model";
@@ -877,6 +886,12 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
         public string ModelId { get; }
 
         /// <inheritdoc />
+        public string SpecificationVersion => "v4";
+
+        /// <inheritdoc />
+        public bool CanStream => true;
+
+        /// <inheritdoc />
         public async Task<TranscriptionResult> DoTranscribeAsync(
             AudioInput audio,
             CancellationToken cancellationToken
@@ -886,6 +901,199 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
                 .ConfigureAwait(false);
             return new TranscriptionResult(result.Text);
         }
+
+        /// <inheritdoc />
+        public async Task<TranscriptionModelResult> DoGenerateAsync(
+            TranscriptionModelCall call,
+            CancellationToken cancellationToken
+        )
+        {
+            call = call ?? throw new ArgumentNullException(nameof(call));
+            var providerOptions = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+            if (
+                call.ProviderOptions.ValueKind == JsonValueKind.Object
+                && call.ProviderOptions.TryGetProperty(AssemblyAIProvider.ProviderId, out var bag)
+            )
+            {
+                providerOptions[AssemblyAIProvider.ProviderId] = bag;
+            }
+
+            var result = await TranscribeAsync(
+                    new AudioInput(call.Audio, call.MediaType, null),
+                    new AssemblyAITranscriptionRequest
+                    {
+                        ProviderOptions = providerOptions,
+                        Headers = call.Headers.ToDictionary(pair => pair.Key, pair => pair.Value),
+                    },
+                    cancellationToken
+                )
+                .ConfigureAwait(false);
+            return new TranscriptionModelResult(
+                result.Text,
+                result
+                    .Segments.Select(segment => new TranscriptSegment(
+                        segment.Text,
+                        segment.StartSecond,
+                        segment.EndSecond
+                    ))
+                    .ToList(),
+                result.Language,
+                result.DurationInSeconds,
+                result.Warnings.Select(ToOperationWarning).ToList(),
+                result.ProviderMetadata,
+                new ProviderResponse(
+                    result.Response.Headers,
+                    OperationJson.Parse(result.Response.Body),
+                    timestamp: result.Response.Timestamp.UtcDateTime,
+                    modelId: ModelId
+                )
+            );
+        }
+
+        /// <inheritdoc />
+        public async Task<TranscriptionStreamStart?> DoStreamAsync(
+            TranscriptionStreamCall call,
+            CancellationToken cancellationToken
+        )
+        {
+            call = call ?? throw new ArgumentNullException(nameof(call));
+            if (!IsStreamingModel)
+            {
+                throw new UnsupportedFunctionalityException(
+                    "streaming transcription with " + ModelId,
+                    "'streaming transcription with " + ModelId + "' functionality not supported."
+                );
+            }
+
+            var options = _provider.Options as AssemblyAIOptions;
+            var timestamp = options?.Clock != null ? options.Clock() : DateTimeOffset.UtcNow;
+            var assemblyai = AssemblyAITranscriptionModelOptions.Parse(
+                call.ProviderOptions.ValueKind == JsonValueKind.Object
+                && call.ProviderOptions.TryGetProperty(AssemblyAIProvider.ProviderId, out var bag)
+                    ? new Dictionary<string, JsonElement> { [AssemblyAIProvider.ProviderId] = bag }
+                    : null
+            );
+            var warnings = new List<OperationWarning>();
+
+            // Iterate the parsed options instead of the raw input: parsing drops unknown keys, so caller-invented
+            // option names (which may contain control characters) never reach warning text that the AI SDK logs
+            // verbatim.
+            foreach (var (option, isSet) in SetOptions(assemblyai))
+            {
+                if (isSet && option != "streaming")
+                {
+                    warnings.Add(
+                        OperationWarning.Unsupported(
+                            "providerOptions.assemblyai." + option,
+                            "AssemblyAI streaming transcription does not support "
+                                + option
+                                + "; use providerOptions.assemblyai.streaming."
+                        )
+                    );
+                }
+            }
+
+            var requestConfig = AssemblyAIModelCatalog
+                .GetAssemblyAITranscriptionModelEntry(ModelId)
+                .RequestConfig!.Transcription!;
+            if (requestConfig.ReplacementWarning != null)
+            {
+                warnings.Add(
+                    OperationWarning.Other(
+                        requestConfig.ReplacementWarning
+                            + " See https://www.assemblyai.com/docs/streaming/select-the-speech-model"
+                    )
+                );
+            }
+
+            var audioFormat = AssemblyAITranscriptionStream.GetAssemblyAIStreamingAudioFormat(
+                call.InputAudioFormat
+            );
+            var url = AssemblyAITranscriptionStream.BuildAssemblyAIStreamingUrl(
+                StreamingUrl(),
+                ModelId,
+                audioFormat,
+                assemblyai?.Streaming
+            );
+            var headers = await _provider
+                .CreateHeadersAsync(call.Headers, cancellationToken)
+                .ConfigureAwait(false);
+            return AssemblyAITranscriptionStream.CreateAssemblyAIStreamingTranscriptionStream(
+                call,
+                audioFormat,
+                headers,
+                url,
+                warnings,
+                options?.WebSocket,
+                new ProviderResponse(timestamp: timestamp.UtcDateTime, modelId: ModelId)
+            );
+        }
+
+        private bool IsStreamingModel =>
+            AssemblyAIModelCatalog
+                .GetAssemblyAITranscriptionModelEntry(ModelId)
+                .Capabilities!.Transcription!.Streaming.IsSupported;
+
+        private string StreamingUrl()
+        {
+            var baseUrl = _provider.Options.BaseUrl;
+            // Streaming transcription runs on its own host.
+            return WebSocketUtils
+                .ToWebSocketUrl(
+                    ApiKeys.Combine(
+                        string.Equals(baseUrl, DefaultBaseUrl, StringComparison.Ordinal)
+                            ? DefaultStreamingBaseUrl
+                            : baseUrl,
+                        "/v3/ws"
+                    )
+                )
+                .ToString();
+        }
+
+        // The parsed options that are set, in schema order. Maps to iterating `Object.entries(assemblyaiOptions)`.
+        private static IEnumerable<(string Option, bool IsSet)> SetOptions(
+            AssemblyAITranscriptionModelOptions? options
+        )
+        {
+            if (options is null)
+            {
+                yield break;
+            }
+
+            foreach (
+                var property in typeof(AssemblyAITranscriptionModelOptions).GetProperties(
+                    System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance
+                )
+            )
+            {
+                yield return (
+                    char.ToLowerInvariant(property.Name[0]) + property.Name.Substring(1),
+                    property.GetValue(options) is not null
+                );
+            }
+        }
+
+        private static OperationWarning ToOperationWarning(ModelWarning warning) =>
+            warning switch
+            {
+                UnsupportedWarning unsupported => new OperationWarning(
+                    unsupported.Type,
+                    feature: unsupported.Feature,
+                    details: unsupported.Details
+                ),
+                OtherWarning other => new OperationWarning(other.Type, other.Message),
+                CompatibilityWarning compatibility => new OperationWarning(
+                    compatibility.Type,
+                    feature: compatibility.Feature,
+                    details: compatibility.Details
+                ),
+                DeprecatedWarning deprecated => new OperationWarning(
+                    deprecated.Type,
+                    deprecated.Message,
+                    setting: deprecated.Setting
+                ),
+                _ => new OperationWarning(warning.Type),
+            };
 
         /// <summary>Uploads audio, submits a transcript, and polls until it completes.</summary>
         public async Task<AssemblyAITranscriptionResult> TranscribeAsync(
@@ -897,6 +1105,16 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
             if (audio == null)
             {
                 throw new ArgumentNullException(nameof(audio));
+            }
+
+            if (IsStreamingModel)
+            {
+                throw new UnsupportedFunctionalityException(
+                    "non-streaming transcription with " + ModelId,
+                    "'non-streaming transcription with "
+                        + ModelId
+                        + "' functionality not supported."
+                );
             }
 
             var warnings = new List<ModelWarning>();
@@ -1118,6 +1336,16 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
             {
                 warnings.Add(
                     new OtherWarning(requestConfig.ReplacementWarning + " See " + SpeechModelDocs)
+                );
+            }
+
+            if (assemblyai?.Streaming != null)
+            {
+                warnings.Add(
+                    new UnsupportedWarning(
+                        "providerOptions.assemblyai.streaming",
+                        "AssemblyAI pre-recorded transcription does not support streaming options."
+                    )
                 );
             }
 
