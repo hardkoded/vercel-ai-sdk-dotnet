@@ -1070,6 +1070,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
             ("intents", "intents"),
             ("keyterm", "keyterm"),
             ("language", "language"),
+            ("mipOptOut", "mip_opt_out"),
             ("paragraphs", "paragraphs"),
             ("punctuate", "punctuate"),
             ("redact", "redact"),
@@ -1185,6 +1186,11 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                 result.Language,
                 result.DurationInSeconds,
                 warnings,
+                usage: result.DurationInSeconds is { } seconds
+                    ? JsonSerializer.SerializeToElement(
+                        new Dictionary<string, double> { ["seconds"] = seconds }
+                    )
+                    : null,
                 response: new ProviderResponse(
                     result.Response.Headers,
                     result.Response.Body,
@@ -1210,9 +1216,19 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
             };
             foreach (var (option, name) in QueryOptions)
             {
-                if (Child(deepgram, option) is { } value)
+                if (Child(deepgram, option) is not { ValueKind: not JsonValueKind.Null } value)
                 {
-                    query.Add(new KeyValuePair<string, string>(name, QueryValue(value)));
+                    continue;
+                }
+
+                // Deepgram takes several values of a list option (redact) as a repeated parameter.
+                foreach (
+                    var entry in value.ValueKind == JsonValueKind.Array
+                        ? value.EnumerateArray().ToArray()
+                        : new[] { value }
+                )
+                {
+                    query.Add(new KeyValuePair<string, string>(name, QueryValue(entry)));
                 }
             }
 

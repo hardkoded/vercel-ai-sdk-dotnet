@@ -34,6 +34,7 @@ internal static class DeepgramStreamingTranscription
         "utterances",
         "uttSplit",
         "fillerWords",
+        "mipOptOut",
     };
 
     private static readonly Dictionary<string, string> Mappings = new Dictionary<string, string>
@@ -47,6 +48,7 @@ internal static class DeepgramStreamingTranscription
         ["replace"] = "replace",
         ["search"] = "search",
         ["keyterm"] = "keyterm",
+        ["mipOptOut"] = "mip_opt_out",
     };
 
     private static readonly (string Option, string Parameter)[] StreamingMappings =
@@ -261,7 +263,8 @@ internal static class DeepgramStreamingTranscription
                 or "detectEntities"
                 or "diarize"
                 or "utterances"
-                or "fillerWords" => value.ValueKind
+                or "fillerWords"
+                or "mipOptOut" => value.ValueKind
                     is JsonValueKind.Null
                         or JsonValueKind.True
                         or JsonValueKind.False,
