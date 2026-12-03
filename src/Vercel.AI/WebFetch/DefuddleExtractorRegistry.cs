@@ -30,6 +30,7 @@ internal sealed class ExtractorMapping
 /// <summary>Finds the site extractor of a URL. Maps to <c>ExtractorRegistry</c> in <c>defuddle/src/extractor-registry.ts</c>.</summary>
 internal static class ExtractorRegistry
 {
+    private static readonly TimeSpan s_patternTimeout = TimeSpan.FromSeconds(2);
     private static readonly List<ExtractorMapping> s_mappings = [];
 
     static ExtractorRegistry()
@@ -42,6 +43,32 @@ internal static class ExtractorRegistry
     {
         // The site extractors are registered here, in upstream order, as they are ported (see the Web fetch issues of #1832).
         // An extractor registered earlier takes priority.
+        Register(
+            new ExtractorMapping
+            {
+                Patterns =
+                [
+                    "youtube.com",
+                    "youtu.be",
+                    new Regex(@"youtube\.com/watch\?v=.*", RegexOptions.None, s_patternTimeout),
+                    new Regex(@"youtu\.be/.*", RegexOptions.None, s_patternTimeout),
+                ],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new YoutubeExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns =
+                [
+                    "bilibili.com",
+                    new Regex(@"www\.bilibili\.com/video/BV[0-9A-Za-z]+", RegexOptions.None, s_patternTimeout),
+                ],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new BilibiliExtractor(document, url, schemaOrgData, options),
+            }
+        );
     }
 
     public static void Register(ExtractorMapping mapping)

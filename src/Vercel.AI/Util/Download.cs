@@ -803,7 +803,7 @@ public static class Download
         return status == 301 || status == 302 || status == 303 || status == 307 || status == 308;
     }
 
-    private static Task<DownloadResponse> DefaultFetchAsync(string url, DownloadRequest request)
+    internal static Task<DownloadResponse> DefaultFetchAsync(string url, DownloadRequest request)
     {
         return DefaultFetchCoreAsync(url, request);
     }

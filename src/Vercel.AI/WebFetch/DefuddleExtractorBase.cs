@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text;
 using System.Text.Json.Nodes;
 using AngleSharp.Dom;
 using Vercel.AI.Util;
@@ -65,7 +66,7 @@ internal abstract class BaseExtractor
     protected ExtractorOptions Options { get; }
 
     /// <summary>The fetch function async extractors use. Maps to the <c>fetch</c> getter.</summary>
-    protected DownloadFetch? Fetch => Options.Fetch ?? Download.Fetch;
+    protected DownloadFetch Fetch => Options.Fetch ?? Download.Fetch ?? Download.DefaultFetchAsync;
 
     public abstract bool CanExtract();
 
@@ -82,6 +83,38 @@ internal abstract class BaseExtractor
     public virtual Task<ExtractorResult> ExtractAsync(
         CancellationToken cancellationToken = default
     ) => Task.FromResult(Extract());
+
+    /// <summary>
+    /// Fetches a URL with a time limit. Stands for <c>this.fetch(url, { signal: AbortSignal.timeout(ms) })</c>. A timeout surfaces as
+    /// <see cref="OperationCanceledException"/>, like an abort does upstream, and the caller tells it from a caller cancel by its own token.
+    /// </summary>
+    protected async Task<DownloadResponse> FetchWithTimeoutAsync(
+        string url,
+        HeaderCollection headers,
+        TimeSpan timeout,
+        string method = "GET",
+        string? body = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeoutSource.CancelAfter(timeout);
+        var request = new DownloadRequest(headers, timeoutSource.Token, "follow")
+        {
+            Method = method,
+            Body = body == null ? null : Encoding.UTF8.GetBytes(body),
+            // Extractor responses are small documents. The default limit is 2 GiB.
+            MaxBytes = 10L * 1024L * 1024L,
+        };
+        return await Fetch(url, request).ConfigureAwait(false);
+    }
+
+    /// <summary>Reads the body of a response as UTF-8 text. Maps to <c>response.text()</c>.</summary>
+    protected static string ReadText(DownloadResponse response) =>
+        Encoding.UTF8.GetString(response.Body ?? []);
+
+    /// <summary>Reads the body of a response as JSON. Maps to <c>response.json()</c>.</summary>
+    protected static JsonNode? ReadJson(DownloadResponse response) => JsonNode.Parse(ReadText(response));
 
     /// <summary>Generates a title for a post that has none. Maps to <c>postTitle</c>.</summary>
     protected static string PostTitle(string author, string site) => $"Post by {author} on {site}";
