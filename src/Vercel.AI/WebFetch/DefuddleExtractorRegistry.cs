@@ -48,6 +48,26 @@ internal static class ExtractorRegistry
         Register(
             new ExtractorMapping
             {
+                Patterns = ["mail.google.com"],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new GmailExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns =
+                [
+                    "github.com",
+                    new Regex(@"^https?://github\.com/.*", RegexOptions.None, s_timeout),
+                ],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new GitHubExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
                 Patterns =
                 [
                     "reddit.com",
