@@ -59,7 +59,7 @@ public sealed class WebFetchGitHubGmailExtractorTests
           <span class="g3" title="Mar 5, 2024, 10:00 AM">Mar 5</span>
           <div class="a3s"><div>Hi!</div><br>
             <div class="gmail_quote">On Tue Bob wrote: old</div>
-            <div>&gt; quoted plain line</div><div>Kept</div><br><br></div></div>
+            <div>&gt; quoted plain line</div><div>&nbsp;&gt; nbsp quoted line</div><div>Kept</div><br><br></div></div>
         <div class="adn ads"><span class="gD" email="bob@example.com">Bob</span>
           <div class="a3s"><div>Reply</div></div></div>
         </body></html>
@@ -159,6 +159,7 @@ public sealed class WebFetchGitHubGmailExtractorTests
         Assert.Contains("Reply", result.Content);
         Assert.DoesNotContain("wrote", result.Content);
         Assert.DoesNotContain("quoted plain line", result.Content);
+        Assert.DoesNotContain("nbsp quoted line", result.Content);
         Assert.StartsWith("<article data-defuddle><div class=\"gmail comments\">", result.Content);
     }
 

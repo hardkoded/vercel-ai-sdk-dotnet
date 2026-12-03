@@ -66,8 +66,9 @@ internal sealed class GmailExtractor : BaseExtractor
     ];
 
     private static readonly Regex s_quoteLine = new(
-        @"^\s*>",
-        RegexOptions.ECMAScript,
+        // JavaScript's \s, which also matches U+00A0 and the Unicode spaces that .NET's ECMAScript \s leaves out.
+        @"^[ \t-\r\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]*>",
+        RegexOptions.None,
         TimeSpan.FromSeconds(2)
     );
 
