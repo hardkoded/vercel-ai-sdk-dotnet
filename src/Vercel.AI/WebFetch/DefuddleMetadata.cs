@@ -251,18 +251,20 @@ internal static class MetadataExtractor
 
     private static readonly Regex s_httpUrl = new("^https?://", RegexOptions.None, s_timeout);
 
+    private const int MaxAuthorCandidates = 100;
+
     private const string Months =
         "January|February|March|April|May|June|July|August|September|October|November|December";
 
     private static readonly Regex s_dayMonthYear = new(
         "\\b([0-9]{1,2})\\s+(" + Months + ")\\s+([0-9]{4})\\b",
-        RegexOptions.IgnoreCase,
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
         s_timeout
     );
 
     private static readonly Regex s_monthDayYear = new(
         "\\b(" + Months + ")\\s+([0-9]{1,2}),?\\s+([0-9]{4})\\b",
-        RegexOptions.IgnoreCase,
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
         s_timeout
     );
 
@@ -454,9 +456,15 @@ internal static class MetadataExtractor
 
         if (collectedAuthorsFromDom.Count > 0)
         {
+            // .NET-only bound: the superstring filter below is quadratic, so cap the candidates first.
+            // Only the first 10 names are returned; 100 candidates keeps the output of ordinary pages.
             var uniqueAuthors = DistinctInOrder(
-                collectedAuthorsFromDom.Select(name => name.Trim()).Where(name => name.Length > 0)
-            );
+                    collectedAuthorsFromDom
+                        .Select(name => name.Trim())
+                        .Where(name => name.Length > 0)
+                )
+                .Take(MaxAuthorCandidates)
+                .ToList();
 
             // Remove entries that are superstrings of a shorter entry already present
             if (uniqueAuthors.Count > 1)

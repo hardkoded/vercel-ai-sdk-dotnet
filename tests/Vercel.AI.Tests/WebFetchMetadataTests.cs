@@ -60,15 +60,30 @@ public sealed class WebFetchMetadataTests
         Assert.Equal("Jane Doe, John Roe", m.Author);
     }
 
+    // Ported from the defuddle fixture issues--463-hashtag-title.
     [Fact]
     public void IgnoresAPlaceholderAuthorButKeepsAHashtag()
     {
         var m = Extract(
-            "<html><head><meta name=\"author\" content=\"#author.fullName\"><title>#TidyTuesday week 12</title></head>"
-                + "<body><h1>Heading</h1></body></html>"
+            "<!DOCTYPE html><html lang=\"en\"><head>"
+                + "<title>#TidyTuesday 2026 week 12 | Example Viz</title>"
+                + "<meta property=\"og:title\" content=\"#TidyTuesday 2026 week 12\">"
+                + "<meta name=\"twitter:title\" content=\"#TidyTuesday 2026 week 12\">"
+                + "<meta name=\"author\" content=\"#author.fullName\"></head>"
+                + "<body><main><article><p>A title that starts with a hashtag.</p></article></main></body></html>",
+            "https://viz.example.com/profile/example-user/viz/weekly-challenge"
         );
+        Assert.Equal("#TidyTuesday 2026 week 12", m.Title);
         Assert.Equal(string.Empty, m.Author);
-        Assert.Equal("#TidyTuesday week 12", m.Title);
+        Assert.Equal("viz.example.com", m.Site);
+        Assert.Equal(string.Empty, m.Published);
+    }
+
+    [Fact]
+    public void ParsesMonthNamesCultureInvariantly()
+    {
+        Assert.Equal(string.Empty, MetadataExtractor.ParseDateText("15 APRİL 2025"));
+        Assert.Equal("2025-04-15T00:00:00+00:00", MetadataExtractor.ParseDateText("15 APRIL 2025"));
     }
 
     [Fact]
