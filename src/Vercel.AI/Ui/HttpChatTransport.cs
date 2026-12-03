@@ -412,7 +412,10 @@ public abstract class HttpChatTransport : IChatTransport
     protected abstract IAsyncEnumerable<JsonObject> ProcessResponseStream(Stream stream);
 
     // A caller token aborts the request like the AbortSignal does. Without a token the signal is used as is.
-    private static AbortSignal? LinkSignal(AbortSignal? signal, CancellationToken cancellationToken)
+    internal static AbortSignal? LinkSignal(
+        AbortSignal? signal,
+        CancellationToken cancellationToken
+    )
     {
         if (!cancellationToken.CanBeCanceled)
         {
