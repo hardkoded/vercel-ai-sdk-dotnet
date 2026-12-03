@@ -764,9 +764,10 @@ internal static class Generation
 
                 redo = null;
                 var responseTimeMs = now() - stepStartMs;
+                // Maps to `parseToolCall({ tools: stepModelTools })`: the model can only call the tools it was shown.
                 var generated = await ParseToolCallsAsync(
                         modelResponse,
-                        options,
+                        toolCallerTools?.ModelOptions ?? options,
                         messages,
                         instructions,
                         instructionCount,
