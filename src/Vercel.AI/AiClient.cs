@@ -625,12 +625,13 @@ public sealed class AiClient : IAiClient
         CancellationToken cancellationToken = default
     )
     {
-        if (options?.Model is null)
+        if (options is null)
         {
-            throw new AiSdkException("Rerank requires a reranking model.");
+            throw new ArgumentNullException(nameof(options));
         }
 
-        return options.Model.DoRerankAsync(
+        var model = ResolveModel.ResolveRerankingModel(options.Model, options.ModelId, _gateway);
+        return model.DoRerankAsync(
             options.Query,
             options.Documents,
             options.TopN,
@@ -673,14 +674,15 @@ public sealed class AiClient : IAiClient
         CancellationToken cancellationToken = default
     )
     {
-        if (options?.Model is null)
+        if (options is null)
         {
-            throw new AiSdkException("GenerateSpeech requires a speech model.");
+            throw new ArgumentNullException(nameof(options));
         }
 
-        using var scope = _telemetry?.Begin("generateSpeech", options.Model.ModelId);
-        var result = await options
-            .Model.DoGenerateAsync(
+        var model = ResolveModel.ResolveSpeechModel(options.Model, options.ModelId, _gateway);
+        using var scope = _telemetry?.Begin("generateSpeech", model.ModelId);
+        var result = await model
+            .DoGenerateAsync(
                 new SpeechCallOptions(options.Text)
                 {
                     Voice = options.Voice,
@@ -708,14 +710,19 @@ public sealed class AiClient : IAiClient
         CancellationToken cancellationToken = default
     )
     {
-        if (options?.Model is null)
+        if (options is null)
         {
-            throw new AiSdkException("Transcribe requires a transcription model.");
+            throw new ArgumentNullException(nameof(options));
         }
 
-        using var scope = _telemetry?.Begin("transcribe", options.Model.ModelId);
-        var result = await options
-            .Model.DoTranscribeAsync(options.Audio, cancellationToken)
+        var model = ResolveModel.ResolveTranscriptionModel(
+            options.Model,
+            options.ModelId,
+            _gateway
+        );
+        using var scope = _telemetry?.Begin("transcribe", model.ModelId);
+        var result = await model
+            .DoTranscribeAsync(options.Audio, cancellationToken)
             .ConfigureAwait(false);
         if (_telemetry != null && scope != null)
         {
@@ -745,12 +752,13 @@ public sealed class AiClient : IAiClient
         CancellationToken cancellationToken = default
     )
     {
-        if (options?.Model is null)
+        if (options is null)
         {
-            throw new AiSdkException("GenerateVideo requires a video model.");
+            throw new ArgumentNullException(nameof(options));
         }
 
-        return options.Model.DoGenerateAsync(
+        var model = ResolveModel.ResolveVideoModel(options.Model, options.ModelId, _gateway);
+        return model.DoGenerateAsync(
             new VideoCallOptions(options.Prompt) { DurationSeconds = options.DurationSeconds },
             cancellationToken
         );
@@ -879,6 +887,9 @@ public sealed class RerankOptions
     /// <summary>Reranking model.</summary>
     public IRerankingModel? Model { get; set; }
 
+    /// <summary>Gateway reranking model id. Used when <see cref="Model"/> is not set.</summary>
+    public string? ModelId { get; set; }
+
     /// <summary>Query.</summary>
     public string Query { get; set; } = string.Empty;
 
@@ -935,6 +946,9 @@ public sealed class GenerateSpeechOptions
     /// <summary>Speech model.</summary>
     public ISpeechModel? Model { get; set; }
 
+    /// <summary>Gateway speech model id. Used when <see cref="Model"/> is not set.</summary>
+    public string? ModelId { get; set; }
+
     /// <summary>Text to speak.</summary>
     public string Text { get; set; } = string.Empty;
 
@@ -966,6 +980,9 @@ public sealed class TranscribeOptions
     /// <summary>Transcription model.</summary>
     public ITranscriptionModel? Model { get; set; }
 
+    /// <summary>Gateway transcription model id. Used when <see cref="Model"/> is not set.</summary>
+    public string? ModelId { get; set; }
+
     /// <summary>Audio.</summary>
     public AudioInput Audio { get; set; } = new(Array.Empty<byte>(), "audio/mpeg", null);
 }
@@ -985,6 +1002,9 @@ public sealed class GenerateVideoOptions
 {
     /// <summary>Video model.</summary>
     public IVideoModel? Model { get; set; }
+
+    /// <summary>Gateway video model id. Used when <see cref="Model"/> is not set.</summary>
+    public string? ModelId { get; set; }
 
     /// <summary>Prompt.</summary>
     public string Prompt { get; set; } = string.Empty;

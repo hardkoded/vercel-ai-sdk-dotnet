@@ -65,26 +65,35 @@ internal static class ResolveModel
     }
 
     /// <summary>Maps to <c>resolveSpeechModel</c>.</summary>
-    internal static ISpeechModel ResolveSpeechModel(ISpeechModel? model, string? modelId)
+    internal static ISpeechModel ResolveSpeechModel(
+        ISpeechModel? model,
+        string? modelId,
+        ProviderBase? gateway = null
+    )
     {
-        return model ?? GetGlobalProvider().SpeechModel(RequireId(modelId));
+        return model ?? GetGlobalProvider(gateway).SpeechModel(RequireId(modelId));
     }
 
     /// <summary>Maps to <c>resolveTranscriptionModel</c>.</summary>
     internal static ITranscriptionModel ResolveTranscriptionModel(
         ITranscriptionModel? model,
-        string? modelId
+        string? modelId,
+        ProviderBase? gateway = null
     )
     {
-        return model ?? GetGlobalProvider().TranscriptionModel(RequireId(modelId));
+        return model ?? GetGlobalProvider(gateway).TranscriptionModel(RequireId(modelId));
     }
 
     /// <summary>Maps to <c>resolveVideoModel</c>.</summary>
-    internal static IVideoModel ResolveVideoModel(IVideoModel? model, string? modelId)
+    internal static IVideoModel ResolveVideoModel(
+        IVideoModel? model,
+        string? modelId,
+        ProviderBase? gateway = null
+    )
     {
         if (model is null)
         {
-            return GetGlobalProvider().VideoModel(RequireId(modelId));
+            return GetGlobalProvider(gateway).VideoModel(RequireId(modelId));
         }
 
         CheckVersion(model.SpecificationVersion, model.Provider, model.ModelId);
@@ -92,9 +101,13 @@ internal static class ResolveModel
     }
 
     /// <summary>Maps to <c>resolveRerankingModel</c>.</summary>
-    internal static IRerankingModel ResolveRerankingModel(IRerankingModel? model, string? modelId)
+    internal static IRerankingModel ResolveRerankingModel(
+        IRerankingModel? model,
+        string? modelId,
+        ProviderBase? gateway = null
+    )
     {
-        return model ?? GetGlobalProvider().RerankingModel(RequireId(modelId));
+        return model ?? GetGlobalProvider(gateway).RerankingModel(RequireId(modelId));
     }
 
     private static void CheckVersion(string version, string provider, string modelId)
