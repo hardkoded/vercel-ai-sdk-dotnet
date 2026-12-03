@@ -584,6 +584,14 @@ TESTS_REJECTED_BY_TYPES = {
 }
 
 
+# Upstream cases about browser-only APIs. `convertFileListToFileUIParts` reads a DOM `FileList`
+# with `FileReader`. .NET has no such type and a typed port would need `object`, which the repo
+# rules forbid, so it is not ported (issue #2086).
+TESTS_BROWSER_ONLY = {
+    "packages/ai/src/ui/convert-file-list-to-file-ui-parts.test.ts::convertFileListToFileUIParts::should throw UnsupportedFunctionalityError when FileList is unavailable",
+}
+
+
 # Upstream cases that convert a V2 or V3 provider or model to V4. The port is V4 only and has
 # no V2/V3 types, so nothing can be converted (COMPATIBILITY.md, issue #1879). The three
 # "decision registry" cases stay in scope as Partial: their linked tests check the V4 parts.
@@ -672,6 +680,10 @@ def collect(checkout: Path) -> tuple[list[dict[str, object]], dict[str, object]]
             if test_id in TESTS_REJECTED_BY_TYPES:
                 row_scope = "out-of-scope"
                 row_reason = "rejected-by-types"
+                row_dotnet = None
+            if test_id in TESTS_BROWSER_ONLY:
+                row_scope = "out-of-scope"
+                row_reason = "browser-only"
                 row_dotnet = None
             if test_id in TESTS_NOT_PORTED_V4_ONLY or FILES_NOT_PORTED_V4_ONLY.match(relative):
                 row_scope = "out-of-scope"
