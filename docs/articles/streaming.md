@@ -258,6 +258,39 @@ A chat transport sends the conversation to a chat endpoint and returns the respo
 
 A failed response throws an `ApiCallError`. An empty body throws `EmptyResponseBodyError`. A reconnect request goes to `{Api}/{chatId}/stream`. The chat ID is percent-encoded as one path segment, and `.` and `..` throw `InvalidArgumentError`.
 
+### DirectChatTransport
+
+`DirectChatTransport` talks to an agent in-process, without HTTP. It is useful for server-side rendering, tests without a network, and single-process apps. It validates the incoming UI messages (a terminal tool call whose tool is no longer registered stays in the history as a dynamic tool part), converts them to model messages, calls the agent's `Stream`, and returns the UI message chunks. `ReconnectToStreamAsync` always returns `null`, because there is no persistent stream to reconnect to.
+
+```csharp
+var transport = new DirectChatTransport(new DirectChatTransportOptions { Agent = agent });
+var chunks = await transport.SendMessagesAsync(
+    new ChatTransportSendMessagesOptions { ChatId = "chat-1", Messages = messages });
+```
+
+`DirectChatTransportOptions` takes the `Agent` and a `UIMessageStreamOptions` (`SendReasoning`, `SendSources`, `MessageMetadata`, `GenerateMessageId`, `OnStepEnd`, `OnEnd`, ...). `OnFinish` is ignored, and `OriginalMessages` default to the validated messages. For an agent that takes call options, use `DirectChatTransport<TCallOptions>` with `DirectChatTransportOptions<TCallOptions>` and its `Options`.
+
+### WebSocketChatTransport
+
+`WebSocketChatTransport` multiplexes correlated UI message streams over one persistent WebSocket connection. `ResumeStreamIsReplay` is `true`: a resume request omits `lastSequence`, so the server replays the retained response from sequence zero. Its `WebSocketChatTransportInitOptions` take `Url` (HTTP(S) URLs become WS(S), and it must be absolute), `Protocols`, `Params` (query parameters of each new connection), `Headers` and `Body` (included in each request frame, not in the handshake), `WebSocket` (a `WebSocketFactory`, `ClientWebSocket` by default on `net10.0`), `PrepareSendMessagesRequest` and `PrepareReconnectToStreamRequest`.
+
+Requests share the connection and are routed by `requestId`. Each frame is a JSON object with a `type` and a `requestId`:
+
+| Direction | `type` | Purpose |
+| --- | --- | --- |
+| client to server | `send` | Starts or regenerates a turn: `id`, `messages`, `trigger`, `messageId`, `headers`, `body`, `metadata`. |
+| client to server | `resume` | Requests the retained response of chat `id`. |
+| client to server | `abort` | Cancels the request with that `requestId`. |
+| server to client | `start` | Confirms that a resume request has an active stream. |
+| server to client | `chunk` | One UI message chunk with a monotonic `sequence`. |
+| server to client | `end` | Closes the response stream. |
+| server to client | `error` | Errors the stream with the optional `errorText`. |
+| server to client | `no-active` | Resolves a resume request to `null`. |
+
+`WebSocketChatTransportRequest` (`WebSocketChatTransportSendRequest`, `WebSocketChatTransportResumeRequest`, `WebSocketChatTransportAbortRequest`) and `WebSocketChatTransportResponse` model the frames. Validate every untrusted client frame with `Ai.SafeValidateWebSocketChatTransportRequestAsync(JsonElement)` before you use it. It returns a `SafeValidateWebSocketChatTransportRequestResult` with `Success`, `Data` and `Error`.
+
+The transport rejects gaps and ignores duplicate sequence numbers within a response stream. A malformed frame, an unknown response type or an invalid chunk closes the connection (code 1011) and errors every active stream. `Close()` closes the socket and errors the active streams, and the next request opens a new connection. The code that creates a transport owns its lifecycle: call `Close()` after the last consumer is gone.
+
 ## Full stream parts
 
 `result.Stream()` yields these parts in order: one `StartPart` (`start`), then for each step a `StartStepPart` (`start-step`, with the step's `Warnings` and `Request`), the step's text, reasoning, tool-input, tool-call, source and tool parts, and a `StepFinishPart` (`finish-step`), and finally a `FinishPart` (`finish`).
