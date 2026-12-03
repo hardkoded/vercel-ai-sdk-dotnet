@@ -42,7 +42,7 @@ public sealed class DoStreamToolCallTests
             Thinking = new DeepSeekThinkingOptions { Type = "enabled" },
         }.ToProviderOptions();
 
-        var parts = await Stream(Chat(handler, "deepseek-reasoner"), options);
+        var parts = await Stream(CreateChatModel(handler, "deepseek-reasoner"), options);
 
         AssertStreamSnapshot(parts, "deepseek-chat-tool-call.stream.snap.json");
     }

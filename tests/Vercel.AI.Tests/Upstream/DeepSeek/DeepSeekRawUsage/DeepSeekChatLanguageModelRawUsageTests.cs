@@ -37,7 +37,7 @@ public sealed class DeepSeekChatLanguageModelRawUsageTests
         }
         """;
 
-    private static DeepSeekChatLanguageModelType Chat(HttpMessageHandler handler)
+    private static DeepSeekChatLanguageModelType CreateChatModel(HttpMessageHandler handler)
     {
         return DeepSeekProvider
             .Create(new OpenAICompatibleOptions { ApiKey = "test-api-key" }, handler)
@@ -90,7 +90,7 @@ public sealed class DeepSeekChatLanguageModelRawUsageTests
     {
         var handler = CreateResponse(CompleteUsage);
 
-        var result = await Chat(handler)
+        var result = await CreateChatModel(handler)
             .DoGenerateAsync(ChatTestSupport.Prompt("Hello"), CancellationToken.None);
 
         AssertCompleteUsage(result.Usage);
@@ -132,7 +132,7 @@ public sealed class DeepSeekChatLanguageModelRawUsageTests
             }
         );
 
-        var result = await Chat(handler)
+        var result = await CreateChatModel(handler)
             .DoStreamAsync(ChatTestSupport.Prompt("Hello"), CancellationToken.None);
         var parts = await ChatTestSupport.Read(result.Stream);
         var finishPart = parts.OfType<FinishStreamPart>().FirstOrDefault();
@@ -168,7 +168,7 @@ public sealed class DeepSeekChatLanguageModelRawUsageTests
         var handler = CreateResponse(usage.ToJsonString());
 
         await Assert.ThrowsAnyAsync<Exception>(() =>
-            Chat(handler).DoGenerateAsync(ChatTestSupport.Prompt("Hello"), CancellationToken.None)
+            CreateChatModel(handler).DoGenerateAsync(ChatTestSupport.Prompt("Hello"), CancellationToken.None)
         );
     }
 }

@@ -48,7 +48,7 @@ public sealed class DoStreamTests
                 .ToArray()
         );
 
-        var parts = await Stream(Chat(handler), TestPrompt());
+        var parts = await Stream(CreateChatModel(handler), TestPrompt());
 
         Assert.Contains(parts.OfType<TextDeltaStreamPart>(), part =>
             part.Delta == "Partial answer"
@@ -70,7 +70,7 @@ public sealed class DoStreamTests
             """{"error":{"message":"Rate limit reached","type":"rate_limit_error","code":"rate_limit_exceeded"}}""";
         var handler = Chunks("data: " + data + "\n\n", "data: [DONE]\n\n");
 
-        var chunks = await Stream(Chat(handler), TestPrompt());
+        var chunks = await Stream(CreateChatModel(handler), TestPrompt());
         var errorPart = Assert.IsType<ErrorStreamPart>(
             chunks.First(chunk => chunk.Type == "error")
         );
@@ -95,7 +95,7 @@ public sealed class DoStreamTests
             """{"error":{"message":"You exceeded your current quota.","type":"rate_limit_error","code":"insufficient_quota"}}""";
         var handler = Chunks("data: " + data + "\n\n", "data: [DONE]\n\n");
 
-        var chunks = await Stream(Chat(handler), TestPrompt());
+        var chunks = await Stream(CreateChatModel(handler), TestPrompt());
         var errorPart = Assert.IsType<ErrorStreamPart>(
             chunks.First(chunk => chunk.Type == "error")
         );
@@ -120,7 +120,7 @@ public sealed class DoStreamTests
             """{"error":{"message":"Rate limit reached","type":"rate_limit_error","code":"429"}}""";
         var handler = Chunks("data: " + data + "\n\n", "data: [DONE]\n\n");
 
-        var chunks = await Stream(Chat(handler), TestPrompt());
+        var chunks = await Stream(CreateChatModel(handler), TestPrompt());
         var errorPart = Assert.IsType<ErrorStreamPart>(
             chunks.First(chunk => chunk.Type == "error")
         );

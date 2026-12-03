@@ -41,7 +41,7 @@ internal static class DeepSeekChatLanguageModelStreamSupport
     }
 
     /// <summary>The upstream <c>provider.chat(modelId)</c>.</summary>
-    internal static DeepSeekChatLanguageModelType Chat(
+    internal static DeepSeekChatLanguageModelType CreateChatModel(
         HttpMessageHandler handler,
         string modelId = "deepseek-chat"
     )

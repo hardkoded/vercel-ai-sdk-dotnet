@@ -9,6 +9,8 @@ public sealed class SerialJobExecutor
 {
     private readonly object _gate = new object();
     private readonly Queue<Func<Task>> _queue = new Queue<Func<Task>>();
+    private readonly List<TaskCompletionSource<bool>> _idleWaiters =
+        new List<TaskCompletionSource<bool>>();
     private bool _processing;
 
     /// <summary>Queues <paramref name="job"/> and runs it after earlier jobs finish.</summary>
@@ -42,18 +44,58 @@ public sealed class SerialJobExecutor
         return completion.Task;
     }
 
+    /// <summary>Completes when no job is queued or running. Maps to <c>waitForIdle</c>.</summary>
+    public Task WaitForIdleAsync()
+    {
+        lock (_gate)
+        {
+            if (!_processing && _queue.Count == 0)
+            {
+                return Task.CompletedTask;
+            }
+
+            var waiter = new TaskCompletionSource<bool>(
+                TaskCreationOptions.RunContinuationsAsynchronously
+            );
+            _idleWaiters.Add(waiter);
+            return waiter.Task;
+        }
+    }
+
     private void ProcessQueue()
     {
         Func<Task> next;
+        List<TaskCompletionSource<bool>>? waiters = null;
         lock (_gate)
         {
             if (_queue.Count == 0)
             {
                 _processing = false;
-                return;
-            }
+                if (_idleWaiters.Count > 0)
+                {
+                    waiters = new List<TaskCompletionSource<bool>>(_idleWaiters);
+                    _idleWaiters.Clear();
+                }
 
-            next = _queue.Dequeue();
+                next = null!;
+            }
+            else
+            {
+                next = _queue.Dequeue();
+            }
+        }
+
+        if (waiters != null)
+        {
+            foreach (var waiter in waiters)
+            {
+                waiter.TrySetResult(true);
+            }
+        }
+
+        if (next == null)
+        {
+            return;
         }
 
         next()
