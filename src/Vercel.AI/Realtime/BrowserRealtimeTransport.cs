@@ -48,6 +48,12 @@ public sealed class BrowserRealtimeTransportOptions
     /// <see cref="System.Net.WebSockets.ClientWebSocket"/>.
     /// </summary>
     public Func<string, IReadOnlyList<string>?, IRealtimeWebSocket>? CreateWebSocket { get; init; }
+
+    /// <summary>
+    /// Schedules a callback after a delay and returns a handle that cancels it. Stands in for the global
+    /// <c>setTimeout</c> and <c>clearTimeout</c> of the drain timeout. Defaults to a <see cref="System.Threading.Timer"/>.
+    /// </summary>
+    public Func<TimeSpan, Action, IDisposable>? ScheduleTimeout { get; init; }
 }
 
 /// <summary>Arguments of <see cref="IBrowserRealtimeTransport.Connect"/>. Maps to the options of <c>connect</c>.</summary>
@@ -122,7 +128,7 @@ public class BrowserRealtimeTransport : IBrowserRealtimeTransport
     private IRealtimeWebSocket? _ws;
     private RealtimeEventChannel? _codec;
     private int _epoch;
-    private Timer? _drainTimer;
+    private IDisposable? _drainTimer;
     private int _failingFlag;
     private volatile bool _closing;
 
@@ -613,22 +619,32 @@ public class BrowserRealtimeTransport : IBrowserRealtimeTransport
 
     private void StartDrainTimer(Action complete)
     {
-        var timer = new Timer(
-            _ =>
+        void OnTimeout()
+        {
+            try
             {
-                try
-                {
-                    complete();
-                }
-                catch (Exception error)
-                {
-                    ReportCallbackError(error);
-                }
-            },
-            null,
-            1_000,
-            Timeout.Infinite
-        );
+                complete();
+            }
+            catch (Exception error)
+            {
+                ReportCallbackError(error);
+            }
+        }
+
+        var timeout = TimeSpan.FromMilliseconds(1_000);
+        IDisposable timer;
+        try
+        {
+            timer = _options.ScheduleTimeout?.Invoke(timeout, OnTimeout)
+                ?? new Timer(_ => OnTimeout(), null, timeout, Timeout.InfiniteTimeSpan);
+        }
+        catch (Exception error)
+        {
+            // Without a timer the drain alone still completes the connection.
+            ReportCallbackError(error);
+            return;
+        }
+
         lock (_gate)
         {
             _drainTimer = timer;
@@ -637,14 +653,22 @@ public class BrowserRealtimeTransport : IBrowserRealtimeTransport
 
     private void ClearDrainTimer()
     {
-        Timer? timer;
+        IDisposable? timer;
         lock (_gate)
         {
             timer = _drainTimer;
             _drainTimer = null;
         }
 
-        timer?.Dispose();
+        try
+        {
+            timer?.Dispose();
+        }
+        catch (Exception error)
+        {
+            // A failing handle must not skip the codec disposal or the close notification.
+            ReportCallbackError(error);
+        }
     }
 
     private void NotifyClosing()

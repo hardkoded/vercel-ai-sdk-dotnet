@@ -90,6 +90,8 @@ public sealed class BrowserRealtimeTransportTests
         Func<string, string, RealtimeModelV4WebSocketConfig?>? config = null
     ) => new() { GetWebSocketConfigHandler = config ?? ((_, _) => null) };
 
+    private readonly ManualClock _clock = new();
+
     private BrowserRealtimeTransportOptions Options(
         IClientRealtimeModel model,
         Func<RealtimeModelV4ServerEvent, Task>? onServerEvent = null,
@@ -107,6 +109,7 @@ public sealed class BrowserRealtimeTransportTests
         {
             OnFatalError = onFatalError,
             OnClosing = onClosing,
+            ScheduleTimeout = _clock.Schedule,
             CreateWebSocket = (url, protocols) =>
             {
                 var socket = new MockWebSocket(url, protocols);
@@ -483,7 +486,9 @@ public sealed class BrowserRealtimeTransportTests
             old.Receive("{");
         }
 
-        await Task.Delay(2_000);
+        await FakeRealtime.FlushEvents();
+        await _clock.AdvanceAsync(TimeSpan.FromSeconds(2));
+        await FakeRealtime.FlushEvents();
 
         Assert.True(transport.IsOpen);
         Assert.Equal(0, _instances[1].CloseCount);
@@ -723,10 +728,13 @@ public sealed class BrowserRealtimeTransportTests
         socket.Open();
 
         socket.Receive("{");
-        await Task.Delay(100);
-        await Task.Delay(1_100);
+        await FakeRealtime.FlushEvents();
+        await _clock.AdvanceAsync(TimeSpan.FromMilliseconds(1_100));
+        Assert.Equal(1, closes);
         pending.SetResult(true);
-        await Task.Delay(1_100);
+        await FakeRealtime.FlushEvents();
+        await _clock.AdvanceAsync(TimeSpan.FromMilliseconds(1_100));
+        await FakeRealtime.FlushEvents();
 
         Assert.Equal(1, socket.CloseCount);
         Assert.Equal(1, closes);
@@ -1012,6 +1020,53 @@ public sealed class BrowserRealtimeTransportTests
     }
 
     /// <summary>Stands in for <c>vi.spyOn(transport, 'finish')</c>.</summary>
+    /// <summary>The fake timers of <c>vi.useFakeTimers</c>: a scheduled callback runs when the clock advances.</summary>
+    private sealed class ManualClock
+    {
+        private readonly List<(TimeSpan Due, Action Callback)> _pending = [];
+        private TimeSpan _now;
+
+        public IDisposable Schedule(TimeSpan delay, Action callback)
+        {
+            var entry = (Due: _now + delay, Callback: callback);
+            lock (_pending)
+            {
+                _pending.Add(entry);
+            }
+
+            return new Handle(() =>
+            {
+                lock (_pending)
+                {
+                    _pending.Remove(entry);
+                }
+            });
+        }
+
+        public Task AdvanceAsync(TimeSpan by)
+        {
+            List<(TimeSpan Due, Action Callback)> due;
+            lock (_pending)
+            {
+                _now += by;
+                due = _pending.Where(e => e.Due <= _now).ToList();
+                _pending.RemoveAll(e => e.Due <= _now);
+            }
+
+            foreach (var entry in due)
+            {
+                entry.Callback();
+            }
+
+            return Task.CompletedTask;
+        }
+
+        private sealed class Handle(Action dispose) : IDisposable
+        {
+            public void Dispose() => dispose();
+        }
+    }
+
     private sealed class SpyTransport(BrowserRealtimeTransportOptions options, Task drain)
         : Transport(options)
     {

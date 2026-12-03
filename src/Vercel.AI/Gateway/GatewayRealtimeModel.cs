@@ -4,6 +4,8 @@
 
 using System.Globalization;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
 
 namespace Vercel.AI.Gateway;
@@ -112,7 +114,11 @@ public sealed class GatewayRealtimeModelConfig
 /// Realtime model backed by the AI Gateway. The Gateway normalizes realtime like every other modality, so this model is
 /// a thin identity codec over the normalized protocol; only the connection and authentication are Gateway-specific.
 /// </summary>
-public sealed class GatewayRealtimeModel : IRealtimeModel, IServerWebSocketRealtimeModel
+public sealed class GatewayRealtimeModel
+    : IServerWebSocketRealtimeModel,
+        IClientRealtimeModel,
+        IWebSocketConfigRealtimeModel,
+        ICapableRealtimeModel
 {
     private readonly GatewayRealtimeModelConfig _config;
 
@@ -214,6 +220,65 @@ public sealed class GatewayRealtimeModel : IRealtimeModel, IServerWebSocketRealt
         return @event;
     }
 
+    IReadOnlyList<RealtimeModelV4ServerEvent> IClientRealtimeModel.ParseServerEvent(JsonElement raw)
+    {
+        return [GatewayRealtimeModelLive.ParseNormalizedServerEvent(raw)];
+    }
+
+    /// <inheritdoc />
+    public Func<JsonElement, IReadOnlyList<RealtimeModelV4ServerEvent>>? CreateServerEventParser()
+    {
+        return null;
+    }
+
+    /// <summary>
+    /// Writes the normalized client event as it goes on the wire: the Gateway accepts it directly. Maps to
+    /// <c>serializeClientEvent</c>.
+    /// </summary>
+    public Task<JsonNode?> SerializeClientEventAsync(
+        RealtimeModelV4ClientEvent clientEvent,
+        RealtimeModelV4SessionIntent? intent = null
+    )
+    {
+        if (clientEvent == null)
+        {
+            throw new ArgumentNullException(nameof(clientEvent));
+        }
+
+        AssertConversationIntent(intent);
+        return Task.FromResult<JsonNode?>(WriteNormalizedClientEvent(clientEvent));
+    }
+
+    /// <summary>The model has no health check, so no response is sent. Maps to the absent <c>getHealthCheckResponse</c>.</summary>
+    public JsonNode? GetHealthCheckResponse(JsonElement raw)
+    {
+        return null;
+    }
+
+    /// <summary>The model has no WebRTC event channel. Maps to the absent <c>getWebRTCConfig</c>.</summary>
+    public RealtimeModelV4WebRTCConfig? GetWebRTCConfig()
+    {
+        return null;
+    }
+
+    /// <summary>The conversation mode and the connection kinds this model supports. Maps to <c>capabilities</c>.</summary>
+    RealtimeModelV4Capabilities? ICapableRealtimeModel.Capabilities { get; } =
+        new()
+        {
+            Conversation = "turn-based",
+            Transports = ["websocket"],
+            Connections = ["client-secret-websocket", "server-websocket"],
+        };
+
+    RealtimeModelV4WebSocketConfig? IWebSocketConfigRealtimeModel.GetWebSocketConfig(
+        string token,
+        string url
+    )
+    {
+        var config = GetWebSocketConfig(token, url);
+        return new RealtimeModelV4WebSocketConfig(config.Url, config.Protocols);
+    }
+
     /// <summary>The session config is already normalized; the Gateway maps it to the upstream payload server-side.</summary>
     public object BuildSessionConfig(
         RealtimeModelV4SessionConfig config,
@@ -222,6 +287,197 @@ public sealed class GatewayRealtimeModel : IRealtimeModel, IServerWebSocketRealt
     {
         AssertConversationIntent(intent);
         return config;
+    }
+
+    private static JsonObject WriteNormalizedClientEvent(RealtimeModelV4ClientEvent clientEvent)
+    {
+        var json = new JsonObject { ["type"] = clientEvent.Type };
+        if (clientEvent.EventId is not null)
+        {
+            json["eventId"] = clientEvent.EventId;
+        }
+
+        if (clientEvent.Config is { } config)
+        {
+            json["config"] = WriteSessionConfig(config);
+        }
+
+        if (clientEvent.Content is not null)
+        {
+            json["content"] = clientEvent.Content;
+        }
+
+        if (clientEvent.DelegationId is not null)
+        {
+            json["delegationId"] = clientEvent.DelegationId;
+        }
+
+        if (clientEvent.Audio is not null)
+        {
+            json["audio"] = clientEvent.Audio;
+        }
+
+        if (clientEvent.Item is { } item)
+        {
+            var itemJson = new JsonObject { ["type"] = item.Type };
+            SetIfNotNull(itemJson, "role", item.Role);
+            SetIfNotNull(itemJson, "text", item.Text);
+            SetIfNotNull(itemJson, "audio", item.Audio);
+            SetIfNotNull(itemJson, "callId", item.CallId);
+            SetIfNotNull(itemJson, "name", item.Name);
+            SetIfNotNull(itemJson, "output", item.Output);
+            json["item"] = itemJson;
+        }
+
+        SetIfNotNull(json, "itemId", clientEvent.ItemId);
+        if (clientEvent.ContentIndex is { } contentIndex)
+        {
+            json["contentIndex"] = contentIndex;
+        }
+
+        if (clientEvent.AudioEndMs is { } audioEndMs)
+        {
+            json["audioEndMs"] = audioEndMs;
+        }
+
+        if (clientEvent.Options is { } options)
+        {
+            var optionsJson = new JsonObject();
+            if (options.Modalities is not null)
+            {
+                optionsJson["modalities"] = new JsonArray(
+                    options.Modalities.Select(m => (JsonNode?)JsonValue.Create(m)).ToArray()
+                );
+            }
+
+            SetIfNotNull(optionsJson, "instructions", options.Instructions);
+            if (options.Metadata is not null)
+            {
+                optionsJson["metadata"] = options.Metadata.DeepClone();
+            }
+
+            json["options"] = optionsJson;
+        }
+
+        if (clientEvent.ProviderOptions is not null)
+        {
+            json["providerOptions"] = clientEvent.ProviderOptions.DeepClone();
+        }
+
+        return json;
+    }
+
+    private static JsonObject WriteSessionConfig(RealtimeModelV4SessionConfig config)
+    {
+        var json = new JsonObject();
+        SetIfNotNull(json, "instructions", config.Instructions);
+        SetIfNotNull(json, "voice", config.Voice);
+        if (config.OutputModalities is not null)
+        {
+            json["outputModalities"] = new JsonArray(
+                config.OutputModalities.Select(m => (JsonNode?)JsonValue.Create(m)).ToArray()
+            );
+        }
+
+        if (config.InputAudioFormatType is not null || config.InputAudioFormatRate is not null)
+        {
+            json["inputAudioFormat"] = WriteAudioFormat(
+                config.InputAudioFormatType,
+                config.InputAudioFormatRate
+            );
+        }
+
+        if (config.OutputAudioFormatType is not null || config.OutputAudioFormatRate is not null)
+        {
+            json["outputAudioFormat"] = WriteAudioFormat(
+                config.OutputAudioFormatType,
+                config.OutputAudioFormatRate
+            );
+        }
+
+        if (config.InputAudioTranscription is { } input)
+        {
+            json["inputAudioTranscription"] = WriteTranscription(input);
+        }
+
+        if (config.OutputAudioTranscription is { } output)
+        {
+            json["outputAudioTranscription"] = WriteTranscription(output);
+        }
+
+        if (config.TurnDetectionDisabled)
+        {
+            json["turnDetection"] = null;
+        }
+        else if (config.TurnDetection is { } turn)
+        {
+            var turnJson = new JsonObject { ["type"] = turn.Type };
+            if (turn.Threshold is { } threshold)
+            {
+                turnJson["threshold"] = threshold;
+            }
+
+            if (turn.SilenceDurationMs is { } silence)
+            {
+                turnJson["silenceDurationMs"] = silence;
+            }
+
+            if (turn.PrefixPaddingMs is { } padding)
+            {
+                turnJson["prefixPaddingMs"] = padding;
+            }
+
+            json["turnDetection"] = turnJson;
+        }
+
+        if (config.Tools is not null)
+        {
+            var tools = new JsonArray();
+            foreach (var tool in config.Tools)
+            {
+                var toolJson = new JsonObject { ["type"] = "function", ["name"] = tool.Name };
+                SetIfNotNull(toolJson, "description", tool.Description);
+                toolJson["parameters"] = JsonNode.Parse(tool.Parameters.GetRawText());
+                tools.Add(toolJson);
+            }
+
+            json["tools"] = tools;
+        }
+
+        if (config.ProviderOptions is not null)
+        {
+            json["providerOptions"] = config.ProviderOptions.DeepClone();
+        }
+
+        return json;
+    }
+
+    private static JsonObject WriteAudioFormat(string? type, int? rate)
+    {
+        var format = new JsonObject { ["type"] = type };
+        if (rate is { } value)
+        {
+            format["rate"] = value;
+        }
+
+        return format;
+    }
+
+    private static JsonObject WriteTranscription(RealtimeModelV4AudioTranscription transcription)
+    {
+        var json = new JsonObject();
+        SetIfNotNull(json, "model", transcription.Model);
+        SetIfNotNull(json, "language", transcription.Language);
+        SetIfNotNull(json, "prompt", transcription.Prompt);
+        return json;
+    }
+
+    private static void SetIfNotNull(JsonObject json, string name, string? value)
+    {
+        if (value is not null)
+        {
+            json[name] = value;
+        }
     }
 
     private static void AssertConversationIntent(RealtimeModelV4SessionIntent? intent)

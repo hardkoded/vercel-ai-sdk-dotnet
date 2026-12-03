@@ -398,7 +398,11 @@ public sealed class GoogleRealtimeModelConfig
 /// Realtime model for Gemini Live. Maps to <c>GoogleRealtimeModel</c>. Event mapping is local; opening the Live
 /// socket is left to the caller, which uses <see cref="GetServerWebSocketConfigAsync"/> or a client secret.
 /// </summary>
-public sealed class GoogleRealtimeModel : IServerWebSocketRealtimeModel
+public sealed class GoogleRealtimeModel
+    : IServerWebSocketRealtimeModel,
+        IClientRealtimeModel,
+        IWebSocketConfigRealtimeModel,
+        ICapableRealtimeModel
 {
     private const string RealtimeWebSocketPath =
         "google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained";
@@ -579,6 +583,36 @@ public sealed class GoogleRealtimeModel : IServerWebSocketRealtimeModel
     {
         AssertConversationIntent(intent);
         return _mapper.SerializeClientEvent(clientEvent, ModelId);
+    }
+
+    /// <summary>The conversation mode and the connection kinds this model supports. Maps to <c>capabilities</c>.</summary>
+    RealtimeModelV4Capabilities? ICapableRealtimeModel.Capabilities { get; } =
+        new()
+        {
+            Conversation = "turn-based",
+            Transports = ["websocket"],
+            Connections = ["client-secret-websocket", "server-websocket"],
+        };
+
+    /// <inheritdoc />
+    public Task<JsonNode?> SerializeClientEventAsync(
+        RealtimeModelV4ClientEvent clientEvent,
+        RealtimeModelV4SessionIntent? intent = null
+    )
+    {
+        return Task.FromResult<JsonNode?>(SerializeClientEvent(clientEvent, intent));
+    }
+
+    /// <summary>The model has no health check, so no response is sent. Maps to the absent <c>getHealthCheckResponse</c>.</summary>
+    public JsonNode? GetHealthCheckResponse(JsonElement raw)
+    {
+        return null;
+    }
+
+    /// <summary>The model has no WebRTC event channel. Maps to the absent <c>getWebRTCConfig</c>.</summary>
+    public RealtimeModelV4WebRTCConfig? GetWebRTCConfig()
+    {
+        return null;
     }
 
     /// <summary>Builds the Live <c>setup</c> object for a normalized session config.</summary>
