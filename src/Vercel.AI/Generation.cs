@@ -1293,7 +1293,8 @@ internal static class Generation
                 eventProcessor,
                 errors,
                 streamRetries,
-                initialResponseMessagesSource
+                initialResponseMessagesSource,
+                cancellationToken
             )
         );
         return new StreamTextResult(
@@ -1440,7 +1441,8 @@ internal static class Generation
         StreamTextEventProcessor recorder,
         StreamTextErrorHandling errors,
         int streamRetries,
-        TaskCompletionSource<IReadOnlyList<ModelMessage>> initialResponseMessagesSource
+        TaskCompletionSource<IReadOnlyList<ModelMessage>> initialResponseMessagesSource,
+        CancellationToken callerToken
     )
     {
         // The step loop sees the steps that the event processor recorded from the transformed stream, as upstream.
@@ -1784,6 +1786,17 @@ internal static class Generation
                     ?? timeouts?.Signal
                     ?? options.AbortSignal;
                 var attemptToken = interrupt?.Token ?? cancellationToken;
+                // Maps to the abortSignal that streamText hands to the prompt downloads: the caller's own signal, or the merged signal when a
+                // timeout applies. A steering interrupt still cancels the download through the attempt token.
+                streamOptions.DownloadToken =
+                    interrupt != null
+                        ? null
+                        : timeouts?.Token
+                            ?? (
+                                options.AbortSignal == null && callerToken.CanBeCanceled
+                                    ? callerToken
+                                    : null
+                            );
 
                 // A caller abort or a timeout wins over an interrupt: the run ends instead of making the model call again.
                 bool IsInterrupted() =>
