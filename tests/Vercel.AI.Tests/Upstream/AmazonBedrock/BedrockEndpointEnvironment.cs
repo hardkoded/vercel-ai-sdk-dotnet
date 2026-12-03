@@ -13,6 +13,8 @@ public class BedrockEndpointEnvironment : IDisposable
         "AWS_ENDPOINT_URL",
         "AWS_ENDPOINT_URL_BEDROCK_RUNTIME",
         "AWS_ENDPOINT_URL_BEDROCK_AGENT_RUNTIME",
+        "AWS_BEARER_TOKEN_BEDROCK",
+        "AWS_SESSION_TOKEN",
     ];
 
     private readonly Dictionary<string, string?> _original = new();

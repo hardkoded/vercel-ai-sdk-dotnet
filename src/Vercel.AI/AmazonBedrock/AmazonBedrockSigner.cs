@@ -40,7 +40,11 @@ internal static class AmazonBedrockSigner
             );
         }
 
-        var token = sessionToken ?? Environment.GetEnvironmentVariable("AWS_SESSION_TOKEN");
+        // With both keys passed explicitly, only the explicit session token counts. Otherwise it falls back to the environment.
+        var token =
+            accessKeyId != null && secretAccessKey != null
+                ? sessionToken
+                : sessionToken ?? Environment.GetEnvironmentVariable("AWS_SESSION_TOKEN");
         AwsSigV4.Sign(request, payload, region, service, accessKey!, secret!, token, utcNow);
     }
 }

@@ -54,6 +54,13 @@ public sealed class AmazonBedrockOptions
     /// <summary>Session token. Falls back to <c>AWS_SESSION_TOKEN</c>.</summary>
     public string? SessionToken { get; set; }
 
+    /// <summary>
+    /// Resolves AWS credentials before each request, like upstream's <c>credentialProvider</c>. Its keys are used instead
+    /// of <see cref="AccessKeyId"/>, <see cref="SecretAccessKey"/> and <see cref="SessionToken"/>. The region still comes
+    /// from <see cref="Region"/>. An <see cref="ApiKey"/> takes precedence.
+    /// </summary>
+    public Func<CancellationToken, Task<AmazonBedrockCredentials>>? CredentialProvider { get; set; }
+
     /// <summary>Clock used for signing. Tests can pin this.</summary>
     public Func<DateTimeOffset>? UtcNow { get; set; }
 
@@ -199,15 +206,44 @@ public sealed class AmazonBedrockProvider : ProviderBase
                 cancellationToken
             )
             .ConfigureAwait(false);
+        var accessKeyId = Options.AccessKeyId;
+        var secretAccessKey = Options.SecretAccessKey;
+        var sessionToken = Options.SessionToken;
+        if (Options.CredentialProvider is { } credentialProvider && apiKey == null)
+        {
+            AmazonBedrockCredentials credentials;
+            try
+            {
+                credentials = await WaitAsync(
+                        credentialProvider(cancellationToken),
+                        cancellationToken
+                    )
+                    .ConfigureAwait(false);
+            }
+            catch (Exception exception) when (!(exception is OperationCanceledException))
+            {
+                throw new AiSdkException(
+                    "AWS credential provider failed: "
+                        + exception.Message
+                        + ". Please ensure your credential provider returns valid AWS credentials with accessKeyId and secretAccessKey properties.",
+                    exception
+                );
+            }
+
+            accessKeyId = credentials.AccessKeyId;
+            secretAccessKey = credentials.SecretAccessKey;
+            sessionToken = credentials.SessionToken;
+        }
+
         AmazonBedrockSigner.Apply(
             request,
             payload,
             Options.Region,
             "bedrock",
             apiKey,
-            Options.AccessKeyId,
-            Options.SecretAccessKey,
-            Options.SessionToken,
+            accessKeyId,
+            secretAccessKey,
+            sessionToken,
             Options.UtcNow?.Invoke() ?? DateTimeOffset.UtcNow
         );
     }

@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.AmazonBedrock;
 
@@ -610,11 +611,13 @@ public static class AmazonBedrockMessages
 
     private static JsonObject FileBlock(FileContentPart file, DocumentNames documentNames)
     {
-        var mediaType = file.MediaType ?? string.Empty;
+        var source = MediaSource(file, "File URL data");
+
+        // Maps to resolveFullMediaType: a top-level-only media type such as "image" takes its subtype from the bytes.
+        var mediaType = MediaTypes.ResolveFullMediaType(file.MediaType ?? string.Empty, file.Data);
         var topLevel = TopLevel(mediaType);
         if (string.Equals(topLevel, "image", StringComparison.OrdinalIgnoreCase))
         {
-            var source = MediaSource(file, "File URL data");
             return new JsonObject
             {
                 ["image"] = new JsonObject
@@ -627,7 +630,6 @@ public static class AmazonBedrockMessages
 
         if (string.Equals(topLevel, "video", StringComparison.OrdinalIgnoreCase))
         {
-            var source = MediaSource(file, "File URL data");
             return new JsonObject
             {
                 ["video"] = new JsonObject
@@ -638,16 +640,28 @@ public static class AmazonBedrockMessages
             };
         }
 
-        var documentSource = MediaSource(file, "File URL data");
-        return new JsonObject
+        var document = new JsonObject
         {
-            ["document"] = new JsonObject
-            {
-                ["format"] = DocumentFormat(mediaType),
-                ["name"] = documentNames.Next(file.FileName),
-                ["source"] = documentSource,
-            },
+            ["format"] = DocumentFormat(mediaType),
+            ["name"] = documentNames.Next(file.FileName),
+            ["source"] = source,
         };
+        if (CitationsEnabled(file.ProviderOptions))
+        {
+            document["citations"] = new JsonObject { ["enabled"] = true };
+        }
+
+        return new JsonObject { ["document"] = document };
+    }
+
+    /// <summary>Maps to <c>shouldEnableCitations</c>: <c>citations.enabled</c> from <c>amazonBedrock</c>, then <c>bedrock</c>.</summary>
+    private static bool CitationsEnabled(IReadOnlyDictionary<string, JsonElement>? providerOptions)
+    {
+        return BedrockOptions(providerOptions) is { } options
+            && options.TryGetProperty("citations", out var citations)
+            && citations.ValueKind == JsonValueKind.Object
+            && citations.TryGetProperty("enabled", out var enabled)
+            && enabled.ValueKind == JsonValueKind.True;
     }
 
     private static JsonObject MediaSource(FileContentPart file, string functionality)
