@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Web;
 using Vercel.AI.Deepgram;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Tests.MoreProviders;
 
 namespace Vercel.AI.Tests.Upstream.Deepgram.DeepgramTranscriptionModel;
