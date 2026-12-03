@@ -377,8 +377,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
             );
         }
 
-        var inlined =
-            Find(operation, "metadata", "output", "inlinedResponses", "inlinedResponses")
+        var inlined = Find(operation, "metadata", "output", "inlinedResponses", "inlinedResponses")
             ?? Find(operation, "response", "inlinedResponses", "inlinedResponses");
         if (inlined is { ValueKind: JsonValueKind.Array } inlinedResponses)
         {
@@ -406,9 +405,9 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
         }
 
         var file = Find(operation, "metadata", "output", "responsesFile");
-        var responsesFile =
-            (file is { ValueKind: JsonValueKind.String } ? file.Value.GetString() : null)
-            ?? Str(Find(operation, "response") ?? default, "responsesFile");
+        var responsesFile = (
+            file is { ValueKind: JsonValueKind.String } ? file.Value.GetString() : null
+        ) ?? Str(Find(operation, "response") ?? default, "responsesFile");
         if (responsesFile == null)
         {
             if (status == "completed")
@@ -423,9 +422,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
         }
 
         var encoded = string.Join("/", responsesFile.Split('/').Select(Uri.EscapeDataString));
-        var uri = new Uri(
-            GetBaseOrigin() + "/download/v1beta/" + encoded + ":download?alt=media"
-        );
+        var uri = new Uri(GetBaseOrigin() + "/download/v1beta/" + encoded + ":download?alt=media");
         var headers = await BatchHeadersAsync(call, cancellationToken).ConfigureAwait(false);
         var lines = await _provider
             .Http.OpenJsonLinesAsync(
@@ -943,7 +940,13 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
             var feedback = response.TryGetProperty("promptFeedback", out var feedbackValue)
                 ? feedbackValue
                 : default;
-            if (noCandidates && feedback.ValueKind is JsonValueKind.Object or JsonValueKind.Undefined or JsonValueKind.Null)
+            if (
+                noCandidates
+                && feedback.ValueKind
+                    is JsonValueKind.Object
+                        or JsonValueKind.Undefined
+                        or JsonValueKind.Null
+            )
             {
                 var blockReason = Str(feedback, "blockReason");
                 var item = new BatchItem("text", id, "failed")

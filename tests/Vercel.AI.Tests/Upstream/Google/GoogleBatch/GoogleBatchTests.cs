@@ -154,11 +154,7 @@ public sealed class GoogleBatchTests
                     }
                 )
             )
-            .Chunks(
-                Output,
-                [body[..17], body[17..61], body[61..]],
-                "application/jsonl"
-            );
+            .Chunks(Output, [body[..17], body[17..61], body[61..]], "application/jsonl");
     }
 
     internal static async Task<List<BatchItem>> ReadAllAsync(IAsyncEnumerable<BatchItem> stream)
@@ -197,7 +193,9 @@ public sealed class GoogleBatchTests
             case JsonArray expectedArray:
                 return actual is JsonArray actualArray
                     && actualArray.Count == expectedArray.Count
-                    && expectedArray.Select((item, index) => Matches(item, actualArray[index])).All(x => x);
+                    && expectedArray
+                        .Select((item, index) => Matches(item, actualArray[index]))
+                        .All(x => x);
             default:
                 return JsonNode.DeepEquals(expected, actual);
         }
@@ -1336,10 +1334,7 @@ public sealed class GoogleBatchTests
         var item = Assert.Single(await ReadAllAsync(stream));
         Assert.Equal("france", item.Id);
         Assert.Equal("succeeded", item.Status);
-        Assert.Equal(
-            [Batch, encoded + "?alt=media"],
-            handler.Calls.Select(call => call.FullUrl)
-        );
+        Assert.Equal([Batch, encoded + "?alt=media"], handler.Calls.Select(call => call.FullUrl));
     }
 
     [Fact]
