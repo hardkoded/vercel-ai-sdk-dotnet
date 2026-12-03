@@ -1,0 +1,273 @@
+// Copyright 2023 Vercel, Inc.
+// Copyright 2026 Darío Kondratiuk
+// SPDX-License-Identifier: Apache-2.0
+
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
+using Vercel.AI.Operations;
+using Vercel.AI.Provider;
+
+namespace Vercel.AI.Google;
+
+/// <summary>Rendering resolution for one file. Maps to <c>mediaResolution</c>.</summary>
+public sealed class GoogleMediaResolution
+{
+    /// <summary><c>MEDIA_RESOLUTION_LOW</c>, <c>MEDIA_RESOLUTION_MEDIUM</c>, or <c>MEDIA_RESOLUTION_HIGH</c>.</summary>
+    [JsonPropertyName("level")]
+    public string Level { get; set; } = string.Empty;
+}
+
+/// <summary>Page selection for document file parts. Maps to <c>documentMetadata</c>.</summary>
+public sealed class GoogleDocumentMetadata
+{
+    /// <summary>1-based first page, inclusive.</summary>
+    [JsonPropertyName("startPage")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? StartPage { get; set; }
+
+    /// <summary>1-based last page, inclusive.</summary>
+    [JsonPropertyName("endPage")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? EndPage { get; set; }
+
+    /// <summary><c>PAGE_IMAGE</c> and <c>PAGE_TEXT</c>.</summary>
+    [JsonPropertyName("contentLayers")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? ContentLayers { get; set; }
+}
+
+/// <summary>Sheet selection for spreadsheet file parts. Maps to <c>spreadsheetMetadata</c>.</summary>
+public sealed class GoogleSpreadsheetMetadata
+{
+    /// <summary>1-based sheet number, in workbook order.</summary>
+    [JsonPropertyName("sheetIndex")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? SheetIndex { get; set; }
+
+    /// <summary>An A1 cell or range, such as <c>B5</c> or <c>A1:C5</c>, including <c>VISUAL</c> cropping.</summary>
+    [JsonPropertyName("visibleCells")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? VisibleCells { get; set; }
+
+    /// <summary><c>DATA</c>, <c>FORMULAS</c>, and <c>VISUAL</c>.</summary>
+    [JsonPropertyName("contentLayers")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? ContentLayers { get; set; }
+}
+
+/// <summary>Clip selection for audio file parts. Maps to <c>audioMetadata</c>.</summary>
+public sealed class GoogleAudioMetadata
+{
+    /// <summary>Start offset as a duration in seconds.</summary>
+    [JsonPropertyName("startOffset")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? StartOffset { get; set; }
+
+    /// <summary>End offset as a duration in seconds.</summary>
+    [JsonPropertyName("endOffset")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? EndOffset { get; set; }
+}
+
+/// <summary>Per-file options for Gemini GenerateContent, including tool-result files. Maps to <c>GoogleFilePartOptions</c>.</summary>
+public sealed class GoogleFilePartOptions
+{
+    /// <summary>Rendering resolution for this file, including tool-result files.</summary>
+    [JsonPropertyName("mediaResolution")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public GoogleMediaResolution? MediaResolution { get; set; }
+
+    /// <summary>Page selection for documents.</summary>
+    [JsonPropertyName("documentMetadata")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public GoogleDocumentMetadata? DocumentMetadata { get; set; }
+
+    /// <summary>Sheet selection for spreadsheets.</summary>
+    [JsonPropertyName("spreadsheetMetadata")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public GoogleSpreadsheetMetadata? SpreadsheetMetadata { get; set; }
+
+    /// <summary>Clip selection for audio.</summary>
+    [JsonPropertyName("audioMetadata")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public GoogleAudioMetadata? AudioMetadata { get; set; }
+
+    /// <summary>Clip selection for video.</summary>
+    [JsonPropertyName("videoMetadata")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public GoogleVideoMetadata? VideoMetadata { get; set; }
+
+    /// <summary>
+    /// Validates the <c>google</c> provider options of a file part and returns the fields to spread onto the part.
+    /// Maps to <c>getGoogleFilePartOptions</c>. Unknown keys are dropped, like the upstream schema.
+    /// </summary>
+    internal static JsonObject Get(JsonElement options)
+    {
+        var result = new JsonObject();
+        if (options.ValueKind != JsonValueKind.Object)
+        {
+            return result;
+        }
+
+        foreach (var property in options.EnumerateObject())
+        {
+            if (property.Value.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined)
+            {
+                continue;
+            }
+
+            switch (property.Name)
+            {
+                case "mediaResolution":
+                    result[property.Name] = Obj(
+                        property,
+                        (
+                            "level",
+                            Enum(
+                                "MEDIA_RESOLUTION_LOW",
+                                "MEDIA_RESOLUTION_MEDIUM",
+                                "MEDIA_RESOLUTION_HIGH"
+                            ),
+                            true
+                        )
+                    );
+                    break;
+                case "documentMetadata":
+                    result[property.Name] = Obj(
+                        property,
+                        ("startPage", Int(1), false),
+                        ("endPage", Int(1), false),
+                        ("contentLayers", EnumArray("PAGE_IMAGE", "PAGE_TEXT"), false)
+                    );
+                    break;
+                case "spreadsheetMetadata":
+                    result[property.Name] = Obj(
+                        property,
+                        ("sheetIndex", Int(1), false),
+                        ("visibleCells", Str, false),
+                        ("contentLayers", EnumArray("DATA", "FORMULAS", "VISUAL"), false)
+                    );
+                    break;
+                case "audioMetadata":
+                    result[property.Name] = Obj(
+                        property,
+                        ("startOffset", Str, false),
+                        ("endOffset", Str, false)
+                    );
+                    break;
+                case "videoMetadata":
+                    result[property.Name] = Obj(
+                        property,
+                        ("startOffset", Str, false),
+                        ("endOffset", Str, false),
+                        ("fps", Fps, false),
+                        ("contentLayers", EnumArray("FRAMES", "AUDIO", "TRANSCRIPT"), false)
+                    );
+                    break;
+            }
+        }
+
+        return result;
+    }
+
+    private static JsonNode Str(JsonElement value) =>
+        value.ValueKind == JsonValueKind.String
+            ? JsonValue.Create(value.GetString())!
+            : throw new FormatException();
+
+    private static JsonNode Fps(JsonElement value)
+    {
+        if (value.ValueKind != JsonValueKind.Number)
+        {
+            throw new FormatException();
+        }
+
+        var number = value.GetDouble();
+        return number > 0 && number <= 24
+            ? JsonNode.Parse(value.GetRawText())!
+            : throw new FormatException();
+    }
+
+    private static Func<JsonElement, JsonNode> Int(int min) =>
+        value =>
+        {
+            if (
+                value.ValueKind != JsonValueKind.Number
+                || !value.TryGetDouble(out var number)
+                || number != Math.Floor(number)
+                || number < min
+            )
+            {
+                throw new FormatException();
+            }
+
+            return JsonNode.Parse(value.GetRawText())!;
+        };
+
+    private static Func<JsonElement, JsonNode> Enum(params string[] allowed) =>
+        value =>
+            value.ValueKind == JsonValueKind.String
+            && Array.IndexOf(allowed, value.GetString()) >= 0
+                ? JsonValue.Create(value.GetString())!
+                : throw new FormatException();
+
+    private static Func<JsonElement, JsonNode> EnumArray(params string[] allowed)
+    {
+        var item = Enum(allowed);
+        return value =>
+        {
+            if (value.ValueKind != JsonValueKind.Array)
+            {
+                throw new FormatException();
+            }
+
+            var array = new JsonArray();
+            foreach (var element in value.EnumerateArray())
+            {
+                array.Add(item(element));
+            }
+
+            return array;
+        };
+    }
+
+    private static JsonObject Obj(
+        JsonProperty property,
+        params (string Name, Func<JsonElement, JsonNode> Parse, bool Required)[] fields
+    )
+    {
+        try
+        {
+            if (property.Value.ValueKind != JsonValueKind.Object)
+            {
+                throw new FormatException();
+            }
+
+            var result = new JsonObject();
+            foreach (var (name, parse, required) in fields)
+            {
+                if (property.Value.TryGetProperty(name, out var value))
+                {
+                    result[name] = parse(value);
+                }
+                else if (required)
+                {
+                    throw new FormatException();
+                }
+            }
+
+            return result;
+        }
+        catch (FormatException)
+        {
+            throw new InvalidArgumentException(
+                "providerOptions",
+                property.Value.GetRawText(),
+                property.Name == "videoMetadata"
+                    ? "videoMetadata must contain optional string startOffset and endOffset values and an fps number in the range (0, 24]."
+                    : $"{property.Name} does not match the Google file part options schema."
+            );
+        }
+    }
+}

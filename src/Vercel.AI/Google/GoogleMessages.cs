@@ -30,6 +30,11 @@ public sealed class GoogleVideoMetadata
     [JsonPropertyName("fps")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? Fps { get; set; }
+
+    /// <summary><c>FRAMES</c>, <c>AUDIO</c>, and <c>TRANSCRIPT</c>.</summary>
+    [JsonPropertyName("contentLayers")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? ContentLayers { get; set; }
 }
 
 /// <summary>Settings for converting a prompt into Gemini <c>contents</c>.</summary>
@@ -365,6 +370,12 @@ public sealed class GoogleToolContentPart
 
     /// <summary>Inline data as base64 text. Used instead of <see cref="Data"/> when set.</summary>
     public string? Base64 { get; set; }
+
+    /// <summary>Map from provider name to an uploaded file id, when <see cref="DataKind"/> is <c>reference</c>.</summary>
+    public IReadOnlyDictionary<string, string>? Reference { get; set; }
+
+    /// <summary>Provider options keyed by namespace, including the per-file options of <see cref="GoogleFilePartOptions"/>.</summary>
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
 }
 
 /// <summary>Converts prompts into Gemini contents.</summary>
@@ -378,6 +389,14 @@ public static class GoogleMessages
         string,
         IReadOnlyList<System.Text.RegularExpressions.Regex>
     > GoogleCloudStorageFunctionResponseUrls = BuildGcsUrls();
+
+    // Maps to googleFilesUrlPattern.
+    private static readonly System.Text.RegularExpressions.Regex GoogleFilesUrlPattern = new(
+        @"^https://generativelanguage\.googleapis\.com/v1beta/files/.*\z",
+        System.Text.RegularExpressions.RegexOptions.CultureInvariant
+            | System.Text.RegularExpressions.RegexOptions.Singleline,
+        TimeSpan.FromMilliseconds(100)
+    );
 
     /// <summary>Converts shared prompt messages.</summary>
     public static GooglePrompt Convert(
@@ -398,8 +417,7 @@ public static class GoogleMessages
         var capabilities = GoogleModelCapability.Get(options.ModelId);
         var isGemma = options.IsGemmaModel ?? GoogleModelCapability.IsGemma(options.ModelId);
         var isGemini3 = options.IsGemini3Model ?? capabilities.UsesGemini3Features;
-        var supportsParts = options.SupportsFunctionResponseParts
-            ?? capabilities.UsesGemini3Features;
+        var supportsParts = options.SupportsFunctionResponseParts ?? true;
         var names = options.ProviderOptionNames ?? new[] { "google" };
         var vertexLike = !Contains(names, "google");
         var systemParts = new JsonArray();
@@ -566,10 +584,13 @@ public static class GoogleMessages
                 MediaType = file.MediaType,
                 DataKind =
                     file.ProviderReference != null ? "reference"
-                    : file.Data != null ? "data"
+                    : file.Data != null || file.Base64 != null ? "data"
                     : "url",
                 Data = file.Data,
+                Base64 = file.Base64,
                 Url = file.Url,
+                Reference = file.ProviderReference,
+                ProviderOptions = file.ProviderOptions,
             };
         }
 
@@ -764,7 +785,9 @@ public static class GoogleMessages
         bool vertexLike
     )
     {
-        var videoMetadata = VideoMetadata(ReadOptions(file.ProviderOptions, names, vertexLike));
+        var metadata = GoogleFilePartOptions.Get(
+            ReadOptions(file.ProviderOptions, names, vertexLike)
+        );
         JsonObject result;
         switch (file.Kind)
         {
@@ -819,12 +842,18 @@ public static class GoogleMessages
                 break;
         }
 
-        if (videoMetadata != null)
+        Spread(result, metadata);
+        return result;
+    }
+
+    private static JsonObject Spread(JsonObject target, JsonObject metadata)
+    {
+        foreach (var (key, value) in metadata)
         {
-            result["videoMetadata"] = videoMetadata;
+            target[key] = value?.DeepClone();
         }
 
-        return result;
+        return target;
     }
 
     private static JsonObject? AssistantPart(
@@ -1066,7 +1095,7 @@ public static class GoogleMessages
         {
             if (supportsParts)
             {
-                parts.Add(ModernFunctionResponse(result, includeIds, supportedUrls));
+                parts.Add(ModernFunctionResponse(result, includeIds, supportedUrls, names));
             }
             else
             {
@@ -1111,13 +1140,21 @@ public static class GoogleMessages
         IReadOnlyDictionary<
             string,
             IReadOnlyList<System.Text.RegularExpressions.Regex>
-        >? supportedUrls
+        >? supportedUrls,
+        IReadOnlyList<string> names
     )
     {
         var texts = new List<string>();
         var files = new JsonArray();
+        var isVertexLike = !Contains(names, "google");
         foreach (var part in result.Content!)
         {
+            var metadata =
+                part.Type == "file"
+                    ? GoogleFilePartOptions.Get(
+                        ReadOptions(part.ProviderOptions, names, isVertexLike)
+                    )
+                    : new JsonObject();
             if (part.Type == "text")
             {
                 texts.Add(part.Text ?? string.Empty);
@@ -1125,50 +1162,91 @@ public static class GoogleMessages
             else if (part.DataKind == "data")
             {
                 files.Add(
-                    part.Base64 != null
-                        ? Inline(
-                            ResolveMediaType(
-                                part.MediaType ?? "application/octet-stream",
+                    Spread(
+                        part.Base64 != null
+                            ? Inline(
+                                ResolveMediaType(
+                                    part.MediaType ?? "application/octet-stream",
+                                    part.Base64
+                                ),
                                 part.Base64
+                            )
+                            : Inline(
+                                ResolveMediaType(
+                                    part.MediaType ?? "application/octet-stream",
+                                    part.Data
+                                ),
+                                part.Data ?? Array.Empty<byte>()
                             ),
-                            part.Base64
-                        )
-                        : Inline(
-                            ResolveMediaType(
-                                part.MediaType ?? "application/octet-stream",
-                                part.Data
-                            ),
-                            part.Data ?? Array.Empty<byte>()
-                        )
+                        metadata
+                    )
                 );
             }
             else if (part.DataKind == "url" && TryDataUrl(part.Url, out var media, out var data))
             {
                 files.Add(
-                    new JsonObject
-                    {
-                        ["inlineData"] = new JsonObject { ["mimeType"] = media, ["data"] = data },
-                    }
+                    Spread(
+                        new JsonObject
+                        {
+                            ["inlineData"] = new JsonObject
+                            {
+                                ["mimeType"] = media,
+                                ["data"] = data,
+                            },
+                        },
+                        metadata
+                    )
                 );
             }
             else if (
                 part.DataKind == "url"
-                && supportedUrls != null
                 && part.Url != null
                 && !string.IsNullOrEmpty(part.MediaType)
                 && MediaTypes.IsFullMediaType(part.MediaType!)
-                && UrlSupport.IsUrlSupported(part.MediaType!, SupportedUrl(part), supportedUrls)
+                && (
+                    (!isVertexLike && GoogleFilesUrlPattern.IsMatch(SupportedUrl(part)))
+                    || (
+                        supportedUrls != null
+                        && UrlSupport.IsUrlSupported(
+                            part.MediaType!,
+                            SupportedUrl(part),
+                            supportedUrls
+                        )
+                    )
+                )
             )
             {
                 files.Add(
-                    new JsonObject
-                    {
-                        ["fileData"] = new JsonObject
+                    Spread(
+                        new JsonObject
                         {
-                            ["mimeType"] = part.MediaType,
-                            ["fileUri"] = SupportedUrl(part),
+                            ["fileData"] = new JsonObject
+                            {
+                                ["mimeType"] = part.MediaType,
+                                ["fileUri"] = SupportedUrl(part),
+                            },
                         },
-                    }
+                        metadata
+                    )
+                );
+            }
+            else if (part.DataKind == "reference" && !isVertexLike && part.Reference != null)
+            {
+                files.Add(
+                    Spread(
+                        new JsonObject
+                        {
+                            ["fileData"] = new JsonObject
+                            {
+                                ["mimeType"] = ResolveMediaType(
+                                    part.MediaType ?? "application/octet-stream",
+                                    part.Data
+                                ),
+                                ["fileUri"] = ResolveReference(part.Reference),
+                            },
+                        },
+                        metadata
+                    )
                 );
             }
             else
@@ -1535,68 +1613,6 @@ public static class GoogleMessages
         }
 
         return default;
-    }
-
-    private static JsonObject? VideoMetadata(JsonElement options)
-    {
-        if (
-            options.ValueKind != JsonValueKind.Object
-            || !options.TryGetProperty("videoMetadata", out var metadata)
-            || metadata.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined
-        )
-        {
-            return null;
-        }
-
-        if (metadata.ValueKind != JsonValueKind.Object)
-        {
-            throw InvalidVideoMetadata(metadata);
-        }
-
-        var result = new JsonObject();
-        AddOptionalString(metadata, result, "startOffset");
-        AddOptionalString(metadata, result, "endOffset");
-        if (metadata.TryGetProperty("fps", out var fps))
-        {
-            if (fps.ValueKind != JsonValueKind.Number)
-            {
-                throw InvalidVideoMetadata(metadata);
-            }
-
-            var value = fps.GetDouble();
-            if (!(value > 0 && value <= 24))
-            {
-                throw InvalidVideoMetadata(metadata);
-            }
-
-            result["fps"] = value;
-        }
-
-        return result;
-    }
-
-    private static void AddOptionalString(JsonElement metadata, JsonObject result, string name)
-    {
-        if (!metadata.TryGetProperty(name, out var value))
-        {
-            return;
-        }
-
-        if (value.ValueKind != JsonValueKind.String)
-        {
-            throw InvalidVideoMetadata(metadata);
-        }
-
-        result[name] = value.GetString();
-    }
-
-    private static InvalidArgumentException InvalidVideoMetadata(JsonElement metadata)
-    {
-        return new InvalidArgumentException(
-            "providerOptions",
-            metadata.GetRawText(),
-            "videoMetadata must contain optional string startOffset and endOffset values and an fps number in the range (0, 24]."
-        );
     }
 
     private static string? Signature(JsonElement options)
