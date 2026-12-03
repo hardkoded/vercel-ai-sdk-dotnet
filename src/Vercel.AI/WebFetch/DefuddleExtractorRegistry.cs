@@ -42,6 +42,30 @@ internal static class ExtractorRegistry
     {
         // The site extractors are registered here, in upstream order, as they are ported (see the Web fetch issues of #1832).
         // An extractor registered earlier takes priority.
+        Register(
+            new ExtractorMapping
+            {
+                Patterns = ["mail.google.com"],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new GmailExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns =
+                [
+                    "github.com",
+                    new Regex(
+                        @"^https?://github\.com/.*",
+                        RegexOptions.None,
+                        TimeSpan.FromSeconds(2)
+                    ),
+                ],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new GitHubExtractor(document, url, schemaOrgData, options),
+            }
+        );
     }
 
     public static void Register(ExtractorMapping mapping)
