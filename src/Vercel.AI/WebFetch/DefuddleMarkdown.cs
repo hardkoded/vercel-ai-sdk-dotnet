@@ -1379,8 +1379,17 @@ internal static class DefuddleMarkdown
             return alttext!.TrimJs();
         }
 
-        // Upstream converts MathML to LaTeX with the optional mathml-to-latex package, which is not
-        // available in every runtime. Without it, the conversion fails silently and falls through.
+        // Fallback: convert MathML to LaTeX for renderers like MathJax SVG that embed no LaTeX.
+        // Fails silently when the conversion fails.
+        if (TurndownDom.NodeName(element).ToLowerInvariant() == "math" && hasMathMl)
+        {
+            var converted = ConvertMathMlToLatex(element);
+            if (converted.Length > 0)
+            {
+                return converted;
+            }
+        }
+
         if (!string.IsNullOrEmpty(latex))
         {
             return latex!.TrimJs();
@@ -1389,6 +1398,28 @@ internal static class DefuddleMarkdown
         if (!string.IsNullOrEmpty(alttext))
         {
             return alttext!.TrimJs();
+        }
+
+        return string.Empty;
+    }
+
+    private static string ConvertMathMlToLatex(IElement element)
+    {
+        try
+        {
+            var outerHtml = element.OuterHtml;
+            var mathMl = (
+                string.IsNullOrEmpty(outerHtml) ? $"<math>{element.InnerHtml}</math>" : outerHtml
+            )
+                .Replace("&amp;nbsp;", "&#xA0;")
+                .Replace("&nbsp;", "&#xA0;");
+            return MathMlToLatex.MathMLToLaTeX.Convert(mathMl).TrimJs();
+        }
+#pragma warning disable CA1031 // Upstream swallows any conversion failure and falls through.
+        catch (Exception)
+#pragma warning restore CA1031
+        {
+            // Conversion failed.
         }
 
         return string.Empty;
