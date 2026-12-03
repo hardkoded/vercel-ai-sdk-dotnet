@@ -44,6 +44,7 @@ public sealed class AbstractRealtimeSessionTests
         var error = Assert.Single(errors);
         Assert.Equal("Realtime model does not support client-secret-websocket", error.Message);
         Assert.Empty(fixture.Requests);
+        Assert.Equal(0, model.DoCreateClientSecretCalls);
         Assert.Equal(0, model.GetWebSocketConfigCalls);
         Assert.Empty(fixture.SentEvents);
     }
@@ -290,9 +291,24 @@ public sealed class AbstractRealtimeSessionTests
     private sealed class SessionModel(RealtimeModelV4Capabilities? capabilities)
         : IClientRealtimeModel,
             ICapableRealtimeModel,
-            IWebSocketConfigRealtimeModel
+            IWebSocketConfigRealtimeModel,
+            IClientSecretRealtimeModel
     {
+        private int _doCreateClientSecretCalls;
         private int _getWebSocketConfigCalls;
+
+        public int DoCreateClientSecretCalls => _doCreateClientSecretCalls;
+
+        public Task<RealtimeModelV4ClientSecretResult> DoCreateClientSecretAsync(
+            RealtimeModelV4ClientSecretOptions? options,
+            CancellationToken cancellationToken = default
+        )
+        {
+            Interlocked.Increment(ref _doCreateClientSecretCalls);
+            return Task.FromResult(
+                new RealtimeModelV4ClientSecretResult("token", "wss://example.test")
+            );
+        }
 
         public int GetWebSocketConfigCalls => _getWebSocketConfigCalls;
 

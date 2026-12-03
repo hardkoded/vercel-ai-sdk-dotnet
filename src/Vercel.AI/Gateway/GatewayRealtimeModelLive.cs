@@ -67,7 +67,9 @@ public sealed class GatewayRealtimeModelLiveConfig
 /// the Gateway's normalized Live protocol on <c>/live-model</c>, and the Gateway runs the provider mapping server-side,
 /// so server events arrive already normalized. Maps to <c>GatewayRealtimeModelLive</c>.
 /// </summary>
-public sealed class GatewayRealtimeModelLive : IServerWebSocketRealtimeModel
+public sealed class GatewayRealtimeModelLive
+    : IServerWebSocketRealtimeModel,
+        IClientSecretRealtimeModel
 {
     private static readonly HashSet<string> s_supportedOpenAILiveOptions =
     [
@@ -146,6 +148,13 @@ public sealed class GatewayRealtimeModelLive : IServerWebSocketRealtimeModel
             secret.ExpiresAt
         );
     }
+
+    async Task<RealtimeModelV4ClientSecretResult> IClientSecretRealtimeModel.DoCreateClientSecretAsync(
+        RealtimeModelV4ClientSecretOptions? options,
+        CancellationToken cancellationToken
+    ) =>
+        await DoCreateClientSecretAsync(options?.ExpiresAfterSeconds, cancellationToken)
+            .ConfigureAwait(false);
 
     /// <summary>Returns the URL and the subprotocols that carry the token. Maps to <c>getWebSocketConfig</c>.</summary>
     public GatewayRealtimeWebSocketConfig GetWebSocketConfig(string token, string url)

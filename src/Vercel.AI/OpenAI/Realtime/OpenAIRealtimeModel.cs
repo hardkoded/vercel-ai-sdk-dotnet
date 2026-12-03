@@ -10,23 +10,10 @@ using Vercel.AI.ProviderUtils;
 namespace Vercel.AI.OpenAI;
 
 /// <summary>A realtime client secret.</summary>
-public sealed class OpenAIRealtimeClientSecret
+public sealed class OpenAIRealtimeClientSecret : RealtimeModelV4ClientSecretResult
 {
     internal OpenAIRealtimeClientSecret(string token, string url, long? expiresAt)
-    {
-        Token = token;
-        Url = url;
-        ExpiresAt = expiresAt;
-    }
-
-    /// <summary>Client secret value.</summary>
-    public string Token { get; }
-
-    /// <summary>WebSocket URL that includes the model.</summary>
-    public string Url { get; }
-
-    /// <summary>Expiry as unix seconds, when the provider sent one.</summary>
-    public long? ExpiresAt { get; }
+        : base(token, url, expiresAt) { }
 }
 
 /// <summary>URL and subprotocols a client opens a WebSocket with. Maps to the result of <c>getWebSocketConfig</c>.</summary>
@@ -84,7 +71,8 @@ public sealed class OpenAIRealtimeModel
     : IServerWebSocketRealtimeModel,
         IClientRealtimeModel,
         IWebSocketConfigRealtimeModel,
-        ICapableRealtimeModel
+        ICapableRealtimeModel,
+        IClientSecretRealtimeModel
 {
     private static readonly Lazy<HttpClient> DefaultHttpClient = new(() => new HttpClient());
 
@@ -252,6 +240,17 @@ public sealed class OpenAIRealtimeModel
     }
 
     /// <summary>The conversation mode and the connection kinds this model supports. Maps to <c>capabilities</c>.</summary>
+    async Task<RealtimeModelV4ClientSecretResult> IClientSecretRealtimeModel.DoCreateClientSecretAsync(
+        RealtimeModelV4ClientSecretOptions? options,
+        CancellationToken cancellationToken
+    ) =>
+        await CreateClientSecretAsync(
+                options?.SessionConfig,
+                options?.ExpiresAfterSeconds,
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+
     RealtimeModelV4Capabilities? ICapableRealtimeModel.Capabilities { get; } =
         new()
         {

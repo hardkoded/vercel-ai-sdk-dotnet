@@ -340,23 +340,10 @@ public class GoogleProvider
 }
 
 /// <summary>An ephemeral Gemini Live auth token and the WebSocket URL it opens.</summary>
-public sealed class GoogleRealtimeClientSecret
+public sealed class GoogleRealtimeClientSecret : RealtimeModelV4ClientSecretResult
 {
     internal GoogleRealtimeClientSecret(string token, string url, long? expiresAt)
-    {
-        Token = token;
-        Url = url;
-        ExpiresAt = expiresAt;
-    }
-
-    /// <summary>Auth token name.</summary>
-    public string Token { get; }
-
-    /// <summary>Constrained Live API WebSocket URL.</summary>
-    public string Url { get; }
-
-    /// <summary>Token expiry as unix seconds, when the provider sent one.</summary>
-    public long? ExpiresAt { get; }
+        : base(token, url, expiresAt) { }
 }
 
 /// <summary>
@@ -402,7 +389,8 @@ public sealed class GoogleRealtimeModel
     : IServerWebSocketRealtimeModel,
         IClientRealtimeModel,
         IWebSocketConfigRealtimeModel,
-        ICapableRealtimeModel
+        ICapableRealtimeModel,
+        IClientSecretRealtimeModel
 {
     private const string RealtimeWebSocketPath =
         "google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained";
@@ -586,6 +574,17 @@ public sealed class GoogleRealtimeModel
     }
 
     /// <summary>The conversation mode and the connection kinds this model supports. Maps to <c>capabilities</c>.</summary>
+    async Task<RealtimeModelV4ClientSecretResult> IClientSecretRealtimeModel.DoCreateClientSecretAsync(
+        RealtimeModelV4ClientSecretOptions? options,
+        CancellationToken cancellationToken
+    ) =>
+        await CreateClientSecretAsync(
+                options?.SessionConfig,
+                options?.ExpiresAfterSeconds,
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+
     RealtimeModelV4Capabilities? ICapableRealtimeModel.Capabilities { get; } =
         new()
         {
