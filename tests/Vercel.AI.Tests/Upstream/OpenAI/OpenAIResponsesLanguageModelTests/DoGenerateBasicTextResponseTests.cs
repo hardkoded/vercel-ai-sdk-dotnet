@@ -108,10 +108,14 @@ public sealed class DoGenerateBasicTextResponseTests
     }
 
     [Fact]
-    public void Should_omit_reasoning_effort_updates_for_models_before_GPT_6()
+    [UpstreamTest(
+        "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doGenerate > basic text response::should omit reasoning effort updates for models without configuration updates",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_omit_reasoning_effort_updates_for_models_without_configuration_updates()
     {
         var prepared = OpenAIResponsesLanguageModel.Prepare(
-            "gpt-5.6",
+            "gpt-5.5",
             new LanguageModelCallOptions
             {
                 Prompt = OpenAITestSupport.Hello().Prompt,

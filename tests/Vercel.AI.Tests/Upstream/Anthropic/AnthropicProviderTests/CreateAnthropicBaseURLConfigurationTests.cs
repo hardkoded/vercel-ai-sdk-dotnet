@@ -93,14 +93,4 @@ public sealed class CreateAnthropicBaseURLConfigurationTests
             )
             .ConfigureAwait(false);
     }
-
-    [Fact]
-    public async Task Case_0503()
-    {
-        await AnthropicCases
-            .Run(
-                "packages/anthropic/src/anthropic-provider.test.ts::anthropic provider - authentication > authToken option::sends Authorization Bearer header when authToken is provided"
-            )
-            .ConfigureAwait(false);
-    }
 }

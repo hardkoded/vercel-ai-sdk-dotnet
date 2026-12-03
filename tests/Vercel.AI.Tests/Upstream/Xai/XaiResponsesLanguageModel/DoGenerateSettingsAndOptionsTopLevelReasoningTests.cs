@@ -45,13 +45,19 @@ public sealed class DoGenerateSettingsAndOptionsTopLevelReasoningTests
     }
 
     [Fact]
-    public async Task Should_coerce_top_level_reasoning_xhigh_to_reasoning_effort_high()
+    [UpstreamTest(
+        Prefix
+            + "should coerce top-level reasoning xhigh to reasoning effort \"high\" for unlisted models",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_coerce_top_level_reasoning_xhigh_to_reasoning_effort_high_for_unlisted_models()
     {
-        var capture = EmptyResponse("grok-4.3");
+        var capture = EmptyResponse("grok-4.20-multi-agent");
         var options = HelloPrompt();
         options.Reasoning = "xhigh";
 
-        await Model(capture, "grok-4.3").DoGenerateAsync(options, CancellationToken.None);
+        await Model(capture, "grok-4.20-multi-agent")
+            .DoGenerateAsync(options, CancellationToken.None);
 
         Assert.Equal("high", (string?)Body(capture)["reasoning"]!["effort"]);
     }

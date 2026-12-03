@@ -174,6 +174,11 @@ public sealed class InputValidationTests
     }
 
     [Fact]
+    [UpstreamTest(
+        "packages/ai/src/decide/decide.test.ts::input validation::rejects non-serializable JSON state %s before I/O",
+        Coverage = UpstreamCoverage.Partial,
+        Note = "JsonElement holds only serializable JSON. A missing state, true, and 42 are rejected. NaN, Infinity, a cycle, and a sparse array cannot be built."
+    )]
     public async Task Rejects_non_JSON_state_before_I_O()
     {
         var model = new DecideModel();

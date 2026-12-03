@@ -567,6 +567,7 @@ internal static class AnthropicAssertions
         await AnthropicParity.Generate(provider, "claude-3-haiku-20240307").ConfigureAwait(false);
         Assert.Equal("Bearer test-auth-token", handler.Headers["Authorization"]);
         Assert.False(handler.Headers.ContainsKey("x-api-key"));
+        Assert.False(handler.Headers.ContainsKey("anthropic-beta"));
     }
 
     public static void AuthConflict()
