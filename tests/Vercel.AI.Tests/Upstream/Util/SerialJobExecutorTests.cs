@@ -227,4 +227,53 @@ public sealed class SerialJobExecutorTests
         Assert.Equal(new[] { 1, 2, 3 }, startOrder);
         Assert.Equal(new[] { 1, 2, 3 }, executionOrder);
     }
+
+    [UpstreamTest(
+        "packages/ai/src/util/serial-job-executor.test.ts::SerialJobExecutor::should wait until jobs queued by a running job have finished",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    [Fact]
+    public async Task Waits_until_jobs_queued_by_a_running_job_have_finished()
+    {
+        var executor = new SerialJobExecutor();
+        var jobStarted = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        var jobCanFinish = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        var executionOrder = new List<string>();
+
+        _ = executor.RunAsync(
+            async delegate
+            {
+                executionOrder.Add("first-started");
+                jobStarted.SetResult(true);
+                await jobCanFinish.Task;
+
+                _ = executor.RunAsync(
+                    delegate
+                    {
+                        executionOrder.Add("nested-finished");
+                        return Task.CompletedTask;
+                    }
+                );
+
+                executionOrder.Add("first-finished");
+            }
+        );
+
+        await jobStarted.Task;
+
+        var idlePromise = executor.WaitForIdleAsync();
+        Assert.False(idlePromise.IsCompleted);
+
+        jobCanFinish.SetResult(true);
+        await idlePromise;
+
+        Assert.Equal(
+            new[] { "first-started", "first-finished", "nested-finished" },
+            executionOrder
+        );
+    }
 }

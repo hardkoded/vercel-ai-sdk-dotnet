@@ -31,7 +31,7 @@ public sealed class DoStreamReasoningTests
             "data: [DONE]\n\n"
         );
 
-        var events = await Stream(Chat(handler, "deepseek-reasoner"), TestPrompt());
+        var events = await Stream(CreateChatModel(handler, "deepseek-reasoner"), TestPrompt());
 
         var actual = XaiSupport.ToJson(events.Where(part => part.Type.StartsWith("reasoning-")));
         AssertJson(
@@ -62,7 +62,7 @@ public sealed class DoStreamReasoningTests
             Thinking = new DeepSeekThinkingOptions { Type = "adaptive" },
         }.ToProviderOptions();
 
-        var streamParts = await Stream(Chat(handler, "deepseek-reasoner"), options);
+        var streamParts = await Stream(CreateChatModel(handler, "deepseek-reasoner"), options);
 
         var requestBody = RequestBody(handler);
         AssertJson(requestBody["thinking"], """{ "type": "enabled" }""");
@@ -95,7 +95,7 @@ public sealed class DoStreamReasoningTests
     {
         var handler = ChunksFixture("deepseek-reasoning");
 
-        var parts = await Stream(Chat(handler, "deepseek-reasoning"), TestPrompt());
+        var parts = await Stream(CreateChatModel(handler, "deepseek-reasoning"), TestPrompt());
 
         AssertStreamSnapshot(parts, "deepseek-chat-reasoning.stream.snap.json");
     }
