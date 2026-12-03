@@ -344,6 +344,284 @@ public sealed class UserMessagesTests
         Assert.Equal("invoice (3)", (string?)messages[2]!["content"]![1]!["document"]!["name"]);
     }
 
+    private static JsonArray ConvertUser(params UserContentPart[] parts)
+    {
+        AmazonBedrockMessages.Convert(
+            ModelId,
+            new ModelMessage[] { new UserModelMessage(parts) },
+            out _,
+            out var messages
+        );
+        return messages;
+    }
+
+    private static FileContentPart Pdf(string? fileName) =>
+        new("application/pdf", null, System.Text.Encoding.UTF8.GetBytes("base64data"), fileName);
+
+    private static string?[] DocumentNames(JsonArray messages) =>
+        messages[0]!["content"]!
+            .AsArray()
+            .Select(content => content!["document"]?["name"]?.GetValue<string>())
+            .ToArray();
+
+    [Fact]
+    [UpstreamTest(
+        Suite + "should convert messages with video parts",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_convert_messages_with_video_parts()
+    {
+        var messages = ConvertUser(
+            new TextContentPart("Describe the video"),
+            new FileContentPart("video/mp4", null, new byte[] { 0, 1, 2, 3 }, null)
+        );
+
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse(
+                    """[{"role":"user","content":[{"text":"Describe the video"},{"video":{"format":"mp4","source":{"bytes":"AAECAw=="}}}]}]"""
+                ),
+                messages
+            )
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Suite + "should convert video parts with S3 URLs",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_convert_video_parts_with_S3_URLs()
+    {
+        var messages = ConvertUser(
+            new TextContentPart("Describe the video"),
+            new FileContentPart("video/mp4", "s3://my-test-bucket/path/to/video.mp4", null, null)
+        );
+
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse(
+                    """[{"role":"user","content":[{"text":"Describe the video"},{"video":{"format":"mp4","source":{"s3Location":{"uri":"s3://my-test-bucket/path/to/video.mp4"}}}}]}]"""
+                ),
+                messages
+            )
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Suite + "should throw for unsupported video mime types",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "The exception is an AiSdkException with the upstream message, not the AI_UnsupportedFunctionalityError type."
+    )]
+    public void Should_throw_for_unsupported_video_mime_types()
+    {
+        var exception = Assert.ThrowsAny<AiSdkException>(() =>
+            ConvertUser(
+                new FileContentPart(
+                    "video/unsupported",
+                    null,
+                    System.Text.Encoding.UTF8.GetBytes("base64data"),
+                    null
+                )
+            )
+        );
+
+        Assert.Equal(
+            "Unsupported video mime type: video/unsupported, expected one of: video/x-matroska, video/quicktime, video/mp4, video/webm, video/x-flv, video/mpeg, video/mpg, video/wmv, video/x-ms-wmv, video/3gpp",
+            exception.Message
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Suite + "should convert messages with document parts",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_convert_messages_with_document_parts()
+    {
+        var messages = ConvertUser(
+            new TextContentPart("Hello"),
+            new FileContentPart("application/pdf", null, new byte[] { 0, 1, 2, 3 }, null)
+        );
+
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse(
+                    """[{"role":"user","content":[{"text":"Hello"},{"document":{"format":"pdf","name":"document-1","source":{"bytes":"AAECAw=="}}}]}]"""
+                ),
+                messages
+            )
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Suite + "should strip file extension when filename is provided",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_strip_file_extension_when_filename_is_provided()
+    {
+        var messages = ConvertUser(
+            new TextContentPart("Hello"),
+            new FileContentPart(
+                "application/pdf",
+                null,
+                new byte[] { 0, 1, 2, 3 },
+                "custom-filename.pdf"
+            )
+        );
+
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse(
+                    """[{"role":"user","content":[{"text":"Hello"},{"document":{"format":"pdf","name":"custom-filename","source":{"bytes":"AAECAw=="}}}]}]"""
+                ),
+                messages
+            )
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Suite + "should preserve filename without extension when provided",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_preserve_filename_without_extension_when_provided()
+    {
+        var messages = ConvertUser(
+            new FileContentPart(
+                "application/pdf",
+                null,
+                new byte[] { 0, 1, 2, 3 },
+                "custom-filename"
+            )
+        );
+
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse(
+                    """[{"role":"user","content":[{"document":{"format":"pdf","name":"custom-filename","source":{"bytes":"AAECAw=="}}}]}]"""
+                ),
+                messages
+            )
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Suite + "should sanitize document filenames to Bedrock-compatible names",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_sanitize_document_filenames_to_Bedrock_compatible_names()
+    {
+        var filenames = new[]
+        {
+            "John's report.txt",
+            "invoice #123.txt",
+            "a&b.txt",
+            "report,2026.txt",
+            "résumé.txt",
+            "분기보고서.txt",
+            "Report -  Final.txt",
+            "a\tb.txt",
+            new string('a', 201) + ".txt",
+            ".txt",
+            "report (final) [v2]_draft.txt",
+        };
+
+        var messages = ConvertUser(filenames.Select(name => (UserContentPart)Pdf(name)).ToArray());
+
+        Assert.Equal(
+            new[]
+            {
+                "Johns report",
+                "invoice 123",
+                "ab",
+                "report2026",
+                "rsum",
+                "document-1",
+                "Report - Final",
+                "a b",
+                new string('a', 200),
+                "document-2",
+                "report (final) [v2]draft",
+            },
+            DocumentNames(messages)
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Suite + "should use consistent document names for prompt cache effectiveness",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_use_consistent_document_names_for_prompt_cache_effectiveness()
+    {
+        AmazonBedrockMessages.Convert(
+            ModelId,
+            new ModelMessage[]
+            {
+                new UserModelMessage(
+                    new UserContentPart[]
+                    {
+                        new FileContentPart(
+                            "application/pdf",
+                            null,
+                            new byte[] { 0, 1, 2, 3 },
+                            null
+                        ),
+                        new FileContentPart(
+                            "application/pdf",
+                            null,
+                            new byte[] { 4, 5, 6, 7 },
+                            null
+                        ),
+                    }
+                ),
+                new AssistantModelMessage(
+                    new AssistantContentPart[] { new AssistantTextPart("OK") }
+                ),
+                new UserModelMessage(
+                    new UserContentPart[]
+                    {
+                        new FileContentPart(
+                            "application/pdf",
+                            null,
+                            new byte[] { 0, 1, 2, 3 },
+                            null
+                        ),
+                    }
+                ),
+            },
+            out _,
+            out var messages
+        );
+
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse(
+                    """[{"role":"user","content":[{"document":{"format":"pdf","name":"document-1","source":{"bytes":"AAECAw=="}}},{"document":{"format":"pdf","name":"document-2","source":{"bytes":"BAUGBw=="}}}]},{"role":"assistant","content":[{"text":"OK"}]},{"role":"user","content":[{"document":{"format":"pdf","name":"document-3","source":{"bytes":"AAECAw=="}}}]}]"""
+                ),
+                messages
+            )
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(Suite + "should extract the system message", Coverage = UpstreamCoverage.Covered)]
+    public void Should_extract_the_system_message()
+    {
+        AmazonBedrockMessages.Convert(
+            ModelId,
+            new ModelMessage[] { new SystemModelMessage("Hello") },
+            out var system,
+            out _
+        );
+
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""[{"text":"Hello"}]"""), system));
+    }
+
     private static void AssertText(string text, string? providerOptions, string expectedBlock)
     {
         var part = new TextContentPart(text)

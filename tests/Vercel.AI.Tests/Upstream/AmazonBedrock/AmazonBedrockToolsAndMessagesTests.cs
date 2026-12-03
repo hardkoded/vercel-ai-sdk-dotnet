@@ -419,6 +419,40 @@ public sealed class AmazonBedrockMessageConversionTests
 
     [Fact]
     [UpstreamTest(
+        "packages/amazon-bedrock/src/convert-to-amazon-bedrock-chat-messages.test.ts::Mistral tool call ID normalization::should not normalize tool call IDs when isMistral is false",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "The port derives isMistral from the model id, so a non-Mistral model id stands for isMistral false."
+    )]
+    public void Does_not_normalize_tool_call_ids_when_isMistral_is_false() =>
+        AssertToolResultIdUnchanged();
+
+    [Fact]
+    [UpstreamTest(
+        "packages/amazon-bedrock/src/convert-to-amazon-bedrock-chat-messages.test.ts::Mistral tool call ID normalization::should default to not normalizing when isMistral is not provided",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "The port derives isMistral from the model id, so a non-Mistral model id stands for isMistral not provided."
+    )]
+    public void Defaults_to_not_normalizing_when_isMistral_is_not_provided() =>
+        AssertToolResultIdUnchanged();
+
+    private static void AssertToolResultIdUnchanged()
+    {
+        const string originalId = "tooluse_bpe71yCfRu2b5i-nKGDr5g";
+        var tool = new ToolModelMessage(originalId, "calculator", "The result is 42", false);
+        AmazonBedrockMessages.Convert(
+            "anthropic.claude-3-haiku-20240307-v1:0",
+            new ModelMessage[] { tool },
+            out _,
+            out var messages
+        );
+        var result = messages[0]!["content"]![0]!["toolResult"]!;
+        Assert.Equal("user", messages[0]!["role"]!.GetValue<string>());
+        Assert.Equal(originalId, result["toolUseId"]!.GetValue<string>());
+        Assert.Equal("The result is 42", result["content"]![0]!["text"]!.GetValue<string>());
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/amazon-bedrock/src/convert-to-amazon-bedrock-chat-messages.test.ts::Mistral tool call ID normalization::should normalize tool call IDs in tool results when isMistral is true",
         Coverage = UpstreamCoverage.Covered
     )]

@@ -49,3 +49,15 @@ Pass these under the `amazon-bedrock` provider options key.
 ## Cache points
 
 `AmazonBedrockApiTypes.CreateAmazonBedrockCachePoint(ttl)` is the C# name of upstream `createAmazonBedrockCachePoint`. It returns the complete `{ "cachePoint": { "type": "default", "ttl": ... } }` block. The `ttl` is `5m` or `1h`. When it is null, the `ttl` field is left out and Bedrock uses its default of five minutes. Pass the `cachePoint` value of the block, not the block itself, as the `cachePoint` provider option.
+
+## Authentication
+
+`AmazonBedrockOptions` signs requests with SigV4 unless an API key is set.
+
+- `ApiKey` (or the `AWS_BEARER_TOKEN_BEDROCK` environment variable) sends a bearer token and takes precedence over SigV4.
+- `AccessKeyId`, `SecretAccessKey` and `SessionToken` fall back to the `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_SESSION_TOKEN` environment variables. When both `AccessKeyId` and `SecretAccessKey` are set in the options, only `SessionToken` from the options is used, and `AWS_SESSION_TOKEN` is ignored.
+- `CredentialProvider` is the C# name of upstream `credentialProvider`. It resolves the keys before each request, and its keys replace the three static settings. The region still comes from `Region`. A failure is reported as `AWS credential provider failed: ...`.
+
+## Citations
+
+Set `citations.enabled` to `true` under the `amazonBedrock` (or `bedrock`) provider options of a document file part to turn on citations for that document. The document block then carries `citations: { enabled: true }`. A top-level-only media type such as `image`, `video` or `application` takes its subtype from the file bytes. When the bytes do not identify it, the call throws `UnsupportedFunctionalityException`.

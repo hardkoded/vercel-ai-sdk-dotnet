@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Vercel.AI.AmazonBedrock;
+using Vercel.AI.Provider;
 using BedrockProvider = Vercel.AI.AmazonBedrock.AmazonBedrockProvider;
 
 namespace Vercel.AI.Tests.Upstream.AmazonBedrock.AmazonBedrockProvider;
@@ -36,6 +37,121 @@ public sealed class CreateAmazonBedrockTests : BedrockEndpointEnvironment
 
         Assert.Equal("custom-value", handler.Headers["x-custom-header"]);
         Assert.Contains("ai-sdk-amazon-bedrock", handler.Headers["user-agent"]);
+    }
+
+    private static async Task<BedrockRecordingHandler> SendAsync(AmazonBedrockOptions options)
+    {
+        var handler = new BedrockRecordingHandler(
+            "{\"output\":{\"message\":{\"content\":[{\"text\":\"Hello\"}],\"role\":\"assistant\"}},\"stopReason\":\"end_turn\",\"usage\":{\"inputTokens\":1,\"outputTokens\":1,\"totalTokens\":2}}"
+        );
+        var provider = BedrockProvider.Create(options, handler);
+        await provider
+            .LanguageModel("anthropic.claude-v2")
+            .DoGenerateAsync(
+                new LanguageModelCallOptions { Prompt = [new UserModelMessage("Hello")] },
+                CancellationToken.None
+            );
+        return handler;
+    }
+
+    private static Func<CancellationToken, Task<AmazonBedrockCredentials>> DynamicCredentials() =>
+        _ =>
+            Task.FromResult(
+                new AmazonBedrockCredentials(
+                    "ignored",
+                    "dynamic-access-key",
+                    "dynamic-secret-key",
+                    "dynamic-session-token"
+                )
+            );
+
+    [Fact]
+    [UpstreamTest(
+        File + "should create a provider instance with default options",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_create_a_provider_instance_with_default_options()
+    {
+        var handler = await SendAsync(
+            new AmazonBedrockOptions
+            {
+                AccessKeyId = "test-access-key",
+                SecretAccessKey = "test-secret",
+            }
+        );
+
+        Assert.StartsWith(
+            "https://bedrock-runtime.us-east-1.amazonaws.com/",
+            handler.Uri,
+            StringComparison.Ordinal
+        );
+        Assert.Contains("ai-sdk-amazon-bedrock/", handler.Headers["user-agent"]);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        File + "should create a provider instance with custom options",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_create_a_provider_instance_with_custom_options()
+    {
+        var handler = await SendAsync(
+            new AmazonBedrockOptions
+            {
+                Region = "eu-west-1",
+                BaseUrl = "https://custom.url",
+                AccessKeyId = "test-access-key",
+                SecretAccessKey = "test-secret",
+                Headers = new Dictionary<string, string?> { ["custom-header"] = "value" },
+            }
+        );
+
+        Assert.StartsWith("https://custom.url/", handler.Uri, StringComparison.Ordinal);
+        Assert.Equal("value", handler.Headers["custom-header"]);
+        Assert.Contains("ai-sdk-amazon-bedrock/", handler.Headers["user-agent"]);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        File + "should accept a credentialProvider in options",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_accept_a_credentialProvider_in_options()
+    {
+        var handler = await SendAsync(
+            new AmazonBedrockOptions { CredentialProvider = DynamicCredentials() }
+        );
+
+        Assert.StartsWith(
+            "https://bedrock-runtime.us-east-1.amazonaws.com/",
+            handler.Uri,
+            StringComparison.Ordinal
+        );
+        Assert.Contains("ai-sdk-amazon-bedrock/", handler.Headers["user-agent"]);
+        Assert.Contains("Credential=dynamic-access-key/", handler.Headers["Authorization"]);
+        Assert.Equal("dynamic-session-token", handler.Headers["x-amz-security-token"]);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        File + "should prioritize credentialProvider over static credentials",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_prioritize_credentialProvider_over_static_credentials()
+    {
+        var handler = await SendAsync(
+            new AmazonBedrockOptions
+            {
+                AccessKeyId = "static-access-key",
+                SecretAccessKey = "static-secret-key",
+                SessionToken = "static-session-token",
+                CredentialProvider = DynamicCredentials(),
+            }
+        );
+
+        Assert.Contains("Credential=dynamic-access-key/", handler.Headers["Authorization"]);
+        Assert.DoesNotContain("static-access-key", handler.Headers["Authorization"]);
+        Assert.Equal("dynamic-session-token", handler.Headers["x-amz-security-token"]);
     }
 
     private const string File =
