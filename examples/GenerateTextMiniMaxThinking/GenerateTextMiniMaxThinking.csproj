@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Enables adaptive thinking on a MiniMax M3 model and prints the reasoning text.</Description>
+    </PropertyGroup>
+</Project>

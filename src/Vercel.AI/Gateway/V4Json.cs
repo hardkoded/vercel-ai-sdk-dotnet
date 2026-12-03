@@ -101,6 +101,20 @@ public static class V4Json
             var tools = new JsonArray();
             foreach (var tool in options.Tools)
             {
+                if (tool.IsProviderDefined)
+                {
+                    tools.Add(
+                        new JsonObject
+                        {
+                            ["type"] = "provider",
+                            ["id"] = tool.ProviderToolId,
+                            ["name"] = tool.Name,
+                            ["args"] = JsonNode.Parse(tool.Args.GetRawText()),
+                        }
+                    );
+                    continue;
+                }
+
                 tools.Add(
                     new JsonObject
                     {
@@ -216,7 +230,21 @@ public static class V4Json
                     root.GetProperty("toolCallId").GetString() ?? "call",
                     root.GetProperty("toolName").GetString() ?? string.Empty,
                     ReadToolInput(root)
-                );
+                )
+                {
+                    ProviderExecuted = ReadFlag(root, "providerExecuted"),
+                };
+            case "tool-result":
+                return new ToolResultStreamPart(
+                    root.GetProperty("toolCallId").GetString() ?? "call",
+                    root.GetProperty("toolName").GetString() ?? string.Empty,
+                    root.TryGetProperty("result", out var streamResult)
+                        ? streamResult.Clone()
+                        : JsonSerializer.SerializeToElement<object?>(null)
+                )
+                {
+                    IsError = ReadFlag(root, "isError"),
+                };
             case "source":
             case "source-url":
                 return new SourceStreamPart(
@@ -402,7 +430,7 @@ public static class V4Json
         return null;
     }
 
-    // Assistant files keep their place among the other parts, with inline bytes as base64.
+    // Assistant files and provider-executed tool results keep their place among the other parts, with inline bytes as base64.
     private static JsonArray AssistantParts(AssistantModelMessage assistant)
     {
         var parts = new JsonArray();
@@ -417,14 +445,16 @@ public static class V4Json
                     parts.Add(new JsonObject { ["type"] = "reasoning", ["text"] = reasoning.Text });
                     break;
                 case AssistantToolCallPart { ToolCall: var call }:
+                    parts.Add(ToolCallPart(call));
+                    break;
+                case AssistantToolResultPart toolResult:
                     parts.Add(
                         new JsonObject
                         {
-                            ["type"] = "tool-call",
-                            ["toolCallType"] = "function",
-                            ["toolCallId"] = call.ToolCallId,
-                            ["toolName"] = call.ToolName,
-                            ["input"] = JsonValue(call.ArgumentsJson),
+                            ["type"] = "tool-result",
+                            ["toolCallId"] = toolResult.ToolCallId,
+                            ["toolName"] = toolResult.ToolName,
+                            ["output"] = ToolMessageOutput(toolResult.Output),
                         }
                     );
                     break;
@@ -475,7 +505,9 @@ public static class V4Json
 
                 return new JsonObject { ["role"] = "user", ["content"] = userParts };
             case AssistantModelMessage assistant
-                when assistant.Parts.Any(part => part is AssistantFilePart):
+                when assistant.Parts.Any(part =>
+                    part is AssistantFilePart or AssistantToolResultPart
+                ):
                 return new JsonObject
                 {
                     ["role"] = "assistant",
@@ -499,16 +531,7 @@ public static class V4Json
 
                 foreach (var call in assistant.ToolCalls)
                 {
-                    assistantParts.Add(
-                        new JsonObject
-                        {
-                            ["type"] = "tool-call",
-                            ["toolCallType"] = "function",
-                            ["toolCallId"] = call.ToolCallId,
-                            ["toolName"] = call.ToolName,
-                            ["input"] = JsonValue(call.ArgumentsJson),
-                        }
-                    );
+                    assistantParts.Add(ToolCallPart(call));
                 }
 
                 return new JsonObject { ["role"] = "assistant", ["content"] = assistantParts };
@@ -523,9 +546,7 @@ public static class V4Json
                             ["type"] = "tool-result",
                             ["toolCallId"] = tool.ToolCallId,
                             ["toolName"] = tool.ToolName,
-                            ["output"] = tool.OutputContent is { } content
-                                ? ToolContentOutput(content)
-                                : ToolOutput(tool.OutputJson, tool.IsError),
+                            ["output"] = ToolMessageOutput(tool),
                         },
                     },
                 };
@@ -551,7 +572,20 @@ public static class V4Json
                     part.GetProperty("toolCallId").GetString() ?? "call",
                     part.GetProperty("toolName").GetString() ?? string.Empty,
                     args
-                );
+                )
+                {
+                    ProviderExecuted = ReadFlag(part, "providerExecuted"),
+                };
+            case "tool-result":
+                return new GeneratedToolResult(
+                    part.GetProperty("toolCallId").GetString() ?? "call",
+                    part.GetProperty("toolName").GetString() ?? string.Empty,
+                    part.TryGetProperty("result", out var result) ? result.GetRawText() : "null",
+                    ReadFlag(part, "isError")
+                )
+                {
+                    ProviderExecuted = true,
+                };
             case "source":
                 return new GeneratedSource(
                     part.TryGetProperty("id", out var id)
@@ -773,6 +807,36 @@ public static class V4Json
 
         var type = isError ? (json ? "error-json" : "error-text") : (json ? "json" : "text");
         return new JsonObject { ["type"] = type, ["value"] = value };
+    }
+
+    private static JsonObject ToolCallPart(GeneratedToolCall call)
+    {
+        var part = new JsonObject
+        {
+            ["type"] = "tool-call",
+            ["toolCallType"] = "function",
+            ["toolCallId"] = call.ToolCallId,
+            ["toolName"] = call.ToolName,
+            ["input"] = JsonValue(call.ArgumentsJson),
+        };
+        if (call.ProviderExecuted)
+        {
+            part["providerExecuted"] = true;
+        }
+
+        return part;
+    }
+
+    private static JsonNode ToolMessageOutput(ToolModelMessage tool)
+    {
+        return tool.OutputContent is { } content
+            ? ToolContentOutput(content)
+            : ToolOutput(tool.OutputJson, tool.IsError);
+    }
+
+    private static bool ReadFlag(JsonElement part, string name)
+    {
+        return part.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.True;
     }
 
     private static string ReadToolInput(JsonElement part)

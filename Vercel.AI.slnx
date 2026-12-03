@@ -34,6 +34,7 @@
         <Project Path="examples/GenerateTextGatewayToolDeepSeekSearchParams/GenerateTextGatewayToolDeepSeekSearchParams.csproj" />
         <Project Path="examples/StreamTextGatewayToolDeepSeekSearchParams/StreamTextGatewayToolDeepSeekSearchParams.csproj" />
         <Project Path="examples/GenerateTextGatewayToolDeepSeekFetch/GenerateTextGatewayToolDeepSeekFetch.csproj" />
+        <Project Path="examples/StreamTextGatewayToolBrowserbaseFetch/StreamTextGatewayToolBrowserbaseFetch.csproj" />
         <Project Path="examples/StreamTextGatewayToolDeepSeekFetch/StreamTextGatewayToolDeepSeekFetch.csproj" />
         <Project Path="examples/GenerateTextGatewayToolDeepSeekFetchParams/GenerateTextGatewayToolDeepSeekFetchParams.csproj" />
         <Project Path="examples/StreamTextGatewayToolDeepSeekFetchParams/StreamTextGatewayToolDeepSeekFetchParams.csproj" />
@@ -46,6 +47,14 @@
         <Project Path="examples/StreamVertexFunctionCallArgsEmptyContainers/StreamVertexFunctionCallArgsEmptyContainers.csproj" />
         <Project Path="examples/GenerateText/GenerateText.csproj" />
         <Project Path="examples/GenerateTextCerebrasServiceTier/GenerateTextCerebrasServiceTier.csproj" />
+        <Project Path="examples/GenerateTextMiniMaxVideo/GenerateTextMiniMaxVideo.csproj" />
+        <Project Path="examples/GenerateTextMiniMaxThinking/GenerateTextMiniMaxThinking.csproj" />
+        <Project Path="examples/GenerateTextMiniMaxSampling/GenerateTextMiniMaxSampling.csproj" />
+        <Project Path="examples/GenerateTextMiniMaxReasoning/GenerateTextMiniMaxReasoning.csproj" />
+        <Project Path="examples/GenerateTextMiniMaxReasoningEffort/GenerateTextMiniMaxReasoningEffort.csproj" />
+        <Project Path="examples/GenerateTextMiniMaxImageDetail/GenerateTextMiniMaxImageDetail.csproj" />
+        <Project Path="examples/GenerateTextMiniMaxCacheControl/GenerateTextMiniMaxCacheControl.csproj" />
+        <Project Path="examples/GenerateTextMiniMaxBasic/GenerateTextMiniMaxBasic.csproj" />
         <Project Path="examples/GenerateVideoHeyGenLongClip/GenerateVideoHeyGenLongClip.csproj" />
         <Project Path="examples/GenerateVideoXaiBasic/GenerateVideoXaiBasic.csproj" />
         <Project Path="examples/GenerateVideoXaiCost/GenerateVideoXaiCost.csproj" />

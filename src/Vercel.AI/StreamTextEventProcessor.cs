@@ -29,6 +29,9 @@ internal sealed class StreamTextEventProcessor
     private readonly bool _collectContent;
     private readonly object _gate = new();
     private readonly List<StepResult> _steps = [];
+
+    // The response messages of each step as the step loop continues with them. OnStepEnd cannot reach them, unlike StepResponse.Messages.
+    private readonly List<IReadOnlyList<ModelMessage>> _continuationMessages = [];
     private readonly Dictionary<int, TaskCompletionSource<bool>> _stepWaiters = [];
     private readonly TaskCompletionSource<bool> _ended = new(
         TaskCreationOptions.RunContinuationsAsynchronously
@@ -88,6 +91,15 @@ internal sealed class StreamTextEventProcessor
 
     // The steps that the processor recorded. The step loop reads them after WaitForStepAsync returned.
     public List<StepResult> Steps => _steps;
+
+    // The messages that the step loop adds to the history after the step at stepIndex.
+    public IReadOnlyList<ModelMessage> ContinuationMessages(int stepIndex)
+    {
+        lock (_gate)
+        {
+            return _continuationMessages[stepIndex];
+        }
+    }
 
     // Set by the step loop when a step starts. Maps to `openStep = { event: stepStartEvent }`.
     public GenerateTextStepStartEvent? OpenStep
@@ -543,7 +555,7 @@ internal sealed class StreamTextEventProcessor
             part.Response.Timestamp,
             part.Response.ModelId,
             part.Response.Headers,
-            stepMessages.ToArray(),
+            CloneModelMessage.CloneModelMessages(stepMessages),
             baseStep.Response.Body
         );
         var step = new StepResult(
@@ -604,6 +616,7 @@ internal sealed class StreamTextEventProcessor
         lock (_gate)
         {
             _steps.Add(step);
+            _continuationMessages.Add(stepMessages.ToArray());
             _stepWaiters.TryGetValue(_steps.Count, out waiter);
         }
 

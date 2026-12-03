@@ -55,7 +55,7 @@ public sealed class OptionsOnLanguageModelCallStartAndOnLanguageModelCallEndTest
     [UpstreamTest(
         "packages/ai/src/generate-text/stream-text.test.ts::streamText > options.onLanguageModelCallStart and onLanguageModelCallEnd::should fire the model-call callbacks before tool execution and step finish",
         Coverage = UpstreamCoverage.Partial,
-        Note = "The port has no onStepStart or performance on the event. See #623."
+        Note = "The port's model-call end event keeps performance internal and real timings are not zero, so performance is not checked. See #2210."
     )]
     public async Task Should_fire_the_model_call_callbacks_before_tool_execution_and_step_finish()
     {
@@ -71,6 +71,11 @@ public sealed class OptionsOnLanguageModelCallStartAndOnLanguageModelCallEndTest
                         Model = model,
                         Prompt = "test-input",
                         Tools = new[] { Tool1() },
+                        OnStepStart = (_, _) =>
+                        {
+                            callOrder.Add("onStepStart");
+                            return Task.CompletedTask;
+                        },
                         OnLanguageModelCallStart = (_, _) =>
                         {
                             callOrder.Add("onLanguageModelCallStart");
@@ -105,6 +110,7 @@ public sealed class OptionsOnLanguageModelCallStartAndOnLanguageModelCallEndTest
         Assert.Equal(
             new[]
             {
+                "onStepStart",
                 "onLanguageModelCallStart",
                 "onLanguageModelCallEnd",
                 "onToolExecutionStart",

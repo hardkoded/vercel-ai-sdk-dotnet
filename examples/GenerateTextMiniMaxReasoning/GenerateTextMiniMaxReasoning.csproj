@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Sets the reasoning level of a MiniMax model with the top-level Reasoning option.</Description>
+    </PropertyGroup>
+</Project>

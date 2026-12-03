@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -603,6 +604,11 @@ TESTS_NOT_PORTED_V4_ONLY = {
 }
 
 
+# Upstream files that test the V2/V3 -> V4 model adapters (`asImageModelV4` and the like).
+# The port is V4 only and has no adapter, so every case in these files is out of scope.
+FILES_NOT_PORTED_V4_ONLY = re.compile(r"^packages/ai/src/model/as-[a-z]+-model-v[34]\.test\.ts$")
+
+
 def scope_for(package: str) -> tuple[str, str | None, str | None]:
     if not_ported(package):
         return "out-of-scope", "package-not-ported", None
@@ -667,7 +673,7 @@ def collect(checkout: Path) -> tuple[list[dict[str, object]], dict[str, object]]
                 row_scope = "out-of-scope"
                 row_reason = "rejected-by-types"
                 row_dotnet = None
-            if test_id in TESTS_NOT_PORTED_V4_ONLY:
+            if test_id in TESTS_NOT_PORTED_V4_ONLY or FILES_NOT_PORTED_V4_ONLY.match(relative):
                 row_scope = "out-of-scope"
                 row_reason = "v4-only"
                 row_dotnet = None

@@ -87,7 +87,8 @@ public static class AnthropicPrompt
         IReadOnlyDictionary<string, string>? providerToolNames = null,
         IReadOnlyDictionary<string, string>? toolsetNames = null,
         AnthropicMediaPartConverter? convertMediaPart = null,
-        AnthropicInlineToolConverter? convertInlineTool = null
+        AnthropicInlineToolConverter? convertInlineTool = null,
+        bool keepMidConversationSystemMessages = false
     )
     {
         if (prompt == null)
@@ -102,7 +103,8 @@ public static class AnthropicPrompt
             providerToolNames,
             toolsetNames,
             convertMediaPart,
-            convertInlineTool
+            convertInlineTool,
+            keepMidConversationSystemMessages
         );
     }
 
@@ -114,7 +116,8 @@ public static class AnthropicPrompt
         IReadOnlyDictionary<string, string>? providerToolNames = null,
         IReadOnlyDictionary<string, string>? toolsetNames = null,
         AnthropicMediaPartConverter? convertMediaPart = null,
-        AnthropicInlineToolConverter? convertInlineTool = null
+        AnthropicInlineToolConverter? convertInlineTool = null,
+        bool keepMidConversationSystemMessages = false
     )
     {
         var warnings = new List<AnthropicWarning>();
@@ -138,6 +141,7 @@ public static class AnthropicPrompt
                 ConvertSystem(
                     block,
                     i == 0,
+                    keepMidConversationSystemMessages,
                     ref system,
                     messages,
                     warnings,
@@ -295,6 +299,7 @@ public static class AnthropicPrompt
     private static void ConvertSystem(
         PromptBlock block,
         bool hoist,
+        bool keepMidConversationSystemMessages,
         ref JsonArray? system,
         JsonArray messages,
         List<AnthropicWarning> warnings,
@@ -326,7 +331,8 @@ public static class AnthropicPrompt
                     : 0;
 
             var content = new JsonArray();
-            if (text.Length > 0 || (changes == 0 && clearAt == null && effort == null))
+            var emitsText = text.Length > 0 || (changes == 0 && clearAt == null && effort == null);
+            if (emitsText)
             {
                 var part = new JsonObject { ["type"] = "text", ["text"] = text };
                 AnthropicJson.Set(
@@ -413,6 +419,24 @@ public static class AnthropicPrompt
                 }
             }
 
+            // Without a text block, the message's cache control marks its last tool change, so the
+            // cached prefix ends where this message ends. A definition with its own cache control
+            // already ends the prefix there, and Anthropic rejects a marker in both places.
+            var lastToolChange =
+                content.Count > 0 ? content[content.Count - 1] as JsonObject : null;
+            var definesOwnCacheControl =
+                lastToolChange?["type"]?.GetValue<string>() == "tool_addition"
+                && lastToolChange["tool"]?["type"]?.GetValue<string>() == "tool_definition"
+                && lastToolChange["tool"]?["definition"]?["cache_control"] != null;
+            if (!emitsText && lastToolChange != null && !definesOwnCacheControl)
+            {
+                AnthropicJson.Set(
+                    lastToolChange,
+                    "cache_control",
+                    validator.Get(Metadata(message), "system message", true)
+                );
+            }
+
             // Every change was ignored and nothing else is left to send.
             if (content.Count == 0 && clearAt == null && effort == null)
             {
@@ -440,12 +464,26 @@ public static class AnthropicPrompt
         }
 
         var shouldHoist = hoist && toolChangeCount == 0 && !hasInlineOptions;
-        if (!shouldHoist && system == null && toolChangeCount == 0 && !hasInlineOptions)
+        if (
+            !keepMidConversationSystemMessages
+            && !shouldHoist
+            && system == null
+            && toolChangeCount == 0
+            && !hasInlineOptions
+        )
         {
             shouldHoist = true;
         }
 
-        if (IsInitial(hoist, system, toolChangeCount, hasInlineOptions))
+        if (
+            IsInitial(
+                hoist,
+                keepMidConversationSystemMessages,
+                system,
+                toolChangeCount,
+                hasInlineOptions
+            )
+        )
         {
             if (toolChangeCount > 0)
             {
@@ -611,6 +649,7 @@ public static class AnthropicPrompt
 
     private static bool IsInitial(
         bool firstBlock,
+        bool keepMidConversationSystemMessages,
         JsonArray? system,
         int toolChanges,
         bool inlineOptions
@@ -621,7 +660,10 @@ public static class AnthropicPrompt
             return true;
         }
 
-        return system == null && toolChanges == 0 && !inlineOptions;
+        return !keepMidConversationSystemMessages
+            && system == null
+            && toolChanges == 0
+            && !inlineOptions;
     }
 
     private static JsonArray ConvertUser(
@@ -2465,6 +2507,11 @@ public static class AnthropicPrompt
         {
             data["type"] = "data";
             data["data"] = System.Convert.ToBase64String(file.Data);
+        }
+        else if (file.Base64 != null)
+        {
+            data["type"] = "data";
+            data["data"] = file.Base64;
         }
 
         var node = new JsonObject

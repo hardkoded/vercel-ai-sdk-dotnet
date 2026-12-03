@@ -392,6 +392,7 @@ internal static class Generation
     )
     {
         options = options.ShallowCopy();
+        options.ResolveDeprecatedCallbackAliases();
         options.Headers = WithUserAgentHeader(options.Headers);
         options.TelemetrySnapshot = TelemetryDispatcher.Create(options);
         // Maps to `include = experimental_include` and the defaults of `include`: nothing is retained unless it is asked for.
@@ -1133,6 +1134,7 @@ internal static class Generation
     )
     {
         options = (StreamTextOptions)options.ShallowCopy();
+        options.ResolveDeprecatedCallbackAliases();
         options.TelemetrySnapshot = TelemetryDispatcher.Create(options);
         Vercel.AI.Operations.OperationRetry.ResolveMaxRetries(options.MaxRetries);
         var streamRetries = Vercel.AI.Operations.OperationRetry.ResolveMaxRetries(
@@ -2456,8 +2458,10 @@ internal static class Generation
                 }
 
                 step = steps[steps.Count - 1];
-                messages.AddRange(step.Response.Messages);
-                responseMessages.AddRange(step.Response.Messages);
+                // The continuation reads the original messages, which OnStepEnd cannot change through StepResponse.Messages.
+                var continuationMessages = recorder.ContinuationMessages(steps.Count - 1);
+                messages.AddRange(continuationMessages);
+                responseMessages.AddRange(continuationMessages);
                 TrackPendingDeferredToolCalls(step, options.Tools, pendingDeferredToolCalls);
                 if (
                     !ShouldStartNextStep(
@@ -3295,7 +3299,9 @@ internal static class Generation
             responseInfo.Timestamp,
             responseInfo.ModelId,
             responseInfo.Headers,
-            responseMessages.Skip(stepResponseStart).ToArray(),
+            CloneModelMessage.CloneModelMessages(
+                responseMessages.Skip(stepResponseStart).ToArray()
+            ),
             responseBody
         )
         {

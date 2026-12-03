@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Sets the MiniMax reasoning effort with the effort provider option.</Description>
+    </PropertyGroup>
+</Project>

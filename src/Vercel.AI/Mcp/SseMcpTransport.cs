@@ -398,7 +398,14 @@ public sealed class SseMcpTransport : IMcpNotificationTransport, IDisposable
             "mcp-protocol-version",
             ProtocolVersion ?? LatestLegacyProtocolVersion
         );
-        request.Headers.UserAgent.ParseAdd("ai-sdk/" + AiSdkVersion.Version);
+        request.Headers.TryAddWithoutValidation(
+            "user-agent",
+            ProviderValues.WithUserAgentSuffix(
+                null,
+                "ai-sdk/" + AiSdkVersion.Version,
+                ProviderValues.GetRuntimeEnvironmentUserAgent()
+            )["user-agent"]
+        );
         if (_oauth != null)
         {
             await _oauth.ApplyAuthorizationAsync(request).ConfigureAwait(false);

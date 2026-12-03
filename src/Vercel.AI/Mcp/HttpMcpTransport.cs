@@ -811,7 +811,14 @@ public sealed class HttpMcpTransport
             request.Headers.TryAddWithoutValidation("mcp-session-id", sessionId);
         }
 
-        request.Headers.UserAgent.ParseAdd("ai-sdk/" + AiSdkVersion.Version);
+        request.Headers.TryAddWithoutValidation(
+            "user-agent",
+            ProviderValues.WithUserAgentSuffix(
+                null,
+                "ai-sdk/" + AiSdkVersion.Version,
+                ProviderValues.GetRuntimeEnvironmentUserAgent()
+            )["user-agent"]
+        );
         if (_oauth != null)
         {
             await _oauth.ApplyAuthorizationAsync(request).ConfigureAwait(false);

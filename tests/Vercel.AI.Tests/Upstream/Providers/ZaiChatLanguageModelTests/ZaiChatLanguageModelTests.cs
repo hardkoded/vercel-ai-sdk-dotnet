@@ -67,8 +67,8 @@ public sealed class ZaiChatLanguageModelTests
         );
         Assert.Contains(result.Warnings, warning =>
             warning.Type == "unsupported"
-            && warning.Message
-                == "toolChoice required. Z.AI currently supports only automatic tool selection."
+            && warning.Feature == "toolChoice required"
+            && warning.Message == "Z.AI currently supports only automatic tool selection."
         );
     }
 

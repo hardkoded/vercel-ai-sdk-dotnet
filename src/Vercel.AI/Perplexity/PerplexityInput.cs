@@ -43,7 +43,7 @@ internal static class PerplexityInput
                         FunctionOutput(
                             tool.ToolCallId,
                             tool.ToolName,
-                            tool.OutputJson,
+                            SerializeToolOutput(tool),
                             tool.ProviderMetadata
                         )
                     );
@@ -147,6 +147,38 @@ internal static class PerplexityInput
 
             input.Add(item);
         }
+    }
+
+    private static string SerializeToolOutput(ToolModelMessage tool)
+    {
+        if (tool.OutputType == "execution-denied")
+        {
+            return tool.ExecutionDeniedReason ?? "Tool call execution denied.";
+        }
+
+        if (tool.OutputContent is null)
+        {
+            return tool.OutputJson;
+        }
+
+        var text = new System.Text.StringBuilder();
+        foreach (var part in tool.OutputContent)
+        {
+            if (part is not TextContentPart)
+            {
+                throw new UnsupportedFunctionalityException(
+                    "file and custom tool result content",
+                    "'file and custom tool result content' functionality not supported."
+                );
+            }
+        }
+
+        foreach (var part in tool.OutputContent)
+        {
+            text.Append(((TextContentPart)part).Text);
+        }
+
+        return text.ToString();
     }
 
     private static JsonObject FunctionOutput(

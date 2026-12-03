@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Describes a video with a MiniMax model using the fps part option, from a local file or an uploaded file id.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="data/prudence.mp4" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+</Project>
