@@ -1557,7 +1557,8 @@ public static class StreamTranscribe
         if (request.Model is null && request.ModelId is { } id)
         {
             request.ModelWasString = true;
-            model = ResolveModel.ResolveTranscriptionModel(null, id) as ITranscriptionCaller
+            model =
+                ResolveModel.ResolveTranscriptionModel(null, id) as ITranscriptionCaller
                 ?? throw StreamTranscribeResult.Unsupported(
                     new MissingTranscriptionCaller(id),
                     true
