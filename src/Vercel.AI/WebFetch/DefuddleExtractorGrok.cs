@@ -183,7 +183,11 @@ internal sealed class GrokExtractor : ConversationExtractor
             var linkText = match.Groups[2].Value;
 
             // Skip processing for internal anchor links, empty URLs, or non-http(s) protocols
-            if (url.Length == 0 || url.StartsWith('#') || !s_httpUrl.IsMatch(url))
+            if (
+                url.Length == 0
+                || url.StartsWith("#", StringComparison.Ordinal)
+                || !s_httpUrl.IsMatch(url)
+            )
             {
                 return match.Value;
             }
