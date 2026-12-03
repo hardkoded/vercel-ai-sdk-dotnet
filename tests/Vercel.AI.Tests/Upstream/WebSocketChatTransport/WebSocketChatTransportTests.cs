@@ -398,7 +398,8 @@ public sealed class WebSocketChatTransportTests
         socket.Open();
 
         // Either caller can win the send queue: wait for the first frame, whoever sent it.
-        await WaitFor(() => socket.SentCount == 1);
+        // The mock records a frame before it calls OnSend: wait for the callback to raise the buffer too.
+        await WaitFor(() => socket.SentCount == 1 && socket.BufferedAmount > 0);
         await Task.Delay(30);
         Assert.Equal(1, socket.SentCount);
 
