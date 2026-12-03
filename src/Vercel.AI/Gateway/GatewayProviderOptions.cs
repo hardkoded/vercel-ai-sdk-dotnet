@@ -44,7 +44,7 @@ internal static class GatewayDecisionProviderOptions
     /// <summary>
     /// Validates a <see cref="JsonNode"/>, which unlike a <see cref="JsonElement"/> can carry <c>NaN</c> and
     /// infinities. A non-finite number fails every position that requires a finite number, as zod's
-    /// <c>z.number()</c> does, so each one is replaced by a string before validation.
+    /// <c>z.number()</c> does, so each one is replaced by an object, which no schema position accepts (a string would pass a string position such as <c>question</c>).
     /// </summary>
     public static GatewayDecisionProviderOptionsResult SafeValidateTypes(JsonNode? value)
     {
@@ -96,7 +96,10 @@ internal static class GatewayDecisionProviderOptions
             case JsonValue val:
                 return
                     val.TryGetValue<double>(out var d) && (double.IsNaN(d) || double.IsInfinity(d))
-                    ? JsonValue.Create(d.ToString(CultureInfo.InvariantCulture))
+                    ? new JsonObject
+                    {
+                        ["nonFiniteNumber"] = d.ToString(CultureInfo.InvariantCulture),
+                    }
                     : val.DeepClone();
             default:
                 return node;
