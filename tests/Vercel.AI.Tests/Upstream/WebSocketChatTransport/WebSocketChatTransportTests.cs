@@ -385,7 +385,9 @@ public sealed class WebSocketChatTransportTests
 
         var firstPromise = transport.SendMessagesAsync(Send());
         var secondPromise = transport.SendMessagesAsync(Send("chat-2", "message-2"));
-        var socket = await harness.OpenPendingConnection();
+        // Threads run the sends here: hook the socket before it opens, or the first frame can be written before OnSend is set.
+        await WaitFor(() => harness.Instances.Count == 1);
+        var socket = harness.Instances[0];
         socket.OnSend = () =>
         {
             if (socket.SentCount == 1)
@@ -393,6 +395,7 @@ public sealed class WebSocketChatTransportTests
                 socket.BufferedAmount = 2 * 1024 * 1024;
             }
         };
+        socket.Open();
 
         await firstPromise;
         await Task.Delay(30);
