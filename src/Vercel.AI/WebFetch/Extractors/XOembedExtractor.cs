@@ -82,7 +82,7 @@ internal sealed class XOembedExtractor : BaseExtractor
 
         // Parse the oEmbed HTML to extract tweet text
         var div = Document.CreateElement("div");
-        div.AppendChild(DefuddleDom.ParseHtml(Document, Str(data["html"])));
+        div.AppendChild(DefuddleDom.ParseHtml(Document, Str(data["html"]) ?? string.Empty));
 
         // The oEmbed HTML contains a <blockquote> with <p> tags for text
         // and an <a> tag for the date
