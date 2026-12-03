@@ -16,7 +16,7 @@ namespace Vercel.AI.WebFetch;
 /// <summary>A <c>meta</c> tag of the page. Maps to <c>MetaTagItem</c> in <c>defuddle/src/types.ts</c>.</summary>
 internal sealed record MetaTagItem(string? Name, string? Property, string? Content);
 
-/// <summary>Extracts page metadata. Maps to <c>MetadataExtractor</c> in <c>defuddle/src/metadata.ts</c>. Only the title is ported.</summary>
+/// <summary>Extracts page metadata. Maps to <c>MetadataExtractor</c> in <c>defuddle/src/metadata.ts</c>. Only the title and the description are ported.</summary>
 internal static class MetadataExtractor
 {
     private const string Separators = "[|\\-–—/·]";
@@ -104,6 +104,23 @@ internal static class MetadataExtractor
         );
         return title;
     }
+
+    /// <summary>
+    /// Returns the page description, or an empty string. It is read from the meta tags and the schema.org data. Maps to
+    /// <c>getDescription</c> in <c>metadata.ts</c>.
+    /// </summary>
+    public static string GetDescription(
+        IReadOnlyList<JsonNode?> schemaOrgData,
+        IReadOnlyList<MetaTagItem> metaTags
+    ) =>
+        FirstValid([
+            () => GetMetaContent(metaTags, "name", "description"),
+            () => GetMetaContent(metaTags, "property", "description"),
+            () => GetMetaContent(metaTags, "property", "og:description"),
+            () => GetSchemaProperty(schemaOrgData, "description"),
+            () => GetMetaContent(metaTags, "name", "twitter:description"),
+            () => GetMetaContent(metaTags, "name", "sailthru.description"),
+        ]);
 
     /// <summary>Collects the <c>meta</c> tags that have content. Maps to <c>_collectMetaTags</c> in <c>defuddle.ts</c>.</summary>
     public static List<MetaTagItem> CollectMetaTags(IDocument doc)
