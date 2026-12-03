@@ -66,17 +66,16 @@ internal sealed class BilibiliExtractor(
         var aid = Num(view["aid"]);
         var pages = view["pages"] is JsonArray array ? array : [];
         var pageNumber = GetPageNumber();
-        var pageInfo = (
-            pages.Count > 0
-                ? (pageNumber - 1 < pages.Count ? pages[pageNumber - 1] : null) ?? pages[0]
-                : null
-        ) as JsonObject;
+        var pageInfo =
+            (
+                pages.Count > 0
+                    ? (pageNumber - 1 < pages.Count ? pages[pageNumber - 1] : null) ?? pages[0]
+                    : null
+            ) as JsonObject;
         var cid = Num(pageInfo?["cid"]);
         var preferredLang = NormalizeLanguageCode(Options.Language);
         var hasIds = aid is { } a && a != 0 && cid is { } c && c != 0;
-        var cacheKey = hasIds
-            ? $"{bvid}:{FormatNumber(cid!.Value)}:{preferredLang}"
-            : string.Empty;
+        var cacheKey = hasIds ? $"{bvid}:{FormatNumber(cid!.Value)}:{preferredLang}" : string.Empty;
 
         TranscriptData? transcript = null;
         if (hasIds)
@@ -87,7 +86,12 @@ internal sealed class BilibiliExtractor(
             }
             else
             {
-                transcript = await FetchTranscriptAsync(aid!.Value, cid!.Value, bvid, cancellationToken)
+                transcript = await FetchTranscriptAsync(
+                        aid!.Value,
+                        cid!.Value,
+                        bvid,
+                        cancellationToken
+                    )
                     .ConfigureAwait(false);
                 if (cacheKey.Length > 0)
                 {
@@ -164,8 +168,14 @@ internal sealed class BilibiliExtractor(
 
             // parseInt reads the leading digits and ignores the rest.
             var digits = Regex.Match(raw.Trim(), @"^[+-]?\d+", RegexOptions.None, s_regexTimeout);
-            return digits.Success
-                && int.TryParse(digits.Value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var p)
+            return
+                digits.Success
+                && int.TryParse(
+                    digits.Value,
+                    NumberStyles.AllowLeadingSign,
+                    CultureInfo.InvariantCulture,
+                    out var p
+                )
                 && p > 0
                 ? p
                 : 1;
@@ -197,11 +207,10 @@ internal sealed class BilibiliExtractor(
     )
     {
         var bvid = GetBvid();
-        var title = Str(view?["title"]) is { Length: > 0 } viewTitle
-            ? viewTitle
-            : Document.Title is { Length: > 0 } documentTitle
-                ? documentTitle
-                : string.Empty;
+        var title =
+            Str(view?["title"]) is { Length: > 0 } viewTitle ? viewTitle
+            : Document.Title is { Length: > 0 } documentTitle ? documentTitle
+            : string.Empty;
         var author = Str(view?["owner"]?["name"]) ?? string.Empty;
         var desc = Str(view?["desc"]) ?? string.Empty;
         var description = (desc.Length <= 200 ? desc : desc.Substring(0, 200)).Trim();
@@ -210,7 +219,10 @@ internal sealed class BilibiliExtractor(
             Num(view?["pubdate"]) is { } pubdate && pubdate != 0
                 ? DateTimeOffset
                     .FromUnixTimeMilliseconds((long)(pubdate * 1000))
-                    .UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture)
+                    .UtcDateTime.ToString(
+                        "yyyy-MM-dd'T'HH:mm:ss.fff'Z'",
+                        CultureInfo.InvariantCulture
+                    )
                 : string.Empty;
 
         var contentHtml = string.Empty;
@@ -272,7 +284,10 @@ internal sealed class BilibiliExtractor(
     private static string NormalizeLanguageCode(string? code) =>
         (code ?? string.Empty).Trim().Replace('_', '-').ToLowerInvariant();
 
-    private static SubtitleTrack? PickSubtitleTrack(List<SubtitleTrack> tracks, string? preferredLang)
+    private static SubtitleTrack? PickSubtitleTrack(
+        List<SubtitleTrack> tracks,
+        string? preferredLang
+    )
     {
         if (tracks.Count == 0)
         {
@@ -398,11 +413,15 @@ internal sealed class BilibiliExtractor(
         }
     }
 
-    private async Task<JsonObject?> FetchViewDataAsync(string bvid, CancellationToken cancellationToken)
+    private async Task<JsonObject?> FetchViewDataAsync(
+        string bvid,
+        CancellationToken cancellationToken
+    )
     {
         try
         {
-            var url = $"https://api.bilibili.com/x/web-interface/view?bvid={Uri.EscapeDataString(bvid)}";
+            var url =
+                $"https://api.bilibili.com/x/web-interface/view?bvid={Uri.EscapeDataString(bvid)}";
             // Upstream sends `credentials: 'include'`. A fetch of this port has no cookie jar to include.
             var response = await FetchWithTimeoutAsync(
                     url,
@@ -453,14 +472,15 @@ internal sealed class BilibiliExtractor(
                 .. array
                     .Select(t => new SubtitleTrack
                     {
-                        Lan = ToJsString(Coalesce(t?["lan"], t?["lang"], t?["language"])) ?? string.Empty,
-                        LanDoc = IsTruthy(t?["lan_doc"]) ? ToJsString(t?["lan_doc"]) : null,
-                        SubtitleUrl =
-                            ToJsString(Coalesce(t?["subtitle_url"], t?["subtitleUrl"], t?["url"]))
+                        Lan = ToJsString(Coalesce(t?["lan"], t?["lang"], t?["language"]))
                             ?? string.Empty,
+                        LanDoc = IsTruthy(t?["lan_doc"]) ? ToJsString(t?["lan_doc"]) : null,
+                        SubtitleUrl = ToJsString(
+                            Coalesce(t?["subtitle_url"], t?["subtitleUrl"], t?["url"])
+                        ) ?? string.Empty,
                         Id = Num(t?["id"]) ?? Num(t?["subtitle_id"]),
-                        IsAiSubtitle =
-                            Bool(t?["is_ai_subtitle"]) ?? (Num(t?["ai_type"]) is { } ai ? ai > 0 : null),
+                        IsAiSubtitle = Bool(t?["is_ai_subtitle"])
+                            ?? (Num(t?["ai_type"]) is { } ai ? ai > 0 : null),
                     })
                     .Where(t => t.Lan.Length > 0 && t.SubtitleUrl.Length > 0),
             ];
@@ -515,7 +535,8 @@ internal sealed class BilibiliExtractor(
                 tracks = await FetchPlayerV2Async(urlBvid, cancellationToken).ConfigureAwait(false);
                 if (tracks.Count == 0)
                 {
-                    tracks = await FetchPlayerV2Async(urlAid, cancellationToken).ConfigureAwait(false);
+                    tracks = await FetchPlayerV2Async(urlAid, cancellationToken)
+                        .ConfigureAwait(false);
                 }
             }
 
@@ -574,7 +595,9 @@ internal sealed class BilibiliExtractor(
         }
 
         // Bilibili often returns protocol-relative URLs: //i0.hdslb.com/...
-        var normalized = trimmed.StartsWith("//", StringComparison.Ordinal) ? $"https:{trimmed}" : trimmed;
+        var normalized = trimmed.StartsWith("//", StringComparison.Ordinal)
+            ? $"https:{trimmed}"
+            : trimmed;
         if (!Uri.TryCreate(normalized, UriKind.Absolute, out var parsed))
         {
             return null;
@@ -701,7 +724,8 @@ internal sealed class BilibiliExtractor(
     private static bool? Bool(JsonNode? node) =>
         node is JsonValue value && value.TryGetValue<bool>(out var flag) ? flag : null;
 
-    private static JsonNode? Coalesce(params JsonNode?[] nodes) => nodes.FirstOrDefault(n => n != null);
+    private static JsonNode? Coalesce(params JsonNode?[] nodes) =>
+        nodes.FirstOrDefault(n => n != null);
 
     private static bool IsTruthy(JsonNode? node) =>
         node switch
@@ -709,7 +733,8 @@ internal sealed class BilibiliExtractor(
             null => false,
             JsonValue value when value.TryGetValue<string>(out var text) => text.Length > 0,
             JsonValue value when value.TryGetValue<bool>(out var flag) => flag,
-            JsonValue value when value.TryGetValue<double>(out var number) => number != 0 && !double.IsNaN(number),
+            JsonValue value when value.TryGetValue<double>(out var number) => number != 0
+                && !double.IsNaN(number),
             _ => true,
         };
 

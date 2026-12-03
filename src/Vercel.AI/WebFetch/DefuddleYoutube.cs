@@ -32,8 +32,7 @@ internal sealed class YoutubeExtractor(
 {
     private const string CjkSentencePunct = "。！？"; // 。！？
     private const string CjkCloseQuotes = "」』）"; // 」』）
-    private const string CjkCharRanges =
-        "぀-ゟ゠-ヿ㐀-䶿一-鿿豈-﫿가-힯";
+    private const string CjkCharRanges = "぀-ゟ゠-ヿ㐀-䶿一-鿿豈-﫿가-힯";
     private const double TranscriptGroupGapSeconds = 20;
     private const double TranscriptMaxGroupSeconds = 30;
     private const int TurnMergeMaxWords = 80;
@@ -45,14 +44,18 @@ internal sealed class YoutubeExtractor(
 
     // Unofficial InnerTube API. Uses the Android client context to get caption track URLs.
     // The version may need updating if Google changes the API.
-    private const string InnertubeApiUrl = "https://www.youtube.com/youtubei/v1/player?prettyPrint=false";
+    private const string InnertubeApiUrl =
+        "https://www.youtube.com/youtubei/v1/player?prettyPrint=false";
     private const string InnertubeClientVersion = "20.10.38";
     private const string InnertubeUserAgent =
         $"com.google.android.youtube/{InnertubeClientVersion} (Linux; U; Android 14)";
-    private const string InnertubeNextUrl = "https://www.youtube.com/youtubei/v1/next?prettyPrint=false";
+    private const string InnertubeNextUrl =
+        "https://www.youtube.com/youtubei/v1/next?prettyPrint=false";
 
     private const string InnertubeContext =
-        "{\"client\":{\"clientName\":\"ANDROID\",\"clientVersion\":\"" + InnertubeClientVersion + "\"}}";
+        "{\"client\":{\"clientName\":\"ANDROID\",\"clientVersion\":\""
+        + InnertubeClientVersion
+        + "\"}}";
     private const string InnertubeIosContext =
         """{"client":{"clientName":"IOS","clientVersion":"20.10.3"}}""";
     private const string InnertubeWebContext =
@@ -84,9 +87,21 @@ internal sealed class YoutubeExtractor(
         s_regexTimeout
     );
 
-    private static readonly Regex s_speakerMarker = new(@"^(>>|-\s)", RegexOptions.None, s_regexTimeout);
-    private static readonly Regex s_speakerStrip = new(@"^(>>\s*|-\s+)", RegexOptions.None, s_regexTimeout);
-    private static readonly Regex s_trailingComma = new(@",\s*\z", RegexOptions.None, s_regexTimeout);
+    private static readonly Regex s_speakerMarker = new(
+        @"^(>>|-\s)",
+        RegexOptions.None,
+        s_regexTimeout
+    );
+    private static readonly Regex s_speakerStrip = new(
+        @"^(>>\s*|-\s+)",
+        RegexOptions.None,
+        s_regexTimeout
+    );
+    private static readonly Regex s_trailingComma = new(
+        @",\s*\z",
+        RegexOptions.None,
+        s_regexTimeout
+    );
 
     // Latin: sentence punct + optional quotes + whitespace + uppercase letter.
     // CJK: fullwidth sentence punct + optional close quotes + any CJK character (no space needed).
@@ -153,8 +168,7 @@ internal sealed class YoutubeExtractor(
             return BuildResult(existingTranscript);
         }
 
-        var transcript =
-            await FetchTranscriptAsync(cancellationToken).ConfigureAwait(false)
+        var transcript = await FetchTranscriptAsync(cancellationToken).ConfigureAwait(false)
             ?? existingTranscript
             ?? ExtractTranscriptFromOpenedDom();
         return BuildResult(transcript);
@@ -263,9 +277,14 @@ internal sealed class YoutubeExtractor(
 
         var audioTracks = renderer["audioTracks"] is JsonArray array ? array : [];
         var defaultAudioIndex = Num(renderer["defaultAudioTrackIndex"]) is { } d ? (int)d : 0;
-        var audioTrack = (defaultAudioIndex >= 0 && defaultAudioIndex < audioTracks.Count ? audioTracks[defaultAudioIndex] : null)
-            ?? (audioTracks.Count > 0 ? audioTracks[0] : null);
-        var index = Num(audioTrack?["defaultCaptionTrackIndex"] ?? renderer["defaultCaptionTrackIndex"]);
+        var audioTrack = (
+            defaultAudioIndex >= 0 && defaultAudioIndex < audioTracks.Count
+                ? audioTracks[defaultAudioIndex]
+                : null
+        ) ?? (audioTracks.Count > 0 ? audioTracks[0] : null);
+        var index = Num(
+            audioTrack?["defaultCaptionTrackIndex"] ?? renderer["defaultCaptionTrackIndex"]
+        );
         if (index is not { } i || i < 0 || i >= captionTracks.Count)
         {
             return null;
@@ -338,7 +357,8 @@ internal sealed class YoutubeExtractor(
 
         if (Get(track, "name", "runs") is JsonArray runs)
         {
-            var joined = string.Concat(runs.Select(run => Str(run?["text"]) ?? string.Empty)).Trim();
+            var joined = string.Concat(runs.Select(run => Str(run?["text"]) ?? string.Empty))
+                .Trim();
             if (joined.Length > 0)
             {
                 return joined;
@@ -395,7 +415,9 @@ internal sealed class YoutubeExtractor(
         // Validate it belongs to the current video before using it.
         if (videoId.Length > 0)
         {
-            var currentVideoId = Str(Get(inlineData, "currentVideoEndpoint", "watchEndpoint", "videoId"));
+            var currentVideoId = Str(
+                Get(inlineData, "currentVideoEndpoint", "watchEndpoint", "videoId")
+            );
             var endpointVideoId = Str(Get(inlineData, "endpoint", "watchEndpoint", "videoId"));
             if (currentVideoId != videoId && endpointVideoId != videoId)
             {
@@ -413,7 +435,9 @@ internal sealed class YoutubeExtractor(
             "ytd-engagement-panel-section-list-renderer[target-id=\"engagement-panel-searchable-transcript\"] #segments-container"
         )
         // Mobile YouTube (m.youtube.com)
-        ?? Document.QuerySelector("ytm-macro-markers-list-renderer .ytm-macro-markers-list-container");
+        ?? Document.QuerySelector(
+            "ytm-macro-markers-list-renderer .ytm-macro-markers-list-container"
+        );
 
     private static TranscriptSelectors? GetTranscriptSelectors(IElement container)
     {
@@ -462,7 +486,9 @@ internal sealed class YoutubeExtractor(
 
                 // Walk up to the panel item, then to the next sibling to find the timestamp.
                 var panelItem = ch.Closest("macro-markers-panel-item-view-model");
-                var nextTimestamp = panelItem?.NextElementSibling?.QuerySelector(selectors.Timestamp);
+                var nextTimestamp = panelItem?.NextElementSibling?.QuerySelector(
+                    selectors.Timestamp
+                );
                 var timeStr = (nextTimestamp?.TextContent ?? string.Empty).Trim();
                 var seconds = ParseTimestamp(timeStr);
                 if (seconds != null)
@@ -551,10 +577,9 @@ internal sealed class YoutubeExtractor(
             ["title"] = Str(videoData["name"]) ?? string.Empty,
             ["author"] = channelName,
             ["site"] = "YouTube",
-            ["image"] =
-                videoData["thumbnailUrl"] is JsonArray thumbnails
-                    ? Str(thumbnails.Count > 0 ? thumbnails[0] : null) ?? string.Empty
-                    : string.Empty,
+            ["image"] = videoData["thumbnailUrl"] is JsonArray thumbnails
+                ? Str(thumbnails.Count > 0 ? thumbnails[0] : null) ?? string.Empty
+                : string.Empty,
         };
         if (Str(videoData["uploadDate"]) is { } uploadDate)
         {
@@ -623,10 +648,9 @@ internal sealed class YoutubeExtractor(
                         break;
                     }
 
-                    var id =
-                        FirstTruthy(obj["@id"], obj["url"], obj["embedUrl"]) is { } idNode
-                            ? Str(idNode) ?? string.Empty
-                            : string.Empty;
+                    var id = FirstTruthy(obj["@id"], obj["url"], obj["embedUrl"]) is { } idNode
+                        ? Str(idNode) ?? string.Empty
+                        : string.Empty;
                     if (id.Contains(videoId, StringComparison.Ordinal))
                     {
                         videoObject = obj;
@@ -667,8 +691,7 @@ internal sealed class YoutubeExtractor(
         // Fall back to og:* meta tags. YouTube usually does not update these after SPA navigation.
         if (videoId.Length > 0)
         {
-            var ogUrl =
-                Document.QuerySelector("meta[property=\"og:url\"]")?.GetAttribute("content")
+            var ogUrl = Document.QuerySelector("meta[property=\"og:url\"]")?.GetAttribute("content")
                 ?? string.Empty;
 
             // Validate that the og:url corresponds to the current video ID to avoid using stale metadata after SPA navigation.
@@ -676,14 +699,17 @@ internal sealed class YoutubeExtractor(
             {
                 return new JsonObject
                 {
-                    ["name"] =
-                        Document.QuerySelector("meta[property=\"og:title\"]")?.GetAttribute("content")
+                    ["name"] = Document
+                        .QuerySelector("meta[property=\"og:title\"]")
+                        ?.GetAttribute("content")
                         ?? string.Empty,
-                    ["description"] =
-                        Document.QuerySelector("meta[property=\"og:description\"]")?.GetAttribute("content")
+                    ["description"] = Document
+                        .QuerySelector("meta[property=\"og:description\"]")
+                        ?.GetAttribute("content")
                         ?? string.Empty,
-                    ["thumbnailUrl"] =
-                        Document.QuerySelector("meta[property=\"og:image\"]")?.GetAttribute("content")
+                    ["thumbnailUrl"] = Document
+                        .QuerySelector("meta[property=\"og:image\"]")
+                        ?.GetAttribute("content")
                         ?? string.Empty,
                 };
             }
@@ -760,11 +786,13 @@ internal sealed class YoutubeExtractor(
             return string.Empty;
         }
 
-        return FirstTruthy(
+        return
+            FirstTruthy(
                 Get(data, "videoDetails", "author"),
                 Get(data, "videoDetails", "ownerChannelName"),
                 Get(data, "microformat", "playerMicroformatRenderer", "ownerChannelName")
-            ) is { } name
+            )
+                is { } name
             ? Str(name) ?? string.Empty
             : string.Empty;
     }
@@ -785,7 +813,9 @@ internal sealed class YoutubeExtractor(
         }
 
         var detailVideoId = Str(Get(data, "videoDetails", "videoId"));
-        var microformatVideoId = Str(Get(data, "microformat", "playerMicroformatRenderer", "externalVideoId"));
+        var microformatVideoId = Str(
+            Get(data, "microformat", "playerMicroformatRenderer", "externalVideoId")
+        );
         return detailVideoId == videoId || microformatVideoId == videoId ? data : null;
     }
 
@@ -859,15 +889,18 @@ internal sealed class YoutubeExtractor(
             // Start the caption XML fetch from inline data immediately (no API needed).
             // It runs in parallel with the API-based path below.
             var inlineTrack = GetInlineCaptionTrack();
-            var inlineXmlTask = inlineTrack != null
-                ? FetchCaptionXmlAsync(inlineTrack, chaptersTask, cancellationToken)
-                : null;
+            var inlineXmlTask =
+                inlineTrack != null
+                    ? FetchCaptionXmlAsync(inlineTrack, chaptersTask, cancellationToken)
+                    : null;
 
             // API-based path: fetch player data for fresh caption tracks.
-            var playerData = await FetchPlayerDataAsync(videoId, cancellationToken).ConfigureAwait(false);
-            var apiTrack = playerData != null
-                ? PickCaptionTrack(GetCaptionTracks(playerData), playerData)
-                : null;
+            var playerData = await FetchPlayerDataAsync(videoId, cancellationToken)
+                .ConfigureAwait(false);
+            var apiTrack =
+                playerData != null
+                    ? PickCaptionTrack(GetCaptionTracks(playerData), playerData)
+                    : null;
 
             // If the API returned a different/better track, fetch its XML.
             // Skip if it is the same URL the inline path is already fetching.
@@ -878,17 +911,13 @@ internal sealed class YoutubeExtractor(
                     : null;
 
             // Prefer the API result, fall back to inline.
-            var apiResult = apiXmlTask != null
-                ? await apiXmlTask.ConfigureAwait(false)
-                : null;
+            var apiResult = apiXmlTask != null ? await apiXmlTask.ConfigureAwait(false) : null;
             if (apiResult != null)
             {
                 return apiResult;
             }
 
-            return inlineXmlTask != null
-                ? await inlineXmlTask.ConfigureAwait(false)
-                : null;
+            return inlineXmlTask != null ? await inlineXmlTask.ConfigureAwait(false) : null;
         }
         catch (Exception) when (!cancellationToken.IsCancellationRequested)
         {
@@ -952,7 +981,11 @@ internal sealed class YoutubeExtractor(
             }
 
             var chapters = await chaptersTask.ConfigureAwait(false);
-            return ParseTranscriptXml(xml, NullIfEmpty(Str(track["languageCode"])) ?? "en", chapters);
+            return ParseTranscriptXml(
+                xml,
+                NullIfEmpty(Str(track["languageCode"])) ?? "en",
+                chapters
+            );
         }
         catch (Exception) when (!cancellationToken.IsCancellationRequested)
         {
@@ -1124,7 +1157,9 @@ internal sealed class YoutubeExtractor(
                 var startMs = Num(ch["timeRangeStartMillis"]);
                 if (title.Length > 0 && startMs != null)
                 {
-                    chapters.Add(new TranscriptChapter { Title = title, Start = startMs.Value / 1000 });
+                    chapters.Add(
+                        new TranscriptChapter { Title = title, Start = startMs.Value / 1000 }
+                    );
                 }
             }
         }
@@ -1220,7 +1255,14 @@ internal sealed class YoutubeExtractor(
         // Handle the srv3 format: <p t="ms" d="ms"><s>word</s>...</p>
         foreach (Match match in s_srv3Paragraph.Matches(xml))
         {
-            if (!double.TryParse(match.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var startMs))
+            if (
+                !double.TryParse(
+                    match.Groups[1].Value,
+                    NumberStyles.Float,
+                    CultureInfo.InvariantCulture,
+                    out var startMs
+                )
+            )
             {
                 continue;
             }
@@ -1254,7 +1296,14 @@ internal sealed class YoutubeExtractor(
         {
             foreach (Match match in s_simpleText.Matches(xml))
             {
-                if (!double.TryParse(match.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var start))
+                if (
+                    !double.TryParse(
+                        match.Groups[1].Value,
+                        NumberStyles.Float,
+                        CultureInfo.InvariantCulture,
+                        out var start
+                    )
+                )
                 {
                     continue;
                 }
@@ -1296,13 +1345,13 @@ internal sealed class YoutubeExtractor(
             .Replace("&quot;", "\"")
             .Replace("&#39;", "'")
             .Replace("&apos;", "'");
-        decoded = s_hexEntity.Replace(
-            decoded,
-            m => char.ConvertFromUtf32(int.Parse(m.Groups[1].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture))
+        decoded = s_hexEntity.Replace(decoded, m =>
+            char.ConvertFromUtf32(
+                int.Parse(m.Groups[1].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture)
+            )
         );
-        return s_decEntity.Replace(
-            decoded,
-            m => char.ConvertFromUtf32(int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture))
+        return s_decEntity.Replace(decoded, m =>
+            char.ConvertFromUtf32(int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture))
         );
     }
 
@@ -1344,8 +1393,7 @@ internal sealed class YoutubeExtractor(
 
         return null;
 
-        static string Decode(string value) =>
-            Uri.UnescapeDataString(value.Replace('+', ' '));
+        static string Decode(string value) => Uri.UnescapeDataString(value.Replace('+', ' '));
     }
 
     /// <summary>
@@ -1387,7 +1435,8 @@ internal sealed class YoutubeExtractor(
             // false positive from auto-captions.
             var prevEndsWithComma = s_trailingComma.IsMatch(prevSegText);
             var prevEndedSentence =
-                (s_sentenceEnd.IsMatch(prevSegText) || prevSegText.Length == 0) && !prevEndsWithComma;
+                (s_sentenceEnd.IsMatch(prevSegText) || prevSegText.Length == 0)
+                && !prevEndsWithComma;
             var isRealSpeakerChange = isSpeakerChange && prevEndedSentence;
 
             if (isRealSpeakerChange)
@@ -1409,7 +1458,9 @@ internal sealed class YoutubeExtractor(
             else
             {
                 currentTurn ??= new SpeakerTurn { Start = seg.Start };
-                currentTurn.Segments.Add(new TranscriptSegment { Start = seg.Start, Text = cleanText });
+                currentTurn.Segments.Add(
+                    new TranscriptSegment { Start = seg.Start, Text = cleanText }
+                );
             }
 
             prevSegText = cleanText;
@@ -1493,13 +1544,21 @@ internal sealed class YoutubeExtractor(
 
             // Split: keep the affirmative in the current turn, move the rest to a new turn with the flipped speaker.
             var affirmativeText = match.Value.TrimEnd();
-            var newRestSegments = remainder.Length > 0
-                ? [new TranscriptSegment { Start = firstSeg.Start, Text = remainder }, .. restSegments]
-                : restSegments;
+            var newRestSegments =
+                remainder.Length > 0
+                    ?
+                    [
+                        new TranscriptSegment { Start = firstSeg.Start, Text = remainder },
+                        .. restSegments,
+                    ]
+                    : restSegments;
             var affirmativeTurn = new SpeakerTurn
             {
                 Start = turn.Start,
-                Segments = [new TranscriptSegment { Start = firstSeg.Start, Text = affirmativeText }],
+                Segments =
+                [
+                    new TranscriptSegment { Start = firstSeg.Start, Text = affirmativeText },
+                ],
                 SpeakerChange = turn.SpeakerChange,
                 Speaker = turn.Speaker,
             };
@@ -1518,7 +1577,9 @@ internal sealed class YoutubeExtractor(
         }
     }
 
-    private static List<TranscriptSegment> MergeSentenceGroupsWithinTurn(List<TranscriptSegment> groups)
+    private static List<TranscriptSegment> MergeSentenceGroupsWithinTurn(
+        List<TranscriptSegment> groups
+    )
     {
         if (groups.Count <= 1)
         {
@@ -1642,7 +1703,10 @@ internal sealed class YoutubeExtractor(
         {
             // YouTube often emits sparse caption windows 10-15s apart even when the
             // sentence is still continuing, so only treat very large gaps as breaks.
-            if (pending.Count > 0 && seg.Start - pending[pending.Count - 1].Start > TranscriptGroupGapSeconds)
+            if (
+                pending.Count > 0
+                && seg.Start - pending[pending.Count - 1].Start > TranscriptGroupGapSeconds
+            )
             {
                 FlushAll();
             }
@@ -1702,7 +1766,9 @@ internal sealed class YoutubeExtractor(
             var match = s_midTextSentenceBoundary.Match(segments[i].Text);
             if (match.Success)
             {
-                var before = match.Groups[1].Success ? match.Groups[1].Value : match.Groups[3].Value;
+                var before = match.Groups[1].Success
+                    ? match.Groups[1].Value
+                    : match.Groups[3].Value;
                 var after = match.Groups[2].Success ? match.Groups[2].Value : match.Groups[4].Value;
                 var start = segments[i].Start;
                 segments.RemoveAt(i);
@@ -1766,7 +1832,8 @@ internal sealed class YoutubeExtractor(
             null => false,
             JsonValue value when value.TryGetValue<string>(out var text) => text.Length > 0,
             JsonValue value when value.TryGetValue<bool>(out var flag) => flag,
-            JsonValue value when value.TryGetValue<double>(out var number) => number != 0 && !double.IsNaN(number),
+            JsonValue value when value.TryGetValue<double>(out var number) => number != 0
+                && !double.IsNaN(number),
             _ => true,
         };
 

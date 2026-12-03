@@ -71,7 +71,10 @@ internal static class DefuddleTranscript
         foreach (var segment in segments)
         {
             // Insert chapter headings before this segment.
-            while (chapterIdx < sortedChapters.Count && sortedChapters[chapterIdx].Start <= segment.Start)
+            while (
+                chapterIdx < sortedChapters.Count
+                && sortedChapters[chapterIdx].Start <= segment.Start
+            )
             {
                 var title = sortedChapters[chapterIdx].Title;
                 htmlParts.Add($"<h3>{DefuddleDom.EscapeHtml(title)}</h3>");
@@ -86,7 +89,9 @@ internal static class DefuddleTranscript
             }
 
             var timestamp = FormatTimestamp(segment.Start);
-            var speakerClass = segment.Speaker is { } speaker ? $" speaker-{speaker}" : string.Empty;
+            var speakerClass = segment.Speaker is { } speaker
+                ? $" speaker-{speaker}"
+                : string.Empty;
             var start = segment.Start.ToString("R", CultureInfo.InvariantCulture);
             var tsHtml =
                 $"<strong><span class=\"timestamp\" data-timestamp=\"{start}\">{timestamp}</span></strong>";

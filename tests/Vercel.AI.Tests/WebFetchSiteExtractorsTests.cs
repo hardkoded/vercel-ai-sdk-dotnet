@@ -28,11 +28,11 @@ public sealed class WebFetchSiteExtractorsTests
 
     private static string YoutubePage(string extra = "") =>
         $$"""
-        <html><head>
-        <script type="application/ld+json">{"@type":"VideoObject","@id":"https://www.youtube.com/watch?v=abc123","name":"A title","description":"Line one\n<b>two</b>","uploadDate":"2024-01-02","thumbnailUrl":["https://i.ytimg.com/a.jpg"],"author":"LD Author"}</script>
-        {{extra}}
-        </head><body></body></html>
-        """;
+            <html><head>
+            <script type="application/ld+json">{"@type":"VideoObject","@id":"https://www.youtube.com/watch?v=abc123","name":"A title","description":"Line one\n<b>two</b>","uploadDate":"2024-01-02","thumbnailUrl":["https://i.ytimg.com/a.jpg"],"author":"LD Author"}</script>
+            {{extra}}
+            </head><body></body></html>
+            """;
 
     [Fact]
     public void Registry_finds_the_youtube_and_bilibili_extractors()
@@ -86,7 +86,10 @@ public sealed class WebFetchSiteExtractorsTests
 
         var result = extractor.Extract();
 
-        Assert.Equal("**0:05** · Hello there.\n**1:02:03** · Second sentence.", result.Variables!["transcript"]);
+        Assert.Equal(
+            "**0:05** · Hello there.\n**1:02:03** · Second sentence.",
+            result.Variables!["transcript"]
+        );
         Assert.Contains("<div class=\"youtube transcript\">", result.ContentHtml);
         Assert.Contains("data-timestamp=\"3723\">1:02:03</span>", result.ContentHtml);
     }
@@ -118,7 +121,12 @@ public sealed class WebFetchSiteExtractorsTests
                 );
             }
         );
-        var extractor = new YoutubeExtractor(Parse(YoutubePage()), YoutubeUrl, null, Options(fetch, "en"));
+        var extractor = new YoutubeExtractor(
+            Parse(YoutubePage()),
+            YoutubeUrl,
+            null,
+            Options(fetch, "en")
+        );
 
         var result = await extractor.ExtractAsync();
 
@@ -141,7 +149,12 @@ public sealed class WebFetchSiteExtractorsTests
                     )
                     : throw new InvalidOperationException("Unexpected fetch of " + url)
         );
-        var extractor = new YoutubeExtractor(Parse(YoutubePage()), YoutubeUrl, null, Options(fetch));
+        var extractor = new YoutubeExtractor(
+            Parse(YoutubePage()),
+            YoutubeUrl,
+            null,
+            Options(fetch)
+        );
 
         var result = await extractor.ExtractAsync();
 
@@ -159,7 +172,12 @@ public sealed class WebFetchSiteExtractorsTests
                 throw new OperationCanceledException(cancellation.Token);
             }
         );
-        var extractor = new YoutubeExtractor(Parse(YoutubePage()), YoutubeUrl, null, Options(fetch));
+        var extractor = new YoutubeExtractor(
+            Parse(YoutubePage()),
+            YoutubeUrl,
+            null,
+            Options(fetch)
+        );
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
             extractor.ExtractAsync(cancellation.Token)
@@ -175,17 +193,24 @@ public sealed class WebFetchSiteExtractorsTests
                     ? DownloadResponse.Text(
                         """{"captions":{"playerCaptionsTracklistRenderer":{"captionTracks":[{"baseUrl":"https://www.youtube.com/api/timedtext?v=abc123","languageCode":"en"}]}}}"""
                     )
-                    : url.Contains("/youtubei/v1/next")
-                        ? DownloadResponse.Text("{}")
-                        : DownloadResponse.Text(
-                            """<timedtext><body><p t="1000" d="1000"><s>&gt;&gt; How are you?</s></p><p t="3000" d="1000"><s>&gt;&gt; Fine, thanks.</s></p></body></timedtext>"""
-                        )
+                : url.Contains("/youtubei/v1/next") ? DownloadResponse.Text("{}")
+                : DownloadResponse.Text(
+                    """<timedtext><body><p t="1000" d="1000"><s>&gt;&gt; How are you?</s></p><p t="3000" d="1000"><s>&gt;&gt; Fine, thanks.</s></p></body></timedtext>"""
+                )
         );
-        var extractor = new YoutubeExtractor(Parse(YoutubePage()), YoutubeUrl, null, Options(fetch));
+        var extractor = new YoutubeExtractor(
+            Parse(YoutubePage()),
+            YoutubeUrl,
+            null,
+            Options(fetch)
+        );
 
         var result = await extractor.ExtractAsync();
 
-        Assert.Equal("**0:01** · How are you?\n\n**0:03** · Fine, thanks.", result.Variables!["transcript"]);
+        Assert.Equal(
+            "**0:01** · How are you?\n\n**0:03** · Fine, thanks.",
+            result.Variables!["transcript"]
+        );
         Assert.Contains("class=\"transcript-segment speaker-0\"", result.ContentHtml);
         Assert.Contains("class=\"transcript-segment speaker-1\"", result.ContentHtml);
     }
@@ -202,7 +227,10 @@ public sealed class WebFetchSiteExtractorsTests
                 new TranscriptSegment { Start = 1, Text = "a <b>" },
                 new TranscriptSegment { Start = 70, Text = "c" },
             ],
-            [new TranscriptChapter { Title = "Two", Start = 60 }, new TranscriptChapter { Title = "One", Start = 0 }]
+            [
+                new TranscriptChapter { Title = "Two", Start = 60 },
+                new TranscriptChapter { Title = "One", Start = 0 },
+            ]
         );
 
         Assert.Equal("### One\n\n**0:01** · a <b>\n\n### Two\n\n**1:10** · c", built.Text);
@@ -257,7 +285,10 @@ public sealed class WebFetchSiteExtractorsTests
         Assert.Equal("zh-CN", result.Variables["language"]);
         Assert.Equal("**0:01** · 你好世界\n\n**1:00** · Next", result.Variables["transcript"]);
         Assert.Equal("2", result.ExtractedContent!["cid"]);
-        Assert.Contains("player.bilibili.com/player.html?bvid=BV1xx411c7mD&page=2", result.ContentHtml);
+        Assert.Contains(
+            "player.bilibili.com/player.html?bvid=BV1xx411c7mD&page=2",
+            result.ContentHtml
+        );
         Assert.Contains("cid=2", calls.First(c => c.Contains("wbi/v2")));
     }
 
@@ -292,14 +323,12 @@ public sealed class WebFetchSiteExtractorsTests
         var fetch = Fetch(
             (url, _) =>
                 url.Contains("/x/web-interface/view")
+                    ? DownloadResponse.Text("""{"code":0,"data":{"aid":1,"pages":[{"cid":1}]}}""")
+                : url.Contains("/x/player/wbi/v2")
                     ? DownloadResponse.Text(
-                        """{"code":0,"data":{"aid":1,"pages":[{"cid":1}]}}"""
+                        """{"code":0,"data":{"subtitle":{"subtitles":[{"lan":"en","subtitle_url":"https://evil.test/en.json"}]}}}"""
                     )
-                    : url.Contains("/x/player/wbi/v2")
-                        ? DownloadResponse.Text(
-                            """{"code":0,"data":{"subtitle":{"subtitles":[{"lan":"en","subtitle_url":"https://evil.test/en.json"}]}}}"""
-                        )
-                        : throw new InvalidOperationException("Unexpected fetch of " + url)
+                : throw new InvalidOperationException("Unexpected fetch of " + url)
         );
         var extractor = new BilibiliExtractor(
             Parse("<html><head><title>Fallback</title></head></html>"),

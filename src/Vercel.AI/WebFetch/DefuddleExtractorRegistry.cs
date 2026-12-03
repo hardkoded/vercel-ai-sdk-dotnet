@@ -63,7 +63,11 @@ internal static class ExtractorRegistry
                 Patterns =
                 [
                     "bilibili.com",
-                    new Regex(@"www\.bilibili\.com/video/BV[0-9A-Za-z]+", RegexOptions.None, s_patternTimeout),
+                    new Regex(
+                        @"www\.bilibili\.com/video/BV[0-9A-Za-z]+",
+                        RegexOptions.None,
+                        s_patternTimeout
+                    ),
                 ],
                 Extractor = (document, url, schemaOrgData, options) =>
                     new BilibiliExtractor(document, url, schemaOrgData, options),

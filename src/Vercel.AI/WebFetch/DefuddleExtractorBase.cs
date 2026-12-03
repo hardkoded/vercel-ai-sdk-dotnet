@@ -97,7 +97,9 @@ internal abstract class BaseExtractor
         CancellationToken cancellationToken = default
     )
     {
-        using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(
+            cancellationToken
+        );
         timeoutSource.CancelAfter(timeout);
         var request = new DownloadRequest(headers, timeoutSource.Token, "follow")
         {
@@ -114,7 +116,8 @@ internal abstract class BaseExtractor
         Encoding.UTF8.GetString(response.Body ?? []);
 
     /// <summary>Reads the body of a response as JSON. Maps to <c>response.json()</c>.</summary>
-    protected static JsonNode? ReadJson(DownloadResponse response) => JsonNode.Parse(ReadText(response));
+    protected static JsonNode? ReadJson(DownloadResponse response) =>
+        JsonNode.Parse(ReadText(response));
 
     /// <summary>Generates a title for a post that has none. Maps to <c>postTitle</c>.</summary>
     protected static string PostTitle(string author, string site) => $"Post by {author} on {site}";
