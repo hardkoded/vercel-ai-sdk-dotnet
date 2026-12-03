@@ -247,6 +247,17 @@ await foreach (
 
 A failed HTTP response sets an `ApiCallError` (status, `ResponseBody`, no request body values). A response without a body sets an `EmptyResponseBodyError` (`AI_EmptyResponseBodyError`, message `The response body is empty.`); check it with `EmptyResponseBodyError.IsInstance(error)`. An `error` chunk sets a `UIMessageStreamError`, and an unknown protocol sets an `InvalidArgumentError`. `CompletionFetch`, `CompletionRequestInit` and `CompletionStreamProtocol` are .NET stand-ins for `fetch`, `RequestInit` and the `'data' | 'text'` literals.
 
+## Chat transports
+
+A chat transport sends the conversation to a chat endpoint and returns the response as UI message chunks. `IChatTransport` (`ChatTransport`) has `SendMessagesAsync`, `ReconnectToStreamAsync` (null when no stream is active), `ResumeStreamIsReplay` and `Close`.
+
+`HttpChatTransport` is the base of the HTTP transports. Its `HttpChatTransportInitOptions` take `Api` (default `/api/chat`), `Credentials`, `Headers`, `Body` (each a `Resolvable<T>`, so a value or a callback), `Fetch`, `PrepareSendMessagesRequest` and `PrepareReconnectToStreamRequest`.
+
+- `DefaultChatTransport` reads the UI message stream protocol (server-sent events). `ResumeStreamIsReplay` defaults to `true`. Set it to `false` for endpoints that only continue the interrupted response.
+- `TextStreamChatTransport` reads a plain text stream and wraps it in UI message chunks.
+
+A failed response throws an `ApiCallError`. An empty body throws `EmptyResponseBodyError`. A reconnect request goes to `{Api}/{chatId}/stream`. The chat ID is percent-encoded as one path segment, and `.` and `..` throw `InvalidArgumentError`.
+
 ## Full stream parts
 
 `result.Stream()` yields these parts in order: one `StartPart` (`start`), then for each step a `StartStepPart` (`start-step`, with the step's `Warnings` and `Request`), the step's text, reasoning, tool-input, tool-call, source and tool parts, and a `StepFinishPart` (`finish-step`), and finally a `FinishPart` (`finish`).
