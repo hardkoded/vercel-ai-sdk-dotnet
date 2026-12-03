@@ -21,9 +21,8 @@ public sealed class SerialJobExecutor
             throw new ArgumentNullException(nameof(job));
         }
 
-        var completion = new TaskCompletionSource<bool>(
-            TaskCreationOptions.RunContinuationsAsynchronously
-        );
+        // continuations of a job run before the idle waiters, as promise reactions do upstream
+        var completion = new TaskCompletionSource<bool>();
         lock (_gate)
         {
             _queue.Enqueue(

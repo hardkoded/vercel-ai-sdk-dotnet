@@ -438,6 +438,12 @@ public abstract class AbstractChat
 
             try
             {
+                if (message.Files == null)
+                {
+                    // upstream awaits convertFileListToFileUIParts here, which yields to a stop
+                    await Task.Yield();
+                }
+
                 parts =
                 [
                     .. message.Files ?? [],
@@ -499,7 +505,7 @@ public abstract class AbstractChat
 
             if (messageIndex == -1)
             {
-                throw new InvalidArgumentException(
+                throw new InvalidArgumentError(
                     "message.messageId",
                     message.MessageId,
                     "message with id " + message.MessageId + " not found"
@@ -508,7 +514,7 @@ public abstract class AbstractChat
 
             if (State.Messages[messageIndex].Role != UIMessageRole.User)
             {
-                throw new InvalidArgumentException(
+                throw new InvalidArgumentError(
                     "message.messageId",
                     message.MessageId,
                     "message with id " + message.MessageId + " is not a user message"
@@ -566,7 +572,7 @@ public abstract class AbstractChat
 
         if (messageIndex == -1)
         {
-            throw new InvalidArgumentException(
+            throw new InvalidArgumentError(
                 "messageId",
                 messageId,
                 "message " + messageId + " not found"
