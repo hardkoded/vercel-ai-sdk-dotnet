@@ -370,7 +370,14 @@ internal static class WebFetchHtml
 
         if (!string.IsNullOrEmpty(extracted.ContentSelector))
         {
-            // Run the pipeline again with the extractor's element as the content root.
+            // Upstream gives up when the element is missing and the generic path runs. Check before the pipeline
+            // runs, as it modifies the document.
+            if (document.QuerySelector(extracted.ContentSelector!) == null)
+            {
+                return false;
+            }
+
+            // Run the pipeline with the extractor's element as the content root.
             var pipelineOptions = new WebFetchDefuddleOptions
             {
                 ContentSelector = extracted.ContentSelector,
@@ -384,19 +391,13 @@ internal static class WebFetchHtml
                 RemoveExactSelectors = options.RemoveExactSelectors,
                 RemovePartialSelectors = options.RemovePartialSelectors,
             };
-            var pipelineContent = ExtractContent(
+            content = ExtractContent(
                 document,
                 url,
                 pipelineOptions,
                 title,
                 ExtractDescription(document)
             );
-            if (pipelineContent.Length == 0)
-            {
-                return false;
-            }
-
-            content = pipelineContent;
         }
         else
         {

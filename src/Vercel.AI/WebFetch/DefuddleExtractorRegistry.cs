@@ -37,9 +37,6 @@ internal static class ExtractorRegistry
         Initialize();
     }
 
-    /// <summary>The registered mappings, in priority order.</summary>
-    internal static IReadOnlyList<ExtractorMapping> Mappings => s_mappings;
-
     /// <summary>Registers all extractors with their URL patterns. Maps to <c>initialize</c>.</summary>
     public static void Initialize()
     {

@@ -195,7 +195,7 @@ public sealed class WebFetchExtractorPipelineTests
     }
 
     [Fact]
-    public async Task Base_extractor_extracts_async_by_calling_the_sync_extract_and_titles_posts()
+    public async Task Base_extractor_extracts_async_by_calling_the_sync_extract()
     {
         var mapping = Mapping("base.test", () => Result("<p>sync</p>"));
         var extractor = WithMapping(mapping, () =>
