@@ -48,6 +48,19 @@ internal static class GatewayDecisionProviderOptions
     /// </summary>
     public static GatewayDecisionProviderOptionsResult SafeValidateTypes(JsonNode? value)
     {
+        if (
+            value is JsonValue root
+            && root.TryGetValue<double>(out var number)
+            && !IsFinite(number)
+        )
+        {
+            return new GatewayDecisionProviderOptionsResult(
+                false,
+                default,
+                "gateway options must be an object"
+            );
+        }
+
         return SafeValidateTypes(JsonSerializer.SerializeToElement(NonFiniteToString(value)));
     }
 
@@ -73,6 +86,11 @@ internal static class GatewayDecisionProviderOptions
         }
     }
 
+    private static bool IsFinite(double value)
+    {
+        return !double.IsNaN(value) && !double.IsInfinity(value);
+    }
+
     private static JsonNode? NonFiniteToString(JsonNode? node)
     {
         switch (node)
@@ -94,8 +112,7 @@ internal static class GatewayDecisionProviderOptions
 
                 return items;
             case JsonValue val:
-                return
-                    val.TryGetValue<double>(out var d) && (double.IsNaN(d) || double.IsInfinity(d))
+                return val.TryGetValue<double>(out var d) && !IsFinite(d)
                     ? new JsonObject
                     {
                         ["nonFiniteNumber"] = d.ToString(CultureInfo.InvariantCulture),
