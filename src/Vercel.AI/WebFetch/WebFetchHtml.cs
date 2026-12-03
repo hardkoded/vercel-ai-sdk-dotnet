@@ -588,6 +588,7 @@ internal static class WebFetchHtml
             RemoveAll(main, "img");
         }
 
+        DefuddleStandardize.StandardizeElements(main, document);
         ResolveRelativeUrls(document, main, url);
         return DefuddleMarkdown.CreateMarkdownContent(main.InnerHtml);
     }
