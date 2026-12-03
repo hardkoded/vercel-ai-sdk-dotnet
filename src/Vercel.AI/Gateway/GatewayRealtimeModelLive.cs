@@ -187,6 +187,11 @@ public sealed class GatewayRealtimeModelLive : IServerWebSocketRealtimeModel
     /// </summary>
     public RealtimeModelV4ServerEvent ParseServerEvent(object? raw)
     {
+        return ParseNormalizedServerEvent(raw);
+    }
+
+    internal static RealtimeModelV4ServerEvent ParseNormalizedServerEvent(object? raw)
+    {
         switch (raw)
         {
             case RealtimeModelV4ServerEvent typed:

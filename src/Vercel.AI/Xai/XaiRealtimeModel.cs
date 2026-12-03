@@ -63,7 +63,11 @@ public sealed class XaiRealtimeModelConfig
 }
 
 /// <summary>xAI realtime voice model. Maps to <c>XaiRealtimeModel</c>.</summary>
-public sealed class XaiRealtimeModel : IServerWebSocketRealtimeModel
+public sealed class XaiRealtimeModel
+    : IServerWebSocketRealtimeModel,
+    IClientRealtimeModel,
+    IWebSocketConfigRealtimeModel,
+    ICapableRealtimeModel
 {
     private static readonly Lazy<HttpClient> DefaultHttpClient = new(() => new HttpClient());
 
@@ -180,6 +184,47 @@ public sealed class XaiRealtimeModel : IServerWebSocketRealtimeModel
     public RealtimeModelV4ServerEvent ParseServerEvent(JsonElement raw)
     {
         return XaiRealtimeEventMapper.ParseXaiRealtimeServerEvent(raw);
+    }
+
+    IReadOnlyList<RealtimeModelV4ServerEvent> IClientRealtimeModel.ParseServerEvent(JsonElement raw)
+    {
+        return [ParseServerEvent(raw)];
+    }
+
+    /// <inheritdoc />
+    public Func<JsonElement, IReadOnlyList<RealtimeModelV4ServerEvent>>? CreateServerEventParser()
+    {
+        return null;
+    }
+
+    /// <summary>The conversation mode and the connection kinds this model supports. Maps to <c>capabilities</c>.</summary>
+    RealtimeModelV4Capabilities? ICapableRealtimeModel.Capabilities { get; } =
+        new()
+        {
+            Conversation = "turn-based",
+            Transports = ["websocket"],
+            Connections = ["client-secret-websocket", "server-websocket"],
+        };
+
+    /// <inheritdoc />
+    public Task<JsonNode?> SerializeClientEventAsync(
+        RealtimeModelV4ClientEvent clientEvent,
+        RealtimeModelV4SessionIntent? intent = null
+    )
+    {
+        return Task.FromResult<JsonNode?>(SerializeClientEvent(clientEvent, intent));
+    }
+
+    /// <summary>The model has no health check, so no response is sent. Maps to the absent <c>getHealthCheckResponse</c>.</summary>
+    public JsonNode? GetHealthCheckResponse(JsonElement raw)
+    {
+        return null;
+    }
+
+    /// <summary>The model has no WebRTC event channel. Maps to the absent <c>getWebRTCConfig</c>.</summary>
+    public RealtimeModelV4WebRTCConfig? GetWebRTCConfig()
+    {
+        return null;
     }
 
     /// <summary>

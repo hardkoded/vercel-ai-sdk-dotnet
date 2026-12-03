@@ -80,7 +80,11 @@ public sealed class OpenAIRealtimeModelConfig
 }
 
 /// <summary>OpenAI Realtime session URI builder and WebSocket client.</summary>
-public sealed class OpenAIRealtimeModel : IServerWebSocketRealtimeModel
+public sealed class OpenAIRealtimeModel
+    : IServerWebSocketRealtimeModel,
+    IClientRealtimeModel,
+    IWebSocketConfigRealtimeModel,
+    ICapableRealtimeModel
 {
     private static readonly Lazy<HttpClient> DefaultHttpClient = new(() => new HttpClient());
 
@@ -240,6 +244,56 @@ public sealed class OpenAIRealtimeModel : IServerWebSocketRealtimeModel
     public RealtimeModelV4ServerEvent ParseServerEvent(JsonElement raw)
     {
         return OpenAIRealtimeEventMapper.ParseOpenAIRealtimeServerEvent(raw);
+    }
+
+    IReadOnlyList<RealtimeModelV4ServerEvent> IClientRealtimeModel.ParseServerEvent(JsonElement raw)
+    {
+        return [ParseServerEvent(raw)];
+    }
+
+    /// <summary>The conversation mode and the connection kinds this model supports. Maps to <c>capabilities</c>.</summary>
+    RealtimeModelV4Capabilities? ICapableRealtimeModel.Capabilities { get; } =
+        new()
+        {
+            Conversation = "turn-based",
+            Transports = ["websocket"],
+            Connections = ["client-secret-websocket", "server-websocket"],
+        };
+
+    RealtimeModelV4WebSocketConfig? IWebSocketConfigRealtimeModel.GetWebSocketConfig(
+        string token,
+        string url
+    )
+    {
+        var config = GetWebSocketConfig(token, url);
+        return new RealtimeModelV4WebSocketConfig(config.Url, config.Protocols);
+    }
+
+    /// <inheritdoc />
+    public Func<JsonElement, IReadOnlyList<RealtimeModelV4ServerEvent>>? CreateServerEventParser()
+    {
+        return null;
+    }
+
+    /// <inheritdoc />
+    public Task<JsonNode?> SerializeClientEventAsync(
+        RealtimeModelV4ClientEvent clientEvent,
+        RealtimeModelV4SessionIntent? intent = null
+    )
+    {
+        return Task.FromResult<JsonNode?>(SerializeClientEvent(clientEvent, intent));
+    }
+
+    /// <summary>The model has no health check, so no response is sent. Maps to the absent <c>getHealthCheckResponse</c>.</summary>
+    public JsonNode? GetHealthCheckResponse(JsonElement raw)
+    {
+        return null;
+    }
+
+    /// <summary>The model has no WebRTC event channel. Maps to the absent <c>getWebRTCConfig</c>.</summary>
+    public RealtimeModelV4WebRTCConfig? GetWebRTCConfig()
+    {
+        return null;
     }
 
     /// <summary>Serializes a normalized client event into the provider wire format. Maps to <c>serializeClientEvent</c>.</summary>

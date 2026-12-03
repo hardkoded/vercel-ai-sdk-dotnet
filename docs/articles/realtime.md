@@ -14,7 +14,9 @@ transport.Connect(new BrowserRealtimeConnectOptions
 });
 ```
 
-By default the transport opens a `ClientRealtimeWebSocket`, a `ClientWebSocket` adapter. Set `BrowserRealtimeTransportOptions.CreateWebSocket` to supply another `IRealtimeWebSocket`. It stands in for the browser `WebSocket` constructor.
+By default the transport opens a `ClientRealtimeWebSocket`, a `ClientWebSocket` adapter. Set `BrowserRealtimeTransportOptions.CreateWebSocket` to supply another `IRealtimeWebSocket`. It stands in for the browser `WebSocket` constructor. Set `BrowserRealtimeTransportOptions.ScheduleTimeout` to replace the timer of the one-second drain timeout, for example with a manual clock in tests.
+
+`OpenAIRealtimeModel`, `GatewayRealtimeModel`, `GoogleRealtimeModel` and `XaiRealtimeModel` implement `IClientRealtimeModel`, so they work with `BrowserRealtimeTransport` directly.
 
 The final URL, from the model or the relay, must be an absolute `ws://` or `wss://` URL with a host and no fragment. Otherwise `Connect` throws before it opens a socket.
 
