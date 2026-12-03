@@ -23,7 +23,7 @@ public sealed class DoStreamTextTests
     {
         var handler = ChunksFixture("deepseek-text");
 
-        await Chat(handler)
+        await CreateChatModel(handler)
             .DoStreamAsync(
                 new LanguageModelCallOptions
                 {
@@ -73,7 +73,7 @@ public sealed class DoStreamTextTests
         options.FrequencyPenalty = 0.5;
         options.PresencePenalty = 0.6;
 
-        var parts = await Stream(Chat(handler, "deepseek-v4-flash"), options);
+        var parts = await Stream(CreateChatModel(handler, "deepseek-v4-flash"), options);
 
         AssertJson(
             RequestBody(handler),
@@ -136,7 +136,7 @@ public sealed class DoStreamTextTests
             Thinking = new DeepSeekThinkingOptions { Type = "disabled" },
         }.ToProviderOptions();
 
-        var parts = await Stream(Chat(handler, "deepseek-v4-flash"), options);
+        var parts = await Stream(CreateChatModel(handler, "deepseek-v4-flash"), options);
 
         AssertJson(
             RequestBody(handler),
@@ -180,7 +180,7 @@ public sealed class DoStreamTextTests
     {
         var handler = ChunksFixture("deepseek-text");
 
-        await Chat(handler)
+        await CreateChatModel(handler)
             .DoStreamAsync(
                 new LanguageModelCallOptions
                 {
@@ -245,7 +245,7 @@ public sealed class DoStreamTextTests
             UserId = "tenant_123-user",
         }.ToProviderOptions();
 
-        await Chat(handler).DoStreamAsync(options, CancellationToken.None);
+        await CreateChatModel(handler).DoStreamAsync(options, CancellationToken.None);
 
         var body = RequestBody(handler);
         Assert.True((bool)body["stream"]!);
@@ -258,7 +258,7 @@ public sealed class DoStreamTextTests
     {
         var handler = ChunksFixture("deepseek-text");
 
-        var parts = await Stream(Chat(handler), TestPrompt());
+        var parts = await Stream(CreateChatModel(handler), TestPrompt());
 
         AssertStreamSnapshot(parts, "deepseek-chat-text.stream.snap.json");
     }
@@ -272,7 +272,7 @@ public sealed class DoStreamTextTests
     {
         var handler = ChunksFixture("deepseek-text");
 
-        var parts = await Stream(Chat(handler), TestPrompt());
+        var parts = await Stream(CreateChatModel(handler), TestPrompt());
 
         var metadata = Finish(parts).ProviderMetadata!.Value;
         Assert.Single(metadata.EnumerateObject());
@@ -296,7 +296,7 @@ public sealed class DoStreamTextTests
             "data: [DONE]\n\n"
         );
 
-        var parts = await Stream(Chat(handler), TestPrompt());
+        var parts = await Stream(CreateChatModel(handler), TestPrompt());
 
         var metadata = Finish(parts).ProviderMetadata!.Value;
         Assert.Single(metadata.EnumerateObject());
@@ -321,7 +321,7 @@ public sealed class DoStreamTextTests
                 : "{\"system_fingerprint\":null,\"choices\":[{\"delta\":{\"content\":\"OK\"},\"finish_reason\":\"stop\"}],\"usage\":null}";
         var handler = Chunks("data: " + chunk + "\n\n", "data: [DONE]\n\n");
 
-        var parts = await Stream(Chat(handler), TestPrompt());
+        var parts = await Stream(CreateChatModel(handler), TestPrompt());
 
         var finishPart = Finish(parts);
         var deepseek = finishPart.ProviderMetadata!.Value.GetProperty("deepseek");

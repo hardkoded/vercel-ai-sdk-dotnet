@@ -29,7 +29,7 @@ public sealed class DoStreamLogprobsTests
             TopLogprobs = 1,
         }.ToProviderOptions();
 
-        var parts = await Stream(Chat(handler, "deepseek-v4-flash"), options);
+        var parts = await Stream(CreateChatModel(handler, "deepseek-v4-flash"), options);
 
         var body = RequestBody(handler);
         Assert.True((bool)body["logprobs"]!);

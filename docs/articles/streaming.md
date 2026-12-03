@@ -291,6 +291,16 @@ Requests share the connection and are routed by `requestId`. Each frame is a JSO
 
 The transport rejects gaps and ignores duplicate sequence numbers within a response stream. A malformed frame, an unknown response type or an invalid chunk closes the connection (code 1011) and errors every active stream. `Close()` closes the socket and errors the active streams, and the next request opens a new connection. The code that creates a transport owns its lifecycle: call `Close()` after the last consumer is gone.
 
+## Chat
+
+`AbstractChat` (`AbstractChat`) is the state machine of a chat UI. A framework binding subclasses it with an `IChatState` (`ChatState`: `Status`, `Error`, `Messages`, `PushMessage`, `PopMessage`, `ReplaceMessage`, `Snapshot`) and passes a `ChatInit` (`Id`, `GenerateId`, `Transport`, `Messages`, `OnError`, `OnToolCall`, `OnFinish`, `OnData`, `SendAutomaticallyWhen`, `ExperimentalQueue`, `MessageMetadataSchema`, `DataPartSchemas`). The transport defaults to `DefaultChatTransport`. The `Id` is generated when first read.
+
+- `SendMessageAsync(SendMessageInput, ChatRequestOptions)` appends a user message (`Text`, `Files` or `Parts`) and requests the response. `MessageId` replaces an earlier user message and drops the messages after it. Without a message it sends the answered tool approvals. `FileList` and `convertFileListToFileUIParts` are browser-only and not ported, so `Files` takes `FileUIPart` values.
+- `RegenerateAsync`, `ResumeStreamAsync`, `ClearError`, `StopAsync` and `DisposeAsync` (stops and closes the transport).
+- `AddToolOutputAsync` and `AddToolApprovalResponseAsync` update the tool part. When `SendAutomaticallyWhen` returns true (for example `LastAssistantMessageIsCompleteWithToolCalls`), the chat sends the messages again. A response that finished as `interrupted` is never sent automatically.
+- `ChatStatus` is `Submitted`, `Streaming`, `Ready` or `Error`. `OnFinish` receives `IsAbort`, `IsDisconnect`, `IsError` and `FinishReason`. A network failure (`HttpRequestException`, `IOException`) is a disconnect and `ResumeStreamIfDisconnectedAsync` resumes it.
+- `ExperimentalQueue` queues messages sent while a response runs or the assistant waits for a tool result. `ExperimentalQueuedMessages`, `ExperimentalRemoveQueuedMessage` and `ExperimentalSendQueuedMessageNowAsync` manage the queue. A state that implements `IQueuedMessagesChatState` stores it (the optional `experimental_queuedMessages` member).
+
 ## Full stream parts
 
 `result.Stream()` yields these parts in order: one `StartPart` (`start`), then for each step a `StartStepPart` (`start-step`, with the step's `Warnings` and `Request`), the step's text, reasoning, tool-input, tool-call, source and tool parts, and a `StepFinishPart` (`finish-step`), and finally a `FinishPart` (`finish`).
