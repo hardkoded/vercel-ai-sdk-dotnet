@@ -30,6 +30,8 @@ internal sealed class ExtractorMapping
 /// <summary>Finds the site extractor of a URL. Maps to <c>ExtractorRegistry</c> in <c>defuddle/src/extractor-registry.ts</c>.</summary>
 internal static class ExtractorRegistry
 {
+    private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(2);
+
     private static readonly List<ExtractorMapping> s_mappings = [];
 
     static ExtractorRegistry()
@@ -42,6 +44,52 @@ internal static class ExtractorRegistry
     {
         // The site extractors are registered here, in upstream order, as they are ported (see the Web fetch issues of #1832).
         // An extractor registered earlier takes priority.
+        Register(
+            new ExtractorMapping
+            {
+                Patterns =
+                [
+                    "reddit.com",
+                    "old.reddit.com",
+                    "new.reddit.com",
+                    new Regex(@"^https://[^/]+\.reddit\.com", RegexOptions.None, s_timeout),
+                ],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new RedditExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns = ["news.ycombinator.com"],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new HackerNewsExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns = [new Regex(@"/@[^/]+/\d+", RegexOptions.None, s_timeout)],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new MastodonExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns = [new Regex(@"/t/[^/]+/\d+", RegexOptions.None, s_timeout)],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new DiscourseExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns = ["lwn.net"],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new LwnExtractor(document, url, schemaOrgData, options),
+            }
+        );
     }
 
     public static void Register(ExtractorMapping mapping)
