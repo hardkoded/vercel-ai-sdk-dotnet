@@ -16,7 +16,21 @@ namespace Vercel.AI.WebFetch;
 /// <summary>A <c>meta</c> tag of the page. Maps to <c>MetaTagItem</c> in <c>defuddle/src/types.ts</c>.</summary>
 internal sealed record MetaTagItem(string? Name, string? Property, string? Content);
 
-/// <summary>Extracts page metadata. Maps to <c>MetadataExtractor</c> in <c>defuddle/src/metadata.ts</c>. Only the title is ported.</summary>
+/// <summary>The metadata of a page. Maps to <c>DefuddleMetadata</c> in <c>defuddle/src/types.ts</c>.</summary>
+internal sealed record DefuddleMetadata(
+    string Title,
+    string Description,
+    string Domain,
+    string Favicon,
+    string Image,
+    string Language,
+    string Published,
+    string Author,
+    string Site,
+    IReadOnlyList<JsonNode?> SchemaOrgData
+);
+
+/// <summary>Extracts page metadata. Maps to <c>MetadataExtractor</c> in <c>defuddle/src/metadata.ts</c>.</summary>
 internal static class MetadataExtractor
 {
     private const string Separators = "[|\\-–—/·]";
@@ -26,7 +40,7 @@ internal static class MetadataExtractor
     private static readonly Regex s_placeholderBraces = new("[{}]", RegexOptions.None, s_timeout);
 
     private static readonly Regex s_placeholderHash = new(
-        "^#[a-zA-Z]",
+        "^#[a-zA-Z_$][A-Za-z0-9_$]*(\\.[A-Za-z0-9_$]+)+\\z",
         RegexOptions.None,
         s_timeout
     );
@@ -74,10 +88,9 @@ internal static class MetadataExtractor
     );
 
     /// <summary>
-    /// Returns the cleaned page title, or an empty string. The title is read from the meta tags, the schema.org data, the
-    /// <c>title</c> element and the first heading, and the site name is dropped from it. Maps to the <c>title</c> of <c>MetadataExtractor.extract</c>.
+    /// Extracts the metadata of the page from the meta tags, the schema.org data and the DOM. Maps to <c>MetadataExtractor.extract</c>.
     /// </summary>
-    public static string ExtractTitle(
+    public static DefuddleMetadata Extract(
         IDocument doc,
         IReadOnlyList<JsonNode?> schemaOrgData,
         IReadOnlyList<MetaTagItem> metaTags,
@@ -85,10 +98,30 @@ internal static class MetadataExtractor
     )
     {
         var domain = string.Empty;
+
+        // Use the same page URL as extraction. about:blank should still allow metadata URL fallbacks.
+        var url =
+            new[] { pageUrl, doc.Url }.FirstOrDefault(value =>
+                !string.IsNullOrEmpty(value) && value != "about:blank"
+            ) ?? string.Empty;
+
+        // If no URL from location, try other sources
+        if (url.Length == 0)
+        {
+            url = FirstNonEmpty(
+                () => GetMetaContent(metaTags, "property", "og:url"),
+                () => GetMetaContent(metaTags, "property", "twitter:url"),
+                () => GetSchemaProperty(schemaOrgData, "url"),
+                () => GetSchemaProperty(schemaOrgData, "mainEntityOfPage.url"),
+                () => GetSchemaProperty(schemaOrgData, "mainEntity.url"),
+                () => GetSchemaProperty(schemaOrgData, "WebSite.url"),
+                () => doc.QuerySelector("link[rel=\"canonical\"]")?.GetAttribute("href") ?? string.Empty
+            );
+        }
+
         if (
-            !string.IsNullOrEmpty(pageUrl)
-            && pageUrl != "about:blank"
-            && Uri.TryCreate(pageUrl, UriKind.Absolute, out var uri)
+            url.Length > 0
+            && Uri.TryCreate(url, UriKind.Absolute, out var uri)
             && !string.IsNullOrEmpty(uri.Host)
         )
         {
@@ -98,11 +131,34 @@ internal static class MetadataExtractor
         }
 
         var siteName = GetSiteName(schemaOrgData, metaTags);
-        var (title, _) = CleanTitle(
+        var (title, detectedSiteName) = CleanTitle(
             GetBestTitle(doc, schemaOrgData, metaTags, domain, siteName),
             siteName
         );
-        return title;
+        var author = GetAuthor(doc, schemaOrgData, metaTags);
+
+        // Only use author as site fallback for short single-entity names (personal blogs);
+        // multi-author strings with commas are not suitable as site identifiers.
+        var authorAsSite = author.Length > 0 && !author.Contains(',') ? author : string.Empty;
+        var site = FirstNonEmpty(
+            () => siteName,
+            () => detectedSiteName,
+            () => authorAsSite,
+            () => domain
+        );
+
+        return new DefuddleMetadata(
+            title,
+            GetDescription(schemaOrgData, metaTags),
+            domain,
+            GetFavicon(doc, url, metaTags),
+            GetImage(schemaOrgData, metaTags),
+            GetLanguage(doc, schemaOrgData, metaTags),
+            GetPublished(doc, schemaOrgData, metaTags, url),
+            author,
+            site,
+            schemaOrgData
+        );
     }
 
     /// <summary>Collects the <c>meta</c> tags that have content. Maps to <c>_collectMetaTags</c> in <c>defuddle.ts</c>.</summary>
@@ -158,6 +214,726 @@ internal static class MetadataExtractor
         return items.Select(DecodeStrings).ToList();
     }
 
+    private static readonly Regex s_authorBy = new("^by\\s+", RegexOptions.IgnoreCase, s_timeout);
+
+    private static readonly Regex s_authorUrl = new(
+        "\\(?\\s*https?://\\S+\\s*\\)?",
+        RegexOptions.IgnoreCase,
+        s_timeout
+    );
+
+    private static readonly Regex s_authorAnd = new(
+        ",?\\s+and\\s+",
+        RegexOptions.IgnoreCase,
+        s_timeout
+    );
+
+    private static readonly Regex s_authorTrailingSeparator = new(
+        "\\s*[-–—|]\\s*\\z",
+        RegexOptions.None,
+        s_timeout
+    );
+
+    private static readonly Regex s_whitespace = new("\\s+", RegexOptions.None, s_timeout);
+
+    private static readonly Regex s_commaName = new(
+        "^(.*),\\s(.*)\\z",
+        RegexOptions.Singleline,
+        s_timeout
+    );
+
+    private static readonly Regex s_byline = new(
+        "^By\\s+([A-Z].+)\\z",
+        RegexOptions.IgnoreCase,
+        s_timeout
+    );
+
+    private static readonly Regex s_httpUrl = new("^https?://", RegexOptions.None, s_timeout);
+
+    private const string Months =
+        "January|February|March|April|May|June|July|August|September|October|November|December";
+
+    private static readonly Regex s_dayMonthYear = new(
+        "\\b([0-9]{1,2})\\s+(" + Months + ")\\s+([0-9]{4})\\b",
+        RegexOptions.IgnoreCase,
+        s_timeout
+    );
+
+    private static readonly Regex s_monthDayYear = new(
+        "\\b(" + Months + ")\\s+([0-9]{1,2}),?\\s+([0-9]{4})\\b",
+        RegexOptions.IgnoreCase,
+        s_timeout
+    );
+
+    private static readonly Dictionary<string, string> s_monthMap = new(
+        StringComparer.OrdinalIgnoreCase
+    )
+    {
+        ["january"] = "01",
+        ["february"] = "02",
+        ["march"] = "03",
+        ["april"] = "04",
+        ["may"] = "05",
+        ["june"] = "06",
+        ["july"] = "07",
+        ["august"] = "08",
+        ["september"] = "09",
+        ["october"] = "10",
+        ["november"] = "11",
+        ["december"] = "12",
+    };
+
+    private static string FirstNonEmpty(params Func<string>[] thunks)
+    {
+        foreach (var thunk in thunks)
+        {
+            var v = thunk();
+            if (!string.IsNullOrEmpty(v))
+            {
+                return v;
+            }
+        }
+
+        return string.Empty;
+    }
+
+    private static List<string> DistinctInOrder(IEnumerable<string> values) =>
+        values.Distinct(StringComparer.Ordinal).ToList();
+
+    private static string GetAuthor(
+        IDocument doc,
+        IReadOnlyList<JsonNode?> schemaOrgData,
+        IReadOnlyList<MetaTagItem> metaTags
+    )
+    {
+        // Meta tags - typically expect a single string, possibly comma-separated
+        var authorsString = FirstValid([
+            () => GetMetaContent(metaTags, "name", "sailthru.author"),
+            () => GetMetaContent(metaTags, "property", "article:author"),
+            () => GetMetaContent(metaTags, "property", "author"),
+            () => GetMetaContent(metaTags, "name", "author"),
+            () => GetMetaContent(metaTags, "name", "byl"),
+            () => GetMetaContent(metaTags, "name", "authorList"),
+        ]);
+        if (authorsString.Length > 0)
+        {
+            var cleaned = CleanAuthorString(authorsString);
+            if (cleaned.Length > 0)
+            {
+                return cleaned;
+            }
+        }
+
+        // Conventions for research paper meta tags
+        var authorsStrings = GetMetaContents(metaTags, "name", "citation_author")
+            .Where(s => !IsPlaceholderValue(s))
+            .ToList();
+        if (authorsStrings.Count == 0)
+        {
+            authorsStrings = GetMetaContents(metaTags, "property", "dc.creator")
+                .Where(s => !IsPlaceholderValue(s))
+                .ToList();
+        }
+
+        if (authorsStrings.Count > 0)
+        {
+            return string.Join(
+                ", ",
+                authorsStrings.Select(s =>
+                {
+                    if (!s.Contains(','))
+                    {
+                        return s.Trim();
+                    }
+
+                    var parts = s_commaName.Match(s);
+                    return parts.Success
+                        ? parts.Groups[2].Value + " " + parts.Groups[1].Value
+                        : s.Trim();
+                })
+            );
+        }
+
+        // 2. Schema.org data - deduplicate if it's a list
+        var schemaAuthors = FirstNonEmpty(
+            () => GetSchemaProperty(schemaOrgData, "author.name"),
+            () => GetSchemaProperty(schemaOrgData, "author.[].name")
+        );
+        if (schemaAuthors.Length > 0)
+        {
+            var parts = schemaAuthors
+                .Split(',')
+                .Select(part => part.Trim().TrimEnd(',').Trim())
+                .Where(part => part.Length > 0 && !IsPlaceholderValue(part))
+                .ToList();
+            if (parts.Count > 0)
+            {
+                return string.Join(", ", DistinctInOrder(parts).Take(10));
+            }
+        }
+
+        // 3. DOM elements
+
+        // Short-circuit on rel="author": running before `.author` stops a container
+        // that wraps a bio from contributing bio text to the collection below.
+        var relAuthorEls = doc.QuerySelectorAll("a[rel~=\"author\"], address[rel~=\"author\"]");
+        if (relAuthorEls.Length > 0 && relAuthorEls.Length <= 3)
+        {
+            var relNames = new List<string>();
+            foreach (var el in relAuthorEls)
+            {
+                var text = GetVisibleText(el);
+                var lower = text.ToLowerInvariant();
+                if (
+                    text.Length > 0
+                    && text.Length < 100
+                    && lower != "author"
+                    && lower != "authors"
+                    && !IsPlaceholderValue(text)
+                )
+                {
+                    relNames.Add(text);
+                }
+            }
+
+            var uniqueRelNames = DistinctInOrder(relNames);
+            if (uniqueRelNames.Count > 0)
+            {
+                return string.Join(", ", uniqueRelNames);
+            }
+        }
+
+        var collectedAuthorsFromDom = new List<string>();
+
+        // maxMatches: skip ambiguous selectors with too many matches (e.g. testimonials, comments, contributor lists)
+        var domAuthorSelectors = new (string Selector, int? MaxMatches)[]
+        {
+            ("[itemprop=\"author\"]", null),
+            (".author", 3),
+            ("[href*=\"/author/\"]", 3),
+            (".authors a", 3),
+        };
+
+        foreach (var (selector, maxMatches) in domAuthorSelectors)
+        {
+            var matches = doc.QuerySelectorAll(selector);
+            if (maxMatches is { } max && matches.Length > max)
+            {
+                continue;
+            }
+
+            foreach (var el in matches)
+            {
+                var value = GetAuthorName(el);
+                if (value.Length == 0)
+                {
+                    continue;
+                }
+
+                foreach (var namePart in value.Split(','))
+                {
+                    var cleanedName = s_whitespace
+                        .Replace(namePart, " ")
+                        .Trim()
+                        .TrimEnd(',')
+                        .Trim();
+                    var lowerCleanedName = cleanedName.ToLowerInvariant();
+                    if (
+                        cleanedName.Length > 0
+                        && lowerCleanedName != "author"
+                        && lowerCleanedName != "authors"
+                        && !IsPlaceholderValue(cleanedName)
+                    )
+                    {
+                        collectedAuthorsFromDom.Add(cleanedName);
+                    }
+                }
+            }
+        }
+
+        if (collectedAuthorsFromDom.Count > 0)
+        {
+            var uniqueAuthors = DistinctInOrder(
+                collectedAuthorsFromDom.Select(name => name.Trim()).Where(name => name.Length > 0)
+            );
+
+            // Remove entries that are superstrings of a shorter entry already present
+            if (uniqueAuthors.Count > 1)
+            {
+                var all = uniqueAuthors;
+                uniqueAuthors = all.Where(a =>
+                        !all.Any(b => b != a && a.Contains(b, StringComparison.Ordinal))
+                    )
+                    .ToList();
+            }
+
+            if (uniqueAuthors.Count > 0)
+            {
+                return string.Join(", ", uniqueAuthors.Take(10));
+            }
+        }
+
+        // 4. Author near article heading (byline patterns and date-adjacent names)
+        var h1 = doc.QuerySelector("h1");
+        if (h1 != null)
+        {
+            // Check siblings of h1 for date-adjacent author names
+            var sibling = h1.NextElementSibling;
+            for (var i = 0; i < 3 && sibling != null; i++)
+            {
+                var siblingText = sibling.TextContent?.Trim() ?? string.Empty;
+
+                // Check both combined text and individual children
+                var childEls = sibling.QuerySelectorAll("p, time").ToList();
+                var hasDateChild = childEls.Any(el =>
+                    ParseDateText(el.TextContent?.Trim() ?? string.Empty).Length > 0
+                );
+                var hasSiblingDate = ParseDateText(siblingText).Length > 0 || hasDateChild;
+                if (hasSiblingDate)
+                {
+                    var links = sibling.QuerySelectorAll("a");
+
+                    // Only treat the link as an author if there is exactly one -
+                    // multiple links indicate category/tag lists, not a byline.
+                    if (links.Length == 1)
+                    {
+                        var linkText = (links[0].TextContent?.Trim() ?? string.Empty).Replace(
+                            ' ',
+                            ' '
+                        );
+                        if (
+                            linkText.Length > 0
+                            && linkText.Length < 100
+                            && ParseDateText(linkText).Length == 0
+                        )
+                        {
+                            return linkText;
+                        }
+                    }
+
+                    // Check for plain-text author in a non-date <p> child.
+                    // Guard: the date must be in a <p>/<time> child (not just anywhere in the
+                    // combined text), and the sibling must be a short metadata-only block
+                    // (< 300 chars) to avoid treating article sections as author bylines.
+                    if (hasDateChild && siblingText.Length < 300)
+                    {
+                        foreach (var p in childEls)
+                        {
+                            if (p.TagName != "P")
+                            {
+                                continue;
+                            }
+
+                            var pText = (p.TextContent?.Trim() ?? string.Empty).Replace(
+                                ' ',
+                                ' '
+                            );
+                            if (
+                                pText.Length > 0
+                                && pText.Length < 150
+                                && ParseDateText(pText).Length == 0
+                            )
+                            {
+                                return pText;
+                            }
+                        }
+                    }
+                }
+
+                sibling = sibling.NextElementSibling;
+            }
+
+            // Search for "By ..." bylines near h1: check siblings of h1
+            // and siblings of its ancestor containers (up to 3 levels)
+            var bylineScope = (IElement?)h1;
+            for (var depth = 0; depth < 3 && bylineScope != null; depth++)
+            {
+                // Check a few siblings before
+                var bylineCandidate = bylineScope.PreviousElementSibling;
+                for (var i = 0; i < 3 && bylineCandidate != null; i++)
+                {
+                    var bylineResult = ExtractByline(bylineCandidate);
+                    if (bylineResult != null)
+                    {
+                        return bylineResult;
+                    }
+
+                    bylineCandidate = bylineCandidate.PreviousElementSibling;
+                }
+
+                // Check a few siblings after
+                bylineCandidate = bylineScope.NextElementSibling;
+                for (var i = 0; i < 3 && bylineCandidate != null; i++)
+                {
+                    var bylineResult = ExtractByline(bylineCandidate);
+                    if (bylineResult != null)
+                    {
+                        return bylineResult;
+                    }
+
+                    bylineCandidate = bylineCandidate.NextElementSibling;
+                }
+
+                bylineScope = bylineScope.ParentElement;
+            }
+        }
+
+        return string.Empty;
+    }
+
+    private static string? ExtractByline(IElement el)
+    {
+        // Check the element itself and its direct children for "By ..." text
+        var candidates = new List<IElement> { el };
+        candidates.AddRange(el.QuerySelectorAll("p, span, address"));
+        foreach (var candidate in candidates)
+        {
+            var text = (candidate.TextContent?.Trim() ?? string.Empty).Replace(' ', ' ');
+            if (text.Length > 0 && text.Length < 50)
+            {
+                var bylineMatch = s_byline.Match(text);
+                if (bylineMatch.Success)
+                {
+                    return bylineMatch.Groups[1].Value.Trim();
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static string CleanAuthorString(string s)
+    {
+        // Strip "By " prefix
+        s = s_authorBy.Replace(s, string.Empty, 1);
+
+        // Remove URLs (including surrounding parentheses if the URL is wrapped in them)
+        s = s_authorUrl.Replace(s, string.Empty);
+
+        // Normalize " and " to comma separator for consistent formatting
+        s = s_authorAnd.Replace(s, ", ");
+
+        // Clean up leftover separators and whitespace
+        s = s_authorTrailingSeparator.Replace(s, string.Empty);
+        return s.Trim();
+    }
+
+    private static string GetDescription(
+        IReadOnlyList<JsonNode?> schemaOrgData,
+        IReadOnlyList<MetaTagItem> metaTags
+    ) =>
+        FirstValid([
+            () => GetMetaContent(metaTags, "name", "description"),
+            () => GetMetaContent(metaTags, "property", "description"),
+            () => GetMetaContent(metaTags, "property", "og:description"),
+            () => GetSchemaProperty(schemaOrgData, "description"),
+            () => GetMetaContent(metaTags, "name", "twitter:description"),
+            () => GetMetaContent(metaTags, "name", "sailthru.description"),
+        ]);
+
+    private static string GetImage(
+        IReadOnlyList<JsonNode?> schemaOrgData,
+        IReadOnlyList<MetaTagItem> metaTags
+    ) =>
+        FirstNonEmpty(
+            () => GetMetaContent(metaTags, "property", "og:image"),
+            () => GetMetaContent(metaTags, "name", "twitter:image"),
+            () => GetSchemaProperty(schemaOrgData, "image.url"),
+            () => GetMetaContent(metaTags, "name", "sailthru.image.full")
+        );
+
+    private static string GetLanguage(
+        IDocument doc,
+        IReadOnlyList<JsonNode?> schemaOrgData,
+        IReadOnlyList<MetaTagItem> metaTags
+    )
+    {
+        // 1. <html lang="...">
+        var htmlLang = doc.DocumentElement?.GetAttribute("lang")?.Trim();
+        if (!string.IsNullOrEmpty(htmlLang))
+        {
+            return NormalizeLangCode(htmlLang!);
+        }
+
+        // 2. Content-Language meta tag
+        var contentLang = FirstNonEmpty(
+            () => GetMetaContent(metaTags, "name", "content-language"),
+            () => GetMetaContent(metaTags, "property", "og:locale")
+        );
+        if (contentLang.Length > 0)
+        {
+            return NormalizeLangCode(contentLang);
+        }
+
+        // 3. http-equiv Content-Language
+        var httpEquivLang = doc.QuerySelector("meta[http-equiv=\"Content-Language\" i]")
+            ?.GetAttribute("content")
+            ?.Trim();
+        if (!string.IsNullOrEmpty(httpEquivLang))
+        {
+            return NormalizeLangCode(httpEquivLang!);
+        }
+
+        // 4. Schema.org
+        var schemaLang = GetSchemaProperty(schemaOrgData, "inLanguage");
+        return schemaLang.Length > 0 ? NormalizeLangCode(schemaLang) : string.Empty;
+    }
+
+    // Normalize language codes to BCP 47 format (e.g. en_US -> en-US).
+    private static string NormalizeLangCode(string code) => code.Replace('_', '-');
+
+    private static string GetFavicon(
+        IDocument doc,
+        string baseUrl,
+        IReadOnlyList<MetaTagItem> metaTags
+    )
+    {
+        var iconFromMeta = GetMetaContent(metaTags, "property", "og:image:favicon");
+        if (iconFromMeta.Length > 0)
+        {
+            return iconFromMeta;
+        }
+
+        var iconLink = doc.QuerySelector("link[rel='icon']")?.GetAttribute("href");
+        if (!string.IsNullOrEmpty(iconLink))
+        {
+            return iconLink!;
+        }
+
+        var shortcutLink = doc.QuerySelector("link[rel='shortcut icon']")?.GetAttribute("href");
+        if (!string.IsNullOrEmpty(shortcutLink))
+        {
+            return shortcutLink!;
+        }
+
+        // Only try to construct favicon URL if we have a valid HTTP base URL
+        if (
+            baseUrl.Length > 0
+            && s_httpUrl.IsMatch(baseUrl)
+            && Uri.TryCreate(baseUrl, UriKind.Absolute, out var baseUri)
+            && Uri.TryCreate(baseUri, "/favicon.ico", out var favicon)
+        )
+        {
+            return favicon.AbsoluteUri;
+        }
+
+        return string.Empty;
+    }
+
+    private static string GetPublished(
+        IDocument doc,
+        IReadOnlyList<JsonNode?> schemaOrgData,
+        IReadOnlyList<MetaTagItem> metaTags,
+        string url
+    )
+    {
+        var result = FirstValid([
+            () => GetSchemaProperty(schemaOrgData, "datePublished"),
+            () => GetMetaContent(metaTags, "name", "publishDate"),
+            () => GetMetaContent(metaTags, "property", "article:published_time"),
+            () =>
+                doc.QuerySelector("abbr[itemprop=\"datePublished\"]")?.GetAttribute("title")?.Trim()
+                ?? string.Empty,
+            () => GetTimeElement(doc, url),
+            () => GetMetaContent(metaTags, "name", "sailthru.date"),
+        ]);
+        if (result.Length > 0)
+        {
+            return result;
+        }
+
+        // Look for date text near the article heading. Scan both directions:
+        // many layouts put the date in a byline below the <h1>, but others (e.g.
+        // openai.com) place it in a header block immediately above the title.
+        var h1 = doc.QuerySelector("h1");
+        if (h1 != null)
+        {
+            static string Scan(
+                IElement? start,
+                Func<IElement, IElement?> step,
+                bool childrenOnly
+            )
+            {
+                var sibling = start;
+                for (var i = 0; i < 3 && sibling != null; i++)
+                {
+                    // Check individual children first
+                    foreach (var child in sibling.QuerySelectorAll("p, time"))
+                    {
+                        var parsed = ParseDateText(child.TextContent?.Trim() ?? string.Empty);
+                        if (parsed.Length > 0)
+                        {
+                            return parsed;
+                        }
+                    }
+
+                    // Above the title, only trust dates in explicit <p>/<time> elements:
+                    // header blocks there mix in breadcrumbs/categories whose loose text
+                    // (e.g. "Blog | March 1, 2026") is navigation, not the article's date.
+                    if (!childrenOnly)
+                    {
+                        var parsed = ParseDateText(sibling.TextContent?.Trim() ?? string.Empty);
+                        if (parsed.Length > 0)
+                        {
+                            return parsed;
+                        }
+                    }
+
+                    sibling = step(sibling);
+                }
+
+                return string.Empty;
+            }
+
+            var found = FirstValid([
+                () => Scan(h1.NextElementSibling, el => el.NextElementSibling, false),
+                () => Scan(h1.PreviousElementSibling, el => el.PreviousElementSibling, true),
+            ]);
+            if (found.Length > 0)
+            {
+                return found;
+            }
+        }
+
+        return string.Empty;
+    }
+
+    private static string GetTimeElement(IDocument doc, string url)
+    {
+        // Skip <time> elements that belong to a link pointing at a different page -
+        // related/suggested-post cards wrap their own date in an <a>, and that date is
+        // not the current article's (see defuddle #295, openai.com blog).
+        foreach (var element in doc.QuerySelectorAll("time"))
+        {
+            if (IsLinkedToOtherPage(element, url))
+            {
+                continue;
+            }
+
+            var datetime = element.GetAttribute("datetime")?.Trim();
+            var content = !string.IsNullOrEmpty(datetime)
+                ? datetime!
+                : element.TextContent?.Trim() ?? string.Empty;
+            if (content.Length > 0)
+            {
+                return content;
+            }
+        }
+
+        return string.Empty;
+    }
+
+    // True when `el` sits inside an <a> linking to another page on the SAME site -
+    // i.e. a related/suggested-post card whose date is not the current article's.
+    // Links to the same page (self/permalink, in-page anchor) and links to external sites
+    // (e.g. an article date that links to its social-media thread) are kept,
+    // since those still describe the current article.
+    private static bool IsLinkedToOtherPage(IElement el, string pageUrl)
+    {
+        if (pageUrl.Length == 0)
+        {
+            return false;
+        }
+
+        var anchor = el.Closest("a[href]");
+        if (anchor == null)
+        {
+            return false;
+        }
+
+        var href = anchor.GetAttribute("href")?.Trim() ?? string.Empty;
+        if (href.Length == 0 || href.StartsWith("#", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        if (
+            !Uri.TryCreate(pageUrl, UriKind.Absolute, out var current)
+            || !Uri.TryCreate(current, href, out var target)
+        )
+        {
+            return false;
+        }
+
+        // external link - keep
+        if (
+            target.Scheme != current.Scheme
+            || target.Host != current.Host
+            || target.Port != current.Port
+        )
+        {
+            return false;
+        }
+
+        static string Norm(string path) => path.TrimEnd('/');
+        return Norm(target.AbsolutePath) != Norm(current.AbsolutePath);
+    }
+
+    /// <summary>Parses a date such as "26 February 2025" or "February 26, 2025" to an ISO string, or returns an empty string.
+    /// Maps to <c>parseDateText</c> in <c>metadata.ts</c>.</summary>
+    internal static string ParseDateText(string text)
+    {
+        // "26 February 2025" or "Wednesday, 26 February 2025"
+        var match = s_dayMonthYear.Match(text);
+        if (match.Success)
+        {
+            var day = match.Groups[1].Value.PadLeft(2, '0');
+            var month = s_monthMap[match.Groups[2].Value];
+            return $"{match.Groups[3].Value}-{month}-{day}T00:00:00+00:00";
+        }
+
+        // "February 26, 2025" or "June 5, 2023"
+        match = s_monthDayYear.Match(text);
+        if (match.Success)
+        {
+            var month = s_monthMap[match.Groups[1].Value];
+            var day = match.Groups[2].Value.PadLeft(2, '0');
+            return $"{match.Groups[3].Value}-{month}-{day}T00:00:00+00:00";
+        }
+
+        return string.Empty;
+    }
+
+    private static string GetVisibleText(IElement el)
+    {
+        var clone = (IElement)el.Clone(true);
+        foreach (var s in clone.QuerySelectorAll("script, style, noscript").ToList())
+        {
+            s.Remove();
+        }
+
+        return s_whitespace.Replace(clone.TextContent ?? string.Empty, " ").Trim();
+    }
+
+    // Author cards often wrap name + role + avatar in one element.
+    // Clone once, strip non-visible content, then prefer a short child
+    // over the full (potentially concatenated) text.
+    private static string GetAuthorName(IElement el)
+    {
+        var clone = (IElement)el.Clone(true);
+        foreach (var s in clone.QuerySelectorAll("script, style, noscript").ToList())
+        {
+            s.Remove();
+        }
+
+        var text = s_whitespace.Replace(clone.TextContent ?? string.Empty, " ").Trim();
+        if (text.Length == 0)
+        {
+            return string.Empty;
+        }
+
+        foreach (var child in clone.QuerySelectorAll("span, a, p"))
+        {
+            var childText = s_whitespace.Replace(child.TextContent ?? string.Empty, " ").Trim();
+            if (childText.Length >= 2 && childText.Length <= 50 && childText != text)
+            {
+                return childText;
+            }
+        }
+
+        return text.Length <= 100 ? text : string.Empty;
+    }
+
     private static string CleanJson(string text)
     {
         text = Regex.Replace(
@@ -211,8 +987,9 @@ internal static class MetadataExtractor
         }
     }
 
-    // Returns true if the string is not a usable metadata value: an unresolved template literal (e.g. "#author.fullName}",
+    // Returns true if the string is not a usable metadata value: an unresolved template literal (e.g. "#author.fullName",
     // "{{title}}") or a placeholder with no letters or digits (e.g. ". .", "-", "_") that some CMSes emit for an empty field.
+    // A leading hashtag alone is real text ("#TidyTuesday week 12").
     private static bool IsPlaceholderValue(string s) =>
         s_placeholderBraces.IsMatch(s)
         || s_placeholderHash.IsMatch(s)
