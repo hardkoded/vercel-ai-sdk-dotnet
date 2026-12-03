@@ -97,6 +97,36 @@ internal static class ExtractorRegistry
         Register(
             new ExtractorMapping
             {
+                Patterns =
+                [
+                    "youtube.com",
+                    "youtu.be",
+                    new Regex(@"youtube\.com/watch\?v=.*", RegexOptions.None, s_timeout),
+                    new Regex(@"youtu\.be/.*", RegexOptions.None, s_timeout),
+                ],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new YoutubeExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns =
+                [
+                    "bilibili.com",
+                    new Regex(
+                        @"www\.bilibili\.com/video/BV[0-9A-Za-z]+",
+                        RegexOptions.None,
+                        s_timeout
+                    ),
+                ],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new BilibiliExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
                 Patterns = ["news.ycombinator.com"],
                 Extractor = (document, url, schemaOrgData, options) =>
                     new HackerNewsExtractor(document, url, schemaOrgData, options),
