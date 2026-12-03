@@ -23,7 +23,7 @@ Options for `CancellationToken)`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [OperationRequest](/api/Vercel.AI.Operations/OperationRequest/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L743)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L736)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Audio stream.
 
 **Value:** [AudioChunkStream](/api/Vercel.AI.Operations/AudioChunkStream/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L752)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L745)
 
 <a id="Vercel_AI_Operations_StreamTranscribeRequest_IncludeRawChunks_"></a>
 <a id="Vercel_AI_Operations_StreamTranscribeRequest_IncludeRawChunks"></a>
@@ -59,7 +59,7 @@ Requests raw provider chunks.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L758)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L751)
 
 <a id="Vercel_AI_Operations_StreamTranscribeRequest_InputAudioFormat_"></a>
 <a id="Vercel_AI_Operations_StreamTranscribeRequest_InputAudioFormat"></a>
@@ -76,7 +76,7 @@ Input audio format.
 
 **Value:** [AudioFormat](/api/Vercel.AI.Operations/AudioFormat/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L755)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L748)
 
 <a id="Vercel_AI_Operations_StreamTranscribeRequest_Model_"></a>
 <a id="Vercel_AI_Operations_StreamTranscribeRequest_Model"></a>
@@ -93,7 +93,7 @@ Model instance. Takes precedence over [ModelId](#Vercel_AI_Operations_StreamTran
 
 **Value:** [ITranscriptionCaller](/api/Vercel.AI.Operations/ITranscriptionCaller/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L746)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L739)
 
 <a id="Vercel_AI_Operations_StreamTranscribeRequest_ModelId_"></a>
 <a id="Vercel_AI_Operations_StreamTranscribeRequest_ModelId"></a>
@@ -106,11 +106,11 @@ public string? ModelId { get; set; }
 ```
 
 
-Model id resolved through [Default](/api/Vercel.AI.Operations/TranscriptionModels/#Vercel_AI_Operations_TranscriptionModels_Default).
+Model id resolved through the default provider, or Gateway when none is set.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L749)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L742)
 
 <a id="Vercel_AI_Operations_StreamTranscribeRequest_ModelWasString_"></a>
 <a id="Vercel_AI_Operations_StreamTranscribeRequest_ModelWasString"></a>
@@ -127,7 +127,7 @@ True when the model was resolved from [ModelId](#Vercel_AI_Operations_StreamTran
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L761)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L754)
 
 <a id="Vercel_AI_Operations_StreamTranscribeRequest_Telemetry_"></a>
 <a id="Vercel_AI_Operations_StreamTranscribeRequest_Telemetry"></a>
@@ -144,4 +144,4 @@ Telemetry callbacks.
 
 **Value:** [TelemetryOptions](/api/Vercel.AI/TelemetryOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L764)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L757)
