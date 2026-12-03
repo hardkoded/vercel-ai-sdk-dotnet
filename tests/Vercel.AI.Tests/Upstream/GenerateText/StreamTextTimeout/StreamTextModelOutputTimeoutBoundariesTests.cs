@@ -274,13 +274,17 @@ public sealed class StreamTextModelOutputTimeoutBoundariesTests
         Assert.False(signal?.Aborted);
     }
 
-    [Fact]
+    [Theory]
+    [InlineData("step")]
+    [InlineData("retry")]
     [UpstreamTest(
         Prefix + "should start chunkMs only after output begins in the next ${continuation}",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Only the step case is ported: the retry case needs streamRetries, which the port does not have. The budgets are scaled up for real timers: tool 300 ms, second call 300 ms before its first chunk, firstChunkMs 450, chunkMs 150. The test measures the time from the first chunk to the abort instead of an instant on a fake clock."
+        Coverage = UpstreamCoverage.Covered,
+        Note = "The budgets are scaled up for real timers: tool 300 ms, second call 300 ms before its first chunk, firstChunkMs 450, chunkMs 150. The test measures the time from the first chunk to the abort instead of an instant on a fake clock."
     )]
-    public async Task Should_start_chunkMs_only_after_output_begins_in_the_next_step()
+    public async Task Should_start_chunkMs_only_after_output_begins_in_the_next_continuation(
+        string continuation
+    )
     {
         var clock = Stopwatch.StartNew();
         var attempts = 0;
@@ -295,7 +299,21 @@ public sealed class StreamTextModelOutputTimeoutBoundariesTests
                 attempts++;
                 if (attempts == 1)
                 {
-                    return Task.FromResult(new LanguageModelStreamResult(Yield(ToolChunks)));
+                    return Task.FromResult(
+                        new LanguageModelStreamResult(
+                            Yield(
+                                continuation == "step"
+                                    ? ToolChunks
+                                    : new LanguageModelStreamPart[]
+                                    {
+                                        new TextStartStreamPart("1"),
+                                        new TextDeltaStreamPart("1", "Hello"),
+                                        new TextEndStreamPart("1"),
+                                        new ErrorStreamPart("retryable error"),
+                                    }
+                            )
+                        )
+                    );
                 }
 
                 options.AbortSignal!.AddAbortHandler(() => abortedAt = clock.ElapsedMilliseconds);
@@ -321,6 +339,7 @@ public sealed class StreamTextModelOutputTimeoutBoundariesTests
                     Prompt = "test",
                     Tools = new[] { SlowTool(300) },
                     Timeout = new TimeoutConfiguration { FirstChunkMs = 450, ChunkMs = 150 },
+                    StreamRetries = continuation == "retry" ? 1 : 0,
                     StopWhen = StopWhen.IsStepCount(2),
                     OnError = (_, _) => Task.CompletedTask,
                 }
@@ -338,6 +357,7 @@ public sealed class StreamTextModelOutputTimeoutBoundariesTests
         Assert.IsType<AbortPart>(parts[^1]);
 
         // The timeout ran from the first chunk. A timeout that ran from the start of the call would have fired before the first chunk.
+        Assert.True(outputAt > 0, "The second call produced no output before the abort.");
         Assert.True(
             abortedAt - outputAt >= 100,
             "The chunk timeout fired " + (abortedAt - outputAt) + " ms after the first chunk."
