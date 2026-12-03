@@ -45,6 +45,33 @@ internal static class ExtractorRegistry
         // The site extractors are registered here, in upstream order, as they are ported (see the Web fetch issues of #1832).
         // An extractor registered earlier takes priority. The BBCode data extractor matches every URL, so it stays last:
         // register an extractor ported later before it.
+
+        // X Article extractor must be registered BEFORE Twitter to take priority.
+        // DOM-based CanExtract() determines if page has article content.
+        Register(
+            new ExtractorMapping
+            {
+                Patterns = ["x.com", "twitter.com"],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new XArticleExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns = ["twitter.com", new Regex(@"/x\.com/.*", RegexOptions.None, s_timeout)],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new TwitterExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns = ["x.com", "twitter.com"],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new XOembedExtractor(document, url, schemaOrgData, options),
+            }
+        );
         Register(
             new ExtractorMapping
             {
@@ -147,9 +174,33 @@ internal static class ExtractorRegistry
         Register(
             new ExtractorMapping
             {
+                Patterns = ["linkedin.com"],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new LinkedInExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
                 Patterns = [new Regex(@"/@[^/]+/\d+", RegexOptions.None, s_timeout)],
                 Extractor = (document, url, schemaOrgData, options) =>
                     new MastodonExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns = ["threads.net", "www.threads.com", "threads.com"],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new ThreadsExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns = ["bsky.app"],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new BlueskyExtractor(document, url, schemaOrgData, options),
             }
         );
         Register(
