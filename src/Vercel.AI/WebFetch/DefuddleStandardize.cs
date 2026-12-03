@@ -194,11 +194,11 @@ internal static class DefuddleStandardize
     private const string GridlineStrokeOpacity = "0.2";
 
     /// <summary>
-    /// The element standardization rules. Maps to <c>ELEMENT_STANDARDIZATION_RULES</c>. The math rules are added with the port of
-    /// <c>elements/math.ts</c>.
+    /// The element standardization rules. Maps to <c>ELEMENT_STANDARDIZATION_RULES</c>.
     /// </summary>
     private static readonly IReadOnlyList<ElementStandardizationRule> s_elementStandardizationRules =
     [
+        .. DefuddleMath.MathRules,
         .. DefuddleCode.CodeBlockRules,
         .. DefuddleHeadings.HeadingRules,
         .. DefuddleImages.ImageRules,
@@ -1483,8 +1483,46 @@ internal static class DefuddleStandardize
 
     private static void StandardizeElements(IElement element, IDocument doc)
     {
-        // Wrapping raw $...$ delimiters in <math> elements and converting LaTeX images need elements/math.ts, which is not
-        // ported yet.
+        // Wrap raw $...$ and $$...$$ LaTeX delimiters in <math> elements so the math rules below can process them. Only
+        // fires when MathJax/KaTeX scripts are present but haven't rendered (no JS execution).
+        DefuddleMathBase.WrapRawLatexDelimiters(element, doc);
+
+        // Convert images from LaTeX rendering services into <math> elements. Uses URL-based heuristics (not domain
+        // allowlists) to detect encoded LaTeX, then falls back to alt text containing LaTeX commands.
+        foreach (var img in element.QuerySelectorAll("img[src]").ToList())
+        {
+            var src = img.GetAttribute("src");
+            if (string.IsNullOrEmpty(src))
+            {
+                continue;
+            }
+
+            var latex = DefuddleMathBase.ExtractLatexFromImageSrc(src!);
+
+            // Fall back to alt text if it contains LaTeX commands
+            if (string.IsNullOrEmpty(latex))
+            {
+                var alt = img.GetAttribute("alt") ?? string.Empty;
+                if (DefuddleMathBase.LooksLikeLatexRe.IsMatch(alt))
+                {
+                    latex = alt;
+                }
+            }
+
+            if (string.IsNullOrEmpty(latex))
+            {
+                continue;
+            }
+
+            var isBlock =
+                s_beginRegex.IsMatch(latex!)
+                || (
+                    img.ParentElement?.LocalName.ToLowerInvariant() == "p"
+                    && img.ParentElement.ChildNodes.Length == 1
+                );
+            var mathEl = DefuddleMath.CreateCleanMathEl(null, latex, isBlock, doc);
+            ReplaceWith(img, mathEl);
+        }
 
         // Convert elements based on standardization rules
         foreach (var rule in s_elementStandardizationRules)
