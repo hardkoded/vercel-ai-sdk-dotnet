@@ -847,9 +847,9 @@ public static class GoogleMessages
 
     private static JsonObject Spread(JsonObject target, JsonObject metadata)
     {
-        foreach (var (key, value) in metadata)
+        foreach (var field in metadata)
         {
-            target[key] = value?.DeepClone();
+            target[field.Key] = field.Value?.DeepClone();
         }
 
         return target;
