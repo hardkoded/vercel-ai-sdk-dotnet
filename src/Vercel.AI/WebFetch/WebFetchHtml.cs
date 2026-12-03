@@ -106,7 +106,7 @@ internal static class WebFetchHtml
 
     private static readonly string[] AlwaysRemoved =
     {
-        "script",
+        "script:not([type^=\"math/\"])",
         "style",
         "noscript",
         "template",
