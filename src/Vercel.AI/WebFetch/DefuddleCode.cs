@@ -157,14 +157,13 @@ internal static class DefuddleCode
     };
 
     private static readonly Regex s_digits = new(@"^\d+\z", RegexOptions.ECMAScript, s_timeout);
-    private static readonly Regex s_nonSpace = new(@"\S", RegexOptions.ECMAScript, s_timeout);
-    private static readonly Regex s_edgeSpaces = new(
-        @"^[ \t]+|[ \t]+\z",
-        RegexOptions.ECMAScript,
+    private static readonly Regex s_nonSpace = new(
+        "[^ \\t\\n\\v\\f\\r\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]",
+        RegexOptions.None,
         s_timeout
     );
-    private static readonly Regex s_edgeWhitespace = new(
-        @"^\s+|\s+\z",
+    private static readonly Regex s_edgeSpaces = new(
+        @"^[ \t]+|[ \t]+\z",
         RegexOptions.ECMAScript,
         s_timeout
     );
@@ -374,7 +373,7 @@ internal static class DefuddleCode
                 );
             }
 
-            codeContent = s_edgeWhitespace.Replace(codeContent, string.Empty); // Trim start/end whitespace
+            codeContent = TrimJs(codeContent); // Trim start/end whitespace
             codeContent = s_manyNewlines.Replace(codeContent, "\n\n"); // Normalize multiple newlines
             codeContent = s_leadingNewlines.Replace(codeContent, string.Empty); // Remove extra newlines at start
             codeContent = s_trailingNewlines.Replace(codeContent, string.Empty); // Remove extra newlines at end
@@ -557,7 +556,7 @@ internal static class DefuddleCode
     }
 
     // Recursively extract text content while preserving structure
-    private static string ExtractStructuredText(INode element)
+    private static string ExtractStructuredText(INode element, IElement? previousElement = null)
     {
         if (element.NodeType == NodeType.Text)
         {
@@ -595,7 +594,7 @@ internal static class DefuddleCode
         // `<span class="line">CODE</span><br>`) — the line span already appended '\n'.
         if (el.TagName == "BR")
         {
-            var prev = el.PreviousElementSibling;
+            var prev = previousElement;
             if (prev != null && prev.Matches(LineSelector))
             {
                 return string.Empty;
@@ -668,10 +667,22 @@ internal static class DefuddleCode
             );
             if (lineNumber != null)
             {
-                var withoutLineNum = string.Concat(
-                    el.ChildNodes.Where(node => !lineNumber.Contains(node))
-                        .Select(ExtractStructuredText)
-                );
+                var lineText = new StringBuilder();
+                IElement? previousChild = null;
+                foreach (var node in el.ChildNodes)
+                {
+                    if (!lineNumber.Contains(node))
+                    {
+                        lineText.Append(ExtractStructuredText(node, previousChild));
+                    }
+
+                    if (node is IElement nodeElement)
+                    {
+                        previousChild = nodeElement;
+                    }
+                }
+
+                var withoutLineNum = lineText.ToString();
                 return s_trailingNewline.Replace(withoutLineNum, string.Empty) + "\n";
             }
 
@@ -680,12 +691,40 @@ internal static class DefuddleCode
         }
 
         var text = new StringBuilder();
+        IElement? previous = null;
         foreach (var child in el.ChildNodes)
         {
-            text.Append(ExtractStructuredText(child));
+            text.Append(ExtractStructuredText(child, previous));
+            if (child is IElement childElement)
+            {
+                previous = childElement;
+            }
         }
 
         return text.ToString();
+    }
+
+    // JavaScript's String.prototype.trim whitespace set. Scans each end once.
+    private static bool IsJsWhitespace(char c) =>
+        c is ' ' or '\t' or '\n' or '\v' or '\f' or '\r' or '\u00a0' or '\u1680'
+        || (c >= '\u2000' && c <= '\u200a')
+        || c is '\u2028' or '\u2029' or '\u202f' or '\u205f' or '\u3000' or '\ufeff';
+
+    private static string TrimJs(string value)
+    {
+        var start = 0;
+        var end = value.Length;
+        while (start < end && IsJsWhitespace(value[start]))
+        {
+            start++;
+        }
+
+        while (end > start && IsJsWhitespace(value[end - 1]))
+        {
+            end--;
+        }
+
+        return value.Substring(start, end - start);
     }
 
     private static string? NullIfEmpty(string? value) => string.IsNullOrEmpty(value) ? null : value;
