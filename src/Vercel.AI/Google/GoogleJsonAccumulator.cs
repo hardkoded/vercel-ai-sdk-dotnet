@@ -115,11 +115,14 @@ public sealed class GoogleJsonAccumulator
 
     private string Apply(GooglePartialArgument arg)
     {
-        // Vertex terminates an array with a value-less `$.path[]` entry. For an empty array, that
-        // terminator is the only entry sent for the path.
+        var hasValue = TryResolve(arg, out var value, out var valueJson);
+        // Vertex terminates an array with a value-less `$.path[]` entry and an object with a
+        // value-less `$.path{}` entry. For an empty container, that terminator is the only entry
+        // sent for the path.
         var jsonPath = arg.JsonPath ?? string.Empty;
-        var isArrayTerminator = jsonPath.EndsWith("[]", StringComparison.Ordinal);
-        if (isArrayTerminator)
+        var isArrayTerminator = !hasValue && jsonPath.EndsWith("[]", StringComparison.Ordinal);
+        var isObjectTerminator = !hasValue && jsonPath.EndsWith("{}", StringComparison.Ordinal);
+        if (isArrayTerminator || isObjectTerminator)
         {
             jsonPath = jsonPath.Substring(0, jsonPath.Length - 2);
         }
@@ -154,12 +157,20 @@ public sealed class GoogleJsonAccumulator
             return arg.WillContinue == true ? escaped : escaped + CloseOpenString();
         }
 
-        if (!TryResolve(arg, out var value, out var valueJson))
+        if (!hasValue)
         {
             // A value-less entry for a path without a value is an empty container (an empty
-            // container has no leaves to stream). Value-less entries for existing paths are string
-            // or array terminators and are ignored.
-            if (existing != null || arg.WillContinue == true)
+            // container has no leaves to stream). Value-less entries for existing paths are string,
+            // array, or object terminators. A string terminator closes the open string; container
+            // terminators are ignored.
+            if (existing != null)
+            {
+                return existing.Kind == BagKind.String && arg.WillContinue != true
+                    ? CloseOpenString()
+                    : string.Empty;
+            }
+
+            if (arg.WillContinue == true)
             {
                 return string.Empty;
             }
