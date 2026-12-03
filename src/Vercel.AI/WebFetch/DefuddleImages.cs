@@ -9,13 +9,6 @@ using AngleSharp.Dom;
 
 namespace Vercel.AI.WebFetch;
 
-/// <summary>A standardization rule. Maps to <c>StandardizationRule</c> in <c>defuddle/src/standardize.ts</c>.</summary>
-internal sealed record DefuddleStandardizationRule(
-    string Selector,
-    string Element,
-    Func<IElement, IDocument, INode> Transform
-);
-
 /// <summary>Standardization rules for handling images. Maps to <c>defuddle/src/elements/images.ts</c>.</summary>
 internal static class DefuddleImages
 {
@@ -104,7 +97,7 @@ internal static class DefuddleImages
     ];
 
     /// <summary>The image standardization rules. Maps to <c>imageRules</c>.</summary>
-    public static readonly IReadOnlyList<DefuddleStandardizationRule> ImageRules =
+    public static readonly IReadOnlyList<ElementStandardizationRule> ImageRules =
     [
         // Handle picture elements first to ensure we get the highest resolution
         new("picture", "picture", TransformPicture),
@@ -151,7 +144,7 @@ internal static class DefuddleImages
         return b64length < 133;
     }
 
-    private static INode TransformPicture(IElement el, IDocument doc)
+    private static IElement TransformPicture(IElement el, IDocument doc)
     {
         var sourceElements = el.QuerySelectorAll("source");
         var imgElement = el.QuerySelector("img");
@@ -228,7 +221,7 @@ internal static class DefuddleImages
         return el;
     }
 
-    private static INode TransformUniImageFullWidth(IElement el, IDocument doc)
+    private static IElement TransformUniImageFullWidth(IElement el, IDocument doc)
     {
         var figure = doc.CreateElement("figure");
         var img = doc.CreateElement("img");
@@ -319,14 +312,14 @@ internal static class DefuddleImages
         return figure;
     }
 
-    private static INode TransformLazyImage(IElement el)
+    private static IElement TransformLazyImage(IElement el)
     {
         foreach (var (target, attrs) in s_lazyImageAttributes)
         {
             var source = attrs
                 .Select(attr => el.GetAttribute(attr)?.TrimJs())
                 .FirstOrDefault(value =>
-                    !string.IsNullOrEmpty(value) && !DefuddleMarkdown.IsDangerousUrl(value!)
+                    !string.IsNullOrEmpty(value) && !DefuddleDom.IsDangerousUrl(value!)
                 );
             if (!string.IsNullOrEmpty(source))
             {
@@ -344,7 +337,7 @@ internal static class DefuddleImages
         var loader = el.GetAttribute("data-image-loader")?.TrimJs();
         if (
             !string.IsNullOrEmpty(loader)
-            && !DefuddleMarkdown.IsDangerousUrl(loader!)
+            && !DefuddleDom.IsDangerousUrl(loader!)
             && (src.Length == 0 || IsBase64Placeholder(src) || IsSvgDataUrl(src))
         )
         {
@@ -358,7 +351,7 @@ internal static class DefuddleImages
         return el;
     }
 
-    private static INode TransformSpanWithImage(IElement el, IDocument doc)
+    private static IElement TransformSpanWithImage(IElement el, IDocument doc)
     {
         try
         {
@@ -408,7 +401,7 @@ internal static class DefuddleImages
         }
     }
 
-    private static INode TransformFigure(IElement el, IDocument doc)
+    private static IElement TransformFigure(IElement el, IDocument doc)
     {
         try
         {

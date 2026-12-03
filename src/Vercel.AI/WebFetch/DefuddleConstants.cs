@@ -817,12 +817,9 @@ internal static class DefuddleConstants
         "content",
     ];
 
-    /// <summary>
-    /// All block-level HTML elements (<see cref="BlockElements"/> plus semantic content blocks).
-    /// Maps to <c>BLOCK_LEVEL_ELEMENTS</c>.
-    /// </summary>
-    public static readonly HashSet<string> BlockLevelElements = new(StringComparer.Ordinal)
-    {
+    /// <summary>All block-level HTML elements. Maps to <c>BLOCK_LEVEL_ELEMENTS</c>.</summary>
+    public static readonly HashSet<string> BlockLevelElements =
+    [
         "div",
         "section",
         "article",
@@ -862,7 +859,117 @@ internal static class DefuddleConstants
         "hr",
         "form",
         "fieldset",
-    };
+    ];
+
+    /// <summary>Elements that stay when they are empty. Maps to <c>ALLOWED_EMPTY_ELEMENTS</c>.</summary>
+    public static readonly HashSet<string> AllowedEmptyElements =
+    [
+        "area",
+        "audio",
+        "base",
+        "br",
+        "circle",
+        "col",
+        "defs",
+        "ellipse",
+        "embed",
+        "figure",
+        "g",
+        "hr",
+        "iframe",
+        "img",
+        "input",
+        "line",
+        "link",
+        "mask",
+        "meta",
+        "object",
+        "param",
+        "path",
+        "pattern",
+        "picture",
+        "polygon",
+        "polyline",
+        "rect",
+        "source",
+        "stop",
+        "svg",
+        "td",
+        "th",
+        "track",
+        "use",
+        "video",
+        "wbr",
+    ];
+
+    /// <summary>Attributes that survive standardization. Maps to <c>ALLOWED_ATTRIBUTES</c>.</summary>
+    public static readonly HashSet<string> AllowedAttributes =
+    [
+        "alt",
+        "allow",
+        "allowfullscreen",
+        "aria-label",
+        "checked",
+        "colspan",
+        "controls",
+        "data-latex",
+        "data-src",
+        "data-srcset",
+        "data-callout",
+        "data-callout-fold",
+        "data-callout-title",
+        "data-lang",
+        "dir",
+        "display",
+        "frameborder",
+        "headers",
+        "height",
+        "href",
+        "kind",
+        "label",
+        "lang",
+        "role",
+        "rowspan",
+        "sandbox",
+        "src",
+        "srclang",
+        "srcset",
+        "start",
+        "title",
+        "type",
+        "width",
+        "accent",
+        "accentunder",
+        "align",
+        "columnalign",
+        "columnlines",
+        "columnspacing",
+        "columnspan",
+        "data-mjx-texclass",
+        "depth",
+        "displaystyle",
+        "fence",
+        "frame",
+        "framespacing",
+        "linethickness",
+        "lspace",
+        "mathsize",
+        "mathvariant",
+        "maxsize",
+        "minsize",
+        "movablelimits",
+        "notation",
+        "rowalign",
+        "rowlines",
+        "rowspacing",
+        "rspace",
+        "scriptlevel",
+        "separator",
+        "stretchy",
+        "symmetric",
+        "voffset",
+        "xmlns",
+    ];
 
     /// <summary>Inline footnote reference selectors. Maps to <c>FOOTNOTE_INLINE_REFERENCES</c>.</summary>
     public static readonly string[] FootnoteInlineReferences =

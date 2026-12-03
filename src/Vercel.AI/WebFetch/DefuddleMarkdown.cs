@@ -280,7 +280,7 @@ internal static class DefuddleMarkdown
 
     private static string FormatMarkdownLinkDestination(string href)
     {
-        if (IsDangerousUrl(href))
+        if (DefuddleDom.IsDangerousUrl(href))
         {
             return string.Empty;
         }
@@ -302,7 +302,9 @@ internal static class DefuddleMarkdown
             return string.Empty;
         }
 
-        return " \"" + EscapeHtml(LineBreaks.Replace(title!, " ")).Replace("\\", "\\\\") + "\"";
+        return " \""
+            + DefuddleDom.EscapeHtml(LineBreaks.Replace(title!, " ")).Replace("\\", "\\\\")
+            + "\"";
     }
 
     private static string FormatFootnoteId(string id) =>
@@ -415,7 +417,7 @@ internal static class DefuddleMarkdown
                             url = url.Substring(1).TrimStart();
                         }
 
-                        if (url.Length > 0 && !IsDangerousUrl(url))
+                        if (url.Length > 0 && !DefuddleDom.IsDangerousUrl(url))
                         {
                             bestWidth = width;
                             bestUrl = url;
@@ -474,7 +476,9 @@ internal static class DefuddleMarkdown
             // A tag or autolink can span adjacent text nodes.
             escaped = EscapeAngleTail.Replace(escaped, "\\<", 1);
             return AutolinkLike.Replace(escaped, match =>
-                IsDangerousUrl(match.Groups[1].Value, false) ? "\\" + match.Value : match.Value
+                DefuddleDom.IsDangerousUrl(match.Groups[1].Value, false)
+                    ? "\\" + match.Value
+                    : match.Value
             );
         };
 
@@ -1005,43 +1009,6 @@ internal static class DefuddleMarkdown
         return index < 0
             ? value
             : value.Substring(0, index) + replacement + value.Substring(index + search.Length);
-    }
-
-    private static string EscapeHtml(string text) =>
-        text.Replace("&", "&amp;")
-            .Replace("<", "&lt;")
-            .Replace(">", "&gt;")
-            .Replace("\"", "&quot;");
-
-    /// <summary>Checks for a dangerous protocol (javascript:, blob:, non-image data:). Maps to <c>isDangerousUrl</c>.</summary>
-    internal static bool IsDangerousUrl(string url, bool allowInlineImage = true)
-    {
-        var builder = new StringBuilder(url.Length);
-        foreach (var c in url)
-        {
-            if (!(TurndownDom.IsJsWhitespace(c) || c <= '\u001f'))
-            {
-                builder.Append(char.ToLowerInvariant(c));
-            }
-        }
-
-        var normalized = builder.ToString();
-        if (
-            normalized.StartsWith("javascript:", StringComparison.Ordinal)
-            || normalized.StartsWith("blob:", StringComparison.Ordinal)
-        )
-        {
-            return true;
-        }
-
-        if (normalized.StartsWith("data:", StringComparison.Ordinal))
-        {
-            return !(
-                allowInlineImage && normalized.StartsWith("data:image/", StringComparison.Ordinal)
-            );
-        }
-
-        return false;
     }
 
     /// <summary>Checks that an element belongs to the ancestor table, not to a nested one. Maps to <c>isDirectTableChild</c>.</summary>
