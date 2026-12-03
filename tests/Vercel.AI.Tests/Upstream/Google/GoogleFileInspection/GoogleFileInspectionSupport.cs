@@ -144,6 +144,4 @@ internal static class GoogleFileInspectionSupport
 
         return target;
     }
-
-    public static string Compact(JsonElement element) => element.GetRawText();
 }

@@ -5,6 +5,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
@@ -457,15 +458,12 @@ public static class GoogleInteractionsInput
         }
 
         string? resolution = null;
-        if (
-            google.TryGetProperty("resolution", out var value)
-            && value.ValueKind == JsonValueKind.String
-        )
+        if (OptionalProperty(google, "resolution", out var value))
         {
-            resolution = value.GetString();
+            resolution = value.ValueKind == JsonValueKind.String ? value.GetString() : null;
             if (resolution is not ("low" or "medium" or "high"))
             {
-                throw new AiSdkException(
+                throw InvalidFileOptions(
                     "providerOptions.google.resolution must be one of: low, medium, high."
                 );
             }
@@ -549,7 +547,8 @@ public static class GoogleInteractionsInput
         return (resolution, result);
     }
 
-    private static AiSdkException InvalidFileOptions(string message) => new(message);
+    private static InvalidArgumentException InvalidFileOptions(string message) =>
+        new("providerOptions", string.Empty, message);
 
     private static bool OptionalProperty(JsonElement source, string name, out JsonElement value)
     {

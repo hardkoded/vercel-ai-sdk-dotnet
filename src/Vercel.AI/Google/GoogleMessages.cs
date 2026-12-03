@@ -40,7 +40,7 @@ public sealed class GoogleVideoMetadata
 /// <summary>Settings for converting a prompt into Gemini <c>contents</c>.</summary>
 public sealed class GoogleMessageOptions
 {
-    /// <summary>Model id used to detect Gemma and Gemini 3 behavior when the flags below are left unset.</summary>
+    /// <summary>Model id used to detect Gemma and Gemini 3 behavior when the flags below are left unset. <see cref="SupportsFunctionResponseParts"/> defaults to true like upstream, whatever the id.</summary>
     public string ModelId { get; set; } = string.Empty;
 
     /// <summary>When true, system text is prepended to the first user turn and <c>systemInstruction</c> is omitted.</summary>
@@ -393,8 +393,7 @@ public static class GoogleMessages
     // Maps to googleFilesUrlPattern.
     private static readonly System.Text.RegularExpressions.Regex GoogleFilesUrlPattern = new(
         @"^https://generativelanguage\.googleapis\.com/v1beta/files/.*\z",
-        System.Text.RegularExpressions.RegexOptions.CultureInvariant
-            | System.Text.RegularExpressions.RegexOptions.Singleline,
+        System.Text.RegularExpressions.RegexOptions.CultureInvariant,
         TimeSpan.FromMilliseconds(100)
     );
 

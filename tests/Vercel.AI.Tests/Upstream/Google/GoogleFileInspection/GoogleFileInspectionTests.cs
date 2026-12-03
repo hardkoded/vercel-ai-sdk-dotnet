@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Vercel.AI.Google;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using static Vercel.AI.Tests.Upstream.Google.GoogleFileInspection.GoogleFileInspectionSupport;
 
@@ -15,6 +16,7 @@ public sealed class GoogleFileInspectionTests
         new()
         {
             """{"resolution":"ultra_high"}""",
+            """{"resolution":5}""",
             """{"processing":{"pageOptions":{"startPage":3}}}""",
             """{"processing":{"type":"static","spreadsheetOptions":[{"sheetIndex":1}]}}""",
             """{"processing":{"type":"static","pageOptions":{"startPage":0}}}""",
@@ -98,6 +100,8 @@ public sealed class GoogleFileInspectionTests
             GoogleTestSupport.ProviderOptions("{\"google\":" + google + "}")
         );
 
-        Assert.ThrowsAny<Exception>(() => GoogleInteractionsInput.Convert(ToPrompt(part, false)));
+        Assert.Throws<InvalidArgumentException>(() =>
+            GoogleInteractionsInput.Convert(ToPrompt(part, false))
+        );
     }
 }
