@@ -1070,6 +1070,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
             ("intents", "intents"),
             ("keyterm", "keyterm"),
             ("language", "language"),
+            ("mipOptOut", "mip_opt_out"),
             ("paragraphs", "paragraphs"),
             ("punctuate", "punctuate"),
             ("redact", "redact"),

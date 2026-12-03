@@ -523,6 +523,72 @@ public sealed class DeepgramStreamingTranscriptionTests
         Assert.False(Query(socket.Url).ContainsKey("detect_language"));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [UpstreamTest(
+        Prefix + "sends mipOptOut %s as mip_opt_out on /v1/listen",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "362bd2c"
+    )]
+    public async Task Sends_mipOptOut_as_mip_opt_out_on_v1_listen(bool mipOptOut)
+    {
+        MockWebSocket.Reset();
+        var result = await Stream(
+            Model(),
+            Audio(),
+            Pcm16,
+            providerOptions: @"{""deepgram"":{""mipOptOut"":"
+                + (mipOptOut ? "true" : "false")
+                + "}}"
+        );
+        var parts = Collect(result);
+        var socket = MockWebSocket.Instances[0];
+        socket.Open();
+        await Wait.UntilAsync(() => socket.Sent.Count == 3);
+        socket.ServerClose();
+        var first = (await parts)[0];
+        Assert.Equal("stream-start", first.Type);
+        Assert.Empty(first.Warnings!);
+        Assert.Equal("/v1/listen", socket.Url.AbsolutePath);
+        Assert.Equal(mipOptOut ? "true" : "false", Query(socket.Url)["mip_opt_out"].Single());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "omits mip_opt_out on /v1/listen when mipOptOut is unset",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "362bd2c"
+    )]
+    public async Task Omits_mip_opt_out_on_v1_listen_when_mipOptOut_is_unset()
+    {
+        MockWebSocket.Reset();
+        var result = await Stream(Model(), Audio(), Pcm16);
+        var socket = MockWebSocket.Instances[0];
+        Assert.False(Query(socket.Url).ContainsKey("mip_opt_out"));
+        result.Stream.Cancel();
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "omits mip_opt_out on /v1/listen when mipOptOut is null",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "362bd2c"
+    )]
+    public async Task Omits_mip_opt_out_on_v1_listen_when_mipOptOut_is_null()
+    {
+        MockWebSocket.Reset();
+        var result = await Stream(
+            Model(),
+            Audio(),
+            Pcm16,
+            providerOptions: @"{""deepgram"":{""mipOptOut"":null}}"
+        );
+        var socket = MockWebSocket.Instances[0];
+        Assert.False(Query(socket.Url).ContainsKey("mip_opt_out"));
+        result.Stream.Cancel();
+    }
+
     [Fact]
     [UpstreamTest(
         Prefix + "cancels the audio source when the output is cancelled before opening",
