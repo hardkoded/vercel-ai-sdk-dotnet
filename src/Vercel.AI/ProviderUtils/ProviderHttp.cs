@@ -60,6 +60,32 @@ public sealed class ProviderHttp
     internal ProviderHttp WithoutRetries() =>
         new(_httpClient, new RetryPolicy { MaxRetries = 0 }, _timeout) { Fetch = Fetch };
 
+    /// <summary>
+    /// The same client without retries and with this client's hooks. Maps to a provider calling its configured <c>fetch</c>
+    /// directly, as <c>GoogleFiles</c> does for its resumable upload: one attempt, no status mapping.
+    /// </summary>
+    internal ProviderHttp WithoutRetriesKeepingHooks() =>
+        new(_httpClient, new RetryPolicy { MaxRetries = 0 }, _timeout)
+        {
+            Fetch = Fetch,
+            ParseErrorData = ParseErrorData,
+            ErrorToMessage = ErrorToMessage,
+            IsRetryableStatus = IsRetryableStatus,
+            OnRequest = OnRequest,
+        };
+
+    /// <summary>
+    /// Sends one request and returns the response whatever its status. The caller reads the body and owns the response.
+    /// Maps to calling the configured <c>fetch</c> directly.
+    /// </summary>
+    internal Task<HttpResponseMessage> SendUncheckedAsync(
+        HttpMethod method,
+        Uri uri,
+        HttpContent? content,
+        IReadOnlyDictionary<string, string?>? headers,
+        CancellationToken cancellationToken
+    ) => SendRawAsync(method, uri, content, headers, cancellationToken, null, 0);
+
     /// <summary>Posts JSON and returns the parsed body.</summary>
     public async Task<JsonDocument> SendJsonAsync(
         HttpMethod method,
