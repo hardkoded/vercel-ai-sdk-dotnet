@@ -1564,6 +1564,11 @@ public abstract class AbstractChat
                 response.AbortController.Signal.RemoveAbortHandler(cancelConsumption);
             }
 
+            if (!isAbort)
+            {
+                FlushStreamedMessage(response);
+            }
+
             if (isAbort)
             {
                 if (IsCurrentRequest())
@@ -1697,6 +1702,24 @@ public abstract class AbstractChat
             {
                 await SettleQueueAsync(stopGeneration).ConfigureAwait(false);
             }
+        }
+    }
+
+    // upstream mutates the message of the chat in place, so a chunk that does not write (such as
+    // start-step) is still visible in the messages. a copy of the message needs this flush:
+    private void FlushStreamedMessage(ActiveResponse response)
+    {
+        var message = UIMessageJson.FromJson(response.State.Message);
+        var index = LastIndexOfMessage(message.Id);
+        if (
+            index != -1
+            && !JsonNode.DeepEquals(
+                UIMessageJson.ToJson(State.Messages[index]),
+                response.State.Message
+            )
+        )
+        {
+            State.ReplaceMessage(index, message);
         }
     }
 
