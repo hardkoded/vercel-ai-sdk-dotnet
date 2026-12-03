@@ -42,12 +42,6 @@ internal static class DefuddleSmallImages
         s_timeout
     );
 
-    private static readonly Regex s_base64DataUrl = new(
-        @"^data:image/([^;]+);base64,",
-        RegexOptions.None,
-        s_timeout
-    );
-
     /// <summary>Creates an identifier for an element, or <c>null</c> when it has nothing to identify it by.</summary>
     public static string? GetElementIdentifier(IElement element)
     {
@@ -237,7 +231,7 @@ internal static class DefuddleSmallImages
                     if (
                         !hasAltSrc
                         && element.Closest("picture") == null
-                        && IsBase64Placeholder(src)
+                        && DefuddleImages.IsBase64Placeholder(src)
                     )
                     {
                         element.Remove();
@@ -252,25 +246,6 @@ internal static class DefuddleSmallImages
                 }
             }
         }
-    }
-
-    // Maps to isBase64Placeholder in elements/images.ts.
-    private static bool IsBase64Placeholder(string src)
-    {
-        var match = s_base64DataUrl.Match(src);
-        if (!match.Success)
-        {
-            return false;
-        }
-
-        // Skip SVG images as they can be meaningful even when small
-        if (match.Groups[1].Value == "svg+xml")
-        {
-            return false;
-        }
-
-        // If less than 133 bytes (100 bytes after base64 encoding), it's likely a placeholder
-        return src.Length - match.Length < 133;
     }
 
     private static void AddIfPositive(List<double> values, double value)

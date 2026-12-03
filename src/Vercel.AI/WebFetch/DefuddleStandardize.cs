@@ -9,6 +9,45 @@ namespace Vercel.AI.WebFetch;
 /// <summary>Standardizes extracted content. Maps to <c>defuddle/src/standardize.ts</c>.</summary>
 internal static class DefuddleStandardize
 {
+    // Only the image rules are applied so far; the math, code and heading rules join them in this order upstream.
+    private static readonly IReadOnlyList<ElementStandardizationRule> s_elementStandardizationRules =
+    [
+        .. DefuddleImages.ImageRules,
+    ];
+
+    /// <summary>Converts elements based on the standardization rules. Maps to the rule loop of <c>standardizeElements</c>.</summary>
+    public static void StandardizeElements(IElement element, IDocument doc)
+    {
+        foreach (var rule in s_elementStandardizationRules)
+        {
+            IReadOnlyList<IElement> elements;
+            try
+            {
+                elements = element.QuerySelectorAll(rule.Selector).ToList();
+            }
+            catch (DomException)
+            {
+                // Skip the rule gracefully when the selector is not supported.
+                continue;
+            }
+
+            foreach (var el in elements)
+            {
+                // A previous transform in this rule may have detached the element.
+                if (el.Parent == null)
+                {
+                    continue;
+                }
+
+                var transformed = rule.Transform(el, doc);
+                if (!ReferenceEquals(transformed, el))
+                {
+                    el.Replace(transformed);
+                }
+            }
+        }
+    }
+
     /// <summary>
     /// Cleans up the HTML a site extractor built, as <c>standardizeContent</c> does for the main pipeline: strips attributes
     /// (keeping the classes the extractor emits), removes empty elements and extra <c>&lt;br&gt;</c> elements. Maps to
