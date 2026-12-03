@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Anthropic;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Tests.AnthropicLanguageModelTests;
 
@@ -370,15 +371,13 @@ internal static class DoStreamSupport
 
                     node["error"] = errorNode;
                 }
+                else if (error.Exception is JsonParseException parseError)
+                {
+                    node["error"] = "[AI_JSONParseError: " + parseError.Message + "]";
+                }
                 else
                 {
-                    // Test-side heuristic: only normalizes the upstream error name (AI_JSONParseError); the message text is not compared (see #2118).
-                    node["error"] = error.Message.StartsWith(
-                        "JSON parsing failed:",
-                        StringComparison.Ordinal
-                    )
-                        ? "AI_JSONParseError"
-                        : error.Message;
+                    node["error"] = error.Message;
                 }
 
                 break;

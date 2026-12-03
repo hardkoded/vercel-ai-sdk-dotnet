@@ -166,7 +166,7 @@ public sealed class AnthropicStream
 
         if (invalidJson)
         {
-            yield return new ErrorStreamPart(new JsonParseException(json, parseError!).Message);
+            yield return new ErrorStreamPart(new JsonParseException(json, parseError!));
             yield break;
         }
 
