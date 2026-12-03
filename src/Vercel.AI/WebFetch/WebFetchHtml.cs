@@ -49,6 +49,12 @@ public sealed class WebFetchDefuddleOptions
     /// </summary>
     public WebFetchIncludeReplies? IncludeReplies { get; set; }
 
+    /// <summary>
+    /// Standardize the extracted content: heading, link, list, table and attribute normalization before the markdown conversion.
+    /// Defaults to <c>true</c>.
+    /// </summary>
+    public bool Standardize { get; set; } = true;
+
     /// <summary>Remove images from the result. Defaults to <c>false</c>.</summary>
     public bool RemoveImages { get; set; }
 
@@ -604,7 +610,12 @@ internal static class WebFetchHtml
             RemoveAll(main, "img");
         }
 
-        DefuddleStandardize.StandardizeElements(main, document);
+        // Normalize the main content
+        if (options.Standardize)
+        {
+            DefuddleStandardize.StandardizeContent(main, title, document);
+        }
+
         ResolveRelativeUrls(document, main, url);
         return main.InnerHtml;
     }
