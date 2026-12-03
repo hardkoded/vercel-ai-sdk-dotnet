@@ -1188,7 +1188,8 @@ internal static class Generation
             options.Timeout,
             options.AbortSignal,
             true,
-            cancellationToken
+            cancellationToken,
+            options.ScheduleTimeout
         );
         var signal = timeouts?.Signal ?? options.AbortSignal;
         if (signal != null)

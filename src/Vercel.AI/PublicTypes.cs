@@ -1586,6 +1586,12 @@ public class GenerateTextOptions
     /// <summary>The clock for step timing in milliseconds. Tests replace it. Maps to <c>_internal.now</c>.</summary>
     internal Func<double>? NowMs { get; set; }
 
+    /// <summary>
+    /// Starts the step, first chunk, and chunk timers of a streaming call: runs the action after the given milliseconds.
+    /// Tests replace it with a fake clock. Upstream tests use fake timers.
+    /// </summary>
+    internal Action<Action, int>? ScheduleTimeout { get; set; }
+
     /// <summary>The clock for the step response timestamp. Tests replace it. Upstream tests freeze the system time instead.</summary>
     internal Func<DateTimeOffset>? CurrentDate { get; set; }
 

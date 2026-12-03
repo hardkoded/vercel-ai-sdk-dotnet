@@ -64,14 +64,16 @@ public sealed class RetryWithExponentialBackoffRespectingRetryHeaders
     /// <summary>
     /// Delay in milliseconds for <paramref name="error"/> given the current exponential delay.
     /// Header delays are used when they are at least 0 and either under 60 seconds or shorter than the backoff.
+    /// <paramref name="responseHeaders"/> are used when the error carries none.
     /// </summary>
     public static double GetRetryDelayInMs(
         object error,
         double exponentialBackoffDelay,
-        DateTimeOffset? utcNow = null
+        DateTimeOffset? utcNow = null,
+        IReadOnlyDictionary<string, string>? responseHeaders = null
     )
     {
-        var headers = GetHeaders(error);
+        var headers = GetHeaders(error) ?? responseHeaders;
         if (headers == null)
         {
             return exponentialBackoffDelay;
