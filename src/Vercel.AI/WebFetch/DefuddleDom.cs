@@ -1,0 +1,49 @@
+// Copyright 2023 Vercel, Inc.
+// Copyright 2026 Darío Kondratiuk
+// SPDX-License-Identifier: Apache-2.0
+
+using System.Text;
+
+namespace Vercel.AI.WebFetch;
+
+/// <summary>DOM and string helpers of the content extractor. Maps to <c>defuddle/src/utils/dom.ts</c>.</summary>
+internal static class DefuddleDom
+{
+    /// <summary>Escapes the characters that are special in HTML text and attribute values. Maps to <c>escapeHtml</c>.</summary>
+    public static string EscapeHtml(string text) =>
+        text.Replace("&", "&amp;")
+            .Replace("<", "&lt;")
+            .Replace(">", "&gt;")
+            .Replace("\"", "&quot;");
+
+    /// <summary>Checks for a dangerous protocol (javascript:, blob:, non-image data:). Maps to <c>isDangerousUrl</c>.</summary>
+    public static bool IsDangerousUrl(string url, bool allowInlineImage = true)
+    {
+        var builder = new StringBuilder(url.Length);
+        foreach (var c in url)
+        {
+            if (!(TurndownDom.IsJsWhitespace(c) || c <= '\u001f'))
+            {
+                builder.Append(char.ToLowerInvariant(c));
+            }
+        }
+
+        var normalized = builder.ToString();
+        if (
+            normalized.StartsWith("javascript:", StringComparison.Ordinal)
+            || normalized.StartsWith("blob:", StringComparison.Ordinal)
+        )
+        {
+            return true;
+        }
+
+        if (normalized.StartsWith("data:", StringComparison.Ordinal))
+        {
+            return !(
+                allowInlineImage && normalized.StartsWith("data:image/", StringComparison.Ordinal)
+            );
+        }
+
+        return false;
+    }
+}
