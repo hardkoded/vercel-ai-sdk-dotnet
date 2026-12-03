@@ -223,6 +223,7 @@ public abstract class HttpChatTransport : IChatTransport
             throw new ArgumentNullException(nameof(options));
         }
 
+        var signal = LinkSignal(options.AbortSignal, cancellationToken);
         var resolvedBody = await ResolveAsync(Body, cancellationToken).ConfigureAwait(false);
         var resolvedHeaders = await ResolveAsync(Headers, cancellationToken).ConfigureAwait(false);
         var resolvedCredentials = await ResolveAsync(Credentials, cancellationToken)
@@ -304,7 +305,7 @@ public abstract class HttpChatTransport : IChatTransport
                     Headers = requestHeaders,
                     Body = body.ToJsonString(),
                     Credentials = credentials,
-                    Signal = options.AbortSignal,
+                    Signal = signal,
                 }
             )
             .ConfigureAwait(false);
@@ -330,6 +331,7 @@ public abstract class HttpChatTransport : IChatTransport
             throw new ArgumentNullException(nameof(options));
         }
 
+        var signal = LinkSignal(options.AbortSignal, cancellationToken);
         var resolvedBody = await ResolveAsync(Body, cancellationToken).ConfigureAwait(false);
         var resolvedHeaders = await ResolveAsync(Headers, cancellationToken).ConfigureAwait(false);
         var resolvedCredentials = await ResolveAsync(Credentials, cancellationToken)
@@ -384,7 +386,7 @@ public abstract class HttpChatTransport : IChatTransport
                     Method = "GET",
                     Headers = headers,
                     Credentials = credentials,
-                    Signal = options.AbortSignal,
+                    Signal = signal,
                 }
             )
             .ConfigureAwait(false);
@@ -408,6 +410,22 @@ public abstract class HttpChatTransport : IChatTransport
 
     /// <summary>Turns the body of a successful response into UI message chunks.</summary>
     protected abstract IAsyncEnumerable<JsonObject> ProcessResponseStream(Stream stream);
+
+    // A caller token aborts the request like the AbortSignal does. Without a token the signal is used as is.
+    private static AbortSignal? LinkSignal(AbortSignal? signal, CancellationToken cancellationToken)
+    {
+        if (!cancellationToken.CanBeCanceled)
+        {
+            return signal;
+        }
+
+        var controller = new AbortController();
+        signal?.AddAbortHandler(() => controller.Abort(signal.Reason));
+        cancellationToken.Register(() =>
+            controller.Abort(new OperationCanceledException(cancellationToken))
+        );
+        return controller.Signal;
+    }
 
     private static string AppendPathToUrl(string url, string path)
     {
@@ -542,7 +560,7 @@ public abstract class HttpChatTransport : IChatTransport
 #else
             body = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
 #endif
-            return Stream(response, body, signal);
+            return Stream(response, body, signal, cancellationToken);
         }
         catch
         {
@@ -600,6 +618,15 @@ public abstract class HttpChatTransport : IChatTransport
         ChatTransportRequestInit init
     )
     {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out _))
+        {
+            throw new InvalidArgumentError(
+                "api",
+                url,
+                "The default fetch needs an absolute API URL. Set Api to an absolute URL or provide Fetch."
+            );
+        }
+
         using var cancellation = new CancellationTokenSource();
         void Cancel()
         {
