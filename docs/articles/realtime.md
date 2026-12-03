@@ -61,3 +61,28 @@ await session.Connect();
 - Eight microphone frames with a send still pending are allowed. The next frame fails the connection. A microphone frame that fails to send, for example past the wire budgets above, fails it too. A rejected `SendEvent` such as an oversized `context-append` leaves the connection open.
 
 For a non-continuous (legacy) WebSocket session, `ResumeAudioCapture()` without a stream passed to `StartAudioCapture` or `RealtimeConnectOptions.Stream` opens the microphone through `AudioEnvironment.GetUserMediaAsync`, as `resumeAudioCapture` does with `getUserMedia`; without it the call throws `UnsupportedFunctionalityException`. The session owns that microphone: it stops the tracks when capture stops, when a newer capture request supersedes the pending one, or when the capture cannot start (.NET-only cleanup).
+
+## Realtime over WebRTC
+
+`BrowserRealtimeWebRTC` ports the WebRTC transport of `ai`. It exchanges an SDP offer for an answer through your application's endpoint, opens a data channel for events, publishes the microphone and plays the model's audio. WebRTC, the microphone and the audio element have no .NET counterpart, so the host supplies them in a `RealtimeWebRTCEnvironment`: factories for `IRealtimePeerConnection`, the microphone (`IRealtimeMediaStream`), `IRealtimeAudioElement` and a media stream, plus an optional `SendAsync` that sends the session request.
+
+```csharp
+var environment = new RealtimeWebRTCEnvironment(
+    () => new MyPeerConnection(),
+    () => MyMicrophone.OpenAsync(),
+    () => new MyAudioElement(),
+    tracks => new MyMediaStream(tracks)
+)
+{
+    SendAsync = (request, ct) => appHttpClient.SendAsync(request, ct),
+};
+using var webrtc = new BrowserRealtimeWebRTC(
+    new BrowserRealtimeWebRTCOptions(model, onEvent, onError, onClose, onCapturing, onPlaying, environment)
+);
+await webrtc.ConnectAsync(new BrowserRealtimeWebRTCConnectOptions("https://app.example/realtime", 15_000));
+```
+
+- `BrowserRealtimeWebRTCConnectOptions.TimeoutMs` must be greater than zero, and `BrowserRealtimeWebRTCOptions.DisconnectTimeoutMs` (default 5000) must not be negative. Otherwise the constructor or setter throws `ArgumentOutOfRangeException`.
+- `Api` must be an absolute URL unless you set `RealtimeWebRTCEnvironment.SendAsync`. The default shared `HttpClient` has no base address, so a relative endpoint throws an `ArgumentException` before any resource is opened. With `SendAsync` you resolve the endpoint yourself.
+- The transport serializes its state changes, so timers and peer events from other threads are safe. `Dispose` reports `OnCapturing(false)` and `OnPlaying(false)` only when it retires an existing session, not when `ConnectAsync` starts the first one.
+- The model must return a `RealtimeModelV4WebRTCConfig` from `GetWebRTCConfig()`. `IClientRealtimeModel.GetWebRTCConfig` is a required member, so a custom `IClientRealtimeModel` must add it (return `null` when the model has no WebRTC setup). `ConnectAsync` then throws `InvalidOperationException`.

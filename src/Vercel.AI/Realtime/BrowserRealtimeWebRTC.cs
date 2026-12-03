@@ -58,7 +58,23 @@ public sealed class BrowserRealtimeWebRTCOptions
     public Action<Exception, Task?>? OnFatalError { get; init; }
 
     /// <summary>How long a disconnected peer may recover. Defaults to 5000.</summary>
-    public int? DisconnectTimeoutMs { get; init; }
+    public int? DisconnectTimeoutMs
+    {
+        get;
+        init
+        {
+            if (value is < 0)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(DisconnectTimeoutMs),
+                    value,
+                    "DisconnectTimeoutMs must not be negative."
+                );
+            }
+
+            field = value;
+        }
+    }
 
     /// <summary>Called once when teardown begins, before capture callbacks.</summary>
     public Action? OnClosing { get; init; }
@@ -71,6 +87,15 @@ public sealed class BrowserRealtimeWebRTCConnectOptions
     public BrowserRealtimeWebRTCConnectOptions(string api, int timeoutMs)
     {
         Api = api ?? throw new ArgumentNullException(nameof(api));
+        if (timeoutMs <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(timeoutMs),
+                timeoutMs,
+                "TimeoutMs must be greater than zero."
+            );
+        }
+
         TimeoutMs = timeoutMs;
     }
 
@@ -101,6 +126,9 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
 
     private readonly BrowserRealtimeWebRTCOptions _options;
     private readonly object _gate = new();
+
+    // Timer and peer callbacks run on other threads. This re-entrant lock serializes the state transitions.
+    private readonly object _state = new();
     private IRealtimePeerConnection? _pc;
     private IRealtimeDataChannel? _dc;
     private RealtimeEventChannel? _codec;
@@ -141,10 +169,20 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
         }
 
         var api = connectOptions.Api;
+        if (_options.Environment.SendAsync == null && !Uri.TryCreate(api, UriKind.Absolute, out _))
+        {
+            throw new ArgumentException(
+                "A relative Api endpoint needs RealtimeWebRTCEnvironment.SendAsync to resolve it; the default HttpClient has no base address.",
+                nameof(connectOptions)
+            );
+        }
+
         var stream = connectOptions.Stream;
         var capture = connectOptions.Capture;
         var generation = _generation + 1;
-        Dispose();
+
+        // A first connect has nothing to retire, so it reports no capture or playback change.
+        DisposeCore(notify: _pc != null || _dc != null || _audio != null);
         bool Current() => generation == _generation;
         if (!Current())
         {
@@ -165,6 +203,7 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
         var abort = new AbortController();
         _abort = abort;
         var timeout = Schedule(
+            _state,
             () => abort.Abort(new TimeoutException("Realtime startup timed out")),
             connectOptions.TimeoutMs
         );
@@ -260,6 +299,7 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
                     case RealtimePeerConnectionState.Disconnected:
                         Clear(ref _disconnectTimer);
                         _disconnectTimer = Schedule(
+                            _state,
                             () =>
                             {
                                 if (
@@ -508,7 +548,8 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
         }
         finally
         {
-            timeout.Cancel();
+            Cancel(timeout);
+            abort.Dispose();
             Interlocked.CompareExchange(ref _rejectStartup, null, reject);
         }
     }
@@ -661,7 +702,17 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
     }
 
     /// <summary>Retires the connection and releases what it owns. Maps to <c>dispose</c>.</summary>
-    public void Dispose()
+    public void Dispose() => DisposeCore(notify: true);
+
+    private void DisposeCore(bool notify)
+    {
+        lock (_state)
+        {
+            DisposeLocked(notify);
+        }
+    }
+
+    private void DisposeLocked(bool notify)
     {
         Interlocked.Increment(ref _generation);
         Interlocked.Increment(ref _captureGeneration);
@@ -692,6 +743,7 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
         var abort = _abort;
         _abort = null;
         Step(() => abort?.Abort(new InvalidOperationException("Realtime connection cancelled")));
+        Step(() => abort?.Dispose());
         var codec = _codec;
         _codec = null;
         Step(() => codec?.Dispose());
@@ -734,8 +786,12 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
             Step(() => audio.SrcObject = null);
         }
 
-        Step(() => _options.OnCapturing(false));
-        Step(() => _options.OnPlaying(false));
+        if (notify)
+        {
+            Step(() => _options.OnCapturing(false));
+            Step(() => _options.OnPlaying(false));
+        }
+
         if (failure != null)
         {
             ExceptionDispatchInfo.Capture(failure).Throw();
@@ -1000,12 +1056,23 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
         await winner.ConfigureAwait(false);
     }
 
-    private static CancellationTokenSource Schedule(Action action, int milliseconds)
+    private static CancellationTokenSource Schedule(object state, Action action, int milliseconds)
     {
         var source = new CancellationTokenSource();
-        _ = Task.Delay(milliseconds, source.Token)
+        var token = source.Token;
+        _ = Task.Delay(milliseconds, token)
             .ContinueWith(
-                _ => action(),
+                _ =>
+                {
+                    lock (state)
+                    {
+                        // A callback that lost the race with Clear must not run.
+                        if (!token.IsCancellationRequested)
+                        {
+                            action();
+                        }
+                    }
+                },
                 CancellationToken.None,
                 TaskContinuationOptions.NotOnCanceled,
                 TaskScheduler.Default
@@ -1015,8 +1082,24 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
 
     private static void Clear(ref CancellationTokenSource? timer)
     {
-        var current = Interlocked.Exchange(ref timer, null);
-        current?.Cancel();
+        Cancel(Interlocked.Exchange(ref timer, null));
+    }
+
+    private static void Cancel(CancellationTokenSource? timer)
+    {
+        if (timer == null)
+        {
+            return;
+        }
+
+        try
+        {
+            timer.Cancel();
+        }
+        finally
+        {
+            timer.Dispose();
+        }
     }
 
     private async Task PlayAsync(IRealtimeAudioElement audio, Func<bool> current)
@@ -1035,6 +1118,14 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
     }
 
     private void Fail(Exception error)
+    {
+        lock (_state)
+        {
+            FailLocked(error);
+        }
+    }
+
+    private void FailLocked(Exception error)
     {
         if (_finishing == Finishing.Failure)
         {
@@ -1089,7 +1180,7 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
             }
         }
 
-        _finishTimer = Schedule(Complete, 1_000);
+        _finishTimer = Schedule(_state, Complete, 1_000);
         _ = AwaitDrain(drain, Complete);
         try
         {
@@ -1102,6 +1193,14 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
     }
 
     private void DrainClose(Exception error)
+    {
+        lock (_state)
+        {
+            DrainCloseLocked(error);
+        }
+    }
+
+    private void DrainCloseLocked(Exception error)
     {
         if (_finishing != Finishing.None)
         {
@@ -1142,7 +1241,7 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
             }
         }
 
-        _finishTimer = Schedule(Complete, 1_000);
+        _finishTimer = Schedule(_state, Complete, 1_000);
         _ = AwaitDrain(FinishAsync(), Complete);
         NotifyClosing();
         if (generation != _generation)
@@ -1208,7 +1307,10 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
 
         try
         {
-            complete();
+            lock (_state)
+            {
+                complete();
+            }
         }
         catch (Exception error)
         {
@@ -1336,17 +1438,20 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
 
         public AbortController()
         {
+            Token = _source.Token;
             _ = _cancelled.Task.ContinueWith(
                 static t => _ = t.Exception,
                 TaskContinuationOptions.OnlyOnFaulted
             );
         }
 
+        private bool _disposed;
+
         public Exception? Reason { get; private set; }
 
         public bool IsAborted => Reason != null;
 
-        public CancellationToken Token => _source.Token;
+        public CancellationToken Token { get; }
 
         public Task Cancelled => _cancelled.Task;
 
@@ -1363,7 +1468,27 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
             }
 
             _cancelled.TrySetException(reason);
-            _source.Cancel();
+            lock (_source)
+            {
+                if (!_disposed)
+                {
+                    _source.Cancel();
+                }
+            }
+        }
+
+        public void Dispose()
+        {
+            lock (_source)
+            {
+                if (_disposed)
+                {
+                    return;
+                }
+
+                _disposed = true;
+                _source.Dispose();
+            }
         }
     }
 }
