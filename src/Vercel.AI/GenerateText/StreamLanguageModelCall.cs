@@ -174,6 +174,9 @@ internal sealed class StreamLanguageModelCallOptions : GenerateTextOptions
     /// <summary>Signal that aborts the provider request.</summary>
     internal AbortSignal? CallAbortSignal { get; set; }
 
+    // The token for the prompt downloads. When null, downloads use the call's own token.
+    internal CancellationToken? DownloadToken { get; set; }
+
     /// <summary>Copies the settings of a call to options for one model call.</summary>
     internal static StreamLanguageModelCallOptions From(GenerateTextOptions source)
     {
@@ -247,7 +250,7 @@ internal static class LanguageModelCallStreaming
                 callOptions.Prompt,
                 model.SupportedUrls,
                 options.ExperimentalDownload,
-                cancellationToken,
+                options.DownloadToken ?? cancellationToken,
                 model.Provider.Split('.')[0]
             )
             .ConfigureAwait(false);
