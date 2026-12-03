@@ -48,6 +48,48 @@ internal static class ExtractorRegistry
         Register(
             new ExtractorMapping
             {
+                Patterns = ["mail.google.com"],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new GmailExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns =
+                [
+                    "github.com",
+                    new Regex(@"^https?://github\.com/.*", RegexOptions.None, s_timeout),
+                ],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new GitHubExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns =
+                [
+                    "reddit.com",
+                    "old.reddit.com",
+                    "new.reddit.com",
+                    new Regex(@"^https://[^/]+\.reddit\.com", RegexOptions.None, s_timeout),
+                ],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new RedditExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns = ["news.ycombinator.com"],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new HackerNewsExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
                 Patterns =
                 [
                     "medium.com",
@@ -105,9 +147,33 @@ internal static class ExtractorRegistry
         Register(
             new ExtractorMapping
             {
+                Patterns = [new Regex(@"/@[^/]+/\d+", RegexOptions.None, s_timeout)],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new MastodonExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns = [new Regex(@"/t/[^/]+/\d+", RegexOptions.None, s_timeout)],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new DiscourseExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
                 Patterns = ["leetcode.com"],
                 Extractor = (document, url, schemaOrgData, options) =>
                     new LeetCodeExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns = ["lwn.net"],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new LwnExtractor(document, url, schemaOrgData, options),
             }
         );
         Register(
