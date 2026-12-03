@@ -400,9 +400,9 @@ public sealed class GoogleRealtimeModelConfig
 /// </summary>
 public sealed class GoogleRealtimeModel
     : IServerWebSocketRealtimeModel,
-    IClientRealtimeModel,
-    IWebSocketConfigRealtimeModel,
-    ICapableRealtimeModel
+        IClientRealtimeModel,
+        IWebSocketConfigRealtimeModel,
+        ICapableRealtimeModel
 {
     private const string RealtimeWebSocketPath =
         "google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained";

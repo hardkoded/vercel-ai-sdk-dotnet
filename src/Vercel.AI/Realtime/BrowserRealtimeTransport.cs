@@ -632,8 +632,7 @@ public class BrowserRealtimeTransport : IBrowserRealtimeTransport
         }
 
         var timeout = TimeSpan.FromMilliseconds(1_000);
-        var timer =
-            _options.ScheduleTimeout?.Invoke(timeout, OnTimeout)
+        var timer = _options.ScheduleTimeout?.Invoke(timeout, OnTimeout)
             ?? new Timer(_ => OnTimeout(), null, timeout, Timeout.InfiniteTimeSpan);
         lock (_gate)
         {

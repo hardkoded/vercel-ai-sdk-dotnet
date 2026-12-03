@@ -82,9 +82,9 @@ public sealed class OpenAIRealtimeModelConfig
 /// <summary>OpenAI Realtime session URI builder and WebSocket client.</summary>
 public sealed class OpenAIRealtimeModel
     : IServerWebSocketRealtimeModel,
-    IClientRealtimeModel,
-    IWebSocketConfigRealtimeModel,
-    ICapableRealtimeModel
+        IClientRealtimeModel,
+        IWebSocketConfigRealtimeModel,
+        ICapableRealtimeModel
 {
     private static readonly Lazy<HttpClient> DefaultHttpClient = new(() => new HttpClient());
 

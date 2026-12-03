@@ -65,9 +65,9 @@ public sealed class XaiRealtimeModelConfig
 /// <summary>xAI realtime voice model. Maps to <c>XaiRealtimeModel</c>.</summary>
 public sealed class XaiRealtimeModel
     : IServerWebSocketRealtimeModel,
-    IClientRealtimeModel,
-    IWebSocketConfigRealtimeModel,
-    ICapableRealtimeModel
+        IClientRealtimeModel,
+        IWebSocketConfigRealtimeModel,
+        ICapableRealtimeModel
 {
     private static readonly Lazy<HttpClient> DefaultHttpClient = new(() => new HttpClient());
 
