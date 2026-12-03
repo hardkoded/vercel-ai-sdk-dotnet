@@ -109,13 +109,17 @@ public static class GoogleResponse
         );
     }
 
-    /// <summary>Reads URL and document sources from grounding metadata.</summary>
-    public static IReadOnlyList<GeneratedSource> Sources(
+    /// <summary>
+    /// Reads URL and document sources from grounding metadata. Maps to <c>extractSources</c>.
+    /// A source whose key is in <paramref name="emittedSourceKeys"/> is skipped; new keys are added.
+    /// </summary>
+    public static IReadOnlyList<GeneratedContent> Sources(
         JsonElement grounding,
-        GoogleParseContext context
+        GoogleParseContext context,
+        HashSet<string>? emittedSourceKeys = null
     )
     {
-        var sources = new List<GeneratedSource>();
+        var sources = new List<GeneratedContent>();
         if (
             !grounding.TryGetProperty("groundingChunks", out var chunks)
             || chunks.ValueKind != JsonValueKind.Array
@@ -124,6 +128,18 @@ public static class GoogleResponse
             return sources;
         }
 
+        void AddSource(GeneratedContent source, string key)
+        {
+            if (emittedSourceKeys is not null && !emittedSourceKeys.Add(key))
+            {
+                return;
+            }
+
+            sources.Add(source);
+        }
+
+        static string Key(params string?[] parts) => JsonSerializer.Serialize(parts);
+
         foreach (var chunk in chunks.EnumerateArray())
         {
             if (chunk.TryGetProperty("web", out var web) && web.ValueKind == JsonValueKind.Object)
@@ -131,8 +147,13 @@ public static class GoogleResponse
                 var uri = GoogleJson.String(web, "uri");
                 if (!string.IsNullOrEmpty(uri))
                 {
-                    sources.Add(
-                        new GeneratedSource(context.NextId(), uri!, GoogleJson.String(web, "title"))
+                    AddSource(
+                        new GeneratedSource(
+                            context.NextId(),
+                            uri!,
+                            GoogleJson.String(web, "title")
+                        ),
+                        Key("url", uri)
                     );
                 }
             }
@@ -144,12 +165,13 @@ public static class GoogleResponse
                 var uri = GoogleJson.String(image, "sourceUri");
                 if (!string.IsNullOrEmpty(uri))
                 {
-                    sources.Add(
+                    AddSource(
                         new GeneratedSource(
                             context.NextId(),
                             uri!,
                             GoogleJson.String(image, "title")
-                        )
+                        ),
+                        Key("url", uri)
                     );
                 }
             }
@@ -166,18 +188,57 @@ public static class GoogleResponse
                     )
                 )
                 {
-                    sources.Add(new GeneratedSource(context.NextId(), uri, title));
+                    AddSource(new GeneratedSource(context.NextId(), uri, title), Key("url", uri));
                 }
                 else if (!string.IsNullOrEmpty(uri))
                 {
-                    sources.Add(
-                        new GeneratedSource(context.NextId(), uri!, title ?? "Unknown Document")
+                    var mediaType = "application/octet-stream";
+                    if (uri!.EndsWith(".pdf", StringComparison.Ordinal))
+                    {
+                        mediaType = "application/pdf";
+                    }
+                    else if (uri.EndsWith(".txt", StringComparison.Ordinal))
+                    {
+                        mediaType = "text/plain";
+                    }
+                    else if (uri.EndsWith(".docx", StringComparison.Ordinal))
+                    {
+                        mediaType =
+                            "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+                    }
+                    else if (uri.EndsWith(".doc", StringComparison.Ordinal))
+                    {
+                        mediaType = "application/msword";
+                    }
+                    else if (
+                        uri.EndsWith(".md", StringComparison.Ordinal)
+                        || uri.EndsWith(".markdown", StringComparison.Ordinal)
+                    )
+                    {
+                        mediaType = "text/markdown";
+                    }
+
+                    AddSource(
+                        new GeneratedDocumentSource(
+                            context.NextId(),
+                            mediaType,
+                            title ?? "Unknown Document",
+                            LastSegment(uri)
+                        ),
+                        Key("document", uri)
                     );
                 }
                 else if (!string.IsNullOrEmpty(store))
                 {
-                    sources.Add(
-                        new GeneratedSource(context.NextId(), store!, title ?? "Unknown Document")
+                    var documentTitle = title ?? "Unknown Document";
+                    AddSource(
+                        new GeneratedDocumentSource(
+                            context.NextId(),
+                            "application/octet-stream",
+                            documentTitle,
+                            LastSegment(store!)
+                        ),
+                        Key("file-search", store, documentTitle)
                     );
                 }
             }
@@ -186,18 +247,25 @@ public static class GoogleResponse
                 var uri = GoogleJson.String(maps, "uri");
                 if (!string.IsNullOrEmpty(uri))
                 {
-                    sources.Add(
+                    AddSource(
                         new GeneratedSource(
                             context.NextId(),
                             uri!,
                             GoogleJson.String(maps, "title")
-                        )
+                        ),
+                        Key("url", uri)
                     );
                 }
             }
         }
 
         return sources;
+    }
+
+    private static string LastSegment(string value)
+    {
+        var index = value.LastIndexOf('/');
+        return index < 0 ? value : value.Substring(index + 1);
     }
 
     internal static void AppendPart(
