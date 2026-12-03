@@ -103,6 +103,28 @@ public sealed class RealtimeEventChannel
         Dispose();
     }
 
+    /// <summary>
+    /// Waits until every message received so far has been processed. A .NET-only concern: the incoming queue runs on the thread pool,
+    /// while upstream's promise chain settles within the microtasks that follow the open event.
+    /// </summary>
+    public async Task WhenIncomingProcessedAsync()
+    {
+        Task incoming;
+        lock (_gate)
+        {
+            incoming = _incoming;
+        }
+
+        try
+        {
+            await incoming.ConfigureAwait(false);
+        }
+        catch (Exception)
+        {
+            // A failed message is reported through OnError or OnFatalError. It does not fail the connection here.
+        }
+    }
+
     /// <summary>Stops accepting outgoing and incoming messages. Maps to <c>stopWriting</c>.</summary>
     public void StopWriting()
     {

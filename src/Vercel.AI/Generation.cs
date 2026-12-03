@@ -5265,7 +5265,9 @@ internal sealed class PartBuffer
     private readonly List<TextStreamPart> _parts = new();
     private readonly object _gate = new();
     private bool _claimed;
-    private readonly SemaphoreSlim _signal = new(0);
+
+    // One wake-up signal per active reader, so every reader wakes for a new part or for the end of the stream.
+    private readonly List<SemaphoreSlim> _readerSignals = new();
     private Exception? _error;
     private bool _completed;
     private int _readers;
@@ -5344,7 +5346,28 @@ internal sealed class PartBuffer
 
         if (added > 0)
         {
-            _signal.Release(added);
+            WakeReaders();
+        }
+    }
+
+    private void WakeReaders()
+    {
+        SemaphoreSlim[] signals;
+        lock (_gate)
+        {
+            signals = _readerSignals.ToArray();
+        }
+
+        foreach (var signal in signals)
+        {
+            try
+            {
+                if (signal.CurrentCount == 0)
+                {
+                    signal.Release();
+                }
+            }
+            catch (ObjectDisposedException) { }
         }
     }
 
@@ -5355,7 +5378,7 @@ internal sealed class PartBuffer
             _completed = true;
         }
 
-        _signal.Release();
+        WakeReaders();
     }
 
     public void Fail(Exception exception)
@@ -5366,7 +5389,7 @@ internal sealed class PartBuffer
             _completed = true;
         }
 
-        _signal.Release();
+        WakeReaders();
     }
 
     public async IAsyncEnumerable<TextStreamPart> Read(
@@ -5375,6 +5398,12 @@ internal sealed class PartBuffer
     {
         var index = 0;
         var finished = false;
+        using var signal = new SemaphoreSlim(0);
+        lock (_gate)
+        {
+            _readerSignals.Add(signal);
+        }
+
         Interlocked.Increment(ref _readers);
         try
         {
@@ -5437,11 +5466,16 @@ internal sealed class PartBuffer
                     yield break;
                 }
 
-                await _signal.WaitAsync(cancellationToken).ConfigureAwait(false);
+                await signal.WaitAsync(cancellationToken).ConfigureAwait(false);
             }
         }
         finally
         {
+            lock (_gate)
+            {
+                _readerSignals.Remove(signal);
+            }
+
             if (Interlocked.Decrement(ref _readers) == 0 && !finished)
             {
                 OnConsumerStop?.Invoke();

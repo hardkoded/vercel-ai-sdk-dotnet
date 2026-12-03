@@ -525,6 +525,7 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
 
             await pc.SetRemoteDescriptionAsync(answer).ConfigureAwait(false);
             await Race(opened.Task, abort.Cancelled).ConfigureAwait(false);
+            await Race(codec.WhenIncomingProcessedAsync(), abort.Cancelled).ConfigureAwait(false);
         }
 
         try
