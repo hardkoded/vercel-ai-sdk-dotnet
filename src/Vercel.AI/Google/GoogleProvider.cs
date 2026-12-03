@@ -145,6 +145,18 @@ public class GoogleProvider
         return new GoogleBatchApi(this);
     }
 
+    /// <summary>Gemini Files API. Uploads a file and waits until it is ready. Maps to <c>files</c>.</summary>
+    public GoogleFiles Files()
+    {
+        return new GoogleFiles(this);
+    }
+
+    /// <inheritdoc />
+    public override Provider.IFileStore FileStore()
+    {
+        return Files();
+    }
+
     /// <summary>HTTP helper.</summary>
     public ProviderHttp Http { get; }
 
