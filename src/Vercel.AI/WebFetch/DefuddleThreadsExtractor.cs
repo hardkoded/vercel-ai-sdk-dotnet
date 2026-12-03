@@ -197,7 +197,9 @@ internal sealed class ThreadsExtractor : BaseExtractor
                 {
                     // Deduplicate by text content
                     var key =
-                        post.Username + ":" + (post.Text.Length > 80 ? post.Text[..80] : post.Text);
+                        post.Username
+                        + ":"
+                        + (post.Text.Length > 80 ? post.Text.Substring(0, 80) : post.Text);
                     if (!seen.Add(key))
                     {
                         continue;
@@ -559,7 +561,7 @@ internal sealed class ThreadsExtractor : BaseExtractor
             }
             else if (href.StartsWith("/@", StringComparison.Ordinal))
             {
-                var username = href[2..];
+                var username = href.Substring(2);
                 cleanLink.SetAttribute("href", $"https://www.threads.com/@{username}");
                 cleanLink.TextContent = $"@{username}";
                 link.Replace(cleanLink);
@@ -623,13 +625,13 @@ internal sealed class ThreadsExtractor : BaseExtractor
         foreach (var pair in url.Query.TrimStart('?').Split('&'))
         {
             var separator = pair.IndexOf('=');
-            var name = separator < 0 ? pair : pair[..separator];
+            var name = separator < 0 ? pair : pair.Substring(0, separator);
             if (Uri.UnescapeDataString(name.Replace('+', ' ')) != "u")
             {
                 continue;
             }
 
-            var value = separator < 0 ? string.Empty : pair[(separator + 1)..];
+            var value = separator < 0 ? string.Empty : pair.Substring(separator + 1);
             var actual = Uri.UnescapeDataString(Uri.UnescapeDataString(value.Replace('+', ' ')));
             return actual.Length > 0 ? actual : href;
         }
@@ -840,7 +842,10 @@ internal sealed class ThreadsExtractor : BaseExtractor
             var cleaned = StripThreadNumber(text);
             if (cleaned.Length > 0)
             {
-                return s_whitespace.Replace(cleaned.Length > 140 ? cleaned[..140] : cleaned, " ");
+                return s_whitespace.Replace(
+                    cleaned.Length > 140 ? cleaned.Substring(0, 140) : cleaned,
+                    " "
+                );
             }
         }
 

@@ -317,7 +317,7 @@ internal sealed class XArticleExtractor : BaseExtractor
             return s_nameParam.Replace(src, "&name=large", 1);
         }
 
-        if (src.Contains('?'))
+        if (src.IndexOf('?') >= 0)
         {
             return $"{src}&name=large";
         }
@@ -411,14 +411,14 @@ internal sealed class XArticleExtractor : BaseExtractor
                 var currText = curr.TextContent;
                 if (prevText.Length > 0 && currText.Length > 0)
                 {
-                    var lastCode = prevText[^1];
+                    var lastCode = prevText[prevText.Length - 1];
                     var firstCode = currText[0];
 
                     // high surrogate followed by low surrogate across a node boundary
                     if (char.IsHighSurrogate(lastCode) && char.IsLowSurrogate(firstCode))
                     {
-                        prev.TextContent = prevText[..^1];
-                        curr.TextContent = prevText[^1..] + currText;
+                        prev.TextContent = prevText.Substring(0, prevText.Length - 1);
+                        curr.TextContent = prevText.Substring(prevText.Length - 1) + currText;
                     }
                 }
             }
@@ -430,7 +430,7 @@ internal sealed class XArticleExtractor : BaseExtractor
     private string CreateDescription()
     {
         var text = _articleContainer?.TextContent.Trim() ?? string.Empty;
-        return (text.Length > 140 ? text[..140] : text)
+        return (text.Length > 140 ? text.Substring(0, 140) : text)
             + (text.Length > 140 ? "..." : string.Empty);
     }
 }

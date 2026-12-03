@@ -387,6 +387,6 @@ internal sealed class LinkedInExtractor : BaseExtractor
         }
 
         var text = GetVisibleText(textEl);
-        return s_whitespace.Replace(text.Length > 140 ? text[..140] : text, " ");
+        return s_whitespace.Replace(text.Length > 140 ? text.Substring(0, 140) : text, " ");
     }
 }

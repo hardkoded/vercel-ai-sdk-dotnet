@@ -196,9 +196,9 @@ internal sealed class BlueskyExtractor : BaseExtractor
             var text = link.TextContent.Trim();
             if (
                 text.Length > 0
-                && !text.StartsWith('@')
+                && !text.StartsWith("@", StringComparison.Ordinal)
                 && !text.Contains("avatar", StringComparison.Ordinal)
-                && !text.Contains('·')
+                && text.IndexOf('·') < 0
             )
             {
                 return text;
@@ -245,7 +245,7 @@ internal sealed class BlueskyExtractor : BaseExtractor
         // Remove " at " so the date can be parsed as "March 27, 2026 8:35 AM"
         if (
             DateTime.TryParse(
-                label.Replace(" at ", " ", StringComparison.Ordinal),
+                label.Replace(" at ", " "),
                 CultureInfo.InvariantCulture,
                 DateTimeStyles.AssumeLocal,
                 out var parsed
@@ -319,9 +319,9 @@ internal sealed class BlueskyExtractor : BaseExtractor
             var text = link.TextContent.Trim();
             var href = link.GetAttribute("href") ?? string.Empty;
 
-            if (text.StartsWith('@'))
+            if (text.StartsWith("@", StringComparison.Ordinal))
             {
-                var handle = text[1..];
+                var handle = text.Substring(1);
                 var cleanLink = Document.CreateElement("a");
                 cleanLink.SetAttribute("href", $"https://bsky.app/profile/{handle}");
                 cleanLink.TextContent = text;
@@ -391,11 +391,7 @@ internal sealed class BlueskyExtractor : BaseExtractor
                 continue;
             }
 
-            var fullSrc = src.Replace(
-                "/feed_thumbnail/",
-                "/feed_fullsize/",
-                StringComparison.Ordinal
-            );
+            var fullSrc = src.Replace("/feed_thumbnail/", "/feed_fullsize/");
             images.Add($"<img src=\"{DefuddleDom.EscapeHtml(fullSrc)}\" alt=\"\" />");
         }
 
@@ -475,6 +471,6 @@ internal sealed class BlueskyExtractor : BaseExtractor
         }
 
         var text = s_bidiMarkers.Replace(textDiv.TextContent, string.Empty).Trim();
-        return s_whitespace.Replace(text.Length > 140 ? text[..140] : text, " ");
+        return s_whitespace.Replace(text.Length > 140 ? text.Substring(0, 140) : text, " ");
     }
 }

@@ -393,13 +393,15 @@ internal sealed class TwitterExtractor : BaseExtractor
             .Select(link =>
                 link.QuerySelector("time") != null ? string.Empty : link.TextContent.Trim()
             )
-            .FirstOrDefault(text => text.Length > 0 && text != handle && !text.StartsWith('@'))
+            .FirstOrDefault(text =>
+                text.Length > 0 && text != handle && !text.StartsWith("@", StringComparison.Ordinal)
+            )
             ?? string.Empty;
 
         if (fullName.Length == 0)
         {
             var first = nameElement.Children.FirstOrDefault()?.TextContent.Trim() ?? string.Empty;
-            if (first.Length > 0 && !first.StartsWith('@'))
+            if (first.Length > 0 && !first.StartsWith("@", StringComparison.Ordinal))
             {
                 fullName = first;
             }
@@ -480,7 +482,7 @@ internal sealed class TwitterExtractor : BaseExtractor
     private string GetTweetAuthor()
     {
         var handle = GetHandle(_mainTweet!);
-        return handle.StartsWith('@') ? handle : $"@{handle}";
+        return handle.StartsWith("@", StringComparison.Ordinal) ? handle : $"@{handle}";
     }
 
     private static string CreateDescription(IElement? tweet)
@@ -493,6 +495,9 @@ internal sealed class TwitterExtractor : BaseExtractor
         var tweetText = tweet.QuerySelector("[data-testid=\"tweetText\"]")?.TextContent
             ?? string.Empty;
         var trimmed = tweetText.Trim();
-        return s_whitespace.Replace(trimmed.Length > 140 ? trimmed[..140] : trimmed, " ");
+        return s_whitespace.Replace(
+            trimmed.Length > 140 ? trimmed.Substring(0, 140) : trimmed,
+            " "
+        );
     }
 }

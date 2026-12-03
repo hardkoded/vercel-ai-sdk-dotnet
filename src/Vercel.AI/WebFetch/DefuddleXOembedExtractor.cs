@@ -364,8 +364,8 @@ internal sealed class XOembedExtractor : BaseExtractor
 
             // Check if this paragraph is a blockquote (starts with >)
             var trimmedStart = para.TrimStart();
-            var isBlockquote = trimmedStart.StartsWith('>');
-            var afterMarker = isBlockquote ? trimmedStart[1..] : string.Empty;
+            var isBlockquote = trimmedStart.StartsWith(">", StringComparison.Ordinal);
+            var afterMarker = isBlockquote ? trimmedStart.Substring(1) : string.Empty;
             var paraText = isBlockquote ? afterMarker.TrimStart() : para;
             var paraTextStart = isBlockquote
                 ? paraStart
@@ -429,7 +429,7 @@ internal sealed class XOembedExtractor : BaseExtractor
 
         if (pos < text.Length)
         {
-            result.Append(DefuddleDom.EscapeHtml(text[pos..]));
+            result.Append(DefuddleDom.EscapeHtml(text.Substring(pos)));
         }
 
         return result.ToString();
@@ -719,13 +719,13 @@ internal sealed class XOembedExtractor : BaseExtractor
     // JS string slice: indices clamp to the string.
     private static string Slice(string text, int start, int end)
     {
-        start = Math.Clamp(start, 0, text.Length);
-        end = Math.Clamp(end, start, text.Length);
-        return text[start..end];
+        start = Math.Min(Math.Max(start, 0), text.Length);
+        end = Math.Min(Math.Max(end, start), text.Length);
+        return text.Substring(start, end - start);
     }
 
     private static string Truncate(string text, int length) =>
-        text.Length > length ? text[..length] : text;
+        text.Length > length ? text.Substring(0, length) : text;
 
     private static string? Str(JsonNode? node) =>
         node is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
@@ -760,11 +760,11 @@ internal sealed class XOembedExtractor : BaseExtractor
     // JS encodeURIComponent leaves A-Z a-z 0-9 - _ . ! ~ * ' ( ) unescaped.
     private static string EncodeUriComponent(string value) =>
         Uri.EscapeDataString(value)
-            .Replace("%21", "!", StringComparison.Ordinal)
-            .Replace("%2A", "*", StringComparison.Ordinal)
-            .Replace("%27", "'", StringComparison.Ordinal)
-            .Replace("%28", "(", StringComparison.Ordinal)
-            .Replace("%29", ")", StringComparison.Ordinal);
+            .Replace("%21", "!")
+            .Replace("%2A", "*")
+            .Replace("%27", "'")
+            .Replace("%28", "(")
+            .Replace("%29", ")");
 
     private sealed record Facet(string Type, int Start, int End, string? Text, string? Original);
 
