@@ -17,8 +17,6 @@ namespace Vercel.AI.Alibaba;
 /// </summary>
 public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
 {
-    private const int MaxValuesPerCall = 10;
-
     /// <summary>Creates an embedding model.</summary>
     public AlibabaEmbeddingModel(string modelId, AlibabaConfig config)
     {
@@ -35,14 +33,24 @@ public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
     /// <inheritdoc cref="IEmbeddingCaller.ModelId" />
     public string ModelId { get; }
 
-    /// <summary>Maximum values in one call: 10 for the Alibaba text embedding models.</summary>
-    public int? MaxEmbeddingsPerCall => MaxValuesPerCall;
+    /// <summary>
+    /// Maximum values in one call. Maps to <c>requestConfig.embedding.maxEmbeddingsPerCall</c> of the model's catalog entry.
+    /// </summary>
+    public int? MaxEmbeddingsPerCall =>
+        AlibabaModelCatalog
+            .GetAlibabaEmbeddingModelEntry(ModelId)
+            .RequestConfig.MaxEmbeddingsPerCall;
 
     /// <inheritdoc />
     public double? MaxInputBytesPerCall => null;
 
-    /// <summary>False. Alibaba text embedding calls run one after the other.</summary>
-    public bool SupportsParallelCalls => false;
+    /// <summary>
+    /// Whether calls can run in parallel. Maps to <c>requestConfig.embedding.supportsParallelCalls</c> of the model's catalog entry.
+    /// </summary>
+    public bool SupportsParallelCalls =>
+        AlibabaModelCatalog
+            .GetAlibabaEmbeddingModelEntry(ModelId)
+            .RequestConfig.SupportsParallelCalls;
 
     /// <summary>The configuration the provider passed in.</summary>
     internal AlibabaConfig Config { get; }
@@ -109,12 +117,15 @@ public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
             throw new ArgumentNullException(nameof(call));
         }
 
-        if (call.Values.Count > MaxValuesPerCall)
+        var maxEmbeddingsPerCall = AlibabaModelCatalog
+            .GetAlibabaEmbeddingModelEntry(ModelId)
+            .RequestConfig.MaxEmbeddingsPerCall;
+        if (call.Values.Count > maxEmbeddingsPerCall)
         {
             throw new TooManyEmbeddingValuesForCallException(
                 Provider,
                 ModelId,
-                MaxValuesPerCall,
+                maxEmbeddingsPerCall,
                 call.Values
             );
         }
