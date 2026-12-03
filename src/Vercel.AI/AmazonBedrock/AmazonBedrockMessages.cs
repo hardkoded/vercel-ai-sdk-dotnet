@@ -29,7 +29,7 @@ public static class AmazonBedrockMessages
         JsonArray? userContent = null;
         JsonArray? assistantContent = null;
         JsonArray? toolResultContent = null;
-        var documentCount = 0;
+        var documentNames = new DocumentNames();
 
         void FlushUser()
         {
@@ -110,7 +110,7 @@ public static class AmazonBedrockMessages
                     }
                     else if (part is FileContentPart file)
                     {
-                        var block = FileBlock(file, ref documentCount);
+                        var block = FileBlock(file, documentNames);
                         var guardImage =
                             file.Data != null
                             && block.ContainsKey("image")
@@ -148,7 +148,7 @@ public static class AmazonBedrockMessages
                 userContent ??= new JsonArray();
                 foreach (var result in tool.Results)
                 {
-                    userContent.Add(ToolResultBlock(result, isMistral));
+                    userContent.Add(ToolResultBlock(result, isMistral, documentNames));
                     if (CachePoint(result.ProviderOptions) is { } resultCachePoint)
                     {
                         userContent.Add(resultCachePoint);
@@ -238,7 +238,12 @@ public static class AmazonBedrockMessages
                         FlushAssistant();
                         toolResultContent ??= new JsonArray();
                         toolResultContent.Add(
-                            ToolResultBlock(toolResult.Output, isMistral, toolResult.ToolCallId)
+                            ToolResultBlock(
+                                toolResult.Output,
+                                isMistral,
+                                documentNames,
+                                toolResult.ToolCallId
+                            )
                         );
                     }
 
@@ -295,13 +300,27 @@ public static class AmazonBedrockMessages
     private static JsonObject ToolResultBlock(
         ToolModelMessage result,
         bool isMistral,
+        DocumentNames documentNames,
         string? toolCallId = null
     )
     {
-        var text =
-            result.OutputType == "execution-denied"
-                ? result.ExecutionDeniedReason ?? "Tool call execution denied."
-                : result.OutputJson;
+        var content = new JsonArray();
+        if (result.OutputContent != null)
+        {
+            foreach (var part in result.OutputContent)
+            {
+                content.Add(ToolResultContentPart(part, documentNames));
+            }
+        }
+        else
+        {
+            var text =
+                result.OutputType == "execution-denied"
+                    ? result.ExecutionDeniedReason ?? "Tool call execution denied."
+                    : result.OutputJson;
+            content.Add(new JsonObject { ["text"] = text });
+        }
+
         return new JsonObject
         {
             ["toolResult"] = new JsonObject
@@ -310,9 +329,69 @@ public static class AmazonBedrockMessages
                     toolCallId ?? result.ToolCallId,
                     isMistral
                 ),
-                ["content"] = new JsonArray { new JsonObject { ["text"] = text } },
+                ["content"] = content,
             },
         };
+    }
+
+    /// <summary>Upstream <c>convertToolResultOutput</c> for a <c>content</c> output: text, image, video, and document blocks.</summary>
+    private static JsonObject ToolResultContentPart(
+        UserContentPart part,
+        DocumentNames documentNames
+    )
+    {
+        if (part is TextContentPart text)
+        {
+            return new JsonObject { ["text"] = text.Text };
+        }
+
+        if (part is not FileContentPart file)
+        {
+            throw new AiSdkException("unsupported tool content part type: " + part.Type);
+        }
+
+        var functionality = file.Data != null ? "data" : "url";
+        functionality = "tool result file data of type \"" + functionality + "\"";
+        var mediaType = file.MediaType ?? string.Empty;
+        switch (TopLevel(mediaType))
+        {
+            case "image":
+                return new JsonObject
+                {
+                    ["image"] = new JsonObject
+                    {
+                        ["format"] = ImageFormat(mediaType),
+                        ["source"] = MediaSource(file, functionality),
+                    },
+                };
+            case "video":
+                return new JsonObject
+                {
+                    ["video"] = new JsonObject
+                    {
+                        ["format"] = VideoFormat(mediaType),
+                        ["source"] = MediaSource(file, functionality),
+                    },
+                };
+            default:
+                if (file.Data == null)
+                {
+                    throw new AiSdkException(functionality + " is not supported.");
+                }
+
+                return new JsonObject
+                {
+                    ["document"] = new JsonObject
+                    {
+                        ["format"] = DocumentFormat(mediaType),
+                        ["name"] = documentNames.Next(file.FileName),
+                        ["source"] = new JsonObject
+                        {
+                            ["bytes"] = System.Convert.ToBase64String(file.Data),
+                        },
+                    },
+                };
+        }
     }
 
     /// <summary>A trailing assistant tool result and the following user content share one user message so roles keep alternating.</summary>
@@ -529,7 +608,7 @@ public static class AmazonBedrockMessages
         return null;
     }
 
-    private static JsonObject FileBlock(FileContentPart file, ref int documentCount)
+    private static JsonObject FileBlock(FileContentPart file, DocumentNames documentNames)
     {
         var mediaType = file.MediaType ?? string.Empty;
         var topLevel = TopLevel(mediaType);
@@ -560,13 +639,12 @@ public static class AmazonBedrockMessages
         }
 
         var documentSource = MediaSource(file, "File URL data");
-        documentCount++;
         return new JsonObject
         {
             ["document"] = new JsonObject
             {
                 ["format"] = DocumentFormat(mediaType),
-                ["name"] = DocumentName(file.FileName, documentCount),
+                ["name"] = documentNames.Next(file.FileName),
                 ["source"] = documentSource,
             },
         };
@@ -637,7 +715,11 @@ public static class AmazonBedrockMessages
             case "video/3gpp":
                 return "three_gp";
             default:
-                throw new AiSdkException("Unsupported video mime type: " + mediaType);
+                throw new AiSdkException(
+                    "Unsupported video mime type: "
+                        + mediaType
+                        + ", expected one of: video/x-matroska, video/quicktime, video/mp4, video/webm, video/x-flv, video/mpeg, video/mpg, video/wmv, video/x-ms-wmv, video/3gpp"
+                );
         }
     }
 
@@ -664,14 +746,12 @@ public static class AmazonBedrockMessages
             case "text/markdown":
                 return "md";
             default:
-                throw new AiSdkException("Unsupported document mime type: " + mediaType);
+                throw new AiSdkException(
+                    "Unsupported file mime type: "
+                        + mediaType
+                        + ", expected one of: application/pdf, text/csv, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, text/html, text/plain, text/markdown"
+                );
         }
-    }
-
-    private static string DocumentName(string? fileName, int documentCount)
-    {
-        var sanitized = SanitizeDocumentName(fileName);
-        return sanitized.Length == 0 ? "document-" + documentCount.ToString() : sanitized;
     }
 
     private static string SanitizeDocumentName(string? fileName)
@@ -682,14 +762,9 @@ public static class AmazonBedrockMessages
         }
 
         var name = fileName!;
-        var slash = name.LastIndexOfAny(new[] { '/', '\\' });
-        if (slash >= 0 && slash < name.Length - 1)
-        {
-            name = name.Substring(slash + 1);
-        }
-
-        var dot = name.LastIndexOf('.');
-        if (dot > 0)
+        // Upstream stripFileExtension cuts at the first dot.
+        var dot = name.IndexOf('.');
+        if (dot >= 0)
         {
             name = name.Substring(0, dot);
         }
@@ -786,5 +861,38 @@ public static class AmazonBedrockMessages
     {
         var slash = mediaType.IndexOf('/');
         return slash < 0 ? mediaType : mediaType.Substring(0, slash);
+    }
+
+    /// <summary>Upstream <c>getDocumentName</c>: sanitized names, <c>document-N</c> fallbacks, and a <c> (N)</c> suffix because Bedrock rejects duplicate names.</summary>
+    private sealed class DocumentNames
+    {
+        private readonly HashSet<string> _used = new(StringComparer.Ordinal);
+        private int _counter;
+
+        public string Next(string? fileName)
+        {
+            var baseName = SanitizeDocumentName(fileName);
+            if (baseName.Length == 0)
+            {
+                baseName =
+                    "document-"
+                    + (++_counter).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
+
+            var name = baseName;
+            for (var suffix = 2; _used.Contains(name); suffix++)
+            {
+                var suffixText =
+                    " (" + suffix.ToString(System.Globalization.CultureInfo.InvariantCulture) + ")";
+                var head =
+                    baseName.Length > 200 - suffixText.Length
+                        ? baseName.Substring(0, 200 - suffixText.Length)
+                        : baseName;
+                name = head.Trim() + suffixText;
+            }
+
+            _used.Add(name);
+            return name;
+        }
     }
 }
