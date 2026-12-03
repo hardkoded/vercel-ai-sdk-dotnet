@@ -85,18 +85,6 @@ internal static class ExtractorRegistry
             {
                 Patterns =
                 [
-                    "github.com",
-                    new Regex(@"^https?://github\.com/.*", RegexOptions.None, s_timeout),
-                ],
-                Extractor = (document, url, schemaOrgData, options) =>
-                    new GitHubExtractor(document, url, schemaOrgData, options),
-            }
-        );
-        Register(
-            new ExtractorMapping
-            {
-                Patterns =
-                [
                     "reddit.com",
                     "old.reddit.com",
                     "new.reddit.com",
@@ -112,6 +100,75 @@ internal static class ExtractorRegistry
                 Patterns = ["news.ycombinator.com"],
                 Extractor = (document, url, schemaOrgData, options) =>
                     new HackerNewsExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns =
+                [
+                    new Regex(@"^https?://chatgpt\.com/(c|share)/.*", RegexOptions.None, s_timeout),
+                ],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new ChatGPTExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns =
+                [
+                    "claude.ai",
+                    new Regex(
+                        @"^https?://claude\.ai/(chat|share)/.*",
+                        RegexOptions.None,
+                        s_timeout
+                    ),
+                ],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new ClaudeExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns =
+                [
+                    new Regex(
+                        @"^https?://grok\.com/(chat|share)(/.*)?\z",
+                        RegexOptions.None,
+                        s_timeout
+                    ),
+                ],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new GrokExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns =
+                [
+                    new Regex(
+                        @"^https?://gemini\.google\.com/app/.*",
+                        RegexOptions.None,
+                        s_timeout
+                    ),
+                ],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new GeminiExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns =
+                [
+                    "github.com",
+                    new Regex(@"^https?://github\.com/.*", RegexOptions.None, s_timeout),
+                ],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new GitHubExtractor(document, url, schemaOrgData, options),
             }
         );
         Register(
