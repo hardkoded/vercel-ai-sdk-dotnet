@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
+using AngleSharp.Dom;
+using AngleSharp.Html.Dom;
 
 namespace Vercel.AI.WebFetch;
 
@@ -15,6 +17,19 @@ internal static class DefuddleDom
             .Replace("<", "&lt;")
             .Replace(">", "&gt;")
             .Replace("\"", "&quot;");
+
+    /// <summary>Parses HTML into a fragment of the document. Maps to <c>parseHTML</c>.</summary>
+    public static IDocumentFragment ParseHtml(IDocument document, string html)
+    {
+        if (string.IsNullOrEmpty(html))
+        {
+            return document.CreateDocumentFragment();
+        }
+
+        var template = (IHtmlTemplateElement)document.CreateElement("template");
+        template.InnerHtml = html;
+        return template.Content;
+    }
 
     /// <summary>Checks for a dangerous protocol (javascript:, blob:, non-image data:). Maps to <c>isDangerousUrl</c>.</summary>
     public static bool IsDangerousUrl(string url, bool allowInlineImage = true)

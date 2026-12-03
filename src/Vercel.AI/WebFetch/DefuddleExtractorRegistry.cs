@@ -42,7 +42,42 @@ internal static class ExtractorRegistry
     {
         // The site extractors are registered here, in upstream order, as they are ported (see the Web fetch issues of #1832).
         // An extractor registered earlier takes priority.
+        Register(
+            new ExtractorMapping
+            {
+                Patterns = [Pattern(@"^https?://chatgpt\.com/(c|share)/.*")],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new ChatGPTExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns = ["claude.ai", Pattern(@"^https?://claude\.ai/(chat|share)/.*")],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new ClaudeExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns = [Pattern(@"^https?://grok\.com/(chat|share)(/.*)?\z")],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new GrokExtractor(document, url, schemaOrgData, options),
+            }
+        );
+        Register(
+            new ExtractorMapping
+            {
+                Patterns = [Pattern(@"^https?://gemini\.google\.com/app/.*")],
+                Extractor = (document, url, schemaOrgData, options) =>
+                    new GeminiExtractor(document, url, schemaOrgData, options),
+            }
+        );
     }
+
+    private static Regex Pattern(string pattern) =>
+        new(pattern, RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
     public static void Register(ExtractorMapping mapping)
     {
