@@ -12,24 +12,11 @@ using Vercel.AI.ProviderUtils;
 namespace Vercel.AI.Cartesia;
 
 /// <summary>A realtime client secret. Maps to <c>RealtimeModelV4ClientSecretResult</c>.</summary>
-public sealed class CartesiaRealtimeClientSecret
+public sealed class CartesiaRealtimeClientSecret : RealtimeModelV4ClientSecretResult
 {
     /// <summary>Creates a client secret.</summary>
     public CartesiaRealtimeClientSecret(string token, string url, long? expiresAt)
-    {
-        Token = token ?? throw new ArgumentNullException(nameof(token));
-        Url = url ?? throw new ArgumentNullException(nameof(url));
-        ExpiresAt = expiresAt;
-    }
-
-    /// <summary>Short-lived, STT-scoped access token.</summary>
-    public string Token { get; }
-
-    /// <summary>WebSocket URL, without the token.</summary>
-    public string Url { get; }
-
-    /// <summary>Expiry as unix seconds, when the caller asked for one.</summary>
-    public long? ExpiresAt { get; }
+        : base(token, url, expiresAt) { }
 }
 
 /// <summary>Settings of <see cref="CartesiaRealtimeModel"/>. Maps to <c>CartesiaRealtimeModelConfig</c>.</summary>
@@ -69,7 +56,10 @@ public sealed class CartesiaRealtimeModelConfig
 }
 
 /// <summary>Realtime Ink model using Cartesia's STT WebSocket APIs. Maps to <c>CartesiaRealtimeModel</c>.</summary>
-public sealed class CartesiaRealtimeModel : IRealtimeModel
+public sealed class CartesiaRealtimeModel
+    : IClientRealtimeModel,
+        IWebSocketConfigRealtimeModel,
+        IClientSecretRealtimeModel
 {
     private static readonly Lazy<HttpClient> DefaultHttpClient = new(() => new HttpClient());
 
@@ -410,6 +400,49 @@ public sealed class CartesiaRealtimeModel : IRealtimeModel
                 );
         }
     }
+
+    async Task<RealtimeModelV4ClientSecretResult> IClientSecretRealtimeModel.DoCreateClientSecretAsync(
+        RealtimeModelV4ClientSecretOptions? options,
+        CancellationToken cancellationToken
+    ) =>
+        await CreateClientSecretAsync(
+                options?.SessionConfig,
+                options?.ExpiresAfterSeconds,
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+
+    /// <inheritdoc />
+    public Func<
+        JsonElement,
+        IReadOnlyList<RealtimeModelV4ServerEvent>
+    >? CreateServerEventParser() => null;
+
+    /// <summary>
+    /// Serializes a client event. An audio chunk is a <see cref="JsonValue"/> that wraps a <c>byte[]</c>, which goes
+    /// out as a binary frame. Maps to <c>serializeClientEvent</c>.
+    /// </summary>
+    public Task<JsonNode?> SerializeClientEventAsync(
+        RealtimeModelV4ClientEvent clientEvent,
+        RealtimeModelV4SessionIntent? intent = null
+    )
+    {
+        var serialized = SerializeClientEvent(clientEvent);
+        JsonNode? node = serialized switch
+        {
+            null => null,
+            byte[] bytes => JsonValue.Create(bytes),
+            string text => JsonValue.Create(text),
+            _ => JsonSerializer.SerializeToNode(serialized),
+        };
+        return Task.FromResult(node);
+    }
+
+    /// <summary>The model has no health check, so no response is sent. Maps to the absent <c>getHealthCheckResponse</c>.</summary>
+    public JsonNode? GetHealthCheckResponse(JsonElement raw) => null;
+
+    /// <summary>The model has no WebRTC event channel. Maps to the absent <c>getWebRTCConfig</c>.</summary>
+    public RealtimeModelV4WebRTCConfig? GetWebRTCConfig() => null;
 
     /// <summary>Cartesia needs no provider session config. Maps to <c>buildSessionConfig</c>.</summary>
     public JsonNode? BuildSessionConfig(RealtimeModelV4SessionConfig config) => null;

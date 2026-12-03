@@ -28,24 +28,11 @@ public sealed class GatewayMintedClientSecret
 }
 
 /// <summary>A client secret together with the WebSocket URL to open. Maps to <c>RealtimeModelV4ClientSecretResult</c>.</summary>
-public sealed class GatewayRealtimeClientSecret
+public sealed class GatewayRealtimeClientSecret : RealtimeModelV4ClientSecretResult
 {
     /// <summary>Creates a client secret result.</summary>
     public GatewayRealtimeClientSecret(string token, string url, long? expiresAt = null)
-    {
-        Token = token ?? throw new ArgumentNullException(nameof(token));
-        Url = url ?? throw new ArgumentNullException(nameof(url));
-        ExpiresAt = expiresAt;
-    }
-
-    /// <summary>The <c>vcst_</c> token.</summary>
-    public string Token { get; }
-
-    /// <summary>The realtime WebSocket URL.</summary>
-    public string Url { get; }
-
-    /// <summary>Expiry in epoch seconds, when known.</summary>
-    public long? ExpiresAt { get; }
+        : base(token, url, expiresAt) { }
 }
 
 /// <summary>URL and subprotocols a client opens a WebSocket with. Maps to the result of <c>getWebSocketConfig</c>.</summary>
@@ -118,7 +105,8 @@ public sealed class GatewayRealtimeModel
     : IServerWebSocketRealtimeModel,
         IClientRealtimeModel,
         IWebSocketConfigRealtimeModel,
-        ICapableRealtimeModel
+        ICapableRealtimeModel,
+        IClientSecretRealtimeModel
 {
     private readonly GatewayRealtimeModelConfig _config;
 
@@ -262,6 +250,13 @@ public sealed class GatewayRealtimeModel
     }
 
     /// <summary>The conversation mode and the connection kinds this model supports. Maps to <c>capabilities</c>.</summary>
+    async Task<RealtimeModelV4ClientSecretResult> IClientSecretRealtimeModel.DoCreateClientSecretAsync(
+        RealtimeModelV4ClientSecretOptions? options,
+        CancellationToken cancellationToken
+    ) =>
+        await DoCreateClientSecretAsync(options?.ExpiresAfterSeconds, cancellationToken)
+            .ConfigureAwait(false);
+
     RealtimeModelV4Capabilities? ICapableRealtimeModel.Capabilities { get; } =
         new()
         {

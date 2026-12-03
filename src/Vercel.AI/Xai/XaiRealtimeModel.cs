@@ -10,24 +10,11 @@ using Vercel.AI.ProviderUtils;
 namespace Vercel.AI.Xai;
 
 /// <summary>Client secret returned by <c>/realtime/client_secrets</c>.</summary>
-public sealed class XaiClientSecret
+public sealed class XaiClientSecret : RealtimeModelV4ClientSecretResult
 {
     /// <summary>Creates a client secret.</summary>
     public XaiClientSecret(string token, string url, long? expiresAt)
-    {
-        Token = token ?? string.Empty;
-        Url = url ?? string.Empty;
-        ExpiresAt = expiresAt;
-    }
-
-    /// <summary>Secret token.</summary>
-    public string Token { get; }
-
-    /// <summary>WebSocket URL. The model is a query parameter.</summary>
-    public string Url { get; }
-
-    /// <summary>Unix expiration, when the response includes one.</summary>
-    public long? ExpiresAt { get; }
+        : base(token ?? string.Empty, url ?? string.Empty, expiresAt) { }
 }
 
 /// <summary>
@@ -67,7 +54,8 @@ public sealed class XaiRealtimeModel
     : IServerWebSocketRealtimeModel,
         IClientRealtimeModel,
         IWebSocketConfigRealtimeModel,
-        ICapableRealtimeModel
+        ICapableRealtimeModel,
+        IClientSecretRealtimeModel
 {
     private static readonly Lazy<HttpClient> DefaultHttpClient = new(() => new HttpClient());
 
@@ -95,7 +83,7 @@ public sealed class XaiRealtimeModel
         return new Uri(ClientSecretWebSocketUrl());
     }
 
-    /// <summary>WebSocket sessions are opened by the caller with <see cref="XaiClientSecret.Url"/>.</summary>
+    /// <summary>WebSocket sessions are opened by the caller with <see cref="RealtimeModelV4ClientSecretResult.Url"/>.</summary>
     public Task<IRealtimeSession> ConnectAsync(CancellationToken cancellationToken)
     {
         throw new AiSdkException("xAI realtime connects through the client-secret WebSocket URL.");
@@ -198,6 +186,13 @@ public sealed class XaiRealtimeModel
     }
 
     /// <summary>The conversation mode and the connection kinds this model supports. Maps to <c>capabilities</c>.</summary>
+    async Task<RealtimeModelV4ClientSecretResult> IClientSecretRealtimeModel.DoCreateClientSecretAsync(
+        RealtimeModelV4ClientSecretOptions? options,
+        CancellationToken cancellationToken
+    ) =>
+        await CreateClientSecretAsync(options?.ExpiresAfterSeconds, cancellationToken)
+            .ConfigureAwait(false);
+
     RealtimeModelV4Capabilities? ICapableRealtimeModel.Capabilities { get; } =
         new()
         {

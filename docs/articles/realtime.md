@@ -16,7 +16,9 @@ transport.Connect(new BrowserRealtimeConnectOptions
 
 By default the transport opens a `ClientRealtimeWebSocket`, a `ClientWebSocket` adapter. Set `BrowserRealtimeTransportOptions.CreateWebSocket` to supply another `IRealtimeWebSocket`. It stands in for the browser `WebSocket` constructor. Set `BrowserRealtimeTransportOptions.ScheduleTimeout` to replace the timer of the one-second drain timeout, for example with a manual clock in tests.
 
-`OpenAIRealtimeModel`, `GatewayRealtimeModel`, `GoogleRealtimeModel` and `XaiRealtimeModel` implement `IClientRealtimeModel`, so they work with `BrowserRealtimeTransport` directly.
+`OpenAIRealtimeModel`, `GatewayRealtimeModel`, `GoogleRealtimeModel`, `XaiRealtimeModel`, `CartesiaRealtimeModel` and `MistralRealtimeModel` implement `IClientRealtimeModel`, so they work with `BrowserRealtimeTransport` directly. `MistralRealtimeModel` also implements `ICapableRealtimeModel`, and `CartesiaRealtimeModel` implements `IWebSocketConfigRealtimeModel`.
+
+A model that mints client secrets implements `IClientSecretRealtimeModel` (`RealtimeModelV4.doCreateClientSecret`): `DoCreateClientSecretAsync(RealtimeModelV4ClientSecretOptions?, cancellationToken)` returns a `RealtimeModelV4ClientSecretResult` (`Token`, `Url`, `ExpiresAt`). `OpenAIRealtimeModel`, `GatewayRealtimeModel`, `GatewayRealtimeModelLive`, `GoogleRealtimeModel`, `XaiRealtimeModel` and `CartesiaRealtimeModel` implement it, and their provider-specific secret types derive from the result type.
 
 The final URL, from the model or the relay, must be an absolute `ws://` or `wss://` URL with a host and no fragment. Otherwise `Connect` throws before it opens a socket.
 
