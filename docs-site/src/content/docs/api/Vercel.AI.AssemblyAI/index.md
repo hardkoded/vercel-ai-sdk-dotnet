@@ -31,6 +31,7 @@ Public types in the `Vercel.AI.AssemblyAI` namespace.
 | [AssemblyAISpeechRequest](/api/Vercel.AI.AssemblyAI/AssemblyAISpeechRequest/) | One AssemblyAI text-to-speech call. |
 | [AssemblyAISpeechResponse](/api/Vercel.AI.AssemblyAI/AssemblyAISpeechResponse/) | Metadata returned with synthesized AssemblyAI speech. |
 | [AssemblyAISpeechResult](/api/Vercel.AI.AssemblyAI/AssemblyAISpeechResult/) | Synthesized AssemblyAI audio. |
+| [AssemblyAIStreamingOptions](/api/Vercel.AI.AssemblyAI/AssemblyAIStreamingOptions/) | Streaming (realtime) session settings. Only used by streaming models such as assemblyai-stt-3-7-realtime. Maps to streaming of AssemblyAITranscriptionModelOptions. |
 | [AssemblyAITranscriptionModelOptions](/api/Vercel.AI.AssemblyAI/AssemblyAITranscriptionModelOptions/) | Provider options for AssemblyAI transcription, read from providerOptions.assemblyai. Maps to AssemblyAITranscriptionModelOptions of assemblyai-transcription-model-options.ts. |
 | [AssemblyAITranscriptionRequest](/api/Vercel.AI.AssemblyAI/AssemblyAITranscriptionRequest/) | Provider options and headers for one AssemblyAI transcription. |
 | [AssemblyAITranscriptionResponse](/api/Vercel.AI.AssemblyAI/AssemblyAITranscriptionResponse/) | Metadata returned with a transcription. |

@@ -55,6 +55,79 @@ public sealed class AssemblyAISpeakerOptions
 }
 
 /// <summary>
+/// Streaming (realtime) session settings. Only used by streaming models such as <c>assemblyai-stt-3-7-realtime</c>.
+/// Maps to <c>streaming</c> of <c>AssemblyAITranscriptionModelOptions</c>.
+/// </summary>
+public sealed class AssemblyAIStreamingOptions
+{
+    /// <summary>The voice agent's spoken reply, used as context for the next user turn. Maximum 1750 characters. Maps to <c>agentContext</c>.</summary>
+    public string? AgentContext { get; init; }
+
+    /// <summary>Domain-specific model: <c>medical-v1</c> (Medical Mode) or <c>veterinary-v1</c> (Veterinary Mode). Maps to <c>domain</c>.</summary>
+    public string? Domain { get; init; }
+
+    /// <summary>Whether to filter profanity from the transcript. Maps to <c>filterProfanity</c>.</summary>
+    public bool? FilterProfanity { get; init; }
+
+    /// <summary>Seconds without audio or messages before AssemblyAI ends the session (5-3600). Maps to <c>inactivityTimeout</c>.</summary>
+    public int? InactivityTimeout { get; init; }
+
+    /// <summary>Whether to emit partial transcripts while a turn is in progress. Maps to <c>includePartialTurns</c>.</summary>
+    public bool? IncludePartialTurns { get; init; }
+
+    /// <summary>Milliseconds (0-1000) before the first partial is emitted. Maps to <c>interruptionDelay</c>.</summary>
+    public int? InterruptionDelay { get; init; }
+
+    /// <summary>Words and phrases to improve recognition for. Maximum 100 terms. Maps to <c>keytermsPrompt</c>.</summary>
+    public IReadOnlyList<string>? KeytermsPrompt { get; init; }
+
+    /// <summary>Language codes to steer transcription toward, for example <c>en</c> and <c>es</c>. Maps to <c>languageCodes</c>.</summary>
+    public IReadOnlyList<string>? LanguageCodes { get; init; }
+
+    /// <summary>Whether to report the detected language on each turn. Maps to <c>languageDetection</c>.</summary>
+    public bool? LanguageDetection { get; init; }
+
+    /// <summary>Maximum number of speaker labels (1-10). Requires <see cref="SpeakerLabels"/>. Maps to <c>maxSpeakers</c>.</summary>
+    public int? MaxSpeakers { get; init; }
+
+    /// <summary>Maximum silence in milliseconds before a turn is forced to end. Maps to <c>maxTurnSilence</c>.</summary>
+    public int? MaxTurnSilence { get; init; }
+
+    /// <summary>Silence in milliseconds before a speculative end-of-turn check. Maps to <c>minTurnSilence</c>.</summary>
+    public int? MinTurnSilence { get; init; }
+
+    /// <summary>Latency and accuracy preset: <c>balanced</c>, <c>manual</c>, <c>max_accuracy</c>, or <c>min_latency</c>. <c>manual</c> is supported only by <c>assemblyai-stt-3-7-realtime-agent</c>. Maps to <c>mode</c>.</summary>
+    public string? Mode { get; init; }
+
+    /// <summary>Maximum number of prior turns carried forward as context (0-100). Maps to <c>previousContextNTurns</c>.</summary>
+    public int? PreviousContextNTurns { get; init; }
+
+    /// <summary>Context describing what the audio is about. Maximum 1750 characters. Maps to <c>prompt</c>.</summary>
+    public string? Prompt { get; init; }
+
+    /// <summary>Whether to redact PII from final turns. Maps to <c>redactPii</c>.</summary>
+    public bool? RedactPii { get; init; }
+
+    /// <summary>PII policies to redact. Requires <see cref="RedactPii"/>. Maps to <c>redactPiiPolicies</c>.</summary>
+    public IReadOnlyList<string>? RedactPiiPolicies { get; init; }
+
+    /// <summary>Replacement for redacted PII: <c>entity_name</c> or <c>hash</c>. Requires <see cref="RedactPii"/>. Maps to <c>redactPiiSub</c>.</summary>
+    public string? RedactPiiSub { get; init; }
+
+    /// <summary>Whether to label speakers on each turn. Maps to <c>speakerLabels</c>.</summary>
+    public bool? SpeakerLabels { get; init; }
+
+    /// <summary>Confidence threshold (0-1) for classifying audio frames as silence. Maps to <c>vadThreshold</c>.</summary>
+    public double? VadThreshold { get; init; }
+
+    /// <summary>Isolate the primary voice: <c>near-field</c> for close microphones, <c>far-field</c> for distant ones. Not available on <c>assemblyai-stt-3-7-realtime</c>. Maps to <c>voiceFocus</c>.</summary>
+    public string? VoiceFocus { get; init; }
+
+    /// <summary>How aggressively Voice Focus suppresses background audio (0-1). Requires <see cref="VoiceFocus"/>. Maps to <c>voiceFocusThreshold</c>.</summary>
+    public double? VoiceFocusThreshold { get; init; }
+}
+
+/// <summary>
 /// Provider options for AssemblyAI transcription, read from <c>providerOptions.assemblyai</c>.
 /// Maps to <c>AssemblyAITranscriptionModelOptions</c> of <c>assemblyai-transcription-model-options.ts</c>.
 /// </summary>
@@ -167,6 +240,12 @@ public sealed class AssemblyAITranscriptionModelOptions
 
     /// <summary>Threshold for speech detection (0-1). Maps to <c>speechThreshold</c>.</summary>
     public double? SpeechThreshold { get; init; }
+
+    /// <summary>
+    /// Streaming (realtime) session settings. Only used by streaming models such as <c>assemblyai-stt-3-7-realtime</c>; the other
+    /// options apply to pre-recorded transcription only. Maps to <c>streaming</c>.
+    /// </summary>
+    public AssemblyAIStreamingOptions? Streaming { get; init; }
 
     /// <summary>Whether to generate a summary. Maps to <c>summarization</c>.</summary>
     public bool? Summarization { get; init; }
@@ -305,6 +384,9 @@ public sealed class AssemblyAITranscriptionModelOptions
                 : null,
             SpeakersExpected = Int(raw, "speakersExpected"),
             SpeechThreshold = Num(raw, "speechThreshold", min: 0, max: 1),
+            Streaming = Object(raw, "streaming") is { } streaming
+                ? ParseStreaming(streaming)
+                : null,
             Summarization = Bool(raw, "summarization"),
             SummaryModel = Str(raw, "summaryModel"),
             SummaryType = Str(raw, "summaryType"),
@@ -313,6 +395,36 @@ public sealed class AssemblyAITranscriptionModelOptions
             WebhookAuthHeaderValue = Str(raw, "webhookAuthHeaderValue"),
             WebhookUrl = Str(raw, "webhookUrl"),
             WordBoost = StrList(raw, "wordBoost"),
+        };
+    }
+
+    private static AssemblyAIStreamingOptions ParseStreaming(JsonElement streaming)
+    {
+        const string p = "streaming.";
+        return new AssemblyAIStreamingOptions
+        {
+            AgentContext = Str(streaming, "agentContext", p, maxLength: 1750),
+            Domain = Str(streaming, "domain", p, ["medical-v1", "veterinary-v1"]),
+            FilterProfanity = Bool(streaming, "filterProfanity", p),
+            InactivityTimeout = Int(streaming, "inactivityTimeout", 5, 3600, p),
+            IncludePartialTurns = Bool(streaming, "includePartialTurns", p),
+            InterruptionDelay = Int(streaming, "interruptionDelay", 0, 1000, p),
+            KeytermsPrompt = StrList(streaming, "keytermsPrompt", p, maxItems: 100),
+            LanguageCodes = StrList(streaming, "languageCodes", p),
+            LanguageDetection = Bool(streaming, "languageDetection", p),
+            MaxSpeakers = Int(streaming, "maxSpeakers", 1, 10, p),
+            MaxTurnSilence = Int(streaming, "maxTurnSilence", 0, int.MaxValue, p),
+            MinTurnSilence = Int(streaming, "minTurnSilence", 0, int.MaxValue, p),
+            Mode = Str(streaming, "mode", p, ["balanced", "manual", "max_accuracy", "min_latency"]),
+            PreviousContextNTurns = Int(streaming, "previousContextNTurns", 0, 100, p),
+            Prompt = Str(streaming, "prompt", p, maxLength: 1750),
+            RedactPii = Bool(streaming, "redactPii", p),
+            RedactPiiPolicies = StrList(streaming, "redactPiiPolicies", p),
+            RedactPiiSub = Str(streaming, "redactPiiSub", p, ["entity_name", "hash"]),
+            SpeakerLabels = Bool(streaming, "speakerLabels", p),
+            VadThreshold = Num(streaming, "vadThreshold", p, 0, 1),
+            VoiceFocus = Str(streaming, "voiceFocus", p, ["far-field", "near-field"]),
+            VoiceFocusThreshold = Num(streaming, "voiceFocusThreshold", p, 0, 1),
         };
     }
 
@@ -353,7 +465,8 @@ public sealed class AssemblyAITranscriptionModelOptions
         JsonElement options,
         string name,
         string prefix = "",
-        string[]? allowed = null
+        string[]? allowed = null,
+        int maxLength = int.MaxValue
     )
     {
         if (Get(options, name) is not { } value)
@@ -367,6 +480,17 @@ public sealed class AssemblyAITranscriptionModelOptions
         }
 
         var text = value.GetString()!;
+        if (text.Length > maxLength)
+        {
+            throw Invalid(
+                prefix + name,
+                value,
+                "Expected at most "
+                    + maxLength.ToString(CultureInfo.InvariantCulture)
+                    + " characters."
+            );
+        }
+
         if (allowed is not null && Array.IndexOf(allowed, text) < 0)
         {
             throw Invalid(
@@ -451,14 +575,26 @@ public sealed class AssemblyAITranscriptionModelOptions
         return value.GetDouble();
     }
 
-    private static List<string>? StrList(JsonElement options, string name, string prefix = "")
+    private static List<string>? StrList(
+        JsonElement options,
+        string name,
+        string prefix = "",
+        int maxItems = int.MaxValue
+    )
     {
         if (Get(options, name) is not { } value)
         {
             return null;
         }
 
-        return StrArray(value, prefix + name);
+        var list = StrArray(value, prefix + name);
+        return list.Count > maxItems
+            ? throw Invalid(
+                prefix + name,
+                value,
+                "Expected at most " + maxItems.ToString(CultureInfo.InvariantCulture) + " items."
+            )
+            : list;
     }
 
     private static List<string> StrArray(JsonElement value, string path)
