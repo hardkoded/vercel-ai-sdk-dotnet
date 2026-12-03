@@ -1014,7 +1014,7 @@ internal static class DefuddleMarkdown
             .Replace("\"", "&quot;");
 
     /// <summary>Checks for a dangerous protocol (javascript:, blob:, non-image data:). Maps to <c>isDangerousUrl</c>.</summary>
-    private static bool IsDangerousUrl(string url, bool allowInlineImage = true)
+    internal static bool IsDangerousUrl(string url, bool allowInlineImage = true)
     {
         var builder = new StringBuilder(url.Length);
         foreach (var c in url)

@@ -817,6 +817,53 @@ internal static class DefuddleConstants
         "content",
     ];
 
+    /// <summary>
+    /// All block-level HTML elements (<see cref="BlockElements"/> plus semantic content blocks).
+    /// Maps to <c>BLOCK_LEVEL_ELEMENTS</c>.
+    /// </summary>
+    public static readonly HashSet<string> BlockLevelElements = new(StringComparer.Ordinal)
+    {
+        "div",
+        "section",
+        "article",
+        "main",
+        "aside",
+        "header",
+        "footer",
+        "nav",
+        "content",
+        "p",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "ul",
+        "ol",
+        "li",
+        "dl",
+        "dt",
+        "dd",
+        "pre",
+        "blockquote",
+        "figure",
+        "figcaption",
+        "table",
+        "thead",
+        "tbody",
+        "tfoot",
+        "tr",
+        "td",
+        "th",
+        "details",
+        "summary",
+        "address",
+        "hr",
+        "form",
+        "fieldset",
+    };
+
     /// <summary>Inline footnote reference selectors. Maps to <c>FOOTNOTE_INLINE_REFERENCES</c>.</summary>
     public static readonly string[] FootnoteInlineReferences =
     [
