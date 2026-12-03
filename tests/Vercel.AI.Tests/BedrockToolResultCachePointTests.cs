@@ -39,6 +39,15 @@ public sealed class BedrockToolResultCachePointTests
                     new AssistantModelMessage(new AssistantContentPart[] { result }),
                     new UserModelMessage("Next"),
                 },
+                // Without an active tool, Bedrock tool content is removed from the prompt.
+                Tools =
+                [
+                    new LanguageModelTool(
+                        "add",
+                        "Adds numbers.",
+                        JsonDocument.Parse("{\"type\":\"object\"}").RootElement.Clone()
+                    ),
+                ],
             },
             CancellationToken.None
         );

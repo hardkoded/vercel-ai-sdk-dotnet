@@ -264,6 +264,105 @@ public sealed class DoGenerateTopLevelReasoningParameterTests
         Assert.Equal("high", Field(body, "output_config")!.Value.GetProperty("effort").GetString());
     }
 
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should omit maxOutputTokens for Nova 2 high reasoning",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_omit_maxOutputTokens_for_Nova_2_high_reasoning()
+    {
+        var (result, body) = await Run(NovaModelId, TextResponse, NovaOptions("high"));
+
+        Assert.False(
+            body.TryGetProperty("inferenceConfig", out var inference)
+                && inference.TryGetProperty("maxTokens", out _)
+        );
+        AssertEqual(
+            "{\"type\":\"enabled\",\"maxReasoningEffort\":\"high\"}",
+            Field(body, "reasoningConfig")!.Value
+        );
+        Assert.Contains(result.Warnings, warning =>
+            warning.Type == "unsupported"
+            && warning.Feature == "maxOutputTokens"
+            && warning.Message
+                == "maxOutputTokens is not supported by "
+                    + NovaModelId
+                    + " when high reasoning is enabled and will be ignored"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should preserve maxOutputTokens for Nova 2 medium reasoning",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_preserve_maxOutputTokens_for_Nova_2_medium_reasoning()
+    {
+        var (result, body) = await Run(NovaModelId, TextResponse, NovaOptions("medium"));
+
+        Assert.Equal(1024, body.GetProperty("inferenceConfig").GetProperty("maxTokens").GetInt32());
+        AssertEqual(
+            "{\"type\":\"enabled\",\"maxReasoningEffort\":\"medium\"}",
+            Field(body, "reasoningConfig")!.Value
+        );
+        Assert.DoesNotContain(result.Warnings, warning => warning.Feature == "maxOutputTokens");
+    }
+
+    [Theory]
+    [InlineData("xhigh")]
+    [InlineData("max")]
+    [UpstreamTest(
+        Prefix + "should omit maxOutputTokens for Nova 2 portable reasoning \"%s\" coerced to high",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_omit_maxOutputTokens_for_Nova_2_portable_reasoning_coerced_to_high(
+        string reasoning
+    )
+    {
+        var (result, body) = await Run(NovaModelId, TextResponse, NovaOptions(reasoning));
+
+        Assert.False(
+            body.TryGetProperty("inferenceConfig", out var inference)
+                && inference.TryGetProperty("maxTokens", out _)
+        );
+        AssertEqual(
+            "{\"type\":\"enabled\",\"maxReasoningEffort\":\"high\"}",
+            Field(body, "reasoningConfig")!.Value
+        );
+        Assert.Contains(result.Warnings, warning => warning.Feature == "maxOutputTokens");
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should omit maxOutputTokens for Nova 2 explicit max reasoning effort",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_omit_maxOutputTokens_for_Nova_2_explicit_max_reasoning_effort()
+    {
+        var (result, body) = await Run(
+            NovaModelId,
+            TextResponse,
+            new LanguageModelCallOptions
+            {
+                Prompt = TestPrompt,
+                MaxOutputTokens = 1024,
+                ProviderOptions = Options(
+                    "{\"amazonBedrock\":{\"reasoningConfig\":{\"type\":\"enabled\",\"maxReasoningEffort\":\"max\"}}}"
+                ),
+            }
+        );
+
+        Assert.False(
+            body.TryGetProperty("inferenceConfig", out var inference)
+                && inference.TryGetProperty("maxTokens", out _)
+        );
+        AssertEqual(
+            "{\"type\":\"enabled\",\"maxReasoningEffort\":\"max\"}",
+            Field(body, "reasoningConfig")!.Value
+        );
+        Assert.Contains(result.Warnings, warning => warning.Feature == "maxOutputTokens");
+    }
+
     [Theory]
     [InlineData("amazonBedrock")]
     [InlineData("bedrock")]
@@ -412,6 +511,14 @@ public sealed class DoGenerateTopLevelReasoningParameterTests
                 == "reasoning \"none\" is not directly supported by this model. mapped to effort \"low\"."
         );
     }
+
+    private static LanguageModelCallOptions NovaOptions(string reasoning) =>
+        new()
+        {
+            Prompt = TestPrompt,
+            Reasoning = reasoning,
+            MaxOutputTokens = 1024,
+        };
 
     private static Task<(LanguageModelGenerateResult Result, JsonElement Body)> Generate(
         string modelId,
