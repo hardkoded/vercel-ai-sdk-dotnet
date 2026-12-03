@@ -817,6 +817,33 @@ internal static class DefuddleConstants
         "content",
     ];
 
+    /// <summary>Inline HTML elements. Maps to <c>INLINE_ELEMENTS</c>.</summary>
+    public static readonly HashSet<string> InlineElements =
+    [
+        "a",
+        "span",
+        "strong",
+        "em",
+        "i",
+        "b",
+        "u",
+        "code",
+        "br",
+        "small",
+        "sub",
+        "sup",
+        "mark",
+        "date",
+        "del",
+        "ins",
+        "q",
+        "abbr",
+        "cite",
+        "relative-time",
+        "time",
+        "font",
+    ];
+
     /// <summary>All block-level HTML elements. Maps to <c>BLOCK_LEVEL_ELEMENTS</c>.</summary>
     public static readonly HashSet<string> BlockLevelElements =
     [
