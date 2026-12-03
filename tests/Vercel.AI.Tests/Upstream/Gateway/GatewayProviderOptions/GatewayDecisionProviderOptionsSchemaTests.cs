@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Gateway;
 
 namespace Vercel.AI.Tests.Upstream.Gateway.GatewayProviderOptionsTests;
@@ -99,45 +100,87 @@ public sealed class GatewayDecisionProviderOptionsSchemaTests
         Assert.True(result.Success);
     }
 
-    // JSON has no NaN or Infinity. An overflowing literal such as 1e999 is the nearest number a JsonElement can
-    // carry, so it stands in for Number.POSITIVE_INFINITY. A real NaN cannot be written in JSON.
-    [Theory]
-    [InlineData("{\"question\":\"\",\"confidenceBelow\":0.5}")]
-    [InlineData("{\"question\":\"intent\",\"confidenceBelow\":1e999}")]
-    [InlineData("{\"question\":\"intent\",\"confidenceBelow\":-0.1}")]
-    [InlineData("{\"question\":\"intent\",\"confidenceBelow\":1.1}")]
-    [InlineData("{\"question\":\"refunded\",\"probabilityBetween\":[0.7,0.3]}")]
-    [InlineData("{\"question\":\"refunded\",\"probabilityBetween\":[0,1,2]}")]
-    [InlineData("{\"any\":[]}")]
-    [InlineData("{\"all\":[]}")]
-    [InlineData(
-        "{\"atLeast\":{\"count\":0,\"conditions\":[{\"question\":\"intent\",\"confidenceBelow\":0.5}]}}"
-    )]
-    [InlineData(
-        "{\"atLeast\":{\"count\":1.5,\"conditions\":[{\"question\":\"intent\",\"confidenceBelow\":0.5}]}}"
-    )]
-    [InlineData(
-        "{\"atLeast\":{\"count\":2,\"conditions\":[{\"question\":\"intent\",\"confidenceBelow\":0.5}]}}"
-    )]
-    [InlineData(
-        "{\"question\":\"intent\",\"confidenceBelow\":0.5,\"probabilityBetween\":[0.4,0.6]}"
-    )]
-    [InlineData(
-        "{\"question\":\"intent\",\"confidenceBelow\":0.5,\"any\":[{\"question\":\"severity\",\"confidenceBelow\":0.7}]}"
-    )]
-    [InlineData("{\"question\":\"intent\",\"confidenceBelow\":0.5,\"extra\":true}")]
-    [InlineData("{}")]
-    [InlineData("{\"question\":\"intent\"}")]
-    [InlineData("{\"confidenceBelow\":0.5,\"probabilityBetween\":[0.4,0.6]}")]
-    [InlineData("{\"confidenceBelow\":0.5,\"extra\":true}")]
-    [UpstreamTest(
-        Prefix + "rejects condition %#",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The upstream case with Number.NaN is not ported: a JsonElement cannot carry NaN. Number.POSITIVE_INFINITY is covered by the overflowing literal 1e999."
-    )]
-    public void Rejects_condition(string when)
+    public static IEnumerable<object[]> RejectedConditions()
     {
-        Assert.False(ValidateWhen(when).Success);
+        yield return [JsonNode.Parse("{\"question\":\"\",\"confidenceBelow\":0.5}")!];
+        yield return [new JsonObject { ["question"] = "intent", ["confidenceBelow"] = double.NaN }];
+        yield return
+        [
+            new JsonObject
+            {
+                ["question"] = "intent",
+                ["confidenceBelow"] = double.PositiveInfinity,
+            },
+        ];
+        yield return [JsonNode.Parse("{\"question\":\"intent\",\"confidenceBelow\":-0.1}")!];
+        yield return [JsonNode.Parse("{\"question\":\"intent\",\"confidenceBelow\":1.1}")!];
+        yield return
+        [
+            JsonNode.Parse("{\"question\":\"refunded\",\"probabilityBetween\":[0.7,0.3]}")!,
+        ];
+        yield return
+        [
+            JsonNode.Parse("{\"question\":\"refunded\",\"probabilityBetween\":[0,1,2]}")!,
+        ];
+        yield return [JsonNode.Parse("{\"any\":[]}")!];
+        yield return [JsonNode.Parse("{\"all\":[]}")!];
+        yield return
+        [
+            JsonNode.Parse(
+                "{\"atLeast\":{\"count\":0,\"conditions\":[{\"question\":\"intent\",\"confidenceBelow\":0.5}]}}"
+            )!,
+        ];
+        yield return
+        [
+            JsonNode.Parse(
+                "{\"atLeast\":{\"count\":1.5,\"conditions\":[{\"question\":\"intent\",\"confidenceBelow\":0.5}]}}"
+            )!,
+        ];
+        yield return
+        [
+            JsonNode.Parse(
+                "{\"atLeast\":{\"count\":2,\"conditions\":[{\"question\":\"intent\",\"confidenceBelow\":0.5}]}}"
+            )!,
+        ];
+        yield return
+        [
+            JsonNode.Parse(
+                "{\"question\":\"intent\",\"confidenceBelow\":0.5,\"probabilityBetween\":[0.4,0.6]}"
+            )!,
+        ];
+        yield return
+        [
+            JsonNode.Parse(
+                "{\"question\":\"intent\",\"confidenceBelow\":0.5,\"any\":[{\"question\":\"severity\",\"confidenceBelow\":0.7}]}"
+            )!,
+        ];
+        yield return
+        [
+            JsonNode.Parse("{\"question\":\"intent\",\"confidenceBelow\":0.5,\"extra\":true}")!,
+        ];
+        yield return [JsonNode.Parse("{}")!];
+        yield return [JsonNode.Parse("{\"question\":\"intent\"}")!];
+        yield return
+        [
+            JsonNode.Parse("{\"confidenceBelow\":0.5,\"probabilityBetween\":[0.4,0.6]}")!,
+        ];
+        yield return [JsonNode.Parse("{\"confidenceBelow\":0.5,\"extra\":true}")!];
+    }
+
+    [Theory]
+    [MemberData(nameof(RejectedConditions))]
+    [UpstreamTest(Prefix + "rejects condition %#", Coverage = UpstreamCoverage.Covered)]
+    public void Rejects_condition(JsonNode when)
+    {
+        var result = GatewayDecisionProviderOptions.SafeValidateTypes(
+            new JsonObject
+            {
+                ["models"] = new JsonArray(
+                    new JsonObject { ["model"] = "openai/gpt-5.6-sol", ["when"] = when.DeepClone() }
+                ),
+            }
+        );
+        Assert.False(result.Success);
     }
 
     [Fact]
