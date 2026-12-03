@@ -153,8 +153,14 @@ internal static class WebFetchHtml
             options ??= new WebFetchDefuddleOptions();
             // The schema.org data is read first, as the extraction removes the script elements.
             var schemaOrgData = MetadataExtractor.ExtractSchemaOrgData(document);
-            title = ExtractTitle(document, url, schemaOrgData);
-            var description = ExtractDescription(document);
+            var metadata = MetadataExtractor.Extract(
+                document,
+                schemaOrgData,
+                MetadataExtractor.CollectMetaTags(document),
+                url
+            );
+            title = NullIfEmpty(metadata.Title);
+            var description = NullIfEmpty(metadata.Description);
 
             // Use the site-specific extractor first, if there is one. The tool never runs the async extractors
             // (defuddle useAsync: false), so they are not run here.
@@ -163,6 +169,7 @@ internal static class WebFetchHtml
                 url,
                 schemaOrgData,
                 options,
+                description,
                 ref title,
                 out var extractorContent
             );
@@ -306,51 +313,13 @@ internal static class WebFetchHtml
         }
     }
 
-    // The first non-empty description meta tag, in the order defuddle looks at them.
-    private static string? ExtractDescription(IDocument document)
-    {
-        foreach (
-            var selector in new[]
-            {
-                "meta[name=\"description\"]",
-                "meta[property=\"description\"]",
-                "meta[property=\"og:description\"]",
-                "meta[name=\"twitter:description\"]",
-                "meta[name=\"sailthru.description\"]",
-            }
-        )
-        {
-            var content = document.QuerySelector(selector)?.GetAttribute("content")?.Trim();
-            if (!string.IsNullOrEmpty(content))
-            {
-                return content;
-            }
-        }
-
-        return null;
-    }
-
-    // Extracts the page title from the meta tags, the schema.org data, the title element and the first heading.
-    private static string? ExtractTitle(
-        IDocument document,
-        string url,
-        List<JsonNode?> schemaOrgData
-    ) =>
-        NullIfEmpty(
-            MetadataExtractor.ExtractTitle(
-                document,
-                schemaOrgData,
-                MetadataExtractor.CollectMetaTags(document),
-                url
-            )
-        );
-
     // Runs the site-specific extractor of the URL, if there is one. Maps to the extractor branch of parseInternal in defuddle.
     private static bool TryExtractWithSiteExtractor(
         IDocument document,
         string url,
         List<JsonNode?> schemaOrgData,
         WebFetchDefuddleOptions options,
+        string? description,
         ref string? title,
         out string? content
     )
@@ -397,13 +366,7 @@ internal static class WebFetchHtml
                 RemoveExactSelectors = options.RemoveExactSelectors,
                 RemovePartialSelectors = options.RemovePartialSelectors,
             };
-            content = ExtractContent(
-                document,
-                url,
-                pipelineOptions,
-                title,
-                ExtractDescription(document)
-            );
+            content = ExtractContent(document, url, pipelineOptions, title, description);
         }
         else
         {
