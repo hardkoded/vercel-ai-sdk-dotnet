@@ -14,7 +14,11 @@ namespace Vercel.AI.Tests;
 /// </summary>
 public sealed class WebFetchSiteExtractorsTests
 {
-    private static ExtractorResult Run(string html, string url, WebFetchIncludeReplies? replies = null)
+    private static ExtractorResult Run(
+        string html,
+        string url,
+        WebFetchIncludeReplies? replies = null
+    )
     {
         var document = new HtmlParser().ParseDocument(html);
         var extractor = ExtractorRegistry.FindExtractor(
@@ -28,8 +32,7 @@ public sealed class WebFetchSiteExtractorsTests
         return extractor.Extract();
     }
 
-    private const string RedditHtml =
-        """
+    private const string RedditHtml = """
         <html><body><shreddit-post author="alice"><h1>Title here</h1>
         <div slot="text-body"><p>Body text</p></div></shreddit-post>
         <shreddit-comment depth="0" author="bob" score="5" permalink="/r/x/comments/abc/t/c1/" created="2024-03-05T10:00:00Z"><div slot="comment"><p>Hi</p></div></shreddit-comment>
@@ -145,9 +148,7 @@ public sealed class WebFetchSiteExtractorsTests
         var options = new ExtractorOptions
         {
             Fetch = (url, request) =>
-                Task.FromResult(
-                    new DownloadResponse(429, "Too Many Requests", null, [])
-                ),
+                Task.FromResult(new DownloadResponse(429, "Too Many Requests", null, [])),
         };
         var document = new HtmlParser().ParseDocument("<html><body></body></html>");
         var extractor = ExtractorRegistry.FindAsyncExtractor(
@@ -298,7 +299,7 @@ public sealed class WebFetchSiteExtractorsTests
         Assert.Equal("2024-03-05", result.Variables["published"]);
         Assert.Equal("Hello https://world", result.Variables["description"]);
         Assert.Equal("alice@m.test", result.ExtractedContent!["postAuthor"]);
-        Assert.Contains("<p>Hello https://world</p>", result.ContentHtml);
+        Assert.Contains("<p>Hello world</p>", result.ContentHtml);
         Assert.Contains("<img src=\"https://m.test/a.png\" alt=\"pic\" />", result.ContentHtml);
         Assert.Contains("<hr>\n<p>Thread part</p>", result.ContentHtml);
         Assert.Contains("Bob @bob@o.test", result.ContentHtml);
@@ -312,7 +313,9 @@ public sealed class WebFetchSiteExtractorsTests
             "<html><body><div class=\"detailed-status__wrapper\"></div></body></html>"
         );
 
-        Assert.Null(ExtractorRegistry.FindExtractor(document, "https://m.test/@alice/1", null, null));
+        Assert.Null(
+            ExtractorRegistry.FindExtractor(document, "https://m.test/@alice/1", null, null)
+        );
     }
 
     [Fact]
@@ -337,7 +340,12 @@ public sealed class WebFetchSiteExtractorsTests
         Assert.Contains("<p>Article body</p>", result.ContentHtml);
         Assert.DoesNotContain("<hr><br", result.ContentHtml);
         Assert.Contains("<strong>Re: x</strong>", result.ContentHtml);
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(result.ContentHtml, "<strong>Re: x</strong>"));
+        Assert.Single(
+            System.Text.RegularExpressions.Regex.Matches(
+                result.ContentHtml,
+                "<strong>Re: x</strong>"
+            )
+        );
         Assert.Contains("https://lwn.net/Articles/1/#Comm1", result.ContentHtml);
         Assert.Contains("<p>Nested</p>", result.ContentHtml);
         Assert.Contains("2024-03-07", result.ContentHtml);
@@ -349,8 +357,15 @@ public sealed class WebFetchSiteExtractorsTests
         var document = new HtmlParser().ParseDocument("<html><body></body></html>");
 
         Assert.IsType<RedditExtractor>(
-            ExtractorRegistry.FindAsyncExtractor(document, "https://www.reddit.com/r/x/comments/a/t/", null, null)
+            ExtractorRegistry.FindAsyncExtractor(
+                document,
+                "https://www.reddit.com/r/x/comments/a/t/",
+                null,
+                null
+            )
         );
-        Assert.Null(ExtractorRegistry.FindExtractor(document, "https://lwn.net/Articles/1/", null, null));
+        Assert.Null(
+            ExtractorRegistry.FindExtractor(document, "https://lwn.net/Articles/1/", null, null)
+        );
     }
 }

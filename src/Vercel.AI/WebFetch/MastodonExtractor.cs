@@ -109,8 +109,9 @@ internal sealed class MastodonExtractor : BaseExtractor
         var author = displayName.Length > 0 ? displayName : $"@{mainFullHandle}";
         var description = GetDescription();
         var published = GetPublishedDate();
-        var siteName =
-            Document.QuerySelector("meta[property=\"og:site_name\"]")?.GetAttribute("content")
+        var siteName = Document
+            .QuerySelector("meta[property=\"og:site_name\"]")
+            ?.GetAttribute("content")
             ?? string.Empty;
         var site = siteName.Length > 0 ? siteName : "Mastodon";
         var title = PostTitle(author, site);
@@ -138,8 +139,9 @@ internal sealed class MastodonExtractor : BaseExtractor
 
     private static string GetFullHandle(IElement container)
     {
-        var text = container.QuerySelector(".display-name__account")?.TextContent.Trim() ?? string.Empty;
-        return text.StartsWith('@') ? text[1..] : text;
+        var text = container.QuerySelector(".display-name__account")?.TextContent.Trim()
+            ?? string.Empty;
+        return text.StartsWith("@", StringComparison.Ordinal) ? text.Substring(1) : text;
     }
 
     private static string GetDisplayName(IElement container)
@@ -168,7 +170,9 @@ internal sealed class MastodonExtractor : BaseExtractor
     private static string GetReplyDate(IElement wrapper)
     {
         var time = wrapper.QuerySelector("time[datetime]");
-        return time == null ? string.Empty : ToIsoDate(time.GetAttribute("datetime") ?? string.Empty);
+        return time == null
+            ? string.Empty
+            : ToIsoDate(time.GetAttribute("datetime") ?? string.Empty);
     }
 
     private string GetReplyPermalink(IElement wrapper)
@@ -208,7 +212,9 @@ internal sealed class MastodonExtractor : BaseExtractor
         }
 
         var time = _mainPost?.QuerySelector("time[datetime]");
-        return time != null ? ToIsoDate(time.GetAttribute("datetime") ?? string.Empty) : string.Empty;
+        return time != null
+            ? ToIsoDate(time.GetAttribute("datetime") ?? string.Empty)
+            : string.Empty;
     }
 
     private string GetDescription()
@@ -220,7 +226,7 @@ internal sealed class MastodonExtractor : BaseExtractor
         }
 
         var text = textEl.TextContent.Trim();
-        return s_whitespace.Replace(text.Length > 140 ? text[..140] : text, " ");
+        return s_whitespace.Replace(text.Length > 140 ? text.Substring(0, 140) : text, " ");
     }
 
     private static string ExtractPostContent(IElement container)
@@ -326,8 +332,8 @@ internal sealed class MastodonExtractor : BaseExtractor
 
         var href = card.GetAttribute("href") ?? string.Empty;
         var title = card.QuerySelector(".status-card__title")?.TextContent.Trim() ?? string.Empty;
-        var description =
-            card.QuerySelector(".status-card__description")?.TextContent.Trim() ?? string.Empty;
+        var description = card.QuerySelector(".status-card__description")?.TextContent.Trim()
+            ?? string.Empty;
         var img = card.QuerySelector(".status-card__image-image");
 
         if (title.Length == 0 && href.Length == 0)

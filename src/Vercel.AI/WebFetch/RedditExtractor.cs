@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -103,7 +104,11 @@ internal sealed class RedditExtractor : BaseExtractor
         RedditPage response;
         try
         {
-            response = await RequestAsync(oldUrl, "text/html,application/xhtml+xml", cancellationToken)
+            response = await RequestAsync(
+                    oldUrl,
+                    "text/html,application/xhtml+xml",
+                    cancellationToken
+                )
                 .ConfigureAwait(false);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
@@ -171,7 +176,7 @@ internal sealed class RedditExtractor : BaseExtractor
 
         lock (s_requestCache)
         {
-            var now = Environment.TickCount64;
+            var now = Stopwatch.GetTimestamp() * 1000 / Stopwatch.Frequency;
             if (s_requestCache.TryGetValue(url, out var cached) && cached.Expires > now)
             {
                 return cached.Page;
@@ -191,11 +196,14 @@ internal sealed class RedditExtractor : BaseExtractor
                 {
                     lock (s_requestCache)
                     {
-                        entry.Expires = Environment.TickCount64 + RequestErrorTtlMs;
+                        entry.Expires =
+                            Stopwatch.GetTimestamp() * 1000 / Stopwatch.Frequency
+                            + RequestErrorTtlMs;
                     }
                 },
                 CancellationToken.None,
-                TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+                TaskContinuationOptions.OnlyOnFaulted
+                    | TaskContinuationOptions.ExecuteSynchronously,
                 TaskScheduler.Default
             );
 
@@ -225,12 +233,7 @@ internal sealed class RedditExtractor : BaseExtractor
         cts.CancelAfter(RequestTimeoutMs);
 
         var response = await Download
-            .FetchWithValidatedRedirectsAsync(
-                url,
-                headers,
-                cts.Token,
-                fetch: Options.Fetch
-            )
+            .FetchWithValidatedRedirectsAsync(url, headers, cts.Token, fetch: Options.Fetch)
             .ConfigureAwait(false);
 
         // The response carries no final URL, so the login wall is told apart by the missing post (see TryOldRedditAsync).
@@ -252,44 +255,44 @@ internal sealed class RedditExtractor : BaseExtractor
     // as a 200 and is only distinguishable by the final URL. That URL is caller-supplied via options.fetch, so it may be
     // absent or unparseable.
     private static bool IsLoginWall(string finalUrl) =>
-        Uri.TryCreate(finalUrl, UriKind.Absolute, out var uri) && s_loginPath.IsMatch(uri.AbsolutePath);
+        Uri.TryCreate(finalUrl, UriKind.Absolute, out var uri)
+        && s_loginPath.IsMatch(uri.AbsolutePath);
 
     // Decode the XML entities Atom uses to escape markup. Single-pass so that an escaped entity in the source (&amp;lt;)
     // decodes to &lt; rather than <. Markup goes on to be parsed as HTML, but plain fields like titles are used as-is, so
     // numeric references are resolved here too.
-    private static string DecodeXmlEntities(string value) =>
-        s_entities.Replace(
-            value,
-            match =>
+    private static string DecodeXmlEntities(string value) => s_entities.Replace(value, match =>
+        {
+            var dec = match.Groups[1];
+            var hex = match.Groups[2];
+            if (dec.Success || hex.Success)
             {
-                var dec = match.Groups[1];
-                var hex = match.Groups[2];
-                if (dec.Success || hex.Success)
+                var codePoint = dec.Success
+                    ? long.Parse(dec.Value, CultureInfo.InvariantCulture)
+                    : long.Parse(hex.Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+
+                // String.fromCodePoint throws a RangeError for an invalid code point.
+                if (codePoint > 0x10FFFF)
                 {
-                    var codePoint = dec.Success
-                        ? long.Parse(dec.Value, CultureInfo.InvariantCulture)
-                        : long.Parse(hex.Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
-
-                    // String.fromCodePoint throws a RangeError for an invalid code point.
-                    if (codePoint > 0x10FFFF)
-                    {
-                        throw new ArgumentOutOfRangeException(nameof(value), "Invalid code point " + codePoint);
-                    }
-
-                    return char.ConvertFromUtf32((int)codePoint);
+                    throw new ArgumentOutOfRangeException(
+                        nameof(value),
+                        "Invalid code point " + codePoint
+                    );
                 }
 
-                return match.Value switch
-                {
-                    "&lt;" => "<",
-                    "&gt;" => ">",
-                    "&quot;" => "\"",
-                    "&apos;" => "'",
-                    "&amp;" => "&",
-                    _ => match.Value,
-                };
+                return char.ConvertFromUtf32((int)codePoint);
             }
-        );
+
+            return match.Value switch
+            {
+                "&lt;" => "<",
+                "&gt;" => ">",
+                "&quot;" => "\"",
+                "&apos;" => "'",
+                "&amp;" => "&",
+                _ => match.Value,
+            };
+        });
 
     private static IDocument ParseDocument(string html) => new HtmlParser().ParseDocument(html);
 
@@ -299,7 +302,7 @@ internal sealed class RedditExtractor : BaseExtractor
 
         // Building an entry parses and reserializes its body, so discard the ones this parse does not want before paying for
         // them.
-        var entries = xml.Split("<entry>")
+        var entries = xml.Split(["<entry>"], StringSplitOptions.None)
             .Skip(1)
             .Where(entry =>
             {
@@ -330,7 +333,11 @@ internal sealed class RedditExtractor : BaseExtractor
         return BuildResult(
             postBody,
             comments,
-            new RedditMeta(post?.Title ?? string.Empty, post?.Author ?? string.Empty, GetSubreddit())
+            new RedditMeta(
+                post?.Title ?? string.Empty,
+                post?.Author ?? string.Empty,
+                GetSubreddit()
+            )
         );
     }
 
@@ -492,7 +499,7 @@ internal sealed class RedditExtractor : BaseExtractor
         var tempDiv = Document.CreateElement("div");
         tempDiv.InnerHtml = postContent;
         var text = tempDiv.TextContent.Trim();
-        return s_whitespace.Replace(text.Length > 140 ? text[..140] : text, " ");
+        return s_whitespace.Replace(text.Length > 140 ? text.Substring(0, 140) : text, " ");
     }
 
     // Maps to the toISOString().split('T')[0] of a parsed date. An unparseable date is a RangeError upstream.
@@ -522,8 +529,7 @@ internal sealed class RedditExtractor : BaseExtractor
         {
             var author = comment.GetAttribute("data-author") ?? string.Empty;
             var permalink = comment.GetAttribute("data-permalink") ?? string.Empty;
-            var score =
-                comment.QuerySelector(".entry .tagline .score.unvoted")?.TextContent.Trim()
+            var score = comment.QuerySelector(".entry .tagline .score.unvoted")?.TextContent.Trim()
                 ?? string.Empty;
             var timeEl = comment.QuerySelector(".entry .tagline time[datetime]");
             var datetime = timeEl?.GetAttribute("datetime") ?? string.Empty;

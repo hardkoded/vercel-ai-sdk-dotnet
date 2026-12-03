@@ -28,8 +28,7 @@ internal sealed class DiscourseExtractor : BaseExtractor
     )
         : base(document, url, schemaOrgData, options)
     {
-        var generator =
-            document.QuerySelector("meta[name=\"generator\"]")?.GetAttribute("content")
+        var generator = document.QuerySelector("meta[name=\"generator\"]")?.GetAttribute("content")
             ?? string.Empty;
         _isDiscourse = generator.StartsWith("Discourse", StringComparison.Ordinal);
     }
@@ -40,11 +39,12 @@ internal sealed class DiscourseExtractor : BaseExtractor
     public override ExtractorResult Extract()
     {
         var title = GetTopicTitle();
-        var siteName =
-            Document.QuerySelector("meta[property=\"og:site_name\"]")?.GetAttribute("content")
+        var siteName = Document
+            .QuerySelector("meta[property=\"og:site_name\"]")
+            ?.GetAttribute("content")
             ?? string.Empty;
-        var category =
-            Document.QuerySelector(".badge-category__name")?.TextContent.Trim() ?? string.Empty;
+        var category = Document.QuerySelector(".badge-category__name")?.TextContent.Trim()
+            ?? string.Empty;
         var tags = GetTags();
         var published = GetPublishedDate();
 
@@ -69,7 +69,7 @@ internal sealed class DiscourseExtractor : BaseExtractor
         {
             var text = GetPostText(op);
             description = s_whitespace.Replace(
-                text.Length > 140 ? text[..140] : text,
+                text.Length > 140 ? text.Substring(0, 140) : text,
                 " "
             );
         }
@@ -92,8 +92,9 @@ internal sealed class DiscourseExtractor : BaseExtractor
             ContentHtml = contentHtml,
             ExtractedContent = new Dictionary<string, string>
             {
-                ["topicId"] =
-                    Document.QuerySelector("h1[data-topic-id]")?.GetAttribute("data-topic-id")
+                ["topicId"] = Document
+                    .QuerySelector("h1[data-topic-id]")
+                    ?.GetAttribute("data-topic-id")
                     ?? string.Empty,
                 ["category"] = category,
                 ["tags"] = string.Join(", ", tags),
@@ -181,7 +182,7 @@ internal sealed class DiscourseExtractor : BaseExtractor
             end++;
         }
 
-        if (end == 0 || !long.TryParse(raw[..end], out var time) || time == 0)
+        if (end == 0 || !long.TryParse(raw.Substring(0, end), out var time) || time == 0)
         {
             return string.Empty;
         }

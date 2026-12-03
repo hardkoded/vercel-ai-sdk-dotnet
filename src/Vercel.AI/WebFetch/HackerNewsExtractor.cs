@@ -19,7 +19,11 @@ internal sealed class HackerNewsExtractor : BaseExtractor
         s_timeout
     );
 
-    private static readonly Regex s_commentCount = new(@"\d+\s*comment", RegexOptions.None, s_timeout);
+    private static readonly Regex s_commentCount = new(
+        @"\d+\s*comment",
+        RegexOptions.None,
+        s_timeout
+    );
 
     private static readonly Regex s_postId = new(@"id=(\d+)", RegexOptions.None, s_timeout);
 
@@ -53,7 +57,9 @@ internal sealed class HackerNewsExtractor : BaseExtractor
 
         var postContent = GetPostContent();
         var comments =
-            Options.IncludeReplies != WebFetchIncludeReplies.False ? ExtractComments() : string.Empty;
+            Options.IncludeReplies != WebFetchIncludeReplies.False
+                ? ExtractComments()
+                : string.Empty;
         var contentHtml = CreateContentHtml(postContent, comments);
         var postTitle = GetPostTitle();
         var postAuthor = GetPostAuthor();
@@ -256,7 +262,8 @@ internal sealed class HackerNewsExtractor : BaseExtractor
             var author = _mainComment.QuerySelector(".hnuser")?.TextContent ?? "[deleted]";
             var commtext = _mainComment.QuerySelector(".commtext");
             var commentText = commtext?.InnerHtml ?? string.Empty;
-            var timestamp = _mainComment.QuerySelector(".age")?.GetAttribute("title") ?? string.Empty;
+            var timestamp = _mainComment.QuerySelector(".age")?.GetAttribute("title")
+                ?? string.Empty;
             var date = timestamp.Split('T')[0];
             var points = _mainComment.QuerySelector(".score")?.TextContent.Trim() ?? string.Empty;
 
@@ -290,8 +297,7 @@ internal sealed class HackerNewsExtractor : BaseExtractor
         return content;
     }
 
-    private string ExtractComments() =>
-        ProcessComments(Document.QuerySelectorAll("tr.comtr"));
+    private string ExtractComments() => ProcessComments(Document.QuerySelectorAll("tr.comtr"));
 
     private static string ProcessComments(IEnumerable<IElement> comments)
     {
@@ -347,7 +353,7 @@ internal sealed class HackerNewsExtractor : BaseExtractor
             end++;
         }
 
-        return end > 0 && int.TryParse(trimmed[..end], out var parsed) ? parsed : 0;
+        return end > 0 && int.TryParse(trimmed.Substring(0, end), out var parsed) ? parsed : 0;
     }
 
     private string GetPostId()
@@ -366,7 +372,7 @@ internal sealed class HackerNewsExtractor : BaseExtractor
             // Use first 50 characters of comment as title
             var trimmed = commentText.Trim();
             var preview =
-                (trimmed.Length > 50 ? trimmed[..50] : trimmed)
+                (trimmed.Length > 50 ? trimmed.Substring(0, 50) : trimmed)
                 + (commentText.Length > 50 ? "..." : string.Empty);
             return $"Comment by {author}: {preview}";
         }

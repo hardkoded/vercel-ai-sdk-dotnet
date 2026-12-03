@@ -51,12 +51,14 @@ internal sealed class LwnExtractor(
             ExtractedContent = [],
             Variables = new Dictionary<string, string>
             {
-                ["title"] = Document.QuerySelector(".PageHeadline h1")?.TextContent.Trim() ?? string.Empty,
+                ["title"] = Document.QuerySelector(".PageHeadline h1")?.TextContent.Trim()
+                    ?? string.Empty,
                 ["author"] = authorMatch.Success ? authorMatch.Groups[1].Value : string.Empty,
                 ["site"] = "LWN.net",
                 ["published"] = ParseDate(byline),
-                ["description"] =
-                    Document.QuerySelector("meta[property=\"og:description\"]")?.GetAttribute("content")
+                ["description"] = Document
+                    .QuerySelector("meta[property=\"og:description\"]")
+                    ?.GetAttribute("content")
                     ?? string.Empty,
             },
         };
@@ -83,7 +85,11 @@ internal sealed class LwnExtractor(
     private static string GetArticleContent(IElement main)
     {
         var clone = (IElement)main.Clone(true);
-        foreach (var el in clone.QuerySelectorAll("details.CommentBox, form, a[name^=\"Comm\"]").ToArray())
+        foreach (
+            var el in clone
+                .QuerySelectorAll("details.CommentBox, form, a[name^=\"Comm\"]")
+                .ToArray()
+        )
         {
             el.Remove();
         }
@@ -150,18 +156,18 @@ internal sealed class LwnExtractor(
         }
 
         var author = poster.QuerySelector("b")?.TextContent.Trim() ?? string.Empty;
-        var articlePath =
-            poster.QuerySelector("a[href^=\"/Articles/\"]")?.GetAttribute("href") ?? string.Empty;
+        var articlePath = poster.QuerySelector("a[href^=\"/Articles/\"]")?.GetAttribute("href")
+            ?? string.Empty;
         var url = articlePath.Length > 0 ? $"https://lwn.net{articlePath}" : string.Empty;
         var date = ParseDate(poster.TextContent);
-        var title =
-            box.QuerySelector(":scope > summary h3.CommentTitle")?.TextContent.Trim()
+        var title = box.QuerySelector(":scope > summary h3.CommentTitle")?.TextContent.Trim()
             ?? string.Empty;
 
         // Only include title if it differs from the parent comment's title
         var parentBox = box.ParentElement?.Closest("details.CommentBox");
-        var parentTitle =
-            parentBox?.QuerySelector(":scope > summary h3.CommentTitle")?.TextContent.Trim()
+        var parentTitle = parentBox
+            ?.QuerySelector(":scope > summary h3.CommentTitle")
+            ?.TextContent.Trim()
             ?? string.Empty;
         var uniqueTitle = title.Length > 0 && title != parentTitle ? title : string.Empty;
 
@@ -211,7 +217,14 @@ internal sealed class LwnExtractor(
                         continue;
                     }
 
-                    if (tag == "A" && (el.GetAttribute("name")?.StartsWith("CommAnchor", StringComparison.Ordinal) ?? false))
+                    if (
+                        tag == "A"
+                        && (
+                            el.GetAttribute("name")
+                                ?.StartsWith("CommAnchor", StringComparison.Ordinal)
+                            ?? false
+                        )
+                    )
                     {
                         continue;
                     }
