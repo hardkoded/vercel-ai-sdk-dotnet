@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.ProviderUtils;
+using Vercel.AI.Tests.Upstream.Chat;
 using Vercel.AI.Ui;
 using Vercel.AI.Util;
 using static Vercel.AI.Tests.Upstream.WebSocketChatTransport.MockWebSocketHarness;
@@ -371,6 +372,122 @@ public sealed class WebSocketChatTransportTests
             JsonNode.Parse("""{"type":"text-delta","id":"text-1","delta":"hello"}""")!,
             await Read(resumeReader)
         );
+    }
+
+    private static readonly string[] ResumeChatChunks =
+    [
+        """{"type":"start","messageId":"assistant-1"}""",
+        """{"type":"text-start","id":"text-1"}""",
+        """{"type":"text-delta","id":"text-1","delta":"Hello"}""",
+        """{"type":"text-delta","id":"text-1","delta":" world"}""",
+        """{"type":"text-end","id":"text-1"}""",
+        """{"type":"reasoning-start","id":"reasoning-1"}""",
+        """{"type":"reasoning-delta","id":"reasoning-1","delta":"Let me"}""",
+        """{"type":"reasoning-delta","id":"reasoning-1","delta":" think"}""",
+        """{"type":"reasoning-end","id":"reasoning-1"}""",
+        """{"type":"tool-input-start","toolCallId":"call-1","toolName":"weather"}""",
+        """{"type":"tool-input-delta","toolCallId":"call-1","inputTextDelta":"{\"city\":\"Pa"}""",
+        """{"type":"tool-input-delta","toolCallId":"call-1","inputTextDelta":"ris\"}"}""",
+        """{"type":"tool-input-available","toolCallId":"call-1","toolName":"weather","input":{"city":"Paris"}}""",
+        """{"type":"tool-output-available","toolCallId":"call-1","output":"sunny"}""",
+        """{"type":"data-progress","id":"progress","data":1}""",
+        """{"type":"data-progress","id":"progress","data":2}""",
+        """{"type":"finish","finishReason":"stop"}""",
+    ];
+
+    [Theory]
+    [InlineData("text", 2)]
+    [InlineData("reasoning", 6)]
+    [InlineData("tool input", 10)]
+    [InlineData("data", 14)]
+    [UpstreamTest(
+        Prefix + "resumes Chat after an interruption during $name",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Resumes_Chat_after_an_interruption_during_name(string name, int lastSequence)
+    {
+        var harness = new MockWebSocketHarness();
+        var transport = new Transport(harness.Options());
+        var chat = new TestChat(new ChatInit { Id = "chat-1", Transport = transport });
+
+        var sending = chat.SendMessageAsync(new SendMessageInput { Text = "hello" });
+        var socket = await harness.OpenPendingConnection();
+        await WaitFor(() => socket.SentCount == 1);
+        var frame = socket.ReadFrame();
+        for (var sequence = 0; sequence <= lastSequence; sequence++)
+        {
+            socket.Receive(
+                Chunk(RequestId(frame), sequence, JsonNode.Parse(ResumeChatChunks[sequence])!)
+            );
+        }
+
+        await WaitFor(() =>
+            chat.LastMessage?.Parts.Any(part =>
+                name switch
+                {
+                    "text" => part is TextUIPart { Text: "Hello" },
+                    "reasoning" => part is ReasoningUIPart { Text: "Let me" },
+                    "tool input" => part is ToolUIPart tool
+                        && tool.ToolName == "weather"
+                        && tool.Input?.GetProperty("city").GetString() == "Pa",
+                    _ => part is DataUIPart { Type: "data-progress" },
+                }
+            ) == true
+        );
+        socket.FinishClose();
+        await sending;
+        Assert.Equal(ChatStatus.Error, chat.Status);
+
+        var resuming = chat.ResumeStreamAsync();
+        await WaitFor(() => harness.Instances.Count == 2);
+        var secondSocket = harness.Instances[1];
+        secondSocket.Open();
+        await WaitFor(() => secondSocket.SentCount == 1);
+        var resumeFrame = secondSocket.ReadFrame();
+        Assert.Equal("resume", (string)resumeFrame["type"]!);
+        secondSocket.Receive(Frame("start", RequestId(resumeFrame)));
+        // Follow the documented server protocol, including its optional cursor.
+        var cursor = resumeFrame["lastSequence"] is { } last ? (int)last : -1;
+        for (var sequence = 0; sequence < ResumeChatChunks.Length; sequence++)
+        {
+            if (sequence > cursor)
+            {
+                secondSocket.Receive(
+                    Chunk(
+                        RequestId(resumeFrame),
+                        sequence,
+                        JsonNode.Parse(ResumeChatChunks[sequence])!
+                    )
+                );
+            }
+        }
+
+        secondSocket.Receive(Frame("end", RequestId(resumeFrame)));
+        await resuming;
+
+        Assert.Null(chat.Error);
+        Assert.Equal(ChatStatus.Ready, chat.Status);
+        Assert.Equal(2, chat.Messages.Count);
+        var message = chat.LastMessage!;
+        Assert.Equal("assistant-1", message.Id);
+        Assert.Equal(4, message.Parts.Count);
+        var text = Assert.IsType<TextUIPart>(message.Parts[0]);
+        Assert.Equal("Hello world", text.Text);
+        Assert.Equal("done", text.State);
+        var reasoning = Assert.IsType<ReasoningUIPart>(message.Parts[1]);
+        Assert.Equal("Let me think", reasoning.Text);
+        Assert.Equal("done", reasoning.State);
+        var tool = Assert.IsType<ToolUIPart>(message.Parts[2]);
+        Assert.Equal("weather", tool.ToolName);
+        Assert.Equal("call-1", tool.ToolCallId);
+        Assert.Equal("Paris", tool.Input!.Value.GetProperty("city").GetString());
+        Assert.Equal("sunny", tool.Output!.Value.GetString());
+        Assert.Equal(ToolUIPartState.OutputAvailable, tool.State);
+        var data = Assert.IsType<DataUIPart>(message.Parts[3]);
+        Assert.Equal("data-progress", data.Type);
+        Assert.Equal("progress", data.Id);
+        Assert.Equal(2, data.Data.GetInt32());
+        transport.Close();
     }
 
     [Fact]
