@@ -12,23 +12,26 @@ using static Vercel.AI.Tests.Upstream.GenerateText.GenerateText.ToolExecutionApp
 
 namespace Vercel.AI.Tests.Upstream.GenerateText.ToolApprovalFollowUp;
 
-/// <summary>Port of <c>tool-approval-follow-up.test.ts</c> &gt; <c>%s approved tool continuation</c>, generateText half.</summary>
+/// <summary>Port of <c>tool-approval-follow-up.test.ts</c> &gt; <c>%s approved tool continuation</c>, </summary>
 public sealed class ApprovedToolContinuationTests
 {
     private const string Id =
         "packages/ai/src/generate-text/tool-approval-follow-up.test.ts::%s approved tool continuation::";
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
+    [InlineData("generateText", false)]
+    [InlineData("generateText", true)]
+    [InlineData("streamText", false)]
+    [InlineData("streamText", true)]
     [UpstreamTest(
         Id
             + "should isolate in-place refinement during signed approval replay (schema input supplied: %s)",
         Commit = "3c09e0011c718c33f9287c5487c1f95190aeb772",
         Coverage = UpstreamCoverage.Partial,
-        Note = "A JsonElement is immutable, so a refineToolInput function cannot change its input in place. It returns a changed input instead, which has the same effect on the comparison with the approved input. The streamText half is not ported: StreamTextAsync does not process approval responses in the history yet."
+        Note = "A JsonElement is immutable, so a refineToolInput function cannot change its input in place. It returns a changed input instead, which has the same effect on the comparison with the approved input."
     )]
     public async Task Should_isolate_in_place_refinement_during_signed_approval_replay(
+        string api,
         bool hasInputSchemaInput
     )
     {
@@ -84,19 +87,18 @@ public sealed class ApprovedToolContinuationTests
             },
         };
 
-        var result = await Client()
-            .GenerateTextAsync(
-                new GenerateTextOptions
-                {
-                    Model = model,
-                    Tools = new[] { tool },
-                    ExperimentalToolApprovalSecret = secret,
-                    RefineToolInput = refine,
-                    ToolApproval = new ToolApprovalConfiguration { { "record", "user-approval" } },
-                    Messages = messages,
-                }
-            );
-        var responseMessages = result.ResponseMessages;
+        var responseMessages = await RunAsync(
+            api,
+            new GenerateTextOptions
+            {
+                Model = model,
+                Tools = new[] { tool },
+                ExperimentalToolApprovalSecret = secret,
+                RefineToolInput = refine,
+                ToolApproval = new ToolApprovalConfiguration { { "record", "user-approval" } },
+                Messages = messages,
+            }
+        );
 
         Assert.Equal(hasInputSchemaInput ? 1 : 0, executed.Count);
         if (hasInputSchemaInput)
@@ -128,19 +130,25 @@ public sealed class ApprovedToolContinuationTests
     }
 
     [Theory]
-    [InlineData("toolMetadata", false)]
-    [InlineData("toolMetadata", true)]
-    [InlineData("dynamic", false)]
-    [InlineData("dynamic", true)]
-    [InlineData("title", false)]
-    [InlineData("title", true)]
+    [InlineData("generateText", "toolMetadata", false)]
+    [InlineData("generateText", "toolMetadata", true)]
+    [InlineData("generateText", "dynamic", false)]
+    [InlineData("generateText", "dynamic", true)]
+    [InlineData("generateText", "title", false)]
+    [InlineData("generateText", "title", true)]
+    [InlineData("streamText", "toolMetadata", false)]
+    [InlineData("streamText", "toolMetadata", true)]
+    [InlineData("streamText", "dynamic", false)]
+    [InlineData("streamText", "dynamic", true)]
+    [InlineData("streamText", "title", false)]
+    [InlineData("streamText", "title", true)]
     [UpstreamTest(
         Id + "should enforce the current $field policy on continuation (secret: $secret)",
         Commit = "3c09e0011c718c33f9287c5487c1f95190aeb772",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The streamText half is not ported: StreamTextAsync does not process approval responses in the history yet (#847)."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_enforce_the_current_field_policy_on_continuation(
+        string api,
         string field,
         bool withSecret
     )
@@ -198,43 +206,47 @@ public sealed class ApprovedToolContinuationTests
             }
         );
         var originalCount = messages.Count;
-        var model = new TestLanguageModel { OnGenerate = _ => Text("OK") };
+        var model = new TestLanguageModel
+        {
+            OnGenerate = _ => Text("OK"),
+            StreamParts = FinishStreamParts(),
+        };
         var approvalCalls = 0;
 
-        var result = await Client()
-            .GenerateTextAsync(
-                new GenerateTextOptions
+        var responseMessages = await RunAsync(
+            api,
+            new GenerateTextOptions
+            {
+                Model = model,
+                Tools = new[] { tool },
+                Messages = messages,
+                ExperimentalToolApprovalSecret = secret,
+                ToolApproval = new ToolApprovalConfiguration(options =>
                 {
-                    Model = model,
-                    Tools = new[] { tool },
-                    Messages = messages,
-                    ExperimentalToolApprovalSecret = secret,
-                    ToolApproval = new ToolApprovalConfiguration(options =>
+                    approvalCalls++;
+                    var call = options.ToolCall;
+                    var denied = field switch
                     {
-                        approvalCalls++;
-                        var call = options.ToolCall;
-                        var denied = field switch
-                        {
-                            "toolMetadata" => call.ToolMetadata?.ContainsKey("restricted") == true,
-                            "dynamic" => call.Dynamic,
-                            _ => call.Title == "Read theme",
-                        };
-                        return Task.FromResult<ToolApprovalStatus?>(
-                            denied
-                                ? new ToolApprovalStatus(
-                                    ToolApprovalStatus.DeniedType,
-                                    "Current policy denies this tool"
-                                )
-                                : ToolApprovalStatus.UserApproval
-                        );
-                    }),
-                }
-            );
+                        "toolMetadata" => call.ToolMetadata?.ContainsKey("restricted") == true,
+                        "dynamic" => call.Dynamic,
+                        _ => call.Title == "Read theme",
+                    };
+                    return Task.FromResult<ToolApprovalStatus?>(
+                        denied
+                            ? new ToolApprovalStatus(
+                                ToolApprovalStatus.DeniedType,
+                                "Current policy denies this tool"
+                            )
+                            : ToolApprovalStatus.UserApproval
+                    );
+                }),
+            }
+        );
 
         Assert.Equal(0, executed);
         Assert.Equal(1, approvalCalls);
         Assert.Equal(originalCount, messages.Count);
-        var toolResult = Assert.Single(result.ResponseMessages.OfType<ToolModelMessage>());
+        var toolResult = Assert.Single(responseMessages.OfType<ToolModelMessage>());
         Assert.Equal("call", toolResult.ToolCallId);
         Assert.Equal("execution-denied", toolResult.OutputType);
         Assert.Contains("Current policy denies this tool", toolResult.OutputJson ?? string.Empty);
@@ -296,33 +308,7 @@ public sealed class ApprovedToolContinuationTests
             ToolApproval = new ToolApprovalConfiguration { { "set_theme", "user-approval" } },
         };
 
-        IReadOnlyList<ModelMessage> responseMessages;
-        if (api == "generateText")
-        {
-            responseMessages = (await Client().GenerateTextAsync(options)).ResponseMessages;
-        }
-        else
-        {
-            var errors = new List<Exception>();
-            var result = Client()
-                .StreamTextAsync(
-                    new StreamTextOptions
-                    {
-                        Model = options.Model,
-                        Messages = options.Messages,
-                        Tools = options.Tools,
-                        ToolApproval = options.ToolApproval,
-                        OnError = (error, _) =>
-                        {
-                            errors.Add(error);
-                            return Task.CompletedTask;
-                        },
-                    }
-                );
-            await result.ConsumeStreamAsync();
-            Assert.Empty(errors);
-            responseMessages = await result.ResponseMessages;
-        }
+        var responseMessages = await RunAsync(api, options);
 
         Assert.Equal(approved ? 1 : 0, executed);
         Assert.Equal(originalCount, messages.Count);
@@ -343,16 +329,21 @@ public sealed class ApprovedToolContinuationTests
     }
 
     [Theory]
-    [InlineData("unresolved-follow-up")]
-    [InlineData("immediate")]
-    [InlineData("completed-follow-up")]
+    [InlineData("generateText", "unresolved-follow-up")]
+    [InlineData("generateText", "immediate")]
+    [InlineData("generateText", "completed-follow-up")]
+    [InlineData("streamText", "unresolved-follow-up")]
+    [InlineData("streamText", "immediate")]
+    [InlineData("streamText", "completed-follow-up")]
     [UpstreamTest(
         Id + "should validate %s before calling the provider",
         Commit = "3c09e0011c718c33f9287c5487c1f95190aeb772",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The streamText half is not ported: StreamTextAsync does not process approval responses in the history yet (#847)."
+        Coverage = UpstreamCoverage.Covered
     )]
-    public async Task Should_validate_sequence_before_calling_the_provider(string sequence)
+    public async Task Should_validate_sequence_before_calling_the_provider(
+        string api,
+        string sequence
+    )
     {
         var executed = 0;
         var tool = Tool.Function("set_theme", null, "{\"type\":\"object\"}", (_, _) =>
@@ -360,7 +351,11 @@ public sealed class ApprovedToolContinuationTests
             executed++;
             return Task.FromResult("saved");
         });
-        var model = new TestLanguageModel { OnGenerate = _ => Text("OK") };
+        var model = new TestLanguageModel
+        {
+            OnGenerate = _ => Text("OK"),
+            StreamParts = FinishStreamParts(),
+        };
         var part = new ToolUIPart(
             "set_theme",
             "call",
@@ -409,17 +404,39 @@ public sealed class ApprovedToolContinuationTests
         };
         var shouldReject = sequence == "unresolved-follow-up";
 
-        if (shouldReject)
+        if (api == "generateText")
         {
-            var error = await Assert.ThrowsAsync<MissingToolResultsError>(() =>
-                Client().GenerateTextAsync(options)
-            );
-            Assert.Equal("AI_MissingToolResultsError", error.ErrorName);
-            Assert.Equal(new[] { "call" }, error.ToolCallIds);
+            if (shouldReject)
+            {
+                var error = await Assert.ThrowsAsync<MissingToolResultsError>(() =>
+                    Client().GenerateTextAsync(options)
+                );
+                Assert.Equal("AI_MissingToolResultsError", error.ErrorName);
+                Assert.Equal(new[] { "call" }, error.ToolCallIds);
+            }
+            else
+            {
+                await Client().GenerateTextAsync(options);
+            }
         }
         else
         {
-            await Client().GenerateTextAsync(options);
+            var errors = new List<Exception>();
+            options.OnError = (error, _) =>
+            {
+                errors.Add(error);
+                return Task.CompletedTask;
+            };
+            await StreamAsync(options).ConsumeStreamAsync();
+            if (shouldReject)
+            {
+                var error = Assert.IsType<MissingToolResultsError>(Assert.Single(errors));
+                Assert.Equal(new[] { "call" }, error.ToolCallIds);
+            }
+            else
+            {
+                Assert.Empty(errors);
+            }
         }
 
         Assert.Equal(sequence == "immediate" ? 1 : 0, executed);
@@ -431,5 +448,49 @@ public sealed class ApprovedToolContinuationTests
             var toolMessage = Assert.IsType<ToolModelMessage>(prompt[1]);
             Assert.Equal("call", toolMessage.ToolCallId);
         }
+    }
+
+    private static LanguageModelStreamPart[] FinishStreamParts() =>
+        new LanguageModelStreamPart[]
+        {
+            new StreamStartStreamPart(null),
+            new FinishStreamPart(FinishReason.Stop, new LanguageModelUsage(3, 10, 13), null),
+        };
+
+    private static StreamTextResult StreamAsync(GenerateTextOptions options) =>
+        Client()
+            .StreamTextAsync(
+                new StreamTextOptions
+                {
+                    Model = options.Model,
+                    Messages = options.Messages,
+                    Tools = options.Tools,
+                    ToolApproval = options.ToolApproval,
+                    ExperimentalToolApprovalSecret = options.ExperimentalToolApprovalSecret,
+                    RefineToolInput = options.RefineToolInput,
+                    OnError = options.OnError,
+                }
+            );
+
+    private static async Task<IReadOnlyList<ModelMessage>> RunAsync(
+        string api,
+        GenerateTextOptions options
+    )
+    {
+        if (api == "generateText")
+        {
+            return (await Client().GenerateTextAsync(options)).ResponseMessages;
+        }
+
+        var errors = new List<Exception>();
+        options.OnError = (error, _) =>
+        {
+            errors.Add(error);
+            return Task.CompletedTask;
+        };
+        var result = StreamAsync(options);
+        await result.ConsumeStreamAsync();
+        Assert.Empty(errors);
+        return await result.ResponseMessages;
     }
 }
