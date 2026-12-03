@@ -730,6 +730,7 @@ public sealed class BrowserRealtimeTransportTests
         socket.Receive("{");
         await FakeRealtime.FlushEvents();
         await _clock.AdvanceAsync(TimeSpan.FromMilliseconds(1_100));
+        Assert.Equal(1, closes);
         pending.SetResult(true);
         await FakeRealtime.FlushEvents();
         await _clock.AdvanceAsync(TimeSpan.FromMilliseconds(1_100));

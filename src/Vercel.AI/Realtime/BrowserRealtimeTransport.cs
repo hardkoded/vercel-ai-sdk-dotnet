@@ -632,8 +632,19 @@ public class BrowserRealtimeTransport : IBrowserRealtimeTransport
         }
 
         var timeout = TimeSpan.FromMilliseconds(1_000);
-        var timer = _options.ScheduleTimeout?.Invoke(timeout, OnTimeout)
-            ?? new Timer(_ => OnTimeout(), null, timeout, Timeout.InfiniteTimeSpan);
+        IDisposable timer;
+        try
+        {
+            timer = _options.ScheduleTimeout?.Invoke(timeout, OnTimeout)
+                ?? new Timer(_ => OnTimeout(), null, timeout, Timeout.InfiniteTimeSpan);
+        }
+        catch (Exception error)
+        {
+            // Without a timer the drain alone still completes the connection.
+            ReportCallbackError(error);
+            return;
+        }
+
         lock (_gate)
         {
             _drainTimer = timer;
@@ -649,7 +660,15 @@ public class BrowserRealtimeTransport : IBrowserRealtimeTransport
             _drainTimer = null;
         }
 
-        timer?.Dispose();
+        try
+        {
+            timer?.Dispose();
+        }
+        catch (Exception error)
+        {
+            // A failing handle must not skip the codec disposal or the close notification.
+            ReportCallbackError(error);
+        }
     }
 
     private void NotifyClosing()
