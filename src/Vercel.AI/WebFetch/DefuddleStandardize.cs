@@ -9,9 +9,10 @@ namespace Vercel.AI.WebFetch;
 /// <summary>Standardizes extracted content. Maps to <c>defuddle/src/standardize.ts</c>.</summary>
 internal static class DefuddleStandardize
 {
-    // Only the image rules are applied so far; the math, code and heading rules join them in this order upstream.
+    // Only the math and image rules are applied so far; the code and heading rules join them in this order upstream.
     private static readonly IReadOnlyList<ElementStandardizationRule> s_elementStandardizationRules =
     [
+        .. DefuddleMath.MathRules,
         .. DefuddleImages.ImageRules,
     ];
 
