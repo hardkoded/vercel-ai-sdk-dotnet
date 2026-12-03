@@ -514,6 +514,22 @@ internal static class WebFetchHtml
         string? description
     )
     {
+        var html = ExtractContentHtml(document, url, options, title, description);
+        return html == null ? string.Empty : DefuddleMarkdown.CreateMarkdownContent(html);
+    }
+
+    /// <summary>
+    /// Runs the content pipeline and returns the HTML of the main content, or <c>null</c> when the document has none. The
+    /// conversation extractors run it on the document they build (<c>new Defuddle(tempDoc, { url: 'about:blank' }).parse()</c>).
+    /// </summary>
+    internal static string? ExtractContentHtml(
+        IDocument document,
+        string url,
+        WebFetchDefuddleOptions options,
+        string? title,
+        string? description
+    )
+    {
         // Find small images in the original document, before anything is removed
         var smallImages = DefuddleSmallImages.FindSmallImages(document);
 
@@ -528,7 +544,7 @@ internal static class WebFetchHtml
         main ??= FindMainContent(document);
         if (main == null)
         {
-            return string.Empty;
+            return null;
         }
 
         // Pull in footnote sections that live outside the main content element, then standardize the
@@ -590,7 +606,7 @@ internal static class WebFetchHtml
 
         DefuddleStandardize.StandardizeElements(main, document);
         ResolveRelativeUrls(document, main, url);
-        return DefuddleMarkdown.CreateMarkdownContent(main.InnerHtml);
+        return main.InnerHtml;
     }
 
     // Maps to resolveRelativeUrls in defuddle. Fragment-only references stay relative.
