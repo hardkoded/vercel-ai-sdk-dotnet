@@ -397,11 +397,13 @@ public sealed class WebSocketChatTransportTests
         };
         socket.Open();
 
-        await firstPromise;
+        // Either caller can win the send queue: wait for the first frame, whoever sent it.
+        await WaitFor(() => socket.SentCount == 1);
         await Task.Delay(30);
         Assert.Equal(1, socket.SentCount);
 
         socket.BufferedAmount = 0;
+        await firstPromise;
         await secondPromise;
         Assert.Equal(2, socket.SentCount);
     }

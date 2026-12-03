@@ -630,6 +630,8 @@ public class WebSocketChatTransport : IChatTransport
 
         var socket = await GetSocketAsync(abortSignal).ConfigureAwait(false);
         var requestId = JsonValues.GenerateId(string.Empty);
+        // Fallible frame preparation comes before the request is registered.
+        var metadata = ToMetadataNode(options.Metadata);
         var request = CreateActiveRequest(requestId, ActiveRequestKind.Send, abortSignal, null);
 
         var frame = new WebSocketChatTransportSendRequest(
@@ -644,7 +646,7 @@ public class WebSocketChatTransport : IChatTransport
                 ? headers
                 : NormalizeHeaders(preparedRequest.Headers),
             Body = preparedRequest?.Body ?? body,
-            Metadata = ToMetadataNode(options.Metadata),
+            Metadata = metadata,
         };
 
         try
@@ -699,6 +701,8 @@ public class WebSocketChatTransport : IChatTransport
 
         var socket = await GetSocketAsync(abortSignal).ConfigureAwait(false);
         var requestId = JsonValues.GenerateId(string.Empty);
+        // Fallible frame preparation comes before the request is registered.
+        var metadata = ToMetadataNode(options.Metadata);
 
         var responseSource = new TaskCompletionSource<IAsyncEnumerable<JsonObject>?>(
             TaskCreationOptions.RunContinuationsAsynchronously
@@ -729,7 +733,7 @@ public class WebSocketChatTransport : IChatTransport
                 ? headers
                 : NormalizeHeaders(preparedRequest.Headers),
             Body = preparedRequest?.Body ?? body,
-            Metadata = ToMetadataNode(options.Metadata),
+            Metadata = metadata,
         };
 
         try
@@ -758,13 +762,15 @@ public class WebSocketChatTransport : IChatTransport
     {
         var error = new InvalidOperationException("WebSocket chat transport was closed.");
         ConnectionState? connection;
+        ActiveRequest[] requests;
         lock (_gate)
         {
             connection = _connection;
             _connection = null;
+            requests = _activeRequests.Values.ToArray();
         }
 
-        FailAllRequests(error);
+        FailRequests(requests, error);
 
         if (connection is not null)
         {
@@ -903,31 +909,6 @@ public class WebSocketChatTransport : IChatTransport
 
             var url = BuildUrl(parameters);
             var socket = WebSocketUtils.GetWebSocketConstructor(_webSocket)(url, _protocols, null);
-            bool stale;
-            lock (_gate)
-            {
-                stale = _connection != connection;
-                if (!stale)
-                {
-                    connection.Socket = socket;
-                }
-            }
-
-            if (stale)
-            {
-                // Close() ran while the socket was created: nobody owns it.
-                try
-                {
-                    socket.Close(1000, "Client closed transport");
-                }
-                catch (Exception)
-                {
-                    // The socket may already be closed.
-                }
-
-                return;
-            }
-
             var messageTail = Task.CompletedTask;
             var tailGate = new object();
 
@@ -1015,10 +996,45 @@ public class WebSocketChatTransport : IChatTransport
                     return Task.CompletedTask;
                 });
 
-            // A custom factory can return a socket that is already open and never raises OnOpen.
+            // Publish the socket only after its handlers are installed, so no caller can send before OnMessage is set.
+            bool stale;
+            lock (_gate)
+            {
+                stale = _connection != connection;
+                if (!stale)
+                {
+                    connection.Socket = socket;
+                }
+            }
+
+            if (stale)
+            {
+                // Close() ran while the socket was created: nobody owns it.
+                try
+                {
+                    socket.Close(1000, "Client closed transport");
+                }
+                catch (Exception)
+                {
+                    // The socket may already be closed.
+                }
+
+                return;
+            }
+
+            // A custom factory can return a socket that is already open and never raises OnOpen,
+            // or one that failed before the handlers were installed.
             if (socket.ReadyState == WebSocketOpenState)
             {
                 ResolveConnection(connection, socket);
+            }
+            else if (socket.ReadyState == 3)
+            {
+                TerminateConnection(
+                    connection,
+                    new System.IO.IOException("WebSocket chat network connection closed."),
+                    false
+                );
             }
         }
         catch (Exception error)
@@ -1135,6 +1151,7 @@ public class WebSocketChatTransport : IChatTransport
         bool closeSocket = true
     )
     {
+        ActiveRequest[] requests;
         lock (_gate)
         {
             if (_connection != connection)
@@ -1143,21 +1160,28 @@ public class WebSocketChatTransport : IChatTransport
             }
 
             _connection = null;
+            // The requests of this connection, taken with it: a replacement connection's requests are not touched.
+            requests = _activeRequests.Values.ToArray();
         }
 
         RejectConnection(connection, error);
-        FailAllRequests(error);
+        FailRequests(requests, error);
 
-        if (closeSocket)
+        try
         {
-            try
+            // A peer-initiated close still releases the .NET socket adapter.
+            if (closeSocket)
             {
                 connection.Socket?.Close(1011, "WebSocket chat transport error");
             }
-            catch (Exception)
+            else
             {
-                // The socket may already be closed.
+                connection.Socket?.Close();
             }
+        }
+        catch (Exception)
+        {
+            // The socket may already be closed.
         }
     }
 
@@ -1230,7 +1254,11 @@ public class WebSocketChatTransport : IChatTransport
         CleanupRequest(request);
         if (closeStream)
         {
-            request.Queue.TryComplete();
+            // An explicit AbortSignal ends the stream gracefully, as upstream does.
+            // A caller's CancellationToken (a .NET-only route to the same signal) surfaces as cancellation.
+            request.Queue.TryComplete(
+                request.AbortSignal?.Reason is OperationCanceledException ? error : null
+            );
         }
 
         IWebSocketLike? socket;
@@ -1303,14 +1331,8 @@ public class WebSocketChatTransport : IChatTransport
         request.Queue.TryComplete(error);
     }
 
-    private void FailAllRequests(Exception error)
+    private void FailRequests(ActiveRequest[] requests, Exception error)
     {
-        ActiveRequest[] requests;
-        lock (_gate)
-        {
-            requests = _activeRequests.Values.ToArray();
-        }
-
         foreach (var request in requests)
         {
             FailRequest(request, error);
