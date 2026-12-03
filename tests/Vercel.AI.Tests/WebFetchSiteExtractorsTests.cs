@@ -2,7 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using AngleSharp.Dom;
 using AngleSharp.Html.Parser;
 using Vercel.AI.Util;
 using Vercel.AI.WebFetch;
@@ -10,336 +9,363 @@ using Vercel.AI.WebFetch;
 namespace Vercel.AI.Tests;
 
 /// <summary>
-/// Tests of the defuddle YouTube and Bilibili extractors (<c>extractors/youtube</c>, <c>extractors/bilibili</c>,
-/// <c>utils/transcript</c>). Defuddle's own tests are not part of vercel/ai, so these have no upstream <c>it</c> to port.
+/// Tests of the defuddle site extractors for Reddit, Hacker News, Discourse, Mastodon and LWN. Defuddle's own tests are not part
+/// of vercel/ai, so these have no upstream <c>it</c> to port.
 /// </summary>
 public sealed class WebFetchSiteExtractorsTests
 {
-    private const string YoutubeUrl = "https://www.youtube.com/watch?v=abc123";
-    private const string BilibiliUrl = "https://www.bilibili.com/video/BV1xx411c7mD?p=2";
+    private static ExtractorResult Run(
+        string html,
+        string url,
+        WebFetchIncludeReplies? replies = null
+    )
+    {
+        var document = new HtmlParser().ParseDocument(html);
+        var extractor = ExtractorRegistry.FindExtractor(
+            document,
+            url,
+            null,
+            new ExtractorOptions { IncludeReplies = replies }
+        );
+        Assert.NotNull(extractor);
+        Assert.True(extractor!.CanExtract());
+        return extractor.Extract();
+    }
 
-    private static IDocument Parse(string html) => new HtmlParser().ParseDocument(html);
+    private const string RedditHtml = """
+        <html><body><shreddit-post author="alice"><h1>Title here</h1>
+        <div slot="text-body"><p>Body text</p></div></shreddit-post>
+        <shreddit-comment depth="0" author="bob" score="5" permalink="/r/x/comments/abc/t/c1/" created="2024-03-05T10:00:00Z"><div slot="comment"><p>Hi</p></div></shreddit-comment>
+        <shreddit-comment depth="1" author="carol" score="2" created="2024-03-06T10:00:00Z"><div slot="comment"><p>Reply</p></div></shreddit-comment>
+        </body></html>
+        """;
 
-    private static DownloadFetch Fetch(Func<string, DownloadRequest, DownloadResponse> handler) =>
-        (url, request) => Task.FromResult(handler(url, request));
+    [Fact]
+    public void RedditExtractsPostAndNestedComments()
+    {
+        var result = Run(RedditHtml, "https://www.reddit.com/r/x/comments/abc/t/");
 
-    private static ExtractorOptions Options(DownloadFetch fetch, string? language = null) =>
-        new() { Fetch = fetch, Language = language };
+        Assert.Equal("Title here", result.Variables!["title"]);
+        Assert.Equal("alice", result.Variables["author"]);
+        Assert.Equal("r/x", result.Variables["site"]);
+        Assert.Equal("Body text", result.Variables["description"]);
+        Assert.Equal("abc", result.ExtractedContent!["postId"]);
+        Assert.Contains("<p>Body text</p>", result.ContentHtml);
+        Assert.Contains("5 points", result.ContentHtml);
+        Assert.Contains("https://reddit.com/r/x/comments/abc/t/c1/", result.ContentHtml);
+        Assert.Contains("2024-03-06", result.ContentHtml);
+        Assert.Contains("<blockquote><div class=\"comment\">", result.ContentHtml);
+    }
 
-    private static string YoutubePage(string extra = "") =>
-        $$"""
-            <html><head>
-            <script type="application/ld+json">{"@type":"VideoObject","@id":"https://www.youtube.com/watch?v=abc123","name":"A title","description":"Line one\n<b>two</b>","uploadDate":"2024-01-02","thumbnailUrl":["https://i.ytimg.com/a.jpg"],"author":"LD Author"}</script>
-            {{extra}}
-            </head><body></body></html>
+    [Fact]
+    public void RedditOmitsCommentsWhenRepliesAreOff()
+    {
+        var result = Run(
+            RedditHtml,
+            "https://www.reddit.com/r/x/comments/abc/t/",
+            WebFetchIncludeReplies.False
+        );
+
+        Assert.DoesNotContain("bob", result.ContentHtml);
+    }
+
+    [Fact]
+    public void RedditExtractsOldRedditComments()
+    {
+        const string html = """
+            <html><body><div class="thing link" data-author="alice" data-subreddit="x"><a class="title">Old title</a>
+            <div class="usertext-body"><div class="md"><p>Old body</p></div></div></div>
+            <div class="commentarea"><div class="sitetable">
+              <div class="thing comment" data-author="bob" data-permalink="/r/x/comments/abc/t/c1/">
+                <div class="entry"><div class="tagline"><span class="score unvoted">3 points</span><time datetime="2024-01-02T00:00:00Z"></time></div>
+                <div class="usertext-body"><div class="md"><p>Top</p></div></div></div>
+                <div class="child"><div class="sitetable">
+                  <div class="thing comment" data-author="carol"><div class="entry"><div class="usertext-body"><div class="md"><p>Nested</p></div></div></div></div>
+                </div></div>
+              </div>
+            </div></div></body></html>
             """;
 
-    [Fact]
-    public void Registry_finds_the_youtube_and_bilibili_extractors()
-    {
-        var document = Parse("<html></html>");
-        Assert.IsType<YoutubeExtractor>(
-            ExtractorRegistry.FindExtractor(document, YoutubeUrl, null, null)
-        );
-        Assert.IsType<YoutubeExtractor>(
-            ExtractorRegistry.FindExtractor(document, "https://youtu.be/abc123", null, null)
-        );
-        Assert.IsType<BilibiliExtractor>(
-            ExtractorRegistry.FindExtractor(document, BilibiliUrl, null, null)
-        );
-        // A Bilibili page without a BV id cannot be extracted.
-        Assert.Null(
-            ExtractorRegistry.FindExtractor(document, "https://www.bilibili.com/", null, null)
-        );
+        var result = Run(html, "https://old.reddit.com/r/x/comments/abc/t/");
+
+        Assert.Equal("Old title", result.Variables!["title"]);
+        Assert.Equal("x", result.ExtractedContent!["subreddit"]);
+        Assert.Contains("3 points", result.ContentHtml);
+        Assert.Contains("<p>Nested</p>", result.ContentHtml);
+        Assert.Contains("2024-01-02", result.ContentHtml);
     }
 
-    [Fact]
-    public void Youtube_builds_the_embed_description_and_variables_from_the_page()
-    {
-        var extractor = new YoutubeExtractor(Parse(YoutubePage()), YoutubeUrl, null, null);
-
-        var result = extractor.Extract();
-
-        Assert.Contains("https://www.youtube.com/embed/abc123", result.ContentHtml);
-        Assert.Contains("<p>Line one<br>&lt;b&gt;two&lt;/b&gt;</p>", result.ContentHtml);
-        Assert.Equal("A title", result.Variables!["title"]);
-        Assert.Equal("LD Author", result.Variables["author"]);
-        Assert.Equal("YouTube", result.Variables["site"]);
-        Assert.Equal("https://i.ytimg.com/a.jpg", result.Variables["image"]);
-        Assert.Equal("2024-01-02", result.Variables["published"]);
-        Assert.Equal("abc123", result.ExtractedContent!["videoId"]);
-        Assert.DoesNotContain("transcript", result.Variables.Keys);
-    }
+    private const string Feed = """
+        <feed><entry><id>t3_abc</id><author><name>/u/alice</name></author><title>Feed &amp; title</title><updated>2024-03-05T10:00:00+00:00</updated>
+        <link href="https://www.reddit.com/r/x/comments/abc/t/"/><content type="html">&lt;div class=&quot;md&quot;&gt;&lt;p&gt;Feed body&lt;/p&gt;&lt;/div&gt;</content></entry>
+        <entry><id>t1_c1</id><author><name>/u/bob</name></author><title>c</title><updated>2024-03-06T10:00:00+00:00</updated>
+        <link href="https://www.reddit.com/r/x/comments/abc/t/c1/"/><content type="html">&lt;div class=&quot;md&quot;&gt;&lt;p&gt;A reply&lt;/p&gt;&lt;/div&gt;</content></entry></feed>
+        """;
 
     [Fact]
-    public void Youtube_reads_a_transcript_that_the_page_already_renders()
+    public async Task RedditFallsBackToTheAtomFeedWhenOldRedditIsALoginWall()
     {
-        const string transcript = """
-            <ytd-engagement-panel-section-list-renderer target-id="engagement-panel-searchable-transcript">
-            <div id="segments-container">
-            <ytd-transcript-segment-renderer><div class="segment-timestamp">0:05</div><div class="segment-text">Hello there.</div></ytd-transcript-segment-renderer>
-            <ytd-transcript-segment-renderer><div class="segment-timestamp">1:02:03</div><div class="segment-text">Second sentence.</div></ytd-transcript-segment-renderer>
-            </div></ytd-engagement-panel-section-list-renderer>
-            """;
-        var page = YoutubePage().Replace("</body>", transcript + "</body>");
-        var extractor = new YoutubeExtractor(Parse(page), YoutubeUrl, null, null);
-
-        var result = extractor.Extract();
-
-        Assert.Equal(
-            "**0:05** · Hello there.\n**1:02:03** · Second sentence.",
-            result.Variables!["transcript"]
-        );
-        Assert.Contains("<div class=\"youtube transcript\">", result.ContentHtml);
-        Assert.Contains("data-timestamp=\"3723\">1:02:03</span>", result.ContentHtml);
-    }
-
-    [Fact]
-    public async Task Youtube_fetches_the_caption_track_of_the_player_response()
-    {
-        var calls = new List<string>();
-        var fetch = Fetch(
-            (url, request) =>
+        var requested = new List<string>();
+        var options = new ExtractorOptions
+        {
+            Fetch = (url, request) =>
             {
-                calls.Add(url);
-                if (url.Contains("/youtubei/v1/player"))
-                {
-                    return DownloadResponse.Text(
-                        """{"captions":{"playerCaptionsTracklistRenderer":{"captionTracks":[{"baseUrl":"https://www.youtube.com/api/timedtext?v=abc123&lang=fr","languageCode":"fr"},{"baseUrl":"https://www.youtube.com/api/timedtext?v=abc123&lang=en","languageCode":"en"}]}}}"""
-                    );
-                }
-
-                if (url.Contains("/youtubei/v1/next"))
-                {
-                    return DownloadResponse.Text(
-                        """{"engagementPanels":[{"engagementPanelSectionListRenderer":{"content":{"macroMarkersListRenderer":{"contents":[{"macroMarkersListItemRenderer":{"title":{"simpleText":"Intro"},"timeDescription":{"simpleText":"0:00"}}}]}}}}]}"""
-                    );
-                }
-
-                return DownloadResponse.Text(
-                    """<transcript><text start="1.5" dur="2">Fish &amp; chips.</text><text start="4" dur="2">Second &#39;one&#39;.</text></transcript>"""
+                requested.Add(url);
+                return Task.FromResult(
+                    url.Contains("old.reddit.com", StringComparison.Ordinal)
+                        ? DownloadResponse.Text("<html><body>login</body></html>", "text/html")
+                        : DownloadResponse.Text(Feed, "application/atom+xml")
                 );
-            }
-        );
-        var extractor = new YoutubeExtractor(
-            Parse(YoutubePage()),
-            YoutubeUrl,
+            },
+        };
+        var document = new HtmlParser().ParseDocument("<html><body></body></html>");
+        var extractor = ExtractorRegistry.FindPreferredAsyncExtractor(
+            document,
+            "https://www.reddit.com/r/x/comments/abc/t/",
             null,
-            Options(fetch, "en")
+            options
         );
+        Assert.NotNull(extractor);
 
-        var result = await extractor.ExtractAsync();
-
-        Assert.Equal("en", result.Variables!["language"]);
-        Assert.Contains("lang=en", calls.Single(c => c.Contains("timedtext")));
-        Assert.Equal(
-            "### Intro\n\n**0:01** · Fish & chips.\n**0:04** · Second 'one'.",
-            result.Variables["transcript"]
-        );
-    }
-
-    [Fact]
-    public async Task Youtube_ignores_a_caption_track_outside_youtube_com()
-    {
-        var fetch = Fetch(
-            (url, _) =>
-                url.Contains("/youtubei/v1/player")
-                    ? DownloadResponse.Text(
-                        """{"captions":{"playerCaptionsTracklistRenderer":{"captionTracks":[{"baseUrl":"https://evil.test/timedtext","languageCode":"en"}]}}}"""
-                    )
-                    : throw new InvalidOperationException("Unexpected fetch of " + url)
-        );
-        var extractor = new YoutubeExtractor(
-            Parse(YoutubePage()),
-            YoutubeUrl,
-            null,
-            Options(fetch)
-        );
-
-        var result = await extractor.ExtractAsync();
-
-        Assert.DoesNotContain("transcript", result.Variables!.Keys);
-    }
-
-    [Fact]
-    public async Task Youtube_surfaces_a_caller_cancel()
-    {
-        using var cancellation = new CancellationTokenSource();
-        var fetch = Fetch(
-            (_, _) =>
-            {
-                cancellation.Cancel();
-                throw new OperationCanceledException(cancellation.Token);
-            }
-        );
-        var extractor = new YoutubeExtractor(
-            Parse(YoutubePage()),
-            YoutubeUrl,
-            null,
-            Options(fetch)
-        );
-
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            extractor.ExtractAsync(cancellation.Token)
-        );
-    }
-
-    [Fact]
-    public async Task Youtube_groups_speaker_turns_of_a_srv3_transcript()
-    {
-        var fetch = Fetch(
-            (url, _) =>
-                url.Contains("/youtubei/v1/player")
-                    ? DownloadResponse.Text(
-                        """{"captions":{"playerCaptionsTracklistRenderer":{"captionTracks":[{"baseUrl":"https://www.youtube.com/api/timedtext?v=abc123","languageCode":"en"}]}}}"""
-                    )
-                : url.Contains("/youtubei/v1/next") ? DownloadResponse.Text("{}")
-                : DownloadResponse.Text(
-                    """<timedtext><body><p t="1000" d="1000"><s>&gt;&gt; How are you?</s></p><p t="3000" d="1000"><s>&gt;&gt; Fine, thanks.</s></p></body></timedtext>"""
-                )
-        );
-        var extractor = new YoutubeExtractor(
-            Parse(YoutubePage()),
-            YoutubeUrl,
-            null,
-            Options(fetch)
-        );
-
-        var result = await extractor.ExtractAsync();
+        var result = await extractor!.ExtractAsync();
 
         Assert.Equal(
-            "**0:01** · How are you?\n\n**0:03** · Fine, thanks.",
-            result.Variables!["transcript"]
-        );
-        Assert.Contains("class=\"transcript-segment speaker-0\"", result.ContentHtml);
-        Assert.Contains("class=\"transcript-segment speaker-1\"", result.ContentHtml);
-    }
-
-    [Fact]
-    public void Transcript_formats_timestamps_and_places_chapters_before_their_segments()
-    {
-        Assert.Equal("0:09", DefuddleTranscript.FormatTimestamp(9.9));
-        Assert.Equal("1:01:01", DefuddleTranscript.FormatTimestamp(3661));
-
-        var built = DefuddleTranscript.BuildTranscript(
-            "youtube",
             [
-                new TranscriptSegment { Start = 1, Text = "a <b>" },
-                new TranscriptSegment { Start = 70, Text = "c" },
+                "https://old.reddit.com/r/x/comments/abc/t/",
+                "https://www.reddit.com/r/x/comments/abc/t/.rss",
             ],
-            [
-                new TranscriptChapter { Title = "Two", Start = 60 },
-                new TranscriptChapter { Title = "One", Start = 0 },
-            ]
+            requested
         );
-
-        Assert.Equal("### One\n\n**0:01** · a <b>\n\n### Two\n\n**1:10** · c", built.Text);
-        Assert.Contains("<h3>One</h3>\n<p class=\"transcript-segment\">", built.Html);
-        Assert.Contains("a &lt;b&gt;", built.Html);
+        Assert.Equal("Feed & title", result.Variables!["title"]);
+        Assert.Equal("alice", result.Variables["author"]);
+        Assert.Contains("<p>Feed body</p>", result.ContentHtml);
+        Assert.Contains("<p>A reply</p>", result.ContentHtml);
     }
 
-    private static DownloadFetch BilibiliFetch(List<string> calls) =>
-        Fetch(
-            (url, _) =>
-            {
-                calls.Add(url);
-                if (url.Contains("/x/web-interface/view"))
-                {
-                    return DownloadResponse.Text(
-                        """{"code":0,"data":{"aid":42,"title":"视频","desc":"d","pic":"https://i0.hdslb.com/p.jpg","pubdate":1700000000,"owner":{"name":"Up"},"pages":[{"cid":1,"part":"P1"},{"cid":2,"part":"P2"}]}}"""
-                    );
-                }
-
-                if (url.Contains("/x/player/wbi/v2"))
-                {
-                    return DownloadResponse.Text(
-                        """{"code":0,"data":{"subtitle":{"subtitles":[{"lan":"en","subtitle_url":"//i0.hdslb.com/en.json","id":2},{"lan":"zh-CN","subtitle_url":"//i0.hdslb.com/zh.json","id":1}]}}}"""
-                    );
-                }
-
-                return url.Contains("zh.json")
-                    ? DownloadResponse.Text(
-                        """{"body":[{"from":1.5,"to":2,"content":"你好"},{"from":2.5,"to":3,"content":"世界"},{"from":60,"to":61,"content":"Next"}]}"""
-                    )
-                    : throw new InvalidOperationException("Unexpected fetch of " + url);
-            }
+    [Fact]
+    public async Task RedditFeedFailureThrows()
+    {
+        var options = new ExtractorOptions
+        {
+            Fetch = (url, request) =>
+                Task.FromResult(new DownloadResponse(429, "Too Many Requests", null, [])),
+        };
+        var document = new HtmlParser().ParseDocument("<html><body></body></html>");
+        var extractor = ExtractorRegistry.FindAsyncExtractor(
+            document,
+            "https://www.reddit.com/r/x/comments/abc/t/",
+            null,
+            options
         );
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            extractor!.ExtractAsync()
+        );
+        Assert.Equal("Failed to fetch www.reddit.com: 429", error.Message);
+    }
 
     [Fact]
-    public async Task Bilibili_fetches_the_subtitles_of_the_requested_page()
+    public void HackerNewsExtractsAStoryWithComments()
     {
-        var calls = new List<string>();
-        var extractor = new BilibiliExtractor(
-            Parse("<html></html>"),
-            BilibiliUrl,
-            null,
-            Options(BilibiliFetch(calls))
-        );
+        const string html = """
+            <html><body><table><tr><td><table class="fatitem">
+            <tr class="athing" id="1"><td class="title"><span class="titleline"><a href="https://example.com/x">Story title</a></span></td></tr>
+            <tr><td class="subtext"><span class="score">10 points</span> by <a class="hnuser">alice</a> <span class="age" title="2024-03-05T10:00:00"><a>1 hour ago</a></span></td></tr>
+            <tr><td><div class="toptext">Ask text</div></td></tr></table></td></tr>
+            <tr class="athing comtr" id="2"><td><table><tr><td class="ind"><img width="0"></td><td><span class="comhead"><a class="hnuser">bob</a> <span class="age" title="2024-03-05T11:00:00"></span></span><div class="comment"><span class="commtext">First</span></div></td></tr></table></td></tr>
+            <tr class="athing comtr" id="3"><td><table><tr><td class="ind"><img width="40"></td><td><span class="comhead"><a class="hnuser">carol</a></span><div class="comment"><span class="commtext">Second</span></div></td></tr></table></td></tr>
+            </table></body></html>
+            """;
 
-        var result = await extractor.ExtractAsync();
+        var result = Run(html, "https://news.ycombinator.com/item?id=1");
 
-        Assert.Equal("视频", result.Variables!["title"]);
-        Assert.Equal("Up", result.Variables["author"]);
-        Assert.Equal("P2", result.Variables["part"]);
-        Assert.Equal("2023-11-14T22:13:20.000Z", result.Variables["published"]);
-        Assert.Equal("zh-CN", result.Variables["language"]);
-        Assert.Equal("**0:01** · 你好世界\n\n**1:00** · Next", result.Variables["transcript"]);
-        Assert.Equal("2", result.ExtractedContent!["cid"]);
+        Assert.Equal("Story title", result.Variables!["title"]);
+        Assert.Equal("alice", result.Variables["author"]);
+        Assert.Equal("2024-03-05", result.Variables["published"]);
+        Assert.Equal("Story title - by alice on Hacker News", result.Variables["description"]);
+        Assert.Equal("1", result.ExtractedContent!["postId"]);
+        Assert.Contains("<a href=\"https://example.com/x\" target=\"_blank\">", result.ContentHtml);
+        Assert.Contains("<div class=\"post-text\">Ask text</div>", result.ContentHtml);
+        Assert.Contains("https://news.ycombinator.com/item?id=2", result.ContentHtml);
+        Assert.Contains("First", result.ContentHtml);
+        Assert.Contains("Second", result.ContentHtml);
+    }
+
+    [Fact]
+    public void HackerNewsExtractsAListingPage()
+    {
+        const string html = """
+            <html><head><title>New Links | Hacker News</title></head><body><table>
+            <tr class="athing" id="10"><td><span class="titleline"><a href="https://a.test">First</a> <span class="sitebit"><span class="sitestr">a.test</span></span></span></td></tr>
+            <tr><td class="subtext"><span class="score">5 points</span> <a class="hnuser">u1</a> <span class="age" title="2024-03-05T10:00:00"></span> <a href="item?id=10">3&nbsp;comments</a></td></tr>
+            <tr class="athing" id="11"><td><span class="titleline"><a href="https://b.test">Second</a></span></td></tr>
+            <tr><td class="subtext"><a href="item?id=11">discuss</a></td></tr>
+            </table><a class="morelink" href="?p=2">More</a></body></html>
+            """;
+
+        var result = Run(html, "https://news.ycombinator.com/newest");
+
+        Assert.Equal("New Links", result.Variables!["title"]);
+        Assert.Contains("<small>(a.test)</small>", result.ContentHtml);
         Assert.Contains(
-            "player.bilibili.com/player.html?bvid=BV1xx411c7mD&page=2",
+            "5 points · by u1 · <a href=\"https://news.ycombinator.com/item?id=10\">3 comments</a>",
             result.ContentHtml
         );
-        Assert.Contains("cid=2", calls.First(c => c.Contains("wbi/v2")));
+        Assert.Contains("<p><a href=\"?p=2\">More</a></p>", result.ContentHtml);
+        Assert.DoesNotContain("discuss", result.ContentHtml);
     }
 
     [Fact]
-    public async Task Bilibili_prefers_the_requested_language_and_caches_by_language()
+    public void HackerNewsExtractsACommentPage()
     {
-        var calls = new List<string>();
-        var fetch = BilibiliFetch(calls);
+        const string html = """
+            <html><body><table class="fatitem"><tr class="athing" id="5"><td><span class="comhead"><a class="hnuser">dave</a> <span class="age" title="2024-03-07T10:00:00"></span> | <span class="onstory">on: <a>Some story</a></span></span><div class="comment"><span class="commtext">Hello there</span></div></td></tr></table></body></html>
+            """;
 
-        var english = await new BilibiliExtractor(
-            Parse("<html></html>"),
-            "https://www.bilibili.com/video/BV1cache0001?p=1",
-            null,
-            Options(fetch, "en")
-        ).ExtractAsync();
-        var again = await new BilibiliExtractor(
-            Parse("<html></html>"),
-            "https://www.bilibili.com/video/BV1cache0001?p=1",
-            null,
-            Options(fetch, "en")
-        ).ExtractAsync();
+        var result = Run(html, "https://news.ycombinator.com/item?id=5");
 
-        // The English track has no fetchable body in the fake, so there is no transcript. The second run reads the cache.
-        Assert.DoesNotContain("transcript", english.Variables!.Keys);
-        Assert.DoesNotContain("transcript", again.Variables!.Keys);
-        Assert.Single(calls, c => c.Contains("wbi/v2"));
+        Assert.Equal("Comment by dave: Hello there", result.Variables!["title"]);
+        Assert.Equal("Comment by dave on Hacker News", result.Variables["description"]);
+        Assert.Contains("comment-author", result.ContentHtml);
     }
 
     [Fact]
-    public async Task Bilibili_ignores_a_subtitle_url_outside_bilibili_hosts()
+    public void DiscourseExtractsTheTopicAndReplies()
     {
-        var fetch = Fetch(
-            (url, _) =>
-                url.Contains("/x/web-interface/view")
-                    ? DownloadResponse.Text("""{"code":0,"data":{"aid":1,"pages":[{"cid":1}]}}""")
-                : url.Contains("/x/player/wbi/v2")
-                    ? DownloadResponse.Text(
-                        """{"code":0,"data":{"subtitle":{"subtitles":[{"lan":"en","subtitle_url":"https://evil.test/en.json"}]}}}"""
-                    )
-                : throw new InvalidOperationException("Unexpected fetch of " + url)
+        const string html = """
+            <html><head><meta name="generator" content="Discourse 3.2"><meta property="og:site_name" content="Forum">
+            <meta property="article:published_time" content="2024-03-05T10:00:00Z"></head><body>
+            <h1 data-topic-id="42"><a class="fancy-title">Topic title</a></h1><span class="badge-category__name">General</span>
+            <a class="discourse-tag" data-tag-name="one">one</a><a class="discourse-tag">two</a>
+            <div class="topic-post topic-owner"><div class="names"><a data-user-card="alice">Alice</a></div>
+              <div class="cooked"><h2>H<a class="anchor"></a></h2><p>Original post</p><div class="cooked-selection-barrier"></div></div></div>
+            <div class="topic-post"><div class="names"><a data-user-card="bob">Bob</a></div><a class="post-date" href="/t/x/42/2"><span class="relative-date" data-time="1709632800000"></span></a>
+              <button class="like-count">3</button><div class="cooked"><p>A reply</p></div></div>
+            </body></html>
+            """;
+
+        var result = Run(html, "https://forum.test/t/topic/42");
+
+        Assert.Equal("Topic title", result.Variables!["title"]);
+        Assert.Equal("alice", result.Variables["author"]);
+        Assert.Equal("Forum", result.Variables["site"]);
+        Assert.Equal("2024-03-05", result.Variables["published"]);
+        Assert.Equal("HOriginal post", result.Variables["description"]);
+        Assert.Equal("42", result.ExtractedContent!["topicId"]);
+        Assert.Equal("General", result.ExtractedContent["category"]);
+        Assert.Equal("one, two", result.ExtractedContent["tags"]);
+        Assert.DoesNotContain("anchor", result.ContentHtml);
+        Assert.DoesNotContain("selection-barrier", result.ContentHtml);
+        Assert.Contains("3 likes", result.ContentHtml);
+        Assert.Contains("https://forum.test/t/x/42/2", result.ContentHtml);
+        Assert.Contains("2024-03-05", result.ContentHtml);
+    }
+
+    [Fact]
+    public void DiscourseIgnoresPagesThatAreNotDiscourse()
+    {
+        var document = new HtmlParser().ParseDocument(
+            "<html><body><div class=\"topic-post\"></div></body></html>"
         );
-        var extractor = new BilibiliExtractor(
-            Parse("<html><head><title>Fallback</title></head></html>"),
-            "https://www.bilibili.com/video/BV1evil00001",
+        var extractor = ExtractorRegistry.FindExtractor(
+            document,
+            "https://forum.test/t/topic/42",
             null,
-            Options(fetch)
+            null
         );
 
-        var result = await extractor.ExtractAsync();
+        Assert.Null(extractor);
+    }
 
-        Assert.Equal("Fallback", result.Variables!["title"]);
-        Assert.DoesNotContain("transcript", result.Variables.Keys);
+    [Fact]
+    public void MastodonExtractsThePostThreadAndReplies()
+    {
+        const string html = """
+            <html><head><meta property="og:site_name" content="Mastodon Social"><meta property="og:published_time" content="2024-03-05T10:00:00Z"></head>
+            <body><div id="mastodon">
+            <div class="detailed-status__wrapper"><span class="display-name__html">Alice <img class="emojione" alt=":smile:"></span><span class="display-name__account">@alice@m.test</span>
+              <div class="status__content"><div class="status__content__text"><p>Hello <span class="invisible">https://</span><span>world</span></p></div></div>
+              <div class="media-gallery"><a class="media-gallery__item-thumbnail" href="https://m.test/a.png"><img alt="pic"></a></div></div>
+            <div class="status__wrapper"><div class="status" data-id="2"></div><span class="display-name__account">@alice@m.test</span><div class="status__content"><div class="status__content__text"><p>Thread part</p></div></div></div>
+            <div class="status__wrapper"><div class="status status--first-in-thread" data-id="3"></div><span class="display-name__html">Bob</span><span class="display-name__account">@bob@o.test</span>
+              <a class="status__relative-time" href="/@bob/3"></a><time datetime="2024-03-06T10:00:00Z"></time><div class="status__content"><div class="status__content__text"><p>Reply</p></div></div></div>
+            </div></body></html>
+            """;
+
+        var result = Run(html, "https://m.test/@alice/1");
+
+        Assert.Equal("Alice :smile:", result.Variables!["author"]);
+        Assert.Equal("Post by Alice :smile: on Mastodon Social", result.Variables["title"]);
+        Assert.Equal("2024-03-05", result.Variables["published"]);
+        Assert.Equal("Hello https://world", result.Variables["description"]);
+        Assert.Equal("alice@m.test", result.ExtractedContent!["postAuthor"]);
+        Assert.Contains("<p>Hello world</p>", result.ContentHtml);
+        Assert.Contains("<img src=\"https://m.test/a.png\" alt=\"pic\" />", result.ContentHtml);
+        Assert.Contains("<hr>\n<p>Thread part</p>", result.ContentHtml);
+        Assert.Contains("Bob @bob@o.test", result.ContentHtml);
+        Assert.Contains("https://m.test/@bob/3", result.ContentHtml);
+    }
+
+    [Fact]
+    public void MastodonNeedsAMastodonMarker()
+    {
+        var document = new HtmlParser().ParseDocument(
+            "<html><body><div class=\"detailed-status__wrapper\"></div></body></html>"
+        );
+
+        Assert.Null(
+            ExtractorRegistry.FindExtractor(document, "https://m.test/@alice/1", null, null)
+        );
+    }
+
+    [Fact]
+    public void LwnExtractsTheArticleAndNestedComments()
+    {
+        const string html = """
+            <html><head><meta property="og:description" content="Desc"></head><body>
+            <div class="PageHeadline"><h1>Article title</h1></div><div class="Byline">[Posted March 5, 2024 by jake]</div>
+            <div class="ArticleText"><main><p>Article body</p><hr><br clear="all">
+            <details class="CommentBox"><summary><h3 class="CommentTitle">Re: x</h3><span class="CommentPoster"><a href="/Articles/1/#Comm1"><b>bob</b></a> (Posted March 6, 2024)</span></summary>
+              <div class="FormattedComment"><p>Top</p></div>
+              <details class="CommentBox"><summary><h3 class="CommentTitle">Re: x</h3><span class="CommentPoster"><b>carol</b> (Posted March 7, 2024)</span></summary><div class="FormattedComment"><p>Nested</p></div></details>
+            </details></main></div></body></html>
+            """;
+
+        var result = Run(html, "https://lwn.net/Articles/1/");
+
+        Assert.Equal("Article title", result.Variables!["title"]);
+        Assert.Equal("jake", result.Variables["author"]);
+        Assert.Equal("2024-03-05", result.Variables["published"]);
+        Assert.Equal("Desc", result.Variables["description"]);
+        Assert.Contains("<p>Article body</p>", result.ContentHtml);
+        Assert.DoesNotContain("<hr><br", result.ContentHtml);
+        Assert.Contains("<strong>Re: x</strong>", result.ContentHtml);
+        Assert.Single(
+            System.Text.RegularExpressions.Regex.Matches(
+                result.ContentHtml,
+                "<strong>Re: x</strong>"
+            )
+        );
+        Assert.Contains("https://lwn.net/Articles/1/#Comm1", result.ContentHtml);
+        Assert.Contains("<p>Nested</p>", result.ContentHtml);
+        Assert.Contains("2024-03-07", result.ContentHtml);
+    }
+
+    [Fact]
+    public void RegistryRoutesEachSiteToItsExtractor()
+    {
+        var document = new HtmlParser().ParseDocument("<html><body></body></html>");
+
+        Assert.IsType<RedditExtractor>(
+            ExtractorRegistry.FindAsyncExtractor(
+                document,
+                "https://www.reddit.com/r/x/comments/a/t/",
+                null,
+                null
+            )
+        );
+        Assert.Null(
+            ExtractorRegistry.FindExtractor(document, "https://lwn.net/Articles/1/", null, null)
+        );
     }
 }
