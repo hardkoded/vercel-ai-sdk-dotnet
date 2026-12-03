@@ -161,6 +161,57 @@ public sealed class ConnectToWebSocketTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "should route binary frames to onMessageBinary in order with text frames",
+        Coverage = UpstreamCoverage.Partial,
+        Note = "Blob frames and Node.js Buffer views do not exist in .NET. A slow text handler stands in for the async Blob decode."
+    )]
+    public async Task Should_route_binary_frames_to_onMessageBinary_in_order_with_text_frames()
+    {
+        MockWebSocket.Reset();
+        var received = new List<string>();
+        var errors = new List<Exception>();
+        ConnectToWebSocket.Connect(
+            Options(o =>
+            {
+                o.OnMessageText = async text =>
+                {
+                    if (text == "text-1")
+                    {
+                        await Task.Delay(50);
+                    }
+
+                    lock (received)
+                    {
+                        received.Add(text);
+                    }
+                };
+                o.OnMessageBinary = bytes =>
+                {
+                    lock (received)
+                    {
+                        received.Add(string.Join(",", bytes));
+                    }
+
+                    return Task.CompletedTask;
+                };
+                o.OnProcessingError = errors.Add;
+            })
+        );
+
+        var ws = MockWebSocket.Instances[0];
+        ws.OnMessage!("text-1");
+        ws.OnMessage!(new byte[] { 1, 2 });
+        ws.OnMessage!(new ArraySegment<byte>(new byte[] { 9, 3, 4, 9 }, 1, 2));
+        ws.OnMessage!(new ReadOnlyMemory<byte>(new byte[] { 5, 6 }));
+        ws.OnMessage!("text-2");
+        await Wait.UntilAsync(() => received.Count == 5);
+
+        Assert.Equal(new[] { "text-1", "1,2", "3,4", "5,6", "text-2" }, received);
+        Assert.Empty(errors);
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "should route open, socket error, and close events",
         Coverage = UpstreamCoverage.Covered
     )]

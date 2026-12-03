@@ -570,7 +570,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                     new UnsupportedWarning(
                         "voice",
                         "Deepgram TTS models embed the voice in the model ID. The voice parameter \""
-                            + request.Voice
+                            + DeepgramWarningText.SanitizeWarningText(request.Voice)
                             + "\" was ignored. Use the model ID to select a voice (e.g., \"aura-2-helena-en\")."
                     )
                 );
@@ -587,7 +587,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                     new UnsupportedWarning(
                         "language",
                         "Deepgram TTS models are language-specific via the model ID. Language parameter \""
-                            + request.Language
+                            + DeepgramWarningText.SanitizeWarningText(request.Language!)
                             + "\" was ignored. Select a model with the appropriate language suffix (e.g., \"-en\" for English)."
                     )
                 );
@@ -751,9 +751,9 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                                 new UnsupportedWarning(
                                     "providerOptions",
                                     "Encoding \""
-                                        + encoding
+                                        + DeepgramWarningText.SanitizeWarningText(encoding)
                                         + "\" only supports containers \"wav\" or \"none\". Container \""
-                                        + container
+                                        + DeepgramWarningText.SanitizeWarningText(container!)
                                         + "\" was ignored."
                                 )
                             );
@@ -769,9 +769,9 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                             new UnsupportedWarning(
                                 "providerOptions",
                                 "Encoding \""
-                                    + encoding
+                                    + DeepgramWarningText.SanitizeWarningText(encoding)
                                     + "\" does not support container parameter. Container \""
-                                    + container
+                                    + DeepgramWarningText.SanitizeWarningText(container!)
                                     + "\" was ignored."
                             )
                         );
@@ -847,7 +847,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                             new UnsupportedWarning(
                                 "providerOptions",
                                 "Encoding \""
-                                    + encoding
+                                    + DeepgramWarningText.SanitizeWarningText(encoding)
                                     + "\" only supports sample rates: "
                                     + rates
                                     + ". Sample rate "
@@ -863,7 +863,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                         new UnsupportedWarning(
                             "providerOptions",
                             "Encoding \""
-                                + encoding
+                                + DeepgramWarningText.SanitizeWarningText(encoding)
                                 + "\" has a fixed sample rate and does not support sample_rate parameter. Sample rate "
                                 + text
                                 + " was ignored."
@@ -896,7 +896,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                         text,
                         bitRate == 32000 || bitRate == 48000,
                         "Encoding \"mp3\" only supports bit rates: 32000, 48000. Bit rate "
-                            + text
+                            + DeepgramWarningText.SanitizeWarningText(text)
                             + " was ignored."
                     );
                 }
@@ -908,7 +908,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                         text,
                         bitRate >= 4000 && bitRate <= 650000,
                         "Encoding \"opus\" supports bit rates between 4000 and 650000. Bit rate "
-                            + text
+                            + DeepgramWarningText.SanitizeWarningText(text)
                             + " was ignored."
                     );
                 }
@@ -920,7 +920,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                         text,
                         bitRate >= 4000 && bitRate <= 192000,
                         "Encoding \"aac\" supports bit rates between 4000 and 192000. Bit rate "
-                            + text
+                            + DeepgramWarningText.SanitizeWarningText(text)
                             + " was ignored."
                     );
                 }
@@ -930,9 +930,9 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                         new UnsupportedWarning(
                             "providerOptions",
                             "Encoding \""
-                                + encoding
+                                + DeepgramWarningText.SanitizeWarningText(encoding)
                                 + "\" does not support bit_rate parameter. Bit rate "
-                                + text
+                                + DeepgramWarningText.SanitizeWarningText(text)
                                 + " was ignored."
                         )
                     );
