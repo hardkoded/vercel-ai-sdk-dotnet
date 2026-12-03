@@ -5,6 +5,7 @@
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using AngleSharp.Dom;
 using AngleSharp.Html.Dom;
@@ -82,6 +83,27 @@ internal static class WebFetchHtml
     /// </summary>
     private const int MaxDomDepth = 512;
 
+    // Mirrors the descendant removal list of StripUnsafeElements for unsafe-root checks.
+    private static readonly HashSet<string> s_unsafeElementTags =
+    [
+        "SCRIPT",
+        "STYLE",
+        "NOSCRIPT",
+        "TEMPLATE",
+        "FRAME",
+        "FRAMESET",
+        "OBJECT",
+        "EMBED",
+        "APPLET",
+        "BASE",
+        "ANIMATE",
+        "SET",
+        "ANIMATEMOTION",
+        "ANIMATETRANSFORM",
+        "ANIMATECOLOR",
+        "DISCARD",
+    ];
+
     private static readonly string[] AlwaysRemoved =
     {
         "script",
@@ -123,8 +145,24 @@ internal static class WebFetchHtml
         else
         {
             options ??= new WebFetchDefuddleOptions();
-            title = ExtractTitle(document, url);
-            content = ExtractContent(document, url, options, title, ExtractDescription(document));
+            // The schema.org data is read first, as the extraction removes the script elements.
+            var schemaOrgData = MetadataExtractor.ExtractSchemaOrgData(document);
+            title = ExtractTitle(document, url, schemaOrgData);
+            var description = ExtractDescription(document);
+
+            // Use the site-specific extractor first, if there is one. The tool never runs the async extractors
+            // (defuddle useAsync: false), so they are not run here.
+            var extracted = TryExtractWithSiteExtractor(
+                document,
+                url,
+                schemaOrgData,
+                options,
+                ref title,
+                out var extractorContent
+            );
+            content = extracted
+                ? extractorContent!
+                : ExtractContent(document, url, options, title, description);
 
             // Markdown conversion failed: fall back to the page text. The document was modified by
             // the extraction, so parse the HTML again.
@@ -287,15 +325,185 @@ internal static class WebFetchHtml
     }
 
     // Extracts the page title from the meta tags, the schema.org data, the title element and the first heading.
-    private static string? ExtractTitle(IDocument document, string url) =>
+    private static string? ExtractTitle(
+        IDocument document,
+        string url,
+        List<JsonNode?> schemaOrgData
+    ) =>
         NullIfEmpty(
             MetadataExtractor.ExtractTitle(
                 document,
-                MetadataExtractor.ExtractSchemaOrgData(document),
+                schemaOrgData,
                 MetadataExtractor.CollectMetaTags(document),
                 url
             )
         );
+
+    // Runs the site-specific extractor of the URL, if there is one. Maps to the extractor branch of parseInternal in defuddle.
+    private static bool TryExtractWithSiteExtractor(
+        IDocument document,
+        string url,
+        List<JsonNode?> schemaOrgData,
+        WebFetchDefuddleOptions options,
+        ref string? title,
+        out string? content
+    )
+    {
+        content = null;
+        var extractor = ExtractorRegistry.FindExtractor(
+            document,
+            url,
+            schemaOrgData,
+            new ExtractorOptions
+            {
+                IncludeReplies = options.IncludeReplies ?? WebFetchIncludeReplies.Extractors,
+                Language = options.Language,
+            }
+        );
+        if (extractor == null || !extractor.CanExtract())
+        {
+            return false;
+        }
+
+        var extracted = extractor.Extract();
+        var variables = extracted.Variables;
+
+        if (!string.IsNullOrEmpty(extracted.ContentSelector))
+        {
+            // Run the pipeline again with the extractor's element as the content root.
+            var pipelineOptions = new WebFetchDefuddleOptions
+            {
+                ContentSelector = extracted.ContentSelector,
+                Language = options.Language,
+                IncludeReplies = options.IncludeReplies,
+                RemoveImages = options.RemoveImages,
+                RemoveHiddenElements = false,
+                RemoveSmallImages = options.RemoveSmallImages,
+                RemoveContentPatterns = options.RemoveContentPatterns,
+                RemoveLowScoring = false,
+                RemoveExactSelectors = options.RemoveExactSelectors,
+                RemovePartialSelectors = options.RemovePartialSelectors,
+            };
+            var pipelineContent = ExtractContent(
+                document,
+                url,
+                pipelineOptions,
+                title,
+                ExtractDescription(document)
+            );
+            if (pipelineContent.Length == 0)
+            {
+                return false;
+            }
+
+            content = pipelineContent;
+        }
+        else
+        {
+            var contentHtml = SanitizeExtractorHtml(document, url, extracted.ContentHtml);
+            content = DefuddleMarkdown.CreateMarkdownContent(contentHtml);
+        }
+
+        if (variables != null && variables.TryGetValue("title", out var variableTitle))
+        {
+            title = NullIfEmpty(variableTitle) ?? title;
+        }
+
+        return true;
+    }
+
+    // Sanitizes and finalizes the HTML produced by a site extractor. Extractors build their output from strings, so it
+    // never passes through the DOM-based attribute sanitizer: parsing it into a DOM and running the same unsafe-element pass
+    // neutralizes injected event handlers or javascript: URLs, whichever extractor produced it. Maps to
+    // _sanitizeExtractorHtml in defuddle.
+    private static string SanitizeExtractorHtml(IDocument document, string url, string html)
+    {
+        if (string.IsNullOrEmpty(html))
+        {
+            return html;
+        }
+
+        var container = document.CreateElement("div");
+        container.InnerHtml = html;
+        StripUnsafeElements(container);
+        ResolveRelativeUrls(document, container, url);
+        DefuddleStandardize.StandardizeExtractorOutput(container);
+        return container.InnerHtml;
+    }
+
+    // Removes dangerous elements and attributes from the given element. Maps to _stripUnsafeElements in defuddle. Iframes are
+    // kept: same-origin policy isolates them and they are widely used for legitimate media embeds. Math scripts are kept for
+    // LaTeX content.
+    private static void StripUnsafeElements(IElement body)
+    {
+        // querySelectorAll omits the root: neutralize it, the caller serializes only its children.
+        if (IsUnsafeElement(body))
+        {
+            foreach (var attribute in body.Attributes.ToList())
+            {
+                body.RemoveAttribute(attribute.Name);
+            }
+
+            body.InnerHtml = string.Empty;
+        }
+
+        foreach (
+            var element in body.QuerySelectorAll(
+                    "script:not([type^=\"math/\"]), style, noscript, template, frame, frameset, object, embed, applet, base, "
+                        + "animate, set, animatemotion, animatetransform, animatecolor, discard"
+                )
+                .ToList()
+        )
+        {
+            element.Remove();
+        }
+
+        // Remove event handler attributes, dangerous URIs, and srcdoc, including on the root.
+        var allElements = new List<IElement> { body };
+        allElements.AddRange(body.QuerySelectorAll("*"));
+        foreach (var element in allElements)
+        {
+            foreach (var attribute in element.Attributes.ToList())
+            {
+                var name = attribute.Name.ToLowerInvariant();
+                if (name.StartsWith("on", StringComparison.Ordinal) || name == "srcdoc")
+                {
+                    element.RemoveAttribute(attribute.Name);
+                }
+                else if (name is "href" or "src" or "action" or "formaction" or "xlink:href")
+                {
+                    // data:image/* is allowed for inline images, but an SVG document in an iframe can run script, so no data: URI
+                    // is allowed as an iframe src.
+                    var allowInlineImage = !(
+                        name == "src"
+                        && string.Equals(
+                            element.TagName,
+                            "IFRAME",
+                            StringComparison.OrdinalIgnoreCase
+                        )
+                    );
+                    if (DefuddleDom.IsDangerousUrl(attribute.Value, allowInlineImage))
+                    {
+                        element.RemoveAttribute(attribute.Name);
+                    }
+                }
+            }
+        }
+    }
+
+    private static bool IsUnsafeElement(IElement element)
+    {
+        var tag = element.TagName.ToUpperInvariant();
+        // Math scripts are preserved for LaTeX content.
+        if (tag == "SCRIPT")
+        {
+            return !(element.GetAttribute("type") ?? string.Empty)
+                .ToLowerInvariant()
+                .StartsWith("math/", StringComparison.Ordinal);
+        }
+
+        return s_unsafeElementTags.Contains(tag);
+    }
 
     private static string ExtractContent(
         IDocument document,
