@@ -903,7 +903,30 @@ public class WebSocketChatTransport : IChatTransport
 
             var url = BuildUrl(parameters);
             var socket = WebSocketUtils.GetWebSocketConstructor(_webSocket)(url, _protocols, null);
-            connection.Socket = socket;
+            bool stale;
+            lock (_gate)
+            {
+                stale = _connection != connection;
+                if (!stale)
+                {
+                    connection.Socket = socket;
+                }
+            }
+
+            if (stale)
+            {
+                // Close() ran while the socket was created: nobody owns it.
+                try
+                {
+                    socket.Close(1000, "Client closed transport");
+                }
+                catch (Exception)
+                {
+                    // The socket may already be closed.
+                }
+
+                return;
+            }
 
             var messageTail = Task.CompletedTask;
             var tailGate = new object();
@@ -991,6 +1014,12 @@ public class WebSocketChatTransport : IChatTransport
                     );
                     return Task.CompletedTask;
                 });
+
+            // A custom factory can return a socket that is already open and never raises OnOpen.
+            if (socket.ReadyState == WebSocketOpenState)
+            {
+                ResolveConnection(connection, socket);
+            }
         }
         catch (Exception error)
         {
@@ -1703,7 +1732,13 @@ public class WebSocketChatTransport : IChatTransport
             }
 
             pairs[index] = new KeyValuePair<string, string>(name, value);
-            pairs.RemoveAll(pair => pair.Key == name && pairs.IndexOf(pair) != index);
+            for (var i = pairs.Count - 1; i > index; i--)
+            {
+                if (pairs[i].Key == name)
+                {
+                    pairs.RemoveAt(i);
+                }
+            }
         }
 
         public static string Serialize(List<KeyValuePair<string, string>> pairs) =>

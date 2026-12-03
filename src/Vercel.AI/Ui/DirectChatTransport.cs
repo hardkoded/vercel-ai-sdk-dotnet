@@ -164,7 +164,16 @@ internal static class DirectChatTransportCore
             throw new ArgumentNullException(nameof(options));
         }
 
-        var tools = agentTools?.ToDictionary(tool => tool.Name, StringComparer.Ordinal);
+        // A JS Record cannot repeat a key: the last tool of a name wins.
+        Dictionary<string, Tool>? tools = null;
+        if (agentTools is not null)
+        {
+            tools = new Dictionary<string, Tool>(StringComparer.Ordinal);
+            foreach (var tool in agentTools)
+            {
+                tools[tool.Name] = tool;
+            }
+        }
 
         // Validate the incoming UI messages
         var validatedMessages = await UIMessageValidation
@@ -180,7 +189,10 @@ internal static class DirectChatTransportCore
         );
 
         // Stream from the agent
-        var result = stream(modelMessages, options.AbortSignal);
+        var result = stream(
+            modelMessages,
+            HttpChatTransport.LinkSignal(options.AbortSignal, cancellationToken)
+        );
 
         // Return the UI message stream
 #pragma warning disable CS0618
