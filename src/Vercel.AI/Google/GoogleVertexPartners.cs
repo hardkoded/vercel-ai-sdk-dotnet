@@ -44,6 +44,25 @@ public sealed class GoogleVertexAnthropicOptions
     /// This does not enable strict tool input schemas.
     /// </summary>
     public bool SupportsNativeStructuredOutput { get; set; }
+
+    internal GoogleVertexAnthropicOptions Copy()
+    {
+        var copy = new GoogleVertexAnthropicOptions
+        {
+            Project = Project,
+            Location = Location,
+            BaseUrl = BaseUrl,
+            GenerateAuthToken = GenerateAuthToken,
+            GoogleAuthOptions = GoogleAuthOptions,
+            SupportsNativeStructuredOutput = SupportsNativeStructuredOutput,
+        };
+        foreach (var pair in Headers)
+        {
+            copy.Headers[pair.Key] = pair.Value;
+        }
+
+        return copy;
+    }
 }
 
 /// <summary>Settings for the OpenAI-compatible MaaS and xAI endpoints on Vertex.</summary>
@@ -76,6 +95,25 @@ public sealed class GoogleVertexPartnerOptions
     /// Upstream sends these downloads through the configured <c>fetch</c>.
     /// </summary>
     public HttpClient? DownloadHttpClient { get; set; }
+
+    internal GoogleVertexPartnerOptions Copy()
+    {
+        var copy = new GoogleVertexPartnerOptions
+        {
+            Project = Project,
+            Location = Location,
+            BaseUrl = BaseUrl,
+            GenerateAuthToken = GenerateAuthToken,
+            GoogleAuthOptions = GoogleAuthOptions,
+            DownloadHttpClient = DownloadHttpClient,
+        };
+        foreach (var pair in Headers)
+        {
+            copy.Headers[pair.Key] = pair.Value;
+        }
+
+        return copy;
+    }
 }
 
 /// <summary>

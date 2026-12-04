@@ -150,4 +150,30 @@ public sealed class GoogleVertexMaasProviderNodeTests
         Assert.Single(_calls);
         Assert.Equal(2, _tokenCalls);
     }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should preserve headers from init parameter",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_preserve_headers_from_init_parameter()
+    {
+        var handler = new RecordingHandler { ResponseText = ChatResponse };
+        var provider = Create(new GoogleVertexPartnerOptions { Project = "test-project" }, handler);
+        var call = GoogleTestSupport.Hello();
+        call.Headers = new Dictionary<string, string?>
+        {
+            ["User-Agent"] = "test-agent",
+            ["X-Request-ID"] = "test-id",
+        };
+
+        await provider
+            .LanguageModel("meta/llama-4-maverick-17b-128e-instruct-maas")
+            .DoGenerateAsync(call, CancellationToken.None)
+            .ConfigureAwait(false);
+
+        Assert.Equal("test-agent", handler.RequestHeaders["User-Agent"]);
+        Assert.Equal("test-id", handler.RequestHeaders["X-Request-ID"]);
+        Assert.Equal("Bearer mock-auth-token-1", handler.RequestHeaders["Authorization"]);
+    }
 }

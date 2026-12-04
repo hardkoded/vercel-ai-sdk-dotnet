@@ -743,10 +743,6 @@ public sealed class GoogleVertexTests
 
     [Fact]
     [UpstreamTest(
-        MaasNodeTests + "should preserve headers from init parameter",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    [UpstreamTest(
         MaasEdgeTests + "should preserve headers from init parameter",
         Coverage = UpstreamCoverage.Covered
     )]

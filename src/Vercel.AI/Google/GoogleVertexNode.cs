@@ -78,7 +78,7 @@ public static class GoogleVertexNode
         Func<GoogleAuthOptions?, Func<CancellationToken, Task<string?>>> createAuthTokenGenerator
     )
     {
-        options ??= new GoogleVertexAnthropicOptions();
+        options = options?.Copy() ?? new GoogleVertexAnthropicOptions();
         options.GenerateAuthToken ??= ToTokenFunction(
             createAuthTokenGenerator(options.GoogleAuthOptions)
         );
@@ -126,6 +126,7 @@ public static class GoogleVertexNode
             throw new ArgumentNullException(nameof(options));
         }
 
+        options = options.Copy();
         options.GenerateAuthToken ??= ToTokenFunction(
             createAuthTokenGenerator(options.GoogleAuthOptions)
         );
