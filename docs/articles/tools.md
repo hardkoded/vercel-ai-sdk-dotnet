@@ -682,6 +682,31 @@ The `resource` parameter is sent in authorization, code exchange and refresh req
 
 The request methods (`ListToolsAsync(schemas, ...)`, `CallToolAsync`, `ReadResourceAsync`, `ListResourcesAsync`, `ListResourceTemplatesAsync`, `ListPromptsAsync`, `GetPromptAsync` and `CompleteAsync`) take a trailing `McpRequestOptions? options`. A request that outlasts its limit throws an `MCPClientError` (`Request timed out after {n}ms`) and aborts the response. The port has no `input_required` rounds, so `MaxTotalTimeout` and `Timeout` behave the same.
 
+## MCP elicitation and ping
+
+Elicitation lets a server ask the client for input while a tool runs, such as a registration form or a confirmation. Advertise it with `McpClientOptions.Capabilities` (`capabilities`) and register a handler with `McpClient.OnElicitationRequest` (`onElicitationRequest`). The handler gets an `McpElicitationRequest` (`ElicitationRequest`) with `Message` and `RequestedSchema`, and returns an `McpElicitResult` (`ElicitResult`) whose `Action` is `accept`, `decline` or `cancel` and whose `Content` holds the submitted values.
+
+```csharp
+var client = await McpClient.CreateAsync(
+    transport,
+    new McpClientOptions
+    {
+        Capabilities = new McpClientCapabilities { Elicitation = new McpElicitationCapability() },
+    }
+);
+
+client.OnElicitationRequest(request =>
+    Task.FromResult(
+        new McpElicitResult("accept")
+        {
+            Content = new Dictionary<string, JsonElement> { ["name"] = JsonDocument.Parse("\"octocat\"").RootElement },
+        }
+    )
+);
+```
+
+Without a handler the client answers `-32601`, for a malformed request `-32602`, and when the handler throws `-32603`. A handler failure also reaches `McpClientOptions.OnUncaughtError` (`onUncaughtError`). The client answers `ping` with an empty result. Both need a transport that implements `IMcpServerRequestTransport` (`onmessage`, `onerror` and `send` of `MCPTransport`). `StdioMcpTransport`, `SseMcpTransport` and `HttpMcpTransport` do. `OnElicitationRequest` takes no schema argument, where upstream takes `ElicitationRequestSchema`.
+
 ## MCP events
 
 MCP events let a server notify your application when something changes, such as a new document comment. The client manages the subscription; your webhook endpoint receives the events. The APIs are experimental (`experimental_events` upstream) and implement the webhook part of the MCP Events draft. Polling and push-stream delivery are not supported.

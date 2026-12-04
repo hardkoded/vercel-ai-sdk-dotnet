@@ -41,6 +41,23 @@ public interface IMcpLifecycleTransport : IMcpTransport
     Task CloseAsync(CancellationToken cancellationToken = default);
 }
 
+/// <summary>
+/// A transport that delivers the messages the server sends and accepts the client's replies, so the client can answer server requests such
+/// as <c>ping</c> and <c>elicitation/create</c>. Maps to the <c>onmessage</c>, <c>onerror</c> and <c>send</c> members of upstream's
+/// <c>MCPTransport</c>. It is a separate interface because <see cref="IMcpTransport"/> cannot gain members on netstandard2.0.
+/// </summary>
+public interface IMcpServerRequestTransport : IMcpTransport
+{
+    /// <summary>Called with each JSON-RPC message the server sends. The client sets it. Maps to <c>onmessage</c>.</summary>
+    Action<JsonElement>? OnMessage { get; set; }
+
+    /// <summary>Called with transport errors. The client sets it. Maps to <c>onerror</c>.</summary>
+    Action<Exception>? OnError { get; set; }
+
+    /// <summary>Sends one JSON-RPC message to the server. Maps to <c>send()</c>.</summary>
+    Task SendAsync(JsonElement message, CancellationToken cancellationToken = default);
+}
+
 /// <summary>Options that bound or cancel one MCP request. Maps to <c>RequestOptions</c>.</summary>
 public sealed class McpRequestOptions
 {
@@ -134,6 +151,9 @@ public sealed class McpClientOptions
     /// <see cref="MCPClientError"/> and the client closes the transport. Maps to <c>initializationOptions</c>.
     /// </summary>
     public McpRequestOptions? InitializationOptions { get; set; }
+
+    /// <summary>Called with errors the client cannot return to a caller, such as a failing elicitation handler. Maps to <c>onUncaughtError</c>.</summary>
+    public Action<Exception>? OnUncaughtError { get; set; }
 }
 
 /// <summary>The schemas of one MCP tool. Maps to an entry of the <c>schemas</c> option of <c>client.tools()</c>.</summary>
@@ -240,6 +260,7 @@ public sealed class McpClient
     private McpConfiguration _serverInfo = new(string.Empty, string.Empty);
     private McpInitializeResult? _initializeResult;
     private string? _serverInstructions;
+    private Func<McpElicitationRequest, Task<McpElicitResult>>? _elicitationRequestHandler;
 
     private McpClient(IMcpTransport transport, McpClientOptions options)
     {
@@ -274,6 +295,25 @@ public sealed class McpClient
 
         _transport = transport;
         _options = options;
+        if (transport is IMcpServerRequestTransport serverRequests)
+        {
+            serverRequests.OnError = OnError;
+            serverRequests.OnMessage = message =>
+            {
+                if (message.TryGetProperty("method", out _))
+                {
+                    if (message.TryGetProperty("id", out _))
+                    {
+                        _ = OnRequestMessageAsync(serverRequests, message);
+                    }
+                    else
+                    {
+                        OnError(new MCPClientError("Unsupported message type"));
+                    }
+                }
+            };
+        }
+
         _maxRetries = PrepareMaxRetries(options.MaxRetries);
         var directEvents = McpEvents.CreateMcpEvents(
             RequestEventAsync,
@@ -604,6 +644,14 @@ public sealed class McpClient
         }
     }
 
+    /// <summary>
+    /// Registers the handler for <c>elicitation/create</c> requests from the server. Advertise
+    /// <see cref="McpClientCapabilities.Elicitation"/> so servers send them. Maps to <c>onElicitationRequest</c>.
+    /// The upstream <c>schema</c> argument, which only accepts <c>ElicitationRequestSchema</c>, has no C# counterpart.
+    /// </summary>
+    public void OnElicitationRequest(Func<McpElicitationRequest, Task<McpElicitResult>> handler) =>
+        _elicitationRequestHandler = handler ?? throw new ArgumentNullException(nameof(handler));
+
     /// <summary>Closes the transport the client started. Maps to <c>close()</c>.</summary>
     public async Task CloseAsync(CancellationToken cancellationToken = default)
     {
@@ -612,6 +660,121 @@ public sealed class McpClient
             await lifecycle.CloseAsync(cancellationToken).ConfigureAwait(false);
         }
     }
+
+    private static JsonElement ToElement(JsonObject message)
+    {
+        using var document = JsonDocument.Parse(message.ToJsonString());
+        return document.RootElement.Clone();
+    }
+
+    private static JsonObject ErrorResponse(JsonElement id, int code, string message) =>
+        new()
+        {
+            ["jsonrpc"] = "2.0",
+            ["id"] = JsonNode.Parse(id.GetRawText()),
+            ["error"] = new JsonObject { ["code"] = code, ["message"] = message },
+        };
+
+    /// <summary>Answers a request the server sent. Maps to <c>onRequestMessage</c>.</summary>
+    private async Task OnRequestMessageAsync(
+        IMcpServerRequestTransport transport,
+        JsonElement request
+    )
+    {
+        try
+        {
+            var id = request.GetProperty("id");
+            var method = request.GetProperty("method").GetString();
+            if (method == "ping")
+            {
+                await transport
+                    .SendAsync(
+                        ToElement(
+                            new JsonObject
+                            {
+                                ["jsonrpc"] = "2.0",
+                                ["id"] = JsonNode.Parse(id.GetRawText()),
+                                ["result"] = new JsonObject(),
+                            }
+                        )
+                    )
+                    .ConfigureAwait(false);
+                return;
+            }
+
+            if (method != "elicitation/create")
+            {
+                await transport
+                    .SendAsync(
+                        ToElement(
+                            ErrorResponse(id, -32601, $"Unsupported request method: {method}")
+                        )
+                    )
+                    .ConfigureAwait(false);
+                return;
+            }
+
+            var handler = _elicitationRequestHandler;
+            if (handler is null)
+            {
+                await transport
+                    .SendAsync(
+                        ToElement(
+                            ErrorResponse(id, -32601, "No elicitation handler registered on client")
+                        )
+                    )
+                    .ConfigureAwait(false);
+                return;
+            }
+
+            McpElicitationRequest? parsed = null;
+            var problem = "params is required";
+            if (
+                !request.TryGetProperty("params", out var parameters)
+                || !McpElicitationRequest.TryParse(parameters, out parsed, out problem)
+            )
+            {
+                await transport
+                    .SendAsync(
+                        ToElement(
+                            ErrorResponse(id, -32602, $"Invalid elicitation request: {problem}")
+                        )
+                    )
+                    .ConfigureAwait(false);
+                return;
+            }
+
+            try
+            {
+                var result = await handler(parsed!).ConfigureAwait(false);
+                await transport
+                    .SendAsync(
+                        ToElement(
+                            new JsonObject
+                            {
+                                ["jsonrpc"] = "2.0",
+                                ["id"] = JsonNode.Parse(id.GetRawText()),
+                                ["result"] = result.ToJson(),
+                            }
+                        )
+                    )
+                    .ConfigureAwait(false);
+            }
+            catch (Exception error)
+            {
+                await transport
+                    .SendAsync(ToElement(ErrorResponse(id, -32603, error.Message)))
+                    .ConfigureAwait(false);
+                OnError(error);
+            }
+        }
+        catch (Exception error)
+        {
+            OnError(error);
+        }
+    }
+
+    private void OnError(Exception error) => _options.OnUncaughtError?.Invoke(error);
 
     private static int? GetEffectiveTimeout(McpRequestOptions options) =>
         (options.Timeout, options.MaxTotalTimeout) switch
@@ -1302,6 +1465,7 @@ public sealed class StdioMcpOptions
 public sealed class StdioMcpTransport
     : IMcpNotificationTransport,
         IMcpLifecycleTransport,
+        IMcpServerRequestTransport,
         IDisposable
 {
     private readonly StdioMcpOptions? _options;
@@ -1792,6 +1956,24 @@ public sealed class StdioMcpTransport
         CloseAsync().GetAwaiter().GetResult();
         _process?.Dispose();
         _gate.Dispose();
+    }
+
+    /// <summary>Writes one JSON-RPC message to the server's stdin. Maps to <c>send()</c>.</summary>
+    public async Task SendAsync(JsonElement message, CancellationToken cancellationToken = default)
+    {
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await WriteMessageAsync(
+                    JsonNode.Parse(message.GetRawText())!.AsObject(),
+                    cancellationToken
+                )
+                .ConfigureAwait(false);
+        }
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     private static MCPClientError NotConnected() =>
