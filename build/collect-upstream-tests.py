@@ -581,16 +581,9 @@ FEATURES_WITHOUT_DOTNET_COUNTERPART = {
 # so there is nothing to assert at run time. Keyed by catalog id; see issue #504.
 # The decide cases stay in scope as Partial: their linked tests check the values that can be built.
 TESTS_REJECTED_BY_TYPES = {
-    "packages/ai/src/prompt/standardize-prompt.test.ts::standardizePrompt::should throw InvalidPromptError when an allowed system message has parts",
-}
-
-
-# Upstream provider-utils cases that test JavaScript runtime behavior or build values .NET cannot
-# hold: cross-realm objects, ArrayBuffer and stream inputs, `DOMException`, cyclic `cause`
-# chains, stateful `RegExp`, Uint8Array offsets and backing buffers, Node heap regressions, and
-# functions the port does not have (`convertAsyncIteratorToReadableStream`,
-# `createNullLanguageModelUsage`). Decided in issue #2187.
-TESTS_JS_RUNTIME_ONLY = {
+    # provider-utils cases that test JavaScript runtime behavior or build values .NET cannot hold
+    # (cross-realm objects, ArrayBuffer and stream inputs, DOMException, cyclic causes, stateful
+    # RegExp, Node heap regressions, and functions the port lacks). Decided in issue #2187.
     "packages/provider-utils/src/connect-to-websocket.test.ts::connectToWebSocket::should request ArrayBuffer frames only when onMessageBinary is set",
     "packages/provider-utils/src/convert-async-iterator-to-readable-stream.test.ts::convertAsyncIteratorToReadableStream::calls iterator.return() on cancel and triggers finally",
     "packages/provider-utils/src/convert-async-iterator-to-readable-stream.test.ts::convertAsyncIteratorToReadableStream::does not enqueue further values after cancel",
@@ -622,6 +615,7 @@ TESTS_JS_RUNTIME_ONLY = {
     "packages/provider-utils/src/transcription-stream-envelope.test.ts::serializeTranscriptionStreamPart::should return undefined for parts carrying %s (envelope rule 4)",
     "packages/provider-utils/src/uint8-utils.node.test.ts::convertUint8ArrayToBase64 memory regression::encodes the reproduction-size array within a 128 MiB heap",
     "packages/provider-utils/src/uint8-utils.node.test.ts::convertBase64ToUint8Array memory regression::decodes the reproduction-size base64 within a 128 MiB heap",
+    "packages/ai/src/prompt/standardize-prompt.test.ts::standardizePrompt::should throw InvalidPromptError when an allowed system message has parts",
 }
 
 
@@ -725,10 +719,6 @@ def collect(checkout: Path) -> tuple[list[dict[str, object]], dict[str, object]]
             if test_id in TESTS_REJECTED_BY_TYPES:
                 row_scope = "out-of-scope"
                 row_reason = "rejected-by-types"
-                row_dotnet = None
-            if test_id in TESTS_JS_RUNTIME_ONLY:
-                row_scope = "out-of-scope"
-                row_reason = "js-runtime-only"
                 row_dotnet = None
             if test_id in TESTS_BROWSER_ONLY:
                 row_scope = "out-of-scope"
