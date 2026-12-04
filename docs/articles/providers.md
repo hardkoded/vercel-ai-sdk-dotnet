@@ -3566,8 +3566,69 @@ Pass xAI controls under the `xai` key of `ProviderOptions`. An invalid value thr
 - **quality** _string_: `low`, `medium`, `high`, or `auto`. `grok-imagine-image-2.0` accepts `low`, `medium`, and `auto`.
 - **aspect_ratio** _string_: used when the call sets no `AspectRatio`.
 - **output_format** _string_, **sync_mode** _bool_, and **user** _string_ (a unique end-user identifier).
+- **responseFormat** _`url` | `b64_json`_: the format in which xAI returns the generated images. Defaults to `b64_json`. With `url`, xAI returns a temporary hosted URL for each image. The image is still downloaded, so `Image.Data` works as usual, and the URL is available in the provider metadata. Batch image requests always use `b64_json`.
+- **storageOptions** _object_: stores each generated image in the xAI Files API. Works for generation and editing, with either `responseFormat`. Set `filename` and optionally `expiresAfter` (seconds, 1 hour to 30 days; omit to keep the file) and `publicUrl` (`true`, or `{ "expiresAfter": seconds }`, 1 hour to 30 days and not longer than the file's `expiresAfter`). Stored-file details and storage errors are returned per image in the provider metadata. A missing or empty `filename` or an `expiresAfter` out of range throws `InvalidArgumentException` before any request. Not supported for batch image requests.
 
-`ProviderMetadata.xai.images` has one entry per image, with `revisedPrompt` when xAI revised the prompt. `costInUsdTicks` is the cost that xAI reports.
+### Image URLs
+
+Set `responseFormat` to `url` to get the xAI-hosted URL of each generated image in `ProviderMetadata.xai.images`:
+
+<!-- snippet: generate-image-xai-response-format-url -->
+<a id='snippet-generate-image-xai-response-format-url'></a>
+```cs
+var result = await GenerateImage.GenerateImageAsync(
+    new GenerateImageRequest
+    {
+        Model = (IImageCaller)xai.ImageModel("grok-imagine-image"),
+        Text = "A salamander at dusk in a forest pond surrounded by fireflies.",
+        ProviderOptions = OperationJson.Parse(
+            """
+            { "xai": { "responseFormat": "url" } }
+            """
+        ),
+    }
+);
+```
+<sup><a href='/examples/GenerateImageXaiResponseFormatUrl/Program.cs#L17-L30' title='Snippet source file'>snippet source</a> | <a href='#snippet-generate-image-xai-response-format-url' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+The URLs are temporary. Download the image or use `Image.Data` if you need to keep it.
+
+### Storing images in xAI Files
+
+Set `storageOptions` to keep a copy of each generated image in the [xAI Files API](https://docs.x.ai/developers/model-capabilities/imagine/files/outputs), optionally with a public URL:
+
+<!-- snippet: generate-image-xai-storage-options -->
+<a id='snippet-generate-image-xai-storage-options'></a>
+```cs
+var result = await GenerateImage.GenerateImageAsync(
+    new GenerateImageRequest
+    {
+        Model = (IImageCaller)xai.ImageModel("grok-imagine-image"),
+        Text = "A salamander at dusk in a forest pond surrounded by fireflies.",
+        ProviderOptions = OperationJson.Parse(
+            """
+            { "xai": { "storageOptions": { "filename": "salamander.jpg", "expiresAfter": 86400, "publicUrl": { "expiresAfter": 3600 } } } }
+            """
+        ),
+    }
+);
+```
+<sup><a href='/examples/GenerateImageXaiStorageOptions/Program.cs#L17-L30' title='Snippet source file'>snippet source</a> | <a href='#snippet-generate-image-xai-storage-options' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+The image is returned as usual. If xAI cannot store it, the call still succeeds and `storageError` explains why. If only the public URL could not be created, `fileOutput.publicUrlError` is set and the file is still stored. xAI does not store outputs for Zero Data Retention teams, so `storageOptions` and `responseFormat: "url"` are not available to them.
+
+### Image provider metadata
+
+`ProviderMetadata.xai.images` has one entry per generated image. Each entry may contain:
+
+- **revisedPrompt** _string_: the prompt xAI used when it rewrote the original.
+- **url** _string_: the temporary xAI-hosted URL, when xAI returned one (`responseFormat: "url"`).
+- **fileOutput** _object_: the stored file when `storageOptions` was set and storage succeeded: `fileId`, `filename`, and when present `expiresAt` (Unix seconds), `publicUrl`, `publicUrlExpiresAt` (Unix seconds) and `publicUrlError`.
+- **storageError** _string_: why the image could not be stored when `storageOptions` was set.
+
+`costInUsdTicks` is the cost that xAI reports.
 
 ## xAI realtime
 

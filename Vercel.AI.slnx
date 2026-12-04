@@ -44,6 +44,8 @@
         <Project Path="examples/GenerateStructuredData/GenerateStructuredData.csproj" />
         <Project Path="examples/GenerateImageAzureMai27Transparent/GenerateImageAzureMai27Transparent.csproj" />
         <Project Path="examples/GenerateImageGatewayStreamingDecoding/GenerateImageGatewayStreamingDecoding.csproj" />
+        <Project Path="examples/GenerateImageXaiStorageOptions/GenerateImageXaiStorageOptions.csproj" />
+        <Project Path="examples/GenerateImageXaiResponseFormatUrl/GenerateImageXaiResponseFormatUrl.csproj" />
         <Project Path="examples/GenerateVertexAnthropicOutputObjectNative/GenerateVertexAnthropicOutputObjectNative.csproj" />
         <Project Path="examples/StreamVertexAnthropicOutputObjectNative/StreamVertexAnthropicOutputObjectNative.csproj" />
         <Project Path="examples/StreamVertexFunctionCallArgsEmptyContainers/StreamVertexFunctionCallArgsEmptyContainers.csproj" />

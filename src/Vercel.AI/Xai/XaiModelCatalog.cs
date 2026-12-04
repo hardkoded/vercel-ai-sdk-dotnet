@@ -39,6 +39,8 @@ internal static class XaiProviderOptions
             ["resolution"] = new("Output image resolution."),
             ["quality"] = new("Output image quality."),
             ["user"] = new("End-user identifier."),
+            ["responseFormat"] = new("Format in which xAI returns the generated images."),
+            ["storageOptions"] = new("Store the generated images in the xAI Files API."),
         };
 
     /// <summary>Maps to <c>xaiProviderOptions.speech</c>, keyed by option name.</summary>

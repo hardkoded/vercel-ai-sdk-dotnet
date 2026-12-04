@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Net;
+using System.Text;
+using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Tests.MoreProviders;
 using static Vercel.AI.Tests.Upstream.Xai.XaiImageModel.XaiImageTestSupport;
@@ -342,6 +344,131 @@ public sealed class DoGenerateTests
         AssertJson(
             Head + "\"prompt\":\"A cute baby sea otter\",\"user\":\"example-user-123\"}",
             Body(Assert.Single(handler.Calls))
+        );
+    }
+
+    [Theory]
+    [InlineData("url")]
+    [InlineData("b64_json")]
+    [UpstreamTest(
+        Id + "should pass %s responseFormat provider option",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = UpstreamCommit
+    )]
+    public async Task Should_pass_responseFormat_provider_option(string responseFormat)
+    {
+        var handler = Server();
+
+        var result = await CreateModel(handler)
+            .DoGenerateAsync(
+                Call(xai: "{\"responseFormat\":\"" + responseFormat + "\"}"),
+                CancellationToken.None
+            );
+
+        AssertJson(
+            "{\"model\":\"grok-imagine-image\",\"prompt\":\"A cute baby sea otter\",\"n\":1,\"response_format\":\""
+                + responseFormat
+                + "\"}",
+            Body(Assert.Single(handler.Calls))
+        );
+        Assert.Equal(new object?[] { "dGVzdA==" }, result.Images);
+        AssertJson(
+            "{\"xai\":{\"images\":[{}]}}",
+            JsonNode.Parse(result.ProviderMetadata!.Value.GetRawText())
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "should pass responseFormat provider option for editing",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = UpstreamCommit
+    )]
+    public async Task Should_pass_responseFormat_provider_option_for_editing()
+    {
+        var handler = Server();
+
+        await CreateModel(handler)
+            .DoGenerateAsync(
+                Call(
+                    "Turn the cat into a dog",
+                    files: [ImageModelFile.FromUrl("https://example.com/input.png")],
+                    xai: "{\"responseFormat\":\"url\"}"
+                ),
+                CancellationToken.None
+            );
+
+        var call = Assert.Single(handler.Calls);
+        Assert.Equal(EditsUrl, call.Uri.AbsoluteUri);
+        AssertJson(
+            "{\"model\":\"grok-imagine-image\",\"prompt\":\"Turn the cat into a dog\",\"n\":1,\"response_format\":\"url\",\"image\":{\"url\":\"https://example.com/input.png\",\"type\":\"image_url\"}}",
+            Body(call)
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "should download url responses and include each url in providerMetadata",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = UpstreamCommit
+    )]
+    public async Task Should_download_url_responses_and_include_each_url_in_providerMetadata()
+    {
+        var handler = ServerWithImages(_ =>
+            "{\"data\":[{\"url\":\""
+            + ImageUrl
+            + "\",\"revised_prompt\":\"A revised prompt\"},{\"url\":\""
+            + SecondImageUrl
+            + "\"}],\"usage\":{\"cost_in_usd_ticks\":400000000}}"
+        );
+
+        var result = await CreateModel(handler)
+            .DoGenerateAsync(
+                Call(xai: "{\"responseFormat\":\"url\"}", n: 2),
+                CancellationToken.None
+            );
+
+        Assert.Equal(
+            ["POST " + GenerationsUrl, "GET " + ImageUrl, "GET " + SecondImageUrl],
+            handler.Calls.Select(call => call.Method + " " + call.Uri.AbsoluteUri).ToArray()
+        );
+        Assert.Equal(
+            [Encoding.UTF8.GetBytes("first-image"), Encoding.UTF8.GetBytes("second-image")],
+            result.Images.Select(image => (byte[])image!).ToArray()
+        );
+        AssertJson(
+            "{\"xai\":{\"images\":[{\"revisedPrompt\":\"A revised prompt\",\"url\":\""
+                + ImageUrl
+                + "\"},{\"url\":\""
+                + SecondImageUrl
+                + "\"}],\"costInUsdTicks\":400000000}}",
+            JsonNode.Parse(result.ProviderMetadata!.Value.GetRawText())
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "should download url responses when responseFormat is not set",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = UpstreamCommit
+    )]
+    public async Task Should_download_url_responses_when_responseFormat_is_not_set()
+    {
+        var handler = ServerWithImages(_ => "{\"data\":[{\"url\":\"" + ImageUrl + "\"}]}");
+
+        var result = await CreateModel(handler).DoGenerateAsync(Call(), CancellationToken.None);
+
+        AssertJson(
+            "{\"model\":\"grok-imagine-image\",\"prompt\":\"A cute baby sea otter\",\"n\":1,\"response_format\":\"b64_json\"}",
+            Body(handler.Calls[0])
+        );
+        Assert.Equal(
+            [Encoding.UTF8.GetBytes("first-image")],
+            result.Images.Select(image => (byte[])image!).ToArray()
+        );
+        AssertJson(
+            "{\"xai\":{\"images\":[{\"url\":\"" + ImageUrl + "\"}]}}",
+            JsonNode.Parse(result.ProviderMetadata!.Value.GetRawText())
         );
     }
 
