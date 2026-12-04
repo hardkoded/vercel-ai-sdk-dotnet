@@ -582,8 +582,8 @@ FEATURES_WITHOUT_DOTNET_COUNTERPART = {
 # The decide cases stay in scope as Partial: their linked tests check the values that can be built.
 TESTS_REJECTED_BY_TYPES = {
     # provider-utils cases that test JavaScript runtime behavior or build values .NET cannot hold
-    # (cross-realm objects, ArrayBuffer and stream inputs, DOMException, cyclic causes, stateful
-    # RegExp, Node heap regressions, and functions the port lacks). Decided in issue #2187.
+    # (cross-realm objects, ArrayBuffer and stream inputs, DOMException, cyclic causes, Node
+    # heap regressions, and functions the port lacks). Decided in issue #2187.
     "packages/provider-utils/src/connect-to-websocket.test.ts::connectToWebSocket::should request ArrayBuffer frames only when onMessageBinary is set",
     "packages/provider-utils/src/convert-async-iterator-to-readable-stream.test.ts::convertAsyncIteratorToReadableStream::calls iterator.return() on cancel and triggers finally",
     "packages/provider-utils/src/convert-async-iterator-to-readable-stream.test.ts::convertAsyncIteratorToReadableStream::does not enqueue further values after cancel",
@@ -601,8 +601,6 @@ TESTS_REJECTED_BY_TYPES = {
     "packages/provider-utils/src/detect-media-type.test.ts::detectMediaType::returns undefined for inherited property name %s",
     "packages/provider-utils/src/handle-fetch-error.test.ts::handleFetchError > node.js fetch errors::should stop traversing cyclic error causes",
     "packages/provider-utils/src/is-abort-error.test.ts::isAbortError::returns false when DOMException is not a constructor",
-    "packages/provider-utils/src/is-url-supported.test.ts::isUrlSupported > stateful regular expressions::does not depend on or mutate caller-owned lastIndex",
-    "packages/provider-utils/src/is-url-supported.test.ts::isUrlSupported > stateful regular expressions::restores caller-owned state when evaluation throws",
     "packages/provider-utils/src/parse-json.test.ts::safeParseJSON::should preserve rawValue even after schema transformation",
     "packages/provider-utils/src/parse-json.test.ts::safeParseJSON::should handle nested objects and preserve raw values",
     "packages/provider-utils/src/parse-json.test.ts::safeParseJSON::should handle arrays and preserve raw values",
@@ -624,6 +622,15 @@ TESTS_REJECTED_BY_TYPES = {
 # rules forbid, so it is not ported (issue #2086).
 TESTS_BROWSER_ONLY = {
     "packages/ai/src/ui/convert-file-list-to-file-ui-parts.test.ts::convertFileListToFileUIParts::should throw UnsupportedFunctionalityError when FileList is unavailable",
+}
+
+
+# Upstream cases that test `RegExp.lastIndex`, a JavaScript-only mutable match state. A .NET
+# `Regex` is immutable and has no `lastIndex`, and `isUrlSupported` cannot observe or restore
+# it. The four other stateful-regexp cases stay in scope as Partial (issue #2190).
+TESTS_JS_ONLY = {
+    "packages/provider-utils/src/is-url-supported.test.ts::isUrlSupported > stateful regular expressions::does not depend on or mutate caller-owned lastIndex",
+    "packages/provider-utils/src/is-url-supported.test.ts::isUrlSupported > stateful regular expressions::restores caller-owned state when evaluation throws",
 }
 
 
@@ -723,6 +730,10 @@ def collect(checkout: Path) -> tuple[list[dict[str, object]], dict[str, object]]
             if test_id in TESTS_BROWSER_ONLY:
                 row_scope = "out-of-scope"
                 row_reason = "browser-only"
+                row_dotnet = None
+            if test_id in TESTS_JS_ONLY:
+                row_scope = "out-of-scope"
+                row_reason = "js-only"
                 row_dotnet = None
             if test_id in TESTS_NOT_PORTED_V4_ONLY or FILES_NOT_PORTED_V4_ONLY.match(relative):
                 row_scope = "out-of-scope"
