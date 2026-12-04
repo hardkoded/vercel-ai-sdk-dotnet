@@ -956,6 +956,24 @@ public sealed class XaiBatch : BatchResultsApiBase
         }
 
         var xaiOptions = XaiImageModelOptions.Parse(OpenAIJson.Child(options, "providerOptions"));
+        if (xaiOptions.ResponseFormat == "url")
+        {
+            warnings.Add(
+                new OperationWarning(
+                    "unsupported",
+                    feature: "providerOptions.xai.responseFormat",
+                    details: "Batch image requests always use `b64_json`."
+                )
+            );
+        }
+
+        if (xaiOptions.StorageOptions != null)
+        {
+            warnings.Add(
+                new OperationWarning("unsupported", feature: "providerOptions.xai.storageOptions")
+            );
+        }
+
         var imageUrls = new List<string>();
         if (
             options.TryGetProperty("files", out var files)

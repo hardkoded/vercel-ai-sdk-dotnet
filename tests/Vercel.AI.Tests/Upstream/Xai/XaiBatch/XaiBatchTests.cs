@@ -75,6 +75,90 @@ public sealed class XaiBatchTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "keeps b64_json and warns when an image request sets responseFormat url",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "cb13b443293671799ae7036473d9492e33f46a3f"
+    )]
+    public async Task Keeps_b64_json_and_warns_when_an_image_request_sets_responseFormat_url()
+    {
+        var server = new XaiBatchServer()
+            .Respond(Files, new { id = "file_123", filename = "batch.jsonl" })
+            .Respond(Batches, BatchResponse().ToJsonString());
+        var batch = CreateBatch(server);
+
+        var result = await batch.DoStartAsync(
+            Call(
+                requests:
+                [
+                    new NormalizedBatchRequest(
+                        "image-1",
+                        "image",
+                        "grok-imagine-image",
+                        Json(
+                            "{\"prompt\":\"A red panda\",\"n\":1,\"size\":null,\"aspectRatio\":null,\"seed\":null,\"files\":null,\"mask\":null,\"providerOptions\":{\"xai\":{\"responseFormat\":\"url\"}}}"
+                        )
+                    ),
+                ]
+            ),
+            CancellationToken.None
+        );
+
+        var file = server.Calls[0].Multipart().Single(field => field.Name == "file");
+        JsonAssert.Equal(
+            JsonNode.Parse(JsonNode.Parse(file.Value.Trim())!["body"]!.ToJsonString()),
+            "{\"model\":\"grok-imagine-image\",\"prompt\":\"A red panda\",\"n\":1,\"response_format\":\"b64_json\"}"
+        );
+        var warning = Assert.Single(result.Warnings);
+        Assert.Equal("image-1", warning.RequestId);
+        Assert.Equal("unsupported", warning.Warning.Type);
+        Assert.Equal("providerOptions.xai.responseFormat", warning.Warning.Feature);
+        Assert.Equal("Batch image requests always use `b64_json`.", warning.Warning.Details);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "warns about and does not send storageOptions for image requests",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "cb13b443293671799ae7036473d9492e33f46a3f"
+    )]
+    public async Task Warns_about_and_does_not_send_storageOptions_for_image_requests()
+    {
+        var server = new XaiBatchServer()
+            .Respond(Files, new { id = "file_123", filename = "batch.jsonl" })
+            .Respond(Batches, BatchResponse().ToJsonString());
+        var batch = CreateBatch(server);
+
+        var result = await batch.DoStartAsync(
+            Call(
+                requests:
+                [
+                    new NormalizedBatchRequest(
+                        "image-1",
+                        "image",
+                        "grok-imagine-image",
+                        Json(
+                            "{\"prompt\":\"A red panda\",\"n\":1,\"size\":null,\"aspectRatio\":null,\"seed\":null,\"files\":null,\"mask\":null,\"providerOptions\":{\"xai\":{\"storageOptions\":{\"filename\":\"panda.jpg\",\"publicUrl\":true}}}}"
+                        )
+                    ),
+                ]
+            ),
+            CancellationToken.None
+        );
+
+        var file = server.Calls[0].Multipart().Single(field => field.Name == "file");
+        JsonAssert.Equal(
+            JsonNode.Parse(JsonNode.Parse(file.Value.Trim())!["body"]!.ToJsonString()),
+            "{\"model\":\"grok-imagine-image\",\"prompt\":\"A red panda\",\"n\":1,\"response_format\":\"b64_json\"}"
+        );
+        var warning = Assert.Single(result.Warnings);
+        Assert.Equal("image-1", warning.RequestId);
+        Assert.Equal("unsupported", warning.Warning.Type);
+        Assert.Equal("providerOptions.xai.storageOptions", warning.Warning.Feature);
+        Assert.Null(warning.Warning.Details);
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "uploads prepared JSONL requests and creates a file-backed batch",
         Coverage = UpstreamCoverage.Covered
     )]

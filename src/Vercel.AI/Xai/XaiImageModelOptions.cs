@@ -13,6 +13,7 @@ internal sealed class XaiImageModelOptions
 {
     private static readonly string[] Resolutions = { "1k", "1.5k", "2k" };
     private static readonly string[] Qualities = { "low", "medium", "high", "auto" };
+    private static readonly string[] ResponseFormats = { "url", "b64_json" };
 
     public string? AspectRatio { get; private set; }
 
@@ -25,6 +26,10 @@ internal sealed class XaiImageModelOptions
     public string? Quality { get; private set; }
 
     public string? User { get; private set; }
+
+    public string? ResponseFormat { get; private set; }
+
+    public XaiImageStorageOptions? StorageOptions { get; private set; }
 
     /// <summary>Reads the <c>xai</c> entry of <paramref name="providerOptions"/>. Unknown keys are ignored.</summary>
     /// <exception cref="InvalidArgumentException">A known option has the wrong type or value.</exception>
@@ -42,6 +47,14 @@ internal sealed class XaiImageModelOptions
         options.Resolution = ReadString(values, "resolution", Resolutions);
         options.Quality = ReadString(values, "quality", Qualities);
         options.User = ReadString(values, "user", null);
+        options.ResponseFormat = ReadString(values, "responseFormat", ResponseFormats);
+        if (
+            values.TryGetProperty("storageOptions", out var storage)
+            && storage.ValueKind != JsonValueKind.Null
+        )
+        {
+            options.StorageOptions = ReadStorageOptions(values, storage);
+        }
         if (
             values.TryGetProperty("sync_mode", out var syncMode)
             && syncMode.ValueKind != JsonValueKind.Null
@@ -53,6 +66,76 @@ internal sealed class XaiImageModelOptions
         }
 
         return options;
+    }
+
+    private static XaiImageStorageOptions ReadStorageOptions(JsonElement values, JsonElement raw)
+    {
+        if (
+            raw.ValueKind != JsonValueKind.Object
+            || !raw.TryGetProperty("filename", out var filename)
+            || filename.ValueKind != JsonValueKind.String
+            || filename.GetString() is not { Length: > 0 } name
+        )
+        {
+            throw Invalid(values, "storageOptions.filename must be a non-empty string");
+        }
+
+        var storage = new XaiImageStorageOptions { Filename = name };
+        if (raw.TryGetProperty("expiresAfter", out var expiresAfter))
+        {
+            storage.ExpiresAfter = ReadExpiresAfter(
+                values,
+                expiresAfter,
+                "storageOptions.expiresAfter"
+            );
+        }
+
+        if (raw.TryGetProperty("publicUrl", out var publicUrl))
+        {
+            switch (publicUrl.ValueKind)
+            {
+                case JsonValueKind.True:
+                case JsonValueKind.False:
+                    storage.PublicUrl = publicUrl.GetBoolean();
+                    break;
+                case JsonValueKind.Object:
+                    storage.PublicUrlIsObject = true;
+                    if (publicUrl.TryGetProperty("expiresAfter", out var publicExpiresAfter))
+                    {
+                        storage.PublicUrlExpiresAfter = ReadExpiresAfter(
+                            values,
+                            publicExpiresAfter,
+                            "storageOptions.publicUrl.expiresAfter"
+                        );
+                    }
+
+                    break;
+                case JsonValueKind.Null:
+                    break;
+                default:
+                    throw Invalid(
+                        values,
+                        "storageOptions.publicUrl must be a boolean or an object"
+                    );
+            }
+        }
+
+        return storage;
+    }
+
+    private static int? ReadExpiresAfter(JsonElement values, JsonElement value, string name)
+    {
+        if (value.ValueKind == JsonValueKind.Null)
+        {
+            return null;
+        }
+
+        return
+            value.ValueKind == JsonValueKind.Number
+            && value.TryGetInt32(out var number)
+            && number is >= 3_600 and <= 2_592_000
+            ? number
+            : throw Invalid(values, name + " must be an integer from 3600 to 2592000");
     }
 
     private static string? ReadString(JsonElement values, string name, string[]? allowed)
@@ -84,4 +167,19 @@ internal sealed class XaiImageModelOptions
             "invalid xai provider options: " + message
         );
     }
+}
+
+/// <summary>The <c>storageOptions</c> of <c>xaiImageModelOptions</c>.</summary>
+internal sealed class XaiImageStorageOptions
+{
+    public string Filename { get; set; } = string.Empty;
+
+    public int? ExpiresAfter { get; set; }
+
+    public bool? PublicUrl { get; set; }
+
+    public int? PublicUrlExpiresAfter { get; set; }
+
+    /// <summary>True when <c>publicUrl</c> was given as an object, even an empty one.</summary>
+    public bool PublicUrlIsObject { get; set; }
 }

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Generates an image and returns its xAI-hosted URL.</Description>
+    </PropertyGroup>
+</Project>

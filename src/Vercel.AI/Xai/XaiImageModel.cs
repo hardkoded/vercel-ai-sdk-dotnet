@@ -173,7 +173,7 @@ public sealed class XaiImageModel : IImageModel, IImageCaller
             ["model"] = ModelId,
             ["prompt"] = call.Prompt,
             ["n"] = call.N,
-            ["response_format"] = "b64_json",
+            ["response_format"] = xaiOptions?.ResponseFormat ?? "b64_json",
         };
 
         if (call.AspectRatio != null)
@@ -209,6 +209,32 @@ public sealed class XaiImageModel : IImageModel, IImageCaller
         if (xaiOptions?.User != null)
         {
             body["user"] = xaiOptions.User;
+        }
+
+        if (xaiOptions?.StorageOptions is { } storage)
+        {
+            var storageOptions = new JsonObject { ["filename"] = storage.Filename };
+            if (storage.ExpiresAfter != null)
+            {
+                storageOptions["expires_after"] = storage.ExpiresAfter;
+            }
+
+            if (storage.PublicUrlIsObject)
+            {
+                var publicUrl = new JsonObject();
+                if (storage.PublicUrlExpiresAfter != null)
+                {
+                    publicUrl["expires_after"] = storage.PublicUrlExpiresAfter;
+                }
+
+                storageOptions["public_url"] = publicUrl;
+            }
+            else if (storage.PublicUrl != null)
+            {
+                storageOptions["public_url"] = storage.PublicUrl;
+            }
+
+            body["storage_options"] = storageOptions;
         }
 
         if (imageUrls.Count == 1)
@@ -261,14 +287,7 @@ public sealed class XaiImageModel : IImageModel, IImageCaller
         var metadata = new JsonObject
         {
             ["images"] = new JsonArray(
-                data.Select(image =>
-                        (JsonNode?)(
-                            string.IsNullOrEmpty(image.RevisedPrompt)
-                                ? new JsonObject()
-                                : new JsonObject { ["revisedPrompt"] = image.RevisedPrompt }
-                        )
-                    )
-                    .ToArray()
+                data.Select(image => (JsonNode?)ImageMetadata(image)).ToArray()
             ),
         };
         if (ReadCost(response.Body) is { } cost)
@@ -289,6 +308,57 @@ public sealed class XaiImageModel : IImageModel, IImageCaller
     private static bool? Known(ModelCapability capability)
     {
         return capability.IsUnknown || capability.Condition != null ? null : capability.IsSupported;
+    }
+
+    private static JsonObject ImageMetadata(XaiImageData image)
+    {
+        var entry = new JsonObject();
+        if (!string.IsNullOrEmpty(image.RevisedPrompt))
+        {
+            entry["revisedPrompt"] = image.RevisedPrompt;
+        }
+
+        if (image.Url != null)
+        {
+            entry["url"] = image.Url;
+        }
+
+        if (image.FileOutput is { } file)
+        {
+            var fileOutput = new JsonObject
+            {
+                ["fileId"] = file.FileId,
+                ["filename"] = file.Filename,
+            };
+            if (file.ExpiresAt != null)
+            {
+                fileOutput["expiresAt"] = file.ExpiresAt;
+            }
+
+            if (file.PublicUrl != null)
+            {
+                fileOutput["publicUrl"] = file.PublicUrl;
+            }
+
+            if (file.PublicUrlError != null)
+            {
+                fileOutput["publicUrlError"] = file.PublicUrlError;
+            }
+
+            if (file.PublicUrlExpiresAt != null)
+            {
+                fileOutput["publicUrlExpiresAt"] = file.PublicUrlExpiresAt;
+            }
+
+            entry["fileOutput"] = fileOutput;
+        }
+
+        if (image.StorageError != null)
+        {
+            entry["storageError"] = image.StorageError;
+        }
+
+        return entry;
     }
 
     private static JsonObject ImageUrl(string url)
@@ -312,7 +382,21 @@ public sealed class XaiImageModel : IImageModel, IImageCaller
                         item.TryGetProperty("respect_moderation", out var moderation)
                         && moderation.ValueKind is JsonValueKind.True or JsonValueKind.False
                             ? moderation.GetBoolean()
-                            : null
+                            : null,
+                        item.TryGetProperty("file_output", out var fileOutput)
+                        && fileOutput.ValueKind == JsonValueKind.Object
+                            ? new XaiFileOutput(
+                                fileOutput.GetProperty("file_id").GetString()
+                                    ?? throw new InvalidOperationException(),
+                                fileOutput.GetProperty("filename").GetString()
+                                    ?? throw new InvalidOperationException(),
+                                Number(fileOutput, "expires_at"),
+                                Text(fileOutput, "public_url"),
+                                Text(fileOutput, "public_url_error"),
+                                Number(fileOutput, "public_url_expires_at")
+                            )
+                            : null,
+                        Text(item, "storage_error")
                     )
                 );
             }
@@ -335,6 +419,13 @@ public sealed class XaiImageModel : IImageModel, IImageCaller
             && usage.TryGetProperty("cost_in_usd_ticks", out var cost)
             && cost.ValueKind == JsonValueKind.Number
             ? cost.GetDouble()
+            : null;
+    }
+
+    private static double? Number(JsonElement item, string name)
+    {
+        return item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number
+            ? value.GetDouble()
             : null;
     }
 
@@ -371,6 +462,17 @@ public sealed class XaiImageModel : IImageModel, IImageCaller
         string? Url,
         string? B64Json,
         string? RevisedPrompt,
-        bool? RespectModeration
+        bool? RespectModeration,
+        XaiFileOutput? FileOutput,
+        string? StorageError
+    );
+
+    private sealed record XaiFileOutput(
+        string FileId,
+        string Filename,
+        double? ExpiresAt,
+        string? PublicUrl,
+        string? PublicUrlError,
+        double? PublicUrlExpiresAt
     );
 }

@@ -22,12 +22,30 @@ internal static class XaiImageTestSupport
     public const string BaseUrl = "https://api.example.com";
     public const string GenerationsUrl = BaseUrl + "/images/generations";
     public const string EditsUrl = BaseUrl + "/images/edits";
+    public const string UpstreamCommit = "cb13b443293671799ae7036473d9492e33f46a3f";
+    public const string ImageUrl = "https://api.example.com/images/generated.png";
+    public const string SecondImageUrl = "https://api.example.com/images/generated-2.png";
     public const string DefaultResponse = "{\"data\":[{\"b64_json\":\"dGVzdA==\"}]}";
 
     /// <summary>Port of <c>createTestServer</c>: both endpoints answer <see cref="DefaultResponse"/>.</summary>
     public static ParityHandler Server(string response = DefaultResponse)
     {
         return new ParityHandler(_ => ParityHandler.Json(response));
+    }
+
+    /// <summary>Port of <c>createTestServer</c> with the two generated image URLs served as binary and <paramref name="response"/> for both endpoints.</summary>
+    public static ParityHandler ServerWithImages(Func<ParityCall, string> response)
+    {
+        return new ParityHandler(call =>
+            call.Uri.AbsoluteUri switch
+            {
+                ImageUrl => ParityHandler.TestServerBinary(Encoding.UTF8.GetBytes("first-image")),
+                SecondImageUrl => ParityHandler.TestServerBinary(
+                    Encoding.UTF8.GetBytes("second-image")
+                ),
+                _ => ParityHandler.Json(response(call)),
+            }
+        );
     }
 
     /// <summary>Port of <c>createModel</c>.</summary>
@@ -66,6 +84,7 @@ internal static class XaiImageTestSupport
         string? aspectRatio = null,
         int? seed = null,
         string? xai = null,
+        int n = 1,
         IReadOnlyDictionary<string, string>? headers = null,
         CancellationToken cancellationToken = default
     )
@@ -74,7 +93,7 @@ internal static class XaiImageTestSupport
             prompt,
             files,
             mask,
-            1,
+            n,
             size,
             aspectRatio,
             seed,

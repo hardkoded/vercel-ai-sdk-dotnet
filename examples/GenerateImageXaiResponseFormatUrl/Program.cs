@@ -1,0 +1,36 @@
+// Copyright 2023 Vercel, Inc.
+// Copyright 2026 Darío Kondratiuk
+// SPDX-License-Identifier: Apache-2.0
+
+using Vercel.AI.Operations;
+using Vercel.AI.Xai;
+
+// generate-image/xai/response-format-url.ts
+if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("XAI_API_KEY")))
+{
+    Console.WriteLine("Set XAI_API_KEY to run this example.");
+    return;
+}
+
+var xai = XaiProvider.Create();
+
+#region generate-image-xai-response-format-url
+var result = await GenerateImage.GenerateImageAsync(
+    new GenerateImageRequest
+    {
+        Model = (IImageCaller)xai.ImageModel("grok-imagine-image"),
+        Text = "A salamander at dusk in a forest pond surrounded by fireflies.",
+        ProviderOptions = OperationJson.Parse(
+            """
+            { "xai": { "responseFormat": "url" } }
+            """
+        ),
+    }
+);
+#endregion
+
+Console.WriteLine("xAI metadata: " + result.ProviderMetadata.GetProperty("xai"));
+
+var path = Path.Combine(Path.GetTempPath(), "generate-image-xai-response-format-url.png");
+await File.WriteAllBytesAsync(path, result.Image.Data!);
+Console.WriteLine("Saved " + path);
