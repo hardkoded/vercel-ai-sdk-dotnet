@@ -8,7 +8,7 @@ namespace Vercel.AI.Prompt;
 
 /// <summary>
 /// Clones model messages. Maps to <c>cloneModelMessages</c>. Messages are immutable here, so only
-/// the <c>byte[]</c> payloads of user and assistant file parts can be shared. Those arrays are copied.
+/// the <c>byte[]</c> payloads of user, assistant and tool output file parts can be shared. Those arrays are copied.
 /// </summary>
 internal static class CloneModelMessage
 {
@@ -29,6 +29,11 @@ internal static class CloneModelMessage
         if (message is UserModelMessage user)
         {
             return CloneUserMessage(user);
+        }
+
+        if (message is ToolModelMessage tool)
+        {
+            return CloneToolMessage(tool);
         }
 
         if (message is not AssistantModelMessage assistant)
@@ -90,8 +95,66 @@ internal static class CloneModelMessage
             : user;
     }
 
+    private static ToolModelMessage CloneToolMessage(ToolModelMessage tool)
+    {
+        if (tool.Results.Count == 1 && ReferenceEquals(tool.Results[0], tool))
+        {
+            if (tool.OutputContent is null)
+            {
+                return tool;
+            }
+
+            // The content constructor snapshots the parts, which copies every byte payload.
+            return new ToolModelMessage(
+                tool.ToolCallId,
+                tool.ToolName,
+                tool.OutputContent,
+                tool.ProviderMetadata
+            )
+            {
+                ProviderOptions = tool.ProviderOptions,
+                OutputProviderOptions = tool.OutputProviderOptions,
+                MessageProviderOptions = tool.MessageProviderOptions,
+            };
+        }
+
+        var results = new ToolModelMessage[tool.Results.Count];
+        var changed = false;
+        for (var i = 0; i < results.Length; i++)
+        {
+            results[i] = CloneToolMessage(tool.Results[i]);
+            changed |= !ReferenceEquals(results[i], tool.Results[i]);
+        }
+
+        if (!changed || results.Length == 0)
+        {
+            return tool;
+        }
+
+        return new ToolModelMessage(results)
+        {
+            ProviderOptions = tool.ProviderOptions,
+            OutputProviderOptions = tool.OutputProviderOptions,
+            MessageProviderOptions = tool.MessageProviderOptions,
+            ApprovalResponses = tool.ApprovalResponses,
+        };
+    }
+
     private static AssistantContentPart ClonePart(AssistantContentPart part)
     {
+        if (part is AssistantToolResultPart toolResult)
+        {
+            var output = CloneToolMessage(toolResult.Output);
+            return ReferenceEquals(output, toolResult.Output)
+                ? part
+                : new AssistantToolResultPart(
+                    toolResult.ToolCallId,
+                    toolResult.ToolName,
+                    output,
+                    toolResult.ProviderOptions
+                );
+        }
+
         if (part is not AssistantFilePart { Data: { } data } file)
         {
             return part;
