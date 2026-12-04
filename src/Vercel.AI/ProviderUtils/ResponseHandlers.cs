@@ -52,8 +52,11 @@ public sealed class JsonResponseHandlerResult<T>
     public IReadOnlyDictionary<string, string> ResponseHeaders { get; }
 }
 
-/// <summary>Handles a JSON response. Maps to the <c>ResponseHandler</c> that <c>createJsonResponseHandler</c> returns.</summary>
-public delegate Task<JsonResponseHandlerResult<T>> JsonResponseHandler<T>(
+/// <summary>
+/// Handles a response. Maps to upstream's <c>ResponseHandler</c>. <typeparamref name="TResult"/> is the handled result, such as a
+/// <see cref="ResponseHandlerResult{T}"/> or a <see cref="JsonResponseHandlerResult{T}"/>. A handler of failed responses returns the error to throw.
+/// </summary>
+public delegate Task<TResult> ResponseHandler<TResult>(
     HttpResponseMessage response,
     string url,
     object? requestBodyValues,
@@ -79,7 +82,7 @@ public static class ResponseHandlers
     /// <c>Invalid JSON response</c>, whose cause is a <see cref="JsonParseException"/> or a <see cref="TypeValidationException"/>.
     /// </summary>
     /// <exception cref="Util.InvalidArgumentError">A path in <paramref name="experimentalBinaryFields"/> is not valid.</exception>
-    public static JsonResponseHandler<T> CreateJsonResponseHandler<T>(
+    public static ResponseHandler<JsonResponseHandlerResult<T>> CreateJsonResponseHandler<T>(
         Func<object?, T>? validate = null,
         IReadOnlyList<string>? experimentalBinaryFields = null
     )
@@ -266,6 +269,37 @@ public static class ResponseHandlers
             ),
             headers
         );
+    }
+
+    /// <summary>Creates a handler of failed responses that builds the error with <see cref="CreateStatusCodeErrorResponseAsync"/>. Maps to <c>createStatusCodeErrorResponseHandler</c>.</summary>
+    public static ResponseHandler<Exception> CreateStatusCodeErrorResponseHandler()
+    {
+        return async (response, url, requestBodyValues, cancellationToken) =>
+            await CreateStatusCodeErrorResponseAsync(
+                    response,
+                    url,
+                    requestBodyValues,
+                    cancellationToken
+                )
+                .ConfigureAwait(false);
+    }
+
+    /// <summary>Creates a handler of failed responses that builds the error with <see cref="CreateJsonErrorResponseAsync"/>. Maps to <c>createJsonErrorResponseHandler</c>.</summary>
+    public static ResponseHandler<Exception> CreateJsonErrorResponseHandler(
+        JsonNode? errorSchema,
+        Func<JsonElement, string> errorToMessage
+    )
+    {
+        return async (response, url, requestBodyValues, cancellationToken) =>
+            await CreateJsonErrorResponseAsync(
+                    response,
+                    url,
+                    requestBodyValues,
+                    errorSchema,
+                    errorToMessage,
+                    cancellationToken
+                )
+                .ConfigureAwait(false);
     }
 
     /// <summary>

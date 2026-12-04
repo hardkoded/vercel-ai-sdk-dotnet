@@ -26,7 +26,7 @@ and `createStatusCodeErrorResponseHandler`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L72)
 
 ## Methods
 
@@ -61,7 +61,7 @@ Reads the body as bytes. Maps to `createBinaryResponseHandler`.
 | [ApiException](/api/Vercel.AI.Provider/ApiException/) | The response has no body. |
 | [DownloadError](/api/Vercel.AI.Util/DownloadError/) | The body is larger than [DefaultMaxBytes](/api/Vercel.AI.Util/Download/#Vercel_AI_Util_Download_DefaultMaxBytes). |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L173)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L176)
 
 <a id="Vercel_AI_ProviderUtils_ResponseHandlers_CreateBinaryStreamResponseAsync_"></a>
 <a id="Vercel_AI_ProviderUtils_ResponseHandlers_CreateBinaryStreamResponseAsync_System_Net_Http_HttpResponseMessage_"></a>
@@ -90,7 +90,7 @@ Passes the body through as a stream. Maps to `createBinaryStreamResponseHandler`
 | --- | --- |
 | [InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception) | The response has no body. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L204)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L207)
 
 <a id="Vercel_AI_ProviderUtils_ResponseHandlers_CreateEventSourceResponseAsync_"></a>
 <a id="Vercel_AI_ProviderUtils_ResponseHandlers_CreateEventSourceResponseAsync_System_Net_Http_HttpResponseMessage_System_String_System_Object_System_Text_Json_Nodes_JsonNode_System_Threading_CancellationToken_System_Int32_"></a>
@@ -128,7 +128,7 @@ Maps to `createEventSourceResponseHandler`.
 | --- | --- |
 | [InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception) | The response has no body. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L233)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L236)
 
 <a id="Vercel_AI_ProviderUtils_ResponseHandlers_CreateJsonErrorResponseAsync_"></a>
 <a id="Vercel_AI_ProviderUtils_ResponseHandlers_CreateJsonErrorResponseAsync_System_Net_Http_HttpResponseMessage_System_String_System_Object_System_Text_Json_Nodes_JsonNode_System_Func_System_Text_Json_JsonElement_System_String__System_Threading_CancellationToken_"></a>
@@ -164,7 +164,31 @@ Maps to `createJsonErrorResponseHandler`.
 | --- | --- |
 | [DownloadError](/api/Vercel.AI.Util/DownloadError/) | The body is larger than [DefaultMaxBytes](/api/Vercel.AI.Util/Download/#Vercel_AI_Util_Download_DefaultMaxBytes). |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L277)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L311)
+
+<a id="Vercel_AI_ProviderUtils_ResponseHandlers_CreateJsonErrorResponseHandler_"></a>
+<a id="Vercel_AI_ProviderUtils_ResponseHandlers_CreateJsonErrorResponseHandler_System_Text_Json_Nodes_JsonNode_System_Func_System_Text_Json_JsonElement_System_String__"></a>
+
+### `CreateJsonErrorResponseHandler(JsonNode?, Func<JsonElement, string>)`
+
+
+```csharp
+public static ResponseHandler<Exception> CreateJsonErrorResponseHandler(JsonNode? errorSchema, Func<JsonElement, string> errorToMessage)
+```
+
+
+Creates a handler of failed responses that builds the error with `CancellationToken)`. Maps to `createJsonErrorResponseHandler`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `errorSchema` | [JsonNode](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonnode) |  |
+| `errorToMessage` | [Func&lt;JsonElement, string&gt;](https://learn.microsoft.com/dotnet/api/system.func-2) |  |
+
+**Returns:** `ResponseHandler&lt;Exception&gt;`
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L288)
 
 <a id="Vercel_AI_ProviderUtils_ResponseHandlers_CreateJsonResponseHandler_"></a>
 <a id="Vercel_AI_ProviderUtils_ResponseHandlers_CreateJsonResponseHandler__1_System_Func_System_Object___0__System_Collections_Generic_IReadOnlyList_System_String__"></a>
@@ -173,7 +197,7 @@ Maps to `createJsonErrorResponseHandler`.
 
 
 ```csharp
-public static JsonResponseHandler<T> CreateJsonResponseHandler<T>(Func<object?, T>? validate = null, IReadOnlyList<string>? experimentalBinaryFields = null)
+public static ResponseHandler<JsonResponseHandlerResult<T>> CreateJsonResponseHandler<T>(Func<object?, T>? validate = null, IReadOnlyList<string>? experimentalBinaryFields = null)
 ```
 
 
@@ -199,7 +223,7 @@ A body that is not valid JSON, or a validation that fails, throws an [ApiExcepti
 | `validate` | [Func&lt;object, T&gt;](https://learn.microsoft.com/dotnet/api/system.func-2) |  |
 | `experimentalBinaryFields` | [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 
-**Returns:** `JsonResponseHandler&lt;T&gt;`
+**Returns:** `ResponseHandler&lt;JsonResponseHandlerResult&lt;T&gt;&gt;`
 
 **Exceptions**
 
@@ -207,7 +231,7 @@ A body that is not valid JSON, or a validation that fails, throws an [ApiExcepti
 | --- | --- |
 | [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | A path in &lt;code class="paramref"&gt;experimentalBinaryFields&lt;/code&gt; is not valid. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L82)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L85)
 
 <a id="Vercel_AI_ProviderUtils_ResponseHandlers_CreateStatusCodeErrorResponseAsync_"></a>
 <a id="Vercel_AI_ProviderUtils_ResponseHandlers_CreateStatusCodeErrorResponseAsync_System_Net_Http_HttpResponseMessage_System_String_System_Object_System_Threading_CancellationToken_"></a>
@@ -240,4 +264,21 @@ Maps to `createStatusCodeErrorResponseHandler`.
 | --- | --- |
 | [DownloadError](/api/Vercel.AI.Util/DownloadError/) | The body is larger than [DefaultMaxBytes](/api/Vercel.AI.Util/Download/#Vercel_AI_Util_Download_DefaultMaxBytes). |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L327)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L361)
+
+<a id="Vercel_AI_ProviderUtils_ResponseHandlers_CreateStatusCodeErrorResponseHandler_"></a>
+<a id="Vercel_AI_ProviderUtils_ResponseHandlers_CreateStatusCodeErrorResponseHandler"></a>
+
+### CreateStatusCodeErrorResponseHandler()
+
+
+```csharp
+public static ResponseHandler<Exception> CreateStatusCodeErrorResponseHandler()
+```
+
+
+Creates a handler of failed responses that builds the error with `CancellationToken)`. Maps to `createStatusCodeErrorResponseHandler`.
+
+**Returns:** `ResponseHandler&lt;Exception&gt;`
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L275)
