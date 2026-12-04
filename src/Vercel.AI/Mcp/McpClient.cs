@@ -1635,7 +1635,8 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
                 {
                     count = await output.ReadAsync(chunk, 0, chunk.Length).ConfigureAwait(false);
                 }
-                catch (Exception exception) when (exception is IOException or ObjectDisposedException)
+                catch (Exception exception)
+                    when (exception is IOException or ObjectDisposedException)
                 {
                     if (Volatile.Read(ref _output) is not null)
                     {
