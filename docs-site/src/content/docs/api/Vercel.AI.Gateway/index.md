@@ -14,6 +14,7 @@ Vercel AI Gateway provider.
 
 | Type | Summary |
 | --- | --- |
+| [TakoContentsCell](/api/Vercel.AI.Gateway/TakoContentsCell/) | A card data cell: a boolean, number, string, null, or an array of objects. Maps to TakoContentsCell. |
 | [DeepSeekFetchOutput](/api/Vercel.AI.Gateway/DeepSeekFetchOutput/) | Output of the DeepSeek Fetch tool: a DeepSeekFetchResponse or a GatewayToolError. Maps to DeepSeekFetchOutput. |
 | [DeepSeekFetchResponse](/api/Vercel.AI.Gateway/DeepSeekFetchResponse/) | Output of the DeepSeek Fetch tool. Maps to DeepSeekFetchResponse. |
 | [DeepSeekSearchOutput](/api/Vercel.AI.Gateway/DeepSeekSearchOutput/) | Output of the DeepSeek Search tool: a DeepSeekSearchResponse or a GatewayToolError. Maps to DeepSeekSearchOutput. |
@@ -81,6 +82,8 @@ Vercel AI Gateway provider.
 | [GatewaySpendReportParams](/api/Vercel.AI.Gateway/GatewaySpendReportParams/) | Parameters of CancellationToken). Maps to GatewaySpendReportParams. |
 | [GatewaySpendReportResponse](/api/Vercel.AI.Gateway/GatewaySpendReportResponse/) | A spend report. Maps to GatewaySpendReportResponse. |
 | [GatewaySpendReportRow](/api/Vercel.AI.Gateway/GatewaySpendReportRow/) | A row of a spend report. Maps to GatewaySpendReportRow. |
+| [GatewayTakoContents](/api/Vercel.AI.Gateway/GatewayTakoContents/) | The Gateway Tako Contents tool. It fetches the data behind one Tako result: a card's rows, or a web page's extracted text. It pairs with GatewayTakoSearch. Maps to takoContents. |
+| [GatewayTakoContentsConfig](/api/Vercel.AI.Gateway/GatewayTakoContentsConfig/) | Developer configuration for Tako Contents. Each value overrides the value the model sends in a tool call. Premium, MaxCostUsd and ExtraBody are developer-only: they are not in the input schema, so the model can't see or set them. The SDK sets no defaults; the Gateway applies them. A card export is billed at the card's content.exportpricing: a baseline plus a rate per 1,000 rows. Premium cells, and cards whose exportpricing.variablecostmaxusd is set, can cost more. Use quoteonly to get an export's price first. Maps to TakoContentsConfig. |
 | [GatewayTakoSearch](/api/Vercel.AI.Gateway/GatewayTakoSearch/) | JSON schemas for the Gateway Tako search tool. |
 | [GatewayTakoSearchConfig](/api/Vercel.AI.Gateway/GatewayTakoSearchConfig/) | Developer-only configuration of the Gateway Tako search tool. These options are not part of the tool input, so the model cannot see or set them. The Gateway applies the defaults and validates them. Maps to TakoSearchConfig. |
 | [GatewayTimeoutError](/api/Vercel.AI.Gateway/GatewayTimeoutError/) | The client timed out before the Gateway responded. |
@@ -92,6 +95,13 @@ Vercel AI Gateway provider.
 | [GatewayVideoModelId](/api/Vercel.AI.Gateway/GatewayVideoModelId/) | Known AI Gateway model ids. Maps to GatewayVideoModelId; any other string is accepted too. |
 | [TakoCard](/api/Vercel.AI.Gateway/TakoCard/) | A card of a Tako search response. Maps to TakoCard. |
 | [TakoCardSource](/api/Vercel.AI.Gateway/TakoCardSource/) | A source of a TakoCard. |
+| [TakoContentItem](/api/Vercel.AI.Gateway/TakoContentItem/) | One content item: the Tako Search content shape (TakoResultContent) plus export fields. Card data also allows array columns, whose cells are arrays of objects. Maps to TakoContentItem. |
+| [TakoContentsDataset](/api/Vercel.AI.Gateway/TakoContentsDataset/) | Inline dataset of a Tako Contents item. Columns of type array hold arrays of objects. Maps to TakoContentItem['dataset']. |
+| [TakoContentsDatasetColumn](/api/Vercel.AI.Gateway/TakoContentsDatasetColumn/) | A column of a TakoContentsDataset. Type is a string because Tako may add types (array, boolean, date, datetime, number, string). |
+| [TakoContentsDatasetSource](/api/Vercel.AI.Gateway/TakoContentsDatasetSource/) | Source of a TakoContentsDataset. Index is data or web, and any other string. |
+| [TakoContentsManifestColumn](/api/Vercel.AI.Gateway/TakoContentsManifestColumn/) | A column of the manifest of a Tako Contents item. Maps to TakoContentItem['manifest']. |
+| [TakoContentsOutput](/api/Vercel.AI.Gateway/TakoContentsOutput/) | Output of the Tako Contents tool: a TakoContentsResponse or a GatewayToolError. Maps to TakoContentsOutput (TakoContentsError \| TakoContentsResponse, where TakoContentsError is GatewayToolError). |
+| [TakoContentsResponse](/api/Vercel.AI.Gateway/TakoContentsResponse/) | Output of the Tako Contents tool. Deserialize the tool output into TakoContentsOutput. Maps to TakoContentsResponse. |
 | [TakoCostUsage](/api/Vercel.AI.Gateway/TakoCostUsage/) | Cost of one part of a Tako search. Maps to TakoSearchResponse['usage']['compute'] and ['variablecost']. |
 | [TakoDataFreshness](/api/Vercel.AI.Gateway/TakoDataFreshness/) | Freshness of the data of a TakoCard. |
 | [TakoDataset](/api/Vercel.AI.Gateway/TakoDataset/) | Inline dataset of a result content. Maps to TakoResultContent['dataset']. |

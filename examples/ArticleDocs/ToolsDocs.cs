@@ -496,4 +496,34 @@ internal static class ToolsDocs
         );
         #endregion
     }
+
+    public static async Task Example27()
+    {
+        #region articles-tools-27
+        var tools = new[]
+        {
+            GatewayTakoSearch.Create(),
+            GatewayTakoContents.Create(
+                new GatewayTakoContentsConfig
+                {
+                    Mode = "url",
+                    ContentFormat = "csv",
+                    MaxRows = 10_000,
+                    MaxCostUsd = 0.5,
+                }
+            ),
+        };
+        #endregion
+    }
+
+    public static async Task Example28(ToolResultPart toolResult)
+    {
+        #region articles-tools-28
+        var output = JsonSerializer.Deserialize<TakoContentsOutput>(toolResult.Result.OutputJson);
+        foreach (var item in output?.Response?.Contents ?? [])
+        {
+            Console.WriteLine($"{item.SourceUrl}: {item.Delivery}, {item.TotalRows ?? 0} rows");
+        }
+        #endregion
+    }
 }

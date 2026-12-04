@@ -387,6 +387,68 @@ Console.WriteLine(output?.Response?.Usage?.VariableCost?.CostUsd);
 
 `GatewayTakoSearch.OutputSchema` describes these fields, including `relevance_score`, `content.export_pricing.variable_cost_max_usd` and `usage.variable_cost`. `export_pricing.free_rows` is deprecated and optional: Tako always sends 0 and will stop sending it. `GatewayTakoSearch.ResultContentSchema` is the schema of a card or web result `content`, for reuse by other Tako tools.
 
+## Gateway Tako Contents tool
+
+`GatewayTakoContents.Create(config)` declares the AI Gateway's Tako Contents tool, a provider-defined tool (`gateway.tako_contents`) that fetches the data behind one Tako result using [Tako's Contents API](https://docs.tako.com/documentation/integrating-tako/contents/overview). Give it a card's `webpage_url` to get the card's rows, or a web result's `url` to get the page's extracted text. It pairs with the [Tako search tool](#gateway-tako-search-tool): the model searches, then fetches the result it needs. The Gateway executes it.
+
+Content is returned inline by default, and the Gateway caps a model-requested inline export at 2,000 rows. A long card export can fill the model's context. Set `Mode = "url"` to keep the data out of context. Each content item then carries a signed download link in `Url`, and your application saves the file:
+
+<!-- snippet: articles-tools-27 -->
+<a id='snippet-articles-tools-27'></a>
+```cs
+var tools = new[]
+{
+    GatewayTakoSearch.Create(),
+    GatewayTakoContents.Create(
+        new GatewayTakoContentsConfig
+        {
+            Mode = "url",
+            ContentFormat = "csv",
+            MaxRows = 10_000,
+            MaxCostUsd = 0.5,
+        }
+    ),
+};
+```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L503-L515' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-27' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+The download link comes from a tool result, so a server that fetches it should treat it as untrusted input. `GuardedFetch` blocks private network addresses and checks the connection; see the `GenerateTextGatewayToolTakoContentsParams` example.
+
+A card export is billed at the card's `content.export_pricing`: a baseline plus a rate per 1,000 exported rows. Revealing premium cells costs more, and a card whose `export_pricing.variable_cost_max_usd` is set can add a variable-cost charge of up to that amount. Set `quote_only` to get an export's price for free before requesting it. See [Tako's Contents pricing](https://docs.tako.com/documentation/integrating-tako/contents/pricing) for the rates.
+
+`GatewayTakoContentsConfig` sets these options up front. They override values the model includes in a tool call. `Premium`, `MaxCostUsd` and `ExtraBody` are developer-only: they are not in the input schema, so the model can't see or set them. The SDK sets no defaults; the Gateway applies them.
+
+- **Mode** _string?_ - Delivery mode. `inline`, the default, returns the content in the tool result. `url` returns a signed download link that expires after a few minutes. A `url` export without `MaxRows` exports and bills the whole card, up to 100,000 rows.
+- **ContentFormat** _string?_ - Serialization for card data: `csv`, `json_compact`, `json_records` or `card_json`. `card_json` returns the card's own structure, and not every card type supports it. Web pages always return text.
+- **MaxRows** _int?_ - Row cap per card export. A card with a date column keeps its newest rows. A data surcharge applies per 1,000 exported rows, so lower values cost less. The 2,000-row inline cap applies only to a value the model sets, not to this one. Web pages ignore it.
+- **MaxChars** _int?_ - Character cap on a web page's full extracted text. Omit it to return the whole page. It doesn't apply to highlights, which use `highlights.max_characters`. Tako cards ignore it.
+- **Premium** _bool?_ - Reveal a card's premium cells and bill them. It defaults to `false`: premium cells are then withheld, so a withheld cell reads `[premium: withheld]` in CSV and is `null` in `json_records` and `json_compact`. The item's `redacted_cells` maps each column name to the zero-based positions, among the delivered rows, whose value was withheld. With `premium` on, each premium class in `premium_rows` is charged on top of the row rate (`premium_rows[class] * export_pricing.premium_row_cpm_usd[class] / 1000`). `card_json` rejects `Premium = true`, and web pages ignore it.
+- **MaxCostUsd** _double?_ - A limit on each export's quoted price, in USD, from 0 to 1,000,000. The Gateway defaults it to `1`. Tako quotes the export before running it, the way `quote_only` does. When the quote is above the limit, the call fails with an `invalid_input` error and nothing is charged. The error may include the quoted price. A `quote_only` call ignores the limit. The quote is an upper bound, so a call whose charge would have fit can be refused. Premium exports and large `url` exports usually need a higher limit.
+- **ExtraBody** _IDictionary&lt;string, JsonNode?&gt;_ - Extra Tako request fields, in snake_case, deep-merged into the request body last. It can't set a field the tool already models (the Gateway answers `invalid_input`), and Tako rejects unknown keys, so a typo comes back as an `invalid_input` error. It is limited to 16,384 serialized characters.
+
+The model can also set these per call (`GatewayTakoContents.InputSchema`): `url`, `mode`, `content_format`, `max_rows`, `max_chars`, plus:
+
+- **offset** - Card rows to skip before the export starts. Use it with `max_rows` to page through a long list. Cards with a date column, sports cards, and `card_json` exports reject an offset above 0.
+- **highlights** - Return only the passages of a web page that answer `highlights.query`, instead of its full text. `highlights.max_characters` caps the passages, defaulting to 4,000 characters; `MaxChars` doesn't apply to them.
+- **quote_only** - Return only the price of the export, without fetching content or charging for it. The item's `delivery` is `quote`, its `cost` is a price rather than a charge, and its payload and `url` fields are `null`.
+
+Deserialize the tool output (`ToolResultPart.Result.OutputJson`) into `TakoContentsOutput` to read it typed: `Response` is the `TakoContentsResponse`, and `Error` is a `GatewayToolError` when the tool failed. A response has a `RequestId`, an optional `Contents` list that normally holds one `TakoContentItem`, and, when Tako reports it, a `Usage` whose `TotalCostUsd` is the call's charge. Each item carries the requested `SourceUrl`, a `Delivery` (currently `inline`, `url` or `quote`; new values may be added), and the content fields Tako Search uses for a card's `content`. Card data can also include `array` columns, whose cells are arrays of objects (`TakoContentsCell.Array`), and manifest entries mark premium columns with `PremiumClass`. Fields the schema doesn't declare are kept in `AdditionalProperties`.
+
+<!-- snippet: articles-tools-28 -->
+<a id='snippet-articles-tools-28'></a>
+```cs
+var output = JsonSerializer.Deserialize<TakoContentsOutput>(toolResult.Result.OutputJson);
+foreach (var item in output?.Response?.Contents ?? [])
+{
+    Console.WriteLine($"{item.SourceUrl}: {item.Delivery}, {item.TotalRows ?? 0} rows");
+}
+```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L522-L526' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-28' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+Tool failures, including a call refused by `MaxCostUsd`, arrive as tool errors: a `ToolErrorPart` in the stream, and a tool result with `IsError` set from `GenerateTextAsync`. `GatewayTakoContents.OutputSchema` describes the output.
+
 ## Preliminary tool results
 
 A tool can stream its output. Set `Tool.ExecuteStream`, a delegate that takes the input and the `ToolExecutionOptions` of the call and returns an `IAsyncEnumerable<string>` of JSON outputs. It maps to an async-iterable `execute`. The loop calls it instead of `Execute` and `ExecuteWithOptions`.

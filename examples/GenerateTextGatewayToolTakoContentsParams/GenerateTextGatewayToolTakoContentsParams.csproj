@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Exports a Tako card as a CSV download link with Tako Contents and saves it with GuardedFetch.</Description>
+    </PropertyGroup>
+</Project>
