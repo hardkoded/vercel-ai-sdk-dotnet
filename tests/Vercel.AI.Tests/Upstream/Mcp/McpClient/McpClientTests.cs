@@ -580,6 +580,254 @@ public sealed class McpClientTests
         Assert.DoesNotContain(tools, tool => tool.Name == "nonexistent-tool");
     }
 
+    [Theory]
+    [InlineData("automatic")]
+    [InlineData("explicit")]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::preserves prototype-named tools with %s schemas",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "Parameterized over automatic and explicit schemas. The prototype checks of JavaScript objects have no .NET counterpart: the tool list is an ordered list."
+    )]
+    public async Task PreservesPrototypeNamedToolsWithSchemas(string schemaMode)
+    {
+        string[] names = ["__proto__", "constructor", "toString"];
+        var transport = new ScriptedTransport(
+            ("initialize", InitializeResult("2025-11-25")),
+            (
+                "tools/list",
+                "{\"tools\":["
+                    + string.Join(
+                        ",",
+                        names.Select(name =>
+                            $"{{\"name\":\"{name}\",\"inputSchema\":{{\"type\":\"object\"}}}}"
+                        )
+                    )
+                    + "]}"
+            ),
+            ("tools/call", "{\"content\":[{\"type\":\"text\",\"text\":\"ok\"}]}")
+        )
+        {
+            Handler = (method, parameters) =>
+                method == "tools/call"
+                    ? "{\"content\":[{\"type\":\"text\",\"text\":"
+                        + JsonSerializer.Serialize(parameters.GetProperty("name").GetString())
+                        + "}]}"
+                    : null,
+        };
+        var client = await Client.CreateAsync(transport);
+
+        var tools =
+            schemaMode == "automatic"
+                ? await client.ListToolsAsync()
+                : await client.ListToolsAsync(
+                    names.ToDictionary(
+                        name => name,
+                        _ => new McpToolSchema("{\"type\":\"object\"}")
+                    )
+                );
+
+        Assert.Equal(names, tools.Select(tool => tool.Name).ToArray());
+        foreach (var name in names)
+        {
+            using var input = JsonDocument.Parse("{}");
+            var result = await tools
+                .Single(tool => tool.Name == name)
+                .Execute!(input.RootElement, CancellationToken.None);
+            using var actual = JsonDocument.Parse(result);
+            Assert.Equal(
+                name,
+                actual.RootElement.GetProperty("content")[0].GetProperty("text").GetString()
+            );
+        }
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should not return server tools named after Object.prototype properties unless explicitly allowed",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "The hasOwnProperty checks of JavaScript objects have no .NET counterpart: the tool list holds only the allowed tool."
+    )]
+    public async Task ShouldNotReturnServerToolsNamedAfterObjectPrototypePropertiesUnlessExplicitlyAllowed()
+    {
+        var transport = new ScriptedTransport(
+            ("initialize", InitializeResult("2025-11-25")),
+            (
+                "tools/list",
+                "{\"tools\":[{\"name\":\"allowed-tool\",\"description\":\"An explicitly allowed tool\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"foo\":{\"type\":\"string\"}}}},"
+                    + "{\"name\":\"constructor\",\"inputSchema\":{\"type\":\"object\"}},"
+                    + "{\"name\":\"toString\",\"inputSchema\":{\"type\":\"object\"}},"
+                    + "{\"name\":\"__proto__\",\"inputSchema\":{\"type\":\"object\"}}]}"
+            )
+        );
+        var client = await Client.CreateAsync(transport);
+
+        var tools = await client.ListToolsAsync(
+            new Dictionary<string, McpToolSchema>
+            {
+                ["allowed-tool"] = new(
+                    "{\"type\":\"object\",\"properties\":{\"foo\":{\"type\":\"string\"}}}"
+                ),
+            }
+        );
+
+        Assert.Equal(["allowed-tool"], tools.Select(tool => tool.Name).ToArray());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should return typed AI SDK compatible tool set when schemas are provided",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "The expectTypeOf checks are compile-time TypeScript checks. Tool.Execute returns the CallToolResult as JSON text."
+    )]
+    public async Task ShouldReturnTypedAiSdkCompatibleToolSetWhenSchemasAreProvided()
+    {
+        var transport = new ScriptedTransport(
+            ("initialize", InitializeResult("2025-11-25")),
+            (
+                "tools/list",
+                "{\"tools\":[{\"name\":\"mock-tool-only-input-schema\",\"description\":\"A mock tool for testing custom transports\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"foo\":{\"type\":\"string\"}}}}]}"
+            ),
+            ("tools/call", "{\"content\":[{\"type\":\"text\",\"text\":\"Mock tool call result\"}]}")
+        );
+        var client = await Client.CreateAsync(transport);
+
+        var tools = await client.ListToolsAsync(
+            new Dictionary<string, McpToolSchema>
+            {
+                ["mock-tool-only-input-schema"] = new(
+                    "{\"type\":\"object\",\"properties\":{\"foo\":{\"type\":\"string\"}},\"required\":[\"foo\"]}"
+                ),
+            }
+        );
+
+        var tool = Assert.Single(tools);
+        Assert.Equal("mock-tool-only-input-schema", tool.Name);
+        using var input = JsonDocument.Parse("{\"foo\":\"bar\"}");
+        var result = await tool.Execute!(input.RootElement, CancellationToken.None);
+        using var actual = JsonDocument.Parse(result);
+        Assert.Equal(
+            "Mock tool call result",
+            actual.RootElement.GetProperty("content")[0].GetProperty("text").GetString()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should support zero-argument tools",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "Tool.Execute returns the MCP result as JSON text."
+    )]
+    public async Task ShouldSupportZeroArgumentTools()
+    {
+        var client = await Client.CreateAsync(
+            new Vercel.AI.Tests.Upstream.Mcp.McpApps.McpAppsTransport
+            {
+                ToolsJson = DefaultToolsJson,
+            }
+        );
+
+        var tools = await client.ListToolsAsync();
+
+        var tool = Assert.Single(tools, candidate => candidate.Name == "mock-tool-no-args");
+        using var schema = JsonDocument.Parse(tool.InputSchema.ToString()!);
+        Assert.Equal("object", schema.RootElement.GetProperty("type").GetString());
+        Assert.Equal(JsonValueKind.Object, schema.RootElement.GetProperty("properties").ValueKind);
+        Assert.Empty(schema.RootElement.GetProperty("properties").EnumerateObject());
+        Assert.False(schema.RootElement.GetProperty("additionalProperties").GetBoolean());
+
+        using var input = JsonDocument.Parse("{}");
+        var result = await tool.Execute!(input.RootElement, CancellationToken.None);
+        using var actual = JsonDocument.Parse(result);
+        Assert.Equal(
+            "Mock tool call result",
+            actual.RootElement.GetProperty("content")[0].GetProperty("text").GetString()
+        );
+        Assert.False(actual.RootElement.GetProperty("isError").GetBoolean());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should error when calling tool with misconfigured parameters",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldErrorWhenCallingToolWithMisconfiguredParameters()
+    {
+        var client = await Client.CreateAsync(InvalidParamsTransport());
+        var tools = await client.ListToolsAsync(
+            new Dictionary<string, McpToolSchema>
+            {
+                ["mock-tool"] = new(
+                    "{\"type\":\"object\",\"properties\":{\"bar\":{\"type\":\"string\"}},\"required\":[\"bar\"]}"
+                ),
+            }
+        );
+        var tool = Assert.Single(tools);
+        using var input = JsonDocument.Parse("{\"bar\":\"bar\"}");
+
+        await Assert.ThrowsAsync<MCPClientError>(() =>
+            tool.Execute!(input.RootElement, CancellationToken.None)
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should include JSON-RPC error data in MCPClientError",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldIncludeJsonRpcErrorDataInMcpClientError()
+    {
+        var client = await Client.CreateAsync(InvalidParamsTransport());
+        var tools = await client.ListToolsAsync(
+            new Dictionary<string, McpToolSchema>
+            {
+                ["mock-tool"] = new(
+                    "{\"type\":\"object\",\"properties\":{\"bar\":{\"type\":\"string\"}},\"required\":[\"bar\"]}"
+                ),
+            }
+        );
+        var tool = Assert.Single(tools);
+        using var input = JsonDocument.Parse("{\"bar\":\"bar\"}");
+
+        var error = await Assert.ThrowsAsync<MCPClientError>(() =>
+            tool.Execute!(input.RootElement, CancellationToken.None)
+        );
+
+        Assert.True(MCPClientError.IsInstance(error));
+        Assert.Equal(-32602, error.Code);
+        Assert.Equal(
+            "{\"expectedSchema\":{\"type\":\"object\",\"properties\":{\"foo\":{\"type\":\"string\"}}},\"receivedArguments\":{\"bar\":\"bar\"}}",
+            error.Data!.Value.GetRawText()
+        );
+    }
+
+    private static ScriptedTransport InvalidParamsTransport() =>
+        new(
+            ("initialize", InitializeResult("2025-11-25")),
+            (
+                "tools/list",
+                "{\"tools\":[{\"name\":\"mock-tool\",\"description\":\"A mock tool for testing\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"foo\":{\"type\":\"string\"}}}}]}"
+            )
+        )
+        {
+            Handler = (method, parameters) =>
+            {
+                if (method != "tools/call")
+                {
+                    return null;
+                }
+
+                var arguments = parameters.GetProperty("arguments").GetRawText();
+                using var error = JsonDocument.Parse(
+                    "{\"error\":{\"code\":-32602,\"message\":\"Invalid tool inputSchema: "
+                        + arguments.Replace("\"", "\\\"")
+                        + "\",\"data\":{\"expectedSchema\":{\"type\":\"object\",\"properties\":{\"foo\":{\"type\":\"string\"}}},\"receivedArguments\":"
+                        + arguments
+                        + "}}}"
+                );
+                throw StdioMcpTransport.CreateError(error.RootElement);
+            },
+        };
+
     private static string InitializeResult(string version, string? instructions = null) =>
         "{\"protocolVersion\":\""
         + version
@@ -760,6 +1008,114 @@ public sealed class McpClientTests
         Assert.Equal("mock-tool", tool.Metadata["toolName"].GetString());
     }
 
+    private const string DefaultToolsJson =
+        "[{\"name\":\"mock-tool\",\"description\":\"A mock tool for testing\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"foo\":{\"type\":\"string\"}}}},"
+        + "{\"name\":\"mock-tool-no-args\",\"description\":\"A mock tool for testing\",\"inputSchema\":{\"type\":\"object\"}}]";
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should return serializable tool definitions via listTools()",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "ListToolDefinitionsAsync maps to listTools(). ToolsAsync maps to ListToolsAsync."
+    )]
+    public async Task ShouldReturnSerializableToolDefinitionsViaListTools()
+    {
+        var client = await Client.CreateAsync(
+            new Vercel.AI.Tests.Upstream.Mcp.McpApps.McpAppsTransport
+            {
+                ToolsJson = DefaultToolsJson,
+            }
+        );
+
+        var definitions = await client.ListToolDefinitionsAsync();
+
+        Assert.Equal(2, definitions.Tools.Count);
+        Assert.Equal("mock-tool", definitions.Tools[0].Name);
+        Assert.Equal("A mock tool for testing", definitions.Tools[0].Description);
+        Assert.Equal("object", definitions.Tools[0].InputSchema.GetProperty("type").GetString());
+        Assert.Equal(
+            "string",
+            definitions
+                .Tools[0]
+                .InputSchema.GetProperty("properties")
+                .GetProperty("foo")
+                .GetProperty("type")
+                .GetString()
+        );
+
+        // Verify definitions are serializable (no functions)
+        using var parsed = JsonDocument.Parse(definitions.ToJson());
+        Assert.Equal(
+            "mock-tool",
+            parsed.RootElement.GetProperty("tools")[0].GetProperty("name").GetString()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should create tools from cached definitions via toolsFromDefinitions()",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "Tool.Execute returns the MCP result as JSON text."
+    )]
+    public async Task ShouldCreateToolsFromCachedDefinitionsViaToolsFromDefinitions()
+    {
+        var client = await Client.CreateAsync(
+            new Vercel.AI.Tests.Upstream.Mcp.McpApps.McpAppsTransport
+            {
+                ToolsJson = DefaultToolsJson,
+                ToolCallResult = "{\"structuredContent\":{\"value\":42}}",
+            }
+        );
+
+        // Get definitions (this would normally be cached)
+        var definitions = await client.ListToolDefinitionsAsync();
+
+        // Create tools from definitions without refetching
+        var tools = client.ToolsFromDefinitions(definitions);
+
+        var tool = Assert.Single(tools, candidate => candidate.Name == "mock-tool");
+        Assert.NotNull(tool.Execute);
+        using var input = JsonDocument.Parse("{\"foo\":\"bar\"}");
+
+        // Verify the execute function works without AI SDK execution options
+        var result = await tool.Execute!(input.RootElement, CancellationToken.None);
+        using var actual = JsonDocument.Parse(result);
+        var structuredContent = actual.RootElement.GetProperty("structuredContent");
+        Assert.Equal("{\"value\":42}", structuredContent.GetRawText());
+        using var text = JsonDocument.Parse(
+            actual.RootElement.GetProperty("content")[0].GetProperty("text").GetString()!
+        );
+        Assert.Equal("{\"value\":42}", text.RootElement.GetRawText());
+        Assert.False(actual.RootElement.GetProperty("isError").GetBoolean());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should allow caching workflow with listTools() and toolsFromDefinitions()",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldAllowCachingWorkflowWithListToolsAndToolsFromDefinitions()
+    {
+        var client = await Client.CreateAsync(
+            new Vercel.AI.Tests.Upstream.Mcp.McpApps.McpAppsTransport
+            {
+                ToolsJson = DefaultToolsJson,
+            }
+        );
+
+        // Simulate caching workflow
+        var definitions = await client.ListToolDefinitionsAsync();
+        var cachedJson = definitions.ToJson();
+
+        // Later: restore from cache and create tools
+        using var restoredDocument = JsonDocument.Parse(cachedJson);
+        var restored = McpListToolsResult.FromJson(restoredDocument.RootElement);
+        var tools = client.ToolsFromDefinitions(restored);
+
+        var tool = Assert.Single(tools, candidate => candidate.Name == "mock-tool");
+        Assert.NotNull(tool.Execute);
+    }
+
     [Fact]
     [UpstreamTest(
         "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should use clientName for client info when provided",
@@ -803,6 +1159,62 @@ public sealed class McpClientTests
         Assert.Equal(
             "CustomMCPClient",
             parameters.RootElement.GetProperty("clientInfo").GetProperty("name").GetString()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should expose _meta field from MCP tool definition",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldExposeMetaFieldFromMcpToolDefinition()
+    {
+        var client = await Client.CreateAsync(
+            new Vercel.AI.Tests.Upstream.Mcp.McpApps.McpAppsTransport
+            {
+                ToolsJson =
+                    "[{\"name\":\"tool-with-meta\",\"description\":\"A tool with metadata\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"input\":{\"type\":\"string\"}}},\"_meta\":{\"openai/outputTemplate\":\"{{result}}\"}}]",
+            }
+        );
+
+        var tool = Assert.Single(await client.ListToolsAsync());
+
+        Assert.Equal("{{result}}", tool.Meta!["openai/outputTemplate"].GetString());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should use custom client version when provided",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldUseCustomClientVersionWhenProvided()
+    {
+        var transport = new Vercel.AI.Tests.Upstream.Mcp.McpApps.McpAppsTransport();
+
+        await Client.CreateAsync(transport, new McpClientOptions { Version = "2.5.0" });
+
+        using var parameters = JsonDocument.Parse(transport.InitializeParameters);
+        Assert.Equal(
+            "2.5.0",
+            parameters.RootElement.GetProperty("clientInfo").GetProperty("version").GetString()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should use default version when not provided",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldUseDefaultVersionWhenNotProvided()
+    {
+        var transport = new Vercel.AI.Tests.Upstream.Mcp.McpApps.McpAppsTransport();
+
+        await Client.CreateAsync(transport);
+
+        using var parameters = JsonDocument.Parse(transport.InitializeParameters);
+        Assert.Equal(
+            "1.0.0",
+            parameters.RootElement.GetProperty("clientInfo").GetProperty("version").GetString()
         );
     }
 

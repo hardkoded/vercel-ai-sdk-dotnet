@@ -23,9 +23,43 @@ Options of `CancellationToken)`. Maps to `MCPClientConfig`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L95)
 
 ## Properties
+
+<a id="Vercel_AI_Mcp_McpClientOptions_Capabilities_"></a>
+<a id="Vercel_AI_Mcp_McpClientOptions_Capabilities"></a>
+
+### Capabilities
+
+
+```csharp
+public McpClientCapabilities? Capabilities { get; set; }
+```
+
+
+Client capabilities to advertise during initialization, such as [ClientCapabilities](/api/Vercel.AI.Mcp/McpApps/#Vercel_AI_Mcp_McpApps_ClientCapabilities). Maps to `capabilities`.
+
+**Value:** [McpClientCapabilities](/api/Vercel.AI.Mcp/McpClientCapabilities/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L130)
+
+<a id="Vercel_AI_Mcp_McpClientOptions_ClientName_"></a>
+<a id="Vercel_AI_Mcp_McpClientOptions_ClientName"></a>
+
+### ClientName
+
+
+```csharp
+public string? ClientName { get; set; }
+```
+
+
+Name of the client, sent in `clientInfo` and in the metadata of its tools. Maps to `clientName`. Default `ai-sdk-mcp-client`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L123)
 
 <a id="Vercel_AI_Mcp_McpClientOptions_Events_"></a>
 <a id="Vercel_AI_Mcp_McpClientOptions_Events"></a>
@@ -43,7 +77,25 @@ Maps to `experimental_events`.
 
 **Value:** [McpEventsConfig](/api/Vercel.AI.Mcp/McpEventsConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L92)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L120)
+
+<a id="Vercel_AI_Mcp_McpClientOptions_InitializationOptions_"></a>
+<a id="Vercel_AI_Mcp_McpClientOptions_InitializationOptions"></a>
+
+### InitializationOptions
+
+
+```csharp
+public McpRequestOptions? InitializationOptions { get; set; }
+```
+
+
+Options that bound or cancel transport startup and the `initialize` request. When they time out, initialization throws an
+[MCPClientError](/api/Vercel.AI.Mcp/MCPClientError/) and the client closes the transport. Maps to `initializationOptions`.
+
+**Value:** [McpRequestOptions](/api/Vercel.AI.Mcp/McpRequestOptions/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L136)
 
 <a id="Vercel_AI_Mcp_McpClientOptions_MaxRetries_"></a>
 <a id="Vercel_AI_Mcp_McpClientOptions_MaxRetries"></a>
@@ -62,7 +114,29 @@ A result with `isError` is a successful call and is not retried. Maps to `maxRet
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L86)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L114)
+
+<a id="Vercel_AI_Mcp_McpClientOptions_Name_"></a>
+<a id="Vercel_AI_Mcp_McpClientOptions_Name"></a>
+
+### Name
+
+
+```csharp
+[Obsolete("Use ClientName instead.")]
+public string? Name { get; set; }
+```
+
+
+Deprecated name of the client. Use [ClientName](#Vercel_AI_Mcp_McpClientOptions_ClientName), which wins when both are set. Maps to the deprecated `name`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+:::caution[Obsolete]
+This API is obsolete.
+:::
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L126)
 
 <a id="Vercel_AI_Mcp_McpClientOptions_ProtocolVersionDiscovery_"></a>
 <a id="Vercel_AI_Mcp_McpClientOptions_ProtocolVersionDiscovery"></a>
@@ -80,7 +154,7 @@ to legacy initialization. Disable it for legacy servers that require `initialize
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L73)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L101)
 
 <a id="Vercel_AI_Mcp_McpClientOptions_Schemas_"></a>
 <a id="Vercel_AI_Mcp_McpClientOptions_Schemas"></a>
@@ -98,4 +172,4 @@ Maps to the `schemas` option of `client.tools()`.
 
 **Value:** [IReadOnlyDictionary&lt;string, McpToolSchema&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L79)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L107)

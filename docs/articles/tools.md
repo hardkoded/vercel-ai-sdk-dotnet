@@ -565,11 +565,15 @@ With an `OutputSchema`, the tool returns the `structuredContent` of the result, 
 
 MCP Apps extend MCP tools with interactive `ui://` resources that a host renders. `McpApps` (`mcp-apps.ts` upstream) holds the helpers.
 
-- `McpClientOptions.Capabilities` (`capabilities` upstream) advertises client capabilities. Pass `McpApps.ClientCapabilities` (`mcpAppClientCapabilities`) only if your host can render `text/html;profile=mcp-app` resources safely. `McpClientOptions.ClientName` (`clientName`, with the deprecated `Name` as fallback) names the client in `clientInfo` and in the tool metadata.
+- `McpClientOptions.Capabilities` (`capabilities` upstream) advertises client capabilities. Pass `McpApps.ClientCapabilities` (`mcpAppClientCapabilities`) only if your host can render `text/html;profile=mcp-app` resources safely. `McpClientOptions.ClientName` (`clientName`, with the deprecated `Name` as fallback) names the client in `clientInfo` and in the tool metadata. `McpClientOptions.Version` (`version`) sets the client version in `clientInfo`; it defaults to `1.0.0`.
 - `McpApps.GetMcpAppToolMeta`, `GetMcpAppResourceUri`, `IsMcpAppTool`, `SplitMcpAppTools` and `GetMcpAppResourceUris` read `_meta.ui` of an `McpTool` (the legacy `ui/resourceUri` key works too). A `resourceUri` that does not start with `ui://` throws an `MCPClientError`. Like upstream, listing tools fails as a whole when one tool has such a URI. Tools without visibility stay model-visible.
 - `McpApps.ReadMcpAppResourceAsync(client, uri)` reads a `ui://` resource through `McpClient.ReadResourceAsync` and returns an `McpAppResource` with the HTML (from `text` or a base64 `blob`) and the `_meta.ui` rendering metadata. A malformed field of that metadata is dropped, and unknown keys pass through.
 - `McpClient.CallToolAsync(name, arguments)` calls any tool, including tools only the app can see.
 - Every MCP tool carries `Tool.Metadata` with `clientName`, `toolName`, the optional `title` and `annotations`, and, for an app tool, `app` (the normalized `_meta.ui` plus `mimeType`).
+- `McpClient.ListToolDefinitionsAsync(cursor)` (`listTools`) returns one page of tool definitions as an `McpListToolsResult`, without creating tools. Split it with `SplitMcpAppTools`, cache it with `McpListToolsResult.ToJson()`, and restore it with `McpListToolsResult.FromJson`. `McpClient.ToolsFromDefinitions(definitions, schemas)` (`toolsFromDefinitions`) creates the tools from definitions without asking the server again. A tool created from automatic schemas is dynamic, and carries the `_meta` of its definition in `Tool.Meta`.
+- `McpTools.CreateMcpTools(definitions)` (`createMCPTools`) validates the `tools` array of a `tools/list` result and creates dynamic tools without an executor, for hosts that run the tool call elsewhere, such as in a browser. It throws an `MCPClientError` for invalid definitions or a duplicate tool name.
+- `McpAppFingerprint.FingerprintMcpAppResource(resource)` (`fingerprintMCPAppResource`) returns a stable digest of the HTML, CSP and permissions of an `McpAppResource`. Compare two digests with `DetectMcpAppResourceDrift(current, baseline)` (`detectMCPAppResourceDrift`) to find a resource that changed since you captured the baseline.
+- A tool result with `isError: true` reaches the model as an `error-text` output when it holds only text parts, and as `error-json` otherwise, so providers mark the tool result as failed.
 
 <!-- snippet: articles-tools-19 -->
 <a id='snippet-articles-tools-19'></a>
@@ -677,6 +681,31 @@ The `resource` parameter is sent in authorization, code exchange and refresh req
 `McpClientOptions.InitializationOptions` (`initializationOptions`) is an `McpRequestOptions` (`RequestOptions`) with `CancellationToken` (`signal`), `Timeout` and `MaxTotalTimeout`. The smaller of the two timeouts bounds transport startup and the `initialize` request. When it passes, `McpClient.CreateAsync` throws an `MCPClientError` (`MCP client initialization timed out after {n}ms`), aborts the unterminated response, and closes the transport. The cleanup, such as the session `DELETE`, is bounded by the same limit. A cancelled token surfaces as `OperationCanceledException`, where upstream throws an `MCPClientError` (`MCP client initialization was aborted`).
 
 The request methods (`ListToolsAsync(schemas, ...)`, `CallToolAsync`, `ReadResourceAsync`, `ListResourcesAsync`, `ListResourceTemplatesAsync`, `ListPromptsAsync`, `GetPromptAsync` and `CompleteAsync`) take a trailing `McpRequestOptions? options`. A request that outlasts its limit throws an `MCPClientError` (`Request timed out after {n}ms`) and aborts the response. The port has no `input_required` rounds, so `MaxTotalTimeout` and `Timeout` behave the same.
+
+## MCP elicitation and ping
+
+Elicitation lets a server ask the client for input while a tool runs, such as a registration form or a confirmation. Advertise it with `McpClientOptions.Capabilities` (`capabilities`) and register a handler with `McpClient.OnElicitationRequest` (`onElicitationRequest`). The handler gets an `McpElicitationRequest` (`ElicitationRequest`) with `Message` and `RequestedSchema`, and returns an `McpElicitResult` (`ElicitResult`) whose `Action` is `accept`, `decline` or `cancel` and whose `Content` holds the submitted values.
+
+```csharp
+var client = await McpClient.CreateAsync(
+    transport,
+    new McpClientOptions
+    {
+        Capabilities = new McpClientCapabilities { Elicitation = new McpElicitationCapability() },
+    }
+);
+
+client.OnElicitationRequest(request =>
+    Task.FromResult(
+        new McpElicitResult("accept")
+        {
+            Content = new Dictionary<string, JsonElement> { ["name"] = JsonDocument.Parse("\"octocat\"").RootElement },
+        }
+    )
+);
+```
+
+Without a handler the client answers `-32601`, for a malformed request `-32602`, and when the handler throws `-32603`. A handler failure also reaches `McpClientOptions.OnUncaughtError` (`onUncaughtError`). The client answers `ping` with an empty result. Both need a transport that implements `IMcpServerRequestTransport` (`onmessage`, `onerror` and `send` of `MCPTransport`). `StdioMcpTransport`, `SseMcpTransport` and `HttpMcpTransport` do. `OnElicitationRequest` takes no schema argument, where upstream takes `ElicitationRequestSchema`.
 
 ## MCP events
 

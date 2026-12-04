@@ -747,10 +747,25 @@ public static class McpNdjson
 /// <summary>SHA-256 fingerprint of an MCP app resource.</summary>
 public static class McpAppFingerprint
 {
-    /// <summary>Stable base64url SHA-256 of html, csp, and permissions. Object keys are sorted.</summary>
-    public static string Fingerprint(string html, JsonElement? csp, JsonElement? permissions)
+    /// <summary>
+    /// Stable base64url SHA-256 digest over the <c>html</c>, <c>csp</c>, and <c>permissions</c> of an MCP App resource.
+    /// Capture a baseline on first load and compare later reads with <see cref="DetectMcpAppResourceDrift"/>.
+    /// Maps to <c>fingerprintMCPAppResource</c>.
+    /// </summary>
+    public static string FingerprintMcpAppResource(McpAppResource resource)
     {
-        var canonical = Canonical(html, csp, permissions);
+        if (resource is null)
+        {
+            throw new ArgumentNullException(nameof(resource));
+        }
+
+        var canonical = Canonical(
+            resource.Html,
+            resource.Meta?.Csp is { } csp ? ParseElement(csp.ToJson()) : null,
+            resource.Meta?.Permissions is { } permissions
+                ? ParseElement(PermissionsToJson(permissions))
+                : null
+        );
         using (var sha = System.Security.Cryptography.SHA256.Create())
         {
             var hash = sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(canonical));
@@ -758,10 +773,31 @@ public static class McpAppFingerprint
         }
     }
 
-    /// <summary>True when the current fingerprint differs from the baseline.</summary>
-    public static bool DetectDrift(string current, string baseline)
+    /// <summary>
+    /// True when the current fingerprint differs from the baseline. Maps to <c>detectMCPAppResourceDrift</c>.
+    /// </summary>
+    public static bool DetectMcpAppResourceDrift(string current, string baseline)
     {
         return !string.Equals(current, baseline, StringComparison.Ordinal);
+    }
+
+    private static JsonElement ParseElement(System.Text.Json.Nodes.JsonObject value)
+    {
+        using var document = JsonDocument.Parse(value.ToJsonString());
+        return document.RootElement.Clone();
+    }
+
+    private static System.Text.Json.Nodes.JsonObject PermissionsToJson(
+        IReadOnlyDictionary<string, JsonElement> permissions
+    )
+    {
+        var result = new System.Text.Json.Nodes.JsonObject();
+        foreach (var pair in permissions)
+        {
+            result[pair.Key] = System.Text.Json.Nodes.JsonNode.Parse(pair.Value.GetRawText());
+        }
+
+        return result;
     }
 
     private static string Canonical(string html, JsonElement? csp, JsonElement? permissions)

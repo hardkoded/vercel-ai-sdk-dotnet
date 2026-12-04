@@ -22,6 +22,7 @@ public sealed class HttpMcpTransport
     : IMcpProtocolVersionDiscoveryTransport,
         IMcpNotificationTransport,
         IMcpLifecycleTransport,
+        IMcpServerRequestTransport,
         IDisposable
 {
     private static readonly HashSet<string> NameParamMethods = new HashSet<string>(

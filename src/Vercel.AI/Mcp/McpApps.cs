@@ -36,8 +36,184 @@ public sealed class McpTool
     /// <summary>The tool description.</summary>
     public string? Description { get; set; }
 
+    /// <summary>The JSON Schema of the tool input. Maps to <c>inputSchema</c>. Default <c>{ "type": "object" }</c>.</summary>
+    public JsonElement InputSchema { get; set; } = DefaultInputSchema.Clone();
+
+    /// <summary>The behavior hints of the tool. Maps to <c>annotations</c>.</summary>
+    public McpToolAnnotations? Annotations { get; set; }
+
     /// <summary>The <c>_meta</c> of the tool. Maps to <c>_meta</c>.</summary>
     public IReadOnlyDictionary<string, JsonElement>? Meta { get; set; }
+
+    private static readonly JsonElement DefaultInputSchema = JsonDocument
+        .Parse("{\"type\":\"object\"}")
+        .RootElement.Clone();
+
+    /// <summary>
+    /// Validates a tool definition, as upstream's <c>ListToolsResultSchema</c> does.
+    /// Throws <see cref="FormatException"/> when the definition is malformed.
+    /// </summary>
+    internal static McpTool FromJson(JsonElement definition)
+    {
+        if (definition.ValueKind != JsonValueKind.Object)
+        {
+            throw new FormatException("Tool definition must be an object.");
+        }
+
+        var name = RequiredString(definition, "name");
+        if (
+            !definition.TryGetProperty("inputSchema", out var inputSchema)
+            || inputSchema.ValueKind != JsonValueKind.Object
+        )
+        {
+            throw new FormatException("Tool inputSchema must be an object.");
+        }
+
+        var tool = new McpTool(name)
+        {
+            Title = OptionalString(definition, "title"),
+            Description = OptionalString(definition, "description"),
+            InputSchema = inputSchema.Clone(),
+            Annotations = McpToolAnnotations.FromJson(definition),
+            Meta = McpApps.ToDictionary(definition, "_meta"),
+        };
+        return tool;
+    }
+
+    internal JsonObject ToJson()
+    {
+        var result = new JsonObject { ["name"] = Name };
+        if (Title is not null)
+        {
+            result["title"] = Title;
+        }
+
+        if (Description is not null)
+        {
+            result["description"] = Description;
+        }
+
+        result["inputSchema"] = JsonNode.Parse(InputSchema.GetRawText());
+        if (Annotations is not null)
+        {
+            result["annotations"] = Annotations.ToJson();
+        }
+
+        if (Meta is not null)
+        {
+            var meta = new JsonObject();
+            foreach (var pair in Meta)
+            {
+                meta[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+            }
+
+            result["_meta"] = meta;
+        }
+
+        return result;
+    }
+
+    internal static string? OptionalString(JsonElement parent, string name)
+    {
+        if (!parent.TryGetProperty(name, out var value) || value.ValueKind == JsonValueKind.Null)
+        {
+            return null;
+        }
+
+        return value.ValueKind == JsonValueKind.String
+            ? value.GetString()
+            : throw new FormatException("Tool " + name + " must be a string.");
+    }
+
+    private static string RequiredString(JsonElement parent, string name) =>
+        OptionalString(parent, name) ?? throw new FormatException("Tool " + name + " is required.");
+}
+
+/// <summary>Behavior hints of an MCP tool. Maps to the <c>annotations</c> of <c>MCPTool</c>.</summary>
+public sealed class McpToolAnnotations
+{
+    /// <summary>A human-readable title.</summary>
+    public string? Title { get; set; }
+
+    /// <summary>True when the tool does not modify its environment.</summary>
+    public bool? ReadOnlyHint { get; set; }
+
+    /// <summary>True when the tool may perform destructive updates.</summary>
+    public bool? DestructiveHint { get; set; }
+
+    /// <summary>True when repeated calls with the same arguments have no additional effect.</summary>
+    public bool? IdempotentHint { get; set; }
+
+    /// <summary>True when the tool may interact with an open world of external entities.</summary>
+    public bool? OpenWorldHint { get; set; }
+
+    internal static McpToolAnnotations? FromJson(JsonElement definition)
+    {
+        if (
+            !definition.TryGetProperty("annotations", out var value)
+            || value.ValueKind == JsonValueKind.Null
+        )
+        {
+            return null;
+        }
+
+        if (value.ValueKind != JsonValueKind.Object)
+        {
+            throw new FormatException("Tool annotations must be an object.");
+        }
+
+        return new McpToolAnnotations
+        {
+            Title = McpTool.OptionalString(value, "title"),
+            ReadOnlyHint = Hint(value, "readOnlyHint"),
+            DestructiveHint = Hint(value, "destructiveHint"),
+            IdempotentHint = Hint(value, "idempotentHint"),
+            OpenWorldHint = Hint(value, "openWorldHint"),
+        };
+    }
+
+    internal JsonObject ToJson()
+    {
+        var result = new JsonObject();
+        if (Title is not null)
+        {
+            result["title"] = Title;
+        }
+
+        if (ReadOnlyHint is { } readOnly)
+        {
+            result["readOnlyHint"] = readOnly;
+        }
+
+        if (DestructiveHint is { } destructive)
+        {
+            result["destructiveHint"] = destructive;
+        }
+
+        if (IdempotentHint is { } idempotent)
+        {
+            result["idempotentHint"] = idempotent;
+        }
+
+        if (OpenWorldHint is { } openWorld)
+        {
+            result["openWorldHint"] = openWorld;
+        }
+
+        return result;
+    }
+
+    private static bool? Hint(JsonElement parent, string name)
+    {
+        if (!parent.TryGetProperty(name, out var value) || value.ValueKind == JsonValueKind.Null)
+        {
+            return null;
+        }
+
+        return value.ValueKind is JsonValueKind.True or JsonValueKind.False
+            ? value.GetBoolean()
+            : throw new FormatException("Tool annotation " + name + " must be a boolean.");
+    }
 }
 
 /// <summary>A page of tool definitions. Maps to <c>ListToolsResult</c>.</summary>
@@ -55,6 +231,47 @@ public sealed class McpListToolsResult
 
     /// <summary>The cursor of the next page, if any.</summary>
     public string? NextCursor { get; }
+
+    /// <summary>Parses and validates a <c>tools/list</c> result, or a cached copy of one from <see cref="ToJson"/>.</summary>
+    public static McpListToolsResult FromJson(JsonElement result)
+    {
+        try
+        {
+            if (
+                result.ValueKind != JsonValueKind.Object
+                || !result.TryGetProperty("tools", out var items)
+                || items.ValueKind != JsonValueKind.Array
+            )
+            {
+                throw new FormatException("tools must be an array.");
+            }
+
+            var tools = items.EnumerateArray().Select(McpTool.FromJson).ToList();
+            return new McpListToolsResult(tools, McpTool.OptionalString(result, "nextCursor"));
+        }
+        catch (FormatException error)
+        {
+            throw new MCPClientError("Invalid MCP tool definitions", cause: error);
+        }
+    }
+
+    /// <summary>Serializes the definitions, so they can be cached and restored with <see cref="FromJson"/>.</summary>
+    public string ToJson()
+    {
+        var tools = new JsonArray();
+        foreach (var tool in Tools)
+        {
+            tools.Add(tool.ToJson());
+        }
+
+        var result = new JsonObject { ["tools"] = tools };
+        if (NextCursor is not null)
+        {
+            result["nextCursor"] = NextCursor;
+        }
+
+        return result.ToJsonString();
+    }
 }
 
 /// <summary>Client capabilities to advertise to the server. Maps to <c>ClientCapabilities</c>.</summary>
@@ -63,9 +280,23 @@ public sealed class McpClientCapabilities
     /// <summary>The capability extensions, keyed by extension name.</summary>
     public IReadOnlyDictionary<string, JsonElement>? Extensions { get; set; }
 
+    /// <summary>Advertises that the client handles <c>elicitation/create</c> requests. Maps to <c>elicitation</c>.</summary>
+    public McpElicitationCapability? Elicitation { get; set; }
+
     internal JsonObject ToJson()
     {
         var result = new JsonObject();
+        if (Elicitation is not null)
+        {
+            var elicitation = new JsonObject();
+            if (Elicitation.ApplyDefaults is { } applyDefaults)
+            {
+                elicitation["applyDefaults"] = applyDefaults;
+            }
+
+            result["elicitation"] = elicitation;
+        }
+
         if (Extensions is not null)
         {
             var extensions = new JsonObject();
@@ -141,6 +372,40 @@ public sealed class McpAppResourceCsp
 
     /// <summary>The unknown keys, which pass through.</summary>
     public IReadOnlyDictionary<string, JsonElement>? AdditionalProperties { get; set; }
+
+    internal JsonObject ToJson()
+    {
+        var result = new JsonObject();
+        if (AdditionalProperties is not null)
+        {
+            foreach (var pair in AdditionalProperties)
+            {
+                result[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+            }
+        }
+
+        AddDomains(result, "connectDomains", ConnectDomains);
+        AddDomains(result, "resourceDomains", ResourceDomains);
+        AddDomains(result, "frameDomains", FrameDomains);
+        AddDomains(result, "baseUriDomains", BaseUriDomains);
+        return result;
+    }
+
+    private static void AddDomains(JsonObject result, string name, IReadOnlyList<string>? domains)
+    {
+        if (domains is null)
+        {
+            return;
+        }
+
+        var array = new JsonArray();
+        foreach (var domain in domains)
+        {
+            array.Add(domain);
+        }
+
+        result[name] = array;
+    }
 }
 
 /// <summary>Host rendering metadata from an MCP App resource. Maps to <c>MCPAppResourceMeta</c>.</summary>

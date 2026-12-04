@@ -13,26 +13,6 @@ public sealed class McpTests
 {
     [Fact]
     [UpstreamTest(
-        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should return serializable tool definitions via listTools()",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Lists one tool and calls it. Does not cover pagination."
-    )]
-    public async Task List_tools_adapts_tools_call()
-    {
-        var transport = new FakeTransport();
-        var tools = await Vercel.AI.Mcp.McpClient.ListToolsAsync(transport);
-        Assert.Single(tools);
-        using var arguments = JsonDocument.Parse("{\"city\":\"Paris\"}");
-        var output = await tools[0].Execute!(arguments.RootElement, CancellationToken.None);
-        Assert.Equal(
-            "{\"content\":[{\"type\":\"text\",\"text\":\"sunny\"}],\"isError\":false}",
-            output
-        );
-        Assert.Equal("tools/call", transport.Methods[1]);
-    }
-
-    [Fact]
-    [UpstreamTest(
         "packages/mcp/src/tool/mcp-http-transport.test.ts::HttpMCPTransport::should handle text/event-stream responses",
         Coverage = UpstreamCoverage.Partial,
         Note = "Reads one SSE JSON-RPC result."
@@ -98,26 +78,6 @@ public sealed class McpTests
         Assert.Equal(-32601, error.Code);
         Assert.Equal("{\"method\":\"tools/list\"}", error.Data!.Value.GetRawText());
         Assert.Null(error.StatusCode);
-    }
-
-    private sealed class FakeTransport : IMcpTransport
-    {
-        public List<string> Methods { get; } = new();
-
-        public Task<JsonElement> CallAsync(
-            string method,
-            JsonElement parameters,
-            CancellationToken cancellationToken
-        )
-        {
-            Methods.Add(method);
-            var json =
-                method == "tools/call"
-                    ? "{\"content\":[{\"type\":\"text\",\"text\":\"sunny\"}]}"
-                    : "{\"tools\":[{\"name\":\"weather\",\"description\":\"Forecast\",\"inputSchema\":{\"type\":\"object\"}}]}";
-            using var document = JsonDocument.Parse(json);
-            return Task.FromResult(document.RootElement.Clone());
-        }
     }
 
     private sealed class SseMcpHandler : HttpMessageHandler

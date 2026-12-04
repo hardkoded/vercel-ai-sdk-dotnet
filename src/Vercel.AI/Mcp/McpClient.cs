@@ -41,6 +41,23 @@ public interface IMcpLifecycleTransport : IMcpTransport
     Task CloseAsync(CancellationToken cancellationToken = default);
 }
 
+/// <summary>
+/// A transport that delivers the messages the server sends and accepts the client's replies, so the client can answer server requests such
+/// as <c>ping</c> and <c>elicitation/create</c>. Maps to the <c>onmessage</c>, <c>onerror</c> and <c>send</c> members of upstream's
+/// <c>MCPTransport</c>. It is a separate interface because <see cref="IMcpTransport"/> cannot gain members on netstandard2.0.
+/// </summary>
+public interface IMcpServerRequestTransport : IMcpTransport
+{
+    /// <summary>Called with each JSON-RPC message the server sends. The client sets it. Maps to <c>onmessage</c>.</summary>
+    Action<JsonElement>? OnMessage { get; set; }
+
+    /// <summary>Called with transport errors. The client sets it. Maps to <c>onerror</c>.</summary>
+    Action<Exception>? OnError { get; set; }
+
+    /// <summary>Sends one JSON-RPC message to the server. Maps to <c>send()</c>.</summary>
+    Task SendAsync(JsonElement message, CancellationToken cancellationToken = default);
+}
+
 /// <summary>Options that bound or cancel one MCP request. Maps to <c>RequestOptions</c>.</summary>
 public sealed class McpRequestOptions
 {
@@ -126,6 +143,9 @@ public sealed class McpClientOptions
     [Obsolete("Use ClientName instead.")]
     public string? Name { get; set; }
 
+    /// <summary>Version of the client, sent in <c>clientInfo</c>. Maps to <c>version</c>. Default <c>1.0.0</c>.</summary>
+    public string? Version { get; set; }
+
     /// <summary>Client capabilities to advertise during initialization, such as <see cref="McpApps.ClientCapabilities"/>. Maps to <c>capabilities</c>.</summary>
     public McpClientCapabilities? Capabilities { get; set; }
 
@@ -134,6 +154,9 @@ public sealed class McpClientOptions
     /// <see cref="MCPClientError"/> and the client closes the transport. Maps to <c>initializationOptions</c>.
     /// </summary>
     public McpRequestOptions? InitializationOptions { get; set; }
+
+    /// <summary>Called with errors the client cannot return to a caller, such as a failing elicitation handler. Maps to <c>onUncaughtError</c>.</summary>
+    public Action<Exception>? OnUncaughtError { get; set; }
 }
 
 /// <summary>The schemas of one MCP tool. Maps to an entry of the <c>schemas</c> option of <c>client.tools()</c>.</summary>
@@ -240,6 +263,7 @@ public sealed class McpClient
     private McpConfiguration _serverInfo = new(string.Empty, string.Empty);
     private McpInitializeResult? _initializeResult;
     private string? _serverInstructions;
+    private Func<McpElicitationRequest, Task<McpElicitResult>>? _elicitationRequestHandler;
 
     private McpClient(IMcpTransport transport, McpClientOptions options)
     {
@@ -274,6 +298,25 @@ public sealed class McpClient
 
         _transport = transport;
         _options = options;
+        if (transport is IMcpServerRequestTransport serverRequests)
+        {
+            serverRequests.OnError = OnError;
+            serverRequests.OnMessage = message =>
+            {
+                if (message.TryGetProperty("method", out _))
+                {
+                    if (message.TryGetProperty("id", out _))
+                    {
+                        _ = OnRequestMessageAsync(serverRequests, message);
+                    }
+                    else
+                    {
+                        OnError(new MCPClientError("Unsupported message type"));
+                    }
+                }
+            };
+        }
+
         _maxRetries = PrepareMaxRetries(options.MaxRetries);
         var directEvents = McpEvents.CreateMcpEvents(
             RequestEventAsync,
@@ -382,69 +425,85 @@ public sealed class McpClient
         McpRequestOptions? options = null
     )
     {
-        AssertToolsCapability();
-        var tools = new List<Tool>();
-        var items = new List<JsonElement>();
+        var definitions = new List<McpTool>();
         string? cursor = null;
         do
         {
-            var request = new JsonObject();
-            if (cursor is not null)
-            {
-                request["cursor"] = cursor;
-            }
-
-            using var requestParameters = JsonDocument.Parse(request.ToJsonString());
-            var listed = await RequestAsync(
-                    "tools/list",
-                    requestParameters.RootElement,
-                    cancellationToken,
-                    options
-                )
+            var page = await ListToolDefinitionsAsync(cursor, options, cancellationToken)
                 .ConfigureAwait(false);
-            if (
-                listed.TryGetProperty("tools", out var page)
-                && page.ValueKind == JsonValueKind.Array
-            )
-            {
-                items.AddRange(page.EnumerateArray().Select(item => item.Clone()));
-            }
-
-            cursor =
-                listed.TryGetProperty("nextCursor", out var next)
-                && next.ValueKind == JsonValueKind.String
-                    ? next.GetString()
-                    : null;
+            definitions.AddRange(page.Tools);
+            cursor = page.NextCursor;
         } while (cursor is not null);
 
-        foreach (var item in items)
+        return ToolsFromDefinitions(new McpListToolsResult(definitions), schemas);
+    }
+
+    /// <summary>
+    /// Fetches one page of tool definitions, without creating tools. Cache the result, for example with
+    /// <see cref="McpListToolsResult.ToJson"/>, and create tools from it later with <see cref="ToolsFromDefinitions"/>.
+    /// Maps to <c>listTools()</c>.
+    /// </summary>
+    public async Task<McpListToolsResult> ListToolDefinitionsAsync(
+        string? cursor = null,
+        McpRequestOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        AssertToolsCapability();
+        var request = new JsonObject();
+        if (cursor is not null)
         {
-            var name = item.TryGetProperty("name", out var nameElement)
-                ? nameElement.GetString() ?? "tool"
-                : "tool";
-            var description = item.TryGetProperty("description", out var descriptionElement)
-                ? descriptionElement.GetString()
-                : null;
-            var schema = item.TryGetProperty("inputSchema", out var schemaElement)
-                ? schemaElement.GetRawText()
-                : "{}";
-            var toolName = name;
+            request["cursor"] = cursor;
+        }
+
+        using var requestParameters = JsonDocument.Parse(request.ToJsonString());
+        var listed = await RequestAsync(
+                "tools/list",
+                requestParameters.RootElement,
+                cancellationToken,
+                options
+            )
+            .ConfigureAwait(false);
+        return McpListToolsResult.FromJson(listed);
+    }
+
+    /// <summary>
+    /// Creates tools from tool definitions, without fetching them from the server. Calling a tool sends <c>tools/call</c>.
+    /// With <paramref name="schemas"/>, only the listed tools are returned, typed by their schemas. Maps to <c>toolsFromDefinitions()</c>.
+    /// </summary>
+    public IReadOnlyList<Tool> ToolsFromDefinitions(
+        McpListToolsResult definitions,
+        IReadOnlyDictionary<string, McpToolSchema>? schemas = null
+    )
+    {
+        if (definitions is null)
+        {
+            throw new ArgumentNullException(nameof(definitions));
+        }
+
+        var tools = new List<Tool>();
+        foreach (var definition in definitions.Tools)
+        {
+            var toolName = definition.Name;
             JsonNode? outputSchema = null;
+            McpToolSchema? toolSchema = null;
             if (schemas is not null)
             {
-                if (!schemas.TryGetValue(name, out var toolSchema))
+                if (!schemas.TryGetValue(toolName, out toolSchema))
                 {
                     continue;
                 }
 
-                schema = toolSchema.InputSchema;
                 outputSchema = toolSchema.OutputSchema is null
                     ? null
                     : JsonNode.Parse(toolSchema.OutputSchema);
             }
 
-            var tool = Tool.Function(toolName, description, schema, (arguments, token) =>
-                CallToolAsync(toolName, arguments, outputSchema, token)
+            var tool = McpTools.CreateMcpToolDefinition(
+                definition,
+                ClientName,
+                (arguments, token) => CallToolAsync(toolName, arguments, outputSchema, token),
+                toolSchema?.InputSchema
             );
             if (outputSchema is not null)
             {
@@ -452,8 +511,6 @@ public sealed class McpClient
                 tool.OutputSchema = outputDocument.RootElement.Clone();
             }
 
-            tool.ToModelOutput = McpToModelOutput;
-            tool.Metadata = CreateToolMetadata(item, ClientName);
             tools.Add(tool);
         }
 
@@ -590,6 +647,14 @@ public sealed class McpClient
         }
     }
 
+    /// <summary>
+    /// Registers the handler for <c>elicitation/create</c> requests from the server. Advertise
+    /// <see cref="McpClientCapabilities.Elicitation"/> so servers send them. Maps to <c>onElicitationRequest</c>.
+    /// The upstream <c>schema</c> argument, which only accepts <c>ElicitationRequestSchema</c>, has no C# counterpart.
+    /// </summary>
+    public void OnElicitationRequest(Func<McpElicitationRequest, Task<McpElicitResult>> handler) =>
+        _elicitationRequestHandler = handler ?? throw new ArgumentNullException(nameof(handler));
+
     /// <summary>Closes the transport the client started. Maps to <c>close()</c>.</summary>
     public async Task CloseAsync(CancellationToken cancellationToken = default)
     {
@@ -598,6 +663,121 @@ public sealed class McpClient
             await lifecycle.CloseAsync(cancellationToken).ConfigureAwait(false);
         }
     }
+
+    private static JsonElement ToElement(JsonObject message)
+    {
+        using var document = JsonDocument.Parse(message.ToJsonString());
+        return document.RootElement.Clone();
+    }
+
+    private static JsonObject ErrorResponse(JsonElement id, int code, string message) =>
+        new()
+        {
+            ["jsonrpc"] = "2.0",
+            ["id"] = JsonNode.Parse(id.GetRawText()),
+            ["error"] = new JsonObject { ["code"] = code, ["message"] = message },
+        };
+
+    /// <summary>Answers a request the server sent. Maps to <c>onRequestMessage</c>.</summary>
+    private async Task OnRequestMessageAsync(
+        IMcpServerRequestTransport transport,
+        JsonElement request
+    )
+    {
+        try
+        {
+            var id = request.GetProperty("id");
+            var method = request.GetProperty("method").GetString();
+            if (method == "ping")
+            {
+                await transport
+                    .SendAsync(
+                        ToElement(
+                            new JsonObject
+                            {
+                                ["jsonrpc"] = "2.0",
+                                ["id"] = JsonNode.Parse(id.GetRawText()),
+                                ["result"] = new JsonObject(),
+                            }
+                        )
+                    )
+                    .ConfigureAwait(false);
+                return;
+            }
+
+            if (method != "elicitation/create")
+            {
+                await transport
+                    .SendAsync(
+                        ToElement(
+                            ErrorResponse(id, -32601, $"Unsupported request method: {method}")
+                        )
+                    )
+                    .ConfigureAwait(false);
+                return;
+            }
+
+            var handler = _elicitationRequestHandler;
+            if (handler is null)
+            {
+                await transport
+                    .SendAsync(
+                        ToElement(
+                            ErrorResponse(id, -32601, "No elicitation handler registered on client")
+                        )
+                    )
+                    .ConfigureAwait(false);
+                return;
+            }
+
+            McpElicitationRequest? parsed = null;
+            var problem = "params is required";
+            if (
+                !request.TryGetProperty("params", out var parameters)
+                || !McpElicitationRequest.TryParse(parameters, out parsed, out problem)
+            )
+            {
+                await transport
+                    .SendAsync(
+                        ToElement(
+                            ErrorResponse(id, -32602, $"Invalid elicitation request: {problem}")
+                        )
+                    )
+                    .ConfigureAwait(false);
+                return;
+            }
+
+            try
+            {
+                var result = await handler(parsed!).ConfigureAwait(false);
+                await transport
+                    .SendAsync(
+                        ToElement(
+                            new JsonObject
+                            {
+                                ["jsonrpc"] = "2.0",
+                                ["id"] = JsonNode.Parse(id.GetRawText()),
+                                ["result"] = result.ToJson(),
+                            }
+                        )
+                    )
+                    .ConfigureAwait(false);
+            }
+            catch (Exception error)
+            {
+                await transport
+                    .SendAsync(ToElement(ErrorResponse(id, -32603, error.Message)))
+                    .ConfigureAwait(false);
+                OnError(error);
+            }
+        }
+        catch (Exception error)
+        {
+            OnError(error);
+        }
+    }
+
+    private void OnError(Exception error) => _options.OnUncaughtError?.Invoke(error);
 
     private static int? GetEffectiveTimeout(McpRequestOptions options) =>
         (options.Timeout, options.MaxTotalTimeout) switch
@@ -628,7 +808,7 @@ public sealed class McpClient
     }
 
     private JsonObject CreateClientInfo() =>
-        new() { ["name"] = ClientName, ["version"] = DefaultClientVersion };
+        new() { ["name"] = ClientName, ["version"] = _options.Version ?? DefaultClientVersion };
 
 #pragma warning disable CS0618 // The deprecated Name is still honored, like upstream.
     private string ClientName => _options.ClientName ?? _options.Name ?? DefaultClientName;
@@ -1134,86 +1314,6 @@ public sealed class McpClient
         }
     }
 
-    private static IReadOnlyDictionary<string, JsonElement> CreateToolMetadata(
-        JsonElement definition,
-        string clientName
-    )
-    {
-        var tool = new McpTool(
-            definition.TryGetProperty("name", out var nameElement)
-            && nameElement.ValueKind == JsonValueKind.String
-                ? nameElement.GetString()!
-                : "tool"
-        )
-        {
-            Meta = McpApps.ToDictionary(definition, "_meta"),
-        };
-        string? annotationsTitle = null;
-        JsonElement? annotations = null;
-        if (
-            definition.TryGetProperty("annotations", out var annotationsElement)
-            && annotationsElement.ValueKind == JsonValueKind.Object
-        )
-        {
-            annotations = annotationsElement;
-            if (
-                annotationsElement.TryGetProperty("title", out var at)
-                && at.ValueKind == JsonValueKind.String
-            )
-            {
-                annotationsTitle = at.GetString();
-            }
-        }
-
-        var title =
-            definition.TryGetProperty("title", out var titleElement)
-            && titleElement.ValueKind == JsonValueKind.String
-                ? titleElement.GetString()
-                : annotationsTitle;
-        var metadata = new JsonObject { ["clientName"] = clientName, ["toolName"] = tool.Name };
-        if (title is not null)
-        {
-            metadata["title"] = title;
-        }
-
-        if (annotations is { } annotationValues)
-        {
-            var picked = new JsonObject();
-            foreach (
-                var key in new[]
-                {
-                    "title",
-                    "readOnlyHint",
-                    "destructiveHint",
-                    "idempotentHint",
-                    "openWorldHint",
-                }
-            )
-            {
-                if (
-                    annotationValues.TryGetProperty(key, out var value)
-                    && value.ValueKind != JsonValueKind.Null
-                )
-                {
-                    picked[key] = JsonNode.Parse(value.GetRawText());
-                }
-            }
-
-            metadata["annotations"] = picked;
-        }
-
-        var appMeta = McpApps.GetMcpAppToolMeta(tool);
-        if (appMeta?.ResourceUri is not null)
-        {
-            var app = appMeta.ToJson();
-            app["mimeType"] = McpApps.MimeType;
-            metadata["app"] = app;
-        }
-
-        using var metadataDocument = JsonDocument.Parse(metadata.ToJsonString());
-        return McpApps.ToDictionary(metadataDocument.RootElement);
-    }
-
     private async Task<string> CallToolAsync(
         string name,
         JsonElement arguments,
@@ -1328,89 +1428,6 @@ public sealed class McpClient
             "Tool \"" + toolName + "\" did not return structuredContent or parseable text content"
         );
     }
-
-    /// <summary>Converts a tool output to the result sent to the model. Maps to <c>mcpToModelOutput</c>.</summary>
-    private static ToolModelOutput McpToModelOutput(ToolModelOutputCall call)
-    {
-        var json = call.Output switch
-        {
-            null => "null",
-            string text => text,
-            JsonElement element => element.GetRawText(),
-            var other => JsonSerializer.Serialize(other),
-        };
-        if (string.IsNullOrWhiteSpace(json))
-        {
-            json = "null";
-        }
-
-        JsonDocument document;
-        try
-        {
-            document = JsonDocument.Parse(json);
-        }
-        catch (JsonException) when (call.Output is string plain)
-        {
-            // A wrapper that returns a plain string, not JSON text, returns a string upstream.
-            return new TextToolModelOutput(plain);
-        }
-
-        using var parsed = document;
-        var root = document.RootElement;
-
-        // The output is JSON text, so a JSON string is a string output upstream.
-        if (root.ValueKind == JsonValueKind.String)
-        {
-            return new TextToolModelOutput(root.GetString()!);
-        }
-
-        if (
-            root.ValueKind != JsonValueKind.Object
-            || !root.TryGetProperty("content", out var content)
-            || content.ValueKind != JsonValueKind.Array
-        )
-        {
-            return new JsonToolModelOutput(root.Clone());
-        }
-
-        var parts = new List<ToolModelContentPart>();
-        foreach (var part in content.EnumerateArray())
-        {
-            JsonElement type = default;
-            var hasType =
-                part.ValueKind == JsonValueKind.Object
-                && part.TryGetProperty("type", out type)
-                && type.ValueKind == JsonValueKind.String;
-            if (
-                part.ValueKind == JsonValueKind.Object
-                && hasType
-                && type.GetString() == "text"
-                && part.TryGetProperty("text", out var textValue)
-                && textValue.ValueKind == JsonValueKind.String
-            )
-            {
-                parts.Add(new ToolModelContentPart("text", textValue.GetString()!));
-            }
-            else if (
-                part.ValueKind == JsonValueKind.Object
-                && hasType
-                && type.GetString() == "image"
-                && part.TryGetProperty("data", out var data)
-                && data.ValueKind == JsonValueKind.String
-                && part.TryGetProperty("mimeType", out var mimeType)
-                && mimeType.ValueKind == JsonValueKind.String
-            )
-            {
-                parts.Add(new FileToolModelContentPart(mimeType.GetString()!, data.GetString()!));
-            }
-            else
-            {
-                parts.Add(new ToolModelContentPart("text", part.GetRawText()));
-            }
-        }
-
-        return new ContentToolModelOutput(parts);
-    }
 }
 
 /// <summary>How to start an MCP stdio server. Mirrors the upstream <c>StdioConfig</c>.</summary>
@@ -1451,6 +1468,7 @@ public sealed class StdioMcpOptions
 public sealed class StdioMcpTransport
     : IMcpNotificationTransport,
         IMcpLifecycleTransport,
+        IMcpServerRequestTransport,
         IDisposable
 {
     private readonly StdioMcpOptions? _options;
@@ -1941,6 +1959,24 @@ public sealed class StdioMcpTransport
         CloseAsync().GetAwaiter().GetResult();
         _process?.Dispose();
         _gate.Dispose();
+    }
+
+    /// <summary>Writes one JSON-RPC message to the server's stdin. Maps to <c>send()</c>.</summary>
+    public async Task SendAsync(JsonElement message, CancellationToken cancellationToken = default)
+    {
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await WriteMessageAsync(
+                    JsonNode.Parse(message.GetRawText())!.AsObject(),
+                    cancellationToken
+                )
+                .ConfigureAwait(false);
+        }
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     private static MCPClientError NotConnected() =>
