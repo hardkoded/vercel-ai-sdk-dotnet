@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Streams text from a SubQ Savant model.</Description>
+    </PropertyGroup>
+</Project>

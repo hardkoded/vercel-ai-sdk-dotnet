@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Sends the encrypted reasoning trace of a SubQ Savant model back on the next turn.</Description>
+    </PropertyGroup>
+</Project>

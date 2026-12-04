@@ -70,6 +70,7 @@ DOTNET_PROJECTS = {
     "groq": "Vercel.AI.Groq",
     "heygen": "Vercel.AI",
     "liquid": "Vercel.AI",
+    "subquadratic": "Vercel.AI",
     "huggingface": "Vercel.AI.HuggingFace",
     "hume": "Vercel.AI.Hume",
     "klingai": "Vercel.AI.KlingAI",

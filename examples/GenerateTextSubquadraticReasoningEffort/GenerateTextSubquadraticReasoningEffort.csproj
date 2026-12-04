@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Sends a raw SubQ reasoning effort through the provider options.</Description>
+    </PropertyGroup>
+</Project>

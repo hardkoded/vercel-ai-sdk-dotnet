@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Generates a structured recipe with a SubQ Savant model.</Description>
+    </PropertyGroup>
+</Project>

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Answers a choice question about an image with a SubQ decision model.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="data/comic-cat.png" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+</Project>

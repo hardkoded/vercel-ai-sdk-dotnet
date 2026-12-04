@@ -49,6 +49,7 @@ To extract typed values from text and files, see [Extraction](extraction.md).
 | [Replicate](replicate.md) | Image |
 | [Rev.ai](rev-ai.md) | Transcription |
 | [ScaleDown](scaledown.md) | Decision |
+| [SubQ](subquadratic.md) | Language, Decision |
 | [Tencent Cloud](tencent-cloud.md) | Language, Video |
 | [Together AI](together-ai.md) | Language, Reranking |
 | [TypeSafe](typesafe.md) | Decision |

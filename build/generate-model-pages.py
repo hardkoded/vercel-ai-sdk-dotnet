@@ -56,6 +56,7 @@ DISPLAY = {
     "QuiverAI": "QuiverAI",
     "RevAI": "Rev.ai",
     "ScaleDown": "ScaleDown",
+    "Subquadratic": "SubQ",
     "Tencent": "Tencent Cloud",
     "TogetherAI": "Together AI",
     "TypeSafeAi": "TypeSafe",

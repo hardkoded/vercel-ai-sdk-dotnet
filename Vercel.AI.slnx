@@ -24,6 +24,8 @@
         <Project Path="examples/DecideLiquidBasic/DecideLiquidBasic.csproj" />
         <Project Path="examples/DecideLiquidImage/DecideLiquidImage.csproj" />
         <Project Path="examples/DecideLiquidAudio/DecideLiquidAudio.csproj" />
+        <Project Path="examples/DecideSubquadraticBasic/DecideSubquadraticBasic.csproj" />
+        <Project Path="examples/DecideSubquadraticImage/DecideSubquadraticImage.csproj" />
         <Project Path="examples/DecideParallelBasic/DecideParallelBasic.csproj" />
         <Project Path="examples/DecideScaleDownBasic/DecideScaleDownBasic.csproj" />
         <Project Path="examples/DecideScaleDownMixedQuestions/DecideScaleDownMixedQuestions.csproj" />
@@ -54,6 +56,11 @@
         <Project Path="examples/GenerateTextMiniMaxReasoning/GenerateTextMiniMaxReasoning.csproj" />
         <Project Path="examples/GenerateTextMiniMaxReasoningEffort/GenerateTextMiniMaxReasoningEffort.csproj" />
         <Project Path="examples/GenerateTextMiniMaxImageDetail/GenerateTextMiniMaxImageDetail.csproj" />
+        <Project Path="examples/GenerateTextSubquadraticBasic/GenerateTextSubquadraticBasic.csproj" />
+        <Project Path="examples/GenerateTextSubquadraticEncryptedReasoning/GenerateTextSubquadraticEncryptedReasoning.csproj" />
+        <Project Path="examples/GenerateTextSubquadraticImageInput/GenerateTextSubquadraticImageInput.csproj" />
+        <Project Path="examples/GenerateTextSubquadraticOutputObject/GenerateTextSubquadraticOutputObject.csproj" />
+        <Project Path="examples/GenerateTextSubquadraticReasoningEffort/GenerateTextSubquadraticReasoningEffort.csproj" />
         <Project Path="examples/GenerateTextMiniMaxCacheControl/GenerateTextMiniMaxCacheControl.csproj" />
         <Project Path="examples/GenerateTextMiniMaxBasic/GenerateTextMiniMaxBasic.csproj" />
         <Project Path="examples/GenerateVideoHeyGenLongClip/GenerateVideoHeyGenLongClip.csproj" />
@@ -89,6 +96,8 @@
         <Project Path="examples/StreamSpeechElevenLabsDialogue/StreamSpeechElevenLabsDialogue.csproj" />
         <Project Path="examples/StreamSpeechElevenLabsStreamText/StreamSpeechElevenLabsStreamText.csproj" />
         <Project Path="examples/StreamTextCerebrasServiceTier/StreamTextCerebrasServiceTier.csproj" />
+        <Project Path="examples/StreamTextSubquadraticBasic/StreamTextSubquadraticBasic.csproj" />
+        <Project Path="examples/StreamTextSubquadraticToolCall/StreamTextSubquadraticToolCall.csproj" />
         <Project Path="examples/StreamTranscribeDeepgramBasic/StreamTranscribeDeepgramBasic.csproj" />
         <Project Path="examples/GenerateSpeechAssemblyAIBasic/GenerateSpeechAssemblyAIBasic.csproj" />
         <Project Path="examples/TranscribeAssemblyAIBasic/TranscribeAssemblyAIBasic.csproj" />
