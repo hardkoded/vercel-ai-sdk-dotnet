@@ -99,17 +99,24 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
             errors.Hook = _ => Close();
         }
 
-        Socket.Emit(
-            new
-            {
-                type = "audio-delta",
-                responseId = "r",
-                itemId = "a",
-                delta = "AAA=",
-                raw = new { },
-            }
-        );
+        // .NET-only: upstream queues both messages in one tick, before any of them is processed. Here the incoming
+        // queue runs on the thread pool and can reject the audio-delta (and start draining) before the second message
+        // arrives, so the delta is held back until both are queued.
+        var audioDelta = FakeRealtime.Deferred<string>();
+        Socket.Receive(new DelayedLiveBlob(audioDelta.Task));
         Socket.Receive(new DelayedLiveBlob(text.Task));
+        audioDelta.SetResult(
+            JsonSerializer.Serialize(
+                new
+                {
+                    type = "audio-delta",
+                    responseId = "r",
+                    itemId = "a",
+                    delta = "AAA=",
+                    raw = new { },
+                }
+            )
+        );
         await Flush();
         Assert.NotNull(closed);
         Assert.Equal(0, Volatile.Read(ref settled));
