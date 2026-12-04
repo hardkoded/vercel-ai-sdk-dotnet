@@ -62,7 +62,7 @@ var provider = AlibabaProvider.Create(
 <sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L34-L42' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-2' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
-`ChatModel(id)` and `LanguageModel(id)` create the same chat model.
+`ChatModel(id)` and `LanguageModel(id)` create the same `AlibabaChatLanguageModel`.
 
 ## Prompt caching
 

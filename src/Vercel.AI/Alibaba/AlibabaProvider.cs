@@ -36,8 +36,10 @@ public sealed class AlibabaProviderSettings : OpenAICompatibleOptions
 }
 
 /// <summary>Alibaba provider. OpenAI Chat Completions compatible at <c>https://dashscope-intl.aliyuncs.com/compatible-mode/v1</c>.</summary>
-public sealed class AlibabaProvider : OpenAICompatibleProvider
+public sealed class AlibabaProvider : ProviderBase
 {
+    private readonly OpenAICompatibleProvider _core;
+
     /// <summary>Provider id.</summary>
     public const string ProviderId = "alibaba";
 
@@ -55,18 +57,44 @@ public sealed class AlibabaProvider : OpenAICompatibleProvider
 
     /// <summary>Creates a provider. Pass <see cref="AlibabaProviderSettings"/> to set the embedding origin or turn streaming usage off.</summary>
     public AlibabaProvider(HttpClient httpClient, OpenAICompatibleOptions? options = null)
-        : base(Prepare(options), httpClient)
+        : this(
+            new OpenAICompatibleProvider(
+                Prepare(options),
+                httpClient ?? throw new ArgumentNullException(nameof(httpClient))
+            ),
+            httpClient,
+            ProviderValues.WithoutTrailingSlash(
+                (options as AlibabaProviderSettings)?.EmbeddingBaseUrl
+            ) ?? DefaultEmbeddingBaseUrl
+        ) { }
+
+    private AlibabaProvider(
+        OpenAICompatibleProvider core,
+        HttpClient httpClient,
+        string embeddingBaseUrl
+    )
+        : base(core.Name)
     {
-        _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
-        _embeddingBaseUrl = ProviderValues.WithoutTrailingSlash(
-            (options as AlibabaProviderSettings)?.EmbeddingBaseUrl
-        ) ?? DefaultEmbeddingBaseUrl;
+        _core = core;
+        _httpClient = httpClient;
+        _embeddingBaseUrl = embeddingBaseUrl;
+    }
+
+    internal OpenAICompatibleProvider Core => _core;
+
+    /// <summary>Options used to build requests.</summary>
+    public OpenAICompatibleOptions Options => _core.Options;
+
+    /// <inheritdoc />
+    public override ILanguageModel LanguageModel(string modelId)
+    {
+        return ChatModel(modelId);
     }
 
     /// <summary>Creates a chat model for text generation. Maps to <c>chatModel</c>.</summary>
-    public OpenAICompatibleLanguageModel ChatModel(string modelId)
+    public AlibabaChatLanguageModel ChatModel(string modelId)
     {
-        return CreateChatModel(modelId);
+        return new AlibabaChatLanguageModel(_core, modelId);
     }
 
     /// <inheritdoc />
@@ -83,7 +111,7 @@ public sealed class AlibabaProvider : OpenAICompatibleProvider
             new AlibabaConfig(
                 "alibaba.embedding",
                 _embeddingBaseUrl,
-                cancellationToken => CreateHeadersAsync(cancellationToken),
+                cancellationToken => _core.CreateHeadersAsync(cancellationToken),
                 _httpClient
             )
         );
@@ -105,14 +133,14 @@ public sealed class AlibabaProvider : OpenAICompatibleProvider
                 "alibaba.video",
                 ProviderValues.WithoutTrailingSlash(Options.VideoBaseUrl)
                     ?? "https://dashscope-intl.aliyuncs.com",
-                async ct => await CreateHeadersAsync(ct).ConfigureAwait(false),
+                async ct => await _core.CreateHeadersAsync(ct).ConfigureAwait(false),
                 _httpClient
             )
         );
     }
 
     /// <summary>Creates a provider. Pass a handler from tests.</summary>
-    public static new AlibabaProvider Create(
+    public static AlibabaProvider Create(
         OpenAICompatibleOptions? options = null,
         HttpMessageHandler? handler = null
     )
@@ -130,11 +158,6 @@ public sealed class AlibabaProvider : OpenAICompatibleProvider
         {
             options.IncludeUsage = true;
         }
-
-        options.SupportedUrls ??= new Dictionary<string, string>
-        {
-            ["image/*"] = "^https?://.*\\z",
-        };
 
         if (
             string.IsNullOrEmpty(options.ProviderName)
@@ -158,7 +181,6 @@ public sealed class AlibabaProvider : OpenAICompatibleProvider
         options.RequireApiKey = true;
         options.SupportsEmbeddings = false;
         options.SupportsImages = false;
-        options.InterruptedWithoutFinish = true;
         if (
             options.AdditionalApiKeyEnvironmentVariables == null
             || options.AdditionalApiKeyEnvironmentVariables.Length == 0
@@ -167,15 +189,6 @@ public sealed class AlibabaProvider : OpenAICompatibleProvider
             options.AdditionalApiKeyEnvironmentVariables = new[] { "DASHSCOPE_API_KEY" };
         }
 
-        options.TransformChatRequest = AlibabaChatRequest.Transform;
-        options.PreparesOwnTools = true;
-        options.ConvertUsage = static usage => ConvertAlibabaUsage.Convert(usage);
-        options.TextBlockId = "0";
-        options.StreamToolInput = true;
-        options.EndTextAtToolCall = true;
-        options.ReasoningBlockId ??= static () => JsonValues.GenerateId(string.Empty);
-
-        options.ResolveReasoningEffort = (_, _, _, _) => null;
         options.UserAgent = ProviderExchange.UserAgent("alibaba");
         return options;
     }

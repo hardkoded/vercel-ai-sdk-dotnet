@@ -350,9 +350,9 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         JsonElement? choiceUsageElement = null;
         var metadataSent = false;
         var textOpen = false;
-        var textBlockId = _provider.Options.TextBlockId;
+        const string textBlockId = "txt-0";
         var streamToolInput = _provider.Options.StreamToolInput;
-        var reasoningBlockId = _provider.Options.ReasoningBlockId ?? (static () => "reasoning-0");
+        var reasoningBlockId = static () => "reasoning-0";
         var sawText = false;
         string? reasoningId = null;
         var failed = false;
@@ -568,12 +568,6 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                 {
                     yield return new ReasoningEndStreamPart(reasoningId);
                     reasoningId = null;
-                }
-
-                if (_provider.Options.EndTextAtToolCall && textOpen)
-                {
-                    textOpen = false;
-                    yield return new TextEndStreamPart(textBlockId);
                 }
 
                 var toolPosition = -1;
@@ -1160,7 +1154,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         return parts;
     }
 
-    // Providers that stream every tool input, such as Alibaba, get these parts for all calls.
+    // Providers that stream every tool input get these parts for all calls.
     private static IEnumerable<LanguageModelStreamPart> ToolInput(
         StreamingToolCallInput? input,
         bool streamToolInput
