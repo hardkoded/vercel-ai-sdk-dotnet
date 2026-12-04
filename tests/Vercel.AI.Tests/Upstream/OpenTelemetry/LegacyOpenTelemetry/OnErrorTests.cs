@@ -85,10 +85,7 @@ public sealed class OnErrorTests
 
         await integration.OnStart!(MakeOnStartEvent(callId), default);
 
-        await integration.OnError!(
-            new TelemetryErrorEvent(callId, "string error"),
-            default
-        );
+        await integration.OnError!(new TelemetryErrorEvent(callId, "string error"), default);
 
         var rootSpan = tracer.Spans[0];
         Assert.Equal(ActivityStatusCode.Error, rootSpan.Activity.Status);
