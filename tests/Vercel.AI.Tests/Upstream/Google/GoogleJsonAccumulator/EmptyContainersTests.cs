@@ -74,6 +74,68 @@ public sealed class EmptyContainersTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "should treat a path ending in {} as the end of an object",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "57416636f64a5c255137fbb309f76760061f12a8"
+    )]
+    public void Should_treat_a_path_ending_in_as_the_end_of_an_object()
+    {
+        var (finalJson, text) = Accumulate(
+            [Str("$.destination.to", "board", willContinue: true)],
+            [Str("$.destination.to", string.Empty)],
+            [Path("$.destination{}")],
+            [Str("$.items[0].name", "a", willContinue: true)],
+            [Str("$.items[0].name", string.Empty)],
+            [Path("$.items[0]{}")],
+            [Path("$.options{}")],
+            [Str("$.prompt", "a fox", willContinue: true)],
+            [Str("$.prompt", string.Empty)]
+        );
+
+        Assert.Equal(
+            "{\"destination\":{\"to\":\"board\"},\"items\":[{\"name\":\"a\"}],\"options\":{},\"prompt\":\"a fox\"}",
+            finalJson
+        );
+        Assert.Equal(finalJson, text);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "should handle nested empty objects and empty objects inside arrays terminated with {}",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "57416636f64a5c255137fbb309f76760061f12a8"
+    )]
+    public void Should_handle_nested_empty_objects_and_empty_objects_inside_arrays_terminated_with()
+    {
+        var (finalJson, text) = Accumulate(
+            [Path("$.nested.empty{}")],
+            [Path("$.nested{}")],
+            [Path("$.items[0]{}")],
+            [Path("$.items[1]{}")],
+            [Path("$.items[]")]
+        );
+
+        Assert.Equal("{\"nested\":{\"empty\":{}},\"items\":[{},{}]}", finalJson);
+        Assert.Equal(finalJson, text);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should not strip {} from paths that carry a value",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "57416636f64a5c255137fbb309f76760061f12a8"
+    )]
+    public void Should_not_strip_from_paths_that_carry_a_value()
+    {
+        var (finalJson, text) = Accumulate([Str("$.key{}", "a")]);
+
+        Assert.Equal("{\"key{}\":\"a\"}", finalJson);
+        Assert.Equal(finalJson, text);
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "should ignore a string terminator",
         Coverage = UpstreamCoverage.Covered,
         Commit = "bbe2bd1163bd251ced45a72610af71a597eca4bf"
@@ -87,6 +149,24 @@ public sealed class EmptyContainersTests
 
         Assert.Equal("{\"location\":\"Boston\"}", finalJson);
         Assert.Equal(finalJson, text);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should close a continued string on a string terminator",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "57416636f64a5c255137fbb309f76760061f12a8"
+    )]
+    public void Should_close_a_continued_string_on_a_string_terminator()
+    {
+        var accumulator = new GoogleJsonAccumulator();
+
+        accumulator.Process([Str("$.location", "Boston", willContinue: true)]);
+
+        var terminatorResult = accumulator.Process([Path("$.location")]);
+
+        Assert.Equal("\"", terminatorResult.TextDelta);
+        Assert.Equal("}", accumulator.Finalize().ClosingDelta);
     }
 
     [Fact]
@@ -116,7 +196,12 @@ public sealed class EmptyContainersTests
     )]
     public void Should_ignore_value_less_root_paths()
     {
-        var (finalJson, text) = Accumulate([Path("$")], [Path("$[]")], [Str("$.id", "x")]);
+        var (finalJson, text) = Accumulate(
+            [Path("$")],
+            [Path("$[]")],
+            [Path("${}")],
+            [Str("$.id", "x")]
+        );
 
         Assert.Equal("{\"id\":\"x\"}", finalJson);
         Assert.Equal(finalJson, text);

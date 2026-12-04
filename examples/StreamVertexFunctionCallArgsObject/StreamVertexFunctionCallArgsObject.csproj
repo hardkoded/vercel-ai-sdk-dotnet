@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Streams a Vertex tool call whose arguments end objects with trailing {} terminators.</Description>
+    </PropertyGroup>
+</Project>
