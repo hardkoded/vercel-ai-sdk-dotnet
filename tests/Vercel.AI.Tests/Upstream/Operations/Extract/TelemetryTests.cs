@@ -397,7 +397,7 @@ public sealed class TelemetryTests
                             {
                                 OnError = (item, _) =>
                                 {
-                                    delivered = item.Error;
+                                    delivered = (Exception)item.Error;
                                     return Task.CompletedTask;
                                 },
                             },
@@ -502,7 +502,7 @@ public sealed class TelemetryTests
                                 OnError = (item, _) =>
                                 {
                                     callId = item.CallId;
-                                    seen = item.Error;
+                                    seen = (Exception)item.Error;
                                     aiVersion = item.AiVersion;
                                     return Task.CompletedTask;
                                 },

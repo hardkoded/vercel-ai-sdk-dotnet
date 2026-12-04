@@ -567,7 +567,7 @@ public sealed class TranscribeTests
                                 OnError = (errorEvent, _) =>
                                 {
                                     var id = errorEvent.CallId!;
-                                    var e = errorEvent.Error;
+                                    var e = (Exception)errorEvent.Error;
                                     errors.Add((id, e));
                                     return Task.CompletedTask;
                                 },
@@ -865,7 +865,7 @@ public sealed class TranscribeTests
                                 OnError = (errorEvent, _) =>
                                 {
                                     var id = errorEvent.CallId!;
-                                    var e = errorEvent.Error;
+                                    var e = (Exception)errorEvent.Error;
                                     errors.Add((id, e));
                                     return Task.CompletedTask;
                                 },

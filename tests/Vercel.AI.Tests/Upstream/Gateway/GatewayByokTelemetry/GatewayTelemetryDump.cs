@@ -21,7 +21,7 @@ internal static class GatewayTelemetryDump
             telemetryEvent.CallId,
             telemetryEvent.AiVersion,
             telemetryEvent.FunctionId,
-            Dump(telemetryEvent.Error)
+            Dump((Exception)telemetryEvent.Error)
         );
     }
 

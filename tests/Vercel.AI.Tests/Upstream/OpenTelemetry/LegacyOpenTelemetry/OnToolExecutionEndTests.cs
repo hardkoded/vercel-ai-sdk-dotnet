@@ -100,14 +100,15 @@ public sealed class OnToolExecutionEndTests
     [Fact]
     [UpstreamTest(
         Test + "removes tool span from state after finishing",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "An Activity ignores a second Stop, so the number of end calls (toHaveBeenCalledTimes(1)) is not observable; the test checks that the tool span finished once."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Removes_tool_span_from_state_after_finishing()
     {
         using var tracer = new MockTracer();
         var integration = Create(tracer);
         var callId = NextCallId();
+        var endCalls = new List<Activity>();
+        integration.SpanEnding = endCalls.Add;
 
         await integration.OnStart!(MakeOnStartEvent(callId), default);
         await integration.OnStepStart!(MakeStepStartEvent(callId), default);
@@ -116,6 +117,6 @@ public sealed class OnToolExecutionEndTests
 
         await integration.OnToolExecutionEnd!(MakeToolCallFinishEvent(callId, true), default);
 
-        Assert.Single(tracer.FinishedSpans, span => span.Name == "ai.toolCall");
+        Assert.Single(endCalls, span => ReferenceEquals(span, tracer.Spans[2].Activity));
     }
 }
