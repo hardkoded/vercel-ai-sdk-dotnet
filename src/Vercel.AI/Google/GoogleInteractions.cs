@@ -1322,10 +1322,22 @@ public sealed class GoogleInteractionsModel : ILanguageModel
                 ProviderMetadata(interactionId, serviceTier, OutputTokensByModality(usage)),
                 post.Body,
                 responseHeaders: post.Headers,
-                request: LanguageModelStreamRequest.FromJson(requestJson)
+                request: WithRequestRedaction(LanguageModelStreamRequest.FromJson(requestJson))
             );
         }
     }
+
+    // Maps to `withGoogleInteractionsRequestRedaction(args)`: the request keeps its credentials, its telemetry view hides MCP server headers.
+    private static LanguageModelStreamRequest WithRequestRedaction(
+        LanguageModelStreamRequest request
+    ) =>
+        new(request.Body!.Value)
+        {
+            Url = request.Url,
+            RedactBody = RedactGoogleToolCredentials
+                .WithGoogleInteractionsRequestRedaction(request.Body!.Value)
+                .Redact,
+        };
 
     private static string DefaultId()
     {
@@ -2190,7 +2202,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
             _provider.Options.GenerateId,
             headerServiceTier
         );
-        var request = LanguageModelStreamRequest.FromJson(requestJson);
+        var request = WithRequestRedaction(LanguageModelStreamRequest.FromJson(requestJson));
         var postResponse = new LanguageModelStreamResponse(post.Headers);
         if (GoogleInteractionsPolling.IsTerminal((string?)response["status"]))
         {
