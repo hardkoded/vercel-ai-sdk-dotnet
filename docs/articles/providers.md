@@ -3000,6 +3000,10 @@ A failed response throws the error of the failed handler. A handler that throws 
 
 `PostMultipartStreamToApiAsync` sends a list of `MultipartStreamFieldPart` and `MultipartStreamFilePart` parts in order as a streamed `multipart/form-data` body, so a `Stream` file part is never buffered. A file part always sends a `filename` (`blob` by default) and a media type (`application/octet-stream` by default); CR, LF, quotes, and backslashes in names are escaped. An error reports the part names, the field values, and `<file:name>` for a file, never the content. When the request fails or is abandoned, the pending read is cancelled and every source `Stream` that was not finished is disposed.
 
+### Text output capture
+
+`TextOutputCapture` (`Vercel.AI.ProviderUtils`, upstream `createTextOutputCapture`) keeps a prefix of a text stream while it counts everything appended. `new TextOutputCapture(maxLength)` throws `InvalidArgumentError` (parameter `maxOutputLength`) unless `maxLength` is a positive safe integer (1 up to 2^53 - 1). `Append(chunk)` adds text. `Text` holds at most the first `maxLength` UTF-16 code units, so a cut can fall inside a surrogate pair, as with `String.length` upstream. `Length` counts every code unit appended, including the discarded ones. The retained prefix is copied, so appending a large chunk does not keep it alive. Upstream takes a JavaScript number, so `1.5`, `NaN`, and `Infinity` are possible there. The C# parameter is a `long`.
+
 ## Embedding dimensions
 
 `Embed.EmbedAsync`, `EmbedMany.EmbedManyAsync`, and `AiClient.EmbedAsync` / `EmbedManyAsync` take an optional `Dimensions` setting. It requests an output vector size and must be a positive integer. Any other value throws an `InvalidArgumentException` for parameter `dimensions` before the model runs. `EmbedMany` sends the same value to every chunk and every retry, and the start events and the `OnEmbedStart` telemetry callback carry it. `AiClient` calls the model once and does not retry or raise those events. Provider options are not changed.
