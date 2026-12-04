@@ -136,7 +136,9 @@ public sealed class OAuthDiscoveryOnRuntimeTests : IDisposable
     [MemberData(nameof(Transports))]
     [UpstreamTest(
         Id + "preserves the native default distinction through the %s transport",
-        Note = "The transports take an HttpClient. A plain one is the native default fetch of upstream and the pinned client of a GuardedFetch is a custom fetch."
+        Coverage = UpstreamCoverage.Partial,
+        Note = RuntimeNote
+            + " The transports take an HttpClient. A plain one is the native default fetch of upstream and the pinned client of a GuardedFetch is a custom fetch."
     )]
     public async Task PreservesTheNativeDefaultDistinctionThroughTheTransport(string type)
     {
