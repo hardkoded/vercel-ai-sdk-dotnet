@@ -157,6 +157,12 @@ public sealed class McpClientOptions
 
     /// <summary>Called with errors the client cannot return to a caller, such as a failing elicitation handler. Maps to <c>onUncaughtError</c>.</summary>
     public Action<Exception>? OnUncaughtError { get; set; }
+
+    /// <summary>
+    /// A previously stored initialize result. When set, the client starts the transport and resumes from it without sending
+    /// <c>initialize</c> or <c>server/discover</c>. Maps to <c>initialInitializeResult</c>.
+    /// </summary>
+    public McpInitializeResult? InitialInitializeResult { get; set; }
 }
 
 /// <summary>The schemas of one MCP tool. Maps to an entry of the <c>schemas</c> option of <c>client.tools()</c>.</summary>
@@ -577,6 +583,12 @@ public sealed class McpClient
                 await WaitForAbortAsync(lifecycle.StartAsync(token), token).ConfigureAwait(false);
             }
 
+            if (_options.InitialInitializeResult is { } initial)
+            {
+                ApplyInitializeResult(initial);
+                return;
+            }
+
             await InitializeAsync(token).ConfigureAwait(false);
         }
         catch (Exception error)
@@ -600,6 +612,11 @@ public sealed class McpClient
                     "MCP client initialization timed out after " + timeout + "ms",
                     cause: error
                 );
+            }
+
+            if (options?.CancellationToken.IsCancellationRequested == true)
+            {
+                throw new MCPClientError("MCP client initialization was aborted", cause: error);
             }
 
             throw;
@@ -933,6 +950,24 @@ public sealed class McpClient
         );
     }
 
+    private void ApplyInitializeResult(McpInitializeResult result)
+    {
+        if (!SupportedProtocolVersions.Contains(result.ProtocolVersion))
+        {
+            throw new MCPClientError(
+                "Server's protocol version is not supported: " + result.ProtocolVersion
+            );
+        }
+
+        _serverCapabilities = result.Capabilities.Clone();
+        _isModern = false;
+        _protocolVersion = result.ProtocolVersion;
+        _serverInfo = result.ServerInfo;
+        _initializeResult = result;
+        SetTransportProtocolVersion(result.ProtocolVersion);
+        _serverInstructions = result.Instructions;
+    }
+
     private void ApplyInitializeResult(JsonElement result)
     {
         if (
@@ -1024,6 +1059,8 @@ public sealed class McpClient
             return await RequestAsync(method, parameters, cancellationToken).ConfigureAwait(false);
         }
 
+        options.CancellationToken.ThrowIfCancellationRequested();
+
         using var timeoutSource = new CancellationTokenSource();
         if (timeout is { } milliseconds)
         {
@@ -1046,6 +1083,13 @@ public sealed class McpClient
             )
         {
             throw new MCPClientError("Request timed out after " + timeout + "ms", cause: error);
+        }
+        catch (Exception error)
+            when (options.CancellationToken.IsCancellationRequested
+                && !cancellationToken.IsCancellationRequested
+            )
+        {
+            throw new MCPClientError("Request was aborted", cause: error);
         }
     }
 
@@ -1321,6 +1365,7 @@ public sealed class McpClient
         CancellationToken cancellationToken
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var normalized = await CallToolAsync(name, arguments, cancellationToken)
             .ConfigureAwait(false);
         if (

@@ -188,6 +188,317 @@ public sealed class McpClientTests
         await Assert.ThrowsAsync<MCPClientError>(() => client.GetPromptAsync("code_review"));
     }
 
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should resume from an initial initialize result without reinitializing",
+        Note = "Uses an in-memory transport instead of the mocked SSE transport."
+    )]
+    public async Task Should_resume_from_an_initial_initialize_result_without_reinitializing()
+    {
+        var transport = new LifecycleTransport();
+        var initial = new McpInitializeResult(
+            Client.LatestProtocolVersion,
+            JsonDocument.Parse("{\"tools\":{}}").RootElement.Clone(),
+            new McpConfiguration("resumed-server", "1.0.0"),
+            "Cached server instructions"
+        );
+
+        var client = await Client.CreateAsync(
+            transport,
+            new McpClientOptions { InitialInitializeResult = initial }
+        );
+
+        Assert.Equal(1, transport.StartCalls);
+        Assert.Empty(transport.Calls);
+        Assert.Equal(Client.LatestProtocolVersion, transport.ProtocolVersion);
+        Assert.Equal("resumed-server", client.ServerInfo.Name);
+        Assert.Equal("1.0.0", client.ServerInfo.Version);
+        Assert.Same(initial, client.InitializeResult);
+        Assert.Equal("Cached server instructions", client.Instructions);
+
+        var listed = await client.ListToolDefinitionsAsync();
+        Assert.Empty(listed.Tools);
+        Assert.Equal(["tools/list"], transport.Calls);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should close transport when client is closed",
+        Note = "Uses an in-memory transport instead of the mocked SSE transport."
+    )]
+    public async Task Should_close_transport_when_client_is_closed()
+    {
+        var transport = new LifecycleTransport();
+        var client = await Client.CreateAsync(transport, new McpClientOptions());
+
+        await client.CloseAsync();
+
+        Assert.True(transport.CloseCalled);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should time out initialization and close the transport",
+        Note = "Waits for the real 100ms timer instead of fake timers."
+    )]
+    public async Task Should_time_out_initialization_and_close_the_transport()
+    {
+        var transport = new LifecycleTransport { HangStart = true };
+
+        var error = await Assert.ThrowsAsync<MCPClientError>(() =>
+            Client.CreateAsync(
+                transport,
+                new McpClientOptions
+                {
+                    InitializationOptions = new McpRequestOptions { Timeout = 100 },
+                }
+            )
+        );
+
+        Assert.Equal("MCP client initialization timed out after 100ms", error.Message);
+        Assert.True(transport.CloseCalled);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should abort initialization and close the transport",
+        Note = "The abort reason is the OperationCanceledException of the token."
+    )]
+    public async Task Should_abort_initialization_and_close_the_transport()
+    {
+        var transport = new LifecycleTransport { HangStart = true };
+        using var abort = new CancellationTokenSource();
+        var creating = Client.CreateAsync(
+            transport,
+            new McpClientOptions
+            {
+                InitializationOptions = new McpRequestOptions { CancellationToken = abort.Token },
+            }
+        );
+
+        abort.Cancel();
+
+        var error = await Assert.ThrowsAsync<MCPClientError>(() => creating);
+        Assert.Equal("MCP client initialization was aborted", error.Message);
+        Assert.IsAssignableFrom<OperationCanceledException>(error.InnerException);
+        Assert.True(transport.CloseCalled);
+    }
+
+    [Theory]
+    [InlineData("timeout")]
+    [InlineData("maximum total timeout")]
+    [UpstreamTest(
+        Prefix + "should reject a request at its %s",
+        Note = "Waits for the real 100ms timer instead of fake timers. The responseHandlers map has no counterpart."
+    )]
+    public async Task Should_reject_a_request_at_its_option(string option)
+    {
+        var transport = new LifecycleTransport { HangCalls = true };
+        var client = await Client.CreateAsync(transport, new McpClientOptions());
+        var options =
+            option == "timeout"
+                ? new McpRequestOptions { Timeout = 100 }
+                : new McpRequestOptions { MaxTotalTimeout = 100 };
+
+        var error = await Assert.ThrowsAsync<MCPClientError>(() =>
+            client.ListToolDefinitionsAsync(options: options)
+        );
+
+        Assert.Equal("Request timed out after 100ms", error.Message);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should pass request deadline signals to custom transports",
+        Note = "The deadline signal is the CancellationToken the transport receives. Waits for the real 100ms timer."
+    )]
+    public async Task Should_pass_request_deadline_signals_to_custom_transports()
+    {
+        var transport = new LifecycleTransport { HangCalls = true };
+        var client = await Client.CreateAsync(transport, new McpClientOptions());
+
+        var error = await Assert.ThrowsAsync<MCPClientError>(() =>
+            client.ListToolDefinitionsAsync(options: new McpRequestOptions { Timeout = 100 })
+        );
+
+        Assert.Equal("Request timed out after 100ms", error.Message);
+        Assert.True(transport.LastCallToken.CanBeCanceled);
+        Assert.True(transport.LastCallToken.IsCancellationRequested);
+        Assert.True(transport.RequestAborted);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should throw Abort Error if tool call request is aborted",
+        Note = "Uses an in-memory transport instead of the mocked SSE transport."
+    )]
+    public async Task Should_throw_Abort_Error_if_tool_call_request_is_aborted()
+    {
+        var transport = new LifecycleTransport { ToolName = "mock-tool" };
+        var tools = await Client.ConnectAsync(transport);
+        var tool = tools.Single(t => t.Name == "mock-tool");
+        using var abort = new CancellationTokenSource();
+        abort.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            tool.Execute!(JsonDocument.Parse("{\"foo\":\"bar\"}").RootElement, abort.Token)
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should reject in-flight tool call request when aborted",
+        Note = "The responseHandlers map has no counterpart."
+    )]
+    public async Task Should_reject_in_flight_tool_call_request_when_aborted()
+    {
+        var transport = new LifecycleTransport { HangCalls = true };
+        var client = await Client.CreateAsync(transport, new McpClientOptions());
+        using var abort = new CancellationTokenSource();
+
+        var calling = client.CallToolAsync(
+            "hanging-tool",
+            options: new McpRequestOptions { CancellationToken = abort.Token }
+        );
+        Assert.Equal("tools/call", await transport.NextCall());
+
+        abort.Cancel();
+
+        var error = await Assert.ThrowsAsync<MCPClientError>(() => calling);
+        Assert.Equal("Request was aborted", error.Message);
+        Assert.IsAssignableFrom<OperationCanceledException>(error.InnerException);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should use onUncaughtError callback if provided",
+        Note = "Uses an in-memory transport instead of the mocked SSE transport."
+    )]
+    public async Task Should_use_onUncaughtError_callback_if_provided()
+    {
+        var transport = new LifecycleTransport { SendErrorOnStart = true };
+        Exception? uncaught = null;
+
+        await Client.CreateAsync(
+            transport,
+            new McpClientOptions { OnUncaughtError = error => uncaught = error }
+        );
+
+        Assert.NotNull(uncaught);
+    }
+
+    internal sealed class LifecycleTransport
+        : IMcpLifecycleTransport,
+            IMcpServerRequestTransport,
+            IMcpProtocolVersionDiscoveryTransport
+    {
+        private readonly TaskCompletionSource<string> _call = new(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+
+        public bool HangStart { get; init; }
+
+        public string? ToolName { get; init; }
+
+        public bool HangCalls { get; init; }
+
+        public bool SendErrorOnStart { get; init; }
+
+        public int StartCalls { get; private set; }
+
+        public bool CloseCalled { get; private set; }
+
+        public bool RequestAborted { get; private set; }
+
+        public CancellationToken LastCallToken { get; private set; }
+
+        public List<string> Calls { get; } = [];
+
+        public Action<JsonElement>? OnMessage { get; set; }
+
+        public Action<Exception>? OnError { get; set; }
+
+        public bool SupportsProtocolVersionDiscovery => false;
+
+        public bool WaitsForProtocolVersionDiscovery => false;
+
+        public string? ProtocolVersion { get; private set; }
+
+        public void SetProtocolVersion(string version) => ProtocolVersion = version;
+
+        public Task<string> NextCall() => _call.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+        public async Task StartAsync(CancellationToken cancellationToken = default)
+        {
+            StartCalls++;
+            if (SendErrorOnStart)
+            {
+                OnError?.Invoke(new InvalidOperationException("Unknown error"));
+            }
+
+            if (HangStart)
+            {
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+            }
+        }
+
+        public Task CloseAsync(CancellationToken cancellationToken = default)
+        {
+            CloseCalled = true;
+            return Task.CompletedTask;
+        }
+
+        public Task SendAsync(JsonElement message, CancellationToken cancellationToken = default) =>
+            Task.CompletedTask;
+
+        public async Task<JsonElement> CallAsync(
+            string method,
+            JsonElement parameters,
+            CancellationToken cancellationToken
+        )
+        {
+            Calls.Add(method);
+            if (method == "tools/call")
+            {
+                _call.TrySetResult(method);
+            }
+
+            LastCallToken = cancellationToken;
+            if (HangCalls && method != "initialize")
+            {
+                try
+                {
+                    await Task.Delay(Timeout.Infinite, cancellationToken);
+                }
+                catch (OperationCanceledException)
+                {
+                    RequestAborted = true;
+                    throw;
+                }
+            }
+
+            return method switch
+            {
+                "initialize" => JsonDocument
+                    .Parse(
+                        "{\"protocolVersion\":\""
+                            + Client.LatestLegacyProtocolVersion
+                            + "\",\"capabilities\":{\"tools\":{}},\"serverInfo\":{\"name\":\"mock\",\"version\":\"1.0.0\"}}"
+                    )
+                    .RootElement.Clone(),
+                _ => JsonDocument
+                    .Parse(
+                        ToolName is null
+                            ? "{\"tools\":[]}"
+                            : "{\"tools\":[{\"name\":\""
+                                + ToolName
+                                + "\",\"inputSchema\":{\"type\":\"object\"}}]}"
+                    )
+                    .RootElement.Clone(),
+            };
+        }
+    }
+
     internal sealed class ScriptedTransport(
         bool completions = false,
         bool prompts = true,
