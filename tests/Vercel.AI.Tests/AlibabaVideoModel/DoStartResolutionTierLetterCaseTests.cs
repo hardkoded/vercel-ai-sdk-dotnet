@@ -35,8 +35,8 @@ public sealed class DoStartResolutionTierLetterCaseTests
         Assert.Equal(uppercase, (string?)lowercaseBody["parameters"]!["resolution"]);
         AssertJson(uppercaseBody.ToJsonString(), lowercaseBody);
         Assert.Equal(
-            uppercaseResult.Warnings.Select(w => w.Feature),
-            lowercaseResult.Warnings.Select(w => w.Feature)
+            uppercaseResult.Warnings.Select(w => (w.Type, w.Feature, w.Details)),
+            lowercaseResult.Warnings.Select(w => (w.Type, w.Feature, w.Details))
         );
         Assert.False(HasFeature(lowercaseResult.Warnings, "resolution"));
     }
