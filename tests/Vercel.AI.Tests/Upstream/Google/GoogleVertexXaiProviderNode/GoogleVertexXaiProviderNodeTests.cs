@@ -94,6 +94,39 @@ public sealed class GoogleVertexXaiProviderNodeTests
         Assert.NotEmpty(result.Content);
     }
 
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should pass googleAuthOptions to createAuthTokenGenerator",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_pass_googleAuthOptions_to_createAuthTokenGenerator()
+    {
+        var handler = new RecordingHandler { ResponseText = ChatResponse };
+        var calls = new List<GoogleAuthOptions?>();
+        var googleAuthOptions = new GoogleAuthOptions { Scopes = ["test-scope"] };
+
+        var provider = GoogleVertexNode.CreateGoogleVertexXai(
+            new GoogleVertexPartnerOptions
+            {
+                Project = "test-project",
+                GoogleAuthOptions = googleAuthOptions,
+            },
+            handler,
+            authOptions =>
+            {
+                calls.Add(authOptions);
+                return _ => Task.FromResult<string?>("mock-auth-token");
+            }
+        );
+        await provider
+            .LanguageModel("xai/grok-4.1-fast-reasoning")
+            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None)
+            .ConfigureAwait(false);
+
+        Assert.Same(googleAuthOptions, Assert.Single(calls));
+        Assert.Equal("Bearer mock-auth-token", handler.RequestHeaders["Authorization"]);
+    }
+
     private static GoogleVertexPartnerOptions Options(Func<CancellationToken, Task<string>> token)
     {
         return new GoogleVertexPartnerOptions

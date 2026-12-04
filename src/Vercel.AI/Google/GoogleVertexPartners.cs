@@ -33,11 +33,36 @@ public sealed class GoogleVertexAnthropicOptions
     public Func<CancellationToken, Task<string>>? GenerateAuthToken { get; set; }
 
     /// <summary>
+    /// Authentication options for Application Default Credentials. Used by <see cref="GoogleVertexNode"/> when <see cref="GenerateAuthToken"/> is not set.
+    /// Maps to <c>googleAuthOptions</c>.
+    /// </summary>
+    public GoogleAuthOptions? GoogleAuthOptions { get; set; }
+
+    /// <summary>
     /// Enables native structured output in <c>structuredOutputMode: "auto"</c> for Claude 4.5 and newer. Defaults to false.
     /// Requires the Google Cloud organization policy to allow the <c>structured_outputs</c> feature for each model used.
     /// This does not enable strict tool input schemas.
     /// </summary>
     public bool SupportsNativeStructuredOutput { get; set; }
+
+    internal GoogleVertexAnthropicOptions Copy()
+    {
+        var copy = new GoogleVertexAnthropicOptions
+        {
+            Project = Project,
+            Location = Location,
+            BaseUrl = BaseUrl,
+            GenerateAuthToken = GenerateAuthToken,
+            GoogleAuthOptions = GoogleAuthOptions,
+            SupportsNativeStructuredOutput = SupportsNativeStructuredOutput,
+        };
+        foreach (var pair in Headers)
+        {
+            copy.Headers[pair.Key] = pair.Value;
+        }
+
+        return copy;
+    }
 }
 
 /// <summary>Settings for the OpenAI-compatible MaaS and xAI endpoints on Vertex.</summary>
@@ -59,11 +84,36 @@ public sealed class GoogleVertexPartnerOptions
     public Func<CancellationToken, Task<string>>? GenerateAuthToken { get; set; }
 
     /// <summary>
+    /// Authentication options for Application Default Credentials. Used by <see cref="GoogleVertexNode"/> when <see cref="GenerateAuthToken"/> is not set.
+    /// Maps to <c>googleAuthOptions</c>.
+    /// </summary>
+    public GoogleAuthOptions? GoogleAuthOptions { get; set; }
+
+    /// <summary>
     /// Client for image downloads and redirect hops off the provider origin. It carries no credentials and must not follow redirects,
     /// because each hop is validated before it is requested. Null uses a shared client that does not follow them.
     /// Upstream sends these downloads through the configured <c>fetch</c>.
     /// </summary>
     public HttpClient? DownloadHttpClient { get; set; }
+
+    internal GoogleVertexPartnerOptions Copy()
+    {
+        var copy = new GoogleVertexPartnerOptions
+        {
+            Project = Project,
+            Location = Location,
+            BaseUrl = BaseUrl,
+            GenerateAuthToken = GenerateAuthToken,
+            GoogleAuthOptions = GoogleAuthOptions,
+            DownloadHttpClient = DownloadHttpClient,
+        };
+        foreach (var pair in Headers)
+        {
+            copy.Headers[pair.Key] = pair.Value;
+        }
+
+        return copy;
+    }
 }
 
 /// <summary>

@@ -359,10 +359,6 @@ public sealed class GoogleVertexTests
 
     [Fact]
     [UpstreamTest(
-        AnthropicNodeTests + "uses custom generateAuthToken when provided and skips the default",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    [UpstreamTest(
         AnthropicEdgeTests + "uses custom generateAuthToken when provided and skips the default",
         Coverage = UpstreamCoverage.Covered
     )]
@@ -382,10 +378,6 @@ public sealed class GoogleVertexTests
 
     [Fact]
     [UpstreamTest(
-        AnthropicNodeTests + "merges custom generateAuthToken with user-provided headers",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    [UpstreamTest(
         AnthropicEdgeTests + "merges custom generateAuthToken with user-provided headers",
         Coverage = UpstreamCoverage.Covered
     )]
@@ -403,10 +395,6 @@ public sealed class GoogleVertexTests
     }
 
     [Fact]
-    [UpstreamTest(
-        AnthropicNodeTests + "invokes custom generateAuthToken on each headers resolution",
-        Coverage = UpstreamCoverage.Covered
-    )]
     [UpstreamTest(
         AnthropicEdgeTests + "invokes custom generateAuthToken on each headers resolution",
         Coverage = UpstreamCoverage.Covered
@@ -437,10 +425,6 @@ public sealed class GoogleVertexTests
 
     [Fact]
     [UpstreamTest(
-        AnthropicNodeTests + "propagates errors thrown from custom generateAuthToken",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    [UpstreamTest(
         AnthropicEdgeTests + "propagates errors thrown from custom generateAuthToken",
         Coverage = UpstreamCoverage.Covered
     )]
@@ -459,10 +443,6 @@ public sealed class GoogleVertexTests
     }
 
     [Fact]
-    [UpstreamTest(
-        AnthropicNodeTests + "user-provided Authorization in headers overrides the generated token",
-        Coverage = UpstreamCoverage.Covered
-    )]
     [UpstreamTest(
         AnthropicEdgeTests + "user-provided Authorization in headers overrides the generated token",
         Coverage = UpstreamCoverage.Covered
@@ -685,14 +665,6 @@ public sealed class GoogleVertexTests
 
     [Fact]
     [UpstreamTest(
-        MaasNodeTests + "should create provider with auth wrapper",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    [UpstreamTest(
-        MaasNodeTests + "should generate auth token and add to request headers",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    [UpstreamTest(
         MaasEdgeTests + "should create provider with auth wrapper",
         Coverage = UpstreamCoverage.Covered
     )]
@@ -723,10 +695,6 @@ public sealed class GoogleVertexTests
 
     [Fact]
     [UpstreamTest(
-        MaasNodeTests + "should merge custom headers with auth header",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    [UpstreamTest(
         MaasEdgeTests + "should merge custom headers with auth header",
         Coverage = UpstreamCoverage.Covered
     )]
@@ -754,10 +722,6 @@ public sealed class GoogleVertexTests
         Coverage = UpstreamCoverage.Covered
     )]
     [UpstreamTest(
-        MaasNodeTests + "should use custom fetch when provided",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    [UpstreamTest(
         MaasEdgeTests + "should use custom fetch when provided",
         Coverage = UpstreamCoverage.Covered
     )]
@@ -778,10 +742,6 @@ public sealed class GoogleVertexTests
     }
 
     [Fact]
-    [UpstreamTest(
-        MaasNodeTests + "should preserve headers from init parameter",
-        Coverage = UpstreamCoverage.Covered
-    )]
     [UpstreamTest(
         MaasEdgeTests + "should preserve headers from init parameter",
         Coverage = UpstreamCoverage.Covered
