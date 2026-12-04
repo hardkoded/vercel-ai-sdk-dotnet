@@ -151,9 +151,15 @@ internal static class StreamTextAbortSupport
     {
         private readonly Func<IAsyncEnumerable<LanguageModelStreamPart>> _next;
 
-        public ScriptedStreamModel(Func<IAsyncEnumerable<LanguageModelStreamPart>> next)
+        private readonly string _provider;
+
+        public ScriptedStreamModel(
+            Func<IAsyncEnumerable<LanguageModelStreamPart>> next,
+            string provider = "test"
+        )
         {
             _next = next;
+            _provider = provider;
         }
 
         public IReadOnlyDictionary<string, string> SupportedUrls =>
@@ -161,7 +167,7 @@ internal static class StreamTextAbortSupport
 
         public string SpecificationVersion => "V4";
 
-        public string Provider => "test";
+        public string Provider => _provider;
 
         public string ModelId => "scripted";
 
