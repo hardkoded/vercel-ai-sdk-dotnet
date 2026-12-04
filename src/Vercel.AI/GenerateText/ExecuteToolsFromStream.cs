@@ -105,6 +105,16 @@ internal static class ExecuteToolsFromStream
                         break;
                     }
 
+                    // The stream transforms may change a call, so the tools run after they have seen it.
+                    foreach (var call in toolCallsToExecute)
+                    {
+                        if (call.TransformSettled is { } settled)
+                        {
+                            await WaitForTransformAsync(settled.Task, cancellationToken)
+                                .ConfigureAwait(false);
+                        }
+                    }
+
                     await foreach (
                         var part in RunToolCalls(
                                 toolCallsToExecute,
@@ -122,6 +132,24 @@ internal static class ExecuteToolsFromStream
 
                     break;
             }
+        }
+    }
+
+    // .NET-only: stands in for the pull of the generator that upstream's transforms drive.
+    private static async Task WaitForTransformAsync(Task task, CancellationToken cancellationToken)
+    {
+        if (task.IsCompleted)
+        {
+            return;
+        }
+
+        var cancelled = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        using var registration = cancellationToken.Register(() => cancelled.TrySetResult(true));
+        if (await Task.WhenAny(task, cancelled.Task).ConfigureAwait(false) != task)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
         }
     }
 
