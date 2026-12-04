@@ -121,10 +121,7 @@ public sealed class IntegrationWithStreamTextTests
 
     [Fact]
     [UpstreamTest(
-        Test + "should record telemetry data when enabled",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "topK is 1 instead of 0.1, because TopK of StreamTextOptions is an int. The snapshot has 1 for ai.settings.topK and gen_ai.request.top_k."
-    )]
+        Test + "should record telemetry data when enabled")]
     public async Task Should_record_telemetry_data_when_enabled()
     {
         using var tracer = new MockTracer();
@@ -135,7 +132,7 @@ public sealed class IntegrationWithStreamTextTests
                 {
                     Model = CreateStreamTestModel(),
                     Prompt = "test-input",
-                    TopK = 1,
+                    TopK = 0.1,
                     TopP = 0.2,
                     FrequencyPenalty = 0.3,
                     PresencePenalty = 0.4,
@@ -191,7 +188,7 @@ public sealed class IntegrationWithStreamTextTests
                     "stop"
                   ],
                   "ai.settings.temperature": 0.5,
-                  "ai.settings.topK": 1,
+                  "ai.settings.topK": 0.1,
                   "ai.settings.topP": 0.2,
                   "ai.telemetry.functionId": "test-function-id",
                   "ai.usage.inputTokenDetails.noCacheTokens": 3,
@@ -232,7 +229,7 @@ public sealed class IntegrationWithStreamTextTests
                     "stop"
                   ],
                   "ai.settings.temperature": 0.5,
-                  "ai.settings.topK": 1,
+                  "ai.settings.topK": 0.1,
                   "ai.settings.topP": 0.2,
                   "ai.telemetry.functionId": "test-function-id",
                   "ai.usage.inputTokenDetails.noCacheTokens": 3,
@@ -247,7 +244,7 @@ public sealed class IntegrationWithStreamTextTests
                     "stop"
                   ],
                   "gen_ai.request.temperature": 0.5,
-                  "gen_ai.request.top_k": 1,
+                  "gen_ai.request.top_k": 0.1,
                   "gen_ai.request.top_p": 0.2,
                   "gen_ai.response.finish_reasons": [
                     "stop"

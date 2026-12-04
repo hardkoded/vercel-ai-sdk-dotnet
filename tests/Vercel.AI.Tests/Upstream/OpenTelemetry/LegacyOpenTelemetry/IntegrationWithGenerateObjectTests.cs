@@ -129,10 +129,7 @@ public sealed class IntegrationWithGenerateObjectTests
 
     [Fact]
     [UpstreamTest(
-        Test + "should record telemetry data when enabled",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Upstream passes topK 0.1. TopK is an int in the port, so the test passes 1 and the expected topK values are 1."
-    )]
+        Test + "should record telemetry data when enabled")]
     public async Task Should_record_telemetry_data_when_enabled()
     {
         using var tracer = new MockTracer();
@@ -154,7 +151,7 @@ public sealed class IntegrationWithGenerateObjectTests
         var options = ObjectOptions(model);
         options.SchemaName = "test-name";
         options.SchemaDescription = "test description";
-        options.TopK = 1;
+        options.TopK = 0.1;
         options.TopP = 0.2;
         options.FrequencyPenalty = 0.3;
         options.PresencePenalty = 0.4;
@@ -196,7 +193,7 @@ public sealed class IntegrationWithGenerateObjectTests
                   "ai.settings.output": "object",
                   "ai.settings.presencePenalty": 0.4,
                   "ai.settings.temperature": 0.5,
-                  "ai.settings.topK": 1,
+                  "ai.settings.topK": 0.1,
                   "ai.settings.topP": 0.2,
                   "ai.telemetry.functionId": "test-function-id",
                   "ai.usage.inputTokens": 10,
@@ -227,7 +224,7 @@ public sealed class IntegrationWithGenerateObjectTests
                   "ai.settings.maxRetries": 2,
                   "ai.settings.presencePenalty": 0.4,
                   "ai.settings.temperature": 0.5,
-                  "ai.settings.topK": 1,
+                  "ai.settings.topK": 0.1,
                   "ai.settings.topP": 0.2,
                   "ai.telemetry.functionId": "test-function-id",
                   "ai.usage.inputTokens": 10,
@@ -237,7 +234,7 @@ public sealed class IntegrationWithGenerateObjectTests
                   "gen_ai.request.model": "mock-model-id",
                   "gen_ai.request.presence_penalty": 0.4,
                   "gen_ai.request.temperature": 0.5,
-                  "gen_ai.request.top_k": 1,
+                  "gen_ai.request.top_k": 0.1,
                   "gen_ai.request.top_p": 0.2,
                   "gen_ai.response.finish_reasons": [
                     "stop"
