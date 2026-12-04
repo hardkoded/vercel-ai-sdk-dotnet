@@ -48,7 +48,7 @@ internal sealed class ModelCallResponseMetadataPart : TextStreamPart
 }
 
 /// <summary>Performance of one model call. Maps to <c>performance</c> of the <c>model-call-end</c> part.</summary>
-internal sealed class ModelCallPerformance
+public sealed class ModelCallPerformance
 {
     /// <summary>Time the model call took, in milliseconds.</summary>
     public double ResponseTimeMs { get; init; }

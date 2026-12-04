@@ -327,6 +327,8 @@ Set `StreamTextInclude.RawChunks` to receive the provider's raw stream chunks as
 
 A tool that has no `Execute` is for the caller to run. Its call is streamed as a `ToolCallPart`, and the step has no result for it.
 
+`LanguageModelCallEndEvent.Performance` is a `ModelCallPerformance` for one model call (`ResponseTimeMs`, the token rates, `TimeToFirstOutputMs`, `TimeBetweenOutputChunksMs`).
+
 `StepResult.Performance` is a `StepPerformance` for the step (`StepFinishPart.Performance` is the same value). `GenerateTextAsync` fills it too, without the streaming-only metrics (`TimeToFirstOutputMs`, `TimeBetweenOutputChunksMs`, `OutputTokensPerSecond`, `InputTokensPerSecond`). It has: `StepTimeMs`, `ResponseTimeMs`, `ToolExecutionMs` (by tool call id), `TimeToFirstOutputMs`, `TimeBetweenOutputChunksMs` (`Min`, `Max`, `Avg`, `Median`, `P10`, `P90`), and the token rates `EffectiveOutputTokensPerSecond`, `EffectiveTotalTokensPerSecond`, `OutputTokensPerSecond` and `InputTokensPerSecond`. The first-output metrics are `null` when the step produced no output chunk.
 
 

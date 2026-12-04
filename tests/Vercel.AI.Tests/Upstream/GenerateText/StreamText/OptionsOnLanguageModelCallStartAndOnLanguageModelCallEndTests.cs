@@ -54,14 +54,13 @@ public sealed class OptionsOnLanguageModelCallStartAndOnLanguageModelCallEndTest
     [Fact]
     [UpstreamTest(
         "packages/ai/src/generate-text/stream-text.test.ts::streamText > options.onLanguageModelCallStart and onLanguageModelCallEnd::should fire the model-call callbacks before tool execution and step finish",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The port's model-call end event keeps performance internal and real timings are not zero, so performance is not checked. See #2210."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_fire_the_model_call_callbacks_before_tool_execution_and_step_finish()
     {
         var callOrder = new List<string>();
         var events = new List<LanguageModelCallEndEvent>();
-        var model = new StreamTextAbortSupport.ScriptedStreamModel(Step);
+        var model = new StreamTextAbortSupport.ScriptedStreamModel(Step, "mock-provider");
 
         await ConsumeAsync(
             Client()
@@ -82,6 +81,7 @@ public sealed class OptionsOnLanguageModelCallStartAndOnLanguageModelCallEndTest
                             return Task.CompletedTask;
                         },
                         GenerateCallId = () => "test-telemetry-call-id",
+                        NowMs = () => 0,
                         OnLanguageModelCallEnd = (e, _) =>
                         {
                             callOrder.Add("onLanguageModelCallEnd");
@@ -123,14 +123,40 @@ public sealed class OptionsOnLanguageModelCallStartAndOnLanguageModelCallEndTest
         Assert.Equal("test-telemetry-call-id", end.CallId);
         Assert.Equal("response-model", end.ModelId);
         Assert.Equal("response-1", end.ResponseId);
-        Assert.Equal("test", end.Provider);
+        Assert.Equal("mock-provider", end.Provider);
         Assert.Equal(FinishReason.ToolCalls, end.FinishReason);
+        Assert.Equal(3, end.Usage.InputTokens);
+        Assert.Equal(3, end.Usage.NoCacheInputTokens);
+        Assert.Null(end.Usage.CacheReadTokens);
+        Assert.Null(end.Usage.CacheWriteTokens);
+        Assert.Equal(10, end.Usage.OutputTokens);
+        Assert.Equal(10, end.Usage.TextTokens);
+        Assert.Null(end.Usage.ReasoningTokens);
+        Assert.Null(end.Usage.Raw);
         Assert.Equal(13, end.Usage.TotalTokens);
         Assert.Equal(2, end.Content.Count);
         Assert.Equal("Before tool.", Assert.IsType<GeneratedText>(end.Content[0]).Text);
         var toolCall = Assert.IsType<GeneratedToolCall>(end.Content[1]);
         Assert.Equal("call-1", toolCall.ToolCallId);
         Assert.Equal("tool1", toolCall.ToolName);
+        using (var input = JsonDocument.Parse(toolCall.ArgumentsJson))
+        {
+            Assert.Equal("test-arg", input.RootElement.GetProperty("value").GetString());
+        }
+        var performance = end.Performance!;
+        Assert.Equal(0, performance.EffectiveOutputTokensPerSecond);
+        Assert.Equal(0, performance.EffectiveTotalTokensPerSecond);
+        Assert.Equal(0, performance.InputTokensPerSecond);
+        Assert.Equal(0, performance.OutputTokensPerSecond);
+        Assert.Equal(0, performance.ResponseTimeMs);
+        Assert.Equal(0, performance.TimeToFirstOutputMs);
+        var gaps = performance.TimeBetweenOutputChunksMs!;
+        Assert.Equal(0, gaps.Avg);
+        Assert.Equal(0, gaps.Max);
+        Assert.Equal(0, gaps.Median);
+        Assert.Equal(0, gaps.Min);
+        Assert.Equal(0, gaps.P10);
+        Assert.Equal(0, gaps.P90);
     }
 
     private static async IAsyncEnumerable<LanguageModelStreamPart> Finish(JsonElement metadata)
@@ -161,7 +187,7 @@ public sealed class OptionsOnLanguageModelCallStartAndOnLanguageModelCallEndTest
         yield return new ToolCallStreamPart("call-1", "tool1", "{ \"value\": \"test-arg\" }");
         yield return new FinishStreamPart(
             FinishReason.ToolCalls,
-            new LanguageModelUsage(3, 10, 13)
+            new LanguageModelUsage(3, 10, 13, noCacheInputTokens: 3, textTokens: 10)
         );
         await Task.CompletedTask;
     }
