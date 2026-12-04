@@ -581,7 +581,7 @@ public sealed class DoGenerateTests
     [UpstreamTest(
         Prefix + "should pass headers",
         Coverage = UpstreamCoverage.Partial,
-        Note = "Ignores the user-agent and content-length headers and the charset that .NET adds to content-type; tracked in #1963."
+        Note = "Ignores the user-agent and content-length headers; tracked in #1963."
     )]
     public async Task Should_pass_headers()
     {

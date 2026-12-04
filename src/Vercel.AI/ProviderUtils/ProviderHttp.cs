@@ -723,6 +723,20 @@ public sealed class ProviderHttp
         };
     }
 
+    /// <summary>
+    /// Builds a UTF-8 request body whose <c>content-type</c> is exactly the media type, like upstream's
+    /// <c>content-type: application/json</c>. <see cref="StringContent"/> would append <c>; charset=utf-8</c>.
+    /// </summary>
+    internal static StringContent CreateStringContent(
+        string? body,
+        string mediaType = "application/json"
+    )
+    {
+        var content = new StringContent(body ?? string.Empty, Encoding.UTF8);
+        content.Headers.ContentType = new MediaTypeHeaderValue(mediaType);
+        return content;
+    }
+
     /// <summary>True for 408, 429, and 500–599.</summary>
     public static bool IsRetryable(int statusCode)
     {
@@ -740,7 +754,7 @@ public sealed class ProviderHttp
     {
         HttpContent Content()
         {
-            return new StringContent(jsonBody ?? string.Empty, Encoding.UTF8, mediaType);
+            return CreateStringContent(jsonBody, mediaType);
         }
 
         return await SendRawAsync(

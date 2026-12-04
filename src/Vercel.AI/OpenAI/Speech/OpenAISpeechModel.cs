@@ -336,7 +336,7 @@ public sealed class OpenAISpeechModel : ISpeechModel, ISpeechCaller
             .SendBinaryAsync(
                 HttpMethod.Post,
                 _url(),
-                new StringContent(requestBody, System.Text.Encoding.UTF8, "application/json"),
+                ProviderHttp.CreateStringContent(requestBody),
                 await _headers(call.Headers, cancellationToken).ConfigureAwait(false),
                 cancellationToken
             )

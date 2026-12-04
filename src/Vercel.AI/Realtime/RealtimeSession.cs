@@ -9,6 +9,7 @@ using System.Text.Json.Nodes;
 using Vercel.AI.Mistral;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI;
 
@@ -1527,7 +1528,7 @@ public abstract class AbstractRealtimeSession : IDisposable
 
         using var request = new HttpRequestMessage(HttpMethod.Post, endpoint)
         {
-            Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json"),
+            Content = ProviderHttp.CreateStringContent(body.ToJsonString()),
         };
         using var response = await (_options.HttpClient ?? s_httpClient)
             .SendAsync(request, attempt.AbortSignal)

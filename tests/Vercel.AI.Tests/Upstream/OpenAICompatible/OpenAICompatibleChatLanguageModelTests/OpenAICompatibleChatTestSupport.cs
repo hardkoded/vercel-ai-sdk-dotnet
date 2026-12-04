@@ -266,8 +266,7 @@ internal static class OpenAICompatibleChatTestSupport
 
     /// <summary>
     /// Compares the request headers with the upstream snapshot. The upstream test server does not report <c>user-agent</c>,
-    /// and the .NET HTTP client adds the <c>content-length</c> of the body, so those two are left out. The <c>charset</c> of the
-    /// content type is ignored.
+    /// and the .NET HTTP client adds the <c>content-length</c> of the body, so those two are left out.
     /// </summary>
     public static void AssertRequestHeaders(
         string expected,
@@ -285,14 +284,6 @@ internal static class OpenAICompatibleChatTestSupport
         )
         {
             actual[header.Key.ToLowerInvariant()] = header.Value;
-        }
-
-        // The .NET JSON content declares its charset: `application/json; charset=utf-8`.
-        if (actual["content-type"] is JsonValue contentType)
-        {
-            actual["content-type"] = contentType
-                .GetValue<string>()
-                .Replace("; charset=utf-8", "", StringComparison.Ordinal);
         }
 
         AssertJson(expected, actual);

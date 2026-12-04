@@ -215,10 +215,8 @@ internal sealed class AmazonBedrockAnthropicResponseHandler : DelegatingHandler
                         ? string.Empty
                         : await response.Content.ReadAsStringAsync().ConfigureAwait(false);
                 var failed = CopyStatus(response);
-                failed.Content = new StringContent(
-                    AmazonBedrockAnthropicRequests.ToAnthropicErrorBody(text),
-                    Encoding.UTF8,
-                    "application/json"
+                failed.Content = ProviderHttp.CreateStringContent(
+                    AmazonBedrockAnthropicRequests.ToAnthropicErrorBody(text)
                 );
                 response.Dispose();
                 return failed;

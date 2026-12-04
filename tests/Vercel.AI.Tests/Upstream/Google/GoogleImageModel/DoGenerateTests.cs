@@ -186,7 +186,7 @@ public sealed class DoGenerateTests
             CancellationToken.None
         );
 
-        Assert.Equal("application/json; charset=utf-8", handler.RequestHeaders["content-type"]);
+        Assert.Equal("application/json", handler.RequestHeaders["content-type"]);
         Assert.Equal("provider-header-value", handler.RequestHeaders["custom-provider-header"]);
         Assert.Equal("request-header-value", handler.RequestHeaders["custom-request-header"]);
         GoogleTestSupport.JsonEqual(

@@ -99,7 +99,7 @@ public sealed class XaiSpeechModel : ISpeechModel, ISpeechCaller
                 _provider.SharedHttpClient,
                 HttpMethod.Post,
                 ApiKeys.Combine(_provider.Options.BaseUrl, "tts"),
-                new StringContent(requestJson, System.Text.Encoding.UTF8, "application/json"),
+                ProviderHttp.CreateStringContent(requestJson),
                 (
                     await _provider
                         .CreateHeadersAsync(
