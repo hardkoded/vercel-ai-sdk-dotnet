@@ -100,6 +100,7 @@ var result = await model.TranscribeAsync(
 - `MistralModelCatalog.Entries` maps every Mistral model id that declares capabilities to a `MistralModelEntry` with a `Language`, `Transcription`, `Speech` or `Embedding` section. `GetMistralLanguageModelEntry(modelId)`, `GetMistralTranscriptionModelEntry(modelId)` and `GetMistralSpeechModelEntry(modelId)` accept any model id; an unknown id gets an entry with `Unknown` support. The language entry declares inputs, tools, sampling and the reasoning efforts of the Chat API (`Language.Reasoning`) and the Conversations API (`Language.Endpoints.Conversation.Reasoning`). `MistralProvider` reads these efforts to resolve `reasoning` and to warn on models without reasoning configuration. `ProviderOptions` declares per-model support for the options in `MistralProviderOptions` (`Language`, `Embedding`, `Transcription`, `Speech`). The declarations are metadata; they do not validate requests.
 - HeyGen (`HEYGEN_API_KEY`) posts the state and questions to `/v3/models/decisions` through `HeyGenProvider.DecisionModel(id)` (provider id `heygen.decision`). See [HeyGen](#heygen).
 - Liquid (`LIQUID_API_KEY`) posts the state and questions to `/decisions/v1/systemone` through `LiquidProvider.DecisionModel(id)` (provider id `liquid.decision`). See [Liquid](#liquid).
+- SubQ (`SUBQUADRATIC_API_KEY`) posts the state and questions to `/systemone` through `SubquadraticProvider.DecisionModel(id)` (provider id `subquadratic.decision`). Choice and Score confidence is in `ProviderMetadata.subquadratic.confidence` and Score legends are in `ProviderMetadata.subquadratic.legend`, keyed by question id. See [SubQ](#subq).
 - ScaleDown (`SCALEDOWN_API_KEY`) posts the state and questions to `/v1/scaledown` through `ScaleDownProvider.DecisionModel(id)` (provider id `scaledown.decision`), and extracts text fields through `ScaleDownProvider.ExtractionModel(id)` (`/v1/chat/completions`, provider id `scaledown.extraction`). See [ScaleDown](scaledown.md).
 - Parallel (`PARALLEL_API_KEY`) posts the state and questions to `/decisions` through `ParallelProvider.DecisionModel(id)` (provider id `parallel.decision`) and answers them against evidence from the live web. See [Parallel](parallel.md).
 - Anthropic speaks the Messages API. `AnthropicAwsProvider` points that body at the AWS external endpoint. `AnthropicOptions.ApiKey` is a `Resolvable<string>` (`Vercel.AI.ProviderUtils`): pass a string, a `Task<string>`, or a callback such as `Resolvable<string>.From(ct => GetKeyAsync(ct))`. A callback is resolved before each request, and the callback handles its own caching and renewal. A resolved key that is blank falls back to `ANTHROPIC_AWS_API_KEY`, then SigV4. `AnthropicAwsApiKeyFetch.SendAsync` resolves a `Resolvable<string>` key per call and throws when it resolves to an empty string. `DecisionModel(id)` answers `Decide` questions by wrapping the Messages language model in `DecisionLanguageModel` (provider id `anthropic.decision`). `AnthropicProvider` implements `IDecisionProvider`, and the deprecated `IEvaluationProvider.EvaluationModel(id)` resolves to the same model. `AnthropicProvider.EvaluationModel(id)` is a deprecated alias of `DecisionModel(id)`. `AnthropicProvider.RubricModel(id)` returns the rubric model. Anthropic tool calls emit `ToolInputStartStreamPart`, each non-empty input fragment as `ToolInputDeltaStreamPart`, and `ToolInputEndStreamPart` before `ToolCallStreamPart`; deferred tool calls pre-populated in `message_start` emit the same sequence with their complete input as one delta. A stream whose events end without a `message_stop` for the last message finishes with `FinishReason.Interrupted` and no raw finish reason, even when an earlier message in the same stream completed. A stream that ends after an error event or an invalid event gets no interrupted finish. A stream that ends before it produced any output also gets no interrupted finish, and the provider reports no finish part for it (the core no-output rejection is tracked in #769). The interrupted finish keeps the usage and provider metadata of the last completed message, or unset usage and no provider metadata when none completed.
@@ -1197,6 +1198,164 @@ Liquid enforces its own [image requirements](https://docs.liquid.ai/lfm/models/d
 | `d1.2-ultra` | Yes | Yes | Yes | Yes | Yes | No | No |
 
 Both models also accept audio input.
+
+## SubQ
+
+The SubQ provider (`Vercel.AI.Subquadratic`) supports SubQ Savant language models through the [Chat Completions API](https://docs.subq.ai/endpoints/chat-completions-api/) and SubQ Snap decision models through the [Decisions API](https://docs.subq.ai/endpoints/decisions-api/).
+
+Namespaces: `Vercel.AI.Subquadratic`, `Vercel.AI.OpenAICompatible`.
+
+<!-- snippet: articles-subquadratic-1 -->
+<a id='snippet-articles-subquadratic-1'></a>
+```cs
+var subquadratic = SubquadraticProvider.Create(
+    new OpenAICompatibleOptions
+    {
+        ApiKey = Environment.GetEnvironmentVariable("SUBQUADRATIC_API_KEY"),
+    }
+);
+```
+<sup><a href='/examples/ProviderDocs/SubquadraticDocs.cs#L70-L77' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-subquadratic-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+The following options are optional:
+
+- **ApiKey** _string_: The key sent as a bearer token in the `Authorization` header. Defaults to the `SUBQUADRATIC_API_KEY` environment variable. The key is read when a model is used, so a missing key fails then and not when the provider is created. A `Resolvable<string>` callback is resolved before each request.
+- **BaseUrl** _string_: The API URL prefix. Defaults to `https://api.subq.ai/v1`.
+- **Headers** _IDictionary&lt;string, string&gt;_: Additional request headers.
+
+`AddSubquadratic` registers the provider with dependency injection. `EmbeddingModel` and `ImageModel` throw an `AiSdkException`.
+
+### Language models
+
+`subquadratic.LanguageModel(modelId)` and `CreateChatModel(modelId)` create a SubQ Savant model over the OpenAI-compatible chat completions protocol (provider id `subquadratic.chat`). `SubquadraticChatLanguageModel` is the model that `LanguageModel` returns. `subq-savant-1.4` and `subq-savant-latest` are known ids; other ids are sent unchanged. SubQ Savant is in early access and is enabled per organization. It accepts text, image, and PDF input, and supports streaming, tool calls, and JSON schema structured outputs. Streaming requests always ask for usage (`stream_options.include_usage`).
+
+#### Reasoning
+
+SubQ Savant always reasons before it answers. `LanguageModelCallOptions.Reasoning` maps to SubQ's `reasoning_effort`:
+
+| `Reasoning` | `reasoning_effort` |
+| --- | --- |
+| `minimal`, `low` | `low` |
+| `medium`, `high` | `high` |
+| `xhigh`, `max` | `max` |
+| `none` | `low` |
+
+Reasoning cannot be turned off, so `none` is sent as `low`. A value that is not sent as given produces a `compatibility` warning. When `Reasoning` is omitted, SubQ uses `high`. Reasoning tokens are included in `Usage.OutputTokens` and reported in `Usage.ReasoningTokens`. `MaxOutputTokens` limits reasoning and answer tokens together.
+
+SubQ returns reasoning as an encrypted trace, not readable text. The model returns it as a reasoning part with empty text and the trace in `ProviderMetadata.subquadratic.encryptedContent`, so the reasoning text is empty. A trace that streams in several chunks is held back until it is complete, so it is never emitted as text. Reasoning that is not an encrypted trace is passed through as text. When the response messages are sent back on a later turn, the model returns each trace to SubQ as `reasoning_content`, and SubQ decrypts it into the prompt so the model keeps its earlier reasoning. Use the full `ResponseMessages` of the result rather than only the last step, so the traces from earlier tool-calling steps are kept. SubQ decrypts one trace per assistant message, so send the messages back as the SDK returns them. The decrypted reasoning counts toward input tokens on that turn. SubQ has no reasoning summary option.
+
+To send a raw `reasoning_effort`, set `reasoningEffort` in the `subquadratic` provider options. It is sent unchanged:
+
+<!-- snippet: articles-subquadratic-2 -->
+<a id='snippet-articles-subquadratic-2'></a>
+```cs
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = subquadratic.LanguageModel("subq-savant-1.4"),
+        Prompt = "Summarize the open questions in this contract.",
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["subquadratic"] = JsonDocument
+                .Parse("""{"reasoningEffort":"max"}""")
+                .RootElement.Clone(),
+        },
+    }
+);
+```
+<sup><a href='/examples/ProviderDocs/SubquadraticDocs.cs#L83-L97' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-subquadratic-2' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+`textVerbosity`, `strictJsonSchema`, and `user` are also accepted. `SubquadraticModelCatalog.ProviderOptions` describes them.
+
+#### Restrictions
+
+The model adapts these settings to what SubQ accepts:
+
+- **Temperature**: SubQ accepts only `1`. Other values are omitted with an `unsupported` warning.
+- **ToolChoice**: SubQ supports `auto` and `none`. `required` is sent as `auto`, and a specific tool is sent as `auto` with only that tool, each with an `unsupported` warning. Instruct the model to use the tool in the prompt and verify that a tool call was made.
+- **Images**: SubQ does not accept image URLs, so the SDK downloads them and sends their data inline.
+
+SubQ does not support tool calls together with structured output. When a request sets a response format, such as `Output.Object` or `Output.Json`, SubQ does not call tools. It answers in the requested format and can invent the values a tool would have returned, in both `GenerateTextAsync` and `StreamTextAsync`. Run tool calls without `Output`, then request structured output in a separate call that includes the tool results.
+
+`SubquadraticChatLanguageModel.Serialize()` returns a `SerializedModelOptions` with the model id, `baseURL`, and the resolved request headers, including the `Authorization` header. `SubquadraticChatLanguageModel.Deserialize(options, httpClient)` restores the model with the same request adapters. The HTTP client is not serialized.
+
+`SubquadraticModelCatalog.Entries` maps every known model id (`LanguageModelIds`, `DecisionModelIds`) to a `ModelEntry<object>`, the shared catalog contract in `Vercel.AI`. `GetSubquadraticLanguageModelEntry(modelId)` and `GetSubquadraticDecisionModelEntry(modelId)` return the entry of one model and accept any model id. The declarations are metadata; they do not validate requests.
+
+| Model | Image input | Object generation | Tool usage | Tool streaming | JSON schema | Reasoning | Reasoning efforts | Temperature |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `subq-savant-1.4` | Yes | Yes | Yes | Yes | Yes | Yes | low, high, max | Only 1; other values are omitted |
+| `subq-savant-latest` | Yes | Yes | Yes | Yes | Yes | Yes | low, high, max | Only 1; other values are omitted |
+
+### Decision models
+
+Use `subquadratic.DecisionModel(modelId)` with `Decide.DecideAsync` to call SubQ Snap through the [Decisions API](https://docs.subq.ai/endpoints/decisions-api/) (`POST {BaseUrl}/systemone`; provider id `subquadratic.decision`). This API is experimental and may change in patch releases. `SubquadraticProvider` implements `IDecisionProvider`, and `DecisionSubquadraticModel` implements `IDecisionCaller`. `subq-snap-1.2` and `subq-snap-latest` are known ids; other ids are sent unchanged.
+
+The model maps a `boolean` question to SubQ's native `noul` type and returns Choice and Score probability distributions without rounding. Every question requires instructions. `box` questions are not supported and throw `UnsupportedFunctionalityException`.
+
+#### Images
+
+Add image file parts to the state. The model sends them in SubQ's top-level `images` array as plain base64 (`mediaType` and `base64`), and keeps text and JSON parts in the native `state`. A state that contains only images is sent as `null`.
+
+<!-- snippet: articles-subquadratic-3 -->
+<a id='snippet-articles-subquadratic-3'></a>
+```cs
+var result = await Decide.DecideAsync(
+    new DecideRequest
+    {
+        Model = subquadratic.DecisionModel("subq-snap-1.2"),
+        State = DecisionState.From([
+            new DecisionTextPart("A photo from a customer upload."),
+            new DecisionFilePart("image/png", FilePartInput.FromBytes(photo)),
+        ]),
+        Questions = new Dictionary<string, DecisionQuestion>
+        {
+            ["animal"] = new(
+                "choice",
+                "Which animal is shown?",
+                new DecisionChoiceCriteria(
+                    new Dictionary<string, DecisionInput?>
+                    {
+                        ["cat"] = null,
+                        ["dog"] = null,
+                        ["bird"] = null,
+                    }
+                )
+            ),
+        },
+    }
+);
+```
+<sup><a href='/examples/ProviderDocs/SubquadraticDocs.cs#L103-L129' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-subquadratic-3' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+Images must be JPEG, PNG, or WebP. A media type without a subtype, such as `image`, is detected from the bytes. SubQ does not accept remote URLs, so pass file data inline. `Decide.DecideAsync` downloads URL file state before it calls the model. A file that is not an image, an image type that is not listed, an undetectable media type, or file data that is a URL or a reference throws `UnsupportedFunctionalityException` before any request.
+
+A single text part is sent as a string and a single JSON part as structured JSON. Other combinations of text and JSON parts are joined with newlines.
+
+#### Confidence, legends, and usage
+
+`ProviderMetadata` at `subquadratic` has `confidence` (Choice and Score confidence, keyed by question id) and `legend` (Score index-to-description maps). Confidence is distinct from the selected option's probability. `Usage` has input tokens only; SubQ decisions report no output tokens, so `OutputTokens` is `0`.
+
+#### Decision limits
+
+The model throws `InvalidArgumentException` before any request when the call goes over these limits:
+
+| Input | Limit |
+| --- | --- |
+| Questions | 1 to 128, each with instructions |
+| Choice options | 2 to 255 |
+| Score levels | 2 to 10 |
+
+`MaxOutputTokens`, `Reasoning`, and every `providerOptions.subquadratic` entry are not sent. Each becomes an `unsupported` warning. A response with a missing, extra, or invalid answer throws `InvalidResponseDataException` or an API call error. An error response keeps its `detail.message`, followed by `detail.error_type` in parentheses.
+
+`DecisionSubquadraticModel.Serialize()` returns a `SerializedModelOptions` with the model id, `baseURL`, and the resolved request headers. `DecisionSubquadraticModel.Deserialize(options, httpClient)` restores the model.
+
+| Model | Boolean | Choice | Score | Box | Image input | Reasoning | Max output tokens |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `subq-snap-1.2` | Yes | Yes | Yes | No | Yes | No | No |
+| `subq-snap-latest` | Yes | Yes | Yes | No | Yes | No | No |
 
 ## Kling AI
 

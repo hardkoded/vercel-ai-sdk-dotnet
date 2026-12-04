@@ -212,6 +212,10 @@
     "slug": "api/Vercel.AI.ScaleDown"
   },
   {
+    "label": "Vercel.AI.Subquadratic",
+    "slug": "api/Vercel.AI.Subquadratic"
+  },
+  {
     "label": "Vercel.AI.Tencent",
     "slug": "api/Vercel.AI.Tencent"
   },

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Streams a tool call from a SubQ Savant model.</Description>
+    </PropertyGroup>
+</Project>

@@ -66,6 +66,8 @@ Extraction models also resolve by id: `ProviderRegistry.ExtractionModel("provide
 
 `ParallelProvider.Default.DecisionModel("fast")` answers `boolean`, `choice`, and `score` questions against evidence from the live web (`PARALLEL_API_KEY`). The mode string is forwarded as is. `providerOptions.parallel.includeExcerpts` (`false`) omits excerpts from `providerMetadata.parallel.citations`. File input and `box` questions are rejected before the request. See `docs/articles/parallel.md`.
 
+`SubquadraticProvider.Create().DecisionModel("subq-snap-1.2")` answers `boolean`, `choice`, and `score` questions through the SubQ Decisions API (`SUBQUADRATIC_API_KEY`), with image file parts sent as base64. It does not support `box` questions. `SubquadraticProvider.Create().LanguageModel("subq-savant-1.4")` is the SubQ Savant chat model: `Reasoning` maps to `low`, `high`, or `max`, a temperature other than 1 is omitted with a warning, and its encrypted reasoning trace is returned in `ProviderMetadata.subquadratic.encryptedContent` and sent back on the next turn.
+
 `GatewayProvider.Create().ExtractionModel("scaledown/extract-1")` (or `ExtractRequest.ModelId = "scaledown/extract-1"`, which resolves through the Gateway unless `DecisionModels.DefaultProvider` is set) extracts through the AI Gateway. Which field types work depends on the model. An unsupported field throws `ExtractionUnsupportedFieldTypeError` after the request. Send files as bytes or base64.
 
 Both take URL files in `State` only with `Download = Download.CreateDownload(fetch: ...)`. Without it a URL file throws `DownloadError`.
