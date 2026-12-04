@@ -25,18 +25,18 @@ No translation text or audio was produced.
 
 **Implements:** [ISerializable](https://learn.microsoft.com/dotnet/api/system.runtime.serialization.iserializable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L360)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L365)
 
 ## Constructors
 
 <a id="Vercel_AI_Operations_NoTranslationGeneratedException__ctor_"></a>
-<a id="Vercel_AI_Operations_NoTranslationGeneratedException__ctor_Vercel_AI_Operations_ProviderResponse_"></a>
+<a id="Vercel_AI_Operations_NoTranslationGeneratedException__ctor_Vercel_AI_Operations_ProviderResponse_System_Exception_"></a>
 
-### NoTranslationGeneratedException(ProviderResponse)
+### NoTranslationGeneratedException(ProviderResponse, Exception?)
 
 
 ```csharp
-public NoTranslationGeneratedException(ProviderResponse response)
+public NoTranslationGeneratedException(ProviderResponse response, Exception? cause = null)
 ```
 
 
@@ -46,9 +46,10 @@ Creates the exception.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `response` | [ProviderResponse](/api/Vercel.AI.Operations/ProviderResponse/) |  |
+| `response` | [ProviderResponse](/api/Vercel.AI.Operations/ProviderResponse/) | Provider response included with the failure. |
+| `cause` | [Exception](https://learn.microsoft.com/dotnet/api/system.exception) | The provider error reported in the stream before it ended without a translation, if any. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L363)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L370)
 
 ## Properties
 
@@ -67,4 +68,4 @@ Provider response included with the failure.
 
 **Value:** [ProviderResponse](/api/Vercel.AI.Operations/ProviderResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L370)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L377)

@@ -781,6 +781,10 @@ public sealed class StreamTranscribeResult
     private readonly TelemetryDispatcher _telemetry;
     private IReadOnlyList<OperationWarning> _resolvedWarnings = Array.Empty<OperationWarning>();
     private bool _telemetrySettled;
+
+    // The latest provider error part, attached as the cause when the stream ends
+    // without a transcript so that result promise consumers can inspect it.
+    private Exception? _providerError;
     private long _audioByteLength;
 
     internal StreamTranscribeResult(
@@ -1010,7 +1014,7 @@ public sealed class StreamTranscribeResult
 
                     if (_text.IsPending)
                     {
-                        throw new NoTranscriptGeneratedException(new[] { CurrentResponse() });
+                        throw CreateNoTranscriptGeneratedException();
                     }
 
                     return true;
@@ -1177,7 +1181,10 @@ public sealed class StreamTranscribeResult
             case "transcript-partial":
             case "transcript-final":
             case "raw":
+                _queue.Enqueue(part);
+                break;
             case "error":
+                _providerError = part.Error;
                 _queue.Enqueue(part);
                 break;
             case "finish":
@@ -1188,7 +1195,7 @@ public sealed class StreamTranscribeResult
 
                 if (string.IsNullOrEmpty(part.Text))
                 {
-                    throw new NoTranscriptGeneratedException(new[] { CurrentResponse() });
+                    throw CreateNoTranscriptGeneratedException();
                 }
 
                 _text.Resolve(part.Text!);
@@ -1212,6 +1219,9 @@ public sealed class StreamTranscribeResult
     {
         return _response ?? new ProviderResponse(timestamp: _startedAt, modelId: _model.ModelId);
     }
+
+    private NoTranscriptGeneratedException CreateNoTranscriptGeneratedException() =>
+        new NoTranscriptGeneratedException(new[] { CurrentResponse() }, _providerError);
 
     private void RejectPending(Exception error)
     {

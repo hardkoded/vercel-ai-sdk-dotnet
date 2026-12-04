@@ -496,7 +496,28 @@ public sealed class TranslateTests
         }
     }
 
-    private static ModelStreamPart[] Finish(string? output, string? source)
+    [Fact]
+    [UpstreamTest(
+        "packages/ai/src/translate/stream-translate.test.ts::streamSpeechTranslation::should not set a cause when the stream ends without a translation or provider error",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Does_not_set_a_cause_when_the_stream_ends_without_a_translation_or_provider_error()
+    {
+        var result = StreamTranslate.Start(
+            Request(
+                new TranslateFake
+                {
+                    Parts = new[] { new ModelStreamPart { Type = "stream-start" } },
+                }
+            )
+        );
+        var error = await Assert.ThrowsAsync<NoTranslationGeneratedException>(() =>
+            result.TranslationText
+        );
+        Assert.Null(error.InnerException);
+    }
+
+    internal static ModelStreamPart[] Finish(string? output, string? source)
     {
         return new[]
         {
@@ -509,7 +530,7 @@ public sealed class TranslateTests
         };
     }
 
-    private static StreamTranslateRequest Request(
+    internal static StreamTranslateRequest Request(
         TranslateFake model,
         AudioChunkStream? audio = null
     )
@@ -523,7 +544,7 @@ public sealed class TranslateTests
         };
     }
 
-    private static async Task<List<ModelStreamPart>> Read(IAsyncEnumerable<ModelStreamPart> stream)
+    internal static async Task<List<ModelStreamPart>> Read(IAsyncEnumerable<ModelStreamPart> stream)
     {
         var parts = new List<ModelStreamPart>();
         await foreach (var part in stream)
@@ -534,7 +555,7 @@ public sealed class TranslateTests
         return parts;
     }
 
-    private sealed class TranslateFake : ISpeechTranslationCaller
+    internal sealed class TranslateFake : ISpeechTranslationCaller
     {
         public string Provider => "test-provider";
 

@@ -335,6 +335,28 @@ public sealed class ExperimentalStreamTranscribeTests
 
     [Fact]
     [UpstreamTest(
+        "packages/ai/src/transcribe/stream-transcribe.test.ts::streamTranscription::should not set a cause when the stream ends without a transcript or provider error",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Does_not_set_a_cause_when_the_stream_ends_without_a_transcript_or_provider_error()
+    {
+        var result = StreamTranscribeOperation.Start(
+            new StreamTranscribeRequest
+            {
+                Model = new TranscriptFake
+                {
+                    Parts = new[] { new ModelStreamPart { Type = "stream-start" } },
+                },
+                Audio = new AudioChunkStream(),
+                InputAudioFormat = "pcm16",
+            }
+        );
+        var error = await Assert.ThrowsAsync<NoTranscriptGeneratedException>(() => result.Text);
+        Assert.Null(error.InnerException);
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/ai/src/transcribe/stream-transcribe.test.ts::streamTranscription::should reject the result promises without consuming fullStream when no transcript is produced",
         Coverage = UpstreamCoverage.Covered
     )]

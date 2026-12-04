@@ -346,8 +346,13 @@ public sealed class NoSpeechGeneratedException : AiSdkException
 public sealed class NoTranscriptGeneratedException : AiSdkException
 {
     /// <summary>Creates the exception.</summary>
-    public NoTranscriptGeneratedException(IReadOnlyList<ProviderResponse> responses)
-        : base("No transcript generated.")
+    /// <param name="responses">Provider responses included with the failure.</param>
+    /// <param name="cause">The provider error reported in the stream before it ended without a transcript, if any.</param>
+    public NoTranscriptGeneratedException(
+        IReadOnlyList<ProviderResponse> responses,
+        Exception? cause = null
+    )
+        : base("No transcript generated.", cause!)
     {
         Responses = responses ?? Array.Empty<ProviderResponse>();
     }
@@ -360,8 +365,10 @@ public sealed class NoTranscriptGeneratedException : AiSdkException
 public sealed class NoTranslationGeneratedException : AiSdkException
 {
     /// <summary>Creates the exception.</summary>
-    public NoTranslationGeneratedException(ProviderResponse response)
-        : base("No translation generated.")
+    /// <param name="response">Provider response included with the failure.</param>
+    /// <param name="cause">The provider error reported in the stream before it ended without a translation, if any.</param>
+    public NoTranslationGeneratedException(ProviderResponse response, Exception? cause = null)
+        : base("No translation generated.", cause!)
     {
         Response = response;
     }
