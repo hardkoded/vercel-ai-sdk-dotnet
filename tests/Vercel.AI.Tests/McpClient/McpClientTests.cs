@@ -188,13 +188,31 @@ public sealed class McpClientTests
         await Assert.ThrowsAsync<MCPClientError>(() => client.GetPromptAsync("code_review"));
     }
 
-    private sealed class ScriptedTransport(
+    internal sealed class ScriptedTransport(
         bool completions = false,
         bool prompts = true,
         bool resources = true
-    ) : IMcpTransport
+    ) : IMcpServerRequestTransport
     {
+        private readonly TaskCompletionSource<JsonElement> _sent = new(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+
         public List<(string Method, string Parameters)> Calls { get; } = [];
+
+        public Action<JsonElement>? OnMessage { get; set; }
+
+        public Action<Exception>? OnError { get; set; }
+
+        public void Receive(string json) => OnMessage!(JsonDocument.Parse(json).RootElement);
+
+        public Task<JsonElement> NextSent() => _sent.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+        public Task SendAsync(JsonElement message, CancellationToken cancellationToken = default)
+        {
+            _sent.TrySetResult(message.Clone());
+            return Task.CompletedTask;
+        }
 
         public Task<JsonElement> CallAsync(
             string method,

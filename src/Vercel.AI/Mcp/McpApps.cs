@@ -63,9 +63,23 @@ public sealed class McpClientCapabilities
     /// <summary>The capability extensions, keyed by extension name.</summary>
     public IReadOnlyDictionary<string, JsonElement>? Extensions { get; set; }
 
+    /// <summary>Advertises that the client handles <c>elicitation/create</c> requests. Maps to <c>elicitation</c>.</summary>
+    public McpElicitationCapability? Elicitation { get; set; }
+
     internal JsonObject ToJson()
     {
         var result = new JsonObject();
+        if (Elicitation is not null)
+        {
+            var elicitation = new JsonObject();
+            if (Elicitation.ApplyDefaults is { } applyDefaults)
+            {
+                elicitation["applyDefaults"] = applyDefaults;
+            }
+
+            result["elicitation"] = elicitation;
+        }
+
         if (Extensions is not null)
         {
             var extensions = new JsonObject();
