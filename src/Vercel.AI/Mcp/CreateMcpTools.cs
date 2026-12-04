@@ -1,0 +1,269 @@
+// Copyright 2023 Vercel, Inc.
+// Copyright 2026 Darío Kondratiuk
+// SPDX-License-Identifier: Apache-2.0
+
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Vercel.AI.Prompt;
+
+namespace Vercel.AI.Mcp;
+
+/// <summary>Creates tools from MCP tool definitions. Maps to <c>create-mcp-tools.ts</c>.</summary>
+public static class McpTools
+{
+    /// <summary>
+    /// Validates MCP tool definitions and creates dynamic tools without execute functions. Use it when tool calls are
+    /// executed elsewhere, such as in a browser. Throws <see cref="MCPClientError"/> when the definitions are invalid or a tool
+    /// name is duplicated. Maps to <c>createMCPTools</c>.
+    /// </summary>
+    /// <param name="definitions">The <c>tools</c> array of a <c>tools/list</c> result, as <see cref="McpListToolsResult.ToJson"/> writes it.</param>
+    public static IReadOnlyList<Tool> CreateMcpTools(JsonElement definitions)
+    {
+        if (definitions.ValueKind != JsonValueKind.Array)
+        {
+            throw new MCPClientError(
+                "Invalid MCP tool definitions",
+                cause: new FormatException("Tool definitions must be an array.")
+            );
+        }
+
+        var wrapper = new JsonObject { ["tools"] = JsonNode.Parse(definitions.GetRawText()) };
+        using var document = JsonDocument.Parse(wrapper.ToJsonString());
+        return CreateMcpTools(McpListToolsResult.FromJson(document.RootElement).Tools);
+    }
+
+    /// <summary>
+    /// Creates dynamic tools without execute functions from tool definitions. Throws <see cref="MCPClientError"/> when a tool
+    /// name is duplicated or a definition is invalid. Maps to <c>createMCPTools</c>.
+    /// </summary>
+    public static IReadOnlyList<Tool> CreateMcpTools(IEnumerable<McpTool> definitions)
+    {
+        if (definitions is null)
+        {
+            throw new ArgumentNullException(nameof(definitions));
+        }
+
+        var tools = new List<Tool>();
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var definition in definitions)
+        {
+            if (!names.Add(definition.Name))
+            {
+                throw new MCPClientError("Duplicate MCP tool name \"" + definition.Name + "\"");
+            }
+
+            try
+            {
+                tools.Add(CreateMcpToolDefinition(definition, null, null));
+            }
+            catch (Exception error) when (error is MCPClientError or FormatException)
+            {
+                throw new MCPClientError(
+                    "Invalid MCP tool definition \"" + definition.Name + "\"",
+                    cause: error
+                );
+            }
+        }
+
+        return tools;
+    }
+
+    /// <summary>Shared conversion for connected clients and tools executed elsewhere. Maps to <c>createMCPToolDefinition</c>.</summary>
+    internal static Tool CreateMcpToolDefinition(
+        McpTool definition,
+        string? clientName,
+        Func<JsonElement, CancellationToken, Task<string>>? execute,
+        string? inputSchema = null
+    )
+    {
+        var title = definition.Title ?? definition.Annotations?.Title;
+        var metadata = new JsonObject();
+        if (clientName is not null)
+        {
+            metadata["clientName"] = clientName;
+        }
+
+        metadata["toolName"] = definition.Name;
+        if (title is not null)
+        {
+            metadata["title"] = title;
+        }
+
+        if (definition.Annotations is not null)
+        {
+            metadata["annotations"] = definition.Annotations.ToJson();
+        }
+
+        var appMeta = McpApps.GetMcpAppToolMeta(definition);
+        if (appMeta?.ResourceUri is not null)
+        {
+            var app = appMeta.ToJson();
+            app["mimeType"] = McpApps.MimeType;
+            metadata["app"] = app;
+        }
+
+        var schema = inputSchema ?? NormalizeInputSchema(definition.InputSchema);
+        var tool = Tool.Function(definition.Name, definition.Description, schema, execute);
+        tool.IsDynamic = inputSchema is null;
+        tool.Title = title;
+        tool.ToModelOutput = McpToModelOutput;
+        using var metadataDocument = JsonDocument.Parse(metadata.ToJsonString());
+        tool.Metadata = McpApps.ToDictionary(metadataDocument.RootElement);
+        tool.Meta = definition.Meta;
+        return tool;
+    }
+
+    private static string NormalizeInputSchema(JsonElement inputSchema)
+    {
+        var schema = JsonNode.Parse(inputSchema.GetRawText())!.AsObject();
+        schema["properties"] ??= new JsonObject();
+        schema["additionalProperties"] = false;
+        return schema.ToJsonString();
+    }
+
+    /// <summary>
+    /// Converts an MCP <c>CallToolResult</c> envelope with <c>isError: true</c> into an error output, so providers mark the
+    /// tool result as failed. Returns null when the output is not an MCP result envelope. Maps to <c>mcpErrorToModelOutput</c>.
+    /// </summary>
+    private static ToolModelOutput? McpErrorToModelOutput(JsonElement output)
+    {
+        if (output.TryGetProperty("content", out var content) && content.ValueKind == JsonValueKind.Array)
+        {
+            var parts = content.EnumerateArray().ToList();
+            if (
+                parts.Count > 0
+                && parts.All(part =>
+                    part.ValueKind == JsonValueKind.Object
+                    && part.TryGetProperty("type", out var type)
+                    && type.ValueKind == JsonValueKind.String
+                    && type.GetString() == "text"
+                    && part.TryGetProperty("text", out var text)
+                    && text.ValueKind == JsonValueKind.String
+                )
+            )
+            {
+                return new ErrorTextToolModelOutput(
+                    string.Join("\n", parts.Select(part => part.GetProperty("text").GetString()))
+                );
+            }
+
+            if (parts.Count > 0)
+            {
+                return new ErrorJsonToolModelOutput(content.Clone());
+            }
+
+            return new ErrorJsonToolModelOutput(
+                output.TryGetProperty("structuredContent", out var structured)
+                    ? structured.Clone()
+                    : JsonNull
+            );
+        }
+
+        if (output.TryGetProperty("structuredContent", out var structuredContent))
+        {
+            return new ErrorJsonToolModelOutput(structuredContent.Clone());
+        }
+
+        if (output.TryGetProperty("toolResult", out var toolResult))
+        {
+            return new ErrorJsonToolModelOutput(toolResult.Clone());
+        }
+
+        return null;
+    }
+
+    private static readonly JsonElement JsonNull = JsonDocument.Parse("null").RootElement.Clone();
+
+    /// <summary>Converts a tool output to the result sent to the model. Maps to <c>mcpToModelOutput</c>.</summary>
+    internal static ToolModelOutput McpToModelOutput(ToolModelOutputCall call)
+    {
+        var json = call.Output switch
+        {
+            null => "null",
+            string text => text,
+            JsonElement element => element.GetRawText(),
+            var other => JsonSerializer.Serialize(other),
+        };
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            json = "null";
+        }
+
+        JsonDocument document;
+        try
+        {
+            document = JsonDocument.Parse(json);
+        }
+        catch (JsonException) when (call.Output is string plain)
+        {
+            // A wrapper that returns a plain string, not JSON text, returns a string upstream.
+            return new TextToolModelOutput(plain);
+        }
+
+        using var parsed = document;
+        var root = document.RootElement;
+
+        // The output is JSON text, so a JSON string is a string output upstream.
+        if (root.ValueKind == JsonValueKind.String)
+        {
+            return new TextToolModelOutput(root.GetString()!);
+        }
+
+        if (
+            root.ValueKind == JsonValueKind.Object
+            && root.TryGetProperty("isError", out var isError)
+            && isError.ValueKind == JsonValueKind.True
+            && McpErrorToModelOutput(root) is { } errorOutput
+        )
+        {
+            return errorOutput;
+        }
+
+        if (
+            root.ValueKind != JsonValueKind.Object
+            || !root.TryGetProperty("content", out var content)
+            || content.ValueKind != JsonValueKind.Array
+        )
+        {
+            return new JsonToolModelOutput(root.Clone());
+        }
+
+        var parts = new List<ToolModelContentPart>();
+        foreach (var part in content.EnumerateArray())
+        {
+            JsonElement type = default;
+            var hasType =
+                part.ValueKind == JsonValueKind.Object
+                && part.TryGetProperty("type", out type)
+                && type.ValueKind == JsonValueKind.String;
+            if (
+                part.ValueKind == JsonValueKind.Object
+                && hasType
+                && type.GetString() == "text"
+                && part.TryGetProperty("text", out var textValue)
+                && textValue.ValueKind == JsonValueKind.String
+            )
+            {
+                parts.Add(new ToolModelContentPart("text", textValue.GetString()!));
+            }
+            else if (
+                part.ValueKind == JsonValueKind.Object
+                && hasType
+                && type.GetString() == "image"
+                && part.TryGetProperty("data", out var data)
+                && data.ValueKind == JsonValueKind.String
+                && part.TryGetProperty("mimeType", out var mimeType)
+                && mimeType.ValueKind == JsonValueKind.String
+            )
+            {
+                parts.Add(new FileToolModelContentPart(mimeType.GetString()!, data.GetString()!));
+            }
+            else
+            {
+                parts.Add(new ToolModelContentPart("text", part.GetRawText()));
+            }
+        }
+
+        return new ContentToolModelOutput(parts);
+    }
+}

@@ -570,6 +570,10 @@ MCP Apps extend MCP tools with interactive `ui://` resources that a host renders
 - `McpApps.ReadMcpAppResourceAsync(client, uri)` reads a `ui://` resource through `McpClient.ReadResourceAsync` and returns an `McpAppResource` with the HTML (from `text` or a base64 `blob`) and the `_meta.ui` rendering metadata. A malformed field of that metadata is dropped, and unknown keys pass through.
 - `McpClient.CallToolAsync(name, arguments)` calls any tool, including tools only the app can see.
 - Every MCP tool carries `Tool.Metadata` with `clientName`, `toolName`, the optional `title` and `annotations`, and, for an app tool, `app` (the normalized `_meta.ui` plus `mimeType`).
+- `McpClient.ListToolDefinitionsAsync(cursor)` (`listTools`) returns one page of tool definitions as an `McpListToolsResult`, without creating tools. Split it with `SplitMcpAppTools`, cache it with `McpListToolsResult.ToJson()`, and restore it with `McpListToolsResult.FromJson`. `McpClient.ToolsFromDefinitions(definitions, schemas)` (`toolsFromDefinitions`) creates the tools from definitions without asking the server again. A tool created from automatic schemas is dynamic, and carries the `_meta` of its definition in `Tool.Meta`.
+- `McpTools.CreateMcpTools(definitions)` (`createMCPTools`) validates the `tools` array of a `tools/list` result and creates dynamic tools without an executor, for hosts that run the tool call elsewhere, such as in a browser. It throws an `MCPClientError` for invalid definitions or a duplicate tool name.
+- `McpAppFingerprint.FingerprintMcpAppResource(resource)` (`fingerprintMCPAppResource`) returns a stable digest of the HTML, CSP and permissions of an `McpAppResource`. Compare two digests with `DetectMcpAppResourceDrift(current, baseline)` (`detectMCPAppResourceDrift`) to find a resource that changed since you captured the baseline.
+- A tool result with `isError: true` reaches the model as an `error-text` output when it holds only text parts, and as `error-json` otherwise, so providers mark the tool result as failed.
 
 <!-- snippet: articles-tools-19 -->
 <a id='snippet-articles-tools-19'></a>

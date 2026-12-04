@@ -760,6 +760,107 @@ public sealed class McpClientTests
         Assert.Equal("mock-tool", tool.Metadata["toolName"].GetString());
     }
 
+    private const string DefaultToolsJson =
+        "[{\"name\":\"mock-tool\",\"description\":\"A mock tool for testing\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"foo\":{\"type\":\"string\"}}}},"
+        + "{\"name\":\"mock-tool-no-args\",\"description\":\"A mock tool for testing\",\"inputSchema\":{\"type\":\"object\"}}]";
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should return serializable tool definitions via listTools()",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "ListToolDefinitionsAsync maps to listTools(). ToolsAsync maps to ListToolsAsync."
+    )]
+    public async Task ShouldReturnSerializableToolDefinitionsViaListTools()
+    {
+        var client = await Client.CreateAsync(
+            new Vercel.AI.Tests.Upstream.Mcp.McpApps.McpAppsTransport { ToolsJson = DefaultToolsJson }
+        );
+
+        var definitions = await client.ListToolDefinitionsAsync();
+
+        Assert.Equal(2, definitions.Tools.Count);
+        Assert.Equal("mock-tool", definitions.Tools[0].Name);
+        Assert.Equal("A mock tool for testing", definitions.Tools[0].Description);
+        Assert.Equal("object", definitions.Tools[0].InputSchema.GetProperty("type").GetString());
+        Assert.Equal(
+            "string",
+            definitions.Tools[0]
+                .InputSchema.GetProperty("properties")
+                .GetProperty("foo")
+                .GetProperty("type")
+                .GetString()
+        );
+
+        // Verify definitions are serializable (no functions)
+        using var parsed = JsonDocument.Parse(definitions.ToJson());
+        Assert.Equal(
+            "mock-tool",
+            parsed.RootElement.GetProperty("tools")[0].GetProperty("name").GetString()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should create tools from cached definitions via toolsFromDefinitions()",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "Tool.Execute returns the MCP result as JSON text."
+    )]
+    public async Task ShouldCreateToolsFromCachedDefinitionsViaToolsFromDefinitions()
+    {
+        var client = await Client.CreateAsync(
+            new Vercel.AI.Tests.Upstream.Mcp.McpApps.McpAppsTransport
+            {
+                ToolsJson = DefaultToolsJson,
+                ToolCallResult = "{\"structuredContent\":{\"value\":42}}",
+            }
+        );
+
+        // Get definitions (this would normally be cached)
+        var definitions = await client.ListToolDefinitionsAsync();
+
+        // Create tools from definitions without refetching
+        var tools = client.ToolsFromDefinitions(definitions);
+
+        var tool = Assert.Single(tools, candidate => candidate.Name == "mock-tool");
+        Assert.NotNull(tool.Execute);
+        using var input = JsonDocument.Parse("{\"foo\":\"bar\"}");
+
+        // Verify the execute function works without AI SDK execution options
+        var result = await tool.Execute!(input.RootElement, CancellationToken.None);
+        using var actual = JsonDocument.Parse(result);
+        var structuredContent = actual.RootElement.GetProperty("structuredContent");
+        Assert.Equal("{\"value\":42}", structuredContent.GetRawText());
+        using var text = JsonDocument.Parse(
+            actual.RootElement.GetProperty("content")[0].GetProperty("text").GetString()!
+        );
+        Assert.Equal("{\"value\":42}", text.RootElement.GetRawText());
+        Assert.False(actual.RootElement.GetProperty("isError").GetBoolean());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should allow caching workflow with listTools() and toolsFromDefinitions()",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldAllowCachingWorkflowWithListToolsAndToolsFromDefinitions()
+    {
+        var client = await Client.CreateAsync(
+            new Vercel.AI.Tests.Upstream.Mcp.McpApps.McpAppsTransport { ToolsJson = DefaultToolsJson }
+        );
+
+        // Simulate caching workflow
+        var definitions = await client.ListToolDefinitionsAsync();
+        var cachedJson = definitions.ToJson();
+
+        // Later: restore from cache and create tools
+        using var restoredDocument = JsonDocument.Parse(cachedJson);
+        var restored = McpListToolsResult.FromJson(restoredDocument.RootElement);
+        var tools = client.ToolsFromDefinitions(restored);
+
+        var tool = Assert.Single(tools, candidate => candidate.Name == "mock-tool");
+        Assert.NotNull(tool.Execute);
+    }
+
     [Fact]
     [UpstreamTest(
         "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should use clientName for client info when provided",

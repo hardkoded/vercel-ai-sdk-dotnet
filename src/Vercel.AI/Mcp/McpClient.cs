@@ -382,69 +382,85 @@ public sealed class McpClient
         McpRequestOptions? options = null
     )
     {
-        AssertToolsCapability();
-        var tools = new List<Tool>();
-        var items = new List<JsonElement>();
+        var definitions = new List<McpTool>();
         string? cursor = null;
         do
         {
-            var request = new JsonObject();
-            if (cursor is not null)
-            {
-                request["cursor"] = cursor;
-            }
-
-            using var requestParameters = JsonDocument.Parse(request.ToJsonString());
-            var listed = await RequestAsync(
-                    "tools/list",
-                    requestParameters.RootElement,
-                    cancellationToken,
-                    options
-                )
+            var page = await ListToolDefinitionsAsync(cursor, options, cancellationToken)
                 .ConfigureAwait(false);
-            if (
-                listed.TryGetProperty("tools", out var page)
-                && page.ValueKind == JsonValueKind.Array
-            )
-            {
-                items.AddRange(page.EnumerateArray().Select(item => item.Clone()));
-            }
-
-            cursor =
-                listed.TryGetProperty("nextCursor", out var next)
-                && next.ValueKind == JsonValueKind.String
-                    ? next.GetString()
-                    : null;
+            definitions.AddRange(page.Tools);
+            cursor = page.NextCursor;
         } while (cursor is not null);
 
-        foreach (var item in items)
+        return ToolsFromDefinitions(new McpListToolsResult(definitions), schemas);
+    }
+
+    /// <summary>
+    /// Fetches one page of tool definitions, without creating tools. Cache the result, for example with
+    /// <see cref="McpListToolsResult.ToJson"/>, and create tools from it later with <see cref="ToolsFromDefinitions"/>.
+    /// Maps to <c>listTools()</c>.
+    /// </summary>
+    public async Task<McpListToolsResult> ListToolDefinitionsAsync(
+        string? cursor = null,
+        McpRequestOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        AssertToolsCapability();
+        var request = new JsonObject();
+        if (cursor is not null)
         {
-            var name = item.TryGetProperty("name", out var nameElement)
-                ? nameElement.GetString() ?? "tool"
-                : "tool";
-            var description = item.TryGetProperty("description", out var descriptionElement)
-                ? descriptionElement.GetString()
-                : null;
-            var schema = item.TryGetProperty("inputSchema", out var schemaElement)
-                ? schemaElement.GetRawText()
-                : "{}";
-            var toolName = name;
+            request["cursor"] = cursor;
+        }
+
+        using var requestParameters = JsonDocument.Parse(request.ToJsonString());
+        var listed = await RequestAsync(
+                "tools/list",
+                requestParameters.RootElement,
+                cancellationToken,
+                options
+            )
+            .ConfigureAwait(false);
+        return McpListToolsResult.FromJson(listed);
+    }
+
+    /// <summary>
+    /// Creates tools from tool definitions, without fetching them from the server. Calling a tool sends <c>tools/call</c>.
+    /// With <paramref name="schemas"/>, only the listed tools are returned, typed by their schemas. Maps to <c>toolsFromDefinitions()</c>.
+    /// </summary>
+    public IReadOnlyList<Tool> ToolsFromDefinitions(
+        McpListToolsResult definitions,
+        IReadOnlyDictionary<string, McpToolSchema>? schemas = null
+    )
+    {
+        if (definitions is null)
+        {
+            throw new ArgumentNullException(nameof(definitions));
+        }
+
+        var tools = new List<Tool>();
+        foreach (var definition in definitions.Tools)
+        {
+            var toolName = definition.Name;
             JsonNode? outputSchema = null;
+            McpToolSchema? toolSchema = null;
             if (schemas is not null)
             {
-                if (!schemas.TryGetValue(name, out var toolSchema))
+                if (!schemas.TryGetValue(toolName, out toolSchema))
                 {
                     continue;
                 }
 
-                schema = toolSchema.InputSchema;
                 outputSchema = toolSchema.OutputSchema is null
                     ? null
                     : JsonNode.Parse(toolSchema.OutputSchema);
             }
 
-            var tool = Tool.Function(toolName, description, schema, (arguments, token) =>
-                CallToolAsync(toolName, arguments, outputSchema, token)
+            var tool = McpTools.CreateMcpToolDefinition(
+                definition,
+                ClientName,
+                (arguments, token) => CallToolAsync(toolName, arguments, outputSchema, token),
+                toolSchema?.InputSchema
             );
             if (outputSchema is not null)
             {
@@ -452,8 +468,6 @@ public sealed class McpClient
                 tool.OutputSchema = outputDocument.RootElement.Clone();
             }
 
-            tool.ToModelOutput = McpToModelOutput;
-            tool.Metadata = CreateToolMetadata(item, ClientName);
             tools.Add(tool);
         }
 
@@ -1134,86 +1148,6 @@ public sealed class McpClient
         }
     }
 
-    private static IReadOnlyDictionary<string, JsonElement> CreateToolMetadata(
-        JsonElement definition,
-        string clientName
-    )
-    {
-        var tool = new McpTool(
-            definition.TryGetProperty("name", out var nameElement)
-            && nameElement.ValueKind == JsonValueKind.String
-                ? nameElement.GetString()!
-                : "tool"
-        )
-        {
-            Meta = McpApps.ToDictionary(definition, "_meta"),
-        };
-        string? annotationsTitle = null;
-        JsonElement? annotations = null;
-        if (
-            definition.TryGetProperty("annotations", out var annotationsElement)
-            && annotationsElement.ValueKind == JsonValueKind.Object
-        )
-        {
-            annotations = annotationsElement;
-            if (
-                annotationsElement.TryGetProperty("title", out var at)
-                && at.ValueKind == JsonValueKind.String
-            )
-            {
-                annotationsTitle = at.GetString();
-            }
-        }
-
-        var title =
-            definition.TryGetProperty("title", out var titleElement)
-            && titleElement.ValueKind == JsonValueKind.String
-                ? titleElement.GetString()
-                : annotationsTitle;
-        var metadata = new JsonObject { ["clientName"] = clientName, ["toolName"] = tool.Name };
-        if (title is not null)
-        {
-            metadata["title"] = title;
-        }
-
-        if (annotations is { } annotationValues)
-        {
-            var picked = new JsonObject();
-            foreach (
-                var key in new[]
-                {
-                    "title",
-                    "readOnlyHint",
-                    "destructiveHint",
-                    "idempotentHint",
-                    "openWorldHint",
-                }
-            )
-            {
-                if (
-                    annotationValues.TryGetProperty(key, out var value)
-                    && value.ValueKind != JsonValueKind.Null
-                )
-                {
-                    picked[key] = JsonNode.Parse(value.GetRawText());
-                }
-            }
-
-            metadata["annotations"] = picked;
-        }
-
-        var appMeta = McpApps.GetMcpAppToolMeta(tool);
-        if (appMeta?.ResourceUri is not null)
-        {
-            var app = appMeta.ToJson();
-            app["mimeType"] = McpApps.MimeType;
-            metadata["app"] = app;
-        }
-
-        using var metadataDocument = JsonDocument.Parse(metadata.ToJsonString());
-        return McpApps.ToDictionary(metadataDocument.RootElement);
-    }
-
     private async Task<string> CallToolAsync(
         string name,
         JsonElement arguments,
@@ -1327,89 +1261,6 @@ public sealed class McpClient
         throw new MCPClientError(
             "Tool \"" + toolName + "\" did not return structuredContent or parseable text content"
         );
-    }
-
-    /// <summary>Converts a tool output to the result sent to the model. Maps to <c>mcpToModelOutput</c>.</summary>
-    private static ToolModelOutput McpToModelOutput(ToolModelOutputCall call)
-    {
-        var json = call.Output switch
-        {
-            null => "null",
-            string text => text,
-            JsonElement element => element.GetRawText(),
-            var other => JsonSerializer.Serialize(other),
-        };
-        if (string.IsNullOrWhiteSpace(json))
-        {
-            json = "null";
-        }
-
-        JsonDocument document;
-        try
-        {
-            document = JsonDocument.Parse(json);
-        }
-        catch (JsonException) when (call.Output is string plain)
-        {
-            // A wrapper that returns a plain string, not JSON text, returns a string upstream.
-            return new TextToolModelOutput(plain);
-        }
-
-        using var parsed = document;
-        var root = document.RootElement;
-
-        // The output is JSON text, so a JSON string is a string output upstream.
-        if (root.ValueKind == JsonValueKind.String)
-        {
-            return new TextToolModelOutput(root.GetString()!);
-        }
-
-        if (
-            root.ValueKind != JsonValueKind.Object
-            || !root.TryGetProperty("content", out var content)
-            || content.ValueKind != JsonValueKind.Array
-        )
-        {
-            return new JsonToolModelOutput(root.Clone());
-        }
-
-        var parts = new List<ToolModelContentPart>();
-        foreach (var part in content.EnumerateArray())
-        {
-            JsonElement type = default;
-            var hasType =
-                part.ValueKind == JsonValueKind.Object
-                && part.TryGetProperty("type", out type)
-                && type.ValueKind == JsonValueKind.String;
-            if (
-                part.ValueKind == JsonValueKind.Object
-                && hasType
-                && type.GetString() == "text"
-                && part.TryGetProperty("text", out var textValue)
-                && textValue.ValueKind == JsonValueKind.String
-            )
-            {
-                parts.Add(new ToolModelContentPart("text", textValue.GetString()!));
-            }
-            else if (
-                part.ValueKind == JsonValueKind.Object
-                && hasType
-                && type.GetString() == "image"
-                && part.TryGetProperty("data", out var data)
-                && data.ValueKind == JsonValueKind.String
-                && part.TryGetProperty("mimeType", out var mimeType)
-                && mimeType.ValueKind == JsonValueKind.String
-            )
-            {
-                parts.Add(new FileToolModelContentPart(mimeType.GetString()!, data.GetString()!));
-            }
-            else
-            {
-                parts.Add(new ToolModelContentPart("text", part.GetRawText()));
-            }
-        }
-
-        return new ContentToolModelOutput(parts);
     }
 }
 
