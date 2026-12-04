@@ -702,6 +702,70 @@ public sealed class DoGenerateTests
         );
     }
 
+    [Fact]
+    [UpstreamTest(
+        TestId + "should preserve distinct toolResponse.id for parallel server-side tool calls",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_preserve_distinct_toolResponse_id_for_parallel_server_side_tool_calls()
+    {
+        static string Call(string id, string query, string signature) =>
+            "{\"toolCall\":{\"toolType\":\"GOOGLE_SEARCH_WEB\",\"args\":{\"query\":\""
+            + query
+            + "\"},\"id\":\""
+            + id
+            + "\"},\"thoughtSignature\":\""
+            + signature
+            + "\"}";
+        static string Response(string id, string title) =>
+            "{\"toolResponse\":{\"toolType\":\"GOOGLE_SEARCH_WEB\",\"response\":{\"results\":[{\"title\":\""
+            + title
+            + "\"}]},\"id\":\""
+            + id
+            + "\"}}";
+        var body =
+            "{\"candidates\":[{\"content\":{\"parts\":["
+            + string.Join(
+                ",",
+                Call("call-a1", "Tokyo population", "sig-a1"),
+                Call("call-b1", "Lisbon population", "sig-b1"),
+                Response("call-a1", "Tokyo"),
+                Response("call-b1", "Lisbon"),
+                Call("call-a2", "Reykjavik population", "sig-a2"),
+                Call("call-b2", "Oslo population", "sig-b2"),
+                Response("call-a2", "Reykjavik"),
+                Response("call-b2", "Oslo")
+            )
+            + "],\"role\":\"model\"},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":10,\"candidatesTokenCount\":20,\"totalTokenCount\":30}}";
+        var handler = new SequencedHandler().Json(body);
+        var provider = GoogleProvider.Create(
+            new GoogleOptions { ApiKey = "test-api-key" },
+            handler
+        );
+        var options = GoogleTestSupport.Hello();
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
+            """{"google":{"providerTools":[{"id":"google.google_search","name":"google_search","args":{}}]}}"""
+        );
+
+        var result = await provider
+            .LanguageModel("gemini-3-pro-preview")
+            .DoGenerateAsync(options, CancellationToken.None);
+
+        var expected = new[] { "call-a1", "call-b1", "call-a2", "call-b2" };
+        Assert.Equal(
+            expected,
+            result.Content.OfType<GoogleToolCall>().Select(call => call.ToolCallId)
+        );
+        var results = result.Content.OfType<GoogleToolResult>().ToList();
+        Assert.Equal(expected, results.Select(r => r.ToolCallId));
+        Assert.Equal(
+            expected,
+            results.Select(r =>
+                r.ProviderMetadata!.Value.GetProperty("google").GetProperty("serverToolCallId").GetString()
+            )
+        );
+    }
+
     private static ILanguageModel ContinuationModel(SequencedHandler handler)
     {
         var provider = GoogleProvider.Create(

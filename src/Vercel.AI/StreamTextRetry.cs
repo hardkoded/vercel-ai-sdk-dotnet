@@ -182,7 +182,7 @@ internal sealed class StreamTextRetry
                                 RetryWithExponentialBackoffRespectingRetryHeaders.GetRetryDelayInMs(
                                     failure,
                                     2000d * Math.Pow(2, _automaticRetries + _callbackRetries - 1),
-                                    null,
+                                    _options.CurrentDate?.Invoke(),
                                     Current.Response?.Headers
                                 ),
                             cancellationToken

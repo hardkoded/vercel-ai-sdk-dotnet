@@ -49,10 +49,9 @@ public static class GoogleResponse
             )
             {
                 string? codeId = null;
-                string? serverId = null;
                 foreach (var part in parts.EnumerateArray())
                 {
-                    AppendPart(content, part, context, ref codeId, ref serverId);
+                    AppendPart(content, part, context, ref codeId);
                 }
             }
         }
@@ -272,8 +271,7 @@ public static class GoogleResponse
         List<GeneratedContent> content,
         JsonElement part,
         GoogleParseContext context,
-        ref string? codeId,
-        ref string? serverId
+        ref string? codeId
     )
     {
         if (
@@ -360,7 +358,7 @@ public static class GoogleResponse
             && server.ValueKind == JsonValueKind.Object
         )
         {
-            serverId = GoogleJson.String(server, "id") ?? context.NextId();
+            var serverId = GoogleJson.String(server, "id") ?? context.NextId();
             var toolType = GoogleJson.String(server, "toolType") ?? string.Empty;
             var args = server.TryGetProperty("args", out var serverArgs)
                 ? serverArgs.GetRawText()
@@ -387,7 +385,8 @@ public static class GoogleResponse
         )
         {
             var toolType = GoogleJson.String(serverResult, "toolType") ?? string.Empty;
-            var id = serverId ?? GoogleJson.String(serverResult, "id") ?? context.NextId();
+            // Each response carries the id of its own call, so parallel server-side calls keep distinct ids.
+            var id = GoogleJson.String(serverResult, "id") ?? context.NextId();
             var response = serverResult.TryGetProperty("response", out var responseValue)
                 ? responseValue.GetRawText()
                 : "{}";
@@ -400,7 +399,6 @@ public static class GoogleResponse
                     ServerMetadata(part, context, id, toolType)
                 )
             );
-            serverId = null;
             return;
         }
 

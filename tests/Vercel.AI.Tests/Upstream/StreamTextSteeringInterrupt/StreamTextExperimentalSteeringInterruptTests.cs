@@ -9,6 +9,7 @@ using Vercel.AI.AspNetCore;
 using Vercel.AI.GenerateText;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
+using Vercel.AI.Tests.Upstream.GenerateText;
 using Vercel.AI.Tests.Upstream.GenerateTextSteeringInterrupt;
 using Vercel.AI.Tests.Upstream.Steering;
 using Vercel.AI.Ui;
@@ -371,6 +372,68 @@ public sealed class StreamTextExperimentalSteeringInterruptTests
             Assert.IsType<GeneratedText>(Assert.Single(step.Content)).Text
         );
         SteeringAssert.Delivered(await outcome!, 0);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "should redo the step without waiting for the backoff when the interrupt arrives during a stream retry wait",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
+    )]
+    public async Task Should_redo_the_step_without_waiting_for_the_backoff_when_the_interrupt_arrives_during_a_stream_retry_wait()
+    {
+        var clock = new FakeClock();
+        var steering = CreateSteering();
+        InterruptTestModel? model = null;
+        model = new InterruptTestModel
+        {
+            Stream = (_, _) =>
+                Task.FromResult(
+                    ToResult(
+                        model!.DoStreamCalls.Count == 1
+                            ?
+                            [
+                                new StreamStartStreamPart([]),
+                                new ErrorStreamPart(
+                                    new ProviderStreamError(
+                                        "overloaded",
+                                        null,
+                                        statusCode: 503,
+                                        isRetryable: true
+                                    )
+                                ),
+                            ]
+                            : TextStream("It is sunny in Paris, Texas.")
+                    )
+                ),
+        };
+
+        var result = Stream(
+            new StreamTextOptions
+            {
+                Model = model,
+                Prompt = PromptText,
+                StreamRetries = 1,
+                ExperimentalSteering = steering,
+                ScheduleTimeout = clock.Schedule,
+                OnError = (_, _) => Task.CompletedTask,
+            }
+        );
+        var collecting = CollectAsync(result);
+        await clock.AdvanceAsync(100);
+        Assert.Single(model.DoStreamCalls);
+
+        var outcome = Interrupt(steering);
+        await clock.AdvanceAsync(10);
+        Assert.Equal(2, model.DoStreamCalls.Count);
+
+        var parts = await collecting.WaitAsync(TimeSpan.FromSeconds(5));
+
+        Assert.Equal("Use Paris, Texas instead.", LastUserText(model.DoStreamCalls[1]));
+        Assert.DoesNotContain(parts, part => part.Type == "error");
+        Assert.Equal("It is sunny in Paris, Texas.", await result.Text);
+        SteeringAssert.Delivered(await outcome, 0);
     }
 
     [Fact]

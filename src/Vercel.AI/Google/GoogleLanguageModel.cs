@@ -703,6 +703,25 @@ public sealed class GoogleLanguageModel : ILanguageModel
                                 };
                             }
                             else if (
+                                generated is GoogleToolResult serverResult
+                                && serverResult.ToolName.StartsWith(
+                                    "server:",
+                                    StringComparison.Ordinal
+                                )
+                            )
+                            {
+                                // The response of a server-side call carries the id of its own call.
+                                using var response = JsonDocument.Parse(serverResult.Output);
+                                yield return new ToolResultStreamPart(
+                                    serverResult.ToolCallId,
+                                    serverResult.ToolName,
+                                    response.RootElement.Clone()
+                                )
+                                {
+                                    ProviderMetadata = serverResult.ProviderMetadata,
+                                };
+                            }
+                            else if (
                                 generated is GoogleToolResult codeResult
                                 && !codeResult.ToolName.StartsWith(
                                     "server:",
@@ -942,7 +961,6 @@ public sealed class GoogleLanguageModel : ILanguageModel
         }
 
         string? codeId = null;
-        string? serverId = null;
         foreach (var part in parts.EnumerateArray())
         {
             if (
@@ -964,7 +982,7 @@ public sealed class GoogleLanguageModel : ILanguageModel
             }
 
             var content = new List<GeneratedContent>();
-            GoogleResponse.AppendPart(content, part, context, ref codeId, ref serverId);
+            GoogleResponse.AppendPart(content, part, context, ref codeId);
             ordered.AddRange(content);
             if (
                 part.TryGetProperty("functionCall", out var call)
