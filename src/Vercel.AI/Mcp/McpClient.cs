@@ -692,7 +692,9 @@ public sealed class McpClient
             {
                 await transport
                     .SendAsync(
-                        ToElement(ErrorResponse(id, -32601, $"Unsupported request method: {method}"))
+                        ToElement(
+                            ErrorResponse(id, -32601, $"Unsupported request method: {method}")
+                        )
                     )
                     .ConfigureAwait(false);
                 return;

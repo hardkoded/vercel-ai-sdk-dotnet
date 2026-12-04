@@ -16,7 +16,11 @@ namespace Vercel.AI.Mcp;
 /// MCP over the legacy HTTP+SSE transport. <see cref="StartAsync"/> opens a <c>GET</c> event stream, waits for the
 /// <c>endpoint</c> event, then <see cref="SendAsync"/> posts JSON-RPC messages to that endpoint. Responses arrive on the stream.
 /// </summary>
-public sealed class SseMcpTransport : IMcpNotificationTransport, IMcpLifecycleTransport, IMcpServerRequestTransport, IDisposable
+public sealed class SseMcpTransport
+    : IMcpNotificationTransport,
+        IMcpLifecycleTransport,
+        IMcpServerRequestTransport,
+        IDisposable
 {
     /// <summary>Protocol version sent in <c>mcp-protocol-version</c> until <see cref="ProtocolVersion"/> is set.</summary>
     public const string LatestLegacyProtocolVersion = "2024-11-05";
