@@ -273,7 +273,7 @@ public class OpenAICompatibleProvider : ProviderBase
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, uri)
         {
-            Content = new StringContent(json ?? string.Empty, Encoding.UTF8, "application/json"),
+            Content = ProviderHttp.CreateStringContent(json ?? string.Empty),
         };
         ApplyHeaders(request, headers);
         HttpResponseMessage response;
@@ -356,7 +356,7 @@ public class OpenAICompatibleProvider : ProviderBase
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, uri)
         {
-            Content = new StringContent(json ?? string.Empty, Encoding.UTF8, "application/json"),
+            Content = ProviderHttp.CreateStringContent(json ?? string.Empty),
         };
         ApplyHeaders(request, headers);
         return await ReadBinaryAsync(request, cancellationToken).ConfigureAwait(false);

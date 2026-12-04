@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI;
 
@@ -490,14 +491,12 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
 
             using var request = new HttpRequestMessage(HttpMethod.Post, api)
             {
-                Content = new StringContent(
+                Content = ProviderHttp.CreateStringContent(
                     new JsonObject
                     {
                         ["sdp"] = sdp,
                         ["sessionConfig"] = SessionConfigToJson(connectOptions.SessionConfig),
-                    }.ToJsonString(),
-                    Encoding.UTF8,
-                    "application/json"
+                    }.ToJsonString()
                 ),
             };
             using var response = await _options

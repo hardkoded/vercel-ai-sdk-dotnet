@@ -63,7 +63,7 @@ public sealed class PerplexityDecisionModelTests
         Assert.Equal(1, capture.Calls);
         Assert.Equal("https://example.com/v1/decisions", capture.Uri);
         Assert.Equal("Bearer test-key", capture.Headers["Authorization"]);
-        Assert.Equal("application/json; charset=utf-8", capture.Headers["Content-Type"]);
+        Assert.Equal("application/json", capture.Headers["Content-Type"]);
         Assert.Equal("custom", capture.Headers["x-provider"]);
         Assert.Equal("call", capture.Headers["shared"]);
         Assert.Equal("vercel-ai-sdk", capture.Headers["x-pplx-integration"]);
