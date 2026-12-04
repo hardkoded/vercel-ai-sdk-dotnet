@@ -134,8 +134,7 @@ public sealed class IntegrationWithStreamObjectTests
     }
 
     [Fact]
-    [UpstreamTest(
-        Test + "should record telemetry data when enabled")]
+    [UpstreamTest(Test + "should record telemetry data when enabled")]
     public async Task Should_record_telemetry_data_when_enabled()
     {
         using var tracer = new MockTracer();
