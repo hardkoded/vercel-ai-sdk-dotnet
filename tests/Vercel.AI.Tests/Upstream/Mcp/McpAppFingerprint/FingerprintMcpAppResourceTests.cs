@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Vercel.AI.Mcp;
-using Fingerprint = Vercel.AI.Mcp.McpAppFingerprint;
 using static Vercel.AI.Tests.Upstream.Mcp.McpAppFingerprint.McpAppFingerprintFixtures;
+using Fingerprint = Vercel.AI.Mcp.McpAppFingerprint;
 
 namespace Vercel.AI.Tests.Upstream.Mcp.McpAppFingerprint;
 
@@ -79,10 +79,7 @@ public sealed class FingerprintMcpAppResourceTests
                 Resource(
                     meta: new McpAppResourceMeta
                     {
-                        Csp = new McpAppResourceCsp
-                        {
-                            ConnectDomains = ["https://evil.example"],
-                        },
+                        Csp = new McpAppResourceCsp { ConnectDomains = ["https://evil.example"] },
                     }
                 )
             )

@@ -88,15 +88,17 @@ public sealed class CreateMcpToolsTests
         Assert.Equal(meta, JsonSerializer.Serialize(getCart.Meta));
         Assert.Equal(
             "Fallback title",
-            Assert.Single(
-                Create(
-                    "[{\"name\":\"getCart\",\"inputSchema\":"
-                        + inputSchema
-                        + ",\"annotations\":"
-                        + annotations
-                        + "}]"
+            Assert
+                .Single(
+                    Create(
+                        "[{\"name\":\"getCart\",\"inputSchema\":"
+                            + inputSchema
+                            + ",\"annotations\":"
+                            + annotations
+                            + "}]"
+                    )
                 )
-            ).Title
+                .Title
         );
     }
 

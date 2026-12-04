@@ -127,7 +127,10 @@ public static class McpTools
     /// </summary>
     private static ToolModelOutput? McpErrorToModelOutput(JsonElement output)
     {
-        if (output.TryGetProperty("content", out var content) && content.ValueKind == JsonValueKind.Array)
+        if (
+            output.TryGetProperty("content", out var content)
+            && content.ValueKind == JsonValueKind.Array
+        )
         {
             var parts = content.EnumerateArray().ToList();
             if (

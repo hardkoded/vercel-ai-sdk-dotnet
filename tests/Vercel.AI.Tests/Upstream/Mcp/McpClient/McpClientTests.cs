@@ -773,7 +773,10 @@ public sealed class McpClientTests
     public async Task ShouldReturnSerializableToolDefinitionsViaListTools()
     {
         var client = await Client.CreateAsync(
-            new Vercel.AI.Tests.Upstream.Mcp.McpApps.McpAppsTransport { ToolsJson = DefaultToolsJson }
+            new Vercel.AI.Tests.Upstream.Mcp.McpApps.McpAppsTransport
+            {
+                ToolsJson = DefaultToolsJson,
+            }
         );
 
         var definitions = await client.ListToolDefinitionsAsync();
@@ -784,7 +787,8 @@ public sealed class McpClientTests
         Assert.Equal("object", definitions.Tools[0].InputSchema.GetProperty("type").GetString());
         Assert.Equal(
             "string",
-            definitions.Tools[0]
+            definitions
+                .Tools[0]
                 .InputSchema.GetProperty("properties")
                 .GetProperty("foo")
                 .GetProperty("type")
@@ -845,7 +849,10 @@ public sealed class McpClientTests
     public async Task ShouldAllowCachingWorkflowWithListToolsAndToolsFromDefinitions()
     {
         var client = await Client.CreateAsync(
-            new Vercel.AI.Tests.Upstream.Mcp.McpApps.McpAppsTransport { ToolsJson = DefaultToolsJson }
+            new Vercel.AI.Tests.Upstream.Mcp.McpApps.McpAppsTransport
+            {
+                ToolsJson = DefaultToolsJson,
+            }
         );
 
         // Simulate caching workflow
