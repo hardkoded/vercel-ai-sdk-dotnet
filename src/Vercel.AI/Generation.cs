@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
@@ -1346,6 +1347,11 @@ internal static class Generation
         var stopped = 0;
         StreamRetryBoundaryPart? pendingBoundary = null;
         var sourceReader = source.Read(cancellation).GetAsyncEnumerator(cancellation);
+        // Upstream transforms mutate the tool-call chunk in place, so the tool runs with the transformed input. The port builds
+        // new parts, so the transformed input is written back to the call that the tool runs with.
+        var sourceToolCalls = new ConcurrentDictionary<string, GeneratedToolCall>(
+            StringComparer.Ordinal
+        );
 
         void StopStream()
         {
@@ -1364,6 +1370,11 @@ internal static class Generation
             while (await sourceReader.MoveNextAsync().ConfigureAwait(false))
             {
                 var part = sourceReader.Current;
+                if (part is ToolCallPart sourceCall)
+                {
+                    sourceToolCalls[sourceCall.ToolCall.ToolCallId] = sourceCall.ToolCall;
+                }
+
                 if (Volatile.Read(ref stopped) == 1)
                 {
                     yield break;
@@ -1399,6 +1410,17 @@ internal static class Generation
                         var part in stream.WithCancellation(cancellation).ConfigureAwait(false)
                     )
                     {
+                        if (
+                            part is ToolCallPart transformedCall
+                            && sourceToolCalls.TryGetValue(
+                                transformedCall.ToolCall.ToolCallId,
+                                out var original
+                            )
+                        )
+                        {
+                            original.ArgumentsJson = transformedCall.ToolCall.ArgumentsJson;
+                        }
+
                         target.Add(part);
                     }
 

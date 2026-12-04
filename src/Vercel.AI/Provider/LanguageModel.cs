@@ -244,8 +244,8 @@ public class GeneratedToolCall : GeneratedContent
     /// <summary>Tool name.</summary>
     public string ToolName { get; }
 
-    /// <summary>JSON object arguments.</summary>
-    public string ArgumentsJson { get; }
+    /// <summary>JSON object arguments. A stream transform that replaces the call changes the input the tool runs with, like upstream's in-place mutation of the chunk.</summary>
+    public string ArgumentsJson { get; internal set; }
 
     /// <summary>Provider-specific metadata for this call, such as a thought signature.</summary>
     public JsonElement? ProviderMetadata { get; }
