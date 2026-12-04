@@ -113,7 +113,7 @@ public sealed class GenerateObjectOptions<T>
     public double? TopP { get; set; }
 
     /// <summary>Top-k sampling.</summary>
-    public int? TopK { get; set; }
+    public double? TopK { get; set; }
 
     /// <summary>Presence penalty.</summary>
     public double? PresencePenalty { get; set; }
@@ -353,7 +353,7 @@ public sealed class GenerateObjectStartEvent : GenerateObjectEvent, IOperationSt
     public double? TopP { get; init; }
 
     /// <summary>Top-k sampling parameter. Maps to <c>topK</c>.</summary>
-    public int? TopK { get; init; }
+    public double? TopK { get; init; }
 
     /// <summary>Presence penalty. Maps to <c>presencePenalty</c>.</summary>
     public double? PresencePenalty { get; init; }

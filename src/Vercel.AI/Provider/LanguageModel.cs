@@ -2526,7 +2526,7 @@ public sealed class LanguageModelCallOptions
     public double? TopP { get; set; }
 
     /// <summary>Top-k sampling.</summary>
-    public int? TopK { get; set; }
+    public double? TopK { get; set; }
 
     /// <summary>Presence penalty.</summary>
     public double? PresencePenalty { get; set; }

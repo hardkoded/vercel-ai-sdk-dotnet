@@ -101,7 +101,7 @@ public class BatchRequest
     public double? TopP { get; set; }
 
     /// <summary>Top-k.</summary>
-    public int? TopK { get; set; }
+    public double? TopK { get; set; }
 
     /// <summary>Presence penalty.</summary>
     public double? PresencePenalty { get; set; }

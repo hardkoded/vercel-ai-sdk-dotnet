@@ -104,7 +104,7 @@ public static class AnthropicMessagesRequest
         var capabilities = AnthropicModelCapabilities.Get(modelId);
         var temperature = options.Temperature;
         var topP = options.TopP;
-        int? topK = options.TopK;
+        double? topK = options.TopK;
         if (options.FrequencyPenalty != null)
         {
             warnings.Add(new AnthropicWarning("unsupported", "frequencyPenalty"));

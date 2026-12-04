@@ -840,7 +840,7 @@ public class AgentOptions
     public double? TopP { get; set; }
 
     /// <summary>Only sample from the top K options for each token. See <see cref="GenerateTextOptions.TopK"/>. Maps to <c>topK</c>.</summary>
-    public int? TopK { get; set; }
+    public double? TopK { get; set; }
 
     /// <summary>Presence penalty. See <see cref="GenerateTextOptions.PresencePenalty"/>. Maps to <c>presencePenalty</c>.</summary>
     public double? PresencePenalty { get; set; }
