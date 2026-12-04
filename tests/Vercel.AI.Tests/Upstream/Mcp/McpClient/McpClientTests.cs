@@ -361,6 +361,35 @@ public sealed class McpClientTests
 
     [Fact]
     [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should normalize structured tool results that omit content",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldNormalizeStructuredToolResultsThatOmitContent()
+    {
+        const string structuredContent =
+            "{\"products\":[{\"id\":\"gid://shopify/Product/1\",\"title\":\"Trail Shoes\"}]}";
+        var client = await Client.CreateAsync(
+            new ScriptedTransport(
+                ("initialize", InitializeResult("2025-11-25")),
+                ("tools/call", "{\"structuredContent\":" + structuredContent + "}")
+            )
+        );
+        using var arguments = JsonDocument.Parse("{\"foo\":\"bar\"}");
+
+        var result = await client.CallToolAsync("mock-tool", arguments.RootElement);
+
+        using var expected = JsonDocument.Parse(
+            "{\"content\":[{\"type\":\"text\",\"text\":"
+                + JsonSerializer.Serialize(structuredContent)
+                + "}],\"structuredContent\":"
+                + structuredContent
+                + ",\"isError\":false}"
+        );
+        Assert.Equal(expected.RootElement.GetRawText(), result.GetRawText());
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should return tools from all paginated tool list responses",
         Coverage = UpstreamCoverage.Covered
     )]
