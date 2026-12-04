@@ -1,0 +1,66 @@
+---
+title: "GetFromApi"
+description: "Sends a GET request and handles the response. Maps to getFromApi."
+editUrl: false
+prev: false
+next: false
+sidebar:
+  label: "GetFromApi"
+  hidden: true
+---
+
+<a id="Vercel_AI_ProviderUtils_GetFromApi"></a>
+
+Namespace: [Vercel.AI.ProviderUtils](/api/Vercel.AI.ProviderUtils/)
+
+
+```csharp
+public static class GetFromApi
+```
+
+
+Sends a GET request and handles the response. Maps to `getFromApi`.
+
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/GetFromApi.cs#L11)
+
+## Methods
+
+<a id="Vercel_AI_ProviderUtils_GetFromApi_GetFromApiAsync_"></a>
+<a id="Vercel_AI_ProviderUtils_GetFromApi_GetFromApiAsync__1_System_String_Vercel_AI_ProviderUtils_ResponseHandler___0__Vercel_AI_ProviderUtils_ResponseHandler_System_Exception__System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_Vercel_AI_ProviderUtils_FetchFunction_System_Nullable_System_Boolean__System_String_System_String_"></a>
+
+### `GetFromApiAsync<TResult>(string, ResponseHandler<TResult>, ResponseHandler<Exception>, IReadOnlyDictionary<string, string?>?, CancellationToken, FetchFunction?, bool?, string?, string?)`
+
+
+```csharp
+public static Task<TResult> GetFromApiAsync<TResult>(string url, ResponseHandler<TResult> successfulResponseHandler, ResponseHandler<Exception> failedResponseHandler, IReadOnlyDictionary<string, string?>? headers = null, CancellationToken abortSignal = default, FetchFunction? fetch = null, bool? validateUrl = null, string? credentialedOrigin = null, string? trustedOrigin = null)
+```
+
+
+Sends a GET request. A failed response throws the error of &lt;code class="paramref"&gt;failedResponseHandler&lt;/code&gt;. A transport failure goes
+through `Object)`.
+
+**Type parameters**
+
+| Name | Description |
+| --- | --- |
+| `TResult` |  |
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `url` | [string](https://learn.microsoft.com/dotnet/api/system.string) | URL to request. |
+| `successfulResponseHandler` | `ResponseHandler&lt;TResult&gt;` | Handles a successful response. |
+| `failedResponseHandler` | `ResponseHandler&lt;Exception&gt;` | Builds the error of a failed response. |
+| `headers` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) | Request headers. A header whose value is `null` is left out. |
+| `abortSignal` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) | Cancellation token. Maps to `abortSignal`. |
+| `fetch` | [FetchFunction](/api/Vercel.AI.ProviderUtils/FetchFunction/) | Fetch to send with. Defaults to [GetOriginalFetch()](/api/Vercel.AI.ProviderUtils/FetchFunctions/#Vercel_AI_ProviderUtils_FetchFunctions_GetOriginalFetch). |
+| `validateUrl` | [bool?](https://learn.microsoft.com/dotnet/api/system.boolean) | `true` when &lt;code class="paramref"&gt;url&lt;/code&gt; is untrusted (for example taken from a provider response body): it is routed through `String)`, which rejects private, loopback, and link-local targets and re-validates redirect hops. A blocked URL throws [DownloadError](/api/Vercel.AI.Util/DownloadError/). `false` only for a URL built from a developer-configured endpoint. `null` behaves like `false`. |
+| `credentialedOrigin` | [string](https://learn.microsoft.com/dotnet/api/system.string) | When set, &lt;code class="paramref"&gt;headers&lt;/code&gt; are sent only if &lt;code class="paramref"&gt;url&lt;/code&gt; is same-origin with it. The user-agent suffix is always kept. |
+| `trustedOrigin` | [string](https://learn.microsoft.com/dotnet/api/system.string) | A developer-configured origin, such as the provider's base URL, that is exempt from URL validation when &lt;code class="paramref"&gt;validateUrl&lt;/code&gt; is `true`. Never derive it from response data. |
+
+**Returns:** [Task&lt;TResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/GetFromApi.cs#L36)

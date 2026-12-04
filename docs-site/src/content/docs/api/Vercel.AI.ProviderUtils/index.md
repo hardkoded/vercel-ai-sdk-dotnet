@@ -25,11 +25,15 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | [Delay](/api/Vercel.AI.ProviderUtils/Delay/) | Waits for a duration, or completes immediately when the duration is null. Negative durations wait zero. |
 | [DelayAbortedException](/api/Vercel.AI.ProviderUtils/DelayAbortedException/) | Raised when Delay is cancelled. Name is AbortError. |
 | [DelayedPromise&lt;T&gt;](/api/Vercel.AI.ProviderUtils/DelayedPromise-1/) | A task that is completed from outside. Maps to DelayedPromise. |
+| [DeleteFromApi](/api/Vercel.AI.ProviderUtils/DeleteFromApi/) | Sends a DELETE request. Maps to deleteFromApi. |
 | [EventSourceMessage](/api/Vercel.AI.ProviderUtils/EventSourceMessage/) | One Server-Sent Event. Field names are compared without case folding. |
 | [EventSourceParser](/api/Vercel.AI.ProviderUtils/EventSourceParser/) | Incremental Server-Sent Events parser. A UTF-8 BOM is ignored at the start of the stream. A trailing carriage return is held until the next chunk so it can form a \r\n line ending. [DONE] is ordinary data. |
 | [ExponentialBackoff](/api/Vercel.AI.ProviderUtils/ExponentialBackoff/) | Retries a failed operation with exponential backoff. Abort errors are rethrown. The first non-retryable error is rethrown without wrapping. |
 | [FetchErrors](/api/Vercel.AI.ProviderUtils/FetchErrors/) | Turns transport failures into retryable ApiCallErrors. Maps to handleFetchError. |
+| [FetchFunctions](/api/Vercel.AI.ProviderUtils/FetchFunctions/) | The fetch that a call uses when none is passed. Maps to getOriginalFetch (globalThis.fetch). |
+| [FetchRequestInit](/api/Vercel.AI.ProviderUtils/FetchRequestInit/) | The options of one FetchFunction call. Maps to the RequestInit that upstream passes to fetch. |
 | [FileDataConversions](/api/Vercel.AI.ProviderUtils/FileDataConversions/) | Converts file payloads to the forms providers send. |
+| [GetFromApi](/api/Vercel.AI.ProviderUtils/GetFromApi/) | Sends a GET request and handles the response. Maps to getFromApi. |
 | [HostnameParts](/api/Vercel.AI.ProviderUtils/HostnameParts/) | Checks a value before it is concatenated into a generated host. |
 | [IdGenerator](/api/Vercel.AI.ProviderUtils/IdGenerator/) | Random id generator. The id is not cryptographically secure. A prefix is joined with separator. The separator must not appear in the alphabet. |
 | [JsonBinaryFieldScanner](/api/Vercel.AI.ProviderUtils/JsonBinaryFieldScanner/) | Streaming extraction of large base64 strings from a JSON response body. A JSON response that carries an image or a file is mostly one very long base64 string. The scanner reads the body chunk by chunk: strings at the configured paths are decoded to bytes while they stream in, and the text that is handed to the JSON parser (the "skeleton") holds a short placeholder in their place. A string is extracted only if it is canonical standard-alphabet base64 (length divisible by 4, = only as the final padding, zero trailing bits, no escape sequences or whitespace). Everything else stays a string. Maps to json-binary-field-scanner.ts. |
@@ -48,10 +52,16 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | [MappedTool](/api/Vercel.AI.ProviderUtils/MappedTool/) | A tool passed to a language model when building a name map. |
 | [MediaTypes](/api/Vercel.AI.ProviderUtils/MediaTypes/) | Detects IANA media types from file signatures. Maps to detectMediaType. |
 | [ModelOptionsSerialization](/api/Vercel.AI.ProviderUtils/ModelOptionsSerialization/) | Serializes model options for a workflow boundary. Maps to serializeModelOptions. |
+| [MultipartStreamFieldPart](/api/Vercel.AI.ProviderUtils/MultipartStreamFieldPart/) | A text field. Maps to { type: 'field' }. |
+| [MultipartStreamFilePart](/api/Vercel.AI.ProviderUtils/MultipartStreamFilePart/) | A file. Maps to { type: 'file' }. The content is a Stream or a byte array. |
+| [MultipartStreamPart](/api/Vercel.AI.ProviderUtils/MultipartStreamPart/) | A part of a streaming multipart/form-data request body. Maps to MultipartStreamPart. Parts are emitted in array order, which providers may depend on (xAI requires expiry fields to precede the file part). |
 | [NamedException](/api/Vercel.AI.ProviderUtils/NamedException/) | An exception identified by a name such as AbortError or ResponseAborted. |
 | [NoSuchProviderReferenceError](/api/Vercel.AI.ProviderUtils/NoSuchProviderReferenceError/) | A provider reference has no entry for the requested provider. Maps to NoSuchProviderReferenceError. |
 | [ParseError](/api/Vercel.AI.ProviderUtils/ParseError/) | Error of the event source parser. Maps to ParseError of eventsource-parser. |
 | [PathSegments](/api/Vercel.AI.ProviderUtils/PathSegments/) | Encodes provider-returned identifiers for URL paths. |
+| [PostMultipartStreamToApi](/api/Vercel.AI.ProviderUtils/PostMultipartStreamToApi/) | Sends a streaming multipart/form-data request. Maps to postMultipartStreamToApi. |
+| [PostToApi](/api/Vercel.AI.ProviderUtils/PostToApi/) | Sends POST requests and handles the response. Maps to postJsonToApi, postFormDataToApi, and postToApi. |
+| [PostToApiBody](/api/Vercel.AI.ProviderUtils/PostToApiBody/) | The body of PostToApi.PostToApiAsync&lt;TResult&gt;. Maps to the body option of postToApi. |
 | [ProviderHttp](/api/Vercel.AI.ProviderUtils/ProviderHttp/) | Sends JSON and SSE requests with the SDK retry policy. |
 | [ProviderOptionsResolver](/api/Vercel.AI.ProviderUtils/ProviderOptionsResolver/) | Resolves options that a model accepts under more than one providerOptions namespace. |
 | [ProviderReferences](/api/Vercel.AI.ProviderUtils/ProviderReferences/) | Helpers for provider references: maps from provider name to a provider-specific id. |
@@ -136,5 +146,6 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 
 | Type | Summary |
 | --- | --- |
-| [JsonResponseHandler&lt;T&gt;](/api/Vercel.AI.ProviderUtils/JsonResponseHandler-1/) | Handles a JSON response. Maps to the ResponseHandler that createJsonResponseHandler returns. |
+| [FetchFunction](/api/Vercel.AI.ProviderUtils/FetchFunction/) | Sends a request. Maps to FetchFunction. The default sends it with HttpClient. |
+| [ResponseHandler&lt;TResult&gt;](/api/Vercel.AI.ProviderUtils/ResponseHandler-1/) | Handles a response. Maps to upstream's ResponseHandler. TResult is the handled result, such as a ResponseHandlerResult&lt;T&gt; or a JsonResponseHandlerResult&lt;T&gt;. A handler of failed responses returns the error to throw. |
 | [WebSocketFactory](/api/Vercel.AI.ProviderUtils/WebSocketFactory/) | Creates a socket. Maps to WebSocketConstructor. |
