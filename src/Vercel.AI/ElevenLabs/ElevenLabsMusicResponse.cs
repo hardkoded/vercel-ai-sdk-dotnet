@@ -79,7 +79,9 @@ public static class ElevenLabsMusicResponse
     /// Creates a handler for the detailed music response: JSON metadata and binary audio as <c>multipart/mixed</c>.
     /// Maps to <c>createMusicTimestampsResponseHandler</c>.
     /// </summary>
-    public static JsonResponseHandler<ElevenLabsMusicTimestampsResponse> CreateMusicTimestampsResponseHandler()
+    public static ResponseHandler<
+        JsonResponseHandlerResult<ElevenLabsMusicTimestampsResponse>
+    > CreateMusicTimestampsResponseHandler()
     {
         return async (response, url, requestBodyValues, cancellationToken) =>
         {

@@ -4,6 +4,7 @@
 
 using System.Net.Http;
 using System.Net.Sockets;
+using Vercel.AI.Provider;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.ProviderUtils;
@@ -62,6 +63,24 @@ public static class FetchErrors
                 isRetryable: true,
                 apiCallError.Data
             );
+        }
+
+        if (error is ApiException apiException)
+        {
+            // Rebuilt as retryable, like the ApiCallError above. The port's response handlers throw ApiException.
+            return new ApiException(
+                apiException.Message,
+                apiException.StatusCode,
+                apiException.ResponseBody,
+                apiException.InnerException!
+            )
+            {
+                Url = apiException.Url,
+                RequestBodyValues = apiException.RequestBodyValues,
+                ResponseHeaders = apiException.ResponseHeaders,
+                ErrorData = apiException.ErrorData,
+                IsRetryable = true,
+            };
         }
 
         return new ApiCallError(
