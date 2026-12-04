@@ -51,6 +51,28 @@ public sealed class GuardedFetch : IDisposable
         var handler = new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false };
 #endif
         _client = new HttpClient(handler);
+        s_validatingClients.Add(_client, null);
+    }
+
+    // Marks the pinned clients, so a transport can tell a validating HttpClient from a plain one.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<HttpClient, object?> s_validatingClients = new();
+
+    /// <summary>
+    /// Returns whether <paramref name="client"/> is the pinned client of a <see cref="GuardedFetch"/>. A transport treats any other
+    /// client as the native default fetch of upstream, which does not provide connect-time DNS validation.
+    /// </summary>
+    public static bool IsValidatingClient(HttpClient client) =>
+        client != null && s_validatingClients.TryGetValue(client, out _);
+
+    // Lets a test client stand in for the custom fetch that upstream tests pass to a transport.
+    internal static HttpClient MarkValidating(HttpClient client)
+    {
+        if (!s_validatingClients.TryGetValue(client, out _))
+        {
+            s_validatingClients.Add(client, null);
+        }
+
+        return client;
     }
 
     /// <summary>

@@ -1203,6 +1203,7 @@ public sealed class HttpMcpTransportTests
                 }
             )
         );
+        Vercel.AI.Util.GuardedFetch.MarkValidating(client); // stands in for the custom fetch upstream passes
         var transport = new HttpMcpTransport(
             client,
             new Uri("http://localhost:4000/mcp"),

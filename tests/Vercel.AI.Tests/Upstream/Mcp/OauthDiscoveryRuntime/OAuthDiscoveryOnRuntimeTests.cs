@@ -2,6 +2,8 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Net;
+using System.Net.Http;
 using Vercel.AI.Mcp;
 using Vercel.AI.Tests.Upstream.Mcp.Oauth;
 using Vercel.AI.Util;
@@ -36,6 +38,8 @@ public sealed class OAuthDiscoveryOnRuntimeTests : IDisposable
     }
 
     public static TheoryData<bool> ForwardedGlobal => [false, true];
+
+    public static TheoryData<string> Transports => ["http", "sse"];
 
     public static TheoryData<string> Discoveries => ["resource", "authorization server"];
 
@@ -126,6 +130,71 @@ public sealed class OAuthDiscoveryOnRuntimeTests : IDisposable
         );
         Assert.Contains(RequiresCustomFetch, error.Message);
         Assert.Empty(_fetchMock.Calls);
+    }
+
+    [Theory]
+    [MemberData(nameof(Transports))]
+    [UpstreamTest(
+        Id + "preserves the native default distinction through the %s transport",
+        Note = "The transports take an HttpClient. A plain one is the native default fetch of upstream and the pinned client of a GuardedFetch is a custom fetch."
+    )]
+    public async Task PreservesTheNativeDefaultDistinctionThroughTheTransport(string type)
+    {
+        var requests = new List<Uri>();
+        using var handler = new StubHandler(request =>
+        {
+            requests.Add(request.RequestUri!);
+            var url = request.RequestUri!.AbsoluteUri;
+            if (url.Contains("/.well-known/oauth-protected-resource"))
+            {
+                return JsonResponse(ResourceMetadata);
+            }
+
+            return request.RequestUri.GetLeftPart(UriPartial.Authority) == Issuer
+                ? JsonResponse(AuthorizationMetadata)
+                : new HttpResponseMessage(HttpStatusCode.Unauthorized);
+        });
+        using var httpClient = new HttpClient(handler);
+        var provider = new TestOAuthProvider
+        {
+            RedirectUrl = "https://app.example.com/callback",
+            ClientMetadata = new OAuthClientMetadata
+            {
+                RedirectUris = ["https://app.example.com/callback"],
+            },
+            OnClientInformation = () =>
+                Task.FromResult<OAuthClientInformation?>(
+                    new OAuthClientInformation { ClientId = "example-client" }
+                ),
+        };
+        IMcpTransport transport = type == "http"
+            ? new HttpMcpTransport(httpClient, new Uri(Resource), authProvider: provider)
+            : new SseMcpTransport(httpClient, new Uri(Resource), authProvider: provider);
+
+        var error = await Assert.ThrowsAnyAsync<Exception>(() => Vercel.AI.Mcp.McpClient.CreateAsync(transport));
+
+        Assert.Contains(RequiresCustomFetch, error.ToString());
+        Assert.All(requests, uri => Assert.Equal(Resource, uri.GetLeftPart(UriPartial.Authority)));
+        Assert.Empty(provider.RedirectedTo);
+    }
+
+    private static HttpResponseMessage JsonResponse(object body) =>
+        new(HttpStatusCode.OK)
+        {
+            Content = new StringContent(
+                System.Text.Json.JsonSerializer.Serialize(body),
+                System.Text.Encoding.UTF8,
+                "application/json"
+            ),
+        };
+
+    private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> respond)
+        : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        ) => Task.FromResult(respond(request));
     }
 
     [Theory]

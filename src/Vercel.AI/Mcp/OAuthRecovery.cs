@@ -71,8 +71,17 @@ internal sealed class OAuthRecovery(HttpClient httpClient, Uri url, IOAuthClient
     }
 
     /// <summary>The fetch OAuth requests use: the transport's own client.</summary>
-    private DownloadFetch CreateFetch() =>
-        (target, request) => Download.SendAsync(httpClient, target, request);
+    private DownloadFetch CreateFetch()
+    {
+        DownloadFetch fetch = (target, request) => Download.SendAsync(httpClient, target, request);
+        if (!GuardedFetch.IsValidatingClient(httpClient))
+        {
+            // A plain client is upstream's native default fetch: it has no connect-time DNS validation.
+            Download.MarkNativeDefault(fetch);
+        }
+
+        return fetch;
+    }
 
     private async Task<AuthResult> RunAsync(WWWAuthenticateParams challenge)
     {

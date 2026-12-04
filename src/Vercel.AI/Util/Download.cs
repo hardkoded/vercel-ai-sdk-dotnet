@@ -581,6 +581,13 @@ public static class Download
         );
     }
 
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<DownloadFetch, object?> s_nativeDefaults = new();
+
+    // Marks a fetch that wraps a plain client, so it counts as the native default and not as a custom fetch.
+    internal static void MarkNativeDefault(DownloadFetch fetch) => s_nativeDefaults.Add(fetch, null);
+
+    private static bool IsNativeDefault(DownloadFetch fetch) => s_nativeDefaults.TryGetValue(fetch, out _);
+
     /// <summary>
     /// Fetches one validated URL without following redirects. A redirect is rejected by default (<c>error</c>). A caller that passes
     /// <c>manual</c> must validate the <c>Location</c> target before it requests another URL.
@@ -609,7 +616,7 @@ public static class Download
         {
             ValidateDownloadUrl(url);
 
-            if (requireDnsValidation && (fetch == null || fetch == Fetch) && !IsBrowser)
+            if (requireDnsValidation && (fetch == null || fetch == Fetch || IsNativeDefault(fetch)) && !IsBrowser)
             {
                 throw new DownloadError(
                     url,
