@@ -23,6 +23,15 @@ public sealed class MistralSpeechModel : ISpeechModel, ISpeechCaller
     private readonly OpenAICompatibleProvider _provider;
     private readonly Func<DateTime>? _clock;
 
+    /// <summary>Creates a model.</summary>
+    public MistralSpeechModel(
+        MistralProvider provider,
+        string modelId,
+        Func<DateTime>? clock = null
+    )
+        : this((provider ?? throw new ArgumentNullException(nameof(provider))).Core, modelId, clock)
+    { }
+
     /// <summary>Creates a speech model. <paramref name="clock"/> sets the response timestamp and defaults to UTC now. Maps to <c>_internal.currentDate</c>.</summary>
     public MistralSpeechModel(
         OpenAICompatibleProvider provider,

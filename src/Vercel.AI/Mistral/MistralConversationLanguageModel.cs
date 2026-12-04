@@ -37,6 +37,10 @@ public sealed class MistralConversationLanguageModel : ILanguageModel
     private readonly Func<string> _generateId;
 
     /// <summary>Creates a model.</summary>
+    public MistralConversationLanguageModel(MistralProvider provider, string modelId)
+        : this((provider ?? throw new ArgumentNullException(nameof(provider))).Core, modelId) { }
+
+    /// <summary>Creates a model.</summary>
     public MistralConversationLanguageModel(OpenAICompatibleProvider provider, string modelId)
     {
         _provider = provider ?? throw new ArgumentNullException(nameof(provider));
