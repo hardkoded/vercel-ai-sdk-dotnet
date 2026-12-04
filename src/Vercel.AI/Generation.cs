@@ -1245,6 +1245,7 @@ internal static class Generation
                 SingleConsumer = true,
                 HighWaterMark = singleConsumer ? 1 : null,
                 OnConsumerStop = abort.Stop,
+                AwaitsTransform = true,
             };
             ApplyStreamTextTransforms(
                 producerBuffer,
@@ -1353,6 +1354,20 @@ internal static class Generation
             StringComparer.Ordinal
         );
 
+        // Upstream's generator resumes only when the transforms pull the next part, so the tool runs after they changed the call.
+        // The tool of a call waits until the transforms pull the part after it, or the transforms end.
+        var unsettled = new List<GeneratedToolCall>();
+
+        void Settle()
+        {
+            foreach (var call in unsettled)
+            {
+                call.TransformSettled?.TrySetResult(true);
+            }
+
+            unsettled.Clear();
+        }
+
         void StopStream()
         {
             Volatile.Write(ref stopped, 1);
@@ -1367,12 +1382,19 @@ internal static class Generation
         )
         {
             // One reader serves all segments, because the buffer releases the parts that were read.
-            while (await sourceReader.MoveNextAsync().ConfigureAwait(false))
+            while (true)
             {
+                Settle();
+                if (!await sourceReader.MoveNextAsync().ConfigureAwait(false))
+                {
+                    yield break;
+                }
+
                 var part = sourceReader.Current;
                 if (part is ToolCallPart sourceCall)
                 {
                     sourceToolCalls[sourceCall.ToolCall.ToolCallId] = sourceCall.ToolCall;
+                    unsettled.Add(sourceCall.ToolCall);
                 }
 
                 if (Volatile.Read(ref stopped) == 1)
@@ -1446,6 +1468,11 @@ internal static class Generation
             }
             finally
             {
+                foreach (var call in sourceToolCalls.Values)
+                {
+                    call.TransformSettled?.TrySetResult(true);
+                }
+
                 await sourceReader.DisposeAsync().ConfigureAwait(false);
             }
         });
@@ -5359,8 +5386,20 @@ internal sealed class PartBuffer
     // Maps to createOutputTransformStream. Rewrites the text deltas of a structured output so that each one carries a partial output.
     public Func<TextStreamPart, IEnumerable<TextStreamPart>>? Transform { get; set; }
 
+    // Set on the buffer that feeds the stream transforms: a tool call waits there until the transforms have seen it.
+    public bool AwaitsTransform { get; set; }
+
     public void Add(TextStreamPart part)
     {
+        if (
+            AwaitsTransform && part is ToolCallPart { ToolCall.TransformSettled: null } toolCallPart
+        )
+        {
+            toolCallPart.ToolCall.TransformSettled = new TaskCompletionSource<bool>(
+                TaskCreationOptions.RunContinuationsAsynchronously
+            );
+        }
+
         var added = 0;
         lock (_gate)
         {

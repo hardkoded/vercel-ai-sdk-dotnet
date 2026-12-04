@@ -250,6 +250,9 @@ public class GeneratedToolCall : GeneratedContent
     /// <summary>Provider-specific metadata for this call, such as a thought signature.</summary>
     public JsonElement? ProviderMetadata { get; }
 
+    // Completes when the stream transforms have seen the call, so the tool runs with the transformed input.
+    internal TaskCompletionSource<bool>? TransformSettled { get; set; }
+
     /// <summary>True when the provider executed the tool, so the caller has nothing to run.</summary>
     public bool ProviderExecuted { get; init; }
 
