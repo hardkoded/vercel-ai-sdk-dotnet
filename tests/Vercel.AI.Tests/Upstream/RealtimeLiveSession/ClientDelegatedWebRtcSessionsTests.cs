@@ -285,11 +285,16 @@ public sealed class ClientDelegatedWebRtcSessionsTests : IDisposable
 
         _browser.AutoStart = false;
         var errors = new Errors();
-        var session = Create(startupTimeoutMs: 50, errors: errors);
+        // Upstream advances fake timers. A real timer must outlast the setup that precedes the stage under test.
+        var session = Create(startupTimeoutMs: 500, errors: errors);
         var connecting = session.Connect();
-        await Flush();
-        await Task.Delay(100);
         await connecting;
+        // The session-started stage resolves Connect at the open event; the timeout fires later, and the failure
+        // finalizes the session once the transport has drained.
+        await Until(() =>
+            session.Snapshot.Status == RealtimeStatus.Error
+            && session.Snapshot.Session?.Finalization == RealtimeFinalization.Unconfirmed
+        );
         Assert.Equal(RealtimeStatus.Error, session.Snapshot.Status);
         Assert.Equal(RealtimeFinalization.Unconfirmed, session.Snapshot.Session?.Finalization);
         Assert.Equal(1, _browser.Track.StopCount);
