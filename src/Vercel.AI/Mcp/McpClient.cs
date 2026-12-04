@@ -143,6 +143,9 @@ public sealed class McpClientOptions
     [Obsolete("Use ClientName instead.")]
     public string? Name { get; set; }
 
+    /// <summary>Version of the client, sent in <c>clientInfo</c>. Maps to <c>version</c>. Default <c>1.0.0</c>.</summary>
+    public string? Version { get; set; }
+
     /// <summary>Client capabilities to advertise during initialization, such as <see cref="McpApps.ClientCapabilities"/>. Maps to <c>capabilities</c>.</summary>
     public McpClientCapabilities? Capabilities { get; set; }
 
@@ -805,7 +808,7 @@ public sealed class McpClient
     }
 
     private JsonObject CreateClientInfo() =>
-        new() { ["name"] = ClientName, ["version"] = DefaultClientVersion };
+        new() { ["name"] = ClientName, ["version"] = _options.Version ?? DefaultClientVersion };
 
 #pragma warning disable CS0618 // The deprecated Name is still honored, like upstream.
     private string ClientName => _options.ClientName ?? _options.Name ?? DefaultClientName;
