@@ -380,18 +380,21 @@ public static class AmazonBedrockMessages
                     throw new AiSdkException(functionality + " is not supported.");
                 }
 
-                return new JsonObject
+                var document = new JsonObject
                 {
-                    ["document"] = new JsonObject
+                    ["format"] = DocumentFormat(mediaType),
+                    ["name"] = documentNames.Next(file.FileName),
+                    ["source"] = new JsonObject
                     {
-                        ["format"] = DocumentFormat(mediaType),
-                        ["name"] = documentNames.Next(file.FileName),
-                        ["source"] = new JsonObject
-                        {
-                            ["bytes"] = System.Convert.ToBase64String(file.Data),
-                        },
+                        ["bytes"] = System.Convert.ToBase64String(file.Data),
                     },
                 };
+                if (CitationsEnabled(file.ProviderOptions))
+                {
+                    document["citations"] = new JsonObject { ["enabled"] = true };
+                }
+
+                return new JsonObject { ["document"] = document };
         }
     }
 
