@@ -322,7 +322,10 @@ public sealed class GoogleVertexProvider : GoogleProvider
         );
 
     /// <summary>Vertex models read any http(s) URL and Google Cloud Storage URLs themselves.</summary>
-    internal override IReadOnlyDictionary<string, string> GetSupportedUrls(string? modelId)
+    internal override IReadOnlyDictionary<string, string> GetSupportedUrls(
+        string? modelId,
+        bool? includeExternalUrls = null
+    )
     {
         return new Dictionary<string, string>(StringComparer.Ordinal)
         {

@@ -191,7 +191,7 @@ public static class GoogleTools
             allowed = array;
         }
 
-        return Tool.ProviderDefined(
+        var tool = Tool.ProviderDefined(
             "google.mcp_server",
             name,
             Args(
@@ -201,6 +201,9 @@ public static class GoogleTools
                 ("allowedTools", allowed)
             )
         );
+        tool.RedactArgs = toolArgs =>
+            RedactGoogleToolCredentials.RedactGoogleToolArgs("google.mcp_server", toolArgs);
+        return tool;
     }
 
     /// <summary>The JSON object of the arguments that are set.</summary>

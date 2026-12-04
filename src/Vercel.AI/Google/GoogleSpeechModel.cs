@@ -166,7 +166,7 @@ public sealed class GoogleSpeechModel : ISpeechModel, ISpeechCaller
             return
                 _provider.ModelProvider.IndexOf("vertex", StringComparison.OrdinalIgnoreCase) >= 0
                 ? "google.vertex.speech"
-                : _provider.ModelProvider;
+                : _provider.ModelProvider + ".speech";
         }
     }
 

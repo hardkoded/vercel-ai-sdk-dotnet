@@ -44,7 +44,7 @@ public sealed class GoogleBatchApi : BatchResultsApiBase
     /// <inheritdoc />
     /// <remarks>Batch prompt conversion happens before the model is known, so only URL support shared by every batch model is advertised.</remarks>
     public override IReadOnlyDictionary<string, string> SupportedUrls =>
-        _provider.GetSupportedUrls(null);
+        _provider.GetSupportedUrls(null, false);
 
     /// <inheritdoc />
     public override bool CanCancel => true;

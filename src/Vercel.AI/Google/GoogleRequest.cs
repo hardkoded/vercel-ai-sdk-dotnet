@@ -167,6 +167,9 @@ public static class GoogleRequest
             ModelId = modelId ?? string.Empty,
             IncludeFunctionCallIds = !vertex,
             ProviderOptionNames = names,
+            SupportsFunctionResponseParts = GoogleModelCapability
+                .Get(modelId ?? string.Empty)
+                .UsesGemini3Features,
             SupportedFunctionResponseUrls =
                 supportsGoogleCloudStorageUrls
                 && GoogleModelCapability.Get(modelId ?? string.Empty).UsesGemini3Features

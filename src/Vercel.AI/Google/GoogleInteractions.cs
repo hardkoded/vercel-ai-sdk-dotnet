@@ -5,6 +5,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
@@ -288,7 +289,7 @@ public static class GoogleInteractionsInput
                 return ConvertFile(
                     file.MediaType,
                     file.Data,
-                    null,
+                    file.Base64,
                     file.Url,
                     file.ProviderReference,
                     file.Text,
@@ -457,15 +458,12 @@ public static class GoogleInteractionsInput
         }
 
         string? resolution = null;
-        if (
-            google.TryGetProperty("resolution", out var value)
-            && value.ValueKind == JsonValueKind.String
-        )
+        if (OptionalProperty(google, "resolution", out var value))
         {
-            resolution = value.GetString();
+            resolution = value.ValueKind == JsonValueKind.String ? value.GetString() : null;
             if (resolution is not ("low" or "medium" or "high"))
             {
-                throw new AiSdkException(
+                throw InvalidFileOptions(
                     "providerOptions.google.resolution must be one of: low, medium, high."
                 );
             }
@@ -492,52 +490,139 @@ public static class GoogleInteractionsInput
         if (
             processing.ValueKind != JsonValueKind.Object
             || !processing.TryGetProperty("type", out var type)
+            || type.ValueKind != JsonValueKind.String
             || type.GetString() != "static"
         )
         {
-            return (resolution, null);
+            throw InvalidFileOptions(
+                "providerOptions.google.processing must be agentic, static, or an object with type \"static\"."
+            );
         }
 
         var result = new JsonObject { ["type"] = "static" };
         CopyOffset(result, processing, "startOffset", "start_offset");
         CopyOffset(result, processing, "endOffset", "end_offset");
-        CopyRaw(result, processing, "fps", "fps");
-        CopyRaw(result, processing, "contentLayers", "content_layers");
+        if (NestedProperty(processing, "fps", out var fps))
+        {
+            if (
+                fps.ValueKind != JsonValueKind.Number
+                || !(fps.GetDouble() > 0 && fps.GetDouble() <= 24)
+            )
+            {
+                throw InvalidFileOptions(
+                    "providerOptions.google.processing.fps must be in the range (0, 24]."
+                );
+            }
+
+            result["fps"] = JsonNode.Parse(fps.GetRawText());
+        }
+
+        CopyLayers(
+            result,
+            processing,
+            "contentLayers",
+            "content_layers",
+            "frames",
+            "audio",
+            "transcript"
+        );
         CopyNested(
             result,
             processing,
             "pageOptions",
             "page_options",
-            ("startPage", "start_page"),
-            ("endPage", "end_page"),
-            ("contentLayers", "content_layers")
+            ("startPage", "start_page", true, null),
+            ("endPage", "end_page", true, null),
+            ("contentLayers", "content_layers", false, new[] { "page_image", "page_text" })
         );
         CopyNested(
             result,
             processing,
             "spreadsheetOptions",
             "spreadsheet_options",
-            ("sheetIndex", "sheet_index"),
-            ("visibleCells", "visible_cells"),
-            ("contentLayers", "content_layers")
+            ("sheetIndex", "sheet_index", true, null),
+            ("visibleCells", "visible_cells", false, null),
+            ("contentLayers", "content_layers", false, new[] { "data", "formulas", "visual" })
         );
         return (resolution, result);
     }
 
-    private static void CopyOffset(JsonObject target, JsonElement source, string name, string key)
+    private static InvalidArgumentException InvalidFileOptions(string message) =>
+        new("providerOptions", string.Empty, message);
+
+    private static bool OptionalProperty(JsonElement source, string name, out JsonElement value)
     {
-        if (source.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number)
-        {
-            target[key] = value.GetDouble().ToString("R", CultureInfo.InvariantCulture) + "s";
-        }
+        return source.TryGetProperty(name, out value)
+            && value.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined);
     }
 
-    private static void CopyRaw(JsonObject target, JsonElement source, string name, string key)
+    // Inside processing the schema fields are optional but not nullable: a missing property is valid, an explicit null is not.
+    private static bool NestedProperty(JsonElement source, string name, out JsonElement value)
     {
-        if (source.TryGetProperty(name, out var value) && value.ValueKind != JsonValueKind.Null)
+        if (!source.TryGetProperty(name, out value))
         {
-            target[key] = JsonNode.Parse(value.GetRawText());
+            return false;
         }
+
+        return value.ValueKind is JsonValueKind.Null
+            ? throw InvalidFileOptions(
+                $"providerOptions.google.processing {name} must not be null."
+            )
+            : true;
+    }
+
+    private static void CopyOffset(JsonObject target, JsonElement source, string name, string key)
+    {
+        if (!NestedProperty(source, name, out var value))
+        {
+            return;
+        }
+
+        if (value.ValueKind != JsonValueKind.Number || value.GetDouble() < 0)
+        {
+            throw InvalidFileOptions(
+                $"providerOptions.google.processing.{name} must be a non-negative number."
+            );
+        }
+
+        target[key] = value.GetDouble().ToString("R", CultureInfo.InvariantCulture) + "s";
+    }
+
+    private static void CopyLayers(
+        JsonObject target,
+        JsonElement source,
+        string name,
+        string key,
+        params string[] allowed
+    )
+    {
+        if (!NestedProperty(source, name, out var value))
+        {
+            return;
+        }
+
+        if (value.ValueKind != JsonValueKind.Array)
+        {
+            throw InvalidFileOptions($"providerOptions.google.processing {name} must be an array.");
+        }
+
+        var layers = new JsonArray();
+        foreach (var layer in value.EnumerateArray())
+        {
+            if (
+                layer.ValueKind != JsonValueKind.String
+                || Array.IndexOf(allowed, layer.GetString()) < 0
+            )
+            {
+                throw InvalidFileOptions(
+                    $"providerOptions.google.processing {name} must contain only: {string.Join(", ", allowed)}."
+                );
+            }
+
+            layers.Add(layer.GetString());
+        }
+
+        target[key] = layers;
     }
 
     private static void CopyNested(
@@ -545,21 +630,59 @@ public static class GoogleInteractionsInput
         JsonElement source,
         string name,
         string key,
-        params (string Name, string Key)[] fields
+        params (string Name, string Key, bool Integer, string[]? Layers)[] fields
     )
     {
-        if (
-            !source.TryGetProperty(name, out var nested)
-            || nested.ValueKind != JsonValueKind.Object
-        )
+        if (!NestedProperty(source, name, out var nested))
         {
             return;
         }
 
-        var result = new JsonObject();
-        foreach (var (fieldName, fieldKey) in fields)
+        if (nested.ValueKind != JsonValueKind.Object)
         {
-            CopyRaw(result, nested, fieldName, fieldKey);
+            throw InvalidFileOptions(
+                $"providerOptions.google.processing.{name} must be an object."
+            );
+        }
+
+        var result = new JsonObject();
+        foreach (var (fieldName, fieldKey, integer, layers) in fields)
+        {
+            if (!NestedProperty(nested, fieldName, out var value))
+            {
+                continue;
+            }
+
+            if (layers != null)
+            {
+                CopyLayers(result, nested, fieldName, fieldKey, layers);
+            }
+            else if (integer)
+            {
+                if (
+                    value.ValueKind != JsonValueKind.Number
+                    || value.GetDouble() != Math.Floor(value.GetDouble())
+                    || value.GetDouble() < 1
+                )
+                {
+                    throw InvalidFileOptions(
+                        $"providerOptions.google.processing.{name}.{fieldName} must be an integer of at least 1."
+                    );
+                }
+
+                result[fieldKey] = JsonNode.Parse(value.GetRawText());
+            }
+            else
+            {
+                if (value.ValueKind != JsonValueKind.String)
+                {
+                    throw InvalidFileOptions(
+                        $"providerOptions.google.processing.{name}.{fieldName} must be a string."
+                    );
+                }
+
+                result[fieldKey] = value.GetString();
+            }
         }
 
         target[key] = result;
@@ -1117,6 +1240,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
     public IReadOnlyDictionary<string, string> SupportedUrls { get; } =
         new Dictionary<string, string>
         {
+            ["*"] = "^https://generativelanguage\\.googleapis\\.com/v1beta/files/.*\\z",
             ["image/*"] = "^https?://.+\\z",
             ["application/pdf"] = "^https?://.+\\z",
             ["audio/*"] = "^https?://.+\\z",
@@ -1198,10 +1322,22 @@ public sealed class GoogleInteractionsModel : ILanguageModel
                 ProviderMetadata(interactionId, serviceTier, OutputTokensByModality(usage)),
                 post.Body,
                 responseHeaders: post.Headers,
-                request: LanguageModelStreamRequest.FromJson(requestJson)
+                request: WithRequestRedaction(LanguageModelStreamRequest.FromJson(requestJson))
             );
         }
     }
+
+    // Maps to `withGoogleInteractionsRequestRedaction(args)`: the request keeps its credentials, its telemetry view hides MCP server headers.
+    private static LanguageModelStreamRequest WithRequestRedaction(
+        LanguageModelStreamRequest request
+    ) =>
+        new(request.Body!.Value)
+        {
+            Url = request.Url,
+            RedactBody = RedactGoogleToolCredentials
+                .WithGoogleInteractionsRequestRedaction(request.Body!.Value)
+                .Redact,
+        };
 
     private static string DefaultId()
     {
@@ -2066,7 +2202,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
             _provider.Options.GenerateId,
             headerServiceTier
         );
-        var request = LanguageModelStreamRequest.FromJson(requestJson);
+        var request = WithRequestRedaction(LanguageModelStreamRequest.FromJson(requestJson));
         var postResponse = new LanguageModelStreamResponse(post.Headers);
         if (GoogleInteractionsPolling.IsTerminal((string?)response["status"]))
         {

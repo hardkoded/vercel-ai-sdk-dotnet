@@ -11,6 +11,13 @@ using ProviderGeneratedImage = Vercel.AI.Provider.GeneratedImage;
 
 namespace Vercel.AI.Google;
 
+/// <summary>Image model settings. Maps to <c>GoogleImageSettings</c>.</summary>
+public sealed class GoogleImageSettings
+{
+    /// <summary>Override the maximum number of images per call. Defaults to 1.</summary>
+    public int? MaxImagesPerCall { get; set; }
+}
+
 /// <summary>
 /// Gemini image generation. The call runs through <see cref="GoogleLanguageModel"/> with the <c>IMAGE</c> response modality,
 /// so the <c>google</c> provider options apply, and <c>googleSearch</c> enables Google Search grounding.
