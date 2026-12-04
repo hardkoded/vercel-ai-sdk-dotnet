@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
@@ -485,19 +486,18 @@ public sealed class DoGenerateTests
         options.Prompt = new ModelMessage[]
         {
             new AssistantModelMessage(
-                null,
-                new[]
+                new AssistantContentPart[]
                 {
-                    new GeneratedToolCall(
-                        "call-1",
-                        "test_tool",
-                        "{\"value\":\"test\"}",
-                        ChatTestSupport.Json(
-                            "{\"test-provider\":{\"thoughtSignature\":\"<Signature A>\"}}"
-                        )
+                    new AssistantToolCallPart(
+                        new GeneratedToolCall("call-1", "test_tool", "{\"value\":\"test\"}"),
+                        new Dictionary<string, JsonElement>
+                        {
+                            ["test-provider"] = ChatTestSupport.Json(
+                                "{\"thoughtSignature\":\"<Signature A>\"}"
+                            ),
+                        }
                     ),
-                },
-                null
+                }
             ),
         };
 
