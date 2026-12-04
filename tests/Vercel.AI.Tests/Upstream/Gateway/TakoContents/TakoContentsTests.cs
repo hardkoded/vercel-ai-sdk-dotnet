@@ -425,76 +425,55 @@ public sealed class TakoContentsTests
             return value;
         }
 
-        [Fact]
+        [Theory]
+        [InlineData(
+            "json_records",
+            """
+                {
+                  "content_format": "json_records",
+                  "records": [ { "Film": "Example", "Awards": [ { "name": "Best Picture", "year": 2024 } ], "Email": null } ]
+                }
+                """
+        )]
+        [InlineData(
+            "json_compact",
+            """
+                {
+                  "content_format": "json_compact",
+                  "dataset": {
+                    "columns": [
+                      { "name": "Film", "type": "string" },
+                      { "name": "Awards", "type": "array" },
+                      { "name": "Email", "type": "string" }
+                    ],
+                    "rows": [ [ "Example", [ { "name": "Best Picture", "year": 2024 } ], null ] ],
+                    "total_rows": 1,
+                    "truncated": false,
+                    "ref": "https://tako.com/card/abc/",
+                    "sources": [ { "name": "Example Source", "index": "data" } ],
+                    "redacted_cells": { "Email": [0] }
+                  }
+                }
+                """
+        )]
+        [InlineData(
+            "csv",
+            """
+                {
+                  "content_format": "csv",
+                  "data": "Film,Awards,Email\nExample,\"[...]\",[premium: withheld]"
+                }
+                """
+        )]
         [UpstreamTest(
             ArrayPrefix + "accepts a %s export and keeps premium_class",
             Coverage = UpstreamCoverage.Covered,
             Commit = Commit
         )]
-        public void Accepts_a_json_records_export_and_keeps_premium_class()
+        public void Accepts_an_export_and_keeps_premium_class(string format, string fields)
         {
-            AssertAccepted(
-                Item(
-                    """
-                    {
-                      "content_format": "json_records",
-                      "records": [ { "Film": "Example", "Awards": [ { "name": "Best Picture", "year": 2024 } ], "Email": null } ]
-                    }
-                    """
-                )
-            );
-        }
-
-        [Fact]
-        [UpstreamTest(
-            ArrayPrefix + "accepts a %s export and keeps premium_class",
-            Coverage = UpstreamCoverage.Covered,
-            Commit = Commit
-        )]
-        public void Accepts_a_json_compact_export_and_keeps_premium_class()
-        {
-            AssertAccepted(
-                Item(
-                    """
-                    {
-                      "content_format": "json_compact",
-                      "dataset": {
-                        "columns": [
-                          { "name": "Film", "type": "string" },
-                          { "name": "Awards", "type": "array" },
-                          { "name": "Email", "type": "string" }
-                        ],
-                        "rows": [ [ "Example", [ { "name": "Best Picture", "year": 2024 } ], null ] ],
-                        "total_rows": 1,
-                        "truncated": false,
-                        "ref": "https://tako.com/card/abc/",
-                        "sources": [ { "name": "Example Source", "index": "data" } ],
-                        "redacted_cells": { "Email": [0] }
-                      }
-                    }
-                    """
-                )
-            );
-        }
-
-        [Fact]
-        [UpstreamTest(
-            ArrayPrefix + "accepts a %s export and keeps premium_class",
-            Coverage = UpstreamCoverage.Covered,
-            Commit = Commit
-        )]
-        public void Accepts_a_csv_export_and_keeps_premium_class()
-        {
-            AssertAccepted(
-                Item(
-                    """
-                    {
-                      "content_format": "csv",
-                      "data": "Film,Awards,Email\nExample,\"[...]\",[premium: withheld]"
-                    }
-                    """
-                )
-            );
+            _ = format;
+            AssertAccepted(Item(fields));
         }
     }
 
