@@ -937,3 +937,77 @@ var fetch = GatewayBrowserbaseFetch.Create(new GatewayBrowserbaseFetchConfig { F
 The model fills the input schema: `url` (required), `allow_redirects`, `allow_insecure_ssl`, `proxies`, `format` and `schema`. A result holds `id`, `content` (a string, or an object for `json`), `contentType`, `encoding`, `headers` and `statusCode`. A failure holds `error`, `message` and an optional `statusCode`.
 
 The Gateway model sends provider-defined tools as `{ "type": "provider", "id", "name", "args" }`. It reads `providerExecuted` on a tool call and the `tool-result` parts of the response, so the loop does not try to run the call itself.
+
+## Gateway Browserbase Search tool
+
+`GatewayBrowserbaseSearch.Create(config)` declares the AI Gateway's Browserbase Search tool, a provider-defined tool (`gateway.browserbase_search`) that the Gateway executes for any model. Maps to `gatewayTools.browserbaseSearch`.
+
+```csharp
+var search = GatewayBrowserbaseSearch.Create(new GatewayBrowserbaseSearchConfig { NumResults = 5 });
+```
+
+- **NumResults** _int?_ - Default maximum number of results (1-25, default `10`).
+
+The model fills `query` (required, 1-200 characters) and `num_results` (1-25). A result holds `query`, `requestId` and `results`, each with `id`, `title`, `url` and optional `author`, `favicon`, `image` and `publishedDate`. A failure holds `error`, `message` and an optional `statusCode`.
+
+## Gateway Exa Search tool
+
+`GatewayExaSearch.Create(config)` declares the AI Gateway's Exa Search tool (`gateway.exa_search`). Maps to `gatewayTools.exaSearch`.
+
+```csharp
+var search = GatewayExaSearch.Create(
+    new GatewayExaSearchConfig
+    {
+        Type = "auto",
+        NumResults = 5,
+        Category = "news",
+        Contents = new GatewayExaSearchContentsConfig { Text = true },
+    }
+);
+```
+
+`GatewayExaSearchConfig` sets defaults that override what the model sends: `Type` (`auto`, `fast`, `instant`), `NumResults` (1-100), `Category`, `UserLocation`, `IncludeDomains`, `ExcludeDomains`, `StartPublishedDate`, `EndPublishedDate` and `Contents`.
+
+`GatewayExaSearchContentsConfig` controls page content. Upstream types `text`, `highlights` and `subpageTarget` as a boolean or string, or an options object or array. In C#, set either the plain value (`Text`, `Highlights`, `SubpageTarget`) or its options (`TextOptions`, `HighlightsOptions`, `SubpageTargets`), not both. It also has `MaxAgeHours`, `LivecrawlTimeout`, `Subpages` and `Extras`.
+
+A result holds `requestId`, `results` (with `title`, `url`, `id` and optional `text`, `highlights`, `summary`, `subpages`, `extras`), and `costDollars`. A failure holds `error`, `message` and an optional `statusCode`.
+
+## Gateway Parallel Search tool
+
+`GatewayParallelSearch.Create(config)` declares the AI Gateway's Parallel Search tool (`gateway.parallel_search`). Maps to `gatewayTools.parallelSearch`.
+
+```csharp
+var search = GatewayParallelSearch.Create(
+    new GatewayParallelSearchConfig
+    {
+        Mode = "fast",
+        Location = "us",
+        MaxCharsTotal = 8000,
+        FetchPolicy = new GatewayParallelSearchFetchPolicy { TimeoutSeconds = 10 },
+    }
+);
+```
+
+- **Mode** _string?_ - `turbo`, `fast`, `basic` (default), `advanced`, or the deprecated `one-shot` (runs as `basic`) and `agentic` (runs as `advanced`). `turbo` supports English and Japanese only.
+- **MaxResults** _int?_ - Default maximum number of results (1-20, default `10`).
+- **SourcePolicy** - `IncludeDomains` (domains or domain/path prefixes; when set, `ExcludeDomains` is ignored), `ExcludeDomains` and `AfterDate` (`YYYY-MM-DD`).
+- **Excerpts** - `MaxCharsPerResult`. `MaxCharsTotal` is deprecated; use the top-level `MaxCharsTotal`.
+- **MaxCharsTotal** _int?_ - Maximum total characters across all excerpts.
+- **FetchPolicy** - `MaxAgeSeconds` (minimum 600), `TimeoutSeconds` and `DisableCacheFallback`.
+- **Location** _string?_ - ISO 3166-1 alpha-2 country code. Invalid codes are ignored with a warning.
+
+The model fills `objective` (required) and the same options in snake_case, plus `search_queries`. A result holds `search_id`, `results` (`url`, nullable `title` and `publish_date`, `excerpts`), and optional `warnings`, `usage` and `session_id`. A failure is a `GatewayToolError`.
+
+## Gateway Perplexity Search tool
+
+`GatewayPerplexitySearch.Create(config)` declares the AI Gateway's Perplexity Search tool (`gateway.perplexity_search`). Maps to `gatewayTools.perplexitySearch`.
+
+```csharp
+var search = GatewayPerplexitySearch.Create(
+    new GatewayPerplexitySearchConfig { MaxResults = 5, Country = "US", SearchRecencyFilter = "week" }
+);
+```
+
+`GatewayPerplexitySearchConfig` sets defaults: `MaxResults` (1-20), `MaxTokensPerPage` (256-2048), `MaxTokens` (up to 1,000,000), `Country`, `SearchDomainFilter` (prefix a domain with `-` to exclude it), `SearchLanguageFilter` and `SearchRecencyFilter` (`day`, `week`, `month`, `year`). The recency filter can't be combined with the model's `search_after_date` or `search_before_date`.
+
+The model fills `query` (a string, or up to 5 strings) and the same options in snake_case, plus the date filters. A result holds `id` and `results` (`title`, `url`, `snippet`, optional `date` and `lastUpdated`). A failure holds `error`, `message` and an optional `statusCode`.
