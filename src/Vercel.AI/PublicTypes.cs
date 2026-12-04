@@ -1524,7 +1524,7 @@ public sealed class PrepareStepUpdate
     public double? TopP { get; set; }
 
     /// <summary>Overrides top-k for this step. Maps to <c>topK</c>.</summary>
-    public int? TopK { get; set; }
+    public double? TopK { get; set; }
 
     /// <summary>Overrides the presence penalty for this step. Maps to <c>presencePenalty</c>.</summary>
     public double? PresencePenalty { get; set; }
@@ -1704,7 +1704,7 @@ public class GenerateTextOptions
     public double? TopP { get; set; }
 
     /// <summary>Top-k.</summary>
-    public int? TopK { get; set; }
+    public double? TopK { get; set; }
 
     /// <summary>Presence penalty.</summary>
     public double? PresencePenalty { get; set; }
@@ -1974,7 +1974,7 @@ public sealed class GenerateTextStartEvent : IOperationStartEvent
     public double? TopP { get; init; }
 
     /// <summary>Top-k. Maps to <c>topK</c>.</summary>
-    public int? TopK { get; init; }
+    public double? TopK { get; init; }
 
     /// <summary>Presence penalty. Maps to <c>presencePenalty</c>.</summary>
     public double? PresencePenalty { get; init; }

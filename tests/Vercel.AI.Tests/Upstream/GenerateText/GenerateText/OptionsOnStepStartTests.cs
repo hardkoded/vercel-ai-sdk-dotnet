@@ -288,8 +288,8 @@ public sealed class OptionsOnStepStartTests
                 options.Reasoning,
             ];
 
-        object?[] outerSettings = [100, 1.0, 0.9, 40, 0.4, 0.3, "outer", 123, "high"];
-        object?[] stepSettings = [50, 0.0, 0.5, 10, 0.0, -0.2, "", 0, "provider-default"];
+        object?[] outerSettings = [100, 1.0, 0.9, 40.0, 0.4, 0.3, "outer", 123, "high"];
+        object?[] stepSettings = [50, 0.0, 0.5, 10.0, 0.0, -0.2, "", 0, "provider-default"];
         object?[][] expected = [outerSettings, stepSettings, outerSettings];
 
         Assert.Equal(expected, modelCallOptions.Select(Settings));

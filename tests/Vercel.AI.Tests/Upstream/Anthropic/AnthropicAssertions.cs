@@ -1905,7 +1905,7 @@ internal static class AnthropicAssertions
         Assert.Equal("disabled", prepared.Body["thinking"]!["type"]!.GetValue<string>());
         Assert.Equal(100, prepared.Body["max_tokens"]!.GetValue<int>());
         Assert.Equal(0.5, prepared.Body["temperature"]!.GetValue<double>());
-        Assert.Equal(1, prepared.Body["top_k"]!.GetValue<int>());
+        Assert.Equal(1.0, prepared.Body["top_k"]!.GetValue<double>());
         Assert.DoesNotContain(prepared.Warnings, warning =>
             warning.Feature == "temperature" || warning.Feature == "topK"
         );

@@ -76,11 +76,7 @@ public sealed class OnErrorTests
     }
 
     [Fact]
-    [UpstreamTest(
-        Test + "handles non-Error objects",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "TelemetryErrorEvent.Error is an Exception, so a plain string error cannot be passed; the test passes an exception with the same message."
-    )]
+    [UpstreamTest(Test + "handles non-Error objects", Coverage = UpstreamCoverage.Covered)]
     public async Task Handles_non_Error_objects()
     {
         using var tracer = new MockTracer();
@@ -89,10 +85,7 @@ public sealed class OnErrorTests
 
         await integration.OnStart!(MakeOnStartEvent(callId), default);
 
-        await integration.OnError!(
-            new TelemetryErrorEvent(callId, new Exception("string error")),
-            default
-        );
+        await integration.OnError!(new TelemetryErrorEvent(callId, "string error"), default);
 
         var rootSpan = tracer.Spans[0];
         Assert.Equal(ActivityStatusCode.Error, rootSpan.Activity.Status);

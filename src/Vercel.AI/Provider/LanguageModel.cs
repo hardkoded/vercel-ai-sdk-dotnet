@@ -244,11 +244,14 @@ public class GeneratedToolCall : GeneratedContent
     /// <summary>Tool name.</summary>
     public string ToolName { get; }
 
-    /// <summary>JSON object arguments.</summary>
-    public string ArgumentsJson { get; }
+    /// <summary>JSON object arguments. A stream transform that replaces the call changes the input the tool runs with, like upstream's in-place mutation of the chunk.</summary>
+    public string ArgumentsJson { get; internal set; }
 
     /// <summary>Provider-specific metadata for this call, such as a thought signature.</summary>
     public JsonElement? ProviderMetadata { get; }
+
+    // Completes when the stream transforms have seen the call, so the tool runs with the transformed input.
+    internal TaskCompletionSource<bool>? TransformSettled { get; set; }
 
     /// <summary>True when the provider executed the tool, so the caller has nothing to run.</summary>
     public bool ProviderExecuted { get; init; }
@@ -2526,7 +2529,7 @@ public sealed class LanguageModelCallOptions
     public double? TopP { get; set; }
 
     /// <summary>Top-k sampling.</summary>
-    public int? TopK { get; set; }
+    public double? TopK { get; set; }
 
     /// <summary>Presence penalty.</summary>
     public double? PresencePenalty { get; set; }

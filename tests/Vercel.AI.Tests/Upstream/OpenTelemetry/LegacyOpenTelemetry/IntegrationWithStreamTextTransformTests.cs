@@ -83,11 +83,7 @@ public sealed class IntegrationWithStreamTextTransformTests
     }
 
     [Fact]
-    [UpstreamTest(
-        Test + "telemetry should record transformed data when enabled",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Upstream mutates the tool-call chunk in place, so the tool runs with the upper-cased input: the ai.toolCall span has args {\"value\":\"VALUE\"} and result \"VALUE-result\". The port builds new parts, so the tool runs with the original input and the test expects {\"value\":\"value\"} and value-result. The rest of the snapshot is the same."
-    )]
+    [UpstreamTest(Test + "telemetry should record transformed data when enabled")]
     public async Task Telemetry_should_record_transformed_data_when_enabled()
     {
         using var tracer = new MockTracer();
@@ -216,10 +212,10 @@ public sealed class IntegrationWithStreamTextTransformTests
               {
                 "attributes": {
                   "ai.operationId": "ai.toolCall",
-                  "ai.toolCall.args": "{\"value\":\"value\"}",
+                  "ai.toolCall.args": "{\"value\":\"VALUE\"}",
                   "ai.toolCall.id": "call-1",
                   "ai.toolCall.name": "tool1",
-                  "ai.toolCall.result": "value-result",
+                  "ai.toolCall.result": "VALUE-result",
                   "operation.name": "ai.toolCall"
                 },
                 "events": [],
