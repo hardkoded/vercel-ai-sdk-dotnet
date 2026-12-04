@@ -14,6 +14,8 @@ public sealed class MultimodalContentTests
     private const string Prefix =
         "packages/google-vertex/src/google-vertex-embedding-model.test.ts::GoogleVertexEmbeddingModel > embedding > multimodal content::";
 
+    private const string Commit = "ef468670feae102b5abaf1b8c44b2b7c81895fff";
+
     private const string ImagePart =
         "{\"inlineData\":{\"mimeType\":\"image/png\",\"data\":\"aW1hZ2U=\"}}";
 
@@ -28,7 +30,8 @@ public sealed class MultimodalContentTests
     [InlineData("", "[" + ImagePart + "]")]
     [UpstreamTest(
         Prefix + "should merge content parts with the value \"$value\"",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
     )]
     public async Task Should_merge_content_parts_with_the_value(string value, string expectedParts)
     {
@@ -49,7 +52,8 @@ public sealed class MultimodalContentTests
     [Fact]
     [UpstreamTest(
         Prefix + "should expose per-modality token counts as provider metadata",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
     )]
     public async Task Should_expose_per_modality_token_counts_as_provider_metadata()
     {
@@ -73,7 +77,8 @@ public sealed class MultimodalContentTests
     [Fact]
     [UpstreamTest(
         Prefix + "should warn and send text only when the model uses the predict endpoint",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
     )]
     public async Task Should_warn_and_send_text_only_when_the_model_uses_the_predict_endpoint()
     {
@@ -104,7 +109,8 @@ public sealed class MultimodalContentTests
     [Fact]
     [UpstreamTest(
         Prefix + "should slice per-value content for automatic batches",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
     )]
     public async Task Should_slice_per_value_content_for_automatic_batches()
     {
