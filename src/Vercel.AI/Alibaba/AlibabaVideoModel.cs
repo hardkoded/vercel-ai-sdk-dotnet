@@ -722,14 +722,19 @@ public sealed class AlibabaVideoModel : IVideoModel, IVideoCaller
             if (mode == "i2v" || tieredProtocol)
             {
                 // I2V, wan2.7, and wan3 use the "720P" / "1080P" tier format
-                var resolutionTier = ResolutionTierMap.TryGetValue(
+                // wan3 adds a 480P tier to wan2.7's two.
+                string[] supportedTiers = wan3 ? ["480P", "720P", "1080P"] : ["720P", "1080P"];
+                var requestedTier = ResolutionTierMap.TryGetValue(
                     options.Resolution,
                     out var mapped
                 )
                     ? mapped
                     : options.Resolution;
-                // wan3 adds a 480P tier to wan2.7's two.
-                string[] supportedTiers = wan3 ? ["480P", "720P", "1080P"] : ["720P", "1080P"];
+                // The API matches tier names case-sensitively, so a tier that differs from a
+                // supported one only by letter case is sent in the API's form.
+                var resolutionTier = supportedTiers.FirstOrDefault(tier =>
+                    string.Equals(tier, requestedTier, StringComparison.OrdinalIgnoreCase)
+                ) ?? requestedTier;
                 if (tieredProtocol && Array.IndexOf(supportedTiers, resolutionTier) < 0)
                 {
                     warnings.Add(
