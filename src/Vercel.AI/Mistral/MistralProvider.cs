@@ -21,8 +21,10 @@ public class MistralOptions : OpenAICompatibleOptions
 }
 
 /// <summary>Mistral provider. OpenAI Chat Completions compatible at <c>https://api.mistral.ai/v1</c>.</summary>
-public sealed class MistralProvider : OpenAICompatibleProvider
+public sealed class MistralProvider : ProviderBase
 {
+    private readonly OpenAICompatibleProvider _core;
+
     /// <summary>Provider id.</summary>
     public const string ProviderId = "mistral";
 
@@ -34,16 +36,25 @@ public sealed class MistralProvider : OpenAICompatibleProvider
 
     /// <summary>Creates a provider.</summary>
     public MistralProvider(HttpClient httpClient, OpenAICompatibleOptions? options = null)
-        : base(Prepare(options), httpClient)
+        : this(new OpenAICompatibleProvider(Prepare(options), httpClient)) { }
+
+    private MistralProvider(OpenAICompatibleProvider core)
+        : base(core.Name)
     {
-        ExperimentalRealtime = new MistralRealtimeFactory(this);
+        _core = core;
+        ExperimentalRealtime = new MistralRealtimeFactory(core);
     }
+
+    internal OpenAICompatibleProvider Core => _core;
+
+    /// <summary>Options used to build requests.</summary>
+    public OpenAICompatibleOptions Options => _core.Options;
 
     /// <summary>Creates Mistral voice agent models and manages their sessions. Maps to <c>experimental_realtime</c>.</summary>
     public MistralRealtimeFactory ExperimentalRealtime { get; }
 
     /// <summary>Creates a provider. Pass a handler from tests.</summary>
-    public static new MistralProvider Create(
+    public static MistralProvider Create(
         OpenAICompatibleOptions? options = null,
         HttpMessageHandler? handler = null
     )
@@ -60,26 +71,26 @@ public sealed class MistralProvider : OpenAICompatibleProvider
     /// <summary>Creates a Chat Completions model. Maps to <c>chat</c>.</summary>
     public MistralChatLanguageModel Chat(string modelId)
     {
-        return new MistralChatLanguageModel(this, modelId);
+        return new MistralChatLanguageModel(_core, modelId);
     }
 
     /// <summary>Creates a model that uses the Conversations API, with support for web search. Maps to <c>conversation</c>.</summary>
     public MistralConversationLanguageModel Conversation(string modelId)
     {
-        return new MistralConversationLanguageModel(this, modelId);
+        return new MistralConversationLanguageModel(_core, modelId);
     }
 
     /// <inheritdoc />
     public override IEmbeddingModel EmbeddingModel(string modelId) =>
-        new MistralEmbeddingModel(this, modelId);
+        new MistralEmbeddingModel(_core, modelId);
 
     /// <inheritdoc />
     public override ISpeechModel SpeechModel(string modelId) =>
-        new MistralSpeechModel(this, modelId);
+        new MistralSpeechModel(_core, modelId);
 
     /// <inheritdoc />
     public override ITranscriptionModel TranscriptionModel(string modelId) =>
-        new MistralTranscriptionModel(this, modelId);
+        new MistralTranscriptionModel(_core, modelId);
 
     /// <inheritdoc />
     public override IRealtimeModel RealtimeModel(string modelId) =>

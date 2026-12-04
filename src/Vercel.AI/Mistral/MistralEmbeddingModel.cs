@@ -16,6 +16,10 @@ public sealed class MistralEmbeddingModel : IEmbeddingModel
 {
     private readonly OpenAICompatibleProvider _provider;
 
+    /// <summary>Creates a model.</summary>
+    public MistralEmbeddingModel(MistralProvider provider, string modelId)
+        : this((provider ?? throw new ArgumentNullException(nameof(provider))).Core, modelId) { }
+
     /// <summary>Creates an embedding model.</summary>
     public MistralEmbeddingModel(OpenAICompatibleProvider provider, string modelId)
     {
