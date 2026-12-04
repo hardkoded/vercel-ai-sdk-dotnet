@@ -67,6 +67,9 @@ public sealed class Tool
     /// <summary>Metadata of the tool, such as the name of the client that created it. Parsed calls of the tool carry it as tool metadata, apart from provider metadata.</summary>
     public IReadOnlyDictionary<string, JsonElement>? Metadata { get; set; }
 
+    /// <summary>The <c>_meta</c> of an MCP tool definition, such as its MCP App metadata. Maps to the <c>_meta</c> of <c>Tool &amp; { _meta?: ToolMeta }</c>.</summary>
+    public IReadOnlyDictionary<string, JsonElement>? Meta { get; set; }
+
     /// <summary>True for a tool whose input type is not known at compile time, such as an MCP tool. Parsed calls of the tool are dynamic. Maps to <c>dynamicTool</c>.</summary>
     public bool IsDynamic { get; set; }
 
