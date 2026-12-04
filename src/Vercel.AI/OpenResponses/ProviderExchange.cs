@@ -44,10 +44,41 @@ internal static class ProviderExchange
 {
     private const long MaxErrorBodyBytes = 1024 * 1024;
     private const int MaxRedirects = 10;
+    private const string CallerTokenName = "Vercel.AI.CallerToken";
+#if NET
+    private static readonly HttpRequestOptionsKey<CancellationToken> CallerTokenKey = new(
+        CallerTokenName
+    );
+#endif
 
     private static readonly Lazy<HttpClient> NoRedirectClient = new Lazy<HttpClient>(() =>
         new HttpClient(new GlobalFetchHandler(allowAutoRedirect: false))
     );
+
+    /// <summary>
+    /// Returns the caller's own token that <see cref="GetResponseUrlAsync"/> stored on <paramref name="request"/>.
+    /// <c>HttpClient</c> hands a message handler a linked token, so this is how a handler sees the identity of the
+    /// caller's token, which upstream exposes as <c>init.signal</c>.
+    /// </summary>
+    internal static CancellationToken? GetCallerToken(HttpRequestMessage request)
+    {
+#if NET
+        return request.Options.TryGetValue(CallerTokenKey, out var token) ? token : null;
+#else
+        return request.Properties.TryGetValue(CallerTokenName, out var token)
+            ? (CancellationToken)token
+            : null;
+#endif
+    }
+
+    private static void SetCallerToken(HttpRequestMessage request, CancellationToken token)
+    {
+#if NET
+        request.Options.Set(CallerTokenKey, token);
+#else
+        request.Properties[CallerTokenName] = token;
+#endif
+    }
 
     /// <summary>Sends <paramref name="content"/> and returns the body when the status is successful.</summary>
     public static async Task<ProviderExchangeResult> SendAsync(
@@ -151,6 +182,7 @@ internal static class ProviderExchange
 
             using (var request = new HttpRequestMessage(HttpMethod.Get, current))
             {
+                SetCallerToken(request, cancellationToken);
                 Apply(request, trusted ? trustedHeaders : untrustedHeaders);
                 var client = trusted ? httpClient : downloadClient ?? httpClient;
                 using (

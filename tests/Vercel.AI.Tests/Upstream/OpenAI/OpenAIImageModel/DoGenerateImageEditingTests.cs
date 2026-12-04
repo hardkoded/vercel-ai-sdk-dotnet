@@ -19,12 +19,11 @@ public sealed class DoGenerateImageEditingTests
     [InlineData("mask")]
     [InlineData("markup")]
     [UpstreamTest(
-        "packages/openai/src/image/openai-image-model.test.ts::doGenerate - image editing::should forward the abort signal when downloading a URL %s",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "HttpClient hands the handler a linked token, so identity with the caller token cannot be asserted. The test checks that cancelling the caller token cancels the download and that no API call is sent.",
+        "packages/openai/src/image/openai-image-model.test.ts::doGenerate - image editing::should use the configured fetch and abort signal when downloading a URL %s",
+        Coverage = UpstreamCoverage.Covered,
         Commit = "2ebc78b65435926718879f85a1a85687b053c542"
     )]
-    public async Task Should_cancel_the_download_when_the_caller_token_is_cancelled(
+    public async Task Should_use_the_configured_fetch_and_abort_signal_when_downloading_a_URL(
         string downloadTarget
     )
     {
@@ -63,7 +62,7 @@ public sealed class DoGenerateImageEditingTests
         controller.Cancel();
 
         Assert.True(await observed.WaitAsync(TimeSpan.FromSeconds(10)));
-        Assert.True(signal.IsCancellationRequested);
+        Assert.Equal(controller.Token, signal);
         Assert.Equal(0, capture.Calls);
     }
 
@@ -115,7 +114,7 @@ public sealed class DoGenerateImageEditingTests
                     .ConfigureAwait(false);
             }
 
-            Started.TrySetResult(cancellationToken);
+            Started.TrySetResult(ProviderExchange.GetCallerToken(request)!.Value);
             await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
             return new HttpResponseMessage(HttpStatusCode.OK);
         }
