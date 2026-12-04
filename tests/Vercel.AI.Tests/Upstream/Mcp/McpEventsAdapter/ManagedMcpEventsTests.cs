@@ -199,8 +199,7 @@ public sealed class ManagedMcpEventsTests
     [Fact]
     [UpstreamTest(
         Prefix + "does not expose refresh or unsubscribe watches when the client closes",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The port's McpClient has no Close, so the part that closes the client and checks that unsubscribe is not called is not checked."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task DoesNotExposeRefreshOrUnsubscribeWatchesWhenTheClientCloses()
     {
@@ -208,6 +207,7 @@ public sealed class ManagedMcpEventsTests
 
         Assert.Null(typeof(ManagedMcpEvents).GetMethod("RefreshAsync"));
         Assert.NotNull(client.ManagedEvents);
+        await client.CloseAsync();
         Assert.Empty(adapter.UnsubscribeCalls);
     }
 

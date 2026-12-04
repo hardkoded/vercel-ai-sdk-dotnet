@@ -239,6 +239,7 @@ public abstract class AbstractChat
     );
     private readonly List<int> _pendingAutomaticDecisions = [];
     private readonly HashSet<AbortController> _pendingMessagePreparations = [];
+    private Task _messagePreparationTail = Task.CompletedTask;
     private readonly HashSet<string> _interruptedMessageIds = new(StringComparer.Ordinal);
     private readonly SerialJobExecutor _jobExecutor = new();
     private readonly object _gate = new();
@@ -429,130 +430,161 @@ public abstract class AbstractChat
             );
         }
 
-        IReadOnlyList<UIMessagePart> parts;
-        if (message.Text != null || message.Files != null)
+        // Upstream continues each sendMessage() in a microtask, after the caller's synchronous code and in call
+        // order. A stop() right after sendMessage() therefore lands before the message is pushed, and a message
+        // sent right after another one sees that request in progress. Each text send takes a turn here to get the
+        // same two guarantees: the tick lets a following StopAsync run first, and the turn is released once the
+        // previous send has started its request.
+        TaskCompletionSource<bool>? turn = null;
+
+        try
         {
-            var abortController = new AbortController();
-            lock (_gate)
+            IReadOnlyList<UIMessagePart> parts;
+            if (message.Text != null || message.Files != null)
             {
-                _pendingMessagePreparations.Add(abortController);
-            }
-
-            try
-            {
-                if (message.Files == null)
-                {
-                    // upstream awaits convertFileListToFileUIParts here, which yields to a stop
-                    await Task.Yield();
-                }
-
-                parts =
-                [
-                    .. message.Files ?? [],
-                    .. message.Text != null
-                        ? new UIMessagePart[] { new TextUIPart(message.Text) }
-                        : [],
-                ];
-            }
-            finally
-            {
+                var abortController = new AbortController();
+                Task previousTurn;
+                turn = new TaskCompletionSource<bool>(
+                    TaskCreationOptions.RunContinuationsAsynchronously
+                );
                 lock (_gate)
                 {
-                    _pendingMessagePreparations.Remove(abortController);
+                    _pendingMessagePreparations.Add(abortController);
+                    previousTurn = _messagePreparationTail;
+                    _messagePreparationTail = turn.Task;
                 }
-            }
 
-            if (abortController.Signal.Aborted)
-            {
-                return;
-            }
-        }
-        else
-        {
-            parts = message.Parts ?? [];
-        }
-
-        if (
-            _queueEnabled
-            && message.MessageId == null
-            && (IsRequestInProgress() || IsWaitingForUser() || ExperimentalQueuedMessages.Count > 0)
-        )
-        {
-            var queuedMessage = new UIMessage(message.Role ?? UIMessageRole.User, parts)
-            {
-                Id = message.Id ?? GenerateId(),
-                Metadata = message.Metadata,
-            };
-
-            if (options != null)
-            {
-                _queuedMessageOptions[queuedMessage.Id] = options;
-            }
-
-            SetQueuedMessages([.. ExperimentalQueuedMessages, queuedMessage]);
-
-            // a stopped response is not waiting for the user anymore, so resuming a
-            // paused queue skips that check:
-            await ResumeQueueAsync(skipWaitForUser: _isQueuePaused, options).ConfigureAwait(false);
-            return;
-        }
-
-        if (message.MessageId != null)
-        {
-            await ClearQueueForHistoryChangeAsync().ConfigureAwait(false);
-
-            var messageIndex = IndexOfMessage(message.MessageId);
-
-            if (messageIndex == -1)
-            {
-                throw new InvalidArgumentError(
-                    "message.messageId",
-                    message.MessageId,
-                    "message with id " + message.MessageId + " not found"
-                );
-            }
-
-            if (State.Messages[messageIndex].Role != UIMessageRole.User)
-            {
-                throw new InvalidArgumentError(
-                    "message.messageId",
-                    message.MessageId,
-                    "message with id " + message.MessageId + " is not a user message"
-                );
-            }
-
-            // remove all messages after the message with the given id
-            State.Messages = State.Messages.Take(messageIndex + 1).ToList();
-
-            // update the message with the new content
-            State.ReplaceMessage(
-                messageIndex,
-                new UIMessage(message.Role ?? UIMessageRole.User, parts)
+                try
                 {
-                    Id = message.Id ?? message.MessageId,
-                    Metadata = message.Metadata,
+                    if (message.Files == null)
+                    {
+                        // upstream awaits convertFileListToFileUIParts here, which yields to a stop
+                        await Task.Delay(1).ConfigureAwait(false);
+                    }
+
+                    await previousTurn.ConfigureAwait(false);
+
+                    parts =
+                    [
+                        .. message.Files ?? [],
+                        .. message.Text != null
+                            ? new UIMessagePart[] { new TextUIPart(message.Text) }
+                            : [],
+                    ];
                 }
-            );
-        }
-        else
-        {
-            State.PushMessage(
-                new UIMessage(message.Role ?? UIMessageRole.User, parts)
+                finally
+                {
+                    lock (_gate)
+                    {
+                        _pendingMessagePreparations.Remove(abortController);
+                    }
+                }
+
+                if (abortController.Signal.Aborted)
+                {
+                    return;
+                }
+            }
+            else
+            {
+                parts = message.Parts ?? [];
+            }
+
+            if (
+                _queueEnabled
+                && message.MessageId == null
+                && (
+                    IsRequestInProgress()
+                    || IsWaitingForUser()
+                    || ExperimentalQueuedMessages.Count > 0
+                )
+            )
+            {
+                var queuedMessage = new UIMessage(message.Role ?? UIMessageRole.User, parts)
                 {
                     Id = message.Id ?? GenerateId(),
                     Metadata = message.Metadata,
+                };
+
+                if (options != null)
+                {
+                    _queuedMessageOptions[queuedMessage.Id] = options;
                 }
-            );
-        }
 
-        // sending a new message is the user taking over after a stop or an error:
-        _isQueuePaused = false;
+                SetQueuedMessages([.. ExperimentalQueuedMessages, queuedMessage]);
 
-        await MakeRequestAsync(
+                turn?.TrySetResult(true);
+
+                // a stopped response is not waiting for the user anymore, so resuming a
+                // paused queue skips that check:
+                await ResumeQueueAsync(skipWaitForUser: _isQueuePaused, options)
+                    .ConfigureAwait(false);
+                return;
+            }
+
+            if (message.MessageId != null)
+            {
+                await ClearQueueForHistoryChangeAsync().ConfigureAwait(false);
+
+                var messageIndex = IndexOfMessage(message.MessageId);
+
+                if (messageIndex == -1)
+                {
+                    throw new InvalidArgumentError(
+                        "message.messageId",
+                        message.MessageId,
+                        "message with id " + message.MessageId + " not found"
+                    );
+                }
+
+                if (State.Messages[messageIndex].Role != UIMessageRole.User)
+                {
+                    throw new InvalidArgumentError(
+                        "message.messageId",
+                        message.MessageId,
+                        "message with id " + message.MessageId + " is not a user message"
+                    );
+                }
+
+                // remove all messages after the message with the given id
+                State.Messages = State.Messages.Take(messageIndex + 1).ToList();
+
+                // update the message with the new content
+                State.ReplaceMessage(
+                    messageIndex,
+                    new UIMessage(message.Role ?? UIMessageRole.User, parts)
+                    {
+                        Id = message.Id ?? message.MessageId,
+                        Metadata = message.Metadata,
+                    }
+                );
+            }
+            else
+            {
+                State.PushMessage(
+                    new UIMessage(message.Role ?? UIMessageRole.User, parts)
+                    {
+                        Id = message.Id ?? GenerateId(),
+                        Metadata = message.Metadata,
+                    }
+                );
+            }
+
+            // sending a new message is the user taking over after a stop or an error:
+            _isQueuePaused = false;
+
+            // the request has set its status when MakeRequestAsync returns its task, so the next send sees it
+            var request = MakeRequestAsync(
                 new MakeRequestOptions("submit-message", message.MessageId, options),
                 cancellationToken
-            )
-            .ConfigureAwait(false);
+            );
+            turn?.TrySetResult(true);
+            await request.ConfigureAwait(false);
+        }
+        finally
+        {
+            turn?.TrySetResult(true);
+        }
     }
 
     /// <summary>
