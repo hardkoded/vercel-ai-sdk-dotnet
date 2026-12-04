@@ -2319,7 +2319,7 @@ public sealed class LanguageModelCallEndEvent
     public LanguageModelStreamRequest? Request { get; init; }
 
     /// <summary>Performance of the model call. Set for streamed calls. Maps to <c>performance</c>.</summary>
-    internal Vercel.AI.GenerateText.ModelCallPerformance? Performance { get; init; }
+    public Vercel.AI.GenerateText.ModelCallPerformance? Performance { get; init; }
 
     /// <summary>Whether input recording was enabled for the call, as <see cref="TelemetryOptions.RecordInputs"/> set it. Set only on events sent to telemetry integrations. Maps to <c>recordInputs</c>.</summary>
     public bool? RecordInputs { get; init; }

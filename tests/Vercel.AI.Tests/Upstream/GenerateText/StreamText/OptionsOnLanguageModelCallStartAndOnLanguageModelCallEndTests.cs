@@ -54,8 +54,7 @@ public sealed class OptionsOnLanguageModelCallStartAndOnLanguageModelCallEndTest
     [Fact]
     [UpstreamTest(
         "packages/ai/src/generate-text/stream-text.test.ts::streamText > options.onLanguageModelCallStart and onLanguageModelCallEnd::should fire the model-call callbacks before tool execution and step finish",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The port's model-call end event keeps performance internal and real timings are not zero, so performance is not checked. See #2210."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_fire_the_model_call_callbacks_before_tool_execution_and_step_finish()
     {
@@ -82,6 +81,7 @@ public sealed class OptionsOnLanguageModelCallStartAndOnLanguageModelCallEndTest
                             return Task.CompletedTask;
                         },
                         GenerateCallId = () => "test-telemetry-call-id",
+                        NowMs = () => 0,
                         OnLanguageModelCallEnd = (e, _) =>
                         {
                             callOrder.Add("onLanguageModelCallEnd");
@@ -131,6 +131,20 @@ public sealed class OptionsOnLanguageModelCallStartAndOnLanguageModelCallEndTest
         var toolCall = Assert.IsType<GeneratedToolCall>(end.Content[1]);
         Assert.Equal("call-1", toolCall.ToolCallId);
         Assert.Equal("tool1", toolCall.ToolName);
+        var performance = end.Performance!;
+        Assert.Equal(0, performance.EffectiveOutputTokensPerSecond);
+        Assert.Equal(0, performance.EffectiveTotalTokensPerSecond);
+        Assert.Equal(0, performance.InputTokensPerSecond);
+        Assert.Equal(0, performance.OutputTokensPerSecond);
+        Assert.Equal(0, performance.ResponseTimeMs);
+        Assert.Equal(0, performance.TimeToFirstOutputMs);
+        var gaps = performance.TimeBetweenOutputChunksMs!;
+        Assert.Equal(0, gaps.Avg);
+        Assert.Equal(0, gaps.Max);
+        Assert.Equal(0, gaps.Median);
+        Assert.Equal(0, gaps.Min);
+        Assert.Equal(0, gaps.P10);
+        Assert.Equal(0, gaps.P90);
     }
 
     private static async IAsyncEnumerable<LanguageModelStreamPart> Finish(JsonElement metadata)
