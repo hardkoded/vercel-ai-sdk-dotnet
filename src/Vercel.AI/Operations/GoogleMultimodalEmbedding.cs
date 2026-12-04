@@ -92,10 +92,26 @@ public sealed class GoogleMultimodalEmbedding : IEmbeddingCaller
             sliced.Add(JsonNode.Parse(content.Value[i].GetRawText()));
         }
 
-        var root = providerOptions!.Value.Clone();
-        var copy = JsonNode.Parse(root.GetRawText())!.AsObject();
-        var google = copy["google"]!.AsObject();
-        google["content"] = sliced;
+        // Copy the other properties without parsing the unsliced content array.
+        var copy = new JsonObject();
+        foreach (var property in providerOptions!.Value.EnumerateObject())
+        {
+            if (property.Name != "google")
+            {
+                copy[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                continue;
+            }
+
+            var google = new JsonObject();
+            foreach (var inner in property.Value.EnumerateObject())
+            {
+                google[inner.Name] =
+                    inner.Name == "content" ? sliced : JsonNode.Parse(inner.Value.GetRawText());
+            }
+
+            copy["google"] = google;
+        }
+
         return OperationJson.Parse(copy.ToJsonString());
     }
 
@@ -328,7 +344,7 @@ public sealed class GoogleMultimodalEmbedding : IEmbeddingCaller
         }
     }
 
-    internal static bool IsValidPart(JsonElement part)
+    private static bool IsValidPart(JsonElement part)
     {
         if (part.ValueKind != JsonValueKind.Object)
         {

@@ -84,39 +84,55 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
             return Task.FromResult(providerOptions);
         }
 
-        JsonObject? copy = null;
-        foreach (var name in OptionNamespaces)
+        // Copy each property without parsing the unsliced content arrays.
+        var copy = new JsonObject();
+        var changed = false;
+        foreach (var property in bag.EnumerateObject())
         {
-            // Leave schema validation to DoEmbedAsync, after middleware transforms options.
             if (
-                !bag.TryGetProperty(name, out var section)
-                || section.ValueKind != JsonValueKind.Object
-                || !section.TryGetProperty("content", out var content)
+                Array.IndexOf(OptionNamespaces, property.Name) < 0
+                || property.Value.ValueKind != JsonValueKind.Object
+                || !property.Value.TryGetProperty("content", out var content)
                 || content.ValueKind != JsonValueKind.Array
             )
             {
+                copy[property.Name] = JsonNode.Parse(property.Value.GetRawText());
                 continue;
             }
 
+            // Leave schema validation to DoEmbedAsync, after middleware transforms options.
             ValidateMultimodalContentLength(content.GetArrayLength(), values.Count);
-            copy ??= JsonNode.Parse(bag.GetRawText())!.AsObject();
-            var sliced = new JsonArray();
-            var index = 0;
-            foreach (var entry in content.EnumerateArray())
+            var section = new JsonObject();
+            foreach (var inner in property.Value.EnumerateObject())
             {
-                if (index >= startIndex && index < endIndex)
+                if (inner.Name == "content")
                 {
-                    sliced.Add(JsonNode.Parse(entry.GetRawText()));
-                }
+                    var sliced = new JsonArray();
+                    var index = 0;
+                    foreach (var entry in content.EnumerateArray())
+                    {
+                        if (index >= startIndex && index < endIndex)
+                        {
+                            sliced.Add(JsonNode.Parse(entry.GetRawText()));
+                        }
 
-                index++;
+                        index++;
+                    }
+
+                    section["content"] = sliced;
+                }
+                else
+                {
+                    section[inner.Name] = JsonNode.Parse(inner.Value.GetRawText());
+                }
             }
 
-            copy[name]!.AsObject()["content"] = sliced;
+            copy[property.Name] = section;
+            changed = true;
         }
 
         return Task.FromResult<JsonElement?>(
-            copy is null ? providerOptions : OperationJson.Parse(copy.ToJsonString())
+            changed ? OperationJson.Parse(copy.ToJsonString()) : providerOptions
         );
     }
 
@@ -405,18 +421,66 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
                 throw InvalidContent(section);
             }
 
+            var parts = new JsonArray();
             foreach (var part in entry.EnumerateArray())
             {
-                if (!GoogleMultimodalEmbedding.IsValidPart(part))
-                {
-                    throw InvalidContent(section);
-                }
+                parts.Add(NormalizePart(part) ?? throw InvalidContent(section));
             }
 
-            entries.Add(JsonNode.Parse(entry.GetRawText())!.AsArray());
+            entries.Add(parts);
         }
 
         return entries;
+    }
+
+    // Upstream's content schema is a non-strict zod union: the first matching branch wins
+    // (text, inlineData, fileData) and unknown properties are removed.
+    private static JsonNode? NormalizePart(JsonElement part)
+    {
+        if (part.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        if (part.TryGetProperty("text", out var text) && text.ValueKind == JsonValueKind.String)
+        {
+            return new JsonObject { ["text"] = text.GetString() };
+        }
+
+        if (
+            part.TryGetProperty("inlineData", out var inline)
+            && inline.ValueKind == JsonValueKind.Object
+        )
+        {
+            var mimeType = GoogleJson.String(inline, "mimeType");
+            var data = GoogleJson.String(inline, "data");
+            if (mimeType is not null && data is not null)
+            {
+                return new JsonObject
+                {
+                    ["inlineData"] = new JsonObject { ["mimeType"] = mimeType, ["data"] = data },
+                };
+            }
+        }
+
+        if (part.TryGetProperty("fileData", out var file) && file.ValueKind == JsonValueKind.Object)
+        {
+            var fileUri = GoogleJson.String(file, "fileUri");
+            var mimeType = GoogleJson.String(file, "mimeType");
+            if (fileUri is not null && mimeType is not null)
+            {
+                return new JsonObject
+                {
+                    ["fileData"] = new JsonObject
+                    {
+                        ["fileUri"] = fileUri,
+                        ["mimeType"] = mimeType,
+                    },
+                };
+            }
+        }
+
+        return null;
     }
 
     private static InvalidArgumentException InvalidContent(JsonElement section)
