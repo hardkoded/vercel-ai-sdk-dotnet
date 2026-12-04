@@ -914,6 +914,62 @@ public sealed class McpClientTests
         );
     }
 
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should expose _meta field from MCP tool definition",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldExposeMetaFieldFromMcpToolDefinition()
+    {
+        var client = await Client.CreateAsync(
+            new Vercel.AI.Tests.Upstream.Mcp.McpApps.McpAppsTransport
+            {
+                ToolsJson =
+                    "[{\"name\":\"tool-with-meta\",\"description\":\"A tool with metadata\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"input\":{\"type\":\"string\"}}},\"_meta\":{\"openai/outputTemplate\":\"{{result}}\"}}]",
+            }
+        );
+
+        var tool = Assert.Single(await client.ListToolsAsync());
+
+        Assert.Equal("{{result}}", tool.Meta!["openai/outputTemplate"].GetString());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should use custom client version when provided",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldUseCustomClientVersionWhenProvided()
+    {
+        var transport = new Vercel.AI.Tests.Upstream.Mcp.McpApps.McpAppsTransport();
+
+        await Client.CreateAsync(transport, new McpClientOptions { Version = "2.5.0" });
+
+        using var parameters = JsonDocument.Parse(transport.InitializeParameters);
+        Assert.Equal(
+            "2.5.0",
+            parameters.RootElement.GetProperty("clientInfo").GetProperty("version").GetString()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should use default version when not provided",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldUseDefaultVersionWhenNotProvided()
+    {
+        var transport = new Vercel.AI.Tests.Upstream.Mcp.McpApps.McpAppsTransport();
+
+        await Client.CreateAsync(transport);
+
+        using var parameters = JsonDocument.Parse(transport.InitializeParameters);
+        Assert.Equal(
+            "1.0.0",
+            parameters.RootElement.GetProperty("clientInfo").GetProperty("version").GetString()
+        );
+    }
+
     private sealed class MockMcpTransport : IMcpTransport
     {
         private readonly string _toolName;
