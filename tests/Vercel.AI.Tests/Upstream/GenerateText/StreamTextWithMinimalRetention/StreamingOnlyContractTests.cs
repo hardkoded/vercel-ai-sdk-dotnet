@@ -116,18 +116,18 @@ public sealed class StreamingOnlyContractTests
         await assertion;
         await cancelled.Task.WaitAsync(SettleTimeout);
 
+        // The stream waits on the token after its first deltas, so that the early stop disposes a stream that is not running.
+        // A stream that is disposed while it runs corrupts its own async iterator state and crashes the test host.
         static async IAsyncEnumerable<LanguageModelStreamPart> Endless(
-            TaskCompletionSource cancelled
+            TaskCompletionSource cancelled,
+            [EnumeratorCancellation] CancellationToken cancellationToken = default
         )
         {
             try
             {
                 yield return new TextStartStreamPart("text");
-                while (true)
-                {
-                    yield return new TextDeltaStreamPart("text", "hello");
-                    await Task.Yield();
-                }
+                yield return new TextDeltaStreamPart("text", "hello");
+                await Task.Delay(Timeout.Infinite, cancellationToken);
             }
             finally
             {
