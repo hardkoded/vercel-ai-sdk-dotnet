@@ -91,7 +91,7 @@ public sealed class DoStartResolutionTierLetterCaseTests
     [UpstreamTest(
         Id + "should leave the non-tier I2V resolution %s as before",
         Coverage = UpstreamCoverage.Partial,
-        Note = "Resolution is a string in C#, so the numeric 720 of upstream is passed as \"720\" and the inherited-member keys (constructor, toString, __proto__) are plain strings that the tier dictionary does not inherit. The value is sent as given in every case."
+        Note = "Divergence: upstream finds inherited members of the tier map for constructor, toString and __proto__ (a function or an object), so it sends no resolution (or an object); C# has no such inheritance, so these inputs are sent as the literal string. The numeric 720 is sent as \"720\" because Resolution is a string in C#. See #2318."
     )]
     public async Task ShouldLeaveTheNonTierI2VResolutionAsBefore(string resolution)
     {
