@@ -91,6 +91,7 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | [StringifyWithBigIntAndCyclesUtil](/api/Vercel.AI.ProviderUtils/StringifyWithBigIntAndCyclesUtil/) | Maps to stringify-with-bigint-and-cycles.ts. |
 | [TelemetryRedactedValue](/api/Vercel.AI.ProviderUtils/TelemetryRedactedValue/) | A JSON value with the provider-owned telemetry view attached. The view is not part of the value, so the original is untouched. Maps to a value annotated by withTelemetryRedaction in @ai-sdk/provider-utils. |
 | [TelemetryRedaction](/api/Vercel.AI.ProviderUtils/TelemetryRedaction/) | Provider-owned telemetry redaction. Maps to telemetry-redaction.ts in @ai-sdk/provider-utils. |
+| [TextOutputCapture](/api/Vercel.AI.ProviderUtils/TextOutputCapture/) | Keeps a prefix of a text stream while counting all UTF-16 code units, like String.Length. Appending more output does not retain the discarded text. Maps to createTextOutputCapture. |
 | [ToolCallerDefinition](/api/Vercel.AI.ProviderUtils/ToolCallerDefinition/) | Describes how a tool calls other tools. Maps to ToolCallerDefinition. |
 | [ToolCallerUtils](/api/Vercel.AI.ProviderUtils/ToolCallerUtils/) | Marks a tool as a tool caller. Maps to toolCaller and getToolCaller of tool-caller.ts. |
 | [ToolExecution](/api/Vercel.AI.ProviderUtils/ToolExecution/) | Runs a tool delegate and reports preliminary and final outputs. |

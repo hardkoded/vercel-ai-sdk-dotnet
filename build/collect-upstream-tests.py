@@ -585,6 +585,46 @@ TESTS_REJECTED_BY_TYPES = {
 }
 
 
+# Upstream provider-utils cases that test JavaScript runtime behavior or build values .NET cannot
+# hold: cross-realm objects, ArrayBuffer and stream inputs, `DOMException`, cyclic `cause`
+# chains, stateful `RegExp`, Uint8Array offsets and backing buffers, Node heap regressions, and
+# functions the port does not have (`convertAsyncIteratorToReadableStream`,
+# `createNullLanguageModelUsage`). Decided in issue #2187.
+TESTS_JS_RUNTIME_ONLY = {
+    "packages/provider-utils/src/connect-to-websocket.test.ts::connectToWebSocket::should request ArrayBuffer frames only when onMessageBinary is set",
+    "packages/provider-utils/src/convert-async-iterator-to-readable-stream.test.ts::convertAsyncIteratorToReadableStream::calls iterator.return() on cancel and triggers finally",
+    "packages/provider-utils/src/convert-async-iterator-to-readable-stream.test.ts::convertAsyncIteratorToReadableStream::does not enqueue further values after cancel",
+    "packages/provider-utils/src/convert-async-iterator-to-readable-stream.test.ts::convertAsyncIteratorToReadableStream::works with iterator without return() method",
+    "packages/provider-utils/src/convert-async-iterator-to-readable-stream.test.ts::convertAsyncIteratorToReadableStream::ignores errors from iterator.return()",
+    "packages/provider-utils/src/convert-inline-file-data-to-uint8-array.test.ts::convertInlineFileDataToUint8Array::converts cross-realm Uint8Array data",
+    "packages/provider-utils/src/convert-inline-file-data-to-uint8-array.test.ts::convertInlineFileDataToUint8Array::converts ArrayBuffer data",
+    "packages/provider-utils/src/convert-inline-file-data-to-uint8-array.test.ts::convertInlineFileDataToUint8Array::converts cross-realm ArrayBuffer data",
+    "packages/provider-utils/src/convert-inline-file-data-to-uint8-array.test.ts::convertInlineFileDataToUint8Array::rejects stream data with UnsupportedFunctionalityError and cancels the stream",
+    "packages/provider-utils/src/create-null-language-model-usage.test.ts::createNullLanguageModelUsage::creates usage with all token counts undefined",
+    "packages/provider-utils/src/create-null-language-model-usage.test.ts::createNullLanguageModelUsage::creates a fresh usage object",
+    "packages/provider-utils/src/create-text-output-capture.test.ts::createTextOutputCapture::does not keep a large source alive through a retained substring",
+    "packages/provider-utils/src/cross-realm-file-data.node.test.ts::cross-realm file data::distinguishes foreign byte views and buffers from provider references",
+    "packages/provider-utils/src/cross-realm-file-data.node.test.ts::cross-realm file data::preserves the bounds of a foreign inline byte view",
+    "packages/provider-utils/src/detect-media-type.test.ts::detectMediaType::returns undefined for inherited property name %s",
+    "packages/provider-utils/src/handle-fetch-error.test.ts::handleFetchError > node.js fetch errors::should stop traversing cyclic error causes",
+    "packages/provider-utils/src/is-abort-error.test.ts::isAbortError::returns false when DOMException is not a constructor",
+    "packages/provider-utils/src/is-url-supported.test.ts::isUrlSupported > stateful regular expressions::does not depend on or mutate caller-owned lastIndex",
+    "packages/provider-utils/src/is-url-supported.test.ts::isUrlSupported > stateful regular expressions::restores caller-owned state when evaluation throws",
+    "packages/provider-utils/src/parse-json.test.ts::safeParseJSON::should preserve rawValue even after schema transformation",
+    "packages/provider-utils/src/parse-json.test.ts::safeParseJSON::should handle nested objects and preserve raw values",
+    "packages/provider-utils/src/parse-json.test.ts::safeParseJSON::should handle arrays and preserve raw values",
+    "packages/provider-utils/src/read-response-with-size-limit.test.ts::readResponseWithSizeLimit::should read a $name correctly",
+    "packages/provider-utils/src/read-response-with-size-limit.test.ts::readResponseWithSizeLimit::should concatenate compact chunks instead of oversized backing buffers",
+    "packages/provider-utils/src/response-handler.node.test.ts::createJsonResponseHandler with experimental_binaryFields memory regression::decodes ${imageCount} x ${imageMiB} MiB images within a ${maxOldSpaceMiB} MiB heap",
+    "packages/provider-utils/src/response-handler.node.test.ts::createJsonResponseHandler with experimental_binaryFields memory regression::reports a Standard Schema validator that rejects a ${imageMiB} MiB image within a ${maxOldSpaceMiB} MiB heap",
+    "packages/provider-utils/src/response-handler.node.test.ts::createJsonResponseHandler with experimental_binaryFields memory regression::preserves many empty and short matched strings within a ${maxOldSpaceMiB} MiB heap",
+    "packages/provider-utils/src/transcription-stream-envelope.test.ts::serializeTranscriptionStreamPart::should serialize cross-realm Error payloads with their name and message",
+    "packages/provider-utils/src/transcription-stream-envelope.test.ts::serializeTranscriptionStreamPart::should return undefined for parts carrying %s (envelope rule 4)",
+    "packages/provider-utils/src/uint8-utils.node.test.ts::convertUint8ArrayToBase64 memory regression::encodes the reproduction-size array within a 128 MiB heap",
+    "packages/provider-utils/src/uint8-utils.node.test.ts::convertBase64ToUint8Array memory regression::decodes the reproduction-size base64 within a 128 MiB heap",
+}
+
+
 # Upstream cases about browser-only APIs. `convertFileListToFileUIParts` reads a DOM `FileList`
 # with `FileReader`. .NET has no such type and a typed port would need `object`, which the repo
 # rules forbid, so it is not ported (issue #2086).
@@ -685,6 +725,10 @@ def collect(checkout: Path) -> tuple[list[dict[str, object]], dict[str, object]]
             if test_id in TESTS_REJECTED_BY_TYPES:
                 row_scope = "out-of-scope"
                 row_reason = "rejected-by-types"
+                row_dotnet = None
+            if test_id in TESTS_JS_RUNTIME_ONLY:
+                row_scope = "out-of-scope"
+                row_reason = "js-runtime-only"
                 row_dotnet = None
             if test_id in TESTS_BROWSER_ONLY:
                 row_scope = "out-of-scope"
