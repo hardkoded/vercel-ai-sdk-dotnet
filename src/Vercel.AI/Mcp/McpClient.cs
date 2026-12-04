@@ -28,6 +28,33 @@ public interface IMcpTransport
 }
 
 /// <summary>
+/// A transport the client starts and closes. <see cref="McpClient"/> calls <see cref="StartAsync"/> when it initializes and
+/// <see cref="CloseAsync"/> when it closes or when initialization fails. Maps to the <c>start</c> and <c>close</c> members of upstream's
+/// <c>MCPTransport</c>. It is a separate interface because <see cref="IMcpTransport"/> cannot gain members on netstandard2.0.
+/// </summary>
+public interface IMcpLifecycleTransport : IMcpTransport
+{
+    /// <summary>Starts the transport. Maps to <c>start()</c>.</summary>
+    Task StartAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Closes the transport. Maps to <c>close()</c>.</summary>
+    Task CloseAsync(CancellationToken cancellationToken = default);
+}
+
+/// <summary>Options that bound or cancel one MCP request. Maps to <c>RequestOptions</c>.</summary>
+public sealed class McpRequestOptions
+{
+    /// <summary>Cancels the request. Maps to <c>signal</c>.</summary>
+    public CancellationToken CancellationToken { get; set; }
+
+    /// <summary>Milliseconds the request may take before it fails with an <see cref="MCPClientError"/>. Maps to <c>timeout</c>.</summary>
+    public int? Timeout { get; set; }
+
+    /// <summary>Upper bound in milliseconds for the whole request. The smaller of it and <see cref="Timeout"/> applies. Maps to <c>maxTotalTimeout</c>.</summary>
+    public int? MaxTotalTimeout { get; set; }
+}
+
+/// <summary>
 /// A transport that can probe the server with <c>server/discover</c> before legacy initialization.
 /// Maps to the <c>supportsProtocolVersionDiscovery</c> and <c>waitsForProtocolVersionDiscovery</c> members of upstream's
 /// <c>MCPTransport</c>. It is a separate interface because <see cref="IMcpTransport"/> cannot gain members on netstandard2.0.
@@ -101,6 +128,12 @@ public sealed class McpClientOptions
 
     /// <summary>Client capabilities to advertise during initialization, such as <see cref="McpApps.ClientCapabilities"/>. Maps to <c>capabilities</c>.</summary>
     public McpClientCapabilities? Capabilities { get; set; }
+
+    /// <summary>
+    /// Options that bound or cancel transport startup and the <c>initialize</c> request. When they time out, initialization throws an
+    /// <see cref="MCPClientError"/> and the client closes the transport. Maps to <c>initializationOptions</c>.
+    /// </summary>
+    public McpRequestOptions? InitializationOptions { get; set; }
 }
 
 /// <summary>The schemas of one MCP tool. Maps to an entry of the <c>schemas</c> option of <c>client.tools()</c>.</summary>
@@ -345,7 +378,8 @@ public sealed class McpClient
     /// </summary>
     public async Task<IReadOnlyList<Tool>> ListToolsAsync(
         IReadOnlyDictionary<string, McpToolSchema>? schemas,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        McpRequestOptions? options = null
     )
     {
         AssertToolsCapability();
@@ -364,7 +398,8 @@ public sealed class McpClient
             var listed = await RequestAsync(
                     "tools/list",
                     requestParameters.RootElement,
-                    cancellationToken
+                    cancellationToken,
+                    options
                 )
                 .ConfigureAwait(false);
             if (
@@ -463,6 +498,59 @@ public sealed class McpClient
 
     private async Task InitAsync(CancellationToken cancellationToken)
     {
+        var options = _options.InitializationOptions;
+        var timeout = options is null ? null : GetEffectiveTimeout(options);
+        using var timeoutSource = new CancellationTokenSource();
+        if (timeout is { } milliseconds)
+        {
+            timeoutSource.CancelAfter(milliseconds);
+        }
+
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(
+            cancellationToken,
+            options?.CancellationToken ?? default,
+            timeoutSource.Token
+        );
+        var token = linked.Token;
+        try
+        {
+            token.ThrowIfCancellationRequested();
+            if (_transport is IMcpLifecycleTransport lifecycle)
+            {
+                await WaitForAbortAsync(lifecycle.StartAsync(token), token).ConfigureAwait(false);
+            }
+
+            await InitializeAsync(token).ConfigureAwait(false);
+        }
+        catch (Exception error)
+        {
+            if (_transport is IMcpLifecycleTransport lifecycle)
+            {
+                try
+                {
+                    await WaitForAbortAsync(lifecycle.CloseAsync(token), token)
+                        .ConfigureAwait(false);
+                }
+                catch (Exception)
+                {
+                    // Cleanup is best effort, like upstream's empty catch.
+                }
+            }
+
+            if (timeoutSource.IsCancellationRequested)
+            {
+                throw new MCPClientError(
+                    "MCP client initialization timed out after " + timeout + "ms",
+                    cause: error
+                );
+            }
+
+            throw;
+        }
+    }
+
+    private async Task InitializeAsync(CancellationToken cancellationToken)
+    {
         if (
             _options.ProtocolVersionDiscovery
             && _transport
@@ -500,6 +588,43 @@ public sealed class McpClient
                 .NotifyAsync("notifications/initialized", empty.RootElement, cancellationToken)
                 .ConfigureAwait(false);
         }
+    }
+
+    /// <summary>Closes the transport the client started. Maps to <c>close()</c>.</summary>
+    public async Task CloseAsync(CancellationToken cancellationToken = default)
+    {
+        if (_transport is IMcpLifecycleTransport lifecycle)
+        {
+            await lifecycle.CloseAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private static int? GetEffectiveTimeout(McpRequestOptions options) =>
+        (options.Timeout, options.MaxTotalTimeout) switch
+        {
+            (null, var max) => max,
+            (var timeout, null) => timeout,
+            var (timeout, max) => Math.Min(timeout!.Value, max!.Value),
+        };
+
+    private static async Task WaitForAbortAsync(Task task, CancellationToken cancellationToken)
+    {
+        var aborted = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        using var registration = cancellationToken.Register(() => aborted.TrySetResult(true));
+        if (await Task.WhenAny(task, aborted.Task).ConfigureAwait(false) == task)
+        {
+            await task.ConfigureAwait(false);
+            return;
+        }
+
+        // The transport may still fail later. Observe it so it is not unobserved.
+        _ = task.ContinueWith(
+            static finished => _ = finished.Exception,
+            TaskContinuationOptions.OnlyOnFaulted
+        );
+        throw new OperationCanceledException(cancellationToken);
     }
 
     private JsonObject CreateClientInfo() =>
@@ -709,6 +834,44 @@ public sealed class McpClient
     private async Task<JsonElement> RequestAsync(
         string method,
         JsonElement parameters,
+        CancellationToken cancellationToken,
+        McpRequestOptions? options
+    )
+    {
+        var timeout = options is null ? null : GetEffectiveTimeout(options);
+        if (options is null)
+        {
+            return await RequestAsync(method, parameters, cancellationToken).ConfigureAwait(false);
+        }
+
+        using var timeoutSource = new CancellationTokenSource();
+        if (timeout is { } milliseconds)
+        {
+            timeoutSource.CancelAfter(milliseconds);
+        }
+
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(
+            cancellationToken,
+            options.CancellationToken,
+            timeoutSource.Token
+        );
+        try
+        {
+            return await RequestAsync(method, parameters, linked.Token).ConfigureAwait(false);
+        }
+        catch (Exception error)
+            when (timeoutSource.IsCancellationRequested
+                && !cancellationToken.IsCancellationRequested
+                && !options.CancellationToken.IsCancellationRequested
+            )
+        {
+            throw new MCPClientError("Request timed out after " + timeout + "ms", cause: error);
+        }
+    }
+
+    private async Task<JsonElement> RequestAsync(
+        string method,
+        JsonElement parameters,
         CancellationToken cancellationToken
     )
     {
@@ -800,7 +963,8 @@ public sealed class McpClient
     public async Task<JsonElement> CallToolAsync(
         string name,
         JsonElement? arguments = null,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        McpRequestOptions? options = null
     )
     {
         var parameters = new JsonObject
@@ -812,7 +976,7 @@ public sealed class McpClient
         };
         using var document = JsonDocument.Parse(parameters.ToJsonString());
         var result = await CallToolWithRetryAsync(
-                () => RequestAsync("tools/call", document.RootElement, cancellationToken),
+                () => RequestAsync("tools/call", document.RootElement, cancellationToken, options),
                 cancellationToken
             )
             .ConfigureAwait(false);
@@ -822,14 +986,16 @@ public sealed class McpClient
     /// <summary>Calls <c>resources/read</c>. Maps to <c>readResource</c>.</summary>
     public async Task<McpReadResourceResult> ReadResourceAsync(
         string uri,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        McpRequestOptions? options = null
     )
     {
         AssertCapability("resources", "resources");
         var result = await RequestObjectAsync(
                 "resources/read",
                 new JsonObject { ["uri"] = uri },
-                cancellationToken
+                cancellationToken,
+                options
             )
             .ConfigureAwait(false);
         return McpReadResourceResult.FromJson(result);
@@ -838,14 +1004,16 @@ public sealed class McpClient
     /// <summary>Calls <c>resources/list</c>. Maps to <c>listResources</c>.</summary>
     public async Task<McpListResourcesResult> ListResourcesAsync(
         string? cursor = null,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        McpRequestOptions? options = null
     )
     {
         AssertCapability("resources", "resources");
         var result = await RequestObjectAsync(
                 "resources/list",
                 CursorParameters(cursor),
-                cancellationToken
+                cancellationToken,
+                options
             )
             .ConfigureAwait(false);
         return McpListResourcesResult.FromJson(result);
@@ -853,14 +1021,16 @@ public sealed class McpClient
 
     /// <summary>Calls <c>resources/templates/list</c>. Maps to <c>listResourceTemplates</c>.</summary>
     public async Task<McpListResourceTemplatesResult> ListResourceTemplatesAsync(
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        McpRequestOptions? options = null
     )
     {
         AssertCapability("resources", "resources");
         var result = await RequestObjectAsync(
                 "resources/templates/list",
                 new JsonObject(),
-                cancellationToken
+                cancellationToken,
+                options
             )
             .ConfigureAwait(false);
         return McpListResourceTemplatesResult.FromJson(result);
@@ -869,14 +1039,16 @@ public sealed class McpClient
     /// <summary>Calls <c>prompts/list</c>. Maps to <c>listPrompts</c>.</summary>
     public async Task<McpListPromptsResult> ListPromptsAsync(
         string? cursor = null,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        McpRequestOptions? options = null
     )
     {
         AssertCapability("prompts", "prompts");
         var result = await RequestObjectAsync(
                 "prompts/list",
                 CursorParameters(cursor),
-                cancellationToken
+                cancellationToken,
+                options
             )
             .ConfigureAwait(false);
         return McpListPromptsResult.FromJson(result);
@@ -886,7 +1058,8 @@ public sealed class McpClient
     public async Task<McpGetPromptResult> GetPromptAsync(
         string name,
         IReadOnlyDictionary<string, JsonElement>? arguments = null,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        McpRequestOptions? options = null
     )
     {
         AssertCapability("prompts", "prompts");
@@ -902,7 +1075,7 @@ public sealed class McpClient
             parameters["arguments"] = values;
         }
 
-        var result = await RequestObjectAsync("prompts/get", parameters, cancellationToken)
+        var result = await RequestObjectAsync("prompts/get", parameters, cancellationToken, options)
             .ConfigureAwait(false);
         return McpGetPromptResult.FromJson(result);
     }
@@ -910,7 +1083,8 @@ public sealed class McpClient
     /// <summary>Calls <c>completion/complete</c>. Maps to <c>complete</c>.</summary>
     public async Task<McpCompleteResult> CompleteAsync(
         McpCompleteParams parameters,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        McpRequestOptions? options = null
     )
     {
         if (parameters is null)
@@ -922,7 +1096,8 @@ public sealed class McpClient
         var result = await RequestObjectAsync(
                 "completion/complete",
                 parameters.ToJson(),
-                cancellationToken
+                cancellationToken,
+                options
             )
             .ConfigureAwait(false);
         return McpCompleteResult.FromJson(result);
@@ -942,11 +1117,12 @@ public sealed class McpClient
     private async Task<JsonElement> RequestObjectAsync(
         string method,
         JsonObject parameters,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        McpRequestOptions? options = null
     )
     {
         using var document = JsonDocument.Parse(parameters.ToJsonString());
-        return await RequestAsync(method, document.RootElement, cancellationToken)
+        return await RequestAsync(method, document.RootElement, cancellationToken, options)
             .ConfigureAwait(false);
     }
 
@@ -1272,7 +1448,10 @@ public sealed class StdioMcpOptions
 }
 
 /// <summary>MCP over a child process using newline-delimited JSON-RPC messages.</summary>
-public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
+public sealed class StdioMcpTransport
+    : IMcpNotificationTransport,
+        IMcpLifecycleTransport,
+        IDisposable
 {
     private readonly StdioMcpOptions? _options;
     private Process? _process;
@@ -1328,7 +1507,7 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
     /// Spawns the child process. Throws <see cref="MCPClientError"/> when already started. A spawn failure is reported
     /// through <see cref="OnError"/> and thrown. Maps to <c>start()</c>.
     /// </summary>
-    public Task StartAsync()
+    public Task StartAsync(CancellationToken cancellationToken = default)
     {
         try
         {
@@ -1362,7 +1541,7 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
     }
 
     /// <summary>Kills the child process and raises <see cref="OnClose"/>. Maps to <c>close()</c>.</summary>
-    public Task CloseAsync()
+    public Task CloseAsync(CancellationToken cancellationToken = default)
     {
         Process? closing;
         lock (_lifecycle)

@@ -897,7 +897,6 @@ public sealed class HttpMcpTransportTests
             }
         );
         using var transport = Legacy(server);
-        await transport.StartAsync();
 
         var clientTask = Vercel.AI.Mcp.McpClient.CreateAsync(
             transport,
@@ -969,7 +968,6 @@ public sealed class HttpMcpTransportTests
             return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
         };
         using var transport = Legacy(server);
-        await transport.StartAsync();
         var client = await Vercel.AI.Mcp.McpClient.CreateAsync(
             transport,
             new McpClientOptions { ProtocolVersionDiscovery = false }
@@ -1055,7 +1053,6 @@ public sealed class HttpMcpTransportTests
     public async Task Should_use_provided_fetch_function_instead_of_globalThis_fetch()
     {
         var server = new HttpTestServer();
-        server.Respond(_ => HttpTestServer.Error(HttpStatusCode.MethodNotAllowed, string.Empty));
         using var transport = Legacy(server);
 
         await transport.StartAsync();
@@ -1129,6 +1126,399 @@ public sealed class HttpMcpTransportTests
             );
             return Task.FromResult(Json("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"ok\":true}}"));
         }
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should abort an unterminated initialization response on timeout",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_abort_an_unterminated_initialization_response_on_timeout()
+    {
+        var responseAborted = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        var server = new HttpTestServer();
+        server.Response = (_, request, _) =>
+            Task.FromResult(
+                request.Method == HttpMethod.Post
+                    ? AbortableSseResponse(() => responseAborted.TrySetResult(true))
+                    : HttpTestServer.Error(HttpStatusCode.MethodNotAllowed, string.Empty)
+            );
+        using var transport = Legacy(server);
+
+        var error = await Assert.ThrowsAsync<MCPClientError>(() =>
+            Vercel.AI.Mcp.McpClient.CreateAsync(
+                transport,
+                new McpClientOptions
+                {
+                    ProtocolVersionDiscovery = false,
+                    InitializationOptions = new McpRequestOptions { Timeout = 100 },
+                }
+            )
+        );
+
+        Assert.Equal("MCP client initialization timed out after 100ms", error.Message);
+        Assert.True(await responseAborted.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should bound session cleanup after failed initialization",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "The timeout is 1000ms, not 100ms: the port runs on a real clock, and the initialize and initialized requests must finish before it."
+    )]
+    public async Task Should_bound_session_cleanup_after_failed_initialization()
+    {
+        var deleteStarted = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        var deleteAborted = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        var server = new HttpTestServer();
+        server.Response = async (_, request, cancellationToken) =>
+        {
+            if (request.Method == HttpMethod.Get)
+            {
+                return HttpTestServer.Error(HttpStatusCode.MethodNotAllowed, string.Empty);
+            }
+
+            if (request.Method == HttpMethod.Delete)
+            {
+                deleteStarted.TrySetResult(true);
+                try
+                {
+                    await Task.Delay(Timeout.Infinite, cancellationToken);
+                }
+                catch (OperationCanceledException)
+                {
+                    deleteAborted.TrySetResult(true);
+                    throw;
+                }
+            }
+
+            using var message = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
+            if (message.RootElement.GetProperty("method").GetString() == "initialize")
+            {
+                return HttpTestServer.Json(
+                    "{\"jsonrpc\":\"2.0\",\"id\":"
+                        + message.RootElement.GetProperty("id").GetRawText()
+                        + ",\"result\":{\"protocolVersion\":\""
+                        + Vercel.AI.Mcp.McpClient.LatestLegacyProtocolVersion
+                        + "\",\"capabilities\":{},\"serverInfo\":{\"name\":\"test-server\",\"version\":\"1.0.0\"}}}",
+                    ("mcp-session-id", "cleanup-session")
+                );
+            }
+
+            return HttpTestServer.Error(
+                HttpStatusCode.InternalServerError,
+                "failed initialized notification"
+            );
+        };
+        using var transport = Legacy(server);
+
+        var error = await Assert.ThrowsAsync<MCPClientError>(() =>
+            Vercel.AI.Mcp.McpClient.CreateAsync(
+                transport,
+                new McpClientOptions
+                {
+                    ProtocolVersionDiscovery = false,
+                    InitializationOptions = new McpRequestOptions { Timeout = 1000 },
+                }
+            )
+        );
+
+        Assert.Equal("MCP client initialization timed out after 1000ms", error.Message);
+        Assert.True(deleteStarted.Task.IsCompleted);
+        Assert.True(await deleteAborted.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+    }
+
+    [Theory]
+    [InlineData("timeout")]
+    [InlineData("maximum total timeout")]
+    [UpstreamTest(
+        Prefix + "should abort an unterminated request response at its %s",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_abort_an_unterminated_request_response_at_its_option(string option)
+    {
+        var responseAborted = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        var server = new HttpTestServer();
+        server.Response = async (_, request, _) =>
+        {
+            if (request.Method != HttpMethod.Post)
+            {
+                return HttpTestServer.Error(HttpStatusCode.MethodNotAllowed, string.Empty);
+            }
+
+            using var message = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
+            var method = message.RootElement.GetProperty("method").GetString();
+            if (method == "initialize")
+            {
+                return HttpTestServer.Json(
+                    "{\"jsonrpc\":\"2.0\",\"id\":"
+                        + message.RootElement.GetProperty("id").GetRawText()
+                        + ",\"result\":{\"protocolVersion\":\""
+                        + Vercel.AI.Mcp.McpClient.LatestLegacyProtocolVersion
+                        + "\",\"capabilities\":{\"tools\":{}},\"serverInfo\":{\"name\":\"test-server\",\"version\":\"1.0.0\"}}}"
+                );
+            }
+
+            return method == "notifications/initialized"
+                ? HttpTestServer.Empty(HttpStatusCode.Accepted)
+                : AbortableSseResponse(() => responseAborted.TrySetResult(true));
+        };
+        using var transport = Legacy(server);
+        var client = await Vercel.AI.Mcp.McpClient.CreateAsync(
+            transport,
+            new McpClientOptions { ProtocolVersionDiscovery = false }
+        );
+
+        var error = await Assert.ThrowsAsync<MCPClientError>(() =>
+            client.ListToolsAsync(
+                schemas: null,
+                options: option == "timeout"
+                    ? new McpRequestOptions { Timeout = 100 }
+                    : new McpRequestOptions { MaxTotalTimeout = 100 }
+            )
+        );
+
+        Assert.Equal("Request timed out after 100ms", error.Message);
+        Assert.True(await responseAborted.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+        await client.CloseAsync();
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should deduplicate OAuth refresh when inbound SSE and initialize both get 401",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "The test uses a started legacy transport, so the inbound GET is opened by the client's start, as upstream."
+    )]
+    public async Task Should_deduplicate_OAuth_refresh_when_inbound_SSE_and_initialize_both_get_401()
+    {
+        var trace = new List<string>();
+        var storedTokens = new OAuthTokens
+        {
+            AccessToken = "expired-access-token",
+            TokenType = "Bearer",
+            RefreshToken = "rotating-refresh-token",
+            AuthorizationServer = "http://localhost:4000/",
+            TokenEndpoint = "http://localhost:4000/token",
+        };
+        var releaseRefresh = new TaskCompletionSource<bool>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        var refreshRequests = new List<string>();
+        var authProvider = new TestOAuthProvider
+        {
+            RedirectUrl = "http://localhost:4000/callback",
+            ClientMetadata = new OAuthClientMetadata
+            {
+                RedirectUris = ["http://localhost:4000/callback"],
+            },
+            OnTokens = () => Task.FromResult<OAuthTokens?>(storedTokens),
+            OnSaveTokens = tokens =>
+            {
+                storedTokens = tokens;
+                return Task.CompletedTask;
+            },
+            OnClientInformation = () =>
+                Task.FromResult<OAuthClientInformation?>(
+                    new OAuthClientInformation { ClientId = "test-client" }
+                ),
+        };
+
+        using var client = new HttpClient(
+            new FuncHttpHandler(
+                async (request, _) =>
+                {
+                    var url = request.RequestUri!.AbsoluteUri;
+                    var method = request.Method.Method;
+                    lock (trace)
+                    {
+                        trace.Add(method + " " + request.RequestUri.AbsolutePath);
+                    }
+
+                    if (url == "http://localhost:4000/mcp")
+                    {
+                        if (request.Headers.Authorization?.Parameter == "expired-access-token")
+                        {
+                            lock (trace)
+                            {
+                                trace.Add(method + " " + request.RequestUri.AbsolutePath + " 401");
+                            }
+
+                            var unauthorized = new HttpResponseMessage(HttpStatusCode.Unauthorized);
+                            unauthorized.Headers.TryAddWithoutValidation(
+                                "www-authenticate",
+                                "Bearer resource_metadata=\"http://localhost:4000/.well-known/oauth-protected-resource\""
+                            );
+                            return unauthorized;
+                        }
+
+                        if (request.Method == HttpMethod.Get)
+                        {
+                            return HttpTestServer.Empty(HttpStatusCode.MethodNotAllowed);
+                        }
+
+                        var body = await request.Content!.ReadAsStringAsync();
+                        return body.Contains("notifications/initialized", StringComparison.Ordinal)
+                            ? HttpTestServer.Empty(HttpStatusCode.Accepted)
+                            : JsonResponse(
+                                "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\""
+                                    + Vercel.AI.Mcp.McpClient.LatestLegacyProtocolVersion
+                                    + "\",\"capabilities\":{},\"serverInfo\":{\"name\":\"test-server\",\"version\":\"1.0.0\"}}}"
+                            );
+                    }
+
+                    if (url == "http://localhost:4000/.well-known/oauth-protected-resource")
+                    {
+                        return JsonResponse(
+                            "{\"resource\":\"http://localhost:4000\",\"authorization_servers\":[\"http://localhost:4000\"]}"
+                        );
+                    }
+
+                    if (url == "http://localhost:4000/.well-known/oauth-authorization-server")
+                    {
+                        return JsonResponse(
+                            "{\"issuer\":\"http://localhost:4000\",\"authorization_endpoint\":\"http://localhost:4000/authorize\",\"token_endpoint\":\"http://localhost:4000/token\",\"response_types_supported\":[\"code\"],\"code_challenge_methods_supported\":[\"S256\"],\"grant_types_supported\":[\"refresh_token\"],\"token_endpoint_auth_methods_supported\":[\"none\"]}"
+                        );
+                    }
+
+                    if (url == "http://localhost:4000/token")
+                    {
+                        var tokenBody = await request.Content!.ReadAsStringAsync();
+                        int count;
+                        lock (refreshRequests)
+                        {
+                            refreshRequests.Add(tokenBody);
+                            count = refreshRequests.Count;
+                        }
+
+                        await releaseRefresh.Task;
+                        return JsonResponse(
+                            "{\"access_token\":\"refreshed-access-token-"
+                                + count
+                                + "\",\"token_type\":\"Bearer\",\"refresh_token\":\"rotating-refresh-token-"
+                                + count
+                                + "\"}"
+                        );
+                    }
+
+                    return HttpTestServer.Empty(HttpStatusCode.NotFound);
+                }
+            )
+        );
+        using var transport = new HttpMcpTransport(
+            client,
+            new Uri("http://localhost:4000/mcp"),
+            authProvider,
+            initialProtocolVersion: Vercel.AI.Mcp.McpClient.LatestLegacyProtocolVersion
+        );
+
+        var clientTask = Vercel.AI.Mcp.McpClient.CreateAsync(
+            transport,
+            new McpClientOptions { ProtocolVersionDiscovery = false }
+        );
+
+        for (var attempt = 0; attempt < 500; attempt++)
+        {
+            lock (trace)
+            {
+                if (trace.Contains("GET /mcp 401") && trace.Contains("POST /mcp 401"))
+                {
+                    break;
+                }
+            }
+
+            await Task.Delay(10);
+        }
+
+        lock (trace)
+        {
+            Assert.Contains("GET /mcp 401", trace);
+            Assert.Contains("POST /mcp 401", trace);
+        }
+
+        lock (refreshRequests)
+        {
+            Assert.Single(refreshRequests);
+        }
+
+        releaseRefresh.TrySetResult(true);
+        var mcpClient = await clientTask.WaitAsync(TimeSpan.FromSeconds(5));
+        await mcpClient.CloseAsync();
+
+        lock (refreshRequests)
+        {
+            Assert.Single(refreshRequests);
+        }
+    }
+
+    private static HttpResponseMessage AbortableSseResponse(Action onAbort)
+    {
+        var content = new StreamContent(new AbortableStream(onAbort));
+        content.Headers.ContentType = new MediaTypeHeaderValue("text/event-stream");
+        return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+    }
+
+    /// <summary>Never yields data. It reports when the read is cancelled. Maps to upstream's <c>createAbortableSseResponse</c>.</summary>
+    private sealed class AbortableStream(Action onAbort) : Stream
+    {
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override void Flush() { }
+
+        public override int Read(byte[] buffer, int offset, int count) =>
+            throw new NotSupportedException();
+
+        public override async ValueTask<int> ReadAsync(
+            Memory<byte> buffer,
+            CancellationToken cancellationToken = default
+        )
+        {
+            try
+            {
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                onAbort();
+                throw;
+            }
+
+            return 0;
+        }
+
+        public override Task<int> ReadAsync(
+            byte[] buffer,
+            int offset,
+            int count,
+            CancellationToken cancellationToken
+        ) => ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+
+        public override long Seek(long offset, SeekOrigin origin) =>
+            throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) =>
+            throw new NotSupportedException();
     }
 
     [Fact]

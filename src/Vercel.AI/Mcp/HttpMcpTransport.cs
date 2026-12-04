@@ -21,6 +21,7 @@ namespace Vercel.AI.Mcp;
 public sealed class HttpMcpTransport
     : IMcpProtocolVersionDiscoveryTransport,
         IMcpNotificationTransport,
+        IMcpLifecycleTransport,
         IDisposable
 {
     private static readonly HashSet<string> NameParamMethods = new HashSet<string>(
@@ -146,7 +147,7 @@ public sealed class HttpMcpTransport
     /// Marks the transport as started. When the protocol is not the stateless one, it also opens the inbound <c>GET</c> event stream
     /// in the background. Maps to <c>start()</c>.
     /// </summary>
-    public Task StartAsync()
+    public Task StartAsync(CancellationToken cancellationToken = default)
     {
         if (Interlocked.Exchange(ref _started, 1) != 0)
         {
