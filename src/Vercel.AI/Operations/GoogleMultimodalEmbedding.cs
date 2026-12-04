@@ -328,7 +328,7 @@ public sealed class GoogleMultimodalEmbedding : IEmbeddingCaller
         }
     }
 
-    private static bool IsValidPart(JsonElement part)
+    internal static bool IsValidPart(JsonElement part)
     {
         if (part.ValueKind != JsonValueKind.Object)
         {

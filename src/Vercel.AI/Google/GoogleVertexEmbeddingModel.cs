@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
@@ -17,6 +18,11 @@ namespace Vercel.AI.Google;
 public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
 {
     private static readonly string[] OptionNamespaces = { "googleVertex", "vertex", "google" };
+
+    private static readonly string[] MetadataNamespaces = { "googleVertex", "vertex" };
+
+    private const string ContentWarningDetails =
+        "Multimodal content is only supported by embedding models that use the embedContent endpoint, such as gemini-embedding-2.";
 
     private readonly GoogleVertexProvider _provider;
 
@@ -60,7 +66,11 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
         get { return true; }
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// Slices the per-value <c>content</c> option of the <c>googleVertex</c>, <c>vertex</c> and <c>google</c>
+    /// keys for one automatic batch of <c>embedMany</c>.
+    /// Maps to <c>EXPERIMENTAL_EMBEDDING_MODEL_PROVIDER_OPTIONS_TRANSFORMER</c>.
+    /// </summary>
     public Task<JsonElement?> TransformProviderOptionsAsync(
         JsonElement? providerOptions,
         IReadOnlyList<string> values,
@@ -69,7 +79,45 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
         CancellationToken cancellationToken
     )
     {
-        return Task.FromResult<JsonElement?>(null);
+        if (providerOptions is not { ValueKind: JsonValueKind.Object } bag)
+        {
+            return Task.FromResult(providerOptions);
+        }
+
+        JsonObject? copy = null;
+        foreach (var name in OptionNamespaces)
+        {
+            // Leave schema validation to DoEmbedAsync, after middleware transforms options.
+            if (
+                !bag.TryGetProperty(name, out var section)
+                || section.ValueKind != JsonValueKind.Object
+                || !section.TryGetProperty("content", out var content)
+                || content.ValueKind != JsonValueKind.Array
+            )
+            {
+                continue;
+            }
+
+            ValidateMultimodalContentLength(content.GetArrayLength(), values.Count);
+            copy ??= JsonNode.Parse(bag.GetRawText())!.AsObject();
+            var sliced = new JsonArray();
+            var index = 0;
+            foreach (var entry in content.EnumerateArray())
+            {
+                if (index >= startIndex && index < endIndex)
+                {
+                    sliced.Add(JsonNode.Parse(entry.GetRawText()));
+                }
+
+                index++;
+            }
+
+            copy[name]!.AsObject()["content"] = sliced;
+        }
+
+        return Task.FromResult<JsonElement?>(
+            copy is null ? providerOptions : OperationJson.Parse(copy.ToJsonString())
+        );
     }
 
     /// <inheritdoc />
@@ -99,11 +147,12 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
         return new EmbeddingResult(
             response.Embeddings.Select(vector => Array.ConvertAll(vector, v => (float)v)).ToList(),
             double.IsNaN(response.Tokens) ? null : (int)response.Tokens,
-            new List<CallWarning>(),
+            response.Warnings.Select(warning => warning.ToCallWarning()).ToList(),
             new EmbeddingResponseInfo(
                 response.Response?.Headers,
                 response.Response?.Body?.GetRawText()
-            )
+            ),
+            response.ProviderMetadata
         );
     }
 
@@ -131,8 +180,12 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
             headers[header.Key] = header.Value;
         }
 
+        var multimodalContent = options.Content;
+        ValidateMultimodalContentLength(multimodalContent?.Count, call.Values.Count);
+
         var outputDimensionality = options.OutputDimensionality ?? call.Dimensions;
         var embedContent = UsesEmbedContentEndpoint(ModelId);
+        var warnings = new List<OperationWarning>();
         JsonObject body;
         if (embedContent)
         {
@@ -145,13 +198,10 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
             {
                 ["content"] = new JsonObject
                 {
-                    ["parts"] = new JsonArray
-                    {
-                        new JsonObject
-                        {
-                            ["text"] = call.Values.Count == 0 ? null : call.Values[0],
-                        },
-                    },
+                    ["parts"] = ContentParts(
+                        call.Values.Count == 0 ? null : call.Values[0],
+                        multimodalContent is { Count: > 0 } ? multimodalContent[0] : null
+                    ),
                 },
                 ["embedContentConfig"] = config,
             };
@@ -171,6 +221,16 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
             Set(parameters, "outputDimensionality", outputDimensionality);
             Set(parameters, "autoTruncate", options.AutoTruncate);
             body = new JsonObject { ["instances"] = instances, ["parameters"] = parameters };
+            if (multimodalContent is not null)
+            {
+                warnings.Add(
+                    new OperationWarning(
+                        "unsupported",
+                        feature: "content",
+                        details: ContentWarningDetails
+                    )
+                );
+            }
         }
 
         var response = await _provider
@@ -194,20 +254,29 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
         {
             var vector = ReadVector(Require(root, "embedding"));
             double? tokens = null;
+            JsonElement? providerMetadata = null;
             if (
                 root.TryGetProperty("usageMetadata", out var usage)
                 && usage.ValueKind == JsonValueKind.Object
-                && usage.TryGetProperty("promptTokenCount", out var count)
-                && count.ValueKind == JsonValueKind.Number
             )
             {
-                tokens = count.GetDouble();
+                if (
+                    usage.TryGetProperty("promptTokenCount", out var count)
+                    && count.ValueKind == JsonValueKind.Number
+                )
+                {
+                    tokens = count.GetDouble();
+                }
+
+                providerMetadata = UsageProviderMetadata(usage);
             }
 
             return new EmbeddingModelResponse(
                 new[] { vector },
                 tokens,
-                response: providerResponse,
+                warnings,
+                providerMetadata,
+                providerResponse,
                 usageOmitted: tokens is null
             );
         }
@@ -241,7 +310,122 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
             tokenCount += count.GetDouble();
         }
 
-        return new EmbeddingModelResponse(embeddings, tokenCount, response: providerResponse);
+        return new EmbeddingModelResponse(
+            embeddings,
+            tokenCount,
+            warnings,
+            response: providerResponse
+        );
+    }
+
+    private static void ValidateMultimodalContentLength(int? contentCount, int valueCount)
+    {
+        if (contentCount is not null && contentCount != valueCount)
+        {
+            throw new AiSdkException(
+                "The number of multimodal content entries ("
+                    + contentCount.Value.ToString(CultureInfo.InvariantCulture)
+                    + ") must match the number of values ("
+                    + valueCount.ToString(CultureInfo.InvariantCulture)
+                    + ")."
+            );
+        }
+    }
+
+    private static JsonArray ContentParts(string? value, JsonArray? valueParts)
+    {
+        var parts = new JsonArray();
+        if (valueParts is null)
+        {
+            parts.Add(new JsonObject { ["text"] = value });
+            return parts;
+        }
+
+        if (!string.IsNullOrEmpty(value))
+        {
+            parts.Add(new JsonObject { ["text"] = value });
+        }
+
+        foreach (var part in valueParts)
+        {
+            parts.Add(part?.DeepClone());
+        }
+
+        return parts;
+    }
+
+    // Per-modality token counts (promptTokensDetails) are not part of the usage spec,
+    // so they are exposed as provider metadata under the keys the Vertex language and image models use.
+    private static JsonElement UsageProviderMetadata(JsonElement usage)
+    {
+        var usageMetadata = new JsonObject();
+        foreach (var name in new[] { "promptTokenCount", "promptTokensDetails" })
+        {
+            if (usage.TryGetProperty(name, out var value) && value.ValueKind != JsonValueKind.Null)
+            {
+                usageMetadata[name] = JsonNode.Parse(value.GetRawText());
+            }
+        }
+
+        var metadata = new JsonObject();
+        foreach (var name in MetadataNamespaces)
+        {
+            metadata[name] = new JsonObject { ["usageMetadata"] = usageMetadata.DeepClone() };
+        }
+
+        return OperationJson.Parse(metadata.ToJsonString());
+    }
+
+    private static List<JsonArray?>? ReadContent(JsonElement section)
+    {
+        if (
+            !section.TryGetProperty("content", out var content)
+            || content.ValueKind == JsonValueKind.Null
+        )
+        {
+            return null;
+        }
+
+        if (content.ValueKind != JsonValueKind.Array)
+        {
+            throw InvalidContent(section);
+        }
+
+        var entries = new List<JsonArray?>();
+        foreach (var entry in content.EnumerateArray())
+        {
+            if (entry.ValueKind == JsonValueKind.Null)
+            {
+                entries.Add(null);
+                continue;
+            }
+
+            if (entry.ValueKind != JsonValueKind.Array || entry.GetArrayLength() == 0)
+            {
+                throw InvalidContent(section);
+            }
+
+            foreach (var part in entry.EnumerateArray())
+            {
+                if (!GoogleMultimodalEmbedding.IsValidPart(part))
+                {
+                    throw InvalidContent(section);
+                }
+            }
+
+            entries.Add(JsonNode.Parse(entry.GetRawText())!.AsArray());
+        }
+
+        return entries;
+    }
+
+    private static InvalidArgumentException InvalidContent(JsonElement section)
+    {
+        return new InvalidArgumentException(
+            "providerOptions",
+            section,
+            "invalid googleVertex provider options"
+        );
     }
 
     private static bool UsesEmbedContentEndpoint(string modelId)
@@ -320,6 +504,7 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
                         )
                             ? truncate.GetBoolean()
                             : null,
+                    Content = ReadContent(section),
                 };
             }
         }
@@ -336,5 +521,7 @@ public sealed class GoogleVertexEmbeddingModel : IEmbeddingModel, IEmbeddingCall
         public string? Title { get; init; }
 
         public bool? AutoTruncate { get; init; }
+
+        public List<JsonArray?>? Content { get; init; }
     }
 }

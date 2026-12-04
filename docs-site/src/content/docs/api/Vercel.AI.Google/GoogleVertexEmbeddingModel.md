@@ -220,7 +220,7 @@ public Task<JsonElement?> TransformProviderOptionsAsync(JsonElement? providerOpt
 ```
 
 
-Slices provider options for one chunk. Null leaves the options unchanged.
+Slices the per-value `content` option of the `googleVertex`, `vertex` and `google` keys for one automatic batch of `embedMany`. Maps to `EXPERIMENTAL_EMBEDDING_MODEL_PROVIDER_OPTIONS_TRANSFORMER`.
 
 **Parameters**
 
