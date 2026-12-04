@@ -166,6 +166,10 @@ public sealed class StreamTranslateResult
     private ProviderResponse? _response;
     private bool _hasAudio;
 
+    // The latest provider error part, attached as the cause when the stream ends
+    // without a translation so that result promise consumers can inspect it.
+    private Exception? _providerError;
+
     internal StreamTranslateResult(
         ISpeechTranslationCaller model,
         StreamTranslateRequest request,
@@ -356,7 +360,7 @@ public sealed class StreamTranslateResult
 
             if (_translation.IsPending)
             {
-                throw new NoTranslationGeneratedException(CurrentResponse());
+                throw CreateNoTranslationGeneratedException();
             }
 
             _queue.Complete(null);
@@ -429,7 +433,10 @@ public sealed class StreamTranslateResult
             case "source-transcript-partial":
             case "source-transcript-final":
             case "raw":
+                _queue.Enqueue(part);
+                break;
             case "error":
+                _providerError = part.Error;
                 _queue.Enqueue(part);
                 break;
             case "finish":
@@ -440,7 +447,7 @@ public sealed class StreamTranslateResult
 
                 if (!_hasAudio && string.IsNullOrEmpty(part.OutputText))
                 {
-                    throw new NoTranslationGeneratedException(CurrentResponse());
+                    throw CreateNoTranslationGeneratedException();
                 }
 
                 _source.Resolve(part.SourceText ?? string.Empty);
@@ -465,6 +472,9 @@ public sealed class StreamTranslateResult
     {
         return _response ?? new ProviderResponse(timestamp: _startedAt, modelId: _model.ModelId);
     }
+
+    private NoTranslationGeneratedException CreateNoTranslationGeneratedException() =>
+        new NoTranslationGeneratedException(CurrentResponse(), _providerError);
 
     private void RejectPending(Exception error)
     {
