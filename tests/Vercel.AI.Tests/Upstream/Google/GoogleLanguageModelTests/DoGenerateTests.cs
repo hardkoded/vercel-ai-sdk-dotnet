@@ -761,7 +761,9 @@ public sealed class DoGenerateTests
         Assert.Equal(
             expected,
             results.Select(r =>
-                r.ProviderMetadata!.Value.GetProperty("google").GetProperty("serverToolCallId").GetString()
+                r.ProviderMetadata!.Value.GetProperty("google")
+                    .GetProperty("serverToolCallId")
+                    .GetString()
             )
         );
     }

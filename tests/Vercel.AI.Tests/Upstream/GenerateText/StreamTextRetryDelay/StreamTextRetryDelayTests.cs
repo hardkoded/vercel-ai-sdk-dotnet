@@ -111,14 +111,38 @@ public sealed class StreamTextRetryDelayTests
     public static TheoryData<Dictionary<string, string>, int> ResponseHeaders =>
         new()
         {
-            { new() { ["retry-after"] = "1" }, 1000 },
-            { new() { ["retry-after-ms"] = "125" }, 125 },
-            { new() { ["Retry-After"] = "1" }, 1000 },
-            { new() { ["retry-after"] = "Thu, 01 Jan 2026 00:00:01 GMT" }, 1000 },
-            { new() { ["Retry-After-Ms"] = "125", ["retry-after"] = "1" }, 125 },
-            { new() { ["retry-after"] = "invalid" }, 2000 },
-            { new() { ["retry-after-ms"] = "-1" }, 2000 },
-            { new() { ["retry-after"] = "60" }, 2000 },
+            {
+                new() { ["retry-after"] = "1" },
+                1000
+            },
+            {
+                new() { ["retry-after-ms"] = "125" },
+                125
+            },
+            {
+                new() { ["Retry-After"] = "1" },
+                1000
+            },
+            {
+                new() { ["retry-after"] = "Thu, 01 Jan 2026 00:00:01 GMT" },
+                1000
+            },
+            {
+                new() { ["Retry-After-Ms"] = "125", ["retry-after"] = "1" },
+                125
+            },
+            {
+                new() { ["retry-after"] = "invalid" },
+                2000
+            },
+            {
+                new() { ["retry-after-ms"] = "-1" },
+                2000
+            },
+            {
+                new() { ["retry-after"] = "60" },
+                2000
+            },
         };
 
     [Theory]

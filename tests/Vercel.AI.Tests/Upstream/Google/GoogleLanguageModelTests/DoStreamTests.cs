@@ -720,16 +720,15 @@ public sealed class DoStreamTests
         );
 
         var expected = new[] { "sc-a1", "sc-b1" };
-        Assert.Equal(
-            expected,
-            events.OfType<ToolCallStreamPart>().Select(call => call.ToolCallId)
-        );
+        Assert.Equal(expected, events.OfType<ToolCallStreamPart>().Select(call => call.ToolCallId));
         var results = events.OfType<ToolResultStreamPart>().ToList();
         Assert.Equal(expected, results.Select(r => r.ToolCallId));
         Assert.Equal(
             expected,
             results.Select(r =>
-                r.ProviderMetadata!.Value.GetProperty("google").GetProperty("serverToolCallId").GetString()
+                r.ProviderMetadata!.Value.GetProperty("google")
+                    .GetProperty("serverToolCallId")
+                    .GetString()
             )
         );
     }
