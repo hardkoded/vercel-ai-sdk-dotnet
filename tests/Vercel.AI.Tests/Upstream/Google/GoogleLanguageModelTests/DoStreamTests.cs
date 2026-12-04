@@ -673,4 +673,63 @@ public sealed class DoStreamTests
         Assert.Equal(Convert.FromBase64String("regularimage"), file.Data);
         Assert.Null(file.ProviderMetadata);
     }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-language-model.test.ts::doStream::should preserve distinct toolResponse.id when streaming parallel server-side tool calls",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_preserve_distinct_toolResponse_id_when_streaming_parallel_server_side_tool_calls()
+    {
+        static string Chunk(string parts) =>
+            "data: {\"candidates\":[{\"content\":{\"parts\":[" + parts + "]}}]}\n\n";
+        static string Call(string id, string query, string signature) =>
+            "{\"toolCall\":{\"toolType\":\"GOOGLE_SEARCH_WEB\",\"args\":{\"query\":\""
+            + query
+            + "\"},\"id\":\""
+            + id
+            + "\"},\"thoughtSignature\":\""
+            + signature
+            + "\"}";
+        static string Response(string id, string title) =>
+            "{\"toolResponse\":{\"toolType\":\"GOOGLE_SEARCH_WEB\",\"response\":{\"results\":[{\"title\":\""
+            + title
+            + "\"}]},\"id\":\""
+            + id
+            + "\"}}";
+        var handler = new RecordingHandler
+        {
+            MediaType = "text/event-stream",
+            ResponseText =
+                Chunk(
+                    Call("sc-a1", "Tokyo population", "sig-a1")
+                        + ","
+                        + Call("sc-b1", "Lisbon population", "sig-b1")
+                )
+                + Chunk(Response("sc-a1", "Tokyo") + "," + Response("sc-b1", "Lisbon"))
+                + "data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"Done.\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":10,\"candidatesTokenCount\":20,\"totalTokenCount\":30}}\n\n",
+        };
+        var model = GoogleTestSupport.Client(handler).LanguageModel("gemini-3-pro-preview");
+        var options = GoogleTestSupport.Hello();
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
+            """{"google":{"providerTools":[{"id":"google.google_search","name":"google_search","args":{}}]}}"""
+        );
+
+        var events = await GoogleTestSupport.Collect(
+            (await model.DoStreamAsync(options, CancellationToken.None)).Stream
+        );
+
+        var expected = new[] { "sc-a1", "sc-b1" };
+        Assert.Equal(expected, events.OfType<ToolCallStreamPart>().Select(call => call.ToolCallId));
+        var results = events.OfType<ToolResultStreamPart>().ToList();
+        Assert.Equal(expected, results.Select(r => r.ToolCallId));
+        Assert.Equal(
+            expected,
+            results.Select(r =>
+                r.ProviderMetadata!.Value.GetProperty("google")
+                    .GetProperty("serverToolCallId")
+                    .GetString()
+            )
+        );
+    }
 }
