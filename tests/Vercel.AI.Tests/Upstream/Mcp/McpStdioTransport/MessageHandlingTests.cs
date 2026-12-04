@@ -24,7 +24,11 @@ public sealed class MessageHandlingTests
                 "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/message\",\"params\":{}}\n{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"ok\":true}}\n"
             )
         );
-        using var transport = new StdioMcpTransport(input, output);
+        var received = new List<string>();
+        using var transport = new StdioMcpTransport(input, output)
+        {
+            OnMessage = message => received.Add(message.GetRawText()),
+        };
         using var parameters = JsonDocument.Parse("{}");
         var result = await transport.CallAsync(
             "test",
@@ -32,6 +36,19 @@ public sealed class MessageHandlingTests
             CancellationToken.None
         );
         JsonAssert.Equal(result, "{\"ok\":true}");
+        for (var attempt = 0; attempt < 100 && received.Count < 2; attempt++)
+        {
+            await Task.Delay(20);
+        }
+
+        Assert.Equal(
+            new[]
+            {
+                "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/message\",\"params\":{}}",
+                "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"ok\":true}}",
+            },
+            received
+        );
         Assert.Equal(
             "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"test\",\"params\":{}}\n",
             Encoding.UTF8.GetString(input.ToArray())

@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Net.Sockets;
@@ -1280,8 +1281,9 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
     private Stream? _output;
     private bool _started;
     private bool _disposed;
-    private readonly McpNdjson.Buffer _buffer = new();
     private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly ConcurrentDictionary<int, TaskCompletionSource<JsonElement>> _pending = new();
+    private Stream? _pumpStream;
     private int _id;
 
     /// <summary>
@@ -1311,6 +1313,9 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
 
     /// <summary>Called with spawn and stream errors. Maps to <c>onerror</c>.</summary>
     public Action<Exception>? OnError { get; set; }
+
+    /// <summary>Called with each JSON-RPC message the server writes to stdout. Maps to <c>onmessage</c>.</summary>
+    public Action<JsonElement>? OnMessage { get; set; }
 
     /// <summary>Child process id.</summary>
     public int ProcessId => _process?.Id ?? 0;
@@ -1343,10 +1348,10 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
                 _process?.Dispose();
                 _input = process.StandardInput.BaseStream;
                 _output = process.StandardOutput.BaseStream;
-                _buffer.Clear();
                 AttachProcess(process);
             }
 
+            EnsurePump();
             return Task.CompletedTask;
         }
         catch (Exception exception)
@@ -1564,36 +1569,155 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
             ["method"] = method,
             ["params"] = JsonNode.Parse(parameters.GetRawText()),
         };
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        var completion = new TaskCompletionSource<JsonElement>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        _pending[id] = completion;
         try
         {
-            await WriteMessageAsync(request, cancellationToken).ConfigureAwait(false);
+            // Register before the pump starts so a response already waiting in the stream is not lost.
+            EnsurePump();
+            await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                await WriteMessageAsync(request, cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                _gate.Release();
+            }
 
-            // Servers may send notifications and requests before the response, so skip other messages.
+            using (cancellationToken.Register(() => completion.TrySetCanceled(cancellationToken)))
+            {
+                return await completion.Task.ConfigureAwait(false);
+            }
+        }
+        finally
+        {
+            _pending.TryRemove(id, out _);
+        }
+    }
+
+    /// <summary>
+    /// Starts the read loop once. It pushes every parsed message to <see cref="OnMessage"/> and settles the pending call
+    /// that matches a response id. Maps to the <c>stdout</c> <c>data</c> handler and <c>processReadBuffer</c>.
+    /// </summary>
+    private void EnsurePump()
+    {
+        if (Volatile.Read(ref _output) is not { } output)
+        {
+            throw NotConnected();
+        }
+
+        lock (_lifecycle)
+        {
+            if (_pumpStream is not null && ReferenceEquals(_pumpStream, output))
+            {
+                return;
+            }
+
+            _pumpStream = output;
+        }
+
+        _ = Task.Run(() => PumpAsync(output));
+    }
+
+    private async Task PumpAsync(Stream output)
+    {
+        var buffer = new McpNdjson.Buffer();
+        var chunk = new byte[4096];
+        try
+        {
             while (true)
             {
-                var line = await ReadLineAsync(cancellationToken).ConfigureAwait(false)
-                    ?? throw new MCPClientError("MCP process closed the stream.");
-                if (line.Trim().Length == 0)
+                int count;
+                try
                 {
-                    continue;
+                    count = await output.ReadAsync(chunk, 0, chunk.Length).ConfigureAwait(false);
+                }
+                catch (Exception exception) when (exception is IOException or ObjectDisposedException)
+                {
+                    if (Volatile.Read(ref _output) is not null)
+                    {
+                        OnError?.Invoke(exception);
+                    }
+
+                    break;
                 }
 
-                var message = JsonRpcMessages.Parse(line);
-                if (
-                    message.TryGetProperty("id", out var responseId)
-                    && responseId.ValueKind == JsonValueKind.Number
-                    && responseId.GetInt32() == id
-                    && !message.TryGetProperty("method", out _)
-                )
+                if (count == 0)
                 {
-                    return Unwrap(message);
+                    break;
+                }
+
+                var bytes = new byte[count];
+                Array.Copy(chunk, bytes, count);
+                buffer.Append(bytes);
+                while (buffer.ReadLine() is { } line)
+                {
+                    if (line.Trim().Length == 0)
+                    {
+                        continue;
+                    }
+
+                    try
+                    {
+                        DispatchMessage(JsonRpcMessages.Parse(line));
+                    }
+                    catch (Exception exception) when (exception is not OutOfMemoryException)
+                    {
+                        OnError?.Invoke(exception);
+                    }
                 }
             }
         }
         finally
         {
-            _gate.Release();
+            FailPending(new MCPClientError("MCP process closed the stream."));
+        }
+    }
+
+    private void DispatchMessage(JsonElement message)
+    {
+        // Settle the pending call first: a throwing callback must not leave it without its response.
+        try
+        {
+            if (
+                message.TryGetProperty("id", out var responseId)
+                && responseId.ValueKind == JsonValueKind.Number
+                && responseId.TryGetInt32(out var number)
+                && !message.TryGetProperty("method", out _)
+                && _pending.TryGetValue(number, out var completion)
+            )
+            {
+                try
+                {
+                    completion.TrySetResult(Unwrap(message));
+                }
+                catch (Exception error)
+                {
+                    completion.TrySetException(error);
+                }
+            }
+        }
+        finally
+        {
+            try
+            {
+                OnMessage?.Invoke(message);
+            }
+            catch (Exception error)
+            {
+                OnError?.Invoke(error);
+            }
+        }
+    }
+
+    private void FailPending(Exception error)
+    {
+        foreach (var entry in _pending)
+        {
+            entry.Value.TrySetException(error);
         }
     }
 
@@ -1707,30 +1831,5 @@ public sealed class StdioMcpTransport : IMcpNotificationTransport, IDisposable
             data: data,
             cause: new JsonRpcErrorCause(error.Clone())
         );
-    }
-
-    private async Task<string?> ReadLineAsync(CancellationToken cancellationToken)
-    {
-        var chunk = new byte[4096];
-        while (true)
-        {
-            if (_buffer.ReadLine() is { } line)
-            {
-                return line;
-            }
-
-            var output = Volatile.Read(ref _output) ?? throw NotConnected();
-            var count = await output
-                .ReadAsync(chunk, 0, chunk.Length, cancellationToken)
-                .ConfigureAwait(false);
-            if (count == 0)
-            {
-                return null;
-            }
-
-            var bytes = new byte[count];
-            Array.Copy(chunk, bytes, count);
-            _buffer.Append(bytes);
-        }
     }
 }
