@@ -127,9 +127,18 @@ public sealed class FakeDataChannel : IRealtimeDataChannel
 
     public void Emit(string json) => OnMessage?.Invoke(RealtimeDataChannelMessage.FromText(json));
 
-    public void Open()
+    /// <summary>
+    /// Opens the channel. A .NET-only concern: upstream's open handler resumes in a microtask, after the same tick has emitted
+    /// <paramref name="firstMessage"/>. Here it resumes on another thread, so the message is queued before the open handler runs.
+    /// </summary>
+    public void Open(string? firstMessage = null)
     {
         ReadyState = RealtimeDataChannelState.Open;
+        if (firstMessage != null)
+        {
+            Emit(firstMessage);
+        }
+
         OnOpen?.Invoke();
     }
 }
@@ -293,16 +302,15 @@ public sealed class FakePeerConnection : IRealtimePeerConnection
             RemoteDescriptions.Add(answerSdp);
         }
 
+        const string sessionStarted =
+            "{\"type\":\"session-started\",\"sessionId\":\"session-1\",\"delegationMode\":\"client\",\"raw\":{}}";
         if (_browser.AutoOpen)
         {
-            Dc.Open();
+            Dc.Open(_browser.AutoStart ? sessionStarted : null);
         }
-
-        if (_browser.AutoStart)
+        else if (_browser.AutoStart)
         {
-            Dc.Emit(
-                "{\"type\":\"session-started\",\"sessionId\":\"session-1\",\"delegationMode\":\"client\",\"raw\":{}}"
-            );
+            Dc.Emit(sessionStarted);
         }
     }
 
