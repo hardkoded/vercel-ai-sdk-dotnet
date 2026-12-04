@@ -616,6 +616,10 @@ TESTS_NOT_PORTED_V4_ONLY = {
 # The port is V4 only and has no adapter, so every case in these files is out of scope.
 FILES_NOT_PORTED_V4_ONLY = re.compile(r"^packages/ai/src/model/as-[a-z]+-model-v[34]\.test\.ts$")
 
+# Upstream `lazy-schemas.test.ts` files mock `zod/v4` and count schema constructions.
+# The port has no Zod and builds no runtime schema DSL (COMPATIBILITY.md, #1982), so every case is out of scope.
+FILES_NOT_PORTED_ZOD_ONLY = re.compile(r"^packages/[a-z0-9-]+/src/lazy-schemas\.test\.ts$")
+
 
 def scope_for(package: str) -> tuple[str, str | None, str | None]:
     if not_ported(package):
@@ -688,6 +692,10 @@ def collect(checkout: Path) -> tuple[list[dict[str, object]], dict[str, object]]
             if test_id in TESTS_NOT_PORTED_V4_ONLY or FILES_NOT_PORTED_V4_ONLY.match(relative):
                 row_scope = "out-of-scope"
                 row_reason = "v4-only"
+                row_dotnet = None
+            if FILES_NOT_PORTED_ZOD_ONLY.match(relative):
+                row_scope = "out-of-scope"
+                row_reason = "zod-only"
                 row_dotnet = None
             row: dict[str, object] = {
                 "id": test_id,
