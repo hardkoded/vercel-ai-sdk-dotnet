@@ -665,6 +665,7 @@ public sealed class SseMcpTransportTests : IDisposable
                 }
             )
         );
+        Vercel.AI.Util.GuardedFetch.MarkValidating(client); // stands in for the custom fetch upstream passes
         using var transport = new SseMcpTransport(
             client,
             new Uri(serverUrl),
