@@ -55,7 +55,10 @@ public sealed class GuardedFetch : IDisposable
     }
 
     // Marks the pinned clients, so a transport can tell a validating HttpClient from a plain one.
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<HttpClient, object?> s_validatingClients = new();
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<
+        HttpClient,
+        object?
+    > s_validatingClients = new();
 
     /// <summary>
     /// Returns whether <paramref name="client"/> is the pinned client of a <see cref="GuardedFetch"/>. A transport treats any other

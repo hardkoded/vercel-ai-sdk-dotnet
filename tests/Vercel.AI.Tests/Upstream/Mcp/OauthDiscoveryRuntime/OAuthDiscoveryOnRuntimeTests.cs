@@ -167,11 +167,14 @@ public sealed class OAuthDiscoveryOnRuntimeTests : IDisposable
                     new OAuthClientInformation { ClientId = "example-client" }
                 ),
         };
-        IMcpTransport transport = type == "http"
-            ? new HttpMcpTransport(httpClient, new Uri(Resource), authProvider: provider)
-            : new SseMcpTransport(httpClient, new Uri(Resource), authProvider: provider);
+        IMcpTransport transport =
+            type == "http"
+                ? new HttpMcpTransport(httpClient, new Uri(Resource), authProvider: provider)
+                : new SseMcpTransport(httpClient, new Uri(Resource), authProvider: provider);
 
-        var error = await Assert.ThrowsAnyAsync<Exception>(() => Vercel.AI.Mcp.McpClient.CreateAsync(transport));
+        var error = await Assert.ThrowsAnyAsync<Exception>(() =>
+            Vercel.AI.Mcp.McpClient.CreateAsync(transport)
+        );
 
         Assert.Contains(RequiresCustomFetch, error.ToString());
         Assert.All(requests, uri => Assert.Equal(Resource, uri.GetLeftPart(UriPartial.Authority)));
