@@ -59,8 +59,12 @@ public sealed class ParallelSearchInputSchemaTests
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "keeps the GA input fields", Coverage = UpstreamCoverage.Covered)]
-    public void Keeps_the_GA_input_fields()
+    [UpstreamTest(
+        Prefix + "keeps the GA input fields",
+        Coverage = UpstreamCoverage.Partial,
+        Note = "Does not check that the validated value equals the input: the validator returns errors only and does not copy the value. It checks that validation passes and that every input field is declared in the schema."
+    )]
+    public void Partial_Keeps_the_GA_input_fields()
     {
         // Upstream also checks that the validated value equals the input. Here validation does not copy the value, so the
         // check is that no declared field is rejected and every field is declared.
