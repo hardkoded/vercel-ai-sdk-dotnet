@@ -593,6 +593,15 @@ TESTS_BROWSER_ONLY = {
 }
 
 
+# Upstream cases that test `RegExp.lastIndex`, a JavaScript-only mutable match state. A .NET
+# `Regex` is immutable and has no `lastIndex`, and `isUrlSupported` cannot observe or restore
+# it. The four other stateful-regexp cases stay in scope as Partial (issue #2190).
+TESTS_JS_ONLY = {
+    "packages/provider-utils/src/is-url-supported.test.ts::isUrlSupported > stateful regular expressions::does not depend on or mutate caller-owned lastIndex",
+    "packages/provider-utils/src/is-url-supported.test.ts::isUrlSupported > stateful regular expressions::restores caller-owned state when evaluation throws",
+}
+
+
 # Upstream cases that convert a V2 or V3 provider or model to V4. The port is V4 only and has
 # no V2/V3 types, so nothing can be converted (COMPATIBILITY.md, issue #1879). The three
 # "decision registry" cases stay in scope as Partial: their linked tests check the V4 parts.
@@ -689,6 +698,10 @@ def collect(checkout: Path) -> tuple[list[dict[str, object]], dict[str, object]]
             if test_id in TESTS_BROWSER_ONLY:
                 row_scope = "out-of-scope"
                 row_reason = "browser-only"
+                row_dotnet = None
+            if test_id in TESTS_JS_ONLY:
+                row_scope = "out-of-scope"
+                row_reason = "js-only"
                 row_dotnet = None
             if test_id in TESTS_NOT_PORTED_V4_ONLY or FILES_NOT_PORTED_V4_ONLY.match(relative):
                 row_scope = "out-of-scope"
