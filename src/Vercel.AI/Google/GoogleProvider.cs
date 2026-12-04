@@ -38,6 +38,9 @@ public class GoogleOptions
     /// <summary>Id factory used for tool calls that the response does not identify.</summary>
     public Func<string>? GenerateId { get; set; }
 
+    /// <summary>Provider id recorded on models. Defaults to <c>google.generative-ai</c>. Maps to <c>name</c>.</summary>
+    public string? Name { get; set; }
+
     /// <summary>Custom WebSocket implementation for Gemini Live transcription and speech translation streaming. Defaults to <c>ClientWebSocket</c>. Maps to <c>webSocket</c>.</summary>
     public WebSocketFactory? WebSocket { get; set; }
 
@@ -59,7 +62,7 @@ public class GoogleProvider
 
     /// <summary>Creates a provider.</summary>
     public GoogleProvider(HttpClient httpClient, GoogleOptions? options = null)
-        : this(httpClient, options, "google.generative-ai") { }
+        : this(httpClient, options, options?.Name ?? "google.generative-ai") { }
 
     /// <summary>Creates a provider with an explicit model provider id.</summary>
     protected GoogleProvider(HttpClient httpClient, GoogleOptions? options, string modelProvider)
@@ -83,7 +86,10 @@ public class GoogleProvider
     /// URLs a Gemini model reads itself: Generative Language file URLs and YouTube URLs for any media type, plus any https URL
     /// for the media types in <c>supportedExternalUrlMediaTypes</c> (Gemini models other than 2.0). Maps to <c>getSupportedUrls</c>.
     /// </summary>
-    internal virtual IReadOnlyDictionary<string, string> GetSupportedUrls(string? modelId)
+    internal virtual IReadOnlyDictionary<string, string> GetSupportedUrls(
+        string? modelId,
+        bool? includeExternalUrls = null
+    )
     {
         var baseUrl = System.Text.RegularExpressions.Regex.Escape(Options.BaseUrl);
         var urls = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -97,10 +103,13 @@ public class GoogleProvider
                 + "|^https://youtu\\.be/[\\w-]+(?:\\?[\\w=&.-]*)?\\z",
         };
         if (
-            modelId is null
-            || (
-                System.Text.RegularExpressions.Regex.IsMatch(modelId, "(^|/)gemini-")
-                && !System.Text.RegularExpressions.Regex.IsMatch(modelId, "(^|/)gemini-2\\.0")
+            includeExternalUrls
+            ?? (
+                modelId is null
+                || (
+                    System.Text.RegularExpressions.Regex.IsMatch(modelId, "(^|/)gemini-")
+                    && !System.Text.RegularExpressions.Regex.IsMatch(modelId, "(^|/)gemini-2\\.0")
+                )
             )
         )
         {
@@ -233,6 +242,51 @@ public class GoogleProvider
     public virtual ILanguageModel Interactions(GoogleInteractionsAgent agent)
     {
         return new GoogleInteractionsModel(this, agent);
+    }
+
+    /// <summary>Creates a language model. Same as <see cref="LanguageModel(string)"/>. Maps to <c>chat</c>.</summary>
+    public ILanguageModel Chat(string modelId)
+    {
+        return LanguageModel(modelId);
+    }
+
+    /// <summary>Deprecated alias of <see cref="LanguageModel(string)"/>. Maps to <c>generativeAI</c>.</summary>
+    [Obsolete("Use LanguageModel instead.")]
+    public ILanguageModel GenerativeAI(string modelId)
+    {
+        return LanguageModel(modelId);
+    }
+
+    /// <summary>Creates an embedding model. Same as <see cref="EmbeddingModel(string)"/>. Maps to <c>embedding</c>.</summary>
+    public IEmbeddingModel Embedding(string modelId)
+    {
+        return EmbeddingModel(modelId);
+    }
+
+    /// <summary>Deprecated alias of <see cref="Embedding(string)"/>. Maps to <c>textEmbedding</c>.</summary>
+    [Obsolete("Use Embedding instead.")]
+    public IEmbeddingModel TextEmbedding(string modelId)
+    {
+        return EmbeddingModel(modelId);
+    }
+
+    /// <summary>Deprecated alias of <see cref="EmbeddingModel(string)"/>. Maps to <c>textEmbeddingModel</c>.</summary>
+    [Obsolete("Use EmbeddingModel instead.")]
+    public IEmbeddingModel TextEmbeddingModel(string modelId)
+    {
+        return EmbeddingModel(modelId);
+    }
+
+    /// <summary>Creates an image model. Maps to <c>image</c>.</summary>
+    public IImageModel Image(string modelId, GoogleImageSettings? settings = null)
+    {
+        return new GoogleImageModel(this, modelId, settings?.MaxImagesPerCall);
+    }
+
+    /// <summary>Creates a speech model. Same as <see cref="SpeechModel(string)"/>. Maps to <c>speech</c>.</summary>
+    public ISpeechModel Speech(string modelId)
+    {
+        return SpeechModel(modelId);
     }
 
     /// <inheritdoc />
