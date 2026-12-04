@@ -406,6 +406,302 @@ public sealed class DoGenerateTests
         Assert.Null(Assert.IsType<GoogleGeneratedFile>(file).ProviderMetadata);
     }
 
+    private const string TestId = "packages/google/src/google-language-model.test.ts::doGenerate::";
+
+    private const string SafetyRatings =
+        """[{"category":"HARM_CATEGORY_SEXUALLY_EXPLICIT","probability":"NEGLIGIBLE"},{"category":"HARM_CATEGORY_HATE_SPEECH","probability":"NEGLIGIBLE"},{"category":"HARM_CATEGORY_HARASSMENT","probability":"NEGLIGIBLE"},{"category":"HARM_CATEGORY_DANGEROUS_CONTENT","probability":"NEGLIGIBLE"}]""";
+
+    private static string JsonResponse(string content, string? groundingMetadata = null)
+    {
+        var grounding = groundingMetadata is null
+            ? string.Empty
+            : ",\"groundingMetadata\":" + groundingMetadata;
+        return "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":"
+            + JsonSerializer.Serialize(content)
+            + "}],\"role\":\"model\"},\"finishReason\":\"STOP\",\"index\":0,\"safetyRatings\":"
+            + SafetyRatings
+            + grounding
+            + "}],\"promptFeedback\":{\"safetyRatings\":"
+            + SafetyRatings
+            + "},\"usageMetadata\":{\"promptTokenCount\":1,\"candidatesTokenCount\":2,\"totalTokenCount\":3}}";
+    }
+
+    private static async Task<LanguageModelGenerateResult> GenerateAsync(
+        string body,
+        string modelId = "gemini-pro"
+    )
+    {
+        var provider = GoogleProvider.Create(
+            new GoogleOptions { ApiKey = "test-api-key", GenerateId = () => "test-id" },
+            new SequencedHandler().Json(body)
+        );
+        return await provider
+            .LanguageModel(modelId)
+            .DoGenerateAsync(GoogleTestSupport.Hello(), CancellationToken.None);
+    }
+
+    private static void AssertUrlSource(GeneratedContent part, string url, string? title)
+    {
+        var source = Assert.IsType<GeneratedSource>(part);
+        Assert.Equal(("test-id", url, title), (source.Id, source.Url, source.Title));
+    }
+
+    private static void AssertDocumentSource(
+        GeneratedContent part,
+        string filename,
+        string mediaType,
+        string title
+    )
+    {
+        var source = Assert.IsType<GeneratedDocumentSource>(part);
+        Assert.Equal(
+            ("test-id", filename, mediaType, title),
+            (source.Id, source.Filename, source.MediaType, source.Title)
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should extract sources from grounding metadata",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_extract_sources_from_grounding_metadata()
+    {
+        var result = await GenerateAsync(
+            JsonResponse(
+                "test response",
+                """{"groundingChunks":[{"web":{"uri":"https://source.example.com","title":"Source Title"}}]}"""
+            )
+        );
+
+        Assert.Equal(2, result.Content.Count);
+        Assert.Equal("test response", Assert.IsType<GoogleText>(result.Content[0]).Text);
+        AssertUrlSource(result.Content[1], "https://source.example.com", "Source Title");
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should extract sources from RAG retrievedContext chunks",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_extract_sources_from_RAG_retrievedContext_chunks()
+    {
+        var result = await GenerateAsync(
+            JsonResponse(
+                "test response with RAG",
+                """{"groundingChunks":[{"web":{"uri":"https://web.example.com","title":"Web Source"}},{"retrievedContext":{"uri":"gs://rag-corpus/document.pdf","title":"RAG Document","text":"Retrieved context..."}},{"retrievedContext":{"uri":"https://external-rag-source.com/page","title":"External RAG Source","text":"External retrieved context..."}}]}"""
+            )
+        );
+
+        Assert.Equal(4, result.Content.Count);
+        Assert.Equal("test response with RAG", Assert.IsType<GoogleText>(result.Content[0]).Text);
+        AssertUrlSource(result.Content[1], "https://web.example.com", "Web Source");
+        AssertDocumentSource(result.Content[2], "document.pdf", "application/pdf", "RAG Document");
+        AssertUrlSource(
+            result.Content[3],
+            "https://external-rag-source.com/page",
+            "External RAG Source"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should extract sources from File Search retrievedContext (new format)",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_extract_sources_from_File_Search_retrievedContext_new_format()
+    {
+        var result = await GenerateAsync(
+            JsonResponse(
+                "test response with File Search",
+                """{"groundingChunks":[{"retrievedContext":{"text":"Sample content for testing...","fileSearchStore":"fileSearchStores/test-store-xyz","title":"Test Document"}},{"retrievedContext":{"text":"Another document content...","fileSearchStore":"fileSearchStores/another-store-abc"}}]}"""
+            )
+        );
+
+        Assert.Equal(3, result.Content.Count);
+        Assert.Equal(
+            "test response with File Search",
+            Assert.IsType<GoogleText>(result.Content[0]).Text
+        );
+        AssertDocumentSource(
+            result.Content[1],
+            "test-store-xyz",
+            "application/octet-stream",
+            "Test Document"
+        );
+        AssertDocumentSource(
+            result.Content[2],
+            "another-store-abc",
+            "application/octet-stream",
+            "Unknown Document"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should handle URL sources with undefined title correctly",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_handle_URL_sources_with_undefined_title_correctly()
+    {
+        var result = await GenerateAsync(
+            JsonResponse(
+                "test response with URLs",
+                """{"groundingChunks":[{"web":{"uri":"https://example.com/page1"}},{"retrievedContext":{"uri":"https://example.com/page2"}}]}"""
+            )
+        );
+
+        Assert.Equal(3, result.Content.Count);
+        Assert.Equal("test response with URLs", Assert.IsType<GoogleText>(result.Content[0]).Text);
+        AssertUrlSource(result.Content[1], "https://example.com/page1", null);
+        AssertUrlSource(result.Content[2], "https://example.com/page2", null);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should extract sources from maps grounding metadata",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_extract_sources_from_maps_grounding_metadata()
+    {
+        var result = await GenerateAsync(
+            JsonResponse(
+                "test response with Maps",
+                """{"groundingChunks":[{"maps":{"uri":"https://maps.google.com/maps?cid=12345","title":"Best Italian Restaurant","placeId":"ChIJ12345"}},{"maps":{"uri":"https://maps.google.com/maps?cid=67890"}}]}"""
+            )
+        );
+
+        Assert.Equal(3, result.Content.Count);
+        Assert.Equal("test response with Maps", Assert.IsType<GoogleText>(result.Content[0]).Text);
+        AssertUrlSource(
+            result.Content[1],
+            "https://maps.google.com/maps?cid=12345",
+            "Best Italian Restaurant"
+        );
+        AssertUrlSource(result.Content[2], "https://maps.google.com/maps?cid=67890", null);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should extract sources from image grounding metadata",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_extract_sources_from_image_grounding_metadata()
+    {
+        var result = await GenerateAsync(
+            JsonResponse(
+                "test response with image search",
+                """{"groundingChunks":[{"image":{"sourceUri":"https://example.com/article","imageUri":"https://example.com/image.jpg","title":"Image Result","domain":"example.com"}},{"image":{"sourceUri":"https://other.example.com/page","imageUri":"https://other.example.com/photo.png"}}]}"""
+            )
+        );
+
+        Assert.Equal(3, result.Content.Count);
+        Assert.Equal(
+            "test response with image search",
+            Assert.IsType<GoogleText>(result.Content[0]).Text
+        );
+        AssertUrlSource(result.Content[1], "https://example.com/article", "Image Result");
+        AssertUrlSource(result.Content[2], "https://other.example.com/page", null);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should handle mixed source types with correct title defaults",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_handle_mixed_source_types_with_correct_title_defaults()
+    {
+        var result = await GenerateAsync(
+            JsonResponse(
+                "test response with mixed sources",
+                """{"groundingChunks":[{"web":{"uri":"https://web.example.com"}},{"retrievedContext":{"uri":"https://external.example.com"}},{"retrievedContext":{"uri":"gs://bucket/document.pdf"}},{"retrievedContext":{"fileSearchStore":"fileSearchStores/store-123"}}]}"""
+            )
+        );
+
+        Assert.Equal(5, result.Content.Count);
+        Assert.Equal(
+            "test response with mixed sources",
+            Assert.IsType<GoogleText>(result.Content[0]).Text
+        );
+        AssertUrlSource(result.Content[1], "https://web.example.com", null);
+        AssertUrlSource(result.Content[2], "https://external.example.com", null);
+        AssertDocumentSource(
+            result.Content[3],
+            "document.pdf",
+            "application/pdf",
+            "Unknown Document"
+        );
+        AssertDocumentSource(
+            result.Content[4],
+            "store-123",
+            "application/octet-stream",
+            "Unknown Document"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should expose safety ratings in provider metadata",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_expose_safety_ratings_in_provider_metadata()
+    {
+        var result = await GenerateAsync(
+            """{"candidates":[{"content":{"parts":[{"text":"test response"}],"role":"model"},"finishReason":"STOP","index":0,"safetyRatings":[{"category":"HARM_CATEGORY_DANGEROUS_CONTENT","probability":"NEGLIGIBLE","probabilityScore":0.1,"severity":"LOW","severityScore":0.2,"blocked":false}]}],"promptFeedback":{"safetyRatings":"""
+                + SafetyRatings
+                + "}}"
+        );
+
+        GoogleTestSupport.JsonEqual(
+            result.ProviderMetadata!.Value.GetProperty("google").GetProperty("safetyRatings"),
+            """[{"blocked":false,"category":"HARM_CATEGORY_DANGEROUS_CONTENT","probability":"NEGLIGIBLE","probabilityScore":0.1,"severity":"LOW","severityScore":0.2}]"""
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should expose PromptFeedback in provider metadata",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_expose_PromptFeedback_in_provider_metadata()
+    {
+        var result = await GenerateAsync(
+            """{"candidates":[{"content":{"parts":[{"text":"No"}],"role":"model"},"finishReason":"SAFETY","index":0,"safetyRatings":"""
+                + SafetyRatings
+                + """}],"promptFeedback":{"blockReason":"SAFETY","safetyRatings":"""
+                + SafetyRatings
+                + "}}"
+        );
+
+        GoogleTestSupport.JsonEqual(
+            result.ProviderMetadata!.Value.GetProperty("google").GetProperty("promptFeedback"),
+            """{"blockReason":"SAFETY","safetyRatings":""" + SafetyRatings + "}"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(TestId + "should pass response format", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_pass_response_format()
+    {
+        var handler = new SequencedHandler().Json(JsonResponse("ok"));
+        var provider = GoogleProvider.Create(
+            new GoogleOptions { ApiKey = "test-api-key" },
+            handler
+        );
+        var call = GoogleTestSupport.Hello();
+        call.JsonResponse = true;
+        call.JsonSchema = GoogleTestSupport.Element(
+            """{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}"""
+        );
+
+        await provider.LanguageModel("gemini-pro").DoGenerateAsync(call, CancellationToken.None);
+
+        GoogleTestSupport.JsonEqual(
+            JsonNode.Parse(handler.Bodies[0]),
+            """{"contents":[{"role":"user","parts":[{"text":"Hello"}]}],"generationConfig":{"responseJsonSchema":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]},"responseMimeType":"application/json"}}"""
+        );
+    }
+
     private static ILanguageModel ContinuationModel(SequencedHandler handler)
     {
         var provider = GoogleProvider.Create(

@@ -515,19 +515,29 @@ public sealed class GoogleLanguageModel : ILanguageModel
                             foreach (
                                 var source in GoogleResponse.Sources(
                                     grounding,
-                                    StreamContext(prepared)
+                                    StreamContext(prepared),
+                                    seenSources
                                 )
                             )
                             {
-                                if (seenSources.Add(source.Url))
+                                yield return source switch
                                 {
-                                    yield return new SourceStreamPart(
-                                        source.Id,
-                                        source.Url,
-                                        source.Title,
-                                        source.ProviderMetadata
-                                    );
-                                }
+                                    GeneratedDocumentSource documentSource =>
+                                        new DocumentSourceStreamPart(
+                                            documentSource.Id,
+                                            documentSource.MediaType,
+                                            documentSource.Title,
+                                            documentSource.Filename,
+                                            documentSource.ProviderMetadata
+                                        ),
+                                    GeneratedSource url => new SourceStreamPart(
+                                        url.Id,
+                                        url.Url,
+                                        url.Title,
+                                        url.ProviderMetadata
+                                    ),
+                                    _ => throw new InvalidOperationException(),
+                                };
                             }
                         }
 

@@ -5,6 +5,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
@@ -74,8 +75,11 @@ public sealed class GoogleEmbeddingModel : IEmbeddingModel
         var inputs = values ?? Array.Empty<string>();
         if (inputs.Count > MaxEmbeddingsPerCall)
         {
-            throw new AiSdkException(
-                "Too many embedding values for one call. The limit is " + MaxEmbeddingsPerCall + "."
+            throw new TooManyEmbeddingValuesForCallException(
+                Provider,
+                ModelId,
+                MaxEmbeddingsPerCall,
+                inputs
             );
         }
 
