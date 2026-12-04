@@ -243,7 +243,7 @@ internal static class AnthropicAssertions
             true,
             false,
             false,
-            false,
+            true,
             false
         );
     }
@@ -311,7 +311,7 @@ internal static class AnthropicAssertions
             true,
             false,
             false,
-            false,
+            true,
             false
         );
     }
@@ -328,7 +328,7 @@ internal static class AnthropicAssertions
             true,
             false,
             false,
-            false,
+            true,
             false
         );
     }
@@ -361,7 +361,7 @@ internal static class AnthropicAssertions
             true,
             true,
             false,
-            false,
+            true,
             false
         );
     }

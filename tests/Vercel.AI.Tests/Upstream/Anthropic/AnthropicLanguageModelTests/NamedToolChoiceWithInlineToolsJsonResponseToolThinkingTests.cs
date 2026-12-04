@@ -134,7 +134,7 @@ public sealed class NamedToolChoiceWithInlineToolsJsonResponseToolThinkingTests
         );
 
         var handler = AnthropicParity.Ok();
-        var model = AnthropicParity.Client(handler).LanguageModel("claude-opus-4-8");
+        var model = AnthropicParity.Client(handler).LanguageModel("claude-opus-4-6");
 
         await Assert.ThrowsAsync<InvalidArgumentException>(async () =>
         {
@@ -184,7 +184,7 @@ public sealed class NamedToolChoiceWithInlineToolsJsonResponseToolThinkingTests
 
         var (handler, _) = await InlineToolHarness.Run(
             method,
-            "claude-opus-4-8",
+            "claude-opus-4-6",
             options,
             jsonTool: true
         );

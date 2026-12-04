@@ -85,7 +85,7 @@ public sealed class AnthropicModelCapabilities
 
         if (modelId.IndexOf("claude-opus-5", StringComparison.Ordinal) >= 0)
         {
-            return Known(128000, true, true, true, true, true, false, false, false);
+            return Known(128000, true, true, true, true, true, false, true, false);
         }
 
         if (
@@ -112,7 +112,7 @@ public sealed class AnthropicModelCapabilities
             || modelId.IndexOf("claude-sonnet-5", StringComparison.Ordinal) >= 0
         )
         {
-            return Known(128000, true, true, true, true, false, false, false, false);
+            return Known(128000, true, true, true, true, false, false, true, false);
         }
 
         if (
