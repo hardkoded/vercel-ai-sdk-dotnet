@@ -5640,6 +5640,19 @@ public class StreamTextResult
         Output = FromSteps(steps, output);
 
         // Steps carries the failure. These tasks fail with it, so a caller that never awaits them leaves no unobserved exception.
+        // The tasks the producer completes fail with the stream error too. FromSteps never awaits output when steps failed.
+        _ = text.ContinueWith(task => _ = task.Exception, TaskContinuationOptions.OnlyOnFaulted);
+        _ = finishReason.ContinueWith(
+            task => _ = task.Exception,
+            TaskContinuationOptions.OnlyOnFaulted
+        );
+        _ = usage.ContinueWith(task => _ = task.Exception, TaskContinuationOptions.OnlyOnFaulted);
+        _ = steps.ContinueWith(task => _ = task.Exception, TaskContinuationOptions.OnlyOnFaulted);
+        _ = output.ContinueWith(task => _ = task.Exception, TaskContinuationOptions.OnlyOnFaulted);
+        _ = initialResponseMessages.ContinueWith(
+            task => _ = task.Exception,
+            TaskContinuationOptions.OnlyOnFaulted
+        );
         _ = RawFinishReason.ContinueWith(
             task => _ = task.Exception,
             TaskContinuationOptions.OnlyOnFaulted
