@@ -5,7 +5,8 @@
 namespace Vercel.AI.Google;
 
 /// <summary>
-/// Port of <c>google-vertex-provider.ts</c>: the Vertex provider that authenticates with Application Default Credentials.
+/// Port of <c>google-vertex-provider.ts</c> and the <c>*-provider-node.ts</c> files of the Anthropic, MaaS and xAI partner providers:
+/// the providers that authenticate with Application Default Credentials.
 /// <see cref="GoogleVertexProvider"/> is the port of <c>google-vertex-provider-base.ts</c>.
 /// </summary>
 public static class GoogleVertexNode
@@ -60,4 +61,83 @@ public static class GoogleVertexNode
             );
         return GoogleVertexProvider.Create(options, handler);
     }
+
+    /// <summary>
+    /// Port of <c>createGoogleVertexAnthropic</c> of <c>google-vertex-anthropic-provider-node.ts</c>.
+    /// Unless <see cref="GoogleVertexAnthropicOptions.GenerateAuthToken"/> is set, one token generator is created for the provider
+    /// from <see cref="GoogleVertexAnthropicOptions.GoogleAuthOptions"/>.
+    /// </summary>
+    public static GoogleVertexAnthropicProvider CreateGoogleVertexAnthropic(
+        GoogleVertexAnthropicOptions? options = null,
+        HttpMessageHandler? handler = null
+    ) => CreateGoogleVertexAnthropic(options, handler, GoogleAuthLibrary.CreateAuthTokenGenerator);
+
+    internal static GoogleVertexAnthropicProvider CreateGoogleVertexAnthropic(
+        GoogleVertexAnthropicOptions? options,
+        HttpMessageHandler? handler,
+        Func<GoogleAuthOptions?, Func<CancellationToken, Task<string?>>> createAuthTokenGenerator
+    )
+    {
+        options ??= new GoogleVertexAnthropicOptions();
+        options.GenerateAuthToken ??= ToTokenFunction(
+            createAuthTokenGenerator(options.GoogleAuthOptions)
+        );
+        return GoogleVertexAnthropicProvider.Create(options, handler);
+    }
+
+    /// <summary>
+    /// Port of <c>createGoogleVertexMaas</c> of <c>google-vertex-maas-provider-node.ts</c>.
+    /// One token generator is created for the provider from <see cref="GoogleVertexPartnerOptions.GoogleAuthOptions"/>.
+    /// </summary>
+    public static GoogleVertexMaasProvider CreateGoogleVertexMaas(
+        GoogleVertexPartnerOptions options,
+        HttpMessageHandler? handler = null
+    ) => CreateGoogleVertexMaas(options, handler, GoogleAuthLibrary.CreateAuthTokenGenerator);
+
+    internal static GoogleVertexMaasProvider CreateGoogleVertexMaas(
+        GoogleVertexPartnerOptions options,
+        HttpMessageHandler? handler,
+        Func<GoogleAuthOptions?, Func<CancellationToken, Task<string?>>> createAuthTokenGenerator
+    ) => new(WithAuthTokenGenerator(options, createAuthTokenGenerator), handler);
+
+    /// <summary>
+    /// Port of <c>createGoogleVertexXai</c> of <c>google-vertex-xai-provider-node.ts</c>.
+    /// One token generator is created for the provider from <see cref="GoogleVertexPartnerOptions.GoogleAuthOptions"/>.
+    /// </summary>
+    public static GoogleVertexXaiProvider CreateGoogleVertexXai(
+        GoogleVertexPartnerOptions options,
+        HttpMessageHandler? handler = null
+    ) => CreateGoogleVertexXai(options, handler, GoogleAuthLibrary.CreateAuthTokenGenerator);
+
+    internal static GoogleVertexXaiProvider CreateGoogleVertexXai(
+        GoogleVertexPartnerOptions options,
+        HttpMessageHandler? handler,
+        Func<GoogleAuthOptions?, Func<CancellationToken, Task<string?>>> createAuthTokenGenerator
+    ) => new(WithAuthTokenGenerator(options, createAuthTokenGenerator), handler);
+
+    // A caller-supplied token generator is kept. Upstream has no such option for MaaS and xAI, so this is .NET-only.
+    private static GoogleVertexPartnerOptions WithAuthTokenGenerator(
+        GoogleVertexPartnerOptions options,
+        Func<GoogleAuthOptions?, Func<CancellationToken, Task<string?>>> createAuthTokenGenerator
+    )
+    {
+        if (options is null)
+        {
+            throw new ArgumentNullException(nameof(options));
+        }
+
+        options.GenerateAuthToken ??= ToTokenFunction(
+            createAuthTokenGenerator(options.GoogleAuthOptions)
+        );
+        return options;
+    }
+
+    private static Func<CancellationToken, Task<string>> ToTokenFunction(
+        Func<CancellationToken, Task<string?>> generateAuthToken
+    ) =>
+        async cancellationToken =>
+            await generateAuthToken(cancellationToken).ConfigureAwait(false)
+            ?? throw new InvalidOperationException(
+                "Application Default Credentials returned no access token."
+            );
 }

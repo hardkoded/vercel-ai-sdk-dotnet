@@ -33,6 +33,12 @@ public sealed class GoogleVertexAnthropicOptions
     public Func<CancellationToken, Task<string>>? GenerateAuthToken { get; set; }
 
     /// <summary>
+    /// Authentication options for Application Default Credentials. Used by <see cref="GoogleVertexNode"/> when <see cref="GenerateAuthToken"/> is not set.
+    /// Maps to <c>googleAuthOptions</c>.
+    /// </summary>
+    public GoogleAuthOptions? GoogleAuthOptions { get; set; }
+
+    /// <summary>
     /// Enables native structured output in <c>structuredOutputMode: "auto"</c> for Claude 4.5 and newer. Defaults to false.
     /// Requires the Google Cloud organization policy to allow the <c>structured_outputs</c> feature for each model used.
     /// This does not enable strict tool input schemas.
@@ -57,6 +63,12 @@ public sealed class GoogleVertexPartnerOptions
 
     /// <summary>Returns a bearer token. Called once per request. The token replaces any Authorization header.</summary>
     public Func<CancellationToken, Task<string>>? GenerateAuthToken { get; set; }
+
+    /// <summary>
+    /// Authentication options for Application Default Credentials. Used by <see cref="GoogleVertexNode"/> when <see cref="GenerateAuthToken"/> is not set.
+    /// Maps to <c>googleAuthOptions</c>.
+    /// </summary>
+    public GoogleAuthOptions? GoogleAuthOptions { get; set; }
 
     /// <summary>
     /// Client for image downloads and redirect hops off the provider origin. It carries no credentials and must not follow redirects,
