@@ -1242,8 +1242,15 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
         }
 
         _finishTimer = Schedule(_state, Complete, 1_000);
-        _ = AwaitDrain(FinishAsync(), Complete);
+        // JavaScript runs this block without interleaving. Here FinishAsync stops writing, so a send that fails on
+        // another thread right after it must already find the closing notification delivered.
         NotifyClosing();
+        if (generation != _generation)
+        {
+            return;
+        }
+
+        _ = AwaitDrain(FinishAsync(), Complete);
         if (generation != _generation)
         {
             return;
