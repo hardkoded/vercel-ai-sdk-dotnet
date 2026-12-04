@@ -47,6 +47,15 @@ public sealed class GroqProvider : OpenAICompatibleProvider
         return new GroqChatLanguageModel(this, modelId);
     }
 
+    /// <summary>
+    /// Not supported. Groq uses <see cref="GroqChatLanguageModel"/>, not the shared OpenAI-compatible chat model. Use <see cref="Chat"/>.
+    /// </summary>
+    /// <exception cref="NotSupportedException">Always.</exception>
+    public override OpenAICompatibleLanguageModel CreateChatModel(string modelId) =>
+        throw new NotSupportedException(
+            "GroqProvider has no OpenAI-compatible chat model. Use Chat(modelId) or LanguageModel(modelId)."
+        );
+
     /// <inheritdoc />
     public override ITranscriptionModel TranscriptionModel(string modelId) =>
         new GroqTranscriptionModel(this, modelId);

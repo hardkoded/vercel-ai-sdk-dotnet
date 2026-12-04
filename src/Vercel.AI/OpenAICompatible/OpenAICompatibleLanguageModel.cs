@@ -109,7 +109,6 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         return ConvertGenerateResponse(
             body,
             OpenAICompatibleChat.ResolveProviderOptionsKey(ProviderOptionsName, providerOptions),
-            null,
             false,
             Array.Empty<CallWarning>(),
             null,
@@ -140,7 +139,6 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         return ConvertGenerateResponse(
                 document.RootElement,
                 prepared.MetadataKey,
-                prepared.JsonResponseToolName,
                 prepared.JsonTextOverridesToolCalls,
                 prepared.Warnings,
                 response.Body,
@@ -152,7 +150,6 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
     private LanguageModelGenerateResult ConvertGenerateResponse(
         JsonElement root,
         string metadataKey,
-        string? jsonResponseToolName,
         bool jsonTextOverridesToolCalls,
         IReadOnlyList<CallWarning> warnings,
         string? rawResponse,
@@ -195,12 +192,6 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         {
             foreach (var part in OpenAICompatibleChat.ConvertContent(contentElement))
             {
-                if (jsonResponseToolName != null && !part.Reasoning)
-                {
-                    // The response tool supplies the output. Omit conversational text.
-                    continue;
-                }
-
                 content.Add(
                     part.Reasoning
                         ? (GeneratedContent)new GeneratedReasoning(part.Text)
@@ -215,7 +206,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             message.TryGetProperty("refusal", out var refusalElement)
             && refusalElement.ValueKind == JsonValueKind.String
             && refusalElement.GetString() is { Length: > 0 };
-        if (hasRefusal && jsonResponseToolName == null)
+        if (hasRefusal)
         {
             content.Add(new GeneratedText(refusalElement.GetString()!));
         }
@@ -253,12 +244,6 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                     && arguments.ValueKind == JsonValueKind.String
                         ? arguments.GetString() ?? "{}"
                         : "{}";
-                if (toolName == jsonResponseToolName)
-                {
-                    content.Add(new GeneratedText(toolArguments));
-                    continue;
-                }
-
                 var signature = ReadWireSignature(call);
                 JsonElement? metadata = string.IsNullOrEmpty(signature)
                     ? null
@@ -284,16 +269,6 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             _provider.Options.ExtractResponseHeaderMetadata?.Invoke(responseHeaders)
         );
         var finishReason = MapFinish(raw, hasRefusal);
-        if (
-            jsonResponseToolName != null
-            && raw == "tool_calls"
-            && content.Any(part => part is GeneratedText)
-            && !content.Any(part => part is GeneratedToolCall)
-        )
-        {
-            finishReason = FinishReason.Stop;
-        }
-
         if (
             jsonTextOverridesToolCalls
             && raw == "tool_calls"
@@ -340,14 +315,6 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         try
         {
             var stream = StreamAsync(options, prepared, sse, cancellationToken);
-            if (prepared.JsonResponseToolName != null)
-            {
-                stream = JsonResponseTools.ConvertJsonResponseToolStream(
-                    stream,
-                    prepared.JsonResponseToolName,
-                    cancellationToken
-                );
-            }
 
             return new LanguageModelStreamResult(
                 new ReleasingAsyncEnumerable<LanguageModelStreamPart>(stream, sse),
@@ -623,13 +590,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                             signatures,
                             _provider.Options.StreamToolIndexAndChoiceUsage ? toolPosition : null
                         );
-                        foreach (
-                            var part in ToolInput(
-                                input,
-                                prepared.JsonResponseToolName,
-                                streamToolInput
-                            )
-                        )
+                        foreach (var part in ToolInput(input, streamToolInput))
                         {
                             yield return part;
                         }
@@ -658,7 +619,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                     pair.Value.Arguments.ToString()
                 )
             );
-            foreach (var part in ToolInput(input, prepared.JsonResponseToolName, streamToolInput))
+            foreach (var part in ToolInput(input, streamToolInput))
             {
                 yield return part;
             }
@@ -678,7 +639,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
                 continue;
             }
 
-            if (streamToolInput || call.ToolName == prepared.JsonResponseToolName)
+            if (streamToolInput)
             {
                 yield return new ToolInputEndStreamPart(call.ToolCallId);
             }
@@ -901,8 +862,7 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             body,
             warnings,
             metadataKey,
-            jsonResponse && _provider.Options.JsonTextOverridesToolCalls,
-            null
+            jsonResponse && _provider.Options.JsonTextOverridesToolCalls
         );
     }
 
@@ -1200,15 +1160,13 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         return parts;
     }
 
-    // The response-tool converter turns these input parts into text deltas while the call streams.
-    // Providers that stream every tool input, such as Alibaba, get them for all calls.
+    // Providers that stream every tool input, such as Alibaba, get these parts for all calls.
     private static IEnumerable<LanguageModelStreamPart> ToolInput(
         StreamingToolCallInput? input,
-        string? responseToolName,
         bool streamToolInput
     )
     {
-        if (input == null || (!streamToolInput && input.Name != responseToolName))
+        if (input == null || !streamToolInput)
         {
             yield break;
         }
@@ -1493,11 +1451,9 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
             JsonObject body,
             List<CallWarning> warnings,
             string metadataKey,
-            bool jsonTextOverridesToolCalls,
-            string? jsonResponseToolName
+            bool jsonTextOverridesToolCalls
         )
         {
-            JsonResponseToolName = jsonResponseToolName;
             Body = body;
             Json = body.ToJsonString();
             Warnings = warnings;
@@ -1514,8 +1470,6 @@ public class OpenAICompatibleLanguageModel : ILanguageModel
         public string MetadataKey { get; }
 
         public bool JsonTextOverridesToolCalls { get; }
-
-        public string? JsonResponseToolName { get; }
     }
 }
 
