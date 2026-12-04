@@ -345,7 +345,7 @@ Moonshot message options are read from the message `ProviderOptions` under `moon
 
 Groq rejects `response_format` together with tools, and Gemini before Gemini 3 rejects JSON response formatting together with function tools. When a call has a JSON schema and at least one function tool, these providers send an internal function tool whose arguments are the structured output, and turn that tool call back into text. The tool is named `json`, or `json_1`, `json_2`, and so on when a caller tool already uses the name. Its description is the output description (`OutputSpec.Object(schema, name, description)`, or `LanguageModelCallOptions.JsonSchemaDescription`), or `Respond with a JSON object.`. Tool choice `Tool("name")` is kept, `None` selects the response tool, and any other choice becomes `Required`. Groq sets `parallel_tool_calls` to false and skips the `structuredOutputs` warning on this path. Gemini 3 keeps native `responseMimeType` and `responseJsonSchema` with automatic or omitted tool choice, and uses the response tool only for `Required` or a named tool. Conversational text is dropped, calls to your own tools stay tool calls, and a response that has only the response tool finishes with `Stop`. Without function tools, both providers keep native structured output. `JsonResponseTools.ConvertJsonResponseToolStream` applies the same rewrite to a stream of `LanguageModelStreamPart`.
 
-OpenAI-compatible providers (Alibaba, Groq, Mistral, Together, and the other chat wrappers; DeepSeek chat has its own model, see [DeepSeek chat](#deepseek-chat)) are thin wrappers over `Vercel.AI.OpenAICompatible`. They set the base URL, the provider id, and the environment variable. Perplexity embeddings use that client. Perplexity language generation uses the Agent API described above.
+OpenAI-compatible providers (Groq, Together, and the other chat wrappers; DeepSeek chat has its own model, see [DeepSeek chat](#deepseek-chat)) are thin wrappers over `Vercel.AI.OpenAICompatible`. They set the base URL, the provider id, and the environment variable. Perplexity embeddings use that client. Perplexity language generation uses the Agent API described above.
 
 The OpenAI-compatible chat model (`OpenAICompatibleLanguageModel`) follows upstream `OpenAICompatibleChatLanguageModel`:
 
@@ -391,7 +391,7 @@ Pass options as JSON under `deepseek` in `LanguageModelCallOptions.ProviderOptio
 
 ## Alibaba chat
 
-The Alibaba chat model (`AlibabaProvider.LanguageModel(id)`) builds its own request from the OpenAI-compatible chat model. Pass options as JSON under `alibaba` in `LanguageModelCallOptions.ProviderOptions`.
+The Alibaba chat model (`AlibabaProvider.LanguageModel(id)`, also `ChatModel(id)`) is an `AlibabaChatLanguageModel` (upstream `AlibabaChatLanguageModel`) that builds its own request and parses its own responses. Pass options as JSON under `alibaba` in `LanguageModelCallOptions.ProviderOptions`.
 
 | Option | Request field | Notes |
 | --- | --- | --- |

@@ -42,7 +42,7 @@ public sealed class DoStreamTests
                 }
             )
         );
-        var model = (OpenAICompatibleLanguageModel)
+        var model = (AlibabaChatLanguageModel)
             Vercel
                 .AI.Alibaba.AlibabaProvider.Create(
                     new OpenAICompatibleOptions { ApiKey = "secret" },

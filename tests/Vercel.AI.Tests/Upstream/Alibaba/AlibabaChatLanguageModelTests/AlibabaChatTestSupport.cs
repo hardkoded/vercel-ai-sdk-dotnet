@@ -26,7 +26,7 @@ internal static class AlibabaChatTestSupport
         return new RequestCaptureHandler { ResponseBody = Fixture(name) };
     }
 
-    public static OpenAICompatibleLanguageModel Model(
+    public static AlibabaChatLanguageModel Model(
         HttpMessageHandler handler,
         string modelId = "qwen-plus",
         Action<OpenAICompatibleOptions>? configure = null
@@ -34,7 +34,7 @@ internal static class AlibabaChatTestSupport
     {
         var options = new OpenAICompatibleOptions { ApiKey = "test-api-key" };
         configure?.Invoke(options);
-        return (OpenAICompatibleLanguageModel)
+        return (AlibabaChatLanguageModel)
             Vercel.AI.Alibaba.AlibabaProvider.Create(options, handler).LanguageModel(modelId);
     }
 
@@ -42,12 +42,12 @@ internal static class AlibabaChatTestSupport
     public const string ReasoningId = "test-reasoning-id";
 
     /// <summary>A model whose reasoning block ids are <see cref="ReasoningId"/>, like the upstream test file mocks <c>generateId</c>.</summary>
-    public static OpenAICompatibleLanguageModel StreamModel(
+    public static AlibabaChatLanguageModel StreamModel(
         HttpMessageHandler handler,
         string modelId = "qwen-plus"
     )
     {
-        return Model(handler, modelId, options => options.ReasoningBlockId = () => ReasoningId);
+        return Model(handler, modelId, options => options.GenerateId = () => ReasoningId);
     }
 
     public static SseStreamHandler FixtureStream(string name)
@@ -56,7 +56,7 @@ internal static class AlibabaChatTestSupport
     }
 
     public static async Task<List<LanguageModelStreamPart>> ReadStream(
-        OpenAICompatibleLanguageModel model,
+        AlibabaChatLanguageModel model,
         LanguageModelCallOptions options
     )
     {

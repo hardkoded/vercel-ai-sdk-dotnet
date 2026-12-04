@@ -32,7 +32,7 @@ public sealed class CreateAlibabaTests
             var provider = AlibabaProviderType.Create();
             provider.LanguageModel("qwen-plus");
 
-            var headers = await provider.CreateHeadersAsync(CancellationToken.None);
+            var headers = await provider.Core.CreateHeadersAsync(CancellationToken.None);
 
             Assert.Null(provider.Options.ApiKey);
             Assert.Equal("ALIBABA_API_KEY", provider.Options.ApiKeyEnvironmentVariable);
@@ -41,7 +41,7 @@ public sealed class CreateAlibabaTests
 
             Environment.SetEnvironmentVariable(AlibabaProviderType.ApiKeyVariable, null);
             var error = await Assert.ThrowsAsync<AiSdkException>(() =>
-                provider.CreateHeadersAsync(CancellationToken.None)
+                provider.Core.CreateHeadersAsync(CancellationToken.None)
             );
             Assert.Equal(
                 "Alibaba Cloud (DashScope) API key is missing. Pass it using the 'apiKey' parameter or the ALIBABA_API_KEY environment variable.",
@@ -72,7 +72,7 @@ public sealed class CreateAlibabaTests
         var provider = AlibabaProviderType.Create(options);
         provider.LanguageModel("qwen-plus");
 
-        var headers = await provider.CreateHeadersAsync(CancellationToken.None);
+        var headers = await provider.Core.CreateHeadersAsync(CancellationToken.None);
 
         Assert.Equal("Bearer custom-key", headers["Authorization"]);
         Assert.Equal("value", headers["Custom-Header"]);
@@ -85,7 +85,7 @@ public sealed class CreateAlibabaTests
     [UpstreamTest(
         Prefix + "should return a chat model when called as a function",
         Coverage = UpstreamCoverage.Covered,
-        Note = "The port's Alibaba chat model is an OpenAICompatibleLanguageModel with the alibaba.chat provider id."
+        Note = "The port's Alibaba chat model is an AlibabaChatLanguageModel with the alibaba.chat provider id."
     )]
     public void Should_return_a_chat_model_when_called_as_a_function()
     {
@@ -94,7 +94,7 @@ public sealed class CreateAlibabaTests
 
         var model = provider.LanguageModel(modelId);
 
-        var chat = Assert.IsType<OpenAICompatibleLanguageModel>(model);
+        var chat = Assert.IsType<AlibabaChatLanguageModel>(model);
         Assert.Equal("alibaba.chat", chat.Provider);
         Assert.Equal(modelId, chat.ModelId);
     }

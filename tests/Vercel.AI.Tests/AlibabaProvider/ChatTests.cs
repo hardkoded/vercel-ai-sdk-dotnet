@@ -14,7 +14,7 @@ public sealed class ChatTests
     [UpstreamTest(
         "packages/alibaba/src/alibaba-provider.test.ts::AlibabaProvider > chat::should construct a chat model with correct configuration",
         Coverage = UpstreamCoverage.Covered,
-        Note = "The port's Alibaba chat model is an OpenAICompatibleLanguageModel with the alibaba.chat provider id."
+        Note = "The port's Alibaba chat model is an AlibabaChatLanguageModel with the alibaba.chat provider id."
     )]
     public void Should_construct_a_chat_model_with_correct_configuration()
     {
@@ -23,7 +23,7 @@ public sealed class ChatTests
 
         var model = provider.ChatModel(modelId);
 
-        var chat = Assert.IsType<OpenAICompatibleLanguageModel>(model);
+        var chat = Assert.IsType<Vercel.AI.Alibaba.AlibabaChatLanguageModel>(model);
         Assert.Equal("alibaba.chat", chat.Provider);
         Assert.Equal(modelId, chat.ModelId);
     }
