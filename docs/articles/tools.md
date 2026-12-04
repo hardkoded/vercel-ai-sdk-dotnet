@@ -410,7 +410,7 @@ var tools = new[]
     ),
 };
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L503-L515' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-27' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L502-L516' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-27' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 The download link comes from a tool result, so a server that fetches it should treat it as untrusted input. `GuardedFetch` blocks private network addresses and checks the connection; see the `GenerateTextGatewayToolTakoContentsParams` example.
@@ -444,7 +444,7 @@ foreach (var item in output?.Response?.Contents ?? [])
     Console.WriteLine($"{item.SourceUrl}: {item.Delivery}, {item.TotalRows ?? 0} rows");
 }
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L522-L526' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-28' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L521-L527' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-28' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Tool failures, including a call refused by `MaxCostUsd`, arrive as tool errors: a `ToolErrorPart` in the stream, and a tool result with `IsError` set from `GenerateTextAsync`. `GatewayTakoContents.OutputSchema` describes the output.
