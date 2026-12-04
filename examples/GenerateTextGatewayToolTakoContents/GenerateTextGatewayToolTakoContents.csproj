@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Searches with the Gateway Tako tool, then fetches a card's rows with Tako Contents.</Description>
+    </PropertyGroup>
+</Project>

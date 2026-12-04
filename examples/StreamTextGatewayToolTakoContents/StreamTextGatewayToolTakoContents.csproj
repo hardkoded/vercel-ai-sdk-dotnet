@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Streams a Gateway Tako search that reads highlights of an article with Tako Contents.</Description>
+    </PropertyGroup>
+</Project>
