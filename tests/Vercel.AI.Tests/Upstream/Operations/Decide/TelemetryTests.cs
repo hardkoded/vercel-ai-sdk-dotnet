@@ -179,7 +179,7 @@ public sealed class TelemetryTests
                                 OnError = (item, _) =>
                                 {
                                     callId = item.CallId;
-                                    seen = item.Error;
+                                    seen = (Exception)item.Error;
                                     return Task.CompletedTask;
                                 },
                             },

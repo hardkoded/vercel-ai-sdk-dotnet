@@ -375,6 +375,6 @@ public sealed class IntegrationWithStreamObjectTests
         var call = Assert.Single(onErrorCalls);
         Assert.NotEqual("", call.CallId);
         Assert.IsAssignableFrom<Exception>(call.Error);
-        Assert.Equal("doStream failure", call.Error.Message);
+        Assert.Equal("doStream failure", ((Exception)call.Error).Message);
     }
 }

@@ -1076,7 +1076,7 @@ public class OpenTelemetry : ITelemetry
     /// <summary>Ends a model call reported live from a durable step that failed or was aborted before its end event. Maps to <c>endDurableModelCall</c>.</summary>
     private void EndDurableModelCall(
         string callId,
-        Exception? error,
+        object? error,
         string errorType,
         long? endTimestamp
     )
@@ -2666,7 +2666,7 @@ public class OpenTelemetry : ITelemetry
     }
 
     /// <summary>Ends every span below the root, recording <paramref name="error"/> on each when it is set.</summary>
-    private static void EndOpenSpans(CallState state, Exception? error, long? timestamp = null)
+    private static void EndOpenSpans(CallState state, object? error, long? timestamp = null)
     {
         void Finish(Activity? span)
         {

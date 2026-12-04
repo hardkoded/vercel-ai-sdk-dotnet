@@ -11,7 +11,7 @@ namespace Vercel.AI;
 public sealed class TelemetryErrorEvent
 {
     /// <summary>Creates an event.</summary>
-    public TelemetryErrorEvent(string? callId, Exception error)
+    public TelemetryErrorEvent(string? callId, object error)
     {
         CallId = callId;
         Error = error;
@@ -20,8 +20,11 @@ public sealed class TelemetryErrorEvent
     /// <summary>Unique identifier of the failed call.</summary>
     public string? CallId { get; }
 
-    /// <summary>The error. A download error arrives without its URL.</summary>
-    public Exception Error { get; }
+    /// <summary>
+    /// The error. Upstream types it <c>unknown</c>: usually an <see cref="Exception"/>, but a plain value such as a string is allowed.
+    /// A download error arrives without its URL.
+    /// </summary>
+    public object Error { get; }
 
     /// <summary>The version of the AI SDK that emitted this event.</summary>
     public string? AiVersion { get; init; }

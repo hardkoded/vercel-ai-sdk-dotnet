@@ -42,6 +42,9 @@ public class LegacyOpenTelemetry : ITelemetry
             .AllowNamedFloatingPointLiterals,
     };
 
+    /// <summary>Test seam: called each time the integration calls <c>span.end()</c>, because an <see cref="Activity"/> ignores a second <c>Stop</c> and the call count is otherwise not observable.</summary>
+    internal Action<Activity>? SpanEnding;
+
     private readonly ConcurrentDictionary<string, CallState> _callStates = new(
         StringComparer.Ordinal
     );
@@ -621,12 +624,14 @@ public class LegacyOpenTelemetry : ITelemetry
         }
     }
 
-    private static void End(Activity? span)
+    private void End(Activity? span)
     {
         if (span is null)
         {
             return;
         }
+
+        SpanEnding?.Invoke(span);
 
         var current = Activity.Current;
         span.Stop();

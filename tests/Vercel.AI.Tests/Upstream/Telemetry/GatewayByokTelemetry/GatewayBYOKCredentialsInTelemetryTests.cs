@@ -72,7 +72,7 @@ public sealed class GatewayBYOKCredentialsInTelemetryTests
 
         var e = Assert.Single(events);
         Assert.DoesNotContain(ByokSecret, GatewayTelemetryDump.Dump(e));
-        Assert.DoesNotContain(ByokSecret, GatewayTelemetryDump.Dump(e.Error));
+        Assert.DoesNotContain(ByokSecret, GatewayTelemetryDump.Dump((Exception)e.Error));
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public sealed class GatewayBYOKCredentialsInTelemetryTests
 
         var e = Assert.Single(events);
         Assert.DoesNotContain(ByokSecret, GatewayTelemetryDump.Dump(e));
-        Assert.DoesNotContain(ByokSecret, GatewayTelemetryDump.Dump(e.Error));
+        Assert.DoesNotContain(ByokSecret, GatewayTelemetryDump.Dump((Exception)e.Error));
     }
 
     private sealed class FailingHandler : HttpMessageHandler
