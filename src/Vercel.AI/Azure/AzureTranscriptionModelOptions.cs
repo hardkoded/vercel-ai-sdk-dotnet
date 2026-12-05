@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.OpenAI;
 using Vercel.AI.Operations;
 using Vercel.AI.ProviderUtils;
@@ -27,11 +28,11 @@ internal sealed class MAITranscribeModel
 
 /// <summary>
 /// The validated <c>azure</c> provider options of an Azure transcription call. Maps to
-/// <c>azureTranscriptionModelOptions</c> and <c>AzureTranscriptionModelOptions</c> in <c>azure-transcription-model-options.ts</c>.
+/// <c>azureTranscriptionModelOptions</c> in <c>azure-transcription-model-options.ts</c>.
 /// </summary>
-internal sealed class AzureTranscriptionModelOptions
+internal sealed class AzureTranscriptionModelOptionsSchema
 {
-    private AzureTranscriptionModelOptions(string? api, string? language, JsonElement? azure)
+    private AzureTranscriptionModelOptionsSchema(string? api, string? language, JsonElement? azure)
     {
         Api = api;
         Language = language;
@@ -54,12 +55,12 @@ internal sealed class AzureTranscriptionModelOptions
     /// Validates the <c>azure</c> provider options and rejects unknown keys. Maps to <c>parseProviderOptions</c> with the
     /// <c>azureTranscriptionModelOptions</c> schema.
     /// </summary>
-    public static AzureTranscriptionModelOptions Parse(JsonElement? providerOptions)
+    public static AzureTranscriptionModelOptionsSchema Parse(JsonElement? providerOptions)
     {
         var azure = OpenAIJson.Child(providerOptions, "azure");
         if (azure is not { } options)
         {
-            return new AzureTranscriptionModelOptions(null, null, null);
+            return new AzureTranscriptionModelOptionsSchema(null, null, null);
         }
 
         var error = ProviderOptionShape.Validate(options, Shape(), true);
@@ -72,7 +73,7 @@ internal sealed class AzureTranscriptionModelOptions
             );
         }
 
-        return new AzureTranscriptionModelOptions(
+        return new AzureTranscriptionModelOptionsSchema(
             OpenAIJson.String(options, "api"),
             OpenAIJson.String(options, "language"),
             options
@@ -113,5 +114,101 @@ internal sealed class AzureTranscriptionModelOptions
             shape,
             AzureMaiTranscriptionModelOptions.AzureMaiTranscriptionModelOptionsShape()
         );
+    }
+}
+
+/// <summary>The API an Azure transcription call uses. Maps to the <c>api</c> enum of <c>AzureTranscriptionModelOptions</c>.</summary>
+public enum AzureTranscriptionApi
+{
+    /// <summary><c>openai</c>.</summary>
+    OpenAI,
+
+    /// <summary><c>speech</c>.</summary>
+    Speech,
+
+    /// <summary><c>mai</c>.</summary>
+    Mai,
+}
+
+/// <summary>
+/// The <c>azure</c> provider options of a transcription call, such as <c>microsoft/mai-transcribe-2.5</c> through AI
+/// Gateway or the Azure provider. Maps to <c>AzureTranscriptionModelOptions</c>. Raw JSON provider options keep working
+/// for keys this type does not cover.
+/// </summary>
+public sealed class AzureTranscriptionModelOptions
+{
+    /// <summary>
+    /// API to use. Defaults to Speech for MAI-Transcribe models, MAI for MAI-Transcribe-2-Streaming, and OpenAI otherwise.
+    /// </summary>
+    public AzureTranscriptionApi? Api { get; set; }
+
+    /// <summary>Language hint for streaming transcription, for example <c>en</c>. Omit for automatic language detection.</summary>
+    public string? Language { get; set; }
+
+    /// <summary>Timing granularity. Defaults to <c>segment</c> (Azure's own default is <c>none</c>).</summary>
+    public AzureTranscriptionTimestamps? Timestamps { get; set; }
+
+    /// <summary><c>verbatim</c> keeps fillers and false starts, <c>clean</c> removes them. Azure defaults to <c>verbatim</c>.</summary>
+    public AzureTranscriptionStyle? TranscribeStyle { get; set; }
+
+    /// <summary>Forces a single language, for example <c>["en"]</c>. Exactly one code.</summary>
+    public IReadOnlyList<string>? Locales { get; set; }
+
+    /// <summary>Speaker diarization. Speaker IDs are available in provider metadata.</summary>
+    public AzureTranscriptionDiarization? Diarization { get; set; }
+
+    /// <summary>Keyword biasing for names and domain terminology.</summary>
+    public AzureTranscriptionPhraseList? PhraseList { get; set; }
+
+    /// <summary>
+    /// Validates the options and returns them as call provider options under <paramref name="providerOptionsName"/>
+    /// (<c>azure</c> by default), ready for <c>TranscribeRequest.ProviderOptions</c>. .NET-only.
+    /// </summary>
+    /// <exception cref="InvalidArgumentException">An option has the wrong value.</exception>
+    public JsonElement ToProviderOptions(string providerOptionsName = "azure")
+    {
+        if (Locales is { Count: not 1 })
+        {
+            throw new InvalidArgumentException(
+                "providerOptions",
+                "locales",
+                "locales must contain exactly one language code."
+            );
+        }
+
+        if (Language is { Length: 0 })
+        {
+            throw new InvalidArgumentException(
+                "providerOptions",
+                "language",
+                "language must not be empty."
+            );
+        }
+
+        var json = new JsonObject();
+        if (Api is { } api)
+        {
+            json["api"] = api switch
+            {
+                AzureTranscriptionApi.OpenAI => "openai",
+                AzureTranscriptionApi.Speech => "speech",
+                _ => "mai",
+            };
+        }
+
+        if (Language != null)
+        {
+            json["language"] = Language;
+        }
+
+        new AzureTranscriptionModelSpeechOptions
+        {
+            Timestamps = Timestamps,
+            TranscribeStyle = TranscribeStyle,
+            Locales = Locales,
+            Diarization = Diarization,
+            PhraseList = PhraseList,
+        }.WriteTo(json);
+        return JsonSerializer.SerializeToElement(new JsonObject { [providerOptionsName] = json });
     }
 }
