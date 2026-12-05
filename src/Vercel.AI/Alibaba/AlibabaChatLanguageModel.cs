@@ -395,12 +395,14 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
             }
         }
 
-        foreach (var pair in ResolveAlibabaThinking(
+        foreach (
+            var pair in ResolveAlibabaThinking(
                 options.Reasoning,
                 AlibabaModelCatalog.GetAlibabaLanguageModelEntry(ModelId).PortableEfforts,
                 alibaba,
                 warnings
-            ))
+            )
+        )
         {
             args[pair.Key] = pair.Value;
         }

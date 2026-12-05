@@ -462,7 +462,9 @@ internal static class AlibabaModelCatalog
                     Reasoning = new LanguageReasoningCapabilities
                     {
                         Support = ModelCapability.Unknown,
-                        Efforts = row.ReasoningEfforts is { Count: > 0 } ? row.ReasoningEfforts : null,
+                        Efforts = row.ReasoningEfforts is { Count: > 0 }
+                            ? row.ReasoningEfforts
+                            : null,
                     },
                     Sampling = new LanguageSamplingCapabilities
                     {

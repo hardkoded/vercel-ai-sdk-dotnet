@@ -141,7 +141,11 @@ public sealed class DoGenerateTopLevelReasoningTests
         Assert.Equal("compatibility", warning.Type);
         Assert.Equal("reasoning", warning.Feature);
         Assert.Equal(
-            "reasoning \"" + reasoning + "\" is not directly supported by this model. mapped to effort \"" + expected + "\".",
+            "reasoning \""
+                + reasoning
+                + "\" is not directly supported by this model. mapped to effort \""
+                + expected
+                + "\".",
             warning.Message
         );
     }
@@ -189,7 +193,8 @@ public sealed class DoGenerateTopLevelReasoningTests
 
     [Fact]
     [UpstreamTest(
-        Upstream + "should prefer thinking providerOptions over top-level reasoning for reasoning_effort models",
+        Upstream
+            + "should prefer thinking providerOptions over top-level reasoning for reasoning_effort models",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_prefer_thinking_providerOptions_over_top_level_reasoning_for_reasoning_effort_models()

@@ -194,7 +194,11 @@ internal static class AlibabaChatMessages
                     + ";base64,"
                     + System.Convert.ToBase64String(file.Data ?? Array.Empty<byte>());
         var type = topLevelMediaType == "video" ? "video_url" : "image_url";
-        return new JsonObject { ["type"] = type, [type] = new JsonObject { ["url"] = url } };
+        return new JsonObject
+        {
+            ["type"] = type,
+            [type] = new JsonObject { ["url"] = url },
+        };
     }
 
     // Reasoning from the current round (after the last user message) always accompanies tool calls.

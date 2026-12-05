@@ -14,7 +14,10 @@ public sealed class VideoFilePartsTests
         "packages/alibaba/src/convert-to-alibaba-chat-messages.test.ts::convertToAlibabaChatMessages > video file parts::";
 
     [Fact]
-    [UpstreamTest(Prefix + "should send a video URL as video_url", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Prefix + "should send a video URL as video_url",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public void Should_send_a_video_URL_as_video_url()
     {
         var result = AlibabaChatMessages.Convert(
