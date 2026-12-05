@@ -375,7 +375,11 @@ public sealed partial class DoGenerateTests
         );
         var text = Assert.IsType<GeneratedText>(Assert.Single(result.Content));
         Assert.Equal("{\"answer\":\"OK\"}", text.Text);
-        Assert.False(result.ProviderMetadata?.TryGetProperty("bedrock", out _) ?? false);
+        Assert.False(
+            result
+                .ProviderMetadata!.Value.GetProperty("bedrock")
+                .TryGetProperty("isJsonResponseFromTool", out _)
+        );
     }
 
     [Theory]
