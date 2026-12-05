@@ -20,6 +20,23 @@ internal static class GoogleTestSupport
         return Prompt(new UserModelMessage("Hello"));
     }
 
+    /// <summary>Reads a recorded provider response from the <c>Fixtures</c> folder.</summary>
+    public static string Fixture(string name)
+    {
+        return File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", name + ".json"));
+    }
+
+    /// <summary>A model of the Gemini Developer API provider, with the id generator of the upstream tests.</summary>
+    public static ILanguageModel Model(SequencedHandler handler, string modelId = "gemini-pro")
+    {
+        return GoogleProvider
+            .Create(
+                new GoogleOptions { ApiKey = "test-api-key", GenerateId = () => "test-id" },
+                handler
+            )
+            .LanguageModel(modelId);
+    }
+
     public static LanguageModelCallOptions Prompt(params ModelMessage[] messages)
     {
         return new LanguageModelCallOptions { Prompt = messages };

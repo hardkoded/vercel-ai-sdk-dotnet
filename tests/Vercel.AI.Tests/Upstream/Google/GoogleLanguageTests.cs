@@ -826,73 +826,6 @@ public sealed class GoogleLanguageTests
 
     [Fact]
     [UpstreamTest(
-        "packages/google/src/google-language-model.test.ts::doGenerate > text::should extract text response",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public void Extracts_text_and_its_thought_signature()
-    {
-        var result = GoogleTestSupport.Parse(
-            "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"There are **3** r's in strawberry.\\n\\nHere is the breakdown: st**r**awbe**rr**y.\",\"thoughtSignature\":\"EtoFCtcFAb4+9vtfe4MXRxQjw48U1WKrR/7lYsgFkVi/bepqsSPjY0VU7HEzkeCBIfy1fu5t9aUZ4IZ65aWagqbBrV45fc97olcg\"}],\"role\":\"model\"},\"finishReason\":\"STOP\",\"index\":0}],\"usageMetadata\":{\"promptTokenCount\":9,\"candidatesTokenCount\":28,\"totalTokenCount\":281,\"promptTokensDetails\":[{\"modality\":\"TEXT\",\"tokenCount\":9}],\"thoughtsTokenCount\":244},\"modelVersion\":\"gemini-3-pro-preview\",\"responseId\":\"Un6LacrVMcjUxs0PmJfWoQc\"}",
-            generateId: () => "test-id"
-        );
-        var text = Assert.IsType<GoogleText>(result.Content[0]);
-        Assert.Equal(
-            "There are **3** r's in strawberry.\n\nHere is the breakdown: st**r**awbe**rr**y.",
-            text.Text
-        );
-        Assert.Equal(FinishReason.Stop, result.FinishReason);
-        Assert.Equal(
-            "EtoFCtcFAb4+9vtfe4MXRxQjw48U1WKrR/7lYsgFkVi/bepqsSPjY0VU7HEzkeCBIfy1fu5t9aUZ4IZ65aWagqbBrV45fc97olcg",
-            text.ProviderMetadata!.Value.GetProperty("google")
-                .GetProperty("thoughtSignature")
-                .GetString()
-        );
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/google/src/google-language-model.test.ts::doGenerate > text::should extract usage",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public void Extracts_prompt_candidate_and_thought_tokens()
-    {
-        var result = GoogleTestSupport.Parse(
-            "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"There are **3** r's in strawberry.\\n\\nHere is the breakdown: st**r**awbe**rr**y.\",\"thoughtSignature\":\"EtoFCtcFAb4+9vtfe4MXRxQjw48U1WKrR/7lYsgFkVi/bepqsSPjY0VU7HEzkeCBIfy1fu5t9aUZ4IZ65aWagqbBrV45fc97olcg\"}],\"role\":\"model\"},\"finishReason\":\"STOP\",\"index\":0}],\"usageMetadata\":{\"promptTokenCount\":9,\"candidatesTokenCount\":28,\"totalTokenCount\":281,\"promptTokensDetails\":[{\"modality\":\"TEXT\",\"tokenCount\":9}],\"thoughtsTokenCount\":244},\"modelVersion\":\"gemini-3-pro-preview\",\"responseId\":\"Un6LacrVMcjUxs0PmJfWoQc\"}"
-        );
-        Assert.Equal(9, result.Usage.InputTokens);
-        Assert.Equal(272, result.Usage.OutputTokens);
-        Assert.Equal(244, result.Usage.ReasoningTokens);
-        Assert.Equal(0, result.Usage.CacheReadTokens);
-        Assert.Null(result.Usage.CacheWriteTokens);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/google/src/google-language-model.test.ts::doGenerate > text::should send additional response information",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Leaves_the_response_model_id_and_timestamp_unset()
-    {
-        var handler = new RecordingHandler
-        {
-            ResponseText =
-                "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"There are **3** r's in strawberry.\\n\\nHere is the breakdown: st**r**awbe**rr**y.\",\"thoughtSignature\":\"EtoFCtcFAb4+9vtfe4MXRxQjw48U1WKrR/7lYsgFkVi/bepqsSPjY0VU7HEzkeCBIfy1fu5t9aUZ4IZ65aWagqbBrV45fc97olcg\"}],\"role\":\"model\"},\"finishReason\":\"STOP\",\"index\":0}],\"usageMetadata\":{\"promptTokenCount\":9,\"candidatesTokenCount\":28,\"totalTokenCount\":281,\"promptTokensDetails\":[{\"modality\":\"TEXT\",\"tokenCount\":9}],\"thoughtsTokenCount\":244},\"modelVersion\":\"gemini-3-pro-preview\",\"responseId\":\"Un6LacrVMcjUxs0PmJfWoQc\"}",
-        };
-        var provider = GoogleProvider.Create(
-            new GoogleOptions { ApiKey = "test-api-key", GenerateId = () => "test-id" },
-            handler
-        );
-        var result = await provider
-            .LanguageModel("gemini-3-pro-preview")
-            .DoGenerateAsync(Hello(), CancellationToken.None)
-            .ConfigureAwait(false);
-        Assert.Equal("Un6LacrVMcjUxs0PmJfWoQc", result.ResponseId);
-        Assert.Null(result.ResponseModelId);
-        Assert.Null(result.ResponseTimestamp);
-    }
-
-    [Fact]
-    [UpstreamTest(
         "packages/google/src/google-language-model.test.ts::doGenerate > tool-call::should extract tool calls",
         Coverage = UpstreamCoverage.Covered
     )]
@@ -1116,37 +1049,6 @@ public sealed class GoogleLanguageTests
         var call = Assert.IsType<GoogleToolCall>(result.Content[0]);
         Assert.True(call.ProviderExecuted);
         Assert.Equal(FinishReason.Stop, result.FinishReason);
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/google/src/google-language-model.test.ts::doGenerate > providerMetadata key based on provider string::should use \"vertex\" as providerMetadata key when provider includes \"vertex\"",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public void Uses_the_vertex_metadata_key_when_the_provider_includes_vertex()
-    {
-        var result = GoogleTestSupport.Parse(
-            "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"ok\"}]},\"finishReason\":\"STOP\",\"finishMessage\":\"done\"}]}",
-            "google.vertex.chat"
-        );
-        Assert.True(result.ProviderMetadata!.Value.TryGetProperty("vertex", out var vertex));
-        Assert.Equal("done", vertex.GetProperty("finishMessage").GetString());
-    }
-
-    [Fact]
-    [UpstreamTest(
-        "packages/google/src/google-language-model.test.ts::doGenerate > providerMetadata key based on provider string::should use \"google\" as providerMetadata key when provider does not include \"vertex\"",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public void Uses_the_google_metadata_key_for_the_developer_api()
-    {
-        var result = GoogleTestSupport.Parse(
-            "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"ok\"}]},\"finishReason\":\"STOP\",\"finishMessage\":\"done\"}]}",
-            "google.generative-ai"
-        );
-        Assert.True(result.ProviderMetadata!.Value.TryGetProperty("google", out var google));
-        Assert.False(result.ProviderMetadata!.Value.TryGetProperty("vertex", out _));
-        Assert.Equal("done", google.GetProperty("finishMessage").GetString());
     }
 
     [Fact]
