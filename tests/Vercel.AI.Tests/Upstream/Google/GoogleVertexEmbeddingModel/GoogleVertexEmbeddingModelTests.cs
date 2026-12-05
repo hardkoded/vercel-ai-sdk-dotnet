@@ -37,7 +37,10 @@ public sealed class GoogleVertexEmbeddingModelTests
         Assert.Contains("application/json", handler.RequestHeaders["Content-Type"]);
         Assert.Equal("custom-value", handler.RequestHeaders["X-Custom-Header"]);
         Assert.Equal("request-value", handler.RequestHeaders["X-Request-Header"]);
-        Assert.Contains("ai-sdk/google", handler.RequestHeaders["User-Agent"]);
+        Assert.Contains(
+            "ai-sdk-google-vertex/" + AiSdkVersion.Version,
+            handler.RequestHeaders["User-Agent"]
+        );
     }
 
     [Fact]

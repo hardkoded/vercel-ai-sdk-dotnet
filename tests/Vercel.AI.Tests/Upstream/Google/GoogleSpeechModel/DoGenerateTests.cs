@@ -396,7 +396,7 @@ public sealed class DoGenerateTests
         Assert.Equal("provider-header-value", handler.RequestHeaders["custom-provider-header"]);
         Assert.Equal("request-header-value", handler.RequestHeaders["custom-request-header"]);
         Assert.Contains(
-            "ai-sdk/google",
+            "ai-sdk-google/" + AiSdkVersion.Version,
             handler.RequestHeaders["user-agent"],
             StringComparison.Ordinal
         );

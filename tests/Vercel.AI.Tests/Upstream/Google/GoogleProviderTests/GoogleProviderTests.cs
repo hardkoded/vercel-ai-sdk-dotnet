@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Vercel.AI.Google;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using static Vercel.AI.Tests.Upstream.Google.GoogleProviderTests.GoogleProviderTestSupport;
 
@@ -56,7 +57,7 @@ public sealed class GoogleProviderTests
     [UpstreamTest(
         Prefix + "should pass custom headers to the model constructor",
         Coverage = UpstreamCoverage.Partial,
-        Note = "The port sends the User-Agent ai-sdk/google, not upstream's ai-sdk-google/<version>. See #2300."
+        Note = "Checks the x-goog-api-key and custom headers and the User-Agent prefix at the wire. Does not compare the full header map or the exact User-Agent of upstream's unit-level headers() assertion."
     )]
     public async Task Should_pass_custom_headers_to_the_model_constructor()
     {
@@ -68,7 +69,10 @@ public sealed class GoogleProviderTests
 
         Assert.Equal("test-api-key", handler.RequestHeaders["x-goog-api-key"]);
         Assert.Equal("custom-value", handler.RequestHeaders["custom-header"]);
-        Assert.Contains("ai-sdk/google", handler.RequestHeaders["user-agent"]);
+        Assert.Contains(
+            "ai-sdk-google/" + AiSdkVersion.Version,
+            handler.RequestHeaders["user-agent"]
+        );
     }
 
     [Fact]
