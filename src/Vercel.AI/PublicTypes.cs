@@ -2556,6 +2556,7 @@ public class GenerateTextResult : IOperationEndEvent
     {
         Timestamp = result.Timestamp;
         ResponseMessages = result.ResponseMessages;
+        StoppedBy = result.StoppedBy;
     }
 
     /// <summary>Creates a result.</summary>
@@ -2671,6 +2672,7 @@ public class GenerateTextResult : IOperationEndEvent
     internal GenerateTextResult WithSteps(IReadOnlyList<StepResult> steps) =>
         new(Text, ReasoningText, steps, FinishReason, Usage, Output, Sources, ProviderMetadata)
         {
+            StoppedBy = StoppedBy,
             ResponseMessages = ResponseMessages,
             RecordInputs = RecordInputs,
             RecordOutputs = RecordOutputs,
@@ -2693,6 +2695,12 @@ public class GenerateTextResult : IOperationEndEvent
 
     /// <summary>Finish reason of the last step.</summary>
     public FinishReason FinishReason { get; }
+
+    /// <summary>
+    /// Why the generation stopped its tool loop, e.g. because of a stop condition. <c>GenerateTextAsync</c>, <c>StreamTextAsync</c>,
+    /// and <c>ToolLoopAgent</c> always set it. Maps to <c>stoppedBy</c>.
+    /// </summary>
+    public StoppedBy? StoppedBy { get; init; }
 
     /// <summary>Usage summed across steps.</summary>
     public LanguageModelUsage Usage { get; }
@@ -3559,11 +3567,16 @@ public sealed class AbortPart : TextStreamPart
 public sealed class FinishPart : TextStreamPart
 {
     /// <summary>Creates a finish part.</summary>
-    public FinishPart(FinishReason finishReason, LanguageModelUsage usage)
+    public FinishPart(
+        FinishReason finishReason,
+        LanguageModelUsage usage,
+        StoppedBy? stoppedBy = null
+    )
         : base("finish")
     {
         FinishReason = finishReason;
         Usage = usage;
+        StoppedBy = stoppedBy;
     }
 
     /// <summary>Finish reason.</summary>
@@ -3571,4 +3584,7 @@ public sealed class FinishPart : TextStreamPart
 
     /// <summary>Total usage.</summary>
     public LanguageModelUsage Usage { get; }
+
+    /// <summary>Why the stream stopped its tool loop. Maps to <c>stoppedBy</c>.</summary>
+    public StoppedBy? StoppedBy { get; }
 }

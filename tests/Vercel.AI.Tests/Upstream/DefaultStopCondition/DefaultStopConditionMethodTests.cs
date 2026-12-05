@@ -10,7 +10,6 @@ namespace Vercel.AI.Tests.DefaultStopCondition;
 
 /// <summary>
 /// Port of <c>default-stop-condition.test.ts</c> &gt; <c>default stop condition: $method</c>.
-/// The agent default limit is 10 here, not the 20 of upstream's <c>ToolLoopAgent</c>.
 /// </summary>
 [Collection("LogWarnings")]
 public sealed class DefaultStopConditionMethodTests
@@ -23,8 +22,8 @@ public sealed class DefaultStopConditionMethodTests
         {
             { "generateText", 1 },
             { "streamText", 1 },
-            { "agent.generate", 10 },
-            { "agent.stream", 10 },
+            { "agent.generate", 20 },
+            { "agent.stream", 20 },
         };
 
     public static TheoryData<string> MethodNames
@@ -196,8 +195,8 @@ public sealed class DefaultStopConditionMethodTests
     }
 
     [Theory]
-    [InlineData("agent.generate", 10)]
-    [InlineData("agent.stream", 10)]
+    [InlineData("agent.generate", 20)]
+    [InlineData("agent.stream", 20)]
     [UpstreamTest(
         Prefix + "does not warn when prepareCall replaces the default limit",
         Coverage = UpstreamCoverage.Covered
@@ -220,8 +219,8 @@ public sealed class DefaultStopConditionMethodTests
     }
 
     [Theory]
-    [InlineData("agent.generate", 10)]
-    [InlineData("agent.stream", 10)]
+    [InlineData("agent.generate", 20)]
+    [InlineData("agent.stream", 20)]
     [UpstreamTest(
         Prefix + "preserves the default warning through prepareCall",
         Coverage = UpstreamCoverage.Covered

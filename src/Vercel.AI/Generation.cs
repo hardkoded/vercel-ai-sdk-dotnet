@@ -317,7 +317,8 @@ internal static class Generation
         StopCondition stop,
         SteeringRun? steeringRun,
         Dictionary<string, string> pendingDeferredToolCalls,
-        ref SteeringNotDeliveredReason endReason
+        ref SteeringNotDeliveredReason endReason,
+        ref StoppedBy stoppedBy
     )
     {
         if (step.FinishReason == FinishReason.Interrupted)
@@ -334,6 +335,7 @@ internal static class Generation
             )
             {
                 endReason = SteeringNotDeliveredReason.WaitingForToolResults;
+                stoppedBy = StoppedByResolver.GetPendingToolCallStoppedBy(step);
                 return false;
             }
         }
@@ -347,6 +349,7 @@ internal static class Generation
                 && (isTruncated || steeringRun?.PromoteQueuedMessage() != true)
             )
             {
+                stoppedBy = StoppedByResolver.GetModelStoppedBy(step);
                 return false;
             }
 
@@ -362,6 +365,7 @@ internal static class Generation
         if (stop.ShouldStop(steps))
         {
             endReason = SteeringNotDeliveredReason.StopCondition;
+            stoppedBy = StoppedBy.StopCondition;
             return false;
         }
 
@@ -522,6 +526,7 @@ internal static class Generation
             // why waiting steering messages are not delivered when the loop ends:
             var pendingDeferredToolCalls = new Dictionary<string, string>();
             var steeringEndReason = SteeringNotDeliveredReason.Finished;
+            var stoppedBy = StoppedBy.Model;
             // A step that a steering interrupt cancelled is made again as the same step:
             StepRedo? redo = null;
             while (steps.Count < HardStepCap)
@@ -897,7 +902,8 @@ internal static class Generation
                         stop,
                         steeringRun,
                         pendingDeferredToolCalls,
-                        ref steeringEndReason
+                        ref steeringEndReason,
+                        ref stoppedBy
                     )
                 )
                 {
@@ -913,7 +919,13 @@ internal static class Generation
             GenerateTextResult result;
             try
             {
-                result = await ToResultAsync(steps, responseMessages, options, cancellationToken)
+                result = await ToResultAsync(
+                        steps,
+                        responseMessages,
+                        options,
+                        cancellationToken,
+                        stoppedBy: stoppedBy
+                    )
                     .ConfigureAwait(false);
             }
             catch (NoObjectGeneratedException error)
@@ -924,7 +936,8 @@ internal static class Generation
                         responseMessages,
                         options,
                         cancellationToken,
-                        parseOutput: false
+                        parseOutput: false,
+                        stoppedBy: stoppedBy
                     )
                     .ConfigureAwait(false);
             }
@@ -1204,6 +1217,7 @@ internal static class Generation
         var finishSource = new TaskCompletionSource<FinishReason>(
             TaskCreationOptions.RunContinuationsAsynchronously
         );
+        var recordedStoppedBy = new StoppedByRecord();
         var usageSource = new TaskCompletionSource<LanguageModelUsage>(
             TaskCreationOptions.RunContinuationsAsynchronously
         );
@@ -1298,7 +1312,8 @@ internal static class Generation
             stepsSource,
             outputSource,
             errors,
-            collectContent
+            collectContent,
+            recordedStoppedBy
         );
         _ = Task.Run(async () =>
         {
@@ -1337,7 +1352,8 @@ internal static class Generation
             usageSource.Task,
             stepsSource.Task,
             outputSource.Task,
-            initialResponseMessagesSource.Task
+            initialResponseMessagesSource.Task,
+            recordedStoppedBy
         )
         {
             Tools = options.Tools,
@@ -1660,6 +1676,7 @@ internal static class Generation
             // why waiting steering messages are not delivered when the stream ends:
             var pendingDeferredToolCalls = new Dictionary<string, string>();
             var steeringEndReason = SteeringNotDeliveredReason.Finished;
+            var stoppedBy = StoppedBy.Model;
             // A step that a steering interrupt cancelled is made again as the same step:
             StepRedo? redo = null;
             while (steps.Count < HardStepCap)
@@ -2576,7 +2593,8 @@ internal static class Generation
                         stop,
                         steeringRun,
                         pendingDeferredToolCalls,
-                        ref steeringEndReason
+                        ref steeringEndReason,
+                        ref stoppedBy
                     )
                 )
                 {
@@ -2607,7 +2625,7 @@ internal static class Generation
                 throw abort.Error!;
             }
 
-            buffer.Add(new FinishPart(finalFinishReason, totalUsage));
+            buffer.Add(new FinishPart(finalFinishReason, totalUsage, stoppedBy));
             buffer.Complete();
         }
         catch (Exception exception)
@@ -4806,7 +4824,8 @@ internal static class Generation
         GenerateTextOptions options,
         CancellationToken cancellationToken,
         bool parseOutput = true,
-        LanguageModelUsage? totalUsage = null
+        LanguageModelUsage? totalUsage = null,
+        StoppedBy? stoppedBy = null
     )
     {
         var outputSpec = parseOutput ? options.Output : null;
@@ -4870,6 +4889,7 @@ internal static class Generation
                     )
                     {
                         ResponseMessages = responseMessages.ToArray(),
+                        StoppedBy = stoppedBy,
                     }
                 );
             }
@@ -4958,9 +4978,16 @@ internal static class Generation
             )
             {
                 ResponseMessages = responseMessages.ToArray(),
+                StoppedBy = stoppedBy,
             }
         );
     }
+}
+
+// The stoppedBy of the finish part. The event processor records it, and the stoppedBy promise reads it once finishReason settles.
+internal sealed class StoppedByRecord
+{
+    public StoppedBy? Value { get; set; }
 }
 
 // Settles a streamText call exactly once: as aborted, or as finished. Whichever comes first wins.
@@ -5627,6 +5654,7 @@ public class StreamTextResult
         OutputSpecification = result.OutputSpecification;
         Text = result.Text;
         FinishReason = result.FinishReason;
+        StoppedBy = result.StoppedBy;
         Usage = result.Usage;
         Steps = result.Steps;
         RawFinishReason = result.RawFinishReason;
@@ -5650,6 +5678,16 @@ public class StreamTextResult
         Output = result.Output;
     }
 
+    // Settles with finishReason, so it rejects exactly like finishReason does.
+    private static async Task<StoppedBy?> StoppedByAfterFinish(
+        Task<FinishReason> finishReason,
+        StoppedByRecord record
+    )
+    {
+        await finishReason.ConfigureAwait(false);
+        return record.Value;
+    }
+
     internal StreamTextResult(
         PartBuffer buffer,
         Task<string> text,
@@ -5657,12 +5695,14 @@ public class StreamTextResult
         Task<LanguageModelUsage> usage,
         Task<IReadOnlyList<StepResult>> steps,
         Task<JsonElement?> output,
-        Task<IReadOnlyList<ModelMessage>> initialResponseMessages
+        Task<IReadOnlyList<ModelMessage>> initialResponseMessages,
+        StoppedByRecord stoppedBy
     )
     {
         _buffer = buffer;
         Text = text;
         FinishReason = finishReason;
+        StoppedBy = StoppedByAfterFinish(finishReason, stoppedBy);
         Usage = usage;
         Steps = steps;
         RawFinishReason = FromFinalStep(steps, step => step.RawFinishReason);
@@ -5689,6 +5729,10 @@ public class StreamTextResult
         // The tasks the producer completes fail with the stream error too. FromSteps never awaits output when steps failed.
         _ = text.ContinueWith(task => _ = task.Exception, TaskContinuationOptions.OnlyOnFaulted);
         _ = finishReason.ContinueWith(
+            task => _ = task.Exception,
+            TaskContinuationOptions.OnlyOnFaulted
+        );
+        _ = StoppedBy.ContinueWith(
             task => _ = task.Exception,
             TaskContinuationOptions.OnlyOnFaulted
         );
@@ -6045,6 +6089,9 @@ public class StreamTextResult
     /// <summary>The finish reason exactly as the provider reported it, or <see langword="null"/> when it reported none. Completes when the stream finishes. Maps to <c>rawFinishReason</c>.</summary>
     public Task<string?> RawFinishReason { get; }
 
+    /// <summary>Why the stream stopped its tool loop. Completes when the stream finishes and fails like <see cref="FinishReason"/>. Maps to <c>stoppedBy</c>.</summary>
+    public Task<StoppedBy?> StoppedBy { get; }
+
     /// <summary>Total usage. Completes when the stream finishes.</summary>
     public Task<LanguageModelUsage> Usage { get; }
 
@@ -6156,6 +6203,9 @@ public sealed class StreamTextSingleConsumerResult
 
     /// <summary>The finish reason as the provider reported it. Completes when the stream finishes. Maps to <c>rawFinishReason</c>.</summary>
     public Task<string?> RawFinishReason => _result.RawFinishReason;
+
+    /// <summary>Why the stream stopped its tool loop. Completes when the stream finishes. Maps to <c>stoppedBy</c>.</summary>
+    public Task<StoppedBy?> StoppedBy => _result.StoppedBy;
 
     /// <summary>Consumes the stream without processing the parts. Maps to <c>consumeStream</c>.</summary>
     public Task ConsumeStreamAsync(CancellationToken cancellationToken = default)

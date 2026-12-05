@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.GenerateText;
 using Vercel.AI.Gateway;
 using Vercel.AI.Provider;
 using Vercel.AI.Testing;
@@ -17,7 +18,17 @@ public sealed class SimulateStreamingMiddlewareTests
         "packages/ai/src/middleware/simulate-streaming-middleware.test.ts::simulateStreamingMiddleware::";
 
     private const string SnapshotNote =
-        "Asserts the part types, ids, text, finish reasons, usage, provider metadata, and the step response id, and frozen timestamp. The performance metrics (the port measures real time, upstream fakes timers) and the finish part's stoppedBy (the port has no such property) are not asserted.";
+        "Asserts the part types, ids, text, finish reasons, usage, provider metadata, the step response id and frozen timestamp, the zeroed step performance, and the finish part's stoppedBy. The parts are listed as text instead of as a snapshot, and the headers and request of the steps are not asserted.";
+
+    // The step performance of a frozen clock. Maps to the performance of the finish-step snapshots.
+    private const string PerfWithoutGaps =
+        "eo=0 et=0 in=0 out=0 resp=0 step=0 gap=- first=0 tools=0";
+
+    private const string PerfWithGaps =
+        "eo=0 et=0 in=0 out=0 resp=0 step=0 gap=0/0/0/0 first=0 tools=0";
+
+    private const string PerfWithoutOutput =
+        "eo=0 et=0 in=- out=- resp=0 step=0 gap=- first=- tools=0";
 
     private static readonly LanguageModelUsage TestUsage = new(
         inputTokens: 5,
@@ -68,6 +79,7 @@ public sealed class SimulateStreamingMiddlewareTests
                     Prompt = "Test prompt",
                     Tools = tools,
                     CurrentDate = () => FrozenTime,
+                    NowMs = () => 0,
                     GenerateId = () => $"id-{idCounter++}",
                 }
             );
@@ -109,8 +121,9 @@ public sealed class SimulateStreamingMiddlewareTests
                     ToolCallPart p =>
                         $"tool-call {p.ToolCall.ToolCallId} {p.ToolCall.ToolName} {p.ToolCall.ArgumentsJson}",
                     StepFinishPart p =>
-                        $"finish-step {p.Step.FinishReason} raw={p.RawFinishReason} model={p.Response.ModelId} provider={Raw(p.ProviderMetadata)} id={p.Response.Id} timestamp={p.Response.Timestamp:O}",
-                    FinishPart p => $"finish {p.FinishReason}",
+                        $"finish-step {p.Step.FinishReason} raw={p.RawFinishReason} model={p.Response.ModelId} provider={Raw(p.ProviderMetadata)} id={p.Response.Id} timestamp={p.Response.Timestamp:O} performance={Perf(p.Step.Performance)}",
+                    FinishPart p =>
+                        $"finish {p.FinishReason} stoppedBy={(p.StoppedBy is { } stoppedBy ? StoppedByName(stoppedBy) : "-")}",
                     _ => part.Type,
                 }
             );
@@ -118,6 +131,22 @@ public sealed class SimulateStreamingMiddlewareTests
 
         return lines;
     }
+
+    private static string Num(double? value) =>
+        value is { } number ? number.ToString(System.Globalization.CultureInfo.InvariantCulture) : "-";
+
+    private static string Perf(StepPerformance performance) =>
+        $"eo={Num(performance.EffectiveOutputTokensPerSecond)} et={Num(performance.EffectiveTotalTokensPerSecond)} in={Num(performance.InputTokensPerSecond)} out={Num(performance.OutputTokensPerSecond)} resp={Num(performance.ResponseTimeMs)} step={Num(performance.StepTimeMs)} gap={(performance.TimeBetweenOutputChunksMs is { } gap ? $"{Num(gap.Avg)}/{Num(gap.Max)}/{Num(gap.Median)}/{Num(gap.Min)}" : "-")} first={Num(performance.TimeToFirstOutputMs)} tools={performance.ToolExecutionMs.Count}";
+
+    private static string StoppedByName(StoppedBy stoppedBy) =>
+        stoppedBy switch
+        {
+            StoppedBy.Model => "model",
+            StoppedBy.StopCondition => "stop-condition",
+            StoppedBy.ToolWithoutExecute => "tool-without-execute",
+            StoppedBy.Approval => "approval",
+            _ => stoppedBy.ToString(),
+        };
 
     private static void AssertUsage(LanguageModelUsage usage)
     {
@@ -154,8 +183,8 @@ public sealed class SimulateStreamingMiddlewareTests
                 "text-start 0",
                 "text-delta 0 This is a test response",
                 "text-end 0",
-                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00",
-                "finish Stop",
+                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00 performance=" + PerfWithoutGaps,
+                "finish Stop stoppedBy=model",
             ],
             Describe(parts)
         );
@@ -189,8 +218,8 @@ public sealed class SimulateStreamingMiddlewareTests
                 "text-start 1",
                 "text-delta 1 This is a test response",
                 "text-end 1",
-                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00",
-                "finish Stop",
+                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00 performance=" + PerfWithGaps,
+                "finish Stop stoppedBy=model",
             ],
             Describe(parts)
         );
@@ -232,8 +261,8 @@ public sealed class SimulateStreamingMiddlewareTests
                 "reasoning-start 3 {\"testProvider\":{\"signature\":\"abc\"}}",
                 "reasoning-delta 3 ",
                 "reasoning-end 3",
-                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00",
-                "finish Stop",
+                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00 performance=" + PerfWithGaps,
+                "finish Stop stoppedBy=model",
             ],
             Describe(parts)
         );
@@ -274,8 +303,8 @@ public sealed class SimulateStreamingMiddlewareTests
                 "text-start 2",
                 "text-delta 2 This is a test response",
                 "text-end 2",
-                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00",
-                "finish Stop",
+                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00 performance=" + PerfWithGaps,
+                "finish Stop stoppedBy=model",
             ],
             Describe(parts)
         );
@@ -287,7 +316,6 @@ public sealed class SimulateStreamingMiddlewareTests
         Id + "should simulate streaming with tool calls",
         Coverage = UpstreamCoverage.Partial,
         Note = SnapshotNote
-            + " The finish part's stoppedBy ('tool-without-execute') has no counterpart on the C# finish part."
     )]
     public async Task Should_simulate_streaming_with_tool_calls()
     {
@@ -318,8 +346,8 @@ public sealed class SimulateStreamingMiddlewareTests
                 "text-end 0",
                 "tool-call tool-1 calculator {\"expression\": \"2+2\"}",
                 "tool-call tool-2 weather {\"location\": \"New York\"}",
-                "finish-step ToolCalls raw= model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00",
-                "finish ToolCalls",
+                "finish-step ToolCalls raw= model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00 performance=" + PerfWithGaps,
+                "finish ToolCalls stoppedBy=tool-without-execute",
             ],
             Describe(parts)
         );
@@ -350,8 +378,8 @@ public sealed class SimulateStreamingMiddlewareTests
                 "text-start 0",
                 "text-delta 0 This is a test response",
                 "text-end 0",
-                "finish-step Stop raw=stop model=mock-model-id provider={\"custom\":{\"key\":\"value\"}} id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00",
-                "finish Stop",
+                "finish-step Stop raw=stop model=mock-model-id provider={\"custom\":{\"key\":\"value\"}} id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00 performance=" + PerfWithoutGaps,
+                "finish Stop stoppedBy=model",
             ],
             Describe(parts)
         );
@@ -372,8 +400,8 @@ public sealed class SimulateStreamingMiddlewareTests
             [
                 "start",
                 "start-step warnings=0",
-                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00",
-                "finish Stop",
+                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00 performance=" + PerfWithoutOutput,
+                "finish Stop stoppedBy=model",
             ],
             Describe(parts)
         );
