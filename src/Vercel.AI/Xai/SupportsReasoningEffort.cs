@@ -11,8 +11,8 @@ internal static class XaiReasoningEffort
     public static bool SupportsReasoningEffort(string modelId)
     {
         return XaiModelCatalog
-            .GetXaiLanguageModelEntry(modelId)
-            .Capabilities.Reasoning.Portable.Configurable;
+                .GetXaiLanguageModelEntry(modelId)
+                .Capabilities.Reasoning.PortableEfforts.Count > 0;
     }
 
     /// <summary>False for models that reject the <c>none</c> reasoning effort. Maps to <c>supportsNoneReasoningEffort</c>.</summary>
@@ -20,6 +20,6 @@ internal static class XaiReasoningEffort
     {
         return XaiModelCatalog
             .GetXaiLanguageModelEntry(modelId)
-            .Capabilities.Reasoning.Portable.None;
+            .Capabilities.Reasoning.PortableEfforts.Contains("none");
     }
 }

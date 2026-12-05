@@ -73,19 +73,6 @@ internal static class XaiProviderOptions
         };
 }
 
-/// <summary>Maps to the <c>portable</c> member of <c>LanguageCapabilities.reasoning</c>: the SDK portable-reasoning policy, independent of native support.</summary>
-internal sealed class XaiPortableReasoningCapabilities
-{
-    /// <summary>Maps to <c>configurable</c>.</summary>
-    public bool Configurable { get; init; }
-
-    /// <summary>Maps to <c>none</c>.</summary>
-    public bool None { get; init; }
-
-    /// <summary>Maps to <c>xhigh</c>.</summary>
-    public bool Xhigh { get; init; }
-}
-
 /// <summary>Maps to <c>LanguageCapabilities.reasoning</c> of <c>xai-model-catalog.ts</c>.</summary>
 internal sealed class XaiLanguageReasoningCapabilities
 {
@@ -95,8 +82,11 @@ internal sealed class XaiLanguageReasoningCapabilities
     /// <summary>Maps to <c>efforts</c>. Null means the catalog does not declare an exhaustive list.</summary>
     public IReadOnlyList<string>? Efforts { get; init; }
 
-    /// <summary>Maps to <c>portable</c>.</summary>
-    public XaiPortableReasoningCapabilities Portable { get; init; } = new();
+    /// <summary>
+    /// Maps to <c>portableEfforts</c>: the reasoning efforts the SDK sends for portable reasoning. Empty: portable
+    /// reasoning is not sent.
+    /// </summary>
+    public IReadOnlyList<string> PortableEfforts { get; init; } = [];
 }
 
 /// <summary>Maps to <c>LanguageCapabilities</c> of <c>xai-model-catalog.ts</c>.</summary>
@@ -159,12 +149,16 @@ internal sealed class XaiSpeechCapabilities
 /// <summary>Maps to <c>TranscriptionCapabilities</c> of <c>xai-model-catalog.ts</c>.</summary>
 internal sealed class XaiTranscriptionCapabilities
 {
-    internal XaiTranscriptionCapabilities(ModelCapability support)
+    internal XaiTranscriptionCapabilities(ModelCapability support, bool declared)
     {
         Transcription = support;
         Streaming = support;
         Duration = support;
-        Segments = support;
+        Segments = declared
+            ? ModelCapability.When(
+                "Word-level timings only; separate caption segments are not supported."
+            )
+            : ModelCapability.Unknown;
         Language = support;
         WordTimestamps = support;
         Diarization = support;
@@ -337,11 +331,28 @@ internal sealed class XaiTranscriptionModelEntry
     public XaiTranscriptionRequestConfig RequestConfig { get; }
 }
 
-/// <summary>Declaration of one language model. Maps to <c>LanguageDefinition</c>.</summary>
-internal sealed record XaiLanguageDefinition(
-    bool Image,
-    bool Reasoning,
-    IReadOnlyList<string>? Efforts = null
+/// <summary>
+/// One row of the language model matrix. Every capability that differs between models is one flat cell, and every
+/// listed model fills in every cell. Nothing is derived from the model ID. Reasoning support and accepted effort
+/// values are separate: some models disable reasoning by default but enable it for an explicit effort. Maps to
+/// <c>XaiLanguageModelRow</c>.
+/// </summary>
+/// <param name="Documented">
+/// Maps to <c>documented</c>. <see langword="false"/> keeps a known model ID out of the exported catalog and the
+/// generated documentation. Its object generation, tools, and provider options are then reported as unknown.
+/// </param>
+/// <param name="Image">Maps to <c>image</c>.</param>
+/// <param name="ReasoningSupport">Maps to <c>reasoningSupport</c>: whether reasoning is returned, including any opt-in requirement.</param>
+/// <param name="ReasoningEfforts">
+/// Maps to <c>reasoningEfforts</c>. <see langword="null"/> (upstream <c>false</c>): the model rejects a reasoning
+/// effort. Otherwise the list holds the reasoning efforts it accepts. An empty list means its effort cannot be set;
+/// reasoning support is declared separately.
+/// </param>
+internal sealed record XaiLanguageModelRow(
+    bool Documented,
+    ModelCapability Image,
+    ModelCapability ReasoningSupport,
+    IReadOnlyList<string>? ReasoningEfforts
 );
 
 /// <summary>Declaration of one image model. Maps to the argument of <c>createImageModelEntry</c>.</summary>
@@ -354,42 +365,130 @@ internal sealed record XaiImageDefinition(
 /// <summary>xAI model catalog. Maps to <c>xai-model-catalog.ts</c>.</summary>
 internal static class XaiModelCatalog
 {
-    // These variants reject reasoning effort, including `none`. Multi-agent variants deliberately retain the
-    // existing configurable-effort fallback.
-    private static readonly Regex ModelsWithoutReasoningEffort = new(
+    // Reasoning is disabled by default and enabled by an explicit effort.
+    private static readonly ModelCapability ReasoningOptIn = ModelCapability.When(
+        "Requires an explicit low, medium, high, or xhigh reasoning effort; disabled by default."
+    );
+
+    // Language model matrix: model IDs by capability. To add a model, add a row and fill in every column. Maps to
+    // `languageModelDefinitions`.
+    private static readonly IReadOnlyDictionary<
+        string,
+        XaiLanguageModelRow
+    > LanguageModelDefinitions = new Dictionary<string, XaiLanguageModelRow>(StringComparer.Ordinal)
+    {
+        ["grok-4.7"] = new(
+            true,
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            ["low", "medium", "high", "xhigh"]
+        ),
+        ["grok-4.6"] = new(
+            true,
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            ["low", "medium", "high", "xhigh"]
+        ),
+        ["grok-4.5"] = new(
+            true,
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            ["low", "medium", "high", "xhigh"]
+        ),
+        ["grok-4.20-reasoning"] = new(
+            true,
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            []
+        ),
+        ["grok-4.20-non-reasoning"] = new(
+            true,
+            ModelCapability.Supported,
+            ModelCapability.Unsupported,
+            null
+        ),
+        ["grok-4-1-fast-reasoning"] = new(
+            true,
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            ["none", "low", "medium", "high", "xhigh"]
+        ),
+        ["grok-4-1-fast-non-reasoning"] = new(
+            true,
+            ModelCapability.Supported,
+            ReasoningOptIn,
+            ["none", "low", "medium", "high", "xhigh"]
+        ),
+        ["grok-4-1"] = new(
+            true,
+            ModelCapability.Unsupported,
+            ModelCapability.Supported,
+            ["none", "low", "medium", "high"]
+        ),
+        ["grok-4-fast-reasoning"] = new(
+            true,
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            ["none", "low", "medium", "high", "xhigh"]
+        ),
+        ["grok-4-fast-non-reasoning"] = new(
+            true,
+            ModelCapability.Supported,
+            ReasoningOptIn,
+            ["none", "low", "medium", "high", "xhigh"]
+        ),
+        ["grok-code-fast-1"] = new(
+            true,
+            ModelCapability.Unsupported,
+            ModelCapability.Supported,
+            ["none", "low", "medium", "high"]
+        ),
+        ["grok-4"] = new(
+            true,
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            ["none", "low", "medium", "high", "xhigh"]
+        ),
+        ["grok-3"] = new(
+            true,
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            ["none", "low", "medium", "high", "xhigh"]
+        ),
+        ["grok-3-mini"] = new(
+            true,
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            ["none", "low", "medium", "high", "xhigh"]
+        ),
+        ["grok-4.3"] = new(
+            false,
+            ModelCapability.Unknown,
+            ModelCapability.Unknown,
+            ["none", "low", "medium", "high", "xhigh"]
+        ),
+        ["grok-latest"] = new(
+            false,
+            ModelCapability.Unknown,
+            ModelCapability.Unknown,
+            ["none", "low", "medium", "high", "xhigh"]
+        ),
+    };
+
+    // Family rules, used only for model IDs that are not listed in the matrix. These 4.20 variants reject reasoning
+    // effort, including `none`. Multi-agent variants deliberately retain the configurable-effort fallback.
+    private static readonly Regex UnlistedModelsWithoutReasoningEffort = new(
         @"^grok-4\.20(-[0-9]{4})?-(non-)?reasoning\z",
         RegexOptions.CultureInvariant,
         TimeSpan.FromMilliseconds(100)
     );
 
-    // 4.20 predates 4.5 despite its version number. Preserve this distinction.
-    private static readonly Regex ModelsWithoutNoneReasoningEffort = new(
+    // 4.20 predates 4.5 despite its version number.
+    private static readonly Regex UnlistedModelsWithoutNoneReasoningEffort = new(
         @"^grok-(?:4\.[5-9](?![0-9])|(?:[5-9]|[1-9][0-9]+)(?:[.-]|\z))",
         RegexOptions.CultureInvariant,
         TimeSpan.FromMilliseconds(100)
     );
-
-    // Preserve the model capabilities already declared in the provider page and shared overview. This migration does
-    // not reinterpret retired model aliases. Maps to `languageDefinitions`. Known IDs without declared capabilities
-    // (`grok-4.3`, `grok-latest`) retain the custom-model fallback.
-    private static readonly IReadOnlyDictionary<string, XaiLanguageDefinition> LanguageDefinitions =
-        new Dictionary<string, XaiLanguageDefinition>(StringComparer.Ordinal)
-        {
-            ["grok-4.7"] = new(true, true, ["low", "medium", "high", "xhigh"]),
-            ["grok-4.6"] = new(true, true, ["low", "medium", "high", "xhigh"]),
-            ["grok-4.5"] = new(true, true, ["low", "medium", "high"]),
-            ["grok-4.20-reasoning"] = new(true, true),
-            ["grok-4.20-non-reasoning"] = new(true, false),
-            ["grok-4-1-fast-reasoning"] = new(true, true),
-            ["grok-4-1-fast-non-reasoning"] = new(true, false),
-            ["grok-4-1"] = new(false, false),
-            ["grok-4-fast-reasoning"] = new(true, true),
-            ["grok-4-fast-non-reasoning"] = new(true, false),
-            ["grok-code-fast-1"] = new(false, true),
-            ["grok-4"] = new(false, true),
-            ["grok-3"] = new(false, false),
-            ["grok-3-mini"] = new(false, true),
-        };
 
     private static readonly string[] CommonAspectRatios =
     [
@@ -406,6 +505,9 @@ internal static class XaiModelCatalog
         "9:19.5",
         "20:9",
         "9:20",
+        "21:9",
+        "5:2",
+        "auto",
     ];
 
     private static readonly XaiSpeechModelEntry DefaultSpeechModelEntry = new(
@@ -442,22 +544,28 @@ internal static class XaiModelCatalog
             ["grok-imagine-image-2.0"] = CreateImageModelEntry(
                 new XaiImageDefinition(
                     ["1k", "1.5k", "2k"],
-                    [.. CommonAspectRatios, "21:9", "5:2", "auto"],
-                    ModelCapability.Supported
+                    CommonAspectRatios,
+                    ModelCapability.When(
+                        "Accepts low, medium, and auto; high is rejected. Quality differences were not verified."
+                    )
                 )
             ),
             ["grok-imagine-image-pro"] = CreateImageModelEntry(
                 new XaiImageDefinition(
                     ["1k", "1.5k", "2k"],
-                    [.. CommonAspectRatios, "auto"],
-                    ModelCapability.Unknown
+                    CommonAspectRatios,
+                    ModelCapability.When(
+                        "Accepts low, medium, and high; auto is rejected. Quality differences were not verified."
+                    )
                 )
             ),
             ["grok-imagine-image"] = CreateImageModelEntry(
                 new XaiImageDefinition(
-                    ["1k"],
-                    [.. CommonAspectRatios, "auto"],
-                    ModelCapability.Unknown
+                    ["1k", "2k"],
+                    CommonAspectRatios,
+                    ModelCapability.When(
+                        "Accepts low, medium, and high; auto is rejected. Quality differences were not verified."
+                    )
                 )
             ),
         };
@@ -500,11 +608,11 @@ internal static class XaiModelCatalog
     /// <summary>Returns the entry of a language model. Any other model id resolves to an entry with unknown support. Maps to <c>getXaiLanguageModelEntry</c>.</summary>
     internal static XaiLanguageModelEntry GetXaiLanguageModelEntry(string modelId)
     {
-        return
-            FindModelEntry(modelId)
-                is { Language: { } language, ProviderOptions.Language: { } options }
-            ? new XaiLanguageModelEntry(language, options)
-            : CreateLanguageModelEntry(modelId, null);
+        return CreateLanguageModelEntry(
+            LanguageModelDefinitions.TryGetValue(modelId, out var row)
+                ? row
+                : GetUnlistedModelRow(modelId)
+        );
     }
 
     /// <summary>Returns the entry of an image model. Any other model id resolves to an entry with unknown support. Maps to <c>getXaiImageModelEntry</c>.</summary>
@@ -541,12 +649,15 @@ internal static class XaiModelCatalog
     private static Dictionary<string, XaiModelEntry> CreateEntries()
     {
         var entries = new Dictionary<string, XaiModelEntry>(StringComparer.Ordinal);
-        foreach (var pair in LanguageDefinitions)
+        foreach (var pair in LanguageModelDefinitions)
         {
-            var modelId = pair.Key;
-            var definition = pair.Value;
-            var entry = CreateLanguageModelEntry(modelId, definition);
-            entries[modelId] = new XaiModelEntry
+            if (!pair.Value.Documented)
+            {
+                continue;
+            }
+
+            var entry = CreateLanguageModelEntry(pair.Value);
+            entries[pair.Key] = new XaiModelEntry
             {
                 Language = entry.Capabilities,
                 ProviderOptions = new ModelProviderOptions { Language = entry.ProviderOptions },
@@ -612,39 +723,45 @@ internal static class XaiModelCatalog
         return Entries.TryGetValue(modelId, out var entry) ? entry : null;
     }
 
-    private static XaiLanguageModelEntry CreateLanguageModelEntry(
-        string modelId,
-        XaiLanguageDefinition? definition
-    )
+    // Resolves a model ID that is not listed in the matrix to a row. Maps to `getUnlistedModelRow`.
+    private static XaiLanguageModelRow GetUnlistedModelRow(string modelId)
     {
-        var configurable = !ModelsWithoutReasoningEffort.IsMatch(modelId);
-        var declared = definition is not null ? ModelCapability.Supported : ModelCapability.Unknown;
+        return new XaiLanguageModelRow(
+            false,
+            ModelCapability.Unknown,
+            ModelCapability.Unknown,
+            UnlistedModelsWithoutReasoningEffort.IsMatch(modelId) ? []
+                : UnlistedModelsWithoutNoneReasoningEffort.IsMatch(modelId)
+                    ? ["low", "medium", "high"]
+                : ["none", "low", "medium", "high"]
+        );
+    }
+
+    // Maps to `createLanguageModelEntry`.
+    private static XaiLanguageModelEntry CreateLanguageModelEntry(XaiLanguageModelRow row)
+    {
+        var documentedSupport = row.Documented
+            ? ModelCapability.Supported
+            : ModelCapability.Unknown;
+        IReadOnlyList<string> reasoningEfforts = row.ReasoningEfforts ?? [];
         var language = new XaiLanguageCapabilities
         {
             Inputs = new LanguageInputCapabilities
             {
-                Image = definition is { } d
-                    ? ModelCapability.From(d.Image)
-                    : ModelCapability.Unknown,
+                Image = row.Image,
                 Audio = ModelCapability.Unknown,
             },
-            ObjectGeneration = declared,
-            Tools = new LanguageToolCapabilities { Usage = declared, Streaming = declared },
+            ObjectGeneration = documentedSupport,
+            Tools = new LanguageToolCapabilities
+            {
+                Usage = documentedSupport,
+                Streaming = documentedSupport,
+            },
             Reasoning = new XaiLanguageReasoningCapabilities
             {
-                Support = definition is { } r
-                    ? ModelCapability.From(r.Reasoning)
-                    : ModelCapability.Unknown,
-                Efforts = definition?.Efforts,
-                Portable = new XaiPortableReasoningCapabilities
-                {
-                    Configurable = configurable,
-                    None = !ModelsWithoutNoneReasoningEffort.IsMatch(modelId),
-
-                    // Keep the existing exact-ID exception. Native Grok 4.7 accepts xhigh, but portable reasoning
-                    // currently maps it to high on that model.
-                    Xhigh = modelId == "grok-4.6",
-                },
+                Support = row.ReasoningSupport,
+                Efforts = reasoningEfforts.Count > 0 ? reasoningEfforts : null,
+                PortableEfforts = reasoningEfforts,
             },
             Sampling = new LanguageSamplingCapabilities
             {
@@ -658,11 +775,26 @@ internal static class XaiModelCatalog
             language,
             DeclareProviderOptions(
                 XaiProviderOptions.Language,
-                declared,
+                documentedSupport,
                 new Dictionary<string, ModelCapability>
                 {
-                    ["reasoningEffort"] = !configurable ? ModelCapability.Unsupported : declared,
+                    ["reasoningEffort"] =
+                        reasoningEfforts.Count > 0
+                            ? documentedSupport
+                            : ModelCapability.Unsupported,
                     ["reasoningSummary"] = ModelCapability.Unsupported,
+
+                    // Successful audit probes accepted these settings but returned no token probabilities.
+                    // Acceptance alone does not establish support.
+                    ["logprobs"] = ModelCapability.Unknown,
+                    ["topLogprobs"] = ModelCapability.Unknown,
+                    ["include"] = row.Documented
+                        ? ModelCapability.When(
+                            ReferenceEquals(row.ReasoningSupport, ModelCapability.Unsupported)
+                                ? "Tool output data requires the corresponding tool; encrypted reasoning is unavailable."
+                                : "Encrypted reasoning requires reasoning to be enabled; tool output data requires the corresponding tool."
+                        )
+                        : ModelCapability.Unknown,
                 }
             )
         );
@@ -692,6 +824,11 @@ internal static class XaiModelCatalog
                 new Dictionary<string, ModelCapability>
                 {
                     ["quality"] = definition?.Quality ?? ModelCapability.Unknown,
+                    ["output_format"] = definition is not null
+                        ? ModelCapability.When(
+                            "jpeg output is verified at the default resolution; requesting png there still returns JPEG."
+                        )
+                        : ModelCapability.Unknown,
                 }
             )
         );
@@ -704,7 +841,7 @@ internal static class XaiModelCatalog
     {
         var support = declared ? ModelCapability.Supported : ModelCapability.Unknown;
         return new XaiTranscriptionModelEntry(
-            new XaiTranscriptionCapabilities(support),
+            new XaiTranscriptionCapabilities(support, declared),
             DeclareProviderOptions(
                 XaiProviderOptions.Transcription,
                 support,

@@ -386,10 +386,10 @@ public sealed class XaiResponsesLanguageModel : ILanguageModel
             return providerEffort;
         }
 
-        var portable = XaiModelCatalog
+        var portableEfforts = XaiModelCatalog
             .GetXaiLanguageModelEntry(modelId)
-            .Capabilities.Reasoning.Portable;
-        if (!portable.Configurable)
+            .Capabilities.Reasoning.PortableEfforts;
+        if (portableEfforts.Count == 0)
         {
             warnings.Add(
                 new CallWarning(
@@ -401,20 +401,10 @@ public sealed class XaiResponsesLanguageModel : ILanguageModel
             return null;
         }
 
-        var effortMap = new Dictionary<string, string>
+        var effortMap = new Dictionary<string, string>();
+        foreach (var portableEffort in portableEfforts)
         {
-            { "low", "low" },
-            { "medium", "medium" },
-            { "high", "high" },
-        };
-        if (portable.None)
-        {
-            effortMap["none"] = "none";
-        }
-
-        if (portable.Xhigh)
-        {
-            effortMap["xhigh"] = "xhigh";
+            effortMap[portableEffort] = portableEffort;
         }
 
         var mappingWarnings = new List<ModelWarning>();
