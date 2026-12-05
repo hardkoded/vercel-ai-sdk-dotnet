@@ -79,9 +79,14 @@ public static class GoogleVertexNode
     )
     {
         options = options?.Copy() ?? new GoogleVertexAnthropicOptions();
-        options.GenerateAuthToken ??= ToTokenFunction(
-            createAuthTokenGenerator(options.GoogleAuthOptions)
-        );
+        if (options.GenerateAuthToken is null)
+        {
+            var generateAuthToken = ToTokenFunction(
+                createAuthTokenGenerator(options.GoogleAuthOptions)
+            );
+            options.GenerateAuthToken = async cancellationToken =>
+                await generateAuthToken(cancellationToken).ConfigureAwait(false);
+        }
         return GoogleVertexAnthropicProvider.Create(options, handler);
     }
 

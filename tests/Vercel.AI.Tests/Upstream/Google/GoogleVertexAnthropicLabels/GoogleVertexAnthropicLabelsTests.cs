@@ -82,7 +82,7 @@ public sealed class GoogleVertexAnthropicLabelsTests
         {
             Project = "test-project",
             Location = "us-east5",
-            GenerateAuthToken = _ => Task.FromResult("test-token"),
+            GenerateAuthToken = _ => Task.FromResult<string?>("test-token"),
         };
         options.Headers["x-custom-header"] = "preserved";
         configure?.Invoke(options);

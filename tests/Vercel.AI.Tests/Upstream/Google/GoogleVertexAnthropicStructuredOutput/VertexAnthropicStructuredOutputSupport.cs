@@ -68,7 +68,7 @@ internal static class VertexAnthropicStructuredOutputSupport
 
         if (authToken)
         {
-            options.GenerateAuthToken = _ => Task.FromResult("test-token");
+            options.GenerateAuthToken = _ => Task.FromResult<string?>("test-token");
         }
 
         return GoogleVertexAnthropicProvider.Create(options, handler).LanguageModel(modelId);

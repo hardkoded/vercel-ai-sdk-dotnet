@@ -103,7 +103,7 @@ public sealed class GoogleVertexAnthropicProviderNodeTests
         {
             Project = "test-project",
             Location = "global",
-            GenerateAuthToken = _ => Task.FromResult("custom-token" + ++calls),
+            GenerateAuthToken = _ => Task.FromResult<string?>("custom-token" + ++calls),
         };
 
         var headers = await Headers(Create(options)).ConfigureAwait(false);
@@ -124,7 +124,7 @@ public sealed class GoogleVertexAnthropicProviderNodeTests
         {
             Project = "test-project",
             Location = "global",
-            GenerateAuthToken = _ => Task.FromResult("custom-token"),
+            GenerateAuthToken = _ => Task.FromResult<string?>("custom-token"),
         };
         options.Headers["Custom-Header"] = "custom-value";
 
@@ -146,7 +146,7 @@ public sealed class GoogleVertexAnthropicProviderNodeTests
         {
             Project = "test-project",
             Location = "global",
-            GenerateAuthToken = _ => Task.FromResult("token-" + ++calls),
+            GenerateAuthToken = _ => Task.FromResult<string?>("token-" + ++calls),
         };
         var provider = Create(options);
 
@@ -190,13 +190,35 @@ public sealed class GoogleVertexAnthropicProviderNodeTests
         {
             Project = "test-project",
             Location = "global",
-            GenerateAuthToken = _ => Task.FromResult("custom-token"),
+            GenerateAuthToken = _ => Task.FromResult<string?>("custom-token"),
         };
         options.Headers["Authorization"] = "Bearer user-override";
 
         var headers = await Headers(Create(options)).ConfigureAwait(false);
 
         Assert.Equal("Bearer user-override", headers["Authorization"]);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "accepts a generateAuthToken that returns null (matches default signature)",
+        Coverage = UpstreamCoverage.Partial,
+        Note = "Upstream accepts the null return and sends 'Bearer null'. The port accepts the null-returning signature but throws InvalidOperationException when the token is null, like the Application Default Credentials default. Decided in #2315; see COMPATIBILITY.md."
+    )]
+    public async Task Accepts_a_generateAuthToken_that_returns_null_matches_default_signature()
+    {
+        var options = new GoogleVertexAnthropicOptions
+        {
+            Project = "test-project",
+            Location = "global",
+            GenerateAuthToken = _ => Task.FromResult<string?>(null),
+        };
+
+        var error = await Assert
+            .ThrowsAsync<InvalidOperationException>(() => Headers(Create(options)))
+            .ConfigureAwait(false);
+
+        Assert.Equal("GenerateAuthToken returned no access token.", error.Message);
     }
 
     [Fact]
