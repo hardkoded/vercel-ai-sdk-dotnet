@@ -165,10 +165,15 @@ public sealed class OpenAICapabilitiesAndSchemaTests
     [InlineData("gpt-5.5", "none,low,medium,high,xhigh")]
     [InlineData("gpt-5.6", "none,low,medium,high,xhigh,max")]
     [InlineData("gpt-5.6-luna", "none,low,medium,high,xhigh,max")]
-    [InlineData("gpt-5-pro", null)]
-    [InlineData("gpt-5-codex", null)]
+    [InlineData("gpt-5-pro", "high")]
+    [InlineData("gpt-5-codex", "low,medium,high")]
+    [InlineData("gpt-5.1-codex-max", "none,low,medium,high,xhigh")]
+    [InlineData("gpt-5.2-pro", "medium,high,xhigh")]
+    [InlineData("gpt-5.3-codex", "none,low,medium,high,xhigh")]
+    [InlineData("gpt-5.2-chat-latest", "medium")]
+    [InlineData("o3", "low,medium,high")]
     [InlineData("gpt-5-chat-latest", null)]
-    [InlineData("gpt-5.2-pro", null)]
+    [InlineData("gpt-4o", null)]
     [UpstreamTest(
         "packages/openai/src/openai-language-model-capabilities.test.ts::getOpenAILanguageModelCapabilities > GPT-5 reasoning efforts::%s supports the expected reasoning efforts",
         Coverage = UpstreamCoverage.Covered

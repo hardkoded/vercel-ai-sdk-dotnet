@@ -42,13 +42,20 @@ public sealed class DoGenerateBasicTextResponseTopLevelReasoningOptionTests
     }
 
     [Theory]
-    [InlineData("none")]
-    [InlineData("minimal")]
-    [InlineData("low")]
-    [InlineData("medium")]
-    [InlineData("high")]
-    [InlineData("xhigh")]
-    public void Should_map_top_level_reasoning_to_reasoning_effort(string reasoningValue)
+    [InlineData("none", "low")]
+    [InlineData("minimal", "low")]
+    [InlineData("low", "low")]
+    [InlineData("medium", "medium")]
+    [InlineData("high", "high")]
+    [InlineData("xhigh", "high")]
+    [UpstreamTest(
+        P + "should map top-level reasoning=%s to reasoning effort %s",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_map_top_level_reasoning_to_reasoning_effort(
+        string reasoningValue,
+        string expectedEffort
+    )
     {
         var prepared = Request("o3-mini", options => options.Reasoning = reasoningValue);
 
@@ -57,14 +64,22 @@ public sealed class DoGenerateBasicTextResponseTopLevelReasoningOptionTests
             "{\"model\":\"o3-mini\",\"input\":"
                 + HelloInput
                 + ",\"reasoning\":{\"effort\":\""
-                + reasoningValue
-                + "\""
-                + (reasoningValue == "none" ? string.Empty : ",\"summary\":\"detailed\"")
-                + "}}"
+                + expectedEffort
+                + "\",\"summary\":\"detailed\"}}"
         );
-        if (reasoningValue == "none")
+        if (reasoningValue == expectedEffort)
         {
             Assert.Empty(prepared.Warnings);
+        }
+        else
+        {
+            var warning = Assert.Single(prepared.Warnings);
+            Assert.Equal("compatibility", warning.Type);
+            Assert.Equal("reasoning", warning.Feature);
+            Assert.Equal(
+                $"reasoning \"{reasoningValue}\" is not directly supported by this model. mapped to effort \"{expectedEffort}\".",
+                warning.Details
+            );
         }
     }
 
