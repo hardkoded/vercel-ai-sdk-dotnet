@@ -1342,10 +1342,7 @@ public sealed class DoGenerateBasicTextResponseTests
         );
 
         Assert.DoesNotContain("top_logprobs", prepared.Body.ToJsonString());
-        Assert.Equal(
-            "[\"reasoning.encrypted_content\"]",
-            prepared.Body["include"]!.ToJsonString()
-        );
+        Assert.Equal("[\"reasoning.encrypted_content\"]", prepared.Body["include"]!.ToJsonString());
         AssertWarnings(
             prepared,
             ("unsupported", "logprobs", "logprobs is not supported for reasoning models")
@@ -1391,9 +1388,8 @@ public sealed class DoGenerateBasicTextResponseTests
         var prepared = Request(modelId, """{"serviceTier":"flex"}""");
 
         Assert.Null(prepared.Body["service_tier"]);
-        Assert.Contains(
-            prepared.Warnings,
-            warning => warning.Type == "unsupported" && warning.Feature == "serviceTier"
+        Assert.Contains(prepared.Warnings, warning =>
+            warning.Type == "unsupported" && warning.Feature == "serviceTier"
         );
     }
 

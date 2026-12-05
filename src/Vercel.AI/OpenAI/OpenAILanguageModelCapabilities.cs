@@ -84,7 +84,8 @@ public sealed class OpenAILanguageModelCapabilities
             && (variant == null || StandardGpt5Variant.IsMatch(variant));
         // The audited catalog rejects flex processing on gpt-5-pro and gpt-5.4-pro.
         var supportsFlex =
-            modelId != "gpt-5-pro" && modelId != "gpt-5.4-pro"
+            modelId != "gpt-5-pro"
+            && modelId != "gpt-5.4-pro"
             && (
                 (oSeries != null && oSeries >= 3)
                 || (gpt != null && gpt.Value.Major >= 5 && !isGptChat)
