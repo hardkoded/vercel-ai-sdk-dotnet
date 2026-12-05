@@ -519,7 +519,7 @@ public sealed class AmazonBedrockConverseResponseTests
     public async Task Extracts_the_finish_reason()
     {
         var result = await Generate(
-            "{\"output\":{\"message\":{\"content\":[{\"text\":\"Hello, World!\"}]}},\"stopReason\":\"stop_sequence\",\"usage\":{\"inputTokens\":4,\"outputTokens\":34,\"totalTokens\":38}}"
+            "{\"output\":{\"message\":{\"role\":\"assistant\",\"content\":[{\"text\":\"Hello, World!\"}]}},\"stopReason\":\"stop_sequence\",\"usage\":{\"inputTokens\":4,\"outputTokens\":34,\"totalTokens\":38}}"
         );
         Assert.Equal(FinishReason.Stop, result.FinishReason);
         Assert.Equal("stop_sequence", result.RawFinishReason);
@@ -533,7 +533,7 @@ public sealed class AmazonBedrockConverseResponseTests
     public async Task Supports_an_unknown_finish_reason()
     {
         var result = await Generate(
-            "{\"output\":{\"message\":{\"content\":[{\"text\":\"Hello, World!\"}]}},\"stopReason\":\"eos\",\"usage\":{\"inputTokens\":4,\"outputTokens\":34,\"totalTokens\":38}}"
+            "{\"output\":{\"message\":{\"role\":\"assistant\",\"content\":[{\"text\":\"Hello, World!\"}]}},\"stopReason\":\"eos\",\"usage\":{\"inputTokens\":4,\"outputTokens\":34,\"totalTokens\":38}}"
         );
         Assert.Equal(FinishReason.Other, result.FinishReason);
         Assert.Equal("eos", result.RawFinishReason);
@@ -547,7 +547,7 @@ public sealed class AmazonBedrockConverseResponseTests
     public async Task Extracts_text_from_citation_content()
     {
         var result = await Generate(
-            "{\"output\":{\"message\":{\"content\":[{\"citationsContent\":{\"content\":[{\"text\":\"Citation \"},{\"text\":\"response\"}],\"citations\":[]}}]}},\"stopReason\":\"end_turn\",\"usage\":{\"inputTokens\":1,\"outputTokens\":2,\"totalTokens\":3}}"
+            "{\"output\":{\"message\":{\"role\":\"assistant\",\"content\":[{\"citationsContent\":{\"content\":[{\"text\":\"Citation \"},{\"text\":\"response\"}],\"citations\":[]}}]}},\"stopReason\":\"end_turn\",\"usage\":{\"inputTokens\":1,\"outputTokens\":2,\"totalTokens\":3}}"
         );
         var text = result.Content.OfType<GeneratedText>().Select(part => part.Text).ToArray();
         Assert.Equal(new[] { "Citation ", "response" }, text);
@@ -561,7 +561,7 @@ public sealed class AmazonBedrockConverseResponseTests
     public async Task Extracts_reasoning_text_without_a_signature()
     {
         var result = await Generate(
-            "{\"output\":{\"message\":{\"content\":[{\"reasoningContent\":{\"reasoningText\":{\"text\":\"I need to think about this problem carefully...\"}}},{\"text\":\"The answer is 42.\"}]}},\"stopReason\":\"stop_sequence\",\"usage\":{\"inputTokens\":4,\"outputTokens\":34,\"totalTokens\":38}}"
+            "{\"output\":{\"message\":{\"role\":\"assistant\",\"content\":[{\"reasoningContent\":{\"reasoningText\":{\"text\":\"I need to think about this problem carefully...\"}}},{\"text\":\"The answer is 42.\"}]}},\"stopReason\":\"stop_sequence\",\"usage\":{\"inputTokens\":4,\"outputTokens\":34,\"totalTokens\":38}}"
         );
         Assert.Equal(
             "I need to think about this problem carefully...",
@@ -580,9 +580,9 @@ public sealed class AmazonBedrockConverseResponseTests
         const string json =
             "{\"elements\":[{\"location\":\"San Francisco\",\"temperature\":-5,\"condition\":\"snowy\"},{\"location\":\"London\",\"temperature\":0,\"condition\":\"snowy\"}]}";
         var body =
-            "{\"output\":{\"message\":{\"content\":[{\"toolUse\":{\"name\":\"json\",\"toolUseId\":\"tool\",\"input\":"
+            "{\"output\":{\"message\":{\"role\":\"assistant\",\"content\":[{\"toolUse\":{\"name\":\"json\",\"toolUseId\":\"tool\",\"input\":"
             + json
-            + "}}]}},\"stopReason\":\"tool_use\"}";
+            + "}}]}},\"stopReason\":\"tool_use\",\"usage\":{\"inputTokens\":4,\"outputTokens\":10,\"totalTokens\":14}}";
         var result = await Generate(body, jsonSchema: true);
         Assert.Equal(json, result.Text);
         Assert.IsType<GeneratedText>(Assert.Single(result.Content));
@@ -596,7 +596,7 @@ public sealed class AmazonBedrockConverseResponseTests
     public async Task Sends_stop_when_the_json_tool_is_used()
     {
         var result = await Generate(
-            "{\"output\":{\"message\":{\"content\":[{\"toolUse\":{\"name\":\"json\",\"toolUseId\":\"tool\",\"input\":{}}}]}},\"stopReason\":\"tool_use\"}",
+            "{\"output\":{\"message\":{\"role\":\"assistant\",\"content\":[{\"toolUse\":{\"name\":\"json\",\"toolUseId\":\"tool\",\"input\":{}}}]}},\"stopReason\":\"tool_use\",\"usage\":{\"inputTokens\":4,\"outputTokens\":10,\"totalTokens\":14}}",
             jsonSchema: true
         );
         Assert.Equal(FinishReason.Stop, result.FinishReason);
@@ -612,7 +612,7 @@ public sealed class AmazonBedrockConverseResponseTests
     public async Task Maps_guardrail_intervention_to_content_filter()
     {
         var result = await Generate(
-            "{\"output\":{\"message\":{\"content\":[{\"text\":\"Sorry, the model cannot answer this question.\"}]}},\"stopReason\":\"guardrail_intervened\"}"
+            "{\"output\":{\"message\":{\"role\":\"assistant\",\"content\":[{\"text\":\"Sorry, the model cannot answer this question.\"}]}},\"stopReason\":\"guardrail_intervened\",\"usage\":{\"inputTokens\":4,\"outputTokens\":10,\"totalTokens\":14}}"
         );
         Assert.Equal(FinishReason.ContentFilter, result.FinishReason);
         Assert.Equal("guardrail_intervened", result.RawFinishReason);

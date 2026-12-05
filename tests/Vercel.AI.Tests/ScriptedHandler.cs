@@ -113,7 +113,7 @@ internal sealed class ScriptedHandler : HttpMessageHandler
 
         if (uri.Contains("/converse"))
         {
-            return "{\"output\":{\"message\":{\"content\":[{\"text\":\"ok\"}]}},\"stopReason\":\"end_turn\",\"usage\":{\"inputTokens\":1,\"outputTokens\":1,\"totalTokens\":2}}";
+            return "{\"output\":{\"message\":{\"role\":\"assistant\",\"content\":[{\"text\":\"ok\"}]}},\"stopReason\":\"end_turn\",\"usage\":{\"inputTokens\":1,\"outputTokens\":1,\"totalTokens\":2}}";
         }
 
         if (uri.EndsWith("/chat", StringComparison.Ordinal) || uri.Contains("/chat?"))
