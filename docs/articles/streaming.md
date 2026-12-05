@@ -471,6 +471,10 @@ A provider opens the HTTP response when `DoStreamAsync` returns, so HTTP errors 
 
 `StreamTextResult` exposes the completed call as tasks that finish when the stream finishes, as upstream's `DefaultStreamTextResult` getters do. They come from the recorded steps. `FinalStep` is the last step (maps to `finalStep`). `Content`, `Warnings`, `Sources`, `Files`, `ToolCalls`, `StaticToolCalls`, `DynamicToolCalls`, `ToolResults`, `StaticToolResults`, and `DynamicToolResults` join the values of every step. `Text`, `ReasoningText`, `Reasoning`, `RawFinishReason`, `ProviderMetadata`, `Request`, and `Response` come from the last step. Awaiting any of them throws the failure of the stream. `StreamTextSingleConsumerResult` has none of the content tasks, as upstream's `StreamTextSingleConsumerResult` has none.
 
+### Why the tool loop stopped
+
+`StoppedBy` (`Vercel.AI.GenerateText`) tells why a generation ended its tool loop. `Model`: the model finished without tool calls that continue the loop (a final answer, the output limit, or an interrupted call), and `FinishReason` tells how the last model call finished. `StopCondition`: a `StopWhen` condition was met. `ToolWithoutExecute`: a tool call needs a result from a tool without an `Execute` function. `Approval`: a tool call needs an approval. `GenerateTextAsync`, `StreamTextAsync`, and `Agent` always set it. It is on `GenerateTextResult.StoppedBy` (so `OnEnd` receives it), on `FinishPart.StoppedBy`, and, for a stream, on `StreamTextResult.StoppedBy`, a task that completes with the stream and fails like `FinishReason` when the stream is aborted. Maps to `stoppedBy`.
+
 ## Transforming the stream
 
 `StreamTextOptions.ExperimentalTransform` takes a list of `StreamTextTransform` functions (maps to `experimental_transform`). Each receives `StreamTextTransformOptions` with the `Tools` of the call (empty when none) and `StopStream`, and returns a function from the stream of `TextStreamPart` to a new stream. The transforms run in order, and they must keep the stream structure intact. After a transform calls `StopStream`, no further part from the model reaches the transforms, so the stream ends once they flush.

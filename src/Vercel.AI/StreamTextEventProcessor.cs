@@ -45,6 +45,8 @@ internal sealed class StreamTextEventProcessor
     private LanguageModelRequestMetadata _recordedRequest = LanguageModelRequestMetadata.Empty;
     private IReadOnlyList<CallWarning> _recordedWarnings = [];
     private FinishReason? _recordedFinishReason;
+    private StoppedBy? _recordedStoppedBy;
+    private readonly StoppedByRecord _stoppedByRecord;
     private LanguageModelUsage? _recordedTotalUsage;
     private NoOutputGeneratedException? _recordedNoOutputError;
 
@@ -63,9 +65,11 @@ internal sealed class StreamTextEventProcessor
         TaskCompletionSource<IReadOnlyList<StepResult>> stepsSource,
         TaskCompletionSource<JsonElement?> outputSource,
         StreamTextErrorHandling errors,
-        bool collectContent
+        bool collectContent,
+        StoppedByRecord stoppedByRecord
     )
     {
+        _stoppedByRecord = stoppedByRecord;
         _options = options;
         _abort = abort;
         _abortToken = abort.Token;
@@ -376,6 +380,7 @@ internal sealed class StreamTextEventProcessor
             case FinishPart finish:
                 _recordedTotalUsage = finish.Usage;
                 _recordedFinishReason = finish.FinishReason;
+                _recordedStoppedBy = finish.StoppedBy;
                 break;
         }
     }
@@ -731,7 +736,8 @@ internal sealed class StreamTextEventProcessor
                     responseMessages,
                     _options,
                     cancellationToken,
-                    totalUsage: totalUsage
+                    totalUsage: totalUsage,
+                    stoppedBy: _recordedStoppedBy
                 )
                 .ConfigureAwait(false);
         }
@@ -745,12 +751,14 @@ internal sealed class StreamTextEventProcessor
                     _options,
                     cancellationToken,
                     parseOutput: false,
-                    totalUsage: totalUsage
+                    totalUsage: totalUsage,
+                    stoppedBy: _recordedStoppedBy
                 )
                 .ConfigureAwait(false);
         }
 
         _textSource.TrySetResult(result.Text);
+        _stoppedByRecord.Value = _recordedStoppedBy;
         _finishSource.TrySetResult(_recordedFinishReason ?? FinishReason.Other);
         _usageSource.TrySetResult(totalUsage);
         if (outputError != null)

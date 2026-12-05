@@ -76,7 +76,7 @@ public sealed class Agent : IAgent
 {
     private readonly IAiClient _client;
 
-    /// <summary>Creates an agent. The default stop condition is 10 steps.</summary>
+    /// <summary>Creates an agent. The default stop condition is 20 steps.</summary>
     public Agent(AgentOptions options, IAiClient? client = null)
     {
         if (options is null)
@@ -633,7 +633,7 @@ public sealed class Agent : IAgent
             Prompt = prompt,
             Messages = messages,
             Tools = Options.Tools,
-            StopWhen = Options.StopWhen ?? StopWhen.CreateDefaultStopCondition(10),
+            StopWhen = Options.StopWhen ?? StopWhen.CreateDefaultStopCondition(20),
             Temperature = Options.Temperature,
             MaxOutputTokens = Options.MaxOutputTokens,
             TopP = Options.TopP,
@@ -1682,7 +1682,7 @@ public sealed class Agent<TCallOptions> : IAgent<TCallOptions>
 
     private readonly Agent _agent;
 
-    /// <summary>Creates an agent. The default stop condition is 10 steps.</summary>
+    /// <summary>Creates an agent. The default stop condition is 20 steps.</summary>
     public Agent(AgentOptions<TCallOptions> options, IAiClient? client = null)
     {
         if (options is null)
