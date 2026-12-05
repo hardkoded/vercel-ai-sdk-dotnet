@@ -32,6 +32,7 @@ IDENT = r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*"
 TERM = rf"(?:{STRING}|{IDENT})"
 CONST_RE = re.compile(rf'const\s+string\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*({TERM}(?:\s*\+\s*{TERM})*)\s*;')
 TERM_RE = re.compile(rf"({STRING})|({IDENT})")
+USING_STATIC_RE = re.compile(r"using\s+static\s+(?:[\w.]*\.)?(\w+)\s*;")
 CLASS_RE = re.compile(r"\bclass\s+(\w+)")
 METHOD_RE = re.compile(r"public\s+(?:async\s+)?(?:Task|void)\s+(\w+)\s*\(")
 COVERAGE_RE = re.compile(r"Coverage\s*=\s*UpstreamCoverage\.(Covered|Partial)")
@@ -44,19 +45,43 @@ def unescape(value: str) -> str:
     return json.loads('"' + value + '"')
 
 
-def constant_resolver(paths: list[Path]) -> Callable[[Path, str], str]:
+def constant_resolver(
+    paths: list[Path], all_raw: dict[Path, dict[str, str]]
+) -> Callable[[Path, str], str]:
     """Resolve C# string constants in one test folder.
 
     A name is looked up in its own file first, then in the sibling files, so a
     constant like `Prefix = TestFile + "::"` can use `TestFile` from a shared file.
+    A name that no file in the folder defines (for example one brought in by
+    `using static`) falls back to the one file in the test tree that defines it.
     """
-    raw = {path: dict(CONST_RE.findall(path.read_text(encoding="utf-8"))) for path in paths}
+    raw = {path: all_raw[path] for path in paths}
     resolved: dict[tuple[Path, str], str] = {}
 
     def resolve(path: Path, name: str, stack: tuple[tuple[Path, str], ...] = ()) -> str:
         # Type.Member references look up Member in this folder (own file first).
         simple = name.rsplit(".", 1)[-1]
-        owner = path if simple in raw[path] else next((p for p in paths if simple in raw[p]), None)
+        if simple in raw[path]:
+            owner = path
+        else:
+            # Partial classes share constants; prefer a file that declares the same class.
+            own_class = CLASS_RE.search(path.read_text(encoding="utf-8"))
+            candidates = [p for p in paths if simple in raw[p]]
+            same_class = [
+                p
+                for p in candidates
+                if own_class and any(m.group(1) == own_class.group(1) for m in CLASS_RE.finditer(p.read_text(encoding="utf-8")))
+            ]
+            owner = next(iter(same_class or candidates), None)
+        if owner is None:
+            defining = [p for p, consts in all_raw.items() if simple in consts]
+            if len(defining) > 1:
+                # Prefer the file whose class the test file imports with `using static`.
+                imported = set(USING_STATIC_RE.findall(path.read_text(encoding="utf-8")))
+                defining = [p for p in defining if p.stem in imported] or defining
+            if len(defining) == 1:
+                owner = defining[0]
+                raw.setdefault(owner, all_raw[owner])
         if owner is None:
             raise SystemExit(f"Unknown string constant {name} in {path}")
         key = (owner, simple)
@@ -78,7 +103,8 @@ def load_links() -> list[dict[str, str]]:
     folders: dict[Path, list[Path]] = defaultdict(list)
     for path in paths:
         folders[path.parent].append(path)
-    resolvers = {folder: constant_resolver(files) for folder, files in folders.items()}
+    all_raw = {path: dict(CONST_RE.findall(path.read_text(encoding="utf-8"))) for path in paths}
+    resolvers = {folder: constant_resolver(files, all_raw) for folder, files in folders.items()}
     for path in paths:
         text = path.read_text(encoding="utf-8")
         resolve_constant = resolvers[path.parent]
