@@ -57,7 +57,12 @@ public sealed class SubquadraticToolsAgentTests
         // POST /api/chat/subquadratic-tools
         async Task<UIMessage> Turn(string text)
         {
-            messages.Add(new UIMessage(UIMessageRole.User, [new TextUIPart(text)]) { Id = $"user-{messages.Count}" });
+            messages.Add(
+                new UIMessage(UIMessageRole.User, [new TextUIPart(text)])
+                {
+                    Id = $"user-{messages.Count}",
+                }
+            );
             var stream = await UIMessageStreamConverter.CreateAgentUIStreamAsync(
                 new CreateAgentUIStreamOptions
                 {
@@ -83,9 +88,13 @@ public sealed class SubquadraticToolsAgentTests
 
         // "Ask for the weather in San Francisco"
         var first = await Turn("What is the weather in San Francisco?");
-        var tool = Assert.Single(first.Parts.OfType<ToolUIPart>(), part => part.ToolName == "weather");
+        var tool = Assert.Single(first.Parts.OfType<ToolUIPart>(), part =>
+            part.ToolName == "weather"
+        );
         Assert.Equal(ToolUIPartState.OutputAvailable, tool.State);
-        Assert.Contains(first.Parts.OfType<TextUIPart>(), part => !string.IsNullOrWhiteSpace(part.Text));
+        Assert.Contains(first.Parts.OfType<TextUIPart>(), part =>
+            !string.IsNullOrWhiteSpace(part.Text)
+        );
 
         // "then ask What about Boston?"
         var second = await Turn("What about Boston?");
@@ -93,6 +102,8 @@ public sealed class SubquadraticToolsAgentTests
 
         // "and Compare the two." is answered from the history
         var third = await Turn("Compare the two.");
-        Assert.Contains(third.Parts.OfType<TextUIPart>(), part => !string.IsNullOrWhiteSpace(part.Text));
+        Assert.Contains(third.Parts.OfType<TextUIPart>(), part =>
+            !string.IsNullOrWhiteSpace(part.Text)
+        );
     }
 }
