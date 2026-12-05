@@ -642,6 +642,7 @@ public sealed class Agent : IAgent
             FrequencyPenalty = Options.FrequencyPenalty,
             StopSequences = Options.StopSequences,
             Seed = Options.Seed,
+            Reasoning = Options.Reasoning,
             ProviderOptions = Options.ProviderOptions,
             Include = Options.Include,
             ExperimentalDownload = Options.ExperimentalDownload,
@@ -879,6 +880,9 @@ public class AgentOptions
 
     /// <summary>Seed for deterministic sampling. See <see cref="GenerateTextOptions.Seed"/>. Maps to <c>seed</c>.</summary>
     public int? Seed { get; set; }
+
+    /// <summary>Reasoning effort. See <see cref="GenerateTextOptions.Reasoning"/>. Maps to <c>reasoning</c>.</summary>
+    public string? Reasoning { get; set; }
 
     /// <summary>Provider-specific options. See <see cref="GenerateTextOptions.ProviderOptions"/>. Maps to <c>providerOptions</c>.</summary>
     public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
