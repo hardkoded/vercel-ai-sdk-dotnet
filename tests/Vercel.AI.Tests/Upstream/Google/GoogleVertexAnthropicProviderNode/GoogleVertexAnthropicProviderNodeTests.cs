@@ -224,6 +224,11 @@ public sealed class GoogleVertexAnthropicProviderNodeTests
         options.Headers["Authorization"] = "Bearer user-override";
         var headers = await Headers(Create(options)).ConfigureAwait(false);
         Assert.Equal("Bearer user-override", headers["Authorization"]);
+
+        // A present null Authorization header suppresses the generated token (and does not throw).
+        options.Headers["Authorization"] = null;
+        var suppressed = await Headers(Create(options)).ConfigureAwait(false);
+        Assert.Null(suppressed["Authorization"]);
     }
 
     [Fact]

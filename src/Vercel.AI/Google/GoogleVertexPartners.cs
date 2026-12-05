@@ -315,14 +315,9 @@ public sealed class GoogleVertexAnthropicProvider : AnthropicProvider
         }
 
         // An explicit Authorization header wins over the generated token, so a null token only
-        // fails when no explicit Authorization value is present.
-        if (
-            _vertex.GenerateAuthToken != null
-            && (
-                !headers.TryGetValue("Authorization", out var authorization)
-                || authorization is null
-            )
-        )
+        // fails when no Authorization header is present. A present null value suppresses the
+        // generated token, as before.
+        if (_vertex.GenerateAuthToken != null && !headers.ContainsKey("Authorization"))
         {
             if (token is null)
             {
