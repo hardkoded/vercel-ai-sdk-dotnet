@@ -874,7 +874,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     "topP is not supported for reasoning models"
                 );
                 if (
-                    capabilities.SupportsConfigurationUpdate
+                    capabilities.ResponsesLogprobsRequireNonReasoning
                     && (
                         body["top_logprobs"] != null
                         || include.Contains("message.output_text.logprobs")

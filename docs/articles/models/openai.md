@@ -45,3 +45,7 @@ A decision state image part takes the file part provider option `openai.imageDet
 ## Structured output schemas
 
 OpenAI structured output does not accept `propertyNames` or regex lookaround in `pattern`, so both are removed before the schema is sent, with a `compatibility` warning. A non-null `propertyNames` that is a boolean or has no explicit `type: "string"` is rejected with an `AiSdkException`. A singleton local reference `allOf` (`{ "allOf": [{ "$ref": "#/definitions/person" }] }`, which Zod 4 emits for recursive schemas) becomes a direct `$ref`. At the schema root, the referenced definition is expanded in place, because OpenAI requires an object at the root.
+
+## Model capabilities
+
+GPT-5 Pro and GPT-5.4 Pro do not support flex processing. For GPT-5.1, GPT-5.2, GPT-5.4 (including mini and nano), GPT-5.5, and GPT-5.6 models, logprobs require reasoning effort `none`. GPT-5, GPT-5 mini and nano, GPT-5 Pro, GPT-5.2 Pro, and GPT-5.4 Pro do not support logprobs. The Responses model removes `logprobs` and `include: ["message.output_text.logprobs"]` from a request that reasons, and adds an `unsupported` warning (`logprobs is not supported for reasoning models`). Flex processing on a model that rejects it is removed with an `unsupported` warning.

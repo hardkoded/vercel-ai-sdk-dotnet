@@ -20,7 +20,8 @@ public sealed class OpenAILanguageModelCapabilities
         bool supportsConfigurationUpdate,
         bool supportsAsyncToolCalling,
         IReadOnlyList<string>? supportedReasoningEfforts,
-        bool supportsNonReasoningParameters
+        bool supportsNonReasoningParameters,
+        bool responsesLogprobsRequireNonReasoning
     )
     {
         IsReasoningModel = isReasoningModel;
@@ -31,6 +32,7 @@ public sealed class OpenAILanguageModelCapabilities
         SupportsAsyncToolCalling = supportsAsyncToolCalling;
         SupportedReasoningEfforts = supportedReasoningEfforts;
         SupportsNonReasoningParameters = supportsNonReasoningParameters;
+        ResponsesLogprobsRequireNonReasoning = responsesLogprobsRequireNonReasoning;
     }
 
     /// <summary>Whether sampling parameters such as temperature are limited.</summary>
@@ -57,6 +59,9 @@ public sealed class OpenAILanguageModelCapabilities
     /// <summary>Whether temperature and top_p stay when reasoning effort is <c>none</c>.</summary>
     public bool SupportsNonReasoningParameters { get; }
 
+    /// <summary>Whether the Responses API rejects logprobs while the model reasons. Maps to <c>endpoints.responses.logprobsRequireNonReasoning</c>.</summary>
+    public bool ResponsesLogprobsRequireNonReasoning { get; }
+
     /// <summary>Classifies <paramref name="modelId"/> the way the OpenAI provider does.</summary>
     public static OpenAILanguageModelCapabilities ForModel(string modelId)
     {
@@ -77,9 +82,21 @@ public sealed class OpenAILanguageModelCapabilities
             gpt != null
             && gpt.Value.Major == 5
             && (variant == null || StandardGpt5Variant.IsMatch(variant));
+        // The audited catalog rejects flex processing on gpt-5-pro and gpt-5.4-pro.
         var supportsFlex =
-            (oSeries != null && oSeries >= 3)
-            || (gpt != null && gpt.Value.Major >= 5 && !isGptChat);
+            modelId != "gpt-5-pro" && modelId != "gpt-5.4-pro"
+            && (
+                (oSeries != null && oSeries >= 3)
+                || (gpt != null && gpt.Value.Major >= 5 && !isGptChat)
+            );
+        // Chat, codex, and dated snapshot ids are not part of the audited reasoning rows.
+        var logprobsRequireNonReasoning =
+            isGpt6OrLater
+            || (
+                gpt != null
+                && gpt.Value.Major == 5
+                && (variant == null || AuditedGpt5Variant.IsMatch(variant))
+            );
         var supportsPriority =
             modelId.StartsWith("gpt-4", StringComparison.Ordinal)
             || (gpt != null && gpt.Value.Major >= 5 && !isGptNano && !isGptChat)
@@ -105,7 +122,8 @@ public sealed class OpenAILanguageModelCapabilities
             isGpt6OrLater,
             isGpt6OrLater,
             efforts,
-            supportsNonReasoning
+            supportsNonReasoning,
+            logprobsRequireNonReasoning
         );
     }
 
@@ -167,6 +185,11 @@ public sealed class OpenAILanguageModelCapabilities
     );
     private static readonly Regex StandardGpt5Variant = new Regex(
         "^(?:(?:mini|nano|sol|luna|terra)(?:-[0-9]{4}-[0-9]{2}-[0-9]{2})?|[0-9]{4}-[0-9]{2}-[0-9]{2})\\z",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromMilliseconds(100)
+    );
+    private static readonly Regex AuditedGpt5Variant = new Regex(
+        "^(?:mini|nano|pro|sol|luna|terra)\\z",
         RegexOptions.CultureInvariant,
         TimeSpan.FromMilliseconds(100)
     );
