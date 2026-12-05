@@ -256,7 +256,8 @@ public sealed class OutputSchemaSupportTests
     [Fact]
     [UpstreamTest(
         "packages/mcp/src/tool/mcp-client.test.ts::MCPClient > outputSchema support::should convert isError tool results to error model output while preserving outputSchema domain objects with isError",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e63004b42bf4383fef5e4201514e2085bc259c8e"
     )]
     public async Task ShouldConvertIsErrorToolResultsToErrorModelOutputWhilePreservingOutputSchemaDomainObjectsWithIsError()
     {
