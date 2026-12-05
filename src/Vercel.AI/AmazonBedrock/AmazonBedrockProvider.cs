@@ -1253,7 +1253,11 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             && schema.ValueKind != JsonValueKind.Undefined;
         var supportsNative =
             AmazonBedrockModelSupport.SupportsNativeStructuredOutput(ModelId)
-            && (capabilities.SupportsStructuredOutput || isThinkingEnabled);
+            && (
+                capabilities.SupportsStructuredOutput
+                || isThinkingEnabled
+                || _modelFamily == AmazonBedrockChatModelFamily.Anthropic
+            );
         var useNativeStructuredOutput =
             isAnthropicModel
             && hasSchema
@@ -2226,16 +2230,49 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                         && reasoningText.TryGetProperty("text", out var reasoningValue)
                     )
                     {
+                        var reasoningSignature =
+                            reasoningText.TryGetProperty("signature", out var signatureElement)
+                            && signatureElement.ValueKind == JsonValueKind.String
+                            && signatureElement.GetString() is { Length: > 0 } signatureValue
+                                ? signatureValue
+                                : null;
                         content.Add(
-                            new GeneratedReasoning(reasoningValue.GetString() ?? string.Empty)
+                            new GeneratedReasoning(
+                                reasoningValue.GetString() ?? string.Empty,
+                                reasoningSignature is null
+                                    ? null
+                                    : ReasoningMetadata("signature", reasoningSignature)
+                            )
                         );
                     }
                     else if (
-                        reasoning.TryGetProperty("redactedReasoning", out _)
-                        || reasoning.TryGetProperty("redactedContent", out _)
+                        reasoning.TryGetProperty("redactedReasoning", out var redactedReasoning)
                     )
                     {
-                        content.Add(new GeneratedReasoning(string.Empty));
+                        var redactedData =
+                            redactedReasoning.ValueKind == JsonValueKind.Object
+                            && redactedReasoning.TryGetProperty("data", out var dataElement)
+                            && dataElement.ValueKind == JsonValueKind.String
+                                ? dataElement.GetString() ?? string.Empty
+                                : string.Empty;
+                        content.Add(
+                            new GeneratedReasoning(
+                                string.Empty,
+                                ReasoningMetadata("redactedData", redactedData)
+                            )
+                        );
+                    }
+                    else if (reasoning.TryGetProperty("redactedContent", out var redactedContent))
+                    {
+                        content.Add(
+                            new GeneratedReasoning(
+                                string.Empty,
+                                ReasoningMetadata(
+                                    "redactedContent",
+                                    redactedContent.GetString() ?? string.Empty
+                                )
+                            )
+                        );
                     }
                 }
 
