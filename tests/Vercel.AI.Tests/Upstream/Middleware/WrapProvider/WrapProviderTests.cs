@@ -128,8 +128,7 @@ public sealed class WrapProviderTests
     [Fact]
     [UpstreamTest(
         Id + "should not add file and skill upload interfaces when unsupported",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "ProviderBase has FileStore() and SkillStore() methods that throw when unsupported, not optional members. The port asserts the wrapper throws the same AiSdkException as the provider instead of toBeUndefined."
+        Coverage = UpstreamCoverage.Covered
     )]
     public void Should_not_add_file_and_skill_upload_interfaces_when_unsupported()
     {
@@ -137,16 +136,8 @@ public sealed class WrapProviderTests
 
         var wrappedProvider = Wrap.Wrap(provider, [new RecordingLanguageMiddleware(_ => null)]);
 
-        var fileError = Assert.Throws<AiSdkException>(() => wrappedProvider.FileStore());
-        Assert.Equal(
-            Assert.Throws<AiSdkException>(() => provider.FileStore()).Message,
-            fileError.Message
-        );
-        var skillError = Assert.Throws<AiSdkException>(() => wrappedProvider.SkillStore());
-        Assert.Equal(
-            Assert.Throws<AiSdkException>(() => provider.SkillStore()).Message,
-            skillError.Message
-        );
+        Assert.Null(wrappedProvider.FileStore());
+        Assert.Null(wrappedProvider.SkillStore());
     }
 
     private sealed class RecordingLanguageMiddleware(Func<ILanguageModel, string?> overrideModelId)
@@ -197,8 +188,8 @@ public sealed class WrapProviderTests
 
         public override IImageModel ImageModel(string modelId) => ImageModels[modelId];
 
-        public override IFileStore FileStore() => Files ?? base.FileStore();
+        public override IFileStore? FileStore() => Files ?? base.FileStore();
 
-        public override ISkillStore SkillStore() => Skills ?? base.SkillStore();
+        public override ISkillStore? SkillStore() => Skills ?? base.SkillStore();
     }
 }
