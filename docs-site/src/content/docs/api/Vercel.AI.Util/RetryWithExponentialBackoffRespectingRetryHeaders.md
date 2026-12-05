@@ -81,18 +81,19 @@ Runs &lt;code class="paramref"&gt;operation&lt;/code&gt; until it succeeds or re
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/RetryBackoff.cs#L54)
 
 <a id="Vercel_AI_Util_RetryWithExponentialBackoffRespectingRetryHeaders_GetRetryDelayInMs_"></a>
-<a id="Vercel_AI_Util_RetryWithExponentialBackoffRespectingRetryHeaders_GetRetryDelayInMs_System_Object_System_Double_System_Nullable_System_DateTimeOffset__"></a>
+<a id="Vercel_AI_Util_RetryWithExponentialBackoffRespectingRetryHeaders_GetRetryDelayInMs_System_Object_System_Double_System_Nullable_System_DateTimeOffset__System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__"></a>
 
-### GetRetryDelayInMs(object, double, DateTimeOffset?)
+### `GetRetryDelayInMs(object, double, DateTimeOffset?, IReadOnlyDictionary<string, string>?)`
 
 
 ```csharp
-public static double GetRetryDelayInMs(object error, double exponentialBackoffDelay, DateTimeOffset? utcNow = null)
+public static double GetRetryDelayInMs(object error, double exponentialBackoffDelay, DateTimeOffset? utcNow = null, IReadOnlyDictionary<string, string>? responseHeaders = null)
 ```
 
 
 Delay in milliseconds for &lt;code class="paramref"&gt;error&lt;/code&gt; given the current exponential delay.
 Header delays are used when they are at least 0 and either under 60 seconds or shorter than the backoff.
+&lt;code class="paramref"&gt;responseHeaders&lt;/code&gt; are used when the error carries none.
 
 **Parameters**
 
@@ -101,7 +102,8 @@ Header delays are used when they are at least 0 and either under 60 seconds or s
 | `error` | [object](https://learn.microsoft.com/dotnet/api/system.object) |  |
 | `exponentialBackoffDelay` | [double](https://learn.microsoft.com/dotnet/api/system.double) |  |
 | `utcNow` | [DateTimeOffset?](https://learn.microsoft.com/dotnet/api/system.datetimeoffset) |  |
+| `responseHeaders` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 
 **Returns:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/RetryBackoff.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/RetryBackoff.cs#L69)

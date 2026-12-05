@@ -1,6 +1,6 @@
 ---
 title: "ToolSearch"
-description: "Creates the search tool. Maps to toolSearch."
+description: "Creates the search tool. Maps to toolSearch in tool-search.ts."
 editUrl: false
 prev: false
 next: false
@@ -19,68 +19,36 @@ public static class ToolSearch
 ```
 
 
-Creates the search tool. Maps to `toolSearch`.
+Creates the search tool. Maps to `toolSearch` in `tool-search.ts`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ToolSearch.cs#L123)
-
-## Fields
-
-<a id="Vercel_AI_Operations_ToolSearch_Description"></a>
-
-### Description
-
-
-```csharp
-public const string Description = "Search for tools by keywords in their names and descriptions. Returns up to five matching tools. Matches become available on the next model step, after this execution finishes. Wait for their tool definitions before calling the discovered tools. If no tools match, try different keywords."
-```
-
-
-Description copied onto the search tool.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ToolSearch.cs#L126)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ToolSearch.cs#L50)
 
 ## Methods
 
 <a id="Vercel_AI_Operations_ToolSearch_Create_"></a>
-<a id="Vercel_AI_Operations_ToolSearch_Create"></a>
+<a id="Vercel_AI_Operations_ToolSearch_Create_System_String_Vercel_AI_Operations_ToolSearchFunction_System_Int32_"></a>
 
-### Create()
-
-
-```csharp
-public static SearchableTool Create()
-```
-
-
-Creates an unbound search tool. Its execute method throws until a generation binds it.
-
-**Returns:** [SearchableTool](/api/Vercel.AI.Operations/SearchableTool/)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ToolSearch.cs#L130)
-
-<a id="Vercel_AI_Operations_ToolSearch_IsSearch_"></a>
-<a id="Vercel_AI_Operations_ToolSearch_IsSearch_Vercel_AI_Operations_SearchableTool_"></a>
-
-### IsSearch(SearchableTool?)
+### Create(string, ToolSearchFunction?, int)
 
 
 ```csharp
-public static bool IsSearch(SearchableTool? tool)
+public static Tool Create(string name = "toolSearch", ToolSearchFunction? search = null, int maxResults = 5)
 ```
 
 
-True when the tool carries the search marker.
+Searches deferred tools by name and description. The surrounding generation binds the search registry and makes matches
+available on the next step. Use it directly or through code mode with `toolDiscovery: 'conversation'`.
 
 **Parameters**
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `tool` | [SearchableTool](/api/Vercel.AI.Operations/SearchableTool/) |  |
+| `name` | [string](https://learn.microsoft.com/dotnet/api/system.string) | The name of the tool. In upstream it is the key in the tool set. |
+| `search` | [ToolSearchFunction](/api/Vercel.AI.Operations/ToolSearchFunction/) | Searches eligible deferred tools and returns their names in ranked order. Unknown names and duplicates are ignored before the result limit applies. |
+| `maxResults` | [int](https://learn.microsoft.com/dotnet/api/system.int32) | Maximum number of matching tools returned per search. Defaults to 5. |
 
-**Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+**Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ToolSearch.cs#L143)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/ToolSearch.cs#L67)

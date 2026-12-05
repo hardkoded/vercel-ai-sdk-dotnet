@@ -23,7 +23,7 @@ Synthesized Deepgram audio.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L174)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L177)
 
 ## Constructors
 
@@ -52,7 +52,7 @@ Creates a speech result.
 | `providerMetadata` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 | `usage` | [AudioUsage](/api/Vercel.AI.Provider/AudioUsage/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L177)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L180)
 
 ## Properties
 
@@ -71,7 +71,7 @@ Audio bytes.
 
 **Value:** [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L197)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L200)
 
 <a id="Vercel_AI_Deepgram_DeepgramSpeechResult_MediaType_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSpeechResult_MediaType"></a>
@@ -88,7 +88,7 @@ Response media type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L200)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L203)
 
 <a id="Vercel_AI_Deepgram_DeepgramSpeechResult_ProviderMetadata_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSpeechResult_ProviderMetadata"></a>
@@ -105,7 +105,7 @@ public JsonElement ProviderMetadata { get; }
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L212)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L215)
 
 <a id="Vercel_AI_Deepgram_DeepgramSpeechResult_RequestBody_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSpeechResult_RequestBody"></a>
@@ -122,7 +122,7 @@ JSON request body.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L206)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L209)
 
 <a id="Vercel_AI_Deepgram_DeepgramSpeechResult_Response_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSpeechResult_Response"></a>
@@ -139,7 +139,7 @@ Response metadata.
 
 **Value:** [DeepgramResponse](/api/Vercel.AI.Deepgram/DeepgramResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L209)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L212)
 
 <a id="Vercel_AI_Deepgram_DeepgramSpeechResult_Usage_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSpeechResult_Usage"></a>
@@ -156,7 +156,7 @@ Characters billed, from the `dg-char-count` header. Null when the header is abse
 
 **Value:** [AudioUsage](/api/Vercel.AI.Provider/AudioUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L215)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L218)
 
 <a id="Vercel_AI_Deepgram_DeepgramSpeechResult_Warnings_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSpeechResult_Warnings"></a>
@@ -173,4 +173,4 @@ Warnings for ignored or adjusted settings.
 
 **Value:** [IReadOnlyList&lt;ModelWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L203)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L206)

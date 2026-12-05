@@ -15,13 +15,13 @@ Namespace: [Vercel.AI.Cartesia](/api/Vercel.AI.Cartesia/)
 
 
 ```csharp
-public sealed class CartesiaRealtimeClientSecret
+public sealed class CartesiaRealtimeClientSecret : RealtimeModelV4ClientSecretResult
 ```
 
 
 A realtime client secret. Maps to `RealtimeModelV4ClientSecretResult`.
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [RealtimeModelV4ClientSecretResult](/api/Vercel.AI.Provider/RealtimeModelV4ClientSecretResult/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L15)
 
@@ -49,56 +49,3 @@ Creates a client secret.
 | `expiresAt` | [long?](https://learn.microsoft.com/dotnet/api/system.int64) |  |
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L18)
-
-## Properties
-
-<a id="Vercel_AI_Cartesia_CartesiaRealtimeClientSecret_ExpiresAt_"></a>
-<a id="Vercel_AI_Cartesia_CartesiaRealtimeClientSecret_ExpiresAt"></a>
-
-### ExpiresAt
-
-
-```csharp
-public long? ExpiresAt { get; }
-```
-
-
-Expiry as unix seconds, when the caller asked for one.
-
-**Value:** [long?](https://learn.microsoft.com/dotnet/api/system.int64)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L32)
-
-<a id="Vercel_AI_Cartesia_CartesiaRealtimeClientSecret_Token_"></a>
-<a id="Vercel_AI_Cartesia_CartesiaRealtimeClientSecret_Token"></a>
-
-### Token
-
-
-```csharp
-public string Token { get; }
-```
-
-
-Short-lived, STT-scoped access token.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L26)
-
-<a id="Vercel_AI_Cartesia_CartesiaRealtimeClientSecret_Url_"></a>
-<a id="Vercel_AI_Cartesia_CartesiaRealtimeClientSecret_Url"></a>
-
-### Url
-
-
-```csharp
-public string Url { get; }
-```
-
-
-WebSocket URL, without the token.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L29)

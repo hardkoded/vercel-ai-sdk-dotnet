@@ -18,6 +18,7 @@ Public types in the `Vercel.AI.Cerebras` namespace.
 | [CerebrasLanguageModelChatOptions](/api/Vercel.AI.Cerebras/CerebrasLanguageModelChatOptions/) | The cerebras provider options of a chat call. Maps to CerebrasLanguageModelChatOptions. |
 | [CerebrasLanguageModelEntry](/api/Vercel.AI.Cerebras/CerebrasLanguageModelEntry/) | A catalog entry of a Cerebras language model. Upstream CerebrasLanguageModelEntry. |
 | [CerebrasMetadataExtractor](/api/Vercel.AI.Cerebras/CerebrasMetadataExtractor/) | Exposes the service tier Cerebras applied as providerMetadata.cerebras.serviceTier. |
+| [CerebrasModelCapabilitiesLookup](/api/Vercel.AI.Cerebras/CerebrasModelCapabilitiesLookup/) | Public model capability lookup. Upstream cerebrasModelCapabilities. |
 | [CerebrasModelCatalog](/api/Vercel.AI.Cerebras/CerebrasModelCatalog/) | Cerebras model catalog. Upstream cerebras-model-catalog.ts. |
 | [CerebrasPrediction](/api/Vercel.AI.Cerebras/CerebrasPrediction/) | Predicted output content. Maps to the prediction option of CerebrasLanguageModelChatOptions. |
 | [CerebrasProvider](/api/Vercel.AI.Cerebras/CerebrasProvider/) | Cerebras provider. OpenAI Chat Completions compatible at https://api.cerebras.ai/v1. |

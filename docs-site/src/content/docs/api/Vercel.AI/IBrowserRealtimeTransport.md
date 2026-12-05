@@ -24,4 +24,4 @@ an interface so a session can run over a test transport, as upstream mocks the m
 
 **Derived:** [BrowserRealtimeTransport](/api/Vercel.AI/BrowserRealtimeTransport/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L84)

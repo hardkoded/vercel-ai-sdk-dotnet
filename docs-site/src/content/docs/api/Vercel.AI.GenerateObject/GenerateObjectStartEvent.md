@@ -308,13 +308,13 @@ Sampling temperature. Maps to `temperature`.
 
 
 ```csharp
-public int? TopK { get; init; }
+public double? TopK { get; init; }
 ```
 
 
 Top-k sampling parameter. Maps to `topK`.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L356)
 

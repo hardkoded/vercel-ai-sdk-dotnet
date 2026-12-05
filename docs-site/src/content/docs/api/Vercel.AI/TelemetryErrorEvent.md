@@ -29,13 +29,13 @@ The event an integration receives in [OnError](/api/Vercel.AI/ITelemetry/#Vercel
 ## Constructors
 
 <a id="Vercel_AI_TelemetryErrorEvent__ctor_"></a>
-<a id="Vercel_AI_TelemetryErrorEvent__ctor_System_String_System_Exception_"></a>
+<a id="Vercel_AI_TelemetryErrorEvent__ctor_System_String_System_Object_"></a>
 
-### TelemetryErrorEvent(string?, Exception)
+### TelemetryErrorEvent(string?, object)
 
 
 ```csharp
-public TelemetryErrorEvent(string? callId, Exception error)
+public TelemetryErrorEvent(string? callId, object error)
 ```
 
 
@@ -46,7 +46,7 @@ Creates an event.
 | Name | Type | Description |
 | --- | --- | --- |
 | `callId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `error` | [Exception](https://learn.microsoft.com/dotnet/api/system.exception) |  |
+| `error` | [object](https://learn.microsoft.com/dotnet/api/system.object) |  |
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Telemetry/TelemetryErrorEvent.cs#L14)
 
@@ -67,7 +67,7 @@ The version of the AI SDK that emitted this event.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Telemetry/TelemetryErrorEvent.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Telemetry/TelemetryErrorEvent.cs#L30)
 
 <a id="Vercel_AI_TelemetryErrorEvent_CallId_"></a>
 <a id="Vercel_AI_TelemetryErrorEvent_CallId"></a>
@@ -93,15 +93,16 @@ Unique identifier of the failed call.
 
 
 ```csharp
-public Exception Error { get; }
+public object Error { get; }
 ```
 
 
-The error. A download error arrives without its URL.
+The error. Upstream types it `unknown`: usually an [Exception](https://learn.microsoft.com/dotnet/api/system.exception), but a plain value such as a string is allowed.
+A download error arrives without its URL.
 
-**Value:** [Exception](https://learn.microsoft.com/dotnet/api/system.exception)
+**Value:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Telemetry/TelemetryErrorEvent.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Telemetry/TelemetryErrorEvent.cs#L27)
 
 <a id="Vercel_AI_TelemetryErrorEvent_FunctionId_"></a>
 <a id="Vercel_AI_TelemetryErrorEvent_FunctionId"></a>
@@ -118,7 +119,7 @@ Copied from [FunctionId](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_TelemetryOpt
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Telemetry/TelemetryErrorEvent.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Telemetry/TelemetryErrorEvent.cs#L42)
 
 <a id="Vercel_AI_TelemetryErrorEvent_RecordInputs_"></a>
 <a id="Vercel_AI_TelemetryErrorEvent_RecordInputs"></a>
@@ -135,7 +136,7 @@ Copied from [RecordInputs](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_TelemetryO
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Telemetry/TelemetryErrorEvent.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Telemetry/TelemetryErrorEvent.cs#L36)
 
 <a id="Vercel_AI_TelemetryErrorEvent_RecordOutputs_"></a>
 <a id="Vercel_AI_TelemetryErrorEvent_RecordOutputs"></a>
@@ -152,7 +153,7 @@ Copied from [RecordOutputs](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_Telemetry
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Telemetry/TelemetryErrorEvent.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Telemetry/TelemetryErrorEvent.cs#L39)
 
 <a id="Vercel_AI_TelemetryErrorEvent_Timestamp_"></a>
 <a id="Vercel_AI_TelemetryErrorEvent_Timestamp"></a>
@@ -169,4 +170,4 @@ Time at which the event occurred, in milliseconds since the Unix epoch. Maps to 
 
 **Value:** [long?](https://learn.microsoft.com/dotnet/api/system.int64)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Telemetry/TelemetryErrorEvent.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Telemetry/TelemetryErrorEvent.cs#L33)

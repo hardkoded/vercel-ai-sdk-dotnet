@@ -50,6 +50,30 @@ Returns &lt;code class="paramref"&gt;webSocket&lt;/code&gt;, or the [ClientWebSo
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/WebSocket.cs#L74)
 
+<a id="Vercel_AI_ProviderUtils_WebSocketUtils_ReadWebSocketMessageBytesAsync_"></a>
+<a id="Vercel_AI_ProviderUtils_WebSocketUtils_ReadWebSocketMessageBytesAsync_System_Object_"></a>
+
+### ReadWebSocketMessageBytesAsync(object?)
+
+
+```csharp
+public static Task<byte[]> ReadWebSocketMessageBytesAsync(object? data)
+```
+
+
+Reads binary WebSocket message data as bytes, handling `byte[]`, `ArraySegment%601` and
+`ReadOnlyMemory%601` payloads. Maps to `readWebSocketMessageBytes`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `data` | [object](https://learn.microsoft.com/dotnet/api/system.object) |  |
+
+**Returns:** [Task&lt;byte\[\]&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/WebSocket.cs#L130)
+
 <a id="Vercel_AI_ProviderUtils_WebSocketUtils_ReadWebSocketMessageTextAsync_"></a>
 <a id="Vercel_AI_ProviderUtils_WebSocketUtils_ReadWebSocketMessageTextAsync_System_Object_"></a>
 
@@ -144,4 +168,4 @@ socket is no longer open or the token is cancelled.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/WebSocket.cs#L131)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/WebSocket.cs#L152)

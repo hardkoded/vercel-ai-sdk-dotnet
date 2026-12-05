@@ -29,4 +29,4 @@ Creates the audio of a session. Maps to `new BrowserRealtimeAudio(options)`.
 
 **Returns:** [IBrowserRealtimeAudio](/api/Vercel.AI/IBrowserRealtimeAudio/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L80)

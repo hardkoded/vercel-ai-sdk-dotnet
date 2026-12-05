@@ -38,7 +38,7 @@ public static string ConvertImageModelFileToDataUri(ImageModelFile file)
 ```
 
 
-Returns the URL of a URL file, or a base64 data URI for a file with bytes.
+Returns the URL of a URL file, or a base64 data URI for a file with bytes. Base64 text is sent unchanged.
 Maps to `convertImageModelFileToDataUri`.
 
 **Parameters**

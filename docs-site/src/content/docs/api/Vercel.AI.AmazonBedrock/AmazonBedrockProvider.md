@@ -23,7 +23,7 @@ Amazon Bedrock Converse provider.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L76)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L86)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates a provider.
 | `httpClient` | [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient) |  |
 | `options` | [AmazonBedrockOptions](/api/Vercel.AI.AmazonBedrock/AmazonBedrockOptions/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L85)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L95)
 
 ## Fields
 
@@ -65,7 +65,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L79)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L89)
 
 ## Properties
 
@@ -84,7 +84,7 @@ HTTP helper.
 
 **Value:** [ProviderHttp](/api/Vercel.AI.ProviderUtils/ProviderHttp/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L114)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockProvider_HttpClient_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockProvider_HttpClient"></a>
@@ -101,7 +101,7 @@ HTTP client that receives the signed request.
 
 **Value:** [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L97)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L111)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockProvider_Options_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockProvider_Options"></a>
@@ -118,7 +118,7 @@ Options.
 
 **Value:** [AmazonBedrockOptions](/api/Vercel.AI.AmazonBedrock/AmazonBedrockOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L94)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L104)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockProvider_Tools_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockProvider_Tools"></a>
@@ -135,7 +135,7 @@ The Anthropic provider tool factories, usable on Anthropic models. Maps to `prov
 
 **Value:** [IReadOnlyDictionary&lt;string, Func&lt;Tool&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L82)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L92)
 
 ## Methods
 
@@ -163,7 +163,7 @@ Adds the provider headers, then [HeadersProvider](/api/Vercel.AI.AmazonBedrock/A
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L138)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L152)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockProvider_Create_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockProvider_Create_Vercel_AI_AmazonBedrock_AmazonBedrockOptions_System_Net_Http_HttpMessageHandler_"></a>
@@ -187,7 +187,7 @@ Creates a provider.
 
 **Returns:** [AmazonBedrockProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L216)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L259)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockProvider_EmbeddingModel_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockProvider_EmbeddingModel_System_String_"></a>
@@ -210,7 +210,7 @@ Returns an embedding model.
 
 **Returns:** [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L236)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L279)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockProvider_EmbeddingModel_System_String_Vercel_AI_AmazonBedrock_AmazonBedrockEmbeddingModelSettings_"></a>
 
@@ -233,7 +233,7 @@ Creates an embedding model with &lt;code class="paramref"&gt;settings&lt;/code&g
 
 **Returns:** [AmazonBedrockEmbeddingModel](/api/Vercel.AI.AmazonBedrock/AmazonBedrockEmbeddingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L254)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L297)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockProvider_Image_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockProvider_Image_System_String_"></a>
@@ -256,7 +256,7 @@ Creates an image model. Same as [ImageModel(string)](#Vercel_AI_AmazonBedrock_Am
 
 **Returns:** [AmazonBedrockImageModel](/api/Vercel.AI.AmazonBedrock/AmazonBedrockImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L244)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L287)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockProvider_ImageModel_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockProvider_ImageModel_System_String_"></a>
@@ -279,7 +279,7 @@ Returns an image model.
 
 **Returns:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L240)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L283)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockProvider_LanguageModel_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockProvider_LanguageModel_System_String_"></a>
@@ -302,7 +302,7 @@ Returns a language model.
 
 **Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L228)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L271)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockProvider_LanguageModel_System_String_Vercel_AI_AmazonBedrock_AmazonBedrockChatModelSettings_"></a>
 
@@ -325,7 +325,7 @@ Creates a language model with &lt;code class="paramref"&gt;settings&lt;/code&gt;
 
 **Returns:** [AmazonBedrockLanguageModel](/api/Vercel.AI.AmazonBedrock/AmazonBedrockLanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L248)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L291)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockProvider_RerankingModel_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockProvider_RerankingModel_System_String_"></a>
@@ -348,4 +348,4 @@ Returns a reranking model.
 
 **Returns:** [IRerankingModel](/api/Vercel.AI.Provider/IRerankingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L232)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L275)

@@ -14,6 +14,7 @@ Public types in the `Vercel.AI.Alibaba` namespace.
 
 | Type | Summary |
 | --- | --- |
+| [AlibabaChatLanguageModel](/api/Vercel.AI.Alibaba/AlibabaChatLanguageModel/) | Alibaba language model for Qwen models on the OpenAI-compatible Chat Completions API, with Alibaba reasoning (enablethinking, reasoningcontent), thinking budget and prompt caching. Maps to AlibabaChatLanguageModel in alibaba-chat-language-model.ts. |
 | [AlibabaConfig](/api/Vercel.AI.Alibaba/AlibabaConfig/) | Configuration a provider passes to an Alibaba model. Maps to AlibabaConfig. |
 | [AlibabaEmbeddingModel](/api/Vercel.AI.Alibaba/AlibabaEmbeddingModel/) | DashScope text-embedding model at {embeddingBaseUrl}/services/embeddings/text-embedding/text-embedding. Maps to AlibabaEmbeddingModel. With outputType: 'dense&sparse' the sparse vectors are returned in providerMetadata.alibaba.sparseEmbeddings. |
 | [AlibabaEmbeddingModelOptions](/api/Vercel.AI.Alibaba/AlibabaEmbeddingModelOptions/) | Alibaba embedding provider options, read from providerOptions.alibaba. Maps to AlibabaEmbeddingModelOptions. |

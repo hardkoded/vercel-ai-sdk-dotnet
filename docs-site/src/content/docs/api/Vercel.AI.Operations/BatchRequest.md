@@ -418,13 +418,13 @@ Tools. They are forwarded and not executed.
 
 
 ```csharp
-public int? TopK { get; set; }
+public double? TopK { get; set; }
 ```
 
 
 Top-k.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L104)
 

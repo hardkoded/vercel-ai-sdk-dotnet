@@ -112,7 +112,7 @@ Embedding provider options read by [GoogleEmbeddingModel](/api/Vercel.AI.Google/
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L51)
 
 <a id="Vercel_AI_Google_GoogleOptions_GenerateId_"></a>
 <a id="Vercel_AI_Google_GoogleOptions_GenerateId"></a>
@@ -147,6 +147,23 @@ Extra headers merged into every request.
 **Value:** [Dictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L33)
+
+<a id="Vercel_AI_Google_GoogleOptions_Name_"></a>
+<a id="Vercel_AI_Google_GoogleOptions_Name"></a>
+
+### Name
+
+
+```csharp
+public string? Name { get; set; }
+```
+
+
+Provider id recorded on models. Defaults to `google.generative-ai`. Maps to `name`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L42)
 
 <a id="Vercel_AI_Google_GoogleOptions_UseBearerToken_"></a>
 <a id="Vercel_AI_Google_GoogleOptions_UseBearerToken"></a>
@@ -197,4 +214,4 @@ Custom WebSocket implementation for Gemini Live transcription and speech transla
 
 **Value:** [WebSocketFactory](/api/Vercel.AI.ProviderUtils/WebSocketFactory/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L45)

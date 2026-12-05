@@ -15,13 +15,13 @@ Namespace: [Vercel.AI.Alibaba](/api/Vercel.AI.Alibaba/)
 
 
 ```csharp
-public sealed class AlibabaProvider : OpenAICompatibleProvider
+public sealed class AlibabaProvider : ProviderBase
 ```
 
 
 Alibaba provider. OpenAI Chat Completions compatible at `https://dashscope-intl.aliyuncs.com/compatible-mode/v1`.
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L39)
 
@@ -47,7 +47,7 @@ Creates a provider. Pass [AlibabaProviderSettings](/api/Vercel.AI.Alibaba/Alibab
 | `httpClient` | [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient) |  |
 | `options` | [OpenAICompatibleOptions](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleOptions/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L59)
 
 ## Fields
 
@@ -65,7 +65,7 @@ Environment variable for the API key.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L50)
 
 <a id="Vercel_AI_Alibaba_AlibabaProvider_DefaultBaseUrl"></a>
 
@@ -81,7 +81,7 @@ Default API origin.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L47)
 
 <a id="Vercel_AI_Alibaba_AlibabaProvider_DefaultEmbeddingBaseUrl"></a>
 
@@ -97,7 +97,7 @@ Default native DashScope embedding origin.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L53)
 
 <a id="Vercel_AI_Alibaba_AlibabaProvider_ProviderId"></a>
 
@@ -113,7 +113,26 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L44)
+
+## Properties
+
+<a id="Vercel_AI_Alibaba_AlibabaProvider_Options_"></a>
+<a id="Vercel_AI_Alibaba_AlibabaProvider_Options"></a>
+
+### Options
+
+
+```csharp
+public OpenAICompatibleOptions Options { get; }
+```
+
+
+Options used to build requests.
+
+**Value:** [OpenAICompatibleOptions](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleOptions/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L86)
 
 ## Methods
 
@@ -124,7 +143,7 @@ Provider id.
 
 
 ```csharp
-public OpenAICompatibleLanguageModel ChatModel(string modelId)
+public AlibabaChatLanguageModel ChatModel(string modelId)
 ```
 
 
@@ -136,9 +155,9 @@ Creates a chat model for text generation. Maps to `chatModel`.
 | --- | --- | --- |
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-**Returns:** [OpenAICompatibleLanguageModel](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleLanguageModel/)
+**Returns:** [AlibabaChatLanguageModel](/api/Vercel.AI.Alibaba/AlibabaChatLanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L95)
 
 <a id="Vercel_AI_Alibaba_AlibabaProvider_Create_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaProvider_Create_Vercel_AI_OpenAICompatible_OpenAICompatibleOptions_System_Net_Http_HttpMessageHandler_"></a>
@@ -162,7 +181,7 @@ Creates a provider. Pass a handler from tests.
 
 **Returns:** [AlibabaProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L115)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L143)
 
 <a id="Vercel_AI_Alibaba_AlibabaProvider_Embedding_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaProvider_Embedding_System_String_"></a>
@@ -185,7 +204,7 @@ Creates a model for text embeddings. Maps to `embedding`.
 
 **Returns:** [AlibabaEmbeddingModel](/api/Vercel.AI.Alibaba/AlibabaEmbeddingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L79)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L107)
 
 <a id="Vercel_AI_Alibaba_AlibabaProvider_EmbeddingModel_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaProvider_EmbeddingModel_System_String_"></a>
@@ -208,7 +227,30 @@ Returns an embedding model.
 
 **Returns:** [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L73)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L101)
+
+<a id="Vercel_AI_Alibaba_AlibabaProvider_LanguageModel_"></a>
+<a id="Vercel_AI_Alibaba_AlibabaProvider_LanguageModel_System_String_"></a>
+
+### LanguageModel(string)
+
+
+```csharp
+public override ILanguageModel LanguageModel(string modelId)
+```
+
+
+Returns a language model.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L89)
 
 <a id="Vercel_AI_Alibaba_AlibabaProvider_Video_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaProvider_Video_System_String_"></a>
@@ -231,7 +273,7 @@ Creates a model for video generation. Same as [VideoModel(string)](#Vercel_AI_Al
 
 **Returns:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L99)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L127)
 
 <a id="Vercel_AI_Alibaba_AlibabaProvider_VideoModel_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaProvider_VideoModel_System_String_"></a>
@@ -254,4 +296,4 @@ Creates a model for video generation. The provider id is `alibaba.video`.
 
 **Returns:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaProvider.cs#L121)

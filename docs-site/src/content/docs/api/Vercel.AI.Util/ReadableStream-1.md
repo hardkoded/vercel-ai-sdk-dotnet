@@ -34,13 +34,13 @@ Pull-based readable stream. Supports enqueue, close, error, backpressure via pul
 ## Constructors
 
 <a id="Vercel_AI_Util_ReadableStream_1__ctor_"></a>
-<a id="Vercel_AI_Util_ReadableStream_1__ctor_System_Action_Vercel_AI_Util_ReadableStreamController__0___System_Func_Vercel_AI_Util_ReadableStreamController__0__System_Threading_Tasks_Task__System_Func_System_Threading_Tasks_Task__"></a>
+<a id="Vercel_AI_Util_ReadableStream_1__ctor_System_Action_Vercel_AI_Util_ReadableStreamController__0___System_Func_Vercel_AI_Util_ReadableStreamController__0__System_Threading_Tasks_Task__System_Func_System_Object_System_Threading_Tasks_Task__"></a>
 
-### `ReadableStream(Action<ReadableStreamController<T>>?, Func<ReadableStreamController<T>, Task>?, Func<Task>?)`
+### `ReadableStream(Action<ReadableStreamController<T>>?, Func<ReadableStreamController<T>, Task>?, Func<object?, Task>?)`
 
 
 ```csharp
-public ReadableStream(Action<ReadableStreamController<T>>? start = null, Func<ReadableStreamController<T>, Task>? pull = null, Func<Task>? cancel = null)
+public ReadableStream(Action<ReadableStreamController<T>>? start = null, Func<ReadableStreamController<T>, Task>? pull = null, Func<object?, Task>? cancel = null)
 ```
 
 
@@ -52,7 +52,7 @@ Creates a stream. &lt;code class="paramref"&gt;start&lt;/code&gt; runs before th
 | --- | --- | --- |
 | `start` | [Action&lt;ReadableStreamController&lt;T&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.action-1) |  |
 | `pull` | [Func&lt;ReadableStreamController&lt;T&gt;, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-2) |  |
-| `cancel` | [Func&lt;Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-1) |  |
+| `cancel` | [Func&lt;object, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-2) |  |
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L162)
 
@@ -78,17 +78,23 @@ Whether a reader currently holds the lock.
 ## Methods
 
 <a id="Vercel_AI_Util_ReadableStream_1_CancelAsync_"></a>
-<a id="Vercel_AI_Util_ReadableStream_1_CancelAsync"></a>
+<a id="Vercel_AI_Util_ReadableStream_1_CancelAsync_System_Object_"></a>
 
-### CancelAsync()
+### CancelAsync(object?)
 
 
 ```csharp
-public Task CancelAsync()
+public Task CancelAsync(object? reason = null)
 ```
 
 
-Cancels the stream. Throws when a reader holds the lock.
+Cancels the stream. Throws when a reader holds the lock. &lt;code class="paramref"&gt;reason&lt;/code&gt; is passed to the source's cancel callback.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `reason` | [object](https://learn.microsoft.com/dotnet/api/system.object) |  |
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
@@ -139,7 +145,7 @@ A stream that emits &lt;code class="paramref"&gt;values&lt;/code&gt; and then cl
 
 **Returns:** [ReadableStream&lt;T&gt;](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L398)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L405)
 
 <a id="Vercel_AI_Util_ReadableStream_1_GetReader_"></a>
 <a id="Vercel_AI_Util_ReadableStream_1_GetReader"></a>

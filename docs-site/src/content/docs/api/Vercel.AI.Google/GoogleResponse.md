@@ -52,17 +52,18 @@ Parses one generateContent JSON document.
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L16)
 
 <a id="Vercel_AI_Google_GoogleResponse_Sources_"></a>
-<a id="Vercel_AI_Google_GoogleResponse_Sources_System_Text_Json_JsonElement_Vercel_AI_Google_GoogleParseContext_"></a>
+<a id="Vercel_AI_Google_GoogleResponse_Sources_System_Text_Json_JsonElement_Vercel_AI_Google_GoogleParseContext_System_Collections_Generic_HashSet_System_String__"></a>
 
-### Sources(JsonElement, GoogleParseContext)
+### `Sources(JsonElement, GoogleParseContext, HashSet<string>?)`
 
 
 ```csharp
-public static IReadOnlyList<GeneratedSource> Sources(JsonElement grounding, GoogleParseContext context)
+public static IReadOnlyList<GeneratedContent> Sources(JsonElement grounding, GoogleParseContext context, HashSet<string>? emittedSourceKeys = null)
 ```
 
 
-Reads URL and document sources from grounding metadata.
+Reads URL and document sources from grounding metadata. Maps to `extractSources`.
+A source whose key is in &lt;code class="paramref"&gt;emittedSourceKeys&lt;/code&gt; is skipped; new keys are added.
 
 **Parameters**
 
@@ -70,7 +71,8 @@ Reads URL and document sources from grounding metadata.
 | --- | --- | --- |
 | `grounding` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 | `context` | [GoogleParseContext](/api/Vercel.AI.Google/GoogleParseContext/) |  |
+| `emittedSourceKeys` | [HashSet&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.hashset-1) |  |
 
-**Returns:** [IReadOnlyList&lt;GeneratedSource&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
+**Returns:** [IReadOnlyList&lt;GeneratedContent&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L113)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L115)

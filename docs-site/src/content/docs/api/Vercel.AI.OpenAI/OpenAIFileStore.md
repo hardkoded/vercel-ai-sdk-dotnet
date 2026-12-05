@@ -110,7 +110,7 @@ Deletes a file.
 
 **Returns:** [Task&lt;OpenAIFileDeleteResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L539)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L549)
 
 <a id="Vercel_AI_OpenAI_OpenAIFileStore_DownloadAsync_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIFileStore_DownloadAsync_Vercel_AI_OpenAI_OpenAIFileReference_System_Threading_CancellationToken_"></a>
@@ -135,7 +135,7 @@ The media type has parameters removed.
 
 **Returns:** [Task&lt;OpenAIFileDownload&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L502)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L512)
 
 <a id="Vercel_AI_OpenAI_OpenAIFileStore_GetMetadataAsync_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIFileStore_GetMetadataAsync_Vercel_AI_OpenAI_OpenAIFileReference_System_Threading_CancellationToken_"></a>
@@ -159,7 +159,7 @@ Reads file metadata.
 
 **Returns:** [Task&lt;OpenAIFileMetadata&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L478)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L488)
 
 <a id="Vercel_AI_OpenAI_OpenAIFileStore_RequireId_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIFileStore_RequireId_Vercel_AI_OpenAI_OpenAIFileReference_"></a>
@@ -182,7 +182,7 @@ Returns the OpenAI file id or throws when it is missing.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L572)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L582)
 
 <a id="Vercel_AI_OpenAI_OpenAIFileStore_UploadAsync_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIFileStore_UploadAsync_System_IO_Stream_System_String_System_String_System_String_System_Nullable_System_Int32__System_Threading_CancellationToken_"></a>
@@ -197,7 +197,7 @@ public Task<OpenAIFileMetadata> UploadAsync(Stream data, string? fileName, strin
 
 Uploads a file from a stream and disposes the stream.
 The fields precede the file part, and the file name defaults to `blob`.
-The shared transport still reads the whole body into memory before it sends it (#1971).
+The body is streamed to the request and not buffered, so a failed attempt is not retried.
 
 **Parameters**
 
@@ -212,7 +212,7 @@ The shared transport still reads the whole body into memory before it sends it (
 
 **Returns:** [Task&lt;OpenAIFileMetadata&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L353)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L358)
 
 <a id="Vercel_AI_OpenAI_OpenAIFileStore_UploadAsync_System_String_System_Byte___System_String_System_String_System_Nullable_System_Int32__System_Threading_CancellationToken_"></a>
 
@@ -239,7 +239,7 @@ Uploads a file. &lt;code class="paramref"&gt;expiresAfterSeconds&lt;/code&gt; se
 
 **Returns:** [Task&lt;OpenAIFileMetadata&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L333)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Files/OpenAIFileStore.cs#L338)
 
 <a id="Vercel_AI_OpenAI_OpenAIFileStore_UploadFileAsync_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIFileStore_UploadFileAsync_System_String_System_Byte___System_String_System_Threading_CancellationToken_"></a>

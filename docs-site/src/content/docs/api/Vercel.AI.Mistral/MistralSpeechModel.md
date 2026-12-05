@@ -30,6 +30,28 @@ Mistral text-to-speech model. Maps to `MistralSpeechModel`.
 ## Constructors
 
 <a id="Vercel_AI_Mistral_MistralSpeechModel__ctor_"></a>
+<a id="Vercel_AI_Mistral_MistralSpeechModel__ctor_Vercel_AI_Mistral_MistralProvider_System_String_System_Func_System_DateTime__"></a>
+
+### `MistralSpeechModel(MistralProvider, string, Func<DateTime>?)`
+
+
+```csharp
+public MistralSpeechModel(MistralProvider provider, string modelId, Func<DateTime>? clock = null)
+```
+
+
+Creates a model.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `provider` | [MistralProvider](/api/Vercel.AI.Mistral/MistralProvider/) |  |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `clock` | [Func&lt;DateTime&gt;](https://learn.microsoft.com/dotnet/api/system.func-1) |  |
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralSpeechModel.cs#L27)
+
 <a id="Vercel_AI_Mistral_MistralSpeechModel__ctor_Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_System_String_System_Func_System_DateTime__"></a>
 
 ### `MistralSpeechModel(OpenAICompatibleProvider, string, Func<DateTime>?)`
@@ -50,7 +72,7 @@ Creates a speech model. &lt;code class="paramref"&gt;clock&lt;/code&gt; sets the
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `clock` | [Func&lt;DateTime&gt;](https://learn.microsoft.com/dotnet/api/system.func-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralSpeechModel.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralSpeechModel.cs#L36)
 
 ## Properties
 
@@ -69,7 +91,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralSpeechModel.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralSpeechModel.cs#L54)
 
 <a id="Vercel_AI_Mistral_MistralSpeechModel_Provider_"></a>
 <a id="Vercel_AI_Mistral_MistralSpeechModel_Provider"></a>
@@ -86,7 +108,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralSpeechModel.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralSpeechModel.cs#L51)
 
 <a id="Vercel_AI_Mistral_MistralSpeechModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_Mistral_MistralSpeechModel_SpecificationVersion"></a>
@@ -103,7 +125,7 @@ Specification version.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralSpeechModel.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralSpeechModel.cs#L48)
 
 ## Methods
 
@@ -129,7 +151,7 @@ Generates speech audio.
 
 **Returns:** [Task&lt;SpeechModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralSpeechModel.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralSpeechModel.cs#L93)
 
 <a id="Vercel_AI_Mistral_MistralSpeechModel_DoGenerateAsync_Vercel_AI_Provider_SpeechCallOptions_System_Threading_CancellationToken_"></a>
 
@@ -152,4 +174,4 @@ Synthesizes speech.
 
 **Returns:** [Task&lt;SpeechResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralSpeechModel.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralSpeechModel.cs#L57)

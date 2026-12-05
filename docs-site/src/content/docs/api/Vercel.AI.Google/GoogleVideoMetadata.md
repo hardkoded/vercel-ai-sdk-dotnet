@@ -27,6 +27,25 @@ Metadata for preprocessing video file parts.
 
 ## Properties
 
+<a id="Vercel_AI_Google_GoogleVideoMetadata_ContentLayers_"></a>
+<a id="Vercel_AI_Google_GoogleVideoMetadata_ContentLayers"></a>
+
+### ContentLayers
+
+
+```csharp
+[JsonPropertyName("contentLayers")]
+[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+public IReadOnlyList<string>? ContentLayers { get; set; }
+```
+
+
+`FRAMES`, `AUDIO`, and `TRANSCRIPT`.
+
+**Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L35)
+
 <a id="Vercel_AI_Google_GoogleVideoMetadata_EndOffset_"></a>
 <a id="Vercel_AI_Google_GoogleVideoMetadata_EndOffset"></a>
 

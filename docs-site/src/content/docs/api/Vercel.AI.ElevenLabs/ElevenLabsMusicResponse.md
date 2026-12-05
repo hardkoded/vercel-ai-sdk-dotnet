@@ -34,13 +34,13 @@ Reads the `multipart/mixed` response of `/v1/music/detailed`. Maps to `elevenlab
 
 
 ```csharp
-public static JsonResponseHandler<ElevenLabsMusicTimestampsResponse> CreateMusicTimestampsResponseHandler()
+public static ResponseHandler<JsonResponseHandlerResult<ElevenLabsMusicTimestampsResponse>> CreateMusicTimestampsResponseHandler()
 ```
 
 
 Creates a handler for the detailed music response: JSON metadata and binary audio as `multipart/mixed`.
 Maps to `createMusicTimestampsResponseHandler`.
 
-**Returns:** `JsonResponseHandler&lt;ElevenLabsMusicTimestampsResponse&gt;`
+**Returns:** `ResponseHandler&lt;JsonResponseHandlerResult&lt;ElevenLabsMusicTimestampsResponse&gt;&gt;`
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsMusicResponse.cs#L82)

@@ -24,6 +24,7 @@ Public types in the `Vercel.AI.Deepgram` namespace.
 | [DeepgramProvider.DeepgramTranscriptionModel](/api/Vercel.AI.Deepgram/DeepgramProvider.DeepgramTranscriptionModel/) | Deepgram pre-recorded transcription model. |
 | [DeepgramResponse](/api/Vercel.AI.Deepgram/DeepgramResponse/) | Response metadata for one Deepgram call. |
 | [DeepgramServiceCollectionExtensions](/api/Vercel.AI.Deepgram/DeepgramServiceCollectionExtensions/) | Registers Deepgram. |
+| [DeepgramSpeechCapabilities](/api/Vercel.AI.Deepgram/DeepgramSpeechCapabilities/) | Request configuration of a Deepgram speech model id. |
 | [DeepgramSpeechRequest](/api/Vercel.AI.Deepgram/DeepgramSpeechRequest/) | One Deepgram text-to-speech call. |
 | [DeepgramSpeechResult](/api/Vercel.AI.Deepgram/DeepgramSpeechResult/) | Synthesized Deepgram audio. |
 | [DeepgramTranscriptionCapabilities](/api/Vercel.AI.Deepgram/DeepgramTranscriptionCapabilities/) | Capabilities of a Deepgram transcription model. |

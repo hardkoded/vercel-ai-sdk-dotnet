@@ -107,7 +107,7 @@ Returns whether a header with &lt;code class="paramref"&gt;name&lt;/code&gt; is 
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/HeaderCollection.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/HeaderCollection.cs#L53)
 
 <a id="Vercel_AI_Util_HeaderCollection_Entries_"></a>
 <a id="Vercel_AI_Util_HeaderCollection_Entries"></a>
@@ -124,7 +124,7 @@ Header entries in insertion order.
 
 **Returns:** [IReadOnlyList&lt;KeyValuePair&lt;string, string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/HeaderCollection.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/HeaderCollection.cs#L96)
 
 <a id="Vercel_AI_Util_HeaderCollection_Get_"></a>
 <a id="Vercel_AI_Util_HeaderCollection_Get_System_String_"></a>
@@ -147,7 +147,7 @@ First value for &lt;code class="paramref"&gt;name&lt;/code&gt;, or `null`.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/HeaderCollection.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/HeaderCollection.cs#L67)
 
 <a id="Vercel_AI_Util_HeaderCollection_GetAll_"></a>
 <a id="Vercel_AI_Util_HeaderCollection_GetAll_System_String_"></a>
@@ -170,4 +170,26 @@ Every value for &lt;code class="paramref"&gt;name&lt;/code&gt;.
 
 **Returns:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/HeaderCollection.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/HeaderCollection.cs#L81)
+
+<a id="Vercel_AI_Util_HeaderCollection_Set_"></a>
+<a id="Vercel_AI_Util_HeaderCollection_Set_System_String_System_String_"></a>
+
+### Set(string, string)
+
+
+```csharp
+public void Set(string name, string value)
+```
+
+
+Replaces every value of &lt;code class="paramref"&gt;name&lt;/code&gt; with &lt;code class="paramref"&gt;value&lt;/code&gt;, like `Headers.set`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `name` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `value` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/HeaderCollection.cs#L37)

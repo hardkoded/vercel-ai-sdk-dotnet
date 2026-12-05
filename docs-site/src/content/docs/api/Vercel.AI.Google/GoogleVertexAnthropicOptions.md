@@ -61,6 +61,24 @@ Returns a bearer token. Called once per request. Without it, no Authorization he
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L33)
 
+<a id="Vercel_AI_Google_GoogleVertexAnthropicOptions_GoogleAuthOptions_"></a>
+<a id="Vercel_AI_Google_GoogleVertexAnthropicOptions_GoogleAuthOptions"></a>
+
+### GoogleAuthOptions
+
+
+```csharp
+public GoogleAuthOptions? GoogleAuthOptions { get; set; }
+```
+
+
+Authentication options for Application Default Credentials. Used by [GoogleVertexNode](/api/Vercel.AI.Google/GoogleVertexNode/) when [GenerateAuthToken](#Vercel_AI_Google_GoogleVertexAnthropicOptions_GenerateAuthToken) is not set.
+Maps to `googleAuthOptions`.
+
+**Value:** [GoogleAuthOptions](/api/Vercel.AI.Google/GoogleAuthOptions/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L39)
+
 <a id="Vercel_AI_Google_GoogleVertexAnthropicOptions_Headers_"></a>
 <a id="Vercel_AI_Google_GoogleVertexAnthropicOptions_Headers"></a>
 
@@ -129,4 +147,4 @@ This does not enable strict tool input schemas.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L46)

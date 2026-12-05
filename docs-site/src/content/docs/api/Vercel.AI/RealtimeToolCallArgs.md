@@ -23,7 +23,7 @@ The argument of `onToolCall`. Maps to `{ toolCall }`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L57)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates the argument.
 | --- | --- | --- |
 | `toolCall` | [RealtimeToolCall](/api/Vercel.AI/RealtimeToolCall/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L60)
 
 ## Properties
 
@@ -65,4 +65,4 @@ The requested call. Maps to `toolCall`.
 
 **Value:** [RealtimeToolCall](/api/Vercel.AI/RealtimeToolCall/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L66)

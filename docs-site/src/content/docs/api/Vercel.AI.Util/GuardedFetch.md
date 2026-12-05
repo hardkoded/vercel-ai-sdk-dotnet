@@ -74,7 +74,7 @@ API calls use the same validated connections. It does not follow redirects. Disp
 
 **Value:** [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/GuardedFetch.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/GuardedFetch.cs#L85)
 
 ## Methods
 
@@ -91,7 +91,7 @@ public void Dispose()
 
 Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/GuardedFetch.cs#L102)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/GuardedFetch.cs#L127)
 
 <a id="Vercel_AI_Util_GuardedFetch_FetchAsync_"></a>
 <a id="Vercel_AI_Util_GuardedFetch_FetchAsync_System_String_Vercel_AI_Util_DownloadRequest_"></a>
@@ -121,7 +121,7 @@ Requests &lt;code class="paramref"&gt;url&lt;/code&gt; with validated, pinned ad
 | --- | --- |
 | [DownloadError](/api/Vercel.AI.Util/DownloadError/) | The host resolves to a local, private, or reserved address. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/GuardedFetch.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/GuardedFetch.cs#L89)
 
 <a id="Vercel_AI_Util_GuardedFetch_IsSafeIpAddress_"></a>
 <a id="Vercel_AI_Util_GuardedFetch_IsSafeIpAddress_System_String_"></a>
@@ -144,7 +144,31 @@ Returns whether &lt;code class="paramref"&gt;address&lt;/code&gt; is a public ad
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/GuardedFetch.cs#L110)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/GuardedFetch.cs#L135)
+
+<a id="Vercel_AI_Util_GuardedFetch_IsValidatingClient_"></a>
+<a id="Vercel_AI_Util_GuardedFetch_IsValidatingClient_System_Net_Http_HttpClient_"></a>
+
+### IsValidatingClient(HttpClient)
+
+
+```csharp
+public static bool IsValidatingClient(HttpClient client)
+```
+
+
+Returns whether &lt;code class="paramref"&gt;client&lt;/code&gt; is the pinned client of a [GuardedFetch](./). A transport treats any other
+client as the native default fetch of upstream, which does not provide connect-time DNS validation.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `client` | [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient) |  |
+
+**Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/GuardedFetch.cs#L67)
 
 ## Operators
 
@@ -169,4 +193,4 @@ Converts the transport to the [DownloadFetch](/api/Vercel.AI.Util/DownloadFetch/
 
 **Returns:** [DownloadFetch](/api/Vercel.AI.Util/DownloadFetch/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/GuardedFetch.cs#L91)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/GuardedFetch.cs#L116)

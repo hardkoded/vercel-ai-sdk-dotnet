@@ -21,7 +21,7 @@ public enum WebFetchIncludeReplies
 
 Which replies the extractor includes. Maps to the `includeReplies` option of defuddle (`boolean | 'extractors'`).
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L17)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Include replies from site-specific extractors (such as Reddit, GitHub, Hacker Ne
 
 **Value:** [WebFetchIncludeReplies](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L20)
 
 <a id="Vercel_AI_WebFetch_WebFetchIncludeReplies_False"></a>
 
@@ -55,7 +55,7 @@ Exclude all replies. Maps to `false`.
 
 **Value:** [WebFetchIncludeReplies](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L26)
 
 <a id="Vercel_AI_WebFetch_WebFetchIncludeReplies_True"></a>
 
@@ -71,4 +71,4 @@ Include all replies, including page comment sections. Maps to `true`.
 
 **Value:** [WebFetchIncludeReplies](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchHtml.cs#L23)

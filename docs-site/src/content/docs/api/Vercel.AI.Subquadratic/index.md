@@ -16,6 +16,7 @@ Public types in the `Vercel.AI.Subquadratic` namespace.
 | --- | --- |
 | [DecisionSubquadraticModel](/api/Vercel.AI.Subquadratic/DecisionSubquadraticModel/) | Answers questions through the SubQ Decisions API (POST {base}/systemone). Boolean questions are sent as native noul questions. Image file parts are sent as plain base64 in a top-level images array. Maps to DecisionSubquadraticModel. |
 | [SubquadraticChatLanguageModel](/api/Vercel.AI.Subquadratic/SubquadraticChatLanguageModel/) | SubQ chat completions over the OpenAI-compatible protocol. The model keeps its serializable settings and rebuilds the OpenAI-compatible model from them, so the URL and request adapters survive workflow serialization. Maps to SubquadraticChatLanguageModel. |
+| [SubquadraticModelCapabilitiesLookup](/api/Vercel.AI.Subquadratic/SubquadraticModelCapabilitiesLookup/) | Public model capability lookup. Upstream subquadraticModelCapabilities. |
 | [SubquadraticModelCatalog](/api/Vercel.AI.Subquadratic/SubquadraticModelCatalog/) | Known SubQ model ids, the adapter limits, the request defaults and the capability catalog. Upstream subquadratic-model-catalog.ts. |
 | [SubquadraticProvider](/api/Vercel.AI.Subquadratic/SubquadraticProvider/) | SubQ provider. It supports chat language models and experimental decision models. Maps to createSubquadratic. |
 | [SubquadraticServiceCollectionExtensions](/api/Vercel.AI.Subquadratic/SubquadraticServiceCollectionExtensions/) | Registers SubQ. |

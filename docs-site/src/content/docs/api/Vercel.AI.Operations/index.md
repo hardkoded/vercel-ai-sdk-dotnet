@@ -159,6 +159,7 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [OperationWarning](/api/Vercel.AI.Operations/OperationWarning/) | A warning returned by a model call. |
 | [PartQueue&lt;T&gt;](/api/Vercel.AI.Operations/PartQueue-1/) | Async queue used to hand stream parts to one consumer. |
 | [PendingPromise&lt;T&gt;](/api/Vercel.AI.Operations/PendingPromise-1/) | A promise that can be resolved once. |
+| [PrepareToolSearch](/api/Vercel.AI.Operations/PrepareToolSearch/) | Per-generation tool discovery. Maps to prepare-tool-search.ts. |
 | [ProviderFileReference](/api/Vercel.AI.Operations/ProviderFileReference/) | A provider file reference. |
 | [ProviderRequest](/api/Vercel.AI.Operations/ProviderRequest/) | Request metadata returned by a provider call. |
 | [ProviderResponse](/api/Vercel.AI.Operations/ProviderResponse/) | Headers and body returned by one provider call. |
@@ -176,7 +177,6 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [RerankResult](/api/Vercel.AI.Operations/RerankResult/) | Result of CancellationToken). |
 | [RerankStartEvent](/api/Vercel.AI.Operations/RerankStartEvent/) | Start event for rerank. |
 | [RetryableCallException](/api/Vercel.AI.Operations/RetryableCallException/) | A provider HTTP failure that may be retried. |
-| [SearchableTool](/api/Vercel.AI.Operations/SearchableTool/) | A tool the search step can hide until it is discovered. |
 | [SkillFile](/api/Vercel.AI.Operations/SkillFile/) | One file inside a skill upload. |
 | [SkillFilePayload](/api/Vercel.AI.Operations/SkillFilePayload/) | Normalized skill file passed to the provider. |
 | [SpeechAudioFormat](/api/Vercel.AI.Operations/SpeechAudioFormat/) | Audio format of a speech stream, such as audio/pcm at 24000 Hz or audio/mpeg. |
@@ -207,17 +207,9 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [StreamTranslateRequest](/api/Vercel.AI.Operations/StreamTranslateRequest/) | Options for CancellationToken). |
 | [StreamTranslateResult](/api/Vercel.AI.Operations/StreamTranslateResult/) | Streaming translation result. |
 | [TextBatchRequest](/api/Vercel.AI.Operations/TextBatchRequest/) | One text generation request within a batch. Maps to TextBatchRequest. |
-| [ToolCallerBinding](/api/Vercel.AI.Operations/ToolCallerBinding/) | How a tool may be called. |
-| [ToolCallers](/api/Vercel.AI.Operations/ToolCallers/) | Direct tool invocation. An omitted routing entry permits this caller. |
-| [ToolSearch](/api/Vercel.AI.Operations/ToolSearch/) | Creates the search tool. Maps to toolSearch. |
-| [ToolSearchCall](/api/Vercel.AI.Operations/ToolSearchCall/) | A planned model tool call. |
-| [ToolSearchGeneration](/api/Vercel.AI.Operations/ToolSearchGeneration/) | Runs the tool-search step loop used by generateText, streamText, and the tool-loop agent. The model tool list, execution timing, and catalog messages match across those modes. |
-| [ToolSearchMatch](/api/Vercel.AI.Operations/ToolSearchMatch/) | One discovered tool. Schemas are not included. |
-| [ToolSearchMatchList](/api/Vercel.AI.Operations/ToolSearchMatchList/) | Tools returned by one search. |
-| [ToolSearchRun](/api/Vercel.AI.Operations/ToolSearchRun/) | The outcome of a tool-search generation. |
-| [ToolSearchState](/api/Vercel.AI.Operations/ToolSearchState/) | Per-generation discovery state. Maps to createToolSearchState. |
-| [ToolSearchStepItem](/api/Vercel.AI.Operations/ToolSearchStepItem/) | A tool result or tool error from one step. |
-| [ToolSearchStepRecord](/api/Vercel.AI.Operations/ToolSearchStepRecord/) | One model step produced by ToolSearchGeneration. |
+| [ToolSearch](/api/Vercel.AI.Operations/ToolSearch/) | Creates the search tool. Maps to toolSearch in tool-search.ts. |
+| [ToolSearchCandidate](/api/Vercel.AI.Operations/ToolSearchCandidate/) | A deferred tool that a search can return. Maps to { name: string; description?: string }. |
+| [ToolSearchOptions](/api/Vercel.AI.Operations/ToolSearchOptions/) | The options of a custom search. Maps to { query, tools } of ToolSearchFunction. |
 | [TooManyEmbeddingValuesForCallException](/api/Vercel.AI.Operations/TooManyEmbeddingValuesForCallException/) | One embedding call got more values than the model accepts. Maps to TooManyEmbeddingValuesForCallError. |
 | [Transcribe](/api/Vercel.AI.Operations/Transcribe/) | Transcribes audio. Maps to transcribe. |
 | [TranscribeRequest](/api/Vercel.AI.Operations/TranscribeRequest/) | Options for CancellationToken). |
@@ -226,7 +218,6 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [TranscriptionEndEvent](/api/Vercel.AI.Operations/TranscriptionEndEvent/) | Event passed to telemetry when CancellationToken) completes. Raw audio is not included. Maps to TranscriptionEndEvent. |
 | [TranscriptionModelCall](/api/Vercel.AI.Operations/TranscriptionModelCall/) | Arguments for a transcription doGenerate. |
 | [TranscriptionModelResult](/api/Vercel.AI.Operations/TranscriptionModelResult/) | Transcription model response. |
-| [TranscriptionModels](/api/Vercel.AI.Operations/TranscriptionModels/) | Resolves string transcription model ids. |
 | [TranscriptionModelUrlCall](/api/Vercel.AI.Operations/TranscriptionModelUrlCall/) | Arguments for a native URL transcription doGenerateFromUrl. Carries no audio bytes and no media type. |
 | [TranscriptionStartEvent](/api/Vercel.AI.Operations/TranscriptionStartEvent/) | Event passed to telemetry when CancellationToken) begins. Maps to TranscriptionStartEvent. |
 | [TranscriptionStreamCall](/api/Vercel.AI.Operations/TranscriptionStreamCall/) | Arguments for streaming transcription. |
@@ -290,3 +281,10 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [ITranscriptionCaller](/api/Vercel.AI.Operations/ITranscriptionCaller/) | Transcription model used by Transcribe. |
 | [ITranscriptionUrlCaller](/api/Vercel.AI.Operations/ITranscriptionUrlCaller/) | Optional native URL transcription. Its presence signals that HTTP(S) audio URLs can be sent to the provider without downloading them locally. Maps to the optional doGenerateFromUrl of TranscriptionModelV4. It is a separate interface because netstandard2.0 has no default interface members. |
 | [IVideoCaller](/api/Vercel.AI.Operations/IVideoCaller/) | Video model used by generate, start, and status. |
+
+## Delegates
+
+| Type | Summary |
+| --- | --- |
+| [PrepareToolSearchStep](/api/Vercel.AI.Operations/PrepareToolSearchStep/) | Prepares the tools of a step. Maps to the function that createToolSearchState returns. |
+| [ToolSearchFunction](/api/Vercel.AI.Operations/ToolSearchFunction/) | Searches the eligible deferred tools and returns their names in ranked order. Maps to ToolSearchFunction. |

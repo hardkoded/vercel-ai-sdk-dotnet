@@ -15,6 +15,7 @@ Public types in the `Vercel.AI.HeyGen` namespace.
 | Type | Summary |
 | --- | --- |
 | [DecisionHeyGenModel](/api/Vercel.AI.HeyGen/DecisionHeyGenModel/) | Answers questions through the HeyGen Decision API (POST {base}/v3/models/decisions). Boolean questions are sent as native noul questions. Image and video file parts are sent as HeyGen assets. Maps to DecisionHeyGenModel. |
+| [HeyGenModelCapabilitiesLookup](/api/Vercel.AI.HeyGen/HeyGenModelCapabilitiesLookup/) | Public model capability lookup. Upstream heygenModelCapabilities. |
 | [HeyGenModelCatalog](/api/Vercel.AI.HeyGen/HeyGenModelCatalog/) | Known HeyGen model ids, the adapter limits and the capability catalog. Upstream heygen-model-catalog.ts. |
 | [HeyGenProvider](/api/Vercel.AI.HeyGen/HeyGenProvider/) | HeyGen provider. It supports video generation and experimental decision models. |
 | [HeyGenProviderOptions](/api/Vercel.AI.HeyGen/HeyGenProviderOptions/) | Known options accepted under providerOptions.heygen. Upstream heyGenProviderOptions. |

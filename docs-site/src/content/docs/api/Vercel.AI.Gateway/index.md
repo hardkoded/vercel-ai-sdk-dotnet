@@ -14,7 +14,6 @@ Vercel AI Gateway provider.
 
 | Type | Summary |
 | --- | --- |
-| [TakoContentsCell](/api/Vercel.AI.Gateway/TakoContentsCell/) | A card data cell: a boolean, number, string, null, or an array of objects. Maps to TakoContentsCell. |
 | [DeepSeekFetchOutput](/api/Vercel.AI.Gateway/DeepSeekFetchOutput/) | Output of the DeepSeek Fetch tool: a DeepSeekFetchResponse or a GatewayToolError. Maps to DeepSeekFetchOutput. |
 | [DeepSeekFetchResponse](/api/Vercel.AI.Gateway/DeepSeekFetchResponse/) | Output of the DeepSeek Fetch tool. Maps to DeepSeekFetchResponse. |
 | [DeepSeekSearchOutput](/api/Vercel.AI.Gateway/DeepSeekSearchOutput/) | Output of the DeepSeek Search tool: a DeepSeekSearchResponse or a GatewayToolError. Maps to DeepSeekSearchOutput. |
@@ -24,6 +23,10 @@ Vercel AI Gateway provider.
 | [GatewayAsyncJobMetadata](/api/Vercel.AI.Gateway/GatewayAsyncJobMetadata/) | Metadata for an asynchronous AI Gateway job. Maps to GatewayAsyncJobMetadata. |
 | [GatewayAuthenticationError](/api/Vercel.AI.Gateway/GatewayAuthenticationError/) | Authentication failed. |
 | [GatewayBatchApi](/api/Vercel.AI.Gateway/GatewayBatchApi/) | AI Gateway batch API. Downloads the JSONL results of a batch. |
+| [GatewayBrowserbaseFetch](/api/Vercel.AI.Gateway/GatewayBrowserbaseFetch/) | Declares the Gateway Browserbase Fetch tool: fetches a page through Browserbase and returns the raw body, Markdown, or JSON extracted with a schema. The AI Gateway executes it for any model. Maps to gatewayTools.browserbaseFetch. |
+| [GatewayBrowserbaseFetchConfig](/api/Vercel.AI.Gateway/GatewayBrowserbaseFetchConfig/) | Configuration of the Gateway Browserbase Fetch tool. Maps to BrowserbaseFetchConfig. |
+| [GatewayBrowserbaseSearch](/api/Vercel.AI.Gateway/GatewayBrowserbaseSearch/) | Declares the Gateway Browserbase Search tool: a web search through Browserbase. The AI Gateway executes it for any model. Maps to gatewayTools.browserbaseSearch. |
+| [GatewayBrowserbaseSearchConfig](/api/Vercel.AI.Gateway/GatewayBrowserbaseSearchConfig/) | Configuration of the Gateway Browserbase Search tool. Maps to BrowserbaseSearchConfig. |
 | [GatewayConfig](/api/Vercel.AI.Gateway/GatewayConfig/) | Configuration shared by Gateway fetchers (GatewayConfig). |
 | [GatewayCreditsResponse](/api/Vercel.AI.Gateway/GatewayCreditsResponse/) | The Gateway credit balance. Maps to GatewayCreditsResponse. |
 | [GatewayDecisionModel](/api/Vercel.AI.Gateway/GatewayDecisionModel/) | Answers questions through the Gateway /decision-model route. |
@@ -36,6 +39,12 @@ Vercel AI Gateway provider.
 | [GatewayEmbeddingModelId](/api/Vercel.AI.Gateway/GatewayEmbeddingModelId/) | Known AI Gateway model ids. Maps to GatewayEmbeddingModelId; any other string is accepted too. |
 | [GatewayError](/api/Vercel.AI.Gateway/GatewayError/) | Base class for AI Gateway errors. The message includes [generationId] when one was returned. |
 | [GatewayErrors](/api/Vercel.AI.Gateway/GatewayErrors/) | Parses Gateway auth headers and error bodies. |
+| [GatewayExaSearch](/api/Vercel.AI.Gateway/GatewayExaSearch/) | Declares the Gateway Exa Search tool: a web search through Exa. The AI Gateway executes it for any model. Maps to gatewayTools.exaSearch. |
+| [GatewayExaSearchConfig](/api/Vercel.AI.Gateway/GatewayExaSearchConfig/) | Configuration of the Gateway Exa Search tool. Maps to ExaSearchConfig. |
+| [GatewayExaSearchContentsConfig](/api/Vercel.AI.Gateway/GatewayExaSearchContentsConfig/) | Content extraction controls of the Gateway Exa Search tool. Upstream types text, highlights and subpageTarget as a union: set either the plain value or its options, not both. Maps to ExaSearchContentsConfig. |
+| [GatewayExaSearchExtrasConfig](/api/Vercel.AI.Gateway/GatewayExaSearchExtrasConfig/) | Extras of the Gateway Exa Search tool. Maps to ExaSearchExtrasConfig. |
+| [GatewayExaSearchHighlightsConfig](/api/Vercel.AI.Gateway/GatewayExaSearchHighlightsConfig/) | Highlights options of the Gateway Exa Search tool. Maps to ExaSearchHighlightsConfig. |
+| [GatewayExaSearchTextConfig](/api/Vercel.AI.Gateway/GatewayExaSearchTextConfig/) | Text extraction options of the Gateway Exa Search tool. Maps to ExaSearchTextConfig. |
 | [GatewayExtractionModel](/api/Vercel.AI.Gateway/GatewayExtractionModel/) | Extracts typed field values through the Gateway /extraction-model route. Maps to GatewayExtractionModel. |
 | [GatewayExtractionModelId](/api/Vercel.AI.Gateway/GatewayExtractionModelId/) | Known AI Gateway model ids. Maps to GatewayExtractionModelId; any other string is accepted too. |
 | [GatewayFailedDependencyError](/api/Vercel.AI.Gateway/GatewayFailedDependencyError/) | A dependency required by the Gateway request was unavailable. Status 424 is not retried. |
@@ -59,6 +68,13 @@ Vercel AI Gateway provider.
 | [GatewayModelPricing](/api/Vercel.AI.Gateway/GatewayModelPricing/) | Pricing of a Gateway model, in USD per token. Maps to the pricing of GatewayLanguageModelEntry. |
 | [GatewayNotFoundError](/api/Vercel.AI.Gateway/GatewayNotFoundError/) | A Gateway resource was not found. |
 | [GatewayOptions](/api/Vercel.AI.Gateway/GatewayOptions/) | AI Gateway settings. The default base URL is https://ai-gateway.vercel.sh/v4/ai. |
+| [GatewayParallelSearch](/api/Vercel.AI.Gateway/GatewayParallelSearch/) | Declares the Gateway Parallel Search tool: a web search through Parallel. The AI Gateway executes it for any model. Maps to gatewayTools.parallelSearch. |
+| [GatewayParallelSearchConfig](/api/Vercel.AI.Gateway/GatewayParallelSearchConfig/) | Configuration of the Gateway Parallel Search tool. Maps to ParallelSearchConfig. |
+| [GatewayParallelSearchExcerpts](/api/Vercel.AI.Gateway/GatewayParallelSearchExcerpts/) | Excerpt configuration of the Gateway Parallel Search tool. Maps to ParallelSearchExcerpts. |
+| [GatewayParallelSearchFetchPolicy](/api/Vercel.AI.Gateway/GatewayParallelSearchFetchPolicy/) | Fetch policy of the Gateway Parallel Search tool. Maps to ParallelSearchFetchPolicy. |
+| [GatewayParallelSearchSourcePolicy](/api/Vercel.AI.Gateway/GatewayParallelSearchSourcePolicy/) | Source policy of the Gateway Parallel Search tool. Maps to ParallelSearchSourcePolicy. |
+| [GatewayPerplexitySearch](/api/Vercel.AI.Gateway/GatewayPerplexitySearch/) | Declares the Gateway Perplexity Search tool: a web search through Perplexity. The AI Gateway executes it for any model. Maps to gatewayTools.perplexitySearch. |
+| [GatewayPerplexitySearchConfig](/api/Vercel.AI.Gateway/GatewayPerplexitySearchConfig/) | Configuration of the Gateway Perplexity Search tool. Maps to PerplexitySearchConfig. |
 | [GatewayProvider](/api/Vercel.AI.Gateway/GatewayProvider/) | Vercel AI Gateway provider. Language, embedding, image, and video calls use the Gateway V4 routes (/language-model, /embedding-model, /image-model, /video-model). |
 | [GatewayProviderMetadata](/api/Vercel.AI.Gateway/GatewayProviderMetadata/) | Shape of the inner providerMetadata.gateway object returned by AI Gateway operations. Maps to GatewayProviderMetadata. Additional fields may be added without a package update. |
 | [GatewayRateLimitError](/api/Vercel.AI.Gateway/GatewayRateLimitError/) | A Gateway rate limit. |
@@ -131,6 +147,7 @@ Vercel AI Gateway provider.
 
 | Type | Summary |
 | --- | --- |
+| [TakoContentsCell](/api/Vercel.AI.Gateway/TakoContentsCell/) | A card data cell: a boolean, number, string, null, or an array of objects. Maps to TakoContentsCell. |
 | [TakoDatasetCell](/api/Vercel.AI.Gateway/TakoDatasetCell/) | A dataset cell: a boolean, number, string or null. Maps to TakoDatasetCell. |
 
 ## Enums

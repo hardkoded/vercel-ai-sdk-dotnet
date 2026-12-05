@@ -23,7 +23,7 @@ Turns transport failures into retryable [ApiCallError](/api/Vercel.AI.Util/ApiCa
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/HandleFetchError.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/HandleFetchError.cs#L13)
 
 ## Methods
 
@@ -51,4 +51,4 @@ connection-level [SocketException](https://learn.microsoft.com/dotnet/api/system
 
 **Returns:** [Exception](https://learn.microsoft.com/dotnet/api/system.exception)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/HandleFetchError.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/HandleFetchError.cs#L30)

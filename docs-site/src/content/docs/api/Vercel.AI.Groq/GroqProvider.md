@@ -101,6 +101,29 @@ Provider id.
 
 ## Methods
 
+<a id="Vercel_AI_Groq_GroqProvider_Chat_"></a>
+<a id="Vercel_AI_Groq_GroqProvider_Chat_System_String_"></a>
+
+### Chat(string)
+
+
+```csharp
+public GroqChatLanguageModel Chat(string modelId)
+```
+
+
+Creates a Chat Completions model. Maps to `chat`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [GroqChatLanguageModel](/api/Vercel.AI.Groq/GroqChatLanguageModel/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqProvider.cs#L45)
+
 <a id="Vercel_AI_Groq_GroqProvider_Create_"></a>
 <a id="Vercel_AI_Groq_GroqProvider_Create_Vercel_AI_OpenAICompatible_OpenAICompatibleOptions_System_Net_Http_HttpMessageHandler_"></a>
 
@@ -125,6 +148,58 @@ Creates a provider. Pass a handler from tests.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqProvider.cs#L30)
 
+<a id="Vercel_AI_Groq_GroqProvider_CreateChatModel_"></a>
+<a id="Vercel_AI_Groq_GroqProvider_CreateChatModel_System_String_"></a>
+
+### CreateChatModel(string)
+
+
+```csharp
+public override OpenAICompatibleLanguageModel CreateChatModel(string modelId)
+```
+
+
+Not supported. Groq uses [GroqChatLanguageModel](/api/Vercel.AI.Groq/GroqChatLanguageModel/), not the shared OpenAI-compatible chat model. Use [Chat(string)](#Vercel_AI_Groq_GroqProvider_Chat_System_String_).
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [OpenAICompatibleLanguageModel](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleLanguageModel/)
+
+**Exceptions**
+
+| Type | Condition |
+| --- | --- |
+| [NotSupportedException](https://learn.microsoft.com/dotnet/api/system.notsupportedexception) | Always. |
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqProvider.cs#L54)
+
+<a id="Vercel_AI_Groq_GroqProvider_LanguageModel_"></a>
+<a id="Vercel_AI_Groq_GroqProvider_LanguageModel_System_String_"></a>
+
+### LanguageModel(string)
+
+
+```csharp
+public override ILanguageModel LanguageModel(string modelId)
+```
+
+
+Returns a language model.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqProvider.cs#L42)
+
 <a id="Vercel_AI_Groq_GroqProvider_TranscriptionModel_"></a>
 <a id="Vercel_AI_Groq_GroqProvider_TranscriptionModel_System_String_"></a>
 
@@ -146,4 +221,4 @@ Returns a transcription model.
 
 **Returns:** [ITranscriptionModel](/api/Vercel.AI.Provider/ITranscriptionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqProvider.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Groq/GroqProvider.cs#L60)

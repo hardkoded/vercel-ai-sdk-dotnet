@@ -93,7 +93,7 @@ Also called, without opening a socket, when the token is already cancelled.
 
 **Value:** [Action&lt;Exception&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ConnectToWebSocket.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ConnectToWebSocket.cs#L71)
 
 <a id="Vercel_AI_ProviderUtils_ConnectToWebSocketOptions_OnClose_"></a>
 <a id="Vercel_AI_ProviderUtils_ConnectToWebSocketOptions_OnClose"></a>
@@ -110,7 +110,25 @@ Receives the close code and reason when the transport provides them.
 
 **Value:** [Action&lt;int?, string&gt;](https://learn.microsoft.com/dotnet/api/system.action-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ConnectToWebSocket.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ConnectToWebSocket.cs#L68)
+
+<a id="Vercel_AI_ProviderUtils_ConnectToWebSocketOptions_OnMessageBinary_"></a>
+<a id="Vercel_AI_ProviderUtils_ConnectToWebSocketOptions_OnMessageBinary"></a>
+
+### OnMessageBinary
+
+
+```csharp
+public Func<byte[], Task>? OnMessageBinary { get; set; }
+```
+
+
+One binary frame, such as raw audio. When set, non-string frames go here instead of being decoded as text for
+[OnMessageText](#Vercel_AI_ProviderUtils_ConnectToWebSocketOptions_OnMessageText). Maps to `onMessageBinary`.
+
+**Value:** [Func&lt;byte\[\], Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ConnectToWebSocket.cs#L59)
 
 <a id="Vercel_AI_ProviderUtils_ConnectToWebSocketOptions_OnMessageText_"></a>
 <a id="Vercel_AI_ProviderUtils_ConnectToWebSocketOptions_OnMessageText"></a>
@@ -161,7 +179,7 @@ Factory throws and message decoding or processing failures.
 
 **Value:** [Action&lt;Exception&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ConnectToWebSocket.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ConnectToWebSocket.cs#L62)
 
 <a id="Vercel_AI_ProviderUtils_ConnectToWebSocketOptions_OnSocketError_"></a>
 <a id="Vercel_AI_ProviderUtils_ConnectToWebSocketOptions_OnSocketError"></a>
@@ -178,7 +196,7 @@ Called on a socket error.
 
 **Value:** [Action](https://learn.microsoft.com/dotnet/api/system.action)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ConnectToWebSocket.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ConnectToWebSocket.cs#L65)
 
 <a id="Vercel_AI_ProviderUtils_ConnectToWebSocketOptions_Protocols_"></a>
 <a id="Vercel_AI_ProviderUtils_ConnectToWebSocketOptions_Protocols"></a>

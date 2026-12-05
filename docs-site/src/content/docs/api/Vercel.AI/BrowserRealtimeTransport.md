@@ -1,6 +1,6 @@
 ---
 title: "BrowserRealtimeTransport"
-description: "A WebSocket transport over ClientWebSocket. Maps to BrowserRealtimeTransport."
+description: "A realtime client connection over a WebSocket. Maps to BrowserRealtimeTransport."
 editUrl: false
 prev: false
 next: false
@@ -15,17 +15,17 @@ Namespace: [Vercel.AI](/api/Vercel.AI/)
 
 
 ```csharp
-public sealed class BrowserRealtimeTransport : IBrowserRealtimeTransport, IDisposable
+public class BrowserRealtimeTransport : IBrowserRealtimeTransport, IDisposable
 ```
 
 
-A WebSocket transport over [ClientWebSocket](https://learn.microsoft.com/dotnet/api/system.net.websockets.clientwebsocket). Maps to `BrowserRealtimeTransport`.
+A realtime client connection over a WebSocket. Maps to `BrowserRealtimeTransport`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
 **Implements:** [IBrowserRealtimeTransport](/api/Vercel.AI/IBrowserRealtimeTransport/), [IDisposable](https://learn.microsoft.com/dotnet/api/system.idisposable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L115)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates a transport.
 | --- | --- | --- |
 | `options` | [BrowserRealtimeTransportOptions](/api/Vercel.AI/BrowserRealtimeTransportOptions/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L113)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L142)
 
 ## Properties
 
@@ -67,7 +67,7 @@ Whether the socket is open. Maps to `isOpen`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L119)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L152)
 
 ## Methods
 
@@ -90,7 +90,7 @@ Opens the connection. Maps to `connect`.
 | --- | --- | --- |
 | `options` | [BrowserRealtimeConnectOptions](/api/Vercel.AI/BrowserRealtimeConnectOptions/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L122)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L164)
 
 <a id="Vercel_AI_BrowserRealtimeTransport_Disconnect_"></a>
 <a id="Vercel_AI_BrowserRealtimeTransport_Disconnect"></a>
@@ -105,7 +105,7 @@ public void Disconnect()
 
 Closes the connection. Maps to `disconnect`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L328)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L413)
 
 <a id="Vercel_AI_BrowserRealtimeTransport_Dispose_"></a>
 <a id="Vercel_AI_BrowserRealtimeTransport_Dispose"></a>
@@ -120,7 +120,7 @@ public void Dispose()
 
 Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L429)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L577)
 
 <a id="Vercel_AI_BrowserRealtimeTransport_Fail_"></a>
 <a id="Vercel_AI_BrowserRealtimeTransport_Fail_System_Exception_"></a>
@@ -141,7 +141,7 @@ Drains accepted events when media or protocol continuity is lost. Maps to `fail`
 | --- | --- | --- |
 | `error` | [Exception](https://learn.microsoft.com/dotnet/api/system.exception) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L426)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L489)
 
 <a id="Vercel_AI_BrowserRealtimeTransport_Finish_"></a>
 <a id="Vercel_AI_BrowserRealtimeTransport_Finish"></a>
@@ -150,7 +150,7 @@ Drains accepted events when media or protocol continuity is lost. Maps to `fail`
 
 
 ```csharp
-public Task Finish()
+public virtual Task Finish()
 ```
 
 
@@ -158,7 +158,7 @@ Drains accepted incoming events. Maps to `finish`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L397)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L477)
 
 <a id="Vercel_AI_BrowserRealtimeTransport_SendEvent_"></a>
 <a id="Vercel_AI_BrowserRealtimeTransport_SendEvent_Vercel_AI_Provider_RealtimeModelV4ClientEvent_System_Func_System_Boolean__System_Boolean_"></a>
@@ -167,7 +167,7 @@ Drains accepted incoming events. Maps to `finish`.
 
 
 ```csharp
-public Task SendEvent(RealtimeModelV4ClientEvent clientEvent, Func<bool>? shouldSend = null, bool automaticAudio = false)
+public virtual Task SendEvent(RealtimeModelV4ClientEvent clientEvent, Func<bool>? shouldSend = null, bool automaticAudio = false)
 ```
 
 
@@ -183,7 +183,7 @@ Sends an event. Maps to `sendEvent`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L352)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L432)
 
 <a id="Vercel_AI_BrowserRealtimeTransport_SendRaw_"></a>
 <a id="Vercel_AI_BrowserRealtimeTransport_SendRaw_System_Text_Json_Nodes_JsonNode_"></a>
@@ -196,7 +196,7 @@ public void SendRaw(JsonNode? data)
 ```
 
 
-Sends a serialized message. Maps to `sendRaw`.
+Writes already serialized data to the socket, within the live wire budgets. Maps to `sendRaw`.
 
 **Parameters**
 
@@ -204,4 +204,4 @@ Sends a serialized message. Maps to `sendRaw`.
 | --- | --- | --- |
 | `data` | [JsonNode](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonnode) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L400)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L553)

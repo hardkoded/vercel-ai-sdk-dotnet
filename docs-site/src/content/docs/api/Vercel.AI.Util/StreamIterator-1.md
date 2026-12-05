@@ -29,7 +29,7 @@ Async iterator over a `ReadableStream%601`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L647)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L654)
 
 ## Methods
 
@@ -48,24 +48,30 @@ Reads the next chunk.
 
 **Returns:** [Task&lt;IteratorResult&lt;T&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L658)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L665)
 
 <a id="Vercel_AI_Util_StreamIterator_1_ReturnAsync_"></a>
-<a id="Vercel_AI_Util_StreamIterator_1_ReturnAsync"></a>
+<a id="Vercel_AI_Util_StreamIterator_1_ReturnAsync_System_Object_"></a>
 
-### ReturnAsync()
+### ReturnAsync(object?)
 
 
 ```csharp
-public Task<IteratorResult<T>> ReturnAsync()
+public Task<IteratorResult<T>> ReturnAsync(object? reason = null)
 ```
 
 
 Stops iteration and cancels the stream.
 
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `reason` | [object](https://learn.microsoft.com/dotnet/api/system.object) |  |
+
 **Returns:** [Task&lt;IteratorResult&lt;T&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L688)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L695)
 
 <a id="Vercel_AI_Util_StreamIterator_1_ThrowAsync_"></a>
 <a id="Vercel_AI_Util_StreamIterator_1_ThrowAsync_System_Exception_"></a>
@@ -88,4 +94,4 @@ Stops iteration, cancels the stream, and throws &lt;code class="paramref"&gt;err
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L695)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L702)

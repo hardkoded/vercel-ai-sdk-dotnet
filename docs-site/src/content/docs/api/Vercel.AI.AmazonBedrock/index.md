@@ -45,6 +45,7 @@ Amazon Bedrock provider.
 | [BedrockMantleOptions](/api/Vercel.AI.AmazonBedrock/BedrockMantleOptions/) | Settings for the OpenAI-compatible Bedrock Mantle endpoint. |
 | [BedrockMantleProvider](/api/Vercel.AI.AmazonBedrock/BedrockMantleProvider/) | Bedrock Mantle provider. Chat calls use /chat/completions and are signed for bedrock-mantle. |
 | [BedrockMantleRoutes](/api/Vercel.AI.AmazonBedrock/BedrockMantleRoutes/) | Mantle URL rules. Some model ids are served under /openai/v1. |
+| [InjectFetchHeaders](/api/Vercel.AI.AmazonBedrock/InjectFetchHeaders/) | Injects custom headers and the ai-sdk-amazon-bedrock user agent into a fetch request. Maps to injectFetchHeaders in inject-fetch-headers.ts. |
 
 ## Enums
 

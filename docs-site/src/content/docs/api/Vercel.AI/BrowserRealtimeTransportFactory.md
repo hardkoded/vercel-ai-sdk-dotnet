@@ -29,4 +29,4 @@ Creates the transport of a session. Maps to `new BrowserRealtimeTransport(option
 
 **Returns:** [IBrowserRealtimeTransport](/api/Vercel.AI/IBrowserRealtimeTransport/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L95)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeTransport.cs#L110)

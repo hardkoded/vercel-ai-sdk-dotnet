@@ -23,7 +23,7 @@ Where a value failed type validation. Maps to `TypeValidationContext`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L98)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L107)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Entity identifier, for example a message id or a tool call id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L107)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L116)
 
 <a id="Vercel_AI_ProviderUtils_TypeValidationContext_EntityName_"></a>
 <a id="Vercel_AI_ProviderUtils_TypeValidationContext_EntityName"></a>
@@ -59,7 +59,7 @@ Entity name, for example a tool name or a data type name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L104)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L113)
 
 <a id="Vercel_AI_ProviderUtils_TypeValidationContext_Field_"></a>
 <a id="Vercel_AI_ProviderUtils_TypeValidationContext_Field"></a>
@@ -76,4 +76,4 @@ Field path in dot notation, for example `message.parts[3].data`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L101)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L110)
