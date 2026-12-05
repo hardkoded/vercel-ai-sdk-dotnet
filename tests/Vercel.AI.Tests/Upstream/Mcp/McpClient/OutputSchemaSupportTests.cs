@@ -253,6 +253,56 @@ public sealed class OutputSchemaSupportTests
         await Assert.ThrowsAsync<MCPClientError>(() => Execute(tool, "{}"));
     }
 
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient > outputSchema support::should convert isError tool results to error model output while preserving outputSchema domain objects with isError",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldConvertIsErrorToolResultsToErrorModelOutputWhilePreservingOutputSchemaDomainObjectsWithIsError()
+    {
+        var results = new Dictionary<string, string>
+        {
+            ["error-tool"] =
+                "{\"content\":[{\"type\":\"text\",\"text\":\"Upstream service unavailable\"}],\"isError\":true}",
+            ["domain-tool"] =
+                "{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"isError\\\":true,\\\"code\\\":503}\"}],\"structuredContent\":{\"isError\":true,\"code\":503},\"isError\":false}",
+        };
+        var client = await Client.CreateAsync(new MultiToolTransport(results, EmptyInput));
+        var tools = await client.ListToolsAsync(
+            new Dictionary<string, McpToolSchema>
+            {
+                ["error-tool"] = new McpToolSchema(EmptyInput)
+                {
+                    OutputSchema =
+                        "{\"type\":\"object\",\"properties\":{\"ok\":{\"type\":\"boolean\"}},\"required\":[\"ok\"]}",
+                },
+                ["domain-tool"] = new McpToolSchema(EmptyInput)
+                {
+                    OutputSchema =
+                        "{\"type\":\"object\",\"properties\":{\"isError\":{\"type\":\"boolean\"},\"code\":{\"type\":\"number\"}},\"required\":[\"isError\",\"code\"]}",
+                },
+            }
+        );
+
+        var errorTool = tools.Single(tool => tool.Name == "error-tool");
+        var errorOutput = await Execute(errorTool, "{}");
+        using var errorInput = JsonDocument.Parse("{}");
+        var errorModelOutput = Assert.IsType<ErrorTextToolModelOutput>(
+            errorTool.ToModelOutput!(new ToolModelOutputCall("1", errorInput.RootElement, errorOutput))
+        );
+        Assert.Equal("Upstream service unavailable", errorModelOutput.Value);
+
+        var domainTool = tools.Single(tool => tool.Name == "domain-tool");
+        var domainOutput = await Execute(domainTool, "{}");
+        using var domainInput = JsonDocument.Parse("{}");
+        var domainModelOutput = Assert.IsType<JsonToolModelOutput>(
+            domainTool.ToModelOutput!(
+                new ToolModelOutputCall("2", domainInput.RootElement, domainOutput)
+            )
+        );
+        Assert.Equal("{\"isError\":true,\"code\":503}", domainModelOutput.Value.GetRawText());
+    }
+
     private static async Task<Tool> ToolAsync(
         string name,
         string callResult,
@@ -295,6 +345,41 @@ public sealed class OutputSchemaSupportTests
                     + ",\"description\":\"d\",\"inputSchema\":"
                     + inputSchema
                     + "}]}",
+                _ => "{}",
+            };
+            using var document = JsonDocument.Parse(json);
+            return Task.FromResult(document.RootElement.Clone());
+        }
+    }
+
+    private sealed class MultiToolTransport(
+        IReadOnlyDictionary<string, string> callResults,
+        string inputSchema
+    ) : IMcpTransport
+    {
+        public Task<JsonElement> CallAsync(
+            string method,
+            JsonElement parameters,
+            CancellationToken cancellationToken
+        )
+        {
+            var json = method switch
+            {
+                "initialize" =>
+                    "{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{\"tools\":{}},\"serverInfo\":{\"name\":\"mock\",\"version\":\"1.0.0\"}}",
+                "tools/call" => callResults[parameters.GetProperty("name").GetString()!],
+                "tools/list" => "{\"tools\":["
+                    + string.Join(
+                        ",",
+                        callResults.Keys.Select(name =>
+                            "{\"name\":"
+                                + JsonSerializer.Serialize(name)
+                                + ",\"description\":\"d\",\"inputSchema\":"
+                                + inputSchema
+                                + "}"
+                        )
+                    )
+                    + "]}",
                 _ => "{}",
             };
             using var document = JsonDocument.Parse(json);
