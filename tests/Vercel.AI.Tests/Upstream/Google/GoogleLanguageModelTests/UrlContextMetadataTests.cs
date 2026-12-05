@@ -38,4 +38,30 @@ public sealed class UrlContextMetadataTests
     {
         Assert.True(Schema.SafeParse(Parse("""{}""")).Success);
     }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "validates url context output without urlRetrievalStatus",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_validates_url_context_output_without_urlRetrievalStatus() =>
+        AssertParsesToItself("""{"urlMetadata":[{"retrievedUrl":"https://example.com/weather"}]}""");
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "validates url context output with null urlRetrievalStatus",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_validates_url_context_output_with_null_urlRetrievalStatus() =>
+        AssertParsesToItself(
+            """{"urlMetadata":[{"retrievedUrl":"https://example.com/weather","urlRetrievalStatus":null}]}"""
+        );
+
+    private static void AssertParsesToItself(string json)
+    {
+        var result = Schema.SafeParse(Parse(json));
+
+        Assert.True(result.Success);
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(json), result.Data));
+    }
 }
