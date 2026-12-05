@@ -17,7 +17,7 @@ namespace Vercel.AI.BlackForestLabs;
 
 /// <summary>
 /// Black Forest Labs image model. It submits the request, polls <c>polling_url</c> until the task is <c>Ready</c>,
-/// then downloads the sample. Model ids pick the legacy, FLUX 3, or latest image API.
+/// then downloads the sample. Model ids pick the legacy, FLUX 3, Klein, or latest (FLUX 3.1 Image) image API.
 /// </summary>
 public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
 {
@@ -54,6 +54,18 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
     };
 
     private static readonly string[] LatestOptions =
+    {
+        "height",
+        "mode",
+        "outputFormat",
+        "pollIntervalMillis",
+        "pollTimeoutMillis",
+        "resolution",
+        "safetyTolerance",
+        "width",
+    };
+
+    private static readonly string[] KleinOptions =
     {
         "height",
         "outputFormat",
@@ -176,7 +188,12 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
                 return BflApi.Flux3Image;
             }
 
-            // Unknown model ids inherit the latest supported image API.
+            if (ModelId.StartsWith("flux-3-image-klein", StringComparison.Ordinal))
+            {
+                return BflApi.Flux3ImageKlein;
+            }
+
+            // FLUX 3.1 Image and unknown model ids inherit the latest supported image API.
             return BflApi.Latest;
         }
     }
@@ -345,12 +362,13 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
     {
         var warnings = new List<OperationWarning>();
         var modelApi = ModelApi;
+        var acceptsDimensions = modelApi is BflApi.Latest or BflApi.Flux3ImageKlein;
         var size = call.Size;
         var aspectRatio = call.AspectRatio;
         var finalAspectRatio = aspectRatio
             ?? (size != null ? ConvertSizeToAspectRatio(size) : null);
 
-        if (size != null && aspectRatio == null && modelApi != BflApi.Latest)
+        if (size != null && aspectRatio == null && !acceptsDimensions)
         {
             warnings.Add(
                 OperationWarning.Unsupported(
@@ -361,7 +379,7 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
                 )
             );
         }
-        else if (size != null && aspectRatio != null && modelApi != BflApi.Latest)
+        else if (size != null && aspectRatio != null && !acceptsDimensions)
         {
             warnings.Add(
                 OperationWarning.Unsupported(
@@ -375,7 +393,7 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
 
         var sizeParts = size?.Split('x') ?? Array.Empty<string>();
         var rawOptions = RawOptions(call.ProviderOptions);
-        if (modelApi == BflApi.Latest && size != null)
+        if (acceptsDimensions && size != null)
         {
             var widthFromSize = ParseNumber(sizeParts.Length > 0 ? sizeParts[0] : null);
             var heightFromSize = ParseNumber(sizeParts.Length > 1 ? sizeParts[1] : null);
@@ -415,7 +433,7 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
 
         if (modelApi != BflApi.Legacy)
         {
-            var hasDimensions = modelApi == BflApi.Latest && bflOptions.Width != null;
+            var hasDimensions = acceptsDimensions && bflOptions.Width != null;
             // The endpoint uses 21:9 and 9:21 instead of their reduced forms.
             var flux3AspectRatio =
                 hasDimensions ? null
@@ -443,12 +461,17 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
                 );
             }
 
-            if (call.Seed != null && modelApi != BflApi.Latest)
+            if (call.Seed != null && modelApi != BflApi.Flux3ImageKlein)
             {
                 warnings.Add(OperationWarning.Unsupported("seed"));
             }
 
-            var supportedOptions = modelApi == BflApi.Latest ? LatestOptions : Flux3Options;
+            var supportedOptions = modelApi switch
+            {
+                BflApi.Latest => LatestOptions,
+                BflApi.Flux3ImageKlein => KleinOptions,
+                _ => Flux3Options,
+            };
             foreach (var key in bflOptions.Keys)
             {
                 if (Array.IndexOf(supportedOptions, key) < 0)
@@ -470,6 +493,13 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
             Set(flux3Body, "resolution", hasDimensions ? null : bflOptions.String("resolution"));
             Set(flux3Body, "safety_tolerance", bflOptions.Integer("safetyTolerance"));
             if (modelApi == BflApi.Latest)
+            {
+                Set(flux3Body, "width", bflOptions.Width);
+                Set(flux3Body, "height", bflOptions.Height);
+                Set(flux3Body, "mode", bflOptions.String("mode"));
+                Set(flux3Body, "output_format", bflOptions.String("outputFormat"));
+            }
+            else if (modelApi == BflApi.Flux3ImageKlein)
             {
                 Set(flux3Body, "width", bflOptions.Width);
                 Set(flux3Body, "height", bflOptions.Height);
@@ -854,6 +884,7 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
     {
         Legacy,
         Flux3Image,
+        Flux3ImageKlein,
         Latest,
     }
 
@@ -893,6 +924,7 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
             "resolution",
             "grounding",
             "version",
+            "mode",
             "imagePrompt",
             "imagePromptStrength",
             "inputImage",
@@ -919,7 +951,47 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
             "pollTimeoutMillis",
         };
 
-        private static readonly string[] Resolutions = { "768sq", "1k", "1.5k", "2k", "4k" };
+        private static readonly string[] Flux3Resolutions = { "768sq", "1k", "1.5k", "2k", "4k" };
+
+        private static readonly string[] Flux31Resolutions =
+        {
+            "1k",
+            "2k",
+            "4k",
+            "1MP",
+            "2MP",
+            "4MP",
+            "8MP",
+            "12MP",
+            "16MP",
+            "hd",
+            "fhd",
+            "qhd",
+            "uhd",
+            "match_first_image",
+            "auto",
+        };
+
+        private static readonly string[] LegacyResolutions =
+        {
+            "768sq",
+            "1k",
+            "1.5k",
+            "2k",
+            "4k",
+            "1MP",
+            "2MP",
+            "4MP",
+            "8MP",
+            "12MP",
+            "16MP",
+            "hd",
+            "fhd",
+            "qhd",
+            "uhd",
+            "match_first_image",
+            "auto",
+        };
 
         private readonly Dictionary<string, JsonElement> _values =
             new Dictionary<string, JsonElement>();
@@ -935,6 +1007,14 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
         {
             var options = new BflOptions();
             var latest = api == BflApi.Latest;
+            var klein = api == BflApi.Flux3ImageKlein;
+            var acceptsDimensions = latest || klein;
+            var resolutions = api switch
+            {
+                BflApi.Latest => Flux31Resolutions,
+                BflApi.Legacy => LegacyResolutions,
+                _ => Flux3Resolutions,
+            };
             foreach (var key in Schema)
             {
                 if (!raw.TryGetValue(key, out var value) || value.ValueKind == JsonValueKind.Null)
@@ -945,7 +1025,9 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
                 var valid = key switch
                 {
                     "resolution" => value.ValueKind == JsonValueKind.String
-                        && Array.IndexOf(Resolutions, value.GetString()) >= 0,
+                        && Array.IndexOf(resolutions, value.GetString()) >= 0,
+                    "mode" => value.ValueKind == JsonValueKind.String
+                        && (value.GetString() == "fast" || value.GetString() == "quality"),
                     "grounding" or "promptUpsampling" or "raw" => value.ValueKind
                         is JsonValueKind.True
                             or JsonValueKind.False,
@@ -956,10 +1038,10 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
                         && Uri.TryCreate(value.GetString(), UriKind.Absolute, out _),
                     "imagePromptStrength" => InRange(value, 0, 1, integer: false),
                     "guidance" => InRange(value, 0, double.MaxValue, integer: false),
-                    "steps" => latest
+                    "steps" => klein
                         ? InRange(value, 1, 16, integer: true)
                         : InRange(value, 1, double.MaxValue, integer: true),
-                    "width" or "height" => latest
+                    "width" or "height" => acceptsDimensions
                         ? InRange(value, 64, 6256, integer: true)
                         : InRange(value, 256, 1920, integer: true),
                     "outputFormat" => value.ValueKind == JsonValueKind.String
@@ -990,7 +1072,7 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
                 options._values[key] = value;
             }
 
-            if (latest)
+            if (acceptsDimensions)
             {
                 var width = options.Width;
                 var height = options.Height;
@@ -1003,13 +1085,26 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
                     );
                 }
 
-                if (width != null && (long)width.Value * height!.Value > 16822272)
+                if (width != null)
                 {
-                    throw new InvalidArgumentException(
-                        "providerOptions",
-                        null,
-                        "width × height must not exceed 16822272 pixels"
-                    );
+                    var pixels = (long)width.Value * height!.Value;
+                    if (latest && pixels is < 250000 or > 16822272)
+                    {
+                        throw new InvalidArgumentException(
+                            "providerOptions",
+                            null,
+                            "width × height must be between 250000 and 16822272 pixels"
+                        );
+                    }
+
+                    if (klein && pixels > 16822272)
+                    {
+                        throw new InvalidArgumentException(
+                            "providerOptions",
+                            null,
+                            "width × height must not exceed 16822272 pixels"
+                        );
+                    }
                 }
             }
 
