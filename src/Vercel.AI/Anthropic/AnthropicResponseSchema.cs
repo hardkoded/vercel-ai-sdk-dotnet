@@ -545,14 +545,7 @@ internal static class AnthropicResponseSchema
                         ("role", NullishString),
                         ("service_tier", NullishString),
                         ("usage", ChunkMessageUsage),
-                        (
-                            "content",
-                            Nullish(
-                                Array(
-                                    MessageStartContentPart
-                                )
-                            )
-                        ),
+                        ("content", Nullish(Array(MessageStartContentPart))),
                         ("stop_reason", NullishString),
                         ("input_transformations", Nullish(Array(InputTransformation))),
                         ("container", Nullish(Object(("expires_at", String), ("id", String))))

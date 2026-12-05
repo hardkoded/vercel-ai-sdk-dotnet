@@ -31,9 +31,8 @@ public sealed class DoStreamProgrammaticToolCallingTests
         var options = AnthropicParity.Hello();
         options.IncludeRawChunks = true;
         var parts = await DoStreamSupport.Collect(
-            DoStreamSupport.Provider(
-                DoStreamSupport.Stream(events),
-                configure: o => o.GenerateId = () => "source-1"
+            DoStreamSupport.Provider(DoStreamSupport.Stream(events), configure: o =>
+                o.GenerateId = () => "source-1"
             ),
             "claude-opus-5-5",
             options
