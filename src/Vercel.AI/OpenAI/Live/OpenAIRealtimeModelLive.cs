@@ -42,7 +42,10 @@ public sealed class OpenAIRealtimeModelLiveWebRTCSession
 /// OpenAI Live realtime model: a continuous conversation over a server WebSocket or WebRTC. Maps to
 /// <c>OpenAIRealtimeModelLive</c>.
 /// </summary>
-public sealed class OpenAIRealtimeModelLive : IServerWebSocketRealtimeModel
+public sealed class OpenAIRealtimeModelLive
+    : IServerWebSocketRealtimeModel,
+        IClientRealtimeModel,
+        ICapableRealtimeModel
 {
     private readonly OpenAIProvider _provider;
 
@@ -80,6 +83,16 @@ public sealed class OpenAIRealtimeModelLive : IServerWebSocketRealtimeModel
     /// <summary>How a session ends. Maps to <c>capabilities.finalization</c>.</summary>
     public string Finalization => OpenAIModelCatalog.OpenAILiveRealtimeCapabilities.Finalization;
 
+    RealtimeModelV4Capabilities? ICapableRealtimeModel.Capabilities { get; } =
+        new()
+        {
+            Conversation = OpenAIModelCatalog.OpenAILiveRealtimeCapabilities.Conversation,
+            Transports = [.. OpenAIModelCatalog.OpenAILiveRealtimeCapabilities.Transports],
+            Connections = [.. OpenAIModelCatalog.OpenAILiveRealtimeCapabilities.Connections],
+            Startup = OpenAIModelCatalog.OpenAILiveRealtimeCapabilities.Startup,
+            Finalization = OpenAIModelCatalog.OpenAILiveRealtimeCapabilities.Finalization,
+        };
+
     /// <inheritdoc />
     public Uri BuildUri()
     {
@@ -90,6 +103,11 @@ public sealed class OpenAIRealtimeModelLive : IServerWebSocketRealtimeModel
     public OpenAIRealtimeModelLiveWebRTCConfig GetWebRTCConfig()
     {
         return new OpenAIRealtimeModelLiveWebRTCConfig("oai-events");
+    }
+
+    RealtimeModelV4WebRTCConfig? IClientRealtimeModel.GetWebRTCConfig()
+    {
+        return new RealtimeModelV4WebRTCConfig(GetWebRTCConfig().DataChannelLabel);
     }
 
     /// <inheritdoc />
@@ -163,6 +181,21 @@ public sealed class OpenAIRealtimeModelLive : IServerWebSocketRealtimeModel
     {
         AssertConversationIntent(intent);
         return OpenAILiveEventMapper.SerializeOpenAILiveClientEvent(clientEvent, ModelId);
+    }
+
+    /// <inheritdoc />
+    public Task<JsonNode?> SerializeClientEventAsync(
+        RealtimeModelV4ClientEvent clientEvent,
+        RealtimeModelV4SessionIntent? intent = null
+    )
+    {
+        return Task.FromResult<JsonNode?>(SerializeClientEvent(clientEvent, intent));
+    }
+
+    /// <summary>The model has no health check, so no response is sent. Maps to the absent <c>getHealthCheckResponse</c>.</summary>
+    public JsonNode? GetHealthCheckResponse(JsonElement raw)
+    {
+        return null;
     }
 
     /// <summary>Builds the provider session configuration from a normalized config. Maps to <c>buildSessionConfig</c>.</summary>

@@ -59,8 +59,16 @@ public sealed class OpenAIRealtimeModelLiveTests
         var configuration = Assert.Throws<InvalidOperationException>(() =>
             model.BuildSessionConfig(new RealtimeModelV4SessionConfig(), intent)
         );
+        var client = Assert.IsAssignableFrom<IClientRealtimeModel>(model);
+        var serializationAsync = await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+            await client.SerializeClientEventAsync(
+                new RealtimeModelV4ClientEvent("response-create"),
+                intent
+            )
+        );
 
         Assert.Matches("not supported", connection.Message);
+        Assert.Matches("not supported", serializationAsync.Message);
         Assert.Matches("not supported", serialization.Message);
         Assert.Matches("not supported", configuration.Message);
     }
@@ -84,6 +92,16 @@ public sealed class OpenAIRealtimeModelLiveTests
         Assert.Equal("session-start", model.Startup);
         Assert.Equal("session-close", model.Finalization);
         Assert.Equal("oai-events", model.GetWebRTCConfig().DataChannelLabel);
+        var client = Assert.IsAssignableFrom<IClientRealtimeModel>(model);
+        var clientCapabilities = Assert.IsAssignableFrom<ICapableRealtimeModel>(model).Capabilities;
+        Assert.NotNull(clientCapabilities);
+        Assert.Equal("continuous", clientCapabilities.Conversation);
+        Assert.Equal(new[] { "websocket", "webrtc" }, clientCapabilities.Transports);
+        Assert.Equal(new[] { "server-websocket", "webrtc" }, clientCapabilities.Connections);
+        Assert.Equal("session-start", clientCapabilities.Startup);
+        Assert.Equal("session-close", clientCapabilities.Finalization);
+        Assert.Equal("oai-events", client.GetWebRTCConfig()?.DataChannelLabel);
+        Assert.NotNull(client.CreateServerEventParser());
         Assert.Equal(
             "openai.realtime",
             OpenAIProvider
