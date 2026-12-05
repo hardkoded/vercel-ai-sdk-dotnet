@@ -113,7 +113,9 @@ public sealed class OpenAILanguageModelCapabilities
         IReadOnlyList<string>? efforts =
             isGpt6SolOrLuna ? new[] { "none", "low", "medium", "high", "xhigh", "max" }
             : isGpt6OrLater ? new[] { "low", "medium", "high", "xhigh", "max" }
+            : CatalogReasoningEfforts.TryGetValue(modelId, out var catalogEfforts) ? catalogEfforts
             : isStandardGpt5 ? GetGpt5ReasoningEfforts(gpt!.Value.Minor ?? 0)
+            : oSeries != null ? OSeriesReasoningEfforts
             : null;
         return new OpenAILanguageModelCapabilities(
             isReasoning,
@@ -127,6 +129,29 @@ public sealed class OpenAILanguageModelCapabilities
             logprobsRequireNonReasoning
         );
     }
+
+    // o1, o3, o3-mini, o4-mini and their dated snapshots in openai-model-catalog.ts.
+    private static readonly string[] OSeriesReasoningEfforts = ["low", "medium", "high"];
+
+    // Catalog rows whose efforts differ from the standard gpt-5 family rule (pro, chat, and codex variants).
+    private static readonly Dictionary<string, string[]> CatalogReasoningEfforts = new()
+    {
+        ["gpt-5.4-pro"] = ["medium", "high", "xhigh"],
+        ["gpt-5.4-pro-2026-03-05"] = ["medium", "high", "xhigh"],
+        ["gpt-5.2-pro"] = ["medium", "high", "xhigh"],
+        ["gpt-5.2-pro-2025-12-11"] = ["medium", "high", "xhigh"],
+        ["gpt-5-pro"] = ["high"],
+        ["gpt-5-pro-2025-10-06"] = ["high"],
+        ["gpt-5.3-chat-latest"] = ["medium"],
+        ["gpt-5.2-chat-latest"] = ["medium"],
+        ["gpt-5.1-chat-latest"] = ["medium"],
+        ["gpt-5.1-codex-mini"] = ["none", "low", "medium", "high"],
+        ["gpt-5.1-codex"] = ["none", "low", "medium", "high"],
+        ["gpt-5.1-codex-max"] = ["none", "low", "medium", "high", "xhigh"],
+        ["gpt-5-codex"] = ["low", "medium", "high"],
+        ["gpt-5.2-codex"] = ["low", "medium", "high", "xhigh"],
+        ["gpt-5.3-codex"] = ["none", "low", "medium", "high", "xhigh"],
+    };
 
     // Unknown model families send the reasoning value directly.
     private static readonly string[] AllOpenAIReasoningEfforts =

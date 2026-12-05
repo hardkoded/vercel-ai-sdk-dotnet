@@ -473,10 +473,20 @@ public sealed class OpenAIChatRequestTests
             }
         );
         Assert.Null(prepared.Body["temperature"]);
-        Assert.Equal("none", prepared.Body["reasoning_effort"]!.GetValue<string>());
+        // o4-mini does not accept none, so the lowest supported effort is sent.
+        Assert.Equal("low", prepared.Body["reasoning_effort"]!.GetValue<string>());
+        Assert.Equal(2, prepared.Warnings.Count);
+        Assert.Equal("compatibility", prepared.Warnings[0].Type);
+        Assert.Equal("reasoning", prepared.Warnings[0].Feature);
+        Assert.Equal(
+            "reasoning \"none\" is not directly supported by this model. mapped to effort \"low\".",
+            prepared.Warnings[0].Details
+        );
+        Assert.Equal("unsupported", prepared.Warnings[1].Type);
+        Assert.Equal("temperature", prepared.Warnings[1].Feature);
         Assert.Equal(
             "temperature is not supported for reasoning models",
-            prepared.Warnings[0].Details
+            prepared.Warnings[1].Details
         );
     }
 
