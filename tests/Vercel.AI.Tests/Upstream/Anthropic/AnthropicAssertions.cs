@@ -634,7 +634,10 @@ internal static class AnthropicAssertions
         await model.DoGenerateAsync(AnthropicParity.Hello(), CancellationToken.None);
         await model.DoGenerateAsync(AnthropicParity.Hello(), CancellationToken.None);
         Assert.Equal(2, calls);
-        Assert.Equal(new[] { "Bearer first-token", "Bearer refreshed-token" }, handler.Authorizations);
+        Assert.Equal(
+            new[] { "Bearer first-token", "Bearer refreshed-token" },
+            handler.Authorizations
+        );
     }
 
     public static async Task AuthTokenFreshPerStream()
@@ -657,15 +660,16 @@ internal static class AnthropicAssertions
         );
         var model = provider.LanguageModel("claude-3-haiku-20240307");
         var first = await model.DoStreamAsync(AnthropicParity.Hello(), CancellationToken.None);
-        await using (first.GetAsyncEnumerator())
-        { }
+        await using (first.GetAsyncEnumerator()) { }
 
         var second = await model.DoStreamAsync(AnthropicParity.Hello(), CancellationToken.None);
-        await using (second.GetAsyncEnumerator())
-        { }
+        await using (second.GetAsyncEnumerator()) { }
 
         Assert.Equal(2, calls);
-        Assert.Equal(new[] { "Bearer first-token", "Bearer refreshed-token" }, handler.Authorizations);
+        Assert.Equal(
+            new[] { "Bearer first-token", "Bearer refreshed-token" },
+            handler.Authorizations
+        );
         Assert.False(handler.Headers.ContainsKey("anthropic-beta"));
     }
 
@@ -699,7 +703,10 @@ internal static class AnthropicAssertions
             ["anthropic-beta"] = "request-beta,oauth-2025-04-20",
         };
         await AnthropicParity.Generate(provider, "claude-3-haiku-20240307", options);
-        var betas = handler.Headers["anthropic-beta"].Split(',').OrderBy(b => b, StringComparer.Ordinal);
+        var betas = handler
+            .Headers["anthropic-beta"]
+            .Split(',')
+            .OrderBy(b => b, StringComparer.Ordinal);
         Assert.Equal(
             new[] { "feature-beta", "oauth-2025-04-20", "provider-beta", "request-beta" },
             betas
