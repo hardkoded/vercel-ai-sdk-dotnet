@@ -56,7 +56,8 @@ public sealed class GoogleProviderTests
     [Fact]
     [UpstreamTest(
         Prefix + "should pass custom headers to the model constructor",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Partial,
+        Note = "Checks the x-goog-api-key and custom headers and the User-Agent prefix at the wire. Does not compare the full header map or the exact User-Agent of upstream's unit-level headers() assertion."
     )]
     public async Task Should_pass_custom_headers_to_the_model_constructor()
     {

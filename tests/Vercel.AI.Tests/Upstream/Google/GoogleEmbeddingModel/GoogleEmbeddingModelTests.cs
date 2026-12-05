@@ -211,6 +211,21 @@ public sealed class GoogleEmbeddingModelTests
             }
         );
 
+        // The complete header set, like upstream's inline snapshot (the User-Agent value is checked separately
+        // below). The .NET transport also sends Content-Length for the string body, which upstream's fetch
+        // snapshot does not list.
+        Assert.Equal(
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "content-type",
+                "content-length",
+                "custom-provider-header",
+                "custom-request-header",
+                "x-goog-api-key",
+                "user-agent",
+            },
+            new HashSet<string>(handler.RequestHeaders.Keys, StringComparer.OrdinalIgnoreCase)
+        );
         Assert.Equal("provider-header-value", handler.RequestHeaders["custom-provider-header"]);
         Assert.Equal("request-header-value", handler.RequestHeaders["custom-request-header"]);
         Assert.Equal("test-api-key", handler.RequestHeaders["x-goog-api-key"]);
