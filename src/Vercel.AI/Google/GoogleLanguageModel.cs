@@ -261,7 +261,14 @@ public sealed class GoogleLanguageModel : ILanguageModel
                 cancellationToken
             )
             .ConfigureAwait(false);
-        var stream = StreamAsync(options, prepared, headers, sse.Events, cancellationToken);
+        var stream = StreamAsync(
+            options,
+            prepared,
+            headers,
+            sse.Events,
+            sse.Headers,
+            cancellationToken
+        );
         if (prepared.JsonResponseToolName != null)
         {
             stream = JsonResponseTools.ConvertJsonResponseToolStream(
@@ -279,6 +286,7 @@ public sealed class GoogleLanguageModel : ILanguageModel
         GooglePreparedRequest prepared,
         Dictionary<string, string?> headers,
         IAsyncEnumerable<string> firstEvents,
+        IReadOnlyDictionary<string, string> responseHeaders,
         [EnumeratorCancellation] CancellationToken cancellationToken
     )
     {
@@ -302,6 +310,11 @@ public sealed class GoogleLanguageModel : ILanguageModel
         var clientTool = false;
         string? confirmedBlock = null;
         JsonElement? promptFeedback = null;
+        // Upstream keeps the last non-null value of these across chunks (lastGroundingMetadata and friends).
+        JsonElement? lastGroundingMetadata = null;
+        JsonElement? lastUrlContextMetadata = null;
+        JsonElement? lastSafetyRatings = null;
+        string? lastFinishMessage = null;
         var seenSources = new HashSet<string>(StringComparer.Ordinal);
         // Grounding metadata of each request of an automatically continued response (null when a request had none).
         var groundingPerRequest = new List<JsonElement?>();
@@ -477,6 +490,14 @@ public sealed class GoogleLanguageModel : ILanguageModel
                             rawFinish = parsed.RawFinishReason;
                             finish = parsed.FinishReason;
                         }
+
+                        TrackLastCandidateMetadata(
+                            candidates[0],
+                            ref lastGroundingMetadata,
+                            ref lastUrlContextMetadata,
+                            ref lastSafetyRatings,
+                            ref lastFinishMessage
+                        );
 
                         var chunkToken = GoogleJson.String(candidates[0], "continuationToken");
                         if (chunkToken != null)
@@ -743,6 +764,19 @@ public sealed class GoogleLanguageModel : ILanguageModel
                             }
                             else if (generated is GoogleGeneratedFile file)
                             {
+                                // End any active text or reasoning block before starting file output.
+                                if (textId != null)
+                                {
+                                    yield return new TextEndStreamPart(textId);
+                                    textId = null;
+                                }
+
+                                if (reasoningId != null)
+                                {
+                                    yield return new ReasoningEndStreamPart(reasoningId);
+                                    reasoningId = null;
+                                }
+
                                 yield return new FileStreamPart(
                                     file.Data,
                                     file.MediaType,
@@ -751,6 +785,18 @@ public sealed class GoogleLanguageModel : ILanguageModel
                             }
                             else if (generated is GeneratedReasoningFile reasoningFile)
                             {
+                                if (textId != null)
+                                {
+                                    yield return new TextEndStreamPart(textId);
+                                    textId = null;
+                                }
+
+                                if (reasoningId != null)
+                                {
+                                    yield return new ReasoningEndStreamPart(reasoningId);
+                                    reasoningId = null;
+                                }
+
                                 yield return new ReasoningFileStreamPart(
                                     reasoningFile.Data,
                                     reasoningFile.MediaType,
@@ -817,6 +863,14 @@ public sealed class GoogleLanguageModel : ILanguageModel
         }
 
         metadata = WithPromptFeedback(metadata, promptFeedback);
+        metadata = WithLastCandidateMetadata(
+            metadata,
+            lastGroundingMetadata,
+            lastUrlContextMetadata,
+            lastSafetyRatings,
+            lastFinishMessage,
+            responseHeaders
+        );
         metadata = GoogleResponse.WithLongDecode(
             metadata,
             exposeToken ? lastToken : null,
@@ -827,29 +881,138 @@ public sealed class GoogleLanguageModel : ILanguageModel
         yield return new FinishStreamPart(finish, usage, rawFinish, metadata);
     }
 
+    private static void TrackLastCandidateMetadata(
+        JsonElement candidate,
+        ref JsonElement? grounding,
+        ref JsonElement? urlContext,
+        ref JsonElement? safetyRatings,
+        ref string? finishMessage
+    )
+    {
+        if (
+            candidate.TryGetProperty("groundingMetadata", out var groundingValue)
+            && groundingValue.ValueKind == JsonValueKind.Object
+        )
+        {
+            grounding = groundingValue.Clone();
+        }
+
+        if (
+            candidate.TryGetProperty("urlContextMetadata", out var urlContextValue)
+            && urlContextValue.ValueKind == JsonValueKind.Object
+        )
+        {
+            urlContext = urlContextValue.Clone();
+        }
+
+        if (
+            candidate.TryGetProperty("safetyRatings", out var safetyValue)
+            && safetyValue.ValueKind == JsonValueKind.Array
+        )
+        {
+            safetyRatings = safetyValue.Clone();
+        }
+
+        finishMessage = GoogleJson.String(candidate, "finishMessage") ?? finishMessage;
+    }
+
+    private static JsonElement? WithLastCandidateMetadata(
+        JsonElement? metadata,
+        JsonElement? grounding,
+        JsonElement? urlContext,
+        JsonElement? safetyRatings,
+        string? finishMessage,
+        IReadOnlyDictionary<string, string> responseHeaders
+    )
+    {
+        // Upstream builds the finish metadata from the last non-null value of each field, and falls back to
+        // the x-gemini-service-tier response header when the usage metadata has no serviceTier.
+        if (metadata is not { ValueKind: JsonValueKind.Object } element)
+        {
+            return metadata;
+        }
+
+        string? headerServiceTier = null;
+        foreach (var header in responseHeaders)
+        {
+            if (
+                string.Equals(
+                    header.Key,
+                    "x-gemini-service-tier",
+                    StringComparison.OrdinalIgnoreCase
+                )
+            )
+            {
+                headerServiceTier = header.Value;
+            }
+        }
+
+        var root = new JsonObject();
+        foreach (var property in element.EnumerateObject())
+        {
+            var payload =
+                JsonNode.Parse(property.Value.GetRawText()) as JsonObject ?? new JsonObject();
+            if (grounding is { } groundingValue)
+            {
+                payload["groundingMetadata"] = JsonNode.Parse(groundingValue.GetRawText());
+            }
+
+            if (urlContext is { } urlContextValue)
+            {
+                payload["urlContextMetadata"] = JsonNode.Parse(urlContextValue.GetRawText());
+            }
+
+            if (safetyRatings is { } safetyValue)
+            {
+                payload["safetyRatings"] = JsonNode.Parse(safetyValue.GetRawText());
+            }
+
+            if (finishMessage != null)
+            {
+                payload["finishMessage"] = finishMessage;
+            }
+
+            if (payload["serviceTier"] is null && headerServiceTier != null)
+            {
+                payload["serviceTier"] = headerServiceTier;
+            }
+
+            root[property.Name] = payload;
+        }
+
+        return JsonSerializer.SerializeToElement(root);
+    }
+
     private static JsonElement? WithPromptFeedback(
         JsonElement? metadata,
         JsonElement? promptFeedback
     )
     {
-        // Upstream keeps the prompt feedback of the stream, so a later chunk without it does not drop it.
-        if (promptFeedback == null)
+        // Upstream reports the prompt feedback tracked across the stream: the first one, or the one of the
+        // confirmed block. A later chunk without it, or with another one, does not replace it.
+        if (promptFeedback is not { } feedback)
         {
             return metadata;
         }
 
-        var root = metadata is { ValueKind: JsonValueKind.Object }
-            ? JsonNode.Parse(metadata.Value.GetRawText())!.AsObject()
-            : new JsonObject();
-        if (root["google"] is not JsonObject google)
+        var root = new JsonObject();
+        if (metadata is { ValueKind: JsonValueKind.Object } element)
         {
-            google = new JsonObject();
-            root["google"] = google;
+            foreach (var property in element.EnumerateObject())
+            {
+                var payload =
+                    JsonNode.Parse(property.Value.GetRawText()) as JsonObject ?? new JsonObject();
+                payload["promptFeedback"] = JsonNode.Parse(feedback.GetRawText());
+                root[property.Name] = payload;
+            }
         }
 
-        if (google["promptFeedback"] is null)
+        if (root.Count == 0)
         {
-            google["promptFeedback"] = JsonNode.Parse(promptFeedback.Value.GetRawText());
+            root["google"] = new JsonObject
+            {
+                ["promptFeedback"] = JsonNode.Parse(feedback.GetRawText()),
+            };
         }
 
         return JsonSerializer.SerializeToElement(root);
