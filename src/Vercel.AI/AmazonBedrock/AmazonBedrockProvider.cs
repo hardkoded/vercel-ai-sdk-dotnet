@@ -1094,12 +1094,15 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             RegexOptions.CultureInvariant
         );
         var isOpenAiModel = openAiMatch.Success;
+        // Covers IDs that are not listed, such as inference profile ARNs.
+        var isAmazonErgoModel = ModelId.Contains("amazon.ergo-1.0");
         var isOpenAiGptOssModel =
             isOpenAiModel
             && openAiMatch.Groups[1].Value.StartsWith("openai.gpt-oss-", StringComparison.Ordinal);
 
         // OpenAI models other than gpt-oss reject temperature outright, so clamping it would only add a misleading warning.
-        if (!isOpenAiModel || isOpenAiGptOssModel)
+        // A rejected temperature is removed below, so it is not clamped.
+        if ((!isOpenAiModel || isOpenAiGptOssModel) && !isAmazonErgoModel)
         {
             if (temperature > 1)
             {
@@ -1136,6 +1139,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             warnings,
             isAnthropicModel,
             isOpenAiModel,
+            isAmazonErgoModel,
             ModelId,
             capabilities
         );
@@ -1432,7 +1436,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                 outputConfig["effort"] = maxReasoningEffort;
                 additional["output_config"] = outputConfig;
             }
-            else if (isOpenAiModel)
+            else if (isOpenAiModel || isAmazonErgoModel)
             {
                 // gpt-oss models expect a flat `reasoning_effort`; GPT-5.x models expect a nested `reasoning.effort`.
                 if (isOpenAiGptOssModel)
@@ -1535,7 +1539,8 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
         }
 
         // OpenAI models reject stopSequences on the Converse API. Models other than gpt-oss also reject temperature and topP.
-        if (isOpenAiModel)
+        // Amazon Ergo rejects all three.
+        if (isOpenAiModel || isAmazonErgoModel)
         {
             if (!isOpenAiGptOssModel && temperature != null)
             {
@@ -1544,7 +1549,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                     new CallWarning(
                         "unsupported",
                         "temperature",
-                        "temperature is not supported by this OpenAI model on the Converse API"
+                        "temperature is not supported by this model on the Converse API"
                     )
                 );
             }
@@ -1556,7 +1561,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                     new CallWarning(
                         "unsupported",
                         "topP",
-                        "topP is not supported by this OpenAI model on the Converse API"
+                        "topP is not supported by this model on the Converse API"
                     )
                 );
             }
@@ -1568,7 +1573,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                     new CallWarning(
                         "unsupported",
                         "stopSequences",
-                        "stopSequences is not supported by this OpenAI model on the Converse API"
+                        "stopSequences is not supported by this model on the Converse API"
                     )
                 );
             }
@@ -1732,6 +1737,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
         List<CallWarning> warnings,
         bool isAnthropicModel,
         bool isOpenAIModel,
+        bool isAmazonErgoModel,
         string modelId,
         AnthropicModelCapabilities capabilities
     )
@@ -1751,7 +1757,8 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
         BedrockReasoningConfig? result = user;
         var isNovaReasoningModel =
             modelId.IndexOf("amazon.nova-2-lite-v1:0", StringComparison.Ordinal) >= 0;
-        var supportsPortableReasoning = isOpenAIModel || isNovaReasoningModel || user != null;
+        var supportsPortableReasoning =
+            isOpenAIModel || isAmazonErgoModel || isNovaReasoningModel || user != null;
         if (isAnthropicModel)
         {
             if (reasoning == "none")
@@ -1811,6 +1818,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                     ?? ReasoningMap.MapReasoningToProviderEffort(
                         reasoning,
                         isNovaReasoningModel ? NovaReasoningEffortMap
+                            : isAmazonErgoModel ? AmazonErgoReasoningEffortMap
                             : isOpenAIModel
                                 ? (
                                     modelId.IndexOf("openai.gpt-oss-", StringComparison.Ordinal)
@@ -1890,6 +1898,17 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             { "low", "low" },
             { "medium", "medium" },
             { "high", "high" },
+        };
+
+    // Amazon Ergo always reasons, so it has no 'none' or 'minimal' effort.
+    private static readonly IReadOnlyDictionary<string, string> AmazonErgoReasoningEffortMap =
+        new Dictionary<string, string>
+        {
+            { "low", "low" },
+            { "medium", "medium" },
+            { "high", "high" },
+            { "xhigh", "xhigh" },
+            { "max", "max" },
         };
 
     // The reasoning efforts of other OpenAI models are not known, so reasoning values are sent directly.
