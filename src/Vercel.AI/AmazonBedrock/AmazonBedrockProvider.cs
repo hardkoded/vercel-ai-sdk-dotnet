@@ -1101,7 +1101,8 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             && openAiMatch.Groups[1].Value.StartsWith("openai.gpt-oss-", StringComparison.Ordinal);
 
         // OpenAI models other than gpt-oss reject temperature outright, so clamping it would only add a misleading warning.
-        if (!isOpenAiModel || isOpenAiGptOssModel)
+        // A rejected temperature is removed below, so it is not clamped.
+        if ((!isOpenAiModel || isOpenAiGptOssModel) && !isAmazonErgoModel)
         {
             if (temperature > 1)
             {
