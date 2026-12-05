@@ -520,8 +520,7 @@ public sealed class DoGenerateTopLevelReasoningParameterTests
     [InlineData("xhigh")]
     [InlineData("max")]
     [UpstreamTest(
-        Prefix
-            + "should map reasoning \"%s\" directly to nested reasoning.effort for Amazon Ergo",
+        Prefix + "should map reasoning \"%s\" directly to nested reasoning.effort for Amazon Ergo",
         Coverage = UpstreamCoverage.Covered,
         Commit = "f82fe83ff7ace86424d07315aa63afca8932ea91"
     )]
@@ -558,15 +557,16 @@ public sealed class DoGenerateTopLevelReasoningParameterTests
         Assert.Equal("compatibility", warning.Type);
         Assert.Equal("reasoning", warning.Feature);
         Assert.Equal(
-            "reasoning \"" + reasoning + "\" is not directly supported by this model. mapped to effort \"low\".",
+            "reasoning \""
+                + reasoning
+                + "\" is not directly supported by this model. mapped to effort \"low\".",
             warning.Message
         );
     }
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "should keep a requested reasoning summary when mapping reasoning for Amazon Ergo",
+        Prefix + "should keep a requested reasoning summary when mapping reasoning for Amazon Ergo",
         Coverage = UpstreamCoverage.Covered,
         Commit = "f82fe83ff7ace86424d07315aa63afca8932ea91"
     )]
@@ -587,8 +587,7 @@ public sealed class DoGenerateTopLevelReasoningParameterTests
 
     [Fact]
     [UpstreamTest(
-        Prefix
-            + "should not send a reasoning effort for Amazon Ergo without a reasoning setting",
+        Prefix + "should not send a reasoning effort for Amazon Ergo without a reasoning setting",
         Coverage = UpstreamCoverage.Covered,
         Commit = "f82fe83ff7ace86424d07315aa63afca8932ea91"
     )]

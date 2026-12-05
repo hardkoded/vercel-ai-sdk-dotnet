@@ -719,11 +719,7 @@ public sealed class DoGenerateTests
                 "temperature",
                 "temperature is not supported by this model on the Converse API"
             ),
-            (
-                "unsupported",
-                "topP",
-                "topP is not supported by this model on the Converse API"
-            ),
+            ("unsupported", "topP", "topP is not supported by this model on the Converse API"),
             (
                 "unsupported",
                 "stopSequences",
