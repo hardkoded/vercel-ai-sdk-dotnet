@@ -20,6 +20,7 @@ namespace Vercel.AI.Mcp;
 /// </summary>
 public sealed class HttpMcpTransport
     : IMcpProtocolVersionDiscoveryTransport,
+        IMcpToolParameterHeadersTransport,
         IMcpNotificationTransport,
         IMcpLifecycleTransport,
         IMcpServerRequestTransport,
@@ -243,9 +244,27 @@ public sealed class HttpMcpTransport
     }
 
     /// <inheritdoc />
-    public async Task<JsonElement> CallAsync(
+    public bool SupportsMcpToolParameterHeaders => true;
+
+    /// <inheritdoc />
+    public Task<JsonElement> CallAsync(
         string method,
         JsonElement parameters,
+        CancellationToken cancellationToken
+    ) => CallCoreAsync(method, parameters, headers: null, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<JsonElement> CallWithHeadersAsync(
+        string method,
+        JsonElement parameters,
+        IReadOnlyDictionary<string, string>? headers,
+        CancellationToken cancellationToken
+    ) => CallCoreAsync(method, parameters, headers, cancellationToken);
+
+    private async Task<JsonElement> CallCoreAsync(
+        string method,
+        JsonElement parameters,
+        IReadOnlyDictionary<string, string>? headers,
         CancellationToken cancellationToken
     )
     {
@@ -264,7 +283,7 @@ public sealed class HttpMcpTransport
                 ["params"] = JsonNode.Parse(parameters.GetRawText()),
             };
             using var document = JsonDocument.Parse(request.ToJsonString());
-            var state = new SendState();
+            var state = new SendState { ToolParameterHeaders = headers };
             await SendCoreAsync(document.RootElement, state, cancellationToken)
                 .ConfigureAwait(false);
             if (!state.AwaitsStream && !completion.Task.IsCompleted)
@@ -342,6 +361,15 @@ public sealed class HttpMcpTransport
                 if (IsModernProtocol && isRequest && method != null)
                 {
                     AddStandardRequestHeaders(request, method, message);
+                }
+
+                if (state.ToolParameterHeaders is { } toolParameterHeaders)
+                {
+                    foreach (var header in toolParameterHeaders)
+                    {
+                        request.Headers.Remove(header.Key);
+                        request.Headers.TryAddWithoutValidation(header.Key, header.Value);
+                    }
                 }
 
                 response = await _httpClient
@@ -1235,5 +1263,8 @@ public sealed class HttpMcpTransport
     {
         /// <summary>True when the response comes later on a stream, so the caller has to keep waiting.</summary>
         public bool AwaitsStream { get; set; }
+
+        /// <summary><c>Mcp-Param-*</c> headers for a <c>tools/call</c> request, when the client supplied any.</summary>
+        public IReadOnlyDictionary<string, string>? ToolParameterHeaders { get; set; }
     }
 }

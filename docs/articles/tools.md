@@ -662,6 +662,8 @@ var tools = await McpClient.ConnectAsync(
 
 With an `OutputSchema`, the tool returns the `structuredContent` of the result, validated against the schema. Without `structuredContent`, it parses the first text content as JSON and validates that. A mismatch, invalid JSON, or a result with neither throws an `MCPClientError`. A result with `isError` set is returned as is, with no validation. The schema is also set as `Tool.OutputSchema`.
 
+On the modern protocol over streamable HTTP, a tool schema may annotate a boolean, integer, or string property with `x-mcp-header` (an HTTP token name). Listing collects those bindings (`McpToolHeaders.GetBindings`): a tool whose annotations are invalid — unreachable property, duplicate header name, or a different property type — is dropped and reported through `McpClientOptions.OnUncaughtError`. Calling the tool then mirrors each bound argument into a `Mcp-Param-<header>` request header (values are plain ASCII or the `=?base64?...?=` sentinel, like other MCP header values); an argument that does not match its bound type fails the call with `Failed to create MCP headers for tool "<name>"`. Only `HttpMcpTransport` sends these headers; a custom transport opts in by implementing `IMcpToolParameterHeadersTransport`, and SSE and legacy transports never send them.
+
 ## MCP Apps
 
 MCP Apps extend MCP tools with interactive `ui://` resources that a host renders. `McpApps` (`mcp-apps.ts` upstream) holds the helpers.
