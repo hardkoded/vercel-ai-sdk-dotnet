@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Mcp;
+using Vercel.AI.Tests.Upstream.Mcp.McpSseTransport;
 
 namespace Vercel.AI.Tests.Upstream.Mcp;
 
@@ -41,10 +42,24 @@ internal class EventsMockTransport : IMcpTransport
     }
 }
 
-/// <summary>An HTTP handler that answers <c>initialize</c> and notifications, recording every request.</summary>
+/// <summary>
+/// An HTTP handler that answers <c>initialize</c> and notifications, recording every request. It also serves the SSE
+/// endpoint (see <see cref="SseTestServer"/>): a <c>GET</c> opens the event stream with an <c>endpoint</c> event, and
+/// requests POSTed to that endpoint are answered as SSE <c>message</c> events with a 202 response.
+/// </summary>
 internal sealed class EventsHttpHandler : HttpMessageHandler
 {
+    private readonly TestResponseController _sse = new();
+
+    private bool _sseStarted;
+
     public int Requests { get; private set; }
+
+    /// <summary>Ends the SSE stream served to an <c>SseMcpTransport</c>.</summary>
+    public void CloseEventStream()
+    {
+        _sse.Close();
+    }
 
     protected override Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
@@ -52,6 +67,14 @@ internal sealed class EventsHttpHandler : HttpMessageHandler
     )
     {
         Requests++;
+        if (request.Method == HttpMethod.Get)
+        {
+            _sseStarted = true;
+            var endpoint = new Uri(request.RequestUri!, "/messages?sessionId=events-test");
+            _sse.Write("event: endpoint\ndata: " + endpoint + "\n\n");
+            return Task.FromResult(SseTestServer.EventStream(_sse));
+        }
+
         var body = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult() ?? "{}";
         var message = JsonNode.Parse(body)!;
         if (message["id"] is null)
@@ -66,6 +89,12 @@ internal sealed class EventsHttpHandler : HttpMessageHandler
             ["id"] = message["id"]!.DeepClone(),
             ["result"] = JsonNode.Parse(result),
         };
+        if (_sseStarted)
+        {
+            _sse.Write("event: message\ndata: " + json.ToJsonString() + "\n\n");
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Accepted));
+        }
+
         return Task.FromResult(
             new HttpResponseMessage(HttpStatusCode.OK)
             {

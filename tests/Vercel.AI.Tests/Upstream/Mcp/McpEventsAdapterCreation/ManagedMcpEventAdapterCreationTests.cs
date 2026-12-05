@@ -39,8 +39,7 @@ public sealed class ManagedMcpEventAdapterCreationTests
     [InlineData("sse")]
     [UpstreamTest(
         Prefix + "binds the configured %s URL once before starting, without passing credentials",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The port builds transports from instances, so the context carries the endpoint of the HttpMcpTransport or SseMcpTransport. The sse client cannot connect in this test, so the subscribe calls run for http only. Headers are not part of the context type."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task BindsTheConfiguredUrlOnceBeforeStartingWithoutPassingCredentials(string type)
     {
@@ -55,9 +54,13 @@ public sealed class ManagedMcpEventAdapterCreationTests
             return operations;
         });
 
-        if (type == "http")
+        IMcpTransport transport =
+            type == "http"
+                ? new HttpMcpTransport(httpClient, url)
+                : new SseMcpTransport(httpClient, url);
+        try
         {
-            var client = await CreateAsync(new HttpMcpTransport(httpClient, url), adapter);
+            var client = await CreateAsync(transport, adapter);
             await client.ManagedEvents!.SubscribeAsync(Input());
             await client.ManagedEvents.GetSubscriptionAsync("managed_1");
             await client.ManagedEvents.ListSubscriptionsAsync();
@@ -67,15 +70,11 @@ public sealed class ManagedMcpEventAdapterCreationTests
             Assert.Null(Assert.Single(operations.ListCalls));
             Assert.Equal("managed_1", Assert.Single(operations.UnsubscribeCalls));
         }
-        else
+        finally
         {
-            try
+            if (type == "sse")
             {
-                await CreateAsync(new SseMcpTransport(httpClient, url), adapter);
-            }
-            catch (Exception)
-            {
-                // The SSE endpoint is not served; the adapter was created before the transport started.
+                handler.CloseEventStream();
             }
         }
 
