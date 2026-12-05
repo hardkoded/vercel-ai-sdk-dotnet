@@ -631,6 +631,8 @@ TESTS_BROWSER_ONLY = {
 TESTS_JS_ONLY = {
     "packages/provider-utils/src/is-url-supported.test.ts::isUrlSupported > stateful regular expressions::does not depend on or mutate caller-owned lastIndex",
     "packages/provider-utils/src/is-url-supported.test.ts::isUrlSupported > stateful regular expressions::restores caller-owned state when evaluation throws",
+    # A C# `new` cannot reach a provider function: the provider is a class, not a callable.
+    "packages/amazon-bedrock/src/amazon-bedrock-provider.test.ts::AmazonBedrockProvider > createAmazonBedrock::should throw error when called with new keyword",
 }
 
 
