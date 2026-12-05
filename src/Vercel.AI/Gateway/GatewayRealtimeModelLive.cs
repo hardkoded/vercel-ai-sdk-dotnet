@@ -69,6 +69,9 @@ public sealed class GatewayRealtimeModelLiveConfig
 /// </summary>
 public sealed class GatewayRealtimeModelLive
     : IServerWebSocketRealtimeModel,
+        IClientRealtimeModel,
+        IWebSocketConfigRealtimeModel,
+        ICapableRealtimeModel,
         IClientSecretRealtimeModel
 {
     private static readonly HashSet<string> s_supportedOpenAILiveOptions =
@@ -106,6 +109,16 @@ public sealed class GatewayRealtimeModelLive
 
     /// <summary>The conversation mode and the connection kinds this model supports. Maps to <c>capabilities</c>.</summary>
     public RealtimeCapabilities Capabilities { get; } =
+        new()
+        {
+            Conversation = "continuous",
+            Transports = ["websocket"],
+            Connections = ["client-secret-websocket", "server-websocket"],
+            Startup = "session-start",
+            Finalization = "session-close",
+        };
+
+    RealtimeModelV4Capabilities? ICapableRealtimeModel.Capabilities { get; } =
         new()
         {
             Conversation = "continuous",
@@ -163,6 +176,15 @@ public sealed class GatewayRealtimeModelLive
             url,
             GatewayRealtimeAuth.GetGatewayRealtimeProtocols(token, _config.TeamIdOrSlug)
         );
+    }
+
+    RealtimeModelV4WebSocketConfig? IWebSocketConfigRealtimeModel.GetWebSocketConfig(
+        string token,
+        string url
+    )
+    {
+        var config = GetWebSocketConfig(token, url);
+        return new RealtimeModelV4WebSocketConfig(config.Url, config.Protocols);
     }
 
     /// <inheritdoc />
@@ -298,6 +320,46 @@ public sealed class GatewayRealtimeModelLive
         }
 
         return result;
+    }
+
+    IReadOnlyList<RealtimeModelV4ServerEvent> IClientRealtimeModel.ParseServerEvent(JsonElement raw)
+    {
+        return [ParseNormalizedServerEvent(raw)];
+    }
+
+    /// <inheritdoc />
+    public Func<JsonElement, IReadOnlyList<RealtimeModelV4ServerEvent>>? CreateServerEventParser()
+    {
+        return null;
+    }
+
+    /// <summary>
+    /// Writes the normalized client event as it goes on the wire: the Gateway accepts it directly. Maps to
+    /// <c>serializeClientEvent</c>.
+    /// </summary>
+    public Task<JsonNode?> SerializeClientEventAsync(
+        RealtimeModelV4ClientEvent clientEvent,
+        RealtimeModelV4SessionIntent? intent = null
+    )
+    {
+        if (clientEvent == null)
+        {
+            throw new ArgumentNullException(nameof(clientEvent));
+        }
+
+        return Task.FromResult<JsonNode?>(SerializeClientEvent(clientEvent, intent));
+    }
+
+    /// <summary>The model has no health check, so no response is sent. Maps to the absent <c>getHealthCheckResponse</c>.</summary>
+    public JsonNode? GetHealthCheckResponse(JsonElement raw)
+    {
+        return null;
+    }
+
+    /// <summary>The model has no WebRTC event channel. Maps to the absent <c>getWebRTCConfig</c>.</summary>
+    public RealtimeModelV4WebRTCConfig? GetWebRTCConfig()
+    {
+        return null;
     }
 
     /// <summary>

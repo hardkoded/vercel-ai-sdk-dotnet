@@ -31,6 +31,19 @@ public sealed class GatewayRealtimeModelLiveTests
         );
         Assert.Equal("session-start", model.Capabilities.Startup);
         Assert.Equal("session-close", model.Capabilities.Finalization);
+        var client = Assert.IsAssignableFrom<IClientRealtimeModel>(model);
+        var clientCapabilities = Assert.IsAssignableFrom<ICapableRealtimeModel>(model).Capabilities;
+        Assert.NotNull(clientCapabilities);
+        Assert.Equal("continuous", clientCapabilities.Conversation);
+        Assert.Equal(new[] { "websocket" }, clientCapabilities.Transports);
+        Assert.Equal(
+            new[] { "client-secret-websocket", "server-websocket" },
+            clientCapabilities.Connections
+        );
+        Assert.Equal("session-start", clientCapabilities.Startup);
+        Assert.Equal("session-close", clientCapabilities.Finalization);
+        Assert.Null(client.GetWebRTCConfig());
+        Assert.Null(client.CreateServerEventParser());
     }
 
     [Fact]
@@ -57,6 +70,14 @@ public sealed class GatewayRealtimeModelLiveTests
                 string.Join(", ", config.Protocols!)
             )
         );
+        var viaInterface = Assert
+            .IsAssignableFrom<IWebSocketConfigRealtimeModel>(
+                CreateTestModel(teamIdOrSlug: "my-team")
+            )
+            .GetWebSocketConfig("vcst_x", LiveUrl);
+        Assert.NotNull(viaInterface);
+        Assert.Equal(config.Url, viaInterface.Url);
+        Assert.Equal(config.Protocols, viaInterface.Protocols);
     }
 
     [Fact]

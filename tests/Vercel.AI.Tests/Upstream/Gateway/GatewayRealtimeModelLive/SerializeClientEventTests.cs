@@ -21,7 +21,7 @@ public sealed class SerializeClientEventTests
         Coverage = UpstreamCoverage.Covered,
         Commit = UpstreamCommit
     )]
-    public void Adds_the_model_id_to_session_start()
+    public async Task Adds_the_model_id_to_session_start()
     {
         var result = CreateTestModel()
             .SerializeClientEvent(
@@ -65,6 +65,12 @@ public sealed class SerializeClientEventTests
             """,
             result
         );
+
+        var client = Assert.IsAssignableFrom<IClientRealtimeModel>(CreateTestModel());
+        var viaClient = await client.SerializeClientEventAsync(
+            new RealtimeModelV4ClientEvent("session-close")
+        );
+        AssertJson("{\"type\":\"session-close\"}", viaClient);
     }
 
     public static TheoryData<RealtimeModelV4ClientEvent, string> MapsCases =>

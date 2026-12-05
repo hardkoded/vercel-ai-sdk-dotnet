@@ -50,6 +50,13 @@ public sealed class ParseServerEventTests
         Assert.Equal("invalid_request_error", result.Code);
         Assert.Equal("Live requires a canonical model slug", result.Message);
         Assert.Equal(frame, result.Raw!.Value.GetRawText());
+
+        var client = Assert.IsAssignableFrom<IClientRealtimeModel>(CreateTestModel());
+        var viaClient = Assert.Single(client.ParseServerEvent(Element(frame)));
+        Assert.Equal("error", viaClient.Type);
+        Assert.Equal("invalid_request_error", viaClient.Code);
+        Assert.Equal("Live requires a canonical model slug", viaClient.Message);
+        Assert.Equal(frame, viaClient.Raw!.Value.GetRawText());
     }
 
     public static TheoryData<object?> InvalidEvents =>
