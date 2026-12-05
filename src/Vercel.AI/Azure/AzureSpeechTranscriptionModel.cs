@@ -101,9 +101,11 @@ internal sealed class AzureSpeechTranscriptionModel
     {
         call = call ?? throw new ArgumentNullException(nameof(call));
         var timestamp = DateTime.UtcNow;
-        var maiModel = AzureTranscriptionModelOptions.GetMAITranscribeModel(ModelId);
+        var maiModel = AzureTranscriptionModelOptionsSchema.GetMAITranscribeModel(ModelId);
         var warnings = new List<OperationWarning>();
-        var timestamps = azureOptions.Timestamps;
+        var wire = new JsonObject();
+        azureOptions.WriteTo(wire);
+        var timestamps = wire["timestamps"]?.GetValue<string>();
         if (call.TimestampGranularities != null)
         {
             var wantsWord = call.TimestampGranularities.Contains("word");
@@ -149,9 +151,9 @@ internal sealed class AzureSpeechTranscriptionModel
             modelOptions["timestamps"] = effectiveTimestamps;
         }
 
-        if (azureOptions.TranscribeStyle != null)
+        if (wire["transcribeStyle"] is { } transcribeStyle)
         {
-            modelOptions["transcribeStyle"] = azureOptions.TranscribeStyle;
+            modelOptions["transcribeStyle"] = transcribeStyle.DeepClone();
         }
 
         var definition = new JsonObject
@@ -163,19 +165,19 @@ internal sealed class AzureSpeechTranscriptionModel
                 ["modelOptions"] = modelOptions,
             },
         };
-        if (azureOptions.Locales != null)
+        if (wire["locales"] is { } locales)
         {
-            definition["locales"] = azureOptions.Locales.DeepClone();
+            definition["locales"] = locales.DeepClone();
         }
 
-        if (azureOptions.Diarization != null)
+        if (wire["diarization"] is { } diarization)
         {
-            definition["diarization"] = azureOptions.Diarization.DeepClone();
+            definition["diarization"] = diarization.DeepClone();
         }
 
-        if (azureOptions.PhraseList != null)
+        if (wire["phraseList"] is { } phraseList)
         {
-            definition["phraseList"] = azureOptions.PhraseList.DeepClone();
+            definition["phraseList"] = phraseList.DeepClone();
         }
 
         using var formData = new MultipartFormDataContent();

@@ -20,8 +20,8 @@ internal static class AzureMaiTranscriptionModelOptions
 }
 
 /// <summary>Options of MAI streaming transcription. Maps to <c>AzureTranscriptionModelMaiOptions</c>.</summary>
-internal sealed class AzureTranscriptionModelMaiOptions
+public sealed class AzureTranscriptionModelMaiOptions
 {
     /// <summary>Language hint for streaming transcription, for example <c>en</c>. Omit for automatic language detection.</summary>
-    public string? Language { get; init; }
+    public string? Language { get; set; }
 }

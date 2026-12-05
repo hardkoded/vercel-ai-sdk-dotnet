@@ -286,11 +286,12 @@ public sealed class AzureTranscriptionModel : ITranscriptionModel, ITranscriptio
 
     private Options GetOptions(JsonElement providerOptions)
     {
-        var parsed = AzureTranscriptionModelOptions.Parse(providerOptions);
+        var parsed = AzureTranscriptionModelOptionsSchema.Parse(providerOptions);
         var api = parsed.Api
             ?? (
-                AzureTranscriptionModelOptions.IsMAITranscribeStreaming(ModelId) ? "mai"
-                : AzureTranscriptionModelOptions.GetMAITranscribeModel(ModelId) != null ? "speech"
+                AzureTranscriptionModelOptionsSchema.IsMAITranscribeStreaming(ModelId) ? "mai"
+                : AzureTranscriptionModelOptionsSchema.GetMAITranscribeModel(ModelId) != null
+                    ? "speech"
                 : "openai"
             );
         return new Options(
