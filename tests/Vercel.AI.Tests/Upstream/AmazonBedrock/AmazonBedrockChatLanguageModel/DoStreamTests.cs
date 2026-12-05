@@ -9,7 +9,7 @@ using static Vercel.AI.Tests.Upstream.AmazonBedrock.BedrockStreamSupport;
 
 namespace Vercel.AI.Tests.Upstream.AmazonBedrock.AmazonBedrockChatLanguageModel;
 
-public sealed class DoStreamTests
+public sealed partial class DoStreamTests
 {
     private const string Suite =
         "packages/amazon-bedrock/src/amazon-bedrock-chat-language-model.test.ts::doStream::";
