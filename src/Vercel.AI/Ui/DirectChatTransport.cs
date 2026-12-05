@@ -242,7 +242,9 @@ internal static class DirectChatTransportCore
     {
         try
         {
-            await foreach (var chunk in source.WithCancellation(cancellationToken).ConfigureAwait(false))
+            await foreach (
+                var chunk in source.WithCancellation(cancellationToken).ConfigureAwait(false)
+            )
             {
                 yield return chunk;
             }

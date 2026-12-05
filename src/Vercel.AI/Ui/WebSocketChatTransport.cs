@@ -668,7 +668,13 @@ public class WebSocketChatTransport : IChatTransport
         };
 
         // The frame is complete before the request is registered, and registration still precedes transmission.
-        var request = CreateActiveRequest(requestId, ActiveRequestKind.Send, abortSignal, null, link);
+        var request = CreateActiveRequest(
+            requestId,
+            ActiveRequestKind.Send,
+            abortSignal,
+            null,
+            link
+        );
 
         try
         {
@@ -697,7 +703,8 @@ public class WebSocketChatTransport : IChatTransport
         var link = HttpChatTransport.LinkSignal(options.AbortSignal, cancellationToken);
         try
         {
-            return await ReconnectToStreamCore(options, link, cancellationToken).ConfigureAwait(false);
+            return await ReconnectToStreamCore(options, link, cancellationToken)
+                .ConfigureAwait(false);
         }
         catch
         {
