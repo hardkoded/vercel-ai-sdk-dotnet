@@ -873,16 +873,16 @@ public abstract class ProviderBase
         throw new AiSdkException($"Provider '{Name}' does not support batch jobs.");
     }
 
-    /// <summary>Returns a file store.</summary>
-    public virtual IFileStore FileStore()
+    /// <summary>Returns a file store, or <see langword="null"/> when the provider has none (upstream's optional <c>files</c>).</summary>
+    public virtual IFileStore? FileStore()
     {
-        throw new AiSdkException($"Provider '{Name}' does not support file uploads.");
+        return null;
     }
 
-    /// <summary>Returns a skill store.</summary>
-    public virtual ISkillStore SkillStore()
+    /// <summary>Returns a skill store, or <see langword="null"/> when the provider has none (upstream's optional <c>skills</c>).</summary>
+    public virtual ISkillStore? SkillStore()
     {
-        throw new AiSdkException($"Provider '{Name}' does not support skill uploads.");
+        return null;
     }
 
     /// <summary>Returns a realtime model.</summary>

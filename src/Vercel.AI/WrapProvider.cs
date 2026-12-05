@@ -75,9 +75,9 @@ public static class WrapProvider
 
         public override IBatchModel BatchModel() => inner.BatchModel();
 
-        public override Provider.IFileStore FileStore() => inner.FileStore();
+        public override Provider.IFileStore? FileStore() => inner.FileStore();
 
-        public override Provider.ISkillStore SkillStore() => inner.SkillStore();
+        public override Provider.ISkillStore? SkillStore() => inner.SkillStore();
 
         public override IRealtimeModel RealtimeModel(string modelId) =>
             inner.RealtimeModel(modelId);

@@ -297,8 +297,7 @@ public sealed class RegistryTests
     [Fact]
     [UpstreamTest(
         Registry + "files and skills::should throw when provider does not expose files",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The provider's own error is thrown. It names the provider but has no files() hint."
+        Coverage = UpstreamCoverage.Covered
     )]
     public void Registry_file_store_fails_when_the_provider_has_none()
     {
@@ -314,8 +313,7 @@ public sealed class RegistryTests
     [Fact]
     [UpstreamTest(
         Registry + "files and skills::should throw when provider does not expose skills",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The provider's own error is thrown. It names the provider but has no skills() hint."
+        Coverage = UpstreamCoverage.Covered
     )]
     public void Registry_skill_store_fails_when_the_provider_has_none()
     {
@@ -539,7 +537,7 @@ public sealed class RegistryTests
     )]
     public void Custom_provider_without_files_has_no_file_store()
     {
-        Assert.Throws<AiSdkException>(() => new CustomProvider().FileStore());
+        Assert.Null(new CustomProvider().FileStore());
     }
 
     [Fact]
@@ -579,7 +577,7 @@ public sealed class RegistryTests
     )]
     public void Custom_provider_without_skills_has_no_skill_store()
     {
-        Assert.Throws<AiSdkException>(() => new CustomProvider().SkillStore());
+        Assert.Null(new CustomProvider().SkillStore());
     }
 
     [Theory]
@@ -759,9 +757,9 @@ public sealed class RegistryTests
 
         public override IVideoModel VideoModel(string modelId) => Get<IVideoModel>(modelId)!;
 
-        public override IFileStore FileStore() => Files ?? base.FileStore();
+        public override IFileStore? FileStore() => Files ?? base.FileStore();
 
-        public override ISkillStore SkillStore() => Skills ?? base.SkillStore();
+        public override ISkillStore? SkillStore() => Skills ?? base.SkillStore();
 
         private T? Get<T>(string modelId)
             where T : class

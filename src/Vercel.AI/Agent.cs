@@ -1094,13 +1094,19 @@ public sealed class ProviderRegistry
     /// <summary>Returns the file store of the provider registered under <paramref name="providerId"/>.</summary>
     public IFileStore FileStore(string providerId)
     {
-        return Provider(providerId, "languageModel").FileStore();
+        return Provider(providerId, "languageModel").FileStore()
+            ?? throw new AiSdkException(
+                $"The provider \"{providerId}\" does not support file uploads. Make sure it exposes a FileStore() method."
+            );
     }
 
     /// <summary>Returns the skill store of the provider registered under <paramref name="providerId"/>.</summary>
     public ISkillStore SkillStore(string providerId)
     {
-        return Provider(providerId, "languageModel").SkillStore();
+        return Provider(providerId, "languageModel").SkillStore()
+            ?? throw new AiSdkException(
+                $"The provider \"{providerId}\" does not support skill uploads. Make sure it exposes a SkillStore() method."
+            );
     }
 
     // A provider that returns null has no such model.
@@ -1605,15 +1611,15 @@ public sealed class CustomProvider
     }
 
     /// <inheritdoc />
-    public override IFileStore FileStore()
+    public override IFileStore? FileStore()
     {
-        return Files ?? FallbackProvider?.FileStore() ?? base.FileStore();
+        return Files ?? FallbackProvider?.FileStore();
     }
 
     /// <inheritdoc />
-    public override ISkillStore SkillStore()
+    public override ISkillStore? SkillStore()
     {
-        return Skills ?? FallbackProvider?.SkillStore() ?? base.SkillStore();
+        return Skills ?? FallbackProvider?.SkillStore();
     }
 
     private CustomProvider Add<T>(Dictionary<string, T> models, string modelId, T model)
