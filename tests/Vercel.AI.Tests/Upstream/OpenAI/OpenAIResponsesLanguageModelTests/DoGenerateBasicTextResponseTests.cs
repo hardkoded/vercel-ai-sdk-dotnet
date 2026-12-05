@@ -1313,6 +1313,89 @@ public sealed class DoGenerateBasicTextResponseTests
         );
     }
 
+    [Theory]
+    [InlineData("gpt-5")]
+    [InlineData("gpt-5-mini")]
+    [InlineData("gpt-5-nano")]
+    [InlineData("gpt-5-pro")]
+    [InlineData("gpt-5.1")]
+    [InlineData("gpt-5.2")]
+    [InlineData("gpt-5.2-pro")]
+    [InlineData("gpt-5.4")]
+    [InlineData("gpt-5.4-mini")]
+    [InlineData("gpt-5.4-nano")]
+    [InlineData("gpt-5.4-pro")]
+    [InlineData("gpt-5.5")]
+    [InlineData("gpt-5.6")]
+    [InlineData("gpt-5.6-luna")]
+    [InlineData("gpt-5.6-sol")]
+    [InlineData("gpt-5.6-terra")]
+    [UpstreamTest(
+        "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doGenerate > basic text response::should strip logprob settings while reasoning for %s",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "968673e6c4b7b486a9668c5e855a88aadf631796"
+    )]
+    public void Should_strip_logprob_settings_while_reasoning_for_model(string modelId)
+    {
+        var prepared = Request(
+            modelId,
+            """{"reasoningEffort":"high","logprobs":5,"include":["message.output_text.logprobs","reasoning.encrypted_content"]}"""
+        );
+
+        Assert.DoesNotContain("top_logprobs", prepared.Body.ToJsonString());
+        Assert.Equal("[\"reasoning.encrypted_content\"]", prepared.Body["include"]!.ToJsonString());
+        AssertWarnings(
+            prepared,
+            ("unsupported", "logprobs", "logprobs is not supported for reasoning models")
+        );
+    }
+
+    [Theory]
+    [InlineData("gpt-5.1")]
+    [InlineData("gpt-5.2")]
+    [InlineData("gpt-5.4")]
+    [InlineData("gpt-5.4-mini")]
+    [InlineData("gpt-5.4-nano")]
+    [InlineData("gpt-5.5")]
+    [InlineData("gpt-5.6")]
+    [InlineData("gpt-5.6-luna")]
+    [InlineData("gpt-5.6-sol")]
+    [InlineData("gpt-5.6-terra")]
+    [UpstreamTest(
+        "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doGenerate > basic text response::should keep logprob settings at effort none for %s",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "968673e6c4b7b486a9668c5e855a88aadf631796"
+    )]
+    public void Should_keep_logprob_settings_at_effort_none_for_model(string modelId)
+    {
+        var prepared = Request(modelId, """{"reasoningEffort":"none","logprobs":5}""");
+
+        Assert.Equal(5, prepared.Body["top_logprobs"]!.GetValue<int>());
+        Assert.Equal(
+            "[\"message.output_text.logprobs\"]",
+            prepared.Body["include"]!.ToJsonString()
+        );
+        Assert.Empty(prepared.Warnings);
+    }
+
+    [Theory]
+    [InlineData("gpt-5-pro")]
+    [InlineData("gpt-5.4-pro")]
+    [UpstreamTest(
+        "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doGenerate > basic text response::should omit unsupported flex processing for %s",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "968673e6c4b7b486a9668c5e855a88aadf631796"
+    )]
+    public void Should_omit_unsupported_flex_processing_for_model(string modelId)
+    {
+        var prepared = Request(modelId, """{"serviceTier":"flex"}""");
+
+        Assert.Null(prepared.Body["service_tier"]);
+        Assert.Contains(prepared.Warnings, warning =>
+            warning.Type == "unsupported" && warning.Feature == "serviceTier"
+        );
+    }
+
     [Fact]
     [UpstreamTest(
         P + "should send serviceTier ultrafast provider option",
@@ -1320,9 +1403,9 @@ public sealed class DoGenerateBasicTextResponseTests
     )]
     public void Should_send_serviceTier_ultrafast_provider_option()
     {
-        var prepared = Request("gpt-5.6-sol", """{"serviceTier":"ultrafast"}""");
+        var prepared = Request("gpt-6.2-sol", """{"serviceTier":"ultrafast"}""");
 
-        AssertBody(prepared, Basic("gpt-5.6-sol", ",\"service_tier\":\"ultrafast\""));
+        AssertBody(prepared, Basic("gpt-6.2-sol", ",\"service_tier\":\"ultrafast\""));
         Assert.Empty(prepared.Warnings);
     }
 
@@ -1369,11 +1452,11 @@ public sealed class DoGenerateBasicTextResponseTests
     [UpstreamTest(P + "should send logprobs provider option", Coverage = UpstreamCoverage.Covered)]
     public void Should_send_logprobs_provider_option()
     {
-        var prepared = Request("gpt-5", """{"logprobs":5}""");
+        var prepared = Request("gpt-4o", """{"logprobs":5}""");
 
         AssertBody(
             prepared,
-            Basic("gpt-5", ",\"top_logprobs\":5,\"include\":[\"message.output_text.logprobs\"]")
+            Basic("gpt-4o", ",\"top_logprobs\":5,\"include\":[\"message.output_text.logprobs\"]")
         );
         Assert.Empty(prepared.Warnings);
     }
