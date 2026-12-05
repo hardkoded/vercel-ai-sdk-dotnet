@@ -1315,34 +1315,39 @@ internal static class Generation
             collectContent,
             recordedStoppedBy
         );
-        _ = Task.Run(async () =>
-        {
-            try
+        ObserveFault(
+            Task.Run(async () =>
             {
-                await eventProcessor
-                    .RunAsync(recordedBuffer, buffer, pipeline.Token)
-                    .ConfigureAwait(false);
-            }
-            finally
-            {
-                pipeline.Dispose();
-            }
-        });
-        _ = Task.Run(() =>
-            ProduceAsync(
-                model,
-                options,
-                telemetry,
-                steeringRun,
-                producerBuffer,
-                abort,
-                timeouts,
-                collectContent,
-                eventProcessor,
-                errors,
-                streamRetries,
-                initialResponseMessagesSource,
-                cancellationToken
+                try
+                {
+                    await eventProcessor
+                        .RunAsync(recordedBuffer, buffer, pipeline.Token)
+                        .ConfigureAwait(false);
+                }
+                finally
+                {
+                    pipeline.Dispose();
+                }
+            })
+        );
+        // The producer settles the results itself. A fault that escapes it is observed here, so it never reaches the finalizer thread.
+        ObserveFault(
+            Task.Run(() =>
+                ProduceAsync(
+                    model,
+                    options,
+                    telemetry,
+                    steeringRun,
+                    producerBuffer,
+                    abort,
+                    timeouts,
+                    collectContent,
+                    eventProcessor,
+                    errors,
+                    streamRetries,
+                    initialResponseMessagesSource,
+                    cancellationToken
+                )
             )
         );
         return new StreamTextResult(
@@ -1359,6 +1364,17 @@ internal static class Generation
             Tools = options.Tools,
             OutputSpecification = options.Output,
         };
+    }
+
+    // The pipeline tasks report their errors through the buffer and the result tasks. This marks a stray fault as observed.
+    private static void ObserveFault(Task task)
+    {
+        _ = task.ContinueWith(
+            static t => _ = t.Exception,
+            CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+            TaskScheduler.Default
+        );
     }
 
     // Maps to the collectContent decision of streamTextLowMemory. Tools, an output, steps, or a callback need the complete content.
@@ -1584,6 +1600,7 @@ internal static class Generation
         // The streamText span and the step span end when these complete.
         TaskCompletionSource<object?>? streamTextSpan = null;
         TaskCompletionSource<object?>? stepSpan = null;
+        Exception? producerError = null;
         try
         {
             using var scope = telemetry?.Begin("streamText", model.ModelId);
@@ -2630,6 +2647,7 @@ internal static class Generation
         }
         catch (Exception exception)
         {
+            producerError = exception;
             stepSpan?.TrySetException(exception);
             streamTextSpan?.TrySetException(exception);
             abort.TryFinish();
@@ -2663,6 +2681,11 @@ internal static class Generation
         }
         finally
         {
+            // A throw inside the catch block above must not leave the event processor reading a buffer that never ends.
+            buffer.FailIfOpen(
+                producerError
+                    ?? new InvalidOperationException("The stream ended before it finished.")
+            );
             stepSpan?.TrySetResult(null);
             streamTextSpan?.TrySetResult(null);
             // A stream that ends before the initial approvals settle has no initial response messages.
@@ -5532,6 +5555,23 @@ internal sealed class PartBuffer
     {
         lock (_gate)
         {
+            _error ??= exception;
+            _completed = true;
+        }
+
+        WakeReaders();
+    }
+
+    // Safety net for a producer that exits without ending the stream: a reader would wait for ever.
+    public void FailIfOpen(Exception exception)
+    {
+        lock (_gate)
+        {
+            if (_completed)
+            {
+                return;
+            }
+
             _error ??= exception;
             _completed = true;
         }

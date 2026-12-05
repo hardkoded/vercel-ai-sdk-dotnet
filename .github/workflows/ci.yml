@@ -30,4 +30,4 @@ jobs:
           # The build rewrites the snippets in README.md and docs/articles from examples/*.
           git diff --exit-code -- '*.md' || { echo "::error::README.md or docs/articles is out of date. Run dotnet build and commit the result."; exit 1; }
       - name: Test
-        run: dotnet test Vercel.AI.slnx -c Release --nologo --blame-hang-timeout 10m --blame-hang-dump-type none
+        run: dotnet test Vercel.AI.slnx -c Release --nologo --blame --blame-hang-timeout 10m --blame-hang-dump-type none --logger "console;verbosity=detailed"
