@@ -449,19 +449,53 @@ public sealed class DeepgramStreamingTranscriptionTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "rejects Flux models which use a distinct protocol",
+        Prefix + "routes Flux models to the turn-based /v2/listen endpoint",
         Coverage = UpstreamCoverage.Covered,
-        Commit = "5b89b2560ccb9eef8f0fc375367158bdfbbb5724"
+        Commit = "743e15b5f5ae46b2365b56a66efc94fd0ce35d93"
     )]
-    public async Task Rejects_Flux_models_which_use_a_distinct_protocol()
+    public async Task Routes_Flux_models_to_the_turn_based_v2_listen_endpoint()
     {
+        MockWebSocket.Reset();
         var provider = DeepgramProvider.Create(
             new DeepgramOptions { ApiKey = "test-key", WebSocket = MockWebSocket.Factory }
         );
-        var error = await Assert.ThrowsAsync<UnsupportedFunctionalityException>(() =>
-            Stream(provider.TranscriptionModel("flux-general-en"), Audio(), Pcm16)
+        var result = await Stream(provider.TranscriptionModel("flux-general-en"), Audio(), Pcm16);
+        Assert.Equal("/v2/listen", MockWebSocket.Instances[0].Url.AbsolutePath);
+        result.Stream.Cancel();
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "warns about Flux-only streaming options instead of sending them",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "743e15b5f5ae46b2365b56a66efc94fd0ce35d93"
+    )]
+    public async Task Warns_about_Flux_only_streaming_options_instead_of_sending_them()
+    {
+        MockWebSocket.Reset();
+        var result = await Stream(
+            Model(),
+            Audio(),
+            Pcm16,
+            providerOptions: @"{""deepgram"":{""streaming"":{""eotThreshold"":0.8,""languageHints"":[""en""]}}}"
         );
-        Assert.Contains("Flux", error.Message);
+        var parts = Collect(result);
+        var socket = MockWebSocket.Instances[0];
+        Assert.Equal(new[] { "model", "encoding", "sample_rate" }, Query(socket.Url).Keys);
+        socket.Open();
+        await Wait.UntilAsync(() => socket.Sent.Count == 3);
+        socket.Message(new JsonObject { ["type"] = "Metadata", ["duration"] = 1 });
+        var first = (await parts)[0];
+        Assert.Equal("stream-start", first.Type);
+        Assert.Equal(
+            new[]
+            {
+                "providerOptions.deepgram.streaming.eotThreshold",
+                "providerOptions.deepgram.streaming.languageHints",
+            },
+            first.Warnings!.Select(warning => warning.Feature)
+        );
+        Assert.All(first.Warnings!, warning => Assert.Equal("unsupported", warning.Type));
     }
 
     [Fact]

@@ -4,7 +4,6 @@
 
 using System.Globalization;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
@@ -14,7 +13,7 @@ namespace Vercel.AI.Deepgram;
 /// <summary>Live transcription over the Deepgram <c>/v1/listen</c> WebSocket. Maps to <c>deepgram-streaming-transcription.ts</c>.</summary>
 internal static class DeepgramStreamingTranscription
 {
-    private static readonly string[] ProviderOptionOrder =
+    internal static readonly string[] ProviderOptionOrder =
     {
         "language",
         "detectLanguage",
@@ -51,6 +50,15 @@ internal static class DeepgramStreamingTranscription
         ["mipOptOut"] = "mip_opt_out",
     };
 
+    // The Flux turn options, which the parsed schema keeps next to the Nova ones.
+    internal static readonly string[] FluxStreamingOptions =
+    {
+        "eotThreshold",
+        "eagerEotThreshold",
+        "eotTimeoutMs",
+        "languageHints",
+    };
+
     private static readonly (string Option, string Parameter)[] StreamingMappings =
     {
         ("interimResults", "interim_results"),
@@ -61,12 +69,6 @@ internal static class DeepgramStreamingTranscription
         ("utteranceEndMs", "utterance_end_ms"),
     };
 
-    private static readonly Regex Credentials = new Regex(
-        @"^(Token|Bearer) (\S+)\z",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
-        TimeSpan.FromSeconds(1)
-    );
-
     public static async Task<TranscriptionStreamStart> StreamAsync(
         string modelId,
         DeepgramProvider provider,
@@ -74,12 +76,11 @@ internal static class DeepgramStreamingTranscription
         CancellationToken cancellationToken
     )
     {
-        if (!DeepgramModelCatalog.GetDeepgramTranscriptionModelEntry(modelId).Streaming)
+        if (DeepgramFluxStreamingTranscription.IsDeepgramFluxTranscriptionModelId(modelId))
         {
-            throw new UnsupportedFunctionalityException(
-                "Deepgram Flux streaming transcription (/v2/listen)",
-                "'Deepgram Flux streaming transcription (/v2/listen)' functionality not supported."
-            );
+            return await DeepgramFluxStreamingTranscription
+                .StreamAsync(modelId, provider, options, cancellationToken)
+                .ConfigureAwait(false);
         }
 
         var encoding = options.InputAudioFormat.Type switch
@@ -172,15 +173,36 @@ internal static class DeepgramStreamingTranscription
                 && streaming.ValueKind == JsonValueKind.Object
             )
             {
-                foreach (var (option, parameter) in StreamingMappings)
+                foreach (var property in streaming.EnumerateObject())
                 {
-                    if (
-                        streaming.TryGetProperty(option, out var value)
-                        && value.ValueKind != JsonValueKind.Null
-                    )
+                    if (property.Value.ValueKind == JsonValueKind.Null)
                     {
-                        query.Add(new KeyValuePair<string, string>(parameter, QueryValue(value)));
+                        continue;
                     }
+
+                    var parameter = StreamingMappings
+                        .Where(mapping => mapping.Option == property.Name)
+                        .Select(mapping => mapping.Parameter)
+                        .FirstOrDefault();
+                    if (parameter is null)
+                    {
+                        if (!FluxStreamingOptions.Contains(property.Name))
+                        {
+                            continue;
+                        }
+
+                        warnings.Add(
+                            OperationWarning.Unsupported(
+                                "providerOptions.deepgram.streaming."
+                                    + DeepgramWarningText.SanitizeWarningText(property.Name),
+                                "This option is only supported by Deepgram Flux models (/v2/listen)."
+                            )
+                        );
+                        continue;
+                    }
+
+                    query.RemoveAll(pair => pair.Key == parameter);
+                    query.Add(new KeyValuePair<string, string>(parameter, QueryValue(property.Value)));
                 }
             }
         }
@@ -197,43 +219,16 @@ internal static class DeepgramStreamingTranscription
             ),
         }.Uri;
 
-        var headers = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
-        foreach (
-            var source in new IEnumerable<KeyValuePair<string, string?>>[]
-            {
-                await provider.CreateHeadersAsync(cancellationToken).ConfigureAwait(false),
-                options.Headers.Select(pair => new KeyValuePair<string, string?>(
-                    pair.Key,
-                    pair.Value
-                )),
-            }
-        )
-        {
-            foreach (var pair in source)
-            {
-                headers[pair.Key.ToLowerInvariant()] = pair.Value;
-            }
-        }
-
-        headers.TryGetValue("authorization", out var authorization);
-        // The subprotocol authentication channel also works with native WebSockets, which cannot send custom HTTP
-        // headers. Never put credentials in the URL.
-        var match = authorization is null ? null : Credentials.Match(authorization);
-        if (authorization is not null && !match!.Success)
-        {
-            throw new InvalidArgumentException(
-                "headers",
-                null,
-                "Deepgram streaming authorization must use the Token or Bearer scheme."
-            );
-        }
-
-        var protocols = match is not null
-            ? new[] { match.Groups[1].Value.ToLowerInvariant(), match.Groups[2].Value }
-            : null;
+        var auth = await DeepgramWebSocketAuth
+            .ResolveDeepgramWebSocketAuthAsync(
+                provider,
+                options.Headers.Select(pair => new KeyValuePair<string, string?>(pair.Key, pair.Value)),
+                cancellationToken
+            )
+            .ConfigureAwait(false);
         var timestamp = provider.Now().UtcDateTime;
         var session = new Session(modelId, options, timestamp, warnings, language);
-        session.Start(url, protocols, headers, provider.WebSocket);
+        session.Start(url, auth.Protocols, auth.Headers, provider.WebSocket);
         return new TranscriptionStreamStart(
             new ModelPartStream(session.Queue, session.Cancel),
             new ProviderResponse(timestamp: timestamp, modelId: modelId),
@@ -242,7 +237,7 @@ internal static class DeepgramStreamingTranscription
     }
 
     // Maps to parseProviderOptions with deepgramTranscriptionModelOptionsSchema.
-    private static void ValidateProviderOptions(JsonElement values)
+    internal static void ValidateProviderOptions(JsonElement values)
     {
         foreach (var property in values.EnumerateObject())
         {
@@ -319,6 +314,19 @@ internal static class DeepgramStreamingTranscription
                 "utteranceEndMs" => value.ValueKind == JsonValueKind.Number
                     && value.TryGetInt32(out var utterance)
                     && utterance >= 1000,
+                "eotThreshold" => value.ValueKind == JsonValueKind.Number
+                    && value.GetDouble() is >= 0.5 and <= 1,
+                "eagerEotThreshold" => value.ValueKind == JsonValueKind.Number
+                    && value.GetDouble() is >= 0.3 and <= 0.9,
+                "eotTimeoutMs" => value.ValueKind == JsonValueKind.Number
+                    && value.TryGetInt32(out var timeout)
+                    && timeout is >= 500 and <= 60000,
+                "languageHints" => value.ValueKind == JsonValueKind.Array
+                    && value
+                        .EnumerateArray()
+                        .All(hint =>
+                            hint.ValueKind == JsonValueKind.String && hint.GetString()!.Length > 0
+                        ),
                 _ => true,
             };
             if (!valid)
@@ -335,7 +343,7 @@ internal static class DeepgramStreamingTranscription
         return value.ValueKind == JsonValueKind.Null || value.ValueKind == kind;
     }
 
-    private static string QueryValue(JsonElement value)
+    internal static string QueryValue(JsonElement value)
     {
         return value.ValueKind switch
         {
