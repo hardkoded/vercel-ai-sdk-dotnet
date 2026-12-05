@@ -570,6 +570,155 @@ internal static class AnthropicAssertions
         Assert.False(handler.Headers.ContainsKey("anthropic-beta"));
     }
 
+    public static async Task AuthTokenSupplier()
+    {
+        foreach (var asynchronous in new[] { false, true })
+        {
+            var handler = AnthropicParity.Ok();
+            var calls = 0;
+            var provider = AnthropicProvider.Create(
+                new AnthropicOptions
+                {
+                    AuthTokenProvider = async _ =>
+                    {
+                        calls++;
+                        if (asynchronous)
+                        {
+                            await Task.Yield();
+                        }
+
+                        return "test-auth-token";
+                    },
+                },
+                handler
+            );
+            var model = provider.LanguageModel("claude-3-haiku-20240307");
+            Assert.Equal(0, calls);
+            await model.DoGenerateAsync(AnthropicParity.Hello(), CancellationToken.None);
+            Assert.Equal(1, calls);
+            Assert.Equal("Bearer test-auth-token", handler.Headers["Authorization"]);
+            Assert.False(handler.Headers.ContainsKey("anthropic-beta"));
+            Assert.False(handler.Headers.ContainsKey("x-api-key"));
+        }
+    }
+
+    public static async Task AuthTokenPromise()
+    {
+        var handler = AnthropicParity.Ok();
+        var token = Task.FromResult("test-auth-token");
+        var provider = AnthropicProvider.Create(
+            new AnthropicOptions { AuthTokenProvider = _ => token },
+            handler
+        );
+        await AnthropicParity.Generate(provider, "claude-3-haiku-20240307").ConfigureAwait(false);
+        Assert.Equal("Bearer test-auth-token", handler.Headers["Authorization"]);
+    }
+
+    public static async Task AuthTokenFreshPerGeneration()
+    {
+        var handler = AnthropicParity.Ok();
+        var tokens = new Queue<string>(new[] { "first-token", "refreshed-token" });
+        var calls = 0;
+        var provider = AnthropicProvider.Create(
+            new AnthropicOptions
+            {
+                AuthTokenProvider = _ =>
+                {
+                    calls++;
+                    return Task.FromResult(tokens.Dequeue());
+                },
+            },
+            handler
+        );
+        var model = provider.LanguageModel("claude-3-haiku-20240307");
+        await model.DoGenerateAsync(AnthropicParity.Hello(), CancellationToken.None);
+        await model.DoGenerateAsync(AnthropicParity.Hello(), CancellationToken.None);
+        Assert.Equal(2, calls);
+        Assert.Equal(new[] { "Bearer first-token", "Bearer refreshed-token" }, handler.Authorizations);
+    }
+
+    public static async Task AuthTokenFreshPerStream()
+    {
+        var handler = AnthropicParity.Ok();
+        handler.ContentType = "text/event-stream";
+        handler.ResponseBody = string.Empty;
+        var tokens = new Queue<string>(new[] { "first-token", "refreshed-token" });
+        var calls = 0;
+        var provider = AnthropicProvider.Create(
+            new AnthropicOptions
+            {
+                AuthTokenProvider = _ =>
+                {
+                    calls++;
+                    return Task.FromResult(tokens.Dequeue());
+                },
+            },
+            handler
+        );
+        var model = provider.LanguageModel("claude-3-haiku-20240307");
+        var first = await model.DoStreamAsync(AnthropicParity.Hello(), CancellationToken.None);
+        await using (first.GetAsyncEnumerator())
+        { }
+
+        var second = await model.DoStreamAsync(AnthropicParity.Hello(), CancellationToken.None);
+        await using (second.GetAsyncEnumerator())
+        { }
+
+        Assert.Equal(2, calls);
+        Assert.Equal(new[] { "Bearer first-token", "Bearer refreshed-token" }, handler.Authorizations);
+        Assert.False(handler.Headers.ContainsKey("anthropic-beta"));
+    }
+
+    public static async Task AuthTokenSupplierErrors()
+    {
+        var handler = AnthropicParity.Ok();
+        var error = new InvalidOperationException("Token exchange failed");
+        var provider = AnthropicProvider.Create(
+            new AnthropicOptions { AuthTokenProvider = _ => Task.FromException<string>(error) },
+            handler
+        );
+        var thrown = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            AnthropicParity.Generate(provider, "claude-3-haiku-20240307")
+        );
+        Assert.Same(error, thrown);
+        Assert.Equal(0, handler.Calls);
+    }
+
+    public static async Task AuthTokenMergesOAuthBeta()
+    {
+        var handler = AnthropicParity.Ok();
+        var providerOptions = new AnthropicOptions
+        {
+            AuthTokenProvider = _ => Task.FromResult("test-auth-token"),
+        };
+        providerOptions.Headers["anthropic-beta"] = "provider-beta,oauth-2025-04-20";
+        var provider = AnthropicProvider.Create(providerOptions, handler);
+        var options = AnthropicParity.WithProvider("{\"anthropicBeta\":[\"feature-beta\"]}");
+        options.Headers = new Dictionary<string, string?>
+        {
+            ["anthropic-beta"] = "request-beta,oauth-2025-04-20",
+        };
+        await AnthropicParity.Generate(provider, "claude-3-haiku-20240307", options);
+        var betas = handler.Headers["anthropic-beta"].Split(',').OrderBy(b => b, StringComparer.Ordinal);
+        Assert.Equal(
+            new[] { "feature-beta", "oauth-2025-04-20", "provider-beta", "request-beta" },
+            betas
+        );
+    }
+
+    public static async Task AuthTokenBeatsEnvApiKey()
+    {
+        using var env = new EnvScope().Set("ANTHROPIC_API_KEY", "environment-api-key");
+        var handler = AnthropicParity.Ok();
+        var provider = AnthropicProvider.Create(
+            new AnthropicOptions { AuthTokenProvider = _ => Task.FromResult("test-auth-token") },
+            handler
+        );
+        await AnthropicParity.Generate(provider, "claude-3-haiku-20240307").ConfigureAwait(false);
+        Assert.Equal("Bearer test-auth-token", handler.Headers["Authorization"]);
+        Assert.False(handler.Headers.ContainsKey("x-api-key"));
+    }
+
     public static void AuthConflict()
     {
         var exception = Assert.Throws<InvalidOperationException>(() =>

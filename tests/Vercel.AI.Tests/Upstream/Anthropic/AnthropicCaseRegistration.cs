@@ -462,6 +462,34 @@ internal static class AnthropicCaseRegistration
             AnthropicAssertions.AuthToken
         );
         AnthropicCases.Add(
+            "packages/anthropic/src/anthropic-provider.test.ts::anthropic provider - authentication > authToken option::accepts a %s token supplier without an API key",
+            AnthropicAssertions.AuthTokenSupplier
+        );
+        AnthropicCases.Add(
+            "packages/anthropic/src/anthropic-provider.test.ts::anthropic provider - authentication > authToken option::accepts a token promise",
+            AnthropicAssertions.AuthTokenPromise
+        );
+        AnthropicCases.Add(
+            "packages/anthropic/src/anthropic-provider.test.ts::anthropic provider - authentication > authToken option::gets a fresh token for each generation with the same model",
+            AnthropicAssertions.AuthTokenFreshPerGeneration
+        );
+        AnthropicCases.Add(
+            "packages/anthropic/src/anthropic-provider.test.ts::anthropic provider - authentication > authToken option::gets a fresh token for each stream with the same model",
+            AnthropicAssertions.AuthTokenFreshPerStream
+        );
+        AnthropicCases.Add(
+            "packages/anthropic/src/anthropic-provider.test.ts::anthropic provider - authentication > authToken option::propagates token supplier errors without sending an API request",
+            AnthropicAssertions.AuthTokenSupplierErrors
+        );
+        AnthropicCases.Add(
+            "packages/anthropic/src/anthropic-provider.test.ts::anthropic provider - authentication > authToken option::merges the OAuth beta with provider, request, and feature betas",
+            AnthropicAssertions.AuthTokenMergesOAuthBeta
+        );
+        AnthropicCases.Add(
+            "packages/anthropic/src/anthropic-provider.test.ts::anthropic provider - authentication > authToken option::prefers the auth token over an API key from the environment",
+            AnthropicAssertions.AuthTokenBeatsEnvApiKey
+        );
+        AnthropicCases.Add(
             "packages/anthropic/src/anthropic-provider.test.ts::anthropic provider - authentication > apiKey and authToken conflict::throws error when both apiKey and authToken options are provided",
             AnthropicAssertions.AuthConflict
         );
