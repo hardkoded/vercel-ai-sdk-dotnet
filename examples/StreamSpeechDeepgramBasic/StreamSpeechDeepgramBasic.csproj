@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Streams text deltas to Deepgram Flux over a WebSocket and writes the raw PCM audio.</Description>
+    </PropertyGroup>
+</Project>

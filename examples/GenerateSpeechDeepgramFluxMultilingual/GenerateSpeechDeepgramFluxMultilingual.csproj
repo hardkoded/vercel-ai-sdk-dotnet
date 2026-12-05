@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Generates Spanish speech with a Deepgram Flux voice.</Description>
+    </PropertyGroup>
+</Project>

@@ -8,8 +8,8 @@ Browse the upstream catalog of Deepgram models and their pricing on the [Vercel 
 
 | Kind | Factory method | Model ids in this port's tests and docs |
 | --- | --- | --- |
-| Speech | `SpeechModel` | `aura-2` |
-| Transcription | `TranscriptionModel` | `nova-3`, `flux-general-en` |
+| Speech | `SpeechModel` | `flux`, `aura-2` |
+| Transcription | `TranscriptionModel` | `nova-3`, `nova-3-medical`, `flux-general-en`, `flux-general-multi` |
 
 A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents.
 
@@ -33,5 +33,12 @@ Console.WriteLine(result.Text);
 ```
 <sup><a href='/examples/ProviderDocs/DeepgramDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-deepgram-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
+
+Flux models add turn-based streaming and text-to-speech:
+
+- Flux speech-to-text (`flux-general-en`, `flux-general-multi`) streams with `StreamTranscribe.Start`. Batch `Transcribe` throws. See [Deepgram Flux streaming transcription](../providers.md#deepgram-flux-streaming-transcription).
+- Flux text-to-speech (`flux` plus `Voice` and `Language`) works with `GenerateAsync` and with `StreamSpeech.Start`. See [Deepgram Flux text-to-speech](../providers.md#deepgram-flux-text-to-speech) and [Deepgram streaming speech](../providers.md#deepgram-streaming-speech).
+
+Runnable examples live in `examples/`: `GenerateSpeechDeepgramFlux`, `GenerateSpeechDeepgramFluxMultilingual`, `StreamSpeechDeepgramBasic`, `StreamTranscribeDeepgramFlux`, `StreamTranscribeDeepgramFluxMultilingual`, and `TranscribeDeepgramNova3Medical`.
 
 See the [Providers](providers.md) guide for authentication and provider options.
