@@ -58,6 +58,25 @@ public interface IMcpServerRequestTransport : IMcpTransport
     Task SendAsync(JsonElement message, CancellationToken cancellationToken = default);
 }
 
+/// <summary>
+/// A transport that mirrors <c>x-mcp-header</c> tool parameters into request headers on <c>tools/call</c>, for the
+/// modern protocol. Maps to the <c>supportsMcpToolParameterHeaders</c> member of upstream's <c>MCPTransport</c>. It is a
+/// separate interface because <see cref="IMcpTransport"/> cannot gain members on netstandard2.0.
+/// </summary>
+public interface IMcpToolParameterHeadersTransport : IMcpTransport
+{
+    /// <summary>True when the transport mirrors tool parameter headers into requests.</summary>
+    bool SupportsMcpToolParameterHeaders { get; }
+
+    /// <summary>Calls <paramref name="method"/>, sending <paramref name="headers"/> on the request when set.</summary>
+    Task<JsonElement> CallWithHeadersAsync(
+        string method,
+        JsonElement parameters,
+        IReadOnlyDictionary<string, string>? headers,
+        CancellationToken cancellationToken
+    );
+}
+
 /// <summary>Options that bound or cancel one MCP request. Maps to <c>RequestOptions</c>.</summary>
 public sealed class McpRequestOptions
 {
@@ -263,6 +282,10 @@ public sealed class McpClient
     private readonly IMcpTransport _transport;
     private readonly McpClientOptions _options;
     private readonly int _maxRetries;
+    private readonly ConcurrentDictionary<
+        string,
+        IReadOnlyList<McpToolHeaders.Binding>
+    > _toolHeaderBindings = new(StringComparer.Ordinal);
     private bool _isModern;
     private string _protocolVersion = LatestLegacyProtocolVersion;
     private JsonElement _serverCapabilities = JsonDocument.Parse("{}").RootElement.Clone();
@@ -470,7 +493,92 @@ public sealed class McpClient
                 options
             )
             .ConfigureAwait(false);
-        return McpListToolsResult.FromJson(listed);
+        return PrepareToolDefinitions(McpListToolsResult.FromJson(listed), cursor is null);
+    }
+
+    private bool ToolParameterHeadersSupported =>
+        _isModern
+        && _transport
+            is IMcpToolParameterHeadersTransport { SupportsMcpToolParameterHeaders: true };
+
+    /// <summary>
+    /// Collects the <c>x-mcp-header</c> bindings of each tool and drops tools whose annotations are invalid, reporting
+    /// each dropped tool through <see cref="OnError"/>. Maps to <c>prepareToolDefinitions</c>.
+    /// </summary>
+    private McpListToolsResult PrepareToolDefinitions(
+        McpListToolsResult definitions,
+        bool resetHeaderBindings
+    )
+    {
+        if (!ToolParameterHeadersSupported)
+        {
+            return definitions;
+        }
+
+        if (resetHeaderBindings)
+        {
+            _toolHeaderBindings.Clear();
+        }
+
+        var tools = new List<McpTool>();
+        foreach (var definition in definitions.Tools)
+        {
+            var result = McpToolHeaders.GetBindings(definition.InputSchema);
+            if (!result.Success)
+            {
+                OnError(
+                    new MCPClientError(
+                        "Ignoring MCP tool \"" + definition.Name + "\": " + result.Error
+                    )
+                );
+                continue;
+            }
+
+            _toolHeaderBindings[definition.Name] = result.Bindings;
+            tools.Add(definition);
+        }
+
+        return new McpListToolsResult(tools, definitions.NextCursor);
+    }
+
+    private IReadOnlyDictionary<string, string>? GetToolRequestHeaders(
+        string method,
+        JsonElement parameters
+    )
+    {
+        if (
+            !ToolParameterHeadersSupported
+            || method != "tools/call"
+            || parameters.ValueKind != JsonValueKind.Object
+            || !parameters.TryGetProperty("name", out var nameElement)
+            || nameElement.ValueKind != JsonValueKind.String
+        )
+        {
+            return null;
+        }
+
+        var name = nameElement.GetString()!;
+        if (
+            !_toolHeaderBindings.TryGetValue(name, out var bindings)
+            || bindings.Count == 0
+            || !parameters.TryGetProperty("arguments", out var arguments)
+            || arguments.ValueKind != JsonValueKind.Object
+        )
+        {
+            return null;
+        }
+
+        try
+        {
+            return McpToolHeaders.CreateHeaders(bindings, arguments);
+        }
+        catch (Exception error)
+        {
+            throw new MCPClientError(
+                "Failed to create MCP headers for tool \"" + name + "\"",
+                cause: error
+            );
+        }
     }
 
     /// <summary>
@@ -487,6 +595,7 @@ public sealed class McpClient
             throw new ArgumentNullException(nameof(definitions));
         }
 
+        definitions = PrepareToolDefinitions(definitions, resetHeaderBindings: false);
         var tools = new List<Tool>();
         foreach (var definition in definitions.Tools)
         {
@@ -1099,6 +1208,7 @@ public sealed class McpClient
         CancellationToken cancellationToken
     )
     {
+        var toolHeaders = GetToolRequestHeaders(method, parameters);
         if (!_isModern)
         {
             return await _transport
@@ -1114,9 +1224,20 @@ public sealed class McpClient
         meta["io.modelcontextprotocol/clientInfo"] = CreateClientInfo();
         prepared["_meta"] = meta;
         using var document = JsonDocument.Parse(prepared.ToJsonString());
-        var result = await _transport
-            .CallAsync(method, document.RootElement, cancellationToken)
-            .ConfigureAwait(false);
+        var result =
+            toolHeaders is not null
+            && _transport is IMcpToolParameterHeadersTransport headerTransport
+                ? await headerTransport
+                    .CallWithHeadersAsync(
+                        method,
+                        document.RootElement,
+                        toolHeaders,
+                        cancellationToken
+                    )
+                    .ConfigureAwait(false)
+                : await _transport
+                    .CallAsync(method, document.RootElement, cancellationToken)
+                    .ConfigureAwait(false);
         if (
             result.ValueKind != JsonValueKind.Object
             || !result.TryGetProperty("resultType", out var resultType)

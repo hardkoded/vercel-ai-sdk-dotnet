@@ -133,6 +133,88 @@ public sealed class HttpMcpTransportTests
         Assert.Equal(["server/discover"], methods);
     }
 
+    // No upstream wire-level it covers the client-to-transport header wiring (mcp-http-headers.test.ts covers the
+    // McpToolHeaders helpers, ported in McpProtocolTests); this checks the wiring end to end.
+    [Fact]
+    public async Task Sends_McpParamHeaders_ForModernToolsCall_AndDropsInvalidTools()
+    {
+        var handler = new ToolParameterHeaderHandler();
+        var errors = new List<Exception>();
+        var client = await Vercel.AI.Mcp.McpClient.CreateAsync(
+            new HttpMcpTransport(new HttpClient(handler), new Uri("http://localhost:4000/mcp")),
+            new McpClientOptions { OnUncaughtError = errors.Add }
+        );
+
+        var tools = await client.ListToolsAsync();
+        var tool = Assert.Single(tools);
+        Assert.Equal("get-region", tool.Name);
+        Assert.Contains(errors, error => error.Message.Contains("Ignoring MCP tool \"bad-count\""));
+
+        using var arguments = JsonDocument.Parse("{\"region\":\"west\"}");
+        await client.CallToolAsync("get-region", arguments.RootElement);
+
+        var call = handler.Calls.Last(candidate => candidate.Method == "tools/call");
+        Assert.Equal("west", call.Headers["Mcp-Param-Region"]);
+
+        using var badArguments = JsonDocument.Parse("{\"region\":42}");
+        var error = await Assert.ThrowsAsync<MCPClientError>(() =>
+            client.CallToolAsync("get-region", badArguments.RootElement)
+        );
+        Assert.Contains("Failed to create MCP headers for tool \"get-region\"", error.Message);
+    }
+
+    private sealed class ToolParameterHeaderHandler : HttpMessageHandler
+    {
+        public List<(string Method, Dictionary<string, string> Headers)> Calls { get; } = [];
+
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
+        {
+            var body = await request.Content!.ReadAsStringAsync(cancellationToken);
+            using var document = JsonDocument.Parse(body);
+            var method = document.RootElement.GetProperty("method").GetString()!;
+            var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var header in request.Headers)
+            {
+                headers[header.Key] = string.Join(", ", header.Value);
+            }
+
+            Calls.Add((method, headers));
+            if (!document.RootElement.TryGetProperty("id", out var id))
+            {
+                return new HttpResponseMessage(HttpStatusCode.Accepted);
+            }
+
+            var result = method switch
+            {
+                "server/discover" => "{\"resultType\":\"complete\",\"supportedVersions\":[\""
+                    + Vercel.AI.Mcp.McpClient.LatestProtocolVersion
+                    + "\"],\"capabilities\":{\"tools\":{}}}",
+                "tools/list" => "{\"resultType\":\"complete\",\"tools\":["
+                    + "{\"name\":\"get-region\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"region\":{\"type\":\"string\",\"x-mcp-header\":\"Region\"}}}},"
+                    + "{\"name\":\"bad-count\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"count\":{\"type\":\"number\",\"x-mcp-header\":\"Count\"}}}}"
+                    + "]}",
+                "tools/call" =>
+                    "{\"resultType\":\"complete\",\"content\":[{\"type\":\"text\",\"text\":\"ok\"}]}",
+                _ => "{\"resultType\":\"complete\"}",
+            };
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(
+                    "{\"jsonrpc\":\"2.0\",\"id\":"
+                        + id.GetRawText()
+                        + ",\"result\":"
+                        + result
+                        + "}",
+                    Encoding.UTF8,
+                    "application/json"
+                ),
+            };
+        }
+    }
+
     [Fact]
     [UpstreamTest(
         Prefix
