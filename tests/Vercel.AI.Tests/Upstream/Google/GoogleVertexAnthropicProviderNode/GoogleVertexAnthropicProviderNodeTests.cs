@@ -219,6 +219,11 @@ public sealed class GoogleVertexAnthropicProviderNodeTests
             .ConfigureAwait(false);
 
         Assert.Equal("GenerateAuthToken returned no access token.", error.Message);
+
+        // An explicit Authorization header wins over the generated token, so it satisfies the request without a token.
+        options.Headers["Authorization"] = "Bearer user-override";
+        var headers = await Headers(Create(options)).ConfigureAwait(false);
+        Assert.Equal("Bearer user-override", headers["Authorization"]);
     }
 
     [Fact]

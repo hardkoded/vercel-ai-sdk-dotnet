@@ -31,8 +31,8 @@ public sealed class GoogleVertexAnthropicOptions
 
     /// <summary>
     /// Returns a bearer token, or null when it has none. Called once per request. Without it, no Authorization header is
-    /// added. When it returns null, headers resolution throws <see cref="InvalidOperationException"/> instead of sending
-    /// upstream's <c>Bearer null</c> (see COMPATIBILITY.md).
+    /// added. When it returns null and no explicit Authorization header is set, headers resolution throws
+    /// <see cref="InvalidOperationException"/> instead of sending upstream's <c>Bearer null</c> (see COMPATIBILITY.md).
     /// </summary>
     public Func<CancellationToken, Task<string?>>? GenerateAuthToken { get; set; }
 
@@ -295,15 +295,10 @@ public sealed class GoogleVertexAnthropicProvider : AnthropicProvider
     )
     {
         var headers = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        string? token = null;
         if (_vertex.GenerateAuthToken != null)
         {
-            var token = await _vertex.GenerateAuthToken(cancellationToken).ConfigureAwait(false);
-            if (token is null)
-            {
-                throw new InvalidOperationException("GenerateAuthToken returned no access token.");
-            }
-
-            headers["Authorization"] = "Bearer " + token;
+            token = await _vertex.GenerateAuthToken(cancellationToken).ConfigureAwait(false);
         }
 
         foreach (var pair in Options.Headers)
@@ -317,6 +312,24 @@ public sealed class GoogleVertexAnthropicProvider : AnthropicProvider
             {
                 headers[pair.Key] = pair.Value;
             }
+        }
+
+        // An explicit Authorization header wins over the generated token, so a null token only
+        // fails when no explicit Authorization value is present.
+        if (
+            _vertex.GenerateAuthToken != null
+            && (
+                !headers.TryGetValue("Authorization", out var authorization)
+                || authorization is null
+            )
+        )
+        {
+            if (token is null)
+            {
+                throw new InvalidOperationException("GenerateAuthToken returned no access token.");
+            }
+
+            headers["Authorization"] = "Bearer " + token;
         }
 
         if (betas.Count > 0)
