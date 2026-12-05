@@ -441,7 +441,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
     }
 
     /// <summary>Deepgram Aura text-to-speech model.</summary>
-    public sealed class DeepgramSpeechModel : ISpeechModel
+    public sealed class DeepgramSpeechModel : ISpeechModel, ISpeechCaller, IStreamingSpeechCaller
     {
         private static readonly string[] Pcm = { "linear16", "mulaw", "alaw" };
         private static readonly string[] NoContainer = { "mp3", "flac", "aac" };
@@ -473,6 +473,97 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
             var result = await GenerateAsync(ToRequest(options), cancellationToken)
                 .ConfigureAwait(false);
             return new SpeechResult(result.Audio, result.MediaType, result.Usage);
+        }
+
+        /// <inheritdoc />
+        public async Task<SpeechModelResult> DoGenerateAsync(
+            SpeechModelCall call,
+            CancellationToken cancellationToken
+        )
+        {
+            call = call ?? throw new ArgumentNullException(nameof(call));
+            var request = new DeepgramSpeechRequest(call.Text)
+            {
+                Voice = call.Voice,
+                Speed = call.Speed,
+                Language = call.Language,
+                Instructions = call.Instructions,
+                ProviderOptions =
+                    call.ProviderOptions.ValueKind == JsonValueKind.Object
+                        ? call.ProviderOptions
+                        : null,
+                Headers = call.Headers.ToDictionary(pair => pair.Key, pair => pair.Value),
+            };
+            if (!string.IsNullOrEmpty(call.OutputFormat))
+            {
+                request.OutputFormat = call.OutputFormat!;
+            }
+
+            var result = await GenerateAsync(request, cancellationToken).ConfigureAwait(false);
+            var headers = result.Response.Headers.ToDictionary(
+                pair => pair.Key,
+                pair => pair.Value,
+                StringComparer.OrdinalIgnoreCase
+            );
+            headers["Content-Type"] = result.MediaType;
+            return new SpeechModelResult(
+                result.Audio,
+                result.Warnings.Select(ToOperationWarning).ToList(),
+                result.ProviderMetadata,
+                new ProviderResponse(
+                    headers,
+                    result.Response.Body,
+                    timestamp: result.Response.Timestamp.UtcDateTime,
+                    modelId: result.Response.ModelId
+                ),
+                new ProviderRequest(result.RequestBody)
+            );
+        }
+
+        private static OperationWarning ToOperationWarning(ModelWarning warning) =>
+            warning switch
+            {
+                UnsupportedWarning unsupported => new OperationWarning(
+                    unsupported.Type,
+                    feature: unsupported.Feature,
+                    details: unsupported.Details
+                ),
+                OtherWarning other => new OperationWarning(other.Type, other.Message),
+                CompatibilityWarning compatibility => new OperationWarning(
+                    compatibility.Type,
+                    feature: compatibility.Feature,
+                    details: compatibility.Details
+                ),
+                _ => new OperationWarning(warning.Type, warning.Type),
+            };
+
+        /// <inheritdoc />
+        public async Task<SpeechModelStreamResult> DoStreamAsync(
+            SpeechModelStreamCall call,
+            CancellationToken cancellationToken
+        )
+        {
+            call = call ?? throw new ArgumentNullException(nameof(call));
+            try
+            {
+                return await DeepgramSpeechStream
+                    .StreamDeepgramSpeechAsync(ModelId, _provider, call, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                // The provider owns the text stream once doStream is called.
+                try
+                {
+                    await call.Text.CancelAsync().ConfigureAwait(false);
+                }
+                catch (Exception)
+                {
+                    // The original failure is the one to report.
+                }
+
+                throw;
+            }
         }
 
         private static DeepgramSpeechRequest ToRequest(SpeechCallOptions options)

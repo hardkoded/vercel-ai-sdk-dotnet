@@ -3199,7 +3199,32 @@ Flux accepts more output settings than Aura:
 - `linear16` sample rates include 44100 (for example `OutputFormat = "linear16_44100"`).
 - `providerOptions.deepgram.expressivity` is an integer from -2 (calm) to 2 (animated), 0 by default. Aura models ignore it with an `unsupported` warning.
 
-Streaming speech (`/v2/speak` WebSocket) is not ported yet.
+## Deepgram streaming speech
+
+`DeepgramSpeechModel` implements `IStreamingSpeechCaller`, so `StreamSpeech.Start` streams text-to-speech over a Deepgram WebSocket. Text parts are forwarded as they arrive, so you can pipe a language model's text stream straight into speech. Audio frames stream back as raw audio parts. The model picks the socket: Flux voices use the turn-based [`/v2/speak`](https://developers.deepgram.com/reference/text-to-speech/speak-flux) protocol, and Aura voices use [`/v1/speak`](https://developers.deepgram.com/reference/text-to-speech/speak-streaming).
+
+```csharp
+var result = StreamSpeech.Start(
+    new StreamSpeechRequest
+    {
+        Model = (IStreamingSpeechCaller)DeepgramProvider.Create().SpeechModel("flux"),
+        TextStream = textDeltas, // an IAsyncEnumerable<SpeechTextPart>
+        Voice = "haley",
+        OutputFormat = new SpeechAudioFormat("audio/pcm", 24000),
+    }
+);
+```
+
+- **Model.** `flux` (with a voice) and `aura-2` or `aura` (with a voice) compose the model id as for `GenerateAsync`. A full id such as `flux-kit-en` or `aura-2-helena-en` passes through. Anything else throws an `UnsupportedFunctionalityException` before connecting: use `GenerateAsync` for it.
+- **Output format.** The sockets emit raw audio only: `audio/pcm` (16-bit little-endian at 8000, 16000, 24000 (default), 32000, 44100 (Flux only), or 48000 Hz), `audio/pcmu`, and `audio/pcma` (8000 (default) or 16000 Hz). Other formats throw an `InvalidArgumentException`. `mp3` and the other batch formats are not available over the socket.
+- **One voice.** A stream speaks a single voice. A text part whose `Voice` differs from the stream's voice fails the stream.
+- **Options.** `Speed`, `providerOptions.deepgram.mipOptOut`, and `tag` are sent. `expressivity` is sent for Flux and ignored with a warning for Aura. `callback` throws an `InvalidArgumentException`, because the audio is delivered over the socket. `encoding`, `container`, `sampleRate`, `bitRate`, `callbackMethod`, and `Instructions` are ignored with an `unsupported` warning.
+- **Turns.** On Flux the end of the text sends `Flush`, and `Close` follows once the server reports the turn complete. On Aura `Close` follows the server's `Flushed`, and the stream finishes when the server then closes. A stream with no text sends `Close` only.
+- **Keepalive.** Flux closes a session after 60 s without a client message, so an empty `Configure` message is sent after 30 s without a send, including while the text producer is slow or paused. Aura needs none.
+- **Usage.** `Usage.InputCharacters` is Deepgram's billable character count on Flux (falling back to the characters sent). Aura reports no count, so it is the number of Unicode code points sent. `Usage.Raw` holds the Flux session totals, and `ProviderMetadata.deepgram` holds `modelName`, `charCount` (Flux), and `requestId`. With `IncludeRawChunks`, every server message is also emitted as a `raw` part. The `Connected` (Flux) or `Metadata` (Aura) message is the `Body` of the `response-metadata` part.
+- **Errors.** A Deepgram `Error` message fails the stream. An Aura `Warning` message, such as the flush limit, is a non-fatal `error` part and the stream continues. A socket close before the session ends fails the stream.
+- **Backpressure.** The stream queues up to 1 MiB of audio ahead of the consumer, about 21 s of 24 kHz 16-bit PCM. While the queue is over that budget, the provider stops submitting text until the consumer reads again. Text that was already sent cannot be recalled, so a stalled consumer still retains the audio of the text sent before the queue filled.
+- **Authentication.** The API key goes in the WebSocket subprotocol (`token`), never in the URL, and is kept out of the reported request body. Set `DeepgramOptions.WebSocket` to a `WebSocketFactory` to replace `ClientWebSocket`. Run streaming speech on the server so the key is not exposed to the client.
 
 ## Deepgram streaming transcription
 
