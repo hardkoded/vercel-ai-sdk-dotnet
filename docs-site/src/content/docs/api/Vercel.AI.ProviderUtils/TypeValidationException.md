@@ -25,7 +25,7 @@ A value did not match a JSON Schema.
 
 **Implements:** [ISerializable](https://learn.microsoft.com/dotnet/api/system.runtime.serialization.iserializable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L39)
 
 ## Constructors
 
@@ -50,7 +50,7 @@ Creates the exception with the location of the failed value. Maps to the `TypeVa
 | `cause` | [Exception](https://learn.microsoft.com/dotnet/api/system.exception) |  |
 | `context` | [TypeValidationContext](/api/Vercel.AI.ProviderUtils/TypeValidationContext/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L49)
 
 <a id="Vercel_AI_ProviderUtils_TypeValidationException__ctor_System_String_System_Nullable_System_Text_Json_JsonElement__"></a>
 
@@ -71,7 +71,7 @@ Creates the exception.
 | `message` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `value` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L42)
 
 ## Properties
 
@@ -90,7 +90,7 @@ Where the value was found. Maps to `context`.
 
 **Value:** [TypeValidationContext](/api/Vercel.AI.ProviderUtils/TypeValidationContext/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L64)
 
 <a id="Vercel_AI_ProviderUtils_TypeValidationException_Value_"></a>
 <a id="Vercel_AI_ProviderUtils_TypeValidationException_Value"></a>
@@ -107,4 +107,4 @@ Value that failed validation.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonParsing.cs#L61)

@@ -30,6 +30,27 @@ Mistral text embedding model. Maps to `MistralEmbeddingModel`.
 ## Constructors
 
 <a id="Vercel_AI_Mistral_MistralEmbeddingModel__ctor_"></a>
+<a id="Vercel_AI_Mistral_MistralEmbeddingModel__ctor_Vercel_AI_Mistral_MistralProvider_System_String_"></a>
+
+### MistralEmbeddingModel(MistralProvider, string)
+
+
+```csharp
+public MistralEmbeddingModel(MistralProvider provider, string modelId)
+```
+
+
+Creates a model.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `provider` | [MistralProvider](/api/Vercel.AI.Mistral/MistralProvider/) |  |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModel.cs#L20)
+
 <a id="Vercel_AI_Mistral_MistralEmbeddingModel__ctor_Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_System_String_"></a>
 
 ### MistralEmbeddingModel(OpenAICompatibleProvider, string)
@@ -49,7 +70,7 @@ Creates an embedding model.
 | `provider` | [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/) |  |
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModel.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModel.cs#L24)
 
 ## Properties
 
@@ -68,7 +89,7 @@ Maximum inputs accepted by one request.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModel.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModel.cs#L40)
 
 <a id="Vercel_AI_Mistral_MistralEmbeddingModel_ModelId_"></a>
 <a id="Vercel_AI_Mistral_MistralEmbeddingModel_ModelId"></a>
@@ -85,7 +106,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModel.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModel.cs#L37)
 
 <a id="Vercel_AI_Mistral_MistralEmbeddingModel_Provider_"></a>
 <a id="Vercel_AI_Mistral_MistralEmbeddingModel_Provider"></a>
@@ -102,7 +123,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModel.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModel.cs#L34)
 
 <a id="Vercel_AI_Mistral_MistralEmbeddingModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_Mistral_MistralEmbeddingModel_SpecificationVersion"></a>
@@ -119,7 +140,7 @@ Specification version. Always `V4`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModel.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModel.cs#L31)
 
 <a id="Vercel_AI_Mistral_MistralEmbeddingModel_SupportsParallelCalls_"></a>
 <a id="Vercel_AI_Mistral_MistralEmbeddingModel_SupportsParallelCalls"></a>
@@ -136,7 +157,7 @@ Whether the model embeds in parallel when a call has more values than [MaxEmbedd
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModel.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModel.cs#L43)
 
 ## Methods
 
@@ -165,4 +186,4 @@ Embeds each value. Maps to `doEmbed`. &lt;code class="paramref"&gt;providerOptio
 
 **Returns:** [Task&lt;EmbeddingResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModel.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralEmbeddingModel.cs#L46)

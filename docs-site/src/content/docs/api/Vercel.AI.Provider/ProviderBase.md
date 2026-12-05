@@ -24,7 +24,7 @@ Provider factory. Maps to `ProviderV4`. Modalities a provider does not implement
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Derived:** [AmazonBedrockAnthropicProvider](/api/Vercel.AI.AmazonBedrock/AmazonBedrockAnthropicProvider/), [AmazonBedrockProvider](/api/Vercel.AI.AmazonBedrock/AmazonBedrockProvider/), [BedrockMantleProvider](/api/Vercel.AI.AmazonBedrock/BedrockMantleProvider/), [AnthropicProvider](/api/Vercel.AI.Anthropic/AnthropicProvider/), [CohereProvider](/api/Vercel.AI.Cohere/CohereProvider/), [CustomProvider](/api/Vercel.AI/CustomProvider/), [GatewayProvider](/api/Vercel.AI.Gateway/GatewayProvider/), [GoogleProvider](/api/Vercel.AI.Google/GoogleProvider/), [MiniMaxProvider](/api/Vercel.AI.MiniMax/MiniMaxProvider/), [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/), [OpenResponsesProvider](/api/Vercel.AI.OpenResponses/OpenResponsesProvider/)
+**Derived:** [AlibabaProvider](/api/Vercel.AI.Alibaba/AlibabaProvider/), [AmazonBedrockAnthropicProvider](/api/Vercel.AI.AmazonBedrock/AmazonBedrockAnthropicProvider/), [AmazonBedrockProvider](/api/Vercel.AI.AmazonBedrock/AmazonBedrockProvider/), [BedrockMantleProvider](/api/Vercel.AI.AmazonBedrock/BedrockMantleProvider/), [AnthropicProvider](/api/Vercel.AI.Anthropic/AnthropicProvider/), [CohereProvider](/api/Vercel.AI.Cohere/CohereProvider/), [CustomProvider](/api/Vercel.AI/CustomProvider/), [GatewayProvider](/api/Vercel.AI.Gateway/GatewayProvider/), [GoogleProvider](/api/Vercel.AI.Google/GoogleProvider/), [MiniMaxProvider](/api/Vercel.AI.MiniMax/MiniMaxProvider/), [MistralProvider](/api/Vercel.AI.Mistral/MistralProvider/), [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/), [OpenResponsesProvider](/api/Vercel.AI.OpenResponses/OpenResponsesProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L805)
 
@@ -136,11 +136,11 @@ Returns an embedding model.
 
 
 ```csharp
-public virtual IFileStore FileStore()
+public virtual IFileStore? FileStore()
 ```
 
 
-Returns a file store.
+Returns a file store, or &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null"&gt;null&lt;/a&gt; when the provider has none (upstream's optional `files`).
 
 **Returns:** [IFileStore](/api/Vercel.AI.Provider/IFileStore/)
 
@@ -268,11 +268,11 @@ Returns a model that scores a candidate against a rubric.
 
 
 ```csharp
-public virtual ISkillStore SkillStore()
+public virtual ISkillStore? SkillStore()
 ```
 
 
-Returns a skill store.
+Returns a skill store, or &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null"&gt;null&lt;/a&gt; when the provider has none (upstream's optional `skills`).
 
 **Returns:** [ISkillStore](/api/Vercel.AI.Provider/ISkillStore/)
 

@@ -183,7 +183,7 @@ public override IFileStore FileStore()
 ```
 
 
-Returns a file store.
+Returns a file store, or &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null"&gt;null&lt;/a&gt; when the provider has none (upstream's optional `files`).
 
 **Returns:** [IFileStore](/api/Vercel.AI.Provider/IFileStore/)
 

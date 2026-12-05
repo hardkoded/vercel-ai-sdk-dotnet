@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Cartesia](/api/Vercel.AI.Cartesia/)
 
 
 ```csharp
-public sealed class CartesiaRealtimeModel : IRealtimeModel
+public sealed class CartesiaRealtimeModel : IClientRealtimeModel, IWebSocketConfigRealtimeModel, IClientSecretRealtimeModel, IRealtimeModel
 ```
 
 
@@ -23,9 +23,9 @@ Realtime Ink model using Cartesia's STT WebSocket APIs. Maps to `CartesiaRealtim
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Implements:** [IRealtimeModel](/api/Vercel.AI.Provider/IRealtimeModel/)
+**Implements:** [IClientRealtimeModel](/api/Vercel.AI.Provider/IClientRealtimeModel/), [IWebSocketConfigRealtimeModel](/api/Vercel.AI.Provider/IWebSocketConfigRealtimeModel/), [IClientSecretRealtimeModel](/api/Vercel.AI.Provider/IClientSecretRealtimeModel/), [IRealtimeModel](/api/Vercel.AI.Provider/IRealtimeModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L59)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a realtime model.
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `config` | [CartesiaRealtimeModelConfig](/api/Vercel.AI.Cartesia/CartesiaRealtimeModelConfig/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L83)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L73)
 
 ## Properties
 
@@ -68,7 +68,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L86)
 
 <a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_Provider_"></a>
 <a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_Provider"></a>
@@ -85,7 +85,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L83)
 
 <a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_SpecificationVersion"></a>
@@ -102,7 +102,7 @@ The realtime model specification version. Maps to `specificationVersion`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L80)
 
 ## Methods
 
@@ -127,7 +127,7 @@ Cartesia needs no provider session config. Maps to `buildSessionConfig`.
 
 **Returns:** [JsonNode](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonnode)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L415)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L448)
 
 <a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_BuildUri_"></a>
 <a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_BuildUri"></a>
@@ -144,7 +144,7 @@ WebSocket URI for this model.
 
 **Returns:** [Uri](https://learn.microsoft.com/dotnet/api/system.uri)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L99)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L89)
 
 <a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_ConnectAsync_"></a>
 <a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_ConnectAsync_System_Threading_CancellationToken_"></a>
@@ -167,7 +167,7 @@ Opens a realtime session.
 
 **Returns:** [Task&lt;IRealtimeSession&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L107)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L97)
 
 <a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_CreateClientSecretAsync_"></a>
 <a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_CreateClientSecretAsync_Vercel_AI_Provider_RealtimeModelV4SessionConfig_System_Nullable_System_Int32__System_Threading_CancellationToken_"></a>
@@ -193,7 +193,65 @@ Maps to `doCreateClientSecret`.
 
 **Returns:** [Task&lt;CartesiaRealtimeClientSecret&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L118)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L108)
+
+<a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_CreateServerEventParser_"></a>
+<a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_CreateServerEventParser"></a>
+
+### CreateServerEventParser()
+
+
+```csharp
+public Func<JsonElement, IReadOnlyList<RealtimeModelV4ServerEvent>>? CreateServerEventParser()
+```
+
+
+Creates a raw-event parser per connection, to discard on disconnect. Returns null when the model has none.
+Maps to `createServerEventParser`.
+
+**Returns:** [Func&lt;JsonElement, IReadOnlyList&lt;RealtimeModelV4ServerEvent&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L416)
+
+<a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_GetHealthCheckResponse_"></a>
+<a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_GetHealthCheckResponse_System_Text_Json_JsonElement_"></a>
+
+### GetHealthCheckResponse(JsonElement)
+
+
+```csharp
+public JsonNode? GetHealthCheckResponse(JsonElement raw)
+```
+
+
+The model has no health check, so no response is sent. Maps to the absent `getHealthCheckResponse`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `raw` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
+
+**Returns:** [JsonNode](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonnode)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L442)
+
+<a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_GetWebRTCConfig_"></a>
+<a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_GetWebRTCConfig"></a>
+
+### GetWebRTCConfig()
+
+
+```csharp
+public RealtimeModelV4WebRTCConfig? GetWebRTCConfig()
+```
+
+
+The model has no WebRTC event channel. Maps to the absent `getWebRTCConfig`.
+
+**Returns:** [RealtimeModelV4WebRTCConfig](/api/Vercel.AI.Provider/RealtimeModelV4WebRTCConfig/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L445)
 
 <a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_GetWebSocketConfig_"></a>
 <a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_GetWebSocketConfig_System_String_System_String_"></a>
@@ -217,7 +275,7 @@ Adds the access token to the WebSocket URL. Maps to `getWebSocketConfig`.
 
 **Returns:** [RealtimeModelV4WebSocketConfig](/api/Vercel.AI.Provider/RealtimeModelV4WebSocketConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L251)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L241)
 
 <a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_ParseServerEvent_"></a>
 <a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_ParseServerEvent_System_Text_Json_JsonElement_"></a>
@@ -240,7 +298,7 @@ Maps one Cartesia event to normalized events. Maps to `parseServerEvent`.
 
 **Returns:** [IReadOnlyList&lt;RealtimeModelV4ServerEvent&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L287)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L277)
 
 <a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_SerializeClientEvent_"></a>
 <a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_SerializeClientEvent_Vercel_AI_Provider_RealtimeModelV4ClientEvent_"></a>
@@ -264,4 +322,29 @@ events Cartesia ignores become null. Maps to `serializeClientEvent`.
 
 **Returns:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L388)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L378)
+
+<a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_SerializeClientEventAsync_"></a>
+<a id="Vercel_AI_Cartesia_CartesiaRealtimeModel_SerializeClientEventAsync_Vercel_AI_Provider_RealtimeModelV4ClientEvent_System_Nullable_Vercel_AI_Provider_RealtimeModelV4SessionIntent__"></a>
+
+### SerializeClientEventAsync(RealtimeModelV4ClientEvent, RealtimeModelV4SessionIntent?)
+
+
+```csharp
+public Task<JsonNode?> SerializeClientEventAsync(RealtimeModelV4ClientEvent clientEvent, RealtimeModelV4SessionIntent? intent = null)
+```
+
+
+Serializes a client event. An audio chunk is a [JsonValue](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonvalue) that wraps a `byte[]`, which goes
+out as a binary frame. Maps to `serializeClientEvent`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `clientEvent` | [RealtimeModelV4ClientEvent](/api/Vercel.AI.Provider/RealtimeModelV4ClientEvent/) |  |
+| `intent` | `RealtimeModelV4SessionIntent?` |  |
+
+**Returns:** [Task&lt;JsonNode&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L425)

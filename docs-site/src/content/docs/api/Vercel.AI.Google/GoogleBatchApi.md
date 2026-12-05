@@ -25,7 +25,7 @@ Gemini Batch API. Starts, reads, cancels, and lists batches and downloads their 
 
 **Implements:** [IBatchApi](/api/Vercel.AI.Operations/IBatchApi/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L19)
 
 ## Properties
 
@@ -44,7 +44,7 @@ True when cancellation is implemented.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L50)
 
 <a id="Vercel_AI_Google_GoogleBatchApi_CanList_"></a>
 <a id="Vercel_AI_Google_GoogleBatchApi_CanList"></a>
@@ -61,7 +61,7 @@ True when listing is implemented.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L53)
 
 <a id="Vercel_AI_Google_GoogleBatchApi_Provider_"></a>
 <a id="Vercel_AI_Google_GoogleBatchApi_Provider"></a>
@@ -78,7 +78,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L42)
 
 <a id="Vercel_AI_Google_GoogleBatchApi_SupportedUrls_"></a>
 <a id="Vercel_AI_Google_GoogleBatchApi_SupportedUrls"></a>
@@ -97,7 +97,7 @@ Supported URL patterns (regular expression text) by media type for requests in t
 
 Batch prompt conversion happens before the model is known, so only URL support shared by every batch model is advertised.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L46)
 
 ## Methods
 
@@ -123,7 +123,7 @@ Cancels a batch.
 
 **Returns:** [Task&lt;BatchCancelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L273)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L284)
 
 <a id="Vercel_AI_Google_GoogleBatchApi_DoGetResultsAsync_"></a>
 <a id="Vercel_AI_Google_GoogleBatchApi_DoGetResultsAsync_Vercel_AI_Operations_BatchOperationCall_System_Threading_CancellationToken_"></a>
@@ -148,7 +148,7 @@ Errors found while reading, such as a malformed row, throw from the stream.
 
 **Returns:** [Task&lt;IAsyncEnumerable&lt;BatchItem&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L342)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L353)
 
 <a id="Vercel_AI_Google_GoogleBatchApi_DoGetStatusAsync_"></a>
 <a id="Vercel_AI_Google_GoogleBatchApi_DoGetStatusAsync_Vercel_AI_Operations_BatchOperationCall_System_Threading_CancellationToken_"></a>
@@ -172,7 +172,7 @@ Reads status.
 
 **Returns:** [Task&lt;BatchStatus&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L263)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L274)
 
 <a id="Vercel_AI_Google_GoogleBatchApi_DoListAsync_"></a>
 <a id="Vercel_AI_Google_GoogleBatchApi_DoListAsync_Vercel_AI_Operations_BatchOperationCall_System_Threading_CancellationToken_"></a>
@@ -196,7 +196,7 @@ Lists batches. The implementation is invoked on this instance.
 
 **Returns:** [Task&lt;BatchListResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L292)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L303)
 
 <a id="Vercel_AI_Google_GoogleBatchApi_DoStartAsync_"></a>
 <a id="Vercel_AI_Google_GoogleBatchApi_DoStartAsync_Vercel_AI_Operations_BatchOperationCall_System_Threading_CancellationToken_"></a>
@@ -220,4 +220,4 @@ Starts a batch.
 
 **Returns:** [Task&lt;BatchStartResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L56)

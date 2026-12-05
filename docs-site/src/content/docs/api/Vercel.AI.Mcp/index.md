@@ -42,6 +42,9 @@ Model Context Protocol client and transports.
 | [McpCompleteResult](/api/Vercel.AI.Mcp/McpCompleteResult/) | The result of completion/complete. Maps to CompleteResult. |
 | [McpCompletionReference](/api/Vercel.AI.Mcp/McpCompletionReference/) | A reference to a prompt or a resource template to complete. Maps to ref of CompleteRequestParams. |
 | [McpConfiguration](/api/Vercel.AI.Mcp/McpConfiguration/) | The name, version and optional title of an MCP client or server. Maps to upstream's Configuration. |
+| [McpElicitationCapability](/api/Vercel.AI.Mcp/McpElicitationCapability/) | The elicitation capability a client advertises. Maps to ElicitationCapability. |
+| [McpElicitationRequest](/api/Vercel.AI.Mcp/McpElicitationRequest/) | An elicitation/create request from the server. Maps to ElicitationRequest. |
+| [McpElicitResult](/api/Vercel.AI.Mcp/McpElicitResult/) | The answer to an elicitation/create request. Maps to ElicitResult. |
 | [McpEvent](/api/Vercel.AI.Mcp/McpEvent/) | An event delivered to a webhook. Maps to MCPEvent. |
 | [McpEventAdapterContext](/api/Vercel.AI.Mcp/McpEventAdapterContext/) | The context of CreateAdapter(McpEventAdapterContext). |
 | [McpEventAdapterTransport](/api/Vercel.AI.Mcp/McpEventAdapterTransport/) | Transport metadata passed to CreateAdapter(McpEventAdapterContext). |
@@ -134,6 +137,7 @@ Model Context Protocol client and transports.
 | [IMcpLifecycleTransport](/api/Vercel.AI.Mcp/IMcpLifecycleTransport/) | A transport the client starts and closes. McpClient calls StartAsync(CancellationToken) when it initializes and CloseAsync(CancellationToken) when it closes or when initialization fails. Maps to the start and close members of upstream's MCPTransport. It is a separate interface because IMcpTransport cannot gain members on netstandard2.0. |
 | [IMcpNotificationTransport](/api/Vercel.AI.Mcp/IMcpNotificationTransport/) | A transport that can send a JSON-RPC notification, which has no id and gets no response. The client sends notifications/initialized through it after initialize. It is a separate interface because IMcpTransport cannot gain members on netstandard2.0. |
 | [IMcpProtocolVersionDiscoveryTransport](/api/Vercel.AI.Mcp/IMcpProtocolVersionDiscoveryTransport/) | A transport that can probe the server with server/discover before legacy initialization. Maps to the supportsProtocolVersionDiscovery and waitsForProtocolVersionDiscovery members of upstream's MCPTransport. It is a separate interface because IMcpTransport cannot gain members on netstandard2.0. |
+| [IMcpServerRequestTransport](/api/Vercel.AI.Mcp/IMcpServerRequestTransport/) | A transport that delivers the messages the server sends and accepts the client's replies, so the client can answer server requests such as ping and elicitation/create. Maps to the onmessage, onerror and send members of upstream's MCPTransport. It is a separate interface because IMcpTransport cannot gain members on netstandard2.0. |
 | [IMcpTransport](/api/Vercel.AI.Mcp/IMcpTransport/) | Sends one JSON-RPC call and returns the result object. |
 | [IOAuthClientProvider](/api/Vercel.AI.Mcp/IOAuthClientProvider/) | Stores OAuth state for one MCP server and sends the user to the authorization server. Maps to OAuthClientProvider. Members typed as a delegate are optional in upstream: return null to leave one out. |
 

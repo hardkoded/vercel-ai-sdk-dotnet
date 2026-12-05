@@ -23,7 +23,7 @@ A tool result the provider reported.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [LanguageModelStreamPart](/api/Vercel.AI.Provider/LanguageModelStreamPart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3093)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3108)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates a tool-result part.
 | `toolName` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `result` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3096)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3111)
 
 ## Properties
 
@@ -67,7 +67,7 @@ Whether the tool is not known to the caller, like an MCP tool. Maps to `dynamic`
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3123)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3138)
 
 <a id="Vercel_AI_Provider_ToolResultStreamPart_IsError_"></a>
 <a id="Vercel_AI_Provider_ToolResultStreamPart_IsError"></a>
@@ -84,7 +84,7 @@ Whether the tool failed. [Result](#Vercel_AI_Provider_ToolResultStreamPart_Resul
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3114)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3129)
 
 <a id="Vercel_AI_Provider_ToolResultStreamPart_Preliminary_"></a>
 <a id="Vercel_AI_Provider_ToolResultStreamPart_Preliminary"></a>
@@ -101,7 +101,7 @@ True when the result is preliminary: the provider-executed tool streams it befor
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3120)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3135)
 
 <a id="Vercel_AI_Provider_ToolResultStreamPart_ProviderMetadata_"></a>
 <a id="Vercel_AI_Provider_ToolResultStreamPart_ProviderMetadata"></a>
@@ -118,7 +118,7 @@ Provider metadata for this result, keyed by provider name.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3117)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3132)
 
 <a id="Vercel_AI_Provider_ToolResultStreamPart_Result_"></a>
 <a id="Vercel_AI_Provider_ToolResultStreamPart_Result"></a>
@@ -135,7 +135,7 @@ Result value.
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3111)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3126)
 
 <a id="Vercel_AI_Provider_ToolResultStreamPart_ToolCallId_"></a>
 <a id="Vercel_AI_Provider_ToolResultStreamPart_ToolCallId"></a>
@@ -152,7 +152,7 @@ Matching tool call id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3105)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3120)
 
 <a id="Vercel_AI_Provider_ToolResultStreamPart_ToolName_"></a>
 <a id="Vercel_AI_Provider_ToolResultStreamPart_ToolName"></a>
@@ -169,4 +169,4 @@ Tool name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3108)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3123)

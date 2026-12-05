@@ -23,7 +23,7 @@ Converts a prompt into an Interactions `input` array. Maps to `convertToGoogleIn
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractions.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractions.cs#L66)
 
 ## Methods
 
@@ -52,4 +52,4 @@ Converts shared messages into Interactions steps. User turns become `user_input`
 
 **Returns:** [ConvertToGoogleInteractionsInputResult](/api/Vercel.AI.Google/ConvertToGoogleInteractionsInputResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractions.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractions.cs#L76)

@@ -98,6 +98,42 @@ When none is set, the host is `https://bedrock-runtime.{region}.{suffix}`.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L34)
 
+<a id="Vercel_AI_AmazonBedrock_AmazonBedrockOptions_CredentialProvider_"></a>
+<a id="Vercel_AI_AmazonBedrock_AmazonBedrockOptions_CredentialProvider"></a>
+
+### CredentialProvider
+
+
+```csharp
+public Func<CancellationToken, Task<AmazonBedrockCredentials>>? CredentialProvider { get; set; }
+```
+
+
+Resolves AWS credentials before each request, like upstream's `credentialProvider`. Its keys are used instead
+of [AccessKeyId](#Vercel_AI_AmazonBedrock_AmazonBedrockOptions_AccessKeyId), [SecretAccessKey](#Vercel_AI_AmazonBedrock_AmazonBedrockOptions_SecretAccessKey) and [SessionToken](#Vercel_AI_AmazonBedrock_AmazonBedrockOptions_SessionToken). The region still comes
+from [Region](#Vercel_AI_AmazonBedrock_AmazonBedrockOptions_Region). An [ApiKey](#Vercel_AI_AmazonBedrock_AmazonBedrockOptions_ApiKey) takes precedence.
+
+**Value:** [Func&lt;CancellationToken, Task&lt;AmazonBedrockCredentials&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L62)
+
+<a id="Vercel_AI_AmazonBedrock_AmazonBedrockOptions_GenerateId_"></a>
+<a id="Vercel_AI_AmazonBedrock_AmazonBedrockOptions_GenerateId"></a>
+
+### GenerateId
+
+
+```csharp
+public Func<string>? GenerateId { get; set; }
+```
+
+
+Generates ids when a response has none. Maps to upstream's `generateId` setting.
+
+**Value:** [Func&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.func-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L65)
+
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockOptions_Headers_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockOptions_Headers"></a>
 
@@ -113,7 +149,7 @@ Headers sent with every request. Call headers override them.
 
 **Value:** [Dictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L73)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockOptions_HeadersProvider_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockOptions_HeadersProvider"></a>
@@ -131,7 +167,7 @@ Resolves extra headers on every call, like upstream's resolvable `headers`. Its 
 
 **Value:** [Func&lt;CancellationToken, Task&lt;IReadOnlyDictionary&lt;string, string&gt;&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L79)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockOptions_Region_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockOptions_Region"></a>
@@ -199,4 +235,4 @@ Clock used for signing. Tests can pin this.
 
 **Value:** [Func&lt;DateTimeOffset&gt;](https://learn.microsoft.com/dotnet/api/system.func-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L68)

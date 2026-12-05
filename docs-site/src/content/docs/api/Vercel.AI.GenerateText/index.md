@@ -35,6 +35,7 @@ Public types in the `Vercel.AI.GenerateText` namespace.
 | [InvalidToolApprovalException](/api/Vercel.AI.GenerateText/InvalidToolApprovalException/) | An approval response names an unknown approval id. |
 | [JsonInstructions](/api/Vercel.AI.GenerateText/JsonInstructions/) | JSON output instructions. Maps to injectJsonInstruction. |
 | [MessagePruning](/api/Vercel.AI.GenerateText/MessagePruning/) | Message pruning. Maps to pruneMessages. |
+| [ModelCallPerformance](/api/Vercel.AI.GenerateText/ModelCallPerformance/) | Performance of one model call. Maps to performance of the model-call-end part. |
 | [NoOutputGeneratedException](/api/Vercel.AI.GenerateText/NoOutputGeneratedException/) | No LLM output was generated, for example because a model stream ended without output. Maps to NoOutputGeneratedError. |
 | [NotDeliveredSteeringOutcome](/api/Vercel.AI.GenerateText/NotDeliveredSteeringOutcome/) | The message was not added to the run. |
 | [OutputStrategies](/api/Vercel.AI.GenerateText/OutputStrategies/) | Array output schema wrapping. Maps to the array branch of getOutputStrategy. |
@@ -96,6 +97,7 @@ Public types in the `Vercel.AI.GenerateText` namespace.
 | [PruneReasoning](/api/Vercel.AI.GenerateText/PruneReasoning/) | How PruneMessages(PruneMessagesOptions) removes reasoning from assistant messages. |
 | [SmoothStreamChunking](/api/Vercel.AI.GenerateText/SmoothStreamChunking/) | How SmoothStream chunks the text. Maps to the 'word' \| 'line' values of chunking. |
 | [SteeringNotDeliveredReason](/api/Vercel.AI.GenerateText/SteeringNotDeliveredReason/) | Why a steering message was not delivered. Maps to SteeringNotDeliveredReason. |
+| [StoppedBy](/api/Vercel.AI.GenerateText/StoppedBy/) | Why a generation stopped its tool loop. Maps to StoppedBy. |
 
 ## Delegates
 

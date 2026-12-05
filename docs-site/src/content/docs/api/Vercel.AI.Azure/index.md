@@ -28,4 +28,21 @@ Azure OpenAI provider.
 | [AzureSpeechModelOptions](/api/Vercel.AI.Azure/AzureSpeechModelOptions/) | Azure speech model options, read from the azure provider options. They combine the OpenAI speech options and the Azure Speech options. Maps to AzureSpeechModelOptions in azure-speech-model-options.ts. |
 | [AzureSpeechSpeechModel](/api/Vercel.AI.Azure/AzureSpeechSpeechModel/) | Azure Speech text to speech with SSML. The model is appended to the voice name, for example en-US-Harper:MAI-Voice-2. Maps to AzureSpeechSpeechModel in azure-speech-speech-model.ts. |
 | [AzureSpeechSpeechModelOptions](/api/Vercel.AI.Azure/AzureSpeechSpeechModelOptions/) | Azure Speech text to speech options, read from the azure provider options. Maps to AzureSpeechModelSpeechOptions in azure-speech-speech-model-options.ts. |
+| [AzureTranscriptionDiarization](/api/Vercel.AI.Azure/AzureTranscriptionDiarization/) | Speaker diarization of Azure Speech transcription. Maps to the diarization option. |
 | [AzureTranscriptionModel](/api/Vercel.AI.Azure/AzureTranscriptionModel/) | Azure transcription model. It resolves the API for each call, because providerOptions also reach this model through the gateway: openai for Azure OpenAI deployments, speech for the MAI-Transcribe Speech API and mai for MAI streaming transcription. Maps to AzureTranscriptionModel in azure-openai-provider.ts. |
+| [AzureTranscriptionModelMaiOptions](/api/Vercel.AI.Azure/AzureTranscriptionModelMaiOptions/) | Options of MAI streaming transcription. Maps to AzureTranscriptionModelMaiOptions. |
+| [AzureTranscriptionModelOptions](/api/Vercel.AI.Azure/AzureTranscriptionModelOptions/) | The azure provider options of a transcription call, such as microsoft/mai-transcribe-2.5 through AI Gateway or the Azure provider. Maps to AzureTranscriptionModelOptions. Raw JSON provider options keep working for keys this type does not cover. |
+| [AzureTranscriptionModelSpeechOptions](/api/Vercel.AI.Azure/AzureTranscriptionModelSpeechOptions/) | Options of the Azure Speech transcription API. Maps to AzureTranscriptionModelSpeechOptions. |
+| [AzureTranscriptionPhrase](/api/Vercel.AI.Azure/AzureTranscriptionPhrase/) | A transcribed phrase. Maps to phrases items of AzureTranscriptionProviderMetadata. |
+| [AzureTranscriptionPhraseList](/api/Vercel.AI.Azure/AzureTranscriptionPhraseList/) | Keyword biasing of Azure Speech transcription. Maps to the phraseList option. |
+| [AzureTranscriptionProviderMetadata](/api/Vercel.AI.Azure/AzureTranscriptionProviderMetadata/) | Typed view of providerMetadata.azure of a transcription result: speaker IDs, locales and word timing. Maps to AzureTranscriptionProviderMetadata. |
+| [AzureTranscriptionProviderMetadataAzure](/api/Vercel.AI.Azure/AzureTranscriptionProviderMetadataAzure/) | The azure entry of the provider metadata of a transcription. Maps to the azure key of AzureTranscriptionProviderMetadata. |
+| [AzureTranscriptionWord](/api/Vercel.AI.Azure/AzureTranscriptionWord/) | A word of a transcribed phrase. Maps to words items of AzureTranscriptionProviderMetadata. |
+
+## Enums
+
+| Type | Summary |
+| --- | --- |
+| [AzureTranscriptionApi](/api/Vercel.AI.Azure/AzureTranscriptionApi/) | The API an Azure transcription call uses. Maps to the api enum of AzureTranscriptionModelOptions. |
+| [AzureTranscriptionStyle](/api/Vercel.AI.Azure/AzureTranscriptionStyle/) | Transcription style of Azure Speech. Maps to the transcribeStyle enum. |
+| [AzureTranscriptionTimestamps](/api/Vercel.AI.Azure/AzureTranscriptionTimestamps/) | Timing granularity of Azure Speech transcription. Maps to the timestamps enum. |

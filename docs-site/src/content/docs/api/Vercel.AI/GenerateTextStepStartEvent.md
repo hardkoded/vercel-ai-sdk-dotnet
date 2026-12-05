@@ -25,7 +25,7 @@ Passed to [OnStepStart](/api/Vercel.AI/GenerateTextOptions/#Vercel_AI_GenerateTe
 
 **Derived:** [GenerateTextStepErrorEvent](/api/Vercel.AI/GenerateTextStepErrorEvent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2008)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2077)
 
 ## Constructors
 
@@ -42,7 +42,7 @@ public GenerateTextStepStartEvent()
 
 Creates an empty event.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2011)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2080)
 
 <a id="Vercel_AI_GenerateTextStepStartEvent__ctor_Vercel_AI_GenerateTextStepStartEvent_"></a>
 
@@ -62,7 +62,7 @@ Creates an event with the values of &lt;code class="paramref"&gt;source&lt;/code
 | --- | --- | --- |
 | `source` | [GenerateTextStepStartEvent](./) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2014)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2083)
 
 ## Properties
 
@@ -81,7 +81,7 @@ Limits which tools are available for this step. Maps to `activeTools`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2072)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2144)
 
 <a id="Vercel_AI_GenerateTextStepStartEvent_CallId_"></a>
 <a id="Vercel_AI_GenerateTextStepStartEvent_CallId"></a>
@@ -98,7 +98,7 @@ Unique identifier for this generation call, used to correlate events. Maps to `c
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2036)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2108)
 
 <a id="Vercel_AI_GenerateTextStepStartEvent_DurableContext_"></a>
 <a id="Vercel_AI_GenerateTextStepStartEvent_DurableContext"></a>
@@ -115,7 +115,7 @@ Identifies live model events and the run events reported after completion of a d
 
 **Value:** [DurableTelemetryEventContext](/api/Vercel.AI/DurableTelemetryEventContext/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2042)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2114)
 
 <a id="Vercel_AI_GenerateTextStepStartEvent_Instructions_"></a>
 <a id="Vercel_AI_GenerateTextStepStartEvent_Instructions"></a>
@@ -132,7 +132,7 @@ Instructions of the step. Maps to `instructions`.
 
 **Value:** [Instructions](/api/Vercel.AI.Prompt/Instructions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2054)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2126)
 
 <a id="Vercel_AI_GenerateTextStepStartEvent_Messages_"></a>
 <a id="Vercel_AI_GenerateTextStepStartEvent_Messages"></a>
@@ -149,7 +149,7 @@ Messages of the step, without the instructions. Maps to `messages`.
 
 **Value:** [IReadOnlyList&lt;ModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2057)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2129)
 
 <a id="Vercel_AI_GenerateTextStepStartEvent_ModelId_"></a>
 <a id="Vercel_AI_GenerateTextStepStartEvent_ModelId"></a>
@@ -166,7 +166,7 @@ The model identifier. Maps to `modelId`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2048)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2120)
 
 <a id="Vercel_AI_GenerateTextStepStartEvent_Output_"></a>
 <a id="Vercel_AI_GenerateTextStepStartEvent_Output"></a>
@@ -183,7 +183,24 @@ The output specification for structured outputs, if configured. Maps to `output`
 
 **Value:** [OutputSpec](/api/Vercel.AI/OutputSpec/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2090)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2177)
+
+<a id="Vercel_AI_GenerateTextStepStartEvent_PromptMessages_"></a>
+<a id="Vercel_AI_GenerateTextStepStartEvent_PromptMessages"></a>
+
+### PromptMessages
+
+
+```csharp
+public IReadOnlyList<ModelMessage>? PromptMessages { get; init; }
+```
+
+
+The fully converted prompt of the step, as the provider receives it. Used by [LegacyOpenTelemetry](/api/Vercel.AI.OpenTelemetry/LegacyOpenTelemetry/). Maps to `promptMessages` of `OtelStepStartEvent`.
+
+**Value:** [IReadOnlyList&lt;ModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2150)
 
 <a id="Vercel_AI_GenerateTextStepStartEvent_Provider_"></a>
 <a id="Vercel_AI_GenerateTextStepStartEvent_Provider"></a>
@@ -200,7 +217,7 @@ The provider identifier. Maps to `provider`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2045)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2117)
 
 <a id="Vercel_AI_GenerateTextStepStartEvent_ProviderOptions_"></a>
 <a id="Vercel_AI_GenerateTextStepStartEvent_ProviderOptions"></a>
@@ -217,7 +234,7 @@ Additional provider-specific options for this step. Maps to `providerOptions`.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2087)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2174)
 
 <a id="Vercel_AI_GenerateTextStepStartEvent_RuntimeContext_"></a>
 <a id="Vercel_AI_GenerateTextStepStartEvent_RuntimeContext"></a>
@@ -234,7 +251,7 @@ User-defined runtime context. Maps to `runtimeContext`.
 
 **Value:** [IReadOnlyDictionary&lt;string, object&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2093)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2180)
 
 <a id="Vercel_AI_GenerateTextStepStartEvent_StepNumber_"></a>
 <a id="Vercel_AI_GenerateTextStepStartEvent_StepNumber"></a>
@@ -251,7 +268,41 @@ Zero-based index of the current step. Maps to `stepNumber`.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2051)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2123)
+
+<a id="Vercel_AI_GenerateTextStepStartEvent_StepToolChoice_"></a>
+<a id="Vercel_AI_GenerateTextStepStartEvent_StepToolChoice"></a>
+
+### StepToolChoice
+
+
+```csharp
+public ToolChoice? StepToolChoice { get; init; }
+```
+
+
+The tool choice of the step, as the provider receives it. Used by [LegacyOpenTelemetry](/api/Vercel.AI.OpenTelemetry/LegacyOpenTelemetry/). Maps to `stepToolChoice` of `OtelStepStartEvent`.
+
+**Value:** [ToolChoice](/api/Vercel.AI.Provider/ToolChoice/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2162)
+
+<a id="Vercel_AI_GenerateTextStepStartEvent_StepTools_"></a>
+<a id="Vercel_AI_GenerateTextStepStartEvent_StepTools"></a>
+
+### StepTools
+
+
+```csharp
+public IReadOnlyList<LanguageModelTool>? StepTools { get; init; }
+```
+
+
+The tool definitions of the step, as the provider receives them. Used by [LegacyOpenTelemetry](/api/Vercel.AI.OpenTelemetry/LegacyOpenTelemetry/). Maps to `stepTools` of `OtelStepStartEvent`.
+
+**Value:** [IReadOnlyList&lt;LanguageModelTool&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2153)
 
 <a id="Vercel_AI_GenerateTextStepStartEvent_Steps_"></a>
 <a id="Vercel_AI_GenerateTextStepStartEvent_Steps"></a>
@@ -268,7 +319,7 @@ Results of the previous steps, empty for the first step. Maps to `steps`.
 
 **Value:** [IReadOnlyList&lt;StepResult&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2078)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2165)
 
 <a id="Vercel_AI_GenerateTextStepStartEvent_Timestamp_"></a>
 <a id="Vercel_AI_GenerateTextStepStartEvent_Timestamp"></a>
@@ -285,7 +336,7 @@ Time at which the event occurred, in milliseconds since the Unix epoch. Set when
 
 **Value:** [long?](https://learn.microsoft.com/dotnet/api/system.int64)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2039)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2111)
 
 <a id="Vercel_AI_GenerateTextStepStartEvent_ToolChoice_"></a>
 <a id="Vercel_AI_GenerateTextStepStartEvent_ToolChoice"></a>
@@ -302,7 +353,7 @@ The tool choice configuration for this step. Maps to `toolChoice`.
 
 **Value:** [ToolChoice](/api/Vercel.AI.Provider/ToolChoice/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2069)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2141)
 
 <a id="Vercel_AI_GenerateTextStepStartEvent_ToolOrder_"></a>
 <a id="Vercel_AI_GenerateTextStepStartEvent_ToolOrder"></a>
@@ -319,7 +370,7 @@ Controls the order in which tools are sent to the provider for this step. Maps t
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2075)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2147)
 
 <a id="Vercel_AI_GenerateTextStepStartEvent_Tools_"></a>
 <a id="Vercel_AI_GenerateTextStepStartEvent_Tools"></a>
@@ -336,7 +387,7 @@ The tools available for this generation. Maps to `tools`.
 
 **Value:** [IReadOnlyList&lt;Tool&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2060)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2132)
 
 <a id="Vercel_AI_GenerateTextStepStartEvent_ToolsContext_"></a>
 <a id="Vercel_AI_GenerateTextStepStartEvent_ToolsContext"></a>
@@ -353,4 +404,4 @@ Tool context, keyed by tool name. Maps to `toolsContext`.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2187)

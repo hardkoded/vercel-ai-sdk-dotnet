@@ -1,0 +1,123 @@
+---
+title: "GoogleFilePartOptions"
+description: "Per-file options for Gemini GenerateContent, including tool-result files. Maps to GoogleFilePartOptions."
+editUrl: false
+prev: false
+next: false
+sidebar:
+  label: "GoogleFilePartOptions"
+  hidden: true
+---
+
+<a id="Vercel_AI_Google_GoogleFilePartOptions"></a>
+
+Namespace: [Vercel.AI.Google](/api/Vercel.AI.Google/)
+
+
+```csharp
+public sealed class GoogleFilePartOptions
+```
+
+
+Per-file options for Gemini GenerateContent, including tool-result files. Maps to `GoogleFilePartOptions`.
+
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L74)
+
+## Properties
+
+<a id="Vercel_AI_Google_GoogleFilePartOptions_AudioMetadata_"></a>
+<a id="Vercel_AI_Google_GoogleFilePartOptions_AudioMetadata"></a>
+
+### AudioMetadata
+
+
+```csharp
+[JsonPropertyName("audioMetadata")]
+[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+public GoogleAudioMetadata? AudioMetadata { get; set; }
+```
+
+
+Clip selection for audio.
+
+**Value:** [GoogleAudioMetadata](/api/Vercel.AI.Google/GoogleAudioMetadata/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L92)
+
+<a id="Vercel_AI_Google_GoogleFilePartOptions_DocumentMetadata_"></a>
+<a id="Vercel_AI_Google_GoogleFilePartOptions_DocumentMetadata"></a>
+
+### DocumentMetadata
+
+
+```csharp
+[JsonPropertyName("documentMetadata")]
+[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+public GoogleDocumentMetadata? DocumentMetadata { get; set; }
+```
+
+
+Page selection for documents.
+
+**Value:** [GoogleDocumentMetadata](/api/Vercel.AI.Google/GoogleDocumentMetadata/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L82)
+
+<a id="Vercel_AI_Google_GoogleFilePartOptions_MediaResolution_"></a>
+<a id="Vercel_AI_Google_GoogleFilePartOptions_MediaResolution"></a>
+
+### MediaResolution
+
+
+```csharp
+[JsonPropertyName("mediaResolution")]
+[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+public GoogleMediaResolution? MediaResolution { get; set; }
+```
+
+
+Rendering resolution for this file, including tool-result files.
+
+**Value:** [GoogleMediaResolution](/api/Vercel.AI.Google/GoogleMediaResolution/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L77)
+
+<a id="Vercel_AI_Google_GoogleFilePartOptions_SpreadsheetMetadata_"></a>
+<a id="Vercel_AI_Google_GoogleFilePartOptions_SpreadsheetMetadata"></a>
+
+### SpreadsheetMetadata
+
+
+```csharp
+[JsonPropertyName("spreadsheetMetadata")]
+[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+public GoogleSpreadsheetMetadata? SpreadsheetMetadata { get; set; }
+```
+
+
+Sheet selection for spreadsheets.
+
+**Value:** [GoogleSpreadsheetMetadata](/api/Vercel.AI.Google/GoogleSpreadsheetMetadata/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L87)
+
+<a id="Vercel_AI_Google_GoogleFilePartOptions_VideoMetadata_"></a>
+<a id="Vercel_AI_Google_GoogleFilePartOptions_VideoMetadata"></a>
+
+### VideoMetadata
+
+
+```csharp
+[JsonPropertyName("videoMetadata")]
+[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+public GoogleVideoMetadata? VideoMetadata { get; set; }
+```
+
+
+Clip selection for video.
+
+**Value:** [GoogleVideoMetadata](/api/Vercel.AI.Google/GoogleVideoMetadata/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L97)

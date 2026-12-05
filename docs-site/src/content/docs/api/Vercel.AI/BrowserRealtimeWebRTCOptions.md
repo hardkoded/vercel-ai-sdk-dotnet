@@ -23,7 +23,7 @@ The options of a [BrowserRealtimeWebRTC](/api/Vercel.AI/BrowserRealtimeWebRTC/).
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L15)
 
 ## Constructors
 
@@ -52,7 +52,7 @@ Creates the options.
 | `onPlaying` | [Action&lt;bool&gt;](https://learn.microsoft.com/dotnet/api/system.action-1) |  |
 | `environment` | [RealtimeWebRTCEnvironment](/api/Vercel.AI/RealtimeWebRTCEnvironment/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L18)
 
 ## Properties
 
@@ -71,7 +71,7 @@ How long a disconnected peer may recover. Defaults to 5000.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L62)
 
 <a id="Vercel_AI_BrowserRealtimeWebRTCOptions_Environment_"></a>
 <a id="Vercel_AI_BrowserRealtimeWebRTCOptions_Environment"></a>
@@ -88,7 +88,7 @@ The browser APIs the transport uses. A .NET-only concern.
 
 **Value:** [RealtimeWebRTCEnvironment](/api/Vercel.AI/RealtimeWebRTCEnvironment/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L56)
 
 <a id="Vercel_AI_BrowserRealtimeWebRTCOptions_Model_"></a>
 <a id="Vercel_AI_BrowserRealtimeWebRTCOptions_Model"></a>
@@ -105,7 +105,7 @@ The model whose codec the transport uses.
 
 **Value:** [IClientRealtimeModel](/api/Vercel.AI.Provider/IClientRealtimeModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L38)
 
 <a id="Vercel_AI_BrowserRealtimeWebRTCOptions_OnCapturing_"></a>
 <a id="Vercel_AI_BrowserRealtimeWebRTCOptions_OnCapturing"></a>
@@ -122,7 +122,7 @@ Receives whether the microphone is being sent.
 
 **Value:** [Action&lt;bool&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L50)
 
 <a id="Vercel_AI_BrowserRealtimeWebRTCOptions_OnClose_"></a>
 <a id="Vercel_AI_BrowserRealtimeWebRTCOptions_OnClose"></a>
@@ -139,7 +139,7 @@ Receives the close of the connection, with its error when it was not clean.
 
 **Value:** [Action&lt;Exception&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L47)
 
 <a id="Vercel_AI_BrowserRealtimeWebRTCOptions_OnClosing_"></a>
 <a id="Vercel_AI_BrowserRealtimeWebRTCOptions_OnClosing"></a>
@@ -156,7 +156,7 @@ Called once when teardown begins, before capture callbacks.
 
 **Value:** [Action](https://learn.microsoft.com/dotnet/api/system.action)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L81)
 
 <a id="Vercel_AI_BrowserRealtimeWebRTCOptions_OnError_"></a>
 <a id="Vercel_AI_BrowserRealtimeWebRTCOptions_OnError"></a>
@@ -173,7 +173,7 @@ Receives recoverable errors.
 
 **Value:** [Action&lt;Exception&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L44)
 
 <a id="Vercel_AI_BrowserRealtimeWebRTCOptions_OnEvent_"></a>
 <a id="Vercel_AI_BrowserRealtimeWebRTCOptions_OnEvent"></a>
@@ -190,7 +190,7 @@ Receives each normalized server event.
 
 **Value:** [Func&lt;RealtimeModelV4ServerEvent, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L41)
 
 <a id="Vercel_AI_BrowserRealtimeWebRTCOptions_OnFatalError_"></a>
 <a id="Vercel_AI_BrowserRealtimeWebRTCOptions_OnFatalError"></a>
@@ -207,7 +207,7 @@ Receives a fatal error and the drain of accepted events, instead of the transpor
 
 **Value:** [Action&lt;Exception, Task&gt;](https://learn.microsoft.com/dotnet/api/system.action-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L59)
 
 <a id="Vercel_AI_BrowserRealtimeWebRTCOptions_OnPlaying_"></a>
 <a id="Vercel_AI_BrowserRealtimeWebRTCOptions_OnPlaying"></a>
@@ -224,4 +224,4 @@ Receives whether the model's audio is playing.
 
 **Value:** [Action&lt;bool&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L53)

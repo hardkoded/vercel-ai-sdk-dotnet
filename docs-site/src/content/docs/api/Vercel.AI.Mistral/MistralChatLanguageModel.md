@@ -30,6 +30,27 @@ Mistral Chat Completions language model. Maps to `MistralChatLanguageModel` in `
 ## Constructors
 
 <a id="Vercel_AI_Mistral_MistralChatLanguageModel__ctor_"></a>
+<a id="Vercel_AI_Mistral_MistralChatLanguageModel__ctor_Vercel_AI_Mistral_MistralProvider_System_String_"></a>
+
+### MistralChatLanguageModel(MistralProvider, string)
+
+
+```csharp
+public MistralChatLanguageModel(MistralProvider provider, string modelId)
+```
+
+
+Creates a model.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `provider` | [MistralProvider](/api/Vercel.AI.Mistral/MistralProvider/) |  |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralChatLanguageModel.cs#L36)
+
 <a id="Vercel_AI_Mistral_MistralChatLanguageModel__ctor_Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_System_String_"></a>
 
 ### MistralChatLanguageModel(OpenAICompatibleProvider, string)
@@ -49,7 +70,7 @@ Creates a model.
 | `provider` | [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/) |  |
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralChatLanguageModel.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralChatLanguageModel.cs#L40)
 
 ## Properties
 
@@ -68,7 +89,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralChatLanguageModel.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralChatLanguageModel.cs#L54)
 
 <a id="Vercel_AI_Mistral_MistralChatLanguageModel_Provider_"></a>
 <a id="Vercel_AI_Mistral_MistralChatLanguageModel_Provider"></a>
@@ -85,7 +106,7 @@ Provider id, such as `openai`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralChatLanguageModel.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralChatLanguageModel.cs#L51)
 
 <a id="Vercel_AI_Mistral_MistralChatLanguageModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_Mistral_MistralChatLanguageModel_SpecificationVersion"></a>
@@ -102,7 +123,7 @@ Always `V4`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralChatLanguageModel.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralChatLanguageModel.cs#L48)
 
 <a id="Vercel_AI_Mistral_MistralChatLanguageModel_SupportedUrls_"></a>
 <a id="Vercel_AI_Mistral_MistralChatLanguageModel_SupportedUrls"></a>
@@ -120,7 +141,7 @@ must match. Prompt file URLs that match are passed through. All others are downl
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralChatLanguageModel.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralChatLanguageModel.cs#L57)
 
 ## Methods
 
@@ -146,7 +167,7 @@ Generates a complete result.
 
 **Returns:** [Task&lt;LanguageModelGenerateResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralChatLanguageModel.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralChatLanguageModel.cs#L62)
 
 <a id="Vercel_AI_Mistral_MistralChatLanguageModel_DoStreamAsync_"></a>
 <a id="Vercel_AI_Mistral_MistralChatLanguageModel_DoStreamAsync_Vercel_AI_Provider_LanguageModelCallOptions_System_Threading_CancellationToken_"></a>
@@ -170,4 +191,4 @@ Streams partial results. The result carries the stream with the request and resp
 
 **Returns:** [Task&lt;LanguageModelStreamResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralChatLanguageModel.cs#L169)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralChatLanguageModel.cs#L173)

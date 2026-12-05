@@ -49,7 +49,7 @@ object with a `message`.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleTransforms.cs#L308)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleTransforms.cs#L307)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleTransforms_Cerebras_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleTransforms_Cerebras_System_Text_Json_Nodes_JsonObject_System_Collections_Generic_IList_Vercel_AI_Provider_CallWarning__"></a>
@@ -96,7 +96,7 @@ Reads a Cerebras error message from the top-level `message` field.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleTransforms.cs#L327)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleTransforms.cs#L326)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleTransforms_Fireworks_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleTransforms_Fireworks_System_Text_Json_Nodes_JsonObject_System_Collections_Generic_IList_Vercel_AI_Provider_CallWarning__"></a>
@@ -143,7 +143,7 @@ Reads a GMI Cloud error, preferring the diagnostic nested in `error.details`.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleTransforms.cs#L271)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleTransforms.cs#L270)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleTransforms_Zai_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleTransforms_Zai_System_Text_Json_Nodes_JsonObject_System_Collections_Generic_IList_Vercel_AI_Provider_CallWarning__"></a>
@@ -190,7 +190,7 @@ Reads a Z.AI error from `error.message` or a top-level `message`.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleTransforms.cs#L346)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleTransforms.cs#L345)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleTransforms_ZaiFinish_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleTransforms_ZaiFinish_System_String_"></a>
@@ -213,4 +213,4 @@ Maps a Z.AI finish reason. Unrecognized values fall through.
 
 **Returns:** `FinishReason?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleTransforms.cs#L255)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleTransforms.cs#L254)

@@ -23,7 +23,7 @@ Event passed to telemetry when `CancellationToken)` begins. Maps to `StreamTrans
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L568)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L561)
 
 ## Constructors
 
@@ -53,7 +53,7 @@ Creates the event.
 | `headers` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 | `providerOptions` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L571)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L564)
 
 ## Properties
 
@@ -72,7 +72,7 @@ The version of the SDK that emitted the event. Set only on events sent to teleme
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L629)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L622)
 
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_Audio_"></a>
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_Audio"></a>
@@ -89,7 +89,7 @@ Input audio metadata.
 
 **Value:** [TranscriptionAudioInfo](/api/Vercel.AI.Operations/TranscriptionAudioInfo/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L605)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L598)
 
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_CallId_"></a>
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_CallId"></a>
@@ -106,7 +106,7 @@ Unique identifier for this call.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L593)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L586)
 
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_FunctionId_"></a>
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_FunctionId"></a>
@@ -123,7 +123,7 @@ Copied from [FunctionId](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_TelemetryOpt
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L626)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L619)
 
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_Headers_"></a>
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_Headers"></a>
@@ -140,7 +140,7 @@ Caller headers, without the user-agent suffix.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L614)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L607)
 
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_InputAudioFormat_"></a>
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_InputAudioFormat"></a>
@@ -157,7 +157,7 @@ Raw input format of the audio stream.
 
 **Value:** [AudioFormat](/api/Vercel.AI.Operations/AudioFormat/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L608)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L601)
 
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_MaxRetries_"></a>
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_MaxRetries"></a>
@@ -174,7 +174,7 @@ Resolved retry limit.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L611)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L604)
 
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_ModelId_"></a>
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_ModelId"></a>
@@ -191,7 +191,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L602)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L595)
 
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_OperationId_"></a>
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_OperationId"></a>
@@ -208,7 +208,7 @@ public string OperationId { get; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L596)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L589)
 
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_Provider_"></a>
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_Provider"></a>
@@ -225,7 +225,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L599)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L592)
 
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_ProviderOptions"></a>
@@ -242,7 +242,7 @@ Provider options.
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L617)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L610)
 
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_RecordInputs_"></a>
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_RecordInputs"></a>
@@ -259,7 +259,7 @@ Copied from [RecordInputs](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_TelemetryO
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L620)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L613)
 
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_RecordOutputs_"></a>
 <a id="Vercel_AI_Operations_StreamTranscriptionStartEvent_RecordOutputs"></a>
@@ -276,4 +276,4 @@ Copied from [RecordOutputs](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_Telemetry
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L623)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L616)

@@ -66,7 +66,7 @@ public string ArgumentsJson { get; }
 ```
 
 
-JSON object arguments.
+JSON object arguments. A stream transform that replaces the call changes the input the tool runs with, like upstream's in-place mutation of the chunk.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
@@ -87,7 +87,7 @@ True when the tool is not known up front, such as a provider-executed MCP tool. 
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L257)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L260)
 
 <a id="Vercel_AI_Provider_GeneratedToolCall_Error_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolCall_Error"></a>
@@ -104,7 +104,7 @@ Why the call is [Invalid](#Vercel_AI_Provider_GeneratedToolCall_Invalid). Maps t
 
 **Value:** [Exception](https://learn.microsoft.com/dotnet/api/system.exception)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L266)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L269)
 
 <a id="Vercel_AI_Provider_GeneratedToolCall_InputSchemaInput_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolCall_InputSchemaInput"></a>
@@ -121,7 +121,7 @@ The input of the call before its input schema transformed it. Maps to `getToolCa
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L275)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L278)
 
 <a id="Vercel_AI_Provider_GeneratedToolCall_Invalid_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolCall_Invalid"></a>
@@ -139,7 +139,7 @@ input schema. Such a call is [Dynamic](#Vercel_AI_Provider_GeneratedToolCall_Dyn
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L263)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L266)
 
 <a id="Vercel_AI_Provider_GeneratedToolCall_ProviderExecuted_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolCall_ProviderExecuted"></a>
@@ -156,7 +156,7 @@ True when the provider executed the tool, so the caller has nothing to run.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L254)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L257)
 
 <a id="Vercel_AI_Provider_GeneratedToolCall_ProviderMetadata_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolCall_ProviderMetadata"></a>
@@ -190,7 +190,7 @@ Display title of the tool, when the tool has one. Maps to `title`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L269)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L272)
 
 <a id="Vercel_AI_Provider_GeneratedToolCall_ToolCallId_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolCall_ToolCallId"></a>
@@ -224,7 +224,7 @@ Metadata of the tool, kept apart from [ProviderMetadata](#Vercel_AI_Provider_Gen
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L272)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L275)
 
 <a id="Vercel_AI_Provider_GeneratedToolCall_ToolName_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolCall_ToolName"></a>

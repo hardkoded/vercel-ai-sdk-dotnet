@@ -120,7 +120,7 @@ Queues a binary message from the connection. Maps to `receive`.
 | --- | --- | --- |
 | `data` | [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L143)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L165)
 
 <a id="Vercel_AI_RealtimeEventChannel_Receive_System_String_"></a>
 
@@ -140,7 +140,7 @@ Queues a text message from the connection. Maps to `receive`.
 | --- | --- | --- |
 | `data` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L137)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L159)
 
 <a id="Vercel_AI_RealtimeEventChannel_Receive_Vercel_AI_RealtimeBlob_"></a>
 
@@ -160,7 +160,7 @@ Queues a blob message from the connection. Maps to `receive`.
 | --- | --- | --- |
 | `data` | [RealtimeBlob](/api/Vercel.AI/RealtimeBlob/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L149)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L171)
 
 <a id="Vercel_AI_RealtimeEventChannel_Send_"></a>
 <a id="Vercel_AI_RealtimeEventChannel_Send_Vercel_AI_Provider_RealtimeModelV4ClientEvent_System_Func_System_Boolean__"></a>
@@ -184,7 +184,7 @@ Serializes and sends a client event in order. Maps to `send`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L113)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L135)
 
 <a id="Vercel_AI_RealtimeEventChannel_StopWriting_"></a>
 <a id="Vercel_AI_RealtimeEventChannel_StopWriting"></a>
@@ -199,4 +199,22 @@ public void StopWriting()
 
 Stops accepting outgoing and incoming messages. Maps to `stopWriting`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L107)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L129)
+
+<a id="Vercel_AI_RealtimeEventChannel_WhenIncomingProcessedAsync_"></a>
+<a id="Vercel_AI_RealtimeEventChannel_WhenIncomingProcessedAsync"></a>
+
+### WhenIncomingProcessedAsync()
+
+
+```csharp
+public Task WhenIncomingProcessedAsync()
+```
+
+
+Waits until every message received so far has been processed. A .NET-only concern: the incoming queue runs on the thread pool,
+while upstream's promise chain settles within the microtasks that follow the open event.
+
+**Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeEventChannel.cs#L110)

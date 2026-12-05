@@ -23,7 +23,7 @@ A file or image in a user message.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [UserContentPart](/api/Vercel.AI.Provider/UserContentPart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L836)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L839)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a file part.
 | `data` | [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte) |  |
 | `fileName` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L839)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L842)
 
 ## Properties
 
@@ -68,7 +68,7 @@ Inline base64 text, set when the file data is a string. Used when [Data](#Vercel
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L932)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L935)
 
 <a id="Vercel_AI_Provider_FileContentPart_Data_"></a>
 <a id="Vercel_AI_Provider_FileContentPart_Data"></a>
@@ -85,7 +85,7 @@ Inline bytes.
 
 **Value:** [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L950)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L953)
 
 <a id="Vercel_AI_Provider_FileContentPart_FileName_"></a>
 <a id="Vercel_AI_Provider_FileContentPart_FileName"></a>
@@ -102,7 +102,7 @@ Optional file name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L953)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L956)
 
 <a id="Vercel_AI_Provider_FileContentPart_MediaType_"></a>
 <a id="Vercel_AI_Provider_FileContentPart_MediaType"></a>
@@ -119,7 +119,7 @@ IANA media type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L944)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L947)
 
 <a id="Vercel_AI_Provider_FileContentPart_ProviderOptions_"></a>
 <a id="Vercel_AI_Provider_FileContentPart_ProviderOptions"></a>
@@ -136,7 +136,7 @@ Provider-specific options for this part, such as the xAI `imageDetail`.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L941)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L944)
 
 <a id="Vercel_AI_Provider_FileContentPart_ProviderReference_"></a>
 <a id="Vercel_AI_Provider_FileContentPart_ProviderReference"></a>
@@ -153,7 +153,7 @@ Map from provider name to an uploaded file id, used when there is no URL or inli
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L935)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L938)
 
 <a id="Vercel_AI_Provider_FileContentPart_Text_"></a>
 <a id="Vercel_AI_Provider_FileContentPart_Text"></a>
@@ -170,7 +170,7 @@ Inline text, set when the file data is `{ type: "text", text }`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L938)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L941)
 
 <a id="Vercel_AI_Provider_FileContentPart_Url_"></a>
 <a id="Vercel_AI_Provider_FileContentPart_Url"></a>
@@ -187,7 +187,7 @@ Remote URL, when the file is not inlined.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L947)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L950)
 
 ## Methods
 
@@ -216,7 +216,7 @@ The Responses converter treats it as an uploaded file id when it starts with one
 
 **Returns:** [FileContentPart](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L912)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L915)
 
 <a id="Vercel_AI_Provider_FileContentPart_FromProviderReference_"></a>
 <a id="Vercel_AI_Provider_FileContentPart_FromProviderReference_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__"></a>
@@ -242,7 +242,7 @@ Creates a file part that refers to an uploaded file. Maps to `data: { type: "ref
 
 **Returns:** [FileContentPart](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L868)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L871)
 
 <a id="Vercel_AI_Provider_FileContentPart_FromText_"></a>
 <a id="Vercel_AI_Provider_FileContentPart_FromText_System_String_System_String_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__"></a>
@@ -268,4 +268,4 @@ Creates a file part with inline text. Maps to `data: { type: "text", text }`.
 
 **Returns:** [FileContentPart](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L885)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L888)

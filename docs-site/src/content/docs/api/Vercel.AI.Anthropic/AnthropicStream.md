@@ -23,7 +23,7 @@ Turns Anthropic SSE JSON events into SDK stream parts.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicStream.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicStream.cs#L16)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates a stream reader.
 | `includeRawChunks` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 | `usesJsonResponseTool` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicStream.cs#L87)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicStream.cs#L88)
 
 <a id="Vercel_AI_Anthropic_AnthropicStream__ctor_System_Boolean_System_Boolean_System_String_System_Boolean_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__"></a>
 
@@ -71,7 +71,7 @@ Creates a stream reader that mirrors the finish metadata under a custom provider
 | `usedCustomProviderKey` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 | `toolNames` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicStream.cs#L91)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicStream.cs#L92)
 
 ## Properties
 
@@ -90,7 +90,7 @@ The documents of the prompt that citations point to. Maps to `extractCitationDoc
 
 **Value:** [IReadOnlyList&lt;CitationDocument&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicStream.cs#L70)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicStream.cs#L71)
 
 <a id="Vercel_AI_Anthropic_AnthropicStream_ComputerToolsetName_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicStream_ComputerToolsetName"></a>
@@ -107,7 +107,7 @@ The caller's name for the declared computer toolset. Defaults to `computer`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicStream.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicStream.cs#L65)
 
 <a id="Vercel_AI_Anthropic_AnthropicStream_GenerateId_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicStream_GenerateId"></a>
@@ -124,7 +124,7 @@ Creates the ids of source parts. Maps to `generateId`.
 
 **Value:** [Func&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.func-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicStream.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicStream.cs#L68)
 
 <a id="Vercel_AI_Anthropic_AnthropicStream_IncludePings_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicStream_IncludePings"></a>
@@ -141,7 +141,7 @@ Emits a [PingStreamPart](/api/Vercel.AI.Provider/PingStreamPart/) for each `ping
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicStream.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicStream.cs#L59)
 
 <a id="Vercel_AI_Anthropic_AnthropicStream_MarkCodeExecutionDynamic_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicStream_MarkCodeExecutionDynamic"></a>
@@ -159,7 +159,7 @@ is sent without the code execution tool, which the API then allows implicitly.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicStream.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicStream.cs#L56)
 
 <a id="Vercel_AI_Anthropic_AnthropicStream_PreparedTools_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicStream_PreparedTools"></a>
@@ -176,7 +176,7 @@ The effective prepared tool definitions that computer toolset member calls are c
 
 **Value:** [JsonArray](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonarray)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicStream.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicStream.cs#L62)
 
 ## Methods
 
@@ -197,7 +197,7 @@ gets no finish part so the existing no-output and error paths apply.
 
 **Returns:** [IEnumerable&lt;LanguageModelStreamPart&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicStream.cs#L1507)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicStream.cs#L1523)
 
 <a id="Vercel_AI_Anthropic_AnthropicStream_Push_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicStream_Push_System_String_"></a>
@@ -220,4 +220,4 @@ Reads one SSE data payload.
 
 **Returns:** [IEnumerable&lt;LanguageModelStreamPart&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicStream.cs#L112)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicStream.cs#L113)

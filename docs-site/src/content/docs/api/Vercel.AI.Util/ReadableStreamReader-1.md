@@ -34,17 +34,23 @@ Default reader for a `ReadableStream%601`.
 ## Methods
 
 <a id="Vercel_AI_Util_ReadableStreamReader_1_CancelAsync_"></a>
-<a id="Vercel_AI_Util_ReadableStreamReader_1_CancelAsync"></a>
+<a id="Vercel_AI_Util_ReadableStreamReader_1_CancelAsync_System_Object_"></a>
 
-### CancelAsync()
+### CancelAsync(object?)
 
 
 ```csharp
-public Task CancelAsync()
+public Task CancelAsync(object? reason = null)
 ```
 
 
-Cancels the stream and releases this reader.
+Cancels the stream and releases this reader. &lt;code class="paramref"&gt;reason&lt;/code&gt; is passed to the source's cancel callback.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `reason` | [object](https://learn.microsoft.com/dotnet/api/system.object) |  |
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 

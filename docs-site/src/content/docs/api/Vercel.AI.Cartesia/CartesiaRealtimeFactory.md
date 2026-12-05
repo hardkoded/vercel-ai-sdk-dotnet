@@ -23,7 +23,7 @@ Creates Cartesia realtime models and client secrets. Maps to `experimental_realt
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L504)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L537)
 
 ## Methods
 
@@ -51,7 +51,7 @@ Server-only: mints a client secret for a browser session. Maps to `getToken`.
 
 **Returns:** [Task&lt;CartesiaRealtimeClientSecret&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L532)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L565)
 
 <a id="Vercel_AI_Cartesia_CartesiaRealtimeFactory_Model_"></a>
 <a id="Vercel_AI_Cartesia_CartesiaRealtimeFactory_Model_System_String_"></a>
@@ -74,4 +74,4 @@ Creates a realtime Ink speech-to-text model. Maps to calling the factory with a 
 
 **Returns:** [CartesiaRealtimeModel](/api/Vercel.AI.Cartesia/CartesiaRealtimeModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L514)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cartesia/CartesiaRealtimeModel.cs#L547)

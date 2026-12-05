@@ -24,7 +24,7 @@ A request to approve a tool call, such as one a provider-executed MCP tool needs
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GeneratedContent](/api/Vercel.AI.Provider/GeneratedContent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L282)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L285)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates an approval request.
 | `approvalId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `toolCallId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L285)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L288)
 
 ## Properties
 
@@ -67,7 +67,7 @@ Approval id the response must carry.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L293)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L296)
 
 <a id="Vercel_AI_Provider_GeneratedToolApprovalRequest_IsAutomatic_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolApprovalRequest_IsAutomatic"></a>
@@ -84,7 +84,7 @@ True when the request was approved or denied automatically, so nobody needs to a
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L305)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L308)
 
 <a id="Vercel_AI_Provider_GeneratedToolApprovalRequest_Reason_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolApprovalRequest_Reason"></a>
@@ -101,7 +101,7 @@ Why the tool call needs approval. It can be shown to the approver.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L302)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L305)
 
 <a id="Vercel_AI_Provider_GeneratedToolApprovalRequest_Signature_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolApprovalRequest_Signature"></a>
@@ -118,7 +118,7 @@ HMAC-SHA256 signature that binds this request to its tool call, when an approval
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L308)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L311)
 
 <a id="Vercel_AI_Provider_GeneratedToolApprovalRequest_ToolCall_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolApprovalRequest_ToolCall"></a>
@@ -135,7 +135,7 @@ The tool call that needs approval, once the generation loop resolved it.
 
 **Value:** [GeneratedToolCall](/api/Vercel.AI.Provider/GeneratedToolCall/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L299)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L302)
 
 <a id="Vercel_AI_Provider_GeneratedToolApprovalRequest_ToolCallId_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolApprovalRequest_ToolCallId"></a>
@@ -152,4 +152,4 @@ Id of the tool call that needs approval.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L296)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L299)

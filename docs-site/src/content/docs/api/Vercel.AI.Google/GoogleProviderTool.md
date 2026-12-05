@@ -23,7 +23,7 @@ A Gemini provider-defined tool such as Google Search.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GooglePrepareTools.cs#L12)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates a provider tool.
 | `args` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 | `name` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GooglePrepareTools.cs#L15)
 
 ## Properties
 
@@ -67,7 +67,7 @@ Tool arguments.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GooglePrepareTools.cs#L26)
 
 <a id="Vercel_AI_Google_GoogleProviderTool_Id_"></a>
 <a id="Vercel_AI_Google_GoogleProviderTool_Id"></a>
@@ -84,7 +84,7 @@ Tool id, such as `google.google_search`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GooglePrepareTools.cs#L23)
 
 <a id="Vercel_AI_Google_GoogleProviderTool_Name_"></a>
 <a id="Vercel_AI_Google_GoogleProviderTool_Name"></a>
@@ -101,4 +101,4 @@ Custom name used when the model echoes a built-in tool such as code execution.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GooglePrepareTools.cs#L29)

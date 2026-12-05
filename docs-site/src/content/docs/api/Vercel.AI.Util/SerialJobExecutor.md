@@ -48,4 +48,21 @@ Queues &lt;code class="paramref"&gt;job&lt;/code&gt; and runs it after earlier j
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/SerialJobExecutor.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/SerialJobExecutor.cs#L17)
+
+<a id="Vercel_AI_Util_SerialJobExecutor_WaitForIdleAsync_"></a>
+<a id="Vercel_AI_Util_SerialJobExecutor_WaitForIdleAsync"></a>
+
+### WaitForIdleAsync()
+
+
+```csharp
+public Task WaitForIdleAsync()
+```
+
+
+Completes when no job is queued or running. Maps to `waitForIdle`.
+
+**Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/SerialJobExecutor.cs#L47)

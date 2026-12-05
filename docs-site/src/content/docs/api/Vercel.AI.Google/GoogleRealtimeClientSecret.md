@@ -15,65 +15,12 @@ Namespace: [Vercel.AI.Google](/api/Vercel.AI.Google/)
 
 
 ```csharp
-public sealed class GoogleRealtimeClientSecret
+public sealed class GoogleRealtimeClientSecret : RealtimeModelV4ClientSecretResult
 ```
 
 
 An ephemeral Gemini Live auth token and the WebSocket URL it opens.
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [RealtimeModelV4ClientSecretResult](/api/Vercel.AI.Provider/RealtimeModelV4ClientSecretResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L340)
-
-## Properties
-
-<a id="Vercel_AI_Google_GoogleRealtimeClientSecret_ExpiresAt_"></a>
-<a id="Vercel_AI_Google_GoogleRealtimeClientSecret_ExpiresAt"></a>
-
-### ExpiresAt
-
-
-```csharp
-public long? ExpiresAt { get; }
-```
-
-
-Token expiry as unix seconds, when the provider sent one.
-
-**Value:** [long?](https://learn.microsoft.com/dotnet/api/system.int64)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L356)
-
-<a id="Vercel_AI_Google_GoogleRealtimeClientSecret_Token_"></a>
-<a id="Vercel_AI_Google_GoogleRealtimeClientSecret_Token"></a>
-
-### Token
-
-
-```csharp
-public string Token { get; }
-```
-
-
-Auth token name.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L350)
-
-<a id="Vercel_AI_Google_GoogleRealtimeClientSecret_Url_"></a>
-<a id="Vercel_AI_Google_GoogleRealtimeClientSecret_Url"></a>
-
-### Url
-
-
-```csharp
-public string Url { get; }
-```
-
-
-Constrained Live API WebSocket URL.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L353)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L409)

@@ -25,4 +25,4 @@ Maps to the `supportsProtocolVersionDiscovery` and `waitsForProtocolVersionDisco
 
 **Derived:** [HttpMcpTransport](/api/Vercel.AI.Mcp/HttpMcpTransport/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L79)

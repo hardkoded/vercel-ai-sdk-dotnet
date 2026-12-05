@@ -123,6 +123,31 @@ Question types this model can answer.
 
 ## Methods
 
+<a id="Vercel_AI_OpenAI_OpenAIDecisionModel_Deserialize_"></a>
+<a id="Vercel_AI_OpenAI_OpenAIDecisionModel_Deserialize_Vercel_AI_ProviderUtils_SerializedModelOptions_System_Net_Http_HttpClient_"></a>
+
+### Deserialize(SerializedModelOptions, HttpClient?)
+
+
+```csharp
+public static OpenAIDecisionModel Deserialize(SerializedModelOptions options, HttpClient? httpClient = null)
+```
+
+
+Restores a model from [Serialize()](#Vercel_AI_OpenAI_OpenAIDecisionModel_Serialize). Maps to `[WORKFLOW_DESERIALIZE]`. Pass &lt;code class="paramref"&gt;httpClient&lt;/code&gt; to
+send the requests through a custom handler.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `options` | [SerializedModelOptions](/api/Vercel.AI.ProviderUtils/SerializedModelOptions/) |  |
+| `httpClient` | [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient) |  |
+
+**Returns:** [OpenAIDecisionModel](./)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Decision/OpenAIDecisionModel.cs#L87)
+
 <a id="Vercel_AI_OpenAI_OpenAIDecisionModel_DoDecideAsync_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIDecisionModel_DoDecideAsync_Vercel_AI_Operations_DecisionModelCall_System_Threading_CancellationToken_"></a>
 
@@ -145,7 +170,7 @@ Sends every question in one Decisions request.
 
 **Returns:** [Task&lt;DecisionModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Decision/OpenAIDecisionModel.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Decision/OpenAIDecisionModel.cs#L167)
 
 <a id="Vercel_AI_OpenAI_OpenAIDecisionModel_DoEvaluateAsync_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIDecisionModel_DoEvaluateAsync_Vercel_AI_Operations_EvaluationModelCall_System_Threading_CancellationToken_"></a>
@@ -174,4 +199,22 @@ Deprecated. Use `CancellationToken)`.
 This API is obsolete.
 :::
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Decision/OpenAIDecisionModel.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Decision/OpenAIDecisionModel.cs#L155)
+
+<a id="Vercel_AI_OpenAI_OpenAIDecisionModel_Serialize_"></a>
+<a id="Vercel_AI_OpenAI_OpenAIDecisionModel_Serialize"></a>
+
+### Serialize()
+
+
+```csharp
+public SerializedModelOptions Serialize()
+```
+
+
+Serializes the model id, the endpoint, and the resolved request headers (including authentication) for a workflow boundary.
+Maps to `[WORKFLOW_SERIALIZE]`. The HTTP client is not serialized.
+
+**Returns:** [SerializedModelOptions](/api/Vercel.AI.ProviderUtils/SerializedModelOptions/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Decision/OpenAIDecisionModel.cs#L57)

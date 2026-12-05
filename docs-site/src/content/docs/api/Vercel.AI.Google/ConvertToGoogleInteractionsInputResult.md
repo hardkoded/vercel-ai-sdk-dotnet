@@ -23,7 +23,7 @@ The result of `String)`. Maps to `ConvertToGoogleInteractionsInputResult`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractions.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractions.cs#L41)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates a result.
 | `systemInstruction` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `warnings` | [IReadOnlyList&lt;CallWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractions.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractions.cs#L44)
 
 ## Properties
 
@@ -67,7 +67,7 @@ The `input` steps.
 
 **Value:** [JsonArray](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonarray)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractions.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractions.cs#L56)
 
 <a id="Vercel_AI_Google_ConvertToGoogleInteractionsInputResult_SystemInstruction_"></a>
 <a id="Vercel_AI_Google_ConvertToGoogleInteractionsInputResult_SystemInstruction"></a>
@@ -84,7 +84,7 @@ System messages joined with a blank line, or null.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractions.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractions.cs#L59)
 
 <a id="Vercel_AI_Google_ConvertToGoogleInteractionsInputResult_Warnings_"></a>
 <a id="Vercel_AI_Google_ConvertToGoogleInteractionsInputResult_Warnings"></a>
@@ -101,4 +101,4 @@ Warnings produced while converting.
 
 **Value:** [IReadOnlyList&lt;CallWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractions.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractions.cs#L62)

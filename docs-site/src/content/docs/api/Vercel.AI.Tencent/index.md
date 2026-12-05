@@ -18,6 +18,7 @@ Public types in the `Vercel.AI.Tencent` namespace.
 | [TencentChatLanguageModel](/api/Vercel.AI.Tencent/TencentChatLanguageModel/) | TokenHub chat completions over the OpenAI-compatible protocol. Serializes its own config because the URL is rebuilt from the base URL when the model is restored. |
 | [TencentCloudApi](/api/Vercel.AI.Tencent/TencentCloudApi/) | Tencent Cloud API 3.0 client with TC3-HMAC-SHA256 signing. Upstream tencent-cloud-api.ts. |
 | [TencentCloudCredentials](/api/Vercel.AI.Tencent/TencentCloudCredentials/) | Credentials for Tencent Cloud API 3.0. Upstream TencentCloudCredentials. |
+| [TencentModelCapabilitiesLookup](/api/Vercel.AI.Tencent/TencentModelCapabilitiesLookup/) | Public model capability lookup. Upstream tencentModelCapabilities. |
 | [TencentModelCatalog](/api/Vercel.AI.Tencent/TencentModelCatalog/) | Known Tencent model ids and the per-model policy. Upstream tencent-model-catalog.ts. |
 | [TencentOptions](/api/Vercel.AI.Tencent/TencentOptions/) | Tencent provider settings. Adds the Tencent Cloud credentials for VOD video models to OpenAICompatibleOptions. ApiKey is the TokenHub API key, used by language models and TokenHub video models. It defaults to the TENCENTTOKENHUBAPIKEY environment variable. BaseUrl is the TokenHub base URL and defaults to https://tokenhub-intl.tencentcloudmaas.com/v1. |
 | [TencentProvider](/api/Vercel.AI.Tencent/TencentProvider/) | Tencent Cloud provider: TokenHub chat models (OpenAI-compatible) and Kling (TokenHub) and VOD AIGC video models. |

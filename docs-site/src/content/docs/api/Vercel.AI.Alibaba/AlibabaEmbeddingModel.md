@@ -51,7 +51,7 @@ Creates an embedding model.
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `config` | [AlibabaConfig](/api/Vercel.AI.Alibaba/AlibabaConfig/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModel.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModel.cs#L21)
 
 ## Properties
 
@@ -66,7 +66,7 @@ public int? MaxEmbeddingsPerCall { get; }
 ```
 
 
-Maximum values in one call: 10 for the Alibaba text embedding models.
+Maximum values in one call. Maps to `requestConfig.embedding.maxEmbeddingsPerCall` of the model's catalog entry.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
@@ -87,7 +87,7 @@ Maximum UTF-8 input bytes per call. Null and infinity mean unlimited.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModel.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModel.cs#L45)
 
 <a id="Vercel_AI_Alibaba_AlibabaEmbeddingModel_ModelId_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaEmbeddingModel_ModelId"></a>
@@ -104,7 +104,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModel.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModel.cs#L34)
 
 <a id="Vercel_AI_Alibaba_AlibabaEmbeddingModel_Provider_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaEmbeddingModel_Provider"></a>
@@ -121,7 +121,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModel.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModel.cs#L31)
 
 <a id="Vercel_AI_Alibaba_AlibabaEmbeddingModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaEmbeddingModel_SpecificationVersion"></a>
@@ -138,7 +138,7 @@ Specification version. Always `V4`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModel.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModel.cs#L28)
 
 <a id="Vercel_AI_Alibaba_AlibabaEmbeddingModel_SupportsParallelCalls_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaEmbeddingModel_SupportsParallelCalls"></a>
@@ -151,11 +151,11 @@ public bool SupportsParallelCalls { get; }
 ```
 
 
-False. Alibaba text embedding calls run one after the other.
+Whether calls can run in parallel. Maps to `requestConfig.embedding.supportsParallelCalls` of the model's catalog entry.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModel.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModel.cs#L50)
 
 ## Methods
 
@@ -184,7 +184,7 @@ Embeds each value. Maps to `doEmbed`. &lt;code class="paramref"&gt;providerOptio
 
 **Returns:** [Task&lt;EmbeddingResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModel.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModel.cs#L71)
 
 <a id="Vercel_AI_Alibaba_AlibabaEmbeddingModel_DoEmbedAsync_Vercel_AI_Operations_EmbeddingModelCall_System_Threading_CancellationToken_"></a>
 
@@ -207,7 +207,7 @@ Embeds one chunk.
 
 **Returns:** [Task&lt;EmbeddingModelResponse&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModel.cs#L102)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModel.cs#L110)
 
 <a id="Vercel_AI_Alibaba_AlibabaEmbeddingModel_TransformProviderOptionsAsync_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaEmbeddingModel_TransformProviderOptionsAsync_System_Nullable_System_Text_Json_JsonElement__System_Collections_Generic_IReadOnlyList_System_String__System_Int32_System_Int32_System_Threading_CancellationToken_"></a>
@@ -234,4 +234,4 @@ Slices provider options for one chunk. Null leaves the options unchanged.
 
 **Returns:** [Task&lt;JsonElement?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModel.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModel.cs#L59)

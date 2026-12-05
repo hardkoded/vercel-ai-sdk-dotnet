@@ -23,7 +23,7 @@ One multimodal tool-result part.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L337)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L342)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates a content part.
 | --- | --- | --- |
 | `type` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L340)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L345)
 
 ## Properties
 
@@ -65,7 +65,7 @@ Inline data as base64 text. Used instead of [Data](#Vercel_AI_Google_GoogleToolC
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L367)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L372)
 
 <a id="Vercel_AI_Google_GoogleToolContentPart_Data_"></a>
 <a id="Vercel_AI_Google_GoogleToolContentPart_Data"></a>
@@ -82,7 +82,7 @@ Inline bytes.
 
 **Value:** [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L358)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L363)
 
 <a id="Vercel_AI_Google_GoogleToolContentPart_DataKind_"></a>
 <a id="Vercel_AI_Google_GoogleToolContentPart_DataKind"></a>
@@ -99,7 +99,7 @@ public string? DataKind { get; set; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L355)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L360)
 
 <a id="Vercel_AI_Google_GoogleToolContentPart_MediaType_"></a>
 <a id="Vercel_AI_Google_GoogleToolContentPart_MediaType"></a>
@@ -116,7 +116,7 @@ Media type of a file.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L352)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L357)
 
 <a id="Vercel_AI_Google_GoogleToolContentPart_OriginalUrl_"></a>
 <a id="Vercel_AI_Google_GoogleToolContentPart_OriginalUrl"></a>
@@ -133,7 +133,41 @@ The URL before it was rewritten to `gs:`. Maps to `data.originalUrl`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L364)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L369)
+
+<a id="Vercel_AI_Google_GoogleToolContentPart_ProviderOptions_"></a>
+<a id="Vercel_AI_Google_GoogleToolContentPart_ProviderOptions"></a>
+
+### ProviderOptions
+
+
+```csharp
+public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
+```
+
+
+Provider options keyed by namespace, including the per-file options of [GoogleFilePartOptions](/api/Vercel.AI.Google/GoogleFilePartOptions/).
+
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L378)
+
+<a id="Vercel_AI_Google_GoogleToolContentPart_Reference_"></a>
+<a id="Vercel_AI_Google_GoogleToolContentPart_Reference"></a>
+
+### Reference
+
+
+```csharp
+public IReadOnlyDictionary<string, string>? Reference { get; set; }
+```
+
+
+Map from provider name to an uploaded file id, when [DataKind](#Vercel_AI_Google_GoogleToolContentPart_DataKind) is `reference`.
+
+**Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L375)
 
 <a id="Vercel_AI_Google_GoogleToolContentPart_Text_"></a>
 <a id="Vercel_AI_Google_GoogleToolContentPart_Text"></a>
@@ -150,7 +184,7 @@ Text, when [Type](#Vercel_AI_Google_GoogleToolContentPart_Type) is `text`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L349)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L354)
 
 <a id="Vercel_AI_Google_GoogleToolContentPart_Type_"></a>
 <a id="Vercel_AI_Google_GoogleToolContentPart_Type"></a>
@@ -167,7 +201,7 @@ public string Type { get; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L346)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L351)
 
 <a id="Vercel_AI_Google_GoogleToolContentPart_Url_"></a>
 <a id="Vercel_AI_Google_GoogleToolContentPart_Url"></a>
@@ -184,4 +218,4 @@ URL or data URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L361)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L366)

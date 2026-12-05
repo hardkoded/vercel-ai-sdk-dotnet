@@ -551,13 +551,13 @@ Total or per-step timeout.
 
 
 ```csharp
-public int? TopK { get; set; }
+public double? TopK { get; set; }
 ```
 
 
 Top-k sampling.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateObject/GenerateObject.cs#L116)
 

@@ -23,7 +23,7 @@ Settings for converting a prompt into Gemini `contents`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L41)
 
 ## Properties
 
@@ -42,7 +42,7 @@ When false, function call and response ids are omitted. Vertex omits them.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L62)
 
 <a id="Vercel_AI_Google_GoogleMessageOptions_IsGemini3Model_"></a>
 <a id="Vercel_AI_Google_GoogleMessageOptions_IsGemini3Model"></a>
@@ -59,7 +59,7 @@ When true, unsigned Gemini 3 function calls receive the documented skip sentinel
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L50)
 
 <a id="Vercel_AI_Google_GoogleMessageOptions_IsGemmaModel_"></a>
 <a id="Vercel_AI_Google_GoogleMessageOptions_IsGemmaModel"></a>
@@ -76,7 +76,7 @@ When true, system text is prepended to the first user turn and `systemInstructio
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L47)
 
 <a id="Vercel_AI_Google_GoogleMessageOptions_ModelId_"></a>
 <a id="Vercel_AI_Google_GoogleMessageOptions_ModelId"></a>
@@ -89,11 +89,11 @@ public string ModelId { get; set; }
 ```
 
 
-Model id used to detect Gemma and Gemini 3 behavior when the flags below are left unset.
+Model id used to detect Gemma and Gemini 3 behavior when the flags below are left unset. [SupportsFunctionResponseParts](#Vercel_AI_Google_GoogleMessageOptions_SupportsFunctionResponseParts) defaults to true like upstream, whatever the id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L44)
 
 <a id="Vercel_AI_Google_GoogleMessageOptions_ProviderOptionNames_"></a>
 <a id="Vercel_AI_Google_GoogleMessageOptions_ProviderOptionNames"></a>
@@ -110,7 +110,7 @@ Provider-option namespaces, in precedence order.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L65)
 
 <a id="Vercel_AI_Google_GoogleMessageOptions_SupportedFunctionResponseUrls_"></a>
 <a id="Vercel_AI_Google_GoogleMessageOptions_SupportedFunctionResponseUrls"></a>
@@ -127,7 +127,7 @@ File URLs that a function response may reference directly, keyed by media type. 
 
 **Value:** [IReadOnlyDictionary&lt;string, IReadOnlyList&lt;Regex&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L56)
 
 <a id="Vercel_AI_Google_GoogleMessageOptions_SupportsFunctionResponseParts_"></a>
 <a id="Vercel_AI_Google_GoogleMessageOptions_SupportsFunctionResponseParts"></a>
@@ -144,7 +144,7 @@ When true, multimodal tool results use `functionResponse.parts`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L53)
 
 <a id="Vercel_AI_Google_GoogleMessageOptions_Warnings_"></a>
 <a id="Vercel_AI_Google_GoogleMessageOptions_Warnings"></a>
@@ -161,4 +161,4 @@ Warnings produced while converting.
 
 **Value:** [List&lt;GoogleWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleMessages.cs#L68)

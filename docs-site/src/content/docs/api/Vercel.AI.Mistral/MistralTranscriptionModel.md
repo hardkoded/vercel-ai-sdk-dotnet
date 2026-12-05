@@ -30,6 +30,28 @@ Mistral speech-to-text model. Maps to `MistralTranscriptionModel`.
 ## Constructors
 
 <a id="Vercel_AI_Mistral_MistralTranscriptionModel__ctor_"></a>
+<a id="Vercel_AI_Mistral_MistralTranscriptionModel__ctor_Vercel_AI_Mistral_MistralProvider_System_String_System_Func_System_DateTime__"></a>
+
+### `MistralTranscriptionModel(MistralProvider, string, Func<DateTime>?)`
+
+
+```csharp
+public MistralTranscriptionModel(MistralProvider provider, string modelId, Func<DateTime>? clock = null)
+```
+
+
+Creates a model.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `provider` | [MistralProvider](/api/Vercel.AI.Mistral/MistralProvider/) |  |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `clock` | [Func&lt;DateTime&gt;](https://learn.microsoft.com/dotnet/api/system.func-1) |  |
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModel.cs#L23)
+
 <a id="Vercel_AI_Mistral_MistralTranscriptionModel__ctor_Vercel_AI_OpenAICompatible_OpenAICompatibleProvider_System_String_System_Func_System_DateTime__"></a>
 
 ### `MistralTranscriptionModel(OpenAICompatibleProvider, string, Func<DateTime>?)`
@@ -50,7 +72,7 @@ Creates a transcription model. &lt;code class="paramref"&gt;clock&lt;/code&gt; s
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `clock` | [Func&lt;DateTime&gt;](https://learn.microsoft.com/dotnet/api/system.func-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModel.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModel.cs#L32)
 
 ## Properties
 
@@ -69,7 +91,7 @@ True when `CancellationToken)` is implemented.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModel.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModel.cs#L53)
 
 <a id="Vercel_AI_Mistral_MistralTranscriptionModel_ModelId_"></a>
 <a id="Vercel_AI_Mistral_MistralTranscriptionModel_ModelId"></a>
@@ -86,7 +108,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModel.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModel.cs#L47)
 
 <a id="Vercel_AI_Mistral_MistralTranscriptionModel_Provider_"></a>
 <a id="Vercel_AI_Mistral_MistralTranscriptionModel_Provider"></a>
@@ -103,7 +125,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModel.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModel.cs#L44)
 
 <a id="Vercel_AI_Mistral_MistralTranscriptionModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_Mistral_MistralTranscriptionModel_SpecificationVersion"></a>
@@ -120,7 +142,7 @@ Specification version.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModel.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModel.cs#L50)
 
 ## Methods
 
@@ -146,7 +168,7 @@ Transcribes audio.
 
 **Returns:** [Task&lt;TranscriptionModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModel.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModel.cs#L97)
 
 <a id="Vercel_AI_Mistral_MistralTranscriptionModel_DoStreamAsync_"></a>
 <a id="Vercel_AI_Mistral_MistralTranscriptionModel_DoStreamAsync_Vercel_AI_Operations_TranscriptionStreamCall_System_Threading_CancellationToken_"></a>
@@ -170,7 +192,7 @@ Starts a stream, or null when streaming is unsupported.
 
 **Returns:** [Task&lt;TranscriptionStreamStart&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModel.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModel.cs#L77)
 
 <a id="Vercel_AI_Mistral_MistralTranscriptionModel_DoTranscribeAsync_"></a>
 <a id="Vercel_AI_Mistral_MistralTranscriptionModel_DoTranscribeAsync_Vercel_AI_Provider_AudioInput_System_Threading_CancellationToken_"></a>
@@ -194,4 +216,4 @@ Transcribes audio.
 
 **Returns:** [Task&lt;TranscriptionResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModel.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralTranscriptionModel.cs#L56)

@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Xai](/api/Vercel.AI.Xai/)
 
 
 ```csharp
-public sealed class XaiRealtimeModel : IServerWebSocketRealtimeModel, IRealtimeModel
+public sealed class XaiRealtimeModel : IServerWebSocketRealtimeModel, IClientRealtimeModel, IWebSocketConfigRealtimeModel, ICapableRealtimeModel, IClientSecretRealtimeModel, IRealtimeModel
 ```
 
 
@@ -23,9 +23,9 @@ xAI realtime voice model. Maps to `XaiRealtimeModel`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Implements:** [IServerWebSocketRealtimeModel](/api/Vercel.AI.Provider/IServerWebSocketRealtimeModel/), [IRealtimeModel](/api/Vercel.AI.Provider/IRealtimeModel/)
+**Implements:** [IServerWebSocketRealtimeModel](/api/Vercel.AI.Provider/IServerWebSocketRealtimeModel/), [IClientRealtimeModel](/api/Vercel.AI.Provider/IClientRealtimeModel/), [IWebSocketConfigRealtimeModel](/api/Vercel.AI.Provider/IWebSocketConfigRealtimeModel/), [ICapableRealtimeModel](/api/Vercel.AI.Provider/ICapableRealtimeModel/), [IClientSecretRealtimeModel](/api/Vercel.AI.Provider/IClientSecretRealtimeModel/), [IRealtimeModel](/api/Vercel.AI.Provider/IRealtimeModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L53)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a realtime model.
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `config` | [XaiRealtimeModelConfig](/api/Vercel.AI.Xai/XaiRealtimeModelConfig/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L73)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L65)
 
 ## Properties
 
@@ -68,7 +68,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L86)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L78)
 
 <a id="Vercel_AI_Xai_XaiRealtimeModel_Provider_"></a>
 <a id="Vercel_AI_Xai_XaiRealtimeModel_Provider"></a>
@@ -85,7 +85,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L72)
 
 ## Methods
 
@@ -111,7 +111,7 @@ Builds the xAI `session` object for a normalized session config.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L199)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L239)
 
 <a id="Vercel_AI_Xai_XaiRealtimeModel_BuildUri_"></a>
 <a id="Vercel_AI_Xai_XaiRealtimeModel_BuildUri"></a>
@@ -128,7 +128,7 @@ WebSocket URI for this model.
 
 **Returns:** [Uri](https://learn.microsoft.com/dotnet/api/system.uri)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L89)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L81)
 
 <a id="Vercel_AI_Xai_XaiRealtimeModel_ConnectAsync_"></a>
 <a id="Vercel_AI_Xai_XaiRealtimeModel_ConnectAsync_System_Threading_CancellationToken_"></a>
@@ -141,7 +141,7 @@ public Task<IRealtimeSession> ConnectAsync(CancellationToken cancellationToken)
 ```
 
 
-WebSocket sessions are opened by the caller with [Url](/api/Vercel.AI.Xai/XaiClientSecret/#Vercel_AI_Xai_XaiClientSecret_Url).
+WebSocket sessions are opened by the caller with [Url](/api/Vercel.AI.Provider/RealtimeModelV4ClientSecretResult/#Vercel_AI_Provider_RealtimeModelV4ClientSecretResult_Url).
 
 **Parameters**
 
@@ -151,7 +151,7 @@ WebSocket sessions are opened by the caller with [Url](/api/Vercel.AI.Xai/XaiCli
 
 **Returns:** [Task&lt;IRealtimeSession&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L95)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L87)
 
 <a id="Vercel_AI_Xai_XaiRealtimeModel_CreateClientSecretAsync_"></a>
 <a id="Vercel_AI_Xai_XaiRealtimeModel_CreateClientSecretAsync_System_Nullable_System_Int32__System_Threading_CancellationToken_"></a>
@@ -175,7 +175,48 @@ Posts to `/realtime/client_secrets` and returns a WebSocket URL that includes th
 
 **Returns:** [Task&lt;XaiClientSecret&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L101)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L93)
+
+<a id="Vercel_AI_Xai_XaiRealtimeModel_CreateServerEventParser_"></a>
+<a id="Vercel_AI_Xai_XaiRealtimeModel_CreateServerEventParser"></a>
+
+### CreateServerEventParser()
+
+
+```csharp
+public Func<JsonElement, IReadOnlyList<RealtimeModelV4ServerEvent>>? CreateServerEventParser()
+```
+
+
+Creates a raw-event parser per connection, to discard on disconnect. Returns null when the model has none.
+Maps to `createServerEventParser`.
+
+**Returns:** [Func&lt;JsonElement, IReadOnlyList&lt;RealtimeModelV4ServerEvent&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L183)
+
+<a id="Vercel_AI_Xai_XaiRealtimeModel_GetHealthCheckResponse_"></a>
+<a id="Vercel_AI_Xai_XaiRealtimeModel_GetHealthCheckResponse_System_Text_Json_JsonElement_"></a>
+
+### GetHealthCheckResponse(JsonElement)
+
+
+```csharp
+public JsonNode? GetHealthCheckResponse(JsonElement raw)
+```
+
+
+The model has no health check, so no response is sent. Maps to the absent `getHealthCheckResponse`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `raw` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
+
+**Returns:** [JsonNode](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonnode)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L214)
 
 <a id="Vercel_AI_Xai_XaiRealtimeModel_GetServerWebSocketConfigAsync_"></a>
 <a id="Vercel_AI_Xai_XaiRealtimeModel_GetServerWebSocketConfigAsync_System_Nullable_Vercel_AI_Provider_RealtimeModelV4SessionIntent__System_Threading_CancellationToken_"></a>
@@ -200,7 +241,24 @@ credential the model was constructed with. Unsupported intents throw before any 
 
 **Returns:** [Task&lt;RealtimeModelV4ServerConnection&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L158)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L150)
+
+<a id="Vercel_AI_Xai_XaiRealtimeModel_GetWebRTCConfig_"></a>
+<a id="Vercel_AI_Xai_XaiRealtimeModel_GetWebRTCConfig"></a>
+
+### GetWebRTCConfig()
+
+
+```csharp
+public RealtimeModelV4WebRTCConfig? GetWebRTCConfig()
+```
+
+
+The model has no WebRTC event channel. Maps to the absent `getWebRTCConfig`.
+
+**Returns:** [RealtimeModelV4WebRTCConfig](/api/Vercel.AI.Provider/RealtimeModelV4WebRTCConfig/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L220)
 
 <a id="Vercel_AI_Xai_XaiRealtimeModel_GetWebSocketConfig_"></a>
 <a id="Vercel_AI_Xai_XaiRealtimeModel_GetWebSocketConfig_System_String_System_String_"></a>
@@ -225,7 +283,7 @@ The URL and subprotocol a client opens with a client secret: the token travels a
 
 **Returns:** [RealtimeModelV4WebSocketConfig](/api/Vercel.AI.Provider/RealtimeModelV4WebSocketConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L152)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L144)
 
 <a id="Vercel_AI_Xai_XaiRealtimeModel_ParseServerEvent_"></a>
 <a id="Vercel_AI_Xai_XaiRealtimeModel_ParseServerEvent_System_Text_Json_JsonElement_"></a>
@@ -248,7 +306,7 @@ Maps one xAI server event.
 
 **Returns:** [RealtimeModelV4ServerEvent](/api/Vercel.AI.Provider/RealtimeModelV4ServerEvent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L180)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L172)
 
 <a id="Vercel_AI_Xai_XaiRealtimeModel_SerializeClientEvent_"></a>
 <a id="Vercel_AI_Xai_XaiRealtimeModel_SerializeClientEvent_Vercel_AI_Provider_RealtimeModelV4ClientEvent_System_Nullable_Vercel_AI_Provider_RealtimeModelV4SessionIntent__"></a>
@@ -273,4 +331,28 @@ WebSocket.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L189)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L229)
+
+<a id="Vercel_AI_Xai_XaiRealtimeModel_SerializeClientEventAsync_"></a>
+<a id="Vercel_AI_Xai_XaiRealtimeModel_SerializeClientEventAsync_Vercel_AI_Provider_RealtimeModelV4ClientEvent_System_Nullable_Vercel_AI_Provider_RealtimeModelV4SessionIntent__"></a>
+
+### SerializeClientEventAsync(RealtimeModelV4ClientEvent, RealtimeModelV4SessionIntent?)
+
+
+```csharp
+public Task<JsonNode?> SerializeClientEventAsync(RealtimeModelV4ClientEvent clientEvent, RealtimeModelV4SessionIntent? intent = null)
+```
+
+
+Serializes a normalized client event into the provider wire format. Maps to `serializeClientEvent`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `clientEvent` | [RealtimeModelV4ClientEvent](/api/Vercel.AI.Provider/RealtimeModelV4ClientEvent/) |  |
+| `intent` | `RealtimeModelV4SessionIntent?` |  |
+
+**Returns:** [Task&lt;JsonNode&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeModel.cs#L205)
