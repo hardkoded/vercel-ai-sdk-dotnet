@@ -9,7 +9,7 @@ using Vercel.AI.Provider;
 
 namespace Vercel.AI.Tests.Upstream.AmazonBedrock.AmazonBedrockChatLanguageModel;
 
-public sealed class DoGenerateTests
+public sealed partial class DoGenerateTests
 {
     private const string JsonToolResponse =
         "{\"output\":{\"message\":{\"role\":\"assistant\",\"content\":[{\"toolUse\":{\"toolUseId\":\"json-tool-id\",\"name\":\"json\",\"input\":{\"name\":\"Test\"}}}]}},\"usage\":{\"inputTokens\":4,\"outputTokens\":10,\"totalTokens\":14},\"stopReason\":\"tool_use\"}";
