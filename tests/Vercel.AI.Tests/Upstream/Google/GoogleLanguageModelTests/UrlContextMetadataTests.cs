@@ -59,7 +59,8 @@ public sealed class UrlContextMetadataTests
     [Fact]
     [UpstreamTest(
         Prefix + "validates url context output without urlRetrievalStatus",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "36df944722a5b86cdc866b724e9560d63fa736c3"
     )]
     public void Should_validates_url_context_output_without_urlRetrievalStatus() =>
         AssertParsesToItself(
@@ -69,7 +70,8 @@ public sealed class UrlContextMetadataTests
     [Fact]
     [UpstreamTest(
         Prefix + "validates url context output with null urlRetrievalStatus",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "36df944722a5b86cdc866b724e9560d63fa736c3"
     )]
     public void Should_validates_url_context_output_with_null_urlRetrievalStatus() =>
         AssertParsesToItself(
