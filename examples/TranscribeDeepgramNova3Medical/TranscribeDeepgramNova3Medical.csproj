@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Transcribes a clinical note with Deepgram Nova-3 Medical.</Description>
+    </PropertyGroup>
+</Project>

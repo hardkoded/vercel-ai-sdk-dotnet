@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Transcribes Spanish live audio with Deepgram Flux Multilingual and language hints.</Description>
+    </PropertyGroup>
+</Project>
