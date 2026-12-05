@@ -181,6 +181,14 @@ public sealed class Tool
     /// </summary>
     public ProviderUtils.ToolCallerDefinition? ExperimentalToolCaller { get; internal set; }
 
+    /// <summary>
+    /// When true, the tool stays out of the model request until a search tool discovers it. Maps to <c>deferLoading</c>.
+    /// </summary>
+    public bool DeferLoading { get; set; }
+
+    // Set on a search tool. Maps to the `toolSearchSymbol` properties of `toolSearch`.
+    internal Operations.ToolSearchMarker? ToolSearchMarker { get; set; }
+
     // A copy of the tool that the caller can change without changing this tool. Maps to `{ ...tool }`.
     internal Tool Copy() => (Tool)MemberwiseClone();
 

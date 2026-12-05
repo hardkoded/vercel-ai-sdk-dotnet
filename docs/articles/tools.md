@@ -293,6 +293,45 @@ await client.GenerateTextAsync(
 <sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L228-L248' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-9' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
+## Tool search
+
+`ToolSearch.Create` lets a model find the tools it needs without loading every tool definition into its first request. Set `DeferLoading` on the tools to hide, and pass the search tool next to them. The model first sees only the search tool. A search matches the names and descriptions of the deferred tools and makes the matches available on the **next model step**. A call to a deferred tool before that fails as an unknown tool.
+
+```cs
+var weather = Tool.Function(
+    "weather",
+    "Get the weather forecast for a city.",
+    "{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"]}",
+    (input, _) => Task.FromResult("{\"forecast\":\"Rain tomorrow.\"}")
+);
+weather.DeferLoading = true;
+
+await client.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = model,
+        Tools = [ToolSearch.Create("search"), weather],
+        StopWhen = StopWhen.IsStepCount(5),
+        Prompt = "Will it rain in Bangalore tomorrow?",
+    }
+);
+```
+
+`GenerateTextAsync`, `StreamTextAsync` and the agent share the discovery state of one call. Search loads up to five matches, respects `ActiveTools` and the caller routing of `ExperimentalToolCallers`, and keeps discovered tools available for the rest of the call. A search tool, or a deferred tool, that is routed through a caller needs a local caller with `prepareModelMessage`. Other callers, and a search tool with `DeferLoading`, throw `InvalidArgumentException`.
+
+`maxResults` sets how many matches one search loads. It must be positive. Pass a `search` function to rank the eligible deferred tools yourself. It receives the query and the candidates with their resolved descriptions, and returns the names in ranked order. The SDK ignores unknown and repeated names before it applies `maxResults`. An empty result stays empty, and an exception from the function reaches the caller of the search without discovering any tool.
+
+```cs
+var search = ToolSearch.Create(
+    "search",
+    search: (options, _) =>
+        Task.FromResult<IReadOnlyList<string>>(
+            options.Tools.Where(tool => tool.Name.StartsWith("gmail_")).Select(tool => tool.Name).ToList()
+        ),
+    maxResults: 10
+);
+```
+
 ## Tool input validation
 
 Before the loop runs a tool, `ToolCallParser.ParseToolCallAsync` parses the call's input and validates it against the tool's `InputSchema`. Empty input counts as `{}`. A call that fails is not executed. It comes back with `Invalid` and `Dynamic` set and the failure in `Error`: a `NoSuchToolError` when the tool is unknown (`AvailableTools` is null when no tools were set), or an `InvalidToolInputError` when the input is not valid JSON or does not match the schema. `GenerateTextAsync`, `StreamTextAsync`, and `Agent` run this parse on every tool call of a model response, with the tools the model was offered (`ActiveTools` narrows them). The validator covers `type`, `enum`, `const`, `properties`, `required`, `additionalProperties`, `items`, `minItems`, `maxItems`, `minLength`, `maxLength`, `minimum`, `maximum`, `anyOf`, `oneOf` and `allOf`.
