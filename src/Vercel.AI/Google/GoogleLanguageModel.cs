@@ -13,7 +13,7 @@ using Vercel.AI.ProviderUtils;
 namespace Vercel.AI.Google;
 
 /// <summary>Gemini language model. Posts to <c>models/{id}:generateContent</c>.</summary>
-public sealed class GoogleLanguageModel : ILanguageModel
+public sealed partial class GoogleLanguageModel : ILanguageModel
 {
     /// <summary>The most requests that follow a CONTINUATION response. A model that never stops continuing would loop forever.</summary>
     internal const int MaxContinuationHops = 64;
