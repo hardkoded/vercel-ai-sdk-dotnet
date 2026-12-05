@@ -14,6 +14,7 @@ public sealed class DoGenerateTopLevelReasoningParameterTests
         "packages/amazon-bedrock/src/amazon-bedrock-chat-language-model.test.ts::doGenerate > top-level reasoning parameter::";
     private const string NovaModelId = "us.amazon.nova-2-lite-v1:0";
     private const string OpenAiModelId = "openai.gpt-oss-120b-1:0";
+    private const string NovaMicroModelId = "us.amazon.nova-micro-v1:0";
     private const string ErgoModelId = "global.amazon.ergo-1.0";
 
     [Fact]
@@ -442,7 +443,11 @@ public sealed class DoGenerateTopLevelReasoningParameterTests
     }
 
     [Fact]
-    public async Task Should_handle_reasoning_none_for_Anthropic_models()
+    [UpstreamTest(
+        Prefix + "should omit thinking for reasoning \"none\" on Claude 3",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_omit_thinking_for_reasoning_none_on_Claude_3()
     {
         var (_, body) = await Generate(HaikuModelId, "none");
 
@@ -600,6 +605,279 @@ public sealed class DoGenerateTopLevelReasoningParameterTests
         );
 
         Assert.False(body.TryGetProperty("additionalModelRequestFields", out _));
+        Assert.Empty(result.Warnings);
+    }
+
+    [Theory]
+    [InlineData("xhigh")]
+    [InlineData("max")]
+    [UpstreamTest(
+        Prefix + "should coerce portable reasoning \"%s\" to high for Nova 2 with a warning",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_coerce_portable_reasoning_to_high_for_Nova_2_with_a_warning(
+        string reasoning
+    )
+    {
+        var (result, body) = await Generate(NovaModelId, reasoning);
+
+        AssertEqual(
+            "{\"type\":\"enabled\",\"maxReasoningEffort\":\"high\"}",
+            Field(body, "reasoningConfig")!.Value
+        );
+        AssertWarnings(
+            result,
+            (
+                "compatibility",
+                "reasoning",
+                "reasoning \""
+                    + reasoning
+                    + "\" is not directly supported by this model. mapped to effort \"high\"."
+            )
+        );
+    }
+
+    // Upstream cases 5 and 6 pass undefined fields, which serialize to the same options as {} and { type: 'enabled' }.
+    [Theory]
+    [InlineData("high", "{\"type\":\"enabled\"}")]
+    [InlineData("high", "{}")]
+    [InlineData("max", "{\"type\":\"enabled\"}")]
+    [InlineData("max", "{}")]
+    [UpstreamTest(
+        Prefix + "should derive portable %s effort with partial Nova 2 reasoningConfig %j",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_derive_portable_effort_with_partial_Nova_2_reasoningConfig(
+        string reasoning,
+        string reasoningConfig
+    )
+    {
+        var (result, body) = await Generate(
+            NovaModelId,
+            reasoning,
+            "{\"amazonBedrock\":{\"reasoningConfig\":" + reasoningConfig + "}}"
+        );
+
+        AssertEqual(
+            "{\"type\":\"enabled\",\"maxReasoningEffort\":\"high\"}",
+            Field(body, "reasoningConfig")!.Value
+        );
+        if (reasoning == "max")
+        {
+            AssertWarnings(
+                result,
+                (
+                    "compatibility",
+                    "reasoning",
+                    "reasoning \"max\" is not directly supported by this model. mapped to effort \"high\"."
+                )
+            );
+        }
+        else
+        {
+            Assert.Empty(result.Warnings);
+        }
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should ignore portable reasoning for models without known reasoning support",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_ignore_portable_reasoning_for_models_without_known_reasoning_support()
+    {
+        var (result, body) = await Generate(NovaMicroModelId, "high");
+
+        Assert.Null(Field(body, "reasoningConfig"));
+        AssertWarnings(
+            result,
+            (
+                "unsupported",
+                "reasoning",
+                "Portable reasoning is not supported for this model and will be ignored. If the model supports a provider-specific reasoning configuration, use providerOptions.amazonBedrock.reasoningConfig."
+            )
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "should forward explicit reasoningConfig for models without known reasoning support",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_forward_explicit_reasoningConfig_for_models_without_known_reasoning_support()
+    {
+        var (_, body) = await Run(
+            NovaMicroModelId,
+            TextResponse,
+            new LanguageModelCallOptions
+            {
+                Prompt = TestPrompt,
+                ProviderOptions = Options(
+                    "{\"amazonBedrock\":{\"reasoningConfig\":{\"type\":\"enabled\",\"maxReasoningEffort\":\"high\"}}}"
+                ),
+            }
+        );
+
+        AssertEqual(
+            "{\"type\":\"enabled\",\"maxReasoningEffort\":\"high\"}",
+            Field(body, "reasoningConfig")!.Value
+        );
+    }
+
+    [Theory]
+    [InlineData("minimal", "amazonBedrock")]
+    [InlineData("high", "amazonBedrock")]
+    [InlineData("high", "bedrock")]
+    [InlineData("max", "amazonBedrock")]
+    [InlineData("max", "bedrock")]
+    [UpstreamTest(
+        Prefix
+            + "should preserve an explicit budget and derive enabled thinking with portable %s reasoning under %s",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_preserve_an_explicit_budget_and_derive_enabled_thinking_with_portable_reasoning(
+        string reasoning,
+        string providerKey
+    )
+    {
+        var (result, body) = await Run(
+            HaikuModelId,
+            TextResponse,
+            new LanguageModelCallOptions
+            {
+                Prompt = TestPrompt,
+                Reasoning = reasoning,
+                MaxOutputTokens = 1024,
+                ProviderOptions = Options(
+                    "{\"" + providerKey + "\":{\"reasoningConfig\":{\"budgetTokens\":5000}}}"
+                ),
+            }
+        );
+
+        AssertEqual(
+            "{\"type\":\"enabled\",\"budget_tokens\":5000}",
+            Field(body, "thinking")!.Value
+        );
+        Assert.Equal(6024, body.GetProperty("inferenceConfig").GetProperty("maxTokens").GetInt32());
+        Assert.Null(Field(body, "output_config"));
+        Assert.Empty(result.Warnings);
+    }
+
+    [Theory]
+    [InlineData("minimal")]
+    [InlineData("max")]
+    [UpstreamTest(
+        Prefix + "should fill adaptive thinking type without mapping overridden %s effort",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_fill_adaptive_thinking_type_without_mapping_overridden_effort(
+        string reasoning
+    )
+    {
+        var (result, body) = await Generate(
+            NewerAnthropicModelId,
+            reasoning,
+            "{\"amazonBedrock\":{\"reasoningConfig\":{\"maxReasoningEffort\":\"low\"}}}"
+        );
+
+        AssertEqual("{\"type\":\"adaptive\"}", Field(body, "thinking")!.Value);
+        Assert.Equal("low", Field(body, "output_config")!.Value.GetProperty("effort").GetString());
+        Assert.Empty(result.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "should fill enabled Nova thinking without mapping an explicit effort-only override",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_fill_enabled_Nova_thinking_without_mapping_an_explicit_effort_only_override()
+    {
+        var (result, body) = await Generate(
+            NovaModelId,
+            "max",
+            "{\"amazonBedrock\":{\"reasoningConfig\":{\"maxReasoningEffort\":\"low\"}}}"
+        );
+
+        AssertEqual(
+            "{\"type\":\"enabled\",\"maxReasoningEffort\":\"low\"}",
+            Field(body, "reasoningConfig")!.Value
+        );
+        Assert.Empty(result.Warnings);
+    }
+
+    [Theory]
+    [InlineData("none")]
+    [InlineData("high")]
+    [InlineData("max")]
+    [UpstreamTest(
+        Prefix + "should preserve disabled thinking with portable %s and explicit budget/effort",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_preserve_disabled_thinking_with_portable_reasoning_and_explicit_budget_effort(
+        string reasoning
+    )
+    {
+        var (result, body) = await Generate(
+            NewerAnthropicModelId,
+            reasoning,
+            "{\"amazonBedrock\":{\"reasoningConfig\":{\"type\":\"disabled\",\"budgetTokens\":5000,\"maxReasoningEffort\":\"low\"}}}"
+        );
+
+        AssertEqual("{\"type\":\"disabled\"}", Field(body, "thinking")!.Value);
+        Assert.Null(Field(body, "output_config"));
+        Assert.Empty(result.Warnings);
+    }
+
+    [Theory]
+    [InlineData("amazonBedrock")]
+    [InlineData("bedrock")]
+    [UpstreamTest(
+        Prefix
+            + "should derive a portable budget with type-only %s reasoningConfig for older Anthropic models",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_derive_a_portable_budget_with_type_only_reasoningConfig_for_older_Anthropic_models(
+        string providerKey
+    )
+    {
+        var (result, body) = await Generate(
+            HaikuModelId,
+            "high",
+            "{\"" + providerKey + "\":{\"reasoningConfig\":{\"type\":\"enabled\"}}}"
+        );
+
+        AssertEqual(
+            "{\"type\":\"enabled\",\"budget_tokens\":" + (int)Math.Round(4096 * 0.6) + "}",
+            Field(body, "thinking")!.Value
+        );
+        Assert.Empty(result.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should not map or warn about portable max when reasoningConfig disables thinking",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_not_map_or_warn_about_portable_max_when_reasoningConfig_disables_thinking()
+    {
+        var (result, body) = await Run(
+            NovaModelId,
+            TextResponse,
+            new LanguageModelCallOptions
+            {
+                Prompt = TestPrompt,
+                Reasoning = "max",
+                MaxOutputTokens = 1024,
+                ProviderOptions = Options(
+                    "{\"amazonBedrock\":{\"reasoningConfig\":{\"type\":\"disabled\"}}}"
+                ),
+            }
+        );
+
+        Assert.Null(Field(body, "reasoningConfig"));
+        Assert.Equal(1024, body.GetProperty("inferenceConfig").GetProperty("maxTokens").GetInt32());
         Assert.Empty(result.Warnings);
     }
 
