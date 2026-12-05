@@ -187,6 +187,13 @@ internal static class GroqModelCatalog
     private static readonly Dictionary<string, GroqLanguageModelEntry> LanguageEntries =
         BuildLanguageEntries();
 
+    /// <summary>Entries of the declared language models. Maps to <c>groqModelCatalog</c>.</summary>
+    internal static IReadOnlyDictionary<string, GroqLanguageModelEntry> LanguageModelEntries =>
+        LanguageEntries;
+
+    /// <summary>Declared transcription model ids.</summary>
+    internal static IReadOnlyList<string> DeclaredTranscriptionModelIds => TranscriptionModelIds;
+
     /// <summary>
     /// Returns the entry of a language model. A model id the catalog does not declare resolves to an entry with unknown
     /// support. Maps to <c>getGroqLanguageModelEntry</c>.
