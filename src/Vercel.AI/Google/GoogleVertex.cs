@@ -232,6 +232,7 @@ public sealed class VertexOptions : GoogleOptions
         UseBearerToken = true;
         ApiKeyEnvironmentVariable = "GOOGLE_VERTEX_API_KEY";
         BaseUrl = string.Empty;
+        UserAgent = "ai-sdk-google-vertex/" + Operations.AiSdkVersion.Version;
     }
 
     /// <summary>GCP project id.</summary>

@@ -194,11 +194,7 @@ public sealed class GoogleEmbeddingModelTests
     }
 
     [Fact]
-    [UpstreamTest(
-        Prefix + "should pass headers",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The port sends the User-Agent ai-sdk/google, not upstream's ai-sdk-google/<version>. See #2300."
-    )]
+    [UpstreamTest(Prefix + "should pass headers", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_pass_headers()
     {
         var providerOptions = new GoogleOptions { ApiKey = "test-api-key" };
@@ -219,7 +215,10 @@ public sealed class GoogleEmbeddingModelTests
         Assert.Equal("request-header-value", handler.RequestHeaders["custom-request-header"]);
         Assert.Equal("test-api-key", handler.RequestHeaders["x-goog-api-key"]);
         Assert.StartsWith("application/json", handler.RequestHeaders["content-type"]);
-        Assert.Contains("ai-sdk/google", handler.RequestHeaders["user-agent"]);
+        Assert.Contains(
+            "ai-sdk-google/" + AiSdkVersion.Version,
+            handler.RequestHeaders["user-agent"]
+        );
     }
 
     [Fact]

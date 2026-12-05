@@ -32,8 +32,8 @@ public class GoogleOptions
     /// <summary>Extra headers merged into every request.</summary>
     public Dictionary<string, string?> Headers { get; } = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>User-Agent suffix. Defaults to <c>ai-sdk/google</c>.</summary>
-    public string UserAgent { get; set; } = "ai-sdk/google";
+    /// <summary>User-Agent suffix. Defaults to <c>ai-sdk-google/&lt;version&gt;</c>.</summary>
+    public string UserAgent { get; set; } = "ai-sdk-google/" + Operations.AiSdkVersion.Version;
 
     /// <summary>Id factory used for tool calls that the response does not identify.</summary>
     public Func<string>? GenerateId { get; set; }

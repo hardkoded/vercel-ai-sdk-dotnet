@@ -176,7 +176,7 @@ public string UserAgent { get; set; }
 ```
 
 
-User-Agent suffix. Defaults to `ai-sdk/google`.
+User-Agent suffix. Defaults to `ai-sdk-google/<version>`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
