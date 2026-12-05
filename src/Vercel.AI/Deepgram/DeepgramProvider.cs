@@ -464,12 +464,45 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
         )
         {
             options = options ?? throw new ArgumentNullException(nameof(options));
-            var result = await GenerateAsync(
-                    new DeepgramSpeechRequest(options.Text) { Voice = options.Voice },
-                    cancellationToken
-                )
+            var result = await GenerateAsync(ToRequest(options), cancellationToken)
                 .ConfigureAwait(false);
             return new SpeechResult(result.Audio, result.MediaType, result.Usage);
+        }
+
+        private static DeepgramSpeechRequest ToRequest(SpeechCallOptions options)
+        {
+            var request = new DeepgramSpeechRequest(options.Text)
+            {
+                Voice = options.Voice,
+                Speed = options.Speed,
+                Language = options.Language,
+                Instructions = options.Instructions,
+            };
+            if (!string.IsNullOrEmpty(options.OutputFormat))
+            {
+                request.OutputFormat = options.OutputFormat!;
+            }
+
+            if (options.ProviderOptions is { } providerOptions)
+            {
+                var bag = new JsonObject();
+                foreach (var pair in providerOptions)
+                {
+                    bag[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+                }
+
+                using var document = JsonDocument.Parse(bag.ToJsonString());
+                request.ProviderOptions = document.RootElement.Clone();
+            }
+
+            if (options.Headers is { } headers)
+            {
+                request.Headers = headers
+                    .Where(pair => pair.Value != null)
+                    .ToDictionary(pair => pair.Key, pair => pair.Value!);
+            }
+
+            return request;
         }
 
         /// <summary>Synthesizes speech with <c>/v1/speak</c> (Aura) or <c>/v2/speak</c> (Flux).</summary>
