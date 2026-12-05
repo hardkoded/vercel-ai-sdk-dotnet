@@ -1271,11 +1271,7 @@ public abstract class AbstractChat
 
         try
         {
-            return await StartAutomaticRequestAsync(
-                    request,
-                    stopGeneration,
-                    startedWhileStopping
-                )
+            return await StartAutomaticRequestAsync(request, stopGeneration, startedWhileStopping)
                 .ConfigureAwait(false);
         }
         finally
@@ -1293,7 +1289,6 @@ public abstract class AbstractChat
         bool startedWhileStopping
     )
     {
-
         // A stop invalidates automatic requests that were pending when it started,
         // including requests queued by callback-driven tool updates.
         if (
