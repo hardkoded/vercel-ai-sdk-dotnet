@@ -480,6 +480,9 @@ public sealed class PendingPromise<T>
 
         IsPending = false;
         _source.TrySetException(error);
+
+        // Awaiters still get the error. A promise that nobody awaits leaves no unobserved exception for the finalizer thread.
+        _ = _source.Task.Exception;
     }
 }
 
