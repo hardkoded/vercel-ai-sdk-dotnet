@@ -1332,7 +1332,8 @@ public sealed class DoGenerateBasicTextResponseTests
     [InlineData("gpt-5.6-terra")]
     [UpstreamTest(
         "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doGenerate > basic text response::should strip logprob settings while reasoning for %s",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "968673e6c4b7b486a9668c5e855a88aadf631796"
     )]
     public void Should_strip_logprob_settings_while_reasoning_for_model(string modelId)
     {
@@ -1362,7 +1363,8 @@ public sealed class DoGenerateBasicTextResponseTests
     [InlineData("gpt-5.6-terra")]
     [UpstreamTest(
         "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doGenerate > basic text response::should keep logprob settings at effort none for %s",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "968673e6c4b7b486a9668c5e855a88aadf631796"
     )]
     public void Should_keep_logprob_settings_at_effort_none_for_model(string modelId)
     {
@@ -1381,7 +1383,8 @@ public sealed class DoGenerateBasicTextResponseTests
     [InlineData("gpt-5.4-pro")]
     [UpstreamTest(
         "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doGenerate > basic text response::should omit unsupported flex processing for %s",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "968673e6c4b7b486a9668c5e855a88aadf631796"
     )]
     public void Should_omit_unsupported_flex_processing_for_model(string modelId)
     {
