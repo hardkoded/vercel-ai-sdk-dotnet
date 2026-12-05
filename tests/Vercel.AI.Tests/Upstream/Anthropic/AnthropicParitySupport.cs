@@ -175,6 +175,8 @@ internal sealed class CaptureHandler : HttpMessageHandler
 
     public List<string> Uris { get; } = new List<string>();
 
+    public List<string?> Authorizations { get; } = new List<string?>();
+
     protected override async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
         CancellationToken cancellationToken
@@ -184,6 +186,7 @@ internal sealed class CaptureHandler : HttpMessageHandler
         Method = request.Method.Method;
         Uri = request.RequestUri?.AbsoluteUri ?? string.Empty;
         Uris.Add(Uri);
+        Authorizations.Add(request.Headers.Authorization?.ToString());
         if (request.Content != null)
         {
             var text = await request.Content.ReadAsStringAsync().ConfigureAwait(false);
