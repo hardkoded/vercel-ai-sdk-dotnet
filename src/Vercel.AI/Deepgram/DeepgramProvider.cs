@@ -151,7 +151,7 @@ public sealed class DeepgramSpeechRequest
     /// <summary>Text to speak.</summary>
     public string Text { get; }
 
-    /// <summary>Voice. Required for the <c>aura</c> and <c>aura-2</c> family ids, where it becomes part of the model id.</summary>
+    /// <summary>Voice. Required for the <c>aura</c>, <c>aura-2</c> and <c>flux</c> family ids, where it becomes part of the model id.</summary>
     public string? Voice { get; set; }
 
     /// <summary>Output format, such as <c>mp3</c>, <c>wav</c>, or <c>linear16_16000</c>.</summary>
@@ -470,15 +470,48 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
         )
         {
             options = options ?? throw new ArgumentNullException(nameof(options));
-            var result = await GenerateAsync(
-                    new DeepgramSpeechRequest(options.Text) { Voice = options.Voice },
-                    cancellationToken
-                )
+            var result = await GenerateAsync(ToRequest(options), cancellationToken)
                 .ConfigureAwait(false);
             return new SpeechResult(result.Audio, result.MediaType, result.Usage);
         }
 
-        /// <summary>Synthesizes speech with <c>/v1/speak</c>.</summary>
+        private static DeepgramSpeechRequest ToRequest(SpeechCallOptions options)
+        {
+            var request = new DeepgramSpeechRequest(options.Text)
+            {
+                Voice = options.Voice,
+                Speed = options.Speed,
+                Language = options.Language,
+                Instructions = options.Instructions,
+            };
+            if (!string.IsNullOrEmpty(options.OutputFormat))
+            {
+                request.OutputFormat = options.OutputFormat!;
+            }
+
+            if (options.ProviderOptions is { } providerOptions)
+            {
+                var bag = new JsonObject();
+                foreach (var pair in providerOptions)
+                {
+                    bag[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+                }
+
+                using var document = JsonDocument.Parse(bag.ToJsonString());
+                request.ProviderOptions = document.RootElement.Clone();
+            }
+
+            if (options.Headers is { } headers)
+            {
+                request.Headers = headers
+                    .Where(pair => pair.Value != null)
+                    .ToDictionary(pair => pair.Key, pair => pair.Value!);
+            }
+
+            return request;
+        }
+
+        /// <summary>Synthesizes speech with <c>/v1/speak</c> (Aura) or <c>/v2/speak</c> (Flux).</summary>
         /// <remarks>
         /// <c>providerOptions.deepgram.callback</c> is rejected with an <see cref="Vercel.AI.Operations.InvalidArgumentException"/>: with a callback URL
         /// Deepgram answers with a JSON acknowledgement instead of audio. <c>callbackMethod</c> is ignored with an unsupported warning.
@@ -523,63 +556,33 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                 );
             }
 
-            // Deepgram embeds voice and language in the model id (aura-2-thalia-en). Family ids compose it from the call.
-            var upstreamModelId = ModelId;
-            if (ModelId == "aura" || ModelId == "aura-2")
-            {
-                var voice = request.Voice?.Trim();
-                if (string.IsNullOrEmpty(voice))
-                {
-                    throw new AiSdkException(
-                        "Deepgram speech model \""
-                            + ModelId
-                            + "\" requires a `voice` to be set (e.g. voice: 'thalia')."
-                    );
-                }
+            var upstreamModelId = DeepgramSpeechModelId.ComposeDeepgramSpeechModelId(
+                ModelId,
+                request.Voice,
+                request.Language,
+                warnings
+            );
 
-                if (request.Language == "auto")
-                {
-                    warnings.Add(
-                        new CompatibilityWarning(
-                            "language",
-                            "Deepgram TTS models do not support automatic language detection. Language \"en\" was used instead."
-                        )
-                    );
-                }
-
-                upstreamModelId =
-                    ModelId
-                    + "-"
-                    + voice
-                    + "-"
-                    + (
-                        !string.IsNullOrEmpty(request.Language) && request.Language != "auto"
-                            ? request.Language
-                            : "en"
-                    );
-            }
+            // Flux TTS (/v2/speak) accepts more output settings than Aura (/v1/speak).
+            var isFlux = DeepgramSpeechModelId.IsDeepgramFluxSpeechModelId(ModelId);
 
             var query = new Dictionary<string, string> { ["model"] = upstreamModelId };
-            ApplyOutputFormat(query, request.OutputFormat);
+            ApplyOutputFormat(query, request.OutputFormat, isFlux);
             if (deepgram != null)
             {
-                ApplyProviderOptions(query, deepgram.Value, warnings);
+                ApplyProviderOptions(query, deepgram.Value, warnings, isFlux, ModelId);
             }
 
             if (
-                upstreamModelId == ModelId
-                && !string.IsNullOrEmpty(request.Voice)
-                && request.Voice != ModelId
+                DeepgramSpeechModelId.GetIgnoredVoiceWarning(
+                    ModelId,
+                    upstreamModelId,
+                    request.Voice
+                ) is
+                { } ignoredVoiceWarning
             )
             {
-                warnings.Add(
-                    new UnsupportedWarning(
-                        "voice",
-                        "Deepgram TTS models embed the voice in the model ID. The voice parameter \""
-                            + DeepgramWarningText.SanitizeWarningText(request.Voice)
-                            + "\" was ignored. Use the model ID to select a voice (e.g., \"aura-2-helena-en\")."
-                    )
-                );
+                warnings.Add(ignoredVoiceWarning);
             }
 
             if (request.Speed is { } speed)
@@ -587,16 +590,16 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                 query["speed"] = speed.ToString(CultureInfo.InvariantCulture);
             }
 
-            if (upstreamModelId == ModelId && !string.IsNullOrEmpty(request.Language))
+            if (
+                DeepgramSpeechModelId.GetIgnoredLanguageWarning(
+                    ModelId,
+                    upstreamModelId,
+                    request.Language
+                ) is
+                { } ignoredLanguageWarning
+            )
             {
-                warnings.Add(
-                    new UnsupportedWarning(
-                        "language",
-                        "Deepgram TTS models are language-specific via the model ID. Language parameter \""
-                            + DeepgramWarningText.SanitizeWarningText(request.Language!)
-                            + "\" was ignored. Select a model with the appropriate language suffix (e.g., \"-en\" for English)."
-                    )
-                );
+                warnings.Add(ignoredLanguageWarning);
             }
 
             if (!string.IsNullOrEmpty(request.Instructions))
@@ -612,7 +615,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
             var json = new JsonObject { ["text"] = request.Text }.ToJsonString();
             var response = await _provider
                 .SendAsync(
-                    "/v1/speak",
+                    isFlux ? "/v2/speak" : "/v1/speak",
                     query.ToList(),
                     ProviderExchange.Json(json),
                     request.Headers,
@@ -653,7 +656,8 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
 
         private static void ApplyOutputFormat(
             Dictionary<string, string> query,
-            string? outputFormat
+            string? outputFormat,
+            bool isFlux
         )
         {
             if (string.IsNullOrEmpty(outputFormat))
@@ -716,7 +720,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                     query["container"] = "ogg";
                 }
 
-                if (hasRate && SupportsRate(encoding, rate))
+                if (hasRate && SupportsRate(encoding, rate, isFlux))
                 {
                     query["sample_rate"] = rate.ToString(CultureInfo.InvariantCulture);
                 }
@@ -735,7 +739,9 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
         private static void ApplyProviderOptions(
             Dictionary<string, string> query,
             JsonElement deepgram,
-            List<ModelWarning> warnings
+            List<ModelWarning> warnings,
+            bool isFlux,
+            string modelId
         )
         {
             var container = Child(deepgram, "container")?.GetString();
@@ -839,14 +845,19 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                     || encoding == "flac"
                 )
                 {
-                    if (SupportsRate(encoding, sampleRate))
+                    if (SupportsRate(encoding, sampleRate, isFlux))
                     {
                         query["sample_rate"] = text;
                     }
                     else
                     {
                         var rates =
-                            encoding == "linear16" ? "8000, 16000, 24000, 32000, 48000"
+                            encoding == "linear16"
+                                ? (
+                                    isFlux
+                                        ? "8000, 16000, 24000, 32000, 44100, 48000"
+                                        : "8000, 16000, 24000, 32000, 48000"
+                                )
                             : encoding == "flac" ? "8000, 16000, 22050, 32000, 48000"
                             : "8000, 16000";
                         warnings.Add(
@@ -900,8 +911,12 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                         query,
                         warnings,
                         text,
-                        bitRate == 32000 || bitRate == 48000,
-                        "Encoding \"mp3\" only supports bit rates: 32000, 48000. Bit rate "
+                        isFlux
+                            ? bitRate is 8000 or 16000 or 24000 or 32000 or 40000 or 48000
+                            : bitRate == 32000 || bitRate == 48000,
+                        "Encoding \"mp3\" only supports bit rates: "
+                            + (isFlux ? "8000, 16000, 24000, 32000, 40000, 48000" : "32000, 48000")
+                            + ". Bit rate "
                             + DeepgramWarningText.SanitizeWarningText(text)
                             + " was ignored."
                     );
@@ -949,6 +964,25 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                 }
             }
 
+            if (Child(deepgram, "expressivity") is { } expressivity)
+            {
+                if (isFlux)
+                {
+                    query["expressivity"] = QueryValue(expressivity);
+                }
+                else
+                {
+                    warnings.Add(
+                        new UnsupportedWarning(
+                            "providerOptions.deepgram.expressivity",
+                            "Expressivity is only supported by Flux TTS models and was ignored for \""
+                                + DeepgramWarningText.SanitizeWarningText(modelId)
+                                + "\"."
+                        )
+                    );
+                }
+            }
+
             if (Child(deepgram, "mipOptOut") is { } mipOptOut)
             {
                 query["mip_opt_out"] = QueryValue(mipOptOut);
@@ -991,11 +1025,13 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
             }
         }
 
-        private static bool SupportsRate(string encoding, double rate)
+        private static bool SupportsRate(string encoding, double rate, bool isFlux)
         {
             return encoding switch
             {
-                "linear16" => rate is 8000 or 16000 or 24000 or 32000 or 48000,
+                "linear16" => isFlux
+                    ? rate is 8000 or 16000 or 24000 or 32000 or 44100 or 48000
+                    : rate is 8000 or 16000 or 24000 or 32000 or 48000,
                 "mulaw" or "alaw" => rate is 8000 or 16000,
                 "flac" => rate is 8000 or 16000 or 22050 or 32000 or 48000,
                 _ => false,

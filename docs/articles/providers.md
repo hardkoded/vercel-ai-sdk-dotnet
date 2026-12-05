@@ -3187,6 +3187,20 @@ var result = StreamTranscribe.Start(
 - **Endpoint.** Turn detection on (the default) uses `/stt/turns/websocket`. A disabled turn detection (`TurnDetectionDisabled`) uses `/stt/websocket`, and the session language is added to the URL. Ink 2 supports English only. `audio/pcm`, `audio/pcmu`, and `audio/pcma` map to `pcm_s16le`, `pcm_mulaw`, and `pcm_alaw`; the rate defaults to 24000.
 - **Events.** `SerializeClientEvent` sends `input-audio-append` as binary (`byte[]`), sends `finalize` for `input-audio-commit` when turn detection is off, and returns `null` for events Cartesia ignores. `ParseServerEvent` maps turn events to `speech-started`, `speech-stopped`, and `input-transcription-completed`. With manual finalization it assembles the final `transcript` chunks into one transcription when the flush completes. Cartesia errors map to `error` events.
 
+## Deepgram Flux text-to-speech
+
+`DeepgramProvider.SpeechModel("flux")` synthesizes speech with Deepgram's Flux voices. Like `aura-2`, the bare family id composes the model id from the call: `DeepgramSpeechRequest.Voice = "haley"` and `Language = "es"` produce `flux-haley-es` (the language defaults to `en`). A full id such as `flux-kit-en` passes through, and then a `Voice` or `Language` that differs from it is ignored with a warning. A family id without a `Voice` throws.
+
+Flux ids go to `POST /v2/speak`. Aura ids stay on `/v1/speak`. `DeepgramModelCatalog.GetDeepgramSpeechModelEntry(id)` reports `VoiceFamily` and `Flux` for an id.
+
+Flux accepts more output settings than Aura:
+
+- `mp3` bit rates 8000, 16000, 24000, 32000, 40000 and 48000 (Aura: 32000 and 48000).
+- `linear16` sample rates include 44100 (for example `OutputFormat = "linear16_44100"`).
+- `providerOptions.deepgram.expressivity` is an integer from -2 (calm) to 2 (animated), 0 by default. Aura models ignore it with an `unsupported` warning.
+
+Streaming speech (`/v2/speak` WebSocket) is not ported yet.
+
 ## Deepgram streaming transcription
 
 `DeepgramProvider.TranscriptionModel(id)` also streams live audio over Deepgram's [`/v1/listen` WebSocket API](https://developers.deepgram.com/reference/speech-to-text/listen-streaming). Pass the model to `StreamTranscribe.Start`. Nova models stream over `/v1/listen`. Flux models (`flux-general-en`, `flux-general-multi`) use the turn-based `/v2/listen` protocol, see [Deepgram Flux streaming transcription](#deepgram-flux-streaming-transcription). `DeepgramModelCatalog.GetDeepgramTranscriptionModelEntry(id).Flux` is `true` for Flux models.
