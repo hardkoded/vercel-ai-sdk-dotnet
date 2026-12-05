@@ -288,7 +288,9 @@ public sealed class OutputSchemaSupportTests
         var errorOutput = await Execute(errorTool, "{}");
         using var errorInput = JsonDocument.Parse("{}");
         var errorModelOutput = Assert.IsType<ErrorTextToolModelOutput>(
-            errorTool.ToModelOutput!(new ToolModelOutputCall("1", errorInput.RootElement, errorOutput))
+            errorTool.ToModelOutput!(
+                new ToolModelOutputCall("1", errorInput.RootElement, errorOutput)
+            )
         );
         Assert.Equal("Upstream service unavailable", errorModelOutput.Value);
 
@@ -373,10 +375,10 @@ public sealed class OutputSchemaSupportTests
                         ",",
                         callResults.Keys.Select(name =>
                             "{\"name\":"
-                                + JsonSerializer.Serialize(name)
-                                + ",\"description\":\"d\",\"inputSchema\":"
-                                + inputSchema
-                                + "}"
+                            + JsonSerializer.Serialize(name)
+                            + ",\"description\":\"d\",\"inputSchema\":"
+                            + inputSchema
+                            + "}"
                         )
                     )
                     + "]}",
