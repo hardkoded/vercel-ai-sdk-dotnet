@@ -258,7 +258,7 @@ internal static class AnthropicAssertions
             true,
             true,
             true,
-            false,
+            true,
             true,
             true,
             false
@@ -275,7 +275,7 @@ internal static class AnthropicAssertions
             true,
             true,
             true,
-            false,
+            true,
             true,
             true,
             true
@@ -292,7 +292,7 @@ internal static class AnthropicAssertions
             true,
             true,
             true,
-            false,
+            true,
             true,
             true,
             true
