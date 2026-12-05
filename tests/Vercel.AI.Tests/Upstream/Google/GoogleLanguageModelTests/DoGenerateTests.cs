@@ -1121,7 +1121,7 @@ public sealed class DoGenerateTests
     [InlineData("Gemini Developer API", false)]
     [InlineData("Vertex AI", true)]
     [UpstreamTest(
-        TestId + "should preserve local JSON Schema references in %s tool requests",
+        TestId + "should preserve local JSON Schema references in $name tool requests",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_preserve_local_JSON_Schema_references_in_name_tool_requests(
