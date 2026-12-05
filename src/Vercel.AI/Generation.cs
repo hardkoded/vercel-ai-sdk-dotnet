@@ -191,16 +191,28 @@ internal static class Generation
     // Maps to `prepareToolsForToolCallers({ tools: activeTools, toolCallers })`. Null when the call routes no tools.
     private static ToolCallerStepTools? PrepareToolCallerTools(
         GenerateTextOptions stepOptions,
-        IReadOnlyDictionary<string, IReadOnlyList<string>>? resolvedToolCallers
+        IReadOnlyDictionary<string, IReadOnlyList<string>>? resolvedToolCallers,
+        Vercel.AI.Operations.PrepareToolSearchStep? prepareToolSearch
     )
     {
-        if (resolvedToolCallers == null)
+        if (resolvedToolCallers == null && prepareToolSearch == null)
         {
             return null;
         }
 
+        // Maps to `prepareToolSearch(stepActiveTools, { toolsContext, experimental_sandbox })`, which runs before prepareToolsForToolCallers.
+        var stepTools = ActiveTools(stepOptions);
+        if (prepareToolSearch != null)
+        {
+            stepTools = prepareToolSearch(
+                stepTools,
+                stepOptions.ToolsContext,
+                stepOptions.ExperimentalSandbox
+            );
+        }
+
         var prepared = ToolCallerConfiguration.PrepareToolsForToolCallers(
-            ActiveTools(stepOptions),
+            stepTools,
             resolvedToolCallers
         );
         var modelOptions = stepOptions.ShallowCopy();
@@ -421,6 +433,15 @@ internal static class Generation
                 options.Tools,
                 options.ExperimentalToolCallers
             );
+            // Maps to `createToolSearchState({ tools, toolCallers })`. Null when no tool is deferred or searches.
+            var prepareToolSearch = Vercel.AI.Operations.PrepareToolSearch.UsesToolSearch(
+                options.Tools
+            )
+                ? Vercel.AI.Operations.PrepareToolSearch.CreateToolSearchState(
+                    options.Tools,
+                    resolvedToolCallers
+                )
+                : null;
             WarnUnsupportedTimeouts(options, model);
             using var scope = telemetry?.Begin("generateText", model.ModelId);
             var messages = BuildPrompt(options);
@@ -583,14 +604,18 @@ internal static class Generation
                 // Maps to prepareToolsForToolCallers: the model sees the model tools, and the step executes the execution tools.
                 var toolCallerTools = PrepareToolCallerTools(
                     StepOptions(options, update),
-                    resolvedToolCallers
+                    resolvedToolCallers,
+                    prepareToolSearch
                 );
+                var stepPromptMessages = ToolCallerConfiguration.AppendToolCallerMessages(
+                    messages.ToArray(),
+                    toolCallerTools?.Messages ?? []
+                );
+                // Maps to `messagesForNextStep = [...stepMessages, ...stepResponseMessages]`: the catalog messages stay in the conversation.
+                var toolCallerAdditions = stepPromptMessages.Skip(messages.Count).ToArray();
                 var callOptions = CallOptions(
                     toolCallerTools?.ModelOptions ?? stepActiveOptions,
-                    ToolCallerConfiguration.AppendToolCallerMessages(
-                        messages.ToArray(),
-                        toolCallerTools?.Messages ?? []
-                    ),
+                    stepPromptMessages,
                     update?.ToolOrder
                 );
                 callOptions.AbortSignal = timeouts?.Signal;
@@ -817,6 +842,7 @@ internal static class Generation
                 }
 
                 EnforceToolChoice(callOptions.ToolChoice, generated, current);
+                messages.AddRange(toolCallerAdditions);
                 var step = await FinishStepAsync(
                         generated,
                         toolCallerTools?.ExecutionOptions ?? StepOptions(options, update),
@@ -1149,6 +1175,11 @@ internal static class Generation
         var resolvedToolCallers = ToolCallerConfiguration.ResolveToolCallerConfiguration(
             options.Tools,
             options.ExperimentalToolCallers
+        );
+        // The step loop creates the search state. This call only validates the tools at the call site, as `resolveToolCallerConfiguration` does.
+        _ = Vercel.AI.Operations.PrepareToolSearch.CreateToolSearchState(
+            options.Tools,
+            resolvedToolCallers
         );
         // The consumers read this buffer. The event processor feeds it.
         var buffer = new PartBuffer
@@ -1500,6 +1531,13 @@ internal static class Generation
             options.Tools,
             options.ExperimentalToolCallers
         );
+        // Maps to `createToolSearchState({ tools, toolCallers })`. Null when no tool is deferred or searches.
+        var prepareToolSearch = Vercel.AI.Operations.PrepareToolSearch.UsesToolSearch(options.Tools)
+            ? Vercel.AI.Operations.PrepareToolSearch.CreateToolSearchState(
+                options.Tools,
+                resolvedToolCallers
+            )
+            : null;
         var steps = recorder.Steps;
         var abortDispatcher =
             GenerateTextRestrictedTelemetryDispatcher.CreateRestrictedTelemetryDispatcher(options);
@@ -1707,11 +1745,14 @@ internal static class Generation
                 // The model gets a snapshot, because the step appends its own response to `messages` afterwards.
                 var toolCallerTools = PrepareToolCallerTools(
                     StepOptions(options, update),
-                    resolvedToolCallers
+                    resolvedToolCallers,
+                    prepareToolSearch
                 );
                 var stepMessages = ToolCallerConfiguration
                     .AppendToolCallerMessages(messages.ToArray(), toolCallerTools?.Messages ?? [])
                     .ToArray();
+                // Maps to `messagesForNextStep = [...stepMessages, ...stepResponseMessages]`: the catalog messages stay in the conversation.
+                var toolCallerAdditions = stepMessages.Skip(messages.Count).ToArray();
                 var now = options.NowMs ?? DefaultNowMs;
                 var stepStartMs = now();
                 // The start-step part of a step is streamed once, even when a cancelled model call already streamed it:
@@ -2524,6 +2565,7 @@ internal static class Generation
                 step = steps[steps.Count - 1];
                 // The continuation reads the original messages, which OnStepEnd cannot change through StepResponse.Messages.
                 var continuationMessages = recorder.ContinuationMessages(steps.Count - 1);
+                messages.AddRange(toolCallerAdditions);
                 messages.AddRange(continuationMessages);
                 responseMessages.AddRange(continuationMessages);
                 TrackPendingDeferredToolCalls(step, options.Tools, pendingDeferredToolCalls);
@@ -4688,7 +4730,14 @@ internal static class Generation
     }
 
     // Maps to resolveToolDescription in prepare-tools.ts.
-    private static string? ResolveToolDescription(Tool tool, GenerateTextOptions options)
+    private static string? ResolveToolDescription(Tool tool, GenerateTextOptions options) =>
+        ResolveToolDescription(tool, options.ToolsContext, options.ExperimentalSandbox);
+
+    internal static string? ResolveToolDescription(
+        Tool tool,
+        IReadOnlyDictionary<string, JsonElement>? toolsContext,
+        Vercel.AI.ProviderUtils.ISandboxSession? experimentalSandbox
+    )
     {
         if (tool.DescriptionFactory == null)
         {
@@ -4696,16 +4745,13 @@ internal static class Generation
         }
 
         object? context = null;
-        if (
-            options.ToolsContext != null
-            && options.ToolsContext.TryGetValue(tool.Name, out var value)
-        )
+        if (toolsContext != null && toolsContext.TryGetValue(tool.Name, out var value))
         {
             context = value;
         }
 
         return tool.DescriptionFactory(
-            new Vercel.AI.Prompt.ToolDescriptionContext(context, options.ExperimentalSandbox)
+            new Vercel.AI.Prompt.ToolDescriptionContext(context, experimentalSandbox)
         );
     }
 
