@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
 using Vercel.AI.AspNetCore;
 using Vercel.AI.Operations;
@@ -189,10 +190,17 @@ internal static class DirectChatTransportCore
         );
 
         // Stream from the agent
-        var result = stream(
-            modelMessages,
-            HttpChatTransport.LinkSignal(options.AbortSignal, cancellationToken)
-        );
+        var link = HttpChatTransport.LinkSignal(options.AbortSignal, cancellationToken);
+        StreamTextResult result;
+        try
+        {
+            result = stream(modelMessages, link.Signal);
+        }
+        catch
+        {
+            link.Dispose();
+            throw;
+        }
 
         // Return the UI message stream
 #pragma warning disable CS0618
@@ -214,10 +222,36 @@ internal static class DirectChatTransportCore
         };
 #pragma warning restore CS0618
 
-        return UIMessageStreamConverter.ToUIMessageStream(
-            result.Stream(cancellationToken),
-            chunkOptions,
+        return ReleaseLinkAsync(
+            UIMessageStreamConverter.ToUIMessageStream(
+                result.Stream(cancellationToken),
+                chunkOptions,
+                cancellationToken
+            ),
+            link,
             cancellationToken
         );
+    }
+
+    // Releases the link when the response stream ends or the consumer stops.
+    private static async IAsyncEnumerable<JsonObject> ReleaseLinkAsync(
+        IAsyncEnumerable<JsonObject> source,
+        HttpChatTransport.LinkedAbortSignal link,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default
+    )
+    {
+        try
+        {
+            await foreach (
+                var chunk in source.WithCancellation(cancellationToken).ConfigureAwait(false)
+            )
+            {
+                yield return chunk;
+            }
+        }
+        finally
+        {
+            link.Dispose();
+        }
     }
 }
