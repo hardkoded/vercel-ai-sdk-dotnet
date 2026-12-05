@@ -20,10 +20,7 @@ internal static class StoppedBySupport
         new([new GeneratedText(value)], finishReason);
 
     public static Response ToolCall(FinishReason finishReason = FinishReason.ToolCalls) =>
-        new(
-            [new GeneratedToolCall("call-1", "weather", "{ \"city\": \"Paris\" }")],
-            finishReason
-        );
+        new([new GeneratedToolCall("call-1", "weather", "{ \"city\": \"Paris\" }")], finishReason);
 
     public static Tool Weather(bool execute = true, bool needsApproval = false) =>
         new(
@@ -41,7 +38,10 @@ internal static class StoppedBySupport
 
     public static SequenceModel CreateModel(IReadOnlyList<Response> responses) => new(responses);
 
-    public sealed record Response(IReadOnlyList<GeneratedContent> Content, FinishReason FinishReason);
+    public sealed record Response(
+        IReadOnlyList<GeneratedContent> Content,
+        FinishReason FinishReason
+    );
 
     // Maps to createModel: doGenerate and doStream both answer with the next response.
     public sealed class SequenceModel(IReadOnlyList<Response> responses) : ILanguageModel

@@ -72,7 +72,13 @@ public sealed class StoppedByMethodTests
                         FinishReason.ToolCalls
                     ),
                 ],
-                [Tool.ProviderDefined("test.mcp_tool", "mcp_tool", JsonDocument.Parse("{}").RootElement.Clone())],
+                [
+                    Tool.ProviderDefined(
+                        "test.mcp_tool",
+                        "mcp_tool",
+                        JsonDocument.Parse("{}").RootElement.Clone()
+                    ),
+                ],
                 StopWhen.IsStepCount(3),
                 Stopped.Approval
             ),

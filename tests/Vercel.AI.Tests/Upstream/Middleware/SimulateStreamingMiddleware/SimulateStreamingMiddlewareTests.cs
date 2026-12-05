@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
-using Vercel.AI.GenerateText;
 using Vercel.AI.Gateway;
+using Vercel.AI.GenerateText;
 using Vercel.AI.Provider;
 using Vercel.AI.Testing;
 using Simulate = global::Vercel.AI.SimulateStreamingMiddleware;
@@ -133,7 +133,9 @@ public sealed class SimulateStreamingMiddlewareTests
     }
 
     private static string Num(double? value) =>
-        value is { } number ? number.ToString(System.Globalization.CultureInfo.InvariantCulture) : "-";
+        value is { } number
+            ? number.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            : "-";
 
     private static string Perf(StepPerformance performance) =>
         $"eo={Num(performance.EffectiveOutputTokensPerSecond)} et={Num(performance.EffectiveTotalTokensPerSecond)} in={Num(performance.InputTokensPerSecond)} out={Num(performance.OutputTokensPerSecond)} resp={Num(performance.ResponseTimeMs)} step={Num(performance.StepTimeMs)} gap={(performance.TimeBetweenOutputChunksMs is { } gap ? $"{Num(gap.Avg)}/{Num(gap.Max)}/{Num(gap.Median)}/{Num(gap.Min)}" : "-")} first={Num(performance.TimeToFirstOutputMs)} tools={performance.ToolExecutionMs.Count}";
@@ -183,7 +185,8 @@ public sealed class SimulateStreamingMiddlewareTests
                 "text-start 0",
                 "text-delta 0 This is a test response",
                 "text-end 0",
-                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00 performance=" + PerfWithoutGaps,
+                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00 performance="
+                    + PerfWithoutGaps,
                 "finish Stop stoppedBy=model",
             ],
             Describe(parts)
@@ -218,7 +221,8 @@ public sealed class SimulateStreamingMiddlewareTests
                 "text-start 1",
                 "text-delta 1 This is a test response",
                 "text-end 1",
-                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00 performance=" + PerfWithGaps,
+                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00 performance="
+                    + PerfWithGaps,
                 "finish Stop stoppedBy=model",
             ],
             Describe(parts)
@@ -261,7 +265,8 @@ public sealed class SimulateStreamingMiddlewareTests
                 "reasoning-start 3 {\"testProvider\":{\"signature\":\"abc\"}}",
                 "reasoning-delta 3 ",
                 "reasoning-end 3",
-                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00 performance=" + PerfWithGaps,
+                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00 performance="
+                    + PerfWithGaps,
                 "finish Stop stoppedBy=model",
             ],
             Describe(parts)
@@ -303,7 +308,8 @@ public sealed class SimulateStreamingMiddlewareTests
                 "text-start 2",
                 "text-delta 2 This is a test response",
                 "text-end 2",
-                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00 performance=" + PerfWithGaps,
+                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00 performance="
+                    + PerfWithGaps,
                 "finish Stop stoppedBy=model",
             ],
             Describe(parts)
@@ -346,7 +352,8 @@ public sealed class SimulateStreamingMiddlewareTests
                 "text-end 0",
                 "tool-call tool-1 calculator {\"expression\": \"2+2\"}",
                 "tool-call tool-2 weather {\"location\": \"New York\"}",
-                "finish-step ToolCalls raw= model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00 performance=" + PerfWithGaps,
+                "finish-step ToolCalls raw= model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00 performance="
+                    + PerfWithGaps,
                 "finish ToolCalls stoppedBy=tool-without-execute",
             ],
             Describe(parts)
@@ -378,7 +385,8 @@ public sealed class SimulateStreamingMiddlewareTests
                 "text-start 0",
                 "text-delta 0 This is a test response",
                 "text-end 0",
-                "finish-step Stop raw=stop model=mock-model-id provider={\"custom\":{\"key\":\"value\"}} id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00 performance=" + PerfWithoutGaps,
+                "finish-step Stop raw=stop model=mock-model-id provider={\"custom\":{\"key\":\"value\"}} id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00 performance="
+                    + PerfWithoutGaps,
                 "finish Stop stoppedBy=model",
             ],
             Describe(parts)
@@ -400,7 +408,8 @@ public sealed class SimulateStreamingMiddlewareTests
             [
                 "start",
                 "start-step warnings=0",
-                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00 performance=" + PerfWithoutOutput,
+                "finish-step Stop raw=stop model=mock-model-id provider= id=id-0 timestamp=2025-01-01T00:00:00.0000000+00:00 performance="
+                    + PerfWithoutOutput,
                 "finish Stop stoppedBy=model",
             ],
             Describe(parts)
