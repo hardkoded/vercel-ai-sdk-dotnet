@@ -362,12 +362,17 @@ public sealed class AnthropicStream
             ParseElement(metadata.ToJsonString())
         );
 
-        // Pre-populated tool_use blocks (deferred tool calls) arrive in message_start.
+        // Resumed responses may include deferred tool calls and server tool results.
         if (message?["content"] is JsonArray content)
         {
-            foreach (var item in content)
+            for (var contentIndex = 0; contentIndex < content.Count; contentIndex++)
             {
-                if (item is JsonObject part && Text(part["type"]) == "tool_use")
+                if (content[contentIndex] is not JsonObject part)
+                {
+                    continue;
+                }
+
+                if (Text(part["type"]) == "tool_use")
                 {
                     var toolCallId = Text(part["id"]) ?? string.Empty;
                     var toolName = Text(part["name"]) ?? string.Empty;
@@ -389,6 +394,20 @@ public sealed class AnthropicStream
                                 }.ToJsonString()
                             )
                     );
+                }
+                else
+                {
+                    // Reuse the block handler without emitting a synthetic raw chunk.
+                    var blockStart = new JsonObject
+                    {
+                        ["type"] = "content_block_start",
+                        ["index"] = contentIndex,
+                        ["content_block"] = part.DeepClone(),
+                    };
+                    foreach (var blockPart in BlockStart(blockStart))
+                    {
+                        yield return blockPart;
+                    }
                 }
             }
         }

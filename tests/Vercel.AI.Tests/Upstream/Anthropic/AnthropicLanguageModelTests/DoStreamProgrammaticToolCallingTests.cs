@@ -18,6 +18,56 @@ public sealed class DoStreamProgrammaticToolCallingTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "should emit tool calls, search results, and sources from message_start content",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_emit_tool_calls_search_results_and_sources_from_message_start_content()
+    {
+        var events = new[]
+        {
+            """{"type":"message_start","message":{"id":"msg_resumed","model":"claude-opus-5-5","usage":{"input_tokens":1,"output_tokens":1},"stop_reason":"tool_use","content":[{"type":"tool_use","id":"toolu_file","name":"get_file","input":{"path":"notes.txt"},"caller":{"type":"code_execution_20260120","tool_id":"srvtoolu_code"}},{"type":"web_search_tool_result","tool_use_id":"srvtoolu_search","content":[{"type":"web_search_result","url":"https://example.com","title":"Example","encrypted_content":"encrypted-result"}]}]}}""",
+            """{"type":"message_stop"}""",
+        };
+        var options = AnthropicParity.Hello();
+        options.IncludeRawChunks = true;
+        var parts = await DoStreamSupport.Collect(
+            DoStreamSupport.Provider(
+                DoStreamSupport.Stream(events),
+                configure: o => o.GenerateId = () => "source-1"
+            ),
+            "claude-opus-5-5",
+            options
+        );
+
+        var toolCall = Assert.Single(parts.OfType<ToolCallStreamPart>());
+        Assert.Equal("toolu_file", toolCall.ToolCallId);
+        Assert.Equal("get_file", toolCall.ToolName);
+        Assert.Equal("{\"path\":\"notes.txt\"}", toolCall.ArgumentsJson);
+        JsonAssert.Equal(
+            toolCall.ProviderMetadata!.Value,
+            """{"anthropic":{"caller":{"type":"code_execution_20260120","toolId":"srvtoolu_code"}}}"""
+        );
+
+        var toolResult = Assert.Single(parts.OfType<ToolResultStreamPart>());
+        Assert.Equal("srvtoolu_search", toolResult.ToolCallId);
+        Assert.Equal("web_search", toolResult.ToolName);
+        JsonAssert.Equal(
+            toolResult.Result,
+            """[{"type":"web_search_result","url":"https://example.com","title":"Example","pageAge":null,"encryptedContent":"encrypted-result"}]"""
+        );
+
+        var source = Assert.Single(parts.OfType<SourceStreamPart>());
+        Assert.Equal("source-1", source.Id);
+        Assert.Equal("https://example.com", source.Url);
+        Assert.Equal("Example", source.Title);
+        JsonAssert.Equal(source.ProviderMetadata!.Value, """{"anthropic":{"pageAge":null}}""");
+
+        Assert.Empty(parts.OfType<ErrorStreamPart>());
+        Assert.Equal(events, parts.OfType<RawStreamPart>().Select(raw => raw.RawJson).ToArray());
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "should include caller info when tool_use has caller field from code_execution",
         Coverage = UpstreamCoverage.Covered
     )]

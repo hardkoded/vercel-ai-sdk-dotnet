@@ -507,6 +507,32 @@ internal static class AnthropicResponseSchema
             _ => ContentPart(value),
         };
 
+    private static readonly Rule MessageStartToolUse = Object(
+        ("id", String),
+        ("name", String),
+        ("caller", Optional(ToolCallCaller)),
+        ("toolset_name", NullishString)
+    );
+
+    // Resumed responses may contain deferred tool calls and server tool results. Maps to anthropicToolResultSchemas().
+    private static readonly Rule MessageStartContentPart = value =>
+        value is { ValueKind: JsonValueKind.Object } element
+        && element.TryGetProperty("type", out var type)
+        && type.ValueKind == JsonValueKind.String
+        && type.GetString() switch
+        {
+            "tool_use" => MessageStartToolUse(value),
+            "mcp_tool_result"
+            or "web_fetch_tool_result"
+            or "web_search_tool_result"
+            or "code_execution_tool_result"
+            or "bash_code_execution_tool_result"
+            or "text_editor_code_execution_tool_result"
+            or "tool_search_tool_result"
+            or "advisor_tool_result" => ContentPart(value),
+            _ => false,
+        };
+
     private static readonly Rule Chunk = Union(
         (
             "message_start",
@@ -523,17 +549,7 @@ internal static class AnthropicResponseSchema
                             "content",
                             Nullish(
                                 Array(
-                                    Union(
-                                        (
-                                            "tool_use",
-                                            Object(
-                                                ("id", String),
-                                                ("name", String),
-                                                ("caller", Optional(ToolCallCaller)),
-                                                ("toolset_name", NullishString)
-                                            )
-                                        )
-                                    )
+                                    MessageStartContentPart
                                 )
                             )
                         ),
