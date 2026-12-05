@@ -247,6 +247,8 @@ public sealed class McpClient
     public const string LatestLegacyProtocolVersion = "2025-11-25";
 
     private const int DefaultMaxToolCallRetries = 0;
+    private const int MaxInputRequiredRounds = 10;
+    private const int InputRequiredRetryDelay = 250;
     private const int DefaultProtocolDiscoveryTimeoutMilliseconds = 1000;
     private const string DefaultClientName = "ai-sdk-mcp-client";
     private const string DefaultClientVersion = "1.0.0";
@@ -262,6 +264,7 @@ public sealed class McpClient
 
     private readonly IMcpTransport _transport;
     private readonly McpClientOptions _options;
+    private readonly CancellationTokenSource _closeSource = new();
     private readonly int _maxRetries;
     private bool _isModern;
     private string _protocolVersion = LatestLegacyProtocolVersion;
@@ -675,6 +678,7 @@ public sealed class McpClient
     /// <summary>Closes the transport the client started. Maps to <c>close()</c>.</summary>
     public async Task CloseAsync(CancellationToken cancellationToken = default)
     {
+        _closeSource.Cancel();
         if (_transport is IMcpLifecycleTransport lifecycle)
         {
             await lifecycle.CloseAsync(cancellationToken).ConfigureAwait(false);
@@ -797,11 +801,14 @@ public sealed class McpClient
     private void OnError(Exception error) => _options.OnUncaughtError?.Invoke(error);
 
     private static int? GetEffectiveTimeout(McpRequestOptions options) =>
-        (options.Timeout, options.MaxTotalTimeout) switch
+        GetEffectiveTimeout(options.Timeout, options.MaxTotalTimeout);
+
+    private static int? GetEffectiveTimeout(int? timeout, int? maxTotalTimeout) =>
+        (timeout, maxTotalTimeout) switch
         {
             (null, var max) => max,
-            (var timeout, null) => timeout,
-            var (timeout, max) => Math.Min(timeout!.Value, max!.Value),
+            (var timeoutValue, null) => timeoutValue,
+            var (timeoutValue, max) => Math.Min(timeoutValue!.Value, max!.Value),
         };
 
     private static async Task WaitForAbortAsync(Task task, CancellationToken cancellationToken)
@@ -822,6 +829,15 @@ public sealed class McpClient
             TaskContinuationOptions.OnlyOnFaulted
         );
         throw new OperationCanceledException(cancellationToken);
+    }
+
+    private static async Task<T> WaitForAbortAsync<T>(
+        Task<T> task,
+        CancellationToken cancellationToken
+    )
+    {
+        await WaitForAbortAsync((Task)task, cancellationToken).ConfigureAwait(false);
+        return await task.ConfigureAwait(false);
     }
 
     private JsonObject CreateClientInfo() =>
@@ -1045,85 +1061,283 @@ public sealed class McpClient
         }
     }
 
-    /// <summary>Sends one request. A modern server gets the protocol metadata and must answer with a <c>resultType</c>.</summary>
+    /// <summary>
+    /// Sends one request and answers the <c>input_required</c> rounds of the server with the elicitation handler. Maps to <c>request</c>.
+    /// </summary>
     private async Task<JsonElement> RequestAsync(
         string method,
         JsonElement parameters,
         CancellationToken cancellationToken,
-        McpRequestOptions? options
+        McpRequestOptions? options = null
     )
     {
-        var timeout = options is null ? null : GetEffectiveTimeout(options);
-        if (options is null)
+        options?.CancellationToken.ThrowIfCancellationRequested();
+        var startedAt = Stopwatch.StartNew();
+        var next = parameters;
+        for (var round = 0; ; round++)
         {
-            return await RequestAsync(method, parameters, cancellationToken).ConfigureAwait(false);
-        }
+            var timeout = GetEffectiveTimeout(
+                options?.Timeout,
+                options?.MaxTotalTimeout is { } maxTotal
+                    ? (int)Math.Max(0, maxTotal - startedAt.ElapsedMilliseconds)
+                    : null
+            );
+            using var timeoutSource = new CancellationTokenSource();
+            if (timeout is { } milliseconds)
+            {
+                timeoutSource.CancelAfter(milliseconds);
+            }
 
-        options.CancellationToken.ThrowIfCancellationRequested();
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(
+                cancellationToken,
+                options?.CancellationToken ?? default,
+                timeoutSource.Token,
+                _closeSource.Token
+            );
+            var token = linked.Token;
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                var result = await RequestOnceAsync(method, next, token, allowInputRequired: true)
+                    .ConfigureAwait(false);
+                if (!IsInputRequired(result))
+                {
+                    return result;
+                }
 
-        using var timeoutSource = new CancellationTokenSource();
-        if (timeout is { } milliseconds)
-        {
-            timeoutSource.CancelAfter(milliseconds);
-        }
-
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(
-            cancellationToken,
-            options.CancellationToken,
-            timeoutSource.Token
-        );
-        try
-        {
-            return await RequestAsync(method, parameters, linked.Token).ConfigureAwait(false);
-        }
-        catch (Exception error)
-            when (timeoutSource.IsCancellationRequested
-                && !cancellationToken.IsCancellationRequested
-                && !options.CancellationToken.IsCancellationRequested
-            )
-        {
-            throw new MCPClientError("Request timed out after " + timeout + "ms", cause: error);
-        }
-        catch (Exception error)
-            when (options.CancellationToken.IsCancellationRequested
-                && !cancellationToken.IsCancellationRequested
-            )
-        {
-            throw new MCPClientError("Request was aborted", cause: error);
+                next = await ContinueInputRequiredAsync(parameters, result, round, token)
+                    .ConfigureAwait(false);
+            }
+            catch (Exception error)
+                when (timeoutSource.IsCancellationRequested
+                    && !cancellationToken.IsCancellationRequested
+                    && options?.CancellationToken.IsCancellationRequested != true
+                )
+            {
+                throw new MCPClientError("Request timed out after " + timeout + "ms", cause: error);
+            }
+            catch (Exception error)
+                when (options?.CancellationToken.IsCancellationRequested == true
+                    && !cancellationToken.IsCancellationRequested
+                )
+            {
+                throw new MCPClientError("Request was aborted", cause: error);
+            }
+            catch (Exception error)
+                when (_closeSource.IsCancellationRequested
+                    && !cancellationToken.IsCancellationRequested
+                )
+            {
+                throw new MCPClientError("Connection closed", cause: error);
+            }
         }
     }
 
-    private async Task<JsonElement> RequestAsync(
-        string method,
-        JsonElement parameters,
+    private static bool IsInputRequired(JsonElement result) =>
+        result.ValueKind == JsonValueKind.Object
+        && result.TryGetProperty("resultType", out var resultType)
+        && resultType.ValueKind == JsonValueKind.String
+        && resultType.GetString() == "input_required";
+
+    /// <summary>
+    /// Validates an <c>input_required</c> result, asks the elicitation handler for each input request and builds the parameters of the
+    /// next round from the original ones. Maps to the <c>input_required</c> branch of <c>request</c>.
+    /// </summary>
+    private async Task<JsonElement> ContinueInputRequiredAsync(
+        JsonElement original,
+        JsonElement result,
+        int round,
         CancellationToken cancellationToken
     )
     {
+        const string ProcessFailure = "Failed to process server response";
+        JsonElement? inputRequests = null;
+        string? requestState = null;
+        if (
+            result.TryGetProperty("inputRequests", out var requests)
+            && requests.ValueKind != JsonValueKind.Null
+        )
+        {
+            // z.record(z.string(), RequestSchema).optional(): null is not undefined.
+            if (requests.ValueKind != JsonValueKind.Object)
+            {
+                throw new MCPClientError(ProcessFailure);
+            }
+
+            foreach (var pair in requests.EnumerateObject())
+            {
+                if (
+                    pair.Value.ValueKind != JsonValueKind.Object
+                    || !pair.Value.TryGetProperty("method", out var requestMethod)
+                    || requestMethod.ValueKind != JsonValueKind.String
+                    || (
+                        pair.Value.TryGetProperty("params", out var requestParams)
+                        && requestParams.ValueKind
+                            is not (JsonValueKind.Object or JsonValueKind.Null)
+                    )
+                )
+                {
+                    throw new MCPClientError(ProcessFailure);
+                }
+            }
+
+            inputRequests = requests;
+        }
+
+        if (result.TryGetProperty("requestState", out var state))
+        {
+            if (state.ValueKind != JsonValueKind.String)
+            {
+                throw new MCPClientError(ProcessFailure);
+            }
+
+            requestState = state.GetString();
+        }
+
+        if (inputRequests is null && requestState is null)
+        {
+            throw new MCPClientError(ProcessFailure);
+        }
+
+        if (round == MaxInputRequiredRounds)
+        {
+            throw new MCPClientError(
+                "Request still requires input after " + MaxInputRequiredRounds + " rounds"
+            );
+        }
+
+        var responses = new JsonObject();
+        if (inputRequests is { } pending)
+        {
+            foreach (var pair in pending.EnumerateObject())
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var inputRequest = pair.Value;
+                var inputMethod = inputRequest.GetProperty("method").GetString();
+                inputRequest.TryGetProperty("params", out var inputParams);
+                if (
+                    inputMethod != "elicitation/create"
+                    || (
+                        inputParams.ValueKind == JsonValueKind.Object
+                        && inputParams.TryGetProperty("mode", out var mode)
+                        && mode.ValueKind != JsonValueKind.Null
+                        && !(mode.ValueKind == JsonValueKind.String && mode.GetString() == "form")
+                    )
+                )
+                {
+                    throw new MCPClientError(
+                        "Unsupported input request: "
+                            + inputMethod
+                            + ". Only form elicitation is supported."
+                    );
+                }
+
+                var handler = _elicitationRequestHandler;
+                if (handler is null)
+                {
+                    throw new MCPClientError(
+                        "Server requested input, but no handler is registered. Use OnElicitationRequest to handle elicitation."
+                    );
+                }
+
+                if (
+                    !McpElicitationRequest.TryParse(inputParams, out var elicitation, out _)
+                    || elicitation!.RequestedSchema.ValueKind != JsonValueKind.Object
+                    || !elicitation.RequestedSchema.TryGetProperty("type", out var schemaType)
+                    || schemaType.ValueKind != JsonValueKind.String
+                    || schemaType.GetString() != "object"
+                )
+                {
+                    throw new MCPClientError(ProcessFailure);
+                }
+
+                McpElicitResult answer;
+                try
+                {
+                    answer = await WaitForAbortAsync(handler(elicitation), cancellationToken)
+                        .ConfigureAwait(false);
+                }
+                catch (Exception error)
+                    when (error is not (MCPClientError or OperationCanceledException))
+                {
+                    throw new MCPClientError(ProcessFailure, cause: error);
+                }
+
+                responses[pair.Name] = answer.ToJson();
+            }
+        }
+
+        var hasResponses = responses.Count > 0;
+        if (!hasResponses)
+        {
+            await Task.Delay(InputRequiredRetryDelay, cancellationToken).ConfigureAwait(false);
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Rebuild from the original request so state and answers never leak from an earlier round into a later one.
+        var rebuilt = JsonNode.Parse(original.GetRawText()) as JsonObject ?? new JsonObject();
+        if (hasResponses)
+        {
+            rebuilt["inputResponses"] = responses;
+        }
+
+        if (requestState is not null)
+        {
+            rebuilt["requestState"] = requestState;
+        }
+
+        using var document = JsonDocument.Parse(rebuilt.ToJsonString());
+        return document.RootElement.Clone();
+    }
+
+    /// <summary>Sends one request. A modern server gets the protocol metadata and must answer with a <c>resultType</c>. Maps to <c>requestOnce</c>.</summary>
+    private async Task<JsonElement> RequestOnceAsync(
+        string method,
+        JsonElement parameters,
+        CancellationToken cancellationToken,
+        bool allowInputRequired = false
+    )
+    {
+        JsonElement result;
         if (!_isModern)
         {
-            return await _transport
+            result = await _transport
                 .CallAsync(method, parameters, cancellationToken)
                 .ConfigureAwait(false);
         }
-
-        var prepared = JsonNode.Parse(parameters.GetRawText()) as JsonObject ?? new JsonObject();
-        var meta = prepared["_meta"] as JsonObject ?? new JsonObject();
-        meta["io.modelcontextprotocol/protocolVersion"] = _protocolVersion;
-        meta["io.modelcontextprotocol/clientCapabilities"] = _options.Capabilities?.ToJson()
-            ?? new JsonObject();
-        meta["io.modelcontextprotocol/clientInfo"] = CreateClientInfo();
-        prepared["_meta"] = meta;
-        using var document = JsonDocument.Parse(prepared.ToJsonString());
-        var result = await _transport
-            .CallAsync(method, document.RootElement, cancellationToken)
-            .ConfigureAwait(false);
-        if (
-            result.ValueKind != JsonValueKind.Object
-            || !result.TryGetProperty("resultType", out var resultType)
-            || resultType.ValueKind == JsonValueKind.Null
-        )
+        else
         {
-            throw new MCPClientError("Modern MCP result is missing resultType");
+            var prepared =
+                JsonNode.Parse(parameters.GetRawText()) as JsonObject ?? new JsonObject();
+            var meta = prepared["_meta"] as JsonObject ?? new JsonObject();
+            meta["io.modelcontextprotocol/protocolVersion"] = _protocolVersion;
+            meta["io.modelcontextprotocol/clientCapabilities"] = _options.Capabilities?.ToJson()
+                ?? new JsonObject();
+            meta["io.modelcontextprotocol/clientInfo"] = CreateClientInfo();
+            prepared["_meta"] = meta;
+            using var document = JsonDocument.Parse(prepared.ToJsonString());
+            result = await _transport
+                .CallAsync(method, document.RootElement, cancellationToken)
+                .ConfigureAwait(false);
+            if (
+                result.ValueKind != JsonValueKind.Object
+                || !result.TryGetProperty("resultType", out var resultType)
+                || resultType.ValueKind == JsonValueKind.Null
+            )
+            {
+                throw new MCPClientError("Modern MCP result is missing resultType");
+            }
+        }
+
+        if (!allowInputRequired && IsInputRequired(result))
+        {
+            throw new MCPClientError(
+                "Input-required results are not supported for "
+                    + method
+                    + " on protocol "
+                    + _protocolVersion
+            );
         }
 
         return result;
