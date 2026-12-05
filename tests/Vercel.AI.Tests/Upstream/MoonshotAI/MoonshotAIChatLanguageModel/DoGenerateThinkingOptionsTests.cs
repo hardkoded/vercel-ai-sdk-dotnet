@@ -145,7 +145,11 @@ public sealed class DoGenerateThinkingOptionsTests
     }
 
     [Fact]
-    public async Task Should_warn_and_omit_reasoning_effort_for_reasoning_none()
+    [UpstreamTest(
+        Prefix + "should map reasoning none to the lowest reasoning_effort with a warning",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_map_reasoning_none_to_the_lowest_reasoning_effort_with_a_warning()
     {
         var (model, handler) = Model("kimi-k3", "moonshotai-reasoning");
 
@@ -163,9 +167,52 @@ public sealed class DoGenerateThinkingOptionsTests
     }
 
     [Fact]
-    public async Task Should_omit_thinking_for_Kimi_K3()
+    [UpstreamTest(
+        Prefix + "should map reasoning none to thinking enabled for Kimi K2.7 with a warning",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_map_reasoning_none_to_thinking_enabled_for_Kimi_K2_7_with_a_warning()
     {
-        var (model, handler) = Model("kimi-k3", "moonshotai-reasoning");
+        var (model, handler) = Model("kimi-k2.7-code", "moonshotai-reasoning");
+
+        var result = await model.DoGenerateAsync(With("none"), CancellationToken.None);
+
+        Assert.False(Body(handler).ContainsKey("thinking"));
+        AssertWarnings(
+            result.Warnings,
+            (
+                "compatibility",
+                "reasoning",
+                "reasoning \"none\" is not supported by Kimi K2.7; thinking cannot be disabled. Using thinking enabled instead."
+            )
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should map reasoning none to disabled thinking for unknown models",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_map_reasoning_none_to_disabled_thinking_for_unknown_models()
+    {
+        var (model, handler) = Model("custom-model", "moonshotai-reasoning");
+
+        var result = await model.DoGenerateAsync(With("none"), CancellationToken.None);
+
+        var body = Body(handler);
+        Strict(body["thinking"], "{\"type\":\"disabled\"}");
+        Assert.False(body.ContainsKey("reasoning_effort"));
+        Assert.Empty(result.Warnings);
+    }
+
+    [Theory]
+    [InlineData("kimi-k3")]
+    [InlineData("kimi-k3.1-pro")]
+    [InlineData("kimi-k3.1-pro-highspeed")]
+    [UpstreamTest(Prefix + "should omit thinking for %s", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_omit_thinking_for(string modelId)
+    {
+        var (model, handler) = Model(modelId, "moonshotai-reasoning");
 
         var result = await model.DoGenerateAsync(
             With(
@@ -183,6 +230,22 @@ public sealed class DoGenerateThinkingOptionsTests
                 "Kimi K3 always reasons and does not accept the thinking field. The option has been omitted."
             )
         );
+    }
+
+    [Theory]
+    [InlineData("kimi-k3.1-pro")]
+    [InlineData("kimi-k3.1-pro-highspeed")]
+    [UpstreamTest(
+        Prefix + "should map generic reasoning to reasoning_effort for %s",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_map_generic_reasoning_to_reasoning_effort_for(string modelId)
+    {
+        var (model, handler) = Model(modelId, "moonshotai-reasoning");
+
+        await model.DoGenerateAsync(With("medium"), CancellationToken.None);
+
+        Assert.Equal("low", (string?)Body(handler)["reasoning_effort"]);
     }
 
     [Theory]
