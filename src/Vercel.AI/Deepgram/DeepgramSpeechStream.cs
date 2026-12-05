@@ -338,7 +338,8 @@ internal static class DeepgramSpeechStream
             : null;
     }
 
-    private static OperationWarning ToOperationWarning(ModelWarning warning)
+    /// <summary>Maps a batch <see cref="ModelWarning"/> to the warning of a model call.</summary>
+    internal static OperationWarning ToOperationWarning(ModelWarning warning)
     {
         return warning switch
         {

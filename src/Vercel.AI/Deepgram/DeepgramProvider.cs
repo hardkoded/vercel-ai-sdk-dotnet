@@ -508,7 +508,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
             headers["Content-Type"] = result.MediaType;
             return new SpeechModelResult(
                 result.Audio,
-                result.Warnings.Select(ToOperationWarning).ToList(),
+                result.Warnings.Select(DeepgramSpeechStream.ToOperationWarning).ToList(),
                 result.ProviderMetadata,
                 new ProviderResponse(
                     headers,
@@ -519,23 +519,6 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                 new ProviderRequest(result.RequestBody)
             );
         }
-
-        private static OperationWarning ToOperationWarning(ModelWarning warning) =>
-            warning switch
-            {
-                UnsupportedWarning unsupported => new OperationWarning(
-                    unsupported.Type,
-                    feature: unsupported.Feature,
-                    details: unsupported.Details
-                ),
-                OtherWarning other => new OperationWarning(other.Type, other.Message),
-                CompatibilityWarning compatibility => new OperationWarning(
-                    compatibility.Type,
-                    feature: compatibility.Feature,
-                    details: compatibility.Details
-                ),
-                _ => new OperationWarning(warning.Type, warning.Type),
-            };
 
         /// <inheritdoc />
         public async Task<SpeechModelStreamResult> DoStreamAsync(
