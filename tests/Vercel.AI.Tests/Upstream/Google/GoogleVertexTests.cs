@@ -407,7 +407,7 @@ public sealed class GoogleVertexTests
         {
             Project = "test-project",
             Location = "global",
-            GenerateAuthToken = _ => Task.FromResult("token-" + ++calls),
+            GenerateAuthToken = _ => Task.FromResult<string?>("token-" + ++calls),
         };
         var model = GoogleVertexAnthropicProvider
             .Create(options, handler)
@@ -805,7 +805,8 @@ public sealed class GoogleVertexTests
         {
             Project = "test-project",
             Location = "global",
-            GenerateAuthToken = token,
+            GenerateAuthToken = async cancellationToken =>
+                await token(cancellationToken).ConfigureAwait(false),
         };
         foreach (var pair in headers ?? new Dictionary<string, string?>())
         {

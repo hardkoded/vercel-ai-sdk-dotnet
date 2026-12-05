@@ -84,7 +84,7 @@ public sealed class NameLocationValidationTests
                             Project = "test",
                             Location = location,
                             BaseUrl = baseUrl,
-                            GenerateAuthToken = _ => Task.FromResult("token"),
+                            GenerateAuthToken = _ => Task.FromResult<string?>("token"),
                         },
                         handler
                     )
