@@ -24,6 +24,7 @@ public sealed class SupportsPreservedThinkingTests
         Assert.True(
             SupportsPreservedThinkingChecker.SupportsPreservedThinking("qwen3.7-max-2026-06-08")
         );
+        Assert.True(SupportsPreservedThinkingChecker.SupportsPreservedThinking("qwen4-max"));
     }
 
     [Fact]

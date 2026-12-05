@@ -179,12 +179,13 @@ internal static class AlibabaChatMessages
         }
 
         var mediaType = file.MediaType ?? string.Empty;
-        if (MediaTypes.GetTopLevelMediaType(mediaType) != "image")
+        var topLevelMediaType = MediaTypes.GetTopLevelMediaType(mediaType);
+        if (topLevelMediaType != "image" && topLevelMediaType != "video")
         {
-            throw OpenAICompatibleChat.Unsupported("Only image file parts are supported");
+            throw OpenAICompatibleChat.Unsupported("Only image and video file parts are supported");
         }
 
-        // Maps to formatImageUrl: a URL passes through, inline data gets its full media type.
+        // Maps to formatFileUrl: a URL passes through, inline data gets its full media type.
         var url =
             file.Url != null && file.Data == null
                 ? file.Url
@@ -192,11 +193,8 @@ internal static class AlibabaChatMessages
                     + MediaTypes.ResolveFullMediaType(mediaType, file.Data)
                     + ";base64,"
                     + System.Convert.ToBase64String(file.Data ?? Array.Empty<byte>());
-        return new JsonObject
-        {
-            ["type"] = "image_url",
-            ["image_url"] = new JsonObject { ["url"] = url },
-        };
+        var type = topLevelMediaType == "video" ? "video_url" : "image_url";
+        return new JsonObject { ["type"] = type, [type] = new JsonObject { ["url"] = url } };
     }
 
     // Reasoning from the current round (after the last user message) always accompanies tool calls.

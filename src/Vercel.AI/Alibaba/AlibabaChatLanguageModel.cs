@@ -28,9 +28,13 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
-    private static readonly IReadOnlyDictionary<string, string> ImageUrls =
+    private static readonly IReadOnlyDictionary<string, string> MediaUrls =
         new System.Collections.ObjectModel.ReadOnlyDictionary<string, string>(
-            new Dictionary<string, string> { ["image/*"] = "^https?://.*\\z" }
+            new Dictionary<string, string>
+            {
+                ["image/*"] = "^https?://.*\\z",
+                ["video/*"] = "^https?://.*\\z",
+            }
         );
 
     private readonly OpenAICompatibleProvider _provider;
@@ -57,7 +61,7 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
     public string ModelId { get; }
 
     /// <inheritdoc />
-    public IReadOnlyDictionary<string, string> SupportedUrls => ImageUrls;
+    public IReadOnlyDictionary<string, string> SupportedUrls => MediaUrls;
 
     private Uri ChatCompletionsUri => _provider.ChatUri(ModelId);
 
@@ -391,7 +395,12 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
             }
         }
 
-        foreach (var pair in ResolveAlibabaThinking(options.Reasoning, alibaba, warnings))
+        foreach (var pair in ResolveAlibabaThinking(
+                options.Reasoning,
+                AlibabaModelCatalog.GetAlibabaLanguageModelEntry(ModelId).PortableEfforts,
+                alibaba,
+                warnings
+            ))
         {
             args[pair.Key] = pair.Value;
         }
@@ -399,6 +408,15 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
         if (preserveThinking is { } preserve)
         {
             args["preserve_thinking"] = preserve;
+        }
+
+        if (
+            alibaba is { } alibabaForCache
+            && alibabaForCache.TryGetProperty("promptCacheOptions", out var promptCacheOptions)
+            && promptCacheOptions.ValueKind == JsonValueKind.Object
+        )
+        {
+            args["prompt_cache_options"] = JsonNode.Parse(promptCacheOptions.GetRawText());
         }
 
         // Convert messages with cache control support.
@@ -448,11 +466,13 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
 
     private static List<KeyValuePair<string, JsonNode?>> ResolveAlibabaThinking(
         string? reasoning,
+        IReadOnlyList<string>? portableEfforts,
         JsonElement? alibaba,
         List<CallWarning> warnings
     )
     {
         var result = new List<KeyValuePair<string, JsonNode?>>();
+        var reasoningEffort = ReadString(alibaba, "reasoningEffort");
         var enableThinking = ReadBool(alibaba, "enableThinking");
         var budget =
             alibaba is { } alibabaOptions
@@ -460,7 +480,7 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
             && budgetElement.ValueKind == JsonValueKind.Number
                 ? JsonNode.Parse(budgetElement.GetRawText())
                 : null;
-        if (enableThinking != null || budget != null)
+        if (enableThinking != null || budget != null || reasoningEffort != null)
         {
             if (enableThinking != null)
             {
@@ -472,11 +492,54 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
                 result.Add(new KeyValuePair<string, JsonNode?>("thinking_budget", budget));
             }
 
+            if (reasoningEffort != null)
+            {
+                result.Add(
+                    new KeyValuePair<string, JsonNode?>("reasoning_effort", reasoningEffort)
+                );
+            }
+
             return result;
         }
 
         if (!ReasoningMap.IsCustomReasoning(reasoning))
         {
+            return result;
+        }
+
+        if (portableEfforts == null)
+        {
+            result.Add(new KeyValuePair<string, JsonNode?>("reasoning_effort", reasoning));
+            return result;
+        }
+
+        if (portableEfforts.Count > 0)
+        {
+            var effortWarnings = new List<ModelWarning>();
+            var effortMap = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var effort in portableEfforts)
+            {
+                effortMap[effort] = effort;
+            }
+
+            var mappedEffort = ReasoningMap.MapReasoningToProviderEffort(
+                reasoning,
+                effortMap,
+                effortWarnings
+            );
+            foreach (var warning in effortWarnings)
+            {
+                if (ReasoningMap.ToCallWarning(warning) is { } effortCallWarning)
+                {
+                    warnings.Add(effortCallWarning);
+                }
+            }
+
+            if (mappedEffort != null)
+            {
+                result.Add(new KeyValuePair<string, JsonNode?>("reasoning_effort", mappedEffort));
+            }
+
             return result;
         }
 
@@ -504,6 +567,16 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
         result.Add(new KeyValuePair<string, JsonNode?>("enable_thinking", true));
         result.Add(new KeyValuePair<string, JsonNode?>("thinking_budget", thinkingBudget));
         return result;
+    }
+
+    private static string? ReadString(JsonElement? bag, string name)
+    {
+        return
+            bag is { } options
+            && options.TryGetProperty(name, out var value)
+            && value.ValueKind == JsonValueKind.String
+            ? value.GetString()
+            : null;
     }
 
     private static bool? ReadBool(JsonElement? bag, string name)

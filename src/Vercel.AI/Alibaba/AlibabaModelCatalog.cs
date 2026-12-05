@@ -36,20 +36,32 @@ internal sealed record AlibabaVideoModelRow(
 /// <param name="Documented"><c>false</c> keeps a known model ID out of the exported catalog and the generated documentation.</param>
 /// <param name="PreservedThinking">Supports preserved thinking (<c>preserve_thinking</c>), which replays the <c>reasoning_content</c> of previous assistant turns.</param>
 /// <param name="JsonSchema">Supports JSON schema structured output.</param>
+/// <param name="ReasoningEfforts">
+/// The <c>reasoning_effort</c> values the model accepts. The top-level <c>reasoning</c> option is sent as
+/// <c>reasoning_effort</c>, mapped to the nearest listed value. Empty: the model ignores <c>reasoning_effort</c>, so
+/// <c>reasoning</c> is sent as <c>enable_thinking</c> and <c>thinking_budget</c>. Null: not documented, and
+/// <c>reasoning</c> is sent as <c>reasoning_effort</c> unchanged.
+/// </param>
 internal sealed record AlibabaLanguageModelRow(
     bool Documented,
     bool PreservedThinking,
-    bool JsonSchema
+    bool JsonSchema,
+    IReadOnlyList<string>? ReasoningEfforts
 );
 
 /// <summary>The <c>capabilities.language</c> of a language model entry, plus the Alibaba-specific cells.</summary>
 /// <param name="Language">The shared language capabilities.</param>
 /// <param name="PreservedReasoning"><c>capabilities.language.reasoning.preserved</c>.</param>
 /// <param name="JsonSchema"><c>capabilities.language.structuredOutput.jsonSchema</c>.</param>
+/// <param name="PortableEfforts">
+/// <c>capabilities.language.reasoning.portableEfforts</c>: how the SDK sends the top-level <c>reasoning</c> option.
+/// Unlike <c>Efforts</c>, an empty list is kept: it selects <c>enable_thinking</c> and <c>thinking_budget</c>.
+/// </param>
 internal sealed record AlibabaLanguageCapabilities(
     LanguageCapabilities Language,
     bool PreservedReasoning,
-    bool JsonSchema
+    bool JsonSchema,
+    IReadOnlyList<string>? PortableEfforts
 );
 
 /// <summary>The entry <c>createLanguageModelEntry</c> builds.</summary>
@@ -65,6 +77,9 @@ internal sealed record AlibabaLanguageModelEntry(
 
     /// <summary><c>capabilities.language.structuredOutput.jsonSchema</c>.</summary>
     public bool JsonSchema => Capabilities.JsonSchema;
+
+    /// <summary><c>capabilities.language.reasoning.portableEfforts</c>.</summary>
+    public IReadOnlyList<string>? PortableEfforts => Capabilities.PortableEfforts;
 }
 
 /// <summary>One row of the embedding model matrix. Maps to <c>AlibabaEmbeddingModelRow</c>.</summary>
@@ -153,6 +168,12 @@ internal static class AlibabaProviderOptions
                 "Enable thinking/reasoning mode for supported models. When enabled, the model generates reasoning content before the response."
             ),
             ["thinkingBudget"] = new("Maximum number of reasoning tokens to generate."),
+            ["reasoningEffort"] = new(
+                "Reasoning effort level, sent as `reasoning_effort` as given: `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, or `max`. Some models reject values they do not support, and some reject it together with `thinkingBudget`. `none` disables thinking on models that can turn it off."
+            ),
+            ["promptCacheOptions"] = new(
+                "Request-level prompt cache settings, sent as `prompt_cache_options`. `mode: implicit` places an automatic cache breakpoint at the end of the input; `mode: explicit` caches only at `cacheControl` breakpoints. `ttl` (`5m` or `1h`, default `5m`) applies to every breakpoint in the request."
+            ),
             ["preserveThinking"] = new(
                 "Whether to preserve reasoning from previous assistant messages. When enabled, historical reasoning is sent separately as `reasoning_content` and Alibaba receives `preserve_thinking: true`. Defaults to `true` for models that support preserved thinking; set to `false` to opt out."
             ),
@@ -246,6 +267,46 @@ internal static class AlibabaModelCatalog
         TimeSpan.FromSeconds(1)
     );
 
+    private static readonly string[] AllReasoningEfforts =
+    [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+    ];
+
+    private static readonly string[] ReasoningEffortsUpToXhigh =
+    [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+    ];
+
+    // Older Qwen families that take a thinking budget and ignore `reasoning_effort`. Used only for model IDs that are
+    // not listed in the matrix; every other unlisted model is sent `reasoning_effort`.
+    private static readonly string[] UnlistedThinkingBudgetModelPrefixes =
+    [
+        "qwen-",
+        "qwen2",
+        "qwen3-",
+        "qwq",
+    ];
+
+    // Model families that reject a `max` effort, so unlisted IDs such as dated snapshots map `max` to `xhigh` instead
+    // of passing it through.
+    private static readonly string[] UnlistedReasoningEffortsUpToXhighModelPrefixes =
+    [
+        "qwen3.5",
+        "qwen3.6",
+        "qwen3.7",
+    ];
+
     // Model families with JSON schema structured output. Used only for model IDs that are not listed in the matrix,
     // such as dated snapshots.
     private static readonly string[] UnlistedJsonSchemaModelPrefixes =
@@ -255,6 +316,7 @@ internal static class AlibabaModelCatalog
         "qwen3.7-max",
         "qwen3.8-max",
         "qwen3.8-flash",
+        "qwen4-max",
     ];
 
     /// <summary>
@@ -271,42 +333,44 @@ internal static class AlibabaModelCatalog
     private static readonly Dictionary<string, AlibabaLanguageModelRow> LanguageModelDefinitions =
         new(StringComparer.Ordinal)
         {
-            ["qwen3.7-max"] = new(true, true, true),
-            ["qwen3-max"] = new(true, false, false),
-            ["qwen3-max-preview"] = new(true, false, false),
-            ["qwen-plus"] = new(true, false, false),
-            ["qwen-plus-latest"] = new(true, false, false),
-            ["qwen-flash"] = new(true, false, false),
-            ["qwen-turbo"] = new(true, false, false),
-            ["qwen-turbo-latest"] = new(true, false, false),
-            ["qwen3-235b-a22b"] = new(true, false, false),
-            ["qwen3-32b"] = new(true, false, false),
-            ["qwen3-30b-a3b"] = new(true, false, false),
-            ["qwen3-14b"] = new(true, false, false),
-            ["qwen3-next-80b-a3b-thinking"] = new(true, false, false),
-            ["qwen3-235b-a22b-thinking-2507"] = new(true, false, false),
-            ["qwen3-30b-a3b-thinking-2507"] = new(true, false, false),
-            ["qwq-plus"] = new(true, false, false),
-            ["qwq-plus-latest"] = new(true, false, false),
-            ["qwq-32b"] = new(true, false, false),
-            ["qwen-coder"] = new(true, false, false),
-            ["qwen3-coder-plus"] = new(true, false, false),
-            ["qwen3-coder-flash"] = new(true, false, false),
-            ["kimi-k2.7-code"] = new(false, true, false),
-            ["qwen3.6-max-preview"] = new(false, true, false),
-            ["qwen3.6-plus"] = new(false, true, false),
-            ["qwen3.6-plus-2026-04-02"] = new(false, true, false),
-            ["qwen3.7-flash"] = new(false, true, true),
-            ["qwen3.7-flash-2026-07-15"] = new(false, true, true),
-            ["qwen3.7-max-2026-05-17"] = new(false, true, true),
-            ["qwen3.7-max-2026-05-20"] = new(false, true, true),
-            ["qwen3.7-max-2026-06-08"] = new(false, true, true),
-            ["qwen3.7-max-preview"] = new(false, true, true),
-            ["qwen3.7-plus"] = new(false, true, true),
-            ["qwen3.7-plus-2026-05-26"] = new(false, true, true),
-            ["qwen3.8-flash"] = new(false, true, true),
-            ["qwen3.8-max"] = new(false, true, true),
-            ["qwen3.8-max-0902"] = new(false, true, true),
+            ["qwen4-max"] = new(true, true, true, AllReasoningEfforts),
+            ["qwen3.7-max"] = new(true, true, true, ReasoningEffortsUpToXhigh),
+            ["qwen3-max"] = new(true, false, false, []),
+            ["qwen3-max-preview"] = new(true, false, false, []),
+            ["qwen-plus"] = new(true, false, false, []),
+            ["qwen-plus-latest"] = new(true, false, false, []),
+            ["qwen-flash"] = new(true, false, false, []),
+            ["qwen-turbo"] = new(true, false, false, []),
+            ["qwen-turbo-latest"] = new(true, false, false, []),
+            ["qwen3-235b-a22b"] = new(true, false, false, []),
+            ["qwen3-32b"] = new(true, false, false, []),
+            ["qwen3-30b-a3b"] = new(true, false, false, []),
+            ["qwen3-14b"] = new(true, false, false, []),
+            ["qwen3-next-80b-a3b-thinking"] = new(true, false, false, []),
+            ["qwen3-235b-a22b-thinking-2507"] = new(true, false, false, []),
+            ["qwen3-30b-a3b-thinking-2507"] = new(true, false, false, []),
+            ["qwq-plus"] = new(true, false, false, []),
+            ["qwq-plus-latest"] = new(true, false, false, []),
+            ["qwq-32b"] = new(true, false, false, []),
+            ["qwen-coder"] = new(true, false, false, []),
+            ["qwen3-coder-plus"] = new(true, false, false, []),
+            ["qwen3-coder-flash"] = new(true, false, false, []),
+            ["kimi-k2.7-code"] = new(false, true, false, []),
+            ["qwen3.6-max-preview"] = new(false, true, false, ReasoningEffortsUpToXhigh),
+            ["qwen3.6-plus"] = new(false, true, false, ReasoningEffortsUpToXhigh),
+            ["qwen3.6-plus-2026-04-02"] = new(false, true, false, ReasoningEffortsUpToXhigh),
+            ["qwen3.7-flash"] = new(false, true, true, ReasoningEffortsUpToXhigh),
+            ["qwen3.7-flash-2026-07-15"] = new(false, true, true, ReasoningEffortsUpToXhigh),
+            ["qwen3.7-max-2026-05-17"] = new(false, true, true, ReasoningEffortsUpToXhigh),
+            ["qwen3.7-max-2026-05-20"] = new(false, true, true, ReasoningEffortsUpToXhigh),
+            ["qwen3.7-max-2026-06-08"] = new(false, true, true, ReasoningEffortsUpToXhigh),
+            ["qwen3.7-max-preview"] = new(false, true, true, ReasoningEffortsUpToXhigh),
+            ["qwen3.7-plus"] = new(false, true, true, ReasoningEffortsUpToXhigh),
+            ["qwen3.7-plus-2026-05-26"] = new(false, true, true, ReasoningEffortsUpToXhigh),
+            ["qwen3.8-flash"] = new(false, true, true, AllReasoningEfforts),
+            ["qwen3.8-max"] = new(false, true, true, AllReasoningEfforts),
+            ["qwen3.8-max-0902"] = new(false, true, true, AllReasoningEfforts),
+            ["glm-5.3"] = new(false, false, false, ["low", "high", "max"]),
         };
 
     private static readonly Dictionary<string, AlibabaEmbeddingModelRow> EmbeddingModelDefinitions =
@@ -398,6 +462,7 @@ internal static class AlibabaModelCatalog
                     Reasoning = new LanguageReasoningCapabilities
                     {
                         Support = ModelCapability.Unknown,
+                        Efforts = row.ReasoningEfforts is { Count: > 0 } ? row.ReasoningEfforts : null,
                     },
                     Sampling = new LanguageSamplingCapabilities
                     {
@@ -407,7 +472,8 @@ internal static class AlibabaModelCatalog
                     },
                 },
                 row.PreservedThinking,
-                row.JsonSchema
+                row.JsonSchema,
+                row.ReasoningEfforts
             ),
             new Dictionary<string, ModelCapability>(StringComparer.Ordinal)
             {
@@ -453,15 +519,35 @@ internal static class AlibabaModelCatalog
     // Resolves a language model ID that is not listed in the matrix to a row.
     private static AlibabaLanguageModelRow GetUnlistedLanguageModelRow(string modelId)
     {
+        var jsonSchema = false;
         foreach (var prefix in UnlistedJsonSchemaModelPrefixes)
         {
             if (modelId == prefix || modelId.StartsWith(prefix + "-", StringComparison.Ordinal))
             {
-                return new AlibabaLanguageModelRow(false, false, true);
+                jsonSchema = true;
+                break;
             }
         }
 
-        return new AlibabaLanguageModelRow(false, false, false);
+        IReadOnlyList<string>? efforts = null;
+        if (
+            UnlistedThinkingBudgetModelPrefixes.Any(prefix =>
+                modelId.StartsWith(prefix, StringComparison.Ordinal)
+            )
+        )
+        {
+            efforts = [];
+        }
+        else if (
+            UnlistedReasoningEffortsUpToXhighModelPrefixes.Any(prefix =>
+                modelId == prefix || modelId.StartsWith(prefix + "-", StringComparison.Ordinal)
+            )
+        )
+        {
+            efforts = ReasoningEffortsUpToXhigh;
+        }
+
+        return new AlibabaLanguageModelRow(false, false, jsonSchema, efforts);
     }
 
     // Maps a matrix row to its entry. Nothing here inspects the model ID.
