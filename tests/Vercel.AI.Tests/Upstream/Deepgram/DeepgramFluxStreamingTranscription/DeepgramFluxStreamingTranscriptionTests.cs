@@ -85,7 +85,8 @@ public sealed class DeepgramFluxStreamingTranscriptionTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "warns about language hints, Nova-only and batch-only options instead of sending them",
+        Prefix
+            + "warns about language hints, Nova-only and batch-only options instead of sending them",
         Coverage = UpstreamCoverage.Covered,
         Commit = Commit
     )]
@@ -261,12 +262,10 @@ public sealed class DeepgramFluxStreamingTranscriptionTests
                     + part.Text
                 )
         );
-        Assert.Contains(
-            values,
-            part =>
-                part.Type == "transcript-partial"
-                && part.ProviderMetadata!.Value.GetRawText()
-                    == @"{""deepgram"":{""event"":""EagerEndOfTurn"",""turnIndex"":0,""endOfTurnConfidence"":0.6}}"
+        Assert.Contains(values, part =>
+            part.Type == "transcript-partial"
+            && part.ProviderMetadata!.Value.GetRawText()
+                == @"{""deepgram"":{""event"":""EagerEndOfTurn"",""turnIndex"":0,""endOfTurnConfidence"":0.6}}"
         );
         // The eager end of turn is not a final transcript: the turn resumed.
         var finish = values.Last();
@@ -297,24 +296,17 @@ public sealed class DeepgramFluxStreamingTranscriptionTests
         var first = (await parts)[0];
         Assert.Equal("stream-start", first.Type);
         Assert.Equal(
-            new[]
-            {
-                "providerOptions.deepgram.punctuate",
-                "providerOptions.deepgram.fillerWords",
-            },
+            new[] { "providerOptions.deepgram.punctuate", "providerOptions.deepgram.fillerWords" },
             first.Warnings!.Select(warning => warning.Feature)
         );
-        Assert.All(
-            first.Warnings!,
-            warning =>
-            {
-                Assert.Equal("unsupported", warning.Type);
-                Assert.Equal(
-                    "Deepgram Flux always applies this and it cannot be turned off.",
-                    warning.Details
-                );
-            }
-        );
+        Assert.All(first.Warnings!, warning =>
+        {
+            Assert.Equal("unsupported", warning.Type);
+            Assert.Equal(
+                "Deepgram Flux always applies this and it cannot be turned off.",
+                warning.Details
+            );
+        });
     }
 
     [Fact]
@@ -327,7 +319,9 @@ public sealed class DeepgramFluxStreamingTranscriptionTests
     {
         MockWebSocket.Reset();
         var modelId =
-            "flux-general-en\nAI SDK Warning (deepgram.transcription / flux-general-en): forged\r" + (char)0x2028 + "line";
+            "flux-general-en\nAI SDK Warning (deepgram.transcription / flux-general-en): forged\r"
+            + (char)0x2028
+            + "line";
         var result = await Stream(
             Model(modelId),
             Audio(),
@@ -412,7 +406,12 @@ public sealed class DeepgramFluxStreamingTranscriptionTests
     public async Task Maps_turn_events_to_partial_and_final_transcripts_with_turn_metadata()
     {
         MockWebSocket.Reset();
-        var result = await Stream(Model("flux-general-multi"), Audio(), Pcm16, includeRawChunks: true);
+        var result = await Stream(
+            Model("flux-general-multi"),
+            Audio(),
+            Pcm16,
+            includeRawChunks: true
+        );
         var parts = Collect(result);
         var socket = MockWebSocket.Instances[0];
         socket.Open();
@@ -442,17 +441,14 @@ public sealed class DeepgramFluxStreamingTranscriptionTests
         socket.ServerClose(1005);
         var values = await parts;
 
-        Assert.Contains(
-            values,
-            part =>
-                part.Type == "response-metadata"
-                && part.Timestamp is not null
-                && part.ModelId == "flux-general-multi"
-                && part.Body!.Value.GetRawText() == connected.ToJsonString()
+        Assert.Contains(values, part =>
+            part.Type == "response-metadata"
+            && part.Timestamp is not null
+            && part.ModelId == "flux-general-multi"
+            && part.Body!.Value.GetRawText() == connected.ToJsonString()
         );
-        Assert.Contains(
-            values,
-            part => part.Type == "raw" && part.Raw!.Value.GetRawText() == endOfTurn.ToJsonString()
+        Assert.Contains(values, part =>
+            part.Type == "raw" && part.Raw!.Value.GetRawText() == endOfTurn.ToJsonString()
         );
         var partial = Assert.Single(values, part => part.Type == "transcript-partial");
         Assert.Equal("Hola", partial.Text);
@@ -500,12 +496,8 @@ public sealed class DeepgramFluxStreamingTranscriptionTests
         socket.Open();
         await Wait.UntilAsync(() => socket.Sent.Count == 3);
         socket.Message(TurnInfo("EndOfTurn", "First turn."));
-        socket.Message(
-            TurnInfo("StartOfTurn", "Second", new JsonObject { ["turn_index"] = 1 })
-        );
-        socket.Message(
-            TurnInfo("Update", "Second turn", new JsonObject { ["turn_index"] = 1 })
-        );
+        socket.Message(TurnInfo("StartOfTurn", "Second", new JsonObject { ["turn_index"] = 1 }));
+        socket.Message(TurnInfo("Update", "Second turn", new JsonObject { ["turn_index"] = 1 }));
         socket.ServerClose(1005);
         var values = await parts;
 

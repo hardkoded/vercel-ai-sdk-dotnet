@@ -359,8 +359,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
     internal WebSocketFactory? WebSocket => (Options as DeepgramOptions)?.WebSocket;
 
     /// <summary>Time without audio after which a Flux stream sends a keepalive. Tests shorten it.</summary>
-    internal TimeSpan? FluxKeepaliveInterval =>
-        (Options as DeepgramOptions)?.FluxKeepaliveInterval;
+    internal TimeSpan? FluxKeepaliveInterval => (Options as DeepgramOptions)?.FluxKeepaliveInterval;
 
     internal DateTimeOffset Now()
     {

@@ -114,7 +114,8 @@ internal static class DeepgramFluxStreamingTranscription
 
                 if (key == "language")
                 {
-                    singleLanguage = value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+                    singleLanguage =
+                        value.ValueKind == JsonValueKind.String ? value.GetString() : null;
                     continue;
                 }
 
@@ -207,8 +208,8 @@ internal static class DeepgramFluxStreamingTranscription
         }
 
         // A single `language` acts as one hint; Flux has no `language` parameter.
-        var languageHints =
-            streamingHints ?? (singleLanguage is not null ? [singleLanguage] : new List<string>());
+        var languageHints = streamingHints
+            ?? (singleLanguage is not null ? [singleLanguage] : new List<string>());
         if (languageHints.Count > 0)
         {
             if (modelId.StartsWith("flux-general-multi", StringComparison.Ordinal))
@@ -276,12 +277,13 @@ internal static class DeepgramFluxStreamingTranscription
 
     private static bool IsSchemaStreamingOption(string name)
     {
-        return name is "interimResults"
-            or "endpointing"
-            or "channels"
-            or "multichannel"
-            or "vadEvents"
-            or "utteranceEndMs";
+        return name
+            is "interimResults"
+                or "endpointing"
+                or "channels"
+                or "multichannel"
+                or "vadEvents"
+                or "utteranceEndMs";
     }
 
     private sealed class InputFormat(string encoding, int bytesPerSample, byte[] silence)
@@ -698,24 +700,19 @@ internal static class DeepgramFluxStreamingTranscription
 
         private void HandleTurnInfo(JsonElement root)
         {
-            var eventName =
-                ReadString(root, "event")
+            var eventName = ReadString(root, "event")
                 ?? throw new AiSdkException("Deepgram TurnInfo event is missing an event.");
-            var turnIndex =
-                ReadNumber(root, "turn_index")
+            var turnIndex = ReadNumber(root, "turn_index")
                 ?? throw new AiSdkException("Deepgram TurnInfo event is missing a turn_index.");
-            var startSecond =
-                ReadNumber(root, "audio_window_start")
+            var startSecond = ReadNumber(root, "audio_window_start")
                 ?? throw new AiSdkException(
                     "Deepgram TurnInfo event is missing an audio_window_start."
                 );
-            var endSecond =
-                ReadNumber(root, "audio_window_end")
+            var endSecond = ReadNumber(root, "audio_window_end")
                 ?? throw new AiSdkException(
                     "Deepgram TurnInfo event is missing an audio_window_end."
                 );
-            var transcript =
-                ReadString(root, "transcript")
+            var transcript = ReadString(root, "transcript")
                 ?? throw new AiSdkException("Deepgram TurnInfo event is missing a transcript.");
             List<string>? languages = null;
             if (

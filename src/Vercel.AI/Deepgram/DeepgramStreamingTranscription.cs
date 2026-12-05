@@ -202,7 +202,9 @@ internal static class DeepgramStreamingTranscription
                     }
 
                     query.RemoveAll(pair => pair.Key == parameter);
-                    query.Add(new KeyValuePair<string, string>(parameter, QueryValue(property.Value)));
+                    query.Add(
+                        new KeyValuePair<string, string>(parameter, QueryValue(property.Value))
+                    );
                 }
             }
         }
@@ -222,7 +224,10 @@ internal static class DeepgramStreamingTranscription
         var auth = await DeepgramWebSocketAuth
             .ResolveDeepgramWebSocketAuthAsync(
                 provider,
-                options.Headers.Select(pair => new KeyValuePair<string, string?>(pair.Key, pair.Value)),
+                options.Headers.Select(pair => new KeyValuePair<string, string?>(
+                    pair.Key,
+                    pair.Value
+                )),
                 cancellationToken
             )
             .ConfigureAwait(false);
