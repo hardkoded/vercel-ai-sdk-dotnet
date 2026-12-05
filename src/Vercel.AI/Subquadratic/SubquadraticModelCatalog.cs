@@ -12,15 +12,15 @@ public static class SubquadraticModelCatalog
     /// <summary>Known language model ids. Other ids are passed through unchanged. Upstream <c>languageModelIds</c>.</summary>
     public static readonly IReadOnlyList<string> LanguageModelIds =
     [
-        "subq-savant-1.4",
-        "subq-savant-latest",
+        SubquadraticChatModelId.Savant14,
+        SubquadraticChatModelId.SavantLatest,
     ];
 
     /// <summary>Known decision model ids. Other ids are passed through unchanged. Upstream <c>decisionModelIds</c>.</summary>
     public static readonly IReadOnlyList<string> DecisionModelIds =
     [
-        "subq-snap-1.2",
-        "subq-snap-latest",
+        SubquadraticDecisionModelId.Snap12,
+        SubquadraticDecisionModelId.SnapLatest,
     ];
 
     /// <summary>Whether SubQ chat completions accept structured outputs. Upstream <c>subquadraticRequestDefaults.language.supportsStructuredOutputs</c>.</summary>

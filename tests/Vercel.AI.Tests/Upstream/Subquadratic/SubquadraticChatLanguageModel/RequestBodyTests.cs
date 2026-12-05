@@ -101,6 +101,26 @@ public sealed class RequestBodyTests
             );
         });
         Assert.Equal("medium", body["reasoning_effort"]!.GetValue<string>());
+
+        // The typed options builder sends the same provider option.
+        var typed = new Vercel.AI.Subquadratic.SubquadraticLanguageModelChatOptions
+        {
+            User = "end-user",
+            ReasoningEffort = "medium",
+            TextVerbosity = "low",
+            StrictJsonSchema = false,
+        }.ToProviderOptions();
+        var typedBag = typed["subquadratic"];
+        Assert.Equal("end-user", typedBag.GetProperty("user").GetString());
+        Assert.Equal("medium", typedBag.GetProperty("reasoningEffort").GetString());
+        Assert.Equal("low", typedBag.GetProperty("textVerbosity").GetString());
+        Assert.False(typedBag.GetProperty("strictJsonSchema").GetBoolean());
+        var (typedBody, _) = await Prepare(options =>
+        {
+            options.Reasoning = "max";
+            options.ProviderOptions = typed;
+        });
+        Assert.Equal("medium", typedBody["reasoning_effort"]!.GetValue<string>());
     }
 
     [Theory]

@@ -1268,7 +1268,7 @@ var result = await Ai.GenerateTextAsync(
 <sup><a href='/examples/ProviderDocs/SubquadraticDocs.cs#L83-L97' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-subquadratic-2' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
-`textVerbosity`, `strictJsonSchema`, and `user` are also accepted. `SubquadraticModelCatalog.ProviderOptions` describes them.
+`textVerbosity`, `strictJsonSchema`, and `user` are also accepted. `SubquadraticModelCatalog.ProviderOptions` describes them. Build them with a typed `SubquadraticLanguageModelChatOptions { User = ..., ReasoningEffort = ..., TextVerbosity = ..., StrictJsonSchema = ... }` and pass its `ToProviderOptions()` result as the call's `ProviderOptions`; known ids are `SubquadraticChatModelId.Savant14` and `SavantLatest` for chat and `SubquadraticDecisionModelId.Snap12` and `SnapLatest` for decision models, which take no provider-specific options (`SubquadraticDecisionModelOptions`).
 
 #### Restrictions
 
