@@ -367,6 +367,7 @@ public sealed class HttpMcpTransport
                 {
                     foreach (var header in toolParameterHeaders)
                     {
+                        request.Headers.Remove(header.Key);
                         request.Headers.TryAddWithoutValidation(header.Key, header.Value);
                     }
                 }

@@ -522,11 +522,29 @@ public static class McpToolHeaders
                 );
             }
 
-            var text =
-                binding.ValueType == "string" ? value.GetString() ?? string.Empty
-                : value.ValueKind == JsonValueKind.True ? "true"
-                : value.ValueKind == JsonValueKind.False ? "false"
-                : value.GetRawText();
+            string text;
+            if (binding.ValueType == "integer")
+            {
+                // Canonical spelling, so 1e0 and 1.0 both send "1" like upstream's String(value).
+                TryGetSafeInteger(value, out var integer);
+                text = integer.ToString(CultureInfo.InvariantCulture);
+            }
+            else if (binding.ValueType == "string")
+            {
+                text = value.GetString() ?? string.Empty;
+            }
+            else if (value.ValueKind == JsonValueKind.True)
+            {
+                text = "true";
+            }
+            else if (value.ValueKind == JsonValueKind.False)
+            {
+                text = "false";
+            }
+            else
+            {
+                text = value.GetRawText();
+            }
             headers["Mcp-Param-" + binding.HeaderName] = EncodeValue(text);
         }
 
@@ -643,20 +661,48 @@ public static class McpToolHeaders
 
         if (valueType == "integer")
         {
-            if (value.ValueKind != JsonValueKind.Number || !value.TryGetInt64(out var integer))
+            return TryGetSafeInteger(value, out _);
+        }
+
+        return false;
+    }
+
+    // Upstream accepts any spelling whose numeric value is a safe integer (1e0 and 1.0 included).
+    private static bool TryGetSafeInteger(JsonElement value, out long integer)
+    {
+        integer = 0;
+        if (value.ValueKind != JsonValueKind.Number)
+        {
+            return false;
+        }
+
+        if (value.TryGetInt64(out var plain))
+        {
+            if (plain is > 9007199254740991L or < -9007199254740991L)
             {
                 return false;
             }
 
-            var text = value.GetRawText();
-            return text.IndexOf('.') < 0
-                && text.IndexOf('e') < 0
-                && text.IndexOf('E') < 0
-                && integer <= 9007199254740991L
-                && integer >= -9007199254740991L;
+            integer = plain;
+            return true;
         }
 
-        return false;
+        if (
+            !decimal.TryParse(
+                value.GetRawText(),
+                NumberStyles.Float,
+                CultureInfo.InvariantCulture,
+                out var number
+            )
+            || number != decimal.Truncate(number)
+            || number is > 9007199254740991m or < -9007199254740991m
+        )
+        {
+            return false;
+        }
+
+        integer = (long)number;
+        return true;
     }
 }
 
