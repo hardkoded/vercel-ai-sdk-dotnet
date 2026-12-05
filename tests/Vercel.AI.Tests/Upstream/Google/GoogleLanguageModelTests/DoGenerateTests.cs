@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Google;
@@ -765,6 +766,979 @@ public sealed class DoGenerateTests
                     .GetProperty("serverToolCallId")
                     .GetString()
             )
+        );
+    }
+
+    private const string DoneResponse =
+        """{"candidates":[{"content":{"parts":[{"text":"done"}],"role":"model"},"finishReason":"STOP","index":0}]}""";
+
+    private static ILanguageModel VertexModel(
+        SequencedHandler handler,
+        string modelId,
+        Vercel.AI.Util.DownloadFetch? fetch = null
+    )
+    {
+        var provider = GoogleVertexProvider.Create(
+            new VertexOptions
+            {
+                Project = "test-project",
+                Region = "us-central1",
+                GenerateAuthToken = _ => Task.FromResult("test-token"),
+                GenerateId = () => "test-id",
+                DownloadFetch = fetch,
+                ToolResultDownloads = new ToolResultDownloads { MaxBytes = 7 * 1024 * 1024 },
+            },
+            handler
+        );
+        return provider.LanguageModel(modelId);
+    }
+
+    private static LanguageModelCallOptions ToolResult(
+        string toolName,
+        params UserContentPart[] content
+    ) => GoogleTestSupport.Prompt(new ToolModelMessage("testCallId", toolName, content));
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should forward supported Vertex tool result URLs as function response file data",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_forward_supported_Vertex_tool_result_URLs_as_function_response_file_data()
+    {
+        var handler = new SequencedHandler().Json(DoneResponse);
+        var model = VertexModel(handler, "gemini-3.7-flash");
+
+        await model.DoGenerateAsync(
+            ToolResult(
+                "viewFiles",
+                new TextContentPart("hero.png activated"),
+                new FileContentPart(
+                    "image/png",
+                    "gs://example-bucket/renditions/hero.png",
+                    null,
+                    null
+                )
+            ),
+            CancellationToken.None
+        );
+
+        var contents = JsonNode.Parse(handler.Bodies[0])!["contents"]!;
+        GoogleTestSupport.JsonEqual(
+            contents[0],
+            """{"role":"user","parts":[{"functionResponse":{"name":"viewFiles","response":{"name":"viewFiles","content":"hero.png activated"},"parts":[{"fileData":{"mimeType":"image/png","fileUri":"gs://example-bucket/renditions/hero.png"}}]}}]}"""
+        );
+    }
+
+    [Theory]
+    [InlineData("image/png")]
+    [InlineData("image/jpeg")]
+    [InlineData("image/webp")]
+    [InlineData("application/pdf")]
+    [InlineData("text/plain")]
+    [UpstreamTest(
+        TestId
+            + "should forward supported Vertex %s tool result URLs as function response file data",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_forward_supported_Vertex_mediaType_tool_result_URLs_as_function_response_file_data(
+        string mediaType
+    )
+    {
+        var handler = new SequencedHandler().Json(DoneResponse);
+        var model = VertexModel(handler, "gemini-3.7-flash");
+
+        await model.DoGenerateAsync(
+            ToolResult(
+                "viewFiles",
+                new FileContentPart(mediaType, "gs://example-bucket/result", null, null)
+            ),
+            CancellationToken.None
+        );
+
+        var parts = JsonNode.Parse(handler.Bodies[0])!["contents"]![0]!["parts"]![0]![
+            "functionResponse"
+        ]!["parts"]!;
+        GoogleTestSupport.JsonEqual(
+            parts,
+            "[{\"fileData\":{\"mimeType\":\""
+                + mediaType
+                + "\",\"fileUri\":\"gs://example-bucket/result\"}}]"
+        );
+    }
+
+    [Theory]
+    [InlineData("video/mp4")]
+    [InlineData("image/png-not-supported")]
+    [InlineData("application/pdf-not-supported")]
+    [UpstreamTest(
+        TestId + "should not forward unsupported Vertex %s tool result URLs",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_not_forward_unsupported_Vertex_mediaType_tool_result_URLs(
+        string mediaType
+    )
+    {
+        var handler = new SequencedHandler().Json(DoneResponse);
+        var model = VertexModel(handler, "gemini-3.7-flash");
+
+        var error = await Assert.ThrowsAnyAsync<Exception>(() =>
+            model.DoGenerateAsync(
+                ToolResult(
+                    "viewFiles",
+                    new FileContentPart(mediaType, "gs://example-bucket/result", null, null)
+                ),
+                CancellationToken.None
+            )
+        );
+
+        Assert.Contains("URL scheme must be http, https, or data, got gs:", error.Message);
+        Assert.Empty(handler.Uris);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId
+            + "should send PDF tool result data as inlineData for Gemini 2.5 legacy tool results",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_send_PDF_tool_result_data_as_inlineData_for_Gemini_2_5_legacy_tool_results()
+    {
+        var handler = new SequencedHandler().Json(DoneResponse);
+        var provider = GoogleProvider.Create(
+            new GoogleOptions { ApiKey = "test-api-key" },
+            handler
+        );
+
+        await provider
+            .LanguageModel("gemini-2.5-flash-lite")
+            .DoGenerateAsync(
+                ToolResult(
+                    "catalogSearch",
+                    new TextContentPart("metadata"),
+                    new FileContentPart(
+                        "application/pdf",
+                        null,
+                        Convert.FromBase64String("JVBERi0xLjQK"),
+                        null
+                    )
+                ),
+                CancellationToken.None
+            );
+
+        var parts = JsonNode.Parse(handler.Bodies[0])!["contents"]![0]!["parts"]!;
+        Assert.DoesNotContain(
+            parts.AsArray().Select(part => part!["text"]?.GetValue<string>()),
+            text => text != null && text.Contains("JVBERi0xLjQK")
+        );
+        GoogleTestSupport.JsonEqual(
+            parts,
+            """[{"functionResponse":{"id":"testCallId","name":"catalogSearch","response":{"name":"catalogSearch","content":"metadata"}}},{"inlineData":{"mimeType":"application/pdf","data":"JVBERi0xLjQK"}},{"text":"Tool executed successfully and returned this file as a response"}]"""
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should use newest request behavior for an unknown future Gemini model",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_use_newest_request_behavior_for_an_unknown_future_Gemini_model()
+    {
+        var handler = new SequencedHandler().Json(DoneResponse);
+        var provider = GoogleProvider.Create(
+            new GoogleOptions { ApiKey = "test-api-key" },
+            handler
+        );
+        var options = GoogleTestSupport.Prompt(
+            new UserModelMessage("Create a weather chart."),
+            new AssistantModelMessage(
+                null,
+                new[]
+                {
+                    new GeneratedToolCall(
+                        "testCallId",
+                        "createWeatherChart",
+                        """{"location":"San Francisco"}"""
+                    ),
+                },
+                null
+            ),
+            new ToolModelMessage(
+                "testCallId",
+                "createWeatherChart",
+                new UserContentPart[]
+                {
+                    new TextContentPart("Weather chart"),
+                    new FileContentPart(
+                        "image/png",
+                        null,
+                        Convert.FromBase64String("iVBORw0KGgo="),
+                        null
+                    ),
+                }
+            )
+        );
+        options.Reasoning = "high";
+
+        await provider
+            .LanguageModel("gemini-99-pro-preview")
+            .DoGenerateAsync(options, CancellationToken.None);
+
+        var body = JsonNode.Parse(handler.Bodies[0])!;
+        GoogleTestSupport.JsonEqual(
+            body["generationConfig"]!["thinkingConfig"],
+            """{"thinkingLevel":"high"}"""
+        );
+        var call = body["contents"]![1]!["parts"]![0]!;
+        GoogleTestSupport.JsonEqual(
+            call["functionCall"],
+            """{"id":"testCallId","name":"createWeatherChart","args":{"location":"San Francisco"}}"""
+        );
+        Assert.Equal(
+            "skip_thought_signature_validator",
+            call["thoughtSignature"]!.GetValue<string>()
+        );
+        GoogleTestSupport.JsonEqual(
+            body["contents"]![2]!["parts"],
+            """[{"functionResponse":{"id":"testCallId","name":"createWeatherChart","response":{"name":"createWeatherChart","content":"Weather chart"},"parts":[{"inlineData":{"mimeType":"image/png","data":"iVBORw0KGgo="}}]}}]"""
+        );
+    }
+
+    private static async Task<(
+        LanguageModelGenerateResult Result,
+        SequencedHandler Handler
+    )> RunAsync(
+        string body,
+        LanguageModelCallOptions? options = null,
+        string modelId = "gemini-pro",
+        Action<SequencedHandler>? configure = null
+    )
+    {
+        var handler = new SequencedHandler().Json(body);
+        configure?.Invoke(handler);
+        var result = await GoogleTestSupport
+            .Model(handler, modelId)
+            .DoGenerateAsync(options ?? GoogleTestSupport.Hello(), CancellationToken.None);
+        return (result, handler);
+    }
+
+    private static LanguageModelCallOptions WithProviderOptions(string json)
+    {
+        var options = GoogleTestSupport.Hello();
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(json);
+        return options;
+    }
+
+    private static string Candidate(string parts, string finishReason = "STOP") =>
+        "{\"candidates\":[{\"content\":{\"parts\":["
+        + parts
+        + "],\"role\":\"model\"},\"finishReason\":\""
+        + finishReason
+        + "\",\"index\":0}],\"usageMetadata\":{\"promptTokenCount\":10,\"candidatesTokenCount\":20,\"totalTokenCount\":30}}";
+
+    private static LanguageModelCallOptions CodeExecution(params LanguageModelTool[] tools)
+    {
+        var options = WithProviderOptions(
+            """{"google":{"providerTools":[{"id":"google.code_execution","name":"code_execution","args":{}}]}}"""
+        );
+        options.Tools = tools;
+        return options;
+    }
+
+    [Theory]
+    [InlineData("""{"toolUsePromptTokenCount":"65"}""")]
+    [InlineData("""{"cacheTokensDetails":[{"modality":"TEXT","tokenCount":"4"}]}""")]
+    [InlineData("""{"toolUsePromptTokensDetails":[{"modality":1,"tokenCount":65}]}""")]
+    [UpstreamTest(
+        TestId + "should reject invalid usage metadata values: %j",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_reject_invalid_usage_metadata_values(string invalidUsage)
+    {
+        var usage = JsonNode.Parse(invalidUsage)!.AsObject();
+        usage["promptTokenCount"] = 12;
+        var body =
+            """{"candidates":[{"content":{"parts":[{"text":"Blue."}],"role":"model"},"finishReason":"STOP"}],"usageMetadata":"""
+            + usage.ToJsonString()
+            + "}";
+
+        await Assert.ThrowsAnyAsync<Exception>(() => RunAsync(body));
+    }
+
+    [Theory]
+    [InlineData("flex")]
+    [InlineData("priority")]
+    [UpstreamTest(
+        TestId
+            + "should read serviceTier %s from the response header when absent from usageMetadata",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_read_serviceTier_from_the_response_header_when_absent_from_usageMetadata(
+        string serviceTier
+    )
+    {
+        var (result, _) = await RunAsync(JsonResponse("test response"), configure: handler =>
+            handler.ResponseHeaders["x-gemini-service-tier"] = serviceTier
+        );
+
+        Assert.Equal(
+            serviceTier,
+            result
+                .ProviderMetadata!.Value.GetProperty("google")
+                .GetProperty("serviceTier")
+                .GetString()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should expose the raw response headers",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_expose_the_raw_response_headers()
+    {
+        var fixture = GoogleTestSupport.Fixture("google-text");
+
+        var (result, _) = await RunAsync(fixture, configure: handler =>
+            handler.ResponseHeaders["test-header"] = "test-value"
+        );
+
+        Assert.Equal("test-value", result.ResponseHeaders["test-header"]);
+        Assert.Equal(
+            "application/json",
+            result
+                .ResponseHeaders.First(h => h.Key.ToLowerInvariant() == "content-type")
+                .Value.Split(';')[0]
+        );
+        Assert.Equal(
+            Encoding
+                .UTF8.GetByteCount(fixture)
+                .ToString(System.Globalization.CultureInfo.InvariantCulture),
+            result.ResponseHeaders.First(h => h.Key.ToLowerInvariant() == "content-length").Value
+        );
+    }
+
+    [Theory]
+    [InlineData("Gemini Developer API", false)]
+    [InlineData("Vertex AI", true)]
+    [UpstreamTest(
+        TestId + "should preserve local JSON Schema references in $name tool requests",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_preserve_local_JSON_Schema_references_in_name_tool_requests(
+        string name,
+        bool vertex
+    )
+    {
+        const string schema =
+            """{"type":"object","properties":{"locale":{"$ref":"#/$defs/Locale","description":"Locale for formatting"}},"required":["locale"],"additionalProperties":false,"$defs":{"Locale":{"type":"string","enum":["de","en"]}}}""";
+        var handler = new SequencedHandler().Json(GoogleTestSupport.Fixture("google-text"));
+        var model = vertex
+            ? GoogleVertexProvider
+                .Create(
+                    new VertexOptions
+                    {
+                        ApiKey = "test-api-key",
+                        UpstreamRoutes = true,
+                        GenerateId = () => "test-id",
+                    },
+                    handler
+                )
+                .LanguageModel("gemini-pro")
+            : GoogleTestSupport.Model(handler);
+        var options = GoogleTestSupport.Hello();
+        options.Tools = new[]
+        {
+            GoogleTestSupport.Function("format-date", schema, "Format a date"),
+        };
+
+        await model.DoGenerateAsync(options, CancellationToken.None);
+
+        Assert.False(string.IsNullOrEmpty(name));
+        GoogleTestSupport.JsonEqual(
+            JsonNode.Parse(handler.Bodies[0])!["tools"]![0]!["functionDeclarations"]![0]![
+                "parametersJsonSchema"
+            ],
+            schema
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should send recursive tool schemas as JSON Schema",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_send_recursive_tool_schemas_as_JSON_Schema()
+    {
+        const string schema =
+            """{"type":"object","properties":{"condition":{"$ref":"#/$defs/Condition"}},"required":["condition"],"$defs":{"Condition":{"type":"object","properties":{"children":{"type":"array","items":{"$ref":"#/$defs/Condition"}}}}}}""";
+        var options = GoogleTestSupport.Hello();
+        options.Tools = new[]
+        {
+            GoogleTestSupport.Function("search", schema, "Search with a condition tree"),
+        };
+
+        var (_, handler) = await RunAsync(GoogleTestSupport.Fixture("google-text"), options);
+
+        Assert.Single(handler.Bodies);
+        GoogleTestSupport.JsonEqual(
+            JsonNode.Parse(handler.Bodies[0])!["tools"]![0]!["functionDeclarations"]![0],
+            "{\"name\":\"search\",\"description\":\"Search with a condition tree\",\"parametersJsonSchema\":"
+                + schema
+                + "}"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should pass propertyOrdering in response schemas",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_pass_propertyOrdering_in_response_schemas()
+    {
+        var options = GoogleTestSupport.Hello();
+        options.JsonResponse = true;
+        options.JsonSchema = GoogleTestSupport.Element(
+            """{"type":"object","properties":{"zebra":{"type":"string","const":"striped"},"apple":{"type":"object","properties":{"yellow":{"type":"string"},"banana":{"type":"string"}},"propertyOrdering":["banana","yellow"]},"items":{"type":"array","items":{"type":"object","properties":{"tango":{"type":"string"},"alpha":{"type":"number"}},"propertyOrdering":["alpha","tango"]}}},"propertyOrdering":["apple","items","zebra"]}"""
+        );
+
+        var (_, handler) = await RunAsync(GoogleTestSupport.Fixture("google-text"), options);
+
+        GoogleTestSupport.JsonEqual(
+            JsonNode.Parse(handler.Bodies[0])!["generationConfig"]!["responseJsonSchema"],
+            """{"type":"object","properties":{"zebra":{"type":"string","enum":["striped"]},"apple":{"type":"object","properties":{"yellow":{"type":"string"},"banana":{"type":"string"}},"propertyOrdering":["banana","yellow"]},"items":{"type":"array","items":{"type":"object","properties":{"tango":{"type":"string"},"alpha":{"type":"number"}},"propertyOrdering":["alpha","tango"]}}},"propertyOrdering":["apple","items","zebra"]}"""
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(TestId + "should send request body", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_send_request_body()
+    {
+        var (_, handler) = await RunAsync(GoogleTestSupport.Fixture("google-text"));
+
+        GoogleTestSupport.JsonEqual(
+            JsonNode.Parse(handler.Bodies[0]),
+            """{"contents":[{"role":"user","parts":[{"text":"Hello"}]}],"generationConfig":{}}"""
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should preserve File Search custom metadata in provider metadata",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_preserve_File_Search_custom_metadata_in_provider_metadata()
+    {
+        const string grounding =
+            """{"groundingChunks":[{"retrievedContext":{"title":"I, Claudius","text":"A historical novel about the Roman emperor Claudius.","fileSearchStore":"fileSearchStores/test-store","customMetadata":[{"key":"author","stringValue":"Robert Graves"},{"key":"year","numericValue":1934},{"key":"genres","stringListValue":{"values":["historical fiction","novel"]}},{"key":"page","numericValue":0},{"key":"description","stringValue":""},{"key":"tags","stringListValue":{"values":[]}}]}}]}""";
+
+        var (result, _) = await RunAsync(JsonResponse("test response", grounding));
+
+        GoogleTestSupport.JsonEqual(
+            result.ProviderMetadata!.Value.GetProperty("google").GetProperty("groundingMetadata"),
+            grounding
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should expose grounding metadata in provider metadata",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_expose_grounding_metadata_in_provider_metadata()
+    {
+        const string grounding =
+            """{"webSearchQueries":["What's the weather in Chicago this weekend?"],"searchEntryPoint":{"renderedContent":"Sample rendered content for search results"},"groundingChunks":[{"web":{"uri":"https://example.com/weather","title":"Chicago Weather Forecast"}}],"groundingSupports":[{"segment":{"startIndex":0,"endIndex":65,"text":"Chicago weather changes rapidly, so layers let you adjust easily."},"groundingChunkIndices":[0],"confidenceScores":[0.99]}],"retrievalMetadata":{"webDynamicRetrievalScore":0.96879}}""";
+
+        var (result, _) = await RunAsync(JsonResponse("test response", grounding));
+
+        GoogleTestSupport.JsonEqual(
+            result.ProviderMetadata!.Value.GetProperty("google").GetProperty("groundingMetadata"),
+            grounding
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should handle code execution tool calls",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_handle_code_execution_tool_calls()
+    {
+        var (result, handler) = await RunAsync(
+            Candidate(
+                """{"executableCode":{"language":"PYTHON","code":"print(1+1)"}},{"codeExecutionResult":{"outcome":"OUTCOME_OK","output":"2"}}"""
+            ),
+            CodeExecution(),
+            "gemini-2.0-pro"
+        );
+
+        GoogleTestSupport.JsonEqual(
+            JsonNode.Parse(handler.Bodies[0])!["tools"],
+            """[{"codeExecution":{}}]"""
+        );
+        Assert.Equal(2, result.Content.Count);
+        var call = Assert.IsType<GoogleToolCall>(result.Content[0]);
+        GoogleTestSupport.JsonEqual(
+            GoogleTestSupport.Element(call.ArgumentsJson),
+            """{"language":"PYTHON","code":"print(1+1)"}"""
+        );
+        Assert.True(call.ProviderExecuted);
+        Assert.Equal(("test-id", "code_execution"), (call.ToolCallId, call.ToolName));
+        var toolResult = Assert.IsType<GoogleToolResult>(result.Content[1]);
+        Assert.Equal(
+            ("test-id", "code_execution", "OUTCOME_OK", "2"),
+            (toolResult.ToolCallId, toolResult.ToolName, toolResult.Outcome, toolResult.Output)
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should handle code execution result with missing output field",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_handle_code_execution_result_with_missing_output_field()
+    {
+        var (result, _) = await RunAsync(
+            Candidate(
+                """{"executableCode":{"language":"PYTHON","code":"import PIL.Image\nimg = PIL.Image.open('input.png')\nimg.save('output.png')\n"}},{"codeExecutionResult":{"outcome":"OUTCOME_OK"}}"""
+            ),
+            CodeExecution(),
+            "gemini-2.0-pro"
+        );
+
+        Assert.Equal(2, result.Content.Count);
+        var call = Assert.IsType<GoogleToolCall>(result.Content[0]);
+        GoogleTestSupport.JsonEqual(
+            GoogleTestSupport.Element(call.ArgumentsJson),
+            """{"language":"PYTHON","code":"import PIL.Image\nimg = PIL.Image.open('input.png')\nimg.save('output.png')\n"}"""
+        );
+        Assert.True(call.ProviderExecuted);
+        Assert.Equal(("test-id", "code_execution"), (call.ToolCallId, call.ToolName));
+        var toolResult = Assert.IsType<GoogleToolResult>(result.Content[1]);
+        Assert.Equal(
+            ("test-id", "code_execution", "OUTCOME_OK", string.Empty),
+            (toolResult.ToolCallId, toolResult.ToolName, toolResult.Outcome, toolResult.Output)
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId
+            + "should return stop finish reason for code execution with text response (structured output scenario)",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_return_stop_finish_reason_for_code_execution_with_text_response_structured_output_scenario()
+    {
+        var (result, _) = await RunAsync(
+            Candidate(
+                """{"executableCode":{"language":"PYTHON","code":"primes = [2, 3, 5, 7, 11]\nprint(sum(primes))"}},{"codeExecutionResult":{"outcome":"OUTCOME_OK","output":"28"}},{"text":"{\"answer\": 28, \"explanation\": \"Sum of first 5 primes\"}"}"""
+            ),
+            CodeExecution(),
+            "gemini-2.0-pro"
+        );
+
+        Assert.Equal(FinishReason.Stop, result.FinishReason);
+        Assert.Equal("STOP", result.RawFinishReason);
+        var text = result.Content.OfType<GeneratedText>().First();
+        Assert.Equal("{\"answer\": 28, \"explanation\": \"Sum of first 5 primes\"}", text.Text);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId
+            + "should return tool-calls finish reason when code execution is combined with function tools",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_return_tool_calls_finish_reason_when_code_execution_is_combined_with_function_tools()
+    {
+        var (result, _) = await RunAsync(
+            Candidate(
+                """{"executableCode":{"language":"PYTHON","code":"print(1+1)"}},{"codeExecutionResult":{"outcome":"OUTCOME_OK","output":"2"}},{"functionCall":{"name":"test-tool","args":{"value":"test"}}}"""
+            ),
+            CodeExecution(
+                GoogleTestSupport.Function(
+                    "test-tool",
+                    """{"type":"object","properties":{"value":{"type":"string"}}}""",
+                    null
+                )
+            ),
+            "gemini-2.0-pro"
+        );
+
+        Assert.Equal(FinishReason.ToolCalls, result.FinishReason);
+        Assert.Equal("STOP", result.RawFinishReason);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should return stop finish reason for server tool calls (provider-executed)",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_return_stop_finish_reason_for_server_tool_calls_provider_executed()
+    {
+        var options = WithProviderOptions(
+            """{"google":{"providerTools":[{"id":"google.google_search","name":"google_search","args":{}}]}}"""
+        );
+
+        var (result, _) = await RunAsync(
+            Candidate(
+                """{"toolCall":{"toolType":"GOOGLE_SEARCH_WEB","args":{},"id":"sc-1"}},{"toolResponse":{"toolType":"GOOGLE_SEARCH_WEB","response":{"results":[]},"id":"sc-1"}}"""
+            ),
+            options,
+            "gemini-3-pro-preview"
+        );
+
+        Assert.Equal(FinishReason.Stop, result.FinishReason);
+        Assert.Equal("STOP", result.RawFinishReason);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should extract image file outputs",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_extract_image_file_outputs()
+    {
+        var (result, _) = await RunAsync(
+            Candidate(
+                """{"text":"Here is an image:"},{"inlineData":{"mimeType":"image/jpeg","data":"YmFzZTY0ZW5jb2RlZGltYWdlZGF0YQ=="}},{"text":"And another image:"},{"inlineData":{"mimeType":"image/png","data":"YW5vdGhlcmJhc2U2NGVuY29kZWRpbWFnZWRhdGE="}}"""
+            )
+        );
+
+        Assert.Equal(
+            new[] { "text", "file", "text", "file" },
+            result.Content.Select(part => part.Type).ToArray()
+        );
+        Assert.Equal(
+            "Here is an image:",
+            Assert.IsAssignableFrom<GeneratedText>(result.Content[0]).Text
+        );
+        var first = Assert.IsType<GoogleGeneratedFile>(result.Content[1]);
+        Assert.Equal("image/jpeg", first.MediaType);
+        Assert.Equal("base64encodedimagedata", Encoding.UTF8.GetString(first.Data));
+        Assert.Null(first.ProviderMetadata);
+        Assert.Equal(
+            "And another image:",
+            Assert.IsAssignableFrom<GeneratedText>(result.Content[2]).Text
+        );
+        var second = Assert.IsType<GoogleGeneratedFile>(result.Content[3]);
+        Assert.Equal("image/png", second.MediaType);
+        Assert.Equal("anotherbase64encodedimagedata", Encoding.UTF8.GetString(second.Data));
+        Assert.Null(second.ProviderMetadata);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should handle responses with only images and no text",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_handle_responses_with_only_images_and_no_text()
+    {
+        var (result, _) = await RunAsync(
+            Candidate(
+                """{"inlineData":{"mimeType":"image/jpeg","data":"aW1hZ2VkYXRhMQ=="}},{"inlineData":{"mimeType":"image/png","data":"aW1hZ2VkYXRhMg=="}}"""
+            )
+        );
+
+        Assert.Equal(2, result.Content.Count);
+        var first = Assert.IsType<GoogleGeneratedFile>(result.Content[0]);
+        Assert.Equal("image/jpeg", first.MediaType);
+        Assert.Equal("imagedata1", Encoding.UTF8.GetString(first.Data));
+        Assert.Null(first.ProviderMetadata);
+        var second = Assert.IsType<GoogleGeneratedFile>(result.Content[1]);
+        Assert.Equal("image/png", second.MediaType);
+        Assert.Equal("imagedata2", Encoding.UTF8.GetString(second.Data));
+        Assert.Null(second.ProviderMetadata);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should pass responseModalities in provider options",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_pass_responseModalities_in_provider_options()
+    {
+        var (_, handler) = await RunAsync(
+            GoogleTestSupport.Fixture("google-text"),
+            WithProviderOptions("""{"google":{"responseModalities":["TEXT","IMAGE"]}}""")
+        );
+
+        GoogleTestSupport.JsonEqual(
+            JsonNode.Parse(handler.Bodies[0])!["generationConfig"]!["responseModalities"],
+            """["TEXT","IMAGE"]"""
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should pass mediaResolution in provider options",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_pass_mediaResolution_in_provider_options()
+    {
+        var (_, handler) = await RunAsync(
+            GoogleTestSupport.Fixture("google-text"),
+            WithProviderOptions("""{"google":{"mediaResolution":"MEDIA_RESOLUTION_LOW"}}""")
+        );
+
+        Assert.Equal(
+            "MEDIA_RESOLUTION_LOW",
+            JsonNode.Parse(handler.Bodies[0])!["generationConfig"]![
+                "mediaResolution"
+            ]!.GetValue<string>()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should pass imageConfig.aspectRatio in provider options",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_pass_imageConfig_aspectRatio_in_provider_options()
+    {
+        await AssertImageConfigAsync("""{"aspectRatio":"16:9"}""");
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should pass imageConfig.imageSize in provider options",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_pass_imageConfig_imageSize_in_provider_options()
+    {
+        await AssertImageConfigAsync("""{"imageSize":"4K"}""");
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should pass imageConfig with both aspectRatio and imageSize",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_pass_imageConfig_with_both_aspectRatio_and_imageSize()
+    {
+        await AssertImageConfigAsync("""{"aspectRatio":"16:9","imageSize":"2K"}""");
+    }
+
+    private static async Task AssertImageConfigAsync(string imageConfig)
+    {
+        var (_, handler) = await RunAsync(
+            GoogleTestSupport.Fixture("google-text"),
+            WithProviderOptions("{\"google\":{\"imageConfig\":" + imageConfig + "}}")
+        );
+
+        GoogleTestSupport.JsonEqual(
+            JsonNode.Parse(handler.Bodies[0])!["generationConfig"]!["imageConfig"],
+            imageConfig
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId
+            + "should pass imageConfig.personGeneration, imageConfig.prominentPeople and imageConfig.imageOutputOptions on Vertex",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_pass_imageConfig_personGeneration_prominentPeople_and_imageOutputOptions_on_Vertex()
+    {
+        const string imageConfig =
+            """{"aspectRatio":"16:9","personGeneration":"ALLOW_ADULT","prominentPeople":"BLOCK_PROMINENT_PEOPLE","imageOutputOptions":{"mimeType":"image/jpeg","compressionQuality":75}}""";
+        var handler = new SequencedHandler().Json(GoogleTestSupport.Fixture("google-text"));
+        var model = GoogleVertexProvider
+            .Create(new VertexOptions { ApiKey = "test-api-key", UpstreamRoutes = true }, handler)
+            .LanguageModel("gemini-pro");
+
+        var result = await model.DoGenerateAsync(
+            WithProviderOptions("{\"google\":{\"imageConfig\":" + imageConfig + "}}"),
+            CancellationToken.None
+        );
+
+        GoogleTestSupport.JsonEqual(
+            JsonNode.Parse(handler.Bodies[0])!["generationConfig"]!["imageConfig"],
+            imageConfig
+        );
+        Assert.Empty(result.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should warn and drop Vertex-only imageConfig fields on the Gemini API",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_warn_and_drop_Vertex_only_imageConfig_fields_on_the_Gemini_API()
+    {
+        var (result, handler) = await RunAsync(
+            GoogleTestSupport.Fixture("google-text"),
+            WithProviderOptions(
+                """{"google":{"imageConfig":{"aspectRatio":"16:9","prominentPeople":"BLOCK_PROMINENT_PEOPLE"}}}"""
+            )
+        );
+
+        GoogleTestSupport.JsonEqual(
+            JsonNode.Parse(handler.Bodies[0])!["generationConfig"]!["imageConfig"],
+            """{"aspectRatio":"16:9"}"""
+        );
+        var warning = Assert.Single(result.Warnings);
+        Assert.Equal("other", warning.Type);
+        Assert.Equal(
+            "'imageConfig.prominentPeople' is a Vertex AI option and is ignored with the current Google provider (google.generative-ai).",
+            warning.Message
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should pass retrievalConfig in provider options",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_pass_retrievalConfig_in_provider_options()
+    {
+        var (_, handler) = await RunAsync(
+            GoogleTestSupport.Fixture("google-text"),
+            WithProviderOptions(
+                """{"google":{"providerTools":[{"id":"google.google_maps","name":"google_maps","args":{}}],"retrievalConfig":{"latLng":{"latitude":34.090199,"longitude":-117.881081}}}}"""
+            ),
+            "gemini-2.0-flash-exp"
+        );
+
+        var body = JsonNode.Parse(handler.Bodies[0])!;
+        GoogleTestSupport.JsonEqual(body["tools"], """[{"googleMaps":{}}]""");
+        GoogleTestSupport.JsonEqual(
+            body["toolConfig"]!["retrievalConfig"],
+            """{"latLng":{"latitude":34.090199,"longitude":-117.881081}}"""
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should include non-image inlineData parts",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_include_non_image_inlineData_parts()
+    {
+        var (result, _) = await RunAsync(
+            Candidate(
+                """{"text":"Here is content:"},{"inlineData":{"mimeType":"image/jpeg","data":"dmFsaWRpbWFnZWRhdGE="}},{"inlineData":{"mimeType":"application/pdf","data":"cGRmZGF0YQ=="}}"""
+            )
+        );
+
+        Assert.Equal(3, result.Content.Count);
+        Assert.Equal(
+            "Here is content:",
+            Assert.IsAssignableFrom<GeneratedText>(result.Content[0]).Text
+        );
+        var image = Assert.IsType<GoogleGeneratedFile>(result.Content[1]);
+        Assert.Equal("image/jpeg", image.MediaType);
+        Assert.Equal("validimagedata", Encoding.UTF8.GetString(image.Data));
+        Assert.Null(image.ProviderMetadata);
+        var pdf = Assert.IsType<GoogleGeneratedFile>(result.Content[2]);
+        Assert.Equal("application/pdf", pdf.MediaType);
+        Assert.Equal("pdfdata", Encoding.UTF8.GetString(pdf.Data));
+        Assert.Null(pdf.ProviderMetadata);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should correctly parse and separate reasoning parts from text output",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_correctly_parse_and_separate_reasoning_parts_from_text_output()
+    {
+        var (result, _) = await RunAsync(
+            Candidate(
+                """{"text":"Visible text part 1. "},{"text":"This is a thought process.","thought":true},{"text":"Visible text part 2."},{"text":"Another internal thought.","thought":true}"""
+            )
+        );
+
+        Assert.Equal(
+            new[] { "text", "reasoning", "text", "reasoning" },
+            result.Content.Select(part => part.Type).ToArray()
+        );
+        Assert.Equal(
+            new[]
+            {
+                "Visible text part 1. ",
+                "This is a thought process.",
+                "Visible text part 2.",
+                "Another internal thought.",
+            },
+            result.Content.Select(part =>
+                part is GeneratedReasoning reasoning ? reasoning.Text : ((GeneratedText)part).Text
+            )
+        );
+        Assert.All(result.Content, part => Assert.Null(MetadataOf(part)));
+    }
+
+    private static JsonElement? MetadataOf(GeneratedContent part) =>
+        part switch
+        {
+            GeneratedReasoning reasoning => reasoning.ProviderMetadata,
+            GeneratedText text => text.ProviderMetadata,
+            _ => null,
+        };
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should correctly parse thought signatures with function calls",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_correctly_parse_thought_signatures_with_function_calls()
+    {
+        var (result, _) = await RunAsync(
+            Candidate(
+                """{"functionCall":{"name":"test-tool","args":{"value":"test"}},"thoughtSignature":"func_sig1"}"""
+            )
+        );
+
+        var call = Assert.IsAssignableFrom<GeneratedToolCall>(Assert.Single(result.Content));
+        Assert.Equal(("test-id", "test-tool"), (call.ToolCallId, call.ToolName));
+        GoogleTestSupport.JsonEqual(
+            GoogleTestSupport.Element(call.ArgumentsJson),
+            """{"value":"test"}"""
+        );
+        GoogleTestSupport.JsonEqual(
+            call.ProviderMetadata!.Value,
+            """{"google":{"thoughtSignature":"func_sig1"}}"""
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should support includeThoughts with google generative ai provider",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_support_includeThoughts_with_google_generative_ai_provider()
+    {
+        const string body =
+            """{"candidates":[{"content":{"parts":[{"text":"let me think about this problem","thought":true,"thoughtSignature":"reasoning_sig"},{"text":"the answer is 42"}],"role":"model"},"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":10,"candidatesTokenCount":15,"totalTokenCount":25,"thoughtsTokenCount":8}}""";
+
+        var (result, _) = await RunAsync(
+            body,
+            WithProviderOptions(
+                """{"google":{"thinkingConfig":{"includeThoughts":true,"thinkingBudget":1024}}}"""
+            )
+        );
+
+        Assert.Equal(2, result.Content.Count);
+        var reasoning = Assert.IsAssignableFrom<GeneratedReasoning>(result.Content[0]);
+        Assert.Equal("let me think about this problem", reasoning.Text);
+        GoogleTestSupport.JsonEqual(
+            reasoning.ProviderMetadata!.Value,
+            """{"google":{"thoughtSignature":"reasoning_sig"}}"""
+        );
+        var text = Assert.IsAssignableFrom<GeneratedText>(result.Content[1]);
+        Assert.Equal("the answer is 42", text.Text);
+        Assert.Null(text.ProviderMetadata);
+        var usage = result.Usage;
+        Assert.Equal(10, usage.InputTokens);
+        Assert.Equal(10, usage.NoCacheInputTokens);
+        Assert.Equal(0, usage.CacheReadTokens);
+        Assert.Null(usage.CacheWriteTokens);
+        Assert.Equal(23, usage.OutputTokens);
+        Assert.Equal(15, usage.TextTokens);
+        Assert.Equal(8, usage.ReasoningTokens);
+        GoogleTestSupport.JsonEqual(
+            usage.Raw!.Value,
+            """{"promptTokenCount":10,"candidatesTokenCount":15,"totalTokenCount":25,"thoughtsTokenCount":8}"""
         );
     }
 

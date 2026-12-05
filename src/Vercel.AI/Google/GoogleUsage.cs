@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 
 namespace Vercel.AI.Google;
@@ -92,6 +93,7 @@ public static class GoogleUsage
             return null;
         }
 
+        Validate(element);
         var prompt = Count(element, "promptTokenCount");
         var candidates = Count(element, "candidatesTokenCount");
         var toolUse = Count(element, "toolUsePromptTokenCount");
@@ -152,6 +154,79 @@ public static class GoogleUsage
         }
 
         return JsonSerializer.SerializeToElement(sum);
+    }
+
+    // Maps usageSchema: the counts are numbers, the tier fields are strings, and the details are arrays of
+    // { modality: string, tokenCount: number }. Each may be null or absent.
+    private static void Validate(JsonElement usage)
+    {
+        if (usage.ValueKind != JsonValueKind.Object)
+        {
+            throw Invalid(usage, "usageMetadata must be an object.");
+        }
+
+        foreach (var name in CountFields)
+        {
+            if (
+                usage.TryGetProperty(name, out var count)
+                && count.ValueKind is not (JsonValueKind.Number or JsonValueKind.Null)
+            )
+            {
+                throw Invalid(usage, name + " must be a number.");
+            }
+        }
+
+        foreach (var name in new[] { "trafficType", "serviceTier" })
+        {
+            if (
+                usage.TryGetProperty(name, out var text)
+                && text.ValueKind is not (JsonValueKind.String or JsonValueKind.Null)
+            )
+            {
+                throw Invalid(usage, name + " must be a string.");
+            }
+        }
+
+        foreach (var name in DetailFields)
+        {
+            if (
+                !usage.TryGetProperty(name, out var details)
+                || details.ValueKind == JsonValueKind.Null
+            )
+            {
+                continue;
+            }
+
+            if (details.ValueKind != JsonValueKind.Array)
+            {
+                throw Invalid(usage, name + " must be an array.");
+            }
+
+            foreach (var item in details.EnumerateArray())
+            {
+                if (
+                    item.ValueKind != JsonValueKind.Object
+                    || !item.TryGetProperty("modality", out var modality)
+                    || modality.ValueKind != JsonValueKind.String
+                    || !item.TryGetProperty("tokenCount", out var tokenCount)
+                    || tokenCount.ValueKind != JsonValueKind.Number
+                )
+                {
+                    throw Invalid(
+                        usage,
+                        name + " items need a string modality and a number tokenCount."
+                    );
+                }
+            }
+        }
+    }
+
+    private static InvalidResponseDataException Invalid(JsonElement usage, string message)
+    {
+        return new InvalidResponseDataException(
+            usage.GetRawText(),
+            "Invalid Google response: " + message
+        );
     }
 
     private static readonly string[] CountFields =

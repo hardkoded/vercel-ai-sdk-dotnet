@@ -485,9 +485,9 @@ public static class GoogleResponse
             ["safetyRatings"] = safety,
             ["usageMetadata"] = usage,
             ["finishMessage"] = finishMessage,
-            ["serviceTier"] = usage is { } usageElement
-                ? GoogleJson.String(usageElement, "serviceTier")
-                : null,
+            ["serviceTier"] = (
+                usage is { } usageElement ? GoogleJson.String(usageElement, "serviceTier") : null
+            ) ?? context.ServiceTierHeader(),
         };
         var wrapped = new Dictionary<string, object?>();
         foreach (var name in context.MetadataNames)
@@ -695,6 +695,29 @@ public sealed class GoogleParseContext
 
     /// <summary>Metadata namespaces written onto the result.</summary>
     public IReadOnlyList<string> MetadataNames { get; }
+
+    /// <summary>The response headers of the request, read for the <c>x-gemini-service-tier</c> fallback of <c>serviceTier</c>. Maps to <c>responseHeaders</c>.</summary>
+    internal IReadOnlyDictionary<string, string>? ResponseHeaders { get; set; }
+
+    internal string? ServiceTierHeader()
+    {
+        if (ResponseHeaders is null)
+        {
+            return null;
+        }
+
+        foreach (var pair in ResponseHeaders)
+        {
+            if (
+                string.Equals(pair.Key, "x-gemini-service-tier", StringComparison.OrdinalIgnoreCase)
+            )
+            {
+                return pair.Value;
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>Id factory. The default uses an increasing counter.</summary>
     public Func<string> GenerateId { get; set; }

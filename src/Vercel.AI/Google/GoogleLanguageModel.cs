@@ -186,6 +186,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
         }
 
         using var lastDocument = JsonDocument.Parse(last?.ToJsonString() ?? "{}");
+        context.ResponseHeaders = response.Headers;
         var result = GoogleResponse.Parse(lastDocument.RootElement, context);
         content.AddRange(result.Content);
         var metadata = GoogleResponse.WithLongDecode(
