@@ -598,7 +598,26 @@ public class WebSocketChatTransport : IChatTransport
             throw new ArgumentNullException(nameof(options));
         }
 
-        var abortSignal = HttpChatTransport.LinkSignal(options.AbortSignal, cancellationToken);
+        // The request owns the link once it is registered. Before that, a failure releases it here.
+        var link = HttpChatTransport.LinkSignal(options.AbortSignal, cancellationToken);
+        try
+        {
+            return await SendMessagesCore(options, link, cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            link.Dispose();
+            throw;
+        }
+    }
+
+    private async Task<IAsyncEnumerable<JsonObject>> SendMessagesCore(
+        ChatTransportSendMessagesOptions options,
+        HttpChatTransport.LinkedAbortSignal link,
+        CancellationToken cancellationToken
+    )
+    {
+        var abortSignal = link.Signal;
         ThrowIfAborted(abortSignal);
 
         var resolvedHeaders = await ResolveAsync(_headers, cancellationToken).ConfigureAwait(false);
@@ -649,12 +668,18 @@ public class WebSocketChatTransport : IChatTransport
         };
 
         // The frame is complete before the request is registered, and registration still precedes transmission.
-        var request = CreateActiveRequest(requestId, ActiveRequestKind.Send, abortSignal, null);
+        var request = CreateActiveRequest(
+            requestId,
+            ActiveRequestKind.Send,
+            abortSignal,
+            null,
+            link
+        );
 
         try
         {
             await SendFrameAsync(socket, frame, abortSignal).ConfigureAwait(false);
-            return Read(request);
+            return new RequestStream(this, request);
         }
         catch (Exception error)
         {
@@ -674,7 +699,27 @@ public class WebSocketChatTransport : IChatTransport
             throw new ArgumentNullException(nameof(options));
         }
 
-        var abortSignal = HttpChatTransport.LinkSignal(options.AbortSignal, cancellationToken);
+        // The request owns the link once it is registered. Before that, a failure releases it here.
+        var link = HttpChatTransport.LinkSignal(options.AbortSignal, cancellationToken);
+        try
+        {
+            return await ReconnectToStreamCore(options, link, cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch
+        {
+            link.Dispose();
+            throw;
+        }
+    }
+
+    private async Task<IAsyncEnumerable<JsonObject>?> ReconnectToStreamCore(
+        ChatTransportReconnectToStreamOptions options,
+        HttpChatTransport.LinkedAbortSignal link,
+        CancellationToken cancellationToken
+    )
+    {
+        var abortSignal = link.Signal;
         ThrowIfAborted(abortSignal);
 
         var resolvedHeaders = await ResolveAsync(_headers, cancellationToken).ConfigureAwait(false);
@@ -735,7 +780,8 @@ public class WebSocketChatTransport : IChatTransport
             requestId,
             ActiveRequestKind.Resume,
             abortSignal,
-            responseSource
+            responseSource,
+            link
         );
 
         try
@@ -1192,10 +1238,14 @@ public class WebSocketChatTransport : IChatTransport
         string requestId,
         ActiveRequestKind kind,
         AbortSignal? abortSignal,
-        TaskCompletionSource<IAsyncEnumerable<JsonObject>?>? responseSource
+        TaskCompletionSource<IAsyncEnumerable<JsonObject>?>? responseSource,
+        IDisposable? link = null
     )
     {
-        var request = new ActiveRequest(requestId, kind, abortSignal, responseSource);
+        var request = new ActiveRequest(requestId, kind, abortSignal, responseSource)
+        {
+            Link = link,
+        };
         lock (_gate)
         {
             _activeRequests[requestId] = request;
@@ -1313,6 +1363,8 @@ public class WebSocketChatTransport : IChatTransport
         {
             request.AbortSignal?.RemoveAbortHandler(listener);
         }
+
+        request.Link?.Dispose();
     }
 
     private void FailRequest(ActiveRequest request, Exception error)
@@ -1349,7 +1401,7 @@ public class WebSocketChatTransport : IChatTransport
             return;
         }
 
-        request.ResponseSource?.TrySetResult(Read(request));
+        request.ResponseSource?.TrySetResult(new RequestStream(this, request));
     }
 
     private async Task HandleResponseFrameAsync(ConnectionState connection, string text)
@@ -1580,6 +1632,53 @@ public class WebSocketChatTransport : IChatTransport
         socket.Send(frame.ToJson().ToJsonString());
     }
 
+    // Disposing the enumerator before its first MoveNextAsync never runs the finally of Read:
+    // abort the request here so the server gets an abort frame and the request is unregistered.
+    private sealed class RequestStream(WebSocketChatTransport owner, ActiveRequest request)
+        : IAsyncEnumerable<JsonObject>
+    {
+        public IAsyncEnumerator<JsonObject> GetAsyncEnumerator(
+            CancellationToken cancellationToken = default
+        ) =>
+            new Enumerator(
+                owner,
+                request,
+                owner.Read(request, cancellationToken).GetAsyncEnumerator(cancellationToken)
+            );
+
+        private sealed class Enumerator(
+            WebSocketChatTransport owner,
+            ActiveRequest request,
+            IAsyncEnumerator<JsonObject> inner
+        ) : IAsyncEnumerator<JsonObject>
+        {
+            private bool _started;
+
+            public JsonObject Current => inner.Current;
+
+            public ValueTask<bool> MoveNextAsync()
+            {
+                _started = true;
+                return inner.MoveNextAsync();
+            }
+
+            public async ValueTask DisposeAsync()
+            {
+                try
+                {
+                    await inner.DisposeAsync().ConfigureAwait(false);
+                }
+                finally
+                {
+                    if (!_started)
+                    {
+                        owner.AbortRequest(request.RequestId, false);
+                    }
+                }
+            }
+        }
+    }
+
     private enum ActiveRequestKind
     {
         Send,
@@ -1633,6 +1732,8 @@ public class WebSocketChatTransport : IChatTransport
         public AbortSignal? AbortSignal { get; } = abortSignal;
 
         public Action? AbortListener { get; set; }
+
+        public IDisposable? Link { get; set; }
     }
 
     // Maps the ReadableStream of a request: chunks that were queued before it closes are still delivered, an error discards them.
