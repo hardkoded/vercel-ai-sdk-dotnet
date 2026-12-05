@@ -839,6 +839,29 @@ public sealed class DoStreamTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "should expose url context metadata when urlRetrievalStatus is omitted",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "36df944722a5b86cdc866b724e9560d63fa736c3"
+    )]
+    public async Task Should_expose_url_context_metadata_when_urlRetrievalStatus_is_omitted()
+    {
+        const string urlContext =
+            """{"urlMetadata":[{"retrievedUrl":"https://example.com/weather"}]}""";
+        var handler = DoStreamSupport.PrepareStreamResponse(
+            ["test"],
+            urlContextMetadata: urlContext
+        );
+
+        var events = await DoStreamSupport.StreamAsync(handler);
+
+        GoogleTestSupport.JsonEqual(
+            DoStreamSupport.FinishMetadata(events, "urlContextMetadata"),
+            urlContext
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "should expose safety ratings in provider metadata on finish",
         Coverage = UpstreamCoverage.Covered
     )]

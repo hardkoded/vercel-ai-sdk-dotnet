@@ -258,6 +258,14 @@ public sealed class McpProtocolTests
         Assert.Equal("=?base64?SGVsbG8sIOS4lueVjA==?=", headers["Mcp-Param-Region"]);
         Assert.Equal("42", headers["Mcp-Param-Count"]);
         Assert.Equal("false", headers["Mcp-Param-Enabled"]);
+
+        // Integral spellings with an exponent or decimal point are accepted and sent canonically.
+        using var exponentArguments = JsonDocument.Parse("{\"count\":1e0}");
+        var exponentHeaders = McpToolHeaders.CreateHeaders(
+            bindings.Bindings,
+            exponentArguments.RootElement
+        );
+        Assert.Equal("1", exponentHeaders["Mcp-Param-Count"]);
     }
 
     [Fact]

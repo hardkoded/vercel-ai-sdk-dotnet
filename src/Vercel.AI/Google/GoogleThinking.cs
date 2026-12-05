@@ -34,6 +34,17 @@ public static class GoogleThinking
         TimeSpan.FromMilliseconds(100)
     );
 
+    // Maps to the thinkingLevels of the audited entries in google-model-catalog.ts.
+    private static readonly Dictionary<string, string[]> CatalogLevels = new(
+        StringComparer.OrdinalIgnoreCase
+    )
+    {
+        ["gemini-nano-banana-2.1"] = ["minimal", "medium", "high"],
+        ["gemini-4-argon"] = ["low", "medium", "high"],
+        ["gemini-4-carbon"] = ["low", "medium", "high"],
+        ["gemini-3.1-flash-image-preview"] = ["minimal", "high"],
+    };
+
     /// <summary>
     /// Returns a <c>thinkingConfig</c> object, or null when reasoning is unset or <c>provider-default</c>.
     /// Provider options are applied later and override these fields.
@@ -49,11 +60,7 @@ public static class GoogleThinking
             return null;
         }
 
-        var capabilities = GoogleModelCapability.Get(modelId);
-        if (
-            capabilities.UsesGemini3Features
-            && modelId.IndexOf("gemini-3-pro-image", StringComparison.Ordinal) < 0
-        )
+        if (UsesLevels(modelId))
         {
             var level = Gemini3Level(reasoning!, modelId, warnings);
             return level == null ? null : new JsonObject { ["thinkingLevel"] = level };
@@ -108,16 +115,39 @@ public static class GoogleThinking
     /// <summary>The reasoning efforts of the model catalog entry. Empty for budget-based models.</summary>
     internal static IReadOnlyList<string> ReasoningEfforts(string modelId)
     {
-        return
-            GoogleModelCapability.Get(modelId).UsesGemini3Features
-            && modelId.IndexOf("gemini-3-pro-image", StringComparison.Ordinal) < 0
-            ? ThinkingLevels(modelId)
-            : [];
+        return UsesLevels(modelId) ? ThinkingLevels(modelId) : [];
+    }
+
+    private static bool UsesLevels(string modelId)
+    {
+        return CatalogLevelsFor(modelId) != null
+            || (
+                GoogleModelCapability.Get(modelId).UsesGemini3Features
+                && modelId.IndexOf("gemini-3-pro-image", StringComparison.Ordinal) < 0
+            );
+    }
+
+    private static string[]? CatalogLevelsFor(string modelId)
+    {
+        var id = modelId ?? string.Empty;
+        var slash = id.LastIndexOf('/');
+        if (slash >= 0)
+        {
+            id = id.Substring(slash + 1);
+        }
+
+        return CatalogLevels.TryGetValue(id, out var levels) ? levels : null;
     }
 
     // Maps to the reasoning efforts of the model catalog entry.
     private static List<string> ThinkingLevels(string modelId)
     {
+        var catalog = CatalogLevelsFor(modelId);
+        if (catalog != null)
+        {
+            return [.. catalog];
+        }
+
         var minimum = MinimumLevel(modelId);
         var levels = new List<string>();
         if (minimum == "minimal")

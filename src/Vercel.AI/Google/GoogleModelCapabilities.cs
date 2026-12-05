@@ -29,6 +29,12 @@ public sealed class GoogleModelCapabilities
 
     /// <summary>Gemini 3 request shape, including combined tools and thought-signature handling.</summary>
     public bool UsesGemini3Features { get; }
+
+    /// <summary>
+    /// Function tools and provider tools in one request. The Gemini API rejects it for the image models.
+    /// Maps to <c>getGoogleModelCapabilities().supportsMixedTools</c>.
+    /// </summary>
+    public bool SupportsMixedTools { get; init; }
 }
 
 /// <summary>Classifies Gemini model ids. Unknown future Gemini ids inherit the newest behavior.</summary>
@@ -51,6 +57,11 @@ public static class GoogleModelCapability
     );
     private static readonly Regex Gemini = new(
         @"(^|[/.])gemini-",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
+        TimeSpan.FromMilliseconds(100)
+    );
+    private static readonly Regex ImageModel = new(
+        @"(^|[/.])gemini-3(?:\.1-flash|-pro)-image-preview\z",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
         TimeSpan.FromMilliseconds(100)
     );
@@ -80,7 +91,10 @@ public static class GoogleModelCapability
             gemini2Tools,
             Gemini25.IsMatch(id) || usesGemini3,
             usesGemini3
-        );
+        )
+        {
+            SupportsMixedTools = usesGemini3 && !ImageModel.IsMatch(id),
+        };
     }
 
     /// <summary>True when the id is a Gemma model.</summary>
