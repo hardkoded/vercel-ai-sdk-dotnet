@@ -80,6 +80,10 @@ A stream that finishes without audio fails with a `NoSpeechGeneratedException` w
 
 Implement `IStreamingSpeechCaller.DoStreamAsync`, which receives a `SpeechModelStreamCall` and returns a `SpeechModelStreamResult` over an `IAsyncEnumerable<SpeechModelStreamPart>`. The call's `Text` is owned by the model once `DoStreamAsync` is called: enumerate it to the end or dispose its enumerator on every terminal path.
 
+### Deepgram streaming speech
+
+`DeepgramSpeechModel` implements `IStreamingSpeechCaller` for Flux and Aura voices, with downstream backpressure. See [Deepgram streaming speech](providers.md#deepgram-streaming-speech).
+
 ### ElevenLabs streaming speech
 
 `ElevenLabsSpeechModel` implements `IStreamingSpeechCaller`, so `StreamSpeech.Start` uses the ElevenLabs text-to-speech WebSocket (`stream-input`). Text deltas are forwarded as they arrive, so you can pipe a language model's text stream straight into speech, and audio chunks stream back as they are generated. Music and sound-effects models do not stream; `DoStreamAsync` throws an `UnsupportedFunctionalityException`.

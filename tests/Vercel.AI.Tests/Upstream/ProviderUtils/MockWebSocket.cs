@@ -140,6 +140,12 @@ internal sealed class MockWebSocket : IWebSocketLike
         OnMessage?.Invoke(value.ToJsonString());
     }
 
+    /// <summary>Delivers a binary frame. Maps to <c>socket.audio</c> and <c>socket.audioBytes</c>.</summary>
+    public void Audio(params byte[] bytes)
+    {
+        OnMessage?.Invoke(bytes);
+    }
+
     public void ServerClose(int code = 1000, string? reason = null)
     {
         ReadyState = 3;
