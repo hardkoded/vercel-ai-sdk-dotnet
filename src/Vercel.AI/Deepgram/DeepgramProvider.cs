@@ -1262,6 +1262,11 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
 
             var timestamp = _provider.Now();
             var deepgram = DeepgramObject(request?.ProviderOptions);
+            if (deepgram is { } providerOptions)
+            {
+                DeepgramStreamingTranscription.ValidateProviderOptions(providerOptions);
+            }
+
             var query = new List<KeyValuePair<string, string>>
             {
                 new KeyValuePair<string, string>("model", ModelId),
