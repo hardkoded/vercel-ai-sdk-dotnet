@@ -100,7 +100,7 @@ public static class GooglePrepareTools
         }
 
         var capabilities = GoogleModelCapability.Get(modelId);
-        if (functions.Count > 0 && providers.Count > 0 && !capabilities.UsesGemini3Features)
+        if (functions.Count > 0 && providers.Count > 0 && !capabilities.SupportsMixedTools)
         {
             warnings.Add(
                 GoogleWarning.Unsupported("combination of function and provider-defined tools")
@@ -119,7 +119,7 @@ public static class GooglePrepareTools
                 }
             }
 
-            if (functions.Count > 0 && capabilities.UsesGemini3Features && googleTools.Count > 0)
+            if (functions.Count > 0 && capabilities.SupportsMixedTools && googleTools.Count > 0)
             {
                 var config = new JsonObject
                 {

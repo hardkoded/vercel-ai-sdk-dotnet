@@ -371,12 +371,15 @@ public sealed class GoogleToolsTests
         );
     }
 
-    [Fact]
+    [Theory]
+    [InlineData("gemini-2.5-flash")]
+    [InlineData("gemini-3-pro-image-preview")]
+    [InlineData("gemini-3.1-flash-image-preview")]
     [UpstreamTest(
-        "packages/google/src/google-prepare-tools.test.ts::should warn when mixing function and provider-defined tools",
+        "packages/google/src/google-prepare-tools.test.ts::should warn when mixing function and provider-defined tools for %s",
         Coverage = UpstreamCoverage.Covered
     )]
-    public void Warns_and_keeps_only_provider_tools_before_gemini_3()
+    public void Warns_and_keeps_only_provider_tools_when_mixed_tools_are_unsupported(string modelId)
     {
         var prepared = GooglePrepareTools.Prepare(
             new[]
@@ -389,7 +392,7 @@ public sealed class GoogleToolsTests
             },
             new[] { GoogleTestSupport.Tool("google.google_search", "{}") },
             null,
-            "gemini-2.5-flash",
+            modelId,
             false
         );
         GoogleTestSupport.JsonEqual(prepared.Tools, "[{\"googleSearch\":{}}]");
