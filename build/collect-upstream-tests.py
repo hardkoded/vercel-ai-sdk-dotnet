@@ -581,6 +581,8 @@ FEATURES_WITHOUT_DOTNET_COUNTERPART = {
 # so there is nothing to assert at run time. Keyed by catalog id; see issue #504.
 # The decide cases stay in scope as Partial: their linked tests check the values that can be built.
 TESTS_REJECTED_BY_TYPES = {
+    # Passes responseFormat { type: "xml" }, which the typed ResponseFormat cannot hold (#2290).
+    "packages/amazon-bedrock/src/amazon-bedrock-chat-language-model.test.ts::doGenerate::should handle unsupported response format types",
     # provider-utils cases that test JavaScript runtime behavior or build values .NET cannot hold
     # (cross-realm objects, ArrayBuffer and stream inputs, DOMException, cyclic causes, Node
     # heap regressions, and functions the port lacks). Decided in issue #2187.
