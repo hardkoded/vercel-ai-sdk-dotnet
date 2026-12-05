@@ -25,7 +25,9 @@ var vertexAnthropic = GoogleVertexAnthropicProvider.Create(
         Project = Environment.GetEnvironmentVariable("GOOGLE_VERTEX_PROJECT"),
         Location = Environment.GetEnvironmentVariable("GOOGLE_VERTEX_LOCATION") ?? "global",
         GenerateAuthToken = _ =>
-            Task.FromResult(Environment.GetEnvironmentVariable("GOOGLE_VERTEX_ACCESS_TOKEN")!),
+            Task.FromResult<string?>(
+                Environment.GetEnvironmentVariable("GOOGLE_VERTEX_ACCESS_TOKEN")!
+            ),
         SupportsNativeStructuredOutput = true,
     }
 );
