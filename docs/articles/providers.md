@@ -3189,7 +3189,7 @@ var result = StreamTranscribe.Start(
 
 ## Deepgram streaming transcription
 
-`DeepgramProvider.TranscriptionModel(id)` also streams live audio over Deepgram's [`/v1/listen` WebSocket API](https://developers.deepgram.com/reference/speech-to-text/listen-streaming). Pass the model to `StreamTranscribe.Start`. Nova models stream. Flux models use a separate `/v2/listen` protocol, and `DeepgramModelCatalog.GetDeepgramTranscriptionModelEntry(id).Streaming` is `false` for them, so streaming one throws `UnsupportedFunctionalityException`.
+`DeepgramProvider.TranscriptionModel(id)` also streams live audio over Deepgram's [`/v1/listen` WebSocket API](https://developers.deepgram.com/reference/speech-to-text/listen-streaming). Pass the model to `StreamTranscribe.Start`. Nova models stream over `/v1/listen`. Flux models (`flux-general-en`, `flux-general-multi`) use the turn-based `/v2/listen` protocol, see [Deepgram Flux streaming transcription](#deepgram-flux-streaming-transcription). `DeepgramModelCatalog.GetDeepgramTranscriptionModelEntry(id).Flux` is `true` for Flux models.
 
 <!-- snippet: articles-providers-62 -->
 <a id='snippet-articles-providers-62'></a>
@@ -3229,8 +3229,32 @@ Console.WriteLine(await result.Text);
 - **API key.** `ApiKey` is a `Resolvable<string>`: a string, a `Task<string>`, or `Resolvable<string>.From(...)` with a sync or async callback. The provider resolves it on every call (batch and streaming), like upstream's resolvable `apiKey`. An `Authorization` header in `Headers` still wins.
 - **Sample rate.** `AudioFormat.Rate` is a `double?`, like upstream's `rate: number`. Deepgram streaming accepts only positive integer rates and rejects others such as `1.5`.
 - **Custom WebSocket.** `DeepgramOptions.WebSocket` takes a `WebSocketFactory` that returns an `IWebSocketLike`. It defaults to `ClientWebSocket`. `ConnectToWebSocket.Connect`, `WebSocketUtils.ToWebSocketUrl`, and `WebSocketUtils.WaitForWebSocketBufferDrainAsync` are the shared transport helpers that providers build on.
-- **Options.** Live transcription supports `language`, `smartFormat`, `punctuate`, `diarize`, `fillerWords`, `redact`, `replace`, `search`, and `keyterm`. Batch-only options produce `unsupported` warnings, unless they are `false`. The `providerOptions.deepgram.streaming` object accepts `interimResults` (bool), `endpointing` (a number of milliseconds, or `false`), `channels` (integer), `multichannel` (bool), `vadEvents` (bool), and `utteranceEndMs` (integer, at least 1000). Batch calls (`DoGenerateAsync`) warn about `streaming`.
+- **Options.** Live transcription supports `language`, `smartFormat`, `punctuate`, `diarize`, `fillerWords`, `redact`, `replace`, `search`, and `keyterm`. Batch-only options produce `unsupported` warnings, unless they are `false`. The `providerOptions.deepgram.streaming` object accepts `interimResults` (bool), `endpointing` (a number of milliseconds, or `false`), `channels` (integer), `multichannel` (bool), `vadEvents` (bool), and `utteranceEndMs` (integer, at least 1000). Batch calls (`DoGenerateAsync`) warn about `streaming`. The Flux turn options (`eotThreshold`, `eagerEotThreshold`, `eotTimeoutMs`, `languageHints`) are ignored with an `unsupported` warning on Nova models.
 - **Parts.** Revisable results are `transcript-partial` parts (`StartSecond`, `DurationInSeconds`, `ChannelIndex`). Finalized results are `transcript-final` parts (`StartSecond`, `EndSecond`, `ChannelIndex`). Both carry `ProviderMetadata.deepgram.speechFinal`. `finish` joins the finalized text and word timings in chronological order across channels, reports Deepgram's duration as `DurationInSeconds`, and reports `Usage.Seconds` when Deepgram sends `Metadata.duration`. With `IncludeRawChunks`, every provider event is also emitted as a `raw` part.
+
+## Deepgram Flux streaming transcription
+
+Flux models (`flux-general-en` and the multilingual `flux-general-multi`) are streaming-only. They stream over Deepgram's turn-based [`/v2/listen` WebSocket API](https://developers.deepgram.com/reference/speech-to-text/listen-flux). Pass the model to `StreamTranscribe.Start` like a Nova model. `DoGenerateAsync` (batch transcription) throws `UnsupportedFunctionalityException` for a Flux model and points to `StreamTranscribe`. Input audio, authentication, and the custom WebSocket work as for Nova streaming above.
+
+```cs
+var provider = DeepgramProvider.Create(new DeepgramOptions { ApiKey = key });
+var audio = new AudioChunkStream();
+var result = StreamTranscribe.Start(
+    new StreamTranscribeRequest
+    {
+        Model = (ITranscriptionCaller)provider.TranscriptionModel("flux-general-multi"),
+        Audio = audio,
+        InputAudioFormat = new AudioFormat("audio/pcm", 16000),
+        ProviderOptions = OperationJson.Parse(
+            @"{""deepgram"":{""streaming"":{""eotThreshold"":0.8,""languageHints"":[""en"",""es""]}}}"
+        ),
+    }
+);
+```
+
+- **Turns.** Every `TurnInfo` event becomes a transcript part with the turn text. `EndOfTurn` events are `transcript-final` parts. `StartOfTurn`, `Update`, `EagerEndOfTurn`, and `TurnResumed` events are `transcript-partial` parts. `ProviderMetadata.deepgram` holds `event`, `turnIndex`, and, when sent, `endOfTurnConfidence`, `trigger`, and `languages`. `CloseStream` does not finalize the open turn, so `finish` treats its latest transcript as final. `finish` joins the turn texts, lists the word timings as `Segments`, and sets `Language` from the detected `languages` (`en` for `flux-general-en`). Flux reports no duration or usage, so `DurationInSeconds` follows from the audio sent and `Usage` is `null`. Flux closes the socket without a status code (1005) after `CloseStream`, which finishes the stream. With `IncludeRawChunks`, every event is also emitted as a `raw` part, and the `Connected` event is the `Body` of the `response-metadata` part.
+- **Keepalive.** Flux closes a connection that receives no audio for 60 seconds. While the audio producer is paused, for example a muted microphone, the provider sends one sample of silence (in the input encoding) every 30 seconds. It does not count as sent audio.
+- **Options.** `keyterm`, `redact` (`numbers`, `aggressive_numbers`), and `mipOptOut` are sent. The `providerOptions.deepgram.streaming` object accepts `eotThreshold` (0.5 to 1), `eagerEotThreshold` (0.3 to 0.9, enables `EagerEndOfTurn` and `TurnResumed` events), `eotTimeoutMs` (500 to 60000), and `languageHints` (a list of language codes, only for `flux-general-multi`). A single `language` acts as one hint. Other options, the Nova streaming options, and hints on `flux-general-en` produce `unsupported` warnings. Disabling something Flux does not have (such as `diarize: false`) needs no warning, but disabling `punctuate` or `fillerWords` warns because Flux always applies them.
 
 ## AssemblyAI streaming transcription
 

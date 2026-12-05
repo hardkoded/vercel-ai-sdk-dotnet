@@ -22,6 +22,9 @@ public class DeepgramOptions : OpenAICompatibleOptions
     /// <summary>Clock used for response timestamps. Defaults to UTC now.</summary>
     public Func<DateTimeOffset>? Clock { get; set; }
 
+    /// <summary>Overrides the Flux keepalive interval. Maps to the 30 s <c>KEEPALIVE_INTERVAL_MS</c>.</summary>
+    internal TimeSpan? FluxKeepaliveInterval { get; set; }
+
     /// <summary>Custom WebSocket implementation for streaming transcription. Defaults to <c>ClientWebSocket</c>.</summary>
     public WebSocketFactory? WebSocket { get; set; }
 }
@@ -354,6 +357,9 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
 
     /// <summary>The WebSocket factory for streaming transcription.</summary>
     internal WebSocketFactory? WebSocket => (Options as DeepgramOptions)?.WebSocket;
+
+    /// <summary>Time without audio after which a Flux stream sends a keepalive. Tests shorten it.</summary>
+    internal TimeSpan? FluxKeepaliveInterval => (Options as DeepgramOptions)?.FluxKeepaliveInterval;
 
     internal DateTimeOffset Now()
     {
@@ -1208,6 +1214,16 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
         )
         {
             audio = audio ?? throw new ArgumentNullException(nameof(audio));
+            if (DeepgramFluxStreamingTranscription.IsDeepgramFluxTranscriptionModelId(ModelId))
+            {
+                throw new UnsupportedFunctionalityException(
+                    "non-streaming transcription with " + ModelId,
+                    "Deepgram "
+                        + ModelId
+                        + " is a streaming-only model; use StreamTranscribe instead."
+                );
+            }
+
             var timestamp = _provider.Now();
             var deepgram = DeepgramObject(request?.ProviderOptions);
             var query = new List<KeyValuePair<string, string>>
