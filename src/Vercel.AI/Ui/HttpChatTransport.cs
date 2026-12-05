@@ -223,7 +223,8 @@ public abstract class HttpChatTransport : IChatTransport
             throw new ArgumentNullException(nameof(options));
         }
 
-        var signal = LinkSignal(options.AbortSignal, cancellationToken);
+        using var link = LinkSignal(options.AbortSignal, cancellationToken);
+        var signal = link.Signal;
         var resolvedBody = await ResolveAsync(Body, cancellationToken).ConfigureAwait(false);
         var resolvedHeaders = await ResolveAsync(Headers, cancellationToken).ConfigureAwait(false);
         var resolvedCredentials = await ResolveAsync(Credentials, cancellationToken)
@@ -331,7 +332,8 @@ public abstract class HttpChatTransport : IChatTransport
             throw new ArgumentNullException(nameof(options));
         }
 
-        var signal = LinkSignal(options.AbortSignal, cancellationToken);
+        using var link = LinkSignal(options.AbortSignal, cancellationToken);
+        var signal = link.Signal;
         var resolvedBody = await ResolveAsync(Body, cancellationToken).ConfigureAwait(false);
         var resolvedHeaders = await ResolveAsync(Headers, cancellationToken).ConfigureAwait(false);
         var resolvedCredentials = await ResolveAsync(Credentials, cancellationToken)
@@ -412,22 +414,51 @@ public abstract class HttpChatTransport : IChatTransport
     protected abstract IAsyncEnumerable<JsonObject> ProcessResponseStream(Stream stream);
 
     // A caller token aborts the request like the AbortSignal does. Without a token the signal is used as is.
-    internal static AbortSignal? LinkSignal(
+    // The owner releases the token registration and the signal handler when the request ends.
+    internal static LinkedAbortSignal LinkSignal(
         AbortSignal? signal,
         CancellationToken cancellationToken
-    )
+    ) => new(signal, cancellationToken);
+
+    /// <summary>An abort signal linked to a caller token. Dispose it to release both links.</summary>
+    internal sealed class LinkedAbortSignal : IDisposable
     {
-        if (!cancellationToken.CanBeCanceled)
+        private readonly AbortSignal? _source;
+        private readonly Action? _sourceHandler;
+        private readonly CancellationTokenRegistration _registration;
+
+        internal LinkedAbortSignal(AbortSignal? signal, CancellationToken cancellationToken)
         {
-            return signal;
+            if (!cancellationToken.CanBeCanceled)
+            {
+                Signal = signal;
+                return;
+            }
+
+            var controller = new AbortController();
+            Signal = controller.Signal;
+            if (signal is not null)
+            {
+                _source = signal;
+                _sourceHandler = () => controller.Abort(signal.Reason);
+                signal.AddAbortHandler(_sourceHandler);
+            }
+
+            _registration = cancellationToken.Register(() =>
+                controller.Abort(new OperationCanceledException(cancellationToken))
+            );
         }
 
-        var controller = new AbortController();
-        signal?.AddAbortHandler(() => controller.Abort(signal.Reason));
-        cancellationToken.Register(() =>
-            controller.Abort(new OperationCanceledException(cancellationToken))
-        );
-        return controller.Signal;
+        public AbortSignal? Signal { get; }
+
+        public void Dispose()
+        {
+            _registration.Dispose();
+            if (_sourceHandler is not null)
+            {
+                _source?.RemoveAbortHandler(_sourceHandler);
+            }
+        }
     }
 
     private static string AppendPathToUrl(string url, string path)
