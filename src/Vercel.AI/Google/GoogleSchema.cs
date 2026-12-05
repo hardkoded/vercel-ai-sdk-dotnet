@@ -63,7 +63,9 @@ internal sealed class GoogleSchema
     /// <summary>
     /// Mirrors <c>z.object(shape)</c>. A property marked nullish may be missing or <c>null</c>.
     /// </summary>
-    internal static GoogleSchema Object(params (string Key, GoogleSchema Schema, bool Nullish)[] shape) =>
+    internal static GoogleSchema Object(
+        params (string Key, GoogleSchema Schema, bool Nullish)[] shape
+    ) =>
         new(value =>
         {
             if (value.ValueKind != JsonValueKind.Object)

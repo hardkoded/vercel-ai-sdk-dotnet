@@ -19,21 +19,38 @@ public sealed class UrlContextMetadataTests
     private static JsonElement Parse(string json) => JsonDocument.Parse(json).RootElement.Clone();
 
     [Fact]
-    [UpstreamTest(Prefix + "validates complete url context output", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Prefix + "validates complete url context output",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public void Should_validates_complete_url_context_output()
     {
-        Assert.True(Schema.SafeParse(Parse("""{"urlMetadata":[{"retrievedUrl":"https://example.com/weather","urlRetrievalStatus":"URL_RETRIEVAL_STATUS_SUCCESS"}]}""")).Success);
+        Assert.True(
+            Schema
+                .SafeParse(
+                    Parse(
+                        """{"urlMetadata":[{"retrievedUrl":"https://example.com/weather","urlRetrievalStatus":"URL_RETRIEVAL_STATUS_SUCCESS"}]}"""
+                    )
+                )
+                .Success
+        );
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "validates empty url context output", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Prefix + "validates empty url context output",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public void Should_validates_empty_url_context_output()
     {
         Assert.True(Schema.SafeParse(Parse("""{"urlMetadata":[]}""")).Success);
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "validates empty object without urlMetadata key", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Prefix + "validates empty object without urlMetadata key",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public void Should_validates_empty_object_without_urlMetadata_key()
     {
         Assert.True(Schema.SafeParse(Parse("""{}""")).Success);
@@ -45,7 +62,9 @@ public sealed class UrlContextMetadataTests
         Coverage = UpstreamCoverage.Covered
     )]
     public void Should_validates_url_context_output_without_urlRetrievalStatus() =>
-        AssertParsesToItself("""{"urlMetadata":[{"retrievedUrl":"https://example.com/weather"}]}""");
+        AssertParsesToItself(
+            """{"urlMetadata":[{"retrievedUrl":"https://example.com/weather"}]}"""
+        );
 
     [Fact]
     [UpstreamTest(
