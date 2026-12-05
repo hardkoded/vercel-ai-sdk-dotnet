@@ -35,3 +35,19 @@ Console.WriteLine(result.Text);
 <!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
+
+## Model capabilities
+
+Use `AnthropicModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Anthropic` to look up a model's declared capabilities and provider options under the `messages` endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list, including the hidden Opus 4.0/4.1 and Sonnet 4.0 rows, which stay available for requests.
+
+The catalog declares, per model, support for computer use, context management, mid-conversation system messages, `inferenceGeo`, `speed` (fast mode), `taskBudget`, and the native reasoning efforts. An option with `ModelCapability.Unknown` is not declared, which is different from unsupported.
+
+```csharp
+using Vercel.AI.Anthropic;
+
+var model = AnthropicModelCapabilitiesLookup.Get("claude-opus-4-8");
+foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
+{
+    Console.WriteLine($"{endpoint}: {metadata.Operation}");
+}
+```
