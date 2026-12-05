@@ -238,6 +238,10 @@ public abstract class AbstractChat
         StringComparer.Ordinal
     );
     private readonly List<int> _pendingAutomaticDecisions = [];
+
+    // set from the moment sendAutomaticallyWhen decides to send until that request is submitted.
+    // upstream has no such gap because it runs on one thread, so the queue must still wait here:
+    private bool _automaticSendStarting;
     private readonly HashSet<AbortController> _pendingMessagePreparations = [];
     private Task _messagePreparationTail = Task.CompletedTask;
     private readonly HashSet<string> _interruptedMessageIds = new(StringComparer.Ordinal);
@@ -327,6 +331,14 @@ public abstract class AbstractChat
             }
 
             return;
+        }
+
+        if (status == ChatStatus.Submitted)
+        {
+            lock (_gate)
+            {
+                _automaticSendStarting = false;
+            }
         }
 
         State.Status = status;
@@ -1088,7 +1100,8 @@ public abstract class AbstractChat
     {
         lock (_gate)
         {
-            return _pendingAutomaticDecisions.Contains(Volatile.Read(ref _stopGeneration))
+            return _automaticSendStarting
+                || _pendingAutomaticDecisions.Contains(Volatile.Read(ref _stopGeneration))
                 || _activeResponse != null
                 || Status == ChatStatus.Submitted
                 || Status == ChatStatus.Streaming;
@@ -1225,15 +1238,25 @@ public abstract class AbstractChat
         {
             result = await _init.SendAutomaticallyWhen(State.Messages).ConfigureAwait(false);
         }
-        finally
+        catch
         {
             lock (_gate)
             {
                 _pendingAutomaticDecisions.Remove(stopGeneration);
             }
+
+            throw;
         }
 
-        return result && !IsInterrupted(messageId) && !IsInterrupted(LastMessage?.Id);
+        // the decision stops holding the queue and the send starting takes over in one step:
+        lock (_gate)
+        {
+            _pendingAutomaticDecisions.Remove(stopGeneration);
+            result = result && !IsInterrupted(messageId) && !IsInterrupted(LastMessage?.Id);
+            _automaticSendStarting |= result;
+        }
+
+        return result;
     }
 
     private async Task<bool> RunAutomaticRequestAsync(Func<Task> request, bool? shouldSend = null)
@@ -1245,6 +1268,31 @@ public abstract class AbstractChat
         {
             return false;
         }
+
+        try
+        {
+            return await StartAutomaticRequestAsync(
+                    request,
+                    stopGeneration,
+                    startedWhileStopping
+                )
+                .ConfigureAwait(false);
+        }
+        finally
+        {
+            lock (_gate)
+            {
+                _automaticSendStarting = false;
+            }
+        }
+    }
+
+    private async Task<bool> StartAutomaticRequestAsync(
+        Func<Task> request,
+        int stopGeneration,
+        bool startedWhileStopping
+    )
+    {
 
         // A stop invalidates automatic requests that were pending when it started,
         // including requests queued by callback-driven tool updates.
