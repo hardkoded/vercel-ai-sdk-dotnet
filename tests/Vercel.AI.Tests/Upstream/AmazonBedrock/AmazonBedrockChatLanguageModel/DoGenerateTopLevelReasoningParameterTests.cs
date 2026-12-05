@@ -14,6 +14,7 @@ public sealed class DoGenerateTopLevelReasoningParameterTests
         "packages/amazon-bedrock/src/amazon-bedrock-chat-language-model.test.ts::doGenerate > top-level reasoning parameter::";
     private const string NovaModelId = "us.amazon.nova-2-lite-v1:0";
     private const string OpenAiModelId = "openai.gpt-oss-120b-1:0";
+    private const string ErgoModelId = "global.amazon.ergo-1.0";
 
     [Fact]
     [UpstreamTest(
@@ -510,6 +511,97 @@ public sealed class DoGenerateTopLevelReasoningParameterTests
             && warning.Message
                 == "reasoning \"none\" is not directly supported by this model. mapped to effort \"low\"."
         );
+    }
+
+    [Theory]
+    [InlineData("low")]
+    [InlineData("medium")]
+    [InlineData("high")]
+    [InlineData("xhigh")]
+    [InlineData("max")]
+    [UpstreamTest(
+        Prefix
+            + "should map reasoning \"%s\" directly to nested reasoning.effort for Amazon Ergo",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "f82fe83ff7ace86424d07315aa63afca8932ea91"
+    )]
+    public async Task Should_map_reasoning_directly_to_nested_reasoning_effort_for_Amazon_Ergo(
+        string reasoning
+    )
+    {
+        var (result, body) = await Generate(ErgoModelId, reasoning);
+
+        AssertEqual(
+            "{\"reasoning\":{\"effort\":\"" + reasoning + "\"}}",
+            body.GetProperty("additionalModelRequestFields")
+        );
+        Assert.Empty(result.Warnings);
+    }
+
+    [Theory]
+    [InlineData("none")]
+    [InlineData("minimal")]
+    [UpstreamTest(
+        Prefix + "should map reasoning \"%s\" to the lowest effort for Amazon Ergo",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "f82fe83ff7ace86424d07315aa63afca8932ea91"
+    )]
+    public async Task Should_map_reasoning_to_the_lowest_effort_for_Amazon_Ergo(string reasoning)
+    {
+        var (result, body) = await Generate(ErgoModelId, reasoning);
+
+        AssertEqual(
+            "{\"reasoning\":{\"effort\":\"low\"}}",
+            body.GetProperty("additionalModelRequestFields")
+        );
+        var warning = Assert.Single(result.Warnings);
+        Assert.Equal("compatibility", warning.Type);
+        Assert.Equal("reasoning", warning.Feature);
+        Assert.Equal(
+            "reasoning \"" + reasoning + "\" is not directly supported by this model. mapped to effort \"low\".",
+            warning.Message
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "should keep a requested reasoning summary when mapping reasoning for Amazon Ergo",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "f82fe83ff7ace86424d07315aa63afca8932ea91"
+    )]
+    public async Task Should_keep_a_requested_reasoning_summary_when_mapping_reasoning_for_Amazon_Ergo()
+    {
+        var (result, body) = await Generate(
+            ErgoModelId,
+            "high",
+            "{\"amazonBedrock\":{\"additionalModelRequestFields\":{\"reasoning\":{\"summary\":\"auto\"}}}}"
+        );
+
+        AssertEqual(
+            "{\"reasoning\":{\"summary\":\"auto\",\"effort\":\"high\"}}",
+            body.GetProperty("additionalModelRequestFields")
+        );
+        Assert.Empty(result.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "should not send a reasoning effort for Amazon Ergo without a reasoning setting",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "f82fe83ff7ace86424d07315aa63afca8932ea91"
+    )]
+    public async Task Should_not_send_a_reasoning_effort_for_Amazon_Ergo_without_a_reasoning_setting()
+    {
+        var (result, body) = await Run(
+            ErgoModelId,
+            TextResponse,
+            new LanguageModelCallOptions { Prompt = TestPrompt }
+        );
+
+        Assert.False(body.TryGetProperty("additionalModelRequestFields", out _));
+        Assert.Empty(result.Warnings);
     }
 
     private static LanguageModelCallOptions NovaOptions(string reasoning) =>

@@ -717,17 +717,17 @@ public sealed class DoGenerateTests
             (
                 "unsupported",
                 "temperature",
-                "temperature is not supported by this OpenAI model on the Converse API"
+                "temperature is not supported by this model on the Converse API"
             ),
             (
                 "unsupported",
                 "topP",
-                "topP is not supported by this OpenAI model on the Converse API"
+                "topP is not supported by this model on the Converse API"
             ),
             (
                 "unsupported",
                 "stopSequences",
-                "stopSequences is not supported by this OpenAI model on the Converse API"
+                "stopSequences is not supported by this model on the Converse API"
             )
         );
     }
@@ -751,7 +751,7 @@ public sealed class DoGenerateTests
             (
                 "unsupported",
                 "temperature",
-                "temperature is not supported by this OpenAI model on the Converse API"
+                "temperature is not supported by this model on the Converse API"
             )
         );
     }
@@ -781,7 +781,82 @@ public sealed class DoGenerateTests
             (
                 "unsupported",
                 "stopSequences",
-                "stopSequences is not supported by this OpenAI model on the Converse API"
+                "stopSequences is not supported by this model on the Converse API"
+            )
+        );
+    }
+
+    private const string ErgoProfileArn =
+        "arn:aws:bedrock:us-east-1:123456789012:inference-profile/global.amazon.ergo-1.0";
+
+    [Theory]
+    [InlineData("us.amazon.ergo-1.0")]
+    [InlineData("global.amazon.ergo-1.0")]
+    [InlineData(ErgoProfileArn)]
+    [UpstreamTest(
+        "packages/amazon-bedrock/src/amazon-bedrock-chat-language-model.test.ts::doGenerate::maps maxReasoningEffort to nested reasoning.effort for Amazon Ergo model %s (generate)",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "f82fe83ff7ace86424d07315aa63afca8932ea91"
+    )]
+    public async Task Maps_maxReasoningEffort_to_nested_reasoning_effort_for_Amazon_Ergo_model_generate(
+        string ergoModelId
+    )
+    {
+        var (_, body) = await Run(
+            ergoModelId,
+            TextResponse,
+            new LanguageModelCallOptions
+            {
+                Prompt = TestPrompt,
+                ProviderOptions = Options(
+                    "{\"amazonBedrock\":{\"reasoningConfig\":{\"maxReasoningEffort\":\"xhigh\"}}}"
+                ),
+            }
+        );
+
+        AssertEqual(
+            "{\"reasoning\":{\"effort\":\"xhigh\"}}",
+            body.GetProperty("additionalModelRequestFields")
+        );
+    }
+
+    [Theory]
+    [InlineData("us.amazon.ergo-1.0")]
+    [InlineData("global.amazon.ergo-1.0")]
+    [InlineData(ErgoProfileArn)]
+    [UpstreamTest(
+        "packages/amazon-bedrock/src/amazon-bedrock-chat-language-model.test.ts::doGenerate::strips unsupported sampling settings for Amazon Ergo model %s",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "f82fe83ff7ace86424d07315aa63afca8932ea91"
+    )]
+    public async Task Strips_unsupported_sampling_settings_for_Amazon_Ergo_model(string ergoModelId)
+    {
+        var (result, body) = await Run(
+            ergoModelId,
+            TextResponse,
+            new LanguageModelCallOptions
+            {
+                Prompt = TestPrompt,
+                Temperature = 0.5,
+                TopP = 0.5,
+                StopSequences = new[] { "END" },
+                MaxOutputTokens = 8192,
+            }
+        );
+
+        AssertEqual("{\"maxTokens\":8192}", body.GetProperty("inferenceConfig"));
+        AssertWarnings(
+            result,
+            (
+                "unsupported",
+                "temperature",
+                "temperature is not supported by this model on the Converse API"
+            ),
+            ("unsupported", "topP", "topP is not supported by this model on the Converse API"),
+            (
+                "unsupported",
+                "stopSequences",
+                "stopSequences is not supported by this model on the Converse API"
             )
         );
     }

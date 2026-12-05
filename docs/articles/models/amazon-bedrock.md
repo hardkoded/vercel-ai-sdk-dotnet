@@ -46,6 +46,10 @@ Pass these under the `amazon-bedrock` provider options key.
 - `serviceTier` is `reserved`, `priority`, `default`, or `flex`. Any other value throws `ArgumentException`.
 - `requestMetadata` is an object whose values are all strings.
 
+## Amazon Ergo
+
+Call Amazon Ergo with an inference profile id such as `us.amazon.ergo-1.0` or `global.amazon.ergo-1.0`. The model always reasons, so `Reasoning = "none"` or `"minimal"` is sent as low effort with a warning. Set the effort (`low`, `medium`, `high`, `xhigh`, or `max`) with `Reasoning` or `reasoningConfig.maxReasoningEffort`. It is sent as a nested `reasoning.effort`. For a readable reasoning summary, set `additionalModelRequestFields` to `{ "reasoning": { "summary": "auto" } }`. The model accepts text input only and rejects `Temperature`, `TopP`, and `StopSequences` on Converse, so the provider removes them with a warning. When you set `MaxOutputTokens`, AWS recommends at least 8192, because reasoning uses part of the limit.
+
 ## Cache points
 
 `AmazonBedrockApiTypes.CreateAmazonBedrockCachePoint(ttl)` is the C# name of upstream `createAmazonBedrockCachePoint`. It returns the complete `{ "cachePoint": { "type": "default", "ttl": ... } }` block. The `ttl` is `5m` or `1h`. When it is null, the `ttl` field is left out and Bedrock uses its default of five minutes. Pass the `cachePoint` value of the block, not the block itself, as the `cachePoint` provider option.
