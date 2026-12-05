@@ -61,6 +61,9 @@ public sealed class AmazonBedrockOptions
     /// </summary>
     public Func<CancellationToken, Task<AmazonBedrockCredentials>>? CredentialProvider { get; set; }
 
+    /// <summary>Generates ids when a response has none. Maps to upstream's <c>generateId</c> setting.</summary>
+    public Func<string>? GenerateId { get; set; }
+
     /// <summary>Clock used for signing. Tests can pin this.</summary>
     public Func<DateTimeOffset>? UtcNow { get; set; }
 
@@ -99,6 +102,10 @@ public sealed class AmazonBedrockProvider : ProviderBase
 
     /// <summary>Options.</summary>
     public AmazonBedrockOptions Options { get; }
+
+    /// <summary>Generates an id when the response has none, such as an empty <c>toolUseId</c>.</summary>
+    internal string GenerateId() =>
+        Options.GenerateId is { } generateId ? generateId() : IdGenerator.Generate();
 
     /// <summary>HTTP client that receives the signed request.</summary>
     public HttpClient HttpClient { get; }
@@ -2226,16 +2233,39 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                         && reasoningText.TryGetProperty("text", out var reasoningValue)
                     )
                     {
+                        var signature = ReadString(reasoningText, "signature");
                         content.Add(
-                            new GeneratedReasoning(reasoningValue.GetString() ?? string.Empty)
+                            new GeneratedReasoning(
+                                reasoningValue.GetString() ?? string.Empty,
+                                string.IsNullOrEmpty(signature)
+                                    ? null
+                                    : ReasoningMetadata("signature", signature!)
+                            )
                         );
                     }
                     else if (
-                        reasoning.TryGetProperty("redactedReasoning", out _)
-                        || reasoning.TryGetProperty("redactedContent", out _)
+                        reasoning.TryGetProperty("redactedReasoning", out var redactedReasoning)
+                        && redactedReasoning.ValueKind == JsonValueKind.Object
                     )
                     {
-                        content.Add(new GeneratedReasoning(string.Empty));
+                        content.Add(
+                            new GeneratedReasoning(
+                                string.Empty,
+                                ReasoningMetadata(
+                                    "redactedData",
+                                    ReadString(redactedReasoning, "data") ?? string.Empty
+                                )
+                            )
+                        );
+                    }
+                    else if (ReadString(reasoning, "redactedContent") is { } redactedContent)
+                    {
+                        content.Add(
+                            new GeneratedReasoning(
+                                string.Empty,
+                                ReasoningMetadata("redactedContent", redactedContent)
+                            )
+                        );
                     }
                 }
 
@@ -2258,8 +2288,13 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                     }
 
                     var id = toolUse.TryGetProperty("toolUseId", out var idElement)
-                        ? idElement.GetString() ?? "tool"
-                        : "tool";
+                        ? idElement.GetString()
+                        : null;
+                    if (string.IsNullOrEmpty(id))
+                    {
+                        id = _provider.GenerateId();
+                    }
+
                     var input = toolUse.TryGetProperty("input", out var inputElement)
                         ? inputElement.GetRawText()
                         : "{}";
@@ -2286,35 +2321,65 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             responseId = requestId;
         }
 
-        JsonElement? providerMetadata = null;
-        if (jsonTool)
+        string? stopSequence = null;
+        if (
+            root.TryGetProperty("additionalModelResponseFields", out var extra)
+            && extra.ValueKind == JsonValueKind.Object
+            && extra.TryGetProperty("delta", out var delta)
+            && delta.ValueKind == JsonValueKind.Object
+            && delta.TryGetProperty("stop_sequence", out var stopValue)
+            && stopValue.ValueKind == JsonValueKind.String
+        )
         {
-            string? stopSequence = null;
+            stopSequence = stopValue.GetString();
+        }
+
+        var payload = new JsonObject();
+        foreach (var name in new[] { "trace", "performanceConfig", "serviceTier" })
+        {
             if (
-                root.TryGetProperty("additionalModelResponseFields", out var extra)
-                && extra.ValueKind == JsonValueKind.Object
-                && extra.TryGetProperty("delta", out var delta)
-                && delta.ValueKind == JsonValueKind.Object
-                && delta.TryGetProperty("stop_sequence", out var stopValue)
-                && stopValue.ValueKind == JsonValueKind.String
+                root.TryGetProperty(name, out var field)
+                && field.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined)
+                && (name != "trace" || field.ValueKind == JsonValueKind.Object)
             )
             {
-                stopSequence = stopValue.GetString();
+                payload[name] = JsonNode.Parse(field.GetRawText());
+            }
+        }
+
+        if (usageElement is { ValueKind: JsonValueKind.Object } usageObject)
+        {
+            var cacheUsage = new JsonObject();
+            foreach (var name in new[] { "cacheWriteInputTokens", "cacheDetails" })
+            {
+                if (
+                    usageObject.TryGetProperty(name, out var field)
+                    && field.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined)
+                )
+                {
+                    cacheUsage[name] = JsonNode.Parse(field.GetRawText());
+                }
             }
 
-            var payload = new JsonObject
+            if (cacheUsage.Count > 0)
             {
-                ["isJsonResponseFromTool"] = true,
-                ["stopSequence"] = stopSequence,
-            };
-            var metadata = new JsonObject
-            {
-                ["amazonBedrock"] = payload,
-                ["bedrock"] = payload.DeepClone(),
-            };
-            using var document = JsonDocument.Parse(metadata.ToJsonString());
-            providerMetadata = document.RootElement.Clone();
+                payload["usage"] = cacheUsage;
+            }
         }
+
+        if (jsonTool)
+        {
+            payload["isJsonResponseFromTool"] = true;
+        }
+
+        payload["stopSequence"] = stopSequence;
+        var metadata = new JsonObject
+        {
+            ["amazonBedrock"] = payload,
+            ["bedrock"] = payload.DeepClone(),
+        };
+        using var document = JsonDocument.Parse(metadata.ToJsonString());
+        JsonElement? providerMetadata = document.RootElement.Clone();
 
         return new LanguageModelGenerateResult(
             content,
