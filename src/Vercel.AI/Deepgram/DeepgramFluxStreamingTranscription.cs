@@ -539,17 +539,19 @@ internal static class DeepgramFluxStreamingTranscription
 
         private void SendKeepalive(IWebSocketLike socket)
         {
-            lock (_gate)
-            {
-                if (_finished || _inputEnded)
-                {
-                    return;
-                }
-            }
-
             try
             {
-                socket.Send(_format.Silence);
+                // The check and the send share the gate, so no silence follows `CloseStream`.
+                lock (_gate)
+                {
+                    if (_finished || _inputEnded)
+                    {
+                        return;
+                    }
+
+                    socket.Send(_format.Silence);
+                }
+
                 ScheduleKeepalive(socket);
             }
             catch (Exception error)
