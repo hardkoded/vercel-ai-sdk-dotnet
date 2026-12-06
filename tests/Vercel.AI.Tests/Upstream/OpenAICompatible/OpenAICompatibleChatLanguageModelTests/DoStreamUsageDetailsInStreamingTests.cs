@@ -107,4 +107,41 @@ public sealed class DoStreamUsageDetailsInStreamingTests
             PartJson(parts.First(part => part.Type == "finish"))
         );
     }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should extract cache_write_tokens from stream finish",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "4296b459cb2d41ad8b3b1fb29c1b0c76e3721171"
+    )]
+    public async Task Should_extract_cache_write_tokens_from_stream_finish()
+    {
+        var handler = Chunks(
+            """{"id":"chat-id","choices":[{"delta":{"content":"Hello"}}]}""",
+            """{"choices":[{"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":2000,"completion_tokens":20,"total_tokens":2020,"prompt_tokens_details":{"cached_tokens":1152,"cache_write_tokens":256}}}"""
+        );
+
+        var parts = await Stream(Model(handler), TestPrompt());
+
+        AssertJson(
+            Finish(
+                "stop",
+                "stop",
+                """
+                {
+                  "inputTokens": {"cacheRead": 1152, "cacheWrite": 256, "noCache": 592, "total": 2000},
+                  "outputTokens": {"reasoning": 0, "text": 20, "total": 20},
+                  "raw": {
+                    "completion_tokens": 20,
+                    "prompt_tokens": 2000,
+                    "prompt_tokens_details": {"cache_write_tokens": 256, "cached_tokens": 1152},
+                    "total_tokens": 2020
+                  }
+                }
+                """,
+                """{"test-provider":{}}"""
+            ),
+            PartJson(parts.First(part => part.Type == "finish"))
+        );
+    }
 }

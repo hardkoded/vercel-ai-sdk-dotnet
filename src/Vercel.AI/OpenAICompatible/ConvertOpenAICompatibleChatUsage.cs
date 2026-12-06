@@ -22,6 +22,7 @@ internal static class ConvertOpenAICompatibleChatUsage
         var completion = ReadInt(element, "completion_tokens") ?? 0;
         var total = ReadInt(element, "total_tokens");
         var cache = ReadNestedInt(element, "prompt_tokens_details", "cached_tokens") ?? 0;
+        var cacheWrite = ReadNestedInt(element, "prompt_tokens_details", "cache_write_tokens");
         var reasoning = ReadNestedInt(element, "completion_tokens_details", "reasoning_tokens")
             ?? 0;
         var modelUsage = new LanguageModelUsage(
@@ -29,9 +30,10 @@ internal static class ConvertOpenAICompatibleChatUsage
             completion,
             total,
             cacheReadTokens: cache,
+            cacheWriteTokens: cacheWrite,
             reasoningTokens: reasoning,
             raw: element.Clone(),
-            noCacheInputTokens: prompt - cache,
+            noCacheInputTokens: prompt - cache - (cacheWrite ?? 0),
             textTokens: Math.Max(0, completion - reasoning)
         );
         return new OpenAICompatibleUsage(
