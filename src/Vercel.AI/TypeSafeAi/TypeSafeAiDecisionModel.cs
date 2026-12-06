@@ -344,7 +344,7 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
         }
         catch (HttpRequestException exception)
         {
-            throw new ApiCallError(
+            throw new ApiException(
                 "Cannot connect to API: " + exception.Message,
                 uri.ToString(),
                 body,
@@ -512,7 +512,7 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
                 || exception is InvalidOperationException
             )
         {
-            throw new ApiCallError(
+            throw new ApiException(
                 "Invalid JSON response",
                 url,
                 requestBody,
@@ -524,7 +524,7 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
         }
     }
 
-    private static ApiCallError FailedResponse(
+    private static ApiException FailedResponse(
         string url,
         JsonObject requestBody,
         int status,
@@ -547,7 +547,7 @@ public class TypeSafeAiDecisionModel : IEvaluationDecisionCaller
         }
         catch (JsonException) { }
 
-        return new ApiCallError(
+        return new ApiException(
             message,
             url,
             requestBody,

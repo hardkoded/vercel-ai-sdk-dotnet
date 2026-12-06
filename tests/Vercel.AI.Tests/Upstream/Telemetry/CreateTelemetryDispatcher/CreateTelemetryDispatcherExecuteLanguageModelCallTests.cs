@@ -140,7 +140,7 @@ public sealed class CreateTelemetryDispatcherExecuteLanguageModelCallTests
     )]
     public async Task Redacts_provider_error_metadata_for_nested_integrations_and_preserves_the_application_error()
     {
-        var error = new ApiCallError(
+        var error = new ApiException(
             "provider failed",
             "https://example.test",
             TelemetryRedaction.WithTelemetryRedaction(Credential("test-token"), body =>
@@ -156,7 +156,7 @@ public sealed class CreateTelemetryDispatcherExecuteLanguageModelCallTests
             )
         );
 
-        var thrown = await Assert.ThrowsAsync<ApiCallError>(() =>
+        var thrown = await Assert.ThrowsAsync<ApiException>(() =>
             dispatcher.ExecuteLanguageModelCallAsync<string>(
                 new LanguageModelCallStartEvent { CallId = "call-1" },
                 () => throw error,
@@ -168,7 +168,7 @@ public sealed class CreateTelemetryDispatcherExecuteLanguageModelCallTests
         Assert.Equal(2, observed.Count);
         foreach (var observedError in observed)
         {
-            var api = Assert.IsType<ApiCallError>(observedError);
+            var api = Assert.IsType<ApiException>(observedError);
             Assert.Equal("provider failed", api.Message);
             var body = Assert.IsType<JsonElement>(api.RequestBodyValues);
             Assert.Equal("[redacted]", body.GetProperty("credential").GetString());

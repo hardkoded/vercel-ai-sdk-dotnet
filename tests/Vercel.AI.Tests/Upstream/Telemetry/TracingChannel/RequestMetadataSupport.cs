@@ -380,7 +380,7 @@ internal static class RequestMetadataSupport
         }
 
         builder.Append(error.Message).Append(' ');
-        if (error is ApiCallError api)
+        if (error is ApiException api)
         {
             builder.Append(api.Url).Append(' ');
             builder.Append(Snapshot(api.RequestBodyValues)).Append(' ');

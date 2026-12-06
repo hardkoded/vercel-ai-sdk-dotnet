@@ -5,6 +5,7 @@
 using System.Net;
 using System.Net.Http;
 using System.Net.Sockets;
+using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Tests;
 using Vercel.AI.Util;
@@ -77,7 +78,7 @@ public sealed class ResponseBodyTests
     public void Failed_request_becomes_a_retryable_api_call_error()
     {
         var cause = new Exception("ECONNREFUSED");
-        var result = Assert.IsType<ApiCallError>(
+        var result = Assert.IsType<ApiException>(
             FetchErrors.HandleFetchError(
                 new HttpRequestException("fetch failed", cause),
                 TestUrl,
@@ -103,7 +104,7 @@ public sealed class ResponseBodyTests
         var requestBody = Prompt();
         var headers = new Dictionary<string, string> { ["x-request-id"] = "request-id" };
         var data = new Dictionary<string, object?> { ["partial"] = true };
-        var original = new ApiCallError(
+        var original = new ApiException(
             "Failed to process successful response",
             TestUrl,
             requestBody,
@@ -114,7 +115,7 @@ public sealed class ResponseBodyTests
             false,
             data
         );
-        var result = Assert.IsType<ApiCallError>(
+        var result = Assert.IsType<ApiException>(
             FetchErrors.HandleFetchError(original, TestUrl, requestBody)
         );
         Assert.NotSame(original, result);
@@ -125,7 +126,7 @@ public sealed class ResponseBodyTests
         Assert.Equal(200, result.StatusCode);
         Assert.Equal("request-id", result.ResponseHeaders!["x-request-id"]);
         Assert.Equal("partial response", result.ResponseBody);
-        Assert.Same(data, result.Data);
+        Assert.Same(data, result.ErrorData);
         Assert.True(result.IsRetryable);
     }
 
@@ -136,7 +137,7 @@ public sealed class ResponseBodyTests
     )]
     public void Browser_failed_fetch_is_retryable()
     {
-        var result = Assert.IsType<ApiCallError>(
+        var result = Assert.IsType<ApiException>(
             FetchErrors.HandleFetchError(
                 new HttpRequestException(
                     "TypeError: Failed to fetch",
@@ -374,7 +375,7 @@ public sealed class ResponseBodyTests
     private static void AssertRetryable(SocketError code)
     {
         var error = new SocketException((int)code);
-        var result = Assert.IsType<ApiCallError>(
+        var result = Assert.IsType<ApiException>(
             FetchErrors.HandleFetchError(error, TestUrl, Prompt())
         );
         Assert.True(result.IsRetryable);

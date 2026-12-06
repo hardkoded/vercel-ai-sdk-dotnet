@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
@@ -237,7 +238,7 @@ public sealed class DecisionParallelModel : IDecisionCaller
         }
         catch (HttpRequestException exception)
         {
-            throw new ApiCallError(
+            throw new ApiException(
                 "Cannot connect to API: " + exception.Message,
                 uri.ToString(),
                 body,
@@ -475,7 +476,7 @@ public sealed class DecisionParallelModel : IDecisionCaller
                 || exception is InvalidOperationException
             )
         {
-            throw new ApiCallError(
+            throw new ApiException(
                 "Invalid JSON response",
                 url,
                 requestBody,

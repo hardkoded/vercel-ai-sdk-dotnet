@@ -9,7 +9,7 @@ using Vercel.AI.Util;
 
 namespace Vercel.AI.ProviderUtils;
 
-/// <summary>Turns transport failures into retryable <see cref="ApiCallError"/>s. Maps to <c>handleFetchError</c>.</summary>
+/// <summary>Turns transport failures into retryable <see cref="ApiException"/>s. Maps to <c>handleFetchError</c>.</summary>
 public static class FetchErrors
 {
     private static readonly HashSet<SocketError> RetryableSocketErrors = new HashSet<SocketError>
@@ -25,7 +25,7 @@ public static class FetchErrors
 
     /// <summary>
     /// Returns abort errors unchanged. An <see cref="HttpRequestException"/> with an inner cause, or any error caused by a
-    /// connection-level <see cref="SocketException"/>, becomes a retryable <see cref="ApiCallError"/>. Other errors are returned unchanged.
+    /// connection-level <see cref="SocketException"/>, becomes a retryable <see cref="ApiException"/>. Other errors are returned unchanged.
     /// </summary>
     public static Exception HandleFetchError(Exception error, string url, object requestBodyValues)
     {
@@ -36,7 +36,7 @@ public static class FetchErrors
 
         if (error is HttpRequestException && error.InnerException != null)
         {
-            return new ApiCallError(
+            return new ApiException(
                 "Cannot connect to API: " + error.InnerException.Message,
                 url,
                 requestBodyValues,
@@ -50,24 +50,9 @@ public static class FetchErrors
             return error;
         }
 
-        if (error is ApiCallError apiCallError)
-        {
-            return new ApiCallError(
-                apiCallError.Message,
-                apiCallError.Url,
-                apiCallError.RequestBodyValues,
-                apiCallError.StatusCode,
-                apiCallError.ResponseHeaders,
-                apiCallError.ResponseBody,
-                apiCallError.Cause,
-                isRetryable: true,
-                apiCallError.Data
-            );
-        }
-
         if (error is ApiException apiException)
         {
-            // Rebuilt as retryable, like the ApiCallError above. The port's response handlers throw ApiException.
+            // Rebuilt as a retryable ApiException, like upstream's ApiCallError rebuild.
             return new ApiException(
                 apiException.Message,
                 apiException.StatusCode,
@@ -83,7 +68,7 @@ public static class FetchErrors
             };
         }
 
-        return new ApiCallError(
+        return new ApiException(
             "Cannot connect to API: " + error.Message,
             url,
             requestBodyValues,

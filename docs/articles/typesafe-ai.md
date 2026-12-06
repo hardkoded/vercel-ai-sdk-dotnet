@@ -152,7 +152,7 @@ var state = new List<object?>
 
 ## Errors
 
-A failed response throws `ApiCallError` with the status code and `IsRetryable` (408, 409, 429, and 5xx). The message is the first of `message`, `error` (a string or `error.message`), `detail`, and `error_type` that the body carries, then `TypeSafe request failed`. A body that is not JSON uses the status text. A successful response that does not match the TypeSafe schema also throws `ApiCallError`. This model makes one HTTP call and does not retry by itself.
+A failed response throws `ApiException` with the status code and `IsRetryable` (408, 409, 429, and 5xx). The message is the first of `message`, `error` (a string or `error.message`), `detail`, and `error_type` that the body carries, then `TypeSafe request failed`. A body that is not JSON uses the status text. A successful response that does not match the TypeSafe schema also throws `ApiException`. This model makes one HTTP call and does not retry by itself.
 
 ## Workflow boundaries
 

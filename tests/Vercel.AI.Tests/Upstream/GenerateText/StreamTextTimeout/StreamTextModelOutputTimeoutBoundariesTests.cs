@@ -548,7 +548,7 @@ public sealed class StreamTextModelOutputTimeoutBoundariesTests
         var clock = new FakeClock();
         var attempts = 0;
         AbortSignal? signal = null;
-        var retryable = new ApiCallError(
+        var retryable = new ApiException(
             "retryable error",
             "https://example.com",
             new { },

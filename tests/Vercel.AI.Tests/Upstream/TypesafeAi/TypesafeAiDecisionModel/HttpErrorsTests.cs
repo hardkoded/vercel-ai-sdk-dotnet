@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Net;
+using Vercel.AI.Provider;
 using Vercel.AI.Util;
 using static Vercel.AI.Tests.Upstream.TypesafeAi.TypesafeAiDecisionModel.TypesafeAiDecisionModelSupport;
 
@@ -14,9 +15,9 @@ public sealed class HttpErrorsTests
     private const string Prefix =
         "packages/typesafe-ai/src/typesafe-ai-decision-model.test.ts::HTTP errors::";
 
-    private static Task<ApiCallError> Fail(TypeSafeAiServer server)
+    private static Task<ApiException> Fail(TypeSafeAiServer server)
     {
-        return Assert.ThrowsAsync<ApiCallError>(() =>
+        return Assert.ThrowsAsync<ApiException>(() =>
             CreateProvider(server)
                 .DecisionModel("jev-latest")
                 .DoDecideAsync(Call(), CancellationToken.None)

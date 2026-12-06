@@ -6,7 +6,7 @@ using System.Net.Sockets;
 using System.Text.Json;
 using Vercel.AI.Gateway;
 using Vercel.AI.Provider;
-using ApiCallError = Vercel.AI.Util.ApiCallError;
+using ApiException = Vercel.AI.Provider.ApiException;
 
 namespace Vercel.AI.Tests;
 
@@ -1493,7 +1493,7 @@ public sealed class GatewayAsErrorTests
     )]
     public void Detects_an_api_call_error_caused_by_a_timeout()
     {
-        var apiCallError = new ApiCallError(
+        var apiCallError = new ApiException(
             "Cannot connect to API: Request timeout",
             "https://example.com",
             new object(),
@@ -1512,7 +1512,7 @@ public sealed class GatewayAsErrorTests
     )]
     public void Does_not_treat_an_api_call_error_with_a_network_cause_as_a_timeout()
     {
-        var apiCallError = new ApiCallError(
+        var apiCallError = new ApiException(
             "Cannot connect to API: Network connection failed",
             "https://example.com",
             new object(),
@@ -1531,7 +1531,7 @@ public sealed class GatewayAsErrorTests
     )]
     public void Keeps_retryability_for_a_transport_error_after_a_success_status()
     {
-        var apiCallError = new ApiCallError(
+        var apiCallError = new ApiException(
             "Failed to process successful response",
             "https://example.com",
             new object(),
@@ -1697,9 +1697,9 @@ public sealed class GatewayApiCallResponseTests
         Assert.Equal(body, GatewayErrors.ExtractApiCallResponse(Error(body)).GetRawText());
     }
 
-    private static ApiCallError Error(string? body, object? data = null)
+    private static ApiException Error(string? body, object? data = null)
     {
-        return new ApiCallError(
+        return new ApiException(
             "Request failed",
             "http://test.url",
             new object(),

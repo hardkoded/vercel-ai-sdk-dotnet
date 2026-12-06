@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.Provider;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Parallel;
@@ -10,7 +11,7 @@ namespace Vercel.AI.Parallel;
 /// <summary>Maps to <c>parallelErrorSchema</c> and the handler built from it: reads <c>error.message</c> of a failed Parallel response.</summary>
 internal static class ParallelError
 {
-    internal static ApiCallError FailedResponse(
+    internal static ApiException FailedResponse(
         string url,
         object requestBody,
         int status,
@@ -39,6 +40,6 @@ internal static class ParallelError
         }
         catch (JsonException) { }
 
-        return new ApiCallError(message, url, requestBody, status, headers, text, data: data);
+        return new ApiException(message, url, requestBody, status, headers, text, data: data);
     }
 }

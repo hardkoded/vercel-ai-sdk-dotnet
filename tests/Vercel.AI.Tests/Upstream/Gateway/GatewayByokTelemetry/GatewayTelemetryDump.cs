@@ -39,7 +39,6 @@ internal static class GatewayTelemetryDump
             var body = current switch
             {
                 ApiException api => api.RequestBodyValues,
-                Vercel.AI.Util.ApiCallError call => call.RequestBodyValues,
                 _ => null,
             };
             text.AppendLine(

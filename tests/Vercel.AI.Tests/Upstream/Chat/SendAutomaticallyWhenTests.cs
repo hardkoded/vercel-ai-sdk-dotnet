@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 using Vercel.AI.Ui;
 using Vercel.AI.Util;
 using static Vercel.AI.Tests.Upstream.Chat.ChatTestHelpers;
@@ -1053,7 +1054,7 @@ public sealed class SendAutomaticallyWhenTests
 
         // UI should be in error state
         Assert.Equal(ChatStatus.Error, chat.Status);
-        var error = Assert.IsType<ApiCallError>(chat.Error);
+        var error = Assert.IsType<ApiException>(chat.Error);
         Assert.Equal("AI_APICallError", error.ErrorName);
         Assert.Equal("Internal Server Error", error.Message);
     }

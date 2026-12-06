@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Globalization;
+using Vercel.AI.Provider;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Tests;
@@ -374,7 +375,7 @@ public sealed class RetryTests
                 calls++;
                 if (calls == 1)
                 {
-                    throw new ApiCallError(
+                    throw new ApiException(
                         "Rate limited",
                         "https://api.example.com",
                         new object(),
@@ -461,9 +462,9 @@ public sealed class RetryTests
         Assert.Equal(2, calls());
     }
 
-    private static ApiCallError Api(string name, string value)
+    private static ApiException Api(string name, string value)
     {
-        return new ApiCallError(
+        return new ApiException(
             "Rate limited",
             "https://api.example.com",
             new object(),

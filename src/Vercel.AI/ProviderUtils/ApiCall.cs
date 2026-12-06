@@ -104,9 +104,7 @@ internal static class ApiCall
 
     private static bool IsPassedThrough(Exception error)
     {
-        return AbortErrors.IsAbortError(error)
-            || error is ApiException
-            || ApiCallError.IsInstance(error);
+        return AbortErrors.IsAbortError(error) || error is ApiException;
     }
 
     private static ApiException Wrap(

@@ -245,7 +245,7 @@ await foreach (
 
 `CallCompletionApi.CallAsync` (`callCompletionApi`) posts a prompt to a completion endpoint and streams the completion into callbacks (`SetCompletion`, `SetLoading`, `SetError`, `OnFinish`, `OnError`). `StreamProtocol` is `CompletionStreamProtocol.Data` (UI message stream, the default) or `CompletionStreamProtocol.Text`. It returns the completion, or `null` when the request was aborted or failed. A newer request is never cleared by an older one settling.
 
-A failed HTTP response sets an `ApiCallError` (status, `ResponseBody`, no request body values). A response without a body sets an `EmptyResponseBodyError` (`AI_EmptyResponseBodyError`, message `The response body is empty.`); check it with `EmptyResponseBodyError.IsInstance(error)`. An `error` chunk sets a `UIMessageStreamError`, and an unknown protocol sets an `InvalidArgumentError`. `CompletionFetch`, `CompletionRequestInit` and `CompletionStreamProtocol` are .NET stand-ins for `fetch`, `RequestInit` and the `'data' | 'text'` literals.
+A failed HTTP response sets an `ApiException` (status, `ResponseBody`, no request body values). A response without a body sets an `EmptyResponseBodyError` (`AI_EmptyResponseBodyError`, message `The response body is empty.`); check it with `EmptyResponseBodyError.IsInstance(error)`. An `error` chunk sets a `UIMessageStreamError`, and an unknown protocol sets an `InvalidArgumentError`. `CompletionFetch`, `CompletionRequestInit` and `CompletionStreamProtocol` are .NET stand-ins for `fetch`, `RequestInit` and the `'data' | 'text'` literals.
 
 ## Chat transports
 
@@ -256,7 +256,7 @@ A chat transport sends the conversation to a chat endpoint and returns the respo
 - `DefaultChatTransport` reads the UI message stream protocol (server-sent events). `ResumeStreamIsReplay` defaults to `true`. Set it to `false` for endpoints that only continue the interrupted response.
 - `TextStreamChatTransport` reads a plain text stream and wraps it in UI message chunks.
 
-A failed response throws an `ApiCallError`. An empty body throws `EmptyResponseBodyError`. A reconnect request goes to `{Api}/{chatId}/stream`. The chat ID is percent-encoded as one path segment, and `.` and `..` throw `InvalidArgumentError`.
+A failed response throws an `ApiException`. An empty body throws `EmptyResponseBodyError`. A reconnect request goes to `{Api}/{chatId}/stream`. The chat ID is percent-encoded as one path segment, and `.` and `..` throw `InvalidArgumentError`.
 
 ### DirectChatTransport
 

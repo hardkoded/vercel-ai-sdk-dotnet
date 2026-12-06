@@ -5,6 +5,7 @@
 using System.Text;
 using Vercel.AI.Operations;
 using Vercel.AI.Prompt;
+using Vercel.AI.Provider;
 using Vercel.AI.Util;
 using static Vercel.AI.Tests.DecisionFixtures;
 using static Vercel.AI.Tests.Upstream.Operations.Extract.ExtractSupport;
@@ -338,7 +339,7 @@ public sealed class ExtractTests
 
             rejected = true;
             return Task.FromException<ExtractionModelResult>(
-                new ApiCallError(
+                new ApiException(
                     "Rate limited",
                     "https://example.com",
                     new Dictionary<string, object?>(),
@@ -369,14 +370,14 @@ public sealed class ExtractTests
     public async Task Honors_maxRetries_0()
     {
         var model = Setup();
-        var error = new ApiCallError(
+        var error = new ApiException(
             "Overloaded",
             "https://example.com",
             new Dictionary<string, object?>(),
             statusCode: 529
         );
         model.OnExtract = _ => Task.FromException<ExtractionModelResult>(error);
-        var thrown = await Assert.ThrowsAsync<ApiCallError>(() =>
+        var thrown = await Assert.ThrowsAsync<ApiException>(() =>
             ExtractOperation.ExtractAsync(
                 new ExtractRequest
                 {

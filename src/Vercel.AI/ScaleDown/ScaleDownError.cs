@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.Provider;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.ScaleDown;
@@ -10,7 +11,7 @@ namespace Vercel.AI.ScaleDown;
 /// <summary>Maps to <c>scaledownFailedResponseHandler</c>: reads the <c>detail</c> of a failed ScaleDown response.</summary>
 internal static class ScaleDownError
 {
-    internal static ApiCallError FailedResponse(
+    internal static ApiException FailedResponse(
         string url,
         object requestBody,
         int status,
@@ -32,7 +33,7 @@ internal static class ScaleDownError
         }
         catch (JsonException) { }
 
-        return new ApiCallError(message, url, requestBody, status, headers, text, data: data);
+        return new ApiException(message, url, requestBody, status, headers, text, data: data);
     }
 
     // The schema is { detail: string | { msg: string }[] }. A body that does not fit it falls back to the status text.

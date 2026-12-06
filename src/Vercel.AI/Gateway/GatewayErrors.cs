@@ -451,20 +451,30 @@ public static class GatewayErrors
             return GatewayTimeoutError.Create(error!.Message, error);
         }
 
-        if (error is Util.ApiCallError api)
+        if (error is Provider.ApiException api)
         {
             if (IsTimeout(api.Cause))
             {
                 return GatewayTimeoutError.Create(api.Message, api);
             }
 
-            var retryable =
-                api.IsRetryable && (api.StatusCode == null || api.StatusCode < 400)
-                    ? true
-                    : (bool?)null;
+            // Handler errors (a real HTTP status, no carried data, and no explicit retryable flag below 400)
+            // keep the response-body mapping; transport and SSE-payload errors take the extracted-data path.
+            if (
+                api.ErrorData is null
+                && api.StatusCode != 0
+                && !(api.IsRetryable && api.StatusCode < 400)
+            )
+            {
+                var mapped = FromResponseBody(api.ResponseBody, api.StatusCode, authMethod, api);
+                mapped.AuthMethod = authMethod;
+                return mapped;
+            }
+
+            var retryable = api.IsRetryable && api.StatusCode < 400 ? true : (bool?)null;
             var created = Create(
                 ExtractApiCallResponse(api),
-                api.StatusCode ?? 500,
+                api.StatusCode == 0 ? 500 : api.StatusCode,
                 authMethod,
                 "Gateway request failed",
                 api,
@@ -472,13 +482,6 @@ public static class GatewayErrors
             );
             created.AuthMethod = authMethod;
             return created;
-        }
-
-        if (error is ApiException http)
-        {
-            var mapped = FromResponseBody(http.ResponseBody, http.StatusCode, authMethod, http);
-            mapped.AuthMethod = authMethod;
-            return mapped;
         }
 
         return Create(
@@ -491,21 +494,21 @@ public static class GatewayErrors
     }
 
     /// <summary>
-    /// Returns <see cref="Util.ApiCallError.Data"/> when set, else the response body parsed as JSON, else the raw body as a JSON string.
+    /// Returns <see cref="Provider.ApiException.ErrorData"/> when set, else the response body parsed as JSON, else the raw body as a JSON string.
     /// A missing body yields an empty object. Maps to <c>extractApiCallResponse</c>.
     /// </summary>
-    public static JsonElement ExtractApiCallResponse(Util.ApiCallError error)
+    public static JsonElement ExtractApiCallResponse(Provider.ApiException error)
     {
         if (error == null)
         {
             throw new ArgumentNullException(nameof(error));
         }
 
-        if (error.Data != null)
+        if (error.ErrorData != null)
         {
-            return error.Data is JsonElement data
+            return error.ErrorData is JsonElement data
                 ? data
-                : JsonSerializer.SerializeToElement(error.Data);
+                : JsonSerializer.SerializeToElement(error.ErrorData);
         }
 
         if (error.ResponseBody == null)

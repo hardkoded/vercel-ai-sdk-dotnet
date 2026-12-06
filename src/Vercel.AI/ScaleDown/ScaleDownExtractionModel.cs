@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
@@ -265,7 +266,7 @@ public sealed class ScaleDownExtractionModel : IExtractionCaller
         }
         catch (HttpRequestException exception)
         {
-            throw new ApiCallError(
+            throw new ApiException(
                 "Cannot connect to API: " + exception.Message,
                 uri.ToString(),
                 body,
@@ -411,7 +412,7 @@ public sealed class ScaleDownExtractionModel : IExtractionCaller
                 || exception is InvalidOperationException
             )
         {
-            throw new ApiCallError(
+            throw new ApiException(
                 "Invalid JSON response",
                 url,
                 requestBody,
