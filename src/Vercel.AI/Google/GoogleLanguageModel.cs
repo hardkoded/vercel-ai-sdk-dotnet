@@ -1082,7 +1082,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
         {
             headers = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
             var configHeaders = await _config.Headers(cancellationToken).ConfigureAwait(false);
-            foreach (var pair in configHeaders)
+            foreach (var pair in configHeaders ?? new Dictionary<string, string?>())
             {
                 headers[pair.Key] = pair.Value;
             }
@@ -1414,7 +1414,8 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
 /// <summary>
 /// Per-model config of <see cref="GoogleLanguageModel"/>. Maps the upstream <c>GoogleLanguageModelConfig</c>.
 /// <see cref="Headers"/> maps the upstream <c>Resolvable</c>: an object, a promise, a callback or an async callback
-/// are all a function that returns a task.
+/// are all a function that returns a task. Only <c>provider</c>, <c>baseURL</c> and <c>headers</c> are mapped;
+/// the id generator and the supported URLs come from the <see cref="GoogleProvider"/>.
 /// </summary>
 public sealed class GoogleLanguageModelConfig
 {

@@ -31,7 +31,12 @@ public sealed class DoGenerateAsyncHeadersHandlingTests
             new GoogleLanguageModelConfig(
                 "google.generative-ai",
                 "https://generativelanguage.googleapis.com/v1beta",
-                _ => Task.FromResult<IReadOnlyDictionary<string, string?>>(headers)
+                async cancellationToken =>
+                {
+                    await Task.Yield();
+                    cancellationToken.ThrowIfCancellationRequested();
+                    return headers;
+                }
             )
         );
     }
