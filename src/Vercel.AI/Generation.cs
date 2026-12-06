@@ -2037,7 +2037,7 @@ internal static class Generation
                     )
                     .GetAsyncEnumerator(attemptToken);
                 var disposal = abort.Track(streamResult.Disposal);
-                var nextPending = false;
+                Task? pendingRead = null;
                 // The model call can only be interrupted until it produces output:
                 var interruptWindowClosed = interrupt == null;
                 var attemptInterrupted = false;
@@ -2053,7 +2053,7 @@ internal static class Generation
 
                         // A model stream can ignore the token, so race each read against the abort and the interrupt.
                         var next = enumerator.MoveNextAsync().AsTask();
-                        nextPending = true;
+                        pendingRead = next;
                         var raced = interruptWindowClosed
                             ? await Task.WhenAny(next, abort.Signal).ConfigureAwait(false)
                             : await Task.WhenAny(next, abort.Signal, interrupt!.Requested)
@@ -2068,13 +2068,9 @@ internal static class Generation
                             {
                                 // The interrupt cancelled the read. A stream cannot be disposed while it is read, so the read gets
                                 // a moment to end:
-                                if (
-                                    await Task.WhenAny(next, Task.Delay(InterruptReadTimeout))
-                                        .ConfigureAwait(false) == next
-                                )
-                                {
-                                    nextPending = false;
-                                }
+                                _ = await Task.WhenAny(next, Task.Delay(InterruptReadTimeout))
+                                    .ConfigureAwait(false);
+                                pendingRead = null;
 
                                 attemptInterrupted = true;
                                 break;
@@ -2084,7 +2080,7 @@ internal static class Generation
                         }
 
                         var hasNext = await next.ConfigureAwait(false);
-                        nextPending = false;
+                        pendingRead = null;
                         if (!hasNext)
                         {
                             break;
@@ -2456,11 +2452,15 @@ internal static class Generation
                     }
                     finally
                     {
-                        // A read an abort left pending cannot be disposed; the provider disposal above already ended it.
-                        if (!nextPending)
+                        // A read an abort left pending cannot be disposed while it runs.
+                        // Give it a bounded moment to end, then dispose the enumerator.
+                        if (pendingRead is not null)
                         {
-                            await enumerator.DisposeAsync().ConfigureAwait(false);
+                            await Task.WhenAny(pendingRead, Task.Delay(AbortReadTimeout))
+                                .ConfigureAwait(false);
                         }
+
+                        await enumerator.DisposeAsync().ConfigureAwait(false);
                     }
                 }
 
@@ -2699,6 +2699,9 @@ internal static class Generation
 
     // How long an interrupt waits for the read of the cancelled model stream to end before it disposes the stream.
     private static readonly TimeSpan InterruptReadTimeout = TimeSpan.FromSeconds(5);
+
+    // How long an abort waits for the read it left pending to end before the stream is disposed.
+    private static readonly TimeSpan AbortReadTimeout = TimeSpan.FromSeconds(1);
 
     // Parts that carry model output. Tells an empty incomplete stream from an incomplete stream with a partial result.
     private static bool IsOutputPart(TextStreamPart part)
