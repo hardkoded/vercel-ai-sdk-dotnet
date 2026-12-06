@@ -34,7 +34,10 @@ internal static class DeepgramSpeechModelOptions
                         && Uri.TryCreate(value.GetString(), UriKind.Absolute, out _)
                     ),
                 "callbackMethod" => isNull
-                    || (value.ValueKind == JsonValueKind.String && value.GetString() is "POST" or "PUT"),
+                    || (
+                        value.ValueKind == JsonValueKind.String
+                        && value.GetString() is "POST" or "PUT"
+                    ),
                 "expressivity" => isNull
                     || (
                         value.ValueKind == JsonValueKind.Number
@@ -49,7 +52,9 @@ internal static class DeepgramSpeechModelOptions
                     || value.ValueKind == JsonValueKind.String
                     || (
                         value.ValueKind == JsonValueKind.Array
-                        && value.EnumerateArray().All(entry => entry.ValueKind == JsonValueKind.String)
+                        && value
+                            .EnumerateArray()
+                            .All(entry => entry.ValueKind == JsonValueKind.String)
                     ),
                 _ => true,
             };
