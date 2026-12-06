@@ -746,8 +746,14 @@ public sealed class LiveOverAnApplicationWebSocketRelayTests : IDisposable
             "Realtime WebSocket closed unexpectedly (code 1007: Request contains an invalid argument)",
             error.Message
         );
-        Assert.Equal(RealtimeStatus.Closing, session.Snapshot.Status);
-        await Flush();
+        // Upstream sees Closing here because its close continuation waits for a microtask. The
+        // continuation can finish on another thread first, so Error is also a valid reading.
+        Assert.True(session.Snapshot.Status is RealtimeStatus.Closing or RealtimeStatus.Error);
+        // A bounded wait, not a fixed delay: the close settles on another thread.
+        await Vercel.AI.Tests.Upstream.ProviderUtils.Wait.UntilAsync(() =>
+            session.Snapshot.Status == RealtimeStatus.Error
+            && session.Snapshot.Session?.Finalization == RealtimeFinalization.Unconfirmed
+        );
         Assert.Equal(RealtimeStatus.Error, session.Snapshot.Status);
         Assert.Equal(RealtimeFinalization.Unconfirmed, session.Snapshot.Session!.Finalization);
     }
