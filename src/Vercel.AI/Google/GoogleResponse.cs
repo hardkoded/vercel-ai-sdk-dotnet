@@ -16,6 +16,7 @@ public static class GoogleResponse
     public static LanguageModelGenerateResult Parse(JsonElement root, GoogleParseContext context)
     {
         context ??= new GoogleParseContext();
+        ValidateCandidateMetadata(root);
         var content = new List<GeneratedContent>();
         var candidate = First(root, "candidates");
         string? finish = null;
@@ -603,6 +604,58 @@ public static class GoogleResponse
         }
 
         return JsonSerializer.SerializeToElement(wrapped, GoogleJson.Metadata);
+    }
+
+    /// <summary>
+    /// Validates <c>groundingMetadata</c> and <c>urlContextMetadata</c> of every candidate with
+    /// <c>getGroundingMetadataSchema</c> and <c>getUrlContextMetadataSchema</c>, as upstream's <c>responseSchema</c> and
+    /// <c>chunkSchema</c> do.
+    /// </summary>
+    /// <exception cref="InvalidResponseDataException">A candidate's metadata does not match its schema.</exception>
+    internal static void ValidateCandidateMetadata(JsonElement root)
+    {
+        if (
+            root.ValueKind != JsonValueKind.Object
+            || !root.TryGetProperty("candidates", out var candidates)
+            || candidates.ValueKind != JsonValueKind.Array
+        )
+        {
+            return;
+        }
+
+        foreach (var candidate in candidates.EnumerateArray())
+        {
+            if (candidate.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+
+            ValidateMetadata(
+                candidate,
+                "groundingMetadata",
+                GoogleLanguageModel.GetGroundingMetadataSchema()
+            );
+            ValidateMetadata(
+                candidate,
+                "urlContextMetadata",
+                GoogleLanguageModel.GetUrlContextMetadataSchema()
+            );
+        }
+    }
+
+    private static void ValidateMetadata(JsonElement candidate, string name, GoogleSchema schema)
+    {
+        if (
+            candidate.TryGetProperty(name, out var value)
+            && value.ValueKind != JsonValueKind.Null
+            && !schema.SafeParse(value).Success
+        )
+        {
+            throw new InvalidResponseDataException(
+                value.GetRawText(),
+                "Invalid Google response: " + name + " does not match the expected schema."
+            );
+        }
     }
 
     private static byte[] Decode(JsonElement inline)

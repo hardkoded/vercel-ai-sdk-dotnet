@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Operations;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
@@ -426,6 +427,24 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
                             finish = FinishReason.Error;
                             rawFinish = null;
                             yield return new ErrorStreamPart(CreateStreamError(streamError));
+                            continue;
+                        }
+
+                        string? invalidChunk = null;
+                        try
+                        {
+                            GoogleResponse.ValidateCandidateMetadata(root);
+                        }
+                        catch (InvalidResponseDataException ex)
+                        {
+                            invalidChunk = ex.Message;
+                        }
+
+                        if (invalidChunk != null)
+                        {
+                            finish = FinishReason.Error;
+                            rawFinish = null;
+                            yield return new ErrorStreamPart(invalidChunk);
                             continue;
                         }
 
