@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json.Nodes;
 using Vercel.AI.Ui;
 using Vercel.AI.Util;
 
@@ -12,6 +13,45 @@ public sealed class ReplaceMessageTests
     private const string Prefix = "packages/ai/src/ui/chat.test.ts::Chat > replace message::";
 
     private readonly ChatTestServer _server = new();
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "transitions status to submitted synchronously when replacing a message with parts",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Transitions_status_to_submitted_synchronously_when_replacing_a_message_with_parts()
+    {
+        var requests = 0;
+        var chat = new TestChat(
+            new ChatInit
+            {
+                Id = "chat-replace",
+                Messages =
+                [
+                    new UIMessage(UIMessageRole.User, [new TextUIPart("hi")]) { Id = "u1" },
+                ],
+                Transport = new FuncChatTransport
+                {
+                    SendMessages = _ =>
+                    {
+                        Interlocked.Increment(ref requests);
+                        return Task.FromResult<IAsyncEnumerable<JsonObject>>(EmptyChunks());
+                    },
+                    ReconnectToStream = _ =>
+                        Task.FromResult<IAsyncEnumerable<JsonObject>?>(null),
+                },
+            }
+        );
+
+        var replaced = chat.SendMessageAsync(
+            new SendMessageInput { Parts = [new TextUIPart("updated")], MessageId = "u1" }
+        );
+        Assert.Equal(ChatStatus.Submitted, chat.Status);
+
+        await replaced;
+        Assert.Equal(ChatStatus.Ready, chat.Status);
+        Assert.Equal(1, requests);
+    }
 
     [Fact]
     [UpstreamTest(
@@ -83,5 +123,11 @@ public sealed class ReplaceMessageTests
             "Invalid argument for parameter message.messageId: message with id assistant-message is not a user message",
             invalidArgument.Message
         );
+    }
+
+    private static async IAsyncEnumerable<JsonObject> EmptyChunks()
+    {
+        await Task.Delay(10);
+        yield break;
     }
 }

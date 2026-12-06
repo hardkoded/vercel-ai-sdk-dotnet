@@ -35,6 +35,7 @@ public sealed class RegenerateTests
             chat.RegenerateAsync(new ChatRegenerateOptions { MessageId = "missing-message" })
         );
 
+        Assert.Equal(ChatStatus.Ready, chat.Status);
         Assert.True(InvalidArgumentError.IsInstance(error));
         var invalidArgument = Assert.IsType<InvalidArgumentError>(error);
         Assert.Equal("AI_InvalidArgumentError", invalidArgument.ErrorName);
@@ -113,5 +114,84 @@ public sealed class RegenerateTests
             ),
             ChatTestHelpers.ToJson(chat.Messages)
         );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "transitions status to submitted synchronously and prevents duplicate requests from status guards",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Transitions_status_to_submitted_synchronously_and_prevents_duplicate_requests_from_status_guards()
+    {
+        var requests = 0;
+        var chat = new TestChat(
+            new ChatInit
+            {
+                Id = "chat",
+                Messages = [new UIMessage(UIMessageRole.User, [new TextUIPart("hi")]) { Id = "u1" }],
+                Transport = CountingTransport(() => Interlocked.Increment(ref requests)),
+            }
+        );
+
+        var pending = new List<Task>();
+        void AnswerIfReady()
+        {
+            if (chat.Status == ChatStatus.Ready && chat.LastMessage?.Role == UIMessageRole.User)
+            {
+                pending.Add(chat.RegenerateAsync(new ChatRegenerateOptions { MessageId = "u1" }));
+            }
+        }
+
+        AnswerIfReady();
+        Assert.Equal(ChatStatus.Submitted, chat.Status);
+        AnswerIfReady();
+
+        await Task.WhenAll(pending);
+        Assert.Equal(ChatStatus.Ready, chat.Status);
+        Assert.Equal(1, requests);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "transitions status to submitted synchronously when experimental_queue is enabled and idle",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Transitions_status_to_submitted_synchronously_when_experimental_queue_is_enabled_and_idle()
+    {
+        var requests = 0;
+        var chat = new TestChat(
+            new ChatInit
+            {
+                Id = "chat-queued",
+                ExperimentalQueue = true,
+                Messages = [new UIMessage(UIMessageRole.User, [new TextUIPart("hi")]) { Id = "u1" }],
+                Transport = CountingTransport(() => Interlocked.Increment(ref requests)),
+            }
+        );
+
+        var regenerated = chat.RegenerateAsync(new ChatRegenerateOptions { MessageId = "u1" });
+        Assert.Equal(ChatStatus.Submitted, chat.Status);
+
+        await regenerated;
+        Assert.Equal(ChatStatus.Ready, chat.Status);
+        Assert.Equal(1, requests);
+    }
+
+    private static FuncChatTransport CountingTransport(Action onRequest) =>
+        new()
+        {
+            SendMessages = _ =>
+            {
+                onRequest();
+                return Task.FromResult<IAsyncEnumerable<JsonObject>>(EmptyChunks());
+            },
+            ReconnectToStream = _ => Task.FromResult<IAsyncEnumerable<JsonObject>?>(null),
+        };
+
+    private static async IAsyncEnumerable<JsonObject> EmptyChunks()
+    {
+        await Task.Delay(10);
+        yield break;
     }
 }
