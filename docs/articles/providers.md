@@ -330,7 +330,7 @@ Provider details:
 - Perplexity sends `xhigh` for `max`. `none` maps to `minimal` with a warning, because Perplexity reasoning cannot be disabled.
 - Mistral models with the efforts `none` and `high` send `high` for every level except `none`. Models with `low`, `high`, and `max` round down (`medium` is sent as `low`, `xhigh` as `high`) and send `none` as `low`. Each change returns a `compatibility` warning. Models without reasoning effort (such as `mistral-large-latest`) get no `reasoning_effort` and an `unsupported` warning. A `reasoningEffort` provider option wins.
 - OpenResponses sends `reasoning.effort` (`none`, `low`, `medium`, `high`, `xhigh`, and `max` are sent unchanged, and `minimal` becomes `low`). The provider options `reasoningEffort` and `reasoningSummary`, under the provider `Name`, set `reasoning.effort` and `reasoning.summary`.
-- xAI Responses (`XaiProvider.LanguageModel` and `XaiProvider.ResponsesModel`) sends `reasoning.effort` (`minimal` becomes `low`). `xhigh` and `max` are sent as `xhigh` on `grok-4.6` and as `high` on other models, with a `compatibility` warning when the level changes. Grok 4.5 and later cannot disable reasoning, so `none` is sent as `low` with a warning. The `grok-4.20` reasoning and non-reasoning models reject the parameter: they get no `reasoning` object and an `unsupported` warning. A `reasoningEffort` provider option wins and adds no warning.
+- xAI Responses (`XaiProvider.LanguageModel` and `XaiProvider.ResponsesModel`) sends `reasoning.effort` (`minimal` becomes `low`). The level maps to the efforts the model catalog declares for the model, with a `compatibility` warning when the level changes. `xhigh` is sent as `xhigh` on Grok 4.5, 4.6, 4.7, and the models that accept every effort, and as `high` on other models. `max` is sent as `xhigh` where `xhigh` is declared. Grok 4.5 and later cannot disable reasoning, so `none` is sent as `low` with a warning. The `grok-4.20` reasoning and non-reasoning models reject the parameter: they get no `reasoning` object and an `unsupported` warning. A `reasoningEffort` provider option wins and adds no warning.
 
 Moonshot native structured outputs are enabled for every model id, including Kimi, Moonshot V1, and custom or future ids. A request with a JSON schema sends `response_format.type = json_schema` with `strict: true`. A JSON request with no schema uses `json_object`.
 
@@ -2000,9 +2000,9 @@ The model supports text, image, and file input, streaming, function tools, xAI p
 
 Pass these under the `xai` key of `ProviderOptions`.
 
-- **reasoningEffort** _string_: `none`, `low`, `medium`, `high`, or `xhigh` (`xhigh` is supported by `grok-4.6`). Overrides the portable `Reasoning` option.
+- **reasoningEffort** _string_: `none`, `low`, `medium`, `high`, or `xhigh`. `grok-4.5`, `grok-4.6`, and `grok-4.7` accept `low`, `medium`, `high`, and `xhigh`, and reject `none`. The fast non-reasoning models (`grok-4-fast-non-reasoning` and `grok-4-1-fast-non-reasoning`) return reasoning only when an explicit `low`, `medium`, `high`, or `xhigh` effort enables it. `grok-4.20-reasoning` and `grok-4.20-non-reasoning` do not accept the option. Overrides the portable `Reasoning` option.
 - **reasoningSummary** _string_: Deprecated. xAI ignores it, so the model accepts it and does not send it.
-- **logprobs** _bool_ and **topLogprobs** _int_ (0 to 8): `topLogprobs` also turns on `logprobs`.
+- **logprobs** _bool_ and **topLogprobs** _int_ (0 to 8): `topLogprobs` also turns on `logprobs`. The capability audit observed no token probabilities in Responses API output, so the catalog reports their support as unknown.
 - **minP** _number_ (0 to 1), **maxTurns** _int_, **parallelToolCalls** _bool_, **promptCacheKey** _string_, **safetyIdentifier** _string_, and **user** _string_.
 - **serviceTier** _string_: `default` or `priority`. The service tier xAI used comes back in `providerMetadata.xai.serviceTier`.
 - **store** _bool_: With `false`, the request also includes `reasoning.encrypted_content` so reasoning can be sent back.
@@ -3626,14 +3626,15 @@ var result = await GenerateImage.GenerateImageAsync(
 
 To build the model without a provider, pass an `XaiImageModelConfig` (provider id, base URL, a `Headers` function, and an `HttpClient`) to the `XaiImageModel` constructor. Like upstream, the model adds no headers of its own: it sends the config headers and the call headers.
 
-The catalog decides `MaxImagesPerCall` (3), `SupportsFileInputs`, and `SupportsMaskInputs`. For `grok-imagine-image`, `grok-imagine-image-pro`, and `grok-imagine-image-2.0` they are `true` and `false`. For another model id both are `null`. xAI does not support `Size`, so use `AspectRatio` (`1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, `2:1`, `1:2`, `19.5:9`, `9:19.5`, `20:9`, `9:20`, and `auto`). `Size`, `Seed`, and a mask each add an `unsupported` warning. A response with `respect_moderation: false` throws an `AiSdkException`, because xAI replaced the image with a placeholder.
+The catalog decides `MaxImagesPerCall` (3), `SupportsFileInputs`, and `SupportsMaskInputs`. For `grok-imagine-image`, `grok-imagine-image-pro`, and `grok-imagine-image-2.0` they are `true` and `false`. For another model id both are `null`. xAI does not support `Size`, so use `AspectRatio` (`1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, `2:1`, `1:2`, `19.5:9`, `9:19.5`, `20:9`, `9:20`, `21:9`, `5:2`, and `auto`). `Size`, `Seed`, and a mask each add an `unsupported` warning. A response with `respect_moderation: false` throws an `AiSdkException`, because xAI replaced the image with a placeholder.
 
 Pass xAI controls under the `xai` key of `ProviderOptions`. An invalid value throws `InvalidArgumentException` before any request.
 
 - **resolution** _string_: `1k`, `1.5k`, or `2k`. `grok-imagine-image` does not support `1.5k`.
-- **quality** _string_: `low`, `medium`, `high`, or `auto`. `grok-imagine-image-2.0` accepts `low`, `medium`, and `auto`.
+- **quality** _string_: `low`, `medium`, `high`, or `auto`. `grok-imagine-image-2.0` accepts `low`, `medium`, and `auto`, and rejects `high`. `auto` is the default when omitted: it serves `low` for generation and `medium` for editing, billed at the quality served. `grok-imagine-image` and `grok-imagine-image-pro` accept `low`, `medium`, and `high`, and reject `auto`. The audit verified parameter acceptance, not visual quality differences.
 - **aspect_ratio** _string_: used when the call sets no `AspectRatio`.
-- **output_format** _string_, **sync_mode** _bool_, and **user** _string_ (a unique end-user identifier).
+- **output_format** _string_: requests an image encoding. At the default resolution, the audit verified JPEG output for `jpeg`, but `png` also returned JPEG on all three image models. The `2k` resolution probes returned PNG. Do not rely on this option alone to guarantee PNG output.
+- **sync_mode** _bool_ and **user** _string_ (a unique end-user identifier).
 - **responseFormat** _`url` | `b64_json`_: the format in which xAI returns the generated images. Defaults to `b64_json`. With `url`, xAI returns a temporary hosted URL for each image. The image is still downloaded, so `Image.Data` works as usual, and the URL is available in the provider metadata. Batch image requests always use `b64_json`.
 - **storageOptions** _object_: stores each generated image in the xAI Files API. Works for generation and editing, with either `responseFormat`. Set `filename` and optionally `expiresAfter` (seconds, 1 hour to 30 days; omit to keep the file) and `publicUrl` (`true`, or `{ "expiresAfter": seconds }`, 1 hour to 30 days and not longer than the file's `expiresAfter`). Stored-file details and storage errors are returned per image in the provider metadata. A missing or empty `filename` or an `expiresAfter` out of range throws `InvalidArgumentException` before any request. Not supported for batch image requests.
 
