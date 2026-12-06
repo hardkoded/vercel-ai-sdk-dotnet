@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Embeds an image with Vertex gemini-embedding-2 through the multimodal content option.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="data/comic-cat.png" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+</Project>
