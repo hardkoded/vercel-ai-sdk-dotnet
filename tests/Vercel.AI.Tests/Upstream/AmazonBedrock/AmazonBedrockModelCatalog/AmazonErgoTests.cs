@@ -9,12 +9,15 @@ namespace Vercel.AI.Tests.Upstream.AmazonBedrock.AmazonBedrockModelCatalog;
 
 public sealed class AmazonErgoTests
 {
+    private const string Commit = "f82fe83ff7ace86424d07315aa63afca8932ea91";
+
     [Theory]
     [InlineData("us.amazon.ergo-1.0")]
     [InlineData("global.amazon.ergo-1.0")]
     [UpstreamTest(
         "packages/amazon-bedrock/src/amazon-bedrock-model-catalog.test.ts::Amazon Ergo::should declare the capabilities of %s",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
     )]
     public void Should_declare_the_capabilities_of(string modelId)
     {
@@ -36,7 +39,8 @@ public sealed class AmazonErgoTests
     [InlineData("arn:aws:bedrock:us-east-1:123456789012:inference-profile/global.amazon.ergo-1.0")]
     [UpstreamTest(
         "packages/amazon-bedrock/src/amazon-bedrock-model-catalog.test.ts::Amazon Ergo::should resolve the request configuration of %s",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
     )]
     public void Should_resolve_the_request_configuration_of(string modelId)
     {
@@ -54,7 +58,8 @@ public sealed class AmazonErgoTests
     [Fact]
     [UpstreamTest(
         "packages/amazon-bedrock/src/amazon-bedrock-model-catalog.test.ts::Amazon Ergo::should not treat other Amazon models as Amazon Ergo",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
     )]
     public void Should_not_treat_other_Amazon_models_as_Amazon_Ergo()
     {
