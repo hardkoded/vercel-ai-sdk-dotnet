@@ -101,6 +101,11 @@ internal static class DeepgramSpeechStream
             && bag.ValueKind == JsonValueKind.Object
                 ? bag
                 : (JsonElement?)null;
+        if (deepgram is { } speechOptions)
+        {
+            DeepgramSpeechModelOptions.ValidateProviderOptions(speechOptions);
+        }
+
         if (Child(deepgram, "callback") is { } callback)
         {
             throw new InvalidArgumentException(

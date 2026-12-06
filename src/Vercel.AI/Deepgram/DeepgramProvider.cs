@@ -599,6 +599,10 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
             var timestamp = _provider.Now();
             var warnings = new List<ModelWarning>();
             var deepgram = DeepgramObject(request.ProviderOptions);
+            if (deepgram is { } speechOptions)
+            {
+                DeepgramSpeechModelOptions.ValidateProviderOptions(speechOptions);
+            }
 
             // With a `callback` URL Deepgram processes the request asynchronously and answers with a JSON
             // acknowledgement ({"request_id": "..."}) instead of audio, so the audio can never be returned.
