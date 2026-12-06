@@ -37,7 +37,6 @@ internal static class GroqProviderOptions
 /// <summary>Tool capabilities of a Groq language model. Maps to the catalog's <c>LanguageCapabilities['tools']</c>.</summary>
 public sealed class GroqToolCapabilities : LanguageToolCapabilities
 {
-
     /// <summary>Upstream <c>browserSearch</c>.</summary>
     public ModelCapability BrowserSearch { get; init; } = ModelCapability.Unknown;
 }
@@ -45,7 +44,6 @@ public sealed class GroqToolCapabilities : LanguageToolCapabilities
 /// <summary>Reasoning capabilities of a Groq language model. Maps to the catalog's <c>LanguageCapabilities['reasoning']</c>.</summary>
 public sealed class GroqReasoningCapabilities : LanguageReasoningCapabilities
 {
-
     /// <summary>Upstream <c>disable</c>: whether reasoning <c>none</c> turns reasoning off.</summary>
     public bool Disable { get; init; }
 
@@ -56,7 +54,6 @@ public sealed class GroqReasoningCapabilities : LanguageReasoningCapabilities
 /// <summary>Sampling capabilities of a Groq language model. Maps to the catalog's <c>LanguageCapabilities['sampling']</c>.</summary>
 public sealed class GroqSamplingCapabilities : LanguageSamplingCapabilities
 {
-
     /// <summary>Upstream <c>topK</c>. Always false: Groq has no <c>top_k</c>.</summary>
     public bool TopK { get; init; }
 }

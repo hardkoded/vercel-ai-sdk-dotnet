@@ -204,7 +204,6 @@ public sealed class AnthropicLanguageCapabilities : LanguageCapabilities
 /// <summary>Maps to the <c>tools</c> section of <c>AnthropicLanguageCapabilities</c>.</summary>
 public sealed class AnthropicToolCapabilities : LanguageToolCapabilities
 {
-
     /// <summary>Upstream <c>forcedChoice</c>.</summary>
     public bool ForcedChoice { get; init; }
 
@@ -221,7 +220,6 @@ public sealed class AnthropicToolCapabilities : LanguageToolCapabilities
 /// <summary>Maps to the <c>reasoning</c> section of <c>AnthropicLanguageCapabilities</c>.</summary>
 public sealed class AnthropicReasoningCapabilities : LanguageReasoningCapabilities
 {
-
     /// <summary>Upstream <c>adaptive</c>.</summary>
     public bool Adaptive { get; init; }
 
@@ -244,7 +242,6 @@ public sealed class AnthropicReasoningCapabilities : LanguageReasoningCapabiliti
 /// <summary>Maps to the <c>sampling</c> section of <c>AnthropicLanguageCapabilities</c>.</summary>
 public sealed class AnthropicSamplingCapabilities : LanguageSamplingCapabilities
 {
-
     /// <summary>Upstream <c>topK</c>.</summary>
     public ModelCapability TopK { get; init; } = ModelCapability.Unknown;
 }

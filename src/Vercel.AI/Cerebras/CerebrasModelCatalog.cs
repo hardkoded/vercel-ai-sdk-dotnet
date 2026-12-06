@@ -39,7 +39,6 @@ public sealed class CerebrasStructuredOutputCapabilities
 /// </summary>
 public sealed class CerebrasLanguageCapabilities : LanguageCapabilities
 {
-
     /// <summary>Upstream <c>structuredOutput</c>.</summary>
     public CerebrasStructuredOutputCapabilities StructuredOutput { get; init; } = new();
 }

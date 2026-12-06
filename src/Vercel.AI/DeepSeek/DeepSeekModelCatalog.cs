@@ -46,7 +46,6 @@ public sealed class DeepSeekEndpointOptions
 /// <summary>Tool support of a DeepSeek language model. Upstream <c>LanguageCapabilities.tools</c>.</summary>
 public sealed class DeepSeekToolCapabilities : LanguageToolCapabilities
 {
-
     /// <summary>Upstream <c>strict</c>. <c>Unknown</c> unless the endpoint declares strict tool calls.</summary>
     public ModelCapability Strict { get; init; } = ModelCapability.Unknown;
 }
@@ -54,7 +53,6 @@ public sealed class DeepSeekToolCapabilities : LanguageToolCapabilities
 /// <summary>Reasoning support of a DeepSeek language model. Upstream <c>LanguageCapabilities.reasoning</c>.</summary>
 public sealed class DeepSeekReasoningCapabilities : LanguageReasoningCapabilities
 {
-
     /// <summary>Upstream <c>configurable</c>.</summary>
     public bool Configurable { get; init; }
 
@@ -68,7 +66,6 @@ public sealed class DeepSeekReasoningCapabilities : LanguageReasoningCapabilitie
 /// <summary>Sampling support of a DeepSeek language model. Upstream <c>LanguageCapabilities.sampling</c>.</summary>
 public sealed class DeepSeekSamplingCapabilities : LanguageSamplingCapabilities
 {
-
     /// <summary>Upstream <c>penalties</c>.</summary>
     public bool Penalties { get; init; }
 

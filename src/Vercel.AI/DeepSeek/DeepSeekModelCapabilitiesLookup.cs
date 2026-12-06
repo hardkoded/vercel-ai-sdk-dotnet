@@ -34,10 +34,7 @@ public static class DeepSeekModelCapabilitiesLookup
         var c = language.Language;
         var entry = new ModelEntry<object>
         {
-            Capabilities = new ModelCapabilities
-            {
-                Language = c,
-            },
+            Capabilities = new ModelCapabilities { Language = c },
             ProviderOptions = new ModelProviderOptions { Language = language.ProviderOptions },
         };
 

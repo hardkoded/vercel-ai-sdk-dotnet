@@ -33,10 +33,7 @@ public static class CerebrasModelCapabilitiesLookup
         {
             [modelId] = new ModelEntry<object>
             {
-                Capabilities = new ModelCapabilities
-                {
-                    Language = c,
-                },
+                Capabilities = new ModelCapabilities { Language = c },
                 ProviderOptions = new ModelProviderOptions { Language = entry.ProviderOptions },
             },
         };
