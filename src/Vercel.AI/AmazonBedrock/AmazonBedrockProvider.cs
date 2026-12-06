@@ -1712,7 +1712,11 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
     }
 
     private static CallWarning RejectedSettingWarning(string feature) =>
-        new("unsupported", feature, feature + " is not supported by this model on the Converse API");
+        new(
+            "unsupported",
+            feature,
+            feature + " is not supported by this model on the Converse API"
+        );
 
     private static BedrockReasoningConfig? ResolveReasoningConfig(
         string? reasoning,
@@ -1737,7 +1741,8 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
         var modelWarnings = new List<ModelWarning>();
         BedrockReasoningConfig? result = user;
         // Reasoning in the `reasoningConfig` field is off unless an effort is sent.
-        var isOffWithoutEffort = reasoningEffortField == AmazonBedrockReasoningEffortField.ReasoningConfig;
+        var isOffWithoutEffort =
+            reasoningEffortField == AmazonBedrockReasoningEffortField.ReasoningConfig;
         var sendsPortableReasoning =
             reasoningEffortField != AmazonBedrockReasoningEffortField.Unknown || user != null;
         if (isAnthropicModel)

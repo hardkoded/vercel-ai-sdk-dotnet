@@ -17,8 +17,7 @@ internal static class AmazonBedrockModelSupport
     {
         var claude = AmazonBedrockModelCatalog
             .GetAmazonBedrockLanguageModelEntry(modelId)
-            .RequestConfig
-            .Claude;
+            .RequestConfig.Claude;
         return modelFamily == AmazonBedrockChatModelFamily.Anthropic
             || claude == AmazonBedrockClaude.Yes
             || (claude == AmazonBedrockClaude.Unknown && reasoningBudgetTokens != null);
@@ -28,7 +27,9 @@ internal static class AmazonBedrockModelSupport
         AmazonBedrockModelCatalog.GetAmazonBedrockLanguageModelEntry(modelId).StrictTools;
 
     public static bool SupportsNativeStructuredOutput(string modelId) =>
-        AmazonBedrockModelCatalog.GetAmazonBedrockLanguageModelEntry(modelId).NativeStructuredOutput;
+        AmazonBedrockModelCatalog
+            .GetAmazonBedrockLanguageModelEntry(modelId)
+            .NativeStructuredOutput;
 }
 
 /// <summary>Keeps the first complete JSON object in streamed text and drops everything around it.</summary>

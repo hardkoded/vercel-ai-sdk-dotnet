@@ -15,9 +15,8 @@ public static class AmazonBedrockToolIds
     public static bool IsMistralModel(string modelId)
     {
         return AmazonBedrockModelCatalog
-            .GetAmazonBedrockLanguageModelEntry(modelId)
-            .RequestConfig
-            .ToolCallIdFormat == AmazonBedrockToolCallIdFormat.Mistral;
+                .GetAmazonBedrockLanguageModelEntry(modelId)
+                .RequestConfig.ToolCallIdFormat == AmazonBedrockToolCallIdFormat.Mistral;
     }
 
     /// <summary>

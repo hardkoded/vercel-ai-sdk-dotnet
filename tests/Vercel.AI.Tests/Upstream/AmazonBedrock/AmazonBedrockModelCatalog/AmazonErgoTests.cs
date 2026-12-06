@@ -18,9 +18,7 @@ public sealed class AmazonErgoTests
     )]
     public void Should_declare_the_capabilities_of(string modelId)
     {
-        var language = Catalog
-            .GetAmazonBedrockLanguageModelEntry(modelId)
-            .Language;
+        var language = Catalog.GetAmazonBedrockLanguageModelEntry(modelId).Language;
 
         Assert.True(language.Inputs.Image == ModelCapability.Unsupported);
         Assert.True(language.ObjectGeneration == ModelCapability.Supported);
@@ -35,21 +33,20 @@ public sealed class AmazonErgoTests
     [InlineData("us.amazon.ergo-1.0")]
     [InlineData("global.amazon.ergo-1.0")]
     // not listed in the catalog
-    [InlineData(
-        "arn:aws:bedrock:us-east-1:123456789012:inference-profile/global.amazon.ergo-1.0"
-    )]
+    [InlineData("arn:aws:bedrock:us-east-1:123456789012:inference-profile/global.amazon.ergo-1.0")]
     [UpstreamTest(
         "packages/amazon-bedrock/src/amazon-bedrock-model-catalog.test.ts::Amazon Ergo::should resolve the request configuration of %s",
         Coverage = UpstreamCoverage.Covered
     )]
     public void Should_resolve_the_request_configuration_of(string modelId)
     {
-        var config = Catalog
-            .GetAmazonBedrockLanguageModelEntry(modelId)
-            .RequestConfig;
+        var config = Catalog.GetAmazonBedrockLanguageModelEntry(modelId).RequestConfig;
 
         Assert.Equal(AmazonBedrockClaude.No, config.Claude);
-        Assert.Equal(AmazonBedrockReasoningEffortField.ReasoningEffortLowMax, config.ReasoningEffort);
+        Assert.Equal(
+            AmazonBedrockReasoningEffortField.ReasoningEffortLowMax,
+            config.ReasoningEffort
+        );
         Assert.Equal(AmazonBedrockRejectedSetting.All, config.RejectedSettings);
         Assert.Equal(AmazonBedrockToolCallIdFormat.Any, config.ToolCallIdFormat);
     }

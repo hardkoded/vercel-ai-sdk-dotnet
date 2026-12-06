@@ -260,123 +260,845 @@ internal static class AmazonBedrockModelCatalog
     /// Language model matrix: model IDs by capability. To add a model, add a row and fill in every column. Maps to
     /// <c>languageModelDefinitions</c>.
     /// </summary>
-    private static readonly Dictionary<string, AmazonBedrockLanguageModelRow> LanguageModelDefinitions =
-        new(StringComparer.Ordinal)
-        {
-        ["amazon.titan-tg1-large"] = Converse(No, No, FunctionTools.None, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["amazon.titan-text-express-v1"] = Converse(No, No, FunctionTools.None, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["anthropic.claude-v2"] = Claude(No, No, FunctionTools.None, "claude-2.0", true, true, false),
-        ["anthropic.claude-v2:1"] = Claude(No, No, FunctionTools.None, "claude-2.1", true, true, false),
-        ["anthropic.claude-instant-v1"] = Claude(No, No, FunctionTools.None, "claude-instant-1.2", true, true, false),
-        ["anthropic.claude-sonnet-5"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-sonnet-5", true, true, true),
-        ["anthropic.claude-sonnet-5-5"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-sonnet-5-5", true, true, true),
-        ["anthropic.claude-haiku-5-5"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-haiku-5-5", true, true, true),
-        ["anthropic.claude-fable-5"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-fable-5", false, false, true),
-        ["anthropic.claude-fable-5-1"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-fable-5-1", false, false, true),
-        ["anthropic.claude-fable-5-2"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-fable-5-2", false, false, true),
-        ["anthropic.claude-opus-5"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-opus-5", true, true, true),
-        ["anthropic.claude-opus-5-5"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-opus-5-5", true, true, true),
-        ["anthropic.claude-opus-4-8"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-opus-4-8", false, false, true),
-        ["anthropic.claude-opus-4-7"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-opus-4-7", false, false, true),
-        ["anthropic.claude-opus-4-6-v1"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-opus-4-6", true, true, true),
-        ["anthropic.claude-sonnet-4-6-v1"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-sonnet-4-6", true, false, true),
-        ["anthropic.claude-opus-4-5-20251101-v1:0"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-opus-4-5-20251101", true, true, true),
-        ["anthropic.claude-haiku-4-5-20251001-v1:0"] = Claude(Yes, Yes, FunctionTools.Streaming, "claude-haiku-4-5-20251001", true, false, true),
-        ["anthropic.claude-sonnet-4-5-20250929-v1:0"] = Claude(Yes, Yes, FunctionTools.Streaming, "claude-sonnet-4-5-20250929", true, true, true),
-        ["anthropic.claude-sonnet-4-20250514-v1:0"] = Claude(Yes, Yes, FunctionTools.Streaming, "claude-sonnet-4-20250514", true, true, true),
-        ["anthropic.claude-opus-4-20250514-v1:0"] = Claude(Yes, Yes, FunctionTools.Streaming, "claude-opus-4-20250514", true, true, true),
-        ["anthropic.claude-opus-4-1-20250805-v1:0"] = Claude(Yes, Yes, FunctionTools.Streaming, "claude-opus-4-1-20250805", true, true, true),
-        ["anthropic.claude-3-7-sonnet-20250219-v1:0"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-3-7-sonnet-20250219", true, true, true),
-        ["anthropic.claude-3-5-sonnet-20240620-v1:0"] = Claude(Yes, Yes, FunctionTools.Streaming, "claude-3-5-sonnet-20240620", true, true, false),
-        ["anthropic.claude-3-5-sonnet-20241022-v2:0"] = Claude(Yes, Yes, FunctionTools.Streaming, "claude-3-5-sonnet-20241022", true, true, false),
-        ["anthropic.claude-3-5-haiku-20241022-v1:0"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-3-5-haiku-20241022", true, true, false),
-        ["anthropic.claude-3-sonnet-20240229-v1:0"] = Claude(Yes, Yes, FunctionTools.Streaming, "claude-3-sonnet-20240229", true, true, false),
-        ["anthropic.claude-3-haiku-20240307-v1:0"] = Claude(Yes, Yes, FunctionTools.Streaming, "claude-3-haiku-20240307", true, true, false),
-        ["anthropic.claude-3-opus-20240229-v1:0"] = Claude(Yes, Yes, FunctionTools.Streaming, "claude-3-opus-20240229", true, true, false),
-        ["cohere.command-text-v14"] = Converse(No, No, FunctionTools.None, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["cohere.command-light-text-v14"] = Converse(No, No, FunctionTools.None, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["cohere.command-r-v1:0"] = Converse(No, No, FunctionTools.Tools, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["cohere.command-r-plus-v1:0"] = Converse(No, No, FunctionTools.Tools, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["meta.llama3-70b-instruct-v1:0"] = Converse(No, No, FunctionTools.None, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["meta.llama3-8b-instruct-v1:0"] = Converse(No, No, FunctionTools.None, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["meta.llama3-1-405b-instruct-v1:0"] = Converse(No, No, FunctionTools.None, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["meta.llama3-1-70b-instruct-v1:0"] = Converse(No, No, FunctionTools.None, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["meta.llama3-1-8b-instruct-v1:0"] = Converse(No, No, FunctionTools.None, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["meta.llama3-2-11b-instruct-v1:0"] = Converse(No, No, FunctionTools.None, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["meta.llama3-2-1b-instruct-v1:0"] = Converse(No, No, FunctionTools.None, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["meta.llama3-2-3b-instruct-v1:0"] = Converse(No, No, FunctionTools.None, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["meta.llama3-2-90b-instruct-v1:0"] = Converse(No, No, FunctionTools.None, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["mistral.mistral-7b-instruct-v0:2"] = Converse(No, No, FunctionTools.None, Effort.Unknown, Rejected.None, IdFormat.Mistral),
-        ["mistral.mixtral-8x7b-instruct-v0:1"] = Converse(No, No, FunctionTools.None, Effort.Unknown, Rejected.None, IdFormat.Mistral),
-        ["mistral.mistral-large-2402-v1:0"] = Converse(No, No, FunctionTools.None, Effort.Unknown, Rejected.None, IdFormat.Mistral),
-        ["mistral.mistral-small-2402-v1:0"] = Converse(No, No, FunctionTools.None, Effort.Unknown, Rejected.None, IdFormat.Mistral),
-        ["openai.gpt-oss-120b-1:0"] = Converse(No, Yes, FunctionTools.Streaming, Effort.ReasoningEffortFlat, Rejected.StopSequences, IdFormat.Any),
-        ["openai.gpt-oss-20b-1:0"] = Converse(No, Yes, FunctionTools.Streaming, Effort.ReasoningEffortFlat, Rejected.StopSequences, IdFormat.Any),
-        ["amazon.titan-text-lite-v1"] = Converse(No, No, FunctionTools.None, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["us.amazon.nova-premier-v1:0"] = Converse(Yes, Yes, FunctionTools.Streaming, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["us.amazon.nova-pro-v1:0"] = Converse(Yes, Yes, FunctionTools.Streaming, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["us.amazon.nova-micro-v1:0"] = Converse(No, Yes, FunctionTools.Streaming, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["us.amazon.nova-lite-v1:0"] = Converse(Yes, Yes, FunctionTools.Streaming, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["us.anthropic.claude-3-sonnet-20240229-v1:0"] = Claude(Yes, Yes, FunctionTools.Streaming, "claude-3-sonnet-20240229", true, true, false),
-        ["us.anthropic.claude-3-opus-20240229-v1:0"] = Claude(Yes, Yes, FunctionTools.Streaming, "claude-3-opus-20240229", true, true, false),
-        ["us.anthropic.claude-3-haiku-20240307-v1:0"] = Claude(Yes, Yes, FunctionTools.Streaming, "claude-3-haiku-20240307", true, true, false),
-        ["us.anthropic.claude-3-5-sonnet-20240620-v1:0"] = Claude(Yes, Yes, FunctionTools.Streaming, "claude-3-5-sonnet-20240620", true, true, false),
-        ["us.anthropic.claude-3-5-haiku-20241022-v1:0"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-3-5-haiku-20241022", true, true, false),
-        ["us.anthropic.claude-3-5-sonnet-20241022-v2:0"] = Claude(Yes, Yes, FunctionTools.Streaming, "claude-3-5-sonnet-20241022", true, true, false),
-        ["us.anthropic.claude-3-7-sonnet-20250219-v1:0"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-3-7-sonnet-20250219", true, true, true),
-        ["us.anthropic.claude-sonnet-5"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-sonnet-5", true, true, true),
-        ["us.anthropic.claude-sonnet-5-5"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-sonnet-5-5", true, true, true),
-        ["us.anthropic.claude-haiku-5-5"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-haiku-5-5", true, true, true),
-        ["us.anthropic.claude-fable-5"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-fable-5", false, false, true),
-        ["us.anthropic.claude-fable-5-1"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-fable-5-1", false, false, true),
-        ["us.anthropic.claude-fable-5-2"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-fable-5-2", false, false, true),
-        ["us.anthropic.claude-opus-5"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-opus-5", true, true, true),
-        ["us.anthropic.claude-opus-5-5"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-opus-5-5", true, true, true),
-        ["us.anthropic.claude-opus-4-8"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-opus-4-8", false, false, true),
-        ["us.anthropic.claude-opus-4-7"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-opus-4-7", false, false, true),
-        ["us.anthropic.claude-opus-4-6-v1"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-opus-4-6", true, true, true),
-        ["us.anthropic.claude-sonnet-4-6-v1"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-sonnet-4-6", true, false, true),
-        ["us.anthropic.claude-opus-4-5-20251101-v1:0"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-opus-4-5-20251101", true, true, true),
-        ["us.anthropic.claude-sonnet-4-5-20250929-v1:0"] = Claude(Yes, Yes, FunctionTools.Streaming, "claude-sonnet-4-5-20250929", true, true, true),
-        ["us.anthropic.claude-sonnet-4-20250514-v1:0"] = Claude(Yes, Yes, FunctionTools.Streaming, "claude-sonnet-4-20250514", true, true, true),
-        ["us.anthropic.claude-opus-4-20250514-v1:0"] = Claude(Yes, Yes, FunctionTools.Streaming, "claude-opus-4-20250514", true, true, true),
-        ["us.anthropic.claude-opus-4-1-20250805-v1:0"] = Claude(Yes, Yes, FunctionTools.Streaming, "claude-opus-4-1-20250805", true, true, true),
-        ["us.anthropic.claude-haiku-4-5-20251001-v1:0"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-haiku-4-5-20251001", true, false, true),
-        ["global.anthropic.claude-fable-5-1"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-fable-5-1", false, false, true),
-        ["global.anthropic.claude-fable-5-2"] = Claude(Unk, Unk, FunctionTools.Unknown, "claude-fable-5-2", false, false, true),
-        ["us.meta.llama3-2-11b-instruct-v1:0"] = Converse(No, Yes, FunctionTools.Streaming, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["us.meta.llama3-2-3b-instruct-v1:0"] = Converse(No, Yes, FunctionTools.Streaming, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["us.meta.llama3-2-90b-instruct-v1:0"] = Converse(No, Yes, FunctionTools.Streaming, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["us.meta.llama3-2-1b-instruct-v1:0"] = Converse(No, Yes, FunctionTools.Streaming, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["us.meta.llama3-1-8b-instruct-v1:0"] = Converse(No, Yes, FunctionTools.Streaming, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["us.meta.llama3-1-70b-instruct-v1:0"] = Converse(No, Yes, FunctionTools.Streaming, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["us.meta.llama3-3-70b-instruct-v1:0"] = Converse(No, Yes, FunctionTools.Streaming, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["us.deepseek.r1-v1:0"] = Converse(No, Yes, FunctionTools.Streaming, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["us.mistral.pixtral-large-2502-v1:0"] = Converse(Yes, Yes, FunctionTools.Streaming, Effort.Unknown, Rejected.None, IdFormat.Mistral),
-        ["us.meta.llama4-scout-17b-instruct-v1:0"] = Converse(No, Yes, FunctionTools.Streaming, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["us.meta.llama4-maverick-17b-instruct-v1:0"] = Converse(No, Yes, FunctionTools.Streaming, Effort.Unknown, Rejected.None, IdFormat.Any),
-        ["amazon.nova-2-lite-v1:0"] = Converse(Unk, Unk, FunctionTools.Unknown, Effort.ReasoningConfig, Rejected.None, IdFormat.Any),
-        ["us.amazon.ergo-1.0"] = Converse(No, Yes, FunctionTools.Streaming, Effort.ReasoningEffortLowMax, Rejected.All, IdFormat.Any),
-        ["global.amazon.ergo-1.0"] = Converse(No, Yes, FunctionTools.Streaming, Effort.ReasoningEffortLowMax, Rejected.All, IdFormat.Any),
-        };
+    private static readonly Dictionary<
+        string,
+        AmazonBedrockLanguageModelRow
+    > LanguageModelDefinitions = new(StringComparer.Ordinal)
+    {
+        ["amazon.titan-tg1-large"] = Converse(
+            No,
+            No,
+            FunctionTools.None,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["amazon.titan-text-express-v1"] = Converse(
+            No,
+            No,
+            FunctionTools.None,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["anthropic.claude-v2"] = Claude(
+            No,
+            No,
+            FunctionTools.None,
+            "claude-2.0",
+            true,
+            true,
+            false
+        ),
+        ["anthropic.claude-v2:1"] = Claude(
+            No,
+            No,
+            FunctionTools.None,
+            "claude-2.1",
+            true,
+            true,
+            false
+        ),
+        ["anthropic.claude-instant-v1"] = Claude(
+            No,
+            No,
+            FunctionTools.None,
+            "claude-instant-1.2",
+            true,
+            true,
+            false
+        ),
+        ["anthropic.claude-sonnet-5"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-sonnet-5",
+            true,
+            true,
+            true
+        ),
+        ["anthropic.claude-sonnet-5-5"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-sonnet-5-5",
+            true,
+            true,
+            true
+        ),
+        ["anthropic.claude-haiku-5-5"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-haiku-5-5",
+            true,
+            true,
+            true
+        ),
+        ["anthropic.claude-fable-5"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-fable-5",
+            false,
+            false,
+            true
+        ),
+        ["anthropic.claude-fable-5-1"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-fable-5-1",
+            false,
+            false,
+            true
+        ),
+        ["anthropic.claude-fable-5-2"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-fable-5-2",
+            false,
+            false,
+            true
+        ),
+        ["anthropic.claude-opus-5"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-opus-5",
+            true,
+            true,
+            true
+        ),
+        ["anthropic.claude-opus-5-5"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-opus-5-5",
+            true,
+            true,
+            true
+        ),
+        ["anthropic.claude-opus-4-8"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-opus-4-8",
+            false,
+            false,
+            true
+        ),
+        ["anthropic.claude-opus-4-7"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-opus-4-7",
+            false,
+            false,
+            true
+        ),
+        ["anthropic.claude-opus-4-6-v1"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-opus-4-6",
+            true,
+            true,
+            true
+        ),
+        ["anthropic.claude-sonnet-4-6-v1"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-sonnet-4-6",
+            true,
+            false,
+            true
+        ),
+        ["anthropic.claude-opus-4-5-20251101-v1:0"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-opus-4-5-20251101",
+            true,
+            true,
+            true
+        ),
+        ["anthropic.claude-haiku-4-5-20251001-v1:0"] = Claude(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            "claude-haiku-4-5-20251001",
+            true,
+            false,
+            true
+        ),
+        ["anthropic.claude-sonnet-4-5-20250929-v1:0"] = Claude(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            "claude-sonnet-4-5-20250929",
+            true,
+            true,
+            true
+        ),
+        ["anthropic.claude-sonnet-4-20250514-v1:0"] = Claude(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            "claude-sonnet-4-20250514",
+            true,
+            true,
+            true
+        ),
+        ["anthropic.claude-opus-4-20250514-v1:0"] = Claude(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            "claude-opus-4-20250514",
+            true,
+            true,
+            true
+        ),
+        ["anthropic.claude-opus-4-1-20250805-v1:0"] = Claude(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            "claude-opus-4-1-20250805",
+            true,
+            true,
+            true
+        ),
+        ["anthropic.claude-3-7-sonnet-20250219-v1:0"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-3-7-sonnet-20250219",
+            true,
+            true,
+            true
+        ),
+        ["anthropic.claude-3-5-sonnet-20240620-v1:0"] = Claude(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            "claude-3-5-sonnet-20240620",
+            true,
+            true,
+            false
+        ),
+        ["anthropic.claude-3-5-sonnet-20241022-v2:0"] = Claude(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            "claude-3-5-sonnet-20241022",
+            true,
+            true,
+            false
+        ),
+        ["anthropic.claude-3-5-haiku-20241022-v1:0"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-3-5-haiku-20241022",
+            true,
+            true,
+            false
+        ),
+        ["anthropic.claude-3-sonnet-20240229-v1:0"] = Claude(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            "claude-3-sonnet-20240229",
+            true,
+            true,
+            false
+        ),
+        ["anthropic.claude-3-haiku-20240307-v1:0"] = Claude(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            "claude-3-haiku-20240307",
+            true,
+            true,
+            false
+        ),
+        ["anthropic.claude-3-opus-20240229-v1:0"] = Claude(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            "claude-3-opus-20240229",
+            true,
+            true,
+            false
+        ),
+        ["cohere.command-text-v14"] = Converse(
+            No,
+            No,
+            FunctionTools.None,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["cohere.command-light-text-v14"] = Converse(
+            No,
+            No,
+            FunctionTools.None,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["cohere.command-r-v1:0"] = Converse(
+            No,
+            No,
+            FunctionTools.Tools,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["cohere.command-r-plus-v1:0"] = Converse(
+            No,
+            No,
+            FunctionTools.Tools,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["meta.llama3-70b-instruct-v1:0"] = Converse(
+            No,
+            No,
+            FunctionTools.None,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["meta.llama3-8b-instruct-v1:0"] = Converse(
+            No,
+            No,
+            FunctionTools.None,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["meta.llama3-1-405b-instruct-v1:0"] = Converse(
+            No,
+            No,
+            FunctionTools.None,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["meta.llama3-1-70b-instruct-v1:0"] = Converse(
+            No,
+            No,
+            FunctionTools.None,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["meta.llama3-1-8b-instruct-v1:0"] = Converse(
+            No,
+            No,
+            FunctionTools.None,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["meta.llama3-2-11b-instruct-v1:0"] = Converse(
+            No,
+            No,
+            FunctionTools.None,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["meta.llama3-2-1b-instruct-v1:0"] = Converse(
+            No,
+            No,
+            FunctionTools.None,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["meta.llama3-2-3b-instruct-v1:0"] = Converse(
+            No,
+            No,
+            FunctionTools.None,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["meta.llama3-2-90b-instruct-v1:0"] = Converse(
+            No,
+            No,
+            FunctionTools.None,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["mistral.mistral-7b-instruct-v0:2"] = Converse(
+            No,
+            No,
+            FunctionTools.None,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Mistral
+        ),
+        ["mistral.mixtral-8x7b-instruct-v0:1"] = Converse(
+            No,
+            No,
+            FunctionTools.None,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Mistral
+        ),
+        ["mistral.mistral-large-2402-v1:0"] = Converse(
+            No,
+            No,
+            FunctionTools.None,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Mistral
+        ),
+        ["mistral.mistral-small-2402-v1:0"] = Converse(
+            No,
+            No,
+            FunctionTools.None,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Mistral
+        ),
+        ["openai.gpt-oss-120b-1:0"] = Converse(
+            No,
+            Yes,
+            FunctionTools.Streaming,
+            Effort.ReasoningEffortFlat,
+            Rejected.StopSequences,
+            IdFormat.Any
+        ),
+        ["openai.gpt-oss-20b-1:0"] = Converse(
+            No,
+            Yes,
+            FunctionTools.Streaming,
+            Effort.ReasoningEffortFlat,
+            Rejected.StopSequences,
+            IdFormat.Any
+        ),
+        ["amazon.titan-text-lite-v1"] = Converse(
+            No,
+            No,
+            FunctionTools.None,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["us.amazon.nova-premier-v1:0"] = Converse(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["us.amazon.nova-pro-v1:0"] = Converse(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["us.amazon.nova-micro-v1:0"] = Converse(
+            No,
+            Yes,
+            FunctionTools.Streaming,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["us.amazon.nova-lite-v1:0"] = Converse(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["us.anthropic.claude-3-sonnet-20240229-v1:0"] = Claude(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            "claude-3-sonnet-20240229",
+            true,
+            true,
+            false
+        ),
+        ["us.anthropic.claude-3-opus-20240229-v1:0"] = Claude(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            "claude-3-opus-20240229",
+            true,
+            true,
+            false
+        ),
+        ["us.anthropic.claude-3-haiku-20240307-v1:0"] = Claude(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            "claude-3-haiku-20240307",
+            true,
+            true,
+            false
+        ),
+        ["us.anthropic.claude-3-5-sonnet-20240620-v1:0"] = Claude(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            "claude-3-5-sonnet-20240620",
+            true,
+            true,
+            false
+        ),
+        ["us.anthropic.claude-3-5-haiku-20241022-v1:0"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-3-5-haiku-20241022",
+            true,
+            true,
+            false
+        ),
+        ["us.anthropic.claude-3-5-sonnet-20241022-v2:0"] = Claude(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            "claude-3-5-sonnet-20241022",
+            true,
+            true,
+            false
+        ),
+        ["us.anthropic.claude-3-7-sonnet-20250219-v1:0"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-3-7-sonnet-20250219",
+            true,
+            true,
+            true
+        ),
+        ["us.anthropic.claude-sonnet-5"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-sonnet-5",
+            true,
+            true,
+            true
+        ),
+        ["us.anthropic.claude-sonnet-5-5"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-sonnet-5-5",
+            true,
+            true,
+            true
+        ),
+        ["us.anthropic.claude-haiku-5-5"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-haiku-5-5",
+            true,
+            true,
+            true
+        ),
+        ["us.anthropic.claude-fable-5"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-fable-5",
+            false,
+            false,
+            true
+        ),
+        ["us.anthropic.claude-fable-5-1"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-fable-5-1",
+            false,
+            false,
+            true
+        ),
+        ["us.anthropic.claude-fable-5-2"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-fable-5-2",
+            false,
+            false,
+            true
+        ),
+        ["us.anthropic.claude-opus-5"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-opus-5",
+            true,
+            true,
+            true
+        ),
+        ["us.anthropic.claude-opus-5-5"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-opus-5-5",
+            true,
+            true,
+            true
+        ),
+        ["us.anthropic.claude-opus-4-8"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-opus-4-8",
+            false,
+            false,
+            true
+        ),
+        ["us.anthropic.claude-opus-4-7"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-opus-4-7",
+            false,
+            false,
+            true
+        ),
+        ["us.anthropic.claude-opus-4-6-v1"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-opus-4-6",
+            true,
+            true,
+            true
+        ),
+        ["us.anthropic.claude-sonnet-4-6-v1"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-sonnet-4-6",
+            true,
+            false,
+            true
+        ),
+        ["us.anthropic.claude-opus-4-5-20251101-v1:0"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-opus-4-5-20251101",
+            true,
+            true,
+            true
+        ),
+        ["us.anthropic.claude-sonnet-4-5-20250929-v1:0"] = Claude(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            "claude-sonnet-4-5-20250929",
+            true,
+            true,
+            true
+        ),
+        ["us.anthropic.claude-sonnet-4-20250514-v1:0"] = Claude(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            "claude-sonnet-4-20250514",
+            true,
+            true,
+            true
+        ),
+        ["us.anthropic.claude-opus-4-20250514-v1:0"] = Claude(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            "claude-opus-4-20250514",
+            true,
+            true,
+            true
+        ),
+        ["us.anthropic.claude-opus-4-1-20250805-v1:0"] = Claude(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            "claude-opus-4-1-20250805",
+            true,
+            true,
+            true
+        ),
+        ["us.anthropic.claude-haiku-4-5-20251001-v1:0"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-haiku-4-5-20251001",
+            true,
+            false,
+            true
+        ),
+        ["global.anthropic.claude-fable-5-1"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-fable-5-1",
+            false,
+            false,
+            true
+        ),
+        ["global.anthropic.claude-fable-5-2"] = Claude(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            "claude-fable-5-2",
+            false,
+            false,
+            true
+        ),
+        ["us.meta.llama3-2-11b-instruct-v1:0"] = Converse(
+            No,
+            Yes,
+            FunctionTools.Streaming,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["us.meta.llama3-2-3b-instruct-v1:0"] = Converse(
+            No,
+            Yes,
+            FunctionTools.Streaming,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["us.meta.llama3-2-90b-instruct-v1:0"] = Converse(
+            No,
+            Yes,
+            FunctionTools.Streaming,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["us.meta.llama3-2-1b-instruct-v1:0"] = Converse(
+            No,
+            Yes,
+            FunctionTools.Streaming,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["us.meta.llama3-1-8b-instruct-v1:0"] = Converse(
+            No,
+            Yes,
+            FunctionTools.Streaming,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["us.meta.llama3-1-70b-instruct-v1:0"] = Converse(
+            No,
+            Yes,
+            FunctionTools.Streaming,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["us.meta.llama3-3-70b-instruct-v1:0"] = Converse(
+            No,
+            Yes,
+            FunctionTools.Streaming,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["us.deepseek.r1-v1:0"] = Converse(
+            No,
+            Yes,
+            FunctionTools.Streaming,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["us.mistral.pixtral-large-2502-v1:0"] = Converse(
+            Yes,
+            Yes,
+            FunctionTools.Streaming,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Mistral
+        ),
+        ["us.meta.llama4-scout-17b-instruct-v1:0"] = Converse(
+            No,
+            Yes,
+            FunctionTools.Streaming,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["us.meta.llama4-maverick-17b-instruct-v1:0"] = Converse(
+            No,
+            Yes,
+            FunctionTools.Streaming,
+            Effort.Unknown,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["amazon.nova-2-lite-v1:0"] = Converse(
+            Unk,
+            Unk,
+            FunctionTools.Unknown,
+            Effort.ReasoningConfig,
+            Rejected.None,
+            IdFormat.Any
+        ),
+        ["us.amazon.ergo-1.0"] = Converse(
+            No,
+            Yes,
+            FunctionTools.Streaming,
+            Effort.ReasoningEffortLowMax,
+            Rejected.All,
+            IdFormat.Any
+        ),
+        ["global.amazon.ergo-1.0"] = Converse(
+            No,
+            Yes,
+            FunctionTools.Streaming,
+            Effort.ReasoningEffortLowMax,
+            Rejected.All,
+            IdFormat.Any
+        ),
+    };
 
     // Language model entries. A row of another model resolves its Claude cells with the fallback.
-    private static readonly Dictionary<string, AmazonBedrockLanguageModelEntry> ListedLanguageModelEntries =
-        LanguageModelDefinitions.ToDictionary(
-            pair => pair.Key,
-            pair => CreateLanguageModelEntry(pair.Key, pair.Value),
-            StringComparer.Ordinal
-        );
+    private static readonly Dictionary<
+        string,
+        AmazonBedrockLanguageModelEntry
+    > ListedLanguageModelEntries = LanguageModelDefinitions.ToDictionary(
+        pair => pair.Key,
+        pair => CreateLanguageModelEntry(pair.Key, pair.Value),
+        StringComparer.Ordinal
+    );
 
     private static (bool StrictTools, bool NativeStructuredOutput) StrictToolsAndNativeOutput =>
         (true, true);
 
     private static (bool StrictTools, bool NativeStructuredOutput) StrictToolsOnly => (true, false);
 
-    private static (
-        bool StrictTools,
-        bool NativeStructuredOutput
-    ) NoStrictToolsOrNativeOutput => (false, false);
+    private static (bool StrictTools, bool NativeStructuredOutput) NoStrictToolsOrNativeOutput =>
+        (false, false);
 
     /// <summary>
     /// Returns the entry of a listed language model ID from its row. Every other model ID uses the fallback for
@@ -453,9 +1175,7 @@ internal static class AmazonBedrockModelCatalog
             ? AmazonBedrockReasoningEffortField.Unknown
             : row.ReasoningEffort;
         var rejectedSettings = isClaude ? AmazonBedrockRejectedSetting.None : row.RejectedSettings;
-        var toolCallIdFormat = isClaude
-            ? AmazonBedrockToolCallIdFormat.Any
-            : row.ToolCallIdFormat;
+        var toolCallIdFormat = isClaude ? AmazonBedrockToolCallIdFormat.Any : row.ToolCallIdFormat;
         var anthropic = AnthropicModelCapabilities.Get(claude.AnthropicModelId!);
         var sampling = ModelCapability.From(!anthropic.RejectsSamplingParameters);
         var hasTools = row.FunctionTools != AmazonBedrockFunctionTools.Unknown;
@@ -539,18 +1259,24 @@ internal static class AmazonBedrockModelCatalog
             Claude = modelId.Contains(":application-inference-profile/", StringComparison.Ordinal)
                 ? AmazonBedrockClaude.Unknown
                 : AmazonBedrockClaude.No,
-            ReasoningEffort = isOpenAi
-                ? (
-                    openAiGptOss
-                        ? AmazonBedrockReasoningEffortField.ReasoningEffortFlat
-                        : AmazonBedrockReasoningEffortField.ReasoningEffort
-                )
+            ReasoningEffort =
+                isOpenAi
+                    ? (
+                        openAiGptOss
+                            ? AmazonBedrockReasoningEffortField.ReasoningEffortFlat
+                            : AmazonBedrockReasoningEffortField.ReasoningEffort
+                    )
                 : amazonErgo ? AmazonBedrockReasoningEffortField.ReasoningEffortLowMax
                 : modelId.Contains("amazon.nova-2-lite-v1:0", StringComparison.Ordinal)
                     ? AmazonBedrockReasoningEffortField.ReasoningConfig
                 : AmazonBedrockReasoningEffortField.Unknown,
-            RejectedSettings = !isOpenAi
-                ? (amazonErgo ? AmazonBedrockRejectedSetting.All : AmazonBedrockRejectedSetting.None)
+            RejectedSettings =
+                !isOpenAi
+                    ? (
+                        amazonErgo
+                            ? AmazonBedrockRejectedSetting.All
+                            : AmazonBedrockRejectedSetting.None
+                    )
                 : openAiGptOss ? AmazonBedrockRejectedSetting.StopSequences
                 : AmazonBedrockRejectedSetting.All,
             ToolCallIdFormat = modelId.Contains("mistral.", StringComparison.Ordinal)
@@ -576,9 +1302,10 @@ internal static class AmazonBedrockModelCatalog
         };
     }
 
-    private static (bool StrictTools, bool NativeStructuredOutput) GetUnlistedClaudeStructuredOutput(
-        string modelId
-    )
+    private static (
+        bool StrictTools,
+        bool NativeStructuredOutput
+    ) GetUnlistedClaudeStructuredOutput(string modelId)
     {
         // Bedrock does not restrict non-Claude models, opaque inference profiles, and legacy Claude IDs.
         if (!modelId.Contains("claude-", StringComparison.Ordinal) || LegacyClaude.IsMatch(modelId))
@@ -592,7 +1319,8 @@ internal static class AmazonBedrockModelCatalog
             : ClaudeAlias.Match(modelId) is { Success: true } alias ? alias.Groups[1].Value
             : null;
 
-        return canonicalModelId != null
+        return
+            canonicalModelId != null
             && UnlistedClaudeStructuredOutput.TryGetValue(canonicalModelId, out var capabilities)
             ? capabilities
             : NoStrictToolsOrNativeOutput;
