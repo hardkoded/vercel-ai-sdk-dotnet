@@ -23,7 +23,7 @@ Settings for a [DecisionParallelModel](/api/Vercel.AI.Parallel/DecisionParallelM
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L16)
 
 ## Properties
 
@@ -42,7 +42,7 @@ API base URL, without a trailing slash.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L22)
 
 <a id="Vercel_AI_Parallel_ParallelDecisionModelConfig_Headers_"></a>
 <a id="Vercel_AI_Parallel_ParallelDecisionModelConfig_Headers"></a>
@@ -60,7 +60,7 @@ Provider headers, resolved on every call. When null, the model sends the `x-api-
 
 **Value:** [Func&lt;IReadOnlyDictionary&lt;string, string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L28)
 
 <a id="Vercel_AI_Parallel_ParallelDecisionModelConfig_HeadersAsync_"></a>
 <a id="Vercel_AI_Parallel_ParallelDecisionModelConfig_HeadersAsync"></a>
@@ -78,7 +78,7 @@ Not serializable: `Serialize` throws [SerializationError](/api/Vercel.AI.Provide
 
 **Value:** [Func&lt;CancellationToken, Task&lt;IReadOnlyDictionary&lt;string, string&gt;&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L34)
 
 <a id="Vercel_AI_Parallel_ParallelDecisionModelConfig_HttpClient_"></a>
 <a id="Vercel_AI_Parallel_ParallelDecisionModelConfig_HttpClient"></a>
@@ -95,7 +95,7 @@ HTTP client. Not serialized.
 
 **Value:** [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L40)
 
 <a id="Vercel_AI_Parallel_ParallelDecisionModelConfig_Provider_"></a>
 <a id="Vercel_AI_Parallel_ParallelDecisionModelConfig_Provider"></a>
@@ -112,4 +112,4 @@ Provider id, such as `parallel.decision`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L19)

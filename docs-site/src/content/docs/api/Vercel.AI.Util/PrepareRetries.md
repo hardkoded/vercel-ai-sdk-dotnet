@@ -23,7 +23,7 @@ Validates `maxRetries` and builds the default retry strategy.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/RetryBackoff.cs#L297)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/RetryBackoff.cs#L296)
 
 ## Methods
 
@@ -51,4 +51,4 @@ Validates `maxRetries` and returns the default of 2 when it is null.
 
 **Returns:** [PrepareRetries.Result](/api/Vercel.AI.Util/PrepareRetries.Result/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/RetryBackoff.cs#L319)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/RetryBackoff.cs#L318)

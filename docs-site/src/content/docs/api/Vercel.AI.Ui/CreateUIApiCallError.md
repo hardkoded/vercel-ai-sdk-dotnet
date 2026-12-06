@@ -23,7 +23,7 @@ Builds the error for a failed UI request. Maps to `createUIApiCallError`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/CreateUIApiCallError.cs#L11)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/CreateUIApiCallError.cs#L12)
 
 ## Methods
 
@@ -34,11 +34,11 @@ Builds the error for a failed UI request. Maps to `createUIApiCallError`.
 
 
 ```csharp
-public static Task<ApiCallError> CreateAsync(HttpResponseMessage response, string url, string fallbackMessage, CancellationToken cancellationToken = default)
+public static Task<ApiException> CreateAsync(HttpResponseMessage response, string url, string fallbackMessage, CancellationToken cancellationToken = default)
 ```
 
 
-Reads the body of `response` and wraps it in an [ApiCallError](/api/Vercel.AI.Util/ApiCallError/).
+Reads the body of `response` and wraps it in an [ApiException](/api/Vercel.AI.Provider/ApiException/).
 
 **Parameters**
 
@@ -49,6 +49,6 @@ Reads the body of `response` and wraps it in an [ApiCallError](/api/Vercel.AI.Ut
 | `fallbackMessage` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
 
-**Returns:** [Task&lt;ApiCallError&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
+**Returns:** [Task&lt;ApiException&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/CreateUIApiCallError.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/CreateUIApiCallError.cs#L15)
