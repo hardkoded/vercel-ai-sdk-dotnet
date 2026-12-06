@@ -28,7 +28,10 @@ public static class GoogleResponse
         {
             finish = GoogleJson.String(candidateElement, "finishReason");
             finishMessage = GoogleJson.String(candidateElement, "finishMessage");
-            if (candidateElement.TryGetProperty("groundingMetadata", out var groundingValue))
+            if (
+                candidateElement.TryGetProperty("groundingMetadata", out var groundingValue)
+                && groundingValue.ValueKind != JsonValueKind.Null
+            )
             {
                 grounding = groundingValue;
             }
