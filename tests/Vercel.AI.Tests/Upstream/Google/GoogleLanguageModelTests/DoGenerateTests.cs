@@ -1782,4 +1782,43 @@ public sealed class DoGenerateTests
         );
         return provider.LanguageModel("gemini-pro");
     }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-language-model.test.ts::doGenerate::should pass headers",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_pass_headers()
+    {
+        var handler = new SequencedHandler().Json(GoogleTestSupport.Fixture("google-text"));
+        var options = new GoogleOptions { ApiKey = "test-api-key" };
+        options.Headers["Custom-Provider-Header"] = "provider-header-value";
+        var provider = GoogleProvider.Create(options, handler);
+
+        var call = GoogleTestSupport.Hello();
+        call.Headers = new Dictionary<string, string?>
+        {
+            ["Custom-Request-Header"] = "request-header-value",
+        };
+        await provider.LanguageModel("gemini-pro").DoGenerateAsync(call, CancellationToken.None);
+
+        // The complete header set, like upstream's inline snapshot (the User-Agent value is checked separately
+        // below). The test handler records request headers only, so the content headers upstream lists are not part
+        // of the set.
+        var headers = handler.RequestHeaders[0];
+        Assert.Equal(
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "custom-provider-header",
+                "custom-request-header",
+                "x-goog-api-key",
+                "user-agent",
+            },
+            new HashSet<string>(headers.Keys, StringComparer.OrdinalIgnoreCase)
+        );
+        Assert.Equal("provider-header-value", headers["custom-provider-header"]);
+        Assert.Equal("request-header-value", headers["custom-request-header"]);
+        Assert.Equal("test-api-key", headers["x-goog-api-key"]);
+        Assert.Contains("ai-sdk-google/" + AiSdkVersion.Version, headers["user-agent"]);
+    }
 }

@@ -24,12 +24,25 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
         + " continuation requests. Giving up.";
 
     private readonly GoogleProvider _provider;
+    private readonly GoogleLanguageModelConfig? _config;
 
     /// <summary>Creates a model.</summary>
     public GoogleLanguageModel(GoogleProvider provider, string modelId)
+        : this(provider, modelId, null) { }
+
+    /// <summary>
+    /// Creates a model with a per-model config (the upstream <c>GoogleLanguageModel</c> config argument). The config's
+    /// <see cref="GoogleLanguageModelConfig.Headers"/> replace the provider's headers.
+    /// </summary>
+    public GoogleLanguageModel(
+        GoogleProvider provider,
+        string modelId,
+        GoogleLanguageModelConfig? config
+    )
     {
         _provider = provider ?? throw new ArgumentNullException(nameof(provider));
         ModelId = modelId ?? throw new ArgumentNullException(nameof(modelId));
+        _config = config;
     }
 
     /// <inheritdoc />
@@ -41,7 +54,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
     /// <inheritdoc />
     public string Provider
     {
-        get { return _provider.ModelProvider; }
+        get { return _config?.Provider ?? _provider.ModelProvider; }
     }
 
     /// <inheritdoc />
@@ -1042,7 +1055,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
 
     private Uri Url(string method)
     {
-        var baseUrl = _provider.Options.BaseUrl ?? string.Empty;
+        var baseUrl = _config?.BaseUrl ?? _provider.Options.BaseUrl ?? string.Empty;
         if (
             GoogleVertexEndpoints.IsEndpointModel(ModelId)
             && baseUrl.EndsWith("/publishers/google", StringComparison.Ordinal)
@@ -1060,7 +1073,21 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
         CancellationToken cancellationToken
     )
     {
-        var headers = await _provider.HeadersAsync(cancellationToken).ConfigureAwait(false);
+        Dictionary<string, string?> headers;
+        if (_config is null)
+        {
+            headers = await _provider.HeadersAsync(cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            headers = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+            var configHeaders = await _config.Headers(cancellationToken).ConfigureAwait(false);
+            foreach (var pair in configHeaders ?? new Dictionary<string, string?>())
+            {
+                headers[pair.Key] = pair.Value;
+            }
+        }
+
         if (options?.Headers != null)
         {
             foreach (var pair in options.Headers)
@@ -1382,4 +1409,34 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
 
         public GoogleJsonAccumulator Accumulator { get; } = new();
     }
+}
+
+/// <summary>
+/// Per-model config of <see cref="GoogleLanguageModel"/>. Maps the upstream <c>GoogleLanguageModelConfig</c>.
+/// <see cref="Headers"/> maps the upstream <c>Resolvable</c>: an object, a promise, a callback or an async callback
+/// are all a function that returns a task. Only <c>provider</c>, <c>baseURL</c> and <c>headers</c> are mapped;
+/// the id generator and the supported URLs come from the <see cref="GoogleProvider"/>.
+/// </summary>
+public sealed class GoogleLanguageModelConfig
+{
+    /// <summary>Creates a config.</summary>
+    public GoogleLanguageModelConfig(
+        string provider,
+        string baseUrl,
+        Func<CancellationToken, Task<IReadOnlyDictionary<string, string?>>> headers
+    )
+    {
+        Provider = provider ?? throw new ArgumentNullException(nameof(provider));
+        BaseUrl = baseUrl ?? throw new ArgumentNullException(nameof(baseUrl));
+        Headers = headers ?? throw new ArgumentNullException(nameof(headers));
+    }
+
+    /// <summary>Provider id, for example <c>google.generative-ai</c>.</summary>
+    public string Provider { get; }
+
+    /// <summary>API base URL.</summary>
+    public string BaseUrl { get; }
+
+    /// <summary>Resolves the request headers, including the credential.</summary>
+    public Func<CancellationToken, Task<IReadOnlyDictionary<string, string?>>> Headers { get; }
 }
