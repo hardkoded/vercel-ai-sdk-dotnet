@@ -79,17 +79,17 @@ public static class DeepSeekModelCapabilitiesLookup
             return model;
         }
 
-        var endpoints = new Dictionary<string, ModelEndpointCapabilities>(
-            model.Endpoints,
-            StringComparer.Ordinal
-        )
+        var endpoints = new Dictionary<string, ModelEndpointCapabilities>(StringComparer.Ordinal);
+        foreach (var pair in model.Endpoints)
         {
-            ["responses"] = new ModelEndpointCapabilities(
-                chat.Operation,
-                chat.Capabilities,
-                chat.ProviderOptions
-            ),
-        };
+            endpoints[pair.Key] = pair.Value;
+        }
+
+        endpoints["responses"] = new ModelEndpointCapabilities(
+            chat.Operation,
+            chat.Capabilities,
+            chat.ProviderOptions
+        );
         return new ModelCapabilitiesResult(model.Provider, model.ModelId, endpoints);
     }
 }
