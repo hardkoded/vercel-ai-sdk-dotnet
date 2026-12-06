@@ -37,6 +37,9 @@ internal sealed class JsonValueHandler : HttpMessageHandler
     /// <summary>The headers of the last request, as the HTTP client sends them.</summary>
     public Dictionary<string, string> RequestHeaders => Calls[^1].Headers;
 
+    /// <summary>The computed content length of the last request body, which a real HTTP transport sends as a header.</summary>
+    public long? RequestContentLength { get; private set; }
+
     protected override async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
         CancellationToken cancellationToken
@@ -56,6 +59,7 @@ internal sealed class JsonValueHandler : HttpMessageHandler
             }
         }
 
+        RequestContentLength = request.Content?.Headers.ContentLength;
         var body = request.Content is null
             ? string.Empty
             : await request.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);

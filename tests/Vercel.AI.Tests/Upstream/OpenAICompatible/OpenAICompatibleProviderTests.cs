@@ -35,7 +35,7 @@ public sealed class OpenAICompatibleProviderTests
         Assert.Equal("Bearer test-api-key", capture.Requests[0].Headers["Authorization"]);
         Assert.Equal("value", capture.Requests[0].Headers["custom-header"]);
         Assert.Contains(
-            "ai-sdk/openai-compatible/" + AiSdkVersion.Version,
+            "ai-sdk-openai-compatible/" + AiSdkVersion.Version,
             capture.Requests[0].Headers["User-Agent"]
         );
         Assert.Equal("/chat/completions", capture.Requests[0].Uri!.AbsolutePath);
@@ -59,7 +59,7 @@ public sealed class OpenAICompatibleProviderTests
         var headers = await provider.CreateHeadersAsync(CancellationToken.None);
         Assert.False(headers.ContainsKey("Authorization"));
         Assert.Equal("value", headers["custom-header"]);
-        Assert.Equal("ai-sdk/openai-compatible/" + AiSdkVersion.Version, headers["User-Agent"]);
+        Assert.Equal("ai-sdk-openai-compatible/" + AiSdkVersion.Version, headers["User-Agent"]);
     }
 
     [Fact]

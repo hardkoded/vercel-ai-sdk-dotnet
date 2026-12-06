@@ -578,11 +578,7 @@ public sealed class DoGenerateTests
     }
 
     [Fact]
-    [UpstreamTest(
-        Prefix + "should pass headers",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Ignores the user-agent and content-length headers; tracked in #1963."
-    )]
+    [UpstreamTest(Prefix + "should pass headers", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_pass_headers()
     {
         var handler = JsonResponse(content: "\"\"");
@@ -607,6 +603,17 @@ public sealed class DoGenerateTests
             }
             """,
             handler.RequestHeaders
+        );
+
+        // Upstream's test server does not report the user-agent header, and the .NET HTTP client adds
+        // content-length; check both instead of ignoring them (#2353).
+        Assert.Contains(
+            "ai-sdk-openai-compatible/" + AiSdkVersion.Version,
+            handler.RequestHeaders["user-agent"]
+        );
+        Assert.Equal(
+            (long)System.Text.Encoding.UTF8.GetByteCount(handler.Body),
+            handler.RequestContentLength!.Value
         );
     }
 
