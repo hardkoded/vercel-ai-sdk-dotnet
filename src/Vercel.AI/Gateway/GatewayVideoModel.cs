@@ -143,7 +143,10 @@ public sealed class GatewayVideoModel : IVideoModel, IVideoCaller
                             url.AbsoluteUri,
                             GatewayProvider.RequestBodyValues(body),
                             200
-                        );
+                        )
+                        {
+                            ErrorData = new JsonObject(),
+                        };
                     }
 
                     var result = ReadEvent(enumerator.Current, url.AbsoluteUri, body, sse.Headers);

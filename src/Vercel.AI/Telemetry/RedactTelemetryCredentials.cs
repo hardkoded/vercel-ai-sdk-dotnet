@@ -142,7 +142,7 @@ internal static class RedactTelemetryCredentialsHelper
                     api.ResponseBody,
                     api.InnerException,
                     api.IsRetryable,
-                    api.Data
+                    api.ErrorData
                 );
             case ApiException { RequestBodyValues: TelemetryRedactedValue body } api:
                 return ProviderHttp.MapStatusWithHeaders(

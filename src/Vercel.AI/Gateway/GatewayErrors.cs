@@ -471,7 +471,7 @@ public static class GatewayErrors
                 return mapped;
             }
 
-            var retryable = api.IsRetryable && api.StatusCode < 400 ? true : (bool?)null;
+            var retryable = api.StatusCode < 400 ? api.IsRetryable : (bool?)null;
             var created = Create(
                 ExtractApiCallResponse(api),
                 api.StatusCode == 0 ? 500 : api.StatusCode,
