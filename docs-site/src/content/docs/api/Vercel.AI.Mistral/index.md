@@ -26,6 +26,7 @@ Public types in the `Vercel.AI.Mistral` namespace.
 | [MistralLanguageEndpointCapabilities](/api/Vercel.AI.Mistral/MistralLanguageEndpointCapabilities/) | Per-endpoint capabilities. Maps to capabilities.language.endpoints. |
 | [MistralLanguageModelChatOptions](/api/Vercel.AI.Mistral/MistralLanguageModelChatOptions/) | Mistral language model provider options. Maps to MistralLanguageModelChatOptions. |
 | [MistralLanguageModelEntry](/api/Vercel.AI.Mistral/MistralLanguageModelEntry/) | Language model entry of the Mistral catalog. Maps to MistralLanguageModelEntry. |
+| [MistralModelAvailability](/api/Vercel.AI.Mistral/MistralModelAvailability/) | Availability of a catalog model. Maps to the entry's availability. |
 | [MistralModelCatalog](/api/Vercel.AI.Mistral/MistralModelCatalog/) | Mistral model catalog. Maps to mistral-model-catalog.ts. |
 | [MistralModelEntry](/api/Vercel.AI.Mistral/MistralModelEntry/) | An entry of Entries. Maps to MistralModelEntry. Exactly the sections the model declares are set. |
 | [MistralOptions](/api/Vercel.AI.Mistral/MistralOptions/) | Mistral settings. Maps to MistralProviderSettings. |

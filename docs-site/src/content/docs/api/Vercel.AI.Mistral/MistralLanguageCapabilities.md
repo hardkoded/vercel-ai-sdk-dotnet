@@ -23,7 +23,7 @@ Language capabilities of a Mistral model. Maps to the catalog's `LanguageCapabil
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L94)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L97)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Upstream `endpoints`.
 
 **Value:** [MistralLanguageEndpointCapabilities](/api/Vercel.AI.Mistral/MistralLanguageEndpointCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L112)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L115)
 
 <a id="Vercel_AI_Mistral_MistralLanguageCapabilities_Inputs_"></a>
 <a id="Vercel_AI_Mistral_MistralLanguageCapabilities_Inputs"></a>
@@ -59,7 +59,7 @@ Upstream `inputs`.
 
 **Value:** [LanguageInputCapabilities](/api/Vercel.AI/LanguageInputCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L97)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L100)
 
 <a id="Vercel_AI_Mistral_MistralLanguageCapabilities_ObjectGeneration_"></a>
 <a id="Vercel_AI_Mistral_MistralLanguageCapabilities_ObjectGeneration"></a>
@@ -76,7 +76,7 @@ Upstream `objectGeneration`.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L103)
 
 <a id="Vercel_AI_Mistral_MistralLanguageCapabilities_Reasoning_"></a>
 <a id="Vercel_AI_Mistral_MistralLanguageCapabilities_Reasoning"></a>
@@ -93,7 +93,7 @@ Upstream `reasoning`, the Chat API.
 
 **Value:** [MistralReasoningCapabilities](/api/Vercel.AI.Mistral/MistralReasoningCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L106)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L109)
 
 <a id="Vercel_AI_Mistral_MistralLanguageCapabilities_Sampling_"></a>
 <a id="Vercel_AI_Mistral_MistralLanguageCapabilities_Sampling"></a>
@@ -110,7 +110,7 @@ Upstream `sampling`.
 
 **Value:** [LanguageSamplingCapabilities](/api/Vercel.AI/LanguageSamplingCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L109)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L112)
 
 <a id="Vercel_AI_Mistral_MistralLanguageCapabilities_Tools_"></a>
 <a id="Vercel_AI_Mistral_MistralLanguageCapabilities_Tools"></a>
@@ -127,4 +127,4 @@ Upstream `tools`.
 
 **Value:** [LanguageToolCapabilities](/api/Vercel.AI/LanguageToolCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L103)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L106)

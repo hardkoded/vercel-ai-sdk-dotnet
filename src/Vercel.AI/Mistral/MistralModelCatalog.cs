@@ -81,6 +81,9 @@ public sealed class MistralConversationEndpointCapabilities
 {
     /// <summary>Reasoning support of the Conversations API.</summary>
     public MistralReasoningCapabilities Reasoning { get; init; } = new([]);
+
+    /// <summary>Tool support of the Conversations API. Maps to <c>capabilities.language.endpoints.conversation.tools</c>.</summary>
+    public LanguageToolCapabilities Tools { get; init; } = new();
 }
 
 /// <summary>Per-endpoint capabilities. Maps to <c>capabilities.language.endpoints</c>.</summary>
@@ -141,6 +144,9 @@ public sealed class MistralTranscriptionCapabilities
 
     /// <summary>Upstream <c>contextBias</c>.</summary>
     public ModelCapability ContextBias { get; init; } = ModelCapability.Unknown;
+
+    /// <summary>Upstream <c>timestampGranularities</c>: the granularities verified by the audit. Null when not declared.</summary>
+    public IReadOnlyList<string>? TimestampGranularities { get; init; }
 }
 
 /// <summary>Speech capabilities of a Mistral model. Maps to the catalog's <c>SpeechCapabilities</c>.</summary>
@@ -206,12 +212,32 @@ public sealed class MistralEmbeddingModelEntry
         new Dictionary<string, ModelCapability>();
 }
 
+/// <summary>Availability of a catalog model. Maps to the entry's <c>availability</c>.</summary>
+public sealed class MistralModelAvailability
+{
+    /// <summary>Creates an availability.</summary>
+    public MistralModelAvailability(string status, string reason)
+    {
+        Status = status;
+        Reason = reason;
+    }
+
+    /// <summary>Upstream <c>status</c>: <c>active</c> or <c>deprecated</c>.</summary>
+    public string Status { get; }
+
+    /// <summary>Why the model has this status.</summary>
+    public string Reason { get; }
+}
+
 /// <summary>
 /// An entry of <see cref="MistralModelCatalog.Entries"/>. Maps to <c>MistralModelEntry</c>. Exactly the sections the
 /// model declares are set.
 /// </summary>
 public sealed class MistralModelEntry
 {
+    /// <summary>Upstream <c>availability</c>.</summary>
+    public MistralModelAvailability Availability { get; init; } = MistralModelCatalog.ActiveAvailability;
+
     /// <summary>Language section, or null.</summary>
     public MistralLanguageModelEntry? Language { get; init; }
 
@@ -229,19 +255,19 @@ public sealed class MistralModelEntry
 public static class MistralModelCatalog
 {
     // Preserve the provider page's documented model set and image-input exceptions. Maps to languageModelDefinitions.
-    // A null image marks a known ID without declared capabilities, which retains the custom-model fallback.
-    private static readonly (string ModelId, bool? Image)[] LanguageModelDefinitions =
+    // An image of null marks a known ID without declared capabilities, which retains the custom-model fallback.
+    private static readonly (string ModelId, ModelCapability? Image)[] LanguageModelDefinitions =
     [
-        ("labs-leanstral-1-5", true),
-        ("magistral-medium-latest", true),
-        ("magistral-small-latest", true),
-        ("ministral-14b-latest", true),
-        ("ministral-8b-latest", true),
-        ("mistral-large-latest", true),
-        ("mistral-medium-latest", true),
-        ("mistral-small-latest", true),
-        ("voxtral-small-latest", false),
-        ("zai-glm-5-2", false),
+        ("labs-leanstral-1-5", ModelCapability.Supported),
+        ("magistral-medium-latest", ModelCapability.Supported),
+        ("magistral-small-latest", UnverifiedImage),
+        ("ministral-14b-latest", ModelCapability.Supported),
+        ("ministral-8b-latest", ModelCapability.Supported),
+        ("mistral-large-latest", ModelCapability.Supported),
+        ("mistral-medium-latest", ModelCapability.Supported),
+        ("mistral-small-latest", UnverifiedImage),
+        ("voxtral-small-latest", ModelCapability.Unsupported),
+        ("zai-glm-5-2", ModelCapability.Unsupported),
         ("codestral-2508", null),
         ("codestral-latest", null),
         ("glm-5-2", null),
@@ -270,6 +296,24 @@ public static class MistralModelCatalog
         ("zai-glm-5-3-flash", null),
         ("zai-glm-latest", null),
     ];
+
+    private static readonly ModelCapability UnverifiedImage = ModelCapability.When(
+        "Image requests were accepted, but visual recognition was not verified by the audit."
+    );
+
+    /// <summary>The 2026-12-03 audit returned invalid-model and model-not-in-use errors. Maps to <c>mistralDiscontinuedModelIds</c>.</summary>
+    public static IReadOnlyList<string> DiscontinuedModelIds { get; } =
+    ["labs-leanstral-1-5", "zai-glm-5-2"];
+
+    internal static readonly MistralModelAvailability ActiveAvailability = new(
+        "active",
+        "The model accepted requests in the 2026-12-03 audit."
+    );
+
+    private static readonly MistralModelAvailability DeprecatedAvailability = new(
+        "deprecated",
+        "The audit returned Invalid model on Chat and model currently not in use on Conversations. Historical capabilities are retained for compatibility."
+    );
 
     private static readonly string[] TranscriptionModelIds =
     [
@@ -420,6 +464,9 @@ public static class MistralModelCatalog
                 entries[modelId] = new MistralModelEntry
                 {
                     Language = CreateLanguageModelEntry(modelId, image),
+                    Availability = DiscontinuedModelIds.Contains(modelId)
+                        ? DeprecatedAvailability
+                        : ActiveAvailability,
                 };
             }
         }
@@ -436,7 +483,7 @@ public static class MistralModelCatalog
         {
             entries[SpeechModelIds[i]] = new MistralModelEntry
             {
-                Speech = CreateSpeechModelEntry(true),
+                Speech = CreateSpeechModelEntry(true, SpeechModelIds[i] == "voxtral-mini-tts-2603"),
             };
         }
 
@@ -458,7 +505,10 @@ public static class MistralModelCatalog
         IReadOnlyList<string> efforts
     ) => new(efforts);
 
-    private static MistralLanguageModelEntry CreateLanguageModelEntry(string modelId, bool? image)
+    private static MistralLanguageModelEntry CreateLanguageModelEntry(
+        string modelId,
+        ModelCapability? image
+    )
     {
         var reasoning = ReasoningCapabilities(
             ModelsWithoutReasoningEffort.Contains(modelId) ? []
@@ -469,7 +519,13 @@ public static class MistralModelCatalog
         var conversationReasoning = ReasoningCapabilities(
             ReasoningEffortModelIds.Contains(modelId) ? ["none", "high"] : []
         );
-        var support = image is not null ? ModelCapability.Supported : ModelCapability.Unknown;
+        var documented = image is not null;
+        var support = documented ? ModelCapability.Supported : ModelCapability.Unknown;
+        var sampling = documented
+            ? ModelCapability.When(
+                "The API accepts this setting; its effect on sampling was not independently verified."
+            )
+            : ModelCapability.Unknown;
         var chatOnly = ModelCapability.When("Only supported on the Chat API.");
         return new MistralLanguageModelEntry
         {
@@ -477,18 +533,16 @@ public static class MistralModelCatalog
             {
                 Inputs = new LanguageInputCapabilities
                 {
-                    Image = image is { } hasImage
-                        ? ModelCapability.From(hasImage)
-                        : ModelCapability.Unknown,
-                    Audio = ModelCapability.Unknown,
+                    Image = image ?? ModelCapability.Unknown,
+                    Audio = ModelCapability.Unsupported,
                 },
                 ObjectGeneration = support,
                 Tools = new LanguageToolCapabilities { Usage = support, Streaming = support },
                 Reasoning = reasoning,
                 Sampling = new LanguageSamplingCapabilities
                 {
-                    Temperature = ModelCapability.Unknown,
-                    TopP = ModelCapability.Unknown,
+                    Temperature = sampling,
+                    TopP = sampling,
                     Logprobs = ModelCapability.Unsupported,
                 },
                 Endpoints = new MistralLanguageEndpointCapabilities
@@ -496,6 +550,12 @@ public static class MistralModelCatalog
                     Conversation = new MistralConversationEndpointCapabilities
                     {
                         Reasoning = conversationReasoning,
+                        // The audited SDK function-tool requests fail with HTTP 422.
+                        Tools = new LanguageToolCapabilities
+                        {
+                            Usage = ModelCapability.Unsupported,
+                            Streaming = ModelCapability.Unsupported,
+                        },
                     },
                 },
             },
@@ -529,6 +589,13 @@ public static class MistralModelCatalog
             modelId is not ("voxtral-mini-2507" or "voxtral-mini-2602" or "voxtral-mini-latest");
         var support = declared ? ModelCapability.Supported : ModelCapability.Unknown;
         var pinnedLanguage = ModelCapability.When("Only supported when language is not pinned.");
+        var granularities = declared ? TimestampGranularitiesOf(modelId) : null;
+        var contextBias =
+            declared && modelId == "voxtral-mini-latest"
+                ? ModelCapability.When(
+                    "Context bias entries must not contain commas or whitespace."
+                )
+                : support;
         return new MistralTranscriptionModelEntry
         {
             Transcription = new MistralTranscriptionCapabilities
@@ -541,7 +608,8 @@ public static class MistralModelCatalog
                 LanguageWithTimestamps = languageWithTimestamps,
                 Timestamps = support,
                 Diarization = support,
-                ContextBias = support,
+                ContextBias = contextBias,
+                TimestampGranularities = granularities,
             },
             ProviderOptions = DeclareProviderOptions(
                 MistralProviderOptions.Transcription,
@@ -551,30 +619,56 @@ public static class MistralModelCatalog
                     ["targetStreamingDelayMs"] = ModelCapability.Unsupported,
                     ["speakerReferences"] = ModelCapability.Unsupported,
                     ["turnDetection"] = ModelCapability.Unsupported,
+                    ["contextBias"] = contextBias,
                     ["returnLanguage"] = pinnedLanguage,
-                    ["timestampGranularities"] = languageWithTimestamps ? support : pinnedLanguage,
+                    ["timestampGranularities"] = !languageWithTimestamps ? pinnedLanguage
+                    : granularities is not null
+                        ? ModelCapability.When(
+                            $"Supported granularities: {string.Join(", ", granularities)}."
+                        )
+                        : support,
                 }
             ),
         };
     }
 
-    private static MistralSpeechModelEntry CreateSpeechModelEntry(bool declared)
+    private static string[]? TimestampGranularitiesOf(string modelId) =>
+        modelId switch
+        {
+            "voxtral-mini-transcribe-3-0" or "voxtral-small-transcribe-3-0" => ["segment"],
+            "voxtral-mini-latest" => ["segment", "word"],
+            _ => null,
+        };
+
+    private static MistralSpeechModelEntry CreateSpeechModelEntry(
+        bool declared,
+        bool legacy = false
+    )
     {
         var support = declared ? ModelCapability.Supported : ModelCapability.Unknown;
+        var referenceAudio =
+            declared && !legacy
+                ? ModelCapability.When("Reference audio must be at most 30 seconds long.")
+                : support;
         return new MistralSpeechModelEntry
         {
             Speech = new MistralSpeechCapabilities
             {
                 Instructions = ModelCapability.Unsupported,
                 SavedVoices = support,
-                ReferenceAudio = support,
+                ReferenceAudio = referenceAudio,
                 NonStreaming = true,
                 OutputFormats = ["pcm", "wav", "mp3", "flac", "opus"],
             },
             ProviderOptions = DeclareProviderOptions(
                 MistralProviderOptions.Speech,
                 support,
-                new Dictionary<string, ModelCapability>()
+                new Dictionary<string, ModelCapability>
+                {
+                    ["refAudio"] = referenceAudio,
+                    ["expressiveness"] = legacy ? ModelCapability.Unsupported : support,
+                    ["phonemeHints"] = legacy ? ModelCapability.Unsupported : support,
+                }
             ),
         };
     }
