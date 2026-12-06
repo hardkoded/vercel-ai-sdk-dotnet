@@ -95,6 +95,7 @@ public static partial class AnthropicTools
 
         return new JsonObject
         {
+            ["$schema"] = "http://json-schema.org/draft-07/schema#",
             ["type"] = "object",
             ["properties"] = new JsonObject
             {
