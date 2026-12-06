@@ -84,7 +84,7 @@ public sealed class DeepSeekStructuredOutputCapabilities
 }
 
 /// <summary>Endpoint support of a DeepSeek language model. Upstream <c>LanguageCapabilities.endpoints</c>.</summary>
-public sealed class DeepSeekEndpointCapabilities
+internal sealed class DeepSeekEndpointCapabilities
 {
     /// <summary>Upstream <c>assistantPrefixCompletion</c>.</summary>
     public bool AssistantPrefixCompletion { get; init; }
@@ -104,21 +104,40 @@ public sealed class DeepSeekLanguageCapabilities : LanguageCapabilities
     /// <summary>Upstream <c>tools</c>.</summary>
     public new DeepSeekToolCapabilities Tools
     {
-        get => (DeepSeekToolCapabilities)base.Tools;
+        get =>
+            base.Tools as DeepSeekToolCapabilities
+            ?? new DeepSeekToolCapabilities
+            {
+                Usage = base.Tools.Usage,
+                Streaming = base.Tools.Streaming,
+            };
         init => base.Tools = value;
     }
 
     /// <summary>Upstream <c>reasoning</c>.</summary>
     public new DeepSeekReasoningCapabilities Reasoning
     {
-        get => (DeepSeekReasoningCapabilities)base.Reasoning;
+        get =>
+            base.Reasoning as DeepSeekReasoningCapabilities
+            ?? new DeepSeekReasoningCapabilities
+            {
+                Support = base.Reasoning.Support,
+                Efforts = base.Reasoning.Efforts,
+            };
         init => base.Reasoning = value;
     }
 
     /// <summary>Upstream <c>sampling</c>.</summary>
     public new DeepSeekSamplingCapabilities Sampling
     {
-        get => (DeepSeekSamplingCapabilities)base.Sampling;
+        get =>
+            base.Sampling as DeepSeekSamplingCapabilities
+            ?? new DeepSeekSamplingCapabilities
+            {
+                Temperature = base.Sampling.Temperature,
+                TopP = base.Sampling.TopP,
+                Logprobs = base.Sampling.Logprobs,
+            };
         init => base.Sampling = value;
     }
 
@@ -129,7 +148,7 @@ public sealed class DeepSeekLanguageCapabilities : LanguageCapabilities
     public DeepSeekStructuredOutputCapabilities StructuredOutput { get; init; } = new();
 
     /// <summary>Upstream <c>endpoints</c>.</summary>
-    public DeepSeekEndpointCapabilities Endpoints { get; init; } = new();
+    internal DeepSeekEndpointCapabilities Endpoints { get; init; } = new();
 }
 
 /// <summary>A catalog entry of a DeepSeek language model. Upstream <c>DeepSeekLanguageModelEntry</c>.</summary>

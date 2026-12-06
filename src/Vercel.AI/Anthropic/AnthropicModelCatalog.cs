@@ -176,21 +176,40 @@ public sealed class AnthropicLanguageCapabilities : LanguageCapabilities
     /// <summary>Upstream <c>tools</c>.</summary>
     public new AnthropicToolCapabilities Tools
     {
-        get => (AnthropicToolCapabilities)base.Tools;
+        get =>
+            base.Tools as AnthropicToolCapabilities
+            ?? new AnthropicToolCapabilities
+            {
+                Usage = base.Tools.Usage,
+                Streaming = base.Tools.Streaming,
+            };
         init => base.Tools = value;
     }
 
     /// <summary>Upstream <c>reasoning</c>.</summary>
     public new AnthropicReasoningCapabilities Reasoning
     {
-        get => (AnthropicReasoningCapabilities)base.Reasoning;
+        get =>
+            base.Reasoning as AnthropicReasoningCapabilities
+            ?? new AnthropicReasoningCapabilities
+            {
+                Support = base.Reasoning.Support,
+                Efforts = base.Reasoning.Efforts,
+            };
         init => base.Reasoning = value;
     }
 
     /// <summary>Upstream <c>sampling</c>.</summary>
     public new AnthropicSamplingCapabilities Sampling
     {
-        get => (AnthropicSamplingCapabilities)base.Sampling;
+        get =>
+            base.Sampling as AnthropicSamplingCapabilities
+            ?? new AnthropicSamplingCapabilities
+            {
+                Temperature = base.Sampling.Temperature,
+                TopP = base.Sampling.TopP,
+                Logprobs = base.Sampling.Logprobs,
+            };
         init => base.Sampling = value;
     }
 
@@ -233,7 +252,7 @@ public sealed class AnthropicReasoningCapabilities : LanguageReasoningCapabiliti
     public bool CanDisableAboveHighEffort { get; init; }
 
     /// <summary>Upstream <c>supportsXhighEffort</c>.</summary>
-    public bool SupportsXhighEffort { get; init; }
+    internal bool SupportsXhighEffort { get; init; }
 
     /// <summary>Upstream <c>betweenTools</c>.</summary>
     public bool BetweenTools { get; init; }

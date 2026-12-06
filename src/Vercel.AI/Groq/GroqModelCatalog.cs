@@ -82,21 +82,40 @@ public sealed class GroqLanguageCapabilities : LanguageCapabilities
     /// <summary>Upstream <c>tools</c>.</summary>
     public new GroqToolCapabilities Tools
     {
-        get => (GroqToolCapabilities)base.Tools;
+        get =>
+            base.Tools as GroqToolCapabilities
+            ?? new GroqToolCapabilities
+            {
+                Usage = base.Tools.Usage,
+                Streaming = base.Tools.Streaming,
+            };
         init => base.Tools = value;
     }
 
     /// <summary>Upstream <c>reasoning</c>.</summary>
     public new GroqReasoningCapabilities Reasoning
     {
-        get => (GroqReasoningCapabilities)base.Reasoning;
+        get =>
+            base.Reasoning as GroqReasoningCapabilities
+            ?? new GroqReasoningCapabilities
+            {
+                Support = base.Reasoning.Support,
+                Efforts = base.Reasoning.Efforts,
+            };
         init => base.Reasoning = value;
     }
 
     /// <summary>Upstream <c>sampling</c>.</summary>
     public new GroqSamplingCapabilities Sampling
     {
-        get => (GroqSamplingCapabilities)base.Sampling;
+        get =>
+            base.Sampling as GroqSamplingCapabilities
+            ?? new GroqSamplingCapabilities
+            {
+                Temperature = base.Sampling.Temperature,
+                TopP = base.Sampling.TopP,
+                Logprobs = base.Sampling.Logprobs,
+            };
         init => base.Sampling = value;
     }
 

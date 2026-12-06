@@ -49,7 +49,7 @@ foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
 }
 ```
 
-The shared `LanguageCapabilities` section does not carry everything DeepSeek declares. The language section of a DeepSeek result is a `DeepSeekLanguageCapabilities`, which derives from it and adds `Tools.Strict`, `Reasoning.Configurable`, `Sampling.Penalties`, `StructuredOutput` and `Endpoints`. Cast it to read them:
+The shared `LanguageCapabilities` section does not carry everything DeepSeek declares. The language section of a DeepSeek result is a `DeepSeekLanguageCapabilities`, which derives from it and adds `Tools.Strict`, `Reasoning.Configurable`, `Sampling.Penalties` and `StructuredOutput`. Cast it to read them:
 
 ```csharp
 var language = model?.Endpoints["chat"].Capabilities.Language as DeepSeekLanguageCapabilities;

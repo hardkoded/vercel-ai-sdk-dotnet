@@ -40,7 +40,7 @@ See the [Providers](providers.md) guide for authentication and provider options.
 
 Use `AnthropicModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Anthropic` to look up a model's declared capabilities and provider options under the `messages` endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list, including the hidden Opus 4.0/4.1 and Sonnet 4.0 rows, which stay available for requests.
 
-The result carries inputs, object generation, tool usage and streaming, reasoning support and native efforts, sampling, and the support of each `providerOptions.anthropic` option (including `inferenceGeo`, `speed` (fast mode), `taskBudget`, `contextManagement`, and `midConversationSystemMessages`). The catalog also stores computer-use conditions, tool search, compaction, and thinking modes per model, but the public result omits them for now (#2444). An option with `ModelCapability.Unknown` is not declared, which is different from unsupported.
+The result carries inputs, object generation, tool usage and streaming, reasoning support and native efforts, sampling, and the support of each `providerOptions.anthropic` option (including `inferenceGeo`, `speed` (fast mode), `taskBudget`, `contextManagement`, and `midConversationSystemMessages`). An option with `ModelCapability.Unknown` is not declared, which is different from unsupported.
 
 ```csharp
 using Vercel.AI.Anthropic;
