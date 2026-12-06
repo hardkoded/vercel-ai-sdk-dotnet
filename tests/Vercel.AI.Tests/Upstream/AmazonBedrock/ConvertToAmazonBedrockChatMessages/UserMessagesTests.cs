@@ -553,6 +553,27 @@ public sealed class UserMessagesTests
 
     [Fact]
     [UpstreamTest(
+        Suite + "should sanitize filenames for text document data",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_sanitize_filenames_for_text_document_data()
+    {
+        var messages = ConvertUser(
+            FileContentPart.FromText("text/plain", "Hello", "John's  report.txt")
+        );
+
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse(
+                    "[{\"role\":\"user\",\"content\":[{\"document\":{\"format\":\"txt\",\"name\":\"Johns report\",\"source\":{\"bytes\":\"SGVsbG8=\"}}}]}]"
+                ),
+                messages
+            )
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
         Suite + "should use consistent document names for prompt cache effectiveness",
         Coverage = UpstreamCoverage.Covered
     )]
