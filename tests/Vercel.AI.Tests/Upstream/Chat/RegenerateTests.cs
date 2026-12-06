@@ -125,6 +125,7 @@ public sealed class RegenerateTests
     public async Task Transitions_status_to_submitted_synchronously_and_prevents_duplicate_requests_from_status_guards()
     {
         var requests = 0;
+        var gate = new TaskCompletionSource();
         var chat = new TestChat(
             new ChatInit
             {
@@ -133,7 +134,7 @@ public sealed class RegenerateTests
                 [
                     new UIMessage(UIMessageRole.User, [new TextUIPart("hi")]) { Id = "u1" },
                 ],
-                Transport = CountingTransport(() => Interlocked.Increment(ref requests)),
+                Transport = CountingTransport(() => Interlocked.Increment(ref requests), gate.Task),
             }
         );
 
@@ -146,9 +147,16 @@ public sealed class RegenerateTests
             }
         }
 
-        AnswerIfReady();
-        Assert.Equal(ChatStatus.Submitted, chat.Status);
-        AnswerIfReady();
+        try
+        {
+            AnswerIfReady();
+            Assert.Equal(ChatStatus.Submitted, chat.Status);
+            AnswerIfReady();
+        }
+        finally
+        {
+            gate.SetResult();
+        }
 
         await Task.WhenAll(pending);
         Assert.Equal(ChatStatus.Ready, chat.Status);
@@ -164,6 +172,7 @@ public sealed class RegenerateTests
     public async Task Transitions_status_to_submitted_synchronously_when_experimental_queue_is_enabled_and_idle()
     {
         var requests = 0;
+        var gate = new TaskCompletionSource();
         var chat = new TestChat(
             new ChatInit
             {
@@ -173,32 +182,39 @@ public sealed class RegenerateTests
                 [
                     new UIMessage(UIMessageRole.User, [new TextUIPart("hi")]) { Id = "u1" },
                 ],
-                Transport = CountingTransport(() => Interlocked.Increment(ref requests)),
+                Transport = CountingTransport(() => Interlocked.Increment(ref requests), gate.Task),
             }
         );
 
         var regenerated = chat.RegenerateAsync(new ChatRegenerateOptions { MessageId = "u1" });
-        Assert.Equal(ChatStatus.Submitted, chat.Status);
+        try
+        {
+            Assert.Equal(ChatStatus.Submitted, chat.Status);
+        }
+        finally
+        {
+            gate.SetResult();
+        }
 
         await regenerated;
         Assert.Equal(ChatStatus.Ready, chat.Status);
         Assert.Equal(1, requests);
     }
 
-    private static FuncChatTransport CountingTransport(Action onRequest) =>
+    private static FuncChatTransport CountingTransport(Action onRequest, Task gate) =>
         new()
         {
             SendMessages = _ =>
             {
                 onRequest();
-                return Task.FromResult<IAsyncEnumerable<JsonObject>>(EmptyChunks());
+                return Task.FromResult<IAsyncEnumerable<JsonObject>>(EmptyChunks(gate));
             },
             ReconnectToStream = _ => Task.FromResult<IAsyncEnumerable<JsonObject>?>(null),
         };
 
-    private static async IAsyncEnumerable<JsonObject> EmptyChunks()
+    private static async IAsyncEnumerable<JsonObject> EmptyChunks(Task gate)
     {
-        await Task.Delay(10);
+        await gate.ConfigureAwait(false);
         yield break;
     }
 }

@@ -23,6 +23,7 @@ public sealed class ReplaceMessageTests
     public async Task Transitions_status_to_submitted_synchronously_when_replacing_a_message_with_parts()
     {
         var requests = 0;
+        var gate = new TaskCompletionSource();
         var chat = new TestChat(
             new ChatInit
             {
@@ -36,7 +37,9 @@ public sealed class ReplaceMessageTests
                     SendMessages = _ =>
                     {
                         Interlocked.Increment(ref requests);
-                        return Task.FromResult<IAsyncEnumerable<JsonObject>>(EmptyChunks());
+                        return Task.FromResult<IAsyncEnumerable<JsonObject>>(
+                            EmptyChunks(gate.Task)
+                        );
                     },
                     ReconnectToStream = _ => Task.FromResult<IAsyncEnumerable<JsonObject>?>(null),
                 },
@@ -46,7 +49,14 @@ public sealed class ReplaceMessageTests
         var replaced = chat.SendMessageAsync(
             new SendMessageInput { Parts = [new TextUIPart("updated")], MessageId = "u1" }
         );
-        Assert.Equal(ChatStatus.Submitted, chat.Status);
+        try
+        {
+            Assert.Equal(ChatStatus.Submitted, chat.Status);
+        }
+        finally
+        {
+            gate.SetResult();
+        }
 
         await replaced;
         Assert.Equal(ChatStatus.Ready, chat.Status);
@@ -125,9 +135,9 @@ public sealed class ReplaceMessageTests
         );
     }
 
-    private static async IAsyncEnumerable<JsonObject> EmptyChunks()
+    private static async IAsyncEnumerable<JsonObject> EmptyChunks(Task gate)
     {
-        await Task.Delay(10);
+        await gate.ConfigureAwait(false);
         yield break;
     }
 }
