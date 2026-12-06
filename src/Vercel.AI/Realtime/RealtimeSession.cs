@@ -407,7 +407,9 @@ public abstract class AbstractRealtimeSession : IDisposable
                     return;
                 }
 
-                UpdateState(s => s with {
+                UpdateState(s =>
+                    s with
+                    {
                         Status =
                             attempt.Cause == null ? RealtimeStatus.Closing : RealtimeStatus.Error,
                     }
@@ -833,7 +835,9 @@ public abstract class AbstractRealtimeSession : IDisposable
             return;
         }
 
-        UpdateState(s => s with {
+        UpdateState(s =>
+            s with
+            {
                 Status =
                     attempt?.Cause != null ? RealtimeStatus.Error : RealtimeStatus.Disconnected,
                 IsCapturing = false,
