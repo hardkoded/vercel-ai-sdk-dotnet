@@ -168,6 +168,7 @@ public sealed class SingleProviderExecutedToolCallAndResultTests
         Assert.Empty(performance.ToolExecutionMs);
         var finish = Assert.IsType<FinishPart>(parts[10]);
         Assert.Equal(FinishReason.Stop, finish.FinishReason);
+        Assert.Equal(global::Vercel.AI.GenerateText.StoppedBy.Model, finish.StoppedBy);
         Assert.Equal(13, finish.Usage.TotalTokens);
     }
 
