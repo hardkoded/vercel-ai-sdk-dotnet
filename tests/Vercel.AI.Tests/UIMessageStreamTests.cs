@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Vercel.AI.AspNetCore;
 using Vercel.AI.Gateway;
@@ -159,7 +160,21 @@ public sealed class UIMessageStreamTests
             release.TrySetResult(true);
         }
 
-        await writing.WaitAsync(TimeSpan.FromSeconds(5));
+        try
+        {
+            await writing.WaitAsync(TimeSpan.FromSeconds(5));
+        }
+        catch (TimeoutException)
+        {
+            // Issue #2386: report where the stream stalled instead of a bare timeout.
+            throw new InvalidOperationException(
+                "The UI message stream did not finish within 5 s of releasing the idle model. "
+                    + $"writing={writing.Status}, text={idle.Text.Status}, finishReason={idle.FinishReason.Status}, "
+                    + $"steps={idle.Steps.Status}, threadPool(threads={ThreadPool.ThreadCount}, "
+                    + $"pending={ThreadPool.PendingWorkItemCount}), written={JsonSerializer.Serialize(buffer.Text)}"
+            );
+        }
+
         var text = buffer.Text;
         var openAt = text.IndexOf(": stream-open\n\n", StringComparison.Ordinal);
         var dataAt = text.IndexOf("data:", StringComparison.Ordinal);
