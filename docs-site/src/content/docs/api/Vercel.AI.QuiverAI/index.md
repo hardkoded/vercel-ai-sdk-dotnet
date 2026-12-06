@@ -25,6 +25,7 @@ Public types in the `Vercel.AI.QuiverAI` namespace.
 | [QuiverAILanguageModelEntry](/api/Vercel.AI.QuiverAI/QuiverAILanguageModelEntry/) | A catalog entry of a QuiverAI language model. Maps to the result of getQuiverAILanguageModelEntry. |
 | [QuiverAILanguageModelOptions](/api/Vercel.AI.QuiverAI/QuiverAILanguageModelOptions/) | The quiverai provider options of a language model call. Maps to QuiverAILanguageModelOptions. |
 | [QuiverAILanguageRequestConfig](/api/Vercel.AI.QuiverAI/QuiverAILanguageRequestConfig/) | Request defaults of the language models. Maps to quiveraiRequestDefaults.language. |
+| [QuiverAIModelCapabilitiesLookup](/api/Vercel.AI.QuiverAI/QuiverAIModelCapabilitiesLookup/) | Public model capability lookup. Upstream quiveraiModelCapabilities. |
 | [QuiverAIModelCatalog](/api/Vercel.AI.QuiverAI/QuiverAIModelCatalog/) | QuiverAI model catalog. Maps to quiverai-model-catalog.ts. |
 | [QuiverAIProvider](/api/Vercel.AI.QuiverAI/QuiverAIProvider/) | QuiverAI provider. |
 | [QuiverAIProviderOptions](/api/Vercel.AI.QuiverAI/QuiverAIProviderOptions/) | Known options accepted under providerOptions.quiverai. Maps to quiveraiProviderOptions. |

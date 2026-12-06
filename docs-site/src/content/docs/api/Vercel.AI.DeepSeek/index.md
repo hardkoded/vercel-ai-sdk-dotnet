@@ -26,6 +26,7 @@ Public types in the `Vercel.AI.DeepSeek` namespace.
 | [DeepSeekLanguageModelEntry](/api/Vercel.AI.DeepSeek/DeepSeekLanguageModelEntry/) | A catalog entry of a DeepSeek language model. Upstream DeepSeekLanguageModelEntry. |
 | [DeepSeekLanguageModelResponsesOptions](/api/Vercel.AI.DeepSeek/DeepSeekLanguageModelResponsesOptions/) | The deepseek provider options of a Responses call. Maps to DeepSeekLanguageModelResponsesOptions. |
 | [DeepSeekMessageProviderOptions](/api/Vercel.AI.DeepSeek/DeepSeekMessageProviderOptions/) | The deepseek provider options of a chat message. Maps to DeepSeekMessageProviderOptions. |
+| [DeepSeekModelCapabilitiesLookup](/api/Vercel.AI.DeepSeek/DeepSeekModelCapabilitiesLookup/) | Public model capability lookup. Upstream deepSeekModelCapabilities. |
 | [DeepSeekModelCatalog](/api/Vercel.AI.DeepSeek/DeepSeekModelCatalog/) | DeepSeek model catalog. Upstream deepseek-model-catalog.ts. |
 | [DeepSeekModelIds](/api/Vercel.AI.DeepSeek/DeepSeekModelIds/) | Known DeepSeek model ids per endpoint. Upstream DeepSeekModelIds. |
 | [DeepSeekProvider](/api/Vercel.AI.DeepSeek/DeepSeekProvider/) | DeepSeek provider. OpenAI Chat Completions compatible at https://api.deepseek.com. |
