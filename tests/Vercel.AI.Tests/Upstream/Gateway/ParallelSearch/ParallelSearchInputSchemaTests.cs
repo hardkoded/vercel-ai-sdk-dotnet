@@ -3,7 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Gateway;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Tests.Upstream.Gateway.ParallelSearch;
@@ -59,15 +61,9 @@ public sealed class ParallelSearchInputSchemaTests
     }
 
     [Fact]
-    [UpstreamTest(
-        Prefix + "keeps the GA input fields",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Does not check that the validated value equals the input: the validator returns errors only and does not copy the value. It checks that validation passes and that every input field is declared in the schema."
-    )]
-    public void Partial_Keeps_the_GA_input_fields()
+    [UpstreamTest(Prefix + "keeps the GA input fields", Coverage = UpstreamCoverage.Covered)]
+    public void Keeps_the_GA_input_fields()
     {
-        // Upstream also checks that the validated value equals the input. Here validation does not copy the value, so the
-        // check is that no declared field is rejected and every field is declared.
         var input = """
             {
               "objective": "Find the Python 3 asyncio docs",
@@ -79,19 +75,19 @@ public sealed class ParallelSearchInputSchemaTests
             }
             """;
 
-        Assert.Empty(ValidateInput(input));
-
-        var properties = GatewayParallelSearch.Create().InputSchema.GetProperty("properties");
         using var document = JsonDocument.Parse(input);
-        foreach (var field in document.RootElement.EnumerateObject())
-        {
-            Assert.True(properties.TryGetProperty(field.Name, out _), field.Name);
-        }
+        var result = JsonParsing.SafeValidateTypes(
+            document.RootElement,
+            JsonNode.Parse(GatewayParallelSearch.Create().InputSchema.GetRawText())!
+        );
 
-        var fetchPolicy = properties.GetProperty("fetch_policy").GetProperty("properties");
-        Assert.True(fetchPolicy.TryGetProperty("max_age_seconds", out _));
-        Assert.True(fetchPolicy.TryGetProperty("timeout_seconds", out _));
-        Assert.True(fetchPolicy.TryGetProperty("disable_cache_fallback", out _));
+        Assert.True(result.Success);
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse(input),
+                JsonNode.Parse(result.Value!.Value.GetRawText())
+            )
+        );
     }
 
     [Fact]
