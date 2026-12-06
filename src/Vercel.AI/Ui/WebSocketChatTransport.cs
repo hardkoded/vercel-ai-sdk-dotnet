@@ -1611,7 +1611,9 @@ public class WebSocketChatTransport : IChatTransport
                 var aborted = new TaskCompletionSource<bool>(
                     TaskCreationOptions.RunContinuationsAsynchronously
                 );
-                using var registration = cancellation.Token.Register(() => aborted.TrySetResult(true));
+                using var registration = cancellation.Token.Register(() =>
+                    aborted.TrySetResult(true)
+                );
                 if (await Task.WhenAny(previous, aborted.Task).ConfigureAwait(false) != previous)
                 {
                     ThrowIfAborted(abortSignal);
