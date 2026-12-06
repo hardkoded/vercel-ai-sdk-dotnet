@@ -1111,6 +1111,7 @@ public sealed class GenerateTextBehaviorTests
 
         var finish = Assert.IsType<FinishPart>(parts[13]);
         Assert.Equal(FinishReason.ToolCalls, finish.FinishReason);
+        Assert.Equal(global::Vercel.AI.GenerateText.StoppedBy.ToolWithoutExecute, finish.StoppedBy);
     }
 
     [Fact]
