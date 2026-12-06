@@ -536,7 +536,11 @@ public abstract class AbstractChat
 
             if (message.MessageId != null)
             {
-                await ClearQueueForHistoryChangeAsync().ConfigureAwait(false);
+                var stopTask = ClearQueueForHistoryChangeAsync();
+                if (stopTask != null)
+                {
+                    await stopTask.ConfigureAwait(false);
+                }
 
                 var messageIndex = IndexOfMessage(message.MessageId);
 
@@ -608,7 +612,11 @@ public abstract class AbstractChat
         CancellationToken cancellationToken = default
     )
     {
-        await ClearQueueForHistoryChangeAsync().ConfigureAwait(false);
+        var stopTask = ClearQueueForHistoryChangeAsync();
+        if (stopTask != null)
+        {
+            await stopTask.ConfigureAwait(false);
+        }
 
         var messageId = options?.MessageId;
         var messageIndex = messageId == null ? State.Messages.Count - 1 : IndexOfMessage(messageId);
@@ -1076,21 +1084,18 @@ public abstract class AbstractChat
     // editing a message or regenerating rewrites the history that the queued
     // messages were sent after, so they are dropped together with the response
     // in progress:
-    private async Task ClearQueueForHistoryChangeAsync()
+    private Task? ClearQueueForHistoryChangeAsync()
     {
         if (!_queueEnabled)
         {
-            return;
+            return null;
         }
 
         _queuedMessageOptions.Clear();
         SetQueuedMessages([]);
         _deferredApprovalSend = null;
 
-        if (IsRequestInProgress())
-        {
-            await StopAsync().ConfigureAwait(false);
-        }
+        return IsRequestInProgress() ? StopAsync() : null;
     }
 
     // a pending sendAutomaticallyWhen decision can still start a request, so the
