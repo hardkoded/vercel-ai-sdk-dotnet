@@ -9,6 +9,9 @@ namespace Vercel.AI.Anthropic;
 
 public static partial class AnthropicTools
 {
+    // Upstream builds these schemas with Zod, whose JSON Schema output carries this key first.
+    private const string DraftSchema = "http://json-schema.org/draft-07/schema#";
+
     private const string Bash =
         "{\"type\":\"object\",\"properties\":{\"command\":{\"type\":\"string\"},\"restart\":{\"type\":\"boolean\"}},\"required\":[\"command\"],\"additionalProperties\":false}";
 
@@ -188,12 +191,11 @@ public static partial class AnthropicTools
             or "anthropic.web_search_20260318" => Query,
             _ => throw new ArgumentException("Unknown Anthropic tool: " + id, nameof(id)),
         };
-        using var schema = JsonDocument.Parse(json);
         var tool = Tool.ProviderDefined(
             id,
             id.Substring("anthropic.".Length),
             JsonSerializer.SerializeToElement(new JsonObject()),
-            schema.RootElement
+            Parse(json)
         );
         tool.OutputSchema = id switch
         {
@@ -210,8 +212,15 @@ public static partial class AnthropicTools
 
     private static JsonElement Parse(string json)
     {
-        using var document = JsonDocument.Parse(json);
-        return document.RootElement.Clone();
+        var node = JsonNode.Parse(json)!.AsObject();
+        var schema = new JsonObject { ["$schema"] = DraftSchema };
+        foreach (var property in node.ToArray())
+        {
+            node.Remove(property.Key);
+            schema[property.Key] = property.Value;
+        }
+
+        return JsonSerializer.SerializeToElement(schema);
     }
 
     // The computer tools share one object shape. Newer versions add a tuple coordinate, duration,

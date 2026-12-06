@@ -177,8 +177,7 @@ public sealed partial class DoGenerateTests
     [Fact]
     [UpstreamTest(
         "packages/amazon-bedrock/src/amazon-bedrock-chat-language-model.test.ts::doGenerate::should handle Anthropic provider-defined tools",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Upstream's Zod-generated schema carries a draft-07 $schema key. The port's provider-tool schemas never include it, so that key is not asserted."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Should_handle_Anthropic_provider_defined_tools()
     {
@@ -202,7 +201,7 @@ public sealed partial class DoGenerateTests
         var spec = tools[0].GetProperty("toolSpec");
         Assert.Equal("bash", spec.GetProperty("name").GetString());
         AssertEqual(
-            "{\"type\":\"object\",\"properties\":{\"command\":{\"type\":\"string\"},\"restart\":{\"type\":\"boolean\"}},\"required\":[\"command\"],\"additionalProperties\":false}",
+            "{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"command\":{\"type\":\"string\"},\"restart\":{\"type\":\"boolean\"}},\"required\":[\"command\"],\"additionalProperties\":false}",
             spec.GetProperty("inputSchema").GetProperty("json")
         );
 
