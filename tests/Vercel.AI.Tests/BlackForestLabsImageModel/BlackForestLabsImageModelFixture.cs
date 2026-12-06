@@ -62,6 +62,11 @@ internal sealed class BlackForestLabsServer : HttpMessageHandler
                 "flux-2-pro",
                 "flux-3-image",
                 "flux-3-image-klein",
+                "flux-3-image-klein-2",
+                "flux-3.1-image",
+                "flux-3.2-image",
+                "flux-4",
+                "flux-4-image",
                 "flux-pro-1.0-fill",
                 "flux-kontext-pro",
             }
