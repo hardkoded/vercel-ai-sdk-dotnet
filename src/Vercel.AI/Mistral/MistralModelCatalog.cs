@@ -236,7 +236,8 @@ public sealed class MistralModelAvailability
 public sealed class MistralModelEntry
 {
     /// <summary>Upstream <c>availability</c>.</summary>
-    public MistralModelAvailability Availability { get; init; } = MistralModelCatalog.ActiveAvailability;
+    public MistralModelAvailability Availability { get; init; } =
+        MistralModelCatalog.ActiveAvailability;
 
     /// <summary>Language section, or null.</summary>
     public MistralLanguageModelEntry? Language { get; init; }
@@ -621,11 +622,12 @@ public static class MistralModelCatalog
                     ["turnDetection"] = ModelCapability.Unsupported,
                     ["contextBias"] = contextBias,
                     ["returnLanguage"] = pinnedLanguage,
-                    ["timestampGranularities"] = !languageWithTimestamps ? pinnedLanguage
-                    : granularities is not null
-                        ? ModelCapability.When(
-                            $"Supported granularities: {string.Join(", ", granularities)}."
-                        )
+                    ["timestampGranularities"] =
+                        !languageWithTimestamps ? pinnedLanguage
+                        : granularities is not null
+                            ? ModelCapability.When(
+                                $"Supported granularities: {string.Join(", ", granularities)}."
+                            )
                         : support,
                 }
             ),
