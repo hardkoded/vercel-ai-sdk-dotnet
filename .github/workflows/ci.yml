@@ -30,4 +30,12 @@ jobs:
           # The build rewrites the snippets in README.md and docs/articles from examples/*.
           git diff --exit-code -- '*.md' || { echo "::error::README.md or docs/articles is out of date. Run dotnet build and commit the result."; exit 1; }
       - name: Test
-        run: dotnet test Vercel.AI.slnx -c Release --nologo --blame --blame-hang-timeout 10m --blame-hang-dump-type none --logger "console;verbosity=detailed"
+        run: dotnet test Vercel.AI.slnx -c Release --nologo --blame --blame-hang-timeout 10m --blame-hang-dump-type mini --results-directory TestResults --logger "console;verbosity=detailed"
+      - name: Upload hang dumps and test sequence files
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-blame-results
+          path: TestResults/**
+          if-no-files-found: ignore
+          retention-days: 7
