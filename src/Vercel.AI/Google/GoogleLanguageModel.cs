@@ -442,8 +442,13 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
 
                         if (invalidChunk != null)
                         {
-                            finish = FinishReason.Error;
-                            rawFinish = null;
+                            // Upstream only turns an interrupted finish into an error on a failed chunk parse.
+                            if (finish == FinishReason.Interrupted)
+                            {
+                                finish = FinishReason.Error;
+                                rawFinish = null;
+                            }
+
                             yield return new ErrorStreamPart(invalidChunk);
                             continue;
                         }
