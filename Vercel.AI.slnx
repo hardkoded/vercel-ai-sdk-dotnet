@@ -71,6 +71,7 @@
         <Project Path="examples/StreamVertexFunctionCallArgsObject/StreamVertexFunctionCallArgsObject.csproj" />
         <Project Path="examples/EmbedVertexMultimodal/EmbedVertexMultimodal.csproj" />
         <Project Path="examples/GenerateText/GenerateText.csproj" />
+        <Project Path="examples/GenerateTextGoogleInteractionsMidConversationInstructions/GenerateTextGoogleInteractionsMidConversationInstructions.csproj" />
         <Project Path="examples/GenerateTextCerebrasServiceTier/GenerateTextCerebrasServiceTier.csproj" />
         <Project Path="examples/GenerateTextMiniMaxVideo/GenerateTextMiniMaxVideo.csproj" />
         <Project Path="examples/GenerateTextMiniMaxThinking/GenerateTextMiniMaxThinking.csproj" />

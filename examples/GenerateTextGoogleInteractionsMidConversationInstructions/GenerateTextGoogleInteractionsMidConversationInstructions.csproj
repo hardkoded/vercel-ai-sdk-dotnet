@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Changes instructions and function tools mid-conversation with Gemini Interactions system_input steps.</Description>
+    </PropertyGroup>
+</Project>
