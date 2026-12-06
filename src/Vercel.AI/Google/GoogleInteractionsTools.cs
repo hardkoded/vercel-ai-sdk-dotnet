@@ -59,6 +59,18 @@ public static class GoogleInteractionsTools
         {
             if (!tool.IsProviderDefined)
             {
+                // A function added through a system message's addedTools stays out of the top-level list.
+                if (
+                    tool.ProviderOptions is { ValueKind: JsonValueKind.Object } toolOptions
+                    && toolOptions.TryGetProperty("google", out var google)
+                    && google.ValueKind == JsonValueKind.Object
+                    && google.TryGetProperty("omitFromRequestTools", out var omit)
+                    && omit.ValueKind == JsonValueKind.True
+                )
+                {
+                    continue;
+                }
+
                 hasFunctionTool = true;
                 interactionsTools.Add(
                     new JsonObject

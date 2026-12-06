@@ -37,7 +37,7 @@ public static class GoogleInteractionsFinish
     }
 }
 
-/// <summary>The result of <see cref="GoogleInteractionsInput.Convert(IReadOnlyList{ModelMessage}, string, bool?, string)"/>. Maps to <c>ConvertToGoogleInteractionsInputResult</c>.</summary>
+/// <summary>The result of <see cref="GoogleInteractionsInput.Convert(IReadOnlyList{ModelMessage}, string, bool?, string, IReadOnlyList{LanguageModelTool})"/>. Maps to <c>ConvertToGoogleInteractionsInputResult</c>.</summary>
 public sealed class ConvertToGoogleInteractionsInputResult
 {
     /// <summary>Creates a result.</summary>
@@ -73,11 +73,17 @@ public static class GoogleInteractionsInput
     /// <param name="previousInteractionId">Drops assistant turns whose parts carry this interaction id, unless <paramref name="store"/> is false.</param>
     /// <param name="store">The <c>store</c> option.</param>
     /// <param name="mediaResolution">Default <c>resolution</c> of image and video blocks: <c>low</c>, <c>medium</c>, <c>high</c>, or <c>ultra_high</c>.</param>
+    /// <param name="tools">The registered tools. A system message's <c>addedTools</c> and <c>removedTools</c> resolve against its function tools.</param>
+    /// <remarks>
+    /// Leading system messages form the baseline <c>system_instruction</c>. Later system messages (or explicit <c>systemInput</c> / tool updates) become
+    /// <c>system_input</c> steps directly before their user turn, with added tools resolved from the registered function definitions.
+    /// </remarks>
     public static ConvertToGoogleInteractionsInputResult Convert(
         IReadOnlyList<ModelMessage> prompt,
         string? previousInteractionId = null,
         bool? store = null,
-        string? mediaResolution = null
+        string? mediaResolution = null,
+        IReadOnlyList<LanguageModelTool>? tools = null
     )
     {
         var warnings = new List<CallWarning>();
@@ -94,6 +100,18 @@ public static class GoogleInteractionsInput
         }
 
         var messages = ToolModelMessage.Flatten(prompt ?? []);
+
+        // Determine the baseline before compaction so dropping a stored assistant message cannot promote a later instruction
+        // into the top-level instruction. Compaction never drops a system message, so the leading ones stay the first ones.
+        var leadingSystemCount = 0;
+        while (
+            leadingSystemCount < messages.Count
+            && messages[leadingSystemCount] is SystemModelMessage
+        )
+        {
+            leadingSystemCount++;
+        }
+
         if (previousInteractionId != null && store != false)
         {
             messages = CompactPromptForPreviousInteraction(messages, previousInteractionId);
@@ -101,12 +119,81 @@ public static class GoogleInteractionsInput
 
         var systemTexts = new List<string>();
         var steps = new JsonArray();
+        JsonObject? pendingSystemInput = null;
+        var messageIndex = -1;
         foreach (var message in messages)
         {
+            messageIndex++;
+            if (
+                pendingSystemInput != null
+                && message is not (SystemModelMessage or UserModelMessage)
+            )
+            {
+                throw SystemInputNotFollowedByUser();
+            }
+
             switch (message)
             {
                 case SystemModelMessage system:
-                    systemTexts.Add(system.Content);
+                    var systemOptions = GoogleInteractionsSystemMessageOptions.Parse(
+                        system.ProviderOptions
+                    );
+                    if (
+                        messageIndex < leadingSystemCount
+                        && pendingSystemInput == null
+                        && systemOptions.SystemInput != true
+                        && systemOptions.AddedTools is not { Count: > 0 }
+                        && systemOptions.RemovedTools is not { Count: > 0 }
+                    )
+                    {
+                        systemTexts.Add(system.Content);
+                        break;
+                    }
+
+                    pendingSystemInput ??= new JsonObject
+                    {
+                        ["type"] = "system_input",
+                        ["content"] = new JsonArray(),
+                    };
+                    if (system.Content.Length > 0)
+                    {
+                        ((JsonArray)pendingSystemInput["content"]!).Add(
+                            new JsonObject { ["type"] = "text", ["text"] = system.Content }
+                        );
+                    }
+
+                    foreach (var name in systemOptions.AddedTools ?? [])
+                    {
+                        var functionTool = GetFunctionTool(tools, name);
+                        if (pendingSystemInput["added_tools"] is not JsonArray added)
+                        {
+                            pendingSystemInput["added_tools"] = added = new JsonArray();
+                        }
+
+                        added.Add(
+                            new JsonObject
+                            {
+                                ["type"] = "function",
+                                ["name"] = functionTool.Name,
+                                ["description"] = functionTool.Description ?? string.Empty,
+                                ["parameters"] = JsonNode.Parse(
+                                    functionTool.InputSchema.GetRawText()
+                                ),
+                            }
+                        );
+                    }
+
+                    foreach (var name in systemOptions.RemovedTools ?? [])
+                    {
+                        GetFunctionTool(tools, name);
+                        if (pendingSystemInput["removed_tools"] is not JsonArray removed)
+                        {
+                            pendingSystemInput["removed_tools"] = removed = new JsonArray();
+                        }
+
+                        removed.Add(new JsonObject { ["type"] = "function", ["name"] = name });
+                    }
+
                     break;
                 case UserModelMessage user:
                     var content = new List<JsonObject>();
@@ -120,6 +207,27 @@ public static class GoogleInteractionsInput
                     }
 
                     var merged = MergeAdjacentTextContent(content);
+                    if (pendingSystemInput != null)
+                    {
+                        if (
+                            merged.Count == 0
+                            || (
+                                ((JsonArray)pendingSystemInput["content"]!).Count == 0
+                                && pendingSystemInput["added_tools"] is not JsonArray { Count: > 0 }
+                                && pendingSystemInput["removed_tools"]
+                                    is not JsonArray { Count: > 0 }
+                            )
+                        )
+                        {
+                            throw GoogleInteractionsUnsupported(
+                                "google.interactions system_input requires text or tool updates and a non-empty following user message"
+                            );
+                        }
+
+                        steps.Add(pendingSystemInput);
+                        pendingSystemInput = null;
+                    }
+
                     if (merged.Count > 0)
                     {
                         steps.Add(
@@ -143,10 +251,50 @@ public static class GoogleInteractionsInput
             }
         }
 
+        if (pendingSystemInput != null)
+        {
+            throw SystemInputNotFollowedByUser();
+        }
+
         return new ConvertToGoogleInteractionsInputResult(
             steps,
             systemTexts.Count > 0 ? string.Join("\n\n", systemTexts) : null,
             warnings
+        );
+    }
+
+    private static LanguageModelTool GetFunctionTool(
+        IReadOnlyList<LanguageModelTool>? tools,
+        string name
+    )
+    {
+        var tool = tools?.FirstOrDefault(candidate => candidate.Name == name);
+        if (tool == null || tool.IsProviderDefined)
+        {
+            throw GoogleInteractionsUnsupported(
+                "google.interactions system_input tool \""
+                    + name
+                    + "\": only registered, active function tools can be added or removed"
+            );
+        }
+
+        return tool;
+    }
+
+    private static UnsupportedFunctionalityException SystemInputNotFollowedByUser()
+    {
+        return GoogleInteractionsUnsupported(
+            "google.interactions system_input must be followed directly by a user message"
+        );
+    }
+
+    internal static UnsupportedFunctionalityException GoogleInteractionsUnsupported(
+        string functionality
+    )
+    {
+        return new UnsupportedFunctionalityException(
+            functionality,
+            "'" + functionality + "' functionality not supported."
         );
     }
 
@@ -1512,8 +1660,26 @@ public sealed class GoogleInteractionsModel : ILanguageModel
             options.Prompt,
             previousInteractionId,
             store,
-            StringOption(options, "mediaResolution")
+            StringOption(options, "mediaResolution"),
+            options.ToolChoice?.Type == "none" ? null : options.Tools
         );
+        if (converted.Input.Any(step => (string?)step?["type"] == "system_input"))
+        {
+            if (_isAgent)
+            {
+                throw GoogleInteractionsInput.GoogleInteractionsUnsupported(
+                    "google.interactions system_input for agent interactions"
+                );
+            }
+
+            if (!GoogleModelCatalog.GetGoogleInteractionsModelCapabilities(ModelId).SystemInput)
+            {
+                throw GoogleInteractionsInput.GoogleInteractionsUnsupported(
+                    "google.interactions system_input for model \"" + ModelId + "\""
+                );
+            }
+        }
+
         warnings.AddRange(converted.Warnings);
         var input = new JsonObject { ["input"] = converted.Input };
         var systemInstruction = converted.SystemInstruction;

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json.Nodes;
+using Vercel.AI.Google;
 using Vercel.AI.Provider;
 
 namespace Vercel.AI.Tests.Upstream.Google.GoogleInteractionsLanguageModel;
@@ -132,6 +133,60 @@ public sealed class DoStreamTests
             && file.MediaType == "video/mp4"
             && file.Data != null
             && file.Data.SequenceEqual(Convert.FromBase64String("AAAAIGZ0eXBpc29t"))
+        );
+    }
+
+    [Theory]
+    [InlineData("gemini-4-carbon")]
+    [InlineData("gemini-4-neon")]
+    [InlineData("gemini-4-hydrogen")]
+    [UpstreamTest(
+        Prefix + "sends mid-conversation instructions and tools as a system_input step for %s",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "d48a06cd03767f8c7dbd45526a2530245700d385"
+    )]
+    public async Task Sends_mid_conversation_instructions_and_tools_as_a_system_input_step(
+        string modelId
+    )
+    {
+        var handler = GoogleInteractionsStreamSupport.FixtureHandler("basic");
+        const string schema = "{\"type\":\"object\",\"properties\":{}}";
+        var escalate = GoogleTestSupport.Function("escalate", schema, "Escalate an issue");
+        var options = GoogleTestSupport.Prompt(
+            new SystemModelMessage("Baseline"),
+            new SystemModelMessage(
+                "Use the escalation tool",
+                GoogleTestSupport.ProviderOptions(
+                    "{\"google\":{\"addedTools\":[\"escalate\"],\"removedTools\":[\"refund\"]}}"
+                )
+            ),
+            new UserModelMessage("Hello, how are you?")
+        );
+        options.Tools =
+        [
+            GoogleTestSupport.Function("refund", schema, null),
+            new LanguageModelTool("escalate", "Escalate an issue", escalate.InputSchema)
+            {
+                ProviderOptions = new GoogleInteractionsToolOptions
+                {
+                    OmitFromRequestTools = true,
+                }.ToProviderOptions(),
+            },
+        ];
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
+            "{\"google\":{\"previousInteractionId\":\"prior\"}}"
+        );
+
+        await GoogleInteractionsStreamSupport.Stream(
+            GoogleInteractionsStreamSupport.Model(handler, modelId),
+            options
+        );
+
+        GoogleTestSupport.JsonEqual(
+            JsonNode.Parse(handler.Bodies[0]),
+            "{\"model\":\""
+                + modelId
+                + "\",\"stream\":true,\"system_instruction\":\"Baseline\",\"previous_interaction_id\":\"prior\",\"tools\":[{\"type\":\"function\",\"name\":\"refund\",\"description\":\"\",\"parameters\":{\"type\":\"object\",\"properties\":{}}}],\"input\":[{\"type\":\"system_input\",\"content\":[{\"type\":\"text\",\"text\":\"Use the escalation tool\"}],\"added_tools\":[{\"type\":\"function\",\"name\":\"escalate\",\"description\":\"Escalate an issue\",\"parameters\":{\"type\":\"object\",\"properties\":{}}}],\"removed_tools\":[{\"type\":\"function\",\"name\":\"refund\"}]},{\"type\":\"user_input\",\"content\":[{\"type\":\"text\",\"text\":\"Hello, how are you?\"}]}]}"
         );
     }
 }

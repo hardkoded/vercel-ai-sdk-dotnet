@@ -96,4 +96,30 @@ public sealed class PrepareGoogleInteractionsToolsTests
             result.Tools![0]
         );
     }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "keeps functions added through history out of the top-level tools list",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "d48a06cd03767f8c7dbd45526a2530245700d385"
+    )]
+    public void Keeps_functions_added_through_history_out_of_the_top_level_tools_list()
+    {
+        var weather = FunctionTool();
+        var escalate = new LanguageModelTool("escalate", weather.Description, weather.InputSchema)
+        {
+            ProviderOptions = new GoogleInteractionsToolOptions
+            {
+                OmitFromRequestTools = true,
+            }.ToProviderOptions(),
+        };
+
+        var result = GoogleInteractionsTools.Prepare([weather, escalate]);
+
+        Assert.Equal(
+            new[] { "getWeather" },
+            result.Tools!.Select(tool => (string)tool!["name"]!).ToArray()
+        );
+        Assert.Empty(result.ToolWarnings);
+    }
 }
