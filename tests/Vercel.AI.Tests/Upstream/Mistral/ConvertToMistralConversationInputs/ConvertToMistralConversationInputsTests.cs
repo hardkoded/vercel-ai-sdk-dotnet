@@ -248,4 +248,31 @@ public sealed class ConvertToMistralConversationInputsTests
         Assert.Equal("call1", (string)inputs[1]!["tool_call_id"]!);
         Assert.Equal("{\"count\":\"42\",\"self\":\"[Circular]\"}", (string)inputs[1]!["result"]!);
     }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mistral/src/convert-to-mistral-conversation-inputs.test.ts::keeps content tool results as strings in conversation inputs",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "beee8e872b7a36d35b3d35f3871b003df2678a1c"
+    )]
+    public void Keeps_content_tool_results_as_strings_in_conversation_inputs()
+    {
+        var inputs = Convert(
+            new ToolModelMessage(
+                "call-content",
+                "read_file",
+                new UserContentPart[]
+                {
+                    new TextContentPart("Here is the file:"),
+                    new FileContentPart("application/pdf", "https://example.com/document.pdf", null, null),
+                }
+            )
+        );
+        var input = Assert.Single(inputs)!;
+        Assert.Equal("function.result", (string)input["type"]!);
+        Assert.Equal("call-content", (string)input["tool_call_id"]!);
+        var result = (string)input["result"]!;
+        Assert.Contains("Here is the file:", result);
+        Assert.Contains("https://example.com/document.pdf", result);
+    }
 }

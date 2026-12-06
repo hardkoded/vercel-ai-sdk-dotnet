@@ -479,7 +479,8 @@ public sealed class MistralChatLanguageModel : ILanguageModel
             args["prompt_cache_key"] = providerOptions.PromptCacheKey;
         }
 
-        args["messages"] = ConvertToMistralChatMessages.Convert(prompt);
+        var (messages, messageWarnings) = ConvertToMistralChatMessages.Convert(prompt);
+        args["messages"] = messages;
 
         var prepared = MistralPrepareTools.PrepareTools(options.Tools, options.ToolChoice);
         if (prepared.Tools != null)
@@ -497,6 +498,7 @@ public sealed class MistralChatLanguageModel : ILanguageModel
             args["parallel_tool_calls"] = providerOptions.ParallelToolCalls;
         }
 
+        warnings.AddRange(messageWarnings);
         warnings.AddRange(prepared.ToolWarnings);
         return (args, warnings);
     }

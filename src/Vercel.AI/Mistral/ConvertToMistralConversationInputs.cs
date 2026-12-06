@@ -79,7 +79,7 @@ internal static class ConvertToMistralConversationInputs
                 case UserModelMessage user:
                     var converted = ConvertToMistralChatMessages.Convert(
                         new ModelMessage[] { user }
-                    )[0]!.AsObject();
+                    ).Messages[0]!.AsObject();
                     inputs.Add(
                         new JsonObject
                         {

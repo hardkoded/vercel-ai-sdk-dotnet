@@ -24,7 +24,7 @@ public sealed class AssistantMessagesTests
     )]
     public void Should_add_prefix_true_to_trailing_assistant_messages()
     {
-        var result = Converter.Convert(
+        var (result, _) = Converter.Convert(
             new ModelMessage[]
             {
                 new UserModelMessage("Hello"),
