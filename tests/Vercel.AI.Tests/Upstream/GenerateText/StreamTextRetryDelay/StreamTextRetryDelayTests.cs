@@ -181,7 +181,7 @@ public sealed class StreamTextRetryDelayTests
         var (model, calls) = CreateRecoveringModel(
             clock,
             headers: new Dictionary<string, string> { ["retry-after"] = "1" },
-            error: new ApiCallError(
+            error: new ApiException(
                 "overloaded",
                 "https://example.com",
                 new { },

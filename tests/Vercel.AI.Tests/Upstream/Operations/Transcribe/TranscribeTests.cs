@@ -117,7 +117,7 @@ public sealed class TranscribeTests
                 {
                     fileCalls++;
                     return fileCalls == 1
-                        ? throw new Vercel.AI.Util.ApiCallError(
+                        ? throw new Vercel.AI.Provider.ApiException(
                             "Retry file",
                             "https://example.com/transcriptions",
                             new { },
@@ -184,7 +184,7 @@ public sealed class TranscribeTests
         {
             FromUrl = _ =>
                 ++attempts == 1
-                    ? throw new Vercel.AI.Util.ApiCallError(
+                    ? throw new Vercel.AI.Provider.ApiException(
                         "Retry this request",
                         "https://example.com/transcriptions",
                         new { },

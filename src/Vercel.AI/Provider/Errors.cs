@@ -18,9 +18,19 @@ public class AiSdkException : Exception
         : base(message, innerException) { }
 }
 
-/// <summary>The provider returned a non-success HTTP status after retries.</summary>
+/// <summary>
+/// The provider returned a non-success HTTP status after retries. This is the port's single API-call error type:
+/// upstream's <c>APICallError</c> (the former <c>Util.ApiException</c> was unified into it in #2366, so
+/// <c>catch (ApiException)</c> and <see cref="IsInstance"/> agree).
+/// </summary>
 public class ApiException : AiSdkException
 {
+    /// <summary>Marker of upstream's <c>APICallError</c>, kept for parity with the marker-based error checks.</summary>
+    public const string ErrorMarker = "vercel.ai.error.AI_APICallError";
+
+    /// <summary>Upstream error name. Maps to <c>APICallError.name</c>.</summary>
+    public string ErrorName => "AI_APICallError";
+
     /// <summary>Creates an API exception.</summary>
     public ApiException(string message, int statusCode, string? responseBody)
         : base(message)
@@ -41,6 +51,36 @@ public class ApiException : AiSdkException
         StatusCode = statusCode;
         ResponseBody = responseBody;
     }
+
+    /// <summary>
+    /// Creates an API exception from a failed call's parts, the shape the former <c>Util.ApiException</c> had.
+    /// <paramref name="statusCode"/> is null for connection failures that never got a response; <see cref="StatusCode"/>
+    /// then reads 0.
+    /// </summary>
+    public ApiException(
+        string message,
+        string? url,
+        object? requestBodyValues,
+        int? statusCode = null,
+        IReadOnlyDictionary<string, string>? responseHeaders = null,
+        string? responseBody = null,
+        Exception? cause = null,
+        bool? isRetryable = null,
+        object? data = null
+    )
+        : base(message, cause!)
+    {
+        StatusCode = statusCode ?? 0;
+        ResponseBody = responseBody;
+        Url = url;
+        RequestBodyValues = requestBodyValues;
+        ResponseHeaders = responseHeaders;
+        _errorData = data;
+        _isRetryable = isRetryable;
+    }
+
+    /// <summary>Underlying cause, when the exception was created with one. Maps to <c>APICallError.cause</c>.</summary>
+    public Exception? Cause => InnerException;
 
     /// <summary>HTTP status code.</summary>
     public int StatusCode { get; }
@@ -83,6 +123,31 @@ public class ApiException : AiSdkException
     }
 
     private readonly bool? _isRetryable;
+
+    /// <summary>Returns whether <paramref name="error"/> is an API exception. Maps to <c>APICallError.isInstance</c>.</summary>
+    public static bool IsInstance(object? error)
+    {
+        return error is ApiException;
+    }
+
+    /// <summary>Reads a response header, ignoring case.</summary>
+    public string? GetHeader(string? name)
+    {
+        if (ResponseHeaders == null || name == null)
+        {
+            return null;
+        }
+
+        foreach (var header in ResponseHeaders)
+        {
+            if (string.Equals(header.Key, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return header.Value;
+            }
+        }
+
+        return null;
+    }
 }
 
 /// <summary>HTTP 400.</summary>

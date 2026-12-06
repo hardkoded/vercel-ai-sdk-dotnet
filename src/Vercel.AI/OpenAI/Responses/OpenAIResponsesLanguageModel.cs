@@ -1286,7 +1286,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
     private static bool IsOpenAIChatCompletionChunk(JsonObject chunk) =>
         chunk["choices"] is JsonArray && chunk["type"]?.GetValueKind() != JsonValueKind.String;
 
-    private static ApiCallError CreateChatCompletionsMismatchError(
+    private static ApiException CreateChatCompletionsMismatchError(
         JsonObject value,
         string url,
         string requestBodyJson,

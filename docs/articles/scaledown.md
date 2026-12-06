@@ -52,7 +52,7 @@ var result = await Decide.DecideAsync(
 
 `DecisionScaleDownModel.Serialize()` and `DecisionScaleDownModel.Deserialize(options)` carry the model across a workflow boundary. A model restored without headers reads `SCALEDOWN_API_KEY` at call time.
 
-A failed response throws `ApiCallError` with the `detail` text of the response. A response that does not fit the schema throws `ApiCallError` with the message `Invalid JSON response`.
+A failed response throws `ApiException` with the `detail` text of the response. A response that does not fit the schema throws `ApiException` with the message `Invalid JSON response`.
 
 ## Extraction model
 
@@ -91,4 +91,4 @@ var result = await Extract.ExtractAsync(
 - `providerOptions.scaledown.threshold` sets the minimum confidence from 0 to 1 (default 0). `ScaleDownExtractionModelOptions` describes it. A value outside that range throws `InvalidArgumentException`.
 - `ReferenceDate`, `Reasoning`, and `MaxOutputTokens` are not supported. Each is reported as an `unsupported` warning and not sent. ScaleDown does not return `PNull` or guesses, so the model leaves them unset.
 
-`ScaleDownExtractionModel.Serialize()` and `ScaleDownExtractionModel.Deserialize(options)` carry the model across a workflow boundary. Errors are the same as for the decision model: a failed response throws `ApiCallError` with the `detail` text, and content that is not valid extraction JSON throws `InvalidResponseDataException`.
+`ScaleDownExtractionModel.Serialize()` and `ScaleDownExtractionModel.Deserialize(options)` carry the model across a workflow boundary. Errors are the same as for the decision model: a failed response throws `ApiException` with the `detail` text, and content that is not valid extraction JSON throws `InvalidResponseDataException`.

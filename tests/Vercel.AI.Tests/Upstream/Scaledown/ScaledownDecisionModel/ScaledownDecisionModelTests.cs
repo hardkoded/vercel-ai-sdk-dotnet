@@ -5,6 +5,7 @@
 using System.Net;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.ScaleDown;
 using Vercel.AI.Util;
 using static Vercel.AI.Tests.DecisionFixtures;
@@ -382,7 +383,7 @@ public sealed class ScaledownDecisionModelTests
             Status = HttpStatusCode.UnprocessableEntity,
             ResponseBody = body,
         };
-        var error = await Assert.ThrowsAsync<ApiCallError>(() =>
+        var error = await Assert.ThrowsAsync<ApiException>(() =>
             CreateProvider(server)
                 .DecisionModel("classify-1")
                 .DoDecideAsync(Call(), CancellationToken.None)
@@ -403,7 +404,7 @@ public sealed class ScaledownDecisionModelTests
         {
             ResponseBody = """{"answers":{"category":{"type":"choice"}}}""",
         };
-        await Assert.ThrowsAsync<ApiCallError>(() =>
+        await Assert.ThrowsAsync<ApiException>(() =>
             CreateProvider(server)
                 .DecisionModel("classify-1")
                 .DoDecideAsync(Call(), CancellationToken.None)

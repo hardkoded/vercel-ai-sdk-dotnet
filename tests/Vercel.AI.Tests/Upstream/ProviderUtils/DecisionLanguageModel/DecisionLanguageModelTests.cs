@@ -436,7 +436,7 @@ public sealed class DecisionLanguageModelTests
     public async Task Does_not_retry_or_wrap_language_model_errors()
     {
         var (model, language, _) = Setup();
-        var error = new ApiCallError(
+        var error = new ApiException(
             "retry later",
             "https://example.com",
             new Dictionary<string, object?>(),
@@ -444,7 +444,7 @@ public sealed class DecisionLanguageModelTests
         );
         language.OnGenerate = (_, _) => throw error;
 
-        var thrown = await Assert.ThrowsAsync<ApiCallError>(() => model.DoDecideAsync(Call()));
+        var thrown = await Assert.ThrowsAsync<ApiException>(() => model.DoDecideAsync(Call()));
 
         Assert.Same(error, thrown);
         Assert.Single(language.Calls);

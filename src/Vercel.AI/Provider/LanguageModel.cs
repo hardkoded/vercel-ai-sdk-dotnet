@@ -3265,7 +3265,7 @@ public sealed class ErrorStreamPart : LanguageModelStreamPart
     /// <summary>Error message.</summary>
     public string Message { get; }
 
-    /// <summary>The error object, such as an <see cref="Util.ApiCallError"/> or a <see cref="ProviderUtils.TypeValidationException"/>. Null when the provider reported a message or a <see cref="Error"/>.</summary>
+    /// <summary>The error object, such as an <see cref="Provider.ApiException"/> or a <see cref="ProviderUtils.TypeValidationException"/>. Null when the provider reported a message or a <see cref="Error"/>.</summary>
     public Exception? Exception { get; }
 
     /// <summary>

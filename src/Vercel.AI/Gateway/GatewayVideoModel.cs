@@ -138,12 +138,15 @@ public sealed class GatewayVideoModel : IVideoModel, IVideoCaller
                 {
                     if (!await enumerator.MoveNextAsync().ConfigureAwait(false))
                     {
-                        throw new Util.ApiCallError(
+                        throw new Provider.ApiException(
                             "SSE stream ended without a data event",
                             url.AbsoluteUri,
                             GatewayProvider.RequestBodyValues(body),
                             200
-                        );
+                        )
+                        {
+                            ErrorData = new JsonObject(),
+                        };
                     }
 
                     var result = ReadEvent(enumerator.Current, url.AbsoluteUri, body, sse.Headers);
@@ -285,7 +288,7 @@ public sealed class GatewayVideoModel : IVideoModel, IVideoCaller
                         );
                     default:
                         throw GatewayProvider.MapFailure(
-                            new Util.ApiCallError(
+                            new Provider.ApiException(
                                 "Invalid video status response",
                                 _provider.Route("video-model/status").AbsoluteUri,
                                 GatewayProvider.RequestBodyValues(body.ToJsonString()),
@@ -548,7 +551,7 @@ public sealed class GatewayVideoModel : IVideoModel, IVideoCaller
                     var param = root.TryGetProperty("param", out var found)
                         ? JsonNode.Parse(found.GetRawText())
                         : null;
-                    throw new Util.ApiCallError(
+                    throw new Provider.ApiException(
                         message,
                         url,
                         GatewayProvider.RequestBodyValues(requestBody),
@@ -580,7 +583,7 @@ public sealed class GatewayVideoModel : IVideoModel, IVideoCaller
         }
         catch (JsonException exception)
         {
-            throw new Util.ApiCallError(
+            throw new Provider.ApiException(
                 "Failed to parse video SSE event",
                 url,
                 GatewayProvider.RequestBodyValues(requestBody),
@@ -599,7 +602,7 @@ public sealed class GatewayVideoModel : IVideoModel, IVideoCaller
         }
         catch (JsonException exception)
         {
-            throw new Util.ApiCallError(
+            throw new Provider.ApiException(
                 "Failed to parse video SSE event",
                 url,
                 GatewayProvider.RequestBodyValues(requestBody),

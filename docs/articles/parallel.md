@@ -70,10 +70,10 @@ var result = await Decide.DecideAsync(
 - Scores are zero-based probability-weighted means and can be fractional.
 - A state with one part is sent as that part's value, and a state with several parts as an array of values.
 - File input throws `UnsupportedFunctionalityException`, and `box` questions throw `DecisionUnsupportedQuestionTypeError`, both before the request.
-- A response must hold exactly one answer for every question, otherwise `InvalidResponseDataException` is thrown. A response that does not fit the schema throws `ApiCallError` with the message `Invalid JSON response`.
+- A response must hold exactly one answer for every question, otherwise `InvalidResponseDataException` is thrown. A response that does not fit the schema throws `ApiException` with the message `Invalid JSON response`.
 - A refusal answer is preserved as an answer of type `refusal`. `Decide` applies the standard refusal handling.
 - `MaxOutputTokens`, `Reasoning`, and every option under `providerOptions.parallel` other than `includeExcerpts` are not supported. Each is reported as an `unsupported` warning and not sent.
-- A failed response throws `ApiCallError` with the `error.message` of the response and its headers, such as `retry-after`.
+- A failed response throws `ApiException` with the `error.message` of the response and its headers, such as `retry-after`.
 
 ### Citations and provider metadata
 

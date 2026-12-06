@@ -128,10 +128,10 @@ internal static class RedactTelemetryCredentialsHelper
                     download.StatusCode,
                     download.StatusText
                 );
-            case ApiCallError { RequestBodyValues: TelemetryRedactedValue body } api
-                when api.GetType() == typeof(ApiCallError):
+            case ApiException { RequestBodyValues: TelemetryRedactedValue body } api
+                when api.GetType() == typeof(ApiException):
                 // Provider errors carry the same request body outside the request metadata.
-                return new ApiCallError(
+                return new ApiException(
                     api.Message,
                     api.Url,
                     TelemetryRedaction.RedactTelemetryValue(body) is { } redacted
@@ -142,7 +142,7 @@ internal static class RedactTelemetryCredentialsHelper
                     api.ResponseBody,
                     api.InnerException,
                     api.IsRetryable,
-                    api.Data
+                    api.ErrorData
                 );
             case ApiException { RequestBodyValues: TelemetryRedactedValue body } api:
                 return ProviderHttp.MapStatusWithHeaders(

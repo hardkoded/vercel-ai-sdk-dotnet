@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Prompt;
+using Vercel.AI.Provider;
 using Vercel.AI.ScaleDown;
 using Vercel.AI.Tests.Upstream.Scaledown.ScaledownDecisionModel;
 using Vercel.AI.Util;
@@ -564,7 +565,7 @@ public sealed class ScaledownExtractionModelTests
             Status = HttpStatusCode.PaymentRequired,
             ResponseBody = """{"detail":"Insufficient credits"}""",
         };
-        var apiError = await Assert.ThrowsAsync<ApiCallError>(() =>
+        var apiError = await Assert.ThrowsAsync<ApiException>(() =>
             Model(failing).DoExtractAsync(Call(), CancellationToken.None)
         );
         Assert.Equal(402, apiError.StatusCode);

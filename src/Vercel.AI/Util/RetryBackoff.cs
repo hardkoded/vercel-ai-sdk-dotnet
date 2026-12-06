@@ -210,8 +210,7 @@ public sealed class RetryWithExponentialBackoffRespectingRetryHeaders
     private async Task<bool> ShouldRetryAsync(Exception error)
     {
         if (
-            (error is ApiCallError api && api.IsRetryable)
-            || (error is ApiException apiException && apiException.IsRetryable)
+            (error is ApiException api && api.IsRetryable)
             || (error is GatewayError gateway && gateway.IsRetryable)
             || (error is RetryableCallException call && call.IsRetryable)
         )
@@ -248,7 +247,7 @@ public sealed class RetryWithExponentialBackoffRespectingRetryHeaders
 
     private static IReadOnlyDictionary<string, string>? GetHeaders(object error)
     {
-        var api = error as ApiCallError;
+        var api = error as ApiException;
         if (api != null)
         {
             return api.ResponseHeaders;
@@ -265,13 +264,13 @@ public sealed class RetryWithExponentialBackoffRespectingRetryHeaders
         }
 
         var gateway = error as GatewayError;
-        if (gateway != null && gateway.Cause is ApiCallError cause)
+        if (gateway != null && gateway.Cause is ApiException cause)
         {
             return cause.ResponseHeaders;
         }
 
         var exception = error as Exception;
-        if (exception != null && exception.InnerException is ApiCallError inner)
+        if (exception != null && exception.InnerException is ApiException inner)
         {
             return inner.ResponseHeaders;
         }

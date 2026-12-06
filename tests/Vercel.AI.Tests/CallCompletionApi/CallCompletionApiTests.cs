@@ -5,6 +5,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Ui;
 using Vercel.AI.Util;
@@ -255,8 +256,8 @@ public sealed class CallCompletionApiTests
             )
         );
 
-        var error = Assert.IsType<ApiCallError>(recorder.Errors[1]);
-        Assert.True(ApiCallError.IsInstance(error));
+        var error = Assert.IsType<ApiException>(recorder.Errors[1]);
+        Assert.True(ApiException.IsInstance(error));
         Assert.Equal("AI_APICallError", error.ErrorName);
         Assert.Equal("Failed to fetch the chat response.", error.Message);
         Assert.Equal("/api/completion", error.Url);

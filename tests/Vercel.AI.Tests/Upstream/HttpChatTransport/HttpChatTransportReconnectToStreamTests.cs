@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Net;
+using Vercel.AI.Provider;
 using Vercel.AI.Ui;
 using Vercel.AI.Util;
 using static Vercel.AI.Tests.Upstream.HttpChatTransport.ChatTransportTestHelpers;
@@ -193,7 +194,7 @@ public sealed class HttpChatTransportReconnectToStreamTests
             }
         );
 
-        var error = await Assert.ThrowsAsync<ApiCallError>(() =>
+        var error = await Assert.ThrowsAsync<ApiException>(() =>
             transport.ReconnectToStreamAsync(
                 new ChatTransportReconnectToStreamOptions
                 {

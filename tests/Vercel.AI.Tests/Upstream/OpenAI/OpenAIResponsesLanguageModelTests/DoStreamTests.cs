@@ -687,8 +687,8 @@ public sealed class DoStreamTests
                 + "You can also use @ai-sdk/openai-compatible for OpenAI-compatible providers.",
             error.Message
         );
-        var apiCallError = Assert.IsType<Vercel.AI.Util.ApiCallError>(error.Exception);
-        Assert.True(Vercel.AI.Util.ApiCallError.IsInstance(apiCallError));
+        var apiCallError = Assert.IsType<Vercel.AI.Provider.ApiException>(error.Exception);
+        Assert.True(Vercel.AI.Provider.ApiException.IsInstance(apiCallError));
         Assert.Equal(chunk, apiCallError.ResponseBody);
         Assert.False(apiCallError.IsRetryable);
     }

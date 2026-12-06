@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Parallel;
+using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
 using static Vercel.AI.Tests.DecisionFixtures;
@@ -270,7 +271,7 @@ public sealed class ParallelDecisionModelTests
         var error = await Assert.ThrowsAnyAsync<Exception>(() =>
             CreateModel(new ParallelServer(response)).DoDecideAsync(Call(), CancellationToken.None)
         );
-        Assert.True(error is ApiCallError or InvalidResponseDataException, error.ToString());
+        Assert.True(error is ApiException or InvalidResponseDataException, error.ToString());
     }
 
     [Theory]
@@ -290,7 +291,7 @@ public sealed class ParallelDecisionModelTests
             """{"type":"error","error":{"message":"Request rejected","ref_id":"error-123"}}""",
             status
         );
-        var error = await Assert.ThrowsAsync<ApiCallError>(() =>
+        var error = await Assert.ThrowsAsync<ApiException>(() =>
             CreateModel(server).DoDecideAsync(Call(), CancellationToken.None)
         );
         Assert.Equal("Request rejected", error.Message);
