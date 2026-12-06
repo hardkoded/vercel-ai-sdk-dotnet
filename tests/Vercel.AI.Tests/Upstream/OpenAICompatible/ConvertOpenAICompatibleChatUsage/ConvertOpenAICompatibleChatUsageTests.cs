@@ -96,7 +96,8 @@ public sealed class ConvertOpenAICompatibleChatUsageTests
     [Fact]
     [UpstreamTest(
         Prefix + "maps cache_write_tokens and subtracts them from noCache",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "4296b459cb2d41ad8b3b1fb29c1b0c76e3721171"
     )]
     public void Maps_cache_write_tokens_and_subtracts_them_from_noCache()
     {
@@ -110,7 +111,8 @@ public sealed class ConvertOpenAICompatibleChatUsageTests
     [Fact]
     [UpstreamTest(
         Prefix + "maps cached_tokens and cache_write_tokens together",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "4296b459cb2d41ad8b3b1fb29c1b0c76e3721171"
     )]
     public void Maps_cached_tokens_and_cache_write_tokens_together()
     {
@@ -124,7 +126,8 @@ public sealed class ConvertOpenAICompatibleChatUsageTests
     [Fact]
     [UpstreamTest(
         Prefix + "preserves cacheWrite as 0 when cache_write_tokens is 0",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "4296b459cb2d41ad8b3b1fb29c1b0c76e3721171"
     )]
     public void Preserves_cacheWrite_as_0_when_cache_write_tokens_is_0()
     {
@@ -138,7 +141,8 @@ public sealed class ConvertOpenAICompatibleChatUsageTests
     [Fact]
     [UpstreamTest(
         Prefix + "maps null cache_write_tokens to undefined",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "4296b459cb2d41ad8b3b1fb29c1b0c76e3721171"
     )]
     public void Maps_null_cache_write_tokens_to_undefined()
     {

@@ -111,7 +111,8 @@ public sealed class DoStreamUsageDetailsInStreamingTests
     [Fact]
     [UpstreamTest(
         Prefix + "should extract cache_write_tokens from stream finish",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "4296b459cb2d41ad8b3b1fb29c1b0c76e3721171"
     )]
     public async Task Should_extract_cache_write_tokens_from_stream_finish()
     {
