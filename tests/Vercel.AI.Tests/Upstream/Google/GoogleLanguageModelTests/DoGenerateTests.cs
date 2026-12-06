@@ -45,6 +45,38 @@ public sealed class DoGenerateTests
         );
     }
 
+    [Theory]
+    [InlineData("HARM_CATEGORY_IMAGE_HATE")]
+    [InlineData("HARM_CATEGORY_IMAGE_DANGEROUS_CONTENT")]
+    [InlineData("HARM_CATEGORY_IMAGE_HARASSMENT")]
+    [InlineData("HARM_CATEGORY_IMAGE_SEXUALLY_EXPLICIT")]
+    [InlineData("HARM_CATEGORY_JAILBREAK")]
+    [UpstreamTest(
+        "packages/google/src/google-language-model.test.ts::doGenerate::should pass the %s safety category",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_pass_the_category_safety_category(string category)
+    {
+        var handler = new SequencedHandler().Json(StopResponse);
+        var provider = GoogleProvider.Create(
+            new GoogleOptions { ApiKey = "test-api-key" },
+            handler
+        );
+        var call = GoogleTestSupport.Hello();
+        call.ProviderOptions = GoogleTestSupport.ProviderOptions(
+            "{\"google\":{\"safetySettings\":[{\"category\":\""
+                + category
+                + "\",\"threshold\":\"BLOCK_ONLY_HIGH\"}]}}"
+        );
+
+        await provider.LanguageModel("gemini-pro").DoGenerateAsync(call, CancellationToken.None);
+
+        GoogleTestSupport.JsonEqual(
+            JsonNode.Parse(handler.Bodies[0])!["safetySettings"]!,
+            "[{\"category\":\"" + category + "\",\"threshold\":\"BLOCK_ONLY_HIGH\"}]"
+        );
+    }
+
     [Fact]
     [UpstreamTest(
         "packages/google/src/google-language-model.test.ts::doGenerate::should use the custom code execution tool name for generated and streamed results",
