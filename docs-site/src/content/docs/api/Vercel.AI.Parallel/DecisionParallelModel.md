@@ -25,7 +25,7 @@ Answers questions through the Parallel `/decisions` route. Maps to `DecisionPara
 
 **Implements:** [IDecisionCaller](/api/Vercel.AI.Operations/IDecisionCaller/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L44)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a decision model. `modelId` may be `fast` or a mode this library does no
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `config` | [ParallelDecisionModelConfig](/api/Vercel.AI.Parallel/ParallelDecisionModelConfig/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L57)
 
 ## Properties
 
@@ -68,7 +68,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L67)
 
 <a id="Vercel_AI_Parallel_DecisionParallelModel_Provider_"></a>
 <a id="Vercel_AI_Parallel_DecisionParallelModel_Provider"></a>
@@ -85,7 +85,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L64)
 
 <a id="Vercel_AI_Parallel_DecisionParallelModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_Parallel_DecisionParallelModel_SpecificationVersion"></a>
@@ -102,7 +102,7 @@ Specification version. Only `v4` is accepted.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L70)
 
 <a id="Vercel_AI_Parallel_DecisionParallelModel_SupportedQuestionTypes_"></a>
 <a id="Vercel_AI_Parallel_DecisionParallelModel_SupportedQuestionTypes"></a>
@@ -119,7 +119,7 @@ Question types this model can answer.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L73)
 
 ## Methods
 
@@ -146,7 +146,7 @@ Restores a model from [Serialize()](#Vercel_AI_Parallel_DecisionParallelModel_Se
 
 **Returns:** [DecisionParallelModel](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L102)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L103)
 
 <a id="Vercel_AI_Parallel_DecisionParallelModel_DoDecideAsync_"></a>
 <a id="Vercel_AI_Parallel_DecisionParallelModel_DoDecideAsync_Vercel_AI_Operations_DecisionModelCall_System_Threading_CancellationToken_"></a>
@@ -170,7 +170,7 @@ Decides every question in one call.
 
 **Returns:** [Task&lt;DecisionModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L138)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L139)
 
 <a id="Vercel_AI_Parallel_DecisionParallelModel_Serialize_"></a>
 <a id="Vercel_AI_Parallel_DecisionParallelModel_Serialize"></a>
@@ -187,4 +187,4 @@ Serializes the model id and the JSON-serializable part of the config for a workf
 
 **Returns:** [SerializedModelOptions](/api/Vercel.AI.ProviderUtils/SerializedModelOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L76)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/DecisionParallelModel.cs#L77)

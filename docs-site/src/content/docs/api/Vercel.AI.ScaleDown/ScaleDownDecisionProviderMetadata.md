@@ -23,7 +23,7 @@ Provider metadata of a ScaleDown decision, under `providerMetadata.scaledown`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/DecisionScaleDownModel.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/DecisionScaleDownModel.cs#L16)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Confidence per question id. Boolean questions have none.
 
 **Value:** [IReadOnlyDictionary&lt;string, double&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/DecisionScaleDownModel.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/DecisionScaleDownModel.cs#L19)
 
 <a id="Vercel_AI_ScaleDown_ScaleDownDecisionProviderMetadata_Cost_"></a>
 <a id="Vercel_AI_ScaleDown_ScaleDownDecisionProviderMetadata_Cost"></a>
@@ -59,7 +59,7 @@ Total request cost in USD, when supplied by ScaleDown.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/DecisionScaleDownModel.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/DecisionScaleDownModel.cs#L27)
 
 <a id="Vercel_AI_ScaleDown_ScaleDownDecisionProviderMetadata_Legend_"></a>
 <a id="Vercel_AI_ScaleDown_ScaleDownDecisionProviderMetadata_Legend"></a>
@@ -76,4 +76,4 @@ Score legend per question id.
 
 **Value:** [IReadOnlyDictionary&lt;string, IReadOnlyDictionary&lt;string, string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/DecisionScaleDownModel.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/DecisionScaleDownModel.cs#L23)

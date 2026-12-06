@@ -119,7 +119,7 @@ public Exception? Exception { get; }
 ```
 
 
-The error object, such as an [ApiCallError](/api/Vercel.AI.Util/ApiCallError/) or a [TypeValidationException](/api/Vercel.AI.ProviderUtils/TypeValidationException/). Null when the provider reported a message or a [Error](#Vercel_AI_Provider_ErrorStreamPart_Error).
+The error object, such as an [ApiException](/api/Vercel.AI.Provider/ApiException/) or a [TypeValidationException](/api/Vercel.AI.ProviderUtils/TypeValidationException/). Null when the provider reported a message or a [Error](#Vercel_AI_Provider_ErrorStreamPart_Error).
 
 **Value:** [Exception](https://learn.microsoft.com/dotnet/api/system.exception)
 

@@ -1,6 +1,6 @@
 ---
 title: "FetchErrors"
-description: "Turns transport failures into retryable ApiCallErrors. Maps to handleFetchError."
+description: "Turns transport failures into retryable ApiExceptions. Maps to handleFetchError."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public static class FetchErrors
 ```
 
 
-Turns transport failures into retryable [ApiCallError](/api/Vercel.AI.Util/ApiCallError/)s. Maps to `handleFetchError`.
+Turns transport failures into retryable [ApiException](/api/Vercel.AI.Provider/ApiException/)s. Maps to `handleFetchError`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
@@ -39,7 +39,7 @@ public static Exception HandleFetchError(Exception error, string url, object req
 
 
 Returns abort errors unchanged. An [HttpRequestException](https://learn.microsoft.com/dotnet/api/system.net.http.httprequestexception) with an inner cause, or any error caused by a
-connection-level [SocketException](https://learn.microsoft.com/dotnet/api/system.net.sockets.socketexception), becomes a retryable [ApiCallError](/api/Vercel.AI.Util/ApiCallError/). Other errors are returned unchanged.
+connection-level [SocketException](https://learn.microsoft.com/dotnet/api/system.net.sockets.socketexception), becomes a retryable [ApiException](/api/Vercel.AI.Provider/ApiException/). Other errors are returned unchanged.
 
 **Parameters**
 

@@ -23,7 +23,7 @@ Settings for a [ScaleDownExtractionModel](/api/Vercel.AI.ScaleDown/ScaleDownExtr
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownExtractionModel.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownExtractionModel.cs#L15)
 
 ## Properties
 
@@ -42,7 +42,7 @@ API base URL, without a trailing slash.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownExtractionModel.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownExtractionModel.cs#L21)
 
 <a id="Vercel_AI_ScaleDown_ScaleDownExtractionModelConfig_Headers_"></a>
 <a id="Vercel_AI_ScaleDown_ScaleDownExtractionModelConfig_Headers"></a>
@@ -60,7 +60,7 @@ Provider headers, resolved on every call. When null, the model sends the `x-api-
 
 **Value:** [Func&lt;IReadOnlyDictionary&lt;string, string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownExtractionModel.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownExtractionModel.cs#L27)
 
 <a id="Vercel_AI_ScaleDown_ScaleDownExtractionModelConfig_HeadersAsync_"></a>
 <a id="Vercel_AI_ScaleDown_ScaleDownExtractionModelConfig_HeadersAsync"></a>
@@ -78,7 +78,7 @@ Not serializable: `Serialize` throws [SerializationError](/api/Vercel.AI.Provide
 
 **Value:** [Func&lt;CancellationToken, Task&lt;IReadOnlyDictionary&lt;string, string&gt;&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownExtractionModel.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownExtractionModel.cs#L33)
 
 <a id="Vercel_AI_ScaleDown_ScaleDownExtractionModelConfig_HttpClient_"></a>
 <a id="Vercel_AI_ScaleDown_ScaleDownExtractionModelConfig_HttpClient"></a>
@@ -95,7 +95,7 @@ HTTP client. Not serialized.
 
 **Value:** [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownExtractionModel.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownExtractionModel.cs#L39)
 
 <a id="Vercel_AI_ScaleDown_ScaleDownExtractionModelConfig_Provider_"></a>
 <a id="Vercel_AI_ScaleDown_ScaleDownExtractionModelConfig_Provider"></a>
@@ -112,4 +112,4 @@ Provider id, such as `scaledown.extraction`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownExtractionModel.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownExtractionModel.cs#L18)

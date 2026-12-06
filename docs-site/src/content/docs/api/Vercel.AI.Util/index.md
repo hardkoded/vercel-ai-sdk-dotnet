@@ -17,7 +17,6 @@ Errors, downloads, warnings, and helpers.
 | [AbortController](/api/Vercel.AI.Util/AbortController/) | Controller for an AbortSignal. |
 | [AbortSignal](/api/Vercel.AI.Util/AbortSignal/) | Abort signal that records the first reason. |
 | [AiSdkError](/api/Vercel.AI.Util/AiSdkError/) | Base error for upstream AI SDK error types. Marker checks work without a shared assembly. |
-| [ApiCallError](/api/Vercel.AI.Util/ApiCallError/) | A failed provider HTTP call, including retry metadata and response headers. |
 | [AssetDownloadCall](/api/Vercel.AI.Util/AssetDownloadCall/) | Arguments passed to a single asset download. |
 | [AsyncIterableStream&lt;T&gt;](/api/Vercel.AI.Util/AsyncIterableStream-1/) | A readable stream that can also be enumerated with await foreach. |
 | [AsyncIterableStreams](/api/Vercel.AI.Util/AsyncIterableStreams/) | Wraps readable streams so they can be consumed with async iteration. |

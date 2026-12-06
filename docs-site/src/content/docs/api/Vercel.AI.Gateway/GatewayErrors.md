@@ -112,31 +112,31 @@ Maps a Gateway JSON body to a typed error. Invalid bodies become [GatewayRespons
 
 **Returns:** [GatewayError](/api/Vercel.AI.Gateway/GatewayError/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayErrors.cs#L527)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayErrors.cs#L530)
 
 <a id="Vercel_AI_Gateway_GatewayErrors_ExtractApiCallResponse_"></a>
-<a id="Vercel_AI_Gateway_GatewayErrors_ExtractApiCallResponse_Vercel_AI_Util_ApiCallError_"></a>
+<a id="Vercel_AI_Gateway_GatewayErrors_ExtractApiCallResponse_Vercel_AI_Provider_ApiException_"></a>
 
-### ExtractApiCallResponse(ApiCallError)
+### ExtractApiCallResponse(ApiException)
 
 
 ```csharp
-public static JsonElement ExtractApiCallResponse(ApiCallError error)
+public static JsonElement ExtractApiCallResponse(ApiException error)
 ```
 
 
-Returns [Data](/api/Vercel.AI.Util/ApiCallError/#Vercel_AI_Util_ApiCallError_Data) when set, else the response body parsed as JSON, else the raw body as a JSON string.
+Returns [ErrorData](/api/Vercel.AI.Provider/ApiException/#Vercel_AI_Provider_ApiException_ErrorData) when set, else the response body parsed as JSON, else the raw body as a JSON string.
 A missing body yields an empty object. Maps to `extractApiCallResponse`.
 
 **Parameters**
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `error` | [ApiCallError](/api/Vercel.AI.Util/ApiCallError/) |  |
+| `error` | [ApiException](/api/Vercel.AI.Provider/ApiException/) |  |
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayErrors.cs#L497)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayErrors.cs#L500)
 
 <a id="Vercel_AI_Gateway_GatewayErrors_FromResponseBody_"></a>
 <a id="Vercel_AI_Gateway_GatewayErrors_FromResponseBody_System_String_System_Int32_System_String_System_Exception_"></a>
@@ -162,7 +162,7 @@ Maps an HTTP error body. Non-JSON bodies become [GatewayResponseError](/api/Verc
 
 **Returns:** [GatewayError](/api/Vercel.AI.Gateway/GatewayError/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayErrors.cs#L625)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayErrors.cs#L628)
 
 <a id="Vercel_AI_Gateway_GatewayErrors_ParseAuthMethod_"></a>
 <a id="Vercel_AI_Gateway_GatewayErrors_ParseAuthMethod_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__"></a>

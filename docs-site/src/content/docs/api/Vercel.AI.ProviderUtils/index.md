@@ -29,7 +29,7 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | [EventSourceMessage](/api/Vercel.AI.ProviderUtils/EventSourceMessage/) | One Server-Sent Event. Field names are compared without case folding. |
 | [EventSourceParser](/api/Vercel.AI.ProviderUtils/EventSourceParser/) | Incremental Server-Sent Events parser. A UTF-8 BOM is ignored at the start of the stream. A trailing carriage return is held until the next chunk so it can form a \r\n line ending. [DONE] is ordinary data. |
 | [ExponentialBackoff](/api/Vercel.AI.ProviderUtils/ExponentialBackoff/) | Retries a failed operation with exponential backoff. Abort errors are rethrown. The first non-retryable error is rethrown without wrapping. |
-| [FetchErrors](/api/Vercel.AI.ProviderUtils/FetchErrors/) | Turns transport failures into retryable ApiCallErrors. Maps to handleFetchError. |
+| [FetchErrors](/api/Vercel.AI.ProviderUtils/FetchErrors/) | Turns transport failures into retryable ApiExceptions. Maps to handleFetchError. |
 | [FetchFunctions](/api/Vercel.AI.ProviderUtils/FetchFunctions/) | The fetch that a call uses when none is passed. Maps to getOriginalFetch (globalThis.fetch). |
 | [FetchRequestInit](/api/Vercel.AI.ProviderUtils/FetchRequestInit/) | The options of one FetchFunction call. Maps to the RequestInit that upstream passes to fetch. |
 | [FileDataConversions](/api/Vercel.AI.ProviderUtils/FileDataConversions/) | Converts file payloads to the forms providers send. |

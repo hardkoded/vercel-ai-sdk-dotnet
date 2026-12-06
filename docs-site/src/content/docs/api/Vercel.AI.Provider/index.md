@@ -16,7 +16,7 @@ Language model, embedding, image, and other model contracts.
 | --- | --- |
 | [AiSdkException](/api/Vercel.AI.Provider/AiSdkException/) | Base exception for the community .NET port of the Vercel AI SDK. |
 | [ApiConnectionException](/api/Vercel.AI.Provider/ApiConnectionException/) | The connection to the provider failed. |
-| [ApiException](/api/Vercel.AI.Provider/ApiException/) | The provider returned a non-success HTTP status after retries. |
+| [ApiException](/api/Vercel.AI.Provider/ApiException/) | The provider returned a non-success HTTP status after retries. This is the port's single API-call error type: upstream's APICallError (the former Util.ApiException was unified into it in #2366, so catch (ApiException) and IsInstance(object) agree). |
 | [ApiTimeoutException](/api/Vercel.AI.Provider/ApiTimeoutException/) | The provider call timed out. |
 | [ApiUserAbortException](/api/Vercel.AI.Provider/ApiUserAbortException/) | The call was cancelled through a CancellationToken. It derives from OperationCanceledException, so catch (OperationCanceledException) handles every caller cancel. It is not an AiSdkException. |
 | [AssistantContentPart](/api/Vercel.AI.Provider/AssistantContentPart/) | One part of an assistant message, kept in the order the model produced it. |
