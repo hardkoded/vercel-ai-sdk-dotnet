@@ -165,10 +165,7 @@ internal static class ConvertToMistralChatMessages
                 return null;
             default:
                 warnings.Add(
-                    new CallWarning(
-                        "other",
-                        "unsupported tool content part type: " + part.Type
-                    )
+                    new CallWarning("other", "unsupported tool content part type: " + part.Type)
                 );
                 return null;
         }

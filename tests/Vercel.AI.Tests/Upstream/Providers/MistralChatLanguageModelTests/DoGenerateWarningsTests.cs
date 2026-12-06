@@ -52,7 +52,9 @@ public sealed class DoGenerateWarningsTests
                 new AssistantModelMessage(
                     new AssistantContentPart[]
                     {
-                        new AssistantToolCallPart(new GeneratedToolCall("call-1", "read_file", "{}")),
+                        new AssistantToolCallPart(
+                            new GeneratedToolCall("call-1", "read_file", "{}")
+                        ),
                     }
                 ),
                 new ToolModelMessage(

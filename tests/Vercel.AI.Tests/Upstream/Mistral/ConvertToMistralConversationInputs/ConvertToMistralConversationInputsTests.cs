@@ -264,7 +264,12 @@ public sealed class ConvertToMistralConversationInputsTests
                 new UserContentPart[]
                 {
                     new TextContentPart("Here is the file:"),
-                    new FileContentPart("application/pdf", "https://example.com/document.pdf", null, null),
+                    new FileContentPart(
+                        "application/pdf",
+                        "https://example.com/document.pdf",
+                        null,
+                        null
+                    ),
                 }
             )
         );

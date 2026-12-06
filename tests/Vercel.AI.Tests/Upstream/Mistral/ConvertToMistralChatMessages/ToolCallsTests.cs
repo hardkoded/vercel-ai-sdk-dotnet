@@ -179,7 +179,12 @@ public sealed class ToolCallsTests
                             new byte[] { 0, 1, 2, 3 },
                             null
                         ),
-                        new FileContentPart("image/png", "https://example.com/image.png", null, null),
+                        new FileContentPart(
+                            "image/png",
+                            "https://example.com/image.png",
+                            null,
+                            null
+                        ),
                     }
                 ),
             }
@@ -240,7 +245,8 @@ public sealed class ToolCallsTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should drop and warn for reference, text file, and custom parts while preserving supported parts",
+        Prefix
+            + "should drop and warn for reference, text file, and custom parts while preserving supported parts",
         Coverage = UpstreamCoverage.Covered,
         Commit = "beee8e872b7a36d35b3d35f3871b003df2678a1c"
     )]
