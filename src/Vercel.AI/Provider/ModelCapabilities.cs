@@ -94,8 +94,11 @@ public sealed class ModelCapabilities
     public RealtimeCapabilities? Realtime { get; init; }
 }
 
-/// <summary>Upstream <c>ModelCapabilities.language</c>.</summary>
-public sealed class LanguageCapabilities
+/// <summary>
+/// Upstream <c>ModelCapabilities.language</c>. Not sealed: a provider derives its own type to expose the extra fields its
+/// catalog declares, and its lookup returns that instance, so a caller reads them with a cast.
+/// </summary>
+public class LanguageCapabilities
 {
     /// <summary>Upstream <c>inputs</c>.</summary>
     public LanguageInputCapabilities Inputs { get; init; } = new();
@@ -124,7 +127,7 @@ public sealed class LanguageInputCapabilities
 }
 
 /// <summary>Upstream <c>ModelCapabilities.language.tools</c>.</summary>
-public sealed class LanguageToolCapabilities
+public class LanguageToolCapabilities
 {
     /// <summary>Tool usage.</summary>
     public ModelCapability Usage { get; init; } = ModelCapability.Unknown;
@@ -134,7 +137,7 @@ public sealed class LanguageToolCapabilities
 }
 
 /// <summary>Upstream <c>ModelCapabilities.language.reasoning</c>.</summary>
-public sealed class LanguageReasoningCapabilities
+public class LanguageReasoningCapabilities
 {
     /// <summary>Reasoning support.</summary>
     public ModelCapability Support { get; init; } = ModelCapability.Unknown;
@@ -144,7 +147,7 @@ public sealed class LanguageReasoningCapabilities
 }
 
 /// <summary>Upstream <c>ModelCapabilities.language.sampling</c>.</summary>
-public sealed class LanguageSamplingCapabilities
+public class LanguageSamplingCapabilities
 {
     /// <summary>Temperature.</summary>
     public ModelCapability Temperature { get; init; } = ModelCapability.Unknown;

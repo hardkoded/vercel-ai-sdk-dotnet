@@ -44,27 +44,15 @@ public sealed class DeepSeekEndpointOptions
 }
 
 /// <summary>Tool support of a DeepSeek language model. Upstream <c>LanguageCapabilities.tools</c>.</summary>
-public sealed class DeepSeekToolCapabilities
+public sealed class DeepSeekToolCapabilities : LanguageToolCapabilities
 {
-    /// <summary>Upstream <c>usage</c>.</summary>
-    public ModelCapability Usage { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Upstream <c>streaming</c>.</summary>
-    public ModelCapability Streaming { get; init; } = ModelCapability.Unknown;
-
     /// <summary>Upstream <c>strict</c>. <c>Unknown</c> unless the endpoint declares strict tool calls.</summary>
     public ModelCapability Strict { get; init; } = ModelCapability.Unknown;
 }
 
 /// <summary>Reasoning support of a DeepSeek language model. Upstream <c>LanguageCapabilities.reasoning</c>.</summary>
-public sealed class DeepSeekReasoningCapabilities
+public sealed class DeepSeekReasoningCapabilities : LanguageReasoningCapabilities
 {
-    /// <summary>Upstream <c>support</c>.</summary>
-    public ModelCapability Support { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Upstream <c>efforts</c>. Null when not declared.</summary>
-    public IReadOnlyList<string>? Efforts { get; init; }
-
     /// <summary>Upstream <c>configurable</c>.</summary>
     public bool Configurable { get; init; }
 
@@ -76,17 +64,8 @@ public sealed class DeepSeekReasoningCapabilities
 }
 
 /// <summary>Sampling support of a DeepSeek language model. Upstream <c>LanguageCapabilities.sampling</c>.</summary>
-public sealed class DeepSeekSamplingCapabilities
+public sealed class DeepSeekSamplingCapabilities : LanguageSamplingCapabilities
 {
-    /// <summary>Upstream <c>temperature</c>.</summary>
-    public ModelCapability Temperature { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Upstream <c>topP</c>.</summary>
-    public ModelCapability TopP { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Upstream <c>logprobs</c>.</summary>
-    public ModelCapability Logprobs { get; init; } = ModelCapability.Unknown;
-
     /// <summary>Upstream <c>penalties</c>.</summary>
     public bool Penalties { get; init; }
 
@@ -105,38 +84,71 @@ public sealed class DeepSeekStructuredOutputCapabilities
 }
 
 /// <summary>Endpoint support of a DeepSeek language model. Upstream <c>LanguageCapabilities.endpoints</c>.</summary>
-public sealed class DeepSeekEndpointCapabilities
+internal sealed class DeepSeekEndpointCapabilities
 {
     /// <summary>Upstream <c>assistantPrefixCompletion</c>.</summary>
     public bool AssistantPrefixCompletion { get; init; }
 }
 
 /// <summary>The language capabilities of a DeepSeek model. Upstream <c>LanguageCapabilities</c> of <c>deepseek-model-catalog.ts</c>.</summary>
-public sealed class DeepSeekLanguageCapabilities
+public sealed class DeepSeekLanguageCapabilities : LanguageCapabilities
 {
-    /// <summary>Upstream <c>textGeneration</c>.</summary>
-    public ModelCapability TextGeneration { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Upstream <c>inputs</c>.</summary>
-    public LanguageInputCapabilities Inputs { get; init; } = new();
-
-    /// <summary>Upstream <c>objectGeneration</c>.</summary>
-    public ModelCapability ObjectGeneration { get; init; } = ModelCapability.Unknown;
+    /// <summary>Creates the capabilities with empty sections.</summary>
+    public DeepSeekLanguageCapabilities()
+    {
+        base.Tools = new DeepSeekToolCapabilities();
+        base.Reasoning = new DeepSeekReasoningCapabilities();
+        base.Sampling = new DeepSeekSamplingCapabilities();
+    }
 
     /// <summary>Upstream <c>tools</c>.</summary>
-    public DeepSeekToolCapabilities Tools { get; init; } = new();
+    public new DeepSeekToolCapabilities Tools
+    {
+        get =>
+            base.Tools as DeepSeekToolCapabilities
+            ?? new DeepSeekToolCapabilities
+            {
+                Usage = base.Tools.Usage,
+                Streaming = base.Tools.Streaming,
+            };
+        init => base.Tools = value;
+    }
 
     /// <summary>Upstream <c>reasoning</c>.</summary>
-    public DeepSeekReasoningCapabilities Reasoning { get; init; } = new();
+    public new DeepSeekReasoningCapabilities Reasoning
+    {
+        get =>
+            base.Reasoning as DeepSeekReasoningCapabilities
+            ?? new DeepSeekReasoningCapabilities
+            {
+                Support = base.Reasoning.Support,
+                Efforts = base.Reasoning.Efforts,
+            };
+        init => base.Reasoning = value;
+    }
 
     /// <summary>Upstream <c>sampling</c>.</summary>
-    public DeepSeekSamplingCapabilities Sampling { get; init; } = new();
+    public new DeepSeekSamplingCapabilities Sampling
+    {
+        get =>
+            base.Sampling as DeepSeekSamplingCapabilities
+            ?? new DeepSeekSamplingCapabilities
+            {
+                Temperature = base.Sampling.Temperature,
+                TopP = base.Sampling.TopP,
+                Logprobs = base.Sampling.Logprobs,
+            };
+        init => base.Sampling = value;
+    }
+
+    /// <summary>Upstream <c>textGeneration</c>.</summary>
+    public ModelCapability TextGeneration { get; init; } = ModelCapability.Unknown;
 
     /// <summary>Upstream <c>structuredOutput</c>.</summary>
     public DeepSeekStructuredOutputCapabilities StructuredOutput { get; init; } = new();
 
     /// <summary>Upstream <c>endpoints</c>.</summary>
-    public DeepSeekEndpointCapabilities Endpoints { get; init; } = new();
+    internal DeepSeekEndpointCapabilities Endpoints { get; init; } = new();
 }
 
 /// <summary>A catalog entry of a DeepSeek language model. Upstream <c>DeepSeekLanguageModelEntry</c>.</summary>

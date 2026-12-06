@@ -51,3 +51,9 @@ foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
     Console.WriteLine($"{endpoint}: {metadata.Operation}");
 }
 ```
+
+The shared `LanguageCapabilities` section does not carry everything Groq declares. The language section of a Groq result is a `GroqLanguageCapabilities`, which derives from it and adds `Tools.BrowserSearch`, `Reasoning.Disable`, `Reasoning.Always`, `Sampling.TopK` and `StructuredOutput`. Cast it to read them:
+
+```csharp
+var language = model?.Endpoints["chat"].Capabilities.Language as GroqLanguageCapabilities;
+```

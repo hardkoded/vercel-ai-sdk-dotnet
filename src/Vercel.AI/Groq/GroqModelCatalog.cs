@@ -35,27 +35,15 @@ internal static class GroqProviderOptions
 }
 
 /// <summary>Tool capabilities of a Groq language model. Maps to the catalog's <c>LanguageCapabilities['tools']</c>.</summary>
-internal sealed class GroqToolCapabilities
+public sealed class GroqToolCapabilities : LanguageToolCapabilities
 {
-    /// <summary>Upstream <c>usage</c>.</summary>
-    public ModelCapability Usage { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Upstream <c>streaming</c>.</summary>
-    public ModelCapability Streaming { get; init; } = ModelCapability.Unknown;
-
     /// <summary>Upstream <c>browserSearch</c>.</summary>
     public ModelCapability BrowserSearch { get; init; } = ModelCapability.Unknown;
 }
 
 /// <summary>Reasoning capabilities of a Groq language model. Maps to the catalog's <c>LanguageCapabilities['reasoning']</c>.</summary>
-internal sealed class GroqReasoningCapabilities
+public sealed class GroqReasoningCapabilities : LanguageReasoningCapabilities
 {
-    /// <summary>Upstream <c>support</c>.</summary>
-    public ModelCapability Support { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Upstream <c>efforts</c>. Null when the catalog does not list them.</summary>
-    public IReadOnlyList<string>? Efforts { get; init; }
-
     /// <summary>Upstream <c>disable</c>: whether reasoning <c>none</c> turns reasoning off.</summary>
     public bool Disable { get; init; }
 
@@ -64,23 +52,14 @@ internal sealed class GroqReasoningCapabilities
 }
 
 /// <summary>Sampling capabilities of a Groq language model. Maps to the catalog's <c>LanguageCapabilities['sampling']</c>.</summary>
-internal sealed class GroqSamplingCapabilities
+public sealed class GroqSamplingCapabilities : LanguageSamplingCapabilities
 {
-    /// <summary>Upstream <c>temperature</c>.</summary>
-    public ModelCapability Temperature { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Upstream <c>topP</c>.</summary>
-    public ModelCapability TopP { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Upstream <c>logprobs</c>.</summary>
-    public ModelCapability Logprobs { get; init; } = ModelCapability.Unknown;
-
     /// <summary>Upstream <c>topK</c>. Always false: Groq has no <c>top_k</c>.</summary>
     public bool TopK { get; init; }
 }
 
 /// <summary>Structured output capabilities of a Groq language model. Maps to the catalog's <c>structuredOutput</c>.</summary>
-internal sealed class GroqStructuredOutputCapabilities
+public sealed class GroqStructuredOutputCapabilities
 {
     /// <summary>Upstream <c>jsonSchema</c>.</summary>
     public ModelCapability JsonSchema { get; init; } = ModelCapability.Unknown;
@@ -90,22 +69,55 @@ internal sealed class GroqStructuredOutputCapabilities
 }
 
 /// <summary>Language capabilities of a Groq model. Maps to the catalog's <c>LanguageCapabilities</c>.</summary>
-internal sealed class GroqLanguageCapabilities
+public sealed class GroqLanguageCapabilities : LanguageCapabilities
 {
-    /// <summary>Upstream <c>inputs</c>.</summary>
-    public LanguageInputCapabilities Inputs { get; init; } = new();
-
-    /// <summary>Upstream <c>objectGeneration</c>.</summary>
-    public ModelCapability ObjectGeneration { get; init; } = ModelCapability.Unknown;
+    /// <summary>Creates the capabilities with empty sections.</summary>
+    public GroqLanguageCapabilities()
+    {
+        base.Tools = new GroqToolCapabilities();
+        base.Reasoning = new GroqReasoningCapabilities();
+        base.Sampling = new GroqSamplingCapabilities();
+    }
 
     /// <summary>Upstream <c>tools</c>.</summary>
-    public GroqToolCapabilities Tools { get; init; } = new();
+    public new GroqToolCapabilities Tools
+    {
+        get =>
+            base.Tools as GroqToolCapabilities
+            ?? new GroqToolCapabilities
+            {
+                Usage = base.Tools.Usage,
+                Streaming = base.Tools.Streaming,
+            };
+        init => base.Tools = value;
+    }
 
     /// <summary>Upstream <c>reasoning</c>.</summary>
-    public GroqReasoningCapabilities Reasoning { get; init; } = new();
+    public new GroqReasoningCapabilities Reasoning
+    {
+        get =>
+            base.Reasoning as GroqReasoningCapabilities
+            ?? new GroqReasoningCapabilities
+            {
+                Support = base.Reasoning.Support,
+                Efforts = base.Reasoning.Efforts,
+            };
+        init => base.Reasoning = value;
+    }
 
     /// <summary>Upstream <c>sampling</c>.</summary>
-    public GroqSamplingCapabilities Sampling { get; init; } = new();
+    public new GroqSamplingCapabilities Sampling
+    {
+        get =>
+            base.Sampling as GroqSamplingCapabilities
+            ?? new GroqSamplingCapabilities
+            {
+                Temperature = base.Sampling.Temperature,
+                TopP = base.Sampling.TopP,
+                Logprobs = base.Sampling.Logprobs,
+            };
+        init => base.Sampling = value;
+    }
 
     /// <summary>Upstream <c>structuredOutput</c>.</summary>
     public GroqStructuredOutputCapabilities StructuredOutput { get; init; } = new();
