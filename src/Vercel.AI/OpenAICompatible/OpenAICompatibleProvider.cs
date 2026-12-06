@@ -141,7 +141,7 @@ public class OpenAICompatibleProvider : ProviderBase
         }
 
         var suffix = string.IsNullOrEmpty(Options.UserAgent)
-            ? OpenAICompatibleInfo.UserAgent("openai-compatible")
+            ? "ai-sdk-openai-compatible/" + Operations.AiSdkVersion.Version
             : Options.UserAgent!;
         headers.TryGetValue("User-Agent", out var current);
         if (string.IsNullOrEmpty(current))
