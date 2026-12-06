@@ -20,6 +20,7 @@ public sealed class SupportsJsonSchemaOutputTests
     [InlineData("qwen3.8-max")]
     [InlineData("qwen3.8-flash")]
     [InlineData("qwen3.8-flash-latest")]
+    [InlineData("qwen4-max")]
     [UpstreamTest(Prefix + "returns true for %s", Coverage = UpstreamCoverage.Covered)]
     public void Returns_true_for_modelId(string modelId)
     {

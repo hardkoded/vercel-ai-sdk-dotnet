@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 using static Vercel.AI.Tests.Upstream.Alibaba.AlibabaChatLanguageModelTests.AlibabaChatTestSupport;
 
 namespace Vercel.AI.Tests.Upstream.Alibaba.AlibabaChatLanguageModelTests;
@@ -31,7 +32,9 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_extract_usage_with_cache_tokens()
     {
-        var capture = CaptureUsage("{\"cached_tokens\":80,\"cache_creation_input_tokens\":20}");
+        var capture = CaptureUsage(
+            "{\"cached_tokens\":80,\"cache_creation_input_tokens\":20,\"cache_creation\":{\"ephemeral_5m_input_tokens\":5,\"ephemeral_1h_input_tokens\":15}}"
+        );
         var model = Model(capture);
 
         var usage = (
@@ -46,7 +49,7 @@ public sealed class DoGenerateTests
         Assert.Equal(10, usage.ReasoningTokens);
         Assert.Equal(40, usage.TextTokens);
         AssertJson(
-            "{\"completion_tokens\":50,\"completion_tokens_details\":{\"reasoning_tokens\":10},\"prompt_tokens\":100,\"prompt_tokens_details\":{\"cache_creation_input_tokens\":20,\"cached_tokens\":80},\"total_tokens\":150}",
+            "{\"completion_tokens\":50,\"completion_tokens_details\":{\"reasoning_tokens\":10},\"prompt_tokens\":100,\"prompt_tokens_details\":{\"cache_creation\":{\"ephemeral_1h_input_tokens\":15,\"ephemeral_5m_input_tokens\":5},\"cache_creation_input_tokens\":20,\"cached_tokens\":80},\"total_tokens\":150}",
             JsonNode.Parse(usage.Raw!.Value.GetRawText())
         );
     }
@@ -96,5 +99,37 @@ public sealed class DoGenerateTests
         Assert.Equal("qwen-plus", body["model"]!.GetValue<string>());
         Assert.True(body["enable_thinking"]!.GetValue<bool>());
         Assert.Equal(2048, body["thinking_budget"]!.GetValue<int>());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Upstream + "should send promptCacheOptions and cache control ttl",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_send_promptCacheOptions_and_cache_control_ttl()
+    {
+        var capture = CaptureFixture("alibaba-text");
+        var model = Model(capture);
+        var options = ChatTestSupport.Prompt();
+        options.Prompt =
+        [
+            new SystemModelMessage(
+                "You are a helpful assistant.",
+                AlibabaOptions("{\"cacheControl\":{\"type\":\"ephemeral\",\"ttl\":\"1h\"}}")
+            ),
+            new UserModelMessage([new TextContentPart("Hello")]),
+        ];
+        options.ProviderOptions = AlibabaOptions(
+            "{\"promptCacheOptions\":{\"mode\":\"implicit\",\"ttl\":\"1h\"}}"
+        );
+
+        await model.DoGenerateAsync(options, CancellationToken.None);
+
+        var body = Body(capture);
+        AssertJson("{\"mode\":\"implicit\",\"ttl\":\"1h\"}", body["prompt_cache_options"]);
+        AssertJson(
+            "{\"type\":\"ephemeral\",\"ttl\":\"1h\"}",
+            body["messages"]![0]!["content"]![0]!["cache_control"]
+        );
     }
 }
