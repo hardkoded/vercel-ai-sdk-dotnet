@@ -1563,8 +1563,12 @@ public class WebSocketChatTransport : IChatTransport
         Task send;
         lock (_gate)
         {
-            send = RunSendAsync(_sendQueue, socket, frame, abortSignal);
-            _sendQueue = SwallowAsync(send);
+            var previous = _sendQueue;
+            send = RunSendAsync(previous, socket, frame, abortSignal);
+
+            // A canceled send returns early, but the tail stays pending until the send before it
+            // settles too, so a later send cannot pass an earlier one on the same socket.
+            _sendQueue = Task.WhenAll(previous, SwallowAsync(send));
         }
 
         return send;
@@ -1589,8 +1593,6 @@ public class WebSocketChatTransport : IChatTransport
         AbortSignal? abortSignal
     )
     {
-        await previous.ConfigureAwait(false);
-
         using var cancellation = new CancellationTokenSource();
         void Cancel()
         {
@@ -1607,6 +1609,22 @@ public class WebSocketChatTransport : IChatTransport
         abortSignal?.AddAbortHandler(Cancel);
         try
         {
+            // A canceled queued send stops waiting for the send before it.
+            if (!previous.IsCompleted)
+            {
+                var aborted = new TaskCompletionSource<bool>(
+                    TaskCreationOptions.RunContinuationsAsynchronously
+                );
+                using var registration = cancellation.Token.Register(() =>
+                    aborted.TrySetResult(true)
+                );
+                if (await Task.WhenAny(previous, aborted.Task).ConfigureAwait(false) != previous)
+                {
+                    ThrowIfAborted(abortSignal);
+                }
+            }
+
+            await previous.ConfigureAwait(false);
             await WebSocketUtils
                 .WaitForWebSocketBufferDrainAsync(socket, cancellationToken: cancellation.Token)
                 .ConfigureAwait(false);
