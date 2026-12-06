@@ -35,14 +35,7 @@ public static class CerebrasModelCapabilitiesLookup
             {
                 Capabilities = new ModelCapabilities
                 {
-                    Language = new LanguageCapabilities
-                    {
-                        Inputs = c.Inputs,
-                        ObjectGeneration = c.ObjectGeneration,
-                        Tools = c.Tools,
-                        Reasoning = c.Reasoning,
-                        Sampling = c.Sampling,
-                    },
+                    Language = c,
                 },
                 ProviderOptions = new ModelProviderOptions { Language = entry.ProviderOptions },
             },

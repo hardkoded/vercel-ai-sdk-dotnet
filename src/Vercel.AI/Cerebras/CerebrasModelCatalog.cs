@@ -37,22 +37,8 @@ public sealed class CerebrasStructuredOutputCapabilities
 /// The language capabilities of a Cerebras model: the shared <see cref="LanguageCapabilities"/> plus
 /// <see cref="StructuredOutput"/>. Upstream <c>LanguageCapabilities</c> of <c>cerebras-model-catalog.ts</c>.
 /// </summary>
-public sealed class CerebrasLanguageCapabilities
+public sealed class CerebrasLanguageCapabilities : LanguageCapabilities
 {
-    /// <summary>Upstream <c>inputs</c>.</summary>
-    public LanguageInputCapabilities Inputs { get; init; } = new();
-
-    /// <summary>Upstream <c>objectGeneration</c>.</summary>
-    public ModelCapability ObjectGeneration { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Upstream <c>tools</c>.</summary>
-    public LanguageToolCapabilities Tools { get; init; } = new();
-
-    /// <summary>Upstream <c>reasoning</c>.</summary>
-    public LanguageReasoningCapabilities Reasoning { get; init; } = new();
-
-    /// <summary>Upstream <c>sampling</c>.</summary>
-    public LanguageSamplingCapabilities Sampling { get; init; } = new();
 
     /// <summary>Upstream <c>structuredOutput</c>.</summary>
     public CerebrasStructuredOutputCapabilities StructuredOutput { get; init; } = new();

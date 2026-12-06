@@ -36,27 +36,7 @@ public static class DeepSeekModelCapabilitiesLookup
         {
             Capabilities = new ModelCapabilities
             {
-                Language = new LanguageCapabilities
-                {
-                    Inputs = c.Inputs,
-                    ObjectGeneration = c.ObjectGeneration,
-                    Tools = new LanguageToolCapabilities
-                    {
-                        Usage = c.Tools.Usage,
-                        Streaming = c.Tools.Streaming,
-                    },
-                    Reasoning = new LanguageReasoningCapabilities
-                    {
-                        Support = c.Reasoning.Support,
-                        Efforts = c.Reasoning.Efforts,
-                    },
-                    Sampling = new LanguageSamplingCapabilities
-                    {
-                        Temperature = c.Sampling.Temperature,
-                        TopP = c.Sampling.TopP,
-                        Logprobs = c.Sampling.Logprobs,
-                    },
-                },
+                Language = c,
             },
             ProviderOptions = new ModelProviderOptions { Language = language.ProviderOptions },
         };

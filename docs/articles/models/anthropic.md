@@ -56,3 +56,9 @@ foreach (var (endpoint, metadata) in model.Endpoints)
     Console.WriteLine($"{endpoint}: {metadata.Operation}");
 }
 ```
+
+The shared `LanguageCapabilities` section does not carry everything Anthropic declares. The language section of a Anthropic result is a `AnthropicLanguageCapabilities`, which derives from it and adds `Tools.ForcedChoice`, `Tools.ComputerUse`, `Tools.WebSearch`, `Tools.ToolSearch`, `Reasoning.Adaptive`, `Reasoning.Budget`, `Sampling.TopK`, `NativeStructuredOutput` and `Compaction`. Cast it to read them:
+
+```csharp
+var language = model?.Endpoints["messages"].Capabilities.Language as AnthropicLanguageCapabilities;
+```

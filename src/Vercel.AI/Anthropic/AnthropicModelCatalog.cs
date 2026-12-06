@@ -163,22 +163,36 @@ internal sealed class AnthropicLanguageModelEntry
 }
 
 /// <summary>Maps to <c>AnthropicLanguageCapabilities</c>.</summary>
-internal sealed class AnthropicLanguageCapabilities
+public sealed class AnthropicLanguageCapabilities : LanguageCapabilities
 {
-    /// <summary>Upstream <c>inputs</c>.</summary>
-    public LanguageInputCapabilities Inputs { get; init; } = new();
-
-    /// <summary>Upstream <c>objectGeneration</c>.</summary>
-    public ModelCapability ObjectGeneration { get; init; } = ModelCapability.Unknown;
+    /// <summary>Creates the capabilities with empty sections.</summary>
+    public AnthropicLanguageCapabilities()
+    {
+        base.Tools = new AnthropicToolCapabilities();
+        base.Reasoning = new AnthropicReasoningCapabilities();
+        base.Sampling = new AnthropicSamplingCapabilities();
+    }
 
     /// <summary>Upstream <c>tools</c>.</summary>
-    public AnthropicToolCapabilities Tools { get; init; } = new();
+    public new AnthropicToolCapabilities Tools
+    {
+        get => (AnthropicToolCapabilities)base.Tools;
+        init => base.Tools = value;
+    }
 
     /// <summary>Upstream <c>reasoning</c>.</summary>
-    public AnthropicReasoningCapabilities Reasoning { get; init; } = new();
+    public new AnthropicReasoningCapabilities Reasoning
+    {
+        get => (AnthropicReasoningCapabilities)base.Reasoning;
+        init => base.Reasoning = value;
+    }
 
     /// <summary>Upstream <c>sampling</c>.</summary>
-    public AnthropicSamplingCapabilities Sampling { get; init; } = new();
+    public new AnthropicSamplingCapabilities Sampling
+    {
+        get => (AnthropicSamplingCapabilities)base.Sampling;
+        init => base.Sampling = value;
+    }
 
     /// <summary>Upstream <c>structuredOutput.native</c>.</summary>
     public bool NativeStructuredOutput { get; init; }
@@ -188,13 +202,8 @@ internal sealed class AnthropicLanguageCapabilities
 }
 
 /// <summary>Maps to the <c>tools</c> section of <c>AnthropicLanguageCapabilities</c>.</summary>
-internal sealed class AnthropicToolCapabilities
+public sealed class AnthropicToolCapabilities : LanguageToolCapabilities
 {
-    /// <summary>Upstream <c>usage</c>.</summary>
-    public ModelCapability Usage { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Upstream <c>streaming</c>.</summary>
-    public ModelCapability Streaming { get; init; } = ModelCapability.Unknown;
 
     /// <summary>Upstream <c>forcedChoice</c>.</summary>
     public bool ForcedChoice { get; init; }
@@ -210,13 +219,8 @@ internal sealed class AnthropicToolCapabilities
 }
 
 /// <summary>Maps to the <c>reasoning</c> section of <c>AnthropicLanguageCapabilities</c>.</summary>
-internal sealed class AnthropicReasoningCapabilities
+public sealed class AnthropicReasoningCapabilities : LanguageReasoningCapabilities
 {
-    /// <summary>Upstream <c>support</c>.</summary>
-    public ModelCapability Support { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Upstream <c>efforts</c>.</summary>
-    public IReadOnlyList<string>? Efforts { get; init; }
 
     /// <summary>Upstream <c>adaptive</c>.</summary>
     public bool Adaptive { get; init; }
@@ -238,19 +242,11 @@ internal sealed class AnthropicReasoningCapabilities
 }
 
 /// <summary>Maps to the <c>sampling</c> section of <c>AnthropicLanguageCapabilities</c>.</summary>
-internal sealed class AnthropicSamplingCapabilities
+public sealed class AnthropicSamplingCapabilities : LanguageSamplingCapabilities
 {
-    /// <summary>Upstream <c>temperature</c>.</summary>
-    public ModelCapability Temperature { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Upstream <c>topP</c>.</summary>
-    public ModelCapability TopP { get; init; } = ModelCapability.Unknown;
 
     /// <summary>Upstream <c>topK</c>.</summary>
     public ModelCapability TopK { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Upstream <c>logprobs</c>.</summary>
-    public ModelCapability Logprobs { get; init; } = ModelCapability.Unknown;
 }
 
 /// <summary>Anthropic model catalog. Maps to <c>anthropic-model-catalog.ts</c>.</summary>
