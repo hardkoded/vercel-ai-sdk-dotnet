@@ -89,8 +89,8 @@ public MistralRealtimeModel Model(string modelId, ILiveKitClient? liveKit = null
 
 
 Creates a browser model. It does not load an API key. Maps to calling the factory with a model id.
-&lt;code class="paramref"&gt;liveKit&lt;/code&gt; is the host's LiveKit client (upstream loads `livekit-client`), for example the
-`LiveKitRtcClient` of the `Vercel.AI.Mistral.LiveKit` package; &lt;code class="paramref"&gt;httpClient&lt;/code&gt; calls
+`liveKit` is the host's LiveKit client (upstream loads `livekit-client`), for example the
+`LiveKitRtcClient` of the `Vercel.AI.Mistral.LiveKit` package; `httpClient` calls
 the application's session endpoint (upstream `fetch`).
 
 **Parameters**

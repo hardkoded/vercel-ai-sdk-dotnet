@@ -38,14 +38,14 @@ public static Task<T> RecordAsync<T>(string name, Func<Activity?, Task<T>> actio
 ```
 
 
-Runs &lt;code class="paramref"&gt;action&lt;/code&gt; inside a span named &lt;code class="paramref"&gt;name&lt;/code&gt;.
+Runs `action` inside a span named `name`.
 An exception is recorded, the span is stopped, and the exception is rethrown.
 
 **Type parameters**
 
 | Name | Description |
 | --- | --- |
-| `T` | Result of &lt;code class="paramref"&gt;action&lt;/code&gt;. |
+| `T` | Result of `action`. |
 
 **Parameters**
 

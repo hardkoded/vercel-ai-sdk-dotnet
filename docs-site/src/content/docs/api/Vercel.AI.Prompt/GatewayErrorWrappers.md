@@ -38,7 +38,7 @@ public static Exception WrapGatewayError(Exception error)
 ```
 
 
-Returns &lt;code class="paramref"&gt;error&lt;/code&gt; unchanged unless it is a [GatewayAuthenticationError](/api/Vercel.AI.Gateway/GatewayAuthenticationError/).
+Returns `error` unchanged unless it is a [GatewayAuthenticationError](/api/Vercel.AI.Gateway/GatewayAuthenticationError/).
 Maps to `wrapGatewayError`.
 
 **Parameters**

@@ -109,7 +109,7 @@ protected override LanguageModelCallOptions PrepareCallOptions(LanguageModelCall
 
 
 Lets a compatible provider rewrite the call options before the request is built.
-Warnings added to &lt;code class="paramref"&gt;warnings&lt;/code&gt; are reported after the request's own warnings.
+Warnings added to `warnings` are reported after the request's own warnings.
 
 **Parameters**
 

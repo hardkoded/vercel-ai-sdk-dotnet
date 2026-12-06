@@ -38,7 +38,7 @@ public static bool TryApply(JsonElement value, JsonNode schema, out JsonElement 
 ```
 
 
-Projects &lt;code class="paramref"&gt;value&lt;/code&gt; through &lt;code class="paramref"&gt;schema&lt;/code&gt;.
+Projects `value` through `schema`.
 
 **Parameters**
 

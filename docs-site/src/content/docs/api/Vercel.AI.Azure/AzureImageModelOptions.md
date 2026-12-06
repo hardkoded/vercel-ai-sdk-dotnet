@@ -58,7 +58,7 @@ public static bool IsMAIImageModel(string modelId)
 ```
 
 
-True when &lt;code class="paramref"&gt;modelId&lt;/code&gt; is a MAI-Image model. Maps to `isMAIImageModel`.
+True when `modelId` is a MAI-Image model. Maps to `isMAIImageModel`.
 
 **Parameters**
 

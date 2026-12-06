@@ -38,7 +38,7 @@ public static AnthropicPreparedRequest Prepare(string modelId, LanguageModelCall
 ```
 
 
-Prepares the request. &lt;code class="paramref"&gt;stream&lt;/code&gt; adds `stream: true` and eager tool streaming.
+Prepares the request. `stream` adds `stream: true` and eager tool streaming.
 Hosts without the output format or strict tools turn them off with the last two flags.
 
 **Parameters**

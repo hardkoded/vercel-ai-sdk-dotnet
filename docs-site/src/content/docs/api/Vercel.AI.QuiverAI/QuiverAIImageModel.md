@@ -41,7 +41,7 @@ public QuiverAIImageModel(QuiverAIProvider provider, string modelId, Func<DateTi
 ```
 
 
-Creates a model. &lt;code class="paramref"&gt;clock&lt;/code&gt; sets the timestamp when the response has none.
+Creates a model. `clock` sets the timestamp when the response has none.
 
 **Parameters**
 

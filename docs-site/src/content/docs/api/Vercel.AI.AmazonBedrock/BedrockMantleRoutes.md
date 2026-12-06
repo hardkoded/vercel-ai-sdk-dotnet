@@ -38,7 +38,7 @@ public static string Url(string region, string? baseUrl, string modelId, string 
 ```
 
 
-Joins the Mantle origin and &lt;code class="paramref"&gt;path&lt;/code&gt; for &lt;code class="paramref"&gt;modelId&lt;/code&gt;.
+Joins the Mantle origin and `path` for `modelId`.
 
 **Parameters**
 

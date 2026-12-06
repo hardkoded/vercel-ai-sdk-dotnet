@@ -651,7 +651,7 @@ public static Tool ProviderDefined(string id, string name, JsonElement args)
 
 
 Declares a provider-defined tool. The provider executes it, so it has no [Execute](#Vercel_AI_Tool_Execute).
-&lt;code class="paramref"&gt;args&lt;/code&gt; must be a JSON object. Maps to `JsonElement%7d)`.
+`args` must be a JSON object. Maps to `JsonElement%7d)`.
 
 **Parameters**
 

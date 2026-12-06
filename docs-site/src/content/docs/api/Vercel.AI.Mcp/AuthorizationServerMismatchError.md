@@ -82,7 +82,7 @@ public static bool IsInstance(Exception? error)
 ```
 
 
-Returns whether &lt;code class="paramref"&gt;error&lt;/code&gt; is an [AuthorizationServerMismatchError](./).
+Returns whether `error` is an [AuthorizationServerMismatchError](./).
 
 **Parameters**
 

@@ -38,8 +38,8 @@ public static IReadOnlyList<PreparedTool>? PrepareTools(IReadOnlyDictionary<stri
 ```
 
 
-Converts tools into the language-model list. Returns null when &lt;code class="paramref"&gt;tools&lt;/code&gt; is null or empty.
-&lt;code class="paramref"&gt;toolOrder&lt;/code&gt; names come first. The rest are sorted by name.
+Converts tools into the language-model list. Returns null when `tools` is null or empty.
+`toolOrder` names come first. The rest are sorted by name.
 
 **Parameters**
 

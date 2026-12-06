@@ -40,7 +40,7 @@ public DeepSeekChatLanguageModel(string modelId, DeepSeekChatConfig config)
 ```
 
 
-Creates a chat model for &lt;code class="paramref"&gt;modelId&lt;/code&gt;.
+Creates a chat model for `modelId`.
 
 **Parameters**
 

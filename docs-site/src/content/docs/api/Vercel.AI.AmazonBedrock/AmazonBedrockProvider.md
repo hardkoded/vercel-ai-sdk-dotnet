@@ -222,7 +222,7 @@ public AmazonBedrockEmbeddingModel EmbeddingModel(string modelId, AmazonBedrockE
 ```
 
 
-Creates an embedding model with &lt;code class="paramref"&gt;settings&lt;/code&gt;.
+Creates an embedding model with `settings`.
 
 **Parameters**
 
@@ -314,7 +314,7 @@ public AmazonBedrockLanguageModel LanguageModel(string modelId, AmazonBedrockCha
 ```
 
 
-Creates a language model with &lt;code class="paramref"&gt;settings&lt;/code&gt;.
+Creates a language model with `settings`.
 
 **Parameters**
 

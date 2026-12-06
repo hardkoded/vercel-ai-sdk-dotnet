@@ -24,7 +24,7 @@ so it extends [GenerateTextInclude](/api/Vercel.AI/GenerateTextInclude/) with th
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GenerateTextInclude](/api/Vercel.AI/GenerateTextInclude/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L674)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L675)
 
 ## Properties
 
@@ -43,4 +43,4 @@ Whether `Stream` forwards the provider's raw chunks. See [RawChunks](/api/Vercel
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L677)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L678)

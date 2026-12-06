@@ -38,7 +38,7 @@ public static AsyncIterableStream<T> AsAsyncIterableStream<T>(ReadableStream<T> 
 ```
 
 
-Attaches an async iterator to &lt;code class="paramref"&gt;stream&lt;/code&gt; without inserting another transform.
+Attaches an async iterator to `stream` without inserting another transform.
 
 **Type parameters**
 
@@ -67,8 +67,8 @@ public static AsyncIterableStream<T> CreateAsyncIterableStream<T>(ReadableStream
 ```
 
 
-Pipes &lt;code class="paramref"&gt;source&lt;/code&gt; through an identity transform and returns an async iterable.
-Cancelling the result cancels &lt;code class="paramref"&gt;source&lt;/code&gt;.
+Pipes `source` through an identity transform and returns an async iterable.
+Cancelling the result cancels `source`.
 
 **Type parameters**
 

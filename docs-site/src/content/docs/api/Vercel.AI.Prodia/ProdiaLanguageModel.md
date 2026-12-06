@@ -41,7 +41,7 @@ public ProdiaLanguageModel(ProdiaProvider provider, string modelId, Func<DateTim
 ```
 
 
-Creates a model. &lt;code class="paramref"&gt;clock&lt;/code&gt; sets the response timestamp.
+Creates a model. `clock` sets the response timestamp.
 
 **Parameters**
 

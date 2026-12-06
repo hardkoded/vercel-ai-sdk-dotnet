@@ -156,7 +156,7 @@ public static bool IsInstance(Exception? error)
 ```
 
 
-True when &lt;code class="paramref"&gt;error&lt;/code&gt; is a Gateway error.
+True when `error` is a Gateway error.
 
 **Parameters**
 

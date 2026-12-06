@@ -40,8 +40,8 @@ public XaiTranscriptionModel(XaiProvider provider, string modelId = "", Func<Dat
 ```
 
 
-Creates a transcription model. &lt;code class="paramref"&gt;modelId&lt;/code&gt; is empty for xAI's default model.
-&lt;code class="paramref"&gt;clock&lt;/code&gt; sets the response timestamp (upstream `_internal.currentDate`) and defaults to UTC now.
+Creates a transcription model. `modelId` is empty for xAI's default model.
+`clock` sets the response timestamp (upstream `_internal.currentDate`) and defaults to UTC now.
 
 **Parameters**
 

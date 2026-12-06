@@ -38,7 +38,7 @@ public OpenAICallWarning(string type, string? feature, string? details, string? 
 ```
 
 
-Creates a warning. &lt;code class="paramref"&gt;details&lt;/code&gt; or &lt;code class="paramref"&gt;message&lt;/code&gt; is the text callers read.
+Creates a warning. `details` or `message` is the text callers read.
 
 **Parameters**
 

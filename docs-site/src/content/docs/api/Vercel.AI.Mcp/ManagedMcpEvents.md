@@ -40,7 +40,7 @@ public Task<ManagedSubscription> GetSubscriptionAsync(string id, CancellationTok
 ```
 
 
-Returns the managed subscription with &lt;code class="paramref"&gt;id&lt;/code&gt;.
+Returns the managed subscription with `id`.
 
 **Parameters**
 
@@ -88,7 +88,7 @@ public Task<ManagedSubscriptionsPage> ListSubscriptionsAsync(ManagedListSubscrip
 ```
 
 
-Lists the managed subscriptions. &lt;code class="paramref"&gt;input&lt;/code&gt; is null when the caller passed none.
+Lists the managed subscriptions. `input` is null when the caller passed none.
 
 **Parameters**
 
@@ -136,7 +136,7 @@ public Task<ManagedSubscription> UnsubscribeAsync(string id, CancellationToken c
 ```
 
 
-Stops the managed subscription with &lt;code class="paramref"&gt;id&lt;/code&gt;.
+Stops the managed subscription with `id`.
 
 **Parameters**
 

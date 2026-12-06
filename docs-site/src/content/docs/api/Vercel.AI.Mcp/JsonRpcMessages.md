@@ -61,7 +61,7 @@ public static void Validate(JsonElement message)
 ```
 
 
-Throws [AiSdkException](/api/Vercel.AI.Provider/AiSdkException/) when &lt;code class="paramref"&gt;message&lt;/code&gt; is not a JSON-RPC 2.0 message.
+Throws [AiSdkException](/api/Vercel.AI.Provider/AiSdkException/) when `message` is not a JSON-RPC 2.0 message.
 
 **Parameters**
 

@@ -244,7 +244,7 @@ public IReadOnlyDictionary<string, JsonElement> ToProviderOptions(string provide
 ```
 
 
-Validates the options and returns them as call provider options under &lt;code class="paramref"&gt;providerOptionsName&lt;/code&gt;
+Validates the options and returns them as call provider options under `providerOptionsName`
 (`cerebras` by default), ready for `LanguageModelCallOptions.ProviderOptions`.
 
 **Parameters**

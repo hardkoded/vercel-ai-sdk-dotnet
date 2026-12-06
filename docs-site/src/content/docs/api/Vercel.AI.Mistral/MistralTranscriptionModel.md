@@ -62,7 +62,7 @@ public MistralTranscriptionModel(OpenAICompatibleProvider provider, string model
 ```
 
 
-Creates a transcription model. &lt;code class="paramref"&gt;clock&lt;/code&gt; sets the response timestamp and defaults to UTC now. Maps to `_internal.currentDate`.
+Creates a transcription model. `clock` sets the response timestamp and defaults to UTC now. Maps to `_internal.currentDate`.
 
 **Parameters**
 

@@ -38,7 +38,7 @@ public static OpenAIChatMessageResult Convert(IReadOnlyList<OpenAIChatPromptMess
 ```
 
 
-Converts prepared messages. &lt;code class="paramref"&gt;systemMessageMode&lt;/code&gt; is `system`, `developer`, or `remove`.
+Converts prepared messages. `systemMessageMode` is `system`, `developer`, or `remove`.
 
 **Parameters**
 
@@ -61,7 +61,7 @@ public static OpenAIChatMessageResult Convert(IReadOnlyList<ModelMessage> prompt
 ```
 
 
-Converts SDK messages. &lt;code class="paramref"&gt;systemMessageMode&lt;/code&gt; is `system`, `developer`, or `remove`.
+Converts SDK messages. `systemMessageMode` is `system`, `developer`, or `remove`.
 
 **Parameters**
 

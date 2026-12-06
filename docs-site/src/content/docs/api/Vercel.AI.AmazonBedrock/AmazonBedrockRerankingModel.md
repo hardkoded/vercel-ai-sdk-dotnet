@@ -100,7 +100,7 @@ public Task<RerankResult> DoRerankAsync(string query, IReadOnlyList<string> docu
 ```
 
 
-Reranks text documents. &lt;code class="paramref"&gt;providerOptions&lt;/code&gt; is the V4 provider-options object
+Reranks text documents. `providerOptions` is the V4 provider-options object
 (`amazonBedrock` or legacy `bedrock`).
 
 **Parameters**
@@ -127,7 +127,7 @@ public Task<RerankResult> DoRerankAsync(string query, IReadOnlyList<string> docu
 ```
 
 
-Reranks documents for a query. &lt;code class="paramref"&gt;headers&lt;/code&gt; are sent with this call and override the provider headers.
+Reranks documents for a query. `headers` are sent with this call and override the provider headers.
 
 **Parameters**
 

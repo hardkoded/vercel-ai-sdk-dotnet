@@ -40,7 +40,7 @@ public ScaleDownExtractionModel(string modelId, ScaleDownExtractionModelConfig? 
 ```
 
 
-Creates an extraction model. &lt;code class="paramref"&gt;modelId&lt;/code&gt; may be `extract`, `extract-1`, or an id this library does not know yet.
+Creates an extraction model. `modelId` may be `extract`, `extract-1`, or an id this library does not know yet.
 
 **Parameters**
 

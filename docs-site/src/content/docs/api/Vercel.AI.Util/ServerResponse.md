@@ -319,7 +319,7 @@ public bool Write(byte[] chunk)
 ```
 
 
-Appends &lt;code class="paramref"&gt;chunk&lt;/code&gt;. Returns false when the caller should wait for drain.
+Appends `chunk`. Returns false when the caller should wait for drain.
 
 **Parameters**
 

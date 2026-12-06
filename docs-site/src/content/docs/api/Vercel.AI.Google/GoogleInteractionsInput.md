@@ -46,7 +46,7 @@ Converts shared messages into Interactions steps. User turns become `user_input`
 | Name | Type | Description |
 | --- | --- | --- |
 | `prompt` | [IReadOnlyList&lt;ModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) | The prompt. |
-| `previousInteractionId` | [string](https://learn.microsoft.com/dotnet/api/system.string) | Drops assistant turns whose parts carry this interaction id, unless &lt;code class="paramref"&gt;store&lt;/code&gt; is false. |
+| `previousInteractionId` | [string](https://learn.microsoft.com/dotnet/api/system.string) | Drops assistant turns whose parts carry this interaction id, unless `store` is false. |
 | `store` | [bool?](https://learn.microsoft.com/dotnet/api/system.boolean) | The `store` option. |
 | `mediaResolution` | [string](https://learn.microsoft.com/dotnet/api/system.string) | Default `resolution` of image and video blocks: `low`, `medium`, `high`, or `ultra_high`. |
 

@@ -134,7 +134,7 @@ public Task<EmbeddingResult> DoEmbedAsync(IReadOnlyList<string> values, IReadOnl
 ```
 
 
-Embeds each value. Maps to `doEmbed`. &lt;code class="paramref"&gt;providerOptions&lt;/code&gt; is keyed by provider id. &lt;code class="paramref"&gt;dimensions&lt;/code&gt; is the requested vector width. A provider option for the same setting wins. &lt;code class="paramref"&gt;headers&lt;/code&gt; are sent with this call and override the provider headers.
+Embeds each value. Maps to `doEmbed`. `providerOptions` is keyed by provider id. `dimensions` is the requested vector width. A provider option for the same setting wins. `headers` are sent with this call and override the provider headers.
 
 **Parameters**
 

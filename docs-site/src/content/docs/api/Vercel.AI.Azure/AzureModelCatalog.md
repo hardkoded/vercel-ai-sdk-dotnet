@@ -38,7 +38,7 @@ public static AzureModelRequestConfig? GetAzureModelEntry(string modelId)
 ```
 
 
-Returns the entry for &lt;code class="paramref"&gt;modelId&lt;/code&gt;, case-insensitively, or null. Maps to `getAzureModelEntry`.
+Returns the entry for `modelId`, case-insensitively, or null. Maps to `getAzureModelEntry`.
 
 **Parameters**
 

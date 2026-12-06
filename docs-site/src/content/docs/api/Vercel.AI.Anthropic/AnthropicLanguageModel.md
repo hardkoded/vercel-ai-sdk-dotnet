@@ -63,7 +63,7 @@ public AnthropicLanguageModel(AnthropicProvider provider, string modelId, Anthro
 ```
 
 
-Creates a model for a Messages-compatible provider that adjusts the adapter with &lt;code class="paramref"&gt;settings&lt;/code&gt;.
+Creates a model for a Messages-compatible provider that adjusts the adapter with `settings`.
 
 **Parameters**
 
@@ -207,7 +207,7 @@ protected virtual LanguageModelCallOptions PrepareCallOptions(LanguageModelCallO
 
 
 Lets a compatible provider rewrite the call options before the request is built.
-Warnings added to &lt;code class="paramref"&gt;warnings&lt;/code&gt; are reported after the request's own warnings.
+Warnings added to `warnings` are reported after the request's own warnings.
 
 **Parameters**
 
@@ -231,7 +231,7 @@ public bool SupportsUrl(string mediaType, string url)
 ```
 
 
-True when &lt;code class="paramref"&gt;url&lt;/code&gt; is an http or https URL for a supported media type.
+True when `url` is an http or https URL for a supported media type.
 
 **Parameters**
 

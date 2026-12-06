@@ -38,7 +38,7 @@ public static Task WaitAsync(int? milliseconds, CancellationToken cancellationTo
 ```
 
 
-Waits &lt;code class="paramref"&gt;milliseconds&lt;/code&gt;, or completes immediately when it is null.
+Waits `milliseconds`, or completes immediately when it is null.
 
 **Parameters**
 

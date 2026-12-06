@@ -38,7 +38,7 @@ public static OpenAIResponsesCustomToolFormat Grammar(string syntax, string defi
 ```
 
 
-A grammar (`type: 'grammar'`). &lt;code class="paramref"&gt;syntax&lt;/code&gt; is `regex` or `lark`.
+A grammar (`type: 'grammar'`). `syntax` is `regex` or `lark`.
 
 **Parameters**
 

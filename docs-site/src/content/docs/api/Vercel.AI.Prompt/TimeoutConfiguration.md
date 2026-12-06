@@ -151,7 +151,7 @@ public static int? GetToolTimeoutMs(TimeoutConfiguration? timeout, string toolNa
 ```
 
 
-The timeout of the tool &lt;code class="paramref"&gt;toolName&lt;/code&gt; in milliseconds: its entry in [Tools](#Vercel_AI_Prompt_TimeoutConfiguration_Tools), else [ToolMs](#Vercel_AI_Prompt_TimeoutConfiguration_ToolMs), else `null`.
+The timeout of the tool `toolName` in milliseconds: its entry in [Tools](#Vercel_AI_Prompt_TimeoutConfiguration_Tools), else [ToolMs](#Vercel_AI_Prompt_TimeoutConfiguration_ToolMs), else `null`.
 A [TimeSpan](https://learn.microsoft.com/dotnet/api/system.timespan) converts to the total timeout only, so it has no tool timeout. Maps to `getToolTimeoutMs`.
 
 **Parameters**
@@ -178,7 +178,7 @@ public static implicit operator TimeoutConfiguration(TimeSpan timeout)
 ```
 
 
-A configuration whose total timeout is &lt;code class="paramref"&gt;timeout&lt;/code&gt;, rounded up to a whole millisecond.
+A configuration whose total timeout is `timeout`, rounded up to a whole millisecond.
 [InfiniteTimeSpan](https://learn.microsoft.com/dotnet/api/system.threading.timeout.infinitetimespan) and a value longer than [MaxValue](https://learn.microsoft.com/dotnet/api/system.int32.maxvalue) milliseconds mean no timeout.
 
 **Parameters**

@@ -59,7 +59,7 @@ example a canonical key plus a provider-specific or legacy alias. Maps to `resol
 
 **Returns:** `ResolvedProviderOptions&lt;T&gt;` — The resolved options and the namespaces that contributed to them.
 
-Each present namespace is validated by &lt;code class="paramref"&gt;parse&lt;/code&gt;, which stands in for the upstream schema.
-A namespace that is missing or `null` is skipped, and an invalid one makes &lt;code class="paramref"&gt;parse&lt;/code&gt; throw.
+Each present namespace is validated by `parse`, which stands in for the upstream schema.
+A namespace that is missing or `null` is skipped, and an invalid one makes `parse` throw.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderOptionsResolver.cs#L52)

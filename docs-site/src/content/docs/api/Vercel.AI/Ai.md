@@ -157,7 +157,7 @@ public static Task<GenerateTextResult<TOutput>> GenerateTextAsync<TOutput>(Gener
 ```
 
 
-Generates text whose output is typed by &lt;code class="paramref"&gt;output&lt;/code&gt;.
+Generates text whose output is typed by `output`.
 
 **Type parameters**
 
@@ -280,7 +280,7 @@ public static StreamTextResult<TOutput> StreamTextAsync<TOutput>(StreamTextOptio
 ```
 
 
-Streams text whose output is typed by &lt;code class="paramref"&gt;output&lt;/code&gt;.
+Streams text whose output is typed by `output`.
 
 **Type parameters**
 

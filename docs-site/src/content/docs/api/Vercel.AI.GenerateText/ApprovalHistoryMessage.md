@@ -38,7 +38,7 @@ public ApprovalHistoryMessage(string role, string? text = null, IReadOnlyList<Ap
 ```
 
 
-Creates a message. &lt;code class="paramref"&gt;parts&lt;/code&gt; is null when the message content is a string.
+Creates a message. `parts` is null when the message content is a string.
 
 **Parameters**
 

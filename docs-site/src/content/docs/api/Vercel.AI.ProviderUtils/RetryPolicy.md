@@ -126,7 +126,7 @@ public TimeSpan GetDelay(int attempt, TimeSpan? retryAfter)
 ```
 
 
-Computes the delay before the next attempt. &lt;code class="paramref"&gt;attempt&lt;/code&gt; is zero-based.
+Computes the delay before the next attempt. `attempt` is zero-based.
 
 **Parameters**
 

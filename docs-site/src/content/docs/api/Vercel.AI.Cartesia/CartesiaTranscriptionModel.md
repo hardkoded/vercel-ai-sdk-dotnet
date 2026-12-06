@@ -40,7 +40,7 @@ public CartesiaTranscriptionModel(CartesiaProvider provider, string modelId, Fun
 ```
 
 
-Creates a transcription model. &lt;code class="paramref"&gt;clock&lt;/code&gt; sets the response timestamp.
+Creates a transcription model. `clock` sets the response timestamp.
 
 **Parameters**
 

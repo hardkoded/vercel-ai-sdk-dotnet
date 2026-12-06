@@ -38,7 +38,7 @@ public static PrepareStepUpdate? ForwardFromLastStep(IReadOnlyList<StepResult> s
 ```
 
 
-Searches &lt;code class="paramref"&gt;steps&lt;/code&gt; from the end and returns a `prepareStep` update whose provider options set
+Searches `steps` from the end and returns a `prepareStep` update whose provider options set
 `anthropic.container.id`. Returns null when no step has a container id.
 Maps to `forwardAnthropicContainerIdFromLastStep`.
 

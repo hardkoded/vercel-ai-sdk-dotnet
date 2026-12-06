@@ -52,7 +52,7 @@ public HeaderCollection(IEnumerable<KeyValuePair<string, string>>? headers)
 ```
 
 
-Copies &lt;code class="paramref"&gt;headers&lt;/code&gt;.
+Copies `headers`.
 
 **Parameters**
 
@@ -97,7 +97,7 @@ public bool Contains(string name)
 ```
 
 
-Returns whether a header with &lt;code class="paramref"&gt;name&lt;/code&gt; is present.
+Returns whether a header with `name` is present.
 
 **Parameters**
 
@@ -137,7 +137,7 @@ public string? Get(string name)
 ```
 
 
-First value for &lt;code class="paramref"&gt;name&lt;/code&gt;, or `null`.
+First value for `name`, or `null`.
 
 **Parameters**
 
@@ -160,7 +160,7 @@ public IReadOnlyList<string> GetAll(string name)
 ```
 
 
-Every value for &lt;code class="paramref"&gt;name&lt;/code&gt;.
+Every value for `name`.
 
 **Parameters**
 
@@ -183,7 +183,7 @@ public void Set(string name, string value)
 ```
 
 
-Replaces every value of &lt;code class="paramref"&gt;name&lt;/code&gt; with &lt;code class="paramref"&gt;value&lt;/code&gt;, like `Headers.set`.
+Replaces every value of `name` with `value`, like `Headers.set`.
 
 **Parameters**
 

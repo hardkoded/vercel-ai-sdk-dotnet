@@ -38,8 +38,8 @@ public static IDisposable? Schedule(AbortController? abortController, string? la
 ```
 
 
-Aborts &lt;code class="paramref"&gt;abortController&lt;/code&gt; after &lt;code class="paramref"&gt;timeoutMs&lt;/code&gt; with a
-[TimeoutError](/api/Vercel.AI.Util/TimeoutError/) whose message includes &lt;code class="paramref"&gt;label&lt;/code&gt;.
+Aborts `abortController` after `timeoutMs` with a
+[TimeoutError](/api/Vercel.AI.Util/TimeoutError/) whose message includes `label`.
 Returns `null` when the controller or timeout is missing. Disposing the result cancels the abort.
 
 **Parameters**

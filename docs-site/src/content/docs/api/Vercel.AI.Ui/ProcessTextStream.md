@@ -38,7 +38,7 @@ public static Task ProcessAsync(Stream stream, Func<string, Task> onTextPart, Ca
 ```
 
 
-Decodes &lt;code class="paramref"&gt;stream&lt;/code&gt; and calls &lt;code class="paramref"&gt;onTextPart&lt;/code&gt; for each decoded chunk.
+Decodes `stream` and calls `onTextPart` for each decoded chunk.
 
 **Parameters**
 

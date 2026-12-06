@@ -104,7 +104,7 @@ public static PartialJsonResult Parse(string? jsonText)
 ```
 
 
-Parses &lt;code class="paramref"&gt;jsonText&lt;/code&gt;. A null argument is undefined input and is not parsed.
+Parses `jsonText`. A null argument is undefined input and is not parsed.
 
 **Parameters**
 
@@ -127,7 +127,7 @@ public static Task<PartialJsonResult> ParseAsync(string? jsonText)
 ```
 
 
-Parses &lt;code class="paramref"&gt;jsonText&lt;/code&gt;. A null argument is undefined input and is not parsed.
+Parses `jsonText`. A null argument is undefined input and is not parsed.
 
 **Parameters**
 

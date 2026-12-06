@@ -38,7 +38,7 @@ public static bool IsDeepEqualData(object? left, object? right)
 ```
 
 
-Returns whether &lt;code class="paramref"&gt;left&lt;/code&gt; and &lt;code class="paramref"&gt;right&lt;/code&gt; are deeply equal.
+Returns whether `left` and `right` are deeply equal.
 
 **Parameters**
 

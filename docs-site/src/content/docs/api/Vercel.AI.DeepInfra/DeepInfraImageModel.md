@@ -41,7 +41,7 @@ public DeepInfraImageModel(DeepInfraProvider provider, string modelId, Func<Date
 ```
 
 
-Creates an image model. &lt;code class="paramref"&gt;clock&lt;/code&gt; sets the response timestamp and defaults to UTC now.
+Creates an image model. `clock` sets the response timestamp and defaults to UTC now.
 
 **Parameters**
 

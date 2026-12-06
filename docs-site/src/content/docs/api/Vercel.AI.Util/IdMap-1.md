@@ -80,7 +80,7 @@ public T? Get(string? key)
 ```
 
 
-Returns the own value, or `default` when &lt;code class="paramref"&gt;key&lt;/code&gt; is absent.
+Returns the own value, or `default` when `key` is absent.
 
 **Parameters**
 
@@ -103,7 +103,7 @@ public bool Has(string? key)
 ```
 
 
-Returns whether &lt;code class="paramref"&gt;key&lt;/code&gt; is an own key.
+Returns whether `key` is an own key.
 
 **Parameters**
 
@@ -126,7 +126,7 @@ public void Set(string key, T value)
 ```
 
 
-Stores &lt;code class="paramref"&gt;value&lt;/code&gt; under &lt;code class="paramref"&gt;key&lt;/code&gt; as an own entry.
+Stores `value` under `key` as an own entry.
 
 **Parameters**
 

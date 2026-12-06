@@ -127,7 +127,7 @@ public static string Resolve(string? baseUrl, Func<string> getRegion, string ser
 ```
 
 
-Same as `String)`, but &lt;code class="paramref"&gt;getRegion&lt;/code&gt; only runs when no
+Same as `String)`, but `getRegion` only runs when no
 explicit endpoint is configured.
 
 **Parameters**
@@ -152,7 +152,7 @@ public static string Resolve(string? baseUrl, string region, string service)
 ```
 
 
-Returns &lt;code class="paramref"&gt;baseUrl&lt;/code&gt; when it is set, then the service endpoint environment variable, then
+Returns `baseUrl` when it is set, then the service endpoint environment variable, then
 `AWS_ENDPOINT_URL`. Otherwise returns `https://{service}.{region}.{suffix}`.
 
 **Parameters**

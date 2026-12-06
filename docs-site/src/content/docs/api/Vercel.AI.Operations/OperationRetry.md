@@ -38,7 +38,7 @@ public static Task<T> ExecuteAsync<T>(int? maxRetries, CancellationToken cancell
 ```
 
 
-Validates &lt;code class="paramref"&gt;maxRetries&lt;/code&gt; and runs &lt;code class="paramref"&gt;action&lt;/code&gt;.
+Validates `maxRetries` and runs `action`.
 
 **Type parameters**
 
@@ -71,7 +71,7 @@ public static int ResolveMaxRetries(int? maxRetries, string parameter = "maxRetr
 ```
 
 
-Returns the retry count after validation. Null becomes &lt;code class="paramref"&gt;defaultMaxRetries&lt;/code&gt;.
+Returns the retry count after validation. Null becomes `defaultMaxRetries`.
 
 **Parameters**
 
@@ -96,7 +96,7 @@ public static void ThrowIfAborted(CancellationToken cancellationToken, Exception
 ```
 
 
-Throws &lt;code class="paramref"&gt;reason&lt;/code&gt; when the token is cancelled.
+Throws `reason` when the token is cancelled.
 
 **Parameters**
 

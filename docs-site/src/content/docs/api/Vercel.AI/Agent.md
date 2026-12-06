@@ -100,7 +100,7 @@ public Task<GenerateTextResult> GenerateAsync(IReadOnlyList<ModelMessage> messag
 ```
 
 
-Generates a reply to &lt;code class="paramref"&gt;messages&lt;/code&gt;. System messages in &lt;code class="paramref"&gt;messages&lt;/code&gt; are rejected unless
+Generates a reply to `messages`. System messages in `messages` are rejected unless
 [AllowSystemInMessages](/api/Vercel.AI/AgentOptions/#Vercel_AI_AgentOptions_AllowSystemInMessages) is set. Maps to `messages` of `generate`.
 
 **Parameters**
@@ -139,9 +139,9 @@ public Task<GenerateTextResult> GenerateAsync(string prompt, CancellationToken c
 ```
 
 
-Generates a reply to &lt;code class="paramref"&gt;prompt&lt;/code&gt;.
-&lt;code class="paramref"&gt;timeout&lt;/code&gt; replaces [Timeout](/api/Vercel.AI/AgentOptions/#Vercel_AI_AgentOptions_Timeout) and the timeout that [PrepareCall](/api/Vercel.AI/AgentOptions/#Vercel_AI_AgentOptions_PrepareCall) returns for this call. Maps to `timeout` of `generate`.
-&lt;code class="paramref"&gt;experimentalSteering&lt;/code&gt; adds user messages to the run at the next step boundary and is not passed to [PrepareCall](/api/Vercel.AI/AgentOptions/#Vercel_AI_AgentOptions_PrepareCall). Maps to `experimental_steering`.
+Generates a reply to `prompt`.
+`timeout` replaces [Timeout](/api/Vercel.AI/AgentOptions/#Vercel_AI_AgentOptions_Timeout) and the timeout that [PrepareCall](/api/Vercel.AI/AgentOptions/#Vercel_AI_AgentOptions_PrepareCall) returns for this call. Maps to `timeout` of `generate`.
+`experimentalSteering` adds user messages to the run at the next step boundary and is not passed to [PrepareCall](/api/Vercel.AI/AgentOptions/#Vercel_AI_AgentOptions_PrepareCall). Maps to `experimental_steering`.
 
 **Parameters**
 
@@ -180,8 +180,8 @@ public StreamTextResult Stream(IReadOnlyList<ModelMessage> messages, Cancellatio
 ```
 
 
-Streams a reply to &lt;code class="paramref"&gt;messages&lt;/code&gt;. System messages in &lt;code class="paramref"&gt;messages&lt;/code&gt; are rejected unless
-[AllowSystemInMessages](/api/Vercel.AI/AgentOptions/#Vercel_AI_AgentOptions_AllowSystemInMessages) is set. &lt;code class="paramref"&gt;onStepEnd&lt;/code&gt; replaces the callback that
+Streams a reply to `messages`. System messages in `messages` are rejected unless
+[AllowSystemInMessages](/api/Vercel.AI/AgentOptions/#Vercel_AI_AgentOptions_AllowSystemInMessages) is set. `onStepEnd` replaces the callback that
 [PrepareCall](/api/Vercel.AI/AgentOptions/#Vercel_AI_AgentOptions_PrepareCall) returns for this call. Maps to `messages` of `stream`.
 
 **Parameters**
@@ -221,9 +221,9 @@ public StreamTextResult Stream(string prompt, CancellationToken cancellationToke
 ```
 
 
-Streams a reply to &lt;code class="paramref"&gt;prompt&lt;/code&gt;. &lt;code class="paramref"&gt;abortSignal&lt;/code&gt; aborts the stream and carries the reason.
-&lt;code class="paramref"&gt;timeout&lt;/code&gt; replaces [Timeout](/api/Vercel.AI/AgentOptions/#Vercel_AI_AgentOptions_Timeout) and the timeout that [PrepareCall](/api/Vercel.AI/AgentOptions/#Vercel_AI_AgentOptions_PrepareCall) returns for this call. Maps to `timeout` of `stream`.
-&lt;code class="paramref"&gt;experimentalSteering&lt;/code&gt; adds user messages to the run at the next step boundary and is not passed to [PrepareCall](/api/Vercel.AI/AgentOptions/#Vercel_AI_AgentOptions_PrepareCall). Maps to `experimental_steering`.
+Streams a reply to `prompt`. `abortSignal` aborts the stream and carries the reason.
+`timeout` replaces [Timeout](/api/Vercel.AI/AgentOptions/#Vercel_AI_AgentOptions_Timeout) and the timeout that [PrepareCall](/api/Vercel.AI/AgentOptions/#Vercel_AI_AgentOptions_PrepareCall) returns for this call. Maps to `timeout` of `stream`.
+`experimentalSteering` adds user messages to the run at the next step boundary and is not passed to [PrepareCall](/api/Vercel.AI/AgentOptions/#Vercel_AI_AgentOptions_PrepareCall). Maps to `experimental_steering`.
 
 **Parameters**
 

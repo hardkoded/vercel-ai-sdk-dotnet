@@ -41,7 +41,7 @@ public ByteDanceVideoModel(ByteDanceProvider provider, string modelId, Func<Date
 ```
 
 
-Creates a model. &lt;code class="paramref"&gt;clock&lt;/code&gt; sets the response timestamp.
+Creates a model. `clock` sets the response timestamp.
 
 **Parameters**
 

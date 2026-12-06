@@ -130,7 +130,7 @@ public static void Log(LogWarningsOptions options)
 ```
 
 
-Logs &lt;code class="paramref"&gt;options&lt;/code&gt; using the current logger settings.
+Logs `options` using the current logger settings.
 
 **Parameters**
 

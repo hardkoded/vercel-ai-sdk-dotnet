@@ -143,7 +143,7 @@ public Task<EmbeddingResult> DoEmbedAsync(IReadOnlyList<string> values, JsonElem
 ```
 
 
-Embeds values and sends &lt;code class="paramref"&gt;providerOptions&lt;/code&gt; when it is a JSON object.
+Embeds values and sends `providerOptions` when it is a JSON object.
 
 **Parameters**
 

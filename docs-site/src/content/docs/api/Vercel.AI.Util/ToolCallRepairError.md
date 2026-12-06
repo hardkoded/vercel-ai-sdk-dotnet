@@ -40,8 +40,8 @@ public ToolCallRepairError(Exception cause, AiSdkError originalError, string? me
 ```
 
 
-Creates the error. &lt;code class="paramref"&gt;cause&lt;/code&gt; is the failure of the repair function and
-&lt;code class="paramref"&gt;originalError&lt;/code&gt; the [NoSuchToolError](/api/Vercel.AI.Util/NoSuchToolError/) or [InvalidToolInputError](/api/Vercel.AI.Util/InvalidToolInputError/) that started the repair.
+Creates the error. `cause` is the failure of the repair function and
+`originalError` the [NoSuchToolError](/api/Vercel.AI.Util/NoSuchToolError/) or [InvalidToolInputError](/api/Vercel.AI.Util/InvalidToolInputError/) that started the repair.
 
 **Parameters**
 
@@ -103,7 +103,7 @@ public static bool IsInstance(object? error)
 ```
 
 
-Returns whether &lt;code class="paramref"&gt;error&lt;/code&gt; carries this error's marker.
+Returns whether `error` carries this error's marker.
 
 **Parameters**
 

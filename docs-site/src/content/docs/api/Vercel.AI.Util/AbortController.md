@@ -74,7 +74,7 @@ public void Abort(object? reason = null)
 ```
 
 
-Aborts [Signal](#Vercel_AI_Util_AbortController_Signal) with &lt;code class="paramref"&gt;reason&lt;/code&gt;.
+Aborts [Signal](#Vercel_AI_Util_AbortController_Signal) with `reason`.
 
 **Parameters**
 

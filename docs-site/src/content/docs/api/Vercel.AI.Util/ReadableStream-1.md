@@ -44,7 +44,7 @@ public ReadableStream(Action<ReadableStreamController<T>>? start = null, Func<Re
 ```
 
 
-Creates a stream. &lt;code class="paramref"&gt;start&lt;/code&gt; runs before the constructor returns.
+Creates a stream. `start` runs before the constructor returns.
 
 **Parameters**
 
@@ -88,7 +88,7 @@ public Task CancelAsync(object? reason = null)
 ```
 
 
-Cancels the stream. Throws when a reader holds the lock. &lt;code class="paramref"&gt;reason&lt;/code&gt; is passed to the source's cancel callback.
+Cancels the stream. Throws when a reader holds the lock. `reason` is passed to the source's cancel callback.
 
 **Parameters**
 
@@ -111,7 +111,7 @@ public static ReadableStream<T> From(IAsyncEnumerable<T> source)
 ```
 
 
-Creates a stream that reads &lt;code class="paramref"&gt;source&lt;/code&gt;. Cancelling the stream cancels the enumerator's token and disposes it.
+Creates a stream that reads `source`. Cancelling the stream cancels the enumerator's token and disposes it.
 Mirrors `ReadableStream.from`.
 
 **Parameters**
@@ -135,7 +135,7 @@ public static ReadableStream<T> FromArray(IReadOnlyList<T>? values)
 ```
 
 
-A stream that emits &lt;code class="paramref"&gt;values&lt;/code&gt; and then closes.
+A stream that emits `values` and then closes.
 
 **Parameters**
 

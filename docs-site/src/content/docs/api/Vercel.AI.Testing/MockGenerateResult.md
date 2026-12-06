@@ -38,7 +38,7 @@ public MockGenerateResult(string text)
 ```
 
 
-Creates a result whose only content is &lt;code class="paramref"&gt;text&lt;/code&gt;.
+Creates a result whose only content is `text`.
 
 **Parameters**
 

@@ -40,7 +40,7 @@ public DecisionParallelModel(string modelId, ParallelDecisionModelConfig? config
 ```
 
 
-Creates a decision model. &lt;code class="paramref"&gt;modelId&lt;/code&gt; may be `fast` or a mode this library does not know yet.
+Creates a decision model. `modelId` may be `fast` or a mode this library does not know yet.
 
 **Parameters**
 

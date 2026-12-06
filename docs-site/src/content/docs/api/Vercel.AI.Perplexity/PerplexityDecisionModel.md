@@ -136,7 +136,7 @@ public static PerplexityDecisionModel Deserialize(SerializedModelOptions options
 ```
 
 
-Restores a model from [Serialize()](#Vercel_AI_Perplexity_PerplexityDecisionModel_Serialize). Maps to `[WORKFLOW_DESERIALIZE]`. Pass &lt;code class="paramref"&gt;httpClient&lt;/code&gt; to
+Restores a model from [Serialize()](#Vercel_AI_Perplexity_PerplexityDecisionModel_Serialize). Maps to `[WORKFLOW_DESERIALIZE]`. Pass `httpClient` to
 send the requests through a custom handler.
 
 **Parameters**

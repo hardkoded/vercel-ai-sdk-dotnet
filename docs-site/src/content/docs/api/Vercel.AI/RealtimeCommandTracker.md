@@ -38,7 +38,7 @@ public RealtimeCommandTracker(Func<RealtimeModelV4ClientEvent, Task> sendCommand
 ```
 
 
-Creates a tracker that sends commands with &lt;code class="paramref"&gt;sendCommand&lt;/code&gt;.
+Creates a tracker that sends commands with `sendCommand`.
 
 **Parameters**
 
@@ -107,7 +107,7 @@ public void ValidateId(string id)
 ```
 
 
-Throws when &lt;code class="paramref"&gt;id&lt;/code&gt; was used or too many commands are pending. Maps to `validateId`.
+Throws when `id` was used or too many commands are pending. Maps to `validateId`.
 
 **Parameters**
 

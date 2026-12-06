@@ -65,7 +65,7 @@ public static Task PipeTextStreamToResponseAsync(ServerResponse response, Readab
 ```
 
 
-Encodes &lt;code class="paramref"&gt;stream&lt;/code&gt; as UTF-8 and writes it to &lt;code class="paramref"&gt;response&lt;/code&gt;.
+Encodes `stream` as UTF-8 and writes it to `response`.
 
 **Parameters**
 
@@ -92,7 +92,7 @@ public static ReadableStream<string> ToTextStream(ReadableStream<TextStreamPart>
 ```
 
 
-Yields only `text-delta` text from &lt;code class="paramref"&gt;stream&lt;/code&gt;.
+Yields only `text-delta` text from `stream`.
 
 **Parameters**
 

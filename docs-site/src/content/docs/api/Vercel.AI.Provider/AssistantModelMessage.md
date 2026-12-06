@@ -104,7 +104,7 @@ public AssistantModelMessage(string? text, IReadOnlyList<GeneratedToolCall>? too
 ```
 
 
-Creates an assistant message that also keeps its content parts in order. When &lt;code class="paramref"&gt;parts&lt;/code&gt; is null,
+Creates an assistant message that also keeps its content parts in order. When `parts` is null,
 the parts are the reasoning, the text, and the tool calls, in that order.
 
 **Parameters**

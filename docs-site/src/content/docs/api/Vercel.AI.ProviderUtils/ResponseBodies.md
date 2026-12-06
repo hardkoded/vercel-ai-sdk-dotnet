@@ -60,8 +60,8 @@ public static Task<byte[]> ReadResponseWithSizeLimitAsync(HttpResponseMessage re
 ```
 
 
-Reads the body, rejecting a declared Content-Length or a streamed size above &lt;code class="paramref"&gt;maxBytes&lt;/code&gt;.
-The default limit is [DefaultMaxBytes](/api/Vercel.AI.Util/Download/#Vercel_AI_Util_Download_DefaultMaxBytes). With &lt;code class="paramref"&gt;onChunk&lt;/code&gt; each chunk goes to the callback
+Reads the body, rejecting a declared Content-Length or a streamed size above `maxBytes`.
+The default limit is [DefaultMaxBytes](/api/Vercel.AI.Util/Download/#Vercel_AI_Util_Download_DefaultMaxBytes). With `onChunk` each chunk goes to the callback
 (the buffer and the number of bytes in it) instead of being collected, so the body is not held in memory, and the returned array is empty.
 The buffer is reused, copy what you keep. Maps to `readResponseWithSizeLimit`.
 

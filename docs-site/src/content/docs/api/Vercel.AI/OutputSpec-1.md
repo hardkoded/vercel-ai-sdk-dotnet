@@ -1,6 +1,6 @@
 ---
 title: "OutputSpec<TOutput>"
-description: "Structured output selector whose complete output is deserialized to <code class=\"typeparamref\">TOutput</code>. Maps to Output<OUTPUT>."
+description: "Structured output selector whose complete output is deserialized to TOutput. Maps to Output<OUTPUT>."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public abstract class OutputSpec<TOutput> : OutputSpec
 ```
 
 
-Structured output selector whose complete output is deserialized to &lt;code class="typeparamref"&gt;TOutput&lt;/code&gt;.
+Structured output selector whose complete output is deserialized to `TOutput`.
 Maps to `Output<OUTPUT>`.
 
 **Type parameters**

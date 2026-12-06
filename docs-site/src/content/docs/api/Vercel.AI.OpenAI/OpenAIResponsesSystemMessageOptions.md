@@ -94,7 +94,7 @@ public IReadOnlyDictionary<string, JsonElement> ToProviderOptions(string provide
 ```
 
 
-Returns the options as provider options under &lt;code class="paramref"&gt;providerOptionsName&lt;/code&gt; (`openai` by
+Returns the options as provider options under `providerOptionsName` (`openai` by
 default), ready for `SystemModelMessage.ProviderOptions`.
 
 **Parameters**

@@ -64,7 +64,7 @@ public static string CreateTc3Authorization(string secretId, string secretKey, s
 
 
 Computes the `Authorization` header value for a Tencent Cloud API 3.0 request signed with TC3-HMAC-SHA256.
-&lt;code class="paramref"&gt;timestamp&lt;/code&gt; is a Unix time in seconds and must match the `X-TC-Timestamp` header.
+`timestamp` is a Unix time in seconds and must match the `X-TC-Timestamp` header.
 
 **Parameters**
 
@@ -116,7 +116,7 @@ public static string Sha256Hex(string value)
 ```
 
 
-Hex SHA-256 of &lt;code class="paramref"&gt;value&lt;/code&gt;.
+Hex SHA-256 of `value`.
 
 **Parameters**
 

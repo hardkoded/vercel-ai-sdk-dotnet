@@ -23,7 +23,7 @@ SHA-256 fingerprint of an MCP app resource.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpProtocol.cs#L748)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpProtocol.cs#L794)
 
 ## Methods
 
@@ -49,7 +49,7 @@ True when the current fingerprint differs from the baseline. Maps to `detectMCPA
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpProtocol.cs#L779)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpProtocol.cs#L825)
 
 <a id="Vercel_AI_Mcp_McpAppFingerprint_FingerprintMcpAppResource_"></a>
 <a id="Vercel_AI_Mcp_McpAppFingerprint_FingerprintMcpAppResource_Vercel_AI_Mcp_McpAppResource_"></a>
@@ -74,4 +74,4 @@ Maps to `fingerprintMCPAppResource`.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpProtocol.cs#L755)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpProtocol.cs#L801)

@@ -38,7 +38,7 @@ public static Task<TResult> GetFromApiAsync<TResult>(string url, ResponseHandler
 ```
 
 
-Sends a GET request. A failed response throws the error of &lt;code class="paramref"&gt;failedResponseHandler&lt;/code&gt;. A transport failure goes
+Sends a GET request. A failed response throws the error of `failedResponseHandler`. A transport failure goes
 through `Object)`.
 
 **Type parameters**
@@ -57,9 +57,9 @@ through `Object)`.
 | `headers` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) | Request headers. A header whose value is `null` is left out. |
 | `abortSignal` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) | Cancellation token. Maps to `abortSignal`. |
 | `fetch` | [FetchFunction](/api/Vercel.AI.ProviderUtils/FetchFunction/) | Fetch to send with. Defaults to [GetOriginalFetch()](/api/Vercel.AI.ProviderUtils/FetchFunctions/#Vercel_AI_ProviderUtils_FetchFunctions_GetOriginalFetch). |
-| `validateUrl` | [bool?](https://learn.microsoft.com/dotnet/api/system.boolean) | `true` when &lt;code class="paramref"&gt;url&lt;/code&gt; is untrusted (for example taken from a provider response body): it is routed through `String)`, which rejects private, loopback, and link-local targets and re-validates redirect hops. A blocked URL throws [DownloadError](/api/Vercel.AI.Util/DownloadError/). `false` only for a URL built from a developer-configured endpoint. `null` behaves like `false`. |
-| `credentialedOrigin` | [string](https://learn.microsoft.com/dotnet/api/system.string) | When set, &lt;code class="paramref"&gt;headers&lt;/code&gt; are sent only if &lt;code class="paramref"&gt;url&lt;/code&gt; is same-origin with it. The user-agent suffix is always kept. |
-| `trustedOrigin` | [string](https://learn.microsoft.com/dotnet/api/system.string) | A developer-configured origin, such as the provider's base URL, that is exempt from URL validation when &lt;code class="paramref"&gt;validateUrl&lt;/code&gt; is `true`. Never derive it from response data. |
+| `validateUrl` | [bool?](https://learn.microsoft.com/dotnet/api/system.boolean) | `true` when `url` is untrusted (for example taken from a provider response body): it is routed through `String)`, which rejects private, loopback, and link-local targets and re-validates redirect hops. A blocked URL throws [DownloadError](/api/Vercel.AI.Util/DownloadError/). `false` only for a URL built from a developer-configured endpoint. `null` behaves like `false`. |
+| `credentialedOrigin` | [string](https://learn.microsoft.com/dotnet/api/system.string) | When set, `headers` are sent only if `url` is same-origin with it. The user-agent suffix is always kept. |
+| `trustedOrigin` | [string](https://learn.microsoft.com/dotnet/api/system.string) | A developer-configured origin, such as the provider's base URL, that is exempt from URL validation when `validateUrl` is `true`. Never derive it from response data. |
 
 **Returns:** [Task&lt;TResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 

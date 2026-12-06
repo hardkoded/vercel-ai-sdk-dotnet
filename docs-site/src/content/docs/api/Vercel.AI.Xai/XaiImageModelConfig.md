@@ -38,7 +38,7 @@ public XaiImageModelConfig(string provider, string baseUrl, Func<CancellationTok
 ```
 
 
-Creates a config. &lt;code class="paramref"&gt;headers&lt;/code&gt; maps `headers`: the model adds no headers of its own.
+Creates a config. `headers` maps `headers`: the model adds no headers of its own.
 
 **Parameters**
 

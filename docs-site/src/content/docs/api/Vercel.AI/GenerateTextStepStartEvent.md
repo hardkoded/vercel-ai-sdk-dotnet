@@ -54,7 +54,7 @@ protected GenerateTextStepStartEvent(GenerateTextStepStartEvent source)
 ```
 
 
-Creates an event with the values of &lt;code class="paramref"&gt;source&lt;/code&gt;.
+Creates an event with the values of `source`.
 
 **Parameters**
 

@@ -84,7 +84,7 @@ public bool HasMarker(string marker)
 ```
 
 
-Returns whether &lt;code class="paramref"&gt;marker&lt;/code&gt; is set to `true`.
+Returns whether `marker` is set to `true`.
 
 **Parameters**
 

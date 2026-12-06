@@ -219,7 +219,7 @@ public Task<OpenAIRealtimeClientSecret> CreateClientSecretAsync(int? expiresAfte
 ```
 
 
-Requests a realtime client secret. &lt;code class="paramref"&gt;expiresAfterSeconds&lt;/code&gt; is omitted when null.
+Requests a realtime client secret. `expiresAfterSeconds` is omitted when null.
 
 **Parameters**
 
@@ -242,7 +242,7 @@ public Task<OpenAIRealtimeClientSecret> CreateClientSecretAsync(RealtimeModelV4S
 ```
 
 
-Requests a realtime client secret for a session built from &lt;code class="paramref"&gt;sessionConfig&lt;/code&gt;.
+Requests a realtime client secret for a session built from `sessionConfig`.
 Maps to `doCreateClientSecret`.
 
 **Parameters**

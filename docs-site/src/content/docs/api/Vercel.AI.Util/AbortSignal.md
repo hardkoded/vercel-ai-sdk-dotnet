@@ -96,7 +96,7 @@ public void AddAbortHandler(Action handler)
 ```
 
 
-Runs &lt;code class="paramref"&gt;handler&lt;/code&gt; when aborted. Runs immediately if already aborted.
+Runs `handler` when aborted. Runs immediately if already aborted.
 
 **Parameters**
 
@@ -138,7 +138,7 @@ public static AbortSignal Timeout(int timeoutMs, Action<Action, int>? schedule =
 ```
 
 
-Signal that aborts with [TimeoutError](/api/Vercel.AI.Util/TimeoutError/) after &lt;code class="paramref"&gt;timeoutMs&lt;/code&gt;.
+Signal that aborts with [TimeoutError](/api/Vercel.AI.Util/TimeoutError/) after `timeoutMs`.
 
 **Parameters**
 

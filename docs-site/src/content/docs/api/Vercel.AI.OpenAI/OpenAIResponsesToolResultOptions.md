@@ -58,7 +58,7 @@ public JsonElement ToProviderMetadata(string providerOptionsName = "openai")
 ```
 
 
-Returns the options as provider metadata under &lt;code class="paramref"&gt;providerOptionsName&lt;/code&gt; (`openai` by
+Returns the options as provider metadata under `providerOptionsName` (`openai` by
 default), ready for `ToolResultPart.ProviderMetadata`.
 
 **Parameters**

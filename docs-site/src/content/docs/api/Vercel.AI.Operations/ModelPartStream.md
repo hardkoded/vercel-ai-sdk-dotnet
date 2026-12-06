@@ -60,7 +60,7 @@ public ModelPartStream(PartQueue<ModelStreamPart> queue, Action? onCancel = null
 ```
 
 
-Creates a live stream. Parts are read from &lt;code class="paramref"&gt;queue&lt;/code&gt; until it completes. &lt;code class="paramref"&gt;onCancel&lt;/code&gt; runs on [Cancel()](#Vercel_AI_Operations_ModelPartStream_Cancel).
+Creates a live stream. Parts are read from `queue` until it completes. `onCancel` runs on [Cancel()](#Vercel_AI_Operations_ModelPartStream_Cancel).
 
 **Parameters**
 

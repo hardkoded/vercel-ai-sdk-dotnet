@@ -63,7 +63,7 @@ public static IReadOnlyList<GeneratedContent> Sources(JsonElement grounding, Goo
 
 
 Reads URL and document sources from grounding metadata. Maps to `extractSources`.
-A source whose key is in &lt;code class="paramref"&gt;emittedSourceKeys&lt;/code&gt; is skipped; new keys are added.
+A source whose key is in `emittedSourceKeys` is skipped; new keys are added.
 
 **Parameters**
 

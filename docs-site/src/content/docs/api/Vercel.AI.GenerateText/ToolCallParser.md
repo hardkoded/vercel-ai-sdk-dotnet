@@ -38,11 +38,11 @@ public static Task<ParsedToolCall> ParseToolCallAsync(ParseToolCallOptions optio
 ```
 
 
-Parses the call in &lt;code class="paramref"&gt;options&lt;/code&gt;. Empty input is validated as an empty object. A call that cannot be parsed
+Parses the call in `options`. Empty input is validated as an empty object. A call that cannot be parsed
 comes back with [Invalid](/api/Vercel.AI.GenerateText/ParsedToolCall/#Vercel_AI_GenerateText_ParsedToolCall_Invalid) set and the failure in [Error](/api/Vercel.AI.GenerateText/ParsedToolCall/#Vercel_AI_GenerateText_ParsedToolCall_Error): a
 [NoSuchToolError](/api/Vercel.AI.Util/NoSuchToolError/), an [InvalidToolInputError](/api/Vercel.AI.Util/InvalidToolInputError/), or a [ToolCallRepairError](/api/Vercel.AI.Util/ToolCallRepairError/) when
 [RepairToolCall](/api/Vercel.AI.GenerateText/ParseToolCallOptions/#Vercel_AI_GenerateText_ParseToolCallOptions_RepairToolCall) failed. A failing repair never hides a cancellation:
-when &lt;code class="paramref"&gt;cancellationToken&lt;/code&gt; is cancelled the task is cancelled.
+when `cancellationToken` is cancelled the task is cancelled.
 
 **Parameters**
 

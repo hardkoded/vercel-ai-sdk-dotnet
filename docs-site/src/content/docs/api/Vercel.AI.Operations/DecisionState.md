@@ -162,7 +162,7 @@ public static Task<IReadOnlyList<DecisionModelStatePart>> PrepareDecisionStateAs
 
 
 Turns public state into the list of parts the model receives.
-URL files are downloaded with &lt;code class="paramref"&gt;download&lt;/code&gt;, which is required for them. Without it a URL file throws
+URL files are downloaded with `download`, which is required for them. Without it a URL file throws
 [DownloadError](/api/Vercel.AI.Util/DownloadError/). Inline bytes, base64 content, and data URLs do not need it.
 File media types are resolved to a full type.
 

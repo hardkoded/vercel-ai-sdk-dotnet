@@ -38,7 +38,7 @@ public LumaImageRequest(string prompt)
 ```
 
 
-Creates a request for &lt;code class="paramref"&gt;prompt&lt;/code&gt;.
+Creates a request for `prompt`.
 
 **Parameters**
 

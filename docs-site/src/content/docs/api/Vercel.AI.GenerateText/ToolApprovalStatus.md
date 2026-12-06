@@ -42,7 +42,7 @@ public ToolApprovalStatus(string type, string? reason = null)
 ```
 
 
-Creates a status. &lt;code class="paramref"&gt;type&lt;/code&gt; is one of the four type constants of this class.
+Creates a status. `type` is one of the four type constants of this class.
 
 **Parameters**
 

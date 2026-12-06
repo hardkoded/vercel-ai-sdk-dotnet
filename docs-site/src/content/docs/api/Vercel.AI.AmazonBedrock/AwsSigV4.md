@@ -38,8 +38,8 @@ public static void Sign(HttpRequestMessage request, byte[] payload, string regio
 ```
 
 
-Adds the Authorization header for &lt;code class="paramref"&gt;service&lt;/code&gt; in &lt;code class="paramref"&gt;region&lt;/code&gt;.
-The headers already on &lt;code class="paramref"&gt;request&lt;/code&gt; are signed too, except values with non-ASCII characters.
+Adds the Authorization header for `service` in `region`.
+The headers already on `request` are signed too, except values with non-ASCII characters.
 
 **Parameters**
 

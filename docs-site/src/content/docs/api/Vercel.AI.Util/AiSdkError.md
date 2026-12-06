@@ -42,7 +42,7 @@ public AiSdkError(string? name, string message, Exception? cause = null)
 ```
 
 
-Creates an error with the upstream &lt;code class="paramref"&gt;name&lt;/code&gt; and &lt;code class="paramref"&gt;message&lt;/code&gt;.
+Creates an error with the upstream `name` and `message`.
 
 **Parameters**
 
@@ -121,7 +121,7 @@ public static bool HasMarker(object? error, string? marker)
 ```
 
 
-Returns whether &lt;code class="paramref"&gt;error&lt;/code&gt; has &lt;code class="paramref"&gt;marker&lt;/code&gt; set to `true`.
+Returns whether `error` has `marker` set to `true`.
 
 **Parameters**
 
@@ -144,7 +144,7 @@ public bool HasMarker(string marker)
 ```
 
 
-Returns whether &lt;code class="paramref"&gt;marker&lt;/code&gt; is set to `true`.
+Returns whether `marker` is set to `true`.
 
 **Parameters**
 
@@ -167,7 +167,7 @@ public static bool IsInstance(object? error)
 ```
 
 
-Returns whether &lt;code class="paramref"&gt;error&lt;/code&gt; carries the base AI SDK marker.
+Returns whether `error` carries the base AI SDK marker.
 
 **Parameters**
 

@@ -38,7 +38,7 @@ public static string? MaybeSignApproval(string? secret, string approvalId, strin
 ```
 
 
-Returns a signature when &lt;code class="paramref"&gt;secret&lt;/code&gt; is set, and null when it is not.
+Returns a signature when `secret` is set, and null when it is not.
 
 **Parameters**
 

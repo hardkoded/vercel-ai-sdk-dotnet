@@ -40,7 +40,7 @@ public FalTranscriptionModel(FalProvider provider, string modelId, Func<DateTime
 ```
 
 
-Creates a transcription model. &lt;code class="paramref"&gt;clock&lt;/code&gt; sets the response timestamp.
+Creates a transcription model. `clock` sets the response timestamp.
 
 **Parameters**
 

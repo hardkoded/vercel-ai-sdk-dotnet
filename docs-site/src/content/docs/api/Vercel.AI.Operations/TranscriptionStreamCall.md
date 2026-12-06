@@ -63,7 +63,7 @@ public TranscriptionStreamCall(AudioChunkStream audio, AudioFormat inputAudioFor
 ```
 
 
-Creates a stream call that fails with &lt;code class="paramref"&gt;abortReason&lt;/code&gt; when cancelled.
+Creates a stream call that fails with `abortReason` when cancelled.
 
 **Parameters**
 

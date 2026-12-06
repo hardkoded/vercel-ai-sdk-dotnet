@@ -23,7 +23,7 @@ Options that bound or cancel one MCP request. Maps to `RequestOptions`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L81)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Cancels the request. Maps to `signal`.
 
 **Value:** [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L84)
 
 <a id="Vercel_AI_Mcp_McpRequestOptions_MaxTotalTimeout_"></a>
 <a id="Vercel_AI_Mcp_McpRequestOptions_MaxTotalTimeout"></a>
@@ -59,7 +59,7 @@ Upper bound in milliseconds for the whole request. The smaller of it and [Timeou
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L71)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L90)
 
 <a id="Vercel_AI_Mcp_McpRequestOptions_Timeout_"></a>
 <a id="Vercel_AI_Mcp_McpRequestOptions_Timeout"></a>
@@ -76,4 +76,4 @@ Milliseconds the request may take before it fails with an [MCPClientError](/api/
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L87)

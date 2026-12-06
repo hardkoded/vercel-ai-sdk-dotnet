@@ -110,7 +110,7 @@ public static ToolChoice Tool(string toolName)
 ```
 
 
-The model must call &lt;code class="paramref"&gt;toolName&lt;/code&gt;.
+The model must call `toolName`.
 
 **Parameters**
 

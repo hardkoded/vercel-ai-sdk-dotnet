@@ -195,7 +195,7 @@ public Task<SpeechResult> GenerateSpeechAsync(string modelId, SpeechCallOptions 
 ```
 
 
-Synthesizes speech. &lt;code class="paramref"&gt;headers&lt;/code&gt; override the provider headers.
+Synthesizes speech. `headers` override the provider headers.
 
 **Parameters**
 

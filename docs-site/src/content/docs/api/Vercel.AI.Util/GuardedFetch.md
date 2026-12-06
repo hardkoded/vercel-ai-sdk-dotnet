@@ -104,7 +104,7 @@ public Task<DownloadResponse> FetchAsync(string url, DownloadRequest request)
 ```
 
 
-Requests &lt;code class="paramref"&gt;url&lt;/code&gt; with validated, pinned addresses.
+Requests `url` with validated, pinned addresses.
 
 **Parameters**
 
@@ -134,7 +134,7 @@ public static bool IsSafeIpAddress(string address)
 ```
 
 
-Returns whether &lt;code class="paramref"&gt;address&lt;/code&gt; is a public address. Maps to `isSafeIpAddress` of `guarded-fetch`.
+Returns whether `address` is a public address. Maps to `isSafeIpAddress` of `guarded-fetch`.
 
 **Parameters**
 
@@ -157,7 +157,7 @@ public static bool IsValidatingClient(HttpClient client)
 ```
 
 
-Returns whether &lt;code class="paramref"&gt;client&lt;/code&gt; is the pinned client of a [GuardedFetch](./). A transport treats any other
+Returns whether `client` is the pinned client of a [GuardedFetch](./). A transport treats any other
 client as the native default fetch of upstream, which does not provide connect-time DNS validation.
 
 **Parameters**

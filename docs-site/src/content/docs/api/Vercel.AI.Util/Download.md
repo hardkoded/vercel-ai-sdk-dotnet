@@ -112,7 +112,7 @@ public static CreatedDownload CreateDownload(long? maxBytes = null, DownloadFetc
 Creates a download function with configurable options. Maps to `createDownload`. The result converts to the `Download` option of
 [DecideRequest](/api/Vercel.AI.Operations/DecideRequest/), [ExtractRequest](/api/Vercel.AI.Operations/ExtractRequest/), [TranscribeRequest](/api/Vercel.AI.Operations/TranscribeRequest/) and
 [GenerateVideoRequest](/api/Vercel.AI.Operations/GenerateVideoRequest/), and to `ExperimentalDownload`. A batch call passes through a URL the model supports
-(a null result) and downloads all others with &lt;code class="paramref"&gt;fetch&lt;/code&gt;. A single request downloads that URL.
+(a null result) and downloads all others with `fetch`. A single request downloads that URL.
 
 **Parameters**
 
@@ -137,7 +137,7 @@ public static Task<DownloadResponse> FetchUntrustedUrlAsync(string url, HeaderCo
 
 
 Fetches an untrusted URL with first-hop credential isolation and validated redirects. Maps to `fetchUntrustedUrl`.
-Without a matching &lt;code class="paramref"&gt;credentialedOrigin&lt;/code&gt; (or &lt;code class="paramref"&gt;trustedOrigin&lt;/code&gt; when it is omitted), only
+Without a matching `credentialedOrigin` (or `trustedOrigin` when it is omitted), only
 allowlisted request metadata is sent on the first hop. Proxy, metadata, cookie, and hop-by-hop headers are sanitized even
 for a matching origin. Inject [GuardedFetch](/api/Vercel.AI.Util/GuardedFetch/) for connect-time DNS validation.
 
@@ -147,7 +147,7 @@ for a matching origin. Inject [GuardedFetch](/api/Vercel.AI.Util/GuardedFetch/) 
 | --- | --- | --- |
 | `url` | [string](https://learn.microsoft.com/dotnet/api/system.string) | First URL to request. |
 | `headers` | [HeaderCollection](/api/Vercel.AI.Util/HeaderCollection/) | Request headers, or `null` to send none. |
-| `credentialedOrigin` | [string](https://learn.microsoft.com/dotnet/api/system.string) | The developer-configured origin allowed to receive arbitrary caller headers on the first hop. Defaults to &lt;code class="paramref"&gt;trustedOrigin&lt;/code&gt;. An explicit value takes precedence and does not exempt the URL from validation. |
+| `credentialedOrigin` | [string](https://learn.microsoft.com/dotnet/api/system.string) | The developer-configured origin allowed to receive arbitrary caller headers on the first hop. Defaults to `trustedOrigin`. An explicit value takes precedence and does not exempt the URL from validation. |
 | `untrustedFirstHopHeaders` | [IEnumerable&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1) | Additional header names, matched case-insensitively, that are safe to disclose to an untrusted first hop. Use only for non-credential protocol metadata. |
 | `abortSignal` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) | Cancellation signal passed to every hop. |
 | `maxRedirects` | [int](https://learn.microsoft.com/dotnet/api/system.int32) | Largest number of redirects to follow. |
@@ -183,11 +183,11 @@ Fetches one validated URL without following redirects. A redirect is rejected by
 | Name | Type | Description |
 | --- | --- | --- |
 | `url` | [string](https://learn.microsoft.com/dotnet/api/system.string) | URL to request. |
-| `request` | [DownloadRequest](/api/Vercel.AI.Util/DownloadRequest/) | Method, headers, body, and cancellation signal. Its [Redirect](/api/Vercel.AI.Util/DownloadRequest/#Vercel_AI_Util_DownloadRequest_Redirect) is replaced by &lt;code class="paramref"&gt;redirect&lt;/code&gt;. |
+| `request` | [DownloadRequest](/api/Vercel.AI.Util/DownloadRequest/) | Method, headers, body, and cancellation signal. Its [Redirect](/api/Vercel.AI.Util/DownloadRequest/#Vercel_AI_Util_DownloadRequest_Redirect) is replaced by `redirect`. |
 | `fetch` | [DownloadFetch](/api/Vercel.AI.Util/DownloadFetch/) | Fetch used for the request. Defaults to [Fetch](#Vercel_AI_Util_Download_Fetch), then the built-in fetch. |
 | `trustedOrigin` | [string](https://learn.microsoft.com/dotnet/api/system.string) | A developer-configured origin whose requests skip validation. Never derive it from response data. |
 | `redirect` | [string](https://learn.microsoft.com/dotnet/api/system.string) | `error` or `manual`. |
-| `requireDnsValidation` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) | Reject untrusted URLs on server runtimes unless an explicit custom &lt;code class="paramref"&gt;fetch&lt;/code&gt; provides connect-time DNS validation and connection pinning. The runtime's default fetch, including [Fetch](#Vercel_AI_Util_Download_Fetch), does not satisfy this requirement. |
+| `requireDnsValidation` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) | Reject untrusted URLs on server runtimes unless an explicit custom `fetch` provides connect-time DNS validation and connection pinning. The runtime's default fetch, including [Fetch](#Vercel_AI_Util_Download_Fetch), does not satisfy this requirement. |
 
 **Returns:** [Task&lt;DownloadResponse&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
@@ -195,7 +195,7 @@ Fetches one validated URL without following redirects. A redirect is rejected by
 
 | Type | Condition |
 | --- | --- |
-| [DownloadError](/api/Vercel.AI.Util/DownloadError/) | The URL is unsafe, or &lt;code class="paramref"&gt;requireDnsValidation&lt;/code&gt; is set and no custom fetch was passed. |
+| [DownloadError](/api/Vercel.AI.Util/DownloadError/) | The URL is unsafe, or `requireDnsValidation` is set and no custom fetch was passed. |
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/Download.cs#L610)
 
@@ -246,7 +246,7 @@ public static Task<DownloadResult> GetAsync(Uri url, long? maxBytes = null, Canc
 ```
 
 
-Downloads &lt;code class="paramref"&gt;url&lt;/code&gt;.
+Downloads `url`.
 
 **Parameters**
 
@@ -272,7 +272,7 @@ public static void ValidateDownloadUrl(string url)
 ```
 
 
-Throws [DownloadError](/api/Vercel.AI.Util/DownloadError/) when &lt;code class="paramref"&gt;url&lt;/code&gt; is not safe to request.
+Throws [DownloadError](/api/Vercel.AI.Util/DownloadError/) when `url` is not safe to request.
 
 **Parameters**
 

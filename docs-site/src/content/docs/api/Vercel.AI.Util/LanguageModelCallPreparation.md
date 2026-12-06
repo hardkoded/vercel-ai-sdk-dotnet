@@ -61,7 +61,7 @@ public static LanguageModelCallOptionsInput PrepareLanguageModelCallOptions(Lang
 ```
 
 
-Validates &lt;code class="paramref"&gt;options&lt;/code&gt; and returns a copy of the normalized values.
+Validates `options` and returns a copy of the normalized values.
 
 **Parameters**
 

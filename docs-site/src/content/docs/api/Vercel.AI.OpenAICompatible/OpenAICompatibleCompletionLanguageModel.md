@@ -84,7 +84,7 @@ public OpenAICompatibleCompletionLanguageModel(OpenAICompatibleProvider provider
 
 
 Creates a completion model whose reported [ModelId](#Vercel_AI_OpenAICompatible_OpenAICompatibleCompletionLanguageModel_ModelId) differs from the model sent to the API.
-&lt;code class="paramref"&gt;requestModelId&lt;/code&gt;, when set, is used for the request `model` and the deployment route.
+`requestModelId`, when set, is used for the request `model` and the deployment route.
 
 **Parameters**
 

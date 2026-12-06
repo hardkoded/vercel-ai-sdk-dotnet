@@ -38,7 +38,7 @@ public AnthropicEvaluationQuestion(string name, string type, IReadOnlyList<strin
 ```
 
 
-Creates a question. &lt;code class="paramref"&gt;type&lt;/code&gt; is choice, score, or boolean.
+Creates a question. `type` is choice, score, or boolean.
 
 **Parameters**
 

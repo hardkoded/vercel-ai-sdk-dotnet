@@ -206,7 +206,7 @@ public static OpenAICompletionPreparedRequest Prepare(string modelId, LanguageMo
 ```
 
 
-Builds the completions body. &lt;code class="paramref"&gt;stream&lt;/code&gt; adds streaming fields.
+Builds the completions body. `stream` adds streaming fields.
 
 **Parameters**
 

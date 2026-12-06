@@ -39,7 +39,7 @@ public TextOutputCapture(long maxLength)
 ```
 
 
-Creates a capture that keeps at most &lt;code class="paramref"&gt;maxLength&lt;/code&gt; code units. Maps to `createTextOutputCapture({ maxLength })`.
+Creates a capture that keeps at most `maxLength` code units. Maps to `createTextOutputCapture({ maxLength })`.
 
 **Parameters**
 
@@ -51,7 +51,7 @@ Creates a capture that keeps at most &lt;code class="paramref"&gt;maxLength&lt;/
 
 | Type | Condition |
 | --- | --- |
-| [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | &lt;code class="paramref"&gt;maxLength&lt;/code&gt; is not a positive safe integer. |
+| [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | `maxLength` is not a positive safe integer. |
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/TextOutputCapture.cs#L24)
 
@@ -104,7 +104,7 @@ public void Append(string chunk)
 ```
 
 
-Appends &lt;code class="paramref"&gt;chunk&lt;/code&gt;. Maps to `append`.
+Appends `chunk`. Maps to `append`.
 
 **Parameters**
 

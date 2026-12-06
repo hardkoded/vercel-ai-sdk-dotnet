@@ -38,7 +38,7 @@ public ParseToolCallOptions(GeneratedToolCall toolCall)
 ```
 
 
-Creates options for &lt;code class="paramref"&gt;toolCall&lt;/code&gt;.
+Creates options for `toolCall`.
 
 **Parameters**
 

@@ -273,7 +273,7 @@ public OpenAIResponsesLanguageModel LanguageModel(string deploymentId, AzureOpen
 
 
 Responses API model, like [ResponsesModel(string)](#Vercel_AI_Azure_AzureOpenAIProvider_ResponsesModel_System_String_). The optional model ID in
-&lt;code class="paramref"&gt;settings&lt;/code&gt; is used for reported identity and capability detection.
+`settings` is used for reported identity and capability detection.
 
 **Parameters**
 

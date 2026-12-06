@@ -62,7 +62,7 @@ public Task<T> ExecuteAsync<T>(Func<Task<T>> operation)
 ```
 
 
-Runs &lt;code class="paramref"&gt;operation&lt;/code&gt; until it succeeds or retries stop.
+Runs `operation` until it succeeds or retries stop.
 
 **Type parameters**
 
@@ -91,9 +91,9 @@ public static double GetRetryDelayInMs(object error, double exponentialBackoffDe
 ```
 
 
-Delay in milliseconds for &lt;code class="paramref"&gt;error&lt;/code&gt; given the current exponential delay.
+Delay in milliseconds for `error` given the current exponential delay.
 Header delays are used when they are at least 0 and either under 60 seconds or shorter than the backoff.
-&lt;code class="paramref"&gt;responseHeaders&lt;/code&gt; are used when the error carries none.
+`responseHeaders` are used when the error carries none.
 
 **Parameters**
 

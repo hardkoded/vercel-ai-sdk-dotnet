@@ -41,8 +41,8 @@ public MistralRealtimeTransport(RealtimeModelV4TransportOptions options, ILiveKi
 
 
 Creates a transport. It opens no room, makes no request and acquires no media until
-[ConnectAsync(RealtimeModelV4TransportConnectOptions)](#Vercel_AI_Mistral_MistralRealtimeTransport_ConnectAsync_Vercel_AI_Provider_RealtimeModelV4TransportConnectOptions_). &lt;code class="paramref"&gt;liveKit&lt;/code&gt; is the host's LiveKit client (upstream loads
-`livekit-client`) and &lt;code class="paramref"&gt;httpClient&lt;/code&gt; calls the application's session endpoint (upstream
+[ConnectAsync(RealtimeModelV4TransportConnectOptions)](#Vercel_AI_Mistral_MistralRealtimeTransport_ConnectAsync_Vercel_AI_Provider_RealtimeModelV4TransportConnectOptions_). `liveKit` is the host's LiveKit client (upstream loads
+`livekit-client`) and `httpClient` calls the application's session endpoint (upstream
 `fetch`).
 
 **Parameters**
@@ -157,7 +157,7 @@ public Task SendEventAsync(RealtimeModelV4ClientEvent clientEvent, Func<bool>? s
 ```
 
 
-Sends an event. &lt;code class="paramref"&gt;shouldSend&lt;/code&gt; is checked right before sending. Maps to `sendEvent`.
+Sends an event. `shouldSend` is checked right before sending. Maps to `sendEvent`.
 
 **Parameters**
 

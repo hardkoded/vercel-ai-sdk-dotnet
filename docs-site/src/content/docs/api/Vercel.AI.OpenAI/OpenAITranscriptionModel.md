@@ -41,7 +41,7 @@ public OpenAITranscriptionModel(AzureOpenAIProvider provider, string deploymentI
 
 
 Creates an Azure OpenAI transcription model for a deployment. Requests go to the deployment's
-`audio/transcriptions` route and the provider id is `azure.transcription`. &lt;code class="paramref"&gt;webSocket&lt;/code&gt; is the WebSocket for realtime streaming. It defaults to `ClientWebSocket`.
+`audio/transcriptions` route and the provider id is `azure.transcription`. `webSocket` is the WebSocket for realtime streaming. It defaults to `ClientWebSocket`.
 
 **Parameters**
 
@@ -64,7 +64,7 @@ public OpenAITranscriptionModel(OpenAIProvider provider, string modelId, Func<Da
 ```
 
 
-Creates a transcription model. &lt;code class="paramref"&gt;clock&lt;/code&gt; sets the response timestamp and defaults to UTC now.
+Creates a transcription model. `clock` sets the response timestamp and defaults to UTC now.
 
 **Parameters**
 
@@ -86,7 +86,7 @@ public OpenAITranscriptionModel(OpenAIProvider provider, string modelId, string 
 ```
 
 
-Creates a transcription or translation model for &lt;code class="paramref"&gt;path&lt;/code&gt;.
+Creates a transcription or translation model for `path`.
 
 **Parameters**
 

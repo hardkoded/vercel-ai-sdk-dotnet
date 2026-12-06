@@ -43,7 +43,7 @@ public XaiResponsesLanguageModel(XaiProvider provider, string modelId)
 ```
 
 
-Creates a Responses model for &lt;code class="paramref"&gt;modelId&lt;/code&gt;.
+Creates a Responses model for `modelId`.
 
 **Parameters**
 

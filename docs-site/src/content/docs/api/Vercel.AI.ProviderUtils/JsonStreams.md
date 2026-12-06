@@ -99,7 +99,7 @@ public static Task<JsonStreams.JsonBody> ReadJsonAsync(HttpResponseMessage respo
 
 Reads a JSON response. Unknown object properties are removed when the schema says so.
 A body above [DefaultMaxBytes](/api/Vercel.AI.Util/Download/#Vercel_AI_Util_Download_DefaultMaxBytes) throws a [DownloadError](/api/Vercel.AI.Util/DownloadError/) before it is read.
-&lt;code class="paramref"&gt;experimentalBinaryFields&lt;/code&gt; are the paths of string fields that carry large base64 data, such as `images[*]`
+`experimentalBinaryFields` are the paths of string fields that carry large base64 data, such as `images[*]`
 or `content[*].data.data`. A path is a sequence of plain object keys joined by `.`, with `[*]` for every element of an array.
 By default the whole body is buffered, decoded to text, parsed, and the base64 string is decoded again later.
 With paths the body is read as a stream and canonical base64 strings of at least 64 KiB at those paths are decoded to bytes while
@@ -122,7 +122,7 @@ Other strings, and strings at other paths, are parsed as usual. Maps to `createJ
 
 | Type | Condition |
 | --- | --- |
-| [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | A path in &lt;code class="paramref"&gt;experimentalBinaryFields&lt;/code&gt; is not valid. |
+| [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | A path in `experimentalBinaryFields` is not valid. |
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonSchemas.cs#L694)
 
@@ -138,8 +138,8 @@ public static IAsyncEnumerable<JsonParseResult> ReadJsonEventsAsync(Stream strea
 
 
 Parses a Server-Sent Event stream into JSON values. `data: [DONE]` is ignored.
-Events are validated with &lt;code class="paramref"&gt;schema&lt;/code&gt; when it is supplied.
-An event larger than &lt;code class="paramref"&gt;maxEventSize&lt;/code&gt; characters fails the stream with a
+Events are validated with `schema` when it is supplied.
+An event larger than `maxEventSize` characters fails the stream with a
 [ParseError](/api/Vercel.AI.ProviderUtils/ParseError/) of type `max-buffer-size-exceeded` and releases the stream.
 Maps to `parseJsonEventStream`.
 
@@ -168,9 +168,9 @@ public static IAsyncEnumerable<JsonElement> ReadJsonLinesAsync(Stream? stream, J
 
 
 Yields one JSON value per non-empty line. Lines may be split across reads.
-A final line without a newline is still yielded. Early disposal cancels &lt;code class="paramref"&gt;onCancel&lt;/code&gt;.
-A row longer than &lt;code class="paramref"&gt;maxLineBytes&lt;/code&gt; UTF-8 bytes (the newline excluded) throws a
-[DownloadError](/api/Vercel.AI.Util/DownloadError/) for &lt;code class="paramref"&gt;url&lt;/code&gt; and cancels the body.
+A final line without a newline is still yielded. Early disposal cancels `onCancel`.
+A row longer than `maxLineBytes` UTF-8 bytes (the newline excluded) throws a
+[DownloadError](/api/Vercel.AI.Util/DownloadError/) for `url` and cancels the body.
 
 **Parameters**
 

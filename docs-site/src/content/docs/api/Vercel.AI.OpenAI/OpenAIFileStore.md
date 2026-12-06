@@ -224,7 +224,7 @@ public Task<OpenAIFileMetadata> UploadAsync(string fileName, byte[] data, string
 ```
 
 
-Uploads a file. &lt;code class="paramref"&gt;expiresAfterSeconds&lt;/code&gt; sends `expires_after`.
+Uploads a file. `expiresAfterSeconds` sends `expires_after`.
 
 **Parameters**
 

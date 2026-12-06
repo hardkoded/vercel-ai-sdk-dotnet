@@ -38,7 +38,7 @@ public static string CallOptions(LanguageModelCallOptions options)
 ```
 
 
-Serializes &lt;code class="paramref"&gt;options&lt;/code&gt; as a V4 call body.
+Serializes `options` as a V4 call body.
 
 **Parameters**
 

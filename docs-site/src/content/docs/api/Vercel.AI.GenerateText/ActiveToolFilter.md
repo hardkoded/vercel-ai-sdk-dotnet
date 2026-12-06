@@ -38,8 +38,8 @@ public static IReadOnlyDictionary<string, T>? FilterActiveTools<T>(IReadOnlyDict
 ```
 
 
-Keeps tools whose names are in &lt;code class="paramref"&gt;activeTools&lt;/code&gt;.
-A null tool set stays null. A null active-tool list returns &lt;code class="paramref"&gt;tools&lt;/code&gt; unchanged.
+Keeps tools whose names are in `activeTools`.
+A null tool set stays null. A null active-tool list returns `tools` unchanged.
 
 **Type parameters**
 

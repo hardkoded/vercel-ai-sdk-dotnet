@@ -105,7 +105,7 @@ public static Task<ResponseHandlerResult<IAsyncEnumerable<JsonParseResult>>> Cre
 
 Parses a Server-Sent Event body into JSON values. A read failure on the successful response is
 rethrown as a retryable [ApiException](/api/Vercel.AI.Provider/ApiException/) that keeps the status, URL, headers, and cause.
-An event larger than &lt;code class="paramref"&gt;maxEventSize&lt;/code&gt; characters fails the stream with a
+An event larger than `maxEventSize` characters fails the stream with a
 [ParseError](/api/Vercel.AI.ProviderUtils/ParseError/) and releases the response.
 Maps to `createEventSourceResponseHandler`.
 
@@ -142,7 +142,7 @@ public static Task<ApiException> CreateJsonErrorResponseAsync(HttpResponseMessag
 
 
 Builds an [ApiException](/api/Vercel.AI.Provider/ApiException/) from an error response whose body is JSON.
-The message comes from &lt;code class="paramref"&gt;errorToMessage&lt;/code&gt;. When the body is not valid for the schema, the status text is used.
+The message comes from `errorToMessage`. When the body is not valid for the schema, the status text is used.
 Maps to `createJsonErrorResponseHandler`.
 
 **Parameters**
@@ -201,11 +201,11 @@ public static ResponseHandler<JsonResponseHandlerResult<T>> CreateJsonResponseHa
 ```
 
 
-Creates a handler that parses a JSON body and validates it with &lt;code class="paramref"&gt;validate&lt;/code&gt;. Maps to `createJsonResponseHandler`.
-&lt;code class="paramref"&gt;validate&lt;/code&gt; receives the parsed body as [bool](https://learn.microsoft.com/dotnet/api/system.boolean), [double](https://learn.microsoft.com/dotnet/api/system.double), [string](https://learn.microsoft.com/dotnet/api/system.string),
+Creates a handler that parses a JSON body and validates it with `validate`. Maps to `createJsonResponseHandler`.
+`validate` receives the parsed body as [bool](https://learn.microsoft.com/dotnet/api/system.boolean), [double](https://learn.microsoft.com/dotnet/api/system.double), [string](https://learn.microsoft.com/dotnet/api/system.string),
 `List%601` of objects, `Dictionary%602` of objects, or `null`. With
-&lt;code class="paramref"&gt;experimentalBinaryFields&lt;/code&gt; it also holds the decoded [byte](https://learn.microsoft.com/dotnet/api/system.byte) arrays in place of their placeholders.
-A &lt;code class="paramref"&gt;validate&lt;/code&gt; of `null` returns that value as it is. When the validation fails, the error holds the placeholders, never the bytes.
+`experimentalBinaryFields` it also holds the decoded [byte](https://learn.microsoft.com/dotnet/api/system.byte) arrays in place of their placeholders.
+A `validate` of `null` returns that value as it is. When the validation fails, the error holds the placeholders, never the bytes.
 See `String%7d)` for the paths.
 A body that is not valid JSON, or a validation that fails, throws an [ApiException](/api/Vercel.AI.Provider/ApiException/) with the message
 `Invalid JSON response`, whose cause is a [JsonParseException](/api/Vercel.AI.ProviderUtils/JsonParseException/) or a [TypeValidationException](/api/Vercel.AI.ProviderUtils/TypeValidationException/).
@@ -229,7 +229,7 @@ A body that is not valid JSON, or a validation that fails, throws an [ApiExcepti
 
 | Type | Condition |
 | --- | --- |
-| [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | A path in &lt;code class="paramref"&gt;experimentalBinaryFields&lt;/code&gt; is not valid. |
+| [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | A path in `experimentalBinaryFields` is not valid. |
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ResponseHandlers.cs#L85)
 

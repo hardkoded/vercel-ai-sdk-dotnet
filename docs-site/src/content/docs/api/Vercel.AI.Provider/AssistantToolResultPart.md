@@ -38,7 +38,7 @@ public AssistantToolResultPart(string toolCallId, string toolName, ToolModelMess
 ```
 
 
-Creates a tool-result part. &lt;code class="paramref"&gt;output&lt;/code&gt; carries the output type and value.
+Creates a tool-result part. `output` carries the output type and value.
 
 **Parameters**
 

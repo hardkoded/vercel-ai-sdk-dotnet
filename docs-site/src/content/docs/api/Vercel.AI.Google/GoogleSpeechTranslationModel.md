@@ -61,7 +61,7 @@ public GoogleSpeechTranslationModel(GoogleProvider provider, string modelId)
 ```
 
 
-Creates a speech translation model that takes its base URL, headers and WebSocket from &lt;code class="paramref"&gt;provider&lt;/code&gt;.
+Creates a speech translation model that takes its base URL, headers and WebSocket from `provider`.
 
 **Parameters**
 

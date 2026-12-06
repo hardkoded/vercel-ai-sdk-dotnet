@@ -39,7 +39,7 @@ public static Task<T> RetryAsync<T>(Func<Task<T>> action, Func<Exception, Task<b
 ```
 
 
-Runs &lt;code class="paramref"&gt;action&lt;/code&gt; until it succeeds or retries are exhausted.
+Runs `action` until it succeeds or retries are exhausted.
 
 **Type parameters**
 

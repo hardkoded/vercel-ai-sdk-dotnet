@@ -38,7 +38,7 @@ public static WebSocketFactory GetWebSocketConstructor(WebSocketFactory? webSock
 ```
 
 
-Returns &lt;code class="paramref"&gt;webSocket&lt;/code&gt;, or the [ClientWebSocket](https://learn.microsoft.com/dotnet/api/system.net.websockets.clientwebsocket) factory.
+Returns `webSocket`, or the [ClientWebSocket](https://learn.microsoft.com/dotnet/api/system.net.websockets.clientwebsocket) factory.
 
 **Parameters**
 
@@ -153,7 +153,7 @@ public static Task WaitForWebSocketBufferDrainAsync(IWebSocketLike socket, long 
 ```
 
 
-Waits until the socket's send buffer drains below &lt;code class="paramref"&gt;highWaterMark&lt;/code&gt; bytes. It does nothing for
+Waits until the socket's send buffer drains below `highWaterMark` bytes. It does nothing for
 implementations that do not expose [BufferedAmount](/api/Vercel.AI.ProviderUtils/IWebSocketLike/#Vercel_AI_ProviderUtils_IWebSocketLike_BufferedAmount). It returns as soon as the
 socket is no longer open or the token is cancelled.
 

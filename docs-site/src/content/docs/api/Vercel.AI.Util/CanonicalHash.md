@@ -38,7 +38,7 @@ public static string? CanonicalJson(object? value)
 ```
 
 
-Serializes &lt;code class="paramref"&gt;value&lt;/code&gt; with object keys sorted.
+Serializes `value` with object keys sorted.
 [Value](/api/Vercel.AI.Util/JsUndefined/#Vercel_AI_Util_JsUndefined_Value) returns `null`, matching `JSON.stringify(undefined)`.
 
 **Parameters**
@@ -85,7 +85,7 @@ public static string ToBase64Url(byte[] bytes)
 ```
 
 
-Encodes &lt;code class="paramref"&gt;bytes&lt;/code&gt; as base64url without padding.
+Encodes `bytes` as base64url without padding.
 
 **Parameters**
 

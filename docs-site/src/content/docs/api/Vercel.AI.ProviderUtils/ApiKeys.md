@@ -87,7 +87,7 @@ public static Task<string> RequireAsync(Resolvable<string>? apiKey, string envir
 ```
 
 
-Resolves &lt;code class="paramref"&gt;apiKey&lt;/code&gt; (a value, a task or a callback) and returns the first non-empty key,
+Resolves `apiKey` (a value, a task or a callback) and returns the first non-empty key,
 or throws. Maps to `loadApiKey` after `resolveWith`.
 
 **Parameters**

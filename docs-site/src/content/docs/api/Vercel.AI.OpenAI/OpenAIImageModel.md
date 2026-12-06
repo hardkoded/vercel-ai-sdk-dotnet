@@ -41,7 +41,7 @@ public OpenAIImageModel(AzureOpenAIProvider provider, string deploymentId, Func<
 
 
 Creates an Azure OpenAI image model for a deployment. The provider id is `azure.image`. Requests use the
-Azure routes and headers of &lt;code class="paramref"&gt;provider&lt;/code&gt;, and file URLs are downloaded without its credentials.
+Azure routes and headers of `provider`, and file URLs are downloaded without its credentials.
 
 **Parameters**
 
@@ -225,7 +225,7 @@ public static int MaxImages(string modelId)
 ```
 
 
-Maximum images for &lt;code class="paramref"&gt;modelId&lt;/code&gt;.
+Maximum images for `modelId`.
 
 **Parameters**
 

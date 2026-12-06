@@ -59,7 +59,7 @@ public void Enqueue(T chunk)
 ```
 
 
-Queues &lt;code class="paramref"&gt;chunk&lt;/code&gt; for the next reader.
+Queues `chunk` for the next reader.
 
 **Parameters**
 
@@ -80,7 +80,7 @@ public void Error(object? reason)
 ```
 
 
-Fails the stream. &lt;code class="paramref"&gt;reason&lt;/code&gt; may be `null`.
+Fails the stream. `reason` may be `null`.
 
 **Parameters**
 

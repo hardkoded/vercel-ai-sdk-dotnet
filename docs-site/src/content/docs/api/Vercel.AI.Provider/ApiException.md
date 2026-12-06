@@ -64,7 +64,7 @@ public ApiException(string message, int statusCode, string? responseBody, Except
 ```
 
 
-Creates an API exception caused by &lt;code class="paramref"&gt;innerException&lt;/code&gt;.
+Creates an API exception caused by `innerException`.
 
 **Parameters**
 

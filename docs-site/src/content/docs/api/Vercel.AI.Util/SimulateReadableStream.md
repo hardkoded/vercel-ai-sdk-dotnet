@@ -38,7 +38,7 @@ public static ReadableStream<T> Create<T>(IReadOnlyList<T> chunks, int? initialD
 ```
 
 
-Creates a stream of &lt;code class="paramref"&gt;chunks&lt;/code&gt;.
+Creates a stream of `chunks`.
 A null delay skips the wait. `0` still invokes the delay with zero.
 
 **Type parameters**

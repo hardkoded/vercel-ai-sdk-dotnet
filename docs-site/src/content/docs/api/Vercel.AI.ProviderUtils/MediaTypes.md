@@ -57,7 +57,7 @@ public static string? DetectMediaType(byte[] data, string? topLevelType = null)
 
 
 Detects a media type from raw bytes or a base64 string.
-When &lt;code class="paramref"&gt;topLevelType&lt;/code&gt; is omitted, image, document, audio, and video signatures are considered.
+When `topLevelType` is omitted, image, document, audio, and video signatures are considered.
 
 **Parameters**
 

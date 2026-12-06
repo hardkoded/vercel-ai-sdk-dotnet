@@ -38,7 +38,7 @@ public OpenAIChatPromptPart(string type)
 ```
 
 
-Creates a part. &lt;code class="paramref"&gt;type&lt;/code&gt; is `text` or `file`.
+Creates a part. `type` is `text` or `file`.
 
 **Parameters**
 

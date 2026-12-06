@@ -40,7 +40,7 @@ public UIMessageChunkException(string message)
 ```
 
 
-Creates an exception with &lt;code class="paramref"&gt;message&lt;/code&gt;.
+Creates an exception with `message`.
 
 **Parameters**
 

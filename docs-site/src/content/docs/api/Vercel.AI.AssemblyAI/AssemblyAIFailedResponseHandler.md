@@ -39,7 +39,7 @@ public static ApiException Handle(string responseBody, int statusCode, string ur
 
 
 Parses an AssemblyAI error response and preserves the parsed body on [ErrorData](/api/Vercel.AI.Provider/ApiException/#Vercel_AI_Provider_ApiException_ErrorData).
-A body that is not recognized falls back to &lt;code class="paramref"&gt;statusText&lt;/code&gt;, then to the body.
+A body that is not recognized falls back to `statusText`, then to the body.
 
 **Parameters**
 

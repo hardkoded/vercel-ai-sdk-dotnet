@@ -40,7 +40,7 @@ public static DelegatingHandler Create(HttpMessageHandler baseHandler)
 ```
 
 
-Wraps &lt;code class="paramref"&gt;baseHandler&lt;/code&gt;. Disposing the result disposes &lt;code class="paramref"&gt;baseHandler&lt;/code&gt;.
+Wraps `baseHandler`. Disposing the result disposes `baseHandler`.
 
 **Parameters**
 

@@ -44,7 +44,7 @@ public Task CancelAsync(object? reason = null)
 ```
 
 
-Cancels the stream and releases this reader. &lt;code class="paramref"&gt;reason&lt;/code&gt; is passed to the source's cancel callback.
+Cancels the stream and releases this reader. `reason` is passed to the source's cancel callback.
 
 **Parameters**
 

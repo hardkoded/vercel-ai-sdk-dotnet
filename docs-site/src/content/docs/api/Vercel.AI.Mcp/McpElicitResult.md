@@ -38,7 +38,7 @@ public McpElicitResult(string action)
 ```
 
 
-Creates a result. &lt;code class="paramref"&gt;action&lt;/code&gt; is `accept`, `decline` or `cancel`.
+Creates a result. `action` is `accept`, `decline` or `cancel`.
 
 **Parameters**
 

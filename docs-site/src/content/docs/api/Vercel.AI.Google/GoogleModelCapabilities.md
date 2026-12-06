@@ -86,6 +86,24 @@ Google Search, URL context, code execution, and similar tools.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleModelCapabilities.cs#L25)
 
+<a id="Vercel_AI_Google_GoogleModelCapabilities_SupportsMixedTools_"></a>
+<a id="Vercel_AI_Google_GoogleModelCapabilities_SupportsMixedTools"></a>
+
+### SupportsMixedTools
+
+
+```csharp
+public bool SupportsMixedTools { get; init; }
+```
+
+
+Function tools and provider tools in one request. The Gemini API rejects it for the image models.
+Maps to `getGoogleModelCapabilities().supportsMixedTools`.
+
+**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleModelCapabilities.cs#L37)
+
 <a id="Vercel_AI_Google_GoogleModelCapabilities_UsesGemini3Features_"></a>
 <a id="Vercel_AI_Google_GoogleModelCapabilities_UsesGemini3Features"></a>
 

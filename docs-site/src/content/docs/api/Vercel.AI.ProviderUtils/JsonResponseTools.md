@@ -39,7 +39,7 @@ public static IAsyncEnumerable<LanguageModelStreamPart> ConvertJsonResponseToolS
 ```
 
 
-Rewrites a language-model stream so the JSON response tool &lt;code class="paramref"&gt;toolName&lt;/code&gt; produces text.
+Rewrites a language-model stream so the JSON response tool `toolName` produces text.
 Maps to `convertJsonResponseToolStream`.
 
 **Parameters**

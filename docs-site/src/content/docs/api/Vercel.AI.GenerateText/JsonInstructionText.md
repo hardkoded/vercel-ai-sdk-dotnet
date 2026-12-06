@@ -106,7 +106,7 @@ public static JsonInstructionText From(string? value)
 ```
 
 
-The argument was passed as &lt;code class="paramref"&gt;value&lt;/code&gt;.
+The argument was passed as `value`.
 
 **Parameters**
 

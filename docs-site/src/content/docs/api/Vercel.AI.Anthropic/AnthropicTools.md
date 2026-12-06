@@ -77,7 +77,7 @@ public static Tool ComputerToolset20260801(IReadOnlyDictionary<string, Anthropic
 
 
 Creates the computer toolset tool (`anthropic.computer_toolset_20260801`). Its local input schema drops
-the members that &lt;code class="paramref"&gt;configs&lt;/code&gt; disables from the `action` enum.
+the members that `configs` disables from the `action` enum.
 Members you omit keep their defaults (all members enabled, including `zoom`). Maps to `computerToolset_20260801`.
 
 **Parameters**

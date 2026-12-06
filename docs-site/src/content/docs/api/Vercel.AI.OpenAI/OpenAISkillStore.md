@@ -82,7 +82,7 @@ public Task<OpenAISkillUpload> UploadAsync(IReadOnlyList<OpenAISkillFile> files,
 ```
 
 
-Uploads skill files as `files[]`. &lt;code class="paramref"&gt;displayTitle&lt;/code&gt; is warned and omitted.
+Uploads skill files as `files[]`. `displayTitle` is warned and omitted.
 
 **Parameters**
 

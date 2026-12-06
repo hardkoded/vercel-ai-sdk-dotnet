@@ -143,7 +143,7 @@ public JsonElement ToProviderOptions(string providerOptionsName = "openai")
 ```
 
 
-Returns the options as tool provider options under &lt;code class="paramref"&gt;providerOptionsName&lt;/code&gt; (`openai` by
+Returns the options as tool provider options under `providerOptionsName` (`openai` by
 default), ready for `Tool.ProviderOptions`.
 
 **Parameters**

@@ -38,7 +38,7 @@ public static Task WriteAsync(ServerResponse? response, ReadableStream<byte[]> s
 ```
 
 
-Sets status and headers, then writes &lt;code class="paramref"&gt;stream&lt;/code&gt;.
+Sets status and headers, then writes `stream`.
 A false write waits for [SimulateDrain()](/api/Vercel.AI.Util/ServerResponse/#Vercel_AI_Util_ServerResponse_SimulateDrain).
 The response is ended even when reading the stream fails.
 

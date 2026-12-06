@@ -84,7 +84,7 @@ public Task ThrowAsync(Exception error)
 ```
 
 
-Stops iteration, cancels the stream, and throws &lt;code class="paramref"&gt;error&lt;/code&gt;.
+Stops iteration, cancels the stream, and throws `error`.
 
 **Parameters**
 

@@ -38,7 +38,7 @@ public RealtimeEventReducer(int maxEvents = 500)
 ```
 
 
-Creates a reducer that keeps &lt;code class="paramref"&gt;maxEvents&lt;/code&gt; events.
+Creates a reducer that keeps `maxEvents` events.
 
 **Parameters**
 

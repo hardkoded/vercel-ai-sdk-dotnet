@@ -38,7 +38,7 @@ public static bool IsToolExecutionAllowedFinishReason(FinishReason finishReason)
 ```
 
 
-Returns true when client tools may run for &lt;code class="paramref"&gt;finishReason&lt;/code&gt;.
+Returns true when client tools may run for `finishReason`.
 
 **Parameters**
 

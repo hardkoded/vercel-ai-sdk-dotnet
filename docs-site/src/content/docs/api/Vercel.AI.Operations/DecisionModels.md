@@ -109,7 +109,7 @@ public static IDecisionCaller Resolve(IDecisionCaller? model, string? modelId)
 ```
 
 
-Resolves a decision model. &lt;code class="paramref"&gt;model&lt;/code&gt; wins when set. Otherwise &lt;code class="paramref"&gt;modelId&lt;/code&gt; goes through
+Resolves a decision model. `model` wins when set. Otherwise `modelId` goes through
 [DefaultProvider](#Vercel_AI_Operations_DecisionModels_DefaultProvider), or Gateway when none is set.
 
 **Parameters**
@@ -134,7 +134,7 @@ public static IExtractionCaller ResolveExtractionModel(IExtractionCaller? model,
 ```
 
 
-Maps to `resolveExtractionModel`. &lt;code class="paramref"&gt;model&lt;/code&gt; wins when set. Otherwise &lt;code class="paramref"&gt;modelId&lt;/code&gt; goes through
+Maps to `resolveExtractionModel`. `model` wins when set. Otherwise `modelId` goes through
 [DefaultProvider](#Vercel_AI_Operations_DecisionModels_DefaultProvider), or Gateway when none is set. A model that is not `v4` throws.
 
 **Parameters**

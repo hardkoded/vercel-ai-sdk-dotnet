@@ -143,7 +143,7 @@ public Task<ImageGenerationResult> GenerateImageAsync(string modelId, ImageCallO
 ```
 
 
-Posts &lt;code class="paramref"&gt;options&lt;/code&gt; to `{base}/{modelId}`. &lt;code class="paramref"&gt;headers&lt;/code&gt; override the provider headers.
+Posts `options` to `{base}/{modelId}`. `headers` override the provider headers.
 
 **Parameters**
 

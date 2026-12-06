@@ -146,7 +146,7 @@ public static IReadOnlyList<string> GetGatewayRealtimeProtocols(string token, st
 ```
 
 
-Builds the WebSocket subprotocols that carry &lt;code class="paramref"&gt;token&lt;/code&gt; to the Gateway.
+Builds the WebSocket subprotocols that carry `token` to the Gateway.
 
 **Parameters**
 

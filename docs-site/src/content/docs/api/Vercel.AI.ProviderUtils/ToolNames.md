@@ -38,7 +38,7 @@ public static ToolNameMapping CreateToolNameMapping(IReadOnlyList<MappedTool>? t
 ```
 
 
-Creates a mapping from provider-defined tools whose ids are listed in &lt;code class="paramref"&gt;providerToolNames&lt;/code&gt;.
+Creates a mapping from provider-defined tools whose ids are listed in `providerToolNames`.
 
 **Parameters**
 

@@ -40,7 +40,7 @@ public TestLanguageModel(string modelId = "test")
 ```
 
 
-Creates a model with id &lt;code class="paramref"&gt;modelId&lt;/code&gt;.
+Creates a model with id `modelId`.
 
 **Parameters**
 
@@ -267,7 +267,7 @@ public static LanguageModelGenerateResult Text(string text)
 ```
 
 
-A generate result whose only content is &lt;code class="paramref"&gt;text&lt;/code&gt;.
+A generate result whose only content is `text`.
 
 **Parameters**
 

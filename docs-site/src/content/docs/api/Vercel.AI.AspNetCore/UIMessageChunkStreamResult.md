@@ -40,7 +40,7 @@ public UIMessageChunkStreamResult(IReadOnlyList<JsonObject> chunks, int statusCo
 ```
 
 
-Creates a response that frames &lt;code class="paramref"&gt;chunks&lt;/code&gt; and then writes `data: [DONE]`.
+Creates a response that frames `chunks` and then writes `data: [DONE]`.
 
 **Parameters**
 

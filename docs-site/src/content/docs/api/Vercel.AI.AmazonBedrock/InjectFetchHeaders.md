@@ -39,8 +39,8 @@ public static Func<string, IReadOnlyDictionary<string, string?>?, Task<TResponse
 ```
 
 
-Wraps &lt;code class="paramref"&gt;fetch&lt;/code&gt; so every call sends the init headers (lower-cased), then
-&lt;code class="paramref"&gt;customHeaders&lt;/code&gt; on top, then the user agent suffix.
+Wraps `fetch` so every call sends the init headers (lower-cased), then
+`customHeaders` on top, then the user agent suffix.
 
 **Type parameters**
 
