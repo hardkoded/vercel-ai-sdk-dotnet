@@ -614,7 +614,21 @@ public static class AmazonBedrockMessages
 
     private static JsonObject FileBlock(FileContentPart file, DocumentNames documentNames)
     {
-        var source = MediaSource(file, "File URL data");
+        JsonObject source;
+        if (file.Text != null)
+        {
+            // Maps to the upstream 'text' file data case: the text becomes the document source bytes.
+            source = new JsonObject
+            {
+                ["bytes"] = System.Convert.ToBase64String(
+                    System.Text.Encoding.UTF8.GetBytes(file.Text)
+                ),
+            };
+        }
+        else
+        {
+            source = MediaSource(file, "File URL data");
+        }
 
         // Maps to resolveFullMediaType: a top-level-only media type such as "image" takes its subtype from the bytes.
         var mediaType = MediaTypes.ResolveFullMediaType(file.MediaType ?? string.Empty, file.Data);
