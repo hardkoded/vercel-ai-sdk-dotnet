@@ -16,7 +16,8 @@ public sealed class ReplaceMessageTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "transitions status to submitted synchronously when replacing a message with parts",
+        Prefix
+            + "transitions status to submitted synchronously when replacing a message with parts",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Transitions_status_to_submitted_synchronously_when_replacing_a_message_with_parts()
@@ -37,8 +38,7 @@ public sealed class ReplaceMessageTests
                         Interlocked.Increment(ref requests);
                         return Task.FromResult<IAsyncEnumerable<JsonObject>>(EmptyChunks());
                     },
-                    ReconnectToStream = _ =>
-                        Task.FromResult<IAsyncEnumerable<JsonObject>?>(null),
+                    ReconnectToStream = _ => Task.FromResult<IAsyncEnumerable<JsonObject>?>(null),
                 },
             }
         );

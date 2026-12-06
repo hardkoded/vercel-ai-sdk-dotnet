@@ -129,7 +129,10 @@ public sealed class RegenerateTests
             new ChatInit
             {
                 Id = "chat",
-                Messages = [new UIMessage(UIMessageRole.User, [new TextUIPart("hi")]) { Id = "u1" }],
+                Messages =
+                [
+                    new UIMessage(UIMessageRole.User, [new TextUIPart("hi")]) { Id = "u1" },
+                ],
                 Transport = CountingTransport(() => Interlocked.Increment(ref requests)),
             }
         );
@@ -154,7 +157,8 @@ public sealed class RegenerateTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "transitions status to submitted synchronously when experimental_queue is enabled and idle",
+        Prefix
+            + "transitions status to submitted synchronously when experimental_queue is enabled and idle",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Transitions_status_to_submitted_synchronously_when_experimental_queue_is_enabled_and_idle()
@@ -165,7 +169,10 @@ public sealed class RegenerateTests
             {
                 Id = "chat-queued",
                 ExperimentalQueue = true,
-                Messages = [new UIMessage(UIMessageRole.User, [new TextUIPart("hi")]) { Id = "u1" }],
+                Messages =
+                [
+                    new UIMessage(UIMessageRole.User, [new TextUIPart("hi")]) { Id = "u1" },
+                ],
                 Transport = CountingTransport(() => Interlocked.Increment(ref requests)),
             }
         );
