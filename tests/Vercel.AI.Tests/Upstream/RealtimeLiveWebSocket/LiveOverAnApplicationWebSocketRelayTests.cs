@@ -747,7 +747,10 @@ public sealed class LiveOverAnApplicationWebSocketRelayTests : IDisposable
             error.Message
         );
         Assert.Equal(RealtimeStatus.Closing, session.Snapshot.Status);
-        await Flush();
+        // A bounded wait, not a fixed delay: the close settles on another thread.
+        await Vercel.AI.Tests.Upstream.ProviderUtils.Wait.UntilAsync(() =>
+            session.Snapshot.Status == RealtimeStatus.Error
+        );
         Assert.Equal(RealtimeStatus.Error, session.Snapshot.Status);
         Assert.Equal(RealtimeFinalization.Unconfirmed, session.Snapshot.Session!.Finalization);
     }

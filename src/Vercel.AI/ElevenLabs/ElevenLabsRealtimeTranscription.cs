@@ -456,8 +456,9 @@ internal static class ElevenLabsRealtimeTranscription
                 );
             }
 
-            Queue.Complete(null);
+            // Close the socket before the stream ends: a consumer that sees the end must see the close (upstream does both synchronously).
             Cleanup(1000);
+            Queue.Complete(null);
         }
 
         private void ScheduleFinish()
