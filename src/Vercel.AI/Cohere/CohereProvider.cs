@@ -178,33 +178,25 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel
             body["output_dimension"] = width;
         }
 
-        var response = await _provider
-            .Http.SendJsonStringAsync(
-                HttpMethod.Post,
-                ApiKeys.Combine(_provider.Options.BaseUrl, "embed"),
-                body.ToJsonString(),
+        var response = await PostToApi
+            .PostJsonToApiAsync(
+                ApiKeys.Combine(_provider.Options.BaseUrl, "embed").ToString(),
+                body,
+                ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                CohereError.CohereFailedResponseHandler,
                 await _provider.HeadersAsync(headers, cancellationToken).ConfigureAwait(false),
-                cancellationToken
+                cancellationToken,
+                _provider.Http.ToFetchFunction()
             )
             .ConfigureAwait(false);
-        JsonDocument document;
-        try
-        {
-            document = JsonDocument.Parse(response.Body);
-        }
-        catch (JsonException)
-        {
-            throw new ApiException("Invalid JSON response", 200, response.Body);
-        }
-
-        using var _ = document;
-        var root = document.RootElement;
+        var responseBody = response.RawValue.GetRawText();
+        var root = response.RawValue;
         if (
             !root.TryGetProperty("embeddings", out var embeddings)
             || embeddings.ValueKind is not (JsonValueKind.Object or JsonValueKind.Array)
         )
         {
-            throw new ApiException("Invalid JSON response", 200, response.Body);
+            throw new ApiException("Invalid JSON response", 200, responseBody);
         }
 
         var vectorsElement = embeddings;
@@ -214,7 +206,7 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel
                 : embeddingType == "float";
         if (!found)
         {
-            throw new ApiException("Invalid JSON response", 200, response.Body);
+            throw new ApiException("Invalid JSON response", 200, responseBody);
         }
 
         // Integer and packed binary formats are returned as-is, not scaled or unpacked.
@@ -227,7 +219,7 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel
             {
                 if (number.ValueKind != JsonValueKind.Number)
                 {
-                    throw new ApiException("Invalid JSON response", 200, response.Body);
+                    throw new ApiException("Invalid JSON response", 200, responseBody);
                 }
 
                 vector[index++] = number.GetSingle();
@@ -245,7 +237,7 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel
         return new EmbeddingResult(
             vectors,
             tokens,
-            response: new EmbeddingResponseInfo(response.Headers, response.Body)
+            response: new EmbeddingResponseInfo(response.ResponseHeaders, responseBody)
         );
     }
 
@@ -386,25 +378,22 @@ public sealed class CohereRerankingModel : IRerankingModel
             await _provider.HeadersAsync(null, cancellationToken).ConfigureAwait(false),
             request.Headers
         );
-        var response = await ProviderExchange
-            .SendAsync(
-                _provider._httpClient,
-                HttpMethod.Post,
-                ApiKeys.Combine(_provider.Options.BaseUrl, "rerank"),
-                ProviderExchange.Json(body.ToJsonString()),
+        var response = await PostToApi
+            .PostJsonToApiAsync(
+                ApiKeys.Combine(_provider.Options.BaseUrl, "rerank").ToString(),
+                body,
+                ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                CohereError.CohereFailedResponseHandler,
                 headers,
-                cancellationToken
+                cancellationToken,
+                _provider.Http.ToFetchFunction()
             )
             .ConfigureAwait(false);
-        using (
-            var document = JsonDocument.Parse(
-                string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
-            )
-        )
         {
+            var root = response.RawValue;
             var ranking = new List<RerankItem>();
             if (
-                document.RootElement.TryGetProperty("results", out var results)
+                root.TryGetProperty("results", out var results)
                 && results.ValueKind == JsonValueKind.Array
             )
             {
@@ -418,7 +407,7 @@ public sealed class CohereRerankingModel : IRerankingModel
             }
 
             var id =
-                document.RootElement.TryGetProperty("id", out var idValue)
+                root.TryGetProperty("id", out var idValue)
                 && idValue.ValueKind == JsonValueKind.String
                     ? idValue.GetString()
                     : null;
@@ -426,7 +415,7 @@ public sealed class CohereRerankingModel : IRerankingModel
                 ranking,
                 warnings,
                 null,
-                new CohereRerankResponse(id, response.Headers, document.RootElement.Clone())
+                new CohereRerankResponse(id, response.ResponseHeaders, root.Clone())
             );
         }
     }

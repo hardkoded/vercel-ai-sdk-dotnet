@@ -75,6 +75,33 @@ public sealed class ProviderHttp
         };
 
     /// <summary>
+    /// A <see cref="FetchFunction"/> that sends through this client's <see cref="HttpClient"/>, timeout, and test seams, with no retries.
+    /// Maps to a provider's <c>config.fetch</c>, which a provider passes to <c>postJsonToApi</c>, <c>getFromApi</c>, and the other
+    /// API functions. A cancel by the caller surfaces as <see cref="ApiUserAbortException"/>, a timeout as <see cref="ApiTimeoutException"/>.
+    /// </summary>
+    internal FetchFunction ToFetchFunction() =>
+        async (url, init) =>
+        {
+            var content = init.Body;
+            var headers = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+            foreach (var header in init.Headers)
+            {
+                headers[header.Key] = header.Value;
+            }
+
+            return await SendRawAsync(
+                    new HttpMethod(init.Method),
+                    new Uri(url),
+                    content,
+                    headers,
+                    init.Signal,
+                    null,
+                    0
+                )
+                .ConfigureAwait(false);
+        };
+
+    /// <summary>
     /// Sends one request and returns the response whatever its status. The caller reads the body and owns the response.
     /// Maps to calling the configured <c>fetch</c> directly.
     /// </summary>
