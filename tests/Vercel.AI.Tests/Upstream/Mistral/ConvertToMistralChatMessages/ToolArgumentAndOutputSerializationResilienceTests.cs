@@ -17,7 +17,8 @@ public sealed class ToolArgumentAndOutputSerializationResilienceTests
     private const string Prefix =
         "packages/mistral/src/convert-to-mistral-chat-messages.test.ts::top-level-only media type resolution > tool argument and output serialization resilience::";
 
-    private static JsonArray Run(params ModelMessage[] prompt) => Converter.Convert(prompt);
+    private static JsonArray Run(params ModelMessage[] prompt) =>
+        Converter.Convert(prompt).Messages;
 
     private static AssistantModelMessage Assistant(string id, string name, string arguments) =>
         new(

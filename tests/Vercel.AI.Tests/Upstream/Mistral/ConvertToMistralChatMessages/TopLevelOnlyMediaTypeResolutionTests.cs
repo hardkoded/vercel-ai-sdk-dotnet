@@ -26,7 +26,7 @@ public sealed class TopLevelOnlyMediaTypeResolutionTests
     )]
     public void Passes_full_image_png_through_unchanged_for_inline_data()
     {
-        var result = Converter.Convert(
+        var (result, _) = Converter.Convert(
             new ModelMessage[]
             {
                 new UserModelMessage(
@@ -56,7 +56,7 @@ public sealed class TopLevelOnlyMediaTypeResolutionTests
     )]
     public void Detects_image_subtype_from_inline_bytes_for_top_level_image()
     {
-        var result = Converter.Convert(
+        var (result, _) = Converter.Convert(
             new ModelMessage[]
             {
                 new UserModelMessage(
@@ -115,7 +115,7 @@ public sealed class TopLevelOnlyMediaTypeResolutionTests
     )]
     public void Normalizes_image_wildcard_via_detection()
     {
-        var result = Converter.Convert(
+        var (result, _) = Converter.Convert(
             new ModelMessage[]
             {
                 new UserModelMessage(

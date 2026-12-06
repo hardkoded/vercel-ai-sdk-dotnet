@@ -4,6 +4,7 @@
 
 using Vercel.AI.Mistral;
 using Vercel.AI.OpenAICompatible;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Tests.MistralChatLanguageModelTests;
 
@@ -31,6 +32,50 @@ public sealed class DoGenerateWarningsTests
             warning.Type == "unsupported"
             && warning.Feature == "reasoning"
             && warning.Message == "This model does not support reasoning configuration."
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should warn and drop unsupported tool-result content parts",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "beee8e872b7a36d35b3d35f3871b003df2678a1c"
+    )]
+    public async Task Should_warn_and_drop_unsupported_tool_result_content_parts()
+    {
+        var capture = new RequestCaptureHandler();
+        var options = new LanguageModelCallOptions
+        {
+            Prompt = new ModelMessage[]
+            {
+                new UserModelMessage("Read the file"),
+                new AssistantModelMessage(
+                    new AssistantContentPart[]
+                    {
+                        new AssistantToolCallPart(
+                            new GeneratedToolCall("call-1", "read_file", "{}")
+                        ),
+                    }
+                ),
+                new ToolModelMessage(
+                    "call-1",
+                    "read_file",
+                    new UserContentPart[]
+                    {
+                        new TextContentPart("Loaded file"),
+                        new FileContentPart("text/plain", null, "hello"u8.ToArray(), null),
+                    }
+                ),
+            },
+        };
+
+        var result = await Model(capture, "mistral-large-latest")
+            .DoGenerateAsync(options, CancellationToken.None);
+
+        Assert.Contains(result.Warnings, warning =>
+            warning.Type == "other"
+            && warning.Message
+                == "unsupported tool content part type: file with media type: text/plain"
         );
     }
 

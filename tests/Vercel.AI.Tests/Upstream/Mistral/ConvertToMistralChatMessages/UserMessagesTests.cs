@@ -24,7 +24,7 @@ public sealed class UserMessagesTests
     )]
     public void Should_convert_messages_with_image_parts()
     {
-        var result = Converter.Convert(
+        var (result, _) = Converter.Convert(
             new ModelMessage[]
             {
                 new UserModelMessage(
@@ -50,7 +50,7 @@ public sealed class UserMessagesTests
     )]
     public void Should_convert_messages_with_image_parts_from_Uint8Array()
     {
-        var result = Converter.Convert(
+        var (result, _) = Converter.Convert(
             new ModelMessage[]
             {
                 new UserModelMessage(
@@ -76,7 +76,7 @@ public sealed class UserMessagesTests
     )]
     public void Should_convert_messages_with_PDF_file_parts_using_URL()
     {
-        var result = Converter.Convert(
+        var (result, _) = Converter.Convert(
             new ModelMessage[]
             {
                 new UserModelMessage(
@@ -107,7 +107,7 @@ public sealed class UserMessagesTests
     )]
     public void Should_convert_messages_with_PDF_file_parts_from_Uint8Array()
     {
-        var result = Converter.Convert(
+        var (result, _) = Converter.Convert(
             new ModelMessage[]
             {
                 new UserModelMessage(
@@ -138,7 +138,7 @@ public sealed class UserMessagesTests
     )]
     public void Should_convert_messages_with_reasoning_content()
     {
-        var result = Converter.Convert(
+        var (result, _) = Converter.Convert(
             new ModelMessage[]
             {
                 new AssistantModelMessage(
@@ -164,7 +164,7 @@ public sealed class UserMessagesTests
     )]
     public void Should_preserve_the_ordering_of_interleaved_reasoning_and_text_content()
     {
-        var result = Converter.Convert(
+        var (result, _) = Converter.Convert(
             new ModelMessage[]
             {
                 new AssistantModelMessage(

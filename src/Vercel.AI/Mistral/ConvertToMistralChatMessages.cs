@@ -38,9 +38,12 @@ internal static class ConvertToMistralChatMessages
     }
 
     /// <summary>Converts the prompt. Maps to <c>convertToMistralChatMessages</c>.</summary>
-    public static JsonArray Convert(IReadOnlyList<ModelMessage> prompt)
+    public static (JsonArray Messages, List<CallWarning> Warnings) Convert(
+        IReadOnlyList<ModelMessage> prompt
+    )
     {
         var messages = new JsonArray();
+        var warnings = new List<CallWarning>();
         for (var i = 0; i < prompt.Count; i++)
         {
             var isLastMessage = i == prompt.Count - 1;
@@ -63,14 +66,14 @@ internal static class ConvertToMistralChatMessages
                     // Approval responses are skipped. A denied provider-executed call still sends its result.
                     if (approval.DeniedToolResult != null)
                     {
-                        messages.Add(Tool(approval.DeniedToolResult));
+                        messages.Add(Tool(approval.DeniedToolResult, warnings));
                     }
 
                     break;
                 case ToolModelMessage tool:
                     foreach (var result in tool.Results)
                     {
-                        messages.Add(Tool(result));
+                        messages.Add(Tool(result, warnings));
                     }
 
                     break;
@@ -79,7 +82,7 @@ internal static class ConvertToMistralChatMessages
             }
         }
 
-        return messages;
+        return (messages, warnings);
     }
 
     /// <summary>Converts a tool result into the content of a Mistral tool message.</summary>
@@ -97,15 +100,75 @@ internal static class ConvertToMistralChatMessages
         }
     }
 
-    private static JsonObject Tool(ToolModelMessage result)
+    private static JsonObject Tool(ToolModelMessage result, List<CallWarning> warnings)
     {
+        JsonNode content;
+        if (result.OutputContent != null)
+        {
+            var chunks = new JsonArray();
+            foreach (var part in result.OutputContent)
+            {
+                var chunk = ConvertToolResultContentPart(part, warnings);
+                if (chunk != null)
+                {
+                    chunks.Add(chunk);
+                }
+            }
+
+            content = chunks;
+        }
+        else
+        {
+            content = ToolContent(result);
+        }
+
         return new JsonObject
         {
             ["role"] = "tool",
             ["name"] = result.ToolName,
             ["tool_call_id"] = result.ToolCallId,
-            ["content"] = ToolContent(result),
+            ["content"] = content,
         };
+    }
+
+    /// <summary>Converts one part of a <c>content</c> tool output, or returns null and adds a warning when it is not supported. Maps to <c>convertToolResultContentPart</c>.</summary>
+    private static JsonObject? ConvertToolResultContentPart(
+        UserContentPart part,
+        List<CallWarning> warnings
+    )
+    {
+        switch (part)
+        {
+            case TextContentPart text:
+                return new JsonObject { ["type"] = "text", ["text"] = text.Text };
+            case FileContentPart file:
+                try
+                {
+                    return ConvertFilePart(file);
+                }
+                catch (UnsupportedFunctionalityException)
+                {
+                    warnings.Add(
+                        new CallWarning(
+                            "other",
+                            file.ProviderReference != null || file.Text != null
+                                ? "unsupported tool content part type: file with data type: "
+                                    + (file.ProviderReference != null ? "reference" : "text")
+                                : "unsupported tool content part type: file with media type: "
+                                    + file.MediaType
+                        )
+                    );
+                    return null;
+                }
+            case CustomContentPart:
+                warnings.Add(new CallWarning("other", "unsupported custom tool content part"));
+                return null;
+            default:
+                warnings.Add(
+                    new CallWarning("other", "unsupported tool content part type: " + part.Type)
+                );
+                return null;
+        }
     }
 
     private static string Stringify(string json)
@@ -131,7 +194,7 @@ internal static class ConvertToMistralChatMessages
                     content.Add(new JsonObject { ["type"] = "text", ["text"] = text.Text });
                     break;
                 case FileContentPart file:
-                    content.Add(File(file));
+                    content.Add(ConvertFilePart(file));
                     break;
             }
         }
@@ -139,7 +202,8 @@ internal static class ConvertToMistralChatMessages
         return content;
     }
 
-    private static JsonObject File(FileContentPart part)
+    /// <summary>Converts a file part to an <c>image_url</c> or <c>document_url</c> chunk. Maps to <c>convertFilePart</c>.</summary>
+    private static JsonObject ConvertFilePart(FileContentPart part)
     {
         if (part.ProviderReference != null)
         {
