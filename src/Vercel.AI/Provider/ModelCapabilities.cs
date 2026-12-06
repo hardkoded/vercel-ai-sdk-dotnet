@@ -163,7 +163,7 @@ public class LanguageSamplingCapabilities
 public sealed class EmbeddingCapabilities
 {
     /// <summary>Upstream <c>defaultDimensions</c>.</summary>
-    public int DefaultDimensions { get; init; }
+    public int? DefaultDimensions { get; init; }
 
     /// <summary>Upstream <c>customDimensions</c>.</summary>
     public ModelCapability CustomDimensions { get; init; } = ModelCapability.Unknown;

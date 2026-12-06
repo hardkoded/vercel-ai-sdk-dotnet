@@ -42,7 +42,7 @@ See the [Providers](providers.md) guide for authentication and provider options.
 
 ## Model capabilities
 
-Use `GoogleModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Google` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list. Capability details the catalog does not declare stay `ModelCapability.Unknown`, which is different from unsupported.
+Use `GoogleModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Google` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list. A `ModelCapability` property the catalog does not declare is `ModelCapability.Unknown`, which is different from unsupported. Boolean and numeric properties (such as `Tools.Mixed` or `Reasoning.MaxBudget`) cannot be unknown: read them only from a section the catalog declares, because a default `false` or `0` in an empty section does not establish support. A section the catalog does not declare for the model is `null`, and `DefaultDimensions` is `null` when undeclared.
 
 The language section is a `GoogleLanguageCapabilities`, which derives from `LanguageCapabilities` and adds `Inputs.ExternalFileUrls`, `Tools.ProviderTools`, `Tools.CodeExecution`, `Tools.GoogleSearch`, `Tools.UrlContext`, `Tools.FileSearch`, `Tools.Mixed`, `Tools.FunctionResponseParts`, `Tools.ThoughtSignatures`, `Reasoning.MinBudget`, `Reasoning.MaxBudget`, `Sampling.TopK`, `Sampling.Penalties` and `StructuredOutputWithFunctionTools`. A model that supports Interactions also has an `interactions` endpoint.
 

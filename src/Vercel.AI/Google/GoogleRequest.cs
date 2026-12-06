@@ -335,6 +335,7 @@ public static class GoogleRequest
             || schema.ValueKind == JsonValueKind.Undefined
             || schema.ValueKind == JsonValueKind.Null
             || options.Tools is not { Count: > 0 } tools
+            || !tools.Any(tool => !tool.IsProviderDefined)
             || !entry.RequestConfig.JsonResponseTool
         )
         {
