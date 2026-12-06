@@ -174,6 +174,7 @@ public abstract class AbstractRealtimeSession : IDisposable
     private RealtimeEventReducer _reducer;
     private RealtimeAttempt? _attempt;
     private RealtimeCommandTracker? _commands;
+    private readonly object _stateGate = new();
     private int _publication;
     private IBrowserRealtimeTransport? _transport;
     private BrowserRealtimeLiveWebSocket? _pcm;
@@ -264,7 +265,7 @@ public abstract class AbstractRealtimeSession : IDisposable
         bool Current() => _attempt == attempt && attempt.Active;
         try
         {
-            ApplyState(State with { Status = RealtimeStatus.Connecting });
+            UpdateState(s => s with { Status = RealtimeStatus.Connecting });
             if (!Current())
             {
                 return;
@@ -317,7 +318,7 @@ public abstract class AbstractRealtimeSession : IDisposable
             _responseToolCallsClosed = false;
             if (_sessionLifecycle)
             {
-                ApplyState(State with { Session = RealtimeSessionState.CreateSessionState() });
+                UpdateState(s => s with { Session = RealtimeSessionState.CreateSessionState() });
             }
 
             if (!Current())
@@ -406,9 +407,7 @@ public abstract class AbstractRealtimeSession : IDisposable
                     return;
                 }
 
-                ApplyState(
-                    State with
-                    {
+                UpdateState(s => s with {
                         Status =
                             attempt.Cause == null ? RealtimeStatus.Closing : RealtimeStatus.Error,
                     }
@@ -471,14 +470,14 @@ public abstract class AbstractRealtimeSession : IDisposable
                         {
                             if (Current())
                             {
-                                ApplyState(State with { IsCapturing = isCapturing });
+                                UpdateState(s => s with { IsCapturing = isCapturing });
                             }
                         },
                         isPlaying =>
                         {
                             if (Current())
                             {
-                                ApplyState(State with { IsPlaying = isPlaying });
+                                UpdateState(s => s with { IsPlaying = isPlaying });
                             }
                         }
                     )
@@ -519,14 +518,14 @@ public abstract class AbstractRealtimeSession : IDisposable
                         {
                             if (Current())
                             {
-                                ApplyState(State with { IsCapturing = isCapturing });
+                                UpdateState(s => s with { IsCapturing = isCapturing });
                             }
                         },
                         isPlaying =>
                         {
                             if (Current())
                             {
-                                ApplyState(State with { IsPlaying = isPlaying });
+                                UpdateState(s => s with { IsPlaying = isPlaying });
                             }
                         },
                         environment
@@ -564,14 +563,14 @@ public abstract class AbstractRealtimeSession : IDisposable
                         {
                             if (Current())
                             {
-                                ApplyState(State with { IsCapturing = isCapturing });
+                                UpdateState(s => s with { IsCapturing = isCapturing });
                             }
                         },
                         isPlaying =>
                         {
                             if (Current())
                             {
-                                ApplyState(State with { IsPlaying = isPlaying });
+                                UpdateState(s => s with { IsPlaying = isPlaying });
                             }
                         }
                     )
@@ -834,18 +833,15 @@ public abstract class AbstractRealtimeSession : IDisposable
             return;
         }
 
-        var session = State.Session;
-        ApplyState(
-            State with
-            {
+        UpdateState(s => s with {
                 Status =
                     attempt?.Cause != null ? RealtimeStatus.Error : RealtimeStatus.Disconnected,
                 IsCapturing = false,
                 IsPlaying = false,
                 Session =
-                    session == null ? null
-                    : session.Finalization == RealtimeFinalization.Confirmed ? session
-                    : session with { Finalization = RealtimeFinalization.Unconfirmed },
+                    s.Session == null ? null
+                    : s.Session.Finalization == RealtimeFinalization.Confirmed ? s.Session
+                    : s.Session with { Finalization = RealtimeFinalization.Unconfirmed },
             }
         );
     }
@@ -864,7 +860,7 @@ public abstract class AbstractRealtimeSession : IDisposable
         {
             var promise = attempt.BeginClose();
             attempt.ClearTimer("startup");
-            ApplyState(State with { Status = RealtimeStatus.Closing });
+            UpdateState(s => s with { Status = RealtimeStatus.Closing });
             if (_attempt != attempt || !attempt.Active)
             {
                 return promise;
@@ -922,7 +918,7 @@ public abstract class AbstractRealtimeSession : IDisposable
         }
 
         var closePromise = attempt.BeginClose();
-        ApplyState(State with { Status = RealtimeStatus.Closing });
+        UpdateState(s => s with { Status = RealtimeStatus.Closing });
         if (_attempt != attempt || !attempt.Active || attempt.TransportClosing)
         {
             return closePromise;
@@ -1034,7 +1030,7 @@ public abstract class AbstractRealtimeSession : IDisposable
             )
         );
         Forget(SendEvent(new RealtimeModelV4ClientEvent("response-create")));
-        ApplyState(_reducer.AddUserTextMessage(State, text));
+        UpdateState(s => _reducer.AddUserTextMessage(s, text));
     }
 
     /// <summary>Appends base64 audio to the input buffer. Maps to <c>sendAudio</c>.</summary>
@@ -1100,8 +1096,12 @@ public abstract class AbstractRealtimeSession : IDisposable
             throw new InvalidOperationException("Realtime session is not accepting submissions");
         }
 
-        var reduction = _reducer.AddToolOutput(State, callId, result);
-        ApplyState(reduction.State);
+        RealtimeToolOutputResult reduction = null!;
+        UpdateState(s =>
+        {
+            reduction = _reducer.AddToolOutput(s, callId, result);
+            return reduction.State;
+        });
         if (_attempt != attempt || !attempt.Active)
         {
             return;
@@ -1580,7 +1580,7 @@ public abstract class AbstractRealtimeSession : IDisposable
             attempt.BeginClose();
         }
 
-        ApplyState(State with { Status = RealtimeStatus.Error });
+        UpdateState(s => s with { Status = RealtimeStatus.Error });
         if (_attempt != attempt || !attempt.Active)
         {
             return;
@@ -1821,14 +1821,14 @@ public abstract class AbstractRealtimeSession : IDisposable
                 {
                     if (_audio == audio)
                     {
-                        ApplyState(State with { IsCapturing = isCapturing });
+                        UpdateState(s => s with { IsCapturing = isCapturing });
                     }
                 },
                 OnPlayingChange = isPlaying =>
                 {
                     if (_audio == audio)
                     {
-                        ApplyState(State with { IsPlaying = isPlaying });
+                        UpdateState(s => s with { IsPlaying = isPlaying });
                     }
                 },
             }
@@ -1837,15 +1837,25 @@ public abstract class AbstractRealtimeSession : IDisposable
         return audio;
     }
 
-    private void ApplyState(RealtimeState nextState)
+    private void UpdateState(Func<RealtimeState, RealtimeState> update)
     {
-        var publication = Interlocked.Increment(ref _publication);
-        var previous = State;
-        State = nextState;
+        // Events and transport callbacks run on different threads. Reading State and writing it back in one
+        // step keeps a concurrent Status, IsCapturing or IsPlaying update from being lost.
+        RealtimeState previous;
+        RealtimeState nextState;
+        int publication;
+        lock (_stateGate)
+        {
+            previous = State;
+            nextState = update(previous);
+            State = nextState;
+            publication = ++_publication;
+        }
+
         void Update(string key, object? before, object? after)
         {
             if (
-                publication == _publication
+                Volatile.Read(ref _publication) == publication
                 && !ReferenceEquals(before, after)
                 && !Equals(before, after)
             )
@@ -1954,10 +1964,10 @@ public abstract class AbstractRealtimeSession : IDisposable
                     ? RealtimeSessionState.CreateSessionState()
                     : null
             );
-        ApplyState(
+        UpdateState(s =>
             result.State with
             {
-                Status = State.Status,
+                Status = s.Status,
                 Session =
                     session == null
                         ? result.State.Session
@@ -2043,7 +2053,7 @@ public abstract class AbstractRealtimeSession : IDisposable
             {
                 attempt.Ready = true;
                 attempt.ClearTimer("startup");
-                ApplyState(State with { Status = RealtimeStatus.Connected });
+                UpdateState(s => s with { Status = RealtimeStatus.Connected });
                 if (!Current() || attempt.Closing)
                 {
                     return;
