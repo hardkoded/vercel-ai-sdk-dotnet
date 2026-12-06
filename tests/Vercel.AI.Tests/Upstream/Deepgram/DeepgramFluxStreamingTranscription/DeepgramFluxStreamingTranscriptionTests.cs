@@ -391,6 +391,8 @@ public sealed class DeepgramFluxStreamingTranscriptionTests
         audio.Fail(new InvalidOperationException("microphone disconnected"));
         var error = await Assert.ThrowsAnyAsync<Exception>(() => parts);
         Assert.Equal("microphone disconnected", error.Message);
+        // The socket close runs on the producer's continuation, so it can land just after the error surfaces.
+        await Wait.UntilAsync(() => socket.Closes.Count > 0);
         Assert.NotEmpty(socket.Closes);
         // Neither CloseStream nor a keepalive follows a failed input.
         await Task.Delay(Keepalive * 3);
