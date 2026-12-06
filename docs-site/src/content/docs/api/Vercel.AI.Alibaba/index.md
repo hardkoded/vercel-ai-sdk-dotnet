@@ -18,6 +18,7 @@ Public types in the `Vercel.AI.Alibaba` namespace.
 | [AlibabaConfig](/api/Vercel.AI.Alibaba/AlibabaConfig/) | Configuration a provider passes to an Alibaba model. Maps to AlibabaConfig. |
 | [AlibabaEmbeddingModel](/api/Vercel.AI.Alibaba/AlibabaEmbeddingModel/) | DashScope text-embedding model at {embeddingBaseUrl}/services/embeddings/text-embedding/text-embedding. Maps to AlibabaEmbeddingModel. With outputType: 'dense&sparse' the sparse vectors are returned in providerMetadata.alibaba.sparseEmbeddings. |
 | [AlibabaEmbeddingModelOptions](/api/Vercel.AI.Alibaba/AlibabaEmbeddingModelOptions/) | Alibaba embedding provider options, read from providerOptions.alibaba. Maps to AlibabaEmbeddingModelOptions. |
+| [AlibabaModelCapabilitiesLookup](/api/Vercel.AI.Alibaba/AlibabaModelCapabilitiesLookup/) | Public model capability lookup. Upstream alibabaModelCapabilities. |
 | [AlibabaProvider](/api/Vercel.AI.Alibaba/AlibabaProvider/) | Alibaba provider. OpenAI Chat Completions compatible at https://dashscope-intl.aliyuncs.com/compatible-mode/v1. |
 | [AlibabaProviderSettings](/api/Vercel.AI.Alibaba/AlibabaProviderSettings/) | Alibaba provider settings. Adds the native DashScope embedding origin to OpenAICompatibleOptions. Maps to AlibabaProviderSettings. |
 | [AlibabaServiceCollectionExtensions](/api/Vercel.AI.Alibaba/AlibabaServiceCollectionExtensions/) | Registers AlibabaProvider. |

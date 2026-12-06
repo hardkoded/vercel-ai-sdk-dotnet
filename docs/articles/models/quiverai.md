@@ -35,3 +35,17 @@ Console.WriteLine(result.Text);
 <!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
+
+## Model capabilities
+
+Use `QuiverAIModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.QuiverAI` to look up a model's declared capabilities and provider options, grouped by endpoint: `responses` for language models and `image` for image models. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
+
+```csharp
+using Vercel.AI.QuiverAI;
+
+var model = QuiverAIModelCapabilitiesLookup.Get("arrow-2");
+foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
+{
+    Console.WriteLine($"{endpoint}: {metadata.Operation}");
+}
+```
