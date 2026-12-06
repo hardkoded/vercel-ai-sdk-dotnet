@@ -108,4 +108,47 @@ public sealed class GoogleVertexLanguageModelTests
             "{\"type\":\"object\",\"properties\":{\"locale\":{\"$ref\":\"#/$defs/Locale\",\"description\":\"Locale for formatting\"}},\"required\":[\"locale\"],\"additionalProperties\":false,\"$defs\":{\"Locale\":{\"type\":\"string\",\"enum\":[\"de\",\"en\"]}}}"
         );
     }
+
+    [Theory]
+    [InlineData("HARM_CATEGORY_IMAGE_HATE")]
+    [InlineData("HARM_CATEGORY_IMAGE_DANGEROUS_CONTENT")]
+    [InlineData("HARM_CATEGORY_IMAGE_HARASSMENT")]
+    [InlineData("HARM_CATEGORY_IMAGE_SEXUALLY_EXPLICIT")]
+    [InlineData("HARM_CATEGORY_JAILBREAK")]
+    [UpstreamTest(
+        "packages/google-vertex/src/google-vertex-language-model.test.ts::should pass the %s safety category through Vertex",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_pass_the_category_safety_category_through_Vertex(string category)
+    {
+        var handler = new RecordingHandler
+        {
+            ResponseText =
+                "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"Done\"}],\"role\":\"model\"},\"finishReason\":\"STOP\",\"index\":0}]}",
+        };
+        var provider = GoogleVertexProvider.Create(
+            new VertexOptions { ApiKey = "test-api-key" },
+            handler
+        );
+
+        await provider
+            .LanguageModel("gemini-2.5-flash")
+            .DoGenerateAsync(
+                new LanguageModelCallOptions
+                {
+                    Prompt = new ModelMessage[] { new UserModelMessage("Hello") },
+                    ProviderOptions = GoogleTestSupport.ProviderOptions(
+                        "{\"googleVertex\":{\"safetySettings\":[{\"category\":\""
+                            + category
+                            + "\",\"threshold\":\"BLOCK_ONLY_HIGH\"}]}}"
+                    ),
+                },
+                CancellationToken.None
+            );
+
+        GoogleTestSupport.JsonEqual(
+            System.Text.Json.Nodes.JsonNode.Parse(handler.Body)!["safetySettings"],
+            "[{\"category\":\"" + category + "\",\"threshold\":\"BLOCK_ONLY_HIGH\"}]"
+        );
+    }
 }
