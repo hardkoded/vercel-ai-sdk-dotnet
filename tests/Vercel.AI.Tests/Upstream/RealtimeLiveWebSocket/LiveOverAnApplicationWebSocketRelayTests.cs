@@ -748,9 +748,7 @@ public sealed class LiveOverAnApplicationWebSocketRelayTests : IDisposable
         );
         // Upstream sees Closing here because its close continuation waits for a microtask. The
         // continuation can finish on another thread first, so Error is also a valid reading.
-        Assert.True(
-            session.Snapshot.Status is RealtimeStatus.Closing or RealtimeStatus.Error
-        );
+        Assert.True(session.Snapshot.Status is RealtimeStatus.Closing or RealtimeStatus.Error);
         // A bounded wait, not a fixed delay: the close settles on another thread.
         await Vercel.AI.Tests.Upstream.ProviderUtils.Wait.UntilAsync(() =>
             session.Snapshot.Status == RealtimeStatus.Error
