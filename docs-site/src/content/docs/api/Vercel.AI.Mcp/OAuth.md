@@ -38,7 +38,7 @@ public static Task<AuthResult> AuthAsync(IOAuthClientProvider provider, string s
 ```
 
 
-Runs the OAuth flow for &lt;code class="paramref"&gt;serverUrl&lt;/code&gt;: discovers metadata, registers the client when needed, refreshes or
+Runs the OAuth flow for `serverUrl`: discovers metadata, registers the client when needed, refreshes or
 exchanges tokens, or redirects the user to the authorization server.
 
 **Parameters**
@@ -121,7 +121,7 @@ public static Task<OAuthProtectedResourceMetadata> DiscoverOAuthProtectedResourc
 ```
 
 
-Discovers the protected resource metadata of &lt;code class="paramref"&gt;serverUrl&lt;/code&gt; (RFC 9728).
+Discovers the protected resource metadata of `serverUrl` (RFC 9728).
 
 **Parameters**
 
@@ -227,7 +227,7 @@ public static WWWAuthenticateParams ExtractWWWAuthenticateParams(HttpResponseMes
 ```
 
 
-Reads the parameters of a `Bearer` challenge in the `WWW-Authenticate` header of &lt;code class="paramref"&gt;response&lt;/code&gt;.
+Reads the parameters of a `Bearer` challenge in the `WWW-Authenticate` header of `response`.
 
 **Parameters**
 
@@ -271,7 +271,7 @@ public static WWWAuthenticateParams ExtractWWWAuthenticateParams(DownloadRespons
 ```
 
 
-Reads the parameters of a `Bearer` challenge in the `WWW-Authenticate` header of &lt;code class="paramref"&gt;response&lt;/code&gt;.
+Reads the parameters of a `Bearer` challenge in the `WWW-Authenticate` header of `response`.
 
 **Parameters**
 

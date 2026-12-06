@@ -187,7 +187,7 @@ public static bool IsInstance(object? error)
 ```
 
 
-Returns whether &lt;code class="paramref"&gt;error&lt;/code&gt; carries this error's marker.
+Returns whether `error` carries this error's marker.
 
 **Parameters**
 

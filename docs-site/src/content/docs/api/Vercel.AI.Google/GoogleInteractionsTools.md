@@ -39,7 +39,7 @@ public static PrepareGoogleInteractionsToolsResult Prepare(IReadOnlyList<Languag
 ```
 
 
-Maps &lt;code class="paramref"&gt;tools&lt;/code&gt; and &lt;code class="paramref"&gt;toolChoice&lt;/code&gt;. `toolChoice: none` omits every tool.
+Maps `tools` and `toolChoice`. `toolChoice: none` omits every tool.
 
 **Parameters**
 

@@ -40,7 +40,7 @@ public FalSpeechModel(FalProvider provider, string modelId, Func<DateTime>? cloc
 ```
 
 
-Creates a speech model. &lt;code class="paramref"&gt;clock&lt;/code&gt; sets the response timestamp.
+Creates a speech model. `clock` sets the response timestamp.
 
 **Parameters**
 

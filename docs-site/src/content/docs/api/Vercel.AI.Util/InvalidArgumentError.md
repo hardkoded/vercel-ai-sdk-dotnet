@@ -40,7 +40,7 @@ public InvalidArgumentError(string parameter, object? value, string message, Exc
 ```
 
 
-Creates the error for &lt;code class="paramref"&gt;parameter&lt;/code&gt;. Maps to `InvalidArgumentError`, whose `cause` is &lt;code class="paramref"&gt;cause&lt;/code&gt;.
+Creates the error for `parameter`. Maps to `InvalidArgumentError`, whose `cause` is `cause`.
 
 **Parameters**
 
@@ -120,7 +120,7 @@ public static bool IsInstance(object? error)
 ```
 
 
-Returns whether &lt;code class="paramref"&gt;error&lt;/code&gt; carries this error's marker.
+Returns whether `error` carries this error's marker.
 
 **Parameters**
 

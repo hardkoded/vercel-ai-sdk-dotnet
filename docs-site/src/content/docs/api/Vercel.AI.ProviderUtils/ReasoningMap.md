@@ -61,9 +61,9 @@ public static int MapReasoningToProviderBudget(string reasoning, int maxOutputTo
 ```
 
 
-Maps a reasoning value to a token budget. Levels missing from &lt;code class="paramref"&gt;budgetPercentages&lt;/code&gt; use the default
+Maps a reasoning value to a token budget. Levels missing from `budgetPercentages` use the default
 percentages. Handle `none` before calling when the model can disable reasoning. Otherwise `none` maps to
-&lt;code class="paramref"&gt;minReasoningBudget&lt;/code&gt; with a compatibility warning. Maps to `mapReasoningToProviderBudget`.
+`minReasoningBudget` with a compatibility warning. Maps to `mapReasoningToProviderBudget`.
 
 **Parameters**
 
@@ -91,7 +91,7 @@ public static string? MapReasoningToProviderEffort(string? reasoning, IReadOnlyD
 ```
 
 
-Maps a reasoning value to a provider effort string. A &lt;code class="paramref"&gt;providerOptionsEffort&lt;/code&gt; is returned
+Maps a reasoning value to a provider effort string. A `providerOptionsEffort` is returned
 unchanged. Otherwise an omitted or `provider-default` reasoning returns `null`. An unsupported value maps
 to the next lower supported level, or the next higher one if there is no lower level. `none` is never a
 fallback, so an unsupported `none` maps to the lowest supported level. Maps to `mapReasoningToProviderEffort`.

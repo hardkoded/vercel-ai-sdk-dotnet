@@ -40,7 +40,7 @@ public NoSuchToolError(string toolName, IReadOnlyList<string>? availableTools = 
 ```
 
 
-Creates the error. &lt;code class="paramref"&gt;message&lt;/code&gt; defaults to the upstream format.
+Creates the error. `message` defaults to the upstream format.
 
 **Parameters**
 
@@ -119,7 +119,7 @@ public static bool IsInstance(object? error)
 ```
 
 
-Returns whether &lt;code class="paramref"&gt;error&lt;/code&gt; carries this error's marker.
+Returns whether `error` carries this error's marker.
 
 **Parameters**
 

@@ -142,7 +142,7 @@ public static JsonObject BuildMistralRealtimeSessionConfig(RealtimeModelV4Sessio
 ```
 
 
-Builds the REST configuration, or with &lt;code class="paramref"&gt;update&lt;/code&gt; the subset accepted by `session.update`.
+Builds the REST configuration, or with `update` the subset accepted by `session.update`.
 Maps to `buildMistralRealtimeSessionConfig`.
 
 **Parameters**

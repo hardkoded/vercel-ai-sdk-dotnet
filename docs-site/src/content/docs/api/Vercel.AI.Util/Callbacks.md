@@ -38,7 +38,7 @@ public static Func<TEvent, Task> MergeCallbacks<TEvent>(params Func<TEvent, Task
 ```
 
 
-Returns a callback that forwards each event to &lt;code class="paramref"&gt;callbacks&lt;/code&gt; in parallel
+Returns a callback that forwards each event to `callbacks` in parallel
 and waits until they settle. Failures are ignored.
 
 **Type parameters**
@@ -68,7 +68,7 @@ public static Task NotifyAsync<T>(T eventValue, IEnumerable<Func<T, Task>?>? cal
 ```
 
 
-Invokes &lt;code class="paramref"&gt;callbacks&lt;/code&gt; in parallel with &lt;code class="paramref"&gt;eventValue&lt;/code&gt; and waits for them to settle.
+Invokes `callbacks` in parallel with `eventValue` and waits for them to settle.
 Null callbacks are skipped. Thrown and rejected callbacks are ignored.
 
 **Type parameters**

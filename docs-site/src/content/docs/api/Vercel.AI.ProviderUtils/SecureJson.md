@@ -38,7 +38,7 @@ public static JsonElement Parse(string text)
 ```
 
 
-Parses &lt;code class="paramref"&gt;text&lt;/code&gt; and returns a detached element.
+Parses `text` and returns a detached element.
 
 **Parameters**
 

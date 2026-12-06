@@ -46,7 +46,7 @@ public AsyncIterableStream(ReadableStream<T> stream)
 ```
 
 
-Creates an iterable view of &lt;code class="paramref"&gt;stream&lt;/code&gt;.
+Creates an iterable view of `stream`.
 
 **Parameters**
 
@@ -105,7 +105,7 @@ public Task CancelAsync(object? reason = null)
 ```
 
 
-Cancels the stream. &lt;code class="paramref"&gt;reason&lt;/code&gt; is passed to the source's cancel callback.
+Cancels the stream. `reason` is passed to the source's cancel callback.
 
 **Parameters**
 

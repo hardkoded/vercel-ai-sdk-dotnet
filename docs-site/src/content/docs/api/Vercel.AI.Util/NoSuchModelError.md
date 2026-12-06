@@ -42,7 +42,7 @@ public NoSuchModelError(string modelId, string modelType, string? message = null
 ```
 
 
-Creates the error. &lt;code class="paramref"&gt;modelType&lt;/code&gt; is a name such as `languageModel`.
+Creates the error. `modelType` is a name such as `languageModel`.
 
 **Parameters**
 
@@ -144,7 +144,7 @@ public static bool IsInstance(object? error)
 ```
 
 
-Returns whether &lt;code class="paramref"&gt;error&lt;/code&gt; carries this error's marker.
+Returns whether `error` carries this error's marker.
 
 **Parameters**
 

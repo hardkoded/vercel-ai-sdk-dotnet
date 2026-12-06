@@ -41,7 +41,7 @@ public SpeechTextStream(IAsyncEnumerable<SpeechTextPart> source)
 ```
 
 
-Creates a stream over &lt;code class="paramref"&gt;source&lt;/code&gt;.
+Creates a stream over `source`.
 
 **Parameters**
 

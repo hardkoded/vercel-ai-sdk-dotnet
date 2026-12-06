@@ -38,7 +38,7 @@ public static PrepareRetries.Result Prepare(int? maxRetries, CancellationToken a
 ```
 
 
-Validates &lt;code class="paramref"&gt;maxRetries&lt;/code&gt; and returns the default of 2 when it is null.
+Validates `maxRetries` and returns the default of 2 when it is null.
 
 **Parameters**
 

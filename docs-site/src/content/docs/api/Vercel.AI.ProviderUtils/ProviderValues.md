@@ -392,7 +392,7 @@ public static string? ValidateBaseUrl(string? baseUrl)
 ```
 
 
-Returns &lt;code class="paramref"&gt;baseUrl&lt;/code&gt;, or throws when it is empty or whitespace.
+Returns `baseUrl`, or throws when it is empty or whitespace.
 
 **Parameters**
 
@@ -415,7 +415,7 @@ public static Dictionary<string, string> WithUserAgentSuffix(IEnumerable<KeyValu
 ```
 
 
-Appends &lt;code class="paramref"&gt;suffixParts&lt;/code&gt; to the user-agent header, creating it when needed.
+Appends `suffixParts` to the user-agent header, creating it when needed.
 
 **Parameters**
 

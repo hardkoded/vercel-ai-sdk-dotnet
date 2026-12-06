@@ -41,7 +41,7 @@ public DecisionHeyGenModel(HeyGenProvider provider, string modelId)
 ```
 
 
-Creates a decision model. &lt;code class="paramref"&gt;modelId&lt;/code&gt; may be a model id this library does not know yet.
+Creates a decision model. `modelId` may be a model id this library does not know yet.
 
 **Parameters**
 
@@ -135,7 +135,7 @@ public static DecisionHeyGenModel Deserialize(SerializedModelOptions options, Ht
 ```
 
 
-Restores a model from [Serialize()](#Vercel_AI_HeyGen_DecisionHeyGenModel_Serialize). Maps to `[WORKFLOW_DESERIALIZE]`. Pass &lt;code class="paramref"&gt;httpClient&lt;/code&gt; to
+Restores a model from [Serialize()](#Vercel_AI_HeyGen_DecisionHeyGenModel_Serialize). Maps to `[WORKFLOW_DESERIALIZE]`. Pass `httpClient` to
 send the requests through a custom handler.
 
 **Parameters**

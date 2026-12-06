@@ -57,7 +57,7 @@ public static Func<string> Create(string? prefix = null, int size = 16, string? 
 ```
 
 
-Creates a generator. &lt;code class="paramref"&gt;size&lt;/code&gt; is the length of the random part.
+Creates a generator. `size` is the length of the random part.
 
 **Parameters**
 

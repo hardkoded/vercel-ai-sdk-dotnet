@@ -238,7 +238,7 @@ public Task<GenerateTextResult<TOutput>> GenerateTextAsync<TOutput>(GenerateText
 ```
 
 
-Generates text whose output is typed by &lt;code class="paramref"&gt;output&lt;/code&gt;. It replaces [Output](/api/Vercel.AI/GenerateTextOptions/#Vercel_AI_GenerateTextOptions_Output).
+Generates text whose output is typed by `output`. It replaces [Output](/api/Vercel.AI/GenerateTextOptions/#Vercel_AI_GenerateTextOptions_Output).
 Maps to `generateText` with `output`.
 
 **Type parameters**
@@ -371,7 +371,7 @@ public StreamTextResult<TOutput> StreamTextAsync<TOutput>(StreamTextOptions opti
 ```
 
 
-Streams text whose output is typed by &lt;code class="paramref"&gt;output&lt;/code&gt;. It replaces [Output](/api/Vercel.AI/GenerateTextOptions/#Vercel_AI_GenerateTextOptions_Output).
+Streams text whose output is typed by `output`. It replaces [Output](/api/Vercel.AI/GenerateTextOptions/#Vercel_AI_GenerateTextOptions_Output).
 Maps to `streamText` with `output`.
 
 **Type parameters**
@@ -476,7 +476,7 @@ public Task<UploadedFile> UploadFileAsync(IFileStore store, string fileName, byt
 ```
 
 
-Uploads a file through &lt;code class="paramref"&gt;store&lt;/code&gt;.
+Uploads a file through `store`.
 
 **Parameters**
 
@@ -503,7 +503,7 @@ public Task<UploadedSkill> UploadSkillAsync(ISkillStore store, string name, stri
 ```
 
 
-Uploads a skill through &lt;code class="paramref"&gt;store&lt;/code&gt;.
+Uploads a skill through `store`.
 
 **Parameters**
 

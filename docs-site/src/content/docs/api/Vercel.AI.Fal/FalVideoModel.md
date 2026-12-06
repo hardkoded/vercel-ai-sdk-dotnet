@@ -41,7 +41,7 @@ public FalVideoModel(FalProvider provider, string modelId, Func<DateTimeOffset>?
 ```
 
 
-Creates a model. &lt;code class="paramref"&gt;clock&lt;/code&gt; sets the response timestamp. Maps to `_internal.currentDate`.
+Creates a model. `clock` sets the response timestamp. Maps to `_internal.currentDate`.
 
 **Parameters**
 

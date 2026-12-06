@@ -40,7 +40,7 @@ public static IAsyncEnumerable<string> ReadDataAsync(Stream stream, Cancellation
 
 Yields event data. A `data: [DONE]` line ends the stream.
 Multi-line data fields are joined with newlines.
-An event larger than &lt;code class="paramref"&gt;maxEventSize&lt;/code&gt; characters fails the stream with a
+An event larger than `maxEventSize` characters fails the stream with a
 [ParseError](/api/Vercel.AI.ProviderUtils/ParseError/) of type `max-buffer-size-exceeded`.
 
 **Parameters**

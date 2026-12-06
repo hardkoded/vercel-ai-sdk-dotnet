@@ -88,7 +88,7 @@ public void Reset(bool consume = false, Action<int>? onRetry = null, Action<stri
 ```
 
 
-Clears parser state. When &lt;code class="paramref"&gt;consume&lt;/code&gt; is true, an incomplete
+Clears parser state. When `consume` is true, an incomplete
 line is parsed first. That can report `retry`, comments, and errors.
 It does not dispatch a data event.
 

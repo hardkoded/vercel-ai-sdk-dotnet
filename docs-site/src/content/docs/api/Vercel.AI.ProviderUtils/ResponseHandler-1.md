@@ -1,6 +1,6 @@
 ---
 title: "ResponseHandler<TResult>"
-description: "Handles a response. Maps to upstream's ResponseHandler. <code class=\"typeparamref\">TResult</code> is the handled result, such as a ResponseHandlerResult%601..."
+description: "Handles a response. Maps to upstream's ResponseHandler. TResult is the handled result, such as a ResponseHandlerResult%601 or a JsonResponseHandlerResult%601..."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public delegate Task<TResult> ResponseHandler<TResult>(HttpResponseMessage respo
 ```
 
 
-Handles a response. Maps to upstream's `ResponseHandler`. &lt;code class="typeparamref"&gt;TResult&lt;/code&gt; is the handled result, such as a
+Handles a response. Maps to upstream's `ResponseHandler`. `TResult` is the handled result, such as a
 `ResponseHandlerResult%601` or a `JsonResponseHandlerResult%601`. A handler of failed responses returns the error to throw.
 
 **Type parameters**

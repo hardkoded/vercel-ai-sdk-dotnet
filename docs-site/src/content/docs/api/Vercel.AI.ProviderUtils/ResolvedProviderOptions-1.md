@@ -53,7 +53,7 @@ Result of `Func%7b%60%600%2c%60%600%2c%60%600%7d)`.
 | Name | Type | Description |
 | --- | --- | --- |
 | `Options` | `T` | The resolved options, or `default` when no namespace is present. |
-| `Namespaces` | [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) | The namespaces that contributed to &lt;code class="paramref"&gt;Options&lt;/code&gt;, in resolution order. |
+| `Namespaces` | [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) | The namespaces that contributed to `Options`, in resolution order. |
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderOptionsResolver.cs#L31)
 
@@ -70,7 +70,7 @@ public IReadOnlyList<string> Namespaces { get; init; }
 ```
 
 
-The namespaces that contributed to &lt;code class="paramref"&gt;Options&lt;/code&gt;, in resolution order.
+The namespaces that contributed to `Options`, in resolution order.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 

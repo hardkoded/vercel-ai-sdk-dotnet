@@ -38,7 +38,7 @@ public static bool IsMistralModel(string modelId)
 ```
 
 
-True when &lt;code class="paramref"&gt;modelId&lt;/code&gt; is a Mistral model, including region-prefixed ids.
+True when `modelId` is a Mistral model, including region-prefixed ids.
 
 **Parameters**
 
@@ -61,7 +61,7 @@ public static string Normalize(string toolCallId, bool isMistral)
 ```
 
 
-Returns &lt;code class="paramref"&gt;toolCallId&lt;/code&gt; unchanged for other models.
+Returns `toolCallId` unchanged for other models.
 For Mistral, keeps a valid nine-character alphanumeric id and hashes any other id into one.
 
 **Parameters**

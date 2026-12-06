@@ -255,8 +255,8 @@ public static LanguageModelTool ProviderDefined(string id, string name, JsonElem
 
 
 Creates a provider-defined tool. Maps to `{ type: 'provider', id, name, args }`.
-&lt;code class="paramref"&gt;id&lt;/code&gt; is `<provider>.<tool>`. &lt;code class="paramref"&gt;args&lt;/code&gt; must be a JSON object.
-&lt;code class="paramref"&gt;redactArgs&lt;/code&gt; is the provider-owned telemetry view of the arguments. Maps to the `redactArgs` option of a provider tool factory.
+`id` is `<provider>.<tool>`. `args` must be a JSON object.
+`redactArgs` is the provider-owned telemetry view of the arguments. Maps to the `redactArgs` option of a provider tool factory.
 
 **Parameters**
 

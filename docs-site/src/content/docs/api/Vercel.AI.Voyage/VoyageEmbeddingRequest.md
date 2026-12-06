@@ -38,7 +38,7 @@ public VoyageEmbeddingRequest(IReadOnlyList<string> values)
 ```
 
 
-Creates a request for &lt;code class="paramref"&gt;values&lt;/code&gt;.
+Creates a request for `values`.
 
 **Parameters**
 

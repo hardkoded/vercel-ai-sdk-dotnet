@@ -38,7 +38,7 @@ public OpenAISkillFile(string path, byte[] data, string mediaType)
 ```
 
 
-Creates a skill file. &lt;code class="paramref"&gt;path&lt;/code&gt; is the multipart filename.
+Creates a skill file. `path` is the multipart filename.
 
 **Parameters**
 

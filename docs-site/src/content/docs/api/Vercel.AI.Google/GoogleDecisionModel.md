@@ -40,7 +40,7 @@ public GoogleDecisionModel(GoogleProvider provider, string modelId, string provi
 ```
 
 
-Creates a decision model. &lt;code class="paramref"&gt;providerId&lt;/code&gt; is the model provider id, such as `google.decision`.
+Creates a decision model. `providerId` is the model provider id, such as `google.decision`.
 
 **Parameters**
 
@@ -135,7 +135,7 @@ public static GoogleDecisionModel Deserialize(SerializedModelOptions options, Ht
 ```
 
 
-Restores a model from [Serialize()](#Vercel_AI_Google_GoogleDecisionModel_Serialize). Maps to `[WORKFLOW_DESERIALIZE]`. Pass &lt;code class="paramref"&gt;httpClient&lt;/code&gt; to
+Restores a model from [Serialize()](#Vercel_AI_Google_GoogleDecisionModel_Serialize). Maps to `[WORKFLOW_DESERIALIZE]`. Pass `httpClient` to
 send the requests through a custom handler.
 
 **Parameters**

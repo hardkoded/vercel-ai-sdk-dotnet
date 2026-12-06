@@ -40,7 +40,7 @@ public static IDisposable Use(IReadOnlyDictionary<string, string?>? headers)
 ```
 
 
-Makes &lt;code class="paramref"&gt;headers&lt;/code&gt; the request headers of the current async flow (for example `x-vercel-id` and
+Makes `headers` the request headers of the current async flow (for example `x-vercel-id` and
 `x-vercel-oidc-token`) until the returned scope is disposed. Header names are matched case-insensitively;
 names that differ only by case must carry the same value, otherwise [ArgumentException](https://learn.microsoft.com/dotnet/api/system.argumentexception) is thrown.
 Disposing the scope also revokes the headers for work that captured them, and disposing twice does nothing.
@@ -65,9 +65,9 @@ public static IDisposable Use(Func<IReadOnlyDictionary<string, string?>?>? get)
 ```
 
 
-Makes &lt;code class="paramref"&gt;get&lt;/code&gt; the provider of the request headers of the current async flow, until the returned
+Makes `get` the provider of the request headers of the current async flow, until the returned
 scope is disposed. Maps to the `get` method of the `@vercel/request-context` object. The function runs
-on every lookup. A null &lt;code class="paramref"&gt;get&lt;/code&gt; is a context without a `get` method, and a function that
+on every lookup. A null `get` is a context without a `get` method, and a function that
 returns null is a context without headers: both read as no headers.
 
 **Parameters**

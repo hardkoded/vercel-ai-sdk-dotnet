@@ -121,7 +121,7 @@ public static PruneToolCallsRule BeforeLastMessages(int count, IReadOnlyList<str
 ```
 
 
-Prunes before the last &lt;code class="paramref"&gt;count&lt;/code&gt; messages. Maps to `type: 'before-last-N-messages'`.
+Prunes before the last `count` messages. Maps to `type: 'before-last-N-messages'`.
 
 **Parameters**
 

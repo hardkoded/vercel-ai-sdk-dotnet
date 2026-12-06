@@ -201,7 +201,7 @@ public Task<GatewayRealtimeClientSecret> DoCreateClientSecretAsync(int? expiresA
 
 
 Mints a single-use, short-lived client secret (`vcst_`) the browser uses to open the realtime WebSocket without
-holding the long-lived Gateway credential. &lt;code class="paramref"&gt;expiresAfterSeconds&lt;/code&gt; is forwarded to the mint endpoint.
+holding the long-lived Gateway credential. `expiresAfterSeconds` is forwarded to the mint endpoint.
 
 **Parameters**
 

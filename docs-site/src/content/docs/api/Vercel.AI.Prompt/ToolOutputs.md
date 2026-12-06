@@ -38,8 +38,8 @@ public static ToolModelOutput CreateToolModelOutput(string toolCallId, JsonEleme
 ```
 
 
-Converts a tool output. &lt;code class="paramref"&gt;errorMode&lt;/code&gt; is `text`, `json`, or `none`.
-Set &lt;code class="paramref"&gt;hasOutput&lt;/code&gt; to false when the output is undefined.
+Converts a tool output. `errorMode` is `text`, `json`, or `none`.
+Set `hasOutput` to false when the output is undefined.
 
 **Parameters**
 

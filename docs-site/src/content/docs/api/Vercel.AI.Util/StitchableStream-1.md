@@ -80,7 +80,7 @@ public void AddStream(ReadableStream<T>? inner, Action<object>? onError = null, 
 ```
 
 
-Queues &lt;code class="paramref"&gt;inner&lt;/code&gt; to be read after the streams already added.
+Queues `inner` to be read after the streams already added.
 
 **Parameters**
 

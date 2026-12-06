@@ -38,7 +38,7 @@ public static JsonElement? RedactTelemetryValue(JsonElement value, Func<JsonElem
 ```
 
 
-Applies &lt;code class="paramref"&gt;redact&lt;/code&gt; to &lt;code class="paramref"&gt;value&lt;/code&gt;. Returns null when the redactor throws, so a broken provider
+Applies `redact` to `value`. Returns null when the redactor throws, so a broken provider
 redactor neither exposes credentials nor fails the call. Maps to `redactTelemetryValue`.
 
 **Parameters**
@@ -85,7 +85,7 @@ public static TelemetryRedactedValue WithTelemetryRedaction(JsonElement value, F
 ```
 
 
-Attaches a provider-owned telemetry view to &lt;code class="paramref"&gt;value&lt;/code&gt; without changing it. Maps to `withTelemetryRedaction`.
+Attaches a provider-owned telemetry view to `value` without changing it. Maps to `withTelemetryRedaction`.
 
 **Parameters**
 

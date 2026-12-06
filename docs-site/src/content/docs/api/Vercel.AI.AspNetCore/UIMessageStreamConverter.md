@@ -308,7 +308,7 @@ It also calls [OnStepEnd](/api/Vercel.AI.AspNetCore/UIMessageStreamOptions/#Verc
 | --- | --- | --- |
 | `stream` | [IAsyncEnumerable&lt;TextStreamPart&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1) | The parts to convert. |
 | `options` | [UIMessageStreamOptions](/api/Vercel.AI.AspNetCore/UIMessageStreamOptions/) | Conversion options. |
-| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) | Cancels the read of &lt;code class="paramref"&gt;stream&lt;/code&gt;. |
+| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) | Cancels the read of `stream`. |
 
 **Returns:** [IAsyncEnumerable&lt;JsonObject&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
@@ -334,7 +334,7 @@ fails, or the consumer cancels it.
 | --- | --- | --- |
 | `stream` | `ReadableStream&lt;TextStreamPart&gt;` | The parts to convert. |
 | `options` | [UIMessageStreamOptions](/api/Vercel.AI.AspNetCore/UIMessageStreamOptions/) | Conversion options. |
-| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) | Cancels the read of &lt;code class="paramref"&gt;stream&lt;/code&gt;. |
+| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) | Cancels the read of `stream`. |
 
 **Returns:** [IAsyncEnumerable&lt;JsonObject&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 

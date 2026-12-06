@@ -61,7 +61,7 @@ so the raw transport is a separate option.
 
 **Value:** [DownloadFetch](/api/Vercel.AI.Util/DownloadFetch/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L269)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L270)
 
 <a id="Vercel_AI_Google_VertexOptions_GenerateAuthToken_"></a>
 <a id="Vercel_AI_Google_VertexOptions_GenerateAuthToken"></a>
@@ -79,7 +79,7 @@ A caller-supplied Authorization header wins over the generated token.
 
 **Value:** [Func&lt;CancellationToken, Task&lt;string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L253)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L254)
 
 <a id="Vercel_AI_Google_VertexOptions_GoogleAuthOptions_"></a>
 <a id="Vercel_AI_Google_VertexOptions_GoogleAuthOptions"></a>
@@ -97,7 +97,7 @@ Authentication options for Application Default Credentials. Used only by
 
 **Value:** [GoogleAuthOptions](/api/Vercel.AI.Google/GoogleAuthOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L259)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L260)
 
 <a id="Vercel_AI_Google_VertexOptions_Project_"></a>
 <a id="Vercel_AI_Google_VertexOptions_Project"></a>
@@ -114,7 +114,7 @@ GCP project id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L238)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L239)
 
 <a id="Vercel_AI_Google_VertexOptions_Region_"></a>
 <a id="Vercel_AI_Google_VertexOptions_Region"></a>
@@ -131,7 +131,7 @@ Vertex location. One DNS label.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L241)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L242)
 
 <a id="Vercel_AI_Google_VertexOptions_ToolResultDownloads_"></a>
 <a id="Vercel_AI_Google_VertexOptions_ToolResultDownloads"></a>
@@ -148,7 +148,7 @@ Settings for downloading remote files that a tool result returns. Maps to `toolR
 
 **Value:** [ToolResultDownloads](/api/Vercel.AI.Google/ToolResultDownloads/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L262)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L263)
 
 <a id="Vercel_AI_Google_VertexOptions_UpstreamRoutes_"></a>
 <a id="Vercel_AI_Google_VertexOptions_UpstreamRoutes"></a>
@@ -166,7 +166,7 @@ The default keeps the regional `v1` publisher URL.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L247)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L248)
 
 ## Methods
 
@@ -185,4 +185,4 @@ Returns a copy. The provider changes the copy, so the options the caller passed 
 
 **Returns:** [VertexOptions](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L272)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L273)

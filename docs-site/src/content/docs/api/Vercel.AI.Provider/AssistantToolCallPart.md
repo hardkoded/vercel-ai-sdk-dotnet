@@ -38,7 +38,7 @@ public AssistantToolCallPart(GeneratedToolCall toolCall, IReadOnlyDictionary<str
 ```
 
 
-Creates a tool-call part. Without &lt;code class="paramref"&gt;providerOptions&lt;/code&gt;, the call's provider metadata is used.
+Creates a tool-call part. Without `providerOptions`, the call's provider metadata is used.
 
 **Parameters**
 

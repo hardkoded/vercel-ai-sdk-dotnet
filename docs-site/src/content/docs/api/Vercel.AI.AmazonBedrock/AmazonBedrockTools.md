@@ -66,7 +66,7 @@ public static JsonObject Prepare(string modelId, IReadOnlyList<LanguageModelTool
 
 
 Prepares tools and the Anthropic `tool_choice` that goes into
-`additionalModelRequestFields` (&lt;code class="paramref"&gt;additionalTools&lt;/code&gt;).
+`additionalModelRequestFields` (`additionalTools`).
 A named tool choice keeps every function tool for Anthropic models, so parallel tool use is
 disabled by default to keep the response to the named tool.
 `disableParallelToolUse: false` opts out.
@@ -98,8 +98,8 @@ public static JsonObject Prepare(string modelId, IReadOnlyList<LanguageModelTool
 
 
 Prepares function tools and Anthropic provider tools.
-&lt;code class="paramref"&gt;betas&lt;/code&gt; are the Anthropic beta headers the provider tools need.
-&lt;code class="paramref"&gt;rejectsForcedToolUse&lt;/code&gt; makes a model that rejects forced tool use fall back to
+`betas` are the Anthropic beta headers the provider tools need.
+`rejectsForcedToolUse` makes a model that rejects forced tool use fall back to
 `auto` for tool choice `required` and `tool`.
 
 **Parameters**

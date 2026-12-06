@@ -40,7 +40,7 @@ public DefaultSettingsMiddleware(LanguageModelCallOptions settings)
 ```
 
 
-Creates middleware. Every setting of &lt;code class="paramref"&gt;settings&lt;/code&gt; other than the prompt is a default.
+Creates middleware. Every setting of `settings` other than the prompt is a default.
 
 **Parameters**
 

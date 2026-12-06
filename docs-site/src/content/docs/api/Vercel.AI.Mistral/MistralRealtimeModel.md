@@ -41,8 +41,8 @@ public MistralRealtimeModel(string modelId, ILiveKitClient? liveKit = null, Http
 ```
 
 
-Creates a model. &lt;code class="paramref"&gt;liveKit&lt;/code&gt; is the host's LiveKit client, which its transports use to join
-the voice room (upstream loads `livekit-client`). &lt;code class="paramref"&gt;httpClient&lt;/code&gt; calls the application's
+Creates a model. `liveKit` is the host's LiveKit client, which its transports use to join
+the voice room (upstream loads `livekit-client`). `httpClient` calls the application's
 session endpoint (upstream `fetch`).
 
 **Parameters**

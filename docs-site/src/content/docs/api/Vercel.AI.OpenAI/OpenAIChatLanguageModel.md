@@ -41,8 +41,8 @@ public OpenAIChatLanguageModel(AzureOpenAIProvider provider, string deploymentId
 
 
 Creates an Azure OpenAI Chat Completions model for a deployment. [ModelId](#Vercel_AI_OpenAI_OpenAIChatLanguageModel_ModelId) reports
-&lt;code class="paramref"&gt;settings&lt;/code&gt;.[ModelId](/api/Vercel.AI.Azure/AzureOpenAILanguageModelSettings/#Vercel_AI_Azure_AzureOpenAILanguageModelSettings_ModelId) when set and
-drives capability detection. Requests always use &lt;code class="paramref"&gt;deploymentId&lt;/code&gt;.
+`settings`.[ModelId](/api/Vercel.AI.Azure/AzureOpenAILanguageModelSettings/#Vercel_AI_Azure_AzureOpenAILanguageModelSettings_ModelId) when set and
+drives capability detection. Requests always use `deploymentId`.
 
 **Parameters**
 
@@ -207,7 +207,7 @@ public static OpenAIChatPreparedRequest Prepare(string modelId, LanguageModelCal
 ```
 
 
-Builds the Chat Completions body for &lt;code class="paramref"&gt;modelId&lt;/code&gt;.
+Builds the Chat Completions body for `modelId`.
 
 **Parameters**
 
@@ -230,8 +230,8 @@ public static OpenAIChatPreparedRequest Prepare(string modelId, LanguageModelCal
 ```
 
 
-Builds the Chat Completions body. &lt;code class="paramref"&gt;modelId&lt;/code&gt; drives capability detection and
-&lt;code class="paramref"&gt;requestModelId&lt;/code&gt;, when set, is sent as the request `model`.
+Builds the Chat Completions body. `modelId` drives capability detection and
+`requestModelId`, when set, is sent as the request `model`.
 
 **Parameters**
 
@@ -255,7 +255,7 @@ public static OpenAIChatPreparedRequest Prepare(string modelId, LanguageModelCal
 ```
 
 
-Builds the Chat Completions body. The options under &lt;code class="paramref"&gt;providerOptionsNames&lt;/code&gt; are merged in
+Builds the Chat Completions body. The options under `providerOptionsNames` are merged in
 order and later names win, so an Azure model passes `openai` then `azure`.
 
 **Parameters**

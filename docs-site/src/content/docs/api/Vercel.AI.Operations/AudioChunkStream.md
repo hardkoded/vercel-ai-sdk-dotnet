@@ -39,7 +39,7 @@ public AudioChunkStream(Action<Exception?>? onCancel = null)
 ```
 
 
-Creates an audio stream. &lt;code class="paramref"&gt;onCancel&lt;/code&gt; runs once when the stream or its reader is cancelled.
+Creates an audio stream. `onCancel` runs once when the stream or its reader is cancelled.
 
 **Parameters**
 

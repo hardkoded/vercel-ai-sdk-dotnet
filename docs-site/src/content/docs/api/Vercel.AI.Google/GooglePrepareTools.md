@@ -38,7 +38,7 @@ public static GoogleToolPreparation Prepare(IReadOnlyList<LanguageModelTool>? fu
 ```
 
 
-Prepares tools for &lt;code class="paramref"&gt;modelId&lt;/code&gt;.
+Prepares tools for `modelId`.
 
 **Parameters**
 

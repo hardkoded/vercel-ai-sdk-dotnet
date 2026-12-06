@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Mcp](/api/Vercel.AI.Mcp/)
 
 
 ```csharp
-public sealed class HttpMcpTransport : IMcpProtocolVersionDiscoveryTransport, IMcpNotificationTransport, IMcpLifecycleTransport, IMcpServerRequestTransport, IMcpTransport, IDisposable
+public sealed class HttpMcpTransport : IMcpProtocolVersionDiscoveryTransport, IMcpToolParameterHeadersTransport, IMcpNotificationTransport, IMcpLifecycleTransport, IMcpServerRequestTransport, IMcpTransport, IDisposable
 ```
 
 
@@ -25,7 +25,7 @@ opens an inbound `GET` event stream for server messages. Maps to upstream's `Htt
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Implements:** [IMcpProtocolVersionDiscoveryTransport](/api/Vercel.AI.Mcp/IMcpProtocolVersionDiscoveryTransport/), [IMcpNotificationTransport](/api/Vercel.AI.Mcp/IMcpNotificationTransport/), [IMcpLifecycleTransport](/api/Vercel.AI.Mcp/IMcpLifecycleTransport/), [IMcpServerRequestTransport](/api/Vercel.AI.Mcp/IMcpServerRequestTransport/), [IMcpTransport](/api/Vercel.AI.Mcp/IMcpTransport/), [IDisposable](https://learn.microsoft.com/dotnet/api/system.idisposable)
+**Implements:** [IMcpProtocolVersionDiscoveryTransport](/api/Vercel.AI.Mcp/IMcpProtocolVersionDiscoveryTransport/), [IMcpToolParameterHeadersTransport](/api/Vercel.AI.Mcp/IMcpToolParameterHeadersTransport/), [IMcpNotificationTransport](/api/Vercel.AI.Mcp/IMcpNotificationTransport/), [IMcpLifecycleTransport](/api/Vercel.AI.Mcp/IMcpLifecycleTransport/), [IMcpServerRequestTransport](/api/Vercel.AI.Mcp/IMcpServerRequestTransport/), [IMcpTransport](/api/Vercel.AI.Mcp/IMcpTransport/), [IDisposable](https://learn.microsoft.com/dotnet/api/system.idisposable)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L21)
 
@@ -42,7 +42,7 @@ public HttpMcpTransport(HttpClient httpClient, Uri endpoint, IOAuthClientProvide
 ```
 
 
-Creates a transport that posts to &lt;code class="paramref"&gt;endpoint&lt;/code&gt;.
+Creates a transport that posts to `endpoint`.
 
 **Parameters**
 
@@ -59,7 +59,7 @@ Creates a transport that posts to &lt;code class="paramref"&gt;endpoint&lt;/code
 | `onSessionExpired` | [Action&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.action-1) | Called with the session id the server no longer knows (HTTP 404). |
 | `terminateSessionOnClose` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) | Whether [CloseAsync(CancellationToken)](#Vercel_AI_Mcp_HttpMcpTransport_CloseAsync_System_Threading_CancellationToken_) sends a `DELETE` to end the session. Default true. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L76)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L77)
 
 ## Properties
 
@@ -78,7 +78,7 @@ Called when the transport closes after [CloseAsync(CancellationToken)](#Vercel_A
 
 **Value:** [Action](https://learn.microsoft.com/dotnet/api/system.action)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L102)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L103)
 
 <a id="Vercel_AI_Mcp_HttpMcpTransport_OnError_"></a>
 <a id="Vercel_AI_Mcp_HttpMcpTransport_OnError"></a>
@@ -95,7 +95,7 @@ Called with each transport error, such as a failed inbound stream or an unparsab
 
 **Value:** [Action&lt;Exception&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L105)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L106)
 
 <a id="Vercel_AI_Mcp_HttpMcpTransport_OnMessage_"></a>
 <a id="Vercel_AI_Mcp_HttpMcpTransport_OnMessage"></a>
@@ -112,7 +112,7 @@ Called with each JSON-RPC message the server sends. Maps to `onmessage`.
 
 **Value:** [Action&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L108)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L109)
 
 <a id="Vercel_AI_Mcp_HttpMcpTransport_ProtocolVersion_"></a>
 <a id="Vercel_AI_Mcp_HttpMcpTransport_ProtocolVersion"></a>
@@ -130,7 +130,24 @@ Maps to `MCPTransport.protocolVersion`. It is get-only so a transport can keep i
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L117)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L118)
+
+<a id="Vercel_AI_Mcp_HttpMcpTransport_SupportsMcpToolParameterHeaders_"></a>
+<a id="Vercel_AI_Mcp_HttpMcpTransport_SupportsMcpToolParameterHeaders"></a>
+
+### SupportsMcpToolParameterHeaders
+
+
+```csharp
+public bool SupportsMcpToolParameterHeaders { get; }
+```
+
+
+True when the transport mirrors tool parameter headers into requests.
+
+**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L247)
 
 <a id="Vercel_AI_Mcp_HttpMcpTransport_SupportsProtocolVersionDiscovery_"></a>
 <a id="Vercel_AI_Mcp_HttpMcpTransport_SupportsProtocolVersionDiscovery"></a>
@@ -147,7 +164,7 @@ True when the client may probe with `server/discover`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L111)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L112)
 
 <a id="Vercel_AI_Mcp_HttpMcpTransport_WaitsForProtocolVersionDiscovery_"></a>
 <a id="Vercel_AI_Mcp_HttpMcpTransport_WaitsForProtocolVersionDiscovery"></a>
@@ -164,7 +181,7 @@ True when the client waits for the discovery response, with no timeout and no fa
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L114)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L115)
 
 ## Methods
 
@@ -179,7 +196,7 @@ public Task<JsonElement> CallAsync(string method, JsonElement parameters, Cancel
 ```
 
 
-Calls &lt;code class="paramref"&gt;method&lt;/code&gt; and returns the JSON-RPC result.
+Calls `method` and returns the JSON-RPC result.
 
 **Parameters**
 
@@ -191,7 +208,33 @@ Calls &lt;code class="paramref"&gt;method&lt;/code&gt; and returns the JSON-RPC 
 
 **Returns:** [Task&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L246)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L250)
+
+<a id="Vercel_AI_Mcp_HttpMcpTransport_CallWithHeadersAsync_"></a>
+<a id="Vercel_AI_Mcp_HttpMcpTransport_CallWithHeadersAsync_System_String_System_Text_Json_JsonElement_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_"></a>
+
+### `CallWithHeadersAsync(string, JsonElement, IReadOnlyDictionary<string, string>?, CancellationToken)`
+
+
+```csharp
+public Task<JsonElement> CallWithHeadersAsync(string method, JsonElement parameters, IReadOnlyDictionary<string, string>? headers, CancellationToken cancellationToken)
+```
+
+
+Calls `method`, sending `headers` on the request when set.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `method` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `parameters` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
+| `headers` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
+| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
+
+**Returns:** [Task&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L257)
 
 <a id="Vercel_AI_Mcp_HttpMcpTransport_CloseAsync_"></a>
 <a id="Vercel_AI_Mcp_HttpMcpTransport_CloseAsync_System_Threading_CancellationToken_"></a>
@@ -214,7 +257,7 @@ Closes the inbound stream and, when the server gave a session id, ends the sessi
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L172)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L173)
 
 <a id="Vercel_AI_Mcp_HttpMcpTransport_Dispose_"></a>
 <a id="Vercel_AI_Mcp_HttpMcpTransport_Dispose"></a>
@@ -229,7 +272,7 @@ public void Dispose()
 
 Stops the transport without sending a `DELETE` request.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L209)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L210)
 
 <a id="Vercel_AI_Mcp_HttpMcpTransport_NotifyAsync_"></a>
 <a id="Vercel_AI_Mcp_HttpMcpTransport_NotifyAsync_System_String_System_Text_Json_JsonElement_System_Threading_CancellationToken_"></a>
@@ -242,7 +285,7 @@ public Task NotifyAsync(string method, JsonElement parameters, CancellationToken
 ```
 
 
-Sends the notification &lt;code class="paramref"&gt;method&lt;/code&gt;.
+Sends the notification `method`.
 
 **Parameters**
 
@@ -254,7 +297,7 @@ Sends the notification &lt;code class="paramref"&gt;method&lt;/code&gt;.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L290)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L309)
 
 <a id="Vercel_AI_Mcp_HttpMcpTransport_SendAsync_"></a>
 <a id="Vercel_AI_Mcp_HttpMcpTransport_SendAsync_System_Text_Json_JsonElement_System_Threading_CancellationToken_"></a>
@@ -279,7 +322,7 @@ A JSON-RPC error answering the request is thrown here and not reported to [OnErr
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L226)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L227)
 
 <a id="Vercel_AI_Mcp_HttpMcpTransport_SetProtocolVersion_"></a>
 <a id="Vercel_AI_Mcp_HttpMcpTransport_SetProtocolVersion_System_String_"></a>
@@ -301,7 +344,7 @@ The client calls it instead of writing [ProtocolVersion](/api/Vercel.AI.Mcp/IMcp
 | --- | --- | --- |
 | `version` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L123)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L124)
 
 <a id="Vercel_AI_Mcp_HttpMcpTransport_StartAsync_"></a>
 <a id="Vercel_AI_Mcp_HttpMcpTransport_StartAsync_System_Threading_CancellationToken_"></a>
@@ -325,4 +368,4 @@ in the background. Maps to `start()`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L151)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L152)

@@ -38,7 +38,7 @@ public abstract bool ShouldStop(IReadOnlyList<StepResult> steps)
 ```
 
 
-Returns true when the loop should stop after &lt;code class="paramref"&gt;steps&lt;/code&gt;.
+Returns true when the loop should stop after `steps`.
 
 **Parameters**
 

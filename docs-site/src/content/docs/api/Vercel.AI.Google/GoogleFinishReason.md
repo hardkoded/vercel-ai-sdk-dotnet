@@ -61,7 +61,7 @@ public static FinishReason Map(string? finishReason, bool hasToolCalls)
 ```
 
 
-Maps &lt;code class="paramref"&gt;finishReason&lt;/code&gt;. `STOP` becomes [ToolCalls](/api/Vercel.AI.Provider/FinishReason/#Vercel_AI_Provider_FinishReason_ToolCalls) when the response contains a client tool call.
+Maps `finishReason`. `STOP` becomes [ToolCalls](/api/Vercel.AI.Provider/FinishReason/#Vercel_AI_Provider_FinishReason_ToolCalls) when the response contains a client tool call.
 
 **Parameters**
 

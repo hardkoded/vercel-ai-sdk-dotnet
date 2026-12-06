@@ -69,7 +69,7 @@ Id factory. The default uses an increasing counter.
 
 **Value:** [Func&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.func-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L700)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L723)
 
 <a id="Vercel_AI_Google_GoogleParseContext_JsonResponseToolName_"></a>
 <a id="Vercel_AI_Google_GoogleParseContext_JsonResponseToolName"></a>
@@ -86,7 +86,7 @@ Name of the internal tool that carries structured output. Its calls become text 
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L709)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L732)
 
 <a id="Vercel_AI_Google_GoogleParseContext_MetadataNames_"></a>
 <a id="Vercel_AI_Google_GoogleParseContext_MetadataNames"></a>
@@ -120,7 +120,7 @@ Tool name mapping.
 
 **Value:** [GoogleToolPreparation](/api/Vercel.AI.Google/GoogleToolPreparation/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L703)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L726)
 
 <a id="Vercel_AI_Google_GoogleParseContext_Warnings_"></a>
 <a id="Vercel_AI_Google_GoogleParseContext_Warnings"></a>
@@ -137,7 +137,7 @@ Warnings copied onto the result.
 
 **Value:** [IReadOnlyList&lt;GoogleWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L706)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L729)
 
 ## Methods
 
@@ -156,4 +156,4 @@ Returns the next synthetic id.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L712)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleResponse.cs#L735)

@@ -53,7 +53,7 @@ public UrlSearchParams(IEnumerable<KeyValuePair<string, string>> values)
 ```
 
 
-Creates a list from &lt;code class="paramref"&gt;values&lt;/code&gt;.
+Creates a list from `values`.
 
 **Parameters**
 
@@ -98,7 +98,7 @@ public Uri ApplyTo(Uri url)
 ```
 
 
-Returns &lt;code class="paramref"&gt;url&lt;/code&gt; with its query replaced by these parameters.
+Returns `url` with its query replaced by these parameters.
 
 **Parameters**
 
@@ -138,7 +138,7 @@ public string? Get(string name)
 ```
 
 
-The first value of &lt;code class="paramref"&gt;name&lt;/code&gt;, or `null`.
+The first value of `name`, or `null`.
 
 **Parameters**
 
@@ -161,7 +161,7 @@ public IReadOnlyList<string> GetAll(string name)
 ```
 
 
-Every value of &lt;code class="paramref"&gt;name&lt;/code&gt;.
+Every value of `name`.
 
 **Parameters**
 
@@ -184,7 +184,7 @@ public bool Has(string name)
 ```
 
 
-Returns whether &lt;code class="paramref"&gt;name&lt;/code&gt; is present.
+Returns whether `name` is present.
 
 **Parameters**
 
@@ -230,7 +230,7 @@ public void Set(string name, string value)
 ```
 
 
-Replaces the first parameter named &lt;code class="paramref"&gt;name&lt;/code&gt; and removes the others, or appends it.
+Replaces the first parameter named `name` and removes the others, or appends it.
 
 **Parameters**
 

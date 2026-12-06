@@ -38,7 +38,7 @@ public ReadUIMessageStreamOptions(IAsyncEnumerable<JsonObject> stream)
 ```
 
 
-Creates options that read &lt;code class="paramref"&gt;stream&lt;/code&gt;.
+Creates options that read `stream`.
 
 **Parameters**
 

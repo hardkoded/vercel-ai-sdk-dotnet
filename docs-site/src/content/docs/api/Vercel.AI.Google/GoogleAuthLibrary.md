@@ -38,7 +38,7 @@ public static Func<CancellationToken, Task<string?>> CreateAuthTokenGenerator(Go
 ```
 
 
-Creates one token generator for &lt;code class="paramref"&gt;options&lt;/code&gt;. The credential is resolved once and reused.
+Creates one token generator for `options`. The credential is resolved once and reused.
 The generator returns null when no token is received.
 
 **Parameters**

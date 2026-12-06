@@ -42,7 +42,7 @@ public TypeSafeAiDecisionModel(string modelId, TypeSafeAiDecisionModelConfig? co
 ```
 
 
-Creates a decision model. &lt;code class="paramref"&gt;modelId&lt;/code&gt; may be a model id this library does not know yet.
+Creates a decision model. `modelId` may be a model id this library does not know yet.
 
 **Parameters**
 

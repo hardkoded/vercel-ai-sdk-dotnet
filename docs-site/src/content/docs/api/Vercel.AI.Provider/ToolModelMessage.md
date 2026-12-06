@@ -105,7 +105,7 @@ public ToolModelMessage(string toolCallId, string toolName, string outputJson, b
 ```
 
 
-Creates a tool result message. The output type comes from &lt;code class="paramref"&gt;isError&lt;/code&gt; and from whether &lt;code class="paramref"&gt;outputJson&lt;/code&gt; is valid JSON.
+Creates a tool result message. The output type comes from `isError` and from whether `outputJson` is valid JSON.
 
 **Parameters**
 
@@ -129,10 +129,10 @@ public ToolModelMessage(string toolCallId, string toolName, string? outputJson, 
 ```
 
 
-Creates a tool result message. &lt;code class="paramref"&gt;outputType&lt;/code&gt; is `text`, `json`, `error-text`, `error-json`,
-or `execution-denied`. When it is null, the type comes from &lt;code class="paramref"&gt;isError&lt;/code&gt; and from whether
-&lt;code class="paramref"&gt;outputJson&lt;/code&gt; is valid JSON. When it is set, it decides [IsError](#Vercel_AI_Provider_ToolModelMessage_IsError) and &lt;code class="paramref"&gt;isError&lt;/code&gt; is ignored.
-For `execution-denied`, &lt;code class="paramref"&gt;outputJson&lt;/code&gt; is the reason, or null for none.
+Creates a tool result message. `outputType` is `text`, `json`, `error-text`, `error-json`,
+or `execution-denied`. When it is null, the type comes from `isError` and from whether
+`outputJson` is valid JSON. When it is set, it decides [IsError](#Vercel_AI_Provider_ToolModelMessage_IsError) and `isError` is ignored.
+For `execution-denied`, `outputJson` is the reason, or null for none.
 
 **Parameters**
 

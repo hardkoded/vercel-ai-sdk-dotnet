@@ -63,8 +63,8 @@ public OpenAIResponsesLanguageModel(AzureOpenAIProvider provider, string deploym
 
 
 Creates an Azure OpenAI Responses model for a deployment. [ModelId](#Vercel_AI_OpenAI_OpenAIResponsesLanguageModel_ModelId) reports
-&lt;code class="paramref"&gt;settings&lt;/code&gt;.[ModelId](/api/Vercel.AI.Azure/AzureOpenAILanguageModelSettings/#Vercel_AI_Azure_AzureOpenAILanguageModelSettings_ModelId) when set and
-drives capability detection. Requests always use &lt;code class="paramref"&gt;deploymentId&lt;/code&gt;.
+`settings`.[ModelId](/api/Vercel.AI.Azure/AzureOpenAILanguageModelSettings/#Vercel_AI_Azure_AzureOpenAILanguageModelSettings_ModelId) when set and
+drives capability detection. Requests always use `deploymentId`.
 
 **Parameters**
 
@@ -248,7 +248,7 @@ public static OpenAIResponsesPreparedRequest Prepare(string modelId, LanguageMod
 ```
 
 
-Builds the Responses body for &lt;code class="paramref"&gt;modelId&lt;/code&gt;. Generate calls omit `stream`.
+Builds the Responses body for `modelId`. Generate calls omit `stream`.
 
 **Parameters**
 
@@ -272,7 +272,7 @@ public static OpenAIResponsesPreparedRequest Prepare(string modelId, LanguageMod
 ```
 
 
-Builds the Responses body. Options come from &lt;code class="paramref"&gt;providerOptionsName&lt;/code&gt; and fall back to
+Builds the Responses body. Options come from `providerOptionsName` and fall back to
 `openai` when that key is absent.
 
 **Parameters**
@@ -299,9 +299,9 @@ public static OpenAIResponsesPreparedRequest Prepare(string modelId, LanguageMod
 ```
 
 
-Builds the Responses body. &lt;code class="paramref"&gt;modelId&lt;/code&gt; drives capability detection and
-&lt;code class="paramref"&gt;requestModelId&lt;/code&gt;, when set, is sent as the request `model`.
-&lt;code class="paramref"&gt;explicitMessageItemType&lt;/code&gt; adds `type: "message"` to message items (Foundry projects).
+Builds the Responses body. `modelId` drives capability detection and
+`requestModelId`, when set, is sent as the request `model`.
+`explicitMessageItemType` adds `type: "message"` to message items (Foundry projects).
 
 **Parameters**
 

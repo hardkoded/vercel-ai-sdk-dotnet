@@ -38,7 +38,7 @@ public Task RunAsync(Func<Task> job)
 ```
 
 
-Queues &lt;code class="paramref"&gt;job&lt;/code&gt; and runs it after earlier jobs finish.
+Queues `job` and runs it after earlier jobs finish.
 
 **Parameters**
 

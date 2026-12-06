@@ -40,7 +40,7 @@ public AmazonBedrockImageModel(AmazonBedrockProvider provider, string modelId, F
 ```
 
 
-Creates an image model. &lt;code class="paramref"&gt;currentDate&lt;/code&gt; sets the response timestamp. Maps to `_internal.currentDate`.
+Creates an image model. `currentDate` sets the response timestamp. Maps to `_internal.currentDate`.
 
 **Parameters**
 

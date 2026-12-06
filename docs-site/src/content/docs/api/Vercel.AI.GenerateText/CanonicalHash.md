@@ -38,7 +38,7 @@ public static string CanonicalJson(JsonElement value)
 ```
 
 
-Serializes &lt;code class="paramref"&gt;value&lt;/code&gt; with sorted object keys.
+Serializes `value` with sorted object keys.
 
 **Parameters**
 
@@ -84,7 +84,7 @@ public static string ToBase64Url(byte[] bytes)
 ```
 
 
-Encodes &lt;code class="paramref"&gt;bytes&lt;/code&gt; as unpadded base64url.
+Encodes `bytes` as unpadded base64url.
 
 **Parameters**
 

@@ -40,7 +40,7 @@ public DefaultEmbeddingSettingsMiddleware(IReadOnlyDictionary<string, string>? h
 ```
 
 
-Creates middleware. &lt;code class="paramref"&gt;headers&lt;/code&gt; and &lt;code class="paramref"&gt;providerOptions&lt;/code&gt; are defaults the call overrides.
+Creates middleware. `headers` and `providerOptions` are defaults the call overrides.
 
 **Parameters**
 

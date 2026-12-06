@@ -41,7 +41,7 @@ public ClientRealtimeWebSocket(string url, IReadOnlyList<string>? protocols = nu
 ```
 
 
-Creates a socket for &lt;code class="paramref"&gt;url&lt;/code&gt;. It connects on [Start()](#Vercel_AI_ClientRealtimeWebSocket_Start).
+Creates a socket for `url`. It connects on [Start()](#Vercel_AI_ClientRealtimeWebSocket_Start).
 
 **Parameters**
 

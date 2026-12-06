@@ -42,7 +42,7 @@ public GoogleMultimodalEmbedding(string modelId, HttpClient http, string? baseUr
 ```
 
 
-Creates a caller that posts to &lt;code class="paramref"&gt;baseUrl&lt;/code&gt;.
+Creates a caller that posts to `baseUrl`.
 
 **Parameters**
 

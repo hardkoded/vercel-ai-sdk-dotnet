@@ -193,7 +193,7 @@ public static OpenAILanguageModelCapabilities ForModel(string modelId)
 ```
 
 
-Classifies &lt;code class="paramref"&gt;modelId&lt;/code&gt; the way the OpenAI provider does.
+Classifies `modelId` the way the OpenAI provider does.
 
 **Parameters**
 

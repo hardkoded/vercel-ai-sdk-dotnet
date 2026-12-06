@@ -444,7 +444,7 @@ public static FilePartInput TaggedUrl(Uri url, string? originalUrl)
 ```
 
 
-Creates a tagged URL that keeps &lt;code class="paramref"&gt;originalUrl&lt;/code&gt;, the string the URL was parsed from.
+Creates a tagged URL that keeps `originalUrl`, the string the URL was parsed from.
 
 **Parameters**
 

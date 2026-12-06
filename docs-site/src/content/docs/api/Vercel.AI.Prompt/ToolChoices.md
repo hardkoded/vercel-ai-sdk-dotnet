@@ -38,7 +38,7 @@ public static PreparedToolChoice PrepareToolChoice(string? toolChoice)
 ```
 
 
-Returns auto when &lt;code class="paramref"&gt;toolChoice&lt;/code&gt; is null. String values are auto, none, or required.
+Returns auto when `toolChoice` is null. String values are auto, none, or required.
 
 **Parameters**
 
@@ -60,7 +60,7 @@ public static PreparedToolChoice PrepareToolChoice(ToolChoice? toolChoice)
 ```
 
 
-Returns auto when &lt;code class="paramref"&gt;toolChoice&lt;/code&gt; is null.
+Returns auto when `toolChoice` is null.
 
 **Parameters**
 

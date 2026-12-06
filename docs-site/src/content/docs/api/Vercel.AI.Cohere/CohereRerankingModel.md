@@ -25,7 +25,7 @@ Cohere rerank model.
 
 **Implements:** [IRerankingModel](/api/Vercel.AI.Provider/IRerankingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L289)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L281)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a reranking model.
 | `provider` | [CohereProvider](/api/Vercel.AI.Cohere/CohereProvider/) |  |
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L294)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L286)
 
 ## Properties
 
@@ -68,7 +68,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L304)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L296)
 
 <a id="Vercel_AI_Cohere_CohereRerankingModel_Provider_"></a>
 <a id="Vercel_AI_Cohere_CohereRerankingModel_Provider"></a>
@@ -85,7 +85,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L301)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L293)
 
 ## Methods
 
@@ -100,7 +100,7 @@ public Task<RerankResult> DoRerankAsync(string query, IReadOnlyList<string> docu
 ```
 
 
-Reranks documents for a query. &lt;code class="paramref"&gt;headers&lt;/code&gt; are sent with this call and override the provider headers.
+Reranks documents for a query. `headers` are sent with this call and override the provider headers.
 
 **Parameters**
 
@@ -114,7 +114,7 @@ Reranks documents for a query. &lt;code class="paramref"&gt;headers&lt;/code&gt;
 
 **Returns:** [Task&lt;RerankResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L307)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L299)
 
 <a id="Vercel_AI_Cohere_CohereRerankingModel_RerankAsync_"></a>
 <a id="Vercel_AI_Cohere_CohereRerankingModel_RerankAsync_Vercel_AI_Cohere_CohereRerankRequest_System_Threading_CancellationToken_"></a>
@@ -138,4 +138,4 @@ Reranks text or JSON documents and returns the response body.
 
 **Returns:** [Task&lt;CohereRerankResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L330)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L322)

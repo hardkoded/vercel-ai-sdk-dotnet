@@ -51,15 +51,17 @@ Publisher base URL. When empty, it is built from the project and location.
 
 
 ```csharp
-public Func<CancellationToken, Task<string>>? GenerateAuthToken { get; set; }
+public Func<CancellationToken, Task<string?>>? GenerateAuthToken { get; set; }
 ```
 
 
-Returns a bearer token. Called once per request. Without it, no Authorization header is added.
+Returns a bearer token, or null when it has none. Called once per request. Without it, no Authorization header is
+added. When it returns null and no explicit Authorization header is set, headers resolution throws
+[InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception) instead of sending upstream's `Bearer null` (see COMPATIBILITY.md).
 
 **Value:** [Func&lt;CancellationToken, Task&lt;string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L37)
 
 <a id="Vercel_AI_Google_GoogleVertexAnthropicOptions_GoogleAuthOptions_"></a>
 <a id="Vercel_AI_Google_GoogleVertexAnthropicOptions_GoogleAuthOptions"></a>
@@ -77,7 +79,7 @@ Maps to `googleAuthOptions`.
 
 **Value:** [GoogleAuthOptions](/api/Vercel.AI.Google/GoogleAuthOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L43)
 
 <a id="Vercel_AI_Google_GoogleVertexAnthropicOptions_Headers_"></a>
 <a id="Vercel_AI_Google_GoogleVertexAnthropicOptions_Headers"></a>
@@ -147,4 +149,4 @@ This does not enable strict tool input schemas.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L50)

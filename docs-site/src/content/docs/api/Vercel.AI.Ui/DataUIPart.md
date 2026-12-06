@@ -38,7 +38,7 @@ public DataUIPart(string name, JsonElement data)
 ```
 
 
-Creates a data part named &lt;code class="paramref"&gt;name&lt;/code&gt;.
+Creates a data part named `name`.
 
 **Parameters**
 

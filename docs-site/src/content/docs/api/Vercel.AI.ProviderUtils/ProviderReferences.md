@@ -62,7 +62,7 @@ public static string ResolveProviderReference(IReadOnlyDictionary<string, string
 ```
 
 
-Returns the id for &lt;code class="paramref"&gt;provider&lt;/code&gt;. Maps to `resolveProviderReference`.
+Returns the id for `provider`. Maps to `resolveProviderReference`.
 
 **Parameters**
 
@@ -77,6 +77,6 @@ Returns the id for &lt;code class="paramref"&gt;provider&lt;/code&gt;. Maps to `
 
 | Type | Condition |
 | --- | --- |
-| [NoSuchProviderReferenceError](/api/Vercel.AI.ProviderUtils/NoSuchProviderReferenceError/) | The reference has no entry for &lt;code class="paramref"&gt;provider&lt;/code&gt;. |
+| [NoSuchProviderReferenceError](/api/Vercel.AI.ProviderUtils/NoSuchProviderReferenceError/) | The reference has no entry for `provider`. |
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderReferences.cs#L24)

@@ -40,7 +40,7 @@ public XaiSpeechModel(XaiProvider provider, string modelId = "", Func<DateTime>?
 ```
 
 
-Creates a model. xAI has one speech model, so the model id is empty. &lt;code class="paramref"&gt;clock&lt;/code&gt; sets the response timestamp and defaults to UTC now. Maps to `_internal.currentDate`.
+Creates a model. xAI has one speech model, so the model id is empty. `clock` sets the response timestamp and defaults to UTC now. Maps to `_internal.currentDate`.
 
 **Parameters**
 

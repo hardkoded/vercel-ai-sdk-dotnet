@@ -470,7 +470,7 @@ public JsonSerializerOptions? SerializerOptions { get; set; }
 ```
 
 
-Serializer settings used to materialize &lt;code class="typeparamref"&gt;T&lt;/code&gt;.
+Serializer settings used to materialize `T`.
 
 **Value:** [JsonSerializerOptions](https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializeroptions)
 

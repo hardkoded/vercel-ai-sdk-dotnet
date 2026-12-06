@@ -40,7 +40,7 @@ public OpenAICompatibleProvider(OpenAICompatibleOptions options, HttpClient http
 ```
 
 
-Creates a provider. The caller owns &lt;code class="paramref"&gt;httpClient&lt;/code&gt;.
+Creates a provider. The caller owns `httpClient`.
 
 **Parameters**
 
@@ -169,7 +169,7 @@ public static OpenAICompatibleProvider Create(OpenAICompatibleOptions options, H
 ```
 
 
-Creates a provider with an [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient) that uses &lt;code class="paramref"&gt;handler&lt;/code&gt;.
+Creates a provider with an [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient) that uses `handler`.
 
 **Parameters**
 
@@ -216,7 +216,7 @@ public Task<Dictionary<string, string?>> CreateHeadersAsync(IReadOnlyDictionary<
 ```
 
 
-Resolves the API key for this request and builds headers. &lt;code class="paramref"&gt;callHeaders&lt;/code&gt; override them.
+Resolves the API key for this request and builds headers. `callHeaders` override them.
 
 **Parameters**
 

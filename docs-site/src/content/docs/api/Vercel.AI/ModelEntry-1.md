@@ -1,6 +1,6 @@
 ---
 title: "ModelEntry<TRequestConfig>"
-description: "One provider-owned model record, which can declare several operations. Upstream ModelEntry<RequestConfig>. <code class=\"typeparamref\">TRequestConfig</code> i..."
+description: "One provider-owned model record, which can declare several operations. Upstream ModelEntry<RequestConfig>. TRequestConfig is a provider-defined type for requ..."
 editUrl: false
 prev: false
 next: false
@@ -20,7 +20,7 @@ public sealed class ModelEntry<TRequestConfig> where TRequestConfig : class
 
 
 One provider-owned model record, which can declare several operations. Upstream `ModelEntry<RequestConfig>`.
-&lt;code class="typeparamref"&gt;TRequestConfig&lt;/code&gt; is a provider-defined type for request encoding and defaults. Feature support
+`TRequestConfig` is a provider-defined type for request encoding and defaults. Feature support
 belongs in `Capabilities`, including provider-specific features.
 
 **Type parameters**

@@ -387,7 +387,7 @@ public override ITranscriptionModel TranscriptionModel(string modelId)
 ```
 
 
-Creates an xAI model for speech-to-text transcription. An empty &lt;code class="paramref"&gt;modelId&lt;/code&gt; selects xAI's default transcription model.
+Creates an xAI model for speech-to-text transcription. An empty `modelId` selects xAI's default transcription model.
 
 **Parameters**
 

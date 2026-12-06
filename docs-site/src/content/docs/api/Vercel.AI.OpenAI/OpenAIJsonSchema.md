@@ -74,7 +74,7 @@ public static bool ContainsRegexLookaround(string pattern)
 ```
 
 
-True when &lt;code class="paramref"&gt;pattern&lt;/code&gt; contains an unescaped regex lookaround.
+True when `pattern` contains an unescaped regex lookaround.
 
 **Parameters**
 
@@ -97,7 +97,7 @@ public static OpenAIJsonSchemaResult Normalize(JsonElement schema)
 ```
 
 
-Returns a copy of &lt;code class="paramref"&gt;schema&lt;/code&gt; safe to send to OpenAI.
+Returns a copy of `schema` safe to send to OpenAI.
 
 **Parameters**
 
@@ -119,7 +119,7 @@ public static OpenAIJsonSchemaResult Normalize(JsonNode schema)
 ```
 
 
-Returns a copy of &lt;code class="paramref"&gt;schema&lt;/code&gt; safe to send to OpenAI.
+Returns a copy of `schema` safe to send to OpenAI.
 
 **Parameters**
 

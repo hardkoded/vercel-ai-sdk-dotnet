@@ -38,7 +38,7 @@ public static HeaderCollection Apply(HeaderCollection? headers, IReadOnlyDiction
 ```
 
 
-Copies &lt;code class="paramref"&gt;headers&lt;/code&gt; and sets each default that is not already present.
+Copies `headers` and sets each default that is not already present.
 Header names are compared case-insensitively.
 
 **Parameters**

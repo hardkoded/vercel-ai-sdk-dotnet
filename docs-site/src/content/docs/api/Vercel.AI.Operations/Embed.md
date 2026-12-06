@@ -62,7 +62,7 @@ public static void ValidateEmbeddingDimensions(double? dimensions)
 ```
 
 
-Throws when &lt;code class="paramref"&gt;dimensions&lt;/code&gt; is set and is not a positive integer.
+Throws when `dimensions` is set and is not a positive integer.
 
 **Parameters**
 

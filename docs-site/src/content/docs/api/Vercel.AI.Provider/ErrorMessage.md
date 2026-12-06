@@ -38,7 +38,7 @@ public static string GetErrorMessage(object? error)
 ```
 
 
-Returns a display string for &lt;code class="paramref"&gt;error&lt;/code&gt;.
+Returns a display string for `error`.
 Null and undefined become `unknown error`, strings are returned as-is,
 exceptions use [ToString()](https://learn.microsoft.com/dotnet/api/system.exception.tostring), and other values are JSON.
 

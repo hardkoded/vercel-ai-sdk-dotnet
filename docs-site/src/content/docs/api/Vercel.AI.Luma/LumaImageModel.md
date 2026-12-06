@@ -40,7 +40,7 @@ public LumaImageModel(LumaProvider provider, string modelId, Func<DateTimeOffset
 ```
 
 
-Creates an image model. &lt;code class="paramref"&gt;clock&lt;/code&gt; sets the response timestamp.
+Creates an image model. `clock` sets the response timestamp.
 
 **Parameters**
 

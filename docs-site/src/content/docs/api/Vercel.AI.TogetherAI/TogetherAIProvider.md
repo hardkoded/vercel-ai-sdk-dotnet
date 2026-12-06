@@ -263,7 +263,7 @@ public static bool SupportsStructuredOutputs(string modelId)
 ```
 
 
-Whether &lt;code class="paramref"&gt;modelId&lt;/code&gt; should send JSON schema responses.
+Whether `modelId` should send JSON schema responses.
 
 **Parameters**
 

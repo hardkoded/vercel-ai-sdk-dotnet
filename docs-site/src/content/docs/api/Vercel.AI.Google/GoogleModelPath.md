@@ -38,7 +38,7 @@ public static string Get(string modelId)
 ```
 
 
-Returns &lt;code class="paramref"&gt;modelId&lt;/code&gt; when it already contains a slash, such as `models/x` or `tunedModels/x`.
+Returns `modelId` when it already contains a slash, such as `models/x` or `tunedModels/x`.
 Otherwise prefixes `models/`.
 
 **Parameters**

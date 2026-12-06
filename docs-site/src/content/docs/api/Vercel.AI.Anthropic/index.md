@@ -41,6 +41,7 @@ Anthropic Messages provider.
 | [AnthropicLanguageModel](/api/Vercel.AI.Anthropic/AnthropicLanguageModel/) | Anthropic Messages language model. |
 | [AnthropicMessagesRequest](/api/Vercel.AI.Anthropic/AnthropicMessagesRequest/) | Builds an Anthropic Messages request from SDK call options. |
 | [AnthropicModelCapabilities](/api/Vercel.AI.Anthropic/AnthropicModelCapabilities/) | What a Claude model id accepts on the Messages API. |
+| [AnthropicModelCapabilitiesLookup](/api/Vercel.AI.Anthropic/AnthropicModelCapabilitiesLookup/) | Public model capability lookup. Upstream anthropicModelCapabilities. |
 | [AnthropicModelSettings](/api/Vercel.AI.Anthropic/AnthropicModelSettings/) | Optional settings that let a Messages-compatible provider adjust the shared Anthropic adapter. |
 | [AnthropicOptions](/api/Vercel.AI.Anthropic/AnthropicOptions/) | Anthropic Messages API settings. |
 | [AnthropicParseContext](/api/Vercel.AI.Anthropic/AnthropicParseContext/) | Settings for mapping an Anthropic Messages response onto SDK content. |

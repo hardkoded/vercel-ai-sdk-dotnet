@@ -38,9 +38,9 @@ public static ProviderBase Wrap(ProviderBase provider, IEnumerable<ILanguageMode
 ```
 
 
-Returns a provider whose language models are wrapped with &lt;code class="paramref"&gt;languageModelMiddleware&lt;/code&gt; and, when given,
-whose image models are wrapped with &lt;code class="paramref"&gt;imageModelMiddleware&lt;/code&gt;. The first middleware transforms the input first.
-Every other model and store comes from &lt;code class="paramref"&gt;provider&lt;/code&gt;.
+Returns a provider whose language models are wrapped with `languageModelMiddleware` and, when given,
+whose image models are wrapped with `imageModelMiddleware`. The first middleware transforms the input first.
+Every other model and store comes from `provider`.
 
 **Parameters**
 

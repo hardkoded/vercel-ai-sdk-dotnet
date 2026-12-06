@@ -38,7 +38,7 @@ public static Task<AnthropicBashResult> ExecuteAsync(string command, Func<string
 ```
 
 
-Executes &lt;code class="paramref"&gt;command&lt;/code&gt; and forwards &lt;code class="paramref"&gt;cancellationToken&lt;/code&gt; to the sandbox.
+Executes `command` and forwards `cancellationToken` to the sandbox.
 
 **Parameters**
 

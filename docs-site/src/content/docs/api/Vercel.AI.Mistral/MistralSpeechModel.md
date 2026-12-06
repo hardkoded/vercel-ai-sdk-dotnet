@@ -62,7 +62,7 @@ public MistralSpeechModel(OpenAICompatibleProvider provider, string modelId, Fun
 ```
 
 
-Creates a speech model. &lt;code class="paramref"&gt;clock&lt;/code&gt; sets the response timestamp and defaults to UTC now. Maps to `_internal.currentDate`.
+Creates a speech model. `clock` sets the response timestamp and defaults to UTC now. Maps to `_internal.currentDate`.
 
 **Parameters**
 

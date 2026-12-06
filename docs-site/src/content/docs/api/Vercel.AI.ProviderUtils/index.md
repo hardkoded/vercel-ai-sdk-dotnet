@@ -151,5 +151,5 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | Type | Summary |
 | --- | --- |
 | [FetchFunction](/api/Vercel.AI.ProviderUtils/FetchFunction/) | Sends a request. Maps to FetchFunction. The default sends it with HttpClient. |
-| [ResponseHandler&lt;TResult&gt;](/api/Vercel.AI.ProviderUtils/ResponseHandler-1/) | Handles a response. Maps to upstream's ResponseHandler. <code class="typeparamref">TResult</code> is the handled result, such as a ResponseHandlerResult%601 or a JsonResponseHandlerResult%601. A handler of failed responses returns the error to throw. |
+| [ResponseHandler&lt;TResult&gt;](/api/Vercel.AI.ProviderUtils/ResponseHandler-1/) | Handles a response. Maps to upstream's ResponseHandler. TResult is the handled result, such as a ResponseHandlerResult%601 or a JsonResponseHandlerResult%601. A handler of failed responses returns the error to throw. |
 | [WebSocketFactory](/api/Vercel.AI.ProviderUtils/WebSocketFactory/) | Creates a socket. Maps to WebSocketConstructor. |

@@ -38,7 +38,7 @@ public static StopCondition HasToolCall(params string[] toolNames)
 ```
 
 
-Stops when any of &lt;code class="paramref"&gt;toolNames&lt;/code&gt; was called on the latest step.
+Stops when any of `toolNames` was called on the latest step.
 
 **Parameters**
 
@@ -78,7 +78,7 @@ public static StopCondition IsStepCount(int count)
 ```
 
 
-Stops when the number of completed steps equals &lt;code class="paramref"&gt;count&lt;/code&gt;.
+Stops when the number of completed steps equals `count`.
 
 **Parameters**
 

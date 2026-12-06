@@ -30,7 +30,7 @@ Maps to `StreamTextResult<TOOLS, OUTPUT>`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [StreamTextResult](/api/Vercel.AI/StreamTextResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6162)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6202)
 
 ## Properties
 
@@ -46,8 +46,8 @@ public Task<TOutput?> Output { get; }
 
 
 The parsed output once the stream finished, or &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/default"&gt;default&lt;/a&gt; when none was generated. A mismatch with
-&lt;code class="typeparamref"&gt;TOutput&lt;/code&gt; faults the task with [JsonException](https://learn.microsoft.com/dotnet/api/system.text.json.jsonexception). Maps to `output`.
+`TOutput` faults the task with [JsonException](https://learn.microsoft.com/dotnet/api/system.text.json.jsonexception). Maps to `output`.
 
 **Value:** [Task&lt;TOutput&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6177)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6217)

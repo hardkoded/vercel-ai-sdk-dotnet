@@ -38,7 +38,7 @@ public static Task<ApiCallError> CreateAsync(HttpResponseMessage response, strin
 ```
 
 
-Reads the body of &lt;code class="paramref"&gt;response&lt;/code&gt; and wraps it in an [ApiCallError](/api/Vercel.AI.Util/ApiCallError/).
+Reads the body of `response` and wraps it in an [ApiCallError](/api/Vercel.AI.Util/ApiCallError/).
 
 **Parameters**
 

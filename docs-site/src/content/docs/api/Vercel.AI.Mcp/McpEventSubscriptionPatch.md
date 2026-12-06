@@ -126,7 +126,7 @@ public void ApplyTo(McpEventSubscription subscription)
 ```
 
 
-Merges the fields that are set into &lt;code class="paramref"&gt;subscription&lt;/code&gt;.
+Merges the fields that are set into `subscription`.
 
 **Parameters**
 

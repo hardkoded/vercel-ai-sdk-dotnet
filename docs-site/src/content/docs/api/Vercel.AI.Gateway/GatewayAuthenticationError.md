@@ -112,7 +112,7 @@ public static bool IsInstance(Exception? error)
 ```
 
 
-True when &lt;code class="paramref"&gt;error&lt;/code&gt; is this error.
+True when `error` is this error.
 
 **Parameters**
 

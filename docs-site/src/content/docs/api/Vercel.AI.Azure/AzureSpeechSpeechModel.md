@@ -41,8 +41,8 @@ public AzureSpeechSpeechModel(string modelId, ProviderHttp http, Func<Uri> url, 
 ```
 
 
-Creates an Azure Speech model. &lt;code class="paramref"&gt;url&lt;/code&gt; and &lt;code class="paramref"&gt;headers&lt;/code&gt; are read on every call.
-&lt;code class="paramref"&gt;currentDate&lt;/code&gt; sets the response timestamp. Maps to the config of `AzureSpeechSpeechModel`.
+Creates an Azure Speech model. `url` and `headers` are read on every call.
+`currentDate` sets the response timestamp. Maps to the config of `AzureSpeechSpeechModel`.
 
 **Parameters**
 

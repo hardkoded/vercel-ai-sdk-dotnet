@@ -102,7 +102,7 @@ public static LanguageModelTool CustomTool(OpenAICustomToolOptions options)
 ```
 
 
-A custom tool (`openai.custom`) with the name given in &lt;code class="paramref"&gt;options&lt;/code&gt;.
+A custom tool (`openai.custom`) with the name given in `options`.
 
 **Parameters**
 

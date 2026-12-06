@@ -103,7 +103,7 @@ public static bool IsInstance(Exception? error)
 ```
 
 
-Returns whether &lt;code class="paramref"&gt;error&lt;/code&gt; is an [MCPClientOAuthError](./).
+Returns whether `error` is an [MCPClientOAuthError](./).
 
 **Parameters**
 

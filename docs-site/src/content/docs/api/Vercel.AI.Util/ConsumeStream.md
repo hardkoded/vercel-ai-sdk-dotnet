@@ -38,7 +38,7 @@ public static Task ConsumeAsync<T>(ReadableStream<T> stream, Action<Exception>? 
 ```
 
 
-Consumes &lt;code class="paramref"&gt;stream&lt;/code&gt; until it is fully read. It does not process or return the data.
+Consumes `stream` until it is fully read. It does not process or return the data.
 
 **Type parameters**
 

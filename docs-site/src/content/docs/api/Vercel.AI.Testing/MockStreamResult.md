@@ -58,7 +58,7 @@ public MockStreamResult(string text)
 ```
 
 
-Creates a result that yields text-start, text-delta, and text-end for &lt;code class="paramref"&gt;text&lt;/code&gt;.
+Creates a result that yields text-start, text-delta, and text-end for `text`.
 
 **Parameters**
 

@@ -130,7 +130,7 @@ public static bool HasOptions(IReadOnlyDictionary<string, JsonElement>? provider
 ```
 
 
-True when &lt;code class="paramref"&gt;key&lt;/code&gt; is present and not JSON null.
+True when `key` is present and not JSON null.
 
 **Parameters**
 
@@ -370,7 +370,7 @@ public static void WarnIfDeprecated(string rawName, IReadOnlyDictionary<string, 
 ```
 
 
-Adds a deprecation warning when &lt;code class="paramref"&gt;providerOptions&lt;/code&gt; uses a non-camelCase key.
+Adds a deprecation warning when `providerOptions` uses a non-camelCase key.
 
 **Parameters**
 

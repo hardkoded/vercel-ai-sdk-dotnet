@@ -38,7 +38,7 @@ public static void ValidateDownloadUrl(string url)
 ```
 
 
-Throws [DownloadException](/api/Vercel.AI.GenerateText/DownloadException/) when &lt;code class="paramref"&gt;url&lt;/code&gt; is not safe to download.
+Throws [DownloadException](/api/Vercel.AI.GenerateText/DownloadException/) when `url` is not safe to download.
 
 **Parameters**
 
@@ -58,7 +58,7 @@ public static void ValidateDownloadUrl(Uri url)
 ```
 
 
-Throws [DownloadException](/api/Vercel.AI.GenerateText/DownloadException/) when &lt;code class="paramref"&gt;url&lt;/code&gt; is not safe to download.
+Throws [DownloadException](/api/Vercel.AI.GenerateText/DownloadException/) when `url` is not safe to download.
 
 **Parameters**
 

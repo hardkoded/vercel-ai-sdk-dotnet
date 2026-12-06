@@ -41,7 +41,7 @@ public HuggingFaceResponsesLanguageModel(HuggingFaceProvider provider, string mo
 ```
 
 
-Creates a responses model. &lt;code class="paramref"&gt;generateId&lt;/code&gt; names sources and defaults to random ids.
+Creates a responses model. `generateId` names sources and defaults to random ids.
 
 **Parameters**
 

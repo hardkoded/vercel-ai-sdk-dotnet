@@ -133,7 +133,7 @@ public static OpenAIImageFile FromUrl(string url)
 ```
 
 
-Creates an image file that is downloaded from &lt;code class="paramref"&gt;url&lt;/code&gt; before the edit is sent.
+Creates an image file that is downloaded from `url` before the edit is sent.
 
 **Parameters**
 

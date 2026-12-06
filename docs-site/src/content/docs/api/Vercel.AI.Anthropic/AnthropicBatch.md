@@ -178,7 +178,7 @@ public static void ValidateRequestId(string id)
 ```
 
 
-Throws when &lt;code class="paramref"&gt;id&lt;/code&gt; is not 1–64 letters, digits, underscores, or hyphens.
+Throws when `id` is not 1–64 letters, digits, underscores, or hyphens.
 
 **Parameters**
 

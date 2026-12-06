@@ -161,7 +161,7 @@ public JsonElement ToProviderOptions(string providerOptionsName = "azure")
 ```
 
 
-Validates the options and returns them as call provider options under &lt;code class="paramref"&gt;providerOptionsName&lt;/code&gt;
+Validates the options and returns them as call provider options under `providerOptionsName`
 (`azure` by default), ready for `TranscribeRequest.ProviderOptions`. .NET-only.
 
 **Parameters**

@@ -40,7 +40,7 @@ public DecisionScaleDownModel(string modelId, ScaleDownDecisionModelConfig? conf
 ```
 
 
-Creates a decision model. &lt;code class="paramref"&gt;modelId&lt;/code&gt; may be `classify`, `classify-1`, or an id this library does not know yet.
+Creates a decision model. `modelId` may be `classify`, `classify-1`, or an id this library does not know yet.
 
 **Parameters**
 

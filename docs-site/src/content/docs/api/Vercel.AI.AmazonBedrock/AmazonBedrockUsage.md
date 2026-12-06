@@ -39,7 +39,7 @@ public static LanguageModelUsage Convert(JsonElement? usage)
 ```
 
 
-Converts &lt;code class="paramref"&gt;usage&lt;/code&gt;. A missing object leaves the token counts unset.
+Converts `usage`. A missing object leaves the token counts unset.
 
 **Parameters**
 

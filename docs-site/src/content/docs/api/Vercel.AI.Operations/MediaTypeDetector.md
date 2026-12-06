@@ -38,7 +38,7 @@ public static string? Detect(byte[]? data, string? topLevelType)
 ```
 
 
-Returns a media type for &lt;code class="paramref"&gt;data&lt;/code&gt;, or null when no signature matches.
+Returns a media type for `data`, or null when no signature matches.
 
 **Parameters**
 

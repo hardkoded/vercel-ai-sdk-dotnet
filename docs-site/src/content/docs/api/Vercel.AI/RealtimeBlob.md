@@ -39,7 +39,7 @@ public RealtimeBlob(byte[]? bytes = null)
 ```
 
 
-Creates a blob over &lt;code class="paramref"&gt;bytes&lt;/code&gt;.
+Creates a blob over `bytes`.
 
 **Parameters**
 

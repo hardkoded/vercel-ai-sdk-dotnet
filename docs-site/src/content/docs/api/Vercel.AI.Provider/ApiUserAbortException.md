@@ -55,7 +55,7 @@ public ApiUserAbortException(Exception? innerException, CancellationToken cancel
 ```
 
 
-Creates the exception for a cancelled &lt;code class="paramref"&gt;cancellationToken&lt;/code&gt;, with the original cancel as the cause.
+Creates the exception for a cancelled `cancellationToken`, with the original cancel as the cause.
 
 **Parameters**
 

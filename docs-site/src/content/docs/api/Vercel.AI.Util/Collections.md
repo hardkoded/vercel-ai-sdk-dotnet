@@ -86,8 +86,8 @@ public static int? GetPotentialStartIndex(string? text, string? searchedText)
 ```
 
 
-Largest index where &lt;code class="paramref"&gt;searchedText&lt;/code&gt; occurs, or where a suffix of
-&lt;code class="paramref"&gt;text&lt;/code&gt; is a prefix of &lt;code class="paramref"&gt;searchedText&lt;/code&gt;. Empty search text returns `null`.
+Largest index where `searchedText` occurs, or where a suffix of
+`text` is a prefix of `searchedText`. Empty search text returns `null`.
 
 **Parameters**
 
@@ -111,7 +111,7 @@ public static List<List<T>> SplitArray<T>(IReadOnlyList<T>? array, int chunkSize
 ```
 
 
-Splits &lt;code class="paramref"&gt;array&lt;/code&gt; into chunks of &lt;code class="paramref"&gt;chunkSize&lt;/code&gt;.
+Splits `array` into chunks of `chunkSize`.
 
 **Type parameters**
 

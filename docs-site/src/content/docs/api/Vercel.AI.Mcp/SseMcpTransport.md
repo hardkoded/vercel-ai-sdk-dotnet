@@ -41,7 +41,7 @@ public SseMcpTransport(HttpClient httpClient, Uri url, IReadOnlyDictionary<strin
 ```
 
 
-Creates a transport for the SSE endpoint at &lt;code class="paramref"&gt;url&lt;/code&gt;.
+Creates a transport for the SSE endpoint at `url`.
 
 **Parameters**
 
@@ -156,7 +156,7 @@ public Task<JsonElement> CallAsync(string method, JsonElement parameters, Cancel
 ```
 
 
-Calls &lt;code class="paramref"&gt;method&lt;/code&gt; and returns the JSON-RPC result.
+Calls `method` and returns the JSON-RPC result.
 
 **Parameters**
 
@@ -242,7 +242,7 @@ public Task NotifyAsync(string method, JsonElement parameters, CancellationToken
 ```
 
 
-Sends the notification &lt;code class="paramref"&gt;method&lt;/code&gt;.
+Sends the notification `method`.
 
 **Parameters**
 

@@ -38,7 +38,7 @@ public static bool IsParsable(string text)
 ```
 
 
-True when [Parse(string)](/api/Vercel.AI.ProviderUtils/SecureJson/#Vercel_AI_ProviderUtils_SecureJson_Parse_System_String_) accepts &lt;code class="paramref"&gt;text&lt;/code&gt;.
+True when [Parse(string)](/api/Vercel.AI.ProviderUtils/SecureJson/#Vercel_AI_ProviderUtils_SecureJson_Parse_System_String_) accepts `text`.
 
 **Parameters**
 
@@ -61,7 +61,7 @@ public static JsonElement Parse(string text, JsonNode? schema = null)
 ```
 
 
-Parses &lt;code class="paramref"&gt;text&lt;/code&gt;. Schema failures throw [TypeValidationException](/api/Vercel.AI.ProviderUtils/TypeValidationException/).
+Parses `text`. Schema failures throw [TypeValidationException](/api/Vercel.AI.ProviderUtils/TypeValidationException/).
 
 **Parameters**
 
@@ -85,7 +85,7 @@ public static JsonParseResult SafeParse(string text, JsonNode? schema = null)
 ```
 
 
-Parses &lt;code class="paramref"&gt;text&lt;/code&gt; without throwing for invalid JSON or schema mismatches.
+Parses `text` without throwing for invalid JSON or schema mismatches.
 
 **Parameters**
 
@@ -109,7 +109,7 @@ public static JsonParseResult SafeValidateTypes(JsonElement value, JsonNode sche
 ```
 
 
-Validates &lt;code class="paramref"&gt;value&lt;/code&gt; without throwing. Maps to `safeValidateTypes`.
+Validates `value` without throwing. Maps to `safeValidateTypes`.
 
 **Parameters**
 
@@ -133,7 +133,7 @@ public static JsonElement ValidateTypes(JsonElement value, JsonNode schema)
 ```
 
 
-Returns &lt;code class="paramref"&gt;value&lt;/code&gt; projected through &lt;code class="paramref"&gt;schema&lt;/code&gt;. Maps to `validateTypes`.
+Returns `value` projected through `schema`. Maps to `validateTypes`.
 
 **Parameters**
 
@@ -162,7 +162,7 @@ public static JsonElement ValidateTypes(JsonElement value, JsonNode schema, Type
 ```
 
 
-Returns &lt;code class="paramref"&gt;value&lt;/code&gt; projected through &lt;code class="paramref"&gt;schema&lt;/code&gt; and reports a failure with &lt;code class="paramref"&gt;context&lt;/code&gt;. Maps to `validateTypes` with a context.
+Returns `value` projected through `schema` and reports a failure with `context`. Maps to `validateTypes` with a context.
 
 **Parameters**
 

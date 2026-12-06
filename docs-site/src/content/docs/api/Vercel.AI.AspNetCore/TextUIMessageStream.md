@@ -38,15 +38,15 @@ public static Task ProcessAsync(IAsyncEnumerable<byte[]> chunks, Func<string, Ta
 ```
 
 
-Decodes UTF-8 chunks and passes each decoded piece to &lt;code class="paramref"&gt;onTextPart&lt;/code&gt;.
+Decodes UTF-8 chunks and passes each decoded piece to `onTextPart`.
 
 **Parameters**
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `chunks` | [IAsyncEnumerable&lt;byte\[\]&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1) | Encoded text pieces. An empty sequence does not call &lt;code class="paramref"&gt;onTextPart&lt;/code&gt;. |
+| `chunks` | [IAsyncEnumerable&lt;byte\[\]&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1) | Encoded text pieces. An empty sequence does not call `onTextPart`. |
 | `onTextPart` | [Func&lt;string, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-2) | Receives one decoded piece. |
-| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) | Cancels reading &lt;code class="paramref"&gt;chunks&lt;/code&gt;. |
+| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) | Cancels reading `chunks`. |
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
@@ -63,7 +63,7 @@ public static IAsyncEnumerable<JsonObject> TransformAsync(IAsyncEnumerable<strin
 ```
 
 
-Wraps &lt;code class="paramref"&gt;text&lt;/code&gt; in start, one text block with id `text-1`, and finish chunks.
+Wraps `text` in start, one text block with id `text-1`, and finish chunks.
 An empty source still emits the surrounding chunks and no text delta.
 
 **Parameters**
@@ -71,7 +71,7 @@ An empty source still emits the surrounding chunks and no text delta.
 | Name | Type | Description |
 | --- | --- | --- |
 | `text` | [IAsyncEnumerable&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1) | Text pieces, in order. |
-| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) | Cancels reading &lt;code class="paramref"&gt;text&lt;/code&gt;. |
+| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) | Cancels reading `text`. |
 
 **Returns:** [IAsyncEnumerable&lt;JsonObject&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 

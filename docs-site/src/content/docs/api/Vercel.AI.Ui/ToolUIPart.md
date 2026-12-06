@@ -39,7 +39,7 @@ public ToolUIPart(string toolName, string toolCallId, ToolUIPartState state, boo
 ```
 
 
-Creates a tool part for the tool &lt;code class="paramref"&gt;toolName&lt;/code&gt;.
+Creates a tool part for the tool `toolName`.
 
 **Parameters**
 

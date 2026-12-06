@@ -38,7 +38,7 @@ public static IDictionary<string, object>? MergeObjects(IDictionary<string, obje
 ```
 
 
-Merges &lt;code class="paramref"&gt;overrides&lt;/code&gt; onto a copy of &lt;code class="paramref"&gt;baseObject&lt;/code&gt;.
+Merges `overrides` onto a copy of `baseObject`.
 Undefined override values are skipped. `__proto__`, `constructor`, and `prototype` are ignored.
 Returns `null` when both inputs are null.
 

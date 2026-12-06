@@ -111,7 +111,7 @@ public static IAsyncEnumerable<BatchItemResult<TOutput>> GetBatchResults<TOutput
 
 
 Like `CancellationToken)`, but parses each text result with
-&lt;code class="paramref"&gt;output&lt;/code&gt; and exposes it as &lt;code class="typeparamref"&gt;TOutput&lt;/code&gt;.
+`output` and exposes it as `TOutput`.
 
 **Type parameters**
 

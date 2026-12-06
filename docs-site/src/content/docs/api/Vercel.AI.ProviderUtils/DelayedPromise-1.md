@@ -114,7 +114,7 @@ public void Reject(Exception error)
 ```
 
 
-Faults `Promise` with &lt;code class="paramref"&gt;error&lt;/code&gt;.
+Faults `Promise` with `error`.
 
 **Parameters**
 
@@ -135,7 +135,7 @@ public void Resolve(T value)
 ```
 
 
-Completes `Promise` with &lt;code class="paramref"&gt;value&lt;/code&gt;.
+Completes `Promise` with `value`.
 
 **Parameters**
 

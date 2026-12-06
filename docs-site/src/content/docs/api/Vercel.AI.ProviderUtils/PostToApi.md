@@ -38,7 +38,7 @@ public static Task<TResult> PostFormDataToApiAsync<TResult>(string url, Multipar
 ```
 
 
-Sends &lt;code class="paramref"&gt;formData&lt;/code&gt;. Maps to `postFormDataToApi`. An error reports each text part by name, and each file part by its file name.
+Sends `formData`. Maps to `postFormDataToApi`. An error reports each text part by name, and each file part by its file name.
 
 **Type parameters**
 
@@ -73,7 +73,7 @@ public static Task<TResult> PostJsonToApiAsync<TResult>(string url, object? body
 ```
 
 
-Sends &lt;code class="paramref"&gt;body&lt;/code&gt; as JSON. Maps to `postJsonToApi`.
+Sends `body` as JSON. Maps to `postJsonToApi`.
 
 **Type parameters**
 
@@ -108,7 +108,7 @@ public static Task<TResult> PostToApiAsync<TResult>(string url, PostToApiBody bo
 ```
 
 
-Sends &lt;code class="paramref"&gt;body&lt;/code&gt; with POST. Maps to `postToApi`.
+Sends `body` with POST. Maps to `postToApi`.
 
 **Type parameters**
 

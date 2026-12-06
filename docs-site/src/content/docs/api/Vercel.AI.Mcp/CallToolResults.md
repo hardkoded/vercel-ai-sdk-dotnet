@@ -57,7 +57,7 @@ public static bool IsJsonValue(object? value)
 ```
 
 
-True when &lt;code class="paramref"&gt;value&lt;/code&gt; can be JSON structured content.
+True when `value` can be JSON structured content.
 
 **Parameters**
 

@@ -48,7 +48,7 @@ public TOutput? Output { get; }
 
 
 The parsed output, or &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/default"&gt;default&lt;/a&gt; when the call generated none, as [Output](/api/Vercel.AI/GenerateTextResult/#Vercel_AI_GenerateTextResult_Output).
-A mismatch with &lt;code class="typeparamref"&gt;TOutput&lt;/code&gt; throws [JsonException](https://learn.microsoft.com/dotnet/api/system.text.json.jsonexception). Maps to `output`.
+A mismatch with `TOutput` throws [JsonException](https://learn.microsoft.com/dotnet/api/system.text.json.jsonexception). Maps to `output`.
 
 **Value:** `TOutput`
 

@@ -134,7 +134,7 @@ public static OpenAIDecisionModel Deserialize(SerializedModelOptions options, Ht
 ```
 
 
-Restores a model from [Serialize()](#Vercel_AI_OpenAI_OpenAIDecisionModel_Serialize). Maps to `[WORKFLOW_DESERIALIZE]`. Pass &lt;code class="paramref"&gt;httpClient&lt;/code&gt; to
+Restores a model from [Serialize()](#Vercel_AI_OpenAI_OpenAIDecisionModel_Serialize). Maps to `[WORKFLOW_DESERIALIZE]`. Pass `httpClient` to
 send the requests through a custom handler.
 
 **Parameters**

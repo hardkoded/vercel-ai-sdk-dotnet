@@ -38,8 +38,8 @@ public static IEmbeddingCaller WrapEmbeddingModel(this IEmbeddingCaller model, I
 ```
 
 
-Wraps &lt;code class="paramref"&gt;model&lt;/code&gt;. The first middleware transforms the input first, and the last is wrapped directly around the model.
-&lt;code class="paramref"&gt;modelId&lt;/code&gt; and &lt;code class="paramref"&gt;providerId&lt;/code&gt; override the ids of every wrapper.
+Wraps `model`. The first middleware transforms the input first, and the last is wrapped directly around the model.
+`modelId` and `providerId` override the ids of every wrapper.
 
 **Parameters**
 
@@ -64,7 +64,7 @@ public static IEmbeddingCaller WrapEmbeddingModel(this IEmbeddingCaller model, I
 ```
 
 
-Wraps &lt;code class="paramref"&gt;model&lt;/code&gt; with one middleware.
+Wraps `model` with one middleware.
 
 **Parameters**
 

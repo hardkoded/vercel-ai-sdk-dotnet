@@ -38,7 +38,7 @@ public static MCPClientOAuthError Create(string code, string message, object? ca
 ```
 
 
-Creates the error for &lt;code class="paramref"&gt;code&lt;/code&gt;, or a [ServerError](/api/Vercel.AI.Mcp/ServerError/) for an unknown code.
+Creates the error for `code`, or a [ServerError](/api/Vercel.AI.Mcp/ServerError/) for an unknown code.
 
 **Parameters**
 

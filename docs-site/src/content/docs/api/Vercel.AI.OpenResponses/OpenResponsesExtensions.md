@@ -38,7 +38,7 @@ public static OpenResponsesExtensionRegistry CreateRegistry(IReadOnlyList<OpenRe
 ```
 
 
-Indexes &lt;code class="paramref"&gt;extensions&lt;/code&gt; and rejects incomplete or colliding registrations.
+Indexes `extensions` and rejects incomplete or colliding registrations.
 
 **Parameters**
 

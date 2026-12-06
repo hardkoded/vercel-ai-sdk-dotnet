@@ -51,7 +51,7 @@ Creates a model.
 | `provider` | [AlibabaProvider](/api/Vercel.AI.Alibaba/AlibabaProvider/) |  |
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaChatLanguageModel.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaChatLanguageModel.cs#L44)
 
 ## Properties
 
@@ -70,7 +70,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaChatLanguageModel.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaChatLanguageModel.cs#L61)
 
 <a id="Vercel_AI_Alibaba_AlibabaChatLanguageModel_Provider_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaChatLanguageModel_Provider"></a>
@@ -87,7 +87,7 @@ Provider id, such as `openai`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaChatLanguageModel.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaChatLanguageModel.cs#L58)
 
 <a id="Vercel_AI_Alibaba_AlibabaChatLanguageModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaChatLanguageModel_SpecificationVersion"></a>
@@ -104,7 +104,7 @@ Always `V4`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaChatLanguageModel.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaChatLanguageModel.cs#L55)
 
 <a id="Vercel_AI_Alibaba_AlibabaChatLanguageModel_SupportedUrls_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaChatLanguageModel_SupportedUrls"></a>
@@ -122,7 +122,7 @@ must match. Prompt file URLs that match are passed through. All others are downl
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaChatLanguageModel.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaChatLanguageModel.cs#L64)
 
 ## Methods
 
@@ -148,7 +148,7 @@ Generates a complete result.
 
 **Returns:** [Task&lt;LanguageModelGenerateResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaChatLanguageModel.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaChatLanguageModel.cs#L69)
 
 <a id="Vercel_AI_Alibaba_AlibabaChatLanguageModel_DoStreamAsync_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaChatLanguageModel_DoStreamAsync_Vercel_AI_Provider_LanguageModelCallOptions_System_Threading_CancellationToken_"></a>
@@ -172,4 +172,4 @@ Streams partial results. The result carries the stream with the request and resp
 
 **Returns:** [Task&lt;LanguageModelStreamResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaChatLanguageModel.cs#L148)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaChatLanguageModel.cs#L152)

@@ -38,7 +38,7 @@ public AmazonBedrockSigV4Fetch(Func<CancellationToken, Task<AmazonBedrockCredent
 ```
 
 
-Creates a wrapper that signs for &lt;code class="paramref"&gt;service&lt;/code&gt;.
+Creates a wrapper that signs for `service`.
 
 **Parameters**
 

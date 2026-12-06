@@ -44,7 +44,7 @@ public JsonBinaryFieldScanner(BinaryFieldPaths paths, int minBytes = 65536)
 ```
 
 
-Creates a scanner for the compiled &lt;code class="paramref"&gt;paths&lt;/code&gt;. Maps to `createJsonBinaryFieldScanner`.
+Creates a scanner for the compiled `paths`. Maps to `createJsonBinaryFieldScanner`.
 
 **Parameters**
 
@@ -157,8 +157,8 @@ public static Exception RedactBinaryFields(Exception error, IReadOnlyDictionary<
 ```
 
 
-Returns &lt;code class="paramref"&gt;error&lt;/code&gt;, or a copy of it when its message, or the message of a cause, holds the base64 of one of the
-&lt;code class="paramref"&gt;binaries&lt;/code&gt;: a validator that stringifies the value it was given prints the bytes, and a [byte](https://learn.microsoft.com/dotnet/api/system.byte) array
+Returns `error`, or a copy of it when its message, or the message of a cause, holds the base64 of one of the
+`binaries`: a validator that stringifies the value it was given prints the bytes, and a [byte](https://learn.microsoft.com/dotnet/api/system.byte) array
 has no `toJSON` hook to print the placeholder instead. The copy keeps the type name and the stack trace, and each base64
 text becomes its placeholder. Stands in for `maskBinariesInJson`.
 

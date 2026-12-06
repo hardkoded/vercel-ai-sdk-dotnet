@@ -39,7 +39,7 @@ public static Task<IReadOnlyList<TOutput>> MapWithConcurrency<TInput, TOutput>(I
 
 
 Maps items with an optional concurrency limit while preserving result order.
-Workers claim items in input order. When &lt;code class="paramref"&gt;cancellationToken&lt;/code&gt; is canceled or an execution throws,
+Workers claim items in input order. When `cancellationToken` is canceled or an execution throws,
 no more queued items start. Maps to `mapWithConcurrency`.
 
 **Type parameters**
@@ -88,6 +88,6 @@ Null passes through. Maps to `prepareToolCallConcurrency`.
 
 | Type | Condition |
 | --- | --- |
-| [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | Thrown when &lt;code class="paramref"&gt;toolCallConcurrency&lt;/code&gt; is below 1. |
+| [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | Thrown when `toolCallConcurrency` is below 1. |
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ToolCallConcurrency.cs#L17)

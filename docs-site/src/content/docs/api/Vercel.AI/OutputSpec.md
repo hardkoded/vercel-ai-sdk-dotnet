@@ -59,7 +59,7 @@ Array output with the element schema as a string. Maps to `Output.array`.
 
 | Type | Condition |
 | --- | --- |
-| [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | &lt;code class="paramref"&gt;minItems&lt;/code&gt; or &lt;code class="paramref"&gt;maxItems&lt;/code&gt; is negative, or &lt;code class="paramref"&gt;minItems&lt;/code&gt; is greater than &lt;code class="paramref"&gt;maxItems&lt;/code&gt;. |
+| [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | `minItems` or `maxItems` is negative, or `minItems` is greater than `maxItems`. |
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L820)
 
@@ -73,7 +73,7 @@ public static OutputSpec Array(JsonElement elementSchema, int? minItems = null, 
 ```
 
 
-Array output. Each element is validated against &lt;code class="paramref"&gt;elementSchema&lt;/code&gt;. The model answers with
+Array output. Each element is validated against `elementSchema`. The model answers with
 `{ "elements": [...] }` and the output is the array of elements. Maps to `Output.array`.
 
 **Parameters**
@@ -93,7 +93,7 @@ Array output. Each element is validated against &lt;code class="paramref"&gt;ele
 
 | Type | Condition |
 | --- | --- |
-| [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | &lt;code class="paramref"&gt;minItems&lt;/code&gt; or &lt;code class="paramref"&gt;maxItems&lt;/code&gt; is negative, or &lt;code class="paramref"&gt;minItems&lt;/code&gt; is greater than &lt;code class="paramref"&gt;maxItems&lt;/code&gt;. |
+| [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | `minItems` or `maxItems` is negative, or `minItems` is greater than `maxItems`. |
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L806)
 
@@ -107,7 +107,7 @@ public static OutputSpec<IReadOnlyList<TElement>> Array<TElement>(string element
 ```
 
 
-Array output with the element schema as a string, deserialized to &lt;code class="typeparamref"&gt;TElement&lt;/code&gt;.
+Array output with the element schema as a string, deserialized to `TElement`.
 
 **Type parameters**
 
@@ -139,7 +139,7 @@ public static OutputSpec<IReadOnlyList<TElement>> Array<TElement>(JsonElement el
 ```
 
 
-Array output whose elements are deserialized to &lt;code class="typeparamref"&gt;TElement&lt;/code&gt;. Maps to `Output.array`
+Array output whose elements are deserialized to `TElement`. Maps to `Output.array`
 with an inferred element type.
 
 **Type parameters**
@@ -247,7 +247,7 @@ public static OutputSpec Object(JsonElement schema, string? name = null, string?
 ```
 
 
-JSON object output validated against &lt;code class="paramref"&gt;schema&lt;/code&gt;. &lt;code class="paramref"&gt;transform&lt;/code&gt; runs on the
+JSON object output validated against `schema`. `transform` runs on the
 validated value and its result is the output, like a schema that transforms its parsed value.
 
 **Parameters**
@@ -273,7 +273,7 @@ public static OutputSpec<TOutput> Object<TOutput>(string jsonSchema, string? nam
 ```
 
 
-JSON object output from a schema string, deserialized to &lt;code class="typeparamref"&gt;TOutput&lt;/code&gt;.
+JSON object output from a schema string, deserialized to `TOutput`.
 
 **Type parameters**
 
@@ -303,7 +303,7 @@ public static OutputSpec<TOutput> Object<TOutput>(JsonElement schema, string? na
 ```
 
 
-JSON object output deserialized to &lt;code class="typeparamref"&gt;TOutput&lt;/code&gt;. Maps to `Output.object` with an
+JSON object output deserialized to `TOutput`. Maps to `Output.object` with an
 inferred output type.
 
 **Type parameters**

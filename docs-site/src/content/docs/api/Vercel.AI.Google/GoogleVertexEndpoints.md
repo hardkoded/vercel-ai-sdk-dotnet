@@ -108,7 +108,7 @@ public static string Host(string location)
 ```
 
 
-Returns the Vertex AI host for &lt;code class="paramref"&gt;location&lt;/code&gt;.
+Returns the Vertex AI host for `location`.
 `global` uses the unprefixed host. `eu` and `us` use the multi-region REP host.
 
 **Parameters**

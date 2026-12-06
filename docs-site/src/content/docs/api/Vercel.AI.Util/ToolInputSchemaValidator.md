@@ -41,7 +41,7 @@ public static IReadOnlyList<string> Validate(JsonElement schema, JsonElement val
 ```
 
 
-Returns the validation errors of &lt;code class="paramref"&gt;value&lt;/code&gt;, or an empty list when it is valid.
+Returns the validation errors of `value`, or an empty list when it is valid.
 
 **Parameters**
 

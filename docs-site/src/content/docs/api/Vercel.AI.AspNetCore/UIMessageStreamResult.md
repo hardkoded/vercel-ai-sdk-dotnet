@@ -40,7 +40,7 @@ public UIMessageStreamResult(StreamTextResult result, int? keepAliveMs = null, F
 ```
 
 
-Creates a result that writes &lt;code class="paramref"&gt;result&lt;/code&gt;.
+Creates a result that writes `result`.
 
 **Parameters**
 
@@ -90,7 +90,7 @@ public static Task WriteAsync(StreamTextResult result, Stream destination, int? 
 ```
 
 
-Writes the UI message stream to &lt;code class="paramref"&gt;destination&lt;/code&gt;.
+Writes the UI message stream to `destination`.
 
 **Parameters**
 

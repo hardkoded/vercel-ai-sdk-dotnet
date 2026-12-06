@@ -102,7 +102,7 @@ public static JsonObject Array(JsonNode? items = null, int? minItems = null, int
 ```
 
 
-Array schema. &lt;code class="paramref"&gt;items&lt;/code&gt; may be a schema or a tuple of schemas.
+Array schema. `items` may be a schema or a tuple of schemas.
 
 **Parameters**
 
@@ -179,7 +179,7 @@ public static string EndsWithPattern(string literal)
 ```
 
 
-Pattern that anchors &lt;code class="paramref"&gt;literal&lt;/code&gt; at the end.
+Pattern that anchors `literal` at the end.
 
 **Parameters**
 
@@ -202,7 +202,7 @@ public static JsonObject Enum(JsonNode type, JsonArray values)
 ```
 
 
-Enum schema. &lt;code class="paramref"&gt;type&lt;/code&gt; may be a string or an array of type names.
+Enum schema. `type` may be a string or an array of type names.
 
 **Parameters**
 
@@ -249,7 +249,7 @@ public static string IncludesPattern(string literal)
 ```
 
 
-Pattern that contains &lt;code class="paramref"&gt;literal&lt;/code&gt;.
+Pattern that contains `literal`.
 
 **Parameters**
 
@@ -383,8 +383,8 @@ public static JsonObject Object(IReadOnlyList<KeyValuePair<string, JsonNode>>? p
 ```
 
 
-Object schema. Pass &lt;code class="paramref"&gt;additionalProperties&lt;/code&gt; for a schema, or
-&lt;code class="paramref"&gt;additionalPropertiesFlag&lt;/code&gt; for true or false. Omit both to leave the keyword unset.
+Object schema. Pass `additionalProperties` for a schema, or
+`additionalPropertiesFlag` for true or false. Omit both to leave the keyword unset.
 
 **Parameters**
 
@@ -434,7 +434,7 @@ public static JsonObject Record(JsonNode additionalProperties, JsonNode? propert
 ```
 
 
-Object whose values match &lt;code class="paramref"&gt;additionalProperties&lt;/code&gt;.
+Object whose values match `additionalProperties`.
 
 **Parameters**
 
@@ -458,7 +458,7 @@ public static string StartsWithPattern(string literal)
 ```
 
 
-Pattern that anchors &lt;code class="paramref"&gt;literal&lt;/code&gt; at the start.
+Pattern that anchors `literal` at the start.
 
 **Parameters**
 
@@ -533,7 +533,7 @@ public static JsonObject WithDefault(JsonObject schema, JsonNode defaultValue)
 ```
 
 
-Copies &lt;code class="paramref"&gt;schema&lt;/code&gt; and sets `default`.
+Copies `schema` and sets `default`.
 
 **Parameters**
 

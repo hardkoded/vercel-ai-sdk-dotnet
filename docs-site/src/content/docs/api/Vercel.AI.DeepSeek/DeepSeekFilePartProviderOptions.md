@@ -76,7 +76,7 @@ public IReadOnlyDictionary<string, JsonElement> ToProviderOptions(string provide
 ```
 
 
-Returns the options as file part provider options under &lt;code class="paramref"&gt;providerOptionsName&lt;/code&gt;.
+Returns the options as file part provider options under `providerOptionsName`.
 
 **Parameters**
 

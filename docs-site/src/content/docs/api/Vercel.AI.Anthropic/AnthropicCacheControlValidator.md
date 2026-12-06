@@ -38,7 +38,7 @@ public AnthropicCacheControlValidator(string providerOptionsName = "anthropic", 
 ```
 
 
-Creates a validator. &lt;code class="paramref"&gt;providerOptionsName&lt;/code&gt; is read before `anthropic`. &lt;code class="paramref"&gt;initialBreakpointCount&lt;/code&gt; counts breakpoints already used, such as a top-level cache control.
+Creates a validator. `providerOptionsName` is read before `anthropic`. `initialBreakpointCount` counts breakpoints already used, such as a top-level cache control.
 
 **Parameters**
 
@@ -128,7 +128,7 @@ public static JsonObject? Read(JsonElement? providerMetadata, string providerOpt
 ```
 
 
-Reads the cache control from &lt;code class="paramref"&gt;providerOptionsName&lt;/code&gt;, falling back to the `anthropic` namespace.
+Reads the cache control from `providerOptionsName`, falling back to the `anthropic` namespace.
 
 **Parameters**
 

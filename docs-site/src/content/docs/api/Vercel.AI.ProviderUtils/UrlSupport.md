@@ -56,7 +56,7 @@ public static bool IsUrlSupported(string mediaType, string url, IReadOnlyDiction
 ```
 
 
-True when a pattern registered for &lt;code class="paramref"&gt;mediaType&lt;/code&gt;, its `type/*` prefix, or `*` matches &lt;code class="paramref"&gt;url&lt;/code&gt;.
+True when a pattern registered for `mediaType`, its `type/*` prefix, or `*` matches `url`.
 The media type is compared in lower case; the URL keeps its case, so patterns decide case sensitivity. A top-level-only media type such as `image` only matches `image/*`.
 
 **Parameters**
@@ -81,7 +81,7 @@ public static bool IsUrlSupported(string mediaType, string url, IReadOnlyDiction
 ```
 
 
-True when a pattern in &lt;code class="paramref"&gt;supportedUrls&lt;/code&gt; (regular expression text per media type) matches &lt;code class="paramref"&gt;url&lt;/code&gt;.
+True when a pattern in `supportedUrls` (regular expression text per media type) matches `url`.
 See `Regex%7d%7d)`.
 
 **Parameters**

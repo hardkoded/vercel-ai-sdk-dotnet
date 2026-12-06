@@ -38,7 +38,7 @@ public static bool IsValidHostnamePart(string? value)
 ```
 
 
-Returns whether &lt;code class="paramref"&gt;value&lt;/code&gt; is one DNS label: 1–63 letters, digits, or hyphens, with no leading or trailing hyphen.
+Returns whether `value` is one DNS label: 1–63 letters, digits, or hyphens, with no leading or trailing hyphen.
 
 **Parameters**
 

@@ -42,7 +42,7 @@ public HeyGenVideoModel(HeyGenProvider provider, string modelId, Func<DateTimeOf
 ```
 
 
-Creates a model. &lt;code class="paramref"&gt;clock&lt;/code&gt; sets the response timestamp.
+Creates a model. `clock` sets the response timestamp.
 
 **Parameters**
 

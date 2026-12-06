@@ -62,7 +62,7 @@ public GoogleRealtimeModel(GoogleProvider provider, string modelId)
 ```
 
 
-Creates a realtime model that takes its base URL, headers and HTTP client from &lt;code class="paramref"&gt;provider&lt;/code&gt;.
+Creates a realtime model that takes its base URL, headers and HTTP client from `provider`.
 
 **Parameters**
 
@@ -187,7 +187,7 @@ public Task<GoogleRealtimeClientSecret> CreateClientSecretAsync(RealtimeModelV4S
 
 
 Creates an ephemeral auth token that a client uses to open a Live session.
-&lt;code class="paramref"&gt;expiresAfterSeconds&lt;/code&gt; is the window to open a session and defaults to 60 seconds.
+`expiresAfterSeconds` is the window to open a session and defaults to 60 seconds.
 The token itself lives 30 minutes longer, so the opened session has room to run.
 Maps to `doCreateClientSecret`.
 

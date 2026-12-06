@@ -38,7 +38,7 @@ public AnthropicAwsApiKeyFetch(string apiKey)
 ```
 
 
-Creates a wrapper for the static &lt;code class="paramref"&gt;apiKey&lt;/code&gt;.
+Creates a wrapper for the static `apiKey`.
 
 **Parameters**
 

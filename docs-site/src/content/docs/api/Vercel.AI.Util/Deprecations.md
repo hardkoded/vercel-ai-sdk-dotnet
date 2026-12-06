@@ -38,7 +38,7 @@ public static string GetDeprecationCode(string setting, string? provider)
 ```
 
 
-Returns the stable code for a deprecated &lt;code class="paramref"&gt;setting&lt;/code&gt;. A &lt;code class="paramref"&gt;provider&lt;/code&gt;
+Returns the stable code for a deprecated `setting`. A `provider`
 scopes the code to that provider, but not to a model or message.
 
 **Parameters**

@@ -97,7 +97,7 @@ public static bool IsExecutable(Delegate? execute)
 ```
 
 
-True when &lt;code class="paramref"&gt;execute&lt;/code&gt; is present.
+True when `execute` is present.
 
 **Parameters**
 

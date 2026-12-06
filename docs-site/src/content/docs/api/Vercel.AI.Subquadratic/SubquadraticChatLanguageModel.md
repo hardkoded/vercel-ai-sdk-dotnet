@@ -41,7 +41,7 @@ public SubquadraticChatLanguageModel(SubquadraticProvider provider, string model
 ```
 
 
-Creates a chat model. &lt;code class="paramref"&gt;modelId&lt;/code&gt; may be a model id this library does not know yet.
+Creates a chat model. `modelId` may be a model id this library does not know yet.
 
 **Parameters**
 
@@ -136,7 +136,7 @@ public static SubquadraticChatLanguageModel Deserialize(SerializedModelOptions o
 ```
 
 
-Restores a model from [Serialize()](#Vercel_AI_Subquadratic_SubquadraticChatLanguageModel_Serialize). Maps to `[WORKFLOW_DESERIALIZE]`. Pass &lt;code class="paramref"&gt;httpClient&lt;/code&gt; to
+Restores a model from [Serialize()](#Vercel_AI_Subquadratic_SubquadraticChatLanguageModel_Serialize). Maps to `[WORKFLOW_DESERIALIZE]`. Pass `httpClient` to
 send the requests through a custom handler.
 
 **Parameters**

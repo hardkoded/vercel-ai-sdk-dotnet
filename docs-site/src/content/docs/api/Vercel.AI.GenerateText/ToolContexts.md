@@ -38,8 +38,8 @@ public static JsonElement? ValidateToolContext(string toolName, JsonElement? con
 ```
 
 
-Validates a tool context with the context schema of a tool. Returns &lt;code class="paramref"&gt;context&lt;/code&gt; as it is when
-&lt;code class="paramref"&gt;contextSchema&lt;/code&gt; is null. Otherwise returns the context that the schema produces, with its defaults applied.
+Validates a tool context with the context schema of a tool. Returns `context` as it is when
+`contextSchema` is null. Otherwise returns the context that the schema produces, with its defaults applied.
 A missing context is validated as a JSON `null`.
 
 **Parameters**
@@ -70,7 +70,7 @@ public static T ValidateToolContext<T>(string toolName, T context, Func<T, bool>
 ```
 
 
-Returns &lt;code class="paramref"&gt;context&lt;/code&gt; when &lt;code class="paramref"&gt;contextSchema&lt;/code&gt; is null.
+Returns `context` when `contextSchema` is null.
 Otherwise returns it when the schema accepts it, and throws [TypeValidationException](/api/Vercel.AI.GenerateText/TypeValidationException/) when it does not.
 
 **Type parameters**

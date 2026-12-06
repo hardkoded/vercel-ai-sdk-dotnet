@@ -38,7 +38,7 @@ public static string Repair(string? input)
 ```
 
 
-Returns &lt;code class="paramref"&gt;input&lt;/code&gt; with truncated JSON closed enough for a standard parser.
+Returns `input` with truncated JSON closed enough for a standard parser.
 
 **Parameters**
 

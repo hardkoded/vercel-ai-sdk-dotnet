@@ -42,7 +42,7 @@ public JsError(string? message)
 ```
 
 
-Creates an error with &lt;code class="paramref"&gt;message&lt;/code&gt;.
+Creates an error with `message`.
 
 **Parameters**
 

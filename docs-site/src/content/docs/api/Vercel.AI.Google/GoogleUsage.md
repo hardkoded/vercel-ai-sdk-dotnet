@@ -23,7 +23,7 @@ Converts Gemini `usageMetadata`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleUsage.cs#L79)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleUsage.cs#L80)
 
 ## Methods
 
@@ -39,7 +39,7 @@ public static JsonElement? Add(JsonElement? a, JsonElement? b)
 
 
 Sums the usage metadata of two requests, such as the hops of a long decode response that was continued automatically.
-Numeric counts add, a missing count is the other side, and other fields come from &lt;code class="paramref"&gt;b&lt;/code&gt;.
+Numeric counts add, a missing count is the other side, and other fields come from `b`.
 
 **Parameters**
 
@@ -50,7 +50,7 @@ Numeric counts add, a missing count is the other side, and other fields come fro
 
 **Returns:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleUsage.cs#L116)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleUsage.cs#L118)
 
 <a id="Vercel_AI_Google_GoogleUsage_Convert_"></a>
 <a id="Vercel_AI_Google_GoogleUsage_Convert_System_Nullable_System_Text_Json_JsonElement__"></a>
@@ -64,7 +64,7 @@ public static GoogleTokenUsage? Convert(JsonElement? usage)
 
 
 Adds tool-use prompt tokens to the input total and thought tokens to the output total.
-Returns null when &lt;code class="paramref"&gt;usage&lt;/code&gt; is missing.
+Returns null when `usage` is missing.
 
 **Parameters**
 
@@ -74,4 +74,4 @@ Returns null when &lt;code class="paramref"&gt;usage&lt;/code&gt; is missing.
 
 **Returns:** [GoogleTokenUsage](/api/Vercel.AI.Google/GoogleTokenUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleUsage.cs#L85)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleUsage.cs#L86)
