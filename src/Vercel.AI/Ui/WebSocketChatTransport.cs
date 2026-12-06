@@ -372,6 +372,27 @@ public sealed class WebSocketChatTransportInitOptions
 
     /// <summary>Customizes resume request frames before they are transmitted.</summary>
     public PrepareWebSocketChatTransportReconnectToStreamRequest? PrepareReconnectToStreamRequest { get; init; }
+
+    /// <summary>
+    /// How long to wait for the WebSocket to open. A timeout closes the connection, so the next request opens a new one,
+    /// and throws <see cref="TimeoutException"/>. Defaults to 30 seconds. Use <see cref="System.Threading.Timeout.InfiniteTimeSpan"/> for no bound.
+    /// .NET-only: upstream has no timeouts.
+    /// </summary>
+    public TimeSpan ConnectTimeout { get; init; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// How long to wait for the socket send buffer to drain before a frame is sent. A timeout throws <see cref="TimeoutException"/>.
+    /// Defaults to 30 seconds. Use <see cref="System.Threading.Timeout.InfiniteTimeSpan"/> for no bound.
+    /// .NET-only: upstream has no timeouts.
+    /// </summary>
+    public TimeSpan DrainTimeout { get; init; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// How long to wait for the server to acknowledge a resume request (a <c>start</c> or <c>no-active</c> frame).
+    /// A timeout fails the resume request with <see cref="TimeoutException"/>. Defaults to 10 seconds.
+    /// Use <see cref="System.Threading.Timeout.InfiniteTimeSpan"/> for no bound. .NET-only: upstream has no timeouts.
+    /// </summary>
+    public TimeSpan ResumeAckTimeout { get; init; } = TimeSpan.FromSeconds(10);
 }
 
 internal static class WebSocketChatTransportJson
@@ -557,6 +578,9 @@ public class WebSocketChatTransport : IChatTransport
     private readonly WebSocketFactory? _webSocket;
     private readonly PrepareWebSocketChatTransportSendMessagesRequest? _prepareSendMessagesRequest;
     private readonly PrepareWebSocketChatTransportReconnectToStreamRequest? _prepareReconnectToStreamRequest;
+    private readonly TimeSpan _connectTimeout;
+    private readonly TimeSpan _drainTimeout;
+    private readonly TimeSpan _resumeAckTimeout;
 
     // Guards the connection and the active requests. No user code and no await runs under it.
     private readonly object _gate = new();
@@ -582,6 +606,29 @@ public class WebSocketChatTransport : IChatTransport
         _webSocket = options.WebSocket;
         _prepareSendMessagesRequest = options.PrepareSendMessagesRequest;
         _prepareReconnectToStreamRequest = options.PrepareReconnectToStreamRequest;
+        _connectTimeout = ValidateTimeout(options.ConnectTimeout, nameof(options.ConnectTimeout));
+        _drainTimeout = ValidateTimeout(options.DrainTimeout, nameof(options.DrainTimeout));
+        _resumeAckTimeout = ValidateTimeout(
+            options.ResumeAckTimeout,
+            nameof(options.ResumeAckTimeout)
+        );
+    }
+
+    private static TimeSpan ValidateTimeout(TimeSpan value, string name)
+    {
+        if (
+            value != Timeout.InfiniteTimeSpan
+            && (value <= TimeSpan.Zero || value.TotalMilliseconds > int.MaxValue)
+        )
+        {
+            throw new ArgumentOutOfRangeException(
+                name,
+                value,
+                "The timeout must be positive, at most int.MaxValue milliseconds, or Timeout.InfiniteTimeSpan."
+            );
+        }
+
+        return value;
     }
 
     /// <inheritdoc />
@@ -799,7 +846,54 @@ public class WebSocketChatTransport : IChatTransport
             throw;
         }
 
-        return await responseSource.Task.ConfigureAwait(false);
+        if (_resumeAckTimeout == Timeout.InfiniteTimeSpan)
+        {
+            return await responseSource.Task.ConfigureAwait(false);
+        }
+
+        using var timeoutSource = new CancellationTokenSource();
+        var winner = await Task.WhenAny(
+                responseSource.Task,
+                Task.Delay(_resumeAckTimeout, timeoutSource.Token)
+            )
+            .ConfigureAwait(false);
+        if (winner == responseSource.Task)
+        {
+            timeoutSource.Cancel();
+            return await responseSource.Task.ConfigureAwait(false);
+        }
+
+        var timeout = new TimeoutException(
+            "WebSocket chat resume request was not acknowledged within "
+                + _resumeAckTimeout.TotalSeconds.ToString("0.###", CultureInfo.InvariantCulture)
+                + " seconds."
+        );
+        // A response that arrived in the same instant wins.
+        if (responseSource.Task.IsCompleted)
+        {
+            return await responseSource.Task.ConfigureAwait(false);
+        }
+
+        FailRequest(request, timeout);
+        // The server may still hold the request. The abort is best-effort.
+        IWebSocketLike? openSocket;
+        lock (_gate)
+        {
+            openSocket = _connection?.Socket;
+        }
+
+        if (openSocket?.ReadyState == WebSocketOpenState)
+        {
+            _ = SendFrameAsync(openSocket, new WebSocketChatTransportAbortRequest(requestId), null)
+                .ContinueWith(
+                    static task => _ = task.Exception,
+                    CancellationToken.None,
+                    TaskContinuationOptions.OnlyOnFaulted,
+                    TaskScheduler.Default
+                );
+        }
+
+        throw timeout;
     }
 
     /// <summary>
@@ -937,8 +1031,42 @@ public class WebSocketChatTransport : IChatTransport
             _ = InitializeConnectionAsync(connection);
         }
 
-        return await WaitForConnectionAsync(connection.Source.Task, abortSignal)
+        if (_connectTimeout == Timeout.InfiniteTimeSpan)
+        {
+            return await WaitForConnectionAsync(connection.Source.Task, abortSignal)
+                .ConfigureAwait(false);
+        }
+
+        using var timeoutSource = new CancellationTokenSource();
+        var wait = WaitForConnectionAsync(connection.Source.Task, abortSignal);
+        var winner = await Task.WhenAny(wait, Task.Delay(_connectTimeout, timeoutSource.Token))
             .ConfigureAwait(false);
+        if (winner == wait)
+        {
+            timeoutSource.Cancel();
+            return await wait.ConfigureAwait(false);
+        }
+
+        // A connection that opened in the same instant wins.
+        if (connection.Source.Task.IsCompleted)
+        {
+            return await wait.ConfigureAwait(false);
+        }
+
+        // The wait keeps observing the connection source, so its failure is not left unobserved.
+        _ = wait.ContinueWith(
+            static task => _ = task.Exception,
+            CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted,
+            TaskScheduler.Default
+        );
+        var timeout = new TimeoutException(
+            "WebSocket chat connection did not open within "
+                + _connectTimeout.TotalSeconds.ToString("0.###", CultureInfo.InvariantCulture)
+                + " seconds."
+        );
+        TerminateConnection(connection, timeout);
+        throw timeout;
     }
 
     private async Task InitializeConnectionAsync(ConnectionState connection)
@@ -1607,6 +1735,23 @@ public class WebSocketChatTransport : IChatTransport
         }
 
         abortSignal?.AddAbortHandler(Cancel);
+        // 0 while waiting, 1 when the timer won, 2 when the drain finished first.
+        var drainState = 0;
+        using var timer =
+            _drainTimeout == Timeout.InfiniteTimeSpan
+                ? null
+                : new Timer(
+                    _ =>
+                    {
+                        if (Interlocked.CompareExchange(ref drainState, 1, 0) == 0)
+                        {
+                            Cancel();
+                        }
+                    },
+                    null,
+                    _drainTimeout,
+                    Timeout.InfiniteTimeSpan
+                );
         try
         {
             // A canceled queued send stops waiting for the send before it.
@@ -1635,6 +1780,29 @@ public class WebSocketChatTransport : IChatTransport
         }
 
         ThrowIfAborted(abortSignal);
+
+        // The drain wait returns, rather than throws, when its token is cancelled.
+        if (Interlocked.CompareExchange(ref drainState, 2, 0) == 1)
+        {
+            var drainError = new TimeoutException(
+                "WebSocket send buffer did not drain within "
+                    + _drainTimeout.TotalSeconds.ToString("0.###", CultureInfo.InvariantCulture)
+                    + " seconds."
+            );
+            ConnectionState? stalled;
+            lock (_gate)
+            {
+                stalled = _connection?.Socket == socket ? _connection : null;
+            }
+
+            // A stalled socket is dropped, so the next request opens a new connection.
+            if (stalled is not null)
+            {
+                TerminateConnection(stalled, drainError);
+            }
+
+            throw drainError;
+        }
 
         bool isCurrent;
         lock (_gate)
