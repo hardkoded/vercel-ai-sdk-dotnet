@@ -14,7 +14,9 @@ public static class AmazonBedrockToolIds
     /// <summary>True when <paramref name="modelId"/> is a Mistral model, including region-prefixed ids.</summary>
     public static bool IsMistralModel(string modelId)
     {
-        return modelId != null && modelId.IndexOf("mistral.", StringComparison.Ordinal) >= 0;
+        return AmazonBedrockModelCatalog
+                .GetAmazonBedrockLanguageModelEntry(modelId)
+                .RequestConfig.ToolCallIdFormat == AmazonBedrockToolCallIdFormat.Mistral;
     }
 
     /// <summary>

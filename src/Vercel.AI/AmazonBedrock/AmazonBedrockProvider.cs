@@ -1024,7 +1024,10 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
         var bedrock = ReadBedrockOptions(options.ProviderOptions);
         var reasoningConfig = BedrockReasoningConfig.Read(bedrock);
         var additional = ReadAdditionalModelRequestFields(bedrock);
-        var capabilities = AnthropicModelCapabilities.Get(ModelId);
+        var modelRequestConfig = AmazonBedrockModelCatalog
+            .GetAmazonBedrockLanguageModelEntry(ModelId)
+            .RequestConfig;
+        var capabilities = AnthropicModelCapabilities.Get(modelRequestConfig.AnthropicModelId);
         var isAnthropicModel = AmazonBedrockModelSupport.IsAnthropicModel(
             ModelId,
             _modelFamily,
@@ -1089,21 +1092,14 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             }
         }
 
-        var openAiMatch = Regex.Match(
-            ModelId,
-            @"^(?:[^.]+\.)?(openai\..+)$",
-            RegexOptions.CultureInvariant
-        );
-        var isOpenAiModel = openAiMatch.Success;
-        // Covers IDs that are not listed, such as inference profile ARNs.
-        var isAmazonErgoModel = ModelId.Contains("amazon.ergo-1.0");
-        var isOpenAiGptOssModel =
-            isOpenAiModel
-            && openAiMatch.Groups[1].Value.StartsWith("openai.gpt-oss-", StringComparison.Ordinal);
-
-        // OpenAI models other than gpt-oss reject temperature outright, so clamping it would only add a misleading warning.
+        var reasoningEffortField = modelRequestConfig.ReasoningEffort;
+        var rejectedSettings = modelRequestConfig.RejectedSettings;
         // A rejected temperature is removed below, so it is not clamped.
-        if ((!isOpenAiModel || isOpenAiGptOssModel) && !isAmazonErgoModel)
+        var shouldNormalizeTemperature = !rejectedSettings.HasFlag(
+            AmazonBedrockRejectedSetting.Temperature
+        );
+
+        if (shouldNormalizeTemperature)
         {
             if (temperature > 1)
             {
@@ -1139,9 +1135,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             reasoningConfig,
             warnings,
             isAnthropicModel,
-            isOpenAiModel,
-            isAmazonErgoModel,
-            ModelId,
+            reasoningEffortField,
             capabilities
         );
         var thinkingType = reasoningConfig?.Type;
@@ -1149,14 +1143,7 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
 
         if (isAnthropicModel && thinkingType == "disabled")
         {
-            if (
-                Regex.IsMatch(
-                    ModelId,
-                    @"claude-(?:instant|v?2|3-(?:5-)?(?:haiku|sonnet|opus))(?=[-.:]|$)",
-                    RegexOptions.CultureInvariant,
-                    TimeSpan.FromSeconds(1)
-                )
-            )
+            if (!modelRequestConfig.ThinkingField)
             {
                 // Claude 3.5 and earlier do not accept a thinking field, even disabled.
                 thinkingType = null;
@@ -1441,10 +1428,15 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                 outputConfig["effort"] = maxReasoningEffort;
                 additional["output_config"] = outputConfig;
             }
-            else if (isOpenAiModel || isAmazonErgoModel)
+            else if (
+                reasoningEffortField
+                is AmazonBedrockReasoningEffortField.ReasoningEffortFlat
+                    or AmazonBedrockReasoningEffortField.ReasoningEffort
+                    or AmazonBedrockReasoningEffortField.ReasoningEffortLowMax
+            )
             {
                 // gpt-oss models expect a flat `reasoning_effort`; GPT-5.x models expect a nested `reasoning.effort`.
-                if (isOpenAiGptOssModel)
+                if (reasoningEffortField == AmazonBedrockReasoningEffortField.ReasoningEffortFlat)
                 {
                     additional["reasoning_effort"] = maxReasoningEffort;
                 }
@@ -1543,45 +1535,28 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             }
         }
 
-        // OpenAI models reject stopSequences on the Converse API. Models other than gpt-oss also reject temperature and topP.
-        // Amazon Ergo rejects all three.
-        if (isOpenAiModel || isAmazonErgoModel)
+        if (
+            rejectedSettings.HasFlag(AmazonBedrockRejectedSetting.Temperature)
+            && temperature != null
+        )
         {
-            if (!isOpenAiGptOssModel && temperature != null)
-            {
-                temperature = null;
-                warnings.Add(
-                    new CallWarning(
-                        "unsupported",
-                        "temperature",
-                        "temperature is not supported by this model on the Converse API"
-                    )
-                );
-            }
+            temperature = null;
+            warnings.Add(RejectedSettingWarning("temperature"));
+        }
 
-            if (!isOpenAiGptOssModel && topP != null)
-            {
-                topP = null;
-                warnings.Add(
-                    new CallWarning(
-                        "unsupported",
-                        "topP",
-                        "topP is not supported by this model on the Converse API"
-                    )
-                );
-            }
+        if (rejectedSettings.HasFlag(AmazonBedrockRejectedSetting.TopP) && topP != null)
+        {
+            topP = null;
+            warnings.Add(RejectedSettingWarning("topP"));
+        }
 
-            if (stopSequences != null)
-            {
-                stopSequences = null;
-                warnings.Add(
-                    new CallWarning(
-                        "unsupported",
-                        "stopSequences",
-                        "stopSequences is not supported by this model on the Converse API"
-                    )
-                );
-            }
+        if (
+            rejectedSettings.HasFlag(AmazonBedrockRejectedSetting.StopSequences)
+            && stopSequences != null
+        )
+        {
+            stopSequences = null;
+            warnings.Add(RejectedSettingWarning("stopSequences"));
         }
 
         var prompt = options.Prompt;
@@ -1736,14 +1711,19 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             : null;
     }
 
+    private static CallWarning RejectedSettingWarning(string feature) =>
+        new(
+            "unsupported",
+            feature,
+            feature + " is not supported by this model on the Converse API"
+        );
+
     private static BedrockReasoningConfig? ResolveReasoningConfig(
         string? reasoning,
         BedrockReasoningConfig? user,
         List<CallWarning> warnings,
         bool isAnthropicModel,
-        bool isOpenAIModel,
-        bool isAmazonErgoModel,
-        string modelId,
+        AmazonBedrockReasoningEffortField reasoningEffortField,
         AnthropicModelCapabilities capabilities
     )
     {
@@ -1760,10 +1740,11 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
 
         var modelWarnings = new List<ModelWarning>();
         BedrockReasoningConfig? result = user;
-        var isNovaReasoningModel =
-            modelId.IndexOf("amazon.nova-2-lite-v1:0", StringComparison.Ordinal) >= 0;
-        var supportsPortableReasoning =
-            isOpenAIModel || isAmazonErgoModel || isNovaReasoningModel || user != null;
+        // Reasoning in the `reasoningConfig` field is off unless an effort is sent.
+        var isOffWithoutEffort =
+            reasoningEffortField == AmazonBedrockReasoningEffortField.ReasoningConfig;
+        var sendsPortableReasoning =
+            reasoningEffortField != AmazonBedrockReasoningEffortField.Unknown || user != null;
         if (isAnthropicModel)
         {
             if (reasoning == "none")
@@ -1809,34 +1790,25 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
                 }.MergeUser(user);
             }
         }
-        else if (reasoning == "none" && isNovaReasoningModel)
+        else if (reasoning == "none" && isOffWithoutEffort)
         {
             // Nova 2 reasoning is disabled unless a reasoning effort is sent, so there is nothing to add.
         }
         else
         {
-            if (supportsPortableReasoning)
+            if (sendsPortableReasoning)
             {
                 // OpenAI efforts such as "none" are sent as reasoning_effort even though they are not accepted
                 // in the reasoningConfig provider option.
                 var effort = user?.MaxReasoningEffort
                     ?? ReasoningMap.MapReasoningToProviderEffort(
                         reasoning,
-                        isNovaReasoningModel ? NovaReasoningEffortMap
-                            : isAmazonErgoModel ? AmazonErgoReasoningEffortMap
-                            : isOpenAIModel
-                                ? (
-                                    modelId.IndexOf("openai.gpt-oss-", StringComparison.Ordinal)
-                                    >= 0
-                                        ? OpenAIGptOssReasoningEffortMap
-                                        : OpenAIReasoningEffortMap
-                                )
-                            : ReasoningEffortMap,
+                        ReasoningEffortMaps[reasoningEffortField],
                         modelWarnings
                     );
                 result = new BedrockReasoningConfig
                 {
-                    Type = isNovaReasoningModel ? "enabled" : null,
+                    Type = isOffWithoutEffort ? "enabled" : null,
                     MaxReasoningEffort = effort,
                 }.MergeUser(user);
             }
@@ -1928,6 +1900,22 @@ public sealed class AmazonBedrockLanguageModel : ILanguageModel
             { "xhigh", "xhigh" },
             { "max", "max" },
         };
+
+    /// <summary>The efforts accepted by each request field that carries the effort. Maps to <c>reasoningEffortMaps</c>.</summary>
+    private static readonly IReadOnlyDictionary<
+        AmazonBedrockReasoningEffortField,
+        IReadOnlyDictionary<string, string>
+    > ReasoningEffortMaps = new Dictionary<
+        AmazonBedrockReasoningEffortField,
+        IReadOnlyDictionary<string, string>
+    >
+    {
+        [AmazonBedrockReasoningEffortField.ReasoningEffort] = OpenAIReasoningEffortMap,
+        [AmazonBedrockReasoningEffortField.ReasoningEffortLowMax] = AmazonErgoReasoningEffortMap,
+        [AmazonBedrockReasoningEffortField.ReasoningEffortFlat] = OpenAIGptOssReasoningEffortMap,
+        [AmazonBedrockReasoningEffortField.ReasoningConfig] = NovaReasoningEffortMap,
+        [AmazonBedrockReasoningEffortField.Unknown] = ReasoningEffortMap,
+    };
 
     /// <summary>Reads provider options from <c>amazonBedrock</c>, then <c>bedrock</c>, then <c>amazon-bedrock</c>.</summary>
     private static JsonElement? ReadBedrockOptions(
