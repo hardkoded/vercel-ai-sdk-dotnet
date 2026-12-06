@@ -1563,8 +1563,12 @@ public class WebSocketChatTransport : IChatTransport
         Task send;
         lock (_gate)
         {
-            send = RunSendAsync(_sendQueue, socket, frame, abortSignal);
-            _sendQueue = SwallowAsync(send);
+            var previous = _sendQueue;
+            send = RunSendAsync(previous, socket, frame, abortSignal);
+
+            // A canceled send returns early, but the tail stays pending until the send before it
+            // settles too, so a later send cannot pass an earlier one on the same socket.
+            _sendQueue = Task.WhenAll(previous, SwallowAsync(send));
         }
 
         return send;
