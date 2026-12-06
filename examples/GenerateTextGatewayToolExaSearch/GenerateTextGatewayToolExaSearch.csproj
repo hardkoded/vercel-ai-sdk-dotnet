@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Generates text with the Gateway Exa Search tool with its default settings.</Description>
+    </PropertyGroup>
+</Project>

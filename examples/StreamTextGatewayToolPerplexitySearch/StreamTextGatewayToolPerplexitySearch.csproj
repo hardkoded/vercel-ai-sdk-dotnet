@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Streams text with the Gateway Perplexity Search tool with its default settings.</Description>
+    </PropertyGroup>
+</Project>
