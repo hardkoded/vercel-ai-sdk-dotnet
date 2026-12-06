@@ -89,7 +89,9 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
 
         var supported =
             settings.SupportsGoogleCloudStorageUrls
-            && GoogleModelCapability.Get(ModelId).UsesGemini3Features
+            && GoogleModelCatalog
+                .GetGoogleLanguageModelEntry(ModelId)
+                .Capabilities.Tools.FunctionResponseParts
                 ? GoogleMessages.GoogleCloudStorageFunctionResponseUrls
                 : null;
         var prompt = await DownloadToolResultFiles

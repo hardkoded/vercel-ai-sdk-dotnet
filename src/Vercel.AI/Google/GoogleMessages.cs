@@ -413,9 +413,10 @@ public static class GoogleMessages
     )
     {
         options ??= new GoogleMessageOptions();
-        var capabilities = GoogleModelCapability.Get(options.ModelId);
-        var isGemma = options.IsGemmaModel ?? GoogleModelCapability.IsGemma(options.ModelId);
-        var isGemini3 = options.IsGemini3Model ?? capabilities.UsesGemini3Features;
+        var entry = GoogleModelCatalog.GetGoogleLanguageModelEntry(options.ModelId);
+        var isGemma = options.IsGemmaModel
+            ?? entry.RequestConfig.SystemInstruction == GoogleSystemInstruction.User;
+        var isGemini3 = options.IsGemini3Model ?? entry.Capabilities.Tools.ThoughtSignatures;
         var supportsParts = options.SupportsFunctionResponseParts ?? true;
         var names = options.ProviderOptionNames ?? new[] { "google" };
         var vertexLike = !Contains(names, "google");

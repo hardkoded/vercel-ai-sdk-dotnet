@@ -106,10 +106,9 @@ public class GoogleProvider
             includeExternalUrls
             ?? (
                 modelId is null
-                || (
-                    System.Text.RegularExpressions.Regex.IsMatch(modelId, "(^|/)gemini-")
-                    && !System.Text.RegularExpressions.Regex.IsMatch(modelId, "(^|/)gemini-2\\.0")
-                )
+                || GoogleModelCatalog
+                    .GetGoogleLanguageModelEntry(modelId)
+                    .Capabilities.Inputs.ExternalFileUrls
             )
         )
         {

@@ -12,17 +12,12 @@ namespace Vercel.AI.Tests;
 /// <summary>Helpers shared by the tests ported from the split <c>GoogleCore</c> classes.</summary>
 internal static class GoogleCoreTestSupport
 {
-    internal static void AssertCapabilities(
-        string modelId,
-        bool tools,
-        bool fileSearch,
-        bool gemini3
-    )
+    internal static void AssertCapabilities(string modelId, bool tools, bool fileSearch, bool mixed)
     {
         var capabilities = GoogleModelCapability.Get(modelId);
-        Assert.Equal(tools, capabilities.SupportsGemini2Tools);
+        Assert.Equal(tools, capabilities.SupportsProviderTools);
         Assert.Equal(fileSearch, capabilities.SupportsFileSearch);
-        Assert.Equal(gemini3, capabilities.UsesGemini3Features);
+        Assert.Equal(mixed, capabilities.SupportsMixedTools);
     }
 
     internal static GooglePartialArgument Arg(

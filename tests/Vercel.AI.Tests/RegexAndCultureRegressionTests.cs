@@ -234,8 +234,8 @@ public sealed class RegexAndCultureRegressionTests
 
     private static string MinimumLevel(string modelId)
     {
-        var method = typeof(GoogleThinking).GetMethod(
-            "MinimumLevel",
+        var method = typeof(GoogleModelCatalog).GetMethod(
+            "GetMinimumThinkingLevelForGemini3Model",
             BindingFlags.NonPublic | BindingFlags.Static
         )!;
         return (string)method.Invoke(null, new object[] { modelId })!;

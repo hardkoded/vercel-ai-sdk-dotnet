@@ -56,18 +56,6 @@ public static class GoogleRequest
         "HARM_CATEGORY_SEXUALLY_EXPLICIT",
     };
 
-    private static readonly Regex GeminiModel = new(
-        @"(^|/)gemini-",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
-        TimeSpan.FromMilliseconds(100)
-    );
-
-    private static readonly Regex Gemini25 = new(
-        @"(^|/)gemini-2\.5(?:[.-]|$)",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
-        TimeSpan.FromMilliseconds(100)
-    );
-
     /// <summary>Builds the request for a language-model call.</summary>
     public static GooglePreparedRequest Prepare(
         string modelId,
@@ -151,13 +139,15 @@ public static class GoogleRequest
         }
 
         var imageConfig = ImageConfig(google, vertex, provider!, warnings);
-        var developer25 = !vertex && Gemini25.IsMatch(modelId ?? string.Empty);
-        if (developer25 && options.FrequencyPenalty != null)
+        var entry = GoogleModelCatalog.GetGoogleLanguageModelEntry(modelId ?? string.Empty);
+        var toolCapabilities = entry.Capabilities.Tools;
+        var supportsPenalties = vertex || entry.Capabilities.Sampling.Penalties.IsSupported;
+        if (!supportsPenalties && options.FrequencyPenalty != null)
         {
             warnings.Add(GoogleWarning.Unsupported("frequencyPenalty"));
         }
 
-        if (developer25 && options.PresencePenalty != null)
+        if (!supportsPenalties && options.PresencePenalty != null)
         {
             warnings.Add(GoogleWarning.Unsupported("presencePenalty"));
         }
@@ -167,19 +157,16 @@ public static class GoogleRequest
             ModelId = modelId ?? string.Empty,
             IncludeFunctionCallIds = !vertex,
             ProviderOptionNames = names,
-            SupportsFunctionResponseParts = GoogleModelCapability
-                .Get(modelId ?? string.Empty)
-                .UsesGemini3Features,
+            SupportsFunctionResponseParts = toolCapabilities.FunctionResponseParts,
             SupportedFunctionResponseUrls =
-                supportsGoogleCloudStorageUrls
-                && GoogleModelCapability.Get(modelId ?? string.Empty).UsesGemini3Features
+                supportsGoogleCloudStorageUrls && toolCapabilities.FunctionResponseParts
                     ? GoogleMessages.GoogleCloudStorageFunctionResponseUrls
                     : null,
         };
         var prompt = GoogleMessages.Convert(options.Prompt, messageOptions);
         warnings.AddRange(messageOptions.Warnings);
 
-        var responseTool = JsonResponseToolFor(modelId ?? string.Empty, options);
+        var responseTool = JsonResponseToolFor(entry, options);
         var callTools = options.Tools?.Where(tool => !tool.IsProviderDefined).ToList();
         var toolChoice = options.ToolChoice;
         if (responseTool != null)
@@ -230,7 +217,7 @@ public static class GoogleRequest
         GoogleJson.Set(config, "temperature", options.Temperature);
         GoogleJson.Set(config, "topK", options.TopK);
         GoogleJson.Set(config, "topP", options.TopP);
-        if (!developer25)
+        if (supportsPenalties)
         {
             GoogleJson.Set(config, "frequencyPenalty", options.FrequencyPenalty);
             GoogleJson.Set(config, "presencePenalty", options.PresencePenalty);
@@ -339,7 +326,7 @@ public static class GoogleRequest
     // Gemini before Gemini 3 rejects JSON response formatting together with function tools. Gemini 3 accepts the
     // combination only with automatic tool choice. Forced tool choice needs a JSON response tool instead.
     private static LanguageModelTool? JsonResponseToolFor(
-        string modelId,
+        GoogleLanguageModelEntry entry,
         LanguageModelCallOptions options
     )
     {
@@ -348,7 +335,7 @@ public static class GoogleRequest
             || schema.ValueKind == JsonValueKind.Undefined
             || schema.ValueKind == JsonValueKind.Null
             || options.Tools is not { Count: > 0 } tools
-            || !GeminiModel.IsMatch(modelId)
+            || !entry.RequestConfig.JsonResponseTool
         )
         {
             return null;
@@ -356,7 +343,7 @@ public static class GoogleRequest
 
         var forced =
             options.ToolChoice?.Type == "required" || options.ToolChoice is ToolChoice.NamedChoice;
-        if (GoogleModelCapability.Get(modelId).UsesGemini3Features && !forced)
+        if (entry.Capabilities.StructuredOutputWithFunctionTools && !forced)
         {
             return null;
         }
