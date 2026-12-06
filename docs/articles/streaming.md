@@ -274,6 +274,8 @@ var chunks = await transport.SendMessagesAsync(
 
 `WebSocketChatTransport` multiplexes correlated UI message streams over one persistent WebSocket connection. `ResumeStreamIsReplay` is `true`: a resume request omits `lastSequence`, so the server replays the retained response from sequence zero. Its `WebSocketChatTransportInitOptions` take `Url` (HTTP(S) URLs become WS(S), and it must be absolute), `Protocols`, `Params` (query parameters of each new connection), `Headers` and `Body` (included in each request frame, not in the handshake), `WebSocket` (a `WebSocketFactory`, `ClientWebSocket` by default on `net10.0`), `PrepareSendMessagesRequest` and `PrepareReconnectToStreamRequest`.
 
+Three .NET-only `WebSocketChatTransportInitOptions` members bound the waits that upstream leaves unbounded. `ConnectTimeout` (30 seconds) bounds the handshake: a timeout closes the connection, so the next request opens a new one. `DrainTimeout` (30 seconds) bounds the wait for the socket send buffer to drain before a frame is sent: a timeout also closes the stalled connection. `ResumeAckTimeout` (10 seconds) bounds the wait for the server to answer a resume request with `start` or `no-active`: a timeout fails the request and sends a best-effort `abort` frame. Each timeout throws `TimeoutException`, a caller cancel still surfaces as cancellation, and `Timeout.InfiniteTimeSpan` removes the bound. A value must be positive, at most `int.MaxValue` milliseconds, or `Timeout.InfiniteTimeSpan`.
+
 Requests share the connection and are routed by `requestId`. Each frame is a JSON object with a `type` and a `requestId`:
 
 | Direction | `type` | Purpose |
