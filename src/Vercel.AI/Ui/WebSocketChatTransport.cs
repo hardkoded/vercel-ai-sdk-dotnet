@@ -1589,8 +1589,6 @@ public class WebSocketChatTransport : IChatTransport
         AbortSignal? abortSignal
     )
     {
-        await previous.ConfigureAwait(false);
-
         using var cancellation = new CancellationTokenSource();
         void Cancel()
         {
@@ -1607,6 +1605,20 @@ public class WebSocketChatTransport : IChatTransport
         abortSignal?.AddAbortHandler(Cancel);
         try
         {
+            // A canceled queued send stops waiting for the send before it.
+            if (!previous.IsCompleted)
+            {
+                var aborted = new TaskCompletionSource<bool>(
+                    TaskCreationOptions.RunContinuationsAsynchronously
+                );
+                using var registration = cancellation.Token.Register(() => aborted.TrySetResult(true));
+                if (await Task.WhenAny(previous, aborted.Task).ConfigureAwait(false) != previous)
+                {
+                    ThrowIfAborted(abortSignal);
+                }
+            }
+
+            await previous.ConfigureAwait(false);
             await WebSocketUtils
                 .WaitForWebSocketBufferDrainAsync(socket, cancellationToken: cancellation.Token)
                 .ConfigureAwait(false);
