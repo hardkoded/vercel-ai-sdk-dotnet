@@ -124,7 +124,8 @@ public static class GoogleResponse
     {
         var sources = new List<GeneratedContent>();
         if (
-            !grounding.TryGetProperty("groundingChunks", out var chunks)
+            grounding.ValueKind != JsonValueKind.Object
+            || !grounding.TryGetProperty("groundingChunks", out var chunks)
             || chunks.ValueKind != JsonValueKind.Array
         )
         {
