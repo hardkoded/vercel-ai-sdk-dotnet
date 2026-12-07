@@ -34,3 +34,19 @@ Console.WriteLine(result.Text);
 <!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
+
+## Model capabilities
+
+Use `MoonshotModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Moonshot` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
+
+```csharp
+using Vercel.AI.Moonshot;
+
+var model = MoonshotModelCapabilitiesLookup.Get("kimi-k3");
+foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
+{
+    Console.WriteLine($"{endpoint}: {metadata.Operation}");
+}
+```
+
+Only the listed `moonshot-v1-*` and `kimi-*` models are in the catalog. Video input and the `required` tool choice that Moonshot declares are not exposed on the result.

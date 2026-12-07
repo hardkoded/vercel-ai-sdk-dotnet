@@ -45,3 +45,19 @@ Build the `minimax` provider options with the typed classes in `Vercel.AI.MiniMa
 - `MiniMaxVideoPartOptions`: `Fps`, from 0.2 to 5, for a video file part.
 
 See the [Providers](providers.md) guide for authentication and provider options.
+
+## Model capabilities
+
+Use `MiniMaxModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.MiniMax` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
+
+```csharp
+using Vercel.AI.MiniMax;
+
+var model = MiniMaxModelCapabilitiesLookup.Get("minimax-m3.1-flash");
+foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
+{
+    Console.WriteLine($"{endpoint}: {metadata.Operation}");
+}
+```
+
+Language, image and video models are in the catalog. Language models report their endpoint as `chat`.

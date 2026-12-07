@@ -599,6 +599,10 @@ internal static class XaiModelCatalog
             },
         };
 
+    /// <summary>Ids of the video models. Maps to <c>videoModelIds</c> (exported upstream as <c>xaiVideoModelIds</c>).</summary>
+    public static IReadOnlyList<string> VideoModelIds { get; } =
+    ["grok-imagine-video", "grok-imagine-video-1.5"];
+
     /// <summary>
     /// Entries of every known model id. Maps to <c>xaiModelCatalog</c>; renamed because C# does not allow a member
     /// named like its class.

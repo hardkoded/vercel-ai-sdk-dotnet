@@ -35,3 +35,19 @@ Console.WriteLine(result.Text);
 <!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
+
+## Model capabilities
+
+Use `XaiModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Xai` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
+
+```csharp
+using Vercel.AI.Xai;
+
+var model = XaiModelCapabilitiesLookup.Get("grok-4.5");
+foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
+{
+    Console.WriteLine($"{endpoint}: {metadata.Operation}");
+}
+```
+
+Language models report their endpoint as `responses`. The two video models (`grok-imagine-video`, `grok-imagine-video-1.5`) report an empty `VideoCapabilities`. Details xAI declares beyond the shared capability types (`Reasoning.PortableEfforts`, image `Resolutions` and `AspectRatios`, speech `OutputFormats`, and the transcription word-timestamp, diarization and multichannel flags) are not exposed on the result.

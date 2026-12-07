@@ -35,3 +35,19 @@ Console.WriteLine(result.Text);
 <!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
+
+## Model capabilities
+
+Use `TogetherAIModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.TogetherAI` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
+
+```csharp
+using Vercel.AI.TogetherAI;
+
+var model = TogetherAIModelCapabilitiesLookup.Get("openai/gpt-oss-120b");
+foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
+{
+    Console.WriteLine($"{endpoint}: {metadata.Operation}");
+}
+```
+
+A model listed for the `completion` API also reports a `completion` endpoint, which declares no image input, object generation, tool or reasoning support and keeps only the `echo`, `logitBias`, `suffix` and `user` options. Language models appear only when the catalog lists them. `StructuredOutput` and the image `diffusion` flag Together AI declares are not exposed on the result.
