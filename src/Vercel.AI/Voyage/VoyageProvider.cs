@@ -148,13 +148,13 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
     /// <summary>Default API origin.</summary>
     public const string DefaultBaseUrl = "https://api.voyageai.com/v1";
 
-    private readonly HttpClient _httpClient;
+    private readonly ProviderHttp _http;
 
     /// <summary>Creates a provider.</summary>
     public VoyageProvider(HttpClient httpClient, OpenAICompatibleOptions? options = null)
         : base(Prepare(options), httpClient)
     {
-        _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+        _http = new ProviderHttp(httpClient ?? throw new ArgumentNullException(nameof(httpClient)));
     }
 
     /// <summary>Creates a provider.</summary>
@@ -328,26 +328,23 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
                 request.Headers
             );
             ProviderExchange.AddUserAgent(headers, "voyage");
-            var response = await ProviderExchange
-                .SendAsync(
-                    _provider._httpClient,
-                    HttpMethod.Post,
-                    ApiKeys.Combine(_provider.Options.BaseUrl, "/embeddings"),
-                    ProviderExchange.Json(body.ToJsonString()),
+            var response = await PostToApi
+                .PostJsonToApiAsync(
+                    ApiKeys.Combine(_provider.Options.BaseUrl, "/embeddings").ToString(),
+                    body,
+                    ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                    VoyageError.VoyageFailedResponseHandler,
                     headers,
-                    cancellationToken
+                    cancellationToken,
+                    _provider._http.ToFetchFunction()
                 )
                 .ConfigureAwait(false);
-            using (
-                var document = JsonDocument.Parse(
-                    string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
-                )
-            )
             {
+                var root = response.RawValue;
                 var vectors = new List<float[]>();
                 var indexed = new List<KeyValuePair<int, float[]>>();
                 if (
-                    document.RootElement.TryGetProperty("data", out var data)
+                    root.TryGetProperty("data", out var data)
                     && data.ValueKind == JsonValueKind.Array
                 )
                 {
@@ -382,7 +379,7 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
 
                 var tokens = 0;
                 if (
-                    document.RootElement.TryGetProperty("usage", out var usage)
+                    root.TryGetProperty("usage", out var usage)
                     && usage.TryGetProperty("total_tokens", out var total)
                     && total.TryGetInt32(out var count)
                 )
@@ -393,8 +390,8 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
                 return new VoyageEmbeddingResult(
                     vectors,
                     tokens,
-                    response.Headers,
-                    document.RootElement.Clone()
+                    response.ResponseHeaders,
+                    root.Clone()
                 );
             }
         }
@@ -507,25 +504,22 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
                 request.Headers
             );
             ProviderExchange.AddUserAgent(headers, "voyage");
-            var response = await ProviderExchange
-                .SendAsync(
-                    _provider._httpClient,
-                    HttpMethod.Post,
-                    ApiKeys.Combine(_provider.Options.BaseUrl, "/rerank"),
-                    ProviderExchange.Json(body.ToJsonString()),
+            var response = await PostToApi
+                .PostJsonToApiAsync(
+                    ApiKeys.Combine(_provider.Options.BaseUrl, "/rerank").ToString(),
+                    body,
+                    ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                    VoyageError.VoyageFailedResponseHandler,
                     headers,
-                    cancellationToken
+                    cancellationToken,
+                    _provider._http.ToFetchFunction()
                 )
                 .ConfigureAwait(false);
-            using (
-                var document = JsonDocument.Parse(
-                    string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
-                )
-            )
             {
+                var root = response.RawValue;
                 var ranking = new List<RerankItem>();
                 if (
-                    document.RootElement.TryGetProperty("data", out var data)
+                    root.TryGetProperty("data", out var data)
                     && data.ValueKind == JsonValueKind.Array
                 )
                 {
@@ -541,8 +535,8 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
                 return new VoyageRerankResult(
                     ranking,
                     warnings,
-                    response.Headers,
-                    document.RootElement.Clone()
+                    response.ResponseHeaders,
+                    root.Clone()
                 );
             }
         }
