@@ -120,6 +120,7 @@ public sealed class SingleDynamicToolCallAndResultTests
         Assert.Equal(0, performance.TimeToFirstOutputMs);
         Assert.Equal(0, performance.ToolExecutionMs["call-1"]);
         var finish = Assert.IsType<FinishPart>(parts[8]);
+        Assert.Equal(global::Vercel.AI.GenerateText.StoppedBy.StopCondition, finish.StoppedBy);
         Assert.Equal(FinishReason.ToolCalls, finish.FinishReason);
         foreach (var usage in new[] { finishStep.Step.Usage, finish.Usage })
         {

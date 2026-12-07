@@ -72,6 +72,7 @@ public sealed class WhenAProviderExecutedToolEmitsToolApprovalRequestTests
         Assert.Empty(performance.ToolExecutionMs);
         var finish = Assert.IsType<FinishPart>(parts[5]);
         Assert.Equal(FinishReason.ToolCalls, finish.FinishReason);
+        Assert.Equal(global::Vercel.AI.GenerateText.StoppedBy.Approval, finish.StoppedBy);
         foreach (var usage in new[] { finishStep.Step.Usage, finish.Usage })
         {
             Assert.Equal(3, usage.InputTokens);

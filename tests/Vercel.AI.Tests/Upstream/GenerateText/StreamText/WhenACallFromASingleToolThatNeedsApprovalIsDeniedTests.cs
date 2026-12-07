@@ -97,7 +97,13 @@ public sealed class WhenACallFromASingleToolThatNeedsApprovalIsDeniedTests
         Assert.Equal("call-1", denied.ToolCallId);
         Assert.Equal("tool1", denied.ToolName);
         AssertStartStep(parts[2]);
-        AssertStepAndFinish(parts, 6, FinishReason.Stop, "stop");
+        AssertStepAndFinish(
+            parts,
+            6,
+            FinishReason.Stop,
+            "stop",
+            global::Vercel.AI.GenerateText.StoppedBy.Model
+        );
     }
 
     [Fact]
