@@ -277,13 +277,13 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
     /// <summary>Default API origin.</summary>
     public const string DefaultBaseUrl = "https://api.deepgram.com";
 
-    private readonly HttpClient _httpClient;
+    private readonly ProviderHttp _http;
 
     /// <summary>Creates a provider.</summary>
     public DeepgramProvider(HttpClient httpClient, OpenAICompatibleOptions? options = null)
         : base(Prepare(options), httpClient)
     {
-        _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+        _http = new ProviderHttp(httpClient ?? throw new ArgumentNullException(nameof(httpClient)));
     }
 
     /// <inheritdoc />
@@ -367,43 +367,24 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
         return clock != null ? clock() : DateTimeOffset.UtcNow;
     }
 
-    private async Task<ProviderExchangeResult> SendAsync(
-        string path,
-        IReadOnlyList<KeyValuePair<string, string>> query,
-        HttpContent content,
+    internal FetchFunction Fetch => _http.ToFetchFunction();
+
+    internal string Url(string path, IReadOnlyList<KeyValuePair<string, string>> query) =>
+        ApiKeys.Combine(Options.BaseUrl, path).AbsoluteUri
+        + "?"
+        + string.Join("&", query.Select(pair => pair.Key + "=" + Uri.EscapeDataString(pair.Value)));
+
+    internal async Task<IReadOnlyDictionary<string, string?>> CreateRequestHeadersAsync(
         IDictionary<string, string>? headers,
         CancellationToken cancellationToken
     )
     {
-        var uri = new Uri(
-            ApiKeys.Combine(Options.BaseUrl, path).AbsoluteUri
-                + "?"
-                + string.Join(
-                    "&",
-                    query.Select(pair => pair.Key + "=" + Uri.EscapeDataString(pair.Value))
-                )
+        var merged = ProviderExchange.Merge(
+            await CreateHeadersAsync(cancellationToken).ConfigureAwait(false),
+            headers
         );
-        try
-        {
-            return await ProviderExchange
-                .SendAsync(
-                    _httpClient,
-                    HttpMethod.Post,
-                    uri,
-                    content,
-                    ProviderExchange.Merge(
-                        await CreateHeadersAsync(cancellationToken).ConfigureAwait(false),
-                        headers
-                    ),
-                    cancellationToken
-                )
-                .ConfigureAwait(false);
-        }
-        catch (ApiException exception)
-            when (DeepgramError.Parse(exception.ResponseBody).Value is { } error)
-        {
-            throw OpenAICompatibleChat.WithMessage(exception, error.ErrMsg);
-        }
+        ProviderExchange.AddUserAgent(merged, "deepgram");
+        return merged;
     }
 
     private static JsonElement? DeepgramObject(JsonElement? providerOptions)
@@ -690,19 +671,24 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                 );
             }
 
-            var json = new JsonObject { ["text"] = request.Text }.ToJsonString();
-            var response = await _provider
-                .SendAsync(
-                    isFlux ? "/v2/speak" : "/v1/speak",
-                    query.ToList(),
-                    ProviderExchange.Json(json),
-                    request.Headers,
-                    cancellationToken
+            var requestBody = new JsonObject { ["text"] = request.Text };
+            var json = requestBody.ToJsonString();
+            var response = await PostToApi
+                .PostJsonToApiAsync(
+                    _provider.Url(isFlux ? "/v2/speak" : "/v1/speak", query.ToList()),
+                    requestBody,
+                    ResponseHandlers.CreateBinaryResponseAsync,
+                    DeepgramFailedResponseHandler.Instance,
+                    await _provider
+                        .CreateRequestHeadersAsync(request.Headers, cancellationToken)
+                        .ConfigureAwait(false),
+                    cancellationToken,
+                    _provider.Fetch
                 )
                 .ConfigureAwait(false);
             var mediaType = "audio/mpeg";
             if (
-                response.Headers.TryGetValue("Content-Type", out var contentType)
+                response.ResponseHeaders.TryGetValue("Content-Type", out var contentType)
                 && contentType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase)
             )
             {
@@ -713,13 +699,13 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
             }
 
             return new DeepgramSpeechResult(
-                response.Bytes,
+                response.Value,
                 mediaType,
                 warnings,
                 json,
-                new DeepgramResponse(timestamp, ModelId, response.Headers, null),
-                Metadata(response.Headers),
-                response.Headers.TryGetValue("dg-char-count", out var charCount)
+                new DeepgramResponse(timestamp, ModelId, response.ResponseHeaders, null),
+                Metadata(response.ResponseHeaders),
+                response.ResponseHeaders.TryGetValue("dg-char-count", out var charCount)
                 && double.TryParse(
                     charCount,
                     NumberStyles.Float,
@@ -1371,11 +1357,20 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
             content.Headers.ContentType = MediaTypeHeaderValue.Parse(
                 string.IsNullOrEmpty(audio.MediaType) ? "application/octet-stream" : audio.MediaType
             );
-            var response = await _provider
-                .SendAsync("/v1/listen", query, content, request?.Headers, cancellationToken)
+            var response = await PostToApi
+                .PostToApiAsync(
+                    _provider.Url("/v1/listen", query),
+                    new PostToApiBody(content, audio.Data),
+                    ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                    DeepgramFailedResponseHandler.Instance,
+                    await _provider
+                        .CreateRequestHeadersAsync(request?.Headers, cancellationToken)
+                        .ConfigureAwait(false),
+                    cancellationToken,
+                    _provider.Fetch
+                )
                 .ConfigureAwait(false);
-            using var document = JsonDocument.Parse(response.Body);
-            var root = document.RootElement;
+            var root = response.RawValue;
             var channel =
                 Child(root, "results") is { } results
                 && Child(results, "channels") is { ValueKind: JsonValueKind.Array } channels
@@ -1408,7 +1403,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                 Child(channel, "detected_language")?.GetString(),
                 Child(Child(root, "metadata"), "duration")?.GetDouble(),
                 Array.Empty<ModelWarning>(),
-                new DeepgramResponse(timestamp, ModelId, response.Headers, root.Clone())
+                new DeepgramResponse(timestamp, ModelId, response.ResponseHeaders, root.Clone())
             );
         }
     }
