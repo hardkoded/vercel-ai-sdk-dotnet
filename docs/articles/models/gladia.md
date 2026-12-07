@@ -33,3 +33,20 @@ Console.WriteLine(result.Text);
 <!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
+
+## Model capabilities
+
+Use `GladiaModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Gladia` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
+
+```csharp
+using Vercel.AI.Gladia;
+
+var model = GladiaModelCapabilitiesLookup.Get("solaria-3");
+if (model is not null)
+{
+    foreach (var (endpoint, metadata) in model.Endpoints)
+    {
+        Console.WriteLine($"{endpoint}: {metadata.Operation}");
+    }
+}
+```

@@ -23,7 +23,7 @@ public sealed class CartesiaTranscriptionCapabilities
 }
 
 /// <summary>Cartesia model catalog. Maps to <c>cartesia-model-catalog.ts</c>.</summary>
-public static class CartesiaModelCatalog
+public static partial class CartesiaModelCatalog
 {
     /// <summary>Returns the capabilities of a transcription model id. Future ids inherit the streaming protocol.</summary>
     public static CartesiaTranscriptionCapabilities GetCartesiaTranscriptionModelEntry(
