@@ -27,11 +27,7 @@ internal static class HumeModelCatalog
 
     /// <summary>Entries of every known model id. Maps to <c>humeModelCatalog</c>.</summary>
     internal static readonly IReadOnlyDictionary<string, ModelEntry<object>> Entries =
-        HumeSpeechModelIds.ToDictionary(
-            id => id,
-            GetHumeSpeechModelEntry,
-            StringComparer.Ordinal
-        );
+        HumeSpeechModelIds.ToDictionary(id => id, GetHumeSpeechModelEntry, StringComparer.Ordinal);
 
     /// <summary>
     /// Returns the entry of a speech model. Maps to <c>getHumeSpeechModelEntry</c>. Upstream also declares

@@ -41,13 +41,18 @@ internal static class LumaModelCatalog
         new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["photon-1"] = "High-quality image generation with superior prompt understanding",
-            ["photon-flash-1"] =
-                "Faster generation optimized for speed while maintaining quality",
+            ["photon-flash-1"] = "Faster generation optimized for speed while maintaining quality",
         };
 
     /// <summary>Entries of every known model id. Maps to <c>lumaModelCatalog</c>.</summary>
-    internal static readonly IReadOnlyDictionary<string, ModelEntry<LumaImageRequestConfig>> Entries =
-        ImageModelIds.ToDictionary(id => id, GetLumaImageModelEntry, StringComparer.Ordinal);
+    internal static readonly IReadOnlyDictionary<
+        string,
+        ModelEntry<LumaImageRequestConfig>
+    > Entries = ImageModelIds.ToDictionary(
+        id => id,
+        GetLumaImageModelEntry,
+        StringComparer.Ordinal
+    );
 
     /// <summary>Returns the entry of an image model. Maps to <c>getLumaImageModelEntry</c>.</summary>
     internal static ModelEntry<LumaImageRequestConfig> GetLumaImageModelEntry(string modelId)
