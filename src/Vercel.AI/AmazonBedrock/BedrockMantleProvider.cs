@@ -65,28 +65,9 @@ public static class BedrockMantleRoutes
     /// <summary>True for Mantle models served on the OpenAI route, excluding <c>openai.gpt-oss-</c>.</summary>
     public static bool UsesOpenAiRoute(string modelId)
     {
-        if (modelId == null)
-        {
-            return false;
-        }
-
-        if (
-            modelId.StartsWith("openai.gpt-", StringComparison.Ordinal)
-            && !modelId.StartsWith("openai.gpt-oss-", StringComparison.Ordinal)
-        )
-        {
-            return true;
-        }
-
-        if (
-            modelId.StartsWith("google.gemma-4", StringComparison.Ordinal)
-            || modelId.StartsWith("xai.", StringComparison.Ordinal)
-        )
-        {
-            return true;
-        }
-
-        return false;
+        return modelId != null
+            && AmazonBedrockModelCatalog.GetAmazonBedrockMantleRoute(modelId)
+                == AmazonBedrockMantleRoute.OpenAiV1;
     }
 
     /// <summary>Joins the Mantle origin and <paramref name="path"/> for <paramref name="modelId"/>.</summary>
