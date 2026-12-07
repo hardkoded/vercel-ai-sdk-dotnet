@@ -40,6 +40,57 @@ public static class MoonshotProviderOptions
         };
 }
 
+/// <summary>Input capabilities of a Moonshot AI language model. Maps to the catalog's <c>LanguageCapabilities['inputs']</c>.</summary>
+public sealed class MoonshotLanguageInputCapabilities : LanguageInputCapabilities
+{
+    /// <summary>Upstream <c>video</c>.</summary>
+    public ModelCapability Video { get; init; } = ModelCapability.Unknown;
+}
+
+/// <summary>Tool capabilities of a Moonshot AI language model. Maps to the catalog's <c>LanguageCapabilities['tools']</c>.</summary>
+public sealed class MoonshotLanguageToolCapabilities : LanguageToolCapabilities
+{
+    /// <summary>Upstream <c>required</c>: whether the model accepts the tool choice <c>required</c>.</summary>
+    public ModelCapability Required { get; init; } = ModelCapability.Unknown;
+}
+
+/// <summary>Language capabilities of a Moonshot AI model. Maps to the catalog's <c>LanguageCapabilities</c>.</summary>
+public sealed class MoonshotLanguageCapabilities : LanguageCapabilities
+{
+    /// <summary>Creates the capabilities with empty sections.</summary>
+    public MoonshotLanguageCapabilities()
+    {
+        base.Inputs = new MoonshotLanguageInputCapabilities();
+        base.Tools = new MoonshotLanguageToolCapabilities();
+    }
+
+    /// <summary>Upstream <c>inputs</c>.</summary>
+    public new MoonshotLanguageInputCapabilities Inputs
+    {
+        get =>
+            base.Inputs as MoonshotLanguageInputCapabilities
+            ?? new MoonshotLanguageInputCapabilities
+            {
+                Image = base.Inputs.Image,
+                Audio = base.Inputs.Audio,
+            };
+        init => base.Inputs = value;
+    }
+
+    /// <summary>Upstream <c>tools</c>.</summary>
+    public new MoonshotLanguageToolCapabilities Tools
+    {
+        get =>
+            base.Tools as MoonshotLanguageToolCapabilities
+            ?? new MoonshotLanguageToolCapabilities
+            {
+                Usage = base.Tools.Usage,
+                Streaming = base.Tools.Streaming,
+            };
+        init => base.Tools = value;
+    }
+}
+
 /// <summary>Moonshot AI model families. Maps to <c>MoonshotAIModelFamily</c>.</summary>
 internal enum MoonshotModelFamily
 {
@@ -117,29 +168,31 @@ internal static class MoonshotModelCatalog
             : MoonshotModelFamily.Unknown;
     }
 
-    // Maps to `languageModelDefinitions`: model id, image input, sampling, reasoning control. Video input and
-    // the tool choice `required` are not part of the shared public capability types.
+    // Maps to `languageModelDefinitions`: model id, image input, video input, tool choice `required`, sampling,
+    // reasoning control.
     private static readonly (
         string Id,
         bool Image,
+        bool Video,
+        bool Required,
         bool Sampling,
         string Reasoning
     )[] LanguageModelRows =
     [
-        ("moonshot-v1-auto", false, true, "none"),
-        ("moonshot-v1-8k", false, true, "none"),
-        ("moonshot-v1-32k", false, true, "none"),
-        ("moonshot-v1-128k", false, true, "none"),
-        ("moonshot-v1-8k-vision-preview", true, true, "none"),
-        ("moonshot-v1-32k-vision-preview", true, true, "none"),
-        ("moonshot-v1-128k-vision-preview", true, true, "none"),
-        ("kimi-k2.5", true, false, "thinking"),
-        ("kimi-k2.6", true, false, "thinking-with-history"),
-        ("kimi-k2.7-code", true, false, "thinking-always-on"),
-        ("kimi-k2.7-code-highspeed", true, false, "thinking-always-on"),
-        ("kimi-k3", true, false, "effort"),
-        ("kimi-k3.1-pro", true, false, "effort"),
-        ("kimi-k3.1-pro-highspeed", true, false, "effort"),
+        ("moonshot-v1-auto", false, false, true, true, "none"),
+        ("moonshot-v1-8k", false, false, true, true, "none"),
+        ("moonshot-v1-32k", false, false, true, true, "none"),
+        ("moonshot-v1-128k", false, false, true, true, "none"),
+        ("moonshot-v1-8k-vision-preview", true, false, true, true, "none"),
+        ("moonshot-v1-32k-vision-preview", true, false, true, true, "none"),
+        ("moonshot-v1-128k-vision-preview", true, false, true, true, "none"),
+        ("kimi-k2.5", true, true, true, false, "thinking"),
+        ("kimi-k2.6", true, true, false, false, "thinking-with-history"),
+        ("kimi-k2.7-code", true, true, false, false, "thinking-always-on"),
+        ("kimi-k2.7-code-highspeed", true, true, false, false, "thinking-always-on"),
+        ("kimi-k3", true, true, true, false, "effort"),
+        ("kimi-k3.1-pro", true, true, true, false, "effort"),
+        ("kimi-k3.1-pro-highspeed", true, true, true, false, "effort"),
     ];
 
     /// <summary>
@@ -152,9 +205,9 @@ internal static class MoonshotModelCatalog
     private static Dictionary<string, ModelEntry<object>> CreateEntries()
     {
         var entries = new Dictionary<string, ModelEntry<object>>(StringComparer.Ordinal);
-        foreach (var (id, image, sampling, reasoning) in LanguageModelRows)
+        foreach (var (id, image, video, required, sampling, reasoning) in LanguageModelRows)
         {
-            entries[id] = CreateLanguageModelEntry(image, sampling, reasoning);
+            entries[id] = CreateLanguageModelEntry(image, video, required, sampling, reasoning);
         }
 
         return entries;
@@ -163,6 +216,8 @@ internal static class MoonshotModelCatalog
     /// <summary>Maps to <c>createLanguageModelEntry</c> (capabilities and provider options only).</summary>
     private static ModelEntry<object> CreateLanguageModelEntry(
         bool image,
+        bool video,
+        bool required,
         bool sampling,
         string reasoning
     )
@@ -186,18 +241,20 @@ internal static class MoonshotModelCatalog
         {
             Capabilities = new ModelCapabilities
             {
-                Language = new LanguageCapabilities
+                Language = new MoonshotLanguageCapabilities
                 {
-                    Inputs = new LanguageInputCapabilities
+                    Inputs = new MoonshotLanguageInputCapabilities
                     {
-                        Image = image ? ModelCapability.Supported : ModelCapability.Unsupported,
+                        Image = ModelCapability.From(image),
                         Audio = ModelCapability.Unknown,
+                        Video = ModelCapability.From(video),
                     },
                     ObjectGeneration = ModelCapability.Supported,
-                    Tools = new LanguageToolCapabilities
+                    Tools = new MoonshotLanguageToolCapabilities
                     {
                         Usage = ModelCapability.Supported,
                         Streaming = ModelCapability.Supported,
+                        Required = ModelCapability.From(required),
                     },
                     Reasoning = new LanguageReasoningCapabilities
                     {

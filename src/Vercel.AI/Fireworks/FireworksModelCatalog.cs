@@ -77,6 +77,27 @@ public static class FireworksProviderOptions
         };
 }
 
+/// <summary>Structured output capabilities of a Fireworks language model. Maps to the catalog's <c>structuredOutput</c>.</summary>
+public sealed class FireworksStructuredOutputCapabilities
+{
+    /// <summary>Upstream <c>jsonSchema</c>.</summary>
+    public bool JsonSchema { get; init; }
+}
+
+/// <summary>Language capabilities of a Fireworks model. Maps to the catalog's <c>language</c> entry type.</summary>
+public sealed class FireworksLanguageCapabilities : LanguageCapabilities
+{
+    /// <summary>Upstream <c>structuredOutput</c>.</summary>
+    public FireworksStructuredOutputCapabilities StructuredOutput { get; init; } = new();
+}
+
+/// <summary>Image capabilities of a Fireworks model. Maps to the catalog's <c>image</c> entry type.</summary>
+public sealed class FireworksImageCapabilities : ImageCapabilities
+{
+    /// <summary>Upstream <c>size</c>: true takes an explicit width and height, false takes an aspect ratio.</summary>
+    public bool Size { get; init; }
+}
+
 /// <summary>Per-model Fireworks facts. Maps to <c>fireworks-model-catalog.ts</c>.</summary>
 internal static class FireworksModelCatalog
 {
@@ -244,8 +265,12 @@ internal static class FireworksModelCatalog
         {
             Capabilities = new ModelCapabilities
             {
-                Language = new LanguageCapabilities
+                Language = new FireworksLanguageCapabilities
                 {
+                    StructuredOutput = new FireworksStructuredOutputCapabilities
+                    {
+                        JsonSchema = true,
+                    },
                     Inputs = new LanguageInputCapabilities
                     {
                         Image = Cap(image),
@@ -287,8 +312,9 @@ internal static class FireworksModelCatalog
         {
             Capabilities = new ModelCapabilities
             {
-                Image = new ImageCapabilities
+                Image = new FireworksImageCapabilities
                 {
+                    Size = size,
                     SizesDescription = size
                         ? "Explicit width and height."
                         : "Aspect ratio; explicit sizes are not supported.",

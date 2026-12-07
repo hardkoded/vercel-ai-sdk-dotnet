@@ -49,4 +49,8 @@ foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
 }
 ```
 
-Only the listed `moonshot-v1-*` and `kimi-*` models are in the catalog. Video input and the `required` tool choice that Moonshot declares are not exposed on the result.
+Only the listed `moonshot-v1-*` and `kimi-*` models are in the catalog. The language section of a Moonshot result is a `MoonshotLanguageCapabilities`, which adds `Inputs.Video` and `Tools.Required`. Cast it to read them:
+
+```csharp
+var language = model?.Endpoints["chat"].Capabilities.Language as MoonshotLanguageCapabilities;
+```

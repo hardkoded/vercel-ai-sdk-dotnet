@@ -34,42 +34,10 @@ public static class XaiModelCapabilitiesLookup
             {
                 Capabilities = new ModelCapabilities
                 {
-                    Language = catalogEntry.Language is { } language
-                        ? new LanguageCapabilities
-                        {
-                            Inputs = language.Inputs,
-                            ObjectGeneration = language.ObjectGeneration,
-                            Tools = language.Tools,
-                            Reasoning = new LanguageReasoningCapabilities
-                            {
-                                Support = language.Reasoning.Support,
-                                Efforts = language.Reasoning.Efforts,
-                            },
-                            Sampling = language.Sampling,
-                        }
-                        : null,
-                    Image = catalogEntry.Image is { } image
-                        ? new ImageCapabilities
-                        {
-                            SizesDescription = image.SizesDescription,
-                            FileInput = image.FileInput,
-                            MaskInput = image.MaskInput,
-                            MaxImagesPerCall = image.MaxImagesPerCall,
-                        }
-                        : null,
-                    Speech = catalogEntry.Speech is { } speech
-                        ? new SpeechCapabilities { Instructions = speech.Instructions }
-                        : null,
-                    Transcription = catalogEntry.Transcription is { } transcription
-                        ? new TranscriptionCapabilities
-                        {
-                            Transcription = transcription.Transcription,
-                            Streaming = transcription.Streaming,
-                            Duration = transcription.Duration,
-                            Segments = transcription.Segments,
-                            Language = transcription.Language,
-                        }
-                        : null,
+                    Language = catalogEntry.Language,
+                    Image = catalogEntry.Image,
+                    Speech = catalogEntry.Speech,
+                    Transcription = catalogEntry.Transcription,
                     Realtime = catalogEntry.Realtime,
                 },
                 ProviderOptions = catalogEntry.ProviderOptions,

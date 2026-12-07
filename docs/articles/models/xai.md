@@ -50,4 +50,4 @@ foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
 }
 ```
 
-Language models report their endpoint as `responses`. The two video models (`grok-imagine-video`, `grok-imagine-video-1.5`) report an empty `VideoCapabilities`. Details xAI declares beyond the shared capability types (`Reasoning.PortableEfforts`, image `Resolutions` and `AspectRatios`, speech `OutputFormats`, and the transcription word-timestamp, diarization and multichannel flags) are not exposed on the result.
+Language models report their endpoint as `responses`. The two video models (`grok-imagine-video`, `grok-imagine-video-1.5`) report an empty `VideoCapabilities`. Details xAI declares beyond the shared capability types are on derived types you read with a cast: `XaiLanguageCapabilities` (`Reasoning.PortableEfforts`), `XaiImageCapabilities` (`Resolutions`, `AspectRatios`), `XaiSpeechCapabilities` (`Language`, `Speed`, `OutputFormats`) and `XaiTranscriptionCapabilities` (`WordTimestamps`, `Diarization`, `Multichannel`).
