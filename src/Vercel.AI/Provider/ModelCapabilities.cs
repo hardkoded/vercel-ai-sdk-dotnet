@@ -178,6 +178,9 @@ public sealed class ImageCapabilities
     /// <summary>A human-readable model description. Not in the upstream type; upstream Fal entries spread it into <c>capabilities.image</c>.</summary>
     public string? Description { get; init; }
 
+    /// <summary>A human-readable model name. Not in the upstream type; upstream ByteDance entries spread it into <c>capabilities.image</c>.</summary>
+    public string? Name { get; init; }
+
     /// <summary>Upstream <c>sizes</c>, when it is a list. Null when <see cref="SizesDescription"/> is used.</summary>
     public IReadOnlyList<string>? Sizes { get; init; }
 
@@ -197,6 +200,12 @@ public sealed class ImageCapabilities
 /// <summary>Upstream <c>ModelCapabilities.video</c>.</summary>
 public sealed class VideoCapabilities
 {
+    /// <summary>A human-readable model description. Not in the upstream type; upstream KlingAI and ByteDance entries spread it into <c>capabilities.video</c>.</summary>
+    public string? Description { get; init; }
+
+    /// <summary>A human-readable model name. Not in the upstream type; upstream ByteDance entries spread it into <c>capabilities.video</c>.</summary>
+    public string? Name { get; init; }
+
     /// <summary>Upstream <c>inputs</c>.</summary>
     public VideoInputCapabilities Inputs { get; init; } = new();
 
