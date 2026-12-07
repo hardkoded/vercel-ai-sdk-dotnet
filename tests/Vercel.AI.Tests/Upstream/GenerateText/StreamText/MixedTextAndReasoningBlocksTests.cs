@@ -176,6 +176,7 @@ public sealed class MixedTextAndReasoningBlocksTests
                 Model = model,
                 Prompt = "test-input",
                 NowMs = () => 0,
+                CurrentDate = () => DateTimeOffset.UnixEpoch,
                 GenerateId =
                     Vercel.AI.Tests.Upstream.StreamText.StreamTextTransformTestSupport.MockId(),
             }
