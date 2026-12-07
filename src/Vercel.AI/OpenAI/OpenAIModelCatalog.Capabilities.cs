@@ -1,0 +1,296 @@
+// Copyright 2023 Vercel, Inc.
+// Copyright 2026 Darío Kondratiuk
+// SPDX-License-Identifier: Apache-2.0
+
+using Vercel.AI.Provider;
+
+namespace Vercel.AI.OpenAI;
+
+/// <summary>A language model catalog entry. Maps to <c>OpenAILanguageModelEntry</c>.</summary>
+internal sealed class OpenAILanguageModelEntry
+{
+    public bool Discontinued { get; init; }
+
+    /// <summary>The matrix row the entry was created from.</summary>
+    public OpenAILanguageModelRow Row { get; init; } = new();
+
+    /// <summary>Per-option support. Maps to <c>providerOptions.language</c>.</summary>
+    public IReadOnlyDictionary<string, ModelCapability> ProviderOptions { get; init; } =
+        new Dictionary<string, ModelCapability>();
+}
+
+/// <summary>One entry of the combined catalog. Maps to <c>OpenAIModelEntry</c>.</summary>
+internal sealed class OpenAIModelEntry
+{
+    public bool Discontinued { get; set; }
+
+    public OpenAILanguageModelEntry? Language { get; set; }
+
+    public EmbeddingCapabilities? Embedding { get; set; }
+
+    public ImageCapabilities? Image { get; set; }
+
+    public TranscriptionCapabilities? Transcription { get; set; }
+
+    public SpeechTranslationCapabilities? SpeechTranslation { get; set; }
+
+    public SpeechCapabilities? Speech { get; set; }
+
+    public DecisionCapabilities? Decision { get; set; }
+
+    public OpenAIRealtimeModelEntry? Realtime { get; set; }
+}
+
+internal static partial class OpenAIModelCatalog
+{
+    private static readonly Lazy<IReadOnlyDictionary<string, OpenAIModelEntry>> s_catalog = new(
+        CreateCatalog
+    );
+
+    private static readonly IReadOnlyList<string> s_gptImageSizes =
+    [
+        "1024x1024",
+        "1536x1024",
+        "1024x1536",
+    ];
+
+    private static readonly IReadOnlyDictionary<string, OpenAIModelEntry> s_imageEntries =
+        CreateImageEntries();
+
+    private static readonly IReadOnlyDictionary<string, OpenAIModelEntry> s_imageModelAliases =
+        CreateImageModelAliases();
+
+    /// <summary>The catalog consumed by the lookup. Maps to <c>openaiModelCatalog</c>.</summary>
+    public static IReadOnlyDictionary<string, OpenAIModelEntry> Catalog => s_catalog.Value;
+
+    /// <summary>The endpoints a listed language model declares. Maps to <c>openaiModelDefinitions[modelId].endpoints</c>.</summary>
+    public static IReadOnlyList<string> DeclaredEndpoints(string modelId) =>
+        OpenAIModelDefinitions.Rows.TryGetValue(modelId, out var row) ? row.Endpoints : [];
+
+    /// <summary>Finds a catalog entry, falling back to the image aliases. Maps to <c>findModelEntry</c>.</summary>
+    public static OpenAIModelEntry? FindModelEntry(string modelId)
+    {
+        if (Catalog.TryGetValue(modelId, out var entry))
+        {
+            return entry;
+        }
+
+        return s_imageModelAliases.TryGetValue(modelId, out var alias) ? alias : null;
+    }
+
+    /// <summary>Creates the entry of a language model row. Maps to <c>createOpenAILanguageModelEntry</c>.</summary>
+    public static OpenAILanguageModelEntry CreateOpenAILanguageModelEntry(
+        OpenAILanguageModelRow row
+    )
+    {
+        var support = row.Documented ? ModelCapability.Supported : ModelCapability.Unknown;
+        var toolsUsage = row.Tools is { } tools ? ModelCapability.From(tools.Usage) : support;
+        var reasoning = ModelCapability.From(row.ReasoningEfforts is not null);
+        var exceptions = new Dictionary<string, ModelCapability>(StringComparer.Ordinal)
+        {
+            ["logprobs"] = row.Logprobs,
+            ["maxToolCalls"] = toolsUsage,
+            ["parallelToolCalls"] = toolsUsage,
+            ["allowedTools"] = toolsUsage,
+            ["reasoningEffort"] = reasoning,
+            ["reasoningSummary"] = reasoning,
+            ["reasoningMode"] = reasoning,
+            ["reasoningContext"] = reasoning,
+            ["reasoningEffortUpdate"] = ModelCapability.From(row.ConfigurationUpdates),
+            ["promptCacheOptions"] = ModelCapability.From(row.PromptCacheOptions),
+            ["promptCacheRetention"] = ModelCapability.From(row.PromptCacheRetention),
+        };
+        if (row.ProviderOptions is not null)
+        {
+            foreach (var pair in row.ProviderOptions)
+            {
+                exceptions[pair.Key] = pair.Value;
+            }
+        }
+
+        var providerOptions = new Dictionary<string, ModelCapability>(StringComparer.Ordinal);
+        foreach (var option in OpenAIProviderOptions.Language.Keys)
+        {
+            providerOptions[option] = exceptions.TryGetValue(option, out var value)
+                ? value
+                : support;
+        }
+
+        return new OpenAILanguageModelEntry
+        {
+            Discontinued = row.Discontinued,
+            Row = row,
+            ProviderOptions = providerOptions,
+        };
+    }
+
+    private static IReadOnlyDictionary<string, OpenAIModelEntry> CreateCatalog()
+    {
+        var entries = new Dictionary<string, OpenAIModelEntry>(StringComparer.Ordinal);
+
+        OpenAIModelEntry Get(string modelId)
+        {
+            if (!entries.TryGetValue(modelId, out var entry))
+            {
+                entries[modelId] = entry = new OpenAIModelEntry();
+            }
+
+            return entry;
+        }
+
+        foreach (var pair in OpenAIModelDefinitions.Rows)
+        {
+            var modelId = pair.Key;
+            var row = pair.Value;
+            if (!row.Documented)
+            {
+                continue;
+            }
+
+            var entry = Get(modelId);
+            entry.Language = CreateOpenAILanguageModelEntry(row);
+            entry.Discontinued |= row.Discontinued;
+            if (row.Endpoints.Contains("decision"))
+            {
+                // Decision models use the same row. Boolean, choice and score questions are supported.
+                entry.Decision = new DecisionCapabilities
+                {
+                    QuestionTypes = new DecisionQuestionTypeCapabilities
+                    {
+                        Boolean = ModelCapability.Supported,
+                        Choice = ModelCapability.Supported,
+                        Score = ModelCapability.Supported,
+                        Box = ModelCapability.Unsupported,
+                    },
+                    Inputs = new DecisionInputCapabilities { Image = ModelCapability.Supported },
+                    Reasoning = ModelCapability.Unsupported,
+                    MaxOutputTokens = ModelCapability.Unsupported,
+                };
+            }
+        }
+
+        Get("text-embedding-3-large").Embedding = new EmbeddingCapabilities
+        {
+            DefaultDimensions = 3072,
+            CustomDimensions = ModelCapability.Supported,
+        };
+        Get("text-embedding-3-small").Embedding = new EmbeddingCapabilities
+        {
+            DefaultDimensions = 1536,
+            CustomDimensions = ModelCapability.Supported,
+        };
+        Get("text-embedding-ada-002").Embedding = new EmbeddingCapabilities
+        {
+            DefaultDimensions = 1536,
+            CustomDimensions = ModelCapability.Unsupported,
+        };
+
+        foreach (var pair in s_imageEntries)
+        {
+            var modelId = pair.Key;
+            var image = pair.Value;
+            var entry = Get(modelId);
+            entry.Image = image.Image;
+            entry.Discontinued |= image.Discontinued;
+        }
+
+        foreach (var pair in TranscriptionEntries)
+        {
+            var modelId = pair.Key;
+            var c = pair.Value.Capabilities;
+            Get(modelId).Transcription = new TranscriptionCapabilities
+            {
+                Transcription = ToCapability(c.Transcription),
+                Streaming = ToCapability(c.Streaming),
+                StreamingDelay = ToCapability(c.StreamingDelay),
+                Duration = ToCapability(c.Duration),
+                Segments = ToCapability(c.Segments),
+                Language = ToCapability(c.Language),
+            };
+        }
+
+        Get("gpt-realtime-translate").SpeechTranslation = new SpeechTranslationCapabilities
+        {
+            TranslatedAudio = ModelCapability.Supported,
+            TranslatedText = ModelCapability.Supported,
+            SourceTranscript = ModelCapability.Supported,
+        };
+
+        Get("tts-1").Speech = new SpeechCapabilities { Instructions = ModelCapability.Unsupported };
+        Get("tts-1-hd").Speech = new SpeechCapabilities
+        {
+            Instructions = ModelCapability.Unsupported,
+        };
+        Get("gpt-4o-mini-tts").Speech = new SpeechCapabilities
+        {
+            Instructions = ModelCapability.Supported,
+        };
+
+        foreach (var pair in RealtimeEntries)
+        {
+            Get(pair.Key).Realtime = pair.Value;
+        }
+
+        return entries;
+    }
+
+    private static ModelCapability ToCapability(bool? value) =>
+        value is { } known ? ModelCapability.From(known) : ModelCapability.Unknown;
+
+    private static IReadOnlyDictionary<string, OpenAIModelEntry> CreateImageEntries()
+    {
+        var customSizes = "Standard presets and custom dimensions";
+
+        OpenAIModelEntry Entry(
+            IReadOnlyList<string>? sizes,
+            string? sizesDescription,
+            bool fileInput,
+            int maxImagesPerCall,
+            bool discontinued = true
+        ) =>
+            new()
+            {
+                Discontinued = discontinued,
+                Image = new ImageCapabilities
+                {
+                    Sizes = sizes,
+                    SizesDescription = sizesDescription,
+                    FileInput = ModelCapability.From(fileInput),
+                    MaskInput = ModelCapability.From(fileInput),
+                    MaxImagesPerCall = maxImagesPerCall,
+                },
+            };
+
+        return new Dictionary<string, OpenAIModelEntry>(StringComparer.Ordinal)
+        {
+            ["gpt-image-2.6-flare"] = Entry(null, customSizes, true, 10, false),
+            ["gpt-image-2.6-sunburst"] = Entry(null, customSizes, true, 10, false),
+            ["gpt-image-2.5-flare"] = Entry(null, customSizes, true, 10, false),
+            ["gpt-image-2.5-sunburst"] = Entry(null, customSizes, true, 10, false),
+            ["gpt-image-2"] = Entry(null, customSizes, true, 10, false),
+            // API audit: model-not-found. Historical capabilities are retained.
+            ["gpt-image-1.5"] = Entry(s_gptImageSizes, null, true, 10),
+            ["gpt-image-1-mini"] = Entry(s_gptImageSizes, null, true, 10),
+            ["gpt-image-1"] = Entry(s_gptImageSizes, null, true, 10),
+            ["dall-e-3"] = Entry(["1024x1024", "1792x1024", "1024x1792"], null, false, 1),
+            ["dall-e-2"] = Entry(["256x256", "512x512", "1024x1024"], null, true, 10),
+        };
+    }
+
+    private static IReadOnlyDictionary<string, OpenAIModelEntry> CreateImageModelAliases() =>
+        new Dictionary<string, OpenAIModelEntry>(StringComparer.Ordinal)
+        {
+            ["gpt-image-2.5-flare-2026-09-08"] = s_imageEntries["gpt-image-2.5-flare"],
+            ["gpt-image-2.5-sunburst-2026-09-08"] = s_imageEntries["gpt-image-2.5-sunburst"],
+            ["chatgpt-image-latest"] = new OpenAIModelEntry
+            {
+                Image = new ImageCapabilities
+                {
+                    SizesDescription = "Unknown",
+                    FileInput = ModelCapability.Supported,
+                    MaskInput = ModelCapability.Supported,
+                    MaxImagesPerCall = 10,
+                },
+            },
+        };
+}

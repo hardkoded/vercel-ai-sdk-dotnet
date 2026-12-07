@@ -62,3 +62,10 @@ The shared `LanguageCapabilities` section does not carry everything Anthropic de
 ```csharp
 var language = model?.Endpoints["messages"].Capabilities.Language as AnthropicLanguageCapabilities;
 ```
+
+For Claude Platform on AWS, use `AnthropicAwsModelCapabilitiesLookup.Get(modelId)`. It looks up the same Anthropic catalog and returns the same endpoints with the provider `anthropic-aws`.
+
+```csharp
+var model = AnthropicAwsModelCapabilitiesLookup.Get("claude-opus-4-8");
+Console.WriteLine(model?.Provider);
+```

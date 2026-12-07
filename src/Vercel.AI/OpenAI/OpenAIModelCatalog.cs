@@ -12,13 +12,28 @@ internal sealed class OpenAITranscriptionCapabilities
     internal OpenAITranscriptionCapabilities(
         bool? transcription,
         bool? streaming,
-        bool? streamingDelay
+        bool? streamingDelay,
+        bool? duration = null,
+        bool? segments = null,
+        bool? language = null
     )
     {
         Transcription = transcription;
         Streaming = streaming;
         StreamingDelay = streamingDelay;
+        Duration = duration;
+        Segments = segments;
+        Language = language;
     }
+
+    /// <summary>True when the response reports the audio duration.</summary>
+    public bool? Duration { get; }
+
+    /// <summary>True when the response carries segments.</summary>
+    public bool? Segments { get; }
+
+    /// <summary>True when the response reports the detected language.</summary>
+    public bool? Language { get; }
 
     /// <summary>True when the model supports the REST transcription endpoint.</summary>
     public bool? Transcription { get; }
@@ -117,7 +132,7 @@ internal sealed class OpenAILiveRealtimeCapabilities
 }
 
 /// <summary>OpenAI model catalog. Maps to <c>openai-model-catalog.ts</c>.</summary>
-internal static class OpenAIModelCatalog
+internal static partial class OpenAIModelCatalog
 {
     private static readonly OpenAIRealtimeModelEntry LiveModelEntry = new(
         new RealtimeCapabilities
@@ -186,34 +201,34 @@ internal static class OpenAIModelCatalog
         new Dictionary<string, OpenAITranscriptionModelEntry>(StringComparer.Ordinal)
         {
             ["whisper-1"] = new OpenAITranscriptionModelEntry(
-                new OpenAITranscriptionCapabilities(true, false, false),
+                new OpenAITranscriptionCapabilities(true, false, false, true, true, true),
                 "language",
                 "verbose_json"
             ),
             ["gpt-4o-mini-transcribe"] = new OpenAITranscriptionModelEntry(
-                new OpenAITranscriptionCapabilities(true, false, false),
+                new OpenAITranscriptionCapabilities(true, false, false, false, false, false),
                 "language"
             ),
             ["gpt-4o-transcribe"] = new OpenAITranscriptionModelEntry(
-                new OpenAITranscriptionCapabilities(true, false, false),
+                new OpenAITranscriptionCapabilities(true, false, false, false, false, false),
                 "language"
             ),
             ["gpt-4o-transcribe-diarize"] = new OpenAITranscriptionModelEntry(
-                new OpenAITranscriptionCapabilities(true, false, false),
+                new OpenAITranscriptionCapabilities(true, false, false, true, true, false),
                 "language",
                 "diarized_json",
                 "auto"
             ),
             ["gpt-transcribe"] = new OpenAITranscriptionModelEntry(
-                new OpenAITranscriptionCapabilities(true, true, false),
+                new OpenAITranscriptionCapabilities(true, true, false, true, false, true),
                 "languages"
             ),
             ["gpt-live-transcribe"] = new OpenAITranscriptionModelEntry(
-                new OpenAITranscriptionCapabilities(false, true, true),
+                new OpenAITranscriptionCapabilities(false, true, true, false, false, false),
                 "languages"
             ),
             ["gpt-realtime-whisper"] = new OpenAITranscriptionModelEntry(
-                new OpenAITranscriptionCapabilities(false, true, true),
+                new OpenAITranscriptionCapabilities(false, true, true, false, false, false),
                 "language"
             ),
         };
