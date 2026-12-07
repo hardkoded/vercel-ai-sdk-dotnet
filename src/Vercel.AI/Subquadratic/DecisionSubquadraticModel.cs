@@ -115,43 +115,25 @@ public sealed class DecisionSubquadraticModel : IDecisionCaller
 
         body["questions"] = nativeQuestions;
 
-        ProviderExchangeResult response;
-        try
-        {
-            response = await ProviderExchange
-                .SendAsync(
-                    _provider.SharedHttpClient,
-                    HttpMethod.Post,
-                    ApiKeys.Combine(_provider.Options.BaseUrl, "systemone"),
-                    ProviderExchange.Json(body.ToJsonString()),
-                    ProviderExchange.Merge(
-                        await _provider.CreateHeadersAsync(cancellationToken).ConfigureAwait(false),
-                        call.Headers
-                    ),
-                    cancellationToken
-                )
-                .ConfigureAwait(false);
-        }
-        catch (ApiException exception)
-            when (SubquadraticError.ErrorMessage(exception.ResponseBody) is { } message)
-        {
-            throw ProviderHttp.MapStatus(exception.StatusCode, message, exception.ResponseBody);
-        }
+        var response = await PostToApi
+            .PostJsonToApiAsync(
+                ApiKeys.Combine(_provider.Options.BaseUrl, "systemone").ToString(),
+                body,
+                ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                SubquadraticError.SubquadraticDecisionFailedResponseHandler,
+                ProviderExchange.Merge(
+                    await _provider.CreateHeadersAsync(cancellationToken).ConfigureAwait(false),
+                    call.Headers
+                ),
+                cancellationToken,
+                _provider.Http.ToFetchFunction()
+            )
+            .ConfigureAwait(false);
 
-        JsonElement root;
-        try
-        {
-            using var document = JsonDocument.Parse(
-                string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
-            );
-            root = document.RootElement.Clone();
-        }
-        catch (JsonException exception)
-        {
-            throw new ApiException("Invalid JSON response", 200, response.Body, exception);
-        }
+        var root = response.RawValue;
+        var rawBody = root.GetRawText();
 
-        var data = ParseResponse(root, response.Body);
+        var data = ParseResponse(root, rawBody);
         if (
             data.Answers.Count != call.Questions.Count
             || call.Questions.Keys.Any(id => !data.Answers.Any(answer => answer.Name == id))
@@ -233,7 +215,7 @@ public sealed class DecisionSubquadraticModel : IDecisionCaller
             data.Usage,
             null,
             metadata,
-            new ProviderResponse(response.Headers, root, modelId: data.Model ?? ModelId)
+            new ProviderResponse(response.ResponseHeaders, root, modelId: data.Model ?? ModelId)
         );
     }
 
