@@ -30,7 +30,15 @@ jobs:
           # The build rewrites the snippets in README.md and docs/articles from examples/*.
           git diff --exit-code -- '*.md' || { echo "::error::README.md or docs/articles is out of date. Run dotnet build and commit the result."; exit 1; }
       - name: Test
-        run: dotnet test Vercel.AI.slnx -c Release --nologo --blame --blame-hang-timeout 10m --blame-hang-dump-type mini --results-directory TestResults --logger "console;verbosity=detailed"
+        run: dotnet test Vercel.AI.slnx -c Release --nologo --blame --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory TestResults --logger "console;verbosity=detailed" --logger "trx"
+      - name: Show tests that started and never finished
+        if: failure()
+        run: |
+          # --blame writes Sequence_*.xml on a crash or hang. Its last entries are the tests still running, which names the hang.
+          for f in $(find TestResults -name 'Sequence_*.xml'); do
+            echo "== $f"
+            tail -n 40 "$f"
+          done
       - name: Upload hang dumps and test sequence files
         if: failure()
         uses: actions/upload-artifact@v4
