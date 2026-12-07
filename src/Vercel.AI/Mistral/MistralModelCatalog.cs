@@ -116,23 +116,8 @@ public sealed class MistralLanguageCapabilities
 }
 
 /// <summary>Transcription capabilities of a Mistral model. Maps to the catalog's <c>TranscriptionCapabilities</c>.</summary>
-public sealed class MistralTranscriptionCapabilities
+public sealed class MistralTranscriptionCapabilities : TranscriptionCapabilities
 {
-    /// <summary>Upstream <c>transcription</c>.</summary>
-    public ModelCapability Transcription { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Upstream <c>streaming</c>.</summary>
-    public ModelCapability Streaming { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Upstream <c>duration</c>.</summary>
-    public ModelCapability Duration { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Upstream <c>segments</c>.</summary>
-    public ModelCapability Segments { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Upstream <c>language</c>.</summary>
-    public ModelCapability Language { get; init; } = ModelCapability.Unknown;
-
     /// <summary>Whether a pinned language can be combined with timestamps.</summary>
     public bool LanguageWithTimestamps { get; init; }
 
@@ -150,11 +135,8 @@ public sealed class MistralTranscriptionCapabilities
 }
 
 /// <summary>Speech capabilities of a Mistral model. Maps to the catalog's <c>SpeechCapabilities</c>.</summary>
-public sealed class MistralSpeechCapabilities
+public sealed class MistralSpeechCapabilities : SpeechCapabilities
 {
-    /// <summary>Upstream <c>instructions</c>.</summary>
-    public ModelCapability Instructions { get; init; } = ModelCapability.Unknown;
-
     /// <summary>Upstream <c>savedVoices</c>.</summary>
     public ModelCapability SavedVoices { get; init; } = ModelCapability.Unknown;
 

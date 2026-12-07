@@ -61,10 +61,10 @@ public static class MistralModelCapabilitiesLookup
                     ? ToLanguageCapabilities(language.Language, conversation: false)
                     : null,
                 Transcription = catalogEntry.Transcription?.Transcription is { } transcription
-                    ? ToTranscriptionCapabilities(transcription)
+                    ? transcription
                     : null,
                 Speech = catalogEntry.Speech?.Speech is { } speech
-                    ? new SpeechCapabilities { Instructions = speech.Instructions }
+                    ? speech
                     : null,
                 Embedding = catalogEntry.Embedding?.Embedding,
             },
@@ -134,16 +134,4 @@ public static class MistralModelCapabilitiesLookup
             Sampling = source.Sampling,
         };
     }
-
-    private static TranscriptionCapabilities ToTranscriptionCapabilities(
-        MistralTranscriptionCapabilities source
-    ) =>
-        new()
-        {
-            Transcription = source.Transcription,
-            Streaming = source.Streaming,
-            Duration = source.Duration,
-            Segments = source.Segments,
-            Language = source.Language,
-        };
 }
