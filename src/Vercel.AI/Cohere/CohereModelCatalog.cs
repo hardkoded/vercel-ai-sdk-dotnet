@@ -33,11 +33,11 @@ public static class CohereProviderOptions
         };
 }
 
-/// <summary>The language capabilities of a Cohere model: the shared <see cref="LanguageCapabilities"/> plus the reasoning budget.</summary>
-public sealed class CohereLanguageCapabilities : LanguageCapabilities
+/// <summary>The reasoning capabilities of a Cohere model: the shared <see cref="LanguageReasoningCapabilities"/> plus the token budget.</summary>
+public sealed class CohereReasoningCapabilities : LanguageReasoningCapabilities
 {
     /// <summary>Upstream <c>reasoning.maxBudget</c>.</summary>
-    public int ReasoningMaxBudget { get; init; }
+    public int MaxBudget { get; init; }
 }
 
 /// <summary>Embedding capabilities of a Cohere model. Upstream <c>EmbeddingCapabilities</c> of <c>cohere-model-catalog.ts</c>.</summary>
@@ -361,7 +361,7 @@ internal static class CohereModelCatalog
         {
             Capabilities = new ModelCapabilities
             {
-                Language = new CohereLanguageCapabilities
+                Language = new LanguageCapabilities
                 {
                     Inputs = new LanguageInputCapabilities
                     {
@@ -384,8 +384,11 @@ internal static class CohereModelCatalog
                             _ => ModelCapability.Unsupported,
                         },
                     },
-                    Reasoning = new LanguageReasoningCapabilities { Support = reasoning },
-                    ReasoningMaxBudget = 32768,
+                    Reasoning = new CohereReasoningCapabilities
+                    {
+                        Support = reasoning,
+                        MaxBudget = 32768,
+                    },
                     Sampling = new LanguageSamplingCapabilities
                     {
                         Temperature = ModelCapability.Unknown,
