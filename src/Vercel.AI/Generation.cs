@@ -460,7 +460,7 @@ internal static class Generation
                 GenerateTextRestrictedTelemetryDispatcher.CreateRestrictedTelemetryDispatcher(
                     options
                 );
-            generateTextSpan = new TaskCompletionSource<object?>();
+            generateTextSpan = NewSpanCompletion();
             telemetryDispatcher.StartTracingChannelContext(
                 TelemetryTracingEventType.GenerateText,
                 CreateStartEvent(
@@ -536,7 +536,7 @@ internal static class Generation
                 {
                     timeouts?.StartStep();
                     stepSpan?.TrySetResult(null);
-                    stepSpan = new TaskCompletionSource<object?>();
+                    stepSpan = NewSpanCompletion();
                     telemetryDispatcher.StartTracingChannelContext(
                         TelemetryTracingEventType.Step,
                         new TracingChannelStepEvent(callId, steps.Count),
@@ -1366,6 +1366,15 @@ internal static class Generation
         };
     }
 
+    // A tracing span fails with the error of the call. The tracing channel observes the task only when tracing is on, so a span
+    // that nobody reads would leave an unobserved exception for the finalizer thread.
+    private static TaskCompletionSource<object?> NewSpanCompletion()
+    {
+        var span = new TaskCompletionSource<object?>();
+        ObserveFault(span.Task);
+        return span;
+    }
+
     // The pipeline tasks report their errors through the buffer and the result tasks. This marks a stray fault as observed.
     private static void ObserveFault(Task task)
     {
@@ -1619,7 +1628,7 @@ internal static class Generation
                     options
                 );
             recorder.CallId = callId;
-            streamTextSpan = new TaskCompletionSource<object?>();
+            streamTextSpan = NewSpanCompletion();
             telemetryDispatcher.StartTracingChannelContext(
                 TelemetryTracingEventType.StreamText,
                 CreateStartEvent(
@@ -1703,7 +1712,7 @@ internal static class Generation
                 {
                     timeouts?.StartStep();
                     stepSpan?.TrySetResult(null);
-                    stepSpan = new TaskCompletionSource<object?>();
+                    stepSpan = NewSpanCompletion();
                     telemetryDispatcher.StartTracingChannelContext(
                         TelemetryTracingEventType.Step,
                         new TracingChannelStepEvent(callId, steps.Count),
