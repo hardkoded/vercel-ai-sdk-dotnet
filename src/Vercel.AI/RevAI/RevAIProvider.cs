@@ -182,13 +182,13 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
     /// <summary>Default API origin.</summary>
     public const string DefaultBaseUrl = "https://api.rev.ai";
 
-    private readonly HttpClient _httpClient;
+    private readonly ProviderHttp _http;
 
     /// <summary>Creates a provider.</summary>
     public RevAIProvider(HttpClient httpClient, OpenAICompatibleOptions? options = null)
         : base(Prepare(options), httpClient)
     {
-        _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+        _http = new ProviderHttp(httpClient ?? throw new ArgumentNullException(nameof(httpClient)));
     }
 
     /// <summary>Creates a provider.</summary>
@@ -321,23 +321,19 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                 "form-data; name=\"config\""
             );
 
-            var submission = await ProviderExchange
-                .SendAsync(
-                    _provider._httpClient,
-                    HttpMethod.Post,
-                    ApiKeys.Combine(_provider.Options.BaseUrl, "/speechtotext/v1/jobs"),
+            var submission = await PostToApi
+                .PostFormDataToApiAsync(
+                    ApiKeys.Combine(_provider.Options.BaseUrl, "/speechtotext/v1/jobs").ToString(),
                     form,
+                    ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                    RevAIFailedResponseHandler.Instance,
                     headers,
-                    cancellationToken
+                    cancellationToken,
+                    _provider._http.ToFetchFunction()
                 )
                 .ConfigureAwait(false);
-            using (
-                var submitted = JsonDocument.Parse(
-                    string.IsNullOrWhiteSpace(submission.Body) ? "{}" : submission.Body
-                )
-            )
             {
-                var job = submitted.RootElement;
+                var job = submission.RawValue;
                 var status = ReadString(job, "status");
                 if (string.Equals(status, "failed", StringComparison.Ordinal))
                 {
@@ -345,8 +341,8 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                 }
 
                 var language = ReadString(job, "language");
-                var transcriptBody = submission.Body;
-                var transcriptHeaders = submission.Headers;
+                var transcriptBody = submission.RawValue.GetRawText();
+                var transcriptHeaders = submission.ResponseHeaders;
                 if (!HasMonologues(job))
                 {
                     var jobId = ReadString(job, "id");
@@ -364,23 +360,26 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                             }
                         }
 
-                        var transcript = await ProviderExchange
-                            .SendAsync(
-                                _provider._httpClient,
-                                HttpMethod.Get,
-                                ApiKeys.Combine(
-                                    _provider.Options.BaseUrl,
-                                    "/speechtotext/v1/jobs/"
-                                        + PathSegments.Encode(jobId)
-                                        + "/transcript"
-                                ),
-                                null,
+                        var transcript = await GetFromApi
+                            .GetFromApiAsync(
+                                ApiKeys
+                                    .Combine(
+                                        _provider.Options.BaseUrl,
+                                        "/speechtotext/v1/jobs/"
+                                            + PathSegments.Encode(jobId)
+                                            + "/transcript"
+                                    )
+                                    .ToString(),
+                                ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                                RevAIFailedResponseHandler.Instance,
                                 headers,
-                                cancellationToken
+                                cancellationToken,
+                                _provider._http.ToFetchFunction(),
+                                validateUrl: false
                             )
                             .ConfigureAwait(false);
-                        transcriptBody = transcript.Body;
-                        transcriptHeaders = transcript.Headers;
+                        transcriptBody = transcript.RawValue.GetRawText();
+                        transcriptHeaders = transcript.ResponseHeaders;
                     }
                 }
 
@@ -422,33 +421,29 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                     throw new AiSdkException("Transcription job polling timed out.");
                 }
 
-                var statusResponse = await ProviderExchange
-                    .SendAsync(
-                        _provider._httpClient,
-                        HttpMethod.Get,
-                        ApiKeys.Combine(
-                            _provider.Options.BaseUrl,
-                            "/speechtotext/v1/jobs/" + PathSegments.Encode(jobId)
-                        ),
-                        null,
+                var statusResponse = await GetFromApi
+                    .GetFromApiAsync(
+                        ApiKeys
+                            .Combine(
+                                _provider.Options.BaseUrl,
+                                "/speechtotext/v1/jobs/" + PathSegments.Encode(jobId)
+                            )
+                            .ToString(),
+                        ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                        RevAIFailedResponseHandler.Instance,
                         headers,
-                        cancellationToken
+                        cancellationToken,
+                        _provider._http.ToFetchFunction(),
+                        validateUrl: false
                     )
                     .ConfigureAwait(false);
-                using (
-                    var document = JsonDocument.Parse(
-                        string.IsNullOrWhiteSpace(statusResponse.Body) ? "{}" : statusResponse.Body
-                    )
+                var status = ReadString(statusResponse.RawValue, "status");
+                if (
+                    string.Equals(status, "transcribed", StringComparison.Ordinal)
+                    || string.Equals(status, "failed", StringComparison.Ordinal)
                 )
                 {
-                    var status = ReadString(document.RootElement, "status");
-                    if (
-                        string.Equals(status, "transcribed", StringComparison.Ordinal)
-                        || string.Equals(status, "failed", StringComparison.Ordinal)
-                    )
-                    {
-                        return document.RootElement.Clone();
-                    }
+                    return statusResponse.RawValue.Clone();
                 }
 
                 if (options?.PollDelay != null)

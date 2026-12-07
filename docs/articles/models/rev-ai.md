@@ -50,3 +50,7 @@ if (model is not null)
     }
 }
 ```
+
+## Errors
+
+A failed transcription request throws an `ApiException`. Its message is the `error.message` of the Rev.ai error response.
