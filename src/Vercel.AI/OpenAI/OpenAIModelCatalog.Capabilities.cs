@@ -248,7 +248,10 @@ internal static partial class OpenAIModelCatalog
         return gpt.Success
             && double.Parse(gpt.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture)
                 >= 5
-            && !(!gpt.Groups[2].Success && gpt.Groups[3].Value.StartsWith("chat", StringComparison.Ordinal));
+            && !(
+                !gpt.Groups[2].Success
+                && gpt.Groups[3].Value.StartsWith("chat", StringComparison.Ordinal)
+            );
     }
 
     private static IReadOnlyDictionary<string, OpenAIModelEntry> CreateCatalog()
