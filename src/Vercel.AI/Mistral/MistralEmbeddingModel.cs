@@ -95,26 +95,21 @@ public sealed class MistralEmbeddingModel : IEmbeddingModel
         body["encoding_format"] = "float";
 
         var url = ApiKeys.Combine(_provider.Options.BaseUrl, "embeddings");
-        var requestBody = body.ToJsonString();
-        var response = await ProviderExchange
-            .SendAsync(
-                _provider.SharedHttpClient,
-                HttpMethod.Post,
-                url,
-                ProviderExchange.Json(requestBody),
-                (
-                    await _provider
-                        .CreateHeadersAsync(headers, cancellationToken)
-                        .ConfigureAwait(false)
-                ),
+        var response = await PostToApi
+            .PostJsonToApiAsync(
+                url.ToString(),
+                body,
+                ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                MistralError.MistralFailedResponseHandler,
+                await _provider.CreateHeadersAsync(headers, cancellationToken).ConfigureAwait(false),
                 cancellationToken,
-                (status, text) => MistralError.FailedResponse(status, text, url, body)
+                _provider.Http.ToFetchFunction()
             )
             .ConfigureAwait(false);
 
-        using var parsed = JsonDocument.Parse(response.Body);
+        var root = response.RawValue;
         var vectors = new List<float[]>();
-        foreach (var item in parsed.RootElement.GetProperty("data").EnumerateArray())
+        foreach (var item in root.GetProperty("data").EnumerateArray())
         {
             var embedding = item.GetProperty("embedding");
             var vector = new float[embedding.GetArrayLength()];
@@ -129,7 +124,7 @@ public sealed class MistralEmbeddingModel : IEmbeddingModel
 
         int? tokens = null;
         if (
-            parsed.RootElement.TryGetProperty("usage", out var usage)
+            root.TryGetProperty("usage", out var usage)
             && usage.ValueKind == JsonValueKind.Object
             && usage.TryGetProperty("prompt_tokens", out var prompt)
             && prompt.ValueKind == JsonValueKind.Number
@@ -142,7 +137,10 @@ public sealed class MistralEmbeddingModel : IEmbeddingModel
             vectors,
             tokens,
             new List<CallWarning>(),
-            new EmbeddingResponseInfo(response.Headers, response.Body)
+            new EmbeddingResponseInfo(
+                response.ResponseHeaders,
+                response.RawValue.GetRawText()
+            )
         );
     }
 }
