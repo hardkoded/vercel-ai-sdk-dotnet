@@ -449,6 +449,14 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
                         try
                         {
                             GoogleResponse.ValidateCandidateMetadata(root);
+                            // Upstream parses usageMetadata with usageSchema as part of each chunk.
+                            if (
+                                root.TryGetProperty("usageMetadata", out var chunkUsage)
+                                && chunkUsage.ValueKind != JsonValueKind.Null
+                            )
+                            {
+                                GoogleUsage.Validate(chunkUsage);
+                            }
                         }
                         catch (InvalidResponseDataException ex)
                         {
