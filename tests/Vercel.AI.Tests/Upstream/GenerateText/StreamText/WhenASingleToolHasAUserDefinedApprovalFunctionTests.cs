@@ -61,7 +61,7 @@ public sealed class WhenASingleToolHasAUserDefinedApprovalFunctionTests
         Assert.Equal("call-2", toolResult.ToolCallId);
         Assert.Equal("tool1", toolResult.ToolName);
         Assert.Equal("result for value-no-approval", toolResult.OutputJson);
-        AssertStepAndFinish(parts, 6, FinishReason.ToolCalls, null, toolExecutionMs =>
+        AssertStepAndFinish(parts, 6, FinishReason.ToolCalls, null, global::Vercel.AI.GenerateText.StoppedBy.Approval, toolExecutionMs =>
             Assert.Equal(new[] { "call-2" }, toolExecutionMs.Keys.ToArray())
         );
     }

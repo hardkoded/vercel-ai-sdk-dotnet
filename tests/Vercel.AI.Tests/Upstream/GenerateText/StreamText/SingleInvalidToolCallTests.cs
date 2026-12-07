@@ -105,6 +105,7 @@ public sealed class SingleInvalidToolCallTests
         Assert.Equal("stop", finishStep.RawFinishReason);
         var finish = Assert.IsType<FinishPart>(parts[8]);
         Assert.Equal(FinishReason.Stop, finish.FinishReason);
+        Assert.Equal(global::Vercel.AI.GenerateText.StoppedBy.StopCondition, finish.StoppedBy);
         Assert.Equal(13, finish.Usage.TotalTokens);
     }
 

@@ -135,6 +135,7 @@ internal static class ToolExecutionApprovalStreamSupport
         int finishStepIndex,
         FinishReason reason,
         string? rawFinishReason,
+        global::Vercel.AI.GenerateText.StoppedBy stoppedBy,
         Action<IReadOnlyDictionary<string, double>>? assertToolExecutionMs = null
     )
     {
@@ -165,6 +166,7 @@ internal static class ToolExecutionApprovalStreamSupport
         AssertUsage(finishStep.Step.Usage);
         var finish = Assert.IsType<FinishPart>(parts[finishStepIndex + 1]);
         Assert.Equal(reason, finish.FinishReason);
+        Assert.Equal(stoppedBy, finish.StoppedBy);
         AssertUsage(finish.Usage);
         Assert.Equal(finishStepIndex + 2, parts.Count);
     }

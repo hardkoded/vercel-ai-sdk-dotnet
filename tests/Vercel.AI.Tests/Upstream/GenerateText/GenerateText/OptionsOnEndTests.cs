@@ -84,6 +84,7 @@ public sealed class OptionsOnEndTests
         Assert.Equal("mock-model-id", result.ModelId);
         Assert.Equal(FinishReason.Stop, result.FinishReason);
         Assert.Equal("stop", result.RawFinishReason);
+        Assert.Equal(global::Vercel.AI.GenerateText.StoppedBy.StopCondition, result.StoppedBy);
         Assert.Equal("Hello, World!", result.Text);
         Assert.Null(result.ReasoningText);
         Assert.Empty(result.Reasoning);

@@ -65,6 +65,11 @@ public sealed class SingleToolWithPreliminaryResultsTests
             Assert.Equal("cityAttractions", executed.ToolName);
             AssertJson("{\"city\":\"San Francisco\"}", executed.InputJson!);
         }
+
+        Assert.Equal(
+            global::Vercel.AI.GenerateText.StoppedBy.StopCondition,
+            Assert.IsType<FinishPart>(parts[7]).StoppedBy
+        );
     }
 
     [Fact]

@@ -176,6 +176,10 @@ public sealed class ResultStreamTests
             },
             types.Take(10).ToArray()
         );
+        Assert.Equal(
+            global::Vercel.AI.GenerateText.StoppedBy.Model,
+            parts.OfType<FinishPart>().Single().StoppedBy
+        );
         var files = parts.OfType<ReasoningFilePart>().ToArray();
         Assert.Equal(2, files.Length);
         Assert.Equal(
