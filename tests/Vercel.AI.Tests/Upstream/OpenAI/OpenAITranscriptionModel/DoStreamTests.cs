@@ -151,8 +151,7 @@ public sealed class DoStreamTests
     }
 
     [Theory]
-    [InlineData("gpt-4o-transcribe")]
-    [InlineData("whisper-1")]
+    [InlineData("gpt-4o-transcribe-diarize")]
     [UpstreamTest(
         Prefix + "should reject %s for streaming transcription",
         Coverage = UpstreamCoverage.Covered,

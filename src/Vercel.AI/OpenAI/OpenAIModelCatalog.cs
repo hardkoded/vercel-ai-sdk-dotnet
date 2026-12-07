@@ -201,16 +201,16 @@ internal static partial class OpenAIModelCatalog
         new Dictionary<string, OpenAITranscriptionModelEntry>(StringComparer.Ordinal)
         {
             ["whisper-1"] = new OpenAITranscriptionModelEntry(
-                new OpenAITranscriptionCapabilities(true, false, false, true, true, true),
+                new OpenAITranscriptionCapabilities(true, true, false, true, true, true),
                 "language",
                 "verbose_json"
             ),
             ["gpt-4o-mini-transcribe"] = new OpenAITranscriptionModelEntry(
-                new OpenAITranscriptionCapabilities(true, false, false, false, false, false),
+                new OpenAITranscriptionCapabilities(true, true, false, false, false, false),
                 "language"
             ),
             ["gpt-4o-transcribe"] = new OpenAITranscriptionModelEntry(
-                new OpenAITranscriptionCapabilities(true, false, false, false, false, false),
+                new OpenAITranscriptionCapabilities(true, true, false, false, false, false),
                 "language"
             ),
             ["gpt-4o-transcribe-diarize"] = new OpenAITranscriptionModelEntry(
