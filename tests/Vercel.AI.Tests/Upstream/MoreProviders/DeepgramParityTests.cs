@@ -162,7 +162,7 @@ public sealed class DeepgramParityTests
         Assert.Equal("nova-3", result.Response.ModelId);
         Assert.Equal("test-request-id", result.Response.Headers["x-request-id"]);
         Assert.Equal("123", result.Response.Headers["x-ratelimit-remaining"]);
-        Assert.Equal("application/json", result.Response.Headers["Content-Type"]);
+        Assert.Equal("application/json", result.Response.Headers["content-type"]);
         using var expected = JsonDocument.Parse(File.ReadAllText(Fixture()));
         Assert.True(JsonElement.DeepEquals(expected.RootElement, result.Response.Body!.Value));
     }

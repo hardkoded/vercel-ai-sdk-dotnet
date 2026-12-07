@@ -426,7 +426,7 @@ public sealed class DoGenerateTests
             );
         Assert.Equal(DateTimeOffset.UnixEpoch, result.Response.Timestamp);
         Assert.Equal("aura-2", result.Response.ModelId);
-        Assert.Equal("audio/mp3", result.Response.Headers["Content-Type"]);
+        Assert.Equal("audio/mp3", result.Response.Headers["content-type"]);
         Assert.Equal("test-request-id", result.Response.Headers["x-request-id"]);
     }
 
@@ -486,7 +486,7 @@ public sealed class DoGenerateTests
                 "application/json"
             ),
         });
-        var error = await Assert.ThrowsAsync<BadRequestException>(() =>
+        var error = await Assert.ThrowsAsync<ApiException>(() =>
             SpeechModel(handler)
                 .GenerateAsync(
                     new DeepgramSpeechRequest("Hello, world!") { Voice = "not-a-real-voice" },

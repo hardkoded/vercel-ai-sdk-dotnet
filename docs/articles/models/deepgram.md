@@ -56,3 +56,7 @@ foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
     Console.WriteLine($"{endpoint}: {metadata.Operation}");
 }
 ```
+
+## Errors
+
+A failed speech or transcription request throws an `ApiException`. Its message is the `err_msg` of the Deepgram error response.
