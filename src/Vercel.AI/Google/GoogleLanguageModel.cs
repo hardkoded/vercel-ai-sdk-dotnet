@@ -445,14 +445,22 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
                             continue;
                         }
 
-                        string? invalidChunk = null;
+                        InvalidResponseDataException? invalidChunk = null;
                         try
                         {
                             GoogleResponse.ValidateCandidateMetadata(root);
+                            // Upstream parses usageMetadata with usageSchema as part of each chunk.
+                            if (
+                                root.TryGetProperty("usageMetadata", out var chunkUsage)
+                                && chunkUsage.ValueKind != JsonValueKind.Null
+                            )
+                            {
+                                GoogleUsage.Validate(chunkUsage);
+                            }
                         }
                         catch (InvalidResponseDataException ex)
                         {
-                            invalidChunk = ex.Message;
+                            invalidChunk = ex;
                         }
 
                         if (invalidChunk != null)

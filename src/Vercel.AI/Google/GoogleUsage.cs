@@ -158,7 +158,7 @@ public static class GoogleUsage
 
     // Maps usageSchema: the counts are numbers, the tier fields are strings, and the details are arrays of
     // { modality: string, tokenCount: number }. Each may be null or absent.
-    private static void Validate(JsonElement usage)
+    internal static void Validate(JsonElement usage)
     {
         if (usage.ValueKind != JsonValueKind.Object)
         {
