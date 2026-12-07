@@ -57,4 +57,6 @@ foreach (var ranked in result.Ranking)
 <sup><a href='/examples/ProviderDocs/VoyageDocs.cs#L32-L49' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-voyage-2' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
+`VoyageRerankRequest` also takes `ReturnDocuments` and `Truncation`. They are sent as `return_documents` and `truncation` when set.
+
 See the [Providers](providers.md) guide for authentication and provider options.

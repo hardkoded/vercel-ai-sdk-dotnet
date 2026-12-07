@@ -105,6 +105,12 @@ public sealed class VoyageRerankRequest
     /// <summary><c>top_k</c>, when set.</summary>
     public int? TopK { get; set; }
 
+    /// <summary><c>return_documents</c> (upstream <c>returnDocuments</c>), when set.</summary>
+    public bool? ReturnDocuments { get; set; }
+
+    /// <summary><c>truncation</c>, when set.</summary>
+    public bool? Truncation { get; set; }
+
     /// <summary>Headers merged over the provider headers.</summary>
     public IDictionary<string, string>? Headers { get; set; }
 }
@@ -497,6 +503,16 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
             if (request.TopK is { } top)
             {
                 body["top_k"] = top;
+            }
+
+            if (request.ReturnDocuments is { } returnDocuments)
+            {
+                body["return_documents"] = returnDocuments;
+            }
+
+            if (request.Truncation is { } truncation)
+            {
+                body["truncation"] = truncation;
             }
 
             var headers = ProviderExchange.Merge(
