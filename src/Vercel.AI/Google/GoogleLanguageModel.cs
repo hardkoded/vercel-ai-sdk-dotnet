@@ -445,7 +445,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
                             continue;
                         }
 
-                        string? invalidChunk = null;
+                        InvalidResponseDataException? invalidChunk = null;
                         try
                         {
                             GoogleResponse.ValidateCandidateMetadata(root);
@@ -460,7 +460,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
                         }
                         catch (InvalidResponseDataException ex)
                         {
-                            invalidChunk = ex.Message;
+                            invalidChunk = ex;
                         }
 
                         if (invalidChunk != null)
