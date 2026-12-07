@@ -57,7 +57,7 @@ public sealed class ModelEndpointCapabilities
 }
 
 /// <summary>Public metadata of a catalog model, grouped by endpoint. Upstream <c>ModelCapabilitiesResult</c>.</summary>
-public sealed class ModelCapabilitiesResult
+public class ModelCapabilitiesResult
 {
     /// <summary>Creates the result.</summary>
     public ModelCapabilitiesResult(
