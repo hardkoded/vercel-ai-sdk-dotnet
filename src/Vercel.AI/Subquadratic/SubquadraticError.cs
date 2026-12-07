@@ -16,16 +16,14 @@ internal static class SubquadraticError
 
     /// <summary>Maps to <c>subquadraticDecisionFailedResponseHandler</c>.</summary>
     internal static ResponseHandler<Exception> SubquadraticDecisionFailedResponseHandler { get; } =
-        ResponseHandlers.CreateJsonErrorResponseHandler(
-            ErrorSchema,
-            data =>
-            {
-                var error = data.GetProperty("detail");
-                var message = error.GetProperty("message").GetString()!;
-                return error.TryGetProperty("error_type", out var code)
-                    && code.ValueKind == System.Text.Json.JsonValueKind.String
-                    ? message + " (" + code.GetString() + ")"
-                    : message;
-            }
-        );
+        ResponseHandlers.CreateJsonErrorResponseHandler(ErrorSchema, data =>
+        {
+            var error = data.GetProperty("detail");
+            var message = error.GetProperty("message").GetString()!;
+            return
+                error.TryGetProperty("error_type", out var code)
+                && code.ValueKind == System.Text.Json.JsonValueKind.String
+                ? message + " (" + code.GetString() + ")"
+                : message;
+        });
 }

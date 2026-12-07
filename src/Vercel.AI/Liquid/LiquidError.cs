@@ -16,16 +16,14 @@ internal static class LiquidError
 
     /// <summary>Maps to <c>liquidFailedResponseHandler</c>.</summary>
     internal static ResponseHandler<Exception> LiquidFailedResponseHandler { get; } =
-        ResponseHandlers.CreateJsonErrorResponseHandler(
-            ErrorSchema,
-            data =>
-            {
-                var error = data.GetProperty("error");
-                var message = error.GetProperty("message").GetString()!;
-                return error.TryGetProperty("code", out var code)
-                    && code.ValueKind == System.Text.Json.JsonValueKind.String
-                    ? message + " (" + code.GetString() + ")"
-                    : message;
-            }
-        );
+        ResponseHandlers.CreateJsonErrorResponseHandler(ErrorSchema, data =>
+        {
+            var error = data.GetProperty("error");
+            var message = error.GetProperty("message").GetString()!;
+            return
+                error.TryGetProperty("code", out var code)
+                && code.ValueKind == System.Text.Json.JsonValueKind.String
+                ? message + " (" + code.GetString() + ")"
+                : message;
+        });
 }
