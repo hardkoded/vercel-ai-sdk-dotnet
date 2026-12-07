@@ -159,8 +159,11 @@ public class LanguageSamplingCapabilities
     public ModelCapability Logprobs { get; init; } = ModelCapability.Unknown;
 }
 
-/// <summary>Upstream <c>ModelCapabilities.embedding</c>.</summary>
-public sealed class EmbeddingCapabilities
+/// <summary>
+/// Upstream <c>ModelCapabilities.embedding</c>. Not sealed: a provider derives its own type to expose the extra fields
+/// its catalog declares, and its lookup returns that instance, so a caller reads them with a cast.
+/// </summary>
+public class EmbeddingCapabilities
 {
     /// <summary>Upstream <c>defaultDimensions</c>.</summary>
     public int? DefaultDimensions { get; init; }
@@ -241,8 +244,11 @@ public sealed class VideoInputCapabilities
     public ModelCapability ReferenceVideo { get; init; } = ModelCapability.Unknown;
 }
 
-/// <summary>Upstream <c>ModelCapabilities.reranking</c>.</summary>
-public sealed class RerankingCapabilities
+/// <summary>
+/// Upstream <c>ModelCapabilities.reranking</c>. Not sealed: a provider derives its own type to expose the extra fields
+/// its catalog declares, and its lookup returns that instance, so a caller reads them with a cast.
+/// </summary>
+public class RerankingCapabilities
 {
     /// <summary>Input support exposed by the provider, including compatibility conversions.</summary>
     public RerankingDocumentCapabilities Documents { get; init; } = new();
