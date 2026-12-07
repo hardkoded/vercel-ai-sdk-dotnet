@@ -292,8 +292,16 @@ public sealed class GroqTranscriptionModel
                     .WithQuery(ApiKeys.Combine(_provider.Options.BaseUrl, "audio/transcriptions"))
                     .ToString(),
                 form,
-                (message, url, values, token) =>
-                    ResponseHandlers.CreateBinaryResponseAsync(message, url, values, token),
+                async (message, url, values, token) =>
+                {
+                    // The callback owns the response: dispose it even when reading the body throws.
+                    using (message)
+                    {
+                        return await ResponseHandlers
+                            .CreateBinaryResponseAsync(message, url, values, token)
+                            .ConfigureAwait(false);
+                    }
+                },
                 GroqFailedResponseHandler.Instance,
                 requestHeaders,
                 cancellationToken,
