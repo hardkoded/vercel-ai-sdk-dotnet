@@ -99,17 +99,12 @@ public sealed class OpenAICapabilitiesAndSchemaTests
             var id in new[]
             {
                 "gpt-5.1",
-                "gpt-5.1-chat-latest",
                 "gpt-5.1-codex-mini",
                 "gpt-5.1-codex",
                 "gpt-5.2",
-                "gpt-5.2-pro",
-                "gpt-5.2-chat-latest",
-                "gpt-5.3-chat-latest",
                 "gpt-5.4",
                 "gpt-5.4-mini",
                 "gpt-5.4-nano",
-                "gpt-5.4-pro",
                 "gpt-5.4-2026-03-05",
                 "gpt-5.4-mini-2026-03-17",
                 "gpt-5.4-nano-2026-03-17",
@@ -119,8 +114,6 @@ public sealed class OpenAICapabilitiesAndSchemaTests
                 "gpt-5.6-luna",
                 "gpt-5.6-sol",
                 "gpt-5.6-terra",
-                "gpt-5.99",
-                "gpt-5.100",
                 "gpt-6-sol",
                 "gpt-6-luna",
                 "gpt-6.1-terra",
@@ -137,13 +130,25 @@ public sealed class OpenAICapabilitiesAndSchemaTests
             var id in new[]
             {
                 "gpt-6-astra",
+                "gpt-6.1-sol",
+                "gpt-6.2-astra",
+                "gpt-6.2-sol",
+                // Unlisted reasoning models use the generic reasoning row.
                 "gpt-99",
+                "gpt-5.99",
+                "gpt-5.100",
                 "gpt-5",
                 "gpt-5.0",
                 "gpt-5-mini",
                 "gpt-5-nano",
                 "gpt-5-pro",
                 "gpt-5-chat-latest",
+                // These models do not accept reasoning effort none.
+                "gpt-5.1-chat-latest",
+                "gpt-5.2-chat-latest",
+                "gpt-5.3-chat-latest",
+                "gpt-5.2-pro",
+                "gpt-5.4-pro",
                 "ft:gpt-99:org:custom:abc123",
                 "acme-gpt-99-proxy",
             }
@@ -191,21 +196,34 @@ public sealed class OpenAICapabilitiesAndSchemaTests
     )]
     public void FlexProcessingMatrix()
     {
-        Assert.False(OpenAILanguageModelCapabilities.ForModel("o1").SupportsFlexProcessing);
-        Assert.False(OpenAILanguageModelCapabilities.ForModel("gpt-4.1").SupportsFlexProcessing);
-        Assert.False(
-            OpenAILanguageModelCapabilities.ForModel("gpt-99-chat-latest").SupportsFlexProcessing
-        );
-        Assert.False(
-            OpenAILanguageModelCapabilities
-                .ForModel("ft:gpt-99:org:custom:abc123")
-                .SupportsFlexProcessing
-        );
-        Assert.False(
-            OpenAILanguageModelCapabilities.ForModel("acme-gpt-99-proxy").SupportsFlexProcessing
-        );
         foreach (
-            var id in new[] { "o3", "o4", "o99", "gpt-5", "gpt-5.99", "gpt-6-astra", "gpt-99" }
+            var id in new[]
+            {
+                "o1",
+                "gpt-4.1",
+                "gpt-6.2-astra",
+                "gpt-6.2-sol",
+                "gpt-99-chat-latest",
+                "ft:gpt-99:org:custom:abc123",
+                "acme-gpt-99-proxy",
+            }
+        )
+        {
+            Assert.False(OpenAILanguageModelCapabilities.ForModel(id).SupportsFlexProcessing, id);
+        }
+
+        foreach (
+            var id in new[]
+            {
+                "o3",
+                "o4",
+                "o99",
+                "gpt-5",
+                "gpt-5.99",
+                "gpt-6-astra",
+                "gpt-6.1-sol",
+                "gpt-99",
+            }
         )
         {
             Assert.True(OpenAILanguageModelCapabilities.ForModel(id).SupportsFlexProcessing, id);
@@ -219,26 +237,22 @@ public sealed class OpenAICapabilitiesAndSchemaTests
     )]
     public void PriorityProcessingMatrix()
     {
-        Assert.False(OpenAILanguageModelCapabilities.ForModel("o1").SupportsPriorityProcessing);
-        Assert.False(
-            OpenAILanguageModelCapabilities.ForModel("gpt-5.4-nano").SupportsPriorityProcessing
-        );
-        Assert.False(
-            OpenAILanguageModelCapabilities.ForModel("gpt-99-nano").SupportsPriorityProcessing
-        );
-        Assert.False(
-            OpenAILanguageModelCapabilities
-                .ForModel("gpt-99-chat-latest")
-                .SupportsPriorityProcessing
-        );
-        Assert.False(
-            OpenAILanguageModelCapabilities
-                .ForModel("ft:gpt-99:org:custom:abc123")
-                .SupportsPriorityProcessing
-        );
-        Assert.False(
-            OpenAILanguageModelCapabilities.ForModel("acme-gpt-99-proxy").SupportsPriorityProcessing
-        );
+        foreach (
+            var id in new[]
+            {
+                "o1",
+                "gpt-99-chat-latest",
+                "ft:gpt-99:org:custom:abc123",
+                "acme-gpt-99-proxy",
+            }
+        )
+        {
+            Assert.False(
+                OpenAILanguageModelCapabilities.ForModel(id).SupportsPriorityProcessing,
+                id
+            );
+        }
+
         foreach (
             var id in new[]
             {
@@ -247,9 +261,12 @@ public sealed class OpenAICapabilitiesAndSchemaTests
                 "o99",
                 "gpt-4.1",
                 "gpt-5",
+                "gpt-5-nano",
+                "gpt-5.4-nano",
                 "gpt-5.99",
                 "gpt-6-astra",
                 "gpt-99",
+                "gpt-99-nano",
             }
         )
         {

@@ -85,7 +85,6 @@ public sealed class RegexAndCultureRegressionTests
     [Theory]
     [InlineData("o3\n")]
     [InlineData("o٣")]
-    [InlineData("o99999999999")]
     public void OpenAI_capabilities_treat_malformed_o_series_ids_as_non_reasoning(string modelId)
     {
         Assert.False(OpenAILanguageModelCapabilities.ForModel(modelId).IsReasoningModel);
@@ -95,8 +94,6 @@ public sealed class RegexAndCultureRegressionTests
     [InlineData("gpt-5\n")]
     [InlineData("gpt-5.1\n")]
     [InlineData("gpt-٥")]
-    [InlineData("gpt-99999999999")]
-    [InlineData("gpt-5.99999999999")]
     public void OpenAI_capabilities_treat_malformed_gpt_ids_as_non_reasoning(string modelId)
     {
         Assert.False(OpenAILanguageModelCapabilities.ForModel(modelId).IsReasoningModel);

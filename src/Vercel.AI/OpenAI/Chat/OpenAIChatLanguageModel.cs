@@ -340,10 +340,7 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
                 body.Remove("max_tokens");
             }
         }
-        else if (
-            modelId.StartsWith("gpt-4o-search-preview", StringComparison.Ordinal)
-            || modelId.StartsWith("gpt-4o-mini-search-preview", StringComparison.Ordinal)
-        )
+        else if (!OpenAIModelCatalog.GetOpenAILanguageModelEntry(modelId).Row.ChatTemperature)
         {
             Remove(
                 body,

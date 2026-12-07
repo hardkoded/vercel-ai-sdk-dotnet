@@ -2,6 +2,8 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Globalization;
+using System.Text.RegularExpressions;
 using Vercel.AI.Provider;
 
 namespace Vercel.AI.OpenAI;
@@ -122,6 +124,131 @@ internal static partial class OpenAIModelCatalog
             Row = row,
             ProviderOptions = providerOptions,
         };
+    }
+
+    /// <summary>
+    /// Generic row for model ids that are not in the matrix: fine-tunes, custom deployments, and any other id. Maps to
+    /// <c>unknownModel</c>.
+    /// </summary>
+    private static readonly OpenAILanguageModelRow s_unknownModel = new()
+    {
+        Endpoints = [],
+        Documented = false,
+        ReasoningEfforts = null,
+        SamplingAtReasoningEffortNone = false,
+        Temperature = ModelCapability.Unknown,
+        TopP = ModelCapability.Unknown,
+        Logprobs = ModelCapability.Unknown,
+        AsyncTools = false,
+        FlexProcessing = false,
+        PriorityProcessing = false,
+        ConfigurationUpdates = false,
+        PromptCacheRetention = true,
+        PromptCacheOptions = false,
+        ChatTemperature = true,
+        ChatFunctionToolsWithReasoning = true,
+        ResponsesLogprobsRequireNonReasoning = false,
+        SystemMessageMode = "system",
+    };
+
+    /// <summary>
+    /// Generic row for new OpenAI reasoning models that are not listed yet. It has the capabilities of the newest listed
+    /// reasoning models. Maps to <c>unknownReasoningModel</c>.
+    /// </summary>
+    private static readonly OpenAILanguageModelRow s_unknownReasoningModel = new()
+    {
+        Endpoints = [],
+        Documented = false,
+        ReasoningEfforts = ["low", "medium", "high", "xhigh", "max"],
+        SamplingAtReasoningEffortNone = false,
+        Temperature = ModelCapability.Unsupported,
+        TopP = ModelCapability.Unsupported,
+        Logprobs = ModelCapability.Unsupported,
+        AsyncTools = true,
+        FlexProcessing = true,
+        PriorityProcessing = true,
+        ConfigurationUpdates = true,
+        PromptCacheRetention = false,
+        PromptCacheOptions = true,
+        ChatTemperature = true,
+        ChatFunctionToolsWithReasoning = true,
+        ResponsesLogprobsRequireNonReasoning = true,
+        SystemMessageMode = "developer",
+    };
+
+    private static readonly Lazy<
+        IReadOnlyDictionary<string, OpenAILanguageModelEntry>
+    > s_listedLanguageModelEntries = new(() =>
+        OpenAIModelDefinitions.Rows.ToDictionary(
+            pair => pair.Key,
+            pair => CreateOpenAILanguageModelEntry(pair.Value),
+            StringComparer.Ordinal
+        )
+    );
+
+    private static readonly Lazy<OpenAILanguageModelEntry> s_unknownReasoningModelEntry = new(() =>
+        CreateOpenAILanguageModelEntry(s_unknownReasoningModel)
+    );
+
+    private static readonly Lazy<OpenAILanguageModelEntry> s_unknownModelEntry = new(() =>
+        CreateOpenAILanguageModelEntry(s_unknownModel)
+    );
+
+    private static readonly Regex s_datedSnapshotSuffix = new(
+        "-[0-9]{4}-[0-9]{2}-[0-9]{2}\\z",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromMilliseconds(100)
+    );
+
+    private static readonly Regex s_oSeriesModelId = new(
+        "^o[0-9]+(?:-|\\z)",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromMilliseconds(100)
+    );
+
+    private static readonly Regex s_gptModelId = new(
+        "^gpt-([0-9]+)(\\.[0-9]+)?(?:-(.+))?\\z",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromMilliseconds(100)
+    );
+
+    /// <summary>
+    /// Finds the language model entry of a model id: the listed row, the row of the base model for a dated snapshot, or
+    /// one of the generic rows. Maps to <c>getOpenAILanguageModelEntry</c>.
+    /// </summary>
+    public static OpenAILanguageModelEntry GetOpenAILanguageModelEntry(string modelId)
+    {
+        // A dated snapshot of a listed model uses that model's row.
+        var baseModelId = s_datedSnapshotSuffix.Replace(modelId, "");
+        foreach (var id in new[] { modelId, baseModelId })
+        {
+            if (s_listedLanguageModelEntries.Value.TryGetValue(id, out var entry))
+            {
+                return entry;
+            }
+        }
+
+        return IsUnlistedReasoningModelId(modelId)
+            ? s_unknownReasoningModelEntry.Value
+            : s_unknownModelEntry.Value;
+    }
+
+    /// <summary>
+    /// The only capability decision made from a model id: whether an unlisted id is an OpenAI reasoning model (o-series,
+    /// or GPT-5 and later except the GPT-5 chat models). Maps to <c>isUnlistedReasoningModelId</c>.
+    /// </summary>
+    private static bool IsUnlistedReasoningModelId(string modelId)
+    {
+        if (s_oSeriesModelId.IsMatch(modelId))
+        {
+            return true;
+        }
+
+        var gpt = s_gptModelId.Match(modelId);
+        return gpt.Success
+            && double.Parse(gpt.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture)
+                >= 5
+            && !(!gpt.Groups[2].Success && gpt.Groups[3].Value.StartsWith("chat", StringComparison.Ordinal));
     }
 
     private static IReadOnlyDictionary<string, OpenAIModelEntry> CreateCatalog()

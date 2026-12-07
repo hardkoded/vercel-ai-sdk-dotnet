@@ -1300,7 +1300,7 @@ public sealed class DoGenerateBasicTextResponseTests
     )]
     public void Should_warn_and_drop_serviceTier_fast_for_a_model_without_priority_processing()
     {
-        var prepared = Request("gpt-5-nano", """{"serviceTier":"fast"}""");
+        var prepared = Request("gpt-3.5-turbo", """{"serviceTier":"fast"}""");
 
         Assert.Null(prepared.Body["service_tier"]);
         AssertWarnings(

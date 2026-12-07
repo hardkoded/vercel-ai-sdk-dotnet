@@ -58,9 +58,20 @@ public sealed class Gpt6AndLaterReasoningCapabilitiesTests
     public void ConfigurationUpdateMatrix()
     {
         Assert.False(
-            OpenAILanguageModelCapabilities.ForModel("gpt-5.6").SupportsConfigurationUpdate
+            OpenAILanguageModelCapabilities.ForModel("gpt-5.5").SupportsConfigurationUpdate
         );
-        foreach (var id in new[] { "gpt-6-astra", "gpt-6.1", "gpt-99" })
+        foreach (
+            var id in new[]
+            {
+                "gpt-5.6",
+                "gpt-5.6-luna",
+                "gpt-5.6-sol",
+                "gpt-5.6-terra",
+                "gpt-6-astra",
+                "gpt-6.1",
+                "gpt-99",
+            }
+        )
         {
             Assert.True(
                 OpenAILanguageModelCapabilities.ForModel(id).SupportsConfigurationUpdate,
