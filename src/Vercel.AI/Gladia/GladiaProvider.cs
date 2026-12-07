@@ -1033,8 +1033,7 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
                             message,
                             new GladiaTranscriptionJobResultException(
                                 message,
-                                JsonNode.Parse(root.GetRawText()) as JsonObject
-                                    ?? [],
+                                JsonNode.Parse(root.GetRawText()) as JsonObject ?? [],
                                 errorCode
                             )
                         );
