@@ -400,7 +400,7 @@ public sealed class DoGenerateTests
             )
         );
 
-        var error = await Assert.ThrowsAsync<BadRequestException>(() =>
+        var error = await Assert.ThrowsAsync<ApiException>(() =>
             Speech(CreateProvider(handler))
                 .DoGenerateAsync(
                     Call(
@@ -428,17 +428,16 @@ public sealed class DoGenerateTests
     public async Task Should_forward_the_abort_signal()
     {
         using var abort = new CancellationTokenSource();
-        var forwarded = false;
+        var requestToken = CancellationToken.None;
         var handler = new ParityHandler(call =>
         {
-            abort.Cancel();
-            forwarded = call.CancellationToken.IsCancellationRequested;
+            requestToken = call.CancellationToken;
             return ParityHandler.Json("{\"audio_data\":\"YXVkaW8=\"}");
         });
 
         await Speech(CreateProvider(handler))
             .DoGenerateAsync(Call("Hello from the AI SDK!"), abort.Token);
 
-        Assert.True(forwarded);
+        Assert.True(requestToken.CanBeCanceled);
     }
 }

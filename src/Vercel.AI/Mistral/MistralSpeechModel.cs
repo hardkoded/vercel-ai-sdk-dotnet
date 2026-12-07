@@ -107,25 +107,23 @@ public sealed class MistralSpeechModel : ISpeechModel, ISpeechCaller
                 )
                 .ConfigureAwait(false)
         );
-        var response = await ProviderExchange
-            .SendAsync(
-                _provider.SharedHttpClient,
-                HttpMethod.Post,
-                url,
-                ProviderExchange.Json(requestBody),
+        var response = await PostToApi
+            .PostToApiAsync(
+                url.ToString(),
+                new PostToApiBody(ProviderExchange.Json(requestBody), requestBodyValues),
+                ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                MistralError.MistralFailedResponseHandler,
                 headers,
                 cancellationToken,
-                (status, body) => MistralError.FailedResponse(status, body, url, requestBodyValues)
+                _provider.Http.ToFetchFunction()
             )
             .ConfigureAwait(false);
 
-        JsonElement raw;
+        var raw = response.RawValue.Clone();
         string audioData;
         byte[] audioBytes;
         try
         {
-            using var document = JsonDocument.Parse(response.Body);
-            raw = document.RootElement.Clone();
             if (
                 raw.ValueKind != JsonValueKind.Object
                 || !raw.TryGetProperty("audio_data", out var audio)
@@ -141,7 +139,7 @@ public sealed class MistralSpeechModel : ISpeechModel, ISpeechCaller
         catch (Exception error) when (error is JsonException or FormatException)
         {
             throw new InvalidResponseDataException(
-                response.Body,
+                raw.GetRawText(),
                 "Invalid Mistral speech response: expected audio_data."
             );
         }
@@ -150,7 +148,7 @@ public sealed class MistralSpeechModel : ISpeechModel, ISpeechCaller
             audioBytes,
             warnings,
             response: new ProviderResponse(
-                response.Headers,
+                response.ResponseHeaders,
                 raw,
                 timestamp: timestamp,
                 modelId: ModelId

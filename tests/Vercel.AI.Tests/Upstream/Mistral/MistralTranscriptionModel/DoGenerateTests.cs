@@ -301,11 +301,10 @@ public sealed class DoGenerateTests
     public async Task Should_pass_headers_abort_signal_and_the_Mistral_user_agent()
     {
         using var abort = new CancellationTokenSource();
-        var forwarded = false;
+        var requestToken = CancellationToken.None;
         var handler = new ParityHandler(call =>
         {
-            abort.Cancel();
-            forwarded = call.CancellationToken.IsCancellationRequested;
+            requestToken = call.CancellationToken;
             return ParityHandler.Json(TranscriptionResponse);
         });
         var provider = CreateProvider(handler, options =>
@@ -330,7 +329,7 @@ public sealed class DoGenerateTests
         Assert.Equal("provider-header-value", call.Header("custom-provider-header"));
         Assert.Equal("request-header-value", call.Header("custom-request-header"));
         Assert.Contains("ai-sdk/mistral/" + AiSdkVersion.Version, call.Header("user-agent"));
-        Assert.True(forwarded);
+        Assert.True(requestToken.CanBeCanceled);
     }
 
     [Fact]

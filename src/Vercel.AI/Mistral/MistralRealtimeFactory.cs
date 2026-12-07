@@ -81,23 +81,21 @@ public sealed class MistralRealtimeFactory
             model
         );
         var url = ApiKeys.Combine(_provider.Options.BaseUrl, "audio/sessions");
-        var requestBody = body.ToJsonString();
-        var response = await ProviderExchange
-            .SendAsync(
-                _provider.SharedHttpClient,
-                HttpMethod.Post,
-                url,
-                ProviderExchange.Json(requestBody),
+        var response = await PostToApi
+            .PostJsonToApiAsync(
+                url.ToString(),
+                body,
+                ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                MistralError.MistralFailedResponseHandler,
                 await _provider.CreateHeadersAsync(cancellationToken).ConfigureAwait(false),
                 cancellationToken,
-                (status, text) => MistralError.FailedResponse(status, text, url, body)
+                _provider.Http.ToFetchFunction()
             )
             .ConfigureAwait(false);
 
         try
         {
-            using var document = JsonDocument.Parse(response.Body);
-            var root = document.RootElement;
+            var root = response.RawValue;
             return new MistralRealtimeSession(
                 NonEmpty(root, "id"),
                 NonEmpty(root, "participant_token"),
@@ -134,15 +132,19 @@ public sealed class MistralRealtimeFactory
             _provider.Options.BaseUrl,
             "audio/sessions/" + Uri.EscapeDataString(sessionId)
         );
-        await ProviderExchange
-            .SendAsync(
-                _provider.SharedHttpClient,
-                HttpMethod.Delete,
-                url,
-                null,
+        await DeleteFromApi
+            .DeleteFromApiAsync(
+                url.ToString(),
+                (response, _, _, _) =>
+                {
+                    // Like upstream, the body of a successful delete is discarded.
+                    response.Dispose();
+                    return Task.FromResult(true);
+                },
+                MistralError.MistralFailedResponseHandler,
                 await _provider.CreateHeadersAsync(cancellationToken).ConfigureAwait(false),
                 cancellationToken,
-                (status, text) => MistralError.FailedResponse(status, text, url, null)
+                _provider.Http.ToFetchFunction()
             )
             .ConfigureAwait(false);
     }

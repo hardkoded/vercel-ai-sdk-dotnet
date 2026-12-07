@@ -60,3 +60,7 @@ var model = MistralModelCapabilitiesLookup.Get("voxtral-mini-transcribe-latest")
 var transcription = model?.Endpoints["transcription"].Capabilities.Transcription as MistralTranscriptionCapabilities;
 Console.WriteLine(transcription?.Diarization.IsSupported);
 ```
+
+## Errors
+
+A failed embedding, speech, transcription or realtime session request throws an `ApiException`. Its message is the `message` of the Mistral error response.

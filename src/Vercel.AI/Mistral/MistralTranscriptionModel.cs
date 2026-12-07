@@ -112,19 +112,19 @@ public sealed class MistralTranscriptionModel : ITranscriptionModel, ITranscript
                 )
                 .ConfigureAwait(false)
         );
-        var response = await ProviderExchange
-            .SendAsync(
-                _provider.SharedHttpClient,
-                HttpMethod.Post,
-                url,
+        var response = await PostToApi
+            .PostFormDataToApiAsync(
+                url.ToString(),
                 form,
+                ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                MistralError.MistralFailedResponseHandler,
                 headers,
                 cancellationToken,
-                (status, body) => MistralError.FailedResponse(status, body, url, null)
+                _provider.Http.ToFetchFunction()
             )
             .ConfigureAwait(false);
 
-        using var document = ParseResponse(response.Body);
+        using var document = ParseResponse(response.RawValue.GetRawText());
         var root = document.RootElement;
         var segments = new List<TranscriptSegment>();
         var providerSegments = new JsonArray();
@@ -202,7 +202,7 @@ public sealed class MistralTranscriptionModel : ITranscriptionModel, ITranscript
                 ? JsonSerializer.SerializeToElement(new JsonObject { ["mistral"] = metadata })
                 : null,
             new ProviderResponse(
-                response.Headers,
+                response.ResponseHeaders,
                 root.Clone(),
                 timestamp: timestamp,
                 modelId: root.GetProperty("model").GetString()
