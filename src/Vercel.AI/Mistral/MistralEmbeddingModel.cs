@@ -101,7 +101,9 @@ public sealed class MistralEmbeddingModel : IEmbeddingModel
                 body,
                 ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
                 MistralError.MistralFailedResponseHandler,
-                await _provider.CreateHeadersAsync(headers, cancellationToken).ConfigureAwait(false),
+                await _provider
+                    .CreateHeadersAsync(headers, cancellationToken)
+                    .ConfigureAwait(false),
                 cancellationToken,
                 _provider.Http.ToFetchFunction()
             )
@@ -137,10 +139,7 @@ public sealed class MistralEmbeddingModel : IEmbeddingModel
             vectors,
             tokens,
             new List<CallWarning>(),
-            new EmbeddingResponseInfo(
-                response.ResponseHeaders,
-                response.RawValue.GetRawText()
-            )
+            new EmbeddingResponseInfo(response.ResponseHeaders, response.RawValue.GetRawText())
         );
     }
 }
