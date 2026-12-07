@@ -45,8 +45,11 @@ Use `AssemblyAIModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.AssemblyAI`
 using Vercel.AI.AssemblyAI;
 
 var model = AssemblyAIModelCapabilitiesLookup.Get("universal-2");
-foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
+if (model is not null)
 {
-    Console.WriteLine($"{endpoint}: {metadata.Operation}");
+    foreach (var (endpoint, metadata) in model.Endpoints)
+    {
+        Console.WriteLine($"{endpoint}: {metadata.Operation}");
+    }
 }
 ```

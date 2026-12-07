@@ -57,8 +57,11 @@ Use `FalModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Fal` to look up a 
 using Vercel.AI.Fal;
 
 var model = FalModelCapabilitiesLookup.Get("whisper");
-foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
+if (model is not null)
 {
-    Console.WriteLine($"{endpoint}: {metadata.Operation}");
+    foreach (var (endpoint, metadata) in model.Endpoints)
+    {
+        Console.WriteLine($"{endpoint}: {metadata.Operation}");
+    }
 }
 ```

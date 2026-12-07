@@ -60,8 +60,11 @@ Use `ScaleDownModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.ScaleDown` t
 using Vercel.AI.ScaleDown;
 
 var model = ScaleDownModelCapabilitiesLookup.Get("classify-1");
-foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
+if (model is not null)
 {
-    Console.WriteLine($"{endpoint}: {metadata.Operation}");
+    foreach (var (endpoint, metadata) in model.Endpoints)
+    {
+        Console.WriteLine($"{endpoint}: {metadata.Operation}");
+    }
 }
 ```
