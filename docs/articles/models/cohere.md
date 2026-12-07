@@ -46,3 +46,20 @@ Image files in a user message are sent inline as `image_url` parts. Set the `coh
 Provider-defined tools are not supported. They are skipped and add an `unsupported` warning.
 
 See the [Providers](providers.md) guide for authentication and provider options.
+
+## Model capabilities
+
+Use `CohereModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Cohere` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
+
+```csharp
+using Vercel.AI.Cohere;
+
+var model = CohereModelCapabilitiesLookup.Get("command-a-03-2025");
+if (model is not null)
+{
+    foreach (var (endpoint, metadata) in model.Endpoints)
+    {
+        Console.WriteLine($"{endpoint}: {metadata.Operation}");
+    }
+}
+```
