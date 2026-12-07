@@ -1,6 +1,6 @@
 ---
 title: "OpenAILanguageModelCapabilities"
-description: "Request limits derived from an OpenAI model id."
+description: "Request limits of an OpenAI language model, read from the language model matrix."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class OpenAILanguageModelCapabilities
 ```
 
 
-Request limits derived from an OpenAI model id.
+Request limits of an OpenAI language model, read from the language model matrix.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelCapabilities.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelCapabilities.cs#L11)
 
 ## Properties
 
@@ -94,6 +94,23 @@ Whether async tool calling is accepted.
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelCapabilities.cs#L54)
+
+<a id="Vercel_AI_OpenAI_OpenAILanguageModelCapabilities_SupportsChatFunctionToolsWithReasoning_"></a>
+<a id="Vercel_AI_OpenAI_OpenAILanguageModelCapabilities_SupportsChatFunctionToolsWithReasoning"></a>
+
+### SupportsChatFunctionToolsWithReasoning
+
+
+```csharp
+public bool SupportsChatFunctionToolsWithReasoning { get; }
+```
+
+
+Whether Chat Completions accepts function tools together with reasoning.
+
+**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelCapabilities.cs#L66)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelCapabilities_SupportsConfigurationUpdate_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageModelCapabilities_SupportsConfigurationUpdate"></a>
@@ -193,7 +210,7 @@ public static OpenAILanguageModelCapabilities ForModel(string modelId)
 ```
 
 
-Classifies `modelId` the way the OpenAI provider does.
+Reads the request limits from the language model matrix. Maps to `getOpenAILanguageModelCapabilities`.
 
 **Parameters**
 
@@ -203,4 +220,4 @@ Classifies `modelId` the way the OpenAI provider does.
 
 **Returns:** [OpenAILanguageModelCapabilities](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelCapabilities.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAILanguageModelCapabilities.cs#L69)

@@ -20,7 +20,7 @@ public sealed class UnsupportedConfigurationTests
         var data = new TheoryData<string, string, string>();
         foreach (var method in new[] { "generate", "stream" })
         {
-            data.Add(method, "gpt-5.6", "{}");
+            data.Add(method, "gpt-5.5", "{}");
             data.Add(method, "custom-model", "{\"forceReasoning\":true}");
             data.Add(method, "gpt-6-astra", "{\"reasoningMode\":\"pro\"}");
             data.Add(method, "gpt-6-astra", "{\"truncation\":\"auto\"}");
