@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Http;
 using Vercel.AI.AspNetCore;
@@ -20,6 +21,84 @@ public sealed class ToolExecutionErrorsTests
         "packages/ai/src/generate-text/stream-text.test.ts::streamText > tool execution errors::";
     private const string RedactPrefix =
         "packages/ai/src/generate-text/stream-text.test.ts::streamText > tool execution errors > redactToolErrors: true::";
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should include tool error part in the full stream",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_include_tool_error_part_in_the_full_stream()
+    {
+        var parts = new List<TextStreamPart>();
+        await foreach (var part in Run().Stream())
+        {
+            parts.Add(part);
+        }
+
+        Assert.Equal(
+            ["start", "start-step", "tool-call", "tool-error", "finish-step", "finish"],
+            parts.Select(part => part.Type)
+        );
+        var startStep = Assert.IsType<StartStepPart>(parts[1]);
+        Assert.Null(startStep.Request.Body);
+        Assert.Null(startStep.Request.Messages);
+        Assert.Empty(startStep.Warnings);
+        var call = Assert.IsType<ToolCallPart>(parts[2]).ToolCall;
+        Assert.True(
+            JsonElement.DeepEquals(
+                JsonDocument.Parse(call.ArgumentsJson).RootElement,
+                JsonDocument.Parse("{\"value\":\"value\"}").RootElement
+            )
+        );
+        Assert.False(call.ProviderExecuted);
+        Assert.Null(call.ProviderMetadata);
+        Assert.Null(call.Title);
+        Assert.Equal("call-1", call.ToolCallId);
+        Assert.Equal("tool1", call.ToolName);
+        var error = Assert.IsType<ToolErrorPart>(parts[3]).Result;
+        Assert.False(error.Dynamic);
+        Assert.Equal("test error", error.Error!.Message);
+        Assert.True(
+            JsonElement.DeepEquals(
+                JsonDocument.Parse(error.InputJson!).RootElement,
+                JsonDocument.Parse("{\"value\":\"value\"}").RootElement
+            )
+        );
+        Assert.Equal("call-1", error.ToolCallId);
+        Assert.Equal("tool1", error.ToolName);
+        var finishStep = Assert.IsType<StepFinishPart>(parts[4]);
+        Assert.Equal(FinishReason.Stop, finishStep.Step.FinishReason);
+        Assert.Equal("stop", finishStep.RawFinishReason);
+        Assert.Null(finishStep.Step.ProviderMetadata);
+        Assert.Null(finishStep.Response.Headers);
+        Assert.Equal("id-0", finishStep.Response.Id);
+        Assert.Equal("mock-model-id", finishStep.Response.ModelId);
+        Assert.Equal(DateTimeOffset.FromUnixTimeMilliseconds(0), finishStep.Response.Timestamp);
+        var performance = finishStep.Step.Performance;
+        Assert.Equal(0, performance.EffectiveOutputTokensPerSecond);
+        Assert.Equal(0, performance.EffectiveTotalTokensPerSecond);
+        Assert.Equal(0, performance.InputTokensPerSecond);
+        Assert.Equal(0, performance.OutputTokensPerSecond);
+        Assert.Equal(0, performance.ResponseTimeMs);
+        Assert.Equal(0, performance.StepTimeMs);
+        Assert.Null(performance.TimeBetweenOutputChunksMs);
+        Assert.Equal(0, performance.TimeToFirstOutputMs);
+        Assert.Equal(0, Assert.Single(performance.ToolExecutionMs, e => e.Key == "call-1").Value);
+        var finish = Assert.IsType<FinishPart>(parts[5]);
+        Assert.Equal(FinishReason.Stop, finish.FinishReason);
+        Assert.Equal(global::Vercel.AI.GenerateText.StoppedBy.StopCondition, finish.StoppedBy);
+        foreach (var usage in new[] { finishStep.Step.Usage, finish.Usage })
+        {
+            Assert.Equal(3, usage.InputTokens);
+            Assert.Equal(3, usage.NoCacheInputTokens);
+            Assert.Null(usage.CacheReadTokens);
+            Assert.Null(usage.CacheWriteTokens);
+            Assert.Equal(10, usage.OutputTokens);
+            Assert.Null(usage.ReasoningTokens);
+            Assert.Equal(10, usage.TextTokens);
+            Assert.Equal(13, usage.TotalTokens);
+        }
+    }
 
     [Fact]
     [UpstreamTest(

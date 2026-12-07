@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Gateway;
@@ -40,6 +41,8 @@ internal static class DiceGameFixture
         public List<StepResult> StepResults { get; } = new();
 
         public List<string> RollDieExecutions { get; } = new();
+
+        public List<TextStreamPart> StreamParts { get; } = new();
     }
 
     internal static JsonElement Json(string json)
@@ -99,6 +102,7 @@ internal static class DiceGameFixture
                 Model = model,
                 Prompt = "Play a dice game between two players.",
                 Tools = Tools(run),
+                NowMs = () => 0,
                 StopWhen = StopWhen.IsStepCount(10),
                 OnStepEnd = (step, _) =>
                 {
@@ -108,7 +112,10 @@ internal static class DiceGameFixture
                 PrepareStep = context => PrepareStep(run, context),
             }
         );
-        await foreach (var _ in result.Stream()) { }
+        await foreach (var part in result.Stream())
+        {
+            run.StreamParts.Add(part);
+        }
 
         return run;
     }
@@ -438,6 +445,11 @@ internal static class DiceGameFixture
         {
             case 0:
                 return Parts(
+                    new ResponseMetadataStreamPart(
+                        "msg_01ERcBqAvLTHWQDk9c9qJLWC",
+                        "claude-sonnet-4-5-20250929",
+                        DateTimeOffset.FromUnixTimeMilliseconds(0)
+                    ),
                     new TextStartStreamPart("1"),
                     new TextDeltaStreamPart(
                         "1",
@@ -466,6 +478,11 @@ internal static class DiceGameFixture
                 );
             case 1:
                 return Parts(
+                    new ResponseMetadataStreamPart(
+                        "msg_01KSVw3xmXbMNJPNMt46BC5W",
+                        "claude-sonnet-4-5-20250929",
+                        DateTimeOffset.FromUnixTimeMilliseconds(1000)
+                    ),
                     new ToolCallStreamPart(
                         "toolu_015dGLMbwBKv1ZRQr6KdJzeH",
                         "rollDie",
@@ -480,6 +497,11 @@ internal static class DiceGameFixture
                 );
             case 2:
                 return Parts(
+                    new ResponseMetadataStreamPart(
+                        "msg_016fLapHzDx8DG2SUcsGKyPA",
+                        "claude-sonnet-4-5-20250929",
+                        DateTimeOffset.FromUnixTimeMilliseconds(2000)
+                    ),
                     new ToolCallStreamPart(
                         "toolu_01YYqBNq5mk1wMtv3PAqY44m",
                         "rollDie",
@@ -494,6 +516,11 @@ internal static class DiceGameFixture
                 );
             case 3:
                 return Parts(
+                    new ResponseMetadataStreamPart(
+                        "msg_01MQHz6AzmwmZoTry5nk5EQC",
+                        "claude-sonnet-4-5-20250929",
+                        DateTimeOffset.FromUnixTimeMilliseconds(3000)
+                    ),
                     new ToolCallStreamPart(
                         "toolu_018WxjDkQG8h7i63poySGT2x",
                         "rollDie",
@@ -508,17 +535,22 @@ internal static class DiceGameFixture
                 );
             case 4:
                 return Parts(
+                    new ResponseMetadataStreamPart(
+                        "msg_01CfmDducyrt61n4Q7QS8VFK",
+                        "claude-sonnet-4-5-20250929",
+                        DateTimeOffset.FromUnixTimeMilliseconds(4000)
+                    ),
                     new ToolResultStreamPart(
                         StreamCodeExecId,
                         "code_execution",
                         Json(
-                            "{\"type\":\"code_execution_result\",\"stdout\":\"Player 2 wins\",\"stderr\":\"\",\"return_code\":0,\"content\":[]}"
+                            "{\"type\":\"code_execution_result\",\"stdout\":\"=== DICE GAME: First to 3 Wins ===\\n\\n--- Round 1 ---\\nPlayer 1 rolls: 5\\nPlayer 2 rolls: 6\\nPlayer 2 wins this round!\\nScore: Player 1 = 0, Player 2 = 1\\n\\n--- Round 2 ---\\nPlayer 1 rolls: 4\\nPlayer 2 rolls: 6\\nPlayer 2 wins this round!\\nScore: Player 1 = 0, Player 2 = 2\\n\\n--- Round 3 ---\\nPlayer 1 rolls: 5\\nPlayer 2 rolls: 2\\nPlayer 1 wins this round!\\nScore: Player 1 = 1, Player 2 = 2\\n\\n--- Round 4 ---\\nPlayer 1 rolls: 6\\nPlayer 2 rolls: 6\\nDraw! No one gets a point.\\nScore: Player 1 = 1, Player 2 = 2\\n\\n--- Round 5 ---\\nPlayer 1 rolls: 3\\nPlayer 2 rolls: 2\\nPlayer 1 wins this round!\\nScore: Player 1 = 2, Player 2 = 2\\n\\n--- Round 6 ---\\nPlayer 1 rolls: 6\\nPlayer 2 rolls: 6\\nDraw! No one gets a point.\\nScore: Player 1 = 2, Player 2 = 2\\n\\n--- Round 7 ---\\nPlayer 1 rolls: 2\\nPlayer 2 rolls: 3\\nPlayer 2 wins this round!\\nScore: Player 1 = 2, Player 2 = 3\\n\\n========================================\\n🏆 GAME OVER: Player 2 wins the game! (3-2)\\n========================================\\n\\n📊 Analysis:\\nTotal rounds played: 7\\nPlayer 2 had better results - likely using the loaded die! 🎲\\n\",\"stderr\":\"\",\"return_code\":0,\"content\":[]}"
                         )
                     ),
                     new TextStartStreamPart("2"),
                     new TextDeltaStreamPart(
                         "2",
-                        "## Game Results\n\n**Player 2 wins the game 3-2!**"
+                        "## Game Results\n\n**Player 2 wins the game 3-2!** 🏆\n\nThe game lasted 7 rounds with the following breakdown:\n- **Player 1**: 2 round wins\n- **Player 2**: 3 round wins\n- **Draws**: 2 rounds (both rolling 6)\n\nBased on the results, **Player 2 appears to be the one using the loaded die**."
                     ),
                     new TextEndStreamPart("2"),
                     new FinishStreamPart(
@@ -552,6 +584,8 @@ internal static class DiceGameFixture
             IAsyncEnumerable<LanguageModelStreamPart>
         > _next;
 
+        private int _calls;
+
         public ScriptedStreamModel(
             Func<LanguageModelCallOptions, IAsyncEnumerable<LanguageModelStreamPart>> next
         )
@@ -581,7 +615,16 @@ internal static class DiceGameFixture
             CancellationToken cancellationToken
         )
         {
-            return Task.FromResult(new LanguageModelStreamResult(_next(options)));
+            var headers = new Dictionary<string, string>
+            {
+                ["call"] = Interlocked.Increment(ref _calls).ToString(CultureInfo.InvariantCulture),
+            };
+            return Task.FromResult(
+                new LanguageModelStreamResult(
+                    _next(options),
+                    response: new LanguageModelStreamResponse(headers)
+                )
+            );
         }
     }
 }
