@@ -2595,10 +2595,12 @@ internal static class Generation
                     );
                 }
 
+                // Read the count before the part goes out: the event processor can record the step before the next line runs.
+                var recordedStepCount = steps.Count + 1;
                 buffer.Add(new StepFinishPart(step, stepResponse, rawFinish));
 
                 // The next step needs the step as the event processor recorded it from the transformed stream.
-                if (!await recorder.WaitForStepAsync(steps.Count + 1).ConfigureAwait(false))
+                if (!await recorder.WaitForStepAsync(recordedStepCount).ConfigureAwait(false))
                 {
                     // A transform stopped the stream before the step finished.
                     cancellationToken.ThrowIfCancellationRequested();
