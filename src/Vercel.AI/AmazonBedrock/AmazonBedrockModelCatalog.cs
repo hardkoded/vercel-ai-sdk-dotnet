@@ -290,30 +290,30 @@ public static class AmazonBedrockModelIds
 {
     /// <summary>Known language model IDs. Maps to <c>AmazonBedrockModelIds['language']</c>.</summary>
     public static IReadOnlyList<string> Language { get; } =
-        [.. AmazonBedrockModelCatalog.ListedLanguageModelIds];
+    [.. AmazonBedrockModelCatalog.ListedLanguageModelIds];
 
     /// <summary>Known embedding model IDs. Maps to <c>AmazonBedrockModelIds['embedding']</c>.</summary>
     public static IReadOnlyList<string> Embedding { get; } =
-        [.. AmazonBedrockModelCatalog.ListedEmbeddingModelIds];
+    [.. AmazonBedrockModelCatalog.ListedEmbeddingModelIds];
 
     /// <summary>Known reranking model IDs. Maps to <c>AmazonBedrockModelIds['reranking']</c>.</summary>
     public static IReadOnlyList<string> Reranking { get; } =
-        [.. AmazonBedrockModelCatalog.ListedRerankingModelIds];
+    [.. AmazonBedrockModelCatalog.ListedRerankingModelIds];
 
     /// <summary>Known image model IDs. Maps to <c>AmazonBedrockModelIds['image']</c>.</summary>
     public static IReadOnlyList<string> Image { get; } = ["amazon.nova-canvas-v1:0"];
 
     /// <summary>Known models of the native Anthropic endpoint. Maps to <c>AmazonBedrockModelIds['anthropic']</c>.</summary>
     public static IReadOnlyList<string> Anthropic { get; } =
-        [.. AmazonBedrockModelCatalog.ListedAnthropicModelIds];
+    [.. AmazonBedrockModelCatalog.ListedAnthropicModelIds];
 
     /// <summary>Known Mantle chat model IDs. Maps to <c>AmazonBedrockModelIds['mantleChat']</c>.</summary>
     public static IReadOnlyList<string> MantleChat { get; } =
-        [.. AmazonBedrockModelCatalog.ListedMantleModelIds];
+    [.. AmazonBedrockModelCatalog.ListedMantleModelIds];
 
     /// <summary>Known Mantle Responses model IDs. Maps to <c>AmazonBedrockModelIds['mantleResponses']</c>.</summary>
     public static IReadOnlyList<string> MantleResponses { get; } =
-        [.. AmazonBedrockModelCatalog.ListedMantleResponsesModelIds];
+    [.. AmazonBedrockModelCatalog.ListedMantleResponsesModelIds];
 }
 
 /// <summary>Model catalog of the Amazon Bedrock provider. Maps to <c>amazon-bedrock-model-catalog.ts</c>.</summary>
