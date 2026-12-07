@@ -38,6 +38,7 @@ public sealed class CartesiaProvider : OpenAICompatibleProvider
     public const string DefaultVersion = "2026-03-01";
 
     private readonly HttpClient _httpClient;
+    private readonly ProviderHttp _http;
 
     internal HttpClient HttpClient => _httpClient;
 
@@ -46,6 +47,7 @@ public sealed class CartesiaProvider : OpenAICompatibleProvider
         : base(Prepare(options), httpClient)
     {
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+        _http = new ProviderHttp(_httpClient);
     }
 
     /// <summary>Schema of a Cartesia error body.</summary>
@@ -157,9 +159,9 @@ public sealed class CartesiaProvider : OpenAICompatibleProvider
     /// <summary>The WebSocket factory for streaming transcription.</summary>
     internal WebSocketFactory? WebSocket => (Options as CartesiaOptions)?.WebSocket;
 
-    internal async Task<ProviderExchangeResult> SendAsync(
-        string path,
-        HttpContent content,
+    internal FetchFunction Fetch => _http.ToFetchFunction();
+
+    internal async Task<IReadOnlyDictionary<string, string?>> CreateRequestHeadersAsync(
         IReadOnlyDictionary<string, string>? headers,
         CancellationToken cancellationToken
     )
@@ -168,16 +170,8 @@ public sealed class CartesiaProvider : OpenAICompatibleProvider
             await CreateHeadersAsync(cancellationToken).ConfigureAwait(false),
             headers
         );
-        return await ProviderExchange
-            .SendAsync(
-                _httpClient,
-                HttpMethod.Post,
-                ApiKeys.Combine(Options.BaseUrl, path),
-                content,
-                merged,
-                cancellationToken
-            )
-            .ConfigureAwait(false);
+        ProviderExchange.AddUserAgent(merged, "cartesia");
+        return merged;
     }
 
     internal static JsonElement? CartesiaOptions(JsonElement providerOptions)
@@ -440,18 +434,33 @@ public sealed class CartesiaSpeechModel : ISpeechModel, ISpeechCaller
             );
         }
 
-        var response = await _provider
-            .SendAsync(
-                "/tts/bytes",
-                ProviderExchange.Json(body.ToJsonString()),
-                call.Headers,
-                cancellationToken
+        var response = await PostToApi
+            .PostJsonToApiAsync(
+                ApiKeys.Combine(_provider.Options.BaseUrl, "/tts/bytes").ToString(),
+                body,
+                (message, url, requestBodyValues, token) =>
+                    ResponseHandlers.CreateBinaryResponseAsync(
+                        message,
+                        url,
+                        requestBodyValues,
+                        token
+                    ),
+                CartesiaFailedResponseHandler.Instance,
+                await _provider
+                    .CreateRequestHeadersAsync(call.Headers, cancellationToken)
+                    .ConfigureAwait(false),
+                cancellationToken,
+                _provider.Fetch
             )
             .ConfigureAwait(false);
         return new SpeechModelResult(
-            response.Bytes,
+            response.Value,
             warnings,
-            response: new ProviderResponse(response.Headers, timestamp: timestamp, modelId: ModelId)
+            response: new ProviderResponse(
+                response.ResponseHeaders,
+                timestamp: timestamp,
+                modelId: ModelId
+            )
         );
     }
 
@@ -729,11 +738,20 @@ public sealed class CartesiaTranscriptionModel : ITranscriptionModel, ITranscrip
             }
         }
 
-        var response = await _provider
-            .SendAsync("/stt", form, call.Headers, cancellationToken)
+        var response = await PostToApi
+            .PostFormDataToApiAsync(
+                ApiKeys.Combine(_provider.Options.BaseUrl, "/stt").ToString(),
+                form,
+                ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                CartesiaFailedResponseHandler.Instance,
+                await _provider
+                    .CreateRequestHeadersAsync(call.Headers, cancellationToken)
+                    .ConfigureAwait(false),
+                cancellationToken,
+                _provider.Fetch
+            )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(response.Body);
-        var root = document.RootElement;
+        var root = response.RawValue;
         var segments = new List<TranscriptSegment>();
         if (root.TryGetProperty("words", out var words) && words.ValueKind == JsonValueKind.Array)
         {
@@ -756,7 +774,7 @@ public sealed class CartesiaTranscriptionModel : ITranscriptionModel, ITranscrip
             CartesiaProvider.ReadNumber(root, "duration"),
             warnings,
             response: new ProviderResponse(
-                response.Headers,
+                response.ResponseHeaders,
                 root.Clone(),
                 timestamp: timestamp,
                 modelId: ModelId
@@ -802,18 +820,23 @@ public sealed class CartesiaTranscriptionModel : ITranscriptionModel, ITranscrip
         var request = headers
             .Where(pair => pair.Value is not null)
             .ToDictionary(pair => pair.Key, pair => pair.Value!);
-        var response = await _provider
-            .SendAsync(
-                "/access-token",
-                ProviderExchange.Json("{\"grants\":{\"stt\":true}}"),
-                request,
-                cancellationToken
+        var response = await PostToApi
+            .PostJsonToApiAsync(
+                ApiKeys.Combine(_provider.Options.BaseUrl, "/access-token").ToString(),
+                new JsonObject { ["grants"] = new JsonObject { ["stt"] = true } },
+                ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                CartesiaFailedResponseHandler.Instance,
+                await _provider
+                    .CreateRequestHeadersAsync(request, cancellationToken)
+                    .ConfigureAwait(false),
+                cancellationToken,
+                _provider.Fetch
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(response.Body);
+        var tokenRoot = response.RawValue;
         if (
-            document.RootElement.ValueKind == JsonValueKind.Object
-            && document.RootElement.TryGetProperty("token", out var token)
+            tokenRoot.ValueKind == JsonValueKind.Object
+            && tokenRoot.TryGetProperty("token", out var token)
             && token.ValueKind == JsonValueKind.String
             && !string.IsNullOrEmpty(token.GetString())
         )
