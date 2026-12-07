@@ -46,14 +46,6 @@ internal static class TypeSafeAiModelCatalog
         "box",
     ];
 
-    /// <summary>Entries of every known model id. Maps to <c>typeSafeAiModelCatalog</c>.</summary>
-    internal static readonly IReadOnlyDictionary<string, ModelEntry<object>> Entries =
-        TypeSafeAiDecisionModelIds.ToDictionary(
-            id => id,
-            GetTypeSafeAiDecisionModelEntry,
-            StringComparer.Ordinal
-        );
-
     private static readonly IReadOnlyDictionary<string, string> s_modelDescriptions =
         new Dictionary<string, string>(StringComparer.Ordinal)
         {
@@ -62,6 +54,14 @@ internal static class TypeSafeAiModelCatalog
             ["jev-latest"] = "Alias for the latest stable release.",
             ["jev-preview"] = "Alias for the latest release, including previews.",
         };
+
+    /// <summary>Entries of every known model id. Maps to <c>typeSafeAiModelCatalog</c>.</summary>
+    internal static readonly IReadOnlyDictionary<string, ModelEntry<object>> Entries =
+        TypeSafeAiDecisionModelIds.ToDictionary(
+            id => id,
+            GetTypeSafeAiDecisionModelEntry,
+            StringComparer.Ordinal
+        );
 
     /// <summary>Returns the entry of a decision model. An unknown model id has unknown <c>longContext</c> support. Maps to <c>getTypeSafeAiDecisionModelEntry</c>.</summary>
     internal static ModelEntry<object> GetTypeSafeAiDecisionModelEntry(string modelId)
