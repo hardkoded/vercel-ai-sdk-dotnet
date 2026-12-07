@@ -177,6 +177,116 @@ internal sealed class AmazonBedrockImageModelEntry
     public ModelCapability MaskInput { get; }
 }
 
+/// <summary>One row of the embedding model matrix. Maps to <c>AmazonBedrockEmbeddingModelRow</c>.</summary>
+internal sealed record AmazonBedrockEmbeddingModelRow(
+    AmazonBedrockEmbeddingModelFamily Family,
+    int DefaultDimensions,
+    bool CustomDimensions
+);
+
+/// <summary>
+/// One row of the matrix for the native Anthropic endpoint, whose capabilities are distinct from those of the
+/// Converse API. <c>Documented</c> false keeps a known model ID out of the catalog. Maps to
+/// <c>AmazonBedrockAnthropicModelRow</c>.
+/// </summary>
+internal sealed record AmazonBedrockAnthropicModelRow(
+    bool Documented,
+    ModelCapability ComputerUse,
+    ModelCapability Reasoning
+);
+
+/// <summary>Path of the Mantle endpoint that serves a model. Maps to <c>AmazonBedrockMantleRoute</c>.</summary>
+internal enum AmazonBedrockMantleRoute
+{
+    /// <summary>Upstream <c>'openai/v1'</c>.</summary>
+    OpenAiV1,
+
+    /// <summary>Upstream <c>'v1'</c>.</summary>
+    V1,
+}
+
+/// <summary>One row of the Mantle model matrix. Every model has Chat Completions. Maps to <c>AmazonBedrockMantleModelRow</c>.</summary>
+internal sealed record AmazonBedrockMantleModelRow(bool Responses, AmazonBedrockMantleRoute Route);
+
+/// <summary>Tool capabilities of a Claude model on the native Anthropic endpoint.</summary>
+internal sealed class AmazonBedrockToolCapabilities : LanguageToolCapabilities
+{
+    /// <summary>Upstream <c>tools.computerUse</c>.</summary>
+    public ModelCapability ComputerUse { get; init; } = ModelCapability.Unknown;
+}
+
+/// <summary>Upstream <c>language.endpoints</c> of a Mantle model.</summary>
+internal sealed class AmazonBedrockMantleEndpoints
+{
+    /// <summary>Upstream <c>chatCompletions</c>.</summary>
+    public ModelCapability ChatCompletions { get; init; } = ModelCapability.Unknown;
+
+    /// <summary>Upstream <c>responses</c>.</summary>
+    public ModelCapability Responses { get; init; } = ModelCapability.Unknown;
+}
+
+/// <summary>Language capabilities of a Mantle model, with the endpoints that serve it.</summary>
+internal sealed class AmazonBedrockMantleLanguageCapabilities : LanguageCapabilities
+{
+    /// <summary>Upstream <c>endpoints</c>.</summary>
+    public AmazonBedrockMantleEndpoints Endpoints { get; init; } = new();
+}
+
+/// <summary>Options under <c>amazonBedrock</c>. Maps to <c>amazonBedrockProviderOptions</c>.</summary>
+internal static class AmazonBedrockProviderOptions
+{
+    /// <summary>Language options, keyed by option name.</summary>
+    public static readonly IReadOnlyDictionary<string, ProviderOptionDefinition> Language =
+        new Dictionary<string, ProviderOptionDefinition>(StringComparer.Ordinal)
+        {
+            ["structuredOutputMode"] = new("Select native structured output or JSON tools."),
+            ["additionalModelRequestFields"] = new("Additional model-specific inference fields."),
+            ["reasoningConfig"] = new("Thinking mode, budget, effort, and display."),
+            ["anthropicBeta"] = new("Anthropic beta features to enable."),
+            ["serviceTier"] = new("Request service tier."),
+            ["requestMetadata"] = new("Invocation logging and cost attribution metadata."),
+        };
+
+    /// <summary>Embedding options, keyed by option name.</summary>
+    public static readonly IReadOnlyDictionary<string, ProviderOptionDefinition> Embedding =
+        new Dictionary<string, ProviderOptionDefinition>(StringComparer.Ordinal)
+        {
+            ["dimensions"] = new("Titan v2 output dimensions."),
+            ["normalize"] = new("Normalize Titan v2 embeddings."),
+            ["embeddingDimension"] = new("Nova output dimensions."),
+            ["embeddingPurpose"] = new("Nova embedding purpose."),
+            ["inputType"] = new("Cohere embedding input type."),
+            ["truncate"] = new("Cohere or Nova truncation mode."),
+            ["outputDimension"] = new("Cohere v4 output dimensions."),
+        };
+
+    /// <summary>Image options, keyed by option name.</summary>
+    public static readonly IReadOnlyDictionary<string, ProviderOptionDefinition> Image =
+        new Dictionary<string, ProviderOptionDefinition>(StringComparer.Ordinal)
+        {
+            ["quality"] = new("Image quality."),
+            ["negativeText"] = new("Content to avoid."),
+            ["cfgScale"] = new("Prompt adherence scale."),
+            ["style"] = new("Image generation style."),
+            ["taskType"] = new(
+                "Generation, variation, inpainting, outpainting, or background removal."
+            ),
+            ["maskPrompt"] = new("Text describing the region to mask."),
+            ["outPaintingMode"] = new("Outpainting mode."),
+            ["similarityStrength"] = new("Similarity to reference images."),
+        };
+
+    /// <summary>Reranking options, keyed by option name.</summary>
+    public static readonly IReadOnlyDictionary<string, ProviderOptionDefinition> Reranking =
+        new Dictionary<string, ProviderOptionDefinition>(StringComparer.Ordinal)
+        {
+            ["nextToken"] = new("Pagination token."),
+            ["additionalModelRequestFields"] = new(
+                "Additional model-specific reranking fields."
+            ),
+        };
+}
+
 /// <summary>Model catalog of the Amazon Bedrock provider. Maps to <c>amazon-bedrock-model-catalog.ts</c>.</summary>
 internal static class AmazonBedrockModelCatalog
 {
@@ -219,6 +329,13 @@ internal static class AmazonBedrockModelCatalog
     // Other aliases must end at a version, release date, or Bedrock revision.
     private static readonly Regex ClaudeAlias = new(
         @"(claude-[a-z]+-\d+(?:-\d{1,2})?)(?:-\d{8})?(?:-v\d+)?(?=[:.]|\z)",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1)
+    );
+
+    // Mantle model IDs served on the OpenAI route.
+    private static readonly Regex OpenAiRouteModelId = new(
+        @"^(?:openai\.gpt-(?!oss-)|google\.gemma-4|xai\.)",
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1)
     );
@@ -1324,5 +1441,383 @@ internal static class AmazonBedrockModelCatalog
             && UnlistedClaudeStructuredOutput.TryGetValue(canonicalModelId, out var capabilities)
             ? capabilities
             : NoStrictToolsOrNativeOutput;
+    }
+
+    // Embedding models
+
+    private static readonly IReadOnlyDictionary<
+        string,
+        AmazonBedrockEmbeddingModelRow
+    > EmbeddingModelDefinitions = new Dictionary<string, AmazonBedrockEmbeddingModelRow>(
+        StringComparer.Ordinal
+    )
+    {
+        ["amazon.titan-embed-text-v1"] = new(AmazonBedrockEmbeddingModelFamily.Titan, 1536, false),
+        ["amazon.titan-embed-text-v2:0"] = new(AmazonBedrockEmbeddingModelFamily.Titan, 1024, true),
+        ["amazon.nova-embed-text-v2:0"] = new(AmazonBedrockEmbeddingModelFamily.Nova, 1024, true),
+        ["cohere.embed-english-v3"] = new(AmazonBedrockEmbeddingModelFamily.Cohere, 1024, false),
+        ["cohere.embed-multilingual-v3"] = new(
+            AmazonBedrockEmbeddingModelFamily.Cohere,
+            1024,
+            false
+        ),
+        ["cohere.embed-v4:0"] = new(AmazonBedrockEmbeddingModelFamily.Cohere, 1536, true),
+    };
+
+    private static ModelEntry<AmazonBedrockLanguageRequestConfig> CreateEmbeddingModelEntry(
+        AmazonBedrockEmbeddingModelRow row
+    )
+    {
+        var family = row.Family;
+        var custom = row.CustomDimensions;
+        var titanCustom = family == AmazonBedrockEmbeddingModelFamily.Titan && custom;
+        var cohere = family == AmazonBedrockEmbeddingModelFamily.Cohere;
+        return new ModelEntry<AmazonBedrockLanguageRequestConfig>
+        {
+            Capabilities = new ModelCapabilities
+            {
+                Embedding = new EmbeddingCapabilities
+                {
+                    DefaultDimensions = row.DefaultDimensions,
+                    CustomDimensions = ModelCapability.From(custom),
+                },
+            },
+            ProviderOptions = new ModelProviderOptions
+            {
+                Embedding = new Dictionary<string, ModelCapability>(StringComparer.Ordinal)
+                {
+                    ["dimensions"] = ModelCapability.From(titanCustom),
+                    ["normalize"] = ModelCapability.From(titanCustom),
+                    ["embeddingDimension"] = ModelCapability.From(
+                        family == AmazonBedrockEmbeddingModelFamily.Nova
+                    ),
+                    ["embeddingPurpose"] = ModelCapability.From(
+                        family == AmazonBedrockEmbeddingModelFamily.Nova
+                    ),
+                    ["inputType"] = ModelCapability.From(cohere),
+                    ["truncate"] = ModelCapability.From(
+                        family != AmazonBedrockEmbeddingModelFamily.Titan
+                    ),
+                    ["outputDimension"] = ModelCapability.From(cohere && custom),
+                },
+            },
+        };
+    }
+
+    /// <summary>
+    /// Returns the family of a listed embedding model ID from its row. For every other model ID, the family is
+    /// derived from the model ID. Maps to <c>getAmazonBedrockEmbeddingModelFamily</c>.
+    /// </summary>
+    public static AmazonBedrockEmbeddingModelFamily GetAmazonBedrockEmbeddingModelFamily(
+        string modelId
+    )
+    {
+        if (EmbeddingModelDefinitions.TryGetValue(modelId, out var row))
+        {
+            return row.Family;
+        }
+
+        return
+            modelId.Contains("amazon.nova-", StringComparison.Ordinal)
+            && modelId.Contains("embed", StringComparison.Ordinal)
+            ? AmazonBedrockEmbeddingModelFamily.Nova
+            : modelId.Contains("cohere.embed-", StringComparison.Ordinal)
+                ? AmazonBedrockEmbeddingModelFamily.Cohere
+            : AmazonBedrockEmbeddingModelFamily.Titan;
+    }
+
+    // Reranking models. No capability differs between them, so there is no matrix.
+
+    private static readonly string[] RerankingModelIds = ["amazon.rerank-v1:0", "cohere.rerank-v3-5:0"];
+
+    private static readonly ModelEntry<AmazonBedrockLanguageRequestConfig> RerankingEntry = new()
+    {
+        Capabilities = new ModelCapabilities
+        {
+            Reranking = new RerankingCapabilities
+            {
+                Documents = new RerankingDocumentCapabilities
+                {
+                    Text = ModelCapability.Supported,
+                    Object = ModelCapability.Supported,
+                },
+                TopN = ModelCapability.Supported,
+            },
+        },
+        ProviderOptions = new ModelProviderOptions
+        {
+            Reranking = new Dictionary<string, ModelCapability>(StringComparer.Ordinal)
+            {
+                ["nextToken"] = ModelCapability.Supported,
+                ["additionalModelRequestFields"] = ModelCapability.Supported,
+            },
+        },
+    };
+
+    // Model catalog (Converse API and the other model types)
+
+    /// <summary>
+    /// Entries of every listed model ID. Maps to <c>amazonBedrockModelCatalog</c>; renamed because C# does not
+    /// allow a member named like its class.
+    /// </summary>
+    public static IReadOnlyDictionary<
+        string,
+        ModelEntry<AmazonBedrockLanguageRequestConfig>
+    > Entries { get; } = CreateEntries();
+
+    private static Dictionary<string, ModelEntry<AmazonBedrockLanguageRequestConfig>> CreateEntries()
+    {
+        var entries = new Dictionary<string, ModelEntry<AmazonBedrockLanguageRequestConfig>>(
+            StringComparer.Ordinal
+        );
+        foreach (var pair in ListedLanguageModelEntries)
+        {
+            entries[pair.Key] = ToModelEntry(pair.Value);
+        }
+
+        foreach (var pair in EmbeddingModelDefinitions)
+        {
+            entries[pair.Key] = CreateEmbeddingModelEntry(pair.Value);
+        }
+
+        foreach (var id in RerankingModelIds)
+        {
+            entries[id] = RerankingEntry;
+        }
+
+        entries["amazon.nova-canvas-v1:0"] = new ModelEntry<AmazonBedrockLanguageRequestConfig>
+        {
+            Capabilities = new ModelCapabilities
+            {
+                Image = new ImageCapabilities
+                {
+                    SizesDescription =
+                        "320–4096 pixels per side, divisible by 16; aspect ratio 1:4 to 4:1; fewer than 4,194,304 pixels.",
+                    FileInput = ModelCapability.Supported,
+                    MaskInput = ModelCapability.Supported,
+                },
+            },
+            ProviderOptions = new ModelProviderOptions
+            {
+                Image = new Dictionary<string, ModelCapability>(StringComparer.Ordinal)
+                {
+                    ["quality"] = ModelCapability.Supported,
+                    ["negativeText"] = ModelCapability.Supported,
+                    ["cfgScale"] = ModelCapability.Supported,
+                    ["style"] = ModelCapability.Supported,
+                    ["taskType"] = ModelCapability.Supported,
+                    ["maskPrompt"] = ModelCapability.Supported,
+                    ["outPaintingMode"] = ModelCapability.Supported,
+                    ["similarityStrength"] = ModelCapability.Supported,
+                },
+            },
+        };
+        return entries;
+    }
+
+    private static ModelEntry<AmazonBedrockLanguageRequestConfig> ToModelEntry(
+        AmazonBedrockLanguageModelEntry entry
+    ) =>
+        new()
+        {
+            Capabilities = new ModelCapabilities { Language = entry.Language },
+            ProviderOptions = new ModelProviderOptions { Language = LanguageProviderOptions },
+            RequestConfig = entry.RequestConfig,
+        };
+
+    private static readonly IReadOnlyDictionary<string, ModelCapability> LanguageProviderOptions =
+        new Dictionary<string, ModelCapability>(StringComparer.Ordinal)
+        {
+            ["structuredOutputMode"] = ModelCapability.When(
+                "Applies to Anthropic models; auto preserves each model’s native-output policy."
+            ),
+            ["additionalModelRequestFields"] = ModelCapability.Supported,
+            ["reasoningConfig"] = ModelCapability.When(
+                "Supported reasoning configuration depends on the underlying model."
+            ),
+            ["anthropicBeta"] = ModelCapability.When(
+                "Requires an Anthropic model and a supported beta."
+            ),
+            ["serviceTier"] = ModelCapability.When(
+                "Requires a model and region supporting the selected tier."
+            ),
+            ["requestMetadata"] = ModelCapability.Supported,
+        };
+
+    // Claude models on the native Anthropic endpoint
+
+    private static readonly IReadOnlyDictionary<
+        string,
+        AmazonBedrockAnthropicModelRow
+    > AnthropicModelDefinitions = new Dictionary<string, AmazonBedrockAnthropicModelRow>(
+        StringComparer.Ordinal
+    )
+    {
+        ["us.anthropic.claude-fable-5-1"] = new(true, Yes, Yes),
+        ["us.anthropic.claude-fable-5-2"] = new(true, Yes, Yes),
+        ["us.anthropic.claude-sonnet-5-5"] = new(true, Yes, Yes),
+        ["us.anthropic.claude-sonnet-5"] = new(true, Yes, Yes),
+        ["us.anthropic.claude-haiku-5-5"] = new(true, Yes, Yes),
+        ["us.anthropic.claude-fable-5"] = new(true, Yes, Yes),
+        ["us.anthropic.claude-opus-4-8"] = new(true, Yes, Yes),
+        ["us.anthropic.claude-opus-4-7"] = new(true, Yes, Yes),
+        ["us.anthropic.claude-opus-4-6-v1"] = new(true, Yes, Yes),
+        ["us.anthropic.claude-opus-4-5-20251101-v1:0"] = new(true, Yes, Yes),
+        ["us.anthropic.claude-sonnet-4-5-20250929-v1:0"] = new(true, Yes, Yes),
+        ["us.anthropic.claude-opus-4-20250514-v1:0"] = new(true, Yes, Yes),
+        ["us.anthropic.claude-sonnet-4-20250514-v1:0"] = new(true, Yes, Yes),
+        ["us.anthropic.claude-opus-4-1-20250805-v1:0"] = new(true, Yes, Yes),
+        ["us.anthropic.claude-haiku-4-5-20251001-v1:0"] = new(true, Yes, Yes),
+        ["us.anthropic.claude-3-5-sonnet-20241022-v2:0"] = new(true, No, No),
+        ["anthropic.claude-3-5-haiku-20241022-v1:0"] = new(false, Unk, Unk),
+        ["anthropic.claude-3-5-sonnet-20240620-v1:0"] = new(false, Unk, Unk),
+        ["anthropic.claude-3-5-sonnet-20241022-v2:0"] = new(false, Unk, Unk),
+        ["anthropic.claude-3-7-sonnet-20250219-v1:0"] = new(false, Unk, Unk),
+        ["anthropic.claude-3-haiku-20240307-v1:0"] = new(false, Unk, Unk),
+        ["anthropic.claude-3-opus-20240229-v1:0"] = new(false, Unk, Unk),
+        ["anthropic.claude-3-sonnet-20240229-v1:0"] = new(false, Unk, Unk),
+        ["anthropic.claude-fable-5"] = new(false, Unk, Unk),
+        ["anthropic.claude-fable-5-1"] = new(false, Unk, Unk),
+        ["anthropic.claude-fable-5-2"] = new(false, Unk, Unk),
+        ["anthropic.claude-haiku-4-5-20251001-v1:0"] = new(false, Unk, Unk),
+        ["anthropic.claude-haiku-5-5"] = new(false, Unk, Unk),
+        ["anthropic.claude-opus-4-1-20250805-v1:0"] = new(false, Unk, Unk),
+        ["anthropic.claude-opus-4-20250514-v1:0"] = new(false, Unk, Unk),
+        ["anthropic.claude-opus-4-5-20251101-v1:0"] = new(false, Unk, Unk),
+        ["anthropic.claude-opus-4-6-v1"] = new(false, Unk, Unk),
+        ["anthropic.claude-opus-4-7"] = new(false, Unk, Unk),
+        ["anthropic.claude-opus-4-8"] = new(false, Unk, Unk),
+        ["anthropic.claude-opus-5"] = new(false, Unk, Unk),
+        ["anthropic.claude-opus-5-5"] = new(false, Unk, Unk),
+        ["anthropic.claude-sonnet-4-20250514-v1:0"] = new(false, Unk, Unk),
+        ["anthropic.claude-sonnet-4-5-20250929-v1:0"] = new(false, Unk, Unk),
+        ["anthropic.claude-sonnet-4-6-v1"] = new(false, Unk, Unk),
+        ["anthropic.claude-sonnet-5"] = new(false, Unk, Unk),
+        ["anthropic.claude-sonnet-5-5"] = new(false, Unk, Unk),
+        ["global.anthropic.claude-fable-5-1"] = new(false, Unk, Unk),
+        ["global.anthropic.claude-fable-5-2"] = new(false, Unk, Unk),
+        ["us.anthropic.claude-3-5-haiku-20241022-v1:0"] = new(false, Unk, Unk),
+        ["us.anthropic.claude-3-5-sonnet-20240620-v1:0"] = new(false, Unk, Unk),
+        ["us.anthropic.claude-3-7-sonnet-20250219-v1:0"] = new(false, Unk, Unk),
+        ["us.anthropic.claude-3-haiku-20240307-v1:0"] = new(false, Unk, Unk),
+        ["us.anthropic.claude-3-opus-20240229-v1:0"] = new(false, Unk, Unk),
+        ["us.anthropic.claude-3-sonnet-20240229-v1:0"] = new(false, Unk, Unk),
+        ["us.anthropic.claude-opus-5"] = new(false, Unk, Unk),
+        ["us.anthropic.claude-opus-5-5"] = new(false, Unk, Unk),
+        ["us.anthropic.claude-sonnet-4-6-v1"] = new(false, Unk, Unk),
+    };
+
+    /// <summary>
+    /// Entries of the documented Claude models on the native Anthropic endpoint. Maps to
+    /// <c>amazonBedrockAnthropicModelCatalog</c>.
+    /// </summary>
+    public static IReadOnlyDictionary<string, ModelEntry<object>> AnthropicEntries { get; } =
+        CreateAnthropicEntries();
+
+    private static Dictionary<string, ModelEntry<object>> CreateAnthropicEntries()
+    {
+        var entries = new Dictionary<string, ModelEntry<object>>(StringComparer.Ordinal);
+        foreach (var pair in AnthropicModelDefinitions)
+        {
+            if (!pair.Value.Documented)
+            {
+                continue;
+            }
+
+            var baseLanguage = GetAmazonBedrockLanguageModelEntry(pair.Key).Language;
+            entries[pair.Key] = new ModelEntry<object>
+            {
+                Capabilities = new ModelCapabilities
+                {
+                    Language = new LanguageCapabilities
+                    {
+                        Inputs = new LanguageInputCapabilities
+                        {
+                            Image = ModelCapability.Supported,
+                            Audio = ModelCapability.Unsupported,
+                        },
+                        ObjectGeneration = ModelCapability.Supported,
+                        Tools = new AmazonBedrockToolCapabilities
+                        {
+                            Usage = ModelCapability.Supported,
+                            Streaming = ModelCapability.Supported,
+                            ComputerUse = pair.Value.ComputerUse,
+                        },
+                        Reasoning = new LanguageReasoningCapabilities
+                        {
+                            Support = pair.Value.Reasoning,
+                        },
+                        Sampling = baseLanguage.Sampling,
+                    },
+                },
+            };
+        }
+
+        return entries;
+    }
+
+    // Models on Bedrock Mantle (OpenAI-compatible endpoints)
+
+    private static readonly IReadOnlyDictionary<
+        string,
+        AmazonBedrockMantleModelRow
+    > MantleModelDefinitions = new Dictionary<string, AmazonBedrockMantleModelRow>(
+        StringComparer.Ordinal
+    )
+    {
+        ["openai.gpt-oss-20b"] = new(true, AmazonBedrockMantleRoute.V1),
+        ["openai.gpt-oss-120b"] = new(true, AmazonBedrockMantleRoute.V1),
+        ["openai.gpt-oss-safeguard-20b"] = new(false, AmazonBedrockMantleRoute.V1),
+        ["openai.gpt-oss-safeguard-120b"] = new(false, AmazonBedrockMantleRoute.V1),
+    };
+
+    /// <summary>Entries of the listed Mantle models. Maps to <c>amazonBedrockMantleModelCatalog</c>.</summary>
+    public static IReadOnlyDictionary<string, ModelEntry<object>> MantleEntries { get; } =
+        CreateMantleEntries();
+
+    private static Dictionary<string, ModelEntry<object>> CreateMantleEntries()
+    {
+        var entries = new Dictionary<string, ModelEntry<object>>(StringComparer.Ordinal);
+        foreach (var pair in MantleModelDefinitions)
+        {
+            var language = GetAmazonBedrockLanguageModelEntry(pair.Key).Language;
+            entries[pair.Key] = new ModelEntry<object>
+            {
+                Capabilities = new ModelCapabilities
+                {
+                    Language = new AmazonBedrockMantleLanguageCapabilities
+                    {
+                        Inputs = language.Inputs,
+                        ObjectGeneration = language.ObjectGeneration,
+                        Tools = language.Tools,
+                        Reasoning = language.Reasoning,
+                        Sampling = language.Sampling,
+                        Endpoints = new AmazonBedrockMantleEndpoints
+                        {
+                            ChatCompletions = ModelCapability.Supported,
+                            Responses = ModelCapability.From(pair.Value.Responses),
+                        },
+                    },
+                },
+            };
+        }
+
+        return entries;
+    }
+
+    /// <summary>
+    /// Returns the route of a listed Mantle model ID from its row. For every other model ID, the route is derived
+    /// from the model ID. Maps to <c>getAmazonBedrockMantleRoute</c>.
+    /// </summary>
+    public static AmazonBedrockMantleRoute GetAmazonBedrockMantleRoute(string modelId)
+    {
+        if (MantleModelDefinitions.TryGetValue(modelId, out var row))
+        {
+            return row.Route;
+        }
+
+        return OpenAiRouteModelId.IsMatch(modelId)
+            ? AmazonBedrockMantleRoute.OpenAiV1
+            : AmazonBedrockMantleRoute.V1;
     }
 }

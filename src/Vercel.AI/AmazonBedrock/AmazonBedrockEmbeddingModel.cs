@@ -54,11 +54,12 @@ public sealed class AmazonBedrockEmbeddingModel : IEmbeddingModel
 
     private string Family =>
         _modelFamily
-        ?? (
-            IsNova(ModelId) ? "nova"
-            : ModelId.Contains("cohere.embed-", StringComparison.Ordinal) ? "cohere"
-            : "titan"
-        );
+        ?? AmazonBedrockModelCatalog.GetAmazonBedrockEmbeddingModelFamily(ModelId) switch
+        {
+            AmazonBedrockEmbeddingModelFamily.Nova => "nova",
+            AmazonBedrockEmbeddingModelFamily.Cohere => "cohere",
+            _ => "titan",
+        };
 
     /// <inheritdoc />
     public Task<EmbeddingResult> DoEmbedAsync(
@@ -243,12 +244,6 @@ public sealed class AmazonBedrockEmbeddingModel : IEmbeddingModel
         }
 
         return new EmbeddingResult(vectors, tokens);
-    }
-
-    private static bool IsNova(string modelId)
-    {
-        return modelId.Contains("amazon.nova-", StringComparison.Ordinal)
-            && modelId.Contains("embed", StringComparison.Ordinal);
     }
 
     private static JsonElement? Bag(IReadOnlyDictionary<string, JsonElement>? providerOptions)
