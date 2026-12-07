@@ -21,8 +21,10 @@ Public types in the `Vercel.AI.MiniMax` namespace.
 | [MiniMaxImageModelOptions](/api/Vercel.AI.MiniMax/MiniMaxImageModelOptions/) | Provider options for MiniMax image generation and editing. Pass them under minimax (upstream MiniMaxImageModelOptions). |
 | [MiniMaxImagePartOptions](/api/Vercel.AI.MiniMax/MiniMaxImagePartOptions/) | Provider options of an image file part for M3.1 and later models. Maps to MiniMaxImagePartOptions. |
 | [MiniMaxLanguageModelOptions](/api/Vercel.AI.MiniMax/MiniMaxLanguageModelOptions/) | The minimax provider options of a chat call. Maps to MiniMaxLanguageModelOptions (minimaxLanguageModelOptions). |
+| [MiniMaxModelCapabilitiesLookup](/api/Vercel.AI.MiniMax/MiniMaxModelCapabilitiesLookup/) | Public model capability lookup. Upstream minimaxModelCapabilities. |
 | [MiniMaxOptions](/api/Vercel.AI.MiniMax/MiniMaxOptions/) | MiniMax provider settings. |
 | [MiniMaxProvider](/api/Vercel.AI.MiniMax/MiniMaxProvider/) | MiniMax provider. Speaks the Anthropic Messages protocol at https://api.minimax.io/anthropic/v1. |
+| [MiniMaxProviderOptions](/api/Vercel.AI.MiniMax/MiniMaxProviderOptions/) | Known options accepted under providerOptions.minimax. Upstream miniMaxProviderOptions. |
 | [MiniMaxServiceCollectionExtensions](/api/Vercel.AI.MiniMax/MiniMaxServiceCollectionExtensions/) | Registers MiniMaxProvider. |
 | [MiniMaxThinkingOptions](/api/Vercel.AI.MiniMax/MiniMaxThinkingOptions/) | Thinking mode of Thinking. Maps to the thinking object of MiniMaxLanguageModelOptions. |
 | [MiniMaxVideoModel](/api/Vercel.AI.MiniMax/MiniMaxVideoModel/) | MiniMax video model. DoStartAsync posts to /v2/videogeneration and DoStatusAsync reads the task. The operation is a JSON object with the taskId and the resolvedInputs that were sent. |

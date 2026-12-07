@@ -27,6 +27,7 @@ xAI provider.
 | [XaiImageModel](/api/Vercel.AI.Xai/XaiImageModel/) | xAI image model, over /images/generations and /images/edits. Maps to XaiImageModel. |
 | [XaiImageModelConfig](/api/Vercel.AI.Xai/XaiImageModelConfig/) | Settings of XaiImageModel. Maps to XaiImageModelConfig. |
 | [XaiMcpServerOptions](/api/Vercel.AI.Xai/XaiMcpServerOptions/) | Arguments of String). Maps to mcpServerArgsSchema. |
+| [XaiModelCapabilitiesLookup](/api/Vercel.AI.Xai/XaiModelCapabilitiesLookup/) | Public model capability lookup. Upstream xaiModelCapabilities. |
 | [XaiOptions](/api/Vercel.AI.Xai/XaiOptions/) | xAI settings. Maps to XaiProviderSettings. |
 | [XaiProvider](/api/Vercel.AI.Xai/XaiProvider/) | xAI provider at https://api.x.ai/v1. LanguageModel(string) returns the Responses API model, as upstream does. |
 | [XaiRealtimeEventMapper](/api/Vercel.AI.Xai/XaiRealtimeEventMapper/) | Maps xAI realtime wire events to normalized events and back. Maps to the exported functions of xai-realtime-event-mapper.ts: parseXaiRealtimeServerEvent, serializeXaiRealtimeClientEvent and buildXaiSessionConfig. |
