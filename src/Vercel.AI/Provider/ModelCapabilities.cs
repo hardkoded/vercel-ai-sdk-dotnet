@@ -264,6 +264,9 @@ public sealed class RerankingDocumentCapabilities
 /// <summary>Upstream <c>ModelCapabilities.decision</c>.</summary>
 public sealed class DecisionCapabilities
 {
+    /// <summary>A human-readable model description. Not in the upstream type; upstream TypeSafe AI entries spread it into <c>capabilities.decision</c>.</summary>
+    public string? Description { get; init; }
+
     /// <summary>Upstream <c>questionTypes</c>.</summary>
     public DecisionQuestionTypeCapabilities QuestionTypes { get; init; } = new();
 
