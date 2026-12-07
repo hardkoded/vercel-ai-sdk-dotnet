@@ -187,13 +187,13 @@ public sealed class HumeProvider : OpenAICompatibleProvider
     /// <summary>Default API origin.</summary>
     public const string DefaultBaseUrl = "https://api.hume.ai";
 
-    private readonly HttpClient _httpClient;
+    private readonly ProviderHttp _http;
 
     /// <summary>Creates a provider.</summary>
     public HumeProvider(HttpClient httpClient, OpenAICompatibleOptions? options = null)
         : base(Prepare(options), httpClient)
     {
-        _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+        _http = new ProviderHttp(httpClient ?? throw new ArgumentNullException(nameof(httpClient)));
     }
 
     /// <summary>Creates a provider.</summary>
@@ -356,19 +356,26 @@ public sealed class HumeProvider : OpenAICompatibleProvider
                 request.Headers
             );
             ProviderExchange.AddUserAgent(headers, "hume");
-            var response = await ProviderExchange
-                .SendAsync(
-                    _provider._httpClient,
-                    HttpMethod.Post,
-                    ApiKeys.Combine(_provider.Options.BaseUrl, "/v0/tts/file"),
-                    ProviderExchange.Json(body.ToJsonString()),
+            var response = await PostToApi
+                .PostJsonToApiAsync(
+                    ApiKeys.Combine(_provider.Options.BaseUrl, "/v0/tts/file").ToString(),
+                    body,
+                    (message, url, requestBodyValues, token) =>
+                        ResponseHandlers.CreateBinaryResponseAsync(
+                            message,
+                            url,
+                            requestBodyValues,
+                            token
+                        ),
+                    HumeFailedResponseHandler.Instance,
                     headers,
-                    cancellationToken
+                    cancellationToken,
+                    _provider._http.ToFetchFunction()
                 )
                 .ConfigureAwait(false);
             var mediaType = "audio/" + format;
             if (
-                response.Headers.TryGetValue("Content-Type", out var contentType)
+                response.ResponseHeaders.TryGetValue("Content-Type", out var contentType)
                 && contentType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase)
             )
             {
@@ -379,10 +386,10 @@ public sealed class HumeProvider : OpenAICompatibleProvider
             }
 
             return new HumeSpeechResult(
-                response.Bytes,
+                response.Value,
                 mediaType,
                 warnings,
-                new HumeSpeechResponse(started, string.Empty, response.Headers)
+                new HumeSpeechResponse(started, string.Empty, response.ResponseHeaders)
             );
         }
     }
