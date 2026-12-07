@@ -152,7 +152,9 @@ internal static class TogetherAIModelCatalog
                 Image = new TogetherAIImageCapabilities
                 {
                     Diffusion = modelId != "google/gemini-3-pro-image",
-                    EditingDescription = EditingDescriptions.TryGetValue(modelId, out var editing) ? editing : null,
+                    EditingDescription = EditingDescriptions.TryGetValue(modelId, out var editing)
+                        ? editing
+                        : null,
                     SizesDescription =
                         "Explicit width and height; accepted dimensions depend on the model.",
                     FileInput = fileInput,
