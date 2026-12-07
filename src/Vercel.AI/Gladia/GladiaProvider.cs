@@ -242,13 +242,13 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
     private const int DefaultPollIntervalMs = 1000;
     private const int DefaultPollTimeoutMs = 10 * 60 * 1000;
 
-    private readonly HttpClient _httpClient;
+    private readonly ProviderHttp _http;
 
     /// <summary>Creates a provider.</summary>
     public GladiaProvider(HttpClient httpClient, OpenAICompatibleOptions? options = null)
         : base(Prepare(options), httpClient)
     {
-        _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+        _http = new ProviderHttp(httpClient ?? throw new ArgumentNullException(nameof(httpClient)));
     }
 
     /// <summary>Creates a provider.</summary>
@@ -467,34 +467,31 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
             }
 
             form.Add(media, "audio", "audio." + Extension(audio.MediaType));
-            var upload = await ProviderExchange
-                .SendAsync(
-                    _provider._httpClient,
-                    HttpMethod.Post,
-                    ApiKeys.Combine(_provider.Options.BaseUrl, "/v2/upload"),
+            var upload = await PostToApi
+                .PostFormDataToApiAsync(
+                    ApiKeys.Combine(_provider.Options.BaseUrl, "/v2/upload").ToString(),
                     form,
+                    ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                    GladiaFailedResponseHandler.Instance,
                     headers,
-                    cancellationToken
+                    cancellationToken,
+                    _provider._http.ToFetchFunction()
                 )
                 .ConfigureAwait(false);
-            using (
-                var uploaded = JsonDocument.Parse(
-                    string.IsNullOrWhiteSpace(upload.Body) ? "{}" : upload.Body
-                )
-            )
             {
-                var audioUrl = ReadString(uploaded.RootElement, "audio_url");
+                var uploaded = upload.RawValue;
+                var audioUrl = ReadString(uploaded, "audio_url");
                 if (string.IsNullOrEmpty(audioUrl))
                 {
-                    var text = ReadString(uploaded.RootElement, "text") ?? string.Empty;
+                    var text = ReadString(uploaded, "text") ?? string.Empty;
                     return new GladiaTranscriptionResult(
                         text,
                         Array.Empty<GladiaTranscriptionSegment>(),
                         null,
                         null,
-                        uploaded.RootElement.Clone(),
+                        uploaded.Clone(),
                         warnings,
-                        new GladiaTranscriptionResponse(started, ModelId, upload.Headers)
+                        new GladiaTranscriptionResponse(started, ModelId, upload.ResponseHeaders)
                     );
                 }
 
@@ -509,23 +506,19 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
 
                 body["audio_url"] = audioUrl;
 
-                var initiated = await ProviderExchange
-                    .SendAsync(
-                        _provider._httpClient,
-                        HttpMethod.Post,
-                        ApiKeys.Combine(_provider.Options.BaseUrl, "/v2/pre-recorded"),
-                        ProviderExchange.Json(body.ToJsonString()),
+                var initiated = await PostToApi
+                    .PostJsonToApiAsync(
+                        ApiKeys.Combine(_provider.Options.BaseUrl, "/v2/pre-recorded").ToString(),
+                        body,
+                        ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                        GladiaFailedResponseHandler.Instance,
                         headers,
-                        cancellationToken
+                        cancellationToken,
+                        _provider._http.ToFetchFunction()
                     )
                     .ConfigureAwait(false);
-                using (
-                    var initDocument = JsonDocument.Parse(
-                        string.IsNullOrWhiteSpace(initiated.Body) ? "{}" : initiated.Body
-                    )
-                )
                 {
-                    var resultUrl = ReadString(initDocument.RootElement, "result_url");
+                    var resultUrl = ReadString(initiated.RawValue, "result_url");
                     if (string.IsNullOrEmpty(resultUrl))
                     {
                         throw new AiSdkException("Gladia did not return a result URL.");
@@ -1004,27 +997,29 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
                     );
                 }
 
-                var response = await ProviderExchange
-                    .SendAsync(
-                        _provider._httpClient,
-                        HttpMethod.Get,
-                        target,
-                        null,
+                var polled = await GetFromApi
+                    .GetFromApiAsync(
+                        target.ToString(),
+                        ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                        GladiaFailedResponseHandler.Instance,
                         callHeaders,
-                        cancellationToken
+                        cancellationToken,
+                        _provider._http.ToFetchFunction(),
+                        validateUrl: false
                     )
                     .ConfigureAwait(false);
-                using (
-                    var document = JsonDocument.Parse(
-                        string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
-                    )
-                )
+                var response = new ProviderExchangeResult(
+                    polled.RawValue.GetRawText(),
+                    Array.Empty<byte>(),
+                    polled.ResponseHeaders
+                );
+                var root = polled.RawValue;
                 {
-                    var status = ReadString(document.RootElement, "status");
+                    var status = ReadString(root, "status");
                     if (string.Equals(status, "error", StringComparison.Ordinal))
                     {
                         var errorCode =
-                            document.RootElement.TryGetProperty("error_code", out var code)
+                            root.TryGetProperty("error_code", out var code)
                             && code.ValueKind == JsonValueKind.Number
                             && code.TryGetInt32(out var number)
                                 ? number
@@ -1038,7 +1033,7 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
                             message,
                             new GladiaTranscriptionJobResultException(
                                 message,
-                                JsonNode.Parse(document.RootElement.GetRawText()) as JsonObject
+                                JsonNode.Parse(root.GetRawText()) as JsonObject
                                     ?? [],
                                 errorCode
                             )
