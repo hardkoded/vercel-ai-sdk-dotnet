@@ -40,6 +40,44 @@ Console.WriteLine(result.Text);
 
 See the [Providers](providers.md) guide for authentication and provider options.
 
+## Model capabilities
+
+Use `GoogleModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Google` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list. A `ModelCapability` property the catalog does not declare is `ModelCapability.Unknown`, which is different from unsupported. Boolean and numeric properties (such as `Tools.Mixed` or `Reasoning.MaxBudget`) cannot be unknown: read them only from a section the catalog declares, because a default `false` or `0` in an empty section does not establish support. A section the catalog does not declare for the model is `null`, and `DefaultDimensions` is `null` when undeclared.
+
+The language section is a `GoogleLanguageCapabilities`, which derives from `LanguageCapabilities` and adds `Inputs.ExternalFileUrls`, `Tools.ProviderTools`, `Tools.CodeExecution`, `Tools.GoogleSearch`, `Tools.UrlContext`, `Tools.FileSearch`, `Tools.Mixed`, `Tools.FunctionResponseParts`, `Tools.ThoughtSignatures`, `Reasoning.MinBudget`, `Reasoning.MaxBudget`, `Sampling.TopK`, `Sampling.Penalties` and `StructuredOutputWithFunctionTools`. A model that supports Interactions also has an `interactions` endpoint.
+
+```csharp
+using Vercel.AI.Google;
+
+var model = GoogleModelCapabilitiesLookup.Get("gemini-3.5-flash");
+var language = model?.Endpoints["generateContent"].Capabilities.Language as GoogleLanguageCapabilities;
+```
+
+The request builder reads the same catalog for ids it lists. It falls back to Gemini family and version rules for any other id (prefixed ids, Vertex AI paths, and new Gemini models), so new models keep working before they are listed.
+
+| Model | Image input | Object generation | Tool usage | Tool streaming | Google Search | URL context |
+| --- | --- | --- | --- | --- | --- | --- |
+| `gemini-nano-banana-2.1` | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
+| `gemini-4-argon` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `gemini-4-carbon` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `gemini-4-hydrogen` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `gemini-4-neon` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `gemini-3.8-flash` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `gemini-3.7-flash` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `gemini-3.6-flash` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `gemini-3.5-flash` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `gemini-3.5-flash-lite` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `gemini-3.1-pro-preview` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `gemini-3.1-flash-image-preview` | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
+| `gemini-3.1-flash-lite-preview` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `gemini-3-pro-image-preview` | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
+| `gemini-3-flash-preview` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `gemini-2.5-pro` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `gemini-2.5-flash` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `gemini-2.5-flash-lite` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+A ❔ cell is not declared. A ⚠️ cell is conditional; read the condition from the lookup result.
+
 ## Multimodal embeddings
 
 Pass `content` in the call's `google` provider options to embed images, audio, video or files together with the text. There is one entry per value. An entry is a list of Gemini parts, such as `inlineData` or `fileData`, or `null` for a text-only value. The parts follow the value's text in the request. The number of entries must match the number of values, or the call throws.

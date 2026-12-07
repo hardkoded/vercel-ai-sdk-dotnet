@@ -117,7 +117,7 @@ public class LanguageCapabilities
 }
 
 /// <summary>Upstream <c>ModelCapabilities.language.inputs</c>.</summary>
-public sealed class LanguageInputCapabilities
+public class LanguageInputCapabilities
 {
     /// <summary>Image input.</summary>
     public ModelCapability Image { get; init; } = ModelCapability.Unknown;
@@ -163,7 +163,7 @@ public class LanguageSamplingCapabilities
 public sealed class EmbeddingCapabilities
 {
     /// <summary>Upstream <c>defaultDimensions</c>.</summary>
-    public int DefaultDimensions { get; init; }
+    public int? DefaultDimensions { get; init; }
 
     /// <summary>Upstream <c>customDimensions</c>.</summary>
     public ModelCapability CustomDimensions { get; init; } = ModelCapability.Unknown;

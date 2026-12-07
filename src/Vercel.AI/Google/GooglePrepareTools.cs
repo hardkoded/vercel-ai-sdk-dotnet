@@ -312,7 +312,7 @@ public static class GooglePrepareTools
                 );
                 return null;
             case "google.vertex_rag_store":
-                if (!capabilities.SupportsGemini2Tools)
+                if (!capabilities.SupportsProviderTools)
                 {
                     warnings.Add(
                         GoogleWarning.Unsupported(
@@ -364,7 +364,7 @@ public static class GooglePrepareTools
         string details
     )
     {
-        if (capabilities.SupportsGemini2Tools)
+        if (capabilities.SupportsProviderTools)
         {
             return true;
         }
