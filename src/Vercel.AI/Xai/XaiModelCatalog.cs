@@ -73,15 +73,9 @@ internal static class XaiProviderOptions
         };
 }
 
-/// <summary>Maps to <c>LanguageCapabilities.reasoning</c> of <c>xai-model-catalog.ts</c>.</summary>
-internal sealed class XaiLanguageReasoningCapabilities
+/// <summary>Reasoning capabilities of an xAI language model. Maps to <c>LanguageCapabilities.reasoning</c> of <c>xai-model-catalog.ts</c>.</summary>
+public sealed class XaiLanguageReasoningCapabilities : LanguageReasoningCapabilities
 {
-    /// <summary>Maps to <c>support</c>.</summary>
-    public ModelCapability Support { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Maps to <c>efforts</c>. Null means the catalog does not declare an exhaustive list.</summary>
-    public IReadOnlyList<string>? Efforts { get; init; }
-
     /// <summary>
     /// Maps to <c>portableEfforts</c>: the reasoning efforts the SDK sends for portable reasoning. Empty: portable
     /// reasoning is not sent.
@@ -89,40 +83,32 @@ internal sealed class XaiLanguageReasoningCapabilities
     public IReadOnlyList<string> PortableEfforts { get; init; } = [];
 }
 
-/// <summary>Maps to <c>LanguageCapabilities</c> of <c>xai-model-catalog.ts</c>.</summary>
-internal sealed class XaiLanguageCapabilities
+/// <summary>Language capabilities of an xAI model. Maps to <c>LanguageCapabilities</c> of <c>xai-model-catalog.ts</c>.</summary>
+public sealed class XaiLanguageCapabilities : LanguageCapabilities
 {
-    /// <summary>Maps to <c>inputs</c>.</summary>
-    public LanguageInputCapabilities Inputs { get; init; } = new();
-
-    /// <summary>Maps to <c>objectGeneration</c>.</summary>
-    public ModelCapability ObjectGeneration { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Maps to <c>tools</c>.</summary>
-    public LanguageToolCapabilities Tools { get; init; } = new();
+    /// <summary>Creates the capabilities with empty sections.</summary>
+    public XaiLanguageCapabilities()
+    {
+        base.Reasoning = new XaiLanguageReasoningCapabilities();
+    }
 
     /// <summary>Maps to <c>reasoning</c>.</summary>
-    public XaiLanguageReasoningCapabilities Reasoning { get; init; } = new();
-
-    /// <summary>Maps to <c>sampling</c>.</summary>
-    public LanguageSamplingCapabilities Sampling { get; init; } = new();
+    public new XaiLanguageReasoningCapabilities Reasoning
+    {
+        get =>
+            base.Reasoning as XaiLanguageReasoningCapabilities
+            ?? new XaiLanguageReasoningCapabilities
+            {
+                Support = base.Reasoning.Support,
+                Efforts = base.Reasoning.Efforts,
+            };
+        init => base.Reasoning = value;
+    }
 }
 
-/// <summary>Maps to <c>ImageCapabilities</c> of <c>xai-model-catalog.ts</c>.</summary>
-internal sealed class XaiImageCapabilities
+/// <summary>Image capabilities of an xAI model. Maps to <c>ImageCapabilities</c> of <c>xai-model-catalog.ts</c>.</summary>
+public sealed class XaiImageCapabilities : ImageCapabilities
 {
-    /// <summary>Maps to <c>sizes.description</c>.</summary>
-    public string SizesDescription { get; init; } = "";
-
-    /// <summary>Maps to <c>fileInput</c>.</summary>
-    public ModelCapability FileInput { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Maps to <c>maskInput</c>.</summary>
-    public ModelCapability MaskInput { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Maps to <c>maxImagesPerCall</c>.</summary>
-    public int MaxImagesPerCall { get; init; }
-
     /// <summary>Maps to <c>resolutions</c>.</summary>
     public IReadOnlyList<string>? Resolutions { get; init; }
 
@@ -130,12 +116,9 @@ internal sealed class XaiImageCapabilities
     public IReadOnlyList<string>? AspectRatios { get; init; }
 }
 
-/// <summary>Maps to <c>SpeechCapabilities</c> of <c>xai-model-catalog.ts</c>.</summary>
-internal sealed class XaiSpeechCapabilities
+/// <summary>Speech capabilities of an xAI model. Maps to <c>SpeechCapabilities</c> of <c>xai-model-catalog.ts</c>.</summary>
+public sealed class XaiSpeechCapabilities : SpeechCapabilities
 {
-    /// <summary>Maps to <c>instructions</c>.</summary>
-    public ModelCapability Instructions { get; init; } = ModelCapability.Unknown;
-
     /// <summary>Maps to <c>language</c>.</summary>
     public bool Language { get; init; }
 
@@ -146,8 +129,8 @@ internal sealed class XaiSpeechCapabilities
     public IReadOnlyList<string> OutputFormats { get; init; } = [];
 }
 
-/// <summary>Maps to <c>TranscriptionCapabilities</c> of <c>xai-model-catalog.ts</c>.</summary>
-internal sealed class XaiTranscriptionCapabilities
+/// <summary>Transcription capabilities of an xAI model. Maps to <c>TranscriptionCapabilities</c> of <c>xai-model-catalog.ts</c>.</summary>
+public sealed class XaiTranscriptionCapabilities : TranscriptionCapabilities
 {
     internal XaiTranscriptionCapabilities(ModelCapability support, bool declared)
     {
@@ -164,21 +147,6 @@ internal sealed class XaiTranscriptionCapabilities
         Diarization = support;
         Multichannel = support;
     }
-
-    /// <summary>Request/response transcription support.</summary>
-    public ModelCapability Transcription { get; }
-
-    /// <summary>Streaming transcription support.</summary>
-    public ModelCapability Streaming { get; }
-
-    /// <summary>Whether the result reports the audio duration.</summary>
-    public ModelCapability Duration { get; }
-
-    /// <summary>Whether the result carries segments.</summary>
-    public ModelCapability Segments { get; }
-
-    /// <summary>Whether the result reports the language.</summary>
-    public ModelCapability Language { get; }
 
     /// <summary>Whether the result carries word timestamps.</summary>
     public ModelCapability WordTimestamps { get; }

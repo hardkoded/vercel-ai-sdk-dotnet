@@ -66,6 +66,30 @@ public static class TogetherAIProviderOptions
         };
 }
 
+/// <summary>Structured output capabilities of a Together AI language model. Maps to the catalog's <c>structuredOutput</c>.</summary>
+public sealed class TogetherAIStructuredOutputCapabilities
+{
+    /// <summary>Upstream <c>jsonSchema</c>: verified to honor <c>response_format: { type: 'json_schema' }</c>. False means the request uses <c>json_object</c> and drops the schema.</summary>
+    public bool JsonSchema { get; init; }
+}
+
+/// <summary>Language capabilities of a Together AI model. Maps to the catalog's <c>LanguageCapabilities</c>.</summary>
+public sealed class TogetherAILanguageCapabilities : LanguageCapabilities
+{
+    /// <summary>Upstream <c>structuredOutput</c>.</summary>
+    public TogetherAIStructuredOutputCapabilities StructuredOutput { get; init; } = new();
+}
+
+/// <summary>Image capabilities of a Together AI model. Maps to the catalog's <c>ImageCapabilities</c>.</summary>
+public sealed class TogetherAIImageCapabilities : ImageCapabilities
+{
+    /// <summary>Upstream <c>diffusion</c>: false for models that do not accept the image provider options.</summary>
+    public bool Diffusion { get; init; } = true;
+
+    /// <summary>Upstream <c>editingDescription</c>: the editing mode, only on a model that edits images. Null when none.</summary>
+    public string? EditingDescription { get; init; }
+}
+
 /// <summary>Maps to the image part of the <c>requestConfig</c> of a Together AI model entry. Carries the <c>diffusion</c> flag upstream spreads into <c>capabilities.image</c>.</summary>
 internal sealed class TogetherAIRequestConfig
 {
@@ -86,6 +110,19 @@ internal static class TogetherAIModelCatalog
         "black-forest-labs/FLUX.1-redux",
         "black-forest-labs/FLUX.2-pro",
         "black-forest-labs/FLUX.2-flex",
+    };
+
+    // Maps to `editingDescription` of the image rows.
+    private static readonly Dictionary<string, string> EditingDescriptions = new(
+        StringComparer.Ordinal
+    )
+    {
+        ["black-forest-labs/FLUX.1-kontext-pro"] = "Production quality, balanced speed",
+        ["black-forest-labs/FLUX.1-kontext-max"] = "Maximum image fidelity",
+        ["black-forest-labs/FLUX.1-kontext-dev"] = "Development and experimentation",
+        ["black-forest-labs/FLUX.2-pro"] = "High fidelity single-image editing",
+        ["black-forest-labs/FLUX.2-flex"] =
+            "Single-image editing with adjustable steps and guidance",
     };
 
     private static readonly HashSet<string> NoFileInputModels = new(StringComparer.Ordinal)
@@ -112,8 +149,10 @@ internal static class TogetherAIModelCatalog
         {
             Capabilities = new ModelCapabilities
             {
-                Image = new ImageCapabilities
+                Image = new TogetherAIImageCapabilities
                 {
+                    Diffusion = modelId != "google/gemini-3-pro-image",
+                    EditingDescription = EditingDescriptions.TryGetValue(modelId, out var editing) ? editing : null,
                     SizesDescription =
                         "Explicit width and height; accepted dimensions depend on the model.",
                     FileInput = fileInput,
@@ -309,7 +348,8 @@ internal static class TogetherAIModelCatalog
                 entries[row.Id] = CreateLanguageModelEntry(
                     row.Image,
                     row.ObjectGeneration,
-                    row.FunctionTools
+                    row.FunctionTools,
+                    row.JsonSchema
                 );
             }
         }
@@ -353,15 +393,20 @@ internal static class TogetherAIModelCatalog
     private static ModelEntry<object> CreateLanguageModelEntry(
         bool? image,
         bool? objectGeneration,
-        string functionTools
+        string functionTools,
+        bool jsonSchema
     )
     {
         return new ModelEntry<object>
         {
             Capabilities = new ModelCapabilities
             {
-                Language = new LanguageCapabilities
+                Language = new TogetherAILanguageCapabilities
                 {
+                    StructuredOutput = new TogetherAIStructuredOutputCapabilities
+                    {
+                        JsonSchema = jsonSchema,
+                    },
                     Inputs = new LanguageInputCapabilities
                     {
                         Image = Cap(image),

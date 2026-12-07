@@ -49,4 +49,8 @@ foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
 }
 ```
 
-A model listed for the `completion` API also reports a `completion` endpoint, which declares no image input, object generation, tool or reasoning support and keeps only the `echo`, `logitBias`, `suffix` and `user` options. `StructuredOutput` and the image `size` flag Fireworks declares are not exposed on the result.
+A model listed for the `completion` API also reports a `completion` endpoint, which declares no image input, object generation, tool or reasoning support and keeps only the `echo`, `logitBias`, `suffix` and `user` options. The language section of a Fireworks result is a `FireworksLanguageCapabilities`, which adds `StructuredOutput.JsonSchema`. The image section is a `FireworksImageCapabilities`, which adds `Size`. Cast them to read these:
+
+```csharp
+var language = model?.Endpoints["chat"].Capabilities.Language as FireworksLanguageCapabilities;
+```

@@ -172,8 +172,11 @@ public class EmbeddingCapabilities
     public ModelCapability CustomDimensions { get; init; } = ModelCapability.Unknown;
 }
 
-/// <summary>Upstream <c>ModelCapabilities.image</c>.</summary>
-public sealed class ImageCapabilities
+/// <summary>
+/// Upstream <c>ModelCapabilities.image</c>. Not sealed: a provider derives its own type to expose the extra fields its
+/// catalog declares, and its lookup returns that instance, so a caller reads them with a cast.
+/// </summary>
+public class ImageCapabilities
 {
     /// <summary>A human-readable model description. Not in the upstream type; upstream Fal entries spread it into <c>capabilities.image</c>.</summary>
     public string? Description { get; init; }
