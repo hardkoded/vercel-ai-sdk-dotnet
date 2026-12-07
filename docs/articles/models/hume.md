@@ -31,3 +31,20 @@ await File.WriteAllBytesAsync("speech.mp3", result.Audio);
 <!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
+
+## Model capabilities
+
+Use `HumeModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Hume` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list. Hume has no selectable model id, so the only id it lists is the empty string.
+
+```csharp
+using Vercel.AI.Hume;
+
+var model = HumeModelCapabilitiesLookup.Get("");
+if (model is not null)
+{
+    foreach (var (endpoint, metadata) in model.Endpoints)
+    {
+        Console.WriteLine($"{endpoint}: {metadata.Operation}");
+    }
+}
+```
