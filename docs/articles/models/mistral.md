@@ -56,7 +56,7 @@ A language model has two endpoints, `chat` and `conversation`. They differ in re
 The shared `TranscriptionCapabilities` and `SpeechCapabilities` sections do not carry everything Mistral declares. The transcription section of a Mistral result is a `MistralTranscriptionCapabilities`, which derives from it and adds `LanguageWithTimestamps`, `Timestamps`, `Diarization`, `ContextBias` and `TimestampGranularities`. The speech section is a `MistralSpeechCapabilities`, which adds `SavedVoices`, `ReferenceAudio`, `NonStreaming` and `OutputFormats`. Cast them to read these fields:
 
 ```csharp
-var model = MistralModelCapabilitiesLookup.Get("voxtral-mini-latest");
+var model = MistralModelCapabilitiesLookup.Get("voxtral-mini-transcribe-latest");
 var transcription = model?.Endpoints["transcription"].Capabilities.Transcription as MistralTranscriptionCapabilities;
 Console.WriteLine(transcription?.Diarization.IsSupported);
 ```

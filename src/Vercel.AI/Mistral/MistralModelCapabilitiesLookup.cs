@@ -60,12 +60,8 @@ public static class MistralModelCapabilitiesLookup
                 Language = catalogEntry.Language is { } language
                     ? ToLanguageCapabilities(language.Language, conversation: false)
                     : null,
-                Transcription = catalogEntry.Transcription?.Transcription is { } transcription
-                    ? transcription
-                    : null,
-                Speech = catalogEntry.Speech?.Speech is { } speech
-                    ? speech
-                    : null,
+                Transcription = catalogEntry.Transcription?.Transcription,
+                Speech = catalogEntry.Speech?.Speech,
                 Embedding = catalogEntry.Embedding?.Embedding,
             },
             ProviderOptions = new ModelProviderOptions
