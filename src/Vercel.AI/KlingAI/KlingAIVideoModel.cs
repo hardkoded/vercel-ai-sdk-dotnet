@@ -311,20 +311,8 @@ public sealed class KlingAIVideoModel : IVideoModel, IVideoCaller
     }
 
     // 'kling-v2.6-t2v' -> 'kling-v2-6', 'kling-v3.0-t2v' -> 'kling-v3'.
-    private string ApiModelName(string mode)
-    {
-        var suffix =
-            mode == "motion-control" ? "-motion-control"
-            : mode == "mi2v" ? "-i2v"
-            : "-" + mode;
-        var baseName = ModelId.Substring(0, ModelId.Length - suffix.Length);
-        if (baseName.EndsWith(".0", StringComparison.Ordinal))
-        {
-            baseName = baseName.Substring(0, baseName.Length - 2);
-        }
-
-        return baseName.Replace('.', '-');
-    }
+    private string ApiModelName(string mode) =>
+        KlingAIModelCatalog.GetKlingAIApiModelName(ModelId, mode);
 
     private JsonObject BuildTextToVideo(
         VideoModelCall call,
