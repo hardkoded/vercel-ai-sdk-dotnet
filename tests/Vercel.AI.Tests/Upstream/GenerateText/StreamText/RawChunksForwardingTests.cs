@@ -93,7 +93,11 @@ public sealed class RawChunksForwardingTests
                 new TextStartStreamPart("1"),
                 new TextDeltaStreamPart("1", "Hello, world!"),
                 new TextEndStreamPart("1"),
-                new FinishStreamPart(FinishReason.Stop, new LanguageModelUsage(3, 10, 13), "stop"),
+                new FinishStreamPart(
+                    FinishReason.Stop,
+                    ToolExecutionApprovalStreamSupport.Usage,
+                    "stop"
+                ),
             }
         );
 
@@ -105,6 +109,7 @@ public sealed class RawChunksForwardingTests
                     Prompt = "test prompt",
                     Include = new StreamTextInclude { RawChunks = true },
                     GenerateCallId = () => "test-telemetry-call-id",
+                    NowMs = () => 0,
                     OnChunk = (@event, _) =>
                     {
                         onChunkCalls.Add(@event.Chunk);
@@ -137,15 +142,38 @@ public sealed class RawChunksForwardingTests
             raws,
             onChunkCalls.OfType<RawPart>().Select(c => c.RawValue.GetRawText()).ToArray()
         );
-        Assert.Equal("Hello, world!", onChunkCalls.OfType<TextDeltaPart>().Single().Text);
-        var finishStep = onChunkCalls.OfType<StepFinishPart>().Single();
+        var startStep = Assert.IsType<StartStepPart>(onChunkCalls[1]);
+        Assert.Null(startStep.Request.Body);
+        Assert.Null(startStep.Request.Messages);
+        Assert.Empty(startStep.Warnings);
+        Assert.Equal("1", Assert.IsType<TextStartPart>(onChunkCalls[7]).Id);
+        var delta = Assert.IsType<TextDeltaPart>(onChunkCalls[8]);
+        Assert.Equal("1", delta.Id);
+        Assert.Equal("Hello, world!", delta.Text);
+        Assert.Null(delta.ProviderMetadata);
+        Assert.Equal("1", Assert.IsType<TextEndPart>(onChunkCalls[9]).Id);
+        var finishStep = Assert.IsType<StepFinishPart>(onChunkCalls[10]);
         Assert.Equal(FinishReason.Stop, finishStep.Step.FinishReason);
         Assert.Equal("stop", finishStep.RawFinishReason);
-        Assert.Equal(13, finishStep.Step.Usage.TotalTokens);
+        Assert.Null(finishStep.ProviderMetadata);
+        Assert.Null(finishStep.Response.Headers);
+        Assert.Equal("test-id", finishStep.Response.Id);
+        Assert.Equal("test-model", finishStep.Response.ModelId);
+        Assert.Equal(DateTimeOffset.FromUnixTimeMilliseconds(0), finishStep.Response.Timestamp);
+        Assert.Equal(0, finishStep.Performance.EffectiveOutputTokensPerSecond);
+        Assert.Equal(0, finishStep.Performance.EffectiveTotalTokensPerSecond);
+        Assert.Equal(0, finishStep.Performance.InputTokensPerSecond);
+        Assert.Equal(0, finishStep.Performance.OutputTokensPerSecond);
+        Assert.Equal(0, finishStep.Performance.ResponseTimeMs);
+        Assert.Equal(0, finishStep.Performance.StepTimeMs);
+        Assert.Equal(0, finishStep.Performance.TimeToFirstOutputMs);
+        Assert.Null(finishStep.Performance.TimeBetweenOutputChunksMs);
+        Assert.Empty(finishStep.Performance.ToolExecutionMs);
+        AssertUsage(finishStep.Step.Usage);
         var finish = Assert.IsType<FinishPart>(onChunkCalls[^1]);
         Assert.Equal(FinishReason.Stop, finish.FinishReason);
-        Assert.Equal(13, finish.Usage.TotalTokens);
         Assert.Equal(global::Vercel.AI.GenerateText.StoppedBy.Model, finish.StoppedBy);
+        AssertUsage(finish.Usage);
     }
 
     [Fact]
@@ -177,6 +205,18 @@ public sealed class RawChunksForwardingTests
         );
 
         Assert.True(model.Calls[0].IncludeRawChunks);
+    }
+
+    private static void AssertUsage(LanguageModelUsage usage)
+    {
+        Assert.Equal(3, usage.InputTokens);
+        Assert.Equal(10, usage.OutputTokens);
+        Assert.Equal(13, usage.TotalTokens);
+        Assert.Equal(3, usage.NoCacheInputTokens);
+        Assert.Null(usage.CacheReadTokens);
+        Assert.Null(usage.CacheWriteTokens);
+        Assert.Equal(10, usage.TextTokens);
+        Assert.Null(usage.ReasoningTokens);
     }
 
     private static TestLanguageModel ModelWithRawChunks(string content)
