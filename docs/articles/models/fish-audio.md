@@ -35,3 +35,7 @@ await File.WriteAllBytesAsync("speech.mp3", result.Audio.Data);
 <!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
+
+## Errors
+
+A failed speech or transcription request throws an `ApiException`. Its message is the `message` of the Fish Audio error response, or `Unknown Fish Audio error` when the response has none.
