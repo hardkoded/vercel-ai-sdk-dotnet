@@ -373,6 +373,7 @@ public sealed class StreamTextStopWhenTransformedToolResultsTests
         AssertStep2(secondFinishStep.Step, chunk: true);
         var streamFinish = Assert.IsType<FinishPart>(parts[14]);
         Assert.Equal(FinishReason.Stop, streamFinish.FinishReason);
+        Assert.Equal(global::Vercel.AI.GenerateText.StoppedBy.Model, streamFinish.StoppedBy);
         AssertUsage(streamFinish.Usage, 6, 20, 0, 0, 10, 20);
         var messages = await run.Result.ResponseMessages;
         Assert.Equal(3, messages.Count);
@@ -413,6 +414,7 @@ public sealed class StreamTextStopWhenTransformedToolResultsTests
         AssertStep2(finish.FinalStep);
         Assert.Equal(FinishReason.Stop, finish.FinishReason);
         Assert.Equal("stop", finish.RawFinishReason);
+        Assert.Equal(global::Vercel.AI.GenerateText.StoppedBy.Model, finish.StoppedBy);
         Assert.Equal("mock-provider", finish.Model.Provider);
         Assert.Equal("mock-model-id", finish.Model.ModelId);
         Assert.Null(finish.ProviderMetadata);
