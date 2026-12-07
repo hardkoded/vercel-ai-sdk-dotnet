@@ -51,3 +51,17 @@ foreach (var answer in result.Answers)
 <!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
+
+## Model capabilities
+
+Use `ScaleDownModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.ScaleDown` to look up a model's declared operations: `decision` for `classify` and `classify-1`, `extraction` for `extract` and `extract-1`. Capability details the catalog does not declare are omitted. It returns `null` for a model id the catalog does not list.
+
+```csharp
+using Vercel.AI.ScaleDown;
+
+var model = ScaleDownModelCapabilitiesLookup.Get("classify-1");
+foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
+{
+    Console.WriteLine($"{endpoint}: {metadata.Operation}");
+}
+```
