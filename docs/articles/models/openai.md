@@ -67,3 +67,17 @@ Console.WriteLine(language?.ServiceTiers.Flex);
 ```
 
 GPT-5 Pro and GPT-5.4 Pro do not support flex processing. For GPT-5.1, GPT-5.2, GPT-5.4 (including mini and nano), GPT-5.5, and GPT-5.6 models, logprobs require reasoning effort `none`. GPT-5, GPT-5 mini and nano, GPT-5 Pro, GPT-5.2 Pro, and GPT-5.4 Pro do not support logprobs. The Responses model removes `logprobs` and `include: ["message.output_text.logprobs"]` from a request that reasons, and adds an `unsupported` warning (`logprobs is not supported for reasoning models`). Flex processing on a model that rejects it is removed with an `unsupported` warning.
+
+GPT-5 Pro, GPT-5.2 Pro, and GPT-5.4 Pro use the Responses API only, so their entry has no `chat` endpoint. GPT-5.2 Pro flex processing can be limited by available capacity.
+
+A model can accept only some values of a `providerOptions.openai` option. The support of the `responses` endpoint option names the accepted values:
+
+- `reasoningMode`: GPT-5, GPT-5 mini and nano, GPT-5.1, GPT-5.2, GPT-5.4 (including mini and nano), and GPT-5.5 accept only `standard`. GPT-5.2 Pro and GPT-5.4 Pro accept only `pro`. GPT-5.6 and GPT-6 models accept both.
+- `reasoningContext`: GPT-5, GPT-5 mini and nano, GPT-5.1, GPT-5.2, and GPT-5.2 Pro accept only `auto` and `current_turn`.
+- `promptCacheRetention`: GPT-5.5 and GPT-5.6 models accept only `24h`. `in_memory` is not supported on them. GPT-5.6 also supports `promptCacheOptions.ttl`. For GPT-6 models, use `promptCacheOptions.ttl`.
+- `textVerbosity`: GPT-4.1, GPT-4.1 mini and nano, GPT-4o, and GPT-4o mini accept only `medium`.
+- `serviceTier`: `ultrafast` is access-controlled and available on `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.2-astra`, and `gpt-6.2-sol`. `gpt-5.6-sol` does not accept it. GPT-5 Pro does not accept `flex`. GPT-5.4 Pro accepts neither `flex` nor `ultrafast`.
+
+The catalog keeps discontinued model ids for compatibility: GPT-4.1 nano, GPT-5 chat-latest and Codex, GPT-5.1 chat-latest, Codex and Codex mini, GPT-5.2 and GPT-5.3 chat-latest, `gpt-image-1`, `gpt-image-1-mini`, `gpt-image-1.5`, and DALL-E 2 and 3. Their historical capability entries do not say the API still serves them.
+
+`gpt-image-2` accepts the standard size presets and custom dimensions. `gpt-transcribe` reports the audio duration. `gpt-4o-mini-tts` supports speech `instructions`; `tts-1` and `tts-1-hd` do not.
