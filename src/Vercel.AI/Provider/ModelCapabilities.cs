@@ -303,8 +303,11 @@ public sealed class DecisionInputCapabilities
     public ModelCapability Image { get; init; } = ModelCapability.Unknown;
 }
 
-/// <summary>Upstream <c>ModelCapabilities.transcription</c>.</summary>
-public sealed class TranscriptionCapabilities
+/// <summary>
+/// Upstream <c>ModelCapabilities.transcription</c>. Not sealed: a provider derives its own type to expose the extra
+/// fields its catalog declares, and its lookup returns that instance, so a caller reads them with a cast.
+/// </summary>
+public class TranscriptionCapabilities
 {
     /// <summary>Upstream <c>transcription</c>.</summary>
     public ModelCapability Transcription { get; init; } = ModelCapability.Unknown;
@@ -338,8 +341,11 @@ public sealed class SpeechTranslationCapabilities
     public ModelCapability SourceTranscript { get; init; } = ModelCapability.Unknown;
 }
 
-/// <summary>Upstream <c>ModelCapabilities.speech</c>.</summary>
-public sealed class SpeechCapabilities
+/// <summary>
+/// Upstream <c>ModelCapabilities.speech</c>. Not sealed: a provider derives its own type to expose the extra
+/// fields its catalog declares, and its lookup returns that instance, so a caller reads them with a cast.
+/// </summary>
+public class SpeechCapabilities
 {
     /// <summary>A human-readable model description. Not in the upstream type; upstream Fal entries spread it into <c>capabilities.speech</c>.</summary>
     public string? Description { get; init; }
