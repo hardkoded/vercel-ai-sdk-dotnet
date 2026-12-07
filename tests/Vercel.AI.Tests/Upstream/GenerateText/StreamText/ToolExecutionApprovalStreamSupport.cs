@@ -33,6 +33,9 @@ internal static class ToolExecutionApprovalStreamSupport
     {
         public List<IReadOnlyList<ModelMessage>> Prompts { get; } = [];
 
+        // Maps to the `response: { headers }` of the mock stream result.
+        public IReadOnlyDictionary<string, string>? ResponseHeaders { get; init; }
+
         public IReadOnlyDictionary<string, string> SupportedUrls =>
             Vercel.AI.ProviderUtils.UrlSupport.None;
 
@@ -54,7 +57,14 @@ internal static class ToolExecutionApprovalStreamSupport
         {
             var step = Prompts.Count;
             Prompts.Add(options.Prompt);
-            return Task.FromResult(new LanguageModelStreamResult(Replay(script(step))));
+            return Task.FromResult(
+                new LanguageModelStreamResult(
+                    Replay(script(step)),
+                    response: ResponseHeaders == null
+                        ? null
+                        : new LanguageModelStreamResponse(ResponseHeaders)
+                )
+            );
         }
 
         private static async IAsyncEnumerable<LanguageModelStreamPart> Replay(
