@@ -361,7 +361,7 @@ public class SpeechCapabilities
 }
 
 /// <summary>Upstream <c>ModelCapabilities.realtime</c>.</summary>
-public sealed class RealtimeCapabilities
+public class RealtimeCapabilities
 {
     /// <summary>Upstream <c>conversation</c>: <c>continuous</c> or <c>turn-based</c>.</summary>
     public string Conversation { get; init; } = "continuous";

@@ -39,3 +39,20 @@ See the [Providers](providers.md) guide for authentication and provider options.
 ## Errors
 
 A failed speech or transcription request throws an `ApiException`. Its message is the `message` of the Fish Audio error response, or `Unknown Fish Audio error` when the response has none.
+
+## Model capabilities
+
+Use `FishAudioModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.FishAudio` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
+
+```csharp
+using Vercel.AI.FishAudio;
+
+var model = FishAudioModelCapabilitiesLookup.Get("s2-pro");
+if (model is not null)
+{
+    foreach (var (endpoint, metadata) in model.Endpoints)
+    {
+        Console.WriteLine($"{endpoint}: {metadata.Operation}");
+    }
+}
+```
