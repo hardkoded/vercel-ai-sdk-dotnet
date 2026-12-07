@@ -293,7 +293,7 @@ public sealed class FishAudioTranscriptionModelTests
             ),
             "transcribe-1"
         );
-        var error = await Assert.ThrowsAsync<AuthenticationException>(() =>
+        var error = await Assert.ThrowsAsync<ApiException>(() =>
             model.DoGenerateAsync(TranscriptionCall(), CancellationToken.None)
         );
         Assert.Contains(

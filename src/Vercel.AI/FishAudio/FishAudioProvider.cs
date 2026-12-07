@@ -26,13 +26,13 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
     /// <summary>Key of the Fish Audio entry in provider options.</summary>
     public const string ProviderOptionsKey = "fishAudio";
 
-    private readonly HttpClient _httpClient;
+    private readonly ProviderHttp _http;
 
     /// <summary>Creates a provider.</summary>
     public FishAudioProvider(HttpClient httpClient, OpenAICompatibleOptions? options = null)
         : base(Prepare(options), httpClient)
     {
-        _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+        _http = new ProviderHttp(httpClient ?? throw new ArgumentNullException(nameof(httpClient)));
     }
 
     /// <summary>Schema of a Fish Audio error body.</summary>
@@ -120,31 +120,19 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
     public override ITranscriptionModel TranscriptionModel(string modelId) =>
         new FishTranscriptionModel(this, string.IsNullOrEmpty(modelId) ? "transcribe-1" : modelId);
 
-    private async Task<ProviderExchangeResult> SendAsync(
-        string path,
-        HttpContent content,
+    private async Task<IReadOnlyDictionary<string, string?>> HeadersAsync(
         IEnumerable<KeyValuePair<string, string>>? modelHeaders,
         IReadOnlyDictionary<string, string> callHeaders,
         CancellationToken cancellationToken
     )
     {
-        var headers = ProviderExchange.Merge(
+        return ProviderExchange.Merge(
             ProviderExchange.Merge(
                 await CreateHeadersAsync(cancellationToken).ConfigureAwait(false),
                 modelHeaders
             ),
             callHeaders
         );
-        return await ProviderExchange
-            .SendAsync(
-                _httpClient,
-                HttpMethod.Post,
-                ApiKeys.Combine(Options.BaseUrl, path),
-                content,
-                headers,
-                cancellationToken
-            )
-            .ConfigureAwait(false);
     }
 
     private static JsonElement? FishOptions(JsonElement providerOptions)
@@ -344,20 +332,24 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
 
             var requestBody = body.ToJsonString();
             var modelHeader = new Dictionary<string, string> { ["model"] = ModelId };
-            var response = await _provider
-                .SendAsync(
-                    "/v1/tts",
-                    ProviderExchange.Json(requestBody),
-                    modelHeader,
-                    call.Headers,
-                    cancellationToken
+            var response = await PostToApi
+                .PostJsonToApiAsync(
+                    ApiKeys.Combine(_provider.Options.BaseUrl, "/v1/tts").ToString(),
+                    body,
+                    ResponseHandlers.CreateBinaryResponseAsync,
+                    FishAudioFailedResponseHandler.Instance,
+                    await _provider
+                        .HeadersAsync(modelHeader, call.Headers, cancellationToken)
+                        .ConfigureAwait(false),
+                    cancellationToken,
+                    _provider._http.ToFetchFunction()
                 )
                 .ConfigureAwait(false);
             return new SpeechModelResult(
-                response.Bytes,
+                response.Value,
                 warnings,
                 response: new ProviderResponse(
-                    response.Headers,
+                    response.ResponseHeaders,
                     timestamp: timestamp,
                     modelId: ModelId
                 ),
@@ -509,11 +501,20 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
             var ignoreTimestamps = Option(fish, "ignoreTimestamps")?.GetBoolean() ?? false;
             form.Add(new StringContent(ignoreTimestamps ? "true" : "false"), "ignore_timestamps");
 
-            var response = await _provider
-                .SendAsync("/v1/asr", form, null, call.Headers, cancellationToken)
+            var response = await PostToApi
+                .PostFormDataToApiAsync(
+                    ApiKeys.Combine(_provider.Options.BaseUrl, "/v1/asr").ToString(),
+                    form,
+                    ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                    FishAudioFailedResponseHandler.Instance,
+                    await _provider
+                        .HeadersAsync(null, call.Headers, cancellationToken)
+                        .ConfigureAwait(false),
+                    cancellationToken,
+                    _provider._http.ToFetchFunction()
+                )
                 .ConfigureAwait(false);
-            using var document = JsonDocument.Parse(response.Body);
-            var root = document.RootElement;
+            var root = response.RawValue;
             var segments = new List<TranscriptSegment>();
             if (Option(root, "segments") is { ValueKind: JsonValueKind.Array } items)
             {
@@ -551,7 +552,7 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
                 Array.Empty<OperationWarning>(),
                 metadata,
                 new ProviderResponse(
-                    response.Headers,
+                    response.ResponseHeaders,
                     root.Clone(),
                     timestamp: timestamp,
                     modelId: ModelId
