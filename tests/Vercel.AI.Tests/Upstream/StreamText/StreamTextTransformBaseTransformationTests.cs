@@ -456,6 +456,7 @@ public sealed class StreamTextTransformBaseTransformationTests
         Assert.Equal(0, received.StepNumber);
         Assert.Equal(step.Content, received.Content);
         Assert.Equal("HELLO, WORLD!", received.Text);
+        Assert.Equal(global::Vercel.AI.GenerateText.StoppedBy.StopCondition, received.StoppedBy);
         Assert.Null(received.ReasoningText);
         Assert.Empty(received.Reasoning);
         Assert.Empty(received.Files);

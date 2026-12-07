@@ -10,8 +10,7 @@ using Vercel.AI.Testing;
 namespace Vercel.AI.Tests.Upstream.GenerateText.StreamText;
 
 /// <summary>
-/// Port of <c>stream-text.test.ts</c> &gt; <c>streamText &gt; raw chunks forwarding</c>. Not ported: <c>should call onChunk with raw chunks when include.rawChunks is enabled</c>,
-/// because <c>StreamTextOptions</c> has no <c>onChunk</c> callback.
+/// Port of <c>stream-text.test.ts</c> &gt; <c>streamText &gt; raw chunks forwarding</c>.
 /// </summary>
 public sealed class RawChunksForwardingTests
 {
@@ -63,6 +62,90 @@ public sealed class RawChunksForwardingTests
             );
 
         Assert.Empty((await ReadAsync(result)).OfType<RawPart>());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should call onChunk with raw chunks when include.rawChunks is enabled",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_call_onChunk_with_raw_chunks_when_include_rawChunks_is_enabled()
+    {
+        var onChunkCalls = new List<TextStreamPart>();
+        var raws = new[]
+        {
+            "{\"type\":\"stream-start\",\"data\":\"start\"}",
+            "{\"type\":\"response-metadata\",\"id\":\"test-id\",\"modelId\":\"test-model\"}",
+            "{\"type\":\"text-delta\",\"content\":\"Hello\"}",
+            "{\"type\":\"text-delta\",\"content\":\", world!\"}",
+            "{\"type\":\"finish\",\"reason\":\"stop\"}",
+        };
+        var parts = new List<LanguageModelStreamPart> { new StreamStartStreamPart(null) };
+        parts.AddRange(raws.Select(r => (LanguageModelStreamPart)new RawStreamPart(r)));
+        parts.AddRange(
+            new LanguageModelStreamPart[]
+            {
+                new ResponseMetadataStreamPart(
+                    "test-id",
+                    "test-model",
+                    DateTimeOffset.FromUnixTimeMilliseconds(0)
+                ),
+                new TextStartStreamPart("1"),
+                new TextDeltaStreamPart("1", "Hello, world!"),
+                new TextEndStreamPart("1"),
+                new FinishStreamPart(FinishReason.Stop, new LanguageModelUsage(3, 10, 13), "stop"),
+            }
+        );
+
+        var result = Client()
+            .StreamTextAsync(
+                new StreamTextOptions
+                {
+                    Model = new TestLanguageModel { StreamParts = parts },
+                    Prompt = "test prompt",
+                    Include = new StreamTextInclude { RawChunks = true },
+                    GenerateCallId = () => "test-telemetry-call-id",
+                    OnChunk = (@event, _) =>
+                    {
+                        onChunkCalls.Add(@event.Chunk);
+                        return Task.CompletedTask;
+                    },
+                }
+            );
+
+        await result.ConsumeStreamAsync();
+
+        Assert.Equal(
+            new[]
+            {
+                "start",
+                "start-step",
+                "raw",
+                "raw",
+                "raw",
+                "raw",
+                "raw",
+                "text-start",
+                "text-delta",
+                "text-end",
+                "finish-step",
+                "finish",
+            },
+            onChunkCalls.Select(c => c.Type).ToArray()
+        );
+        Assert.Equal(
+            raws,
+            onChunkCalls.OfType<RawPart>().Select(c => c.RawValue.GetRawText()).ToArray()
+        );
+        Assert.Equal("Hello, world!", onChunkCalls.OfType<TextDeltaPart>().Single().Text);
+        var finishStep = onChunkCalls.OfType<StepFinishPart>().Single();
+        Assert.Equal(FinishReason.Stop, finishStep.Step.FinishReason);
+        Assert.Equal("stop", finishStep.RawFinishReason);
+        Assert.Equal(13, finishStep.Step.Usage.TotalTokens);
+        var finish = Assert.IsType<FinishPart>(onChunkCalls[^1]);
+        Assert.Equal(FinishReason.Stop, finish.FinishReason);
+        Assert.Equal(13, finish.Usage.TotalTokens);
+        Assert.Equal(global::Vercel.AI.GenerateText.StoppedBy.Model, finish.StoppedBy);
     }
 
     [Fact]
