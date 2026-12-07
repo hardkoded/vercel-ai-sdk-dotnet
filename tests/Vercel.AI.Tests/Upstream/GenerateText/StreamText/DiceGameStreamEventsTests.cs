@@ -169,10 +169,7 @@ public sealed class DiceGameStreamEventsTests
         Assert.Equal(id, result.ToolCallId);
         Assert.Equal("rollDie", result.ToolName);
         Assert.True(
-            JsonElement.DeepEquals(
-                Json(result.InputJson!),
-                Json("{\"player\":\"" + player + "\"}")
-            )
+            JsonElement.DeepEquals(Json(result.InputJson!), Json("{\"player\":\"" + player + "\"}"))
         );
         Assert.Equal(output, Json(result.OutputJson).GetInt32());
     }

@@ -176,7 +176,8 @@ public sealed class MixedTextAndReasoningBlocksTests
                 Model = model,
                 Prompt = "test-input",
                 NowMs = () => 0,
-                GenerateId = Vercel.AI.Tests.Upstream.StreamText.StreamTextTransformTestSupport.MockId(),
+                GenerateId =
+                    Vercel.AI.Tests.Upstream.StreamText.StreamTextTransformTestSupport.MockId(),
             }
         );
     }
