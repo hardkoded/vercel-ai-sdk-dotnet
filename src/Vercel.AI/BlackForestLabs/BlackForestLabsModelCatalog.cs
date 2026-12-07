@@ -27,10 +27,10 @@ internal enum BlackForestLabsModelApi
 internal sealed class BlackForestLabsImageRequestConfig
 {
     /// <summary>Upstream <c>modelApi</c>.</summary>
-    public required BlackForestLabsModelApi ModelApi { get; init; }
+    public BlackForestLabsModelApi ModelApi { get; init; }
 
     /// <summary>Upstream <c>inputImageKey</c>.</summary>
-    public required string InputImageKey { get; init; }
+    public string InputImageKey { get; init; } = "input_image";
 }
 
 /// <summary>Maps to <c>requestConfig</c> of a Black Forest Labs model entry. Video entries declare none.</summary>
