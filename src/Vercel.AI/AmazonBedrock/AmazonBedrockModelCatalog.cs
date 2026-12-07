@@ -281,9 +281,7 @@ internal static class AmazonBedrockProviderOptions
         new Dictionary<string, ProviderOptionDefinition>(StringComparer.Ordinal)
         {
             ["nextToken"] = new("Pagination token."),
-            ["additionalModelRequestFields"] = new(
-                "Additional model-specific reranking fields."
-            ),
+            ["additionalModelRequestFields"] = new("Additional model-specific reranking fields."),
         };
 }
 
@@ -1517,10 +1515,9 @@ internal static class AmazonBedrockModelCatalog
             return row.Family;
         }
 
-        return
-            modelId.Contains("amazon.nova-", StringComparison.Ordinal)
+        return modelId.Contains("amazon.nova-", StringComparison.Ordinal)
             && modelId.Contains("embed", StringComparison.Ordinal)
-            ? AmazonBedrockEmbeddingModelFamily.Nova
+                ? AmazonBedrockEmbeddingModelFamily.Nova
             : modelId.Contains("cohere.embed-", StringComparison.Ordinal)
                 ? AmazonBedrockEmbeddingModelFamily.Cohere
             : AmazonBedrockEmbeddingModelFamily.Titan;
@@ -1528,7 +1525,11 @@ internal static class AmazonBedrockModelCatalog
 
     // Reranking models. No capability differs between them, so there is no matrix.
 
-    private static readonly string[] RerankingModelIds = ["amazon.rerank-v1:0", "cohere.rerank-v3-5:0"];
+    private static readonly string[] RerankingModelIds =
+    [
+        "amazon.rerank-v1:0",
+        "cohere.rerank-v3-5:0",
+    ];
 
     private static readonly ModelEntry<AmazonBedrockLanguageRequestConfig> RerankingEntry = new()
     {
@@ -1565,7 +1566,10 @@ internal static class AmazonBedrockModelCatalog
         ModelEntry<AmazonBedrockLanguageRequestConfig>
     > Entries { get; } = CreateEntries();
 
-    private static Dictionary<string, ModelEntry<AmazonBedrockLanguageRequestConfig>> CreateEntries()
+    private static Dictionary<
+        string,
+        ModelEntry<AmazonBedrockLanguageRequestConfig>
+    > CreateEntries()
     {
         var entries = new Dictionary<string, ModelEntry<AmazonBedrockLanguageRequestConfig>>(
             StringComparer.Ordinal
