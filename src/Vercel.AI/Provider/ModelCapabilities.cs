@@ -195,6 +195,12 @@ public sealed class ImageCapabilities
 
     /// <summary>Upstream <c>maxImagesPerCall</c>.</summary>
     public int? MaxImagesPerCall { get; init; }
+
+    /// <summary>How the output size is given, for the generated documentation. Not in the upstream type; upstream DeepInfra entries spread it into <c>capabilities.image</c>. Null when undocumented.</summary>
+    public string? DimensionSpecification { get; init; }
+
+    /// <summary>Notes for the generated documentation. Not in the upstream type; upstream DeepInfra entries spread it into <c>capabilities.image</c>. Null when there are none.</summary>
+    public string? Notes { get; init; }
 }
 
 /// <summary>Upstream <c>ModelCapabilities.video</c>.</summary>
@@ -276,8 +282,8 @@ public sealed class RerankingDocumentCapabilities
     public ModelCapability Object { get; init; } = ModelCapability.Unknown;
 }
 
-/// <summary>Upstream <c>ModelCapabilities.decision</c>.</summary>
-public sealed class DecisionCapabilities
+/// <summary>Upstream <c>ModelCapabilities.decision</c>. Not sealed: a provider derives its own type to expose the extra fields its catalog declares.</summary>
+public class DecisionCapabilities
 {
     /// <summary>A human-readable model description. Not in the upstream type; upstream TypeSafe AI entries spread it into <c>capabilities.decision</c>.</summary>
     public string? Description { get; init; }

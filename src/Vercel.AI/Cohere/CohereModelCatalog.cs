@@ -1,0 +1,499 @@
+// Copyright 2023 Vercel, Inc.
+// Copyright 2026 Darío Kondratiuk
+// SPDX-License-Identifier: Apache-2.0
+
+namespace Vercel.AI.Cohere;
+
+/// <summary>Known options accepted under <c>providerOptions.cohere</c>. Upstream <c>cohereProviderOptions</c>.</summary>
+public static class CohereProviderOptions
+{
+    /// <summary>Language options (upstream <c>cohereProviderOptions.language</c>), keyed by option name.</summary>
+    public static readonly IReadOnlyDictionary<string, ProviderOptionDefinition> Language =
+        new Dictionary<string, ProviderOptionDefinition>(StringComparer.Ordinal)
+        {
+            ["thinking"] = new("Enable or disable reasoning and set its token budget."),
+        };
+
+    /// <summary>Embedding options (upstream <c>cohereProviderOptions.embedding</c>), keyed by option name.</summary>
+    public static readonly IReadOnlyDictionary<string, ProviderOptionDefinition> Embedding =
+        new Dictionary<string, ProviderOptionDefinition>(StringComparer.Ordinal)
+        {
+            ["embeddingType"] = new("Embedding format returned by the API."),
+            ["inputType"] = new("Intended use of the input embeddings."),
+            ["truncate"] = new("How to truncate inputs exceeding the token limit."),
+            ["outputDimension"] = new("Output embedding dimensions."),
+        };
+
+    /// <summary>Reranking options (upstream <c>cohereProviderOptions.reranking</c>), keyed by option name.</summary>
+    public static readonly IReadOnlyDictionary<string, ProviderOptionDefinition> Reranking =
+        new Dictionary<string, ProviderOptionDefinition>(StringComparer.Ordinal)
+        {
+            ["maxTokensPerDoc"] = new("Token limit for each document."),
+            ["priority"] = new("Request processing priority."),
+        };
+}
+
+/// <summary>The reasoning capabilities of a Cohere model: the shared <see cref="LanguageReasoningCapabilities"/> plus the token budget.</summary>
+public sealed class CohereReasoningCapabilities : LanguageReasoningCapabilities
+{
+    /// <summary>Upstream <c>reasoning.maxBudget</c>.</summary>
+    public int MaxBudget { get; init; }
+}
+
+/// <summary>Embedding capabilities of a Cohere model. Upstream <c>EmbeddingCapabilities</c> of <c>cohere-model-catalog.ts</c>.</summary>
+public sealed class CohereEmbeddingCapabilities : EmbeddingCapabilities
+{
+    /// <summary>Upstream <c>dimensions</c>: the output dimensions the model accepts.</summary>
+    public IReadOnlyList<int> Dimensions { get; init; } = [];
+
+    /// <summary>Upstream <c>embeddingTypes</c>: the embedding formats the model returns.</summary>
+    public IReadOnlyList<string> EmbeddingTypes { get; init; } = [];
+
+    /// <summary>Upstream <c>maxEmbeddingsPerCall</c>.</summary>
+    public int MaxEmbeddingsPerCall { get; init; }
+
+    /// <summary>Upstream <c>supportsParallelCalls</c>.</summary>
+    public bool SupportsParallelCalls { get; init; }
+}
+
+/// <summary>Maps to the language <c>requestConfig</c> of a Cohere model entry.</summary>
+internal sealed class CohereLanguageRequestConfig
+{
+    /// <summary>Upstream <c>thinkingType</c>.</summary>
+    public string ThinkingType { get; init; } = "enabled";
+
+    /// <summary>Upstream <c>reasoningMaxOutputTokens</c>.</summary>
+    public int ReasoningMaxOutputTokens { get; init; }
+}
+
+/// <summary>Maps to the embedding <c>requestConfig</c> of a Cohere model entry.</summary>
+internal sealed class CohereEmbeddingRequestConfig
+{
+    /// <summary>Upstream <c>embeddingType</c>.</summary>
+    public string EmbeddingType { get; init; } = "float";
+
+    /// <summary>Upstream <c>inputType</c>.</summary>
+    public string InputType { get; init; } = "search_query";
+}
+
+/// <summary>Maps to <c>requestConfig</c> of a Cohere model entry.</summary>
+internal sealed class CohereRequestConfig
+{
+    /// <summary>Upstream <c>requestConfig.language</c>.</summary>
+    public CohereLanguageRequestConfig? Language { get; init; }
+
+    /// <summary>Upstream <c>requestConfig.embedding</c>.</summary>
+    public CohereEmbeddingRequestConfig? Embedding { get; init; }
+}
+
+/// <summary>What a Cohere language model does with function tools. Upstream <c>functionTools</c> cell.</summary>
+internal enum FunctionTools
+{
+    /// <summary>Upstream <c>'unknown'</c>.</summary>
+    Unknown,
+
+    /// <summary>Upstream <c>false</c>.</summary>
+    None,
+
+    /// <summary>Upstream <c>['streaming']</c>.</summary>
+    Streaming,
+}
+
+/// <summary>Cohere model catalog. Upstream <c>cohere-model-catalog.ts</c>.</summary>
+internal static class CohereModelCatalog
+{
+    /// <summary>Maps to <c>cohereEmbeddingModelLimits</c>: SDK limits that apply to custom model IDs too.</summary>
+    internal const int MaxEmbeddingsPerCall = 96;
+
+    /// <summary>Maps to <c>cohereEmbeddingModelLimits</c>.</summary>
+    internal const bool SupportsParallelCalls = true;
+
+    // Language model matrix. Upstream languageModelDefinitions: id, image, objectGeneration, function tools, reasoning.
+    private static readonly (
+        string ModelId,
+        ModelCapability Image,
+        ModelCapability ObjectGeneration,
+        FunctionTools Tools,
+        ModelCapability Reasoning
+    )[] s_languageModelDefinitions =
+    [
+        (
+            "command-a-03-2025",
+            ModelCapability.Unsupported,
+            ModelCapability.Supported,
+            FunctionTools.Streaming,
+            ModelCapability.Unknown
+        ),
+        (
+            "command-a-reasoning-08-2025",
+            ModelCapability.Unsupported,
+            ModelCapability.Supported,
+            FunctionTools.Streaming,
+            ModelCapability.Supported
+        ),
+        (
+            "command-a-vision-07-2025",
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            FunctionTools.Streaming,
+            ModelCapability.Unknown
+        ),
+        (
+            "command-r7b-12-2024",
+            ModelCapability.Unsupported,
+            ModelCapability.Supported,
+            FunctionTools.Streaming,
+            ModelCapability.Unknown
+        ),
+        (
+            "command-r-plus-04-2024",
+            ModelCapability.Unsupported,
+            ModelCapability.Supported,
+            FunctionTools.Streaming,
+            ModelCapability.Unknown
+        ),
+        (
+            "command-r-plus",
+            ModelCapability.Unsupported,
+            ModelCapability.Supported,
+            FunctionTools.Streaming,
+            ModelCapability.Unknown
+        ),
+        (
+            "command-r-08-2024",
+            ModelCapability.Unsupported,
+            ModelCapability.Supported,
+            FunctionTools.Streaming,
+            ModelCapability.Unknown
+        ),
+        (
+            "command-r-03-2024",
+            ModelCapability.Unsupported,
+            ModelCapability.Supported,
+            FunctionTools.Streaming,
+            ModelCapability.Unknown
+        ),
+        (
+            "command-r",
+            ModelCapability.Unsupported,
+            ModelCapability.Supported,
+            FunctionTools.Streaming,
+            ModelCapability.Unknown
+        ),
+        (
+            "command",
+            ModelCapability.Unsupported,
+            ModelCapability.Unsupported,
+            FunctionTools.None,
+            ModelCapability.Unknown
+        ),
+        (
+            "command-nightly",
+            ModelCapability.Unsupported,
+            ModelCapability.Unsupported,
+            FunctionTools.None,
+            ModelCapability.Unknown
+        ),
+        (
+            "command-light",
+            ModelCapability.Unsupported,
+            ModelCapability.Unsupported,
+            FunctionTools.None,
+            ModelCapability.Unknown
+        ),
+        (
+            "command-light-nightly",
+            ModelCapability.Unsupported,
+            ModelCapability.Unsupported,
+            FunctionTools.None,
+            ModelCapability.Unknown
+        ),
+    ];
+
+    // Embedding model matrix. Upstream embeddingModelDefinitions: id, default dimensions, dimensions, embedding types.
+    private static readonly (
+        string ModelId,
+        int DefaultDimensions,
+        int[] Dimensions,
+        string[] EmbeddingTypes
+    )[] s_embeddingModelDefinitions =
+    [
+        (
+            "embed-v5.0-pro",
+            2048,
+            [256, 512, 768, 1024, 1536, 2048],
+            ["float", "int8", "uint8", "binary", "ubinary"]
+        ),
+        (
+            "embed-v5.0-fast",
+            2048,
+            [256, 512, 768, 1024, 1536, 2048],
+            ["float", "int8", "uint8", "binary", "ubinary"]
+        ),
+        (
+            "embed-v4.0",
+            1536,
+            [256, 512, 1024, 1536],
+            ["float", "int8", "uint8", "binary", "ubinary"]
+        ),
+        ("embed-english-v3.0", 1024, [1024], ["float", "int8", "uint8", "binary", "ubinary"]),
+        ("embed-multilingual-v3.0", 1024, [1024], ["float", "int8", "uint8", "binary", "ubinary"]),
+        ("embed-english-light-v3.0", 384, [384], ["float", "int8", "uint8", "binary", "ubinary"]),
+        (
+            "embed-multilingual-light-v3.0",
+            384,
+            [384],
+            ["float", "int8", "uint8", "binary", "ubinary"]
+        ),
+        ("embed-english-v2.0", 4096, [4096], ["float"]),
+        ("embed-english-light-v2.0", 1024, [1024], ["float"]),
+        ("embed-multilingual-v2.0", 768, [768], ["float"]),
+    ];
+
+    // Maps to cohereRerankingModelEntries.
+    private static readonly string[] s_rerankingModelIds =
+    [
+        "rerank-v4.0-pro",
+        "rerank-v4.0-fast",
+        "rerank-v3.5",
+        "rerank-english-v3.0",
+        "rerank-multilingual-v3.0",
+    ];
+
+    private static readonly CohereEmbeddingRequestConfig s_embeddingRequestConfig = new();
+
+    /// <summary>Entries of every listed model id. Upstream <c>cohereModelCatalog</c>.</summary>
+    internal static readonly IReadOnlyDictionary<string, ModelEntry<CohereRequestConfig>> Entries =
+        CreateEntries();
+
+    /// <summary>Returns the entry of a language model. An unlisted id resolves to an entry with unknown support. Upstream <c>getCohereLanguageModelEntry</c>.</summary>
+    internal static ModelEntry<CohereRequestConfig> GetCohereLanguageModelEntry(string modelId)
+    {
+        foreach (var row in s_languageModelDefinitions)
+        {
+            if (string.Equals(row.ModelId, modelId, StringComparison.Ordinal))
+            {
+                return CreateLanguageModelEntry(
+                    row.Image,
+                    row.ObjectGeneration,
+                    row.Tools,
+                    row.Reasoning
+                );
+            }
+        }
+
+        return CreateLanguageModelEntry(
+            ModelCapability.Unknown,
+            ModelCapability.Unknown,
+            FunctionTools.Unknown,
+            ModelCapability.Unknown
+        );
+    }
+
+    /// <summary>Returns the entry of an embedding model. An unlisted id does not invent a default dimension. Upstream <c>getCohereEmbeddingModelEntry</c>.</summary>
+    internal static ModelEntry<CohereRequestConfig> GetCohereEmbeddingModelEntry(string modelId)
+    {
+        foreach (var row in s_embeddingModelDefinitions)
+        {
+            if (string.Equals(row.ModelId, modelId, StringComparison.Ordinal))
+            {
+                return CreateEmbeddingModelEntry(
+                    row.DefaultDimensions,
+                    row.Dimensions,
+                    row.EmbeddingTypes
+                );
+            }
+        }
+
+        return new ModelEntry<CohereRequestConfig>
+        {
+            ProviderOptions = new ModelProviderOptions
+            {
+                Embedding = DeclareProviderOptions(
+                    CohereProviderOptions.Embedding,
+                    ModelCapability.Unknown,
+                    null
+                ),
+            },
+            RequestConfig = new CohereRequestConfig { Embedding = s_embeddingRequestConfig },
+        };
+    }
+
+    /// <summary>Returns the entry of a reranking model. An unlisted id resolves to an entry with unknown support. Upstream <c>getCohereRerankingModelEntry</c>.</summary>
+    internal static ModelEntry<CohereRequestConfig> GetCohereRerankingModelEntry(string modelId) =>
+        CreateRerankingModelEntry(
+            Array.Exists(s_rerankingModelIds, id =>
+                string.Equals(id, modelId, StringComparison.Ordinal)
+            )
+        );
+
+    private static Dictionary<string, ModelEntry<CohereRequestConfig>> CreateEntries()
+    {
+        var entries = new Dictionary<string, ModelEntry<CohereRequestConfig>>(
+            StringComparer.Ordinal
+        );
+        foreach (var row in s_languageModelDefinitions)
+        {
+            entries[row.ModelId] = GetCohereLanguageModelEntry(row.ModelId);
+        }
+
+        foreach (var row in s_embeddingModelDefinitions)
+        {
+            entries[row.ModelId] = GetCohereEmbeddingModelEntry(row.ModelId);
+        }
+
+        foreach (var id in s_rerankingModelIds)
+        {
+            entries[id] = CreateRerankingModelEntry(true);
+        }
+
+        return entries;
+    }
+
+    /// <summary>Maps a matrix row to its entry. Nothing here inspects the model ID.</summary>
+    private static ModelEntry<CohereRequestConfig> CreateLanguageModelEntry(
+        ModelCapability image,
+        ModelCapability objectGeneration,
+        FunctionTools tools,
+        ModelCapability reasoning
+    ) =>
+        new()
+        {
+            Capabilities = new ModelCapabilities
+            {
+                Language = new LanguageCapabilities
+                {
+                    Inputs = new LanguageInputCapabilities
+                    {
+                        Image = image,
+                        Audio = ModelCapability.Unsupported,
+                    },
+                    ObjectGeneration = objectGeneration,
+                    Tools = new LanguageToolCapabilities
+                    {
+                        Usage = tools switch
+                        {
+                            FunctionTools.Unknown => ModelCapability.Unknown,
+                            FunctionTools.None => ModelCapability.Unsupported,
+                            _ => ModelCapability.Supported,
+                        },
+                        Streaming = tools switch
+                        {
+                            FunctionTools.Unknown => ModelCapability.Unknown,
+                            FunctionTools.Streaming => ModelCapability.Supported,
+                            _ => ModelCapability.Unsupported,
+                        },
+                    },
+                    Reasoning = new CohereReasoningCapabilities
+                    {
+                        Support = reasoning,
+                        MaxBudget = 32768,
+                    },
+                    Sampling = new LanguageSamplingCapabilities
+                    {
+                        Temperature = ModelCapability.Unknown,
+                        TopP = ModelCapability.Unknown,
+                        Logprobs = ModelCapability.Unsupported,
+                    },
+                },
+            },
+            ProviderOptions = new ModelProviderOptions
+            {
+                Language = new Dictionary<string, ModelCapability>(StringComparer.Ordinal)
+                {
+                    ["thinking"] = reasoning,
+                },
+            },
+            RequestConfig = new CohereRequestConfig
+            {
+                Language = new CohereLanguageRequestConfig
+                {
+                    ThinkingType = "enabled",
+                    ReasoningMaxOutputTokens = 32768,
+                },
+            },
+        };
+
+    /// <summary>Maps a matrix row to its entry. Nothing here inspects the model ID.</summary>
+    private static ModelEntry<CohereRequestConfig> CreateEmbeddingModelEntry(
+        int defaultDimensions,
+        int[] dimensions,
+        string[] embeddingTypes
+    )
+    {
+        var customDimensions = dimensions.Length > 1;
+        return new ModelEntry<CohereRequestConfig>
+        {
+            Capabilities = new ModelCapabilities
+            {
+                Embedding = new CohereEmbeddingCapabilities
+                {
+                    DefaultDimensions = defaultDimensions,
+                    CustomDimensions = ModelCapability.From(customDimensions),
+                    Dimensions = dimensions,
+                    EmbeddingTypes = embeddingTypes,
+                    MaxEmbeddingsPerCall = MaxEmbeddingsPerCall,
+                    SupportsParallelCalls = SupportsParallelCalls,
+                },
+            },
+            ProviderOptions = new ModelProviderOptions
+            {
+                Embedding = DeclareProviderOptions(
+                    CohereProviderOptions.Embedding,
+                    ModelCapability.Supported,
+                    new Dictionary<string, ModelCapability>(StringComparer.Ordinal)
+                    {
+                        ["outputDimension"] = ModelCapability.From(customDimensions),
+                        ["embeddingType"] =
+                            embeddingTypes.Length == 1
+                                ? ModelCapability.When("Only embeddingType: 'float' is supported.")
+                                : ModelCapability.Supported,
+                    }
+                ),
+            },
+            RequestConfig = new CohereRequestConfig { Embedding = s_embeddingRequestConfig },
+        };
+    }
+
+    private static ModelEntry<CohereRequestConfig> CreateRerankingModelEntry(bool declared)
+    {
+        var support = declared ? ModelCapability.Supported : ModelCapability.Unknown;
+        return new ModelEntry<CohereRequestConfig>
+        {
+            Capabilities = new ModelCapabilities
+            {
+                Reranking = new RerankingCapabilities
+                {
+                    Documents = new RerankingDocumentCapabilities
+                    {
+                        Text = support,
+                        Object = declared
+                            ? ModelCapability.When(
+                                "Objects are converted to JSON strings with a compatibility warning."
+                            )
+                            : ModelCapability.Unknown,
+                    },
+                    TopN = support,
+                },
+            },
+            ProviderOptions = new ModelProviderOptions
+            {
+                Reranking = DeclareProviderOptions(CohereProviderOptions.Reranking, support, null),
+            },
+        };
+    }
+
+    private static Dictionary<string, ModelCapability> DeclareProviderOptions(
+        IReadOnlyDictionary<string, ProviderOptionDefinition> definitions,
+        ModelCapability support,
+        IReadOnlyDictionary<string, ModelCapability>? exceptions
+    ) =>
+        definitions.Keys.ToDictionary(
+            option => option,
+            option =>
+                exceptions is not null && exceptions.TryGetValue(option, out var exception)
+                    ? exception
+                    : support,
+            StringComparer.Ordinal
+        );
+}
