@@ -68,7 +68,7 @@ See the [Providers](providers.md) guide for authentication and provider options.
 
 ## Model capabilities
 
-Use `ElevenLabsModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.ElevenLabs` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
+Use `ElevenLabsModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.ElevenLabs` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list. The result is an `ElevenLabsModelCapabilitiesResult`. Besides the shared `Endpoints`, it has `Speech` (`Speech`, `Streaming`) and `Transcription` (`Timestamps`, `LanguageDetection`), which are the capability keys upstream returns that `ModelCapabilities` does not declare.
 
 ```csharp
 using Vercel.AI.ElevenLabs;
