@@ -527,7 +527,10 @@ public sealed class ResultStreamTests
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "should filter out empty text deltas", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Prefix + "should filter out empty text deltas",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task Should_filter_out_empty_text_deltas()
     {
         var parts = await ReadAsync(Run(EmptyDeltaModel()));
@@ -572,8 +575,13 @@ public sealed class ResultStreamTests
             },
         };
 
-    internal static StreamTextResult Run(TestLanguageModel model, Func<string>? generateId = null) =>
-        new AiClient(GatewayProvider.Create(new GatewayOptions { ApiKey = "test" })).StreamTextAsync(
+    internal static StreamTextResult Run(
+        TestLanguageModel model,
+        Func<string>? generateId = null
+    ) =>
+        new AiClient(
+            GatewayProvider.Create(new GatewayOptions { ApiKey = "test" })
+        ).StreamTextAsync(
             new StreamTextOptions
             {
                 Model = model,
@@ -603,15 +611,21 @@ public sealed class ResultStreamTests
         return parts;
     }
 
-    private static JsonElement Metadata(string json) => JsonDocument.Parse(json).RootElement.Clone();
+    private static JsonElement Metadata(string json) =>
+        JsonDocument.Parse(json).RootElement.Clone();
 
     private static JsonElement Signature(string signature) =>
         Metadata("{\"testProvider\":{\"signature\":\"" + signature + "\"}}");
 
     private static void AssertUserPrompt(TestLanguageModel model)
     {
-        var user = Assert.IsType<UserModelMessage>(Assert.Single(Assert.Single(model.Calls).Prompt));
-        Assert.Equal("test-input", Assert.IsType<TextContentPart>(Assert.Single(user.Content)).Text);
+        var user = Assert.IsType<UserModelMessage>(
+            Assert.Single(Assert.Single(model.Calls).Prompt)
+        );
+        Assert.Equal(
+            "test-input",
+            Assert.IsType<TextContentPart>(Assert.Single(user.Content)).Text
+        );
     }
 
     private static void AssertTypes(List<TextStreamPart> parts, params string[] types) =>

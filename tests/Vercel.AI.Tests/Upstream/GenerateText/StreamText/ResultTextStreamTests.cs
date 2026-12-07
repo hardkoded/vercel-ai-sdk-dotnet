@@ -14,7 +14,10 @@ public sealed class ResultTextStreamTests
         "packages/ai/src/generate-text/stream-text.test.ts::streamText > result.textStream::";
 
     [Fact]
-    [UpstreamTest(Prefix + "should filter out empty text deltas", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Prefix + "should filter out empty text deltas",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task Should_filter_out_empty_text_deltas()
     {
         var result = ResultStreamTests.Run(ResultStreamTests.EmptyDeltaModel());
