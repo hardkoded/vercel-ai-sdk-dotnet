@@ -112,13 +112,14 @@ internal static class FishAudioModelCatalog
     internal static ModelEntry<FishAudioRequestConfig> GetFishAudioSpeechModelEntry(string modelId)
     {
         // Maps to speechDefinitions: normalizeLoudness and multiSpeaker per model.
-        (ModelCapability NormalizeLoudness, ModelCapability MultiSpeaker)? definition = modelId switch
-        {
-            "s1" => (ModelCapability.Unsupported, ModelCapability.Unsupported),
-            "s2-pro" or "s2.1-pro" => (ModelCapability.Supported, ModelCapability.Supported),
-            "s2.1-pro-free" => (ModelCapability.Unknown, ModelCapability.Unknown),
-            _ => null,
-        };
+        (ModelCapability NormalizeLoudness, ModelCapability MultiSpeaker)? definition =
+            modelId switch
+            {
+                "s1" => (ModelCapability.Unsupported, ModelCapability.Unsupported),
+                "s2-pro" or "s2.1-pro" => (ModelCapability.Supported, ModelCapability.Supported),
+                "s2.1-pro-free" => (ModelCapability.Unknown, ModelCapability.Unknown),
+                _ => null,
+            };
         var speech = new FishAudioSpeechCapabilities
         {
             Instructions = ModelCapability.Unsupported,
@@ -177,7 +178,10 @@ internal static class FishAudioModelCatalog
             },
             RequestConfig = new FishAudioRequestConfig
             {
-                Transcription = new FishAudioTranscriptionRequestConfig { IgnoreTimestamps = false },
+                Transcription = new FishAudioTranscriptionRequestConfig
+                {
+                    IgnoreTimestamps = false,
+                },
             },
         };
     }
@@ -217,14 +221,13 @@ internal static class FishAudioModelCatalog
             Capabilities = new ModelCapabilities
             {
                 Speech = entry.Capabilities.Speech ?? previous.Capabilities.Speech,
-                Transcription =
-                    entry.Capabilities.Transcription ?? previous.Capabilities.Transcription,
+                Transcription = entry.Capabilities.Transcription
+                    ?? previous.Capabilities.Transcription,
             },
             ProviderOptions = new ModelProviderOptions
             {
                 Speech = entry.ProviderOptions?.Speech ?? previous.ProviderOptions?.Speech,
-                Transcription =
-                    entry.ProviderOptions?.Transcription
+                Transcription = entry.ProviderOptions?.Transcription
                     ?? previous.ProviderOptions?.Transcription,
             },
             RequestConfig = entry.RequestConfig ?? previous.RequestConfig,

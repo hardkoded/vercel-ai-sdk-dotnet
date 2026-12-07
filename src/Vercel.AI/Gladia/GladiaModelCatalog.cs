@@ -31,10 +31,14 @@ internal static class GladiaProviderOptions
         new Dictionary<string, ProviderOptionDefinition>(StringComparer.Ordinal)
         {
             ["contextPrompt"] = new("Deprecated and ignored with an unsupported warning."),
-            ["customVocabulary"] = new("Custom vocabulary to improve transcription accuracy. Can be a boolean or an array of custom terms."),
+            ["customVocabulary"] = new(
+                "Custom vocabulary to improve transcription accuracy. Can be a boolean or an array of custom terms."
+            ),
             ["customVocabularyConfig"] = new("Configuration for custom vocabulary."),
             ["detectLanguage"] = new("Whether to automatically detect the language of the audio."),
-            ["enableCodeSwitching"] = new("Whether to enable code switching (multiple languages in the same audio)."),
+            ["enableCodeSwitching"] = new(
+                "Whether to enable code switching (multiple languages in the same audio)."
+            ),
             ["codeSwitchingConfig"] = new("Configuration for code switching."),
             ["language"] = new("Specific language for transcription."),
             ["languageConfig"] = new("Language configuration for transcription."),
@@ -42,7 +46,9 @@ internal static class GladiaProviderOptions
             ["callbackConfig"] = new("Configuration for callback."),
             ["subtitles"] = new("Whether to generate subtitles."),
             ["subtitlesConfig"] = new("Configuration for subtitles generation."),
-            ["diarization"] = new("Whether to enable speaker diarization (speaker identification)."),
+            ["diarization"] = new(
+                "Whether to enable speaker diarization (speaker identification)."
+            ),
             ["diarizationConfig"] = new("Configuration for diarization."),
             ["translation"] = new("Whether to translate the transcription."),
             ["translationConfig"] = new("Configuration for translation."),
@@ -54,9 +60,15 @@ internal static class GladiaProviderOptions
             ["nameConsistency"] = new("Deprecated and ignored with an unsupported warning."),
             ["customSpelling"] = new("Whether to enable custom spelling."),
             ["customSpellingConfig"] = new("Configuration for custom spelling."),
-            ["structuredDataExtraction"] = new("Deprecated and ignored with an unsupported warning."),
-            ["structuredDataExtractionConfig"] = new("Deprecated and ignored with an unsupported warning."),
-            ["sentimentAnalysis"] = new("Whether to perform sentiment analysis on the transcription."),
+            ["structuredDataExtraction"] = new(
+                "Deprecated and ignored with an unsupported warning."
+            ),
+            ["structuredDataExtractionConfig"] = new(
+                "Deprecated and ignored with an unsupported warning."
+            ),
+            ["sentimentAnalysis"] = new(
+                "Whether to perform sentiment analysis on the transcription."
+            ),
             ["audioToLlm"] = new("Whether to send audio to a language model for processing."),
             ["audioToLlmConfig"] = new("Configuration for audio to language model processing."),
             ["piiRedaction"] = new("Whether to enable PII redaction."),
@@ -65,8 +77,12 @@ internal static class GladiaProviderOptions
             ["sentences"] = new("Whether to include sentence-level segmentation."),
             ["displayMode"] = new("Deprecated and ignored with an unsupported warning."),
             ["punctuationEnhanced"] = new("Whether to enhance punctuation in the transcription."),
-            ["pollIntervalMs"] = new("Interval between job status checks, in milliseconds; overrides the provider setting."),
-            ["pollTimeoutMs"] = new("Maximum polling time in milliseconds; overrides the provider setting."),
+            ["pollIntervalMs"] = new(
+                "Interval between job status checks, in milliseconds; overrides the provider setting."
+            ),
+            ["pollTimeoutMs"] = new(
+                "Maximum polling time in milliseconds; overrides the provider setting."
+            ),
         };
 }
 
@@ -74,17 +90,19 @@ internal static class GladiaProviderOptions
 internal static class GladiaModelCatalog
 {
     /// <summary>Maps to <c>gladiaTranscriptionModelIds</c>.</summary>
-    internal static readonly IReadOnlyList<string> TranscriptionModelIds = ["solaria-1", "solaria-3"];
+    internal static readonly IReadOnlyList<string> TranscriptionModelIds =
+    [
+        "solaria-1",
+        "solaria-3",
+    ];
 
     /// <summary>Entries of every known model id. Maps to <c>gladiaModelCatalog</c>.</summary>
-    internal static readonly IReadOnlyDictionary<
-        string,
-        ModelEntry<GladiaRequestConfig>
-    > Entries = TranscriptionModelIds.ToDictionary(
-        id => id,
-        GetGladiaTranscriptionModelEntry,
-        StringComparer.Ordinal
-    );
+    internal static readonly IReadOnlyDictionary<string, ModelEntry<GladiaRequestConfig>> Entries =
+        TranscriptionModelIds.ToDictionary(
+            id => id,
+            GetGladiaTranscriptionModelEntry,
+            StringComparer.Ordinal
+        );
 
     /// <summary>Returns the entry of a transcription model. Maps to <c>getGladiaTranscriptionModelEntry</c>.</summary>
     internal static ModelEntry<GladiaRequestConfig> GetGladiaTranscriptionModelEntry(string modelId)

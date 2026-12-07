@@ -99,13 +99,11 @@ public static partial class CartesiaModelCatalog
     {
         var known = SpeechModelIds.Contains(modelId);
         var sonic3 = modelId is "sonic-3" or "sonic-3.5";
-        var sonic3Only = !known
-            ? ModelCapability.Unknown
-            : sonic3
-                ? ModelCapability.Supported
-                : modelId == "sonic-latest"
-                    ? ModelCapability.Unknown
-                    : ModelCapability.Unsupported;
+        var sonic3Only =
+            !known ? ModelCapability.Unknown
+            : sonic3 ? ModelCapability.Supported
+            : modelId == "sonic-latest" ? ModelCapability.Unknown
+            : ModelCapability.Unsupported;
         var options = CartesiaProviderOptions.Speech.Keys.ToDictionary(
             key => key,
             _ => known ? ModelCapability.Supported : ModelCapability.Unknown,
@@ -133,7 +131,8 @@ public static partial class CartesiaModelCatalog
     {
         // Preserve dated Ink Whisper aliases and the streaming fallback for future IDs.
         var streaming =
-            modelId != "ink-whisper" && !modelId.StartsWith("ink-whisper-", StringComparison.Ordinal);
+            modelId != "ink-whisper"
+            && !modelId.StartsWith("ink-whisper-", StringComparison.Ordinal);
         return new ModelEntry<object>
         {
             Capabilities = new ModelCapabilities
@@ -223,15 +222,14 @@ public static partial class CartesiaModelCatalog
             Capabilities = new ModelCapabilities
             {
                 Speech = entry.Capabilities.Speech ?? previous.Capabilities.Speech,
-                Transcription =
-                    entry.Capabilities.Transcription ?? previous.Capabilities.Transcription,
+                Transcription = entry.Capabilities.Transcription
+                    ?? previous.Capabilities.Transcription,
                 Realtime = entry.Capabilities.Realtime ?? previous.Capabilities.Realtime,
             },
             ProviderOptions = new ModelProviderOptions
             {
                 Speech = entry.ProviderOptions?.Speech ?? previous.ProviderOptions?.Speech,
-                Transcription =
-                    entry.ProviderOptions?.Transcription
+                Transcription = entry.ProviderOptions?.Transcription
                     ?? previous.ProviderOptions?.Transcription,
                 Realtime = entry.ProviderOptions?.Realtime ?? previous.ProviderOptions?.Realtime,
             },

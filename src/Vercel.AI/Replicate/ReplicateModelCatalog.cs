@@ -43,15 +43,9 @@ internal static class ReplicateProviderOptions
             ["num_inference_steps"] = new(
                 "Number of denoising steps. More steps = higher quality but slower."
             ),
-            ["negative_prompt"] = new(
-                "Negative prompt to guide what to avoid in the generation."
-            ),
-            ["output_format"] = new(
-                "Output image format."
-            ),
-            ["output_quality"] = new(
-                "Output image quality (1-100). Only applies to jpg and webp."
-            ),
+            ["negative_prompt"] = new("Negative prompt to guide what to avoid in the generation."),
+            ["output_format"] = new("Output image format."),
+            ["output_quality"] = new("Output image quality (1-100). Only applies to jpg and webp."),
             ["strength"] = new(
                 "Strength of the transformation for img2img (0-1). Lower values keep more of the original image."
             ),
@@ -61,12 +55,8 @@ internal static class ReplicateProviderOptions
     public static readonly IReadOnlyDictionary<string, ProviderOptionDefinition> Video =
         new Dictionary<string, ProviderOptionDefinition>(StringComparer.Ordinal)
         {
-            ["pollIntervalMs"] = new(
-                "pollIntervalMs"
-            ),
-            ["pollTimeoutMs"] = new(
-                "pollTimeoutMs"
-            ),
+            ["pollIntervalMs"] = new("pollIntervalMs"),
+            ["pollTimeoutMs"] = new("pollTimeoutMs"),
             ["maxWaitTimeInSeconds"] = new(
                 "Maximum time in seconds to wait for the prediction to complete in sync mode. By default, Replicate uses sync mode with a 60-second timeout. - When not specified: Uses default 60-second sync wait (`prefer: wait`) - When set to a positive number: Uses that duration (`prefer: wait=N`)"
             ),
@@ -76,27 +66,13 @@ internal static class ReplicateProviderOptions
             ["num_inference_steps"] = new(
                 "Number of denoising steps. More steps = higher quality but slower."
             ),
-            ["motion_bucket_id"] = new(
-                "motion_bucket_id"
-            ),
-            ["cond_aug"] = new(
-                "cond_aug"
-            ),
-            ["decoding_t"] = new(
-                "decoding_t"
-            ),
-            ["video_length"] = new(
-                "video_length"
-            ),
-            ["sizing_strategy"] = new(
-                "sizing_strategy"
-            ),
-            ["frames_per_second"] = new(
-                "frames_per_second"
-            ),
-            ["prompt_optimizer"] = new(
-                "prompt_optimizer"
-            ),
+            ["motion_bucket_id"] = new("motion_bucket_id"),
+            ["cond_aug"] = new("cond_aug"),
+            ["decoding_t"] = new("decoding_t"),
+            ["video_length"] = new("video_length"),
+            ["sizing_strategy"] = new("sizing_strategy"),
+            ["frames_per_second"] = new("frames_per_second"),
+            ["prompt_optimizer"] = new("prompt_optimizer"),
         };
 }
 
@@ -157,11 +133,13 @@ internal static class ReplicateModelCatalog
     );
 
     /// <summary>Entries of every known model id. Maps to <c>replicateModelCatalog</c>.</summary>
-    internal static readonly IReadOnlyDictionary<string, ModelEntry<ReplicateRequestConfig>> Entries =
-        ImageModelIds
-            .Select(id => (Id: id, Entry: GetReplicateImageModelEntry(id)))
-            .Concat(VideoModelIds.Select(id => (Id: id, Entry: GetReplicateVideoModelEntry(id))))
-            .ToDictionary(pair => pair.Id, pair => pair.Entry, StringComparer.Ordinal);
+    internal static readonly IReadOnlyDictionary<
+        string,
+        ModelEntry<ReplicateRequestConfig>
+    > Entries = ImageModelIds
+        .Select(id => (Id: id, Entry: GetReplicateImageModelEntry(id)))
+        .Concat(VideoModelIds.Select(id => (Id: id, Entry: GetReplicateVideoModelEntry(id))))
+        .ToDictionary(pair => pair.Id, pair => pair.Entry, StringComparer.Ordinal);
 
     /// <summary>Returns the entry of an image model. Maps to <c>getReplicateImageModelEntry</c>.</summary>
     internal static ModelEntry<ReplicateRequestConfig> GetReplicateImageModelEntry(string modelId)
@@ -169,10 +147,10 @@ internal static class ReplicateModelCatalog
         var isFlux2Model = s_flux2ModelPattern.IsMatch(modelId);
         var supportsFileInputs =
             modelId
-                is "black-forest-labs/flux-2-pro"
-                    or "black-forest-labs/flux-2-dev"
-                    or "black-forest-labs/flux-fill-pro"
-                    or "black-forest-labs/flux-fill-dev";
+            is "black-forest-labs/flux-2-pro"
+                or "black-forest-labs/flux-2-dev"
+                or "black-forest-labs/flux-fill-pro"
+                or "black-forest-labs/flux-fill-dev";
         ModelCapability maskInputs;
         if (modelId is "black-forest-labs/flux-fill-pro" or "black-forest-labs/flux-fill-dev")
         {
