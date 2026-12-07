@@ -51,9 +51,12 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAIImageModel](/api/Vercel.AI.OpenAI/OpenAIImageModel/) | OpenAI image generation and edit model. |
 | [OpenAIJsonSchema](/api/Vercel.AI.OpenAI/OpenAIJsonSchema/) | Removes JSON Schema keywords OpenAI does not enforce: string propertyNames and regex lookaround in pattern. A singleton local reference allOf becomes a direct $ref, and at the schema root the referenced definition is expanded. |
 | [OpenAIJsonSchemaResult](/api/Vercel.AI.OpenAI/OpenAIJsonSchemaResult/) | JSON Schema adjusted for OpenAI structured outputs. |
+| [OpenAILanguageCapabilities](/api/Vercel.AI.OpenAI/OpenAILanguageCapabilities/) | Language capabilities of an OpenAI endpoint. The shared LanguageCapabilities section does not carry everything OpenAI declares, so this class adds the service tiers, the prompt cache and the configuration updates, and Tools becomes an OpenAIToolCapabilities. |
 | [OpenAILanguageModelCapabilities](/api/Vercel.AI.OpenAI/OpenAILanguageModelCapabilities/) | Request limits derived from an OpenAI model id. |
 | [OpenAIMcpToolOptions](/api/Vercel.AI.OpenAI/OpenAIMcpToolOptions/) | Options of Mcp(OpenAIMcpToolOptions). One of ServerUrl, ConnectorId, or TunnelId must be set. TunnelId cannot be combined with ServerUrl or ConnectorId. |
+| [OpenAIModelCapabilitiesLookup](/api/Vercel.AI.OpenAI/OpenAIModelCapabilitiesLookup/) | Public model capability lookup. Upstream openaiModelCapabilities. |
 | [OpenAIOptions](/api/Vercel.AI.OpenAI/OpenAIOptions/) | OpenAI provider settings. |
+| [OpenAIPromptCacheCapabilities](/api/Vercel.AI.OpenAI/OpenAIPromptCacheCapabilities/) | Prompt cache support of an OpenAI language model. Upstream promptCache. |
 | [OpenAIProvider](/api/Vercel.AI.OpenAI/OpenAIProvider/) | OpenAI provider: Chat Completions, Responses, embeddings, images, speech, transcription, files, and batches. |
 | [OpenAIRealtimeClientSecret](/api/Vercel.AI.OpenAI/OpenAIRealtimeClientSecret/) | A realtime client secret. |
 | [OpenAIRealtimeModel](/api/Vercel.AI.OpenAI/OpenAIRealtimeModel/) | OpenAI Realtime session URI builder and WebSocket client. |
@@ -80,6 +83,7 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAIResponsesTextFormatText](/api/Vercel.AI.OpenAI/OpenAIResponsesTextFormatText/) | The plain text format (type: 'text'). |
 | [OpenAIResponsesToolResultOptions](/api/Vercel.AI.OpenAI/OpenAIResponsesToolResultOptions/) | The openai options of an ordinary tool result in Responses history. Maps to OpenAIResponsesToolResultOptions. |
 | [OpenAIServiceCollectionExtensions](/api/Vercel.AI.OpenAI/OpenAIServiceCollectionExtensions/) | Registers OpenAIProvider. |
+| [OpenAIServiceTierCapabilities](/api/Vercel.AI.OpenAI/OpenAIServiceTierCapabilities/) | Service tier support of an OpenAI language model. Upstream serviceTiers. |
 | [OpenAIShellAction](/api/Vercel.AI.OpenAI/OpenAIShellAction/) | The shell action of a OpenAIShellInput. Maps to the action of the upstream shell input. |
 | [OpenAIShellContainerSkill](/api/Vercel.AI.OpenAI/OpenAIShellContainerSkill/) | A skill of a containerAuto shell environment: OpenAIShellSkillReference or OpenAIShellInlineSkill. |
 | [OpenAIShellDomainSecret](/api/Vercel.AI.OpenAI/OpenAIShellDomainSecret/) | A domain secret of an allowlist network policy. |
@@ -102,6 +106,7 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAISpeechResult](/api/Vercel.AI.OpenAI/OpenAISpeechResult/) | Speech audio plus the response metadata recorded for the call. |
 | [OpenAISpeechTranslationModel](/api/Vercel.AI.OpenAI/OpenAISpeechTranslationModel/) | OpenAI speech translation model. REST calls use /audio/translations. Realtime streaming uses the /realtime/translations WebSocket. |
 | [OpenAIText](/api/Vercel.AI.OpenAI/OpenAIText/) | Generated text that carries the Responses output item id and its annotations. |
+| [OpenAIToolCapabilities](/api/Vercel.AI.OpenAI/OpenAIToolCapabilities/) | Tool support of an OpenAI language endpoint. Upstream tools of the responses and chat endpoints. |
 | [OpenAIToolNamespace](/api/Vercel.AI.OpenAI/OpenAIToolNamespace/) | The namespace of an OpenAIToolOptions. |
 | [OpenAIToolOptions](/api/Vercel.AI.OpenAI/OpenAIToolOptions/) | The openai options of a tool. Maps to OpenAIToolOptions in openai-responses-prepare-tools.ts. |
 | [OpenAITools](/api/Vercel.AI.OpenAI/OpenAITools/) | Factories for the OpenAI provider-defined tools, the port of upstream openaiTools. Each builds the LanguageModelTool that OpenAI Responses maps to a hosted tool. |

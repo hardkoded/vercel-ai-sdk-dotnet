@@ -17,6 +17,7 @@ Anthropic Messages provider.
 | [AnthropicAwsApiKeyFetch](/api/Vercel.AI.Anthropic/AnthropicAwsApiKeyFetch/) | API-key fetch wrapper. The transport is read when the call is sent, not when the wrapper is created. |
 | [AnthropicAwsCredentials](/api/Vercel.AI.Anthropic/AnthropicAwsCredentials/) | AWS credentials used to sign Claude Platform requests. |
 | [AnthropicAwsFetch](/api/Vercel.AI.Anthropic/AnthropicAwsFetch/) | Claude Platform on AWS fetch behavior. GET and POST requests without a body skip signing. POST bodies are signed for service aws-external-anthropic. |
+| [AnthropicAwsModelCapabilitiesLookup](/api/Vercel.AI.Anthropic/AnthropicAwsModelCapabilitiesLookup/) | Public model capability lookup of Claude Platform on AWS. Upstream anthropicAwsModelCapabilities. |
 | [AnthropicAwsPreparedCall](/api/Vercel.AI.Anthropic/AnthropicAwsPreparedCall/) | A request after the Claude Platform fetch wrapper has applied user-agent and SigV4. |
 | [AnthropicAwsProvider](/api/Vercel.AI.Anthropic/AnthropicAwsProvider/) | Anthropic on AWS. Same Messages body, with regional hosts, workspace ids, and SigV4. |
 | [AnthropicBashResult](/api/Vercel.AI.Anthropic/AnthropicBashResult/) | Output of a bash sandbox command. |

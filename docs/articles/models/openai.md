@@ -48,4 +48,22 @@ OpenAI structured output does not accept `propertyNames` or regex lookaround in 
 
 ## Model capabilities
 
+Use `OpenAIModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.OpenAI` to look up a model's capabilities and provider options by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
+
+```csharp
+using Vercel.AI.OpenAI;
+
+var model = OpenAIModelCapabilitiesLookup.Get("gpt-5.6");
+Console.WriteLine(model?.Endpoints["responses"].Operation);
+```
+
+A language model has a `responses` and a `chat` endpoint, as far as the model supports them, and a `decision` endpoint when it can answer decision questions. The `responses` endpoint also carries the description and per-model support of each `providerOptions.openai` option. Image, embedding, transcription, speech translation and speech models have an endpoint of their own, and realtime models have `realtime` or `live`. The two aliases of the dated `gpt-image-2.5` models and `chatgpt-image-latest` resolve to an image endpoint.
+
+The language section of the `responses` and `chat` endpoints is an `OpenAILanguageCapabilities`. It derives from the shared `LanguageCapabilities` and adds `ServiceTiers`, `PromptCache`, `Tools.WithReasoning`, and, on `responses` only, `Tools.Async` and `ConfigurationUpdates`. Cast it to read them:
+
+```csharp
+var language = model?.Endpoints["responses"].Capabilities.Language as OpenAILanguageCapabilities;
+Console.WriteLine(language?.ServiceTiers.Flex);
+```
+
 GPT-5 Pro and GPT-5.4 Pro do not support flex processing. For GPT-5.1, GPT-5.2, GPT-5.4 (including mini and nano), GPT-5.5, and GPT-5.6 models, logprobs require reasoning effort `none`. GPT-5, GPT-5 mini and nano, GPT-5 Pro, GPT-5.2 Pro, and GPT-5.4 Pro do not support logprobs. The Responses model removes `logprobs` and `include: ["message.output_text.logprobs"]` from a request that reasons, and adds an `unsupported` warning (`logprobs is not supported for reasoning models`). Flex processing on a model that rejects it is removed with an `unsupported` warning.
