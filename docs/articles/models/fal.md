@@ -48,3 +48,20 @@ var provider = new FalProvider(
 <!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
+
+## Model capabilities
+
+Use `FalModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Fal` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
+
+```csharp
+using Vercel.AI.Fal;
+
+var model = FalModelCapabilitiesLookup.Get("whisper");
+if (model is not null)
+{
+    foreach (var (endpoint, metadata) in model.Endpoints)
+    {
+        Console.WriteLine($"{endpoint}: {metadata.Operation}");
+    }
+}
+```

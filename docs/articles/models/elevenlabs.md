@@ -65,3 +65,20 @@ The realtime endpoint authenticates with the `xi-api-key` header. `ClientWebSock
 `DoGenerateAsync` returns the raw word items, including spacing and audio events, in `ProviderMetadata` under `elevenlabs.words`. `providerOptions.elevenlabs` is validated for batch and streaming calls (`InvalidArgumentError`), for example `numSpeakers` from 1 to 32 or `vadThreshold` from 0.1 to 0.9.
 
 See the [Providers](providers.md) guide for authentication and provider options.
+
+## Model capabilities
+
+Use `ElevenLabsModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.ElevenLabs` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
+
+```csharp
+using Vercel.AI.ElevenLabs;
+
+var model = ElevenLabsModelCapabilitiesLookup.Get("scribe_v2");
+if (model is not null)
+{
+    foreach (var (endpoint, metadata) in model.Endpoints)
+    {
+        Console.WriteLine($"{endpoint}: {metadata.Operation}");
+    }
+}
+```
