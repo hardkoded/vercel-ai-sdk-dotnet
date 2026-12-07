@@ -38,7 +38,9 @@ public sealed class OptionsOnEndTests
                         FinishReason.Stop,
                         ToolExecutionApprovalStreamSupport.Usage,
                         "stop",
-                        JsonDocument.Parse("{\"testProvider\":{\"testKey\":\"testValue\"}}").RootElement.Clone()
+                        JsonDocument
+                            .Parse("{\"testProvider\":{\"testKey\":\"testValue\"}}")
+                            .RootElement.Clone()
                     ),
                 }
             )
@@ -131,10 +133,7 @@ public sealed class OptionsOnEndTests
         Assert.Equal(0, result.StepNumber);
         var step = Assert.Single(result.Steps);
         Assert.Same(finalStep, step);
-        Assert.Equal(
-            global::Vercel.AI.GenerateText.StoppedBy.StopCondition,
-            result.StoppedBy
-        );
+        Assert.Equal(global::Vercel.AI.GenerateText.StoppedBy.StopCondition, result.StoppedBy);
         Assert.Equal("Hello, world!", result.Text);
         AssertToolCall(Assert.Single(result.ToolCalls));
         AssertToolResult(Assert.Single(result.ToolResults));
@@ -156,7 +155,9 @@ public sealed class OptionsOnEndTests
                         "123",
                         "https://example.com",
                         "Example",
-                        JsonDocument.Parse("{\"provider\":{\"custom\":\"value\"}}").RootElement.Clone()
+                        JsonDocument
+                            .Parse("{\"provider\":{\"custom\":\"value\"}}")
+                            .RootElement.Clone()
                     ),
                     new TextStartStreamPart("1"),
                     new TextDeltaStreamPart("1", "Hello!"),
@@ -165,9 +166,15 @@ public sealed class OptionsOnEndTests
                         "456",
                         "https://example.com/2",
                         "Example 2",
-                        JsonDocument.Parse("{\"provider\":{\"custom\":\"value2\"}}").RootElement.Clone()
+                        JsonDocument
+                            .Parse("{\"provider\":{\"custom\":\"value2\"}}")
+                            .RootElement.Clone()
                     ),
-                    new FinishStreamPart(FinishReason.Stop, ToolExecutionApprovalStreamSupport.Usage, "stop"),
+                    new FinishStreamPart(
+                        FinishReason.Stop,
+                        ToolExecutionApprovalStreamSupport.Usage,
+                        "stop"
+                    ),
                 }
             )
         );
@@ -190,11 +197,15 @@ public sealed class OptionsOnEndTests
         AssertResponse(result.Response, headers: false);
         Assert.Equal(
             "Hello!",
-            Assert.IsType<AssistantTextPart>(
-                Assert.Single(
-                    Assert.IsType<AssistantModelMessage>(Assert.Single(result.ResponseMessages)).Parts
+            Assert
+                .IsType<AssistantTextPart>(
+                    Assert.Single(
+                        Assert
+                            .IsType<AssistantModelMessage>(Assert.Single(result.ResponseMessages))
+                            .Parts
+                    )
                 )
-            ).Text
+                .Text
         );
         Assert.Empty(result.RuntimeContext);
         Assert.Equal(2, result.Sources.Count);
@@ -229,7 +240,11 @@ public sealed class OptionsOnEndTests
                     new TextDeltaStreamPart("1", "Hello!"),
                     new TextEndStreamPart("1"),
                     new FileStreamPart(Convert.FromBase64String("QkFVRw=="), "image/jpeg"),
-                    new FinishStreamPart(FinishReason.Stop, ToolExecutionApprovalStreamSupport.Usage, "stop"),
+                    new FinishStreamPart(
+                        FinishReason.Stop,
+                        ToolExecutionApprovalStreamSupport.Usage,
+                        "stop"
+                    ),
                 }
             )
         );
@@ -281,10 +296,7 @@ public sealed class OptionsOnEndTests
         Assert.Empty(result.Warnings);
     }
 
-    private static async Task<GenerateTextResult> RunAsync(
-        ScriptedModel model,
-        Tool? tool = null
-    )
+    private static async Task<GenerateTextResult> RunAsync(ScriptedModel model, Tool? tool = null)
     {
         GenerateTextResult? result = null;
 

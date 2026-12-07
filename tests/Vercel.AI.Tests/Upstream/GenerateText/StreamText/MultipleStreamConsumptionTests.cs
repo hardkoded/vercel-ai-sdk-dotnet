@@ -38,7 +38,11 @@ public sealed class MultipleStreamConsumptionTests
                             new TextDeltaStreamPart("1", ", "),
                             new TextDeltaStreamPart("1", "world!"),
                             new TextEndStreamPart("1"),
-                            new FinishStreamPart(FinishReason.Stop, ToolExecutionApprovalStreamSupport.Usage, "stop"),
+                            new FinishStreamPart(
+                                FinishReason.Stop,
+                                ToolExecutionApprovalStreamSupport.Usage,
+                                "stop"
+                            ),
                         }
                     ),
                     Prompt = "test-input",
@@ -109,5 +113,9 @@ public sealed class MultipleStreamConsumptionTests
     }
 
     private static AiClient Client() =>
-        new(Vercel.AI.Gateway.GatewayProvider.Create(new Vercel.AI.Gateway.GatewayOptions { ApiKey = "test" }));
+        new(
+            Vercel.AI.Gateway.GatewayProvider.Create(
+                new Vercel.AI.Gateway.GatewayOptions { ApiKey = "test" }
+            )
+        );
 }

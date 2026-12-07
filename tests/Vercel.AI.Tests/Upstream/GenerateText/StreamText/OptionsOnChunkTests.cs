@@ -244,7 +244,11 @@ public sealed class OptionsOnChunkTests
                                     .Parse("{\"openai\":{\"itemId\":\"cmp_123\"}}")
                                     .RootElement.Clone()
                             ),
-                            new FinishStreamPart(FinishReason.Stop, ToolExecutionApprovalStreamSupport.Usage, "stop"),
+                            new FinishStreamPart(
+                                FinishReason.Stop,
+                                ToolExecutionApprovalStreamSupport.Usage,
+                                "stop"
+                            ),
                         }
                     ),
                     Prompt = "test-input",
