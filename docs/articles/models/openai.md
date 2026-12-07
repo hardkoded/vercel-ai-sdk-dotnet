@@ -74,7 +74,7 @@ A model can accept only some values of a `providerOptions.openai` option. The su
 
 - `reasoningMode`: GPT-5, GPT-5 mini and nano, GPT-5.1, GPT-5.2, GPT-5.4 (including mini and nano), and GPT-5.5 accept only `standard`. GPT-5.2 Pro and GPT-5.4 Pro accept only `pro`. GPT-5.6 and GPT-6 models accept both.
 - `reasoningContext`: GPT-5, GPT-5 mini and nano, GPT-5.1, GPT-5.2, and GPT-5.2 Pro accept only `auto` and `current_turn`.
-- `promptCacheRetention`: GPT-5.5 and GPT-5.6 models accept only `24h`. `in_memory` is not supported on them. GPT-5.6 also supports `promptCacheOptions.ttl`. For GPT-6 models, use `promptCacheOptions.ttl`.
+- `promptCacheRetention`: GPT-5.5 and GPT-5.6 models accept only `24h`. `in_memory` is not supported on them. GPT-5.6 also supports `promptCacheOptions.ttl`. For GPT-6 models, use `promptCacheOptions.ttl`. Chat Completions accepts only `30m` for it; Responses also accepts `12h`.
 - `textVerbosity`: GPT-4.1, GPT-4.1 mini and nano, GPT-4o, and GPT-4o mini accept only `medium`.
 - `serviceTier`: `ultrafast` is access-controlled and available on `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.2-astra`, and `gpt-6.2-sol`. `gpt-5.6-sol` does not accept it. GPT-5 Pro does not accept `flex`. GPT-5.4 Pro accepts neither `flex` nor `ultrafast`.
 
