@@ -286,18 +286,29 @@ public sealed class GroqTranscriptionModel
                 )
                 .ConfigureAwait(false)
         );
-        var response = await _provider
-            .Http.SendBinaryAsync(
-                HttpMethod.Post,
-                _provider.WithQuery(
-                    ApiKeys.Combine(_provider.Options.BaseUrl, "audio/transcriptions")
-                ),
+        var response = await PostToApi
+            .PostFormDataToApiAsync(
+                _provider
+                    .WithQuery(ApiKeys.Combine(_provider.Options.BaseUrl, "audio/transcriptions"))
+                    .ToString(),
                 form,
+                async (message, url, values, token) =>
+                {
+                    // The callback owns the response: dispose it even when reading the body throws.
+                    using (message)
+                    {
+                        return await ResponseHandlers
+                            .CreateBinaryResponseAsync(message, url, values, token)
+                            .ConfigureAwait(false);
+                    }
+                },
+                GroqFailedResponseHandler.Instance,
                 requestHeaders,
-                cancellationToken
+                cancellationToken,
+                _provider.Http.ToFetchFunction()
             )
             .ConfigureAwait(false);
-        var body = Encoding.UTF8.GetString(response.Body);
+        var body = Encoding.UTF8.GetString(response.Value);
         string text;
         JsonElement rawBody;
         var segments = new List<TranscriptSegment>();
@@ -410,7 +421,7 @@ public sealed class GroqTranscriptionModel
             warnings,
             null,
             new ProviderResponse(
-                response.Headers,
+                response.ResponseHeaders,
                 rawBody,
                 timestamp: timestamp.UtcDateTime,
                 modelId: ModelId

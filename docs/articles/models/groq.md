@@ -57,3 +57,7 @@ The shared `LanguageCapabilities` section does not carry everything Groq declare
 ```csharp
 var language = model?.Endpoints["chat"].Capabilities.Language as GroqLanguageCapabilities;
 ```
+
+## Errors
+
+A failed transcription request throws an `ApiException`. Its message is the `error.message` of the Groq error response when the body has string `error.message` and `error.type` fields. For an empty, non-JSON or otherwise different body, the message is the HTTP reason phrase.
