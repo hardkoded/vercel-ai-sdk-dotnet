@@ -47,40 +47,40 @@ public static class TogetherAIModelCapabilitiesLookup
             return model;
         }
 
-        var endpoints = new Dictionary<string, ModelEndpointCapabilities>(
-            model.Endpoints,
-            StringComparer.Ordinal
-        )
+        var endpoints = new Dictionary<string, ModelEndpointCapabilities>(StringComparer.Ordinal);
+        foreach (var pair in model.Endpoints)
         {
-            ["completion"] = new ModelEndpointCapabilities(
-                "language",
-                new ModelCapabilities
+            endpoints[pair.Key] = pair.Value;
+        }
+
+        endpoints["completion"] = new ModelEndpointCapabilities(
+            "language",
+            new ModelCapabilities
+            {
+                Language = new LanguageCapabilities
                 {
-                    Language = new LanguageCapabilities
+                    Inputs = new LanguageInputCapabilities
                     {
-                        Inputs = new LanguageInputCapabilities
-                        {
-                            Image = ModelCapability.Unsupported,
-                            Audio = ModelCapability.Unsupported,
-                        },
-                        ObjectGeneration = ModelCapability.Unsupported,
-                        Tools = new LanguageToolCapabilities
-                        {
-                            Usage = ModelCapability.Unsupported,
-                            Streaming = ModelCapability.Unsupported,
-                        },
-                        Reasoning = new LanguageReasoningCapabilities
-                        {
-                            Support = ModelCapability.Unsupported,
-                        },
-                        Sampling = language.Sampling,
+                        Image = ModelCapability.Unsupported,
+                        Audio = ModelCapability.Unsupported,
                     },
+                    ObjectGeneration = ModelCapability.Unsupported,
+                    Tools = new LanguageToolCapabilities
+                    {
+                        Usage = ModelCapability.Unsupported,
+                        Streaming = ModelCapability.Unsupported,
+                    },
+                    Reasoning = new LanguageReasoningCapabilities
+                    {
+                        Support = ModelCapability.Unsupported,
+                    },
+                    Sampling = language.Sampling,
                 },
-                completion
-                    .ProviderOptions?.Where(pair => s_completionOptions.Contains(pair.Key))
-                    .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal)
-            ),
-        };
+            },
+            completion
+                .ProviderOptions?.Where(pair => s_completionOptions.Contains(pair.Key))
+                .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal)
+        );
         return new ModelCapabilitiesResult(model.Provider, model.ModelId, endpoints);
     }
 }
