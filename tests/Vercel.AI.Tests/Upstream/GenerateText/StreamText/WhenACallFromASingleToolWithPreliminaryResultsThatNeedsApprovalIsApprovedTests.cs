@@ -112,7 +112,13 @@ public sealed class WhenACallFromASingleToolWithPreliminaryResultsThatNeedsAppro
         }
 
         AssertStartStep(parts[4]);
-        AssertStepAndFinish(parts, 8, FinishReason.Stop, "stop", global::Vercel.AI.GenerateText.StoppedBy.Model);
+        AssertStepAndFinish(
+            parts,
+            8,
+            FinishReason.Stop,
+            "stop",
+            global::Vercel.AI.GenerateText.StoppedBy.Model
+        );
     }
 
     [Fact]

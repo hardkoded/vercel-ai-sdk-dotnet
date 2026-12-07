@@ -42,7 +42,13 @@ public sealed class WhenASingleToolNeedsApprovalUserDefinedTests
         var request = Assert.IsType<ToolApprovalRequestPart>(parts[3]);
         Assert.Equal("id-1", request.ApprovalId);
         AssertToolCall(request.ToolCall, "call-1", "tool1", "{\"value\":\"value\"}");
-        AssertStepAndFinish(parts, 4, FinishReason.ToolCalls, null, global::Vercel.AI.GenerateText.StoppedBy.Approval);
+        AssertStepAndFinish(
+            parts,
+            4,
+            FinishReason.ToolCalls,
+            null,
+            global::Vercel.AI.GenerateText.StoppedBy.Approval
+        );
     }
 
     [Fact]

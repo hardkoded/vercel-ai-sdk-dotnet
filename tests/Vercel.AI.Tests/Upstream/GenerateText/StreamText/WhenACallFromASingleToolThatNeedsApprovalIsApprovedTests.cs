@@ -168,7 +168,13 @@ public sealed class WhenACallFromASingleToolThatNeedsApprovalIsApprovedTests
         Assert.Equal("1", delta.Id);
         Assert.Equal("Hello, world!", delta.Text);
         Assert.Equal("1", Assert.IsType<TextEndPart>(parts[5]).Id);
-        AssertStepAndFinish(parts, 6, FinishReason.Stop, "stop", global::Vercel.AI.GenerateText.StoppedBy.Model);
+        AssertStepAndFinish(
+            parts,
+            6,
+            FinishReason.Stop,
+            "stop",
+            global::Vercel.AI.GenerateText.StoppedBy.Model
+        );
     }
 
     [Fact]
