@@ -285,9 +285,53 @@ internal static class AmazonBedrockProviderOptions
         };
 }
 
+/// <summary>Known Amazon Bedrock model IDs, derived from the matrices used to build the catalog. Maps to <c>AmazonBedrockModelIds</c>.</summary>
+public static class AmazonBedrockModelIds
+{
+    /// <summary>Known language model IDs. Maps to <c>AmazonBedrockModelIds['language']</c>.</summary>
+    public static IReadOnlyList<string> Language { get; } =
+    [.. AmazonBedrockModelCatalog.ListedLanguageModelIds];
+
+    /// <summary>Known embedding model IDs. Maps to <c>AmazonBedrockModelIds['embedding']</c>.</summary>
+    public static IReadOnlyList<string> Embedding { get; } =
+    [.. AmazonBedrockModelCatalog.ListedEmbeddingModelIds];
+
+    /// <summary>Known reranking model IDs. Maps to <c>AmazonBedrockModelIds['reranking']</c>.</summary>
+    public static IReadOnlyList<string> Reranking { get; } =
+    [.. AmazonBedrockModelCatalog.ListedRerankingModelIds];
+
+    /// <summary>Known image model IDs. Maps to <c>AmazonBedrockModelIds['image']</c>.</summary>
+    public static IReadOnlyList<string> Image { get; } = ["amazon.nova-canvas-v1:0"];
+
+    /// <summary>Known models of the native Anthropic endpoint. Maps to <c>AmazonBedrockModelIds['anthropic']</c>.</summary>
+    public static IReadOnlyList<string> Anthropic { get; } =
+    [.. AmazonBedrockModelCatalog.ListedAnthropicModelIds];
+
+    /// <summary>Known Mantle chat model IDs. Maps to <c>AmazonBedrockModelIds['mantleChat']</c>.</summary>
+    public static IReadOnlyList<string> MantleChat { get; } =
+    [.. AmazonBedrockModelCatalog.ListedMantleModelIds];
+
+    /// <summary>Known Mantle Responses model IDs. Maps to <c>AmazonBedrockModelIds['mantleResponses']</c>.</summary>
+    public static IReadOnlyList<string> MantleResponses { get; } =
+    [.. AmazonBedrockModelCatalog.ListedMantleResponsesModelIds];
+}
+
 /// <summary>Model catalog of the Amazon Bedrock provider. Maps to <c>amazon-bedrock-model-catalog.ts</c>.</summary>
 internal static class AmazonBedrockModelCatalog
 {
+    internal static IEnumerable<string> ListedLanguageModelIds => LanguageModelDefinitions.Keys;
+
+    internal static IEnumerable<string> ListedEmbeddingModelIds => EmbeddingModelDefinitions.Keys;
+
+    internal static IEnumerable<string> ListedRerankingModelIds => RerankingModelIds;
+
+    internal static IEnumerable<string> ListedAnthropicModelIds => AnthropicModelDefinitions.Keys;
+
+    internal static IEnumerable<string> ListedMantleModelIds => MantleModelDefinitions.Keys;
+
+    internal static IEnumerable<string> ListedMantleResponsesModelIds =>
+        MantleModelDefinitions.Where(p => p.Value.Responses).Select(p => p.Key);
+
     private static readonly ModelCapability Yes = ModelCapability.Supported;
     private static readonly ModelCapability No = ModelCapability.Unsupported;
     private static readonly ModelCapability Unk = ModelCapability.Unknown;
