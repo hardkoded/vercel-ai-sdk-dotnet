@@ -5,6 +5,7 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
@@ -137,7 +138,48 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
             providerOptionsNames.ToArray()
         );
         var capabilities = OpenAILanguageModelCapabilities.ForModel(modelId);
-        var effort = ResolveEffort(openai, options.Reasoning, capabilities, warnings);
+        // Some models reject function tools unless reasoning is disabled, even
+        // when no reasoning effort is sent, so reasoning is set to 'none'.
+        var requiresNoReasoningEffort =
+            !capabilities.SupportsChatFunctionToolsWithReasoning
+            && OpenAIJson.String(openai, "reasoningEffort") == null
+            && options.Tools is { Count: > 0 };
+        if (
+            requiresNoReasoningEffort
+            && capabilities.SupportedReasoningEfforts is { } efforts
+            && !efforts.Contains("none")
+        )
+        {
+            var functionality =
+                "function tools with "
+                + modelId
+                + " in the Chat Completions API; use the Responses API instead";
+            throw new UnsupportedFunctionalityException(
+                functionality,
+                "'" + functionality + "' functionality not supported."
+            );
+        }
+
+        if (
+            requiresNoReasoningEffort
+            && options.Reasoning != null
+            && options.Reasoning != "provider-default"
+            && options.Reasoning != "none"
+        )
+        {
+            warnings.Add(
+                new OpenAICallWarning(
+                    "compatibility",
+                    "reasoning",
+                    modelId
+                        + " does not support function tools with reasoning in the Chat Completions API. reasoning effort set to \"none\". Use the Responses API to combine reasoning with function tools."
+                )
+            );
+        }
+
+        var effort = requiresNoReasoningEffort
+            ? "none"
+            : ResolveEffort(openai, options.Reasoning, capabilities, warnings);
         var reasoning = OpenAIJson.Bool(openai, "forceReasoning") ?? capabilities.IsReasoningModel;
         if (options.TopK != null)
         {
