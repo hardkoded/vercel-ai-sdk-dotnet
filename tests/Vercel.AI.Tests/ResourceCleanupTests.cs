@@ -408,12 +408,10 @@ public sealed class ResourceCleanupTests
     public async Task ProcessResponseAsync_disposes_the_response_when_the_successful_handler_returns()
     {
         var content = new TrackingContent("{}");
-        var response = new HttpResponseMessage(HttpStatusCode.OK)
-        {
-            Content = content,
-        };
+        var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
         ResponseHandler<string> successfulHandler = (_, _, _, _) => Task.FromResult("ok");
-        ResponseHandler<Exception> failedHandler = (_, _, _, _) => Task.FromResult<Exception>(new InvalidOperationException("unused"));
+        ResponseHandler<Exception> failedHandler = (_, _, _, _) =>
+            Task.FromResult<Exception>(new InvalidOperationException("unused"));
 
         var result = await ApiCall.ProcessResponseAsync(
             response,
@@ -432,22 +430,22 @@ public sealed class ResourceCleanupTests
     public async Task ProcessResponseAsync_disposes_the_response_when_the_successful_handler_throws_an_ApiException()
     {
         var content = new TrackingContent("{}");
-        var response = new HttpResponseMessage(HttpStatusCode.OK)
-        {
-            Content = content,
-        };
-        ResponseHandler<string> successfulHandler =
-            (_, _, _, _) => Task.FromException<string>(new ApiException("Invalid JSON response", 200, null));
-        ResponseHandler<Exception> failedHandler = (_, _, _, _) => Task.FromResult<Exception>(new InvalidOperationException("unused"));
+        var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+        ResponseHandler<string> successfulHandler = (_, _, _, _) =>
+            Task.FromException<string>(new ApiException("Invalid JSON response", 200, null));
+        ResponseHandler<Exception> failedHandler = (_, _, _, _) =>
+            Task.FromResult<Exception>(new InvalidOperationException("unused"));
 
-        await Assert.ThrowsAsync<ApiException>(() => ApiCall.ProcessResponseAsync(
-            response,
-            "https://api.test.com/data",
-            new object(),
-            successfulHandler,
-            failedHandler,
-            CancellationToken.None
-        ));
+        await Assert.ThrowsAsync<ApiException>(() =>
+            ApiCall.ProcessResponseAsync(
+                response,
+                "https://api.test.com/data",
+                new object(),
+                successfulHandler,
+                failedHandler,
+                CancellationToken.None
+            )
+        );
 
         Assert.True(content.Disposed);
     }
@@ -456,22 +454,22 @@ public sealed class ResourceCleanupTests
     public async Task ProcessResponseAsync_disposes_the_response_when_the_successful_handler_throws_a_wrapped_error()
     {
         var content = new TrackingContent("{}");
-        var response = new HttpResponseMessage(HttpStatusCode.OK)
-        {
-            Content = content,
-        };
-        ResponseHandler<string> successfulHandler =
-            (_, _, _, _) => Task.FromException<string>(new InvalidOperationException("boom"));
-        ResponseHandler<Exception> failedHandler = (_, _, _, _) => Task.FromResult<Exception>(new InvalidOperationException("unused"));
+        var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
+        ResponseHandler<string> successfulHandler = (_, _, _, _) =>
+            Task.FromException<string>(new InvalidOperationException("boom"));
+        ResponseHandler<Exception> failedHandler = (_, _, _, _) =>
+            Task.FromResult<Exception>(new InvalidOperationException("unused"));
 
-        await Assert.ThrowsAsync<ApiException>(() => ApiCall.ProcessResponseAsync(
-            response,
-            "https://api.test.com/data",
-            new object(),
-            successfulHandler,
-            failedHandler,
-            CancellationToken.None
-        ));
+        await Assert.ThrowsAsync<ApiException>(() =>
+            ApiCall.ProcessResponseAsync(
+                response,
+                "https://api.test.com/data",
+                new object(),
+                successfulHandler,
+                failedHandler,
+                CancellationToken.None
+            )
+        );
 
         Assert.True(content.Disposed);
     }
@@ -480,22 +478,21 @@ public sealed class ResourceCleanupTests
     public async Task ProcessResponseAsync_disposes_the_response_when_the_failed_handler_throws_an_abort_error()
     {
         var content = new TrackingContent("{}");
-        var response = new HttpResponseMessage(HttpStatusCode.NotFound)
-        {
-            Content = content,
-        };
+        var response = new HttpResponseMessage(HttpStatusCode.NotFound) { Content = content };
         ResponseHandler<string> successfulHandler = (_, _, _, _) => Task.FromResult("ok");
-        ResponseHandler<Exception> failedHandler =
-            (_, _, _, _) => Task.FromException<Exception>(new OperationCanceledException());
+        ResponseHandler<Exception> failedHandler = (_, _, _, _) =>
+            Task.FromException<Exception>(new OperationCanceledException());
 
-        await Assert.ThrowsAsync<OperationCanceledException>(() => ApiCall.ProcessResponseAsync(
-            response,
-            "https://api.test.com/data",
-            new object(),
-            successfulHandler,
-            failedHandler,
-            CancellationToken.None
-        ));
+        await Assert.ThrowsAsync<OperationCanceledException>(() =>
+            ApiCall.ProcessResponseAsync(
+                response,
+                "https://api.test.com/data",
+                new object(),
+                successfulHandler,
+                failedHandler,
+                CancellationToken.None
+            )
+        );
 
         Assert.True(content.Disposed);
     }
@@ -504,22 +501,21 @@ public sealed class ResourceCleanupTests
     public async Task ProcessResponseAsync_disposes_the_response_when_the_failed_handler_returns_an_error()
     {
         var content = new TrackingContent("{}");
-        var response = new HttpResponseMessage(HttpStatusCode.NotFound)
-        {
-            Content = content,
-        };
+        var response = new HttpResponseMessage(HttpStatusCode.NotFound) { Content = content };
         ResponseHandler<string> successfulHandler = (_, _, _, _) => Task.FromResult("ok");
-        ResponseHandler<Exception> failedHandler =
-            (_, _, _, _) => Task.FromResult<Exception>(new ApiException("Not Found", 404, null));
+        ResponseHandler<Exception> failedHandler = (_, _, _, _) =>
+            Task.FromResult<Exception>(new ApiException("Not Found", 404, null));
 
-        await Assert.ThrowsAsync<ApiException>(() => ApiCall.ProcessResponseAsync(
-            response,
-            "https://api.test.com/data",
-            new object(),
-            successfulHandler,
-            failedHandler,
-            CancellationToken.None
-        ));
+        await Assert.ThrowsAsync<ApiException>(() =>
+            ApiCall.ProcessResponseAsync(
+                response,
+                "https://api.test.com/data",
+                new object(),
+                successfulHandler,
+                failedHandler,
+                CancellationToken.None
+            )
+        );
 
         Assert.True(content.Disposed);
     }
