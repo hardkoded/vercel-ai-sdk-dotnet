@@ -52,6 +52,7 @@ To extract typed values from text and files, see [Extraction](extraction.md).
 | [SubQ](subquadratic.md) | Language, Decision |
 | [Tencent Cloud](tencent-cloud.md) | Language, Video |
 | [Together AI](together-ai.md) | Language, Reranking |
+| [Topaz Labs](topaz.md) | Image, Video |
 | [TypeSafe](typesafe.md) | Decision |
 | [Vercel AI Gateway](vercel-ai-gateway.md) | Language, Embedding, Image, Video, Reranking, Decision, Extraction |
 | [Voyage](voyage.md) | Embedding, Reranking |
