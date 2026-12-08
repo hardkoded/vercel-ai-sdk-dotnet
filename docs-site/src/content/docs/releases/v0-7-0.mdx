@@ -1,0 +1,317 @@
+---
+title: "v0.7.0"
+description: "Vercel AI SDK for .NET v0.7.0: Gateway web search and content tools, Deepgram Flux, the SubQ provider, tool search, and model capability lookups."
+sidebar:
+  label: "v0.7.0"
+  order: 1
+editUrl: "https://github.com/hardkoded/vercel-ai-sdk-dotnet/edit/main/docs-site/src/content/docs/releases/v0-7-0.mdx"
+---
+
+_Released December 8, 2026_
+
+v0.7.0 gives models more ways to look things up and to listen and speak. The AI Gateway can now run **Browserbase, Exa, Parallel, and Perplexity search** plus **Tako Contents** for any model. **Deepgram Flux** adds turn-aware streaming transcription and text-to-speech. The new **SubQ** provider brings its language and decision models. **Tool search** lets a model discover tools on demand, and **model capability lookups** tell you what a model supports before you call it.
+
+```bash
+dotnet add package Vercel.AI --version 0.7.0
+```
+
+`Vercel.AI` still targets `net10.0` and `netstandard2.0`. The Mistral LiveKit adapter stays a separate package (`Vercel.AI.Mistral.LiveKit`, `net10.0` only).
+
+The full changelog is on the [GitHub release](https://github.com/hardkoded/vercel-ai-sdk-dotnet/releases/tag/v0.7.0). Compare: [v0.6.0...v0.7.0](https://github.com/hardkoded/vercel-ai-sdk-dotnet/compare/v0.6.0...v0.7.0).
+
+## Gateway search and content tools
+
+The Gateway tools that arrived with [v0.6.0](/releases/v0-6-0/) now include the search providers. Each is a provider-defined tool: the Gateway runs the search, and the result goes back to the model on the next step. Use them with any Gateway model. The key is `AI_GATEWAY_API_KEY`.
+
+| Tool | Factory | Config type |
+| --- | --- | --- |
+| Browserbase Search | `GatewayBrowserbaseSearch.Create` | `GatewayBrowserbaseSearchConfig` (`NumResults`) |
+| Exa Search | `GatewayExaSearch.Create` | `GatewayExaSearchConfig` (`NumResults`, `Category`, `IncludeDomains`, `ExcludeDomains`, dates, `Contents`) |
+| Parallel Search | `GatewayParallelSearch.Create` | `GatewayParallelSearchConfig` (`Mode`, `MaxResults`, `SourcePolicy`, `Excerpts`, `FetchPolicy`) |
+| Perplexity Search | `GatewayPerplexitySearch.Create` | `GatewayPerplexitySearchConfig` (`MaxResults`, `Country`, `SearchDomainFilter`, `SearchLanguageFilter`, `SearchRecencyFilter`) |
+| Tako Contents | `GatewayTakoContents.Create` | `GatewayTakoContentsConfig` |
+
+Give a model a search tool and ask for current information ([#2375](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2375)):
+
+```csharp
+using Vercel.AI;
+using Vercel.AI.Gateway;
+
+var client = new AiClient(GatewayProvider.Create());
+
+var result = await client.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        ModelId = "openai/gpt-5.4-nano",
+        Prompt = "Search for news about AI regulations from the first week of January 2025.",
+        Tools = new[]
+        {
+            GatewayPerplexitySearch.Create(
+                new GatewayPerplexitySearchConfig
+                {
+                    MaxResults = 5,
+                    Country = "US",
+                    SearchDomainFilter = ["reuters.com", "bbc.com", "nytimes.com"],
+                }
+            ),
+        },
+    }
+);
+
+Console.WriteLine(result.Text);
+```
+
+Every search tool also works with `StreamTextAsync`. The `ToolCallPart` and `ToolResultPart` parts show the search the Gateway ran.
+
+**Tako Contents** reads the data behind a Tako search result: the rows of a card, or the extracted text of a web page ([#2373](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2373)). Pair it with `GatewayTakoSearch`. Set `Mode = "url"` to keep large exports out of the model's context and get a signed download link instead:
+
+```csharp
+var tools = new[]
+{
+    GatewayTakoSearch.Create(),
+    GatewayTakoContents.Create(
+        new GatewayTakoContentsConfig
+        {
+            Mode = "url",
+            ContentFormat = "csv",
+            MaxRows = 10_000,
+            MaxCostUsd = 0.5,
+        }
+    ),
+};
+```
+
+`MaxCostUsd` refuses any export whose quoted price is above the limit, and nothing is charged. The model can't see or change it. Read results typed with `TakoContentsOutput`. The download link comes from a tool result, so treat it as untrusted input and fetch it with `GuardedFetch`.
+
+The [Tools](/tools/) guide lists every option.
+
+## Deepgram Flux
+
+Deepgram's Flux models are built for conversation. The [Deepgram model page](/models/deepgram/) now covers three new paths.
+
+**Streaming transcription with turn detection** (`flux-general-en`, `flux-general-multi`). Flux tells you when a speaker starts and ends a turn. These models are streaming-only: batch `Transcribe` throws `UnsupportedFunctionalityException`. Feed audio with `StreamTranscribe.Start`, and read the Flux turn event from the provider metadata ([#2403](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2403)):
+
+```csharp
+var provider = DeepgramProvider.Create();
+var audio = new AudioChunkStream();
+
+var result = StreamTranscribe.Start(
+    new StreamTranscribeRequest
+    {
+        Model = (ITranscriptionCaller)provider.TranscriptionModel("flux-general-en"),
+        Audio = audio,
+        InputAudioFormat = new AudioFormat("audio/pcm", 16000),
+        ProviderOptions = OperationJson.Parse(
+            """{"deepgram":{"streaming":{"eotThreshold":0.7,"eotTimeoutMs":3000}}}"""
+        ),
+    }
+);
+
+// Write 16 kHz PCM chunks (about 80 ms each) and call audio.Complete() when done.
+
+await foreach (var part in result.FullStream)
+{
+    if (part.Type is "transcript-partial" or "transcript-final")
+    {
+        // StartOfTurn, Update, or EndOfTurn
+        var turn = part.ProviderMetadata?.GetProperty("deepgram").GetProperty("event");
+        Console.WriteLine($"{part.Type} {turn} {part.Text}");
+    }
+}
+```
+
+**Text-to-speech.** `SpeechModel("flux")` composes a voice id from `Voice` and `Language` (for example `haley` and `en` become `flux-haley-en`). Flux accepts more output settings than Aura, and `expressivity` runs from -2 (calm) to 2 (animated) ([#2402](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2402)).
+
+**Streaming speech.** `StreamSpeech.Start` sends text to Deepgram over a WebSocket as it arrives and streams audio back with backpressure, so you can pipe a language model's text stream straight into speech ([#2406](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2406)):
+
+```csharp
+var result = StreamSpeech.Start(
+    new StreamSpeechRequest
+    {
+        Model = (IStreamingSpeechCaller)DeepgramProvider.Create().SpeechModel("flux"),
+        TextStream = textDeltas, // an IAsyncEnumerable<SpeechTextPart>
+        Voice = "haley",
+        OutputFormat = new SpeechAudioFormat("audio/pcm", 24000),
+    }
+);
+
+await foreach (var chunk in result.AudioStream)
+{
+    // play or save each PCM chunk
+}
+```
+
+The medical model `nova-3-medical` is now listed for batch transcription. Deepgram provider options are checked before the request and throw `InvalidArgumentException` when a known option has the wrong shape. A failed speech or transcription request throws an `ApiException` whose message is Deepgram's `err_msg`.
+
+Runnable examples: `StreamTranscribeDeepgramFlux`, `StreamTranscribeDeepgramFluxMultilingual`, `GenerateSpeechDeepgramFlux`, `GenerateSpeechDeepgramFluxMultilingual`, `StreamSpeechDeepgramBasic`, and `TranscribeDeepgramNova3Medical`.
+
+## SubQ provider
+
+`SubquadraticProvider` (`Vercel.AI.Subquadratic`, key `SUBQUADRATIC_API_KEY`) adds SubQ's language models (`subq-savant-1.4`, `subq-savant-latest`) and decision models (`subq-snap-1.2`, `subq-snap-latest`). Language models take text, images, reasoning effort, tools, and structured output ([#2327](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2327), [#2443](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2443)):
+
+```csharp
+var model = SubquadraticProvider.Create().LanguageModel("subq-savant-1.4");
+
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = model,
+        Reasoning = "low",
+        Prompt = "In three bullets, explain indemnification and limitation of liability.",
+    }
+);
+
+Console.WriteLine(result.Text);
+```
+
+Decision models route a request through `Decide.DecideAsync`, with choice, score, and boolean questions. See the [SubQ model page](/models/subquadratic/).
+
+## Tool search
+
+When an agent has dozens of tools, sending every definition on the first request is wasteful. Mark tools with `DeferLoading` and add `ToolSearch.Create`. The model first sees only the search tool. A search matches tool names and descriptions, and the matches become available on the next step ([#2401](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2401)):
+
+```csharp
+var weather = Tool.Function(
+    "weather",
+    "Get the weather forecast for a city.",
+    "{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"]}",
+    (input, _) => Task.FromResult("{\"forecast\":\"Rain tomorrow.\"}")
+);
+weather.DeferLoading = true;
+
+await client.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        ModelId = "openai/gpt-5.4-nano",
+        Tools = [ToolSearch.Create("search"), weather],
+        StopWhen = StopWhen.IsStepCount(5),
+        Prompt = "Will it rain in Bangalore tomorrow?",
+    }
+);
+```
+
+A search loads up to five matches by default (`maxResults` changes that), and discovered tools stay available for the rest of the call. Pass your own `search` function to rank the candidates yourself. `GenerateTextAsync`, `StreamTextAsync`, and `Agent` share this behavior.
+
+## Know why the tool loop stopped
+
+`StoppedBy` tells you why a generation ended: `Model` (a final answer or limit), `StopCondition` (a `StopWhen` matched), `ToolWithoutExecute` (a tool needs a result from you), or `Approval` (a tool call needs approval). It is on `GenerateTextResult.StoppedBy`, on the finish part, and as the awaitable `StreamTextResult.StoppedBy` ([#2411](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2411)):
+
+```csharp
+using Vercel.AI.GenerateText;
+
+var stream = client.StreamTextAsync(options);
+await foreach (var part in stream.Stream()) { /* ... */ }
+
+if (await stream.StoppedBy == StoppedBy.ToolWithoutExecute)
+{
+    // run the pending tool calls yourself and continue
+}
+```
+
+`LanguageModelCallEndEvent.Performance` is now public. It is set for streamed calls. In `OnLanguageModelCallEnd` it reports response time, token rates, time to first output, and the gaps between output chunks ([#2383](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2383)).
+
+## Model capability lookups
+
+Every provider with a model catalog now has a `<Provider>ModelCapabilitiesLookup.Get(modelId)` method. It runs locally, makes no API request, needs no configuration, and returns the capabilities and provider options of a model grouped by endpoint. It returns `null` for an id the catalog doesn't list ([#2394](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2394)):
+
+```csharp
+using Vercel.AI.Xai;
+
+var model = XaiModelCapabilitiesLookup.Get("grok-4.5");
+foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
+{
+    Console.WriteLine($"{endpoint}: {metadata.Operation}");
+}
+```
+
+Lookups exist for Alibaba, Anthropic (and Anthropic on AWS), AssemblyAI, Baseten, Black Forest Labs, ByteDance, Cartesia, Cerebras, Cohere, DeepInfra, DeepSeek, Deepgram, ElevenLabs, Fal, Fireworks, Fish Audio, Gladia, GMI Cloud, Google, Groq, HeyGen, Hugging Face, Hume, KlingAI, Liquid, Luma, MiniMax, Mistral, Moonshot, OpenAI, Parallel, Perplexity, Prodia, QuiverAI, Replicate, Rev.ai, ScaleDown, SubQ, Tencent, Together AI, TypeSafe AI, Voyage, xAI, and Z.AI. Providers with special fields expose them on derived types you read with a cast, for example `MistralTranscriptionCapabilities.Diarization`. The Amazon Bedrock model ids are also available as `AmazonBedrockModelIds`.
+
+## AssemblyAI streaming transcription
+
+`AssemblyAIProvider.TranscriptionModel("assemblyai-stt-3-7-realtime")` (also `assemblyai-stt-3-7-realtime-agent` and `universal-3-6-pro`) streams live audio through `StreamTranscribe.Start`. It accepts 16-bit PCM or mu-law, regroups audio into the 20 to 100 ms messages AssemblyAI expects, and sends `Terminate` when you finish or cancel ([#2269](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2269)):
+
+```csharp
+var provider = AssemblyAIProvider.Create(new AssemblyAIOptions { ApiKey = key });
+var audio = new AudioChunkStream();
+
+var result = StreamTranscribe.Start(
+    new StreamTranscribeRequest
+    {
+        Model = (ITranscriptionCaller)provider.TranscriptionModel("assemblyai-stt-3-7-realtime"),
+        Audio = audio,
+        InputAudioFormat = new AudioFormat("audio/pcm", 16000),
+    }
+);
+```
+
+Set `keytermsPrompt` or `languageDetection` under the `assemblyai.streaming` provider options. See [Providers](/providers/) for pacing and the inactivity timeout.
+
+## Models and providers
+
+- **Amazon Bedrock** serves Ergo 1.0 on the Converse API. Use an inference profile id such as `us.amazon.ergo-1.0`. Ergo always reasons, so set the effort (`low` to `max`) with `Reasoning` ([#2397](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2397)).
+- **Anthropic** handles adaptive thinking for `claude-opus-4-7`, `claude-opus-4-8`, `claude-opus-5`, and `claude-sonnet-5`. A thinking token budget is sent as adaptive thinking with a warning, so set `effort` instead ([#2321](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2321)). A system message in the middle of a conversation can keep its cache control ([#2170](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2170)).
+- **Black Forest Labs** supports FLUX 3.1 images, with fast and quality modes ([#2457](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2457)).
+- **Alibaba** sends `reasoning_effort`, supports prompt cache options and video input, and adds `qwen4-max` ([#2459](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2459)).
+- **xAI** image models accept `responseFormat` and storage options ([#2374](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2374)).
+- **Mistral** sends images and PDFs in tool results as content chunks ([#2460](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2460)).
+- **Voyage** rerank accepts `ReturnDocuments` and `Truncation` ([#2540](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2540)).
+- **OpenAI** reports the reasoning efforts each model accepts and maps `reasoning` to the nearest one with a warning ([#2428](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2428)). Streaming transcription is accepted for `whisper-1`, `gpt-4o-transcribe`, and `gpt-4o-mini-transcribe` ([#2535](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2535)).
+- **Google** has `GoogleFiles`, `GoogleFilePartOptions` (media resolution, document pages, spreadsheet sheets, and audio or video clips), mid-conversation instructions on the Interactions API, and an async `Headers` callback on `GoogleLanguageModelConfig`. `GoogleOptions.UserAgent` defaults to `ai-sdk-google/<version>`. Google Vertex embeddings take multimodal content, and the Anthropic, MaaS, and xAI Vertex providers accept `GoogleAuthOptions`.
+- **Amazon Bedrock** sends multi-part tool results as `toolResult` blocks, enables citations on document blocks, and warns about unsupported settings.
+- **Z.AI** warns when `toolChoice` isn't supported. **Perplexity** serializes tool results correctly. **Anthropic** emits `$schema` in provider-defined tool schemas.
+
+## MCP client
+
+- The client starts and closes its transport, with initialization and request timeouts (`McpClientOptions.InitializationOptions`) and an `InitialInitializeResult` to resume a session.
+- `ListToolDefinitionsAsync` returns tool definitions without creating tools, and `McpTools.CreateMcpTools` builds tools for hosts that run the call elsewhere.
+- Elicitation requests and `ping` are handled, and `input_required` rounds use the elicitation handler.
+- `StdioMcpTransport` has an `OnMessage` push model. HTTP and SSE transports send a runtime user agent.
+- A tool result with `isError: true` reaches the model as an error output.
+
+See the [Tools](/tools/) guide.
+
+## Chat and realtime
+
+- `AbstractChat`, `DefaultChatTransport`, `HttpChatTransport`, `TextStreamChatTransport`, `DirectChatTransport` (an agent in the same process), and `WebSocketChatTransport` give you the full chat state machine and transports for .NET UIs. The WebSocket transport bounds its handshake, buffer drain, and resume acknowledgment with timeouts.
+- Realtime models implement `IClientRealtimeModel` (OpenAI, Gateway, Google, xAI, Cartesia, Mistral), and models that mint client secrets implement `IClientSecretRealtimeModel`. `BrowserRealtimeWebRTC` documents the WebRTC flow. Session state updates atomically.
+
+See [Realtime](/realtime/) and [Streaming](/streaming/).
+
+## Also in this release
+
+- `AgentOptions` takes `Reasoning`, `TopP`, `TopK`, penalties, `Seed`, and `ProviderOptions` like `GenerateTextOptions`, and it logs one warning when the default step limit stops a loop.
+- `ExperimentalOnToolCallStart` and `ExperimentalOnToolCallFinish` are aliases of `OnToolExecutionStart` and `OnToolExecutionEnd` on `GenerateTextOptions`, `StreamTextOptions`, and agent calls. The non-experimental callback wins when both are set.
+- `TopK` accepts fractional values.
+- Web fetch uses the [Defuddle](https://github.com/hardkoded/defuddle-dotnet) package for HTML to Markdown conversion.
+- `ProviderBase.FileStore()` and `SkillStore()` return `null` when a provider has none, so you can check for support without catching an exception.
+- `StreamTranscribe` and `StreamTranslate` keep the provider error as the cause of the failure.
+- Alibaba video accepts resolution tiers in any letter case.
+
+## Fixes
+
+- `StreamTextAsync` could hang forever after a step finished. It now finishes every time ([#2547](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2547)).
+- With `ExperimentalTransform`, a tool now runs with the transformed tool-call input ([#2363](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2363)).
+- `StreamTextAsync` passes the caller's `CancellationToken` to prompt downloads ([#2278](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2278)).
+- The stream's part buffer ends when the producer exits, instead of leaving the consumer waiting ([#2451](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2451)).
+- `StepResponse.Messages` and tool message output copy their byte payloads, so changing a result's bytes no longer changes the stored messages.
+- Chat: a queued message waits correctly while an automatic send starts, regenerate moves to `submitted` immediately, and a canceled queued WebSocket send no longer waits for the one before it. Chat transports release their abort links.
+- Google: `{}` object terminators in streamed JSON, blank tool-call arguments on Interactions, and `urlContextMetadata` validation are handled.
+- Anthropic: server tool results inside `message_start` are handled.
+
+## Behavior changes
+
+`Agent` stops after **20 steps** when `StopWhen` is not set (it was 10). Set `StopWhen` explicitly to choose your own limit.
+
+JSON request bodies are sent with `content-type: application/json`, without `; charset=utf-8`.
+
+Web fetch output changes with the Defuddle package: Markdown can keep iframes and SVG as HTML, a page whose only content is hidden can return that hidden text, obfuscated `javascript:` URLs are removed, and an invalid `ContentSelector` no longer returns `conversion_failed`.
+
+OpenAI Responses removes `logprobs` (with a warning) for GPT-5 family reasoning models, and rejects flex processing for `gpt-5-pro` and `gpt-5.4-pro`.
+
+## Breaking changes
+
+- **`ApiCallError` is gone.** `ApiException` is now the single error type for failed API calls and connection failures. Catch `ApiException`, or use `ApiException.IsInstance`. Read the response payload from `ErrorData`. Connection failures report `StatusCode` 0 and `IsRetryable` true ([#2467](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2467)).
+- **`MistralProvider` and `AlibabaProvider` are standalone providers.** They no longer extend `OpenAICompatibleProvider`, so `CreateChatModel`, `CompletionModel`, and `ImageModel` are no longer on `MistralProvider`. Use `LanguageModel`, `Chat`, `Conversation`, `EmbeddingModel`, and the other typed factories. Alibaba has its own `AlibabaChatLanguageModel` ([#2352](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2352), [#2361](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2361)).
+- **`TopK` is a `double?`** on call options. Code that stored it in an `int?` needs to convert the value ([#2362](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2362)).
+- **`TelemetryErrorEvent.Error` is an `object`.** Cast it to `Exception` when you need one ([#2364](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2364)).
+- **`ProviderBase.FileStore()` and `SkillStore()` return nullable types** and return `null` instead of throwing. Registry lookups still throw when a provider has no store.
