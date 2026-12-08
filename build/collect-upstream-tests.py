@@ -87,6 +87,7 @@ DOTNET_PROJECTS = {
     "scaledown": "Vercel.AI.ScaleDown",
     "tencent": "Vercel.AI.Tencent",
     "togetherai": "Vercel.AI.TogetherAI",
+    "topaz": "Vercel.AI",
     "typesafe-ai": "Vercel.AI.TypeSafeAi",
     "voyage": "Vercel.AI.Voyage",
     "xai": "Vercel.AI.Xai",
