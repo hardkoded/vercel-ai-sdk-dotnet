@@ -77,7 +77,8 @@ public sealed class ProviderHttp
     /// <summary>
     /// A <see cref="FetchFunction"/> that sends through this client's <see cref="HttpClient"/>, timeout, and test seams, with no retries.
     /// Maps to a provider's <c>config.fetch</c>, which a provider passes to <c>postJsonToApi</c>, <c>getFromApi</c>, and the other
-    /// API functions. A cancel by the caller surfaces as <see cref="ApiUserAbortException"/>, a timeout as <see cref="ApiTimeoutException"/>.
+    /// API functions. The send waits for the response body, so a body that stalls is bounded by the client's timeout. A cancel by
+    /// the caller surfaces as <see cref="ApiUserAbortException"/>, a timeout as <see cref="ApiTimeoutException"/>.
     /// </summary>
     internal FetchFunction ToFetchFunction() =>
         async (url, init) =>
@@ -96,7 +97,8 @@ public sealed class ProviderHttp
                     headers,
                     init.Signal,
                     null,
-                    0
+                    0,
+                    HttpCompletionOption.ResponseContentRead
                 )
                 .ConfigureAwait(false);
         };
@@ -802,7 +804,8 @@ public sealed class ProviderHttp
         IReadOnlyDictionary<string, string?>? headers,
         CancellationToken cancellationToken,
         Func<HttpContent>? rebuild = null,
-        int? maxRetries = null
+        int? maxRetries = null,
+        HttpCompletionOption completionOption = HttpCompletionOption.ResponseHeadersRead
     )
     {
         var retries = maxRetries ?? _retry.MaxRetries;
@@ -819,11 +822,7 @@ public sealed class ProviderHttp
                 OnRequest?.Invoke(cancellationToken);
                 var response = await (
                     Fetch?.Invoke(request, token)
-                    ?? _httpClient.SendAsync(
-                        request,
-                        HttpCompletionOption.ResponseHeadersRead,
-                        token
-                    )
+                    ?? _httpClient.SendAsync(request, completionOption, token)
                 ).ConfigureAwait(false);
                 if (
                     response.IsSuccessStatusCode
