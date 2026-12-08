@@ -11,6 +11,7 @@ using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 using static Vercel.AI.Topaz.TopazApi;
 using ProviderGeneratedImage = Vercel.AI.Provider.GeneratedImage;
 
@@ -23,16 +24,6 @@ namespace Vercel.AI.Topaz;
 /// </summary>
 public sealed class TopazImageModel : IImageModel, IImageCaller
 {
-    private const int DefaultPollIntervalMillis = 2000;
-    private const int DefaultPollTimeoutMillis = 600000;
-
-    private static readonly Dictionary<string, string> ApiModelIds = new Dictionary<string, string>(
-        StringComparer.Ordinal
-    )
-    {
-        { "wonder-3.5", "Wonder 3.5" },
-    };
-
     private readonly TopazProvider _provider;
     private readonly Func<DateTimeOffset> _clock;
 
@@ -222,7 +213,7 @@ public sealed class TopazImageModel : IImageModel, IImageCaller
 
     private static string ResolveApiModelId(string modelId)
     {
-        return ApiModelIds.TryGetValue(modelId, out var apiModelId) ? apiModelId : modelId;
+        return TopazModelCatalog.GetTopazImageModelEntry(modelId).RequestConfig!.Image!.ApiModelId;
     }
 
     /// <inheritdoc />
@@ -529,12 +520,13 @@ public sealed class TopazImageModel : IImageModel, IImageCaller
         CancellationToken cancellationToken
     )
     {
+        var imageConfig = TopazModelCatalog.GetTopazImageModelEntry(ModelId).RequestConfig!.Image!;
         var pollIntervalMillis = options.PollIntervalMillis
             ?? _provider.PollIntervalMillis
-            ?? DefaultPollIntervalMillis;
+            ?? imageConfig.PollIntervalMillis;
         var pollTimeoutMillis = options.PollTimeoutMillis
             ?? _provider.PollTimeoutMillis
-            ?? DefaultPollTimeoutMillis;
+            ?? imageConfig.PollTimeoutMillis;
         var deadline = DateTimeOffset.UtcNow.AddMilliseconds(pollTimeoutMillis);
 
         while (true)
@@ -568,7 +560,8 @@ public sealed class TopazImageModel : IImageModel, IImageCaller
 
             if (statusText == "Failed" || statusText == "Cancelled")
             {
-                throw new AiSdkException(
+                throw new AiSdkError(
+                    "TOPAZ_IMAGE_ENHANCEMENT_FAILED",
                     "Topaz image enhancement "
                         + statusText.ToLowerInvariant()
                         + " for process "
@@ -580,7 +573,8 @@ public sealed class TopazImageModel : IImageModel, IImageCaller
             if (DateTimeOffset.UtcNow.AddMilliseconds(pollIntervalMillis) > deadline)
             {
                 await CancelQuietlyAsync(processId, baseUrl, headers).ConfigureAwait(false);
-                throw new AiSdkException(
+                throw new AiSdkError(
+                    "TOPAZ_IMAGE_ENHANCEMENT_TIMEOUT",
                     "Topaz image enhancement did not finish within "
                         + pollTimeoutMillis.ToString(CultureInfo.InvariantCulture)
                         + "ms (process "

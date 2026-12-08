@@ -79,6 +79,52 @@ public sealed class TopazModelCatalogTests
     }
 
     [Fact]
+    public void Image_entry_for_an_unknown_id_maps_onto_itself_with_unknown_options()
+    {
+        var entry = TopazModelCatalog.GetTopazImageModelEntry("some-image-model");
+        var imageConfig = entry.RequestConfig!.Image!;
+        Assert.Equal("some-image-model", imageConfig.ApiModelId);
+        Assert.Equal(2000, imageConfig.PollIntervalMillis);
+        Assert.Equal(600000, imageConfig.PollTimeoutMillis);
+
+        var options = entry.ProviderOptions!.Image!;
+        Assert.True(options["webhookUrl"].IsUnknown);
+        Assert.False(options["webhookUrl"].IsSupported);
+        Assert.True(entry.Capabilities!.Image!.FileInput.IsSupported);
+    }
+
+    [Fact]
+    public void Image_entry_for_a_raw_api_id_is_known()
+    {
+        var entry = TopazModelCatalog.GetTopazImageModelEntry("Wonder 3.5");
+        Assert.Equal("Wonder 3.5", entry.RequestConfig!.Image!.ApiModelId);
+        Assert.True(entry.ProviderOptions!.Image!["webhookUrl"].IsSupported);
+    }
+
+    [Fact]
+    public void Video_entry_maps_api_model_ids_and_unknown_ids_onto_themselves()
+    {
+        var proteusEntry = TopazModelCatalog.GetTopazVideoModelEntry("proteus");
+        Assert.Equal("prob-4", proteusEntry.RequestConfig!.Video!.ApiModelId);
+
+        var starlight = TopazModelCatalog.GetTopazVideoModelEntry("starlight-precise-2.6");
+        Assert.Equal("slp-2.6", starlight.RequestConfig!.Video!.ApiModelId);
+
+        var rawProteus = TopazModelCatalog.GetTopazVideoModelEntry("prob-4");
+        Assert.Equal("prob-4", rawProteus.RequestConfig!.Video!.ApiModelId);
+        Assert.True(rawProteus.ProviderOptions!.Video!["grain"].IsSupported);
+
+        var unknown = TopazModelCatalog.GetTopazVideoModelEntry("some-video-model");
+        Assert.Equal("some-video-model", unknown.RequestConfig!.Video!.ApiModelId);
+        var options = unknown.ProviderOptions!.Video!;
+        Assert.True(options["source"].IsUnknown);
+        Assert.True(options["grain"].IsUnknown);
+        Assert.True(options["sharpness"].IsUnknown);
+        Assert.False(options["filter"].IsUnknown);
+        Assert.NotNull(options["filter"].Condition);
+    }
+
+    [Fact]
     public void Lookup_returns_null_for_an_unknown_model()
     {
         Assert.Null(TopazModelCapabilitiesLookup.Get("not-a-topaz-model"));

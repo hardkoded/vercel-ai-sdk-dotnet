@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.Util;
 using static Vercel.AI.Tests.TopazImageModel.TopazImageModelFixture;
 
 namespace Vercel.AI.Tests.TopazImageModel;
@@ -260,10 +261,11 @@ public sealed class DoGenerateTests
         var server = new TopazServer();
         server.Json(StatusUrl, "{\"status\":\"Failed\"}");
 
-        var exception = await Assert.ThrowsAsync<AiSdkException>(() =>
+        var exception = await Assert.ThrowsAsync<AiSdkError>(() =>
             CreateBasicModel(server).DoGenerateAsync(Call(), CancellationToken.None)
         );
 
+        Assert.Equal("TOPAZ_IMAGE_ENHANCEMENT_FAILED", exception.ErrorName);
         Assert.Contains("failed for process proc-123", exception.Message);
     }
 
@@ -274,10 +276,11 @@ public sealed class DoGenerateTests
         var server = new TopazServer();
         server.Json(StatusUrl, "{\"status\":\"Cancelled\"}");
 
-        var exception = await Assert.ThrowsAsync<AiSdkException>(() =>
+        var exception = await Assert.ThrowsAsync<AiSdkError>(() =>
             CreateBasicModel(server).DoGenerateAsync(Call(), CancellationToken.None)
         );
 
+        Assert.Equal("TOPAZ_IMAGE_ENHANCEMENT_FAILED", exception.ErrorName);
         Assert.Contains("cancelled for process proc-123", exception.Message);
         Assert.DoesNotContain(server.Calls, call => call.Method == HttpMethod.Delete);
     }
@@ -292,7 +295,7 @@ public sealed class DoGenerateTests
         var server = new TopazServer();
         server.Json(StatusUrl, "{\"status\":\"Processing\"}");
 
-        var exception = await Assert.ThrowsAsync<AiSdkException>(() =>
+        var exception = await Assert.ThrowsAsync<AiSdkError>(() =>
             CreateBasicModel(server)
                 .DoGenerateAsync(
                     Call(topaz: "{\"pollIntervalMillis\":1,\"pollTimeoutMillis\":1}"),
@@ -300,6 +303,7 @@ public sealed class DoGenerateTests
                 )
         );
 
+        Assert.Equal("TOPAZ_IMAGE_ENHANCEMENT_TIMEOUT", exception.ErrorName);
         Assert.Contains("did not finish within 1ms", exception.Message);
 
         // Topaz charges on completion, so the abandoned job is canceled.

@@ -50,6 +50,31 @@ internal static class TopazModelOptions
         "starlight-precise-2.6",
     ];
 
+    /// <summary>AI SDK image model id to Topaz API model name. Upstream <c>topazImageApiModelIds</c>.</summary>
+    public static readonly IReadOnlyDictionary<string, string> ImageApiModelIds = new Dictionary<
+        string,
+        string
+    >(StringComparer.Ordinal)
+    {
+        ["wonder-3.5"] = "Wonder 3.5",
+    };
+
+    /// <summary>AI SDK video model id to Topaz API model name. Upstream <c>topazVideoApiModelIds</c>.</summary>
+    public static readonly IReadOnlyDictionary<string, string> VideoApiModelIds = new Dictionary<
+        string,
+        string
+    >(StringComparer.Ordinal)
+    {
+        ["proteus"] = "prob-4",
+        ["starlight-precise-2.6"] = "slp-2.6",
+    };
+
+    /// <summary>Default image polling interval in milliseconds. Upstream <c>topazImageRequestDefaults.pollIntervalMillis</c>.</summary>
+    public const int ImagePollIntervalMillis = 2000;
+
+    /// <summary>Default image polling timeout in milliseconds. Upstream <c>topazImageRequestDefaults.pollTimeoutMillis</c>.</summary>
+    public const int ImagePollTimeoutMillis = 600000;
+
     /// <summary>Known Topaz image provider options. Maps to <c>topazProviderOptions.image</c>.</summary>
     public static readonly TopazProviderOption[] ImageOptions = new TopazProviderOption[]
     {
@@ -245,20 +270,22 @@ internal static class TopazModelCatalog
     public static readonly IReadOnlyDictionary<string, ModelEntry<TopazRequestConfig>> Entries =
         BuildEntries();
 
-    /// <summary>Maps to <c>getTopazImageModelEntry</c>.</summary>
-    internal static ModelEntry<TopazRequestConfig>? GetTopazImageModelEntry(string modelId) =>
-        Entries.TryGetValue(modelId, out var entry) ? entry : null;
-
-    /// <summary>Maps to <c>getTopazVideoModelEntry</c>.</summary>
-    internal static ModelEntry<TopazRequestConfig>? GetTopazVideoModelEntry(string modelId) =>
-        Entries.TryGetValue(modelId, out var entry) ? entry : null;
-
-    private static ModelEntry<TopazRequestConfig> GetImageModelEntry(string modelId)
+    /// <summary>Maps to <c>getTopazImageModelEntry</c>. Unknown ids map onto themselves with unknown options.</summary>
+    internal static ModelEntry<TopazRequestConfig> GetTopazImageModelEntry(string modelId)
     {
+        var apiModelId = TopazModelOptions.ImageApiModelIds.TryGetValue(modelId, out var mapped)
+            ? mapped
+            : modelId;
+        var known = false;
+        foreach (var knownApiModelId in TopazModelOptions.ImageApiModelIds.Values)
+        {
+            known |= string.Equals(knownApiModelId, apiModelId, StringComparison.Ordinal);
+        }
+
         var options = new Dictionary<string, ModelCapability>(StringComparer.Ordinal);
         foreach (var option in TopazModelOptions.ImageOptions)
         {
-            options[option.Name] = ModelCapability.Supported;
+            options[option.Name] = known ? ModelCapability.Supported : ModelCapability.Unknown;
         }
 
         return new ModelEntry<TopazRequestConfig>
@@ -269,20 +296,36 @@ internal static class TopazModelCatalog
             {
                 Image = new TopazImageRequestConfig
                 {
-                    ApiModelId = "Wonder 3.5",
-                    PollIntervalMillis = 2000,
-                    PollTimeoutMillis = 600000,
+                    ApiModelId = apiModelId,
+                    PollIntervalMillis = TopazModelOptions.ImagePollIntervalMillis,
+                    PollTimeoutMillis = TopazModelOptions.ImagePollTimeoutMillis,
                 },
             },
         };
     }
 
-    private static ModelEntry<TopazRequestConfig> GetVideoModelEntry(string modelId)
+    /// <summary>Maps to <c>getTopazVideoModelEntry</c>. Unknown ids map onto themselves with unknown options.</summary>
+    internal static ModelEntry<TopazRequestConfig> GetTopazVideoModelEntry(string modelId)
     {
+        var apiModelId = TopazModelOptions.VideoApiModelIds.TryGetValue(modelId, out var mapped)
+            ? mapped
+            : modelId;
+        var proteus = string.Equals(
+            TopazModelOptions.VideoApiModelIds["proteus"],
+            apiModelId,
+            StringComparison.Ordinal
+        );
+        var starlight = string.Equals(
+            TopazModelOptions.VideoApiModelIds["starlight-precise-2.6"],
+            apiModelId,
+            StringComparison.Ordinal
+        );
+        var known = proteus || starlight;
+
         var options = new Dictionary<string, ModelCapability>(StringComparer.Ordinal);
         foreach (var option in TopazModelOptions.VideoOptions)
         {
-            options[option.Name] = GetVideoOptionSupport(option.Name, modelId);
+            options[option.Name] = GetVideoOptionSupport(option.Name, known, proteus, starlight);
         }
 
         return new ModelEntry<TopazRequestConfig>
@@ -291,25 +334,28 @@ internal static class TopazModelCatalog
             ProviderOptions = new ModelProviderOptions { Video = options },
             RequestConfig = new TopazRequestConfig
             {
-                Video = new TopazVideoRequestConfig
-                {
-                    ApiModelId = modelId switch
-                    {
-                        "proteus" => "prob-4",
-                        _ => "slp-2.6",
-                    },
-                },
+                Video = new TopazVideoRequestConfig { ApiModelId = apiModelId },
             },
         };
     }
 
-    private static ModelCapability GetVideoOptionSupport(string optionName, string modelId)
+    private static ModelCapability GetVideoOptionSupport(
+        string optionName,
+        bool known,
+        bool proteus,
+        bool starlight
+    )
     {
         if (optionName == "filter")
         {
             return ModelCapability.When(
                 "Overrides typed filter settings, including model selection; support depends on the resulting model."
             );
+        }
+
+        if (!known)
+        {
+            return ModelCapability.Unknown;
         }
 
         if (optionName is "source" or "output" or "additionalFilters")
@@ -319,14 +365,12 @@ internal static class TopazModelCatalog
 
         if (TopazModelOptions.ProteusOptionNames.Contains(optionName))
         {
-            return modelId == "proteus" ? ModelCapability.Supported : ModelCapability.Unsupported;
+            return proteus ? ModelCapability.Supported : ModelCapability.Unsupported;
         }
 
         if (TopazModelOptions.StarlightOptionNames.Contains(optionName))
         {
-            return modelId == "starlight-precise-2.6"
-                ? ModelCapability.Supported
-                : ModelCapability.Unsupported;
+            return starlight ? ModelCapability.Supported : ModelCapability.Unsupported;
         }
 
         return ModelCapability.Supported;
@@ -339,12 +383,12 @@ internal static class TopazModelCatalog
         );
         foreach (var modelId in TopazModelOptions.ImageModelIds)
         {
-            entries[modelId] = GetImageModelEntry(modelId);
+            entries[modelId] = GetTopazImageModelEntry(modelId);
         }
 
         foreach (var modelId in TopazModelOptions.VideoModelIds)
         {
-            entries[modelId] = GetVideoModelEntry(modelId);
+            entries[modelId] = GetTopazVideoModelEntry(modelId);
         }
 
         return entries;
