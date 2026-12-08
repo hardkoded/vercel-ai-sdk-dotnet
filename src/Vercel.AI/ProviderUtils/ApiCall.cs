@@ -39,6 +39,7 @@ internal static class ApiCall
     /// <summary>
     /// Runs the failed or successful handler on <paramref name="response"/>. A failed response throws the handler's error. An error of a
     /// handler that is not an abort or an <see cref="ApiException"/> is wrapped, with the status and headers of the response.
+    /// The response is disposed after the handler finishes, whether it returns or throws.
     /// </summary>
     internal static async Task<TResult> ProcessResponseAsync<TResult>(
         HttpResponseMessage response,
@@ -74,8 +75,11 @@ internal static class ApiCall
                     requestBodyValues
                 );
             }
+            finally
+            {
+                response.Dispose();
+            }
 
-            response.Dispose();
             throw value;
         }
 
@@ -100,6 +104,10 @@ internal static class ApiCall
                 requestBodyValues
             );
         }
+        finally
+        {
+            response.Dispose();
+        }
     }
 
     private static bool IsPassedThrough(Exception error)
@@ -117,7 +125,6 @@ internal static class ApiCall
     )
     {
         var statusCode = (int)response.StatusCode;
-        response.Dispose();
         return new ApiException(message, statusCode, null, cause)
         {
             Url = url,
