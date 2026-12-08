@@ -5,7 +5,6 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text.RegularExpressions;
 using Vercel.AI.GenerateText;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
@@ -27,12 +26,6 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
     // Webhook jobs can answer get_result with "Task not found" for a moment after submission. Cap those retries
     // separately from the overall poll timeout: at the default 500ms interval this gives the job about 10s to register.
     private const int MaxTaskNotFoundAttempts = 20;
-
-    private static readonly Regex LegacyFamily = new Regex(
-        "^flux-[12](?:[.-]|$)",
-        RegexOptions.CultureInvariant,
-        TimeSpan.FromSeconds(1)
-    );
 
     private static readonly string[] Flux3AspectRatios =
     {
@@ -128,75 +121,29 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
     public string SpecificationVersion => "V4";
 
     /// <summary>Black Forest Labs returns one image per call.</summary>
-    public int? MaxImagesPerCall => 1;
+    public int? MaxImagesPerCall =>
+        BlackForestLabsModelCatalog
+            .GetBlackForestLabsImageModelEntry(ModelId)
+            .Capabilities.Image!.MaxImagesPerCall;
 
     /// <summary>True when the model takes input images, false when it does not, null when unknown.</summary>
-    public bool? SupportsFileInputs
-    {
-        get
-        {
-            if (
-                ModelApi != BflApi.Legacy
-                || ModelId == "flux-kontext-pro"
-                || ModelId == "flux-kontext-max"
-                || ModelId == "flux-pro-1.0-fill"
-            )
-            {
-                return true;
-            }
-
-            if (ModelId == "flux-pro-1.1-ultra" || ModelId == "flux-pro-1.1")
-            {
-                return false;
-            }
-
-            return null;
-        }
-    }
+    public bool? SupportsFileInputs =>
+        ToNullable(
+            BlackForestLabsModelCatalog
+                .GetBlackForestLabsImageModelEntry(ModelId)
+                .Capabilities.Image!.FileInput
+        );
 
     /// <summary>True when the model takes a mask, false when it does not, null when unknown.</summary>
-    public bool? SupportsMaskInputs
-    {
-        get
-        {
-            if (ModelId == "flux-pro-1.0-fill")
-            {
-                return true;
-            }
+    public bool? SupportsMaskInputs =>
+        ToNullable(
+            BlackForestLabsModelCatalog
+                .GetBlackForestLabsImageModelEntry(ModelId)
+                .Capabilities.Image!.MaskInput
+        );
 
-            return SupportsFileInputs == null ? null : false;
-        }
-    }
-
-    private BflApi ModelApi
-    {
-        get
-        {
-            if (
-                ModelId == "flux-pro"
-                || ModelId == "flux-dev"
-                || ModelId.StartsWith("flux-pro-", StringComparison.Ordinal)
-                || ModelId.StartsWith("flux-kontext-", StringComparison.Ordinal)
-                || LegacyFamily.IsMatch(ModelId)
-            )
-            {
-                return BflApi.Legacy;
-            }
-
-            if (ModelId == "flux-3-image")
-            {
-                return BflApi.Flux3Image;
-            }
-
-            if (ModelId.StartsWith("flux-3-image-klein", StringComparison.Ordinal))
-            {
-                return BflApi.Flux3ImageKlein;
-            }
-
-            // FLUX 3.1 Image and unknown model ids inherit the latest supported image API.
-            return BflApi.Latest;
-        }
-    }
+    private static bool? ToNullable(ModelCapability support) =>
+        support.IsUnknown ? null : support.IsSupported;
 
     /// <inheritdoc />
     public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken)
@@ -361,8 +308,12 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
     )
     {
         var warnings = new List<OperationWarning>();
-        var modelApi = ModelApi;
-        var acceptsDimensions = modelApi is BflApi.Latest or BflApi.Flux3ImageKlein;
+        var imageConfig = BlackForestLabsModelCatalog
+            .GetBlackForestLabsImageModelEntry(ModelId)
+            .RequestConfig!.Image!;
+        var modelApi = imageConfig.ModelApi;
+        var acceptsDimensions =
+            modelApi is BlackForestLabsModelApi.Latest or BlackForestLabsModelApi.Flux3ImageKlein;
         var size = call.Size;
         var aspectRatio = call.AspectRatio;
         var finalAspectRatio = aspectRatio
@@ -373,7 +324,7 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
             warnings.Add(
                 OperationWarning.Unsupported(
                     "size",
-                    modelApi == BflApi.Flux3Image
+                    modelApi == BlackForestLabsModelApi.Flux3Image
                         ? "Deriving aspect_ratio from size. FLUX 3 uses the resolution provider option to select output resolution."
                         : "Deriving aspect_ratio from size. Use the width and height provider options to specify dimensions for models that support them."
                 )
@@ -384,7 +335,7 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
             warnings.Add(
                 OperationWarning.Unsupported(
                     "size",
-                    modelApi == BflApi.Flux3Image
+                    modelApi == BlackForestLabsModelApi.Flux3Image
                         ? "FLUX 3 ignores size when aspectRatio is provided. Use the resolution provider option to select output resolution."
                         : "Black Forest Labs ignores size when aspectRatio is provided. Use the width and height provider options to specify dimensions for models that support them"
                 )
@@ -431,7 +382,7 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
             throw new AiSdkException("Black Forest Labs supports up to 10 input images.");
         }
 
-        if (modelApi != BflApi.Legacy)
+        if (modelApi != BlackForestLabsModelApi.Legacy)
         {
             var hasDimensions = acceptsDimensions && bflOptions.Width != null;
             // The endpoint uses 21:9 and 9:21 instead of their reduced forms.
@@ -461,15 +412,15 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
                 );
             }
 
-            if (call.Seed != null && modelApi != BflApi.Flux3ImageKlein)
+            if (call.Seed != null && modelApi != BlackForestLabsModelApi.Flux3ImageKlein)
             {
                 warnings.Add(OperationWarning.Unsupported("seed"));
             }
 
             var supportedOptions = modelApi switch
             {
-                BflApi.Latest => LatestOptions,
-                BflApi.Flux3ImageKlein => KleinOptions,
+                BlackForestLabsModelApi.Latest => LatestOptions,
+                BlackForestLabsModelApi.Flux3ImageKlein => KleinOptions,
                 _ => Flux3Options,
             };
             foreach (var key in bflOptions.Keys)
@@ -492,14 +443,14 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
 
             Set(flux3Body, "resolution", hasDimensions ? null : bflOptions.String("resolution"));
             Set(flux3Body, "safety_tolerance", bflOptions.Integer("safetyTolerance"));
-            if (modelApi == BflApi.Latest)
+            if (modelApi == BlackForestLabsModelApi.Latest)
             {
                 Set(flux3Body, "width", bflOptions.Width);
                 Set(flux3Body, "height", bflOptions.Height);
                 Set(flux3Body, "mode", bflOptions.String("mode"));
                 Set(flux3Body, "output_format", bflOptions.String("outputFormat"));
             }
-            else if (modelApi == BflApi.Flux3ImageKlein)
+            else if (modelApi == BlackForestLabsModelApi.Flux3ImageKlein)
             {
                 Set(flux3Body, "width", bflOptions.Width);
                 Set(flux3Body, "height", bflOptions.Height);
@@ -516,7 +467,7 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
             return (flux3Body, warnings, bflOptions);
         }
 
-        var inputImageField = ModelId == "flux-pro-1.0-fill" ? "image" : "input_image";
+        var inputImageField = imageConfig.InputImageKey;
         var body = new JsonObject();
         Set(body, "prompt", call.Prompt);
         Set(body, "seed", call.Seed);
@@ -880,14 +831,6 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
         }
     }
 
-    private enum BflApi
-    {
-        Legacy,
-        Flux3Image,
-        Flux3ImageKlein,
-        Latest,
-    }
-
     private sealed class PolledImage
     {
         public PolledImage(
@@ -1003,16 +946,19 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
 
         public int? Height => Integer("height");
 
-        public static BflOptions Parse(IReadOnlyDictionary<string, JsonElement> raw, BflApi api)
+        public static BflOptions Parse(
+            IReadOnlyDictionary<string, JsonElement> raw,
+            BlackForestLabsModelApi api
+        )
         {
             var options = new BflOptions();
-            var latest = api == BflApi.Latest;
-            var klein = api == BflApi.Flux3ImageKlein;
+            var latest = api == BlackForestLabsModelApi.Latest;
+            var klein = api == BlackForestLabsModelApi.Flux3ImageKlein;
             var acceptsDimensions = latest || klein;
             var resolutions = api switch
             {
-                BflApi.Latest => Flux31Resolutions,
-                BflApi.Legacy => LegacyResolutions,
+                BlackForestLabsModelApi.Latest => Flux31Resolutions,
+                BlackForestLabsModelApi.Legacy => LegacyResolutions,
                 _ => Flux3Resolutions,
             };
             foreach (var key in Schema)
@@ -1049,7 +995,7 @@ public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
                     "safetyTolerance" => InRange(
                         value,
                         0,
-                        api == BflApi.Legacy ? 6 : 7,
+                        api == BlackForestLabsModelApi.Legacy ? 6 : 7,
                         integer: true
                     ),
                     "pollIntervalMillis" or "pollTimeoutMillis" => InRange(
