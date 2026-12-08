@@ -2,41 +2,28 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
+using System.Text.Json.Nodes;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Liquid;
 
-/// <summary>Maps to <c>liquidFailedResponseHandler</c>: reads Liquid's <c>{ error: { message, code } }</c> body.</summary>
+/// <summary>The error response of the Liquid API. Maps to <c>liquid-error.ts</c>.</summary>
 internal static class LiquidError
 {
-    internal static string? ErrorMessage(string? body)
-    {
-        try
-        {
-            using var document = JsonDocument.Parse(body ?? string.Empty);
-            if (
-                document.RootElement.ValueKind != JsonValueKind.Object
-                || !document.RootElement.TryGetProperty("error", out var error)
-                || error.ValueKind != JsonValueKind.Object
-                || Read(error, "message") is not { } message
-            )
-            {
-                return null;
-            }
+    private static readonly JsonNode ErrorSchema = JsonNode.Parse(
+        """{"type":"object","required":["error"],"properties":{"error":{"type":"object","required":["message"],"properties":{"message":{"type":"string"},"code":{"type":["string","null"]}}}}}"""
+    )!;
 
-            return message + (Read(error, "code") is { } code ? " (" + code + ")" : string.Empty);
-        }
-        catch (JsonException)
+    /// <summary>Maps to <c>liquidFailedResponseHandler</c>.</summary>
+    internal static ResponseHandler<Exception> LiquidFailedResponseHandler { get; } =
+        ResponseHandlers.CreateJsonErrorResponseHandler(ErrorSchema, data =>
         {
-            return null;
-        }
-    }
-
-    private static string? Read(JsonElement element, string name)
-    {
-        return
-            element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
-            ? value.GetString()
-            : null;
-    }
+            var error = data.GetProperty("error");
+            var message = error.GetProperty("message").GetString()!;
+            return
+                error.TryGetProperty("code", out var code)
+                && code.ValueKind == System.Text.Json.JsonValueKind.String
+                ? message + " (" + code.GetString() + ")"
+                : message;
+        });
 }
