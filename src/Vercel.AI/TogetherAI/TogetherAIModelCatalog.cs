@@ -80,6 +80,13 @@ public sealed class TogetherAILanguageCapabilities : LanguageCapabilities
     public TogetherAIStructuredOutputCapabilities StructuredOutput { get; init; } = new();
 }
 
+/// <summary>Embedding capabilities of a Together AI model. Upstream spreads <c>maxTokens</c> into <c>capabilities.embedding</c>.</summary>
+public sealed class TogetherAIEmbeddingCapabilities : EmbeddingCapabilities
+{
+    /// <summary>Upstream <c>maxTokens</c>: maximum input tokens.</summary>
+    public int MaxTokens { get; init; }
+}
+
 /// <summary>Image capabilities of a Together AI model. Maps to the catalog's <c>ImageCapabilities</c>.</summary>
 public sealed class TogetherAIImageCapabilities : ImageCapabilities
 {
@@ -295,19 +302,23 @@ internal static class TogetherAIModelCatalog
         ("MiniMaxAI/MiniMax-M3.1-Flash", [], false, null, null, "unknown", true),
     ];
 
-    // Maps to `embeddingModelDefinitions`: model id, default dimensions (null: not documented).
-    private static readonly (string Id, int? DefaultDimensions)[] EmbeddingModelDefinitions =
+    // Maps to `embeddingModelDefinitions`: model id, default dimensions and max tokens (null: not documented).
+    private static readonly (
+        string Id,
+        int? DefaultDimensions,
+        int? MaxTokens
+    )[] EmbeddingModelDefinitions =
     [
-        ("togethercomputer/m2-bert-80M-2k-retrieval", null),
-        ("togethercomputer/m2-bert-80M-32k-retrieval", null),
-        ("togethercomputer/m2-bert-80M-8k-retrieval", null),
-        ("WhereIsAI/UAE-Large-V1", null),
-        ("BAAI/bge-large-en-v1.5", 1024),
-        ("Alibaba-NLP/gte-modernbert-base", 768),
-        ("intfloat/multilingual-e5-large-instruct", 1024),
-        ("BAAI/bge-base-en-v1.5", null),
-        ("sentence-transformers/msmarco-bert-base-dot-v5", null),
-        ("bert-base-uncased", null),
+        ("togethercomputer/m2-bert-80M-2k-retrieval", null, null),
+        ("togethercomputer/m2-bert-80M-32k-retrieval", null, null),
+        ("togethercomputer/m2-bert-80M-8k-retrieval", null, null),
+        ("WhereIsAI/UAE-Large-V1", null, null),
+        ("BAAI/bge-large-en-v1.5", 1024, 512),
+        ("Alibaba-NLP/gte-modernbert-base", 768, 8192),
+        ("intfloat/multilingual-e5-large-instruct", 1024, 514),
+        ("BAAI/bge-base-en-v1.5", null, null),
+        ("sentence-transformers/msmarco-bert-base-dot-v5", null, null),
+        ("bert-base-uncased", null, null),
     ];
 
     private static readonly string[] RerankingModelIds =
@@ -374,9 +385,9 @@ internal static class TogetherAIModelCatalog
             };
         }
 
-        foreach (var (id, defaultDimensions) in EmbeddingModelDefinitions)
+        foreach (var (id, defaultDimensions, maxTokens) in EmbeddingModelDefinitions)
         {
-            entries[id] = CreateEmbeddingModelEntry(defaultDimensions);
+            entries[id] = CreateEmbeddingModelEntry(defaultDimensions, maxTokens);
         }
 
         foreach (var id in RerankingModelIds)
@@ -439,19 +450,24 @@ internal static class TogetherAIModelCatalog
         };
     }
 
-    private static ModelEntry<object> CreateEmbeddingModelEntry(int? defaultDimensions)
+    private static ModelEntry<object> CreateEmbeddingModelEntry(
+        int? defaultDimensions,
+        int? maxTokens
+    )
     {
         return new ModelEntry<object>
         {
             Capabilities = new ModelCapabilities
             {
-                Embedding = defaultDimensions is null
-                    ? null
-                    : new EmbeddingCapabilities
-                    {
-                        DefaultDimensions = defaultDimensions,
-                        CustomDimensions = ModelCapability.Unknown,
-                    },
+                Embedding =
+                    defaultDimensions is null || maxTokens is null
+                        ? null
+                        : new TogetherAIEmbeddingCapabilities
+                        {
+                            DefaultDimensions = defaultDimensions,
+                            CustomDimensions = ModelCapability.Unknown,
+                            MaxTokens = maxTokens.Value,
+                        },
             },
             ProviderOptions = new ModelProviderOptions
             {

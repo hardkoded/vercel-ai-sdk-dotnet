@@ -31,4 +31,31 @@ public sealed class EmbeddingModelTests
         Assert.IsType<OpenAICompatibleEmbeddingModel>(model);
         Assert.Equal("together-embedding-model", model.ModelId);
     }
+
+    [Theory]
+    [InlineData("BAAI/bge-large-en-v1.5", 512)]
+    [InlineData("Alibaba-NLP/gte-modernbert-base", 8192)]
+    [InlineData("intfloat/multilingual-e5-large-instruct", 514)]
+    public void Documented_embedding_models_expose_max_tokens_via_the_capabilities_lookup(
+        string modelId,
+        int expectedMaxTokens
+    )
+    {
+        var result = TogetherAIModelCapabilitiesLookup.Get(modelId);
+
+        Assert.NotNull(result);
+        var embedding = Assert.IsType<TogetherAIEmbeddingCapabilities>(
+            result.Endpoints["embedding"].Capabilities.Embedding
+        );
+        Assert.Equal(expectedMaxTokens, embedding.MaxTokens);
+    }
+
+    [Fact]
+    public void Undocumented_embedding_models_declare_no_embedding_capabilities()
+    {
+        var result = TogetherAIModelCapabilitiesLookup.Get("BAAI/bge-base-en-v1.5");
+
+        Assert.NotNull(result);
+        Assert.Null(result.Endpoints["embedding"].Capabilities.Embedding);
+    }
 }
