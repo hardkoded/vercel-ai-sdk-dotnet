@@ -36,6 +36,7 @@ public static class CohereProviderOptions
         {
             ["maxTokensPerDoc"] = new("Token limit for each document."),
             ["priority"] = new("Request processing priority."),
+            ["relevantSpans"] = new("Return the most relevant spans of each document."),
         };
 
     /// <summary>Transcription options (upstream <c>cohereProviderOptions.transcription</c>), keyed by option name.</summary>
@@ -46,6 +47,13 @@ public static class CohereProviderOptions
             ["temperature"] = new("Sampling temperature, between zero and one."),
             ["transcriptMode"] = new("Verbatim transcript, or a clean one without disfluencies."),
         };
+}
+
+/// <summary>Reranking capabilities of a Cohere model. Upstream <c>RerankingCapabilities</c> of <c>cohere-model-catalog.ts</c>.</summary>
+public sealed class CohereRerankingCapabilities : RerankingCapabilities
+{
+    /// <summary>Upstream <c>relevantSpans</c>: returns the spans of each document that are most relevant to the query.</summary>
+    public ModelCapability RelevantSpans { get; init; } = ModelCapability.Unknown;
 }
 
 /// <summary>The reasoning capabilities of a Cohere model: the shared <see cref="LanguageReasoningCapabilities"/> plus the token budget.</summary>
@@ -442,13 +450,18 @@ internal static class CohereModelCatalog
     ];
 
     // Maps to cohereRerankingModelEntries.
-    private static readonly string[] s_rerankingModelIds =
+    private static readonly (
+        string ModelId,
+        ModelCapability RelevantSpans
+    )[] s_rerankingModelDefinitions =
     [
-        "rerank-v4.0-pro",
-        "rerank-v4.0-fast",
-        "rerank-v3.5",
-        "rerank-english-v3.0",
-        "rerank-multilingual-v3.0",
+        ("rerank-v5.0-pro", ModelCapability.Supported),
+        ("rerank-v5.0-fast", ModelCapability.Supported),
+        ("rerank-v4.0-pro", ModelCapability.Unsupported),
+        ("rerank-v4.0-fast", ModelCapability.Unsupported),
+        ("rerank-v3.5", ModelCapability.Unsupported),
+        ("rerank-english-v3.0", ModelCapability.Unsupported),
+        ("rerank-multilingual-v3.0", ModelCapability.Unsupported),
     ];
 
     // Transcription model matrix: model IDs by capability. Upstream transcriptionModelDefinitions. To add a model, add a
@@ -558,11 +571,13 @@ internal static class CohereModelCatalog
 
     /// <summary>Returns the entry of a reranking model. An unlisted id resolves to an entry with unknown support. Upstream <c>getCohereRerankingModelEntry</c>.</summary>
     internal static ModelEntry<CohereRequestConfig> GetCohereRerankingModelEntry(string modelId) =>
-        CreateRerankingModelEntry(
-            Array.Exists(s_rerankingModelIds, id =>
-                string.Equals(id, modelId, StringComparison.Ordinal)
-            )
-        );
+        Array.FindIndex(s_rerankingModelDefinitions, row =>
+            string.Equals(row.ModelId, modelId, StringComparison.Ordinal)
+        )
+            is >= 0
+                and var index
+            ? CreateRerankingModelEntry(s_rerankingModelDefinitions[index].RelevantSpans, true)
+            : CreateRerankingModelEntry(ModelCapability.Unknown, false);
 
     /// <summary>
     /// Returns the entry of a listed transcription model ID from its row. Every other model ID uses the row for unlisted
@@ -607,9 +622,9 @@ internal static class CohereModelCatalog
             entries[row.ModelId] = GetCohereEmbeddingModelEntry(row.ModelId);
         }
 
-        foreach (var id in s_rerankingModelIds)
+        foreach (var row in s_rerankingModelDefinitions)
         {
-            entries[id] = CreateRerankingModelEntry(true);
+            entries[row.ModelId] = CreateRerankingModelEntry(row.RelevantSpans, true);
         }
 
         foreach (var row in s_transcriptionModelDefinitions)
@@ -809,14 +824,17 @@ internal static class CohereModelCatalog
         };
     }
 
-    private static ModelEntry<CohereRequestConfig> CreateRerankingModelEntry(bool declared)
+    private static ModelEntry<CohereRequestConfig> CreateRerankingModelEntry(
+        ModelCapability relevantSpans,
+        bool declared
+    )
     {
         var support = declared ? ModelCapability.Supported : ModelCapability.Unknown;
         return new ModelEntry<CohereRequestConfig>
         {
             Capabilities = new ModelCapabilities
             {
-                Reranking = new RerankingCapabilities
+                Reranking = new CohereRerankingCapabilities
                 {
                     Documents = new RerankingDocumentCapabilities
                     {
@@ -828,11 +846,19 @@ internal static class CohereModelCatalog
                             : ModelCapability.Unknown,
                     },
                     TopN = support,
+                    RelevantSpans = relevantSpans,
                 },
             },
             ProviderOptions = new ModelProviderOptions
             {
-                Reranking = DeclareProviderOptions(CohereProviderOptions.Reranking, support, null),
+                Reranking = DeclareProviderOptions(
+                    CohereProviderOptions.Reranking,
+                    support,
+                    new Dictionary<string, ModelCapability>(StringComparer.Ordinal)
+                    {
+                        ["relevantSpans"] = relevantSpans,
+                    }
+                ),
             },
         };
     }
