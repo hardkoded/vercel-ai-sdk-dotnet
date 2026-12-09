@@ -6,13 +6,13 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
+using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 using EmbeddingModelCall = Vercel.AI.Operations.EmbeddingModelCall;
 using EmbeddingModelResponse = Vercel.AI.Operations.EmbeddingModelResponse;
 using IEmbeddingCaller = Vercel.AI.Operations.IEmbeddingCaller;
 using ProviderResponse = Vercel.AI.Operations.ProviderResponse;
-using Vercel.AI.Provider;
-using Vercel.AI.ProviderUtils;
-using Vercel.AI.Util;
 
 namespace Vercel.AI.Cohere;
 
@@ -424,7 +424,13 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
     private static string InputType(IReadOnlyDictionary<string, JsonElement>? providerOptions)
     {
         var type = Option(providerOptions, "inputType")?.GetString() ?? "search_query";
-        return type is "search_document" or "search_query" or "classification" or "clustering" or "image"
+        return
+            type
+                is "search_document"
+                    or "search_query"
+                    or "classification"
+                    or "clustering"
+                    or "image"
             ? type
             : throw new AiSdkException(
                 "invalid cohere provider options: inputType must be search_document, search_query, classification, clustering, or image."

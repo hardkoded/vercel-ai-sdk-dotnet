@@ -5,8 +5,8 @@
 using System.Text.Json;
 using Vercel.AI.Cohere;
 using Vercel.AI.Provider;
-using Vercel.AI.Util;
 using Vercel.AI.Tests.MoreProviders;
+using Vercel.AI.Util;
 using static Vercel.AI.Tests.Upstream.Cohere.CohereTestSupport;
 
 namespace Vercel.AI.Tests.Upstream.Cohere.CohereEmbeddingModel;
@@ -14,7 +14,8 @@ namespace Vercel.AI.Tests.Upstream.Cohere.CohereEmbeddingModel;
 /// <summary>Port of <c>cohere-embedding-model.test.ts</c> &gt; <c>image content</c>.</summary>
 public sealed class ImageContentTests
 {
-    private const string Suite = "packages/cohere/src/cohere-embedding-model.test.ts::image content::";
+    private const string Suite =
+        "packages/cohere/src/cohere-embedding-model.test.ts::image content::";
 
     private const string ImagePart =
         "{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,aW1hZ2U=\"}}";
@@ -206,7 +207,9 @@ public sealed class ImageContentTests
 
         JsonAssert.Equal(
             sliced!.Value,
-            "{\"cohere\":{\"inputType\":\"search_document\",\"content\":[null,[" + ImagePart + "]]}}"
+            "{\"cohere\":{\"inputType\":\"search_document\",\"content\":[null,["
+                + ImagePart
+                + "]]}}"
         );
     }
 }
