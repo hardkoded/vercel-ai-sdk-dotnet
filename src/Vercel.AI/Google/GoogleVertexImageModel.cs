@@ -50,6 +50,7 @@ public sealed class GoogleVertexImageModel : IImageModel, IImageCaller
                 or "gemini-3-pro-image-preview"
                 or "gemini-3.1-flash-image-preview"
                 or "gemini-nano-banana-2.1"
+                or "gemini-nano-banana-3"
             ? true
             : null;
 

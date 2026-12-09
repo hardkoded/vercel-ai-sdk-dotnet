@@ -57,6 +57,7 @@ The request builder reads the same catalog for ids it lists. It falls back to Ge
 
 | Model | Image input | Object generation | Tool usage | Tool streaming | Google Search | URL context |
 | --- | --- | --- | --- | --- | --- | --- |
+| `gemini-nano-banana-3` | ✅ | ❌ | ❌ | ❌ | ✅ | ❌ |
 | `gemini-nano-banana-2.1` | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
 | `gemini-4-argon` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `gemini-4-carbon` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |

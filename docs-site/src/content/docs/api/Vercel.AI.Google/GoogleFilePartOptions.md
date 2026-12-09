@@ -23,7 +23,7 @@ Per-file options for Gemini GenerateContent, including tool-result files. Maps t
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L74)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L82)
 
 ## Properties
 
@@ -44,7 +44,7 @@ Clip selection for audio.
 
 **Value:** [GoogleAudioMetadata](/api/Vercel.AI.Google/GoogleAudioMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L92)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L100)
 
 <a id="Vercel_AI_Google_GoogleFilePartOptions_DocumentMetadata_"></a>
 <a id="Vercel_AI_Google_GoogleFilePartOptions_DocumentMetadata"></a>
@@ -63,7 +63,27 @@ Page selection for documents.
 
 **Value:** [GoogleDocumentMetadata](/api/Vercel.AI.Google/GoogleDocumentMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L82)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L90)
+
+<a id="Vercel_AI_Google_GoogleFilePartOptions_ImageMetadata_"></a>
+<a id="Vercel_AI_Google_GoogleFilePartOptions_ImageMetadata"></a>
+
+### ImageMetadata
+
+
+```csharp
+[JsonPropertyName("imageMetadata")]
+[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+public GoogleImageMetadata? ImageMetadata { get; set; }
+```
+
+
+Role of an input image in a mask-constrained edit: the editable `BASE_IMAGE`, or the binary PNG `MASK`
+whose white pixels may change. Image parts only.
+
+**Value:** [GoogleImageMetadata](/api/Vercel.AI.Google/GoogleImageMetadata/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L113)
 
 <a id="Vercel_AI_Google_GoogleFilePartOptions_MediaResolution_"></a>
 <a id="Vercel_AI_Google_GoogleFilePartOptions_MediaResolution"></a>
@@ -82,7 +102,7 @@ Rendering resolution for this file, including tool-result files.
 
 **Value:** [GoogleMediaResolution](/api/Vercel.AI.Google/GoogleMediaResolution/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L77)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L85)
 
 <a id="Vercel_AI_Google_GoogleFilePartOptions_SpreadsheetMetadata_"></a>
 <a id="Vercel_AI_Google_GoogleFilePartOptions_SpreadsheetMetadata"></a>
@@ -101,7 +121,7 @@ Sheet selection for spreadsheets.
 
 **Value:** [GoogleSpreadsheetMetadata](/api/Vercel.AI.Google/GoogleSpreadsheetMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L87)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L95)
 
 <a id="Vercel_AI_Google_GoogleFilePartOptions_VideoMetadata_"></a>
 <a id="Vercel_AI_Google_GoogleFilePartOptions_VideoMetadata"></a>
@@ -120,4 +140,4 @@ Clip selection for video.
 
 **Value:** [GoogleVideoMetadata](/api/Vercel.AI.Google/GoogleVideoMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L97)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L105)

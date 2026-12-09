@@ -161,6 +161,64 @@ public sealed class DoGenerateStatefulChainingTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "sends an 8K image size, the image background and the image task",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "a0e23c477efa60cc50f1c9e6fff1d92ea58b0b2d"
+    )]
+    public async Task Sends_an_8K_image_size_the_image_background_and_the_image_task()
+    {
+        var handler = Basic();
+        var options = Options(
+            "{\"google\":{\"responseFormat\":[{\"type\":\"image\",\"imageSize\":\"8K\",\"background\":\"transparent\"}],\"imageTask\":\"svg_layering\"}}"
+        );
+
+        var result = await GoogleInteractionsStreamSupport
+            .Model(handler)
+            .DoGenerateAsync(options, CancellationToken.None);
+
+        var body = JsonNode.Parse(handler.Bodies[0])!;
+        GoogleTestSupport.JsonEqual(
+            body["response_format"],
+            "[{\"type\":\"image\",\"image_size\":\"8K\",\"background\":\"transparent\"}]"
+        );
+        GoogleTestSupport.JsonEqual(
+            body["generation_config"],
+            "{\"image_config\":{\"task\":\"svg_layering\"}}"
+        );
+        Assert.Empty(result.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "maps low reasoning to minimal for Gemini Nano Banana 3",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "a0e23c477efa60cc50f1c9e6fff1d92ea58b0b2d"
+    )]
+    public async Task Maps_low_reasoning_to_minimal_for_Gemini_Nano_Banana_3()
+    {
+        var handler = Basic();
+        var options = Options();
+        options.Reasoning = "low";
+
+        var result = await GoogleInteractionsStreamSupport
+            .Model(handler, "gemini-nano-banana-3")
+            .DoGenerateAsync(options, CancellationToken.None);
+
+        Assert.Equal(
+            "minimal",
+            (string?)JsonNode.Parse(handler.Bodies[0])!["generation_config"]!["thinking_level"]
+        );
+        var warning = Assert.Single(result.Warnings);
+        Assert.Equal("compatibility", warning.Type);
+        Assert.Equal("reasoning", warning.Feature);
+        Assert.Equal(
+            "reasoning \"low\" is not directly supported by this model. mapped to effort \"minimal\".",
+            warning.Message
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "maps top-level reasoning to the Hydrogen thinking level",
         Coverage = UpstreamCoverage.Covered,
         Commit = "8e60cb4ba35426e7f4a21e341a5e16f37a478a5b"

@@ -70,6 +70,14 @@ public sealed class GoogleAudioMetadata
     public string? EndOffset { get; set; }
 }
 
+/// <summary>Role of an input image in a mask-constrained edit. Maps to <c>imageMetadata</c>.</summary>
+public sealed class GoogleImageMetadata
+{
+    /// <summary><c>BASE_IMAGE</c> or <c>MASK</c>.</summary>
+    [JsonPropertyName("referenceType")]
+    public string ReferenceType { get; set; } = "BASE_IMAGE";
+}
+
 /// <summary>Per-file options for Gemini GenerateContent, including tool-result files. Maps to <c>GoogleFilePartOptions</c>.</summary>
 public sealed class GoogleFilePartOptions
 {
@@ -97,6 +105,14 @@ public sealed class GoogleFilePartOptions
     [JsonPropertyName("videoMetadata")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public GoogleVideoMetadata? VideoMetadata { get; set; }
+
+    /// <summary>
+    /// Role of an input image in a mask-constrained edit: the editable <c>BASE_IMAGE</c>, or the binary PNG <c>MASK</c>
+    /// whose white pixels may change. Image parts only.
+    /// </summary>
+    [JsonPropertyName("imageMetadata")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public GoogleImageMetadata? ImageMetadata { get; set; }
 
     /// <summary>
     /// Validates the <c>google</c> provider options of a file part and returns the fields to spread onto the part.
@@ -154,6 +170,12 @@ public sealed class GoogleFilePartOptions
                         property,
                         ("startOffset", Str, false),
                         ("endOffset", Str, false)
+                    );
+                    break;
+                case "imageMetadata":
+                    result[property.Name] = Obj(
+                        property,
+                        ("referenceType", Enum("BASE_IMAGE", "MASK"), true)
                     );
                     break;
                 case "videoMetadata":
