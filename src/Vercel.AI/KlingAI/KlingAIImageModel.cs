@@ -346,9 +346,12 @@ public sealed class KlingAIImageModel : IImageModel, IImageCaller
             );
         }
 
-        var pollIntervalMs = (int)(klingaiOptions?.PollIntervalMs ?? DefaultPollIntervalMs);
-        var pollTimeoutMs = (int)
-            Math.Min(klingaiOptions?.PollTimeoutMs ?? DefaultPollTimeoutMs, int.MaxValue - 1);
+        var pollIntervalMs = ClampMilliseconds(
+            klingaiOptions?.PollIntervalMs ?? DefaultPollIntervalMs
+        );
+        var pollTimeoutMs = ClampMilliseconds(
+            klingaiOptions?.PollTimeoutMs ?? DefaultPollTimeoutMs
+        );
 
         KlingAIV4TaskItem? completedTask = null;
         IReadOnlyDictionary<string, string>? finalResponseHeaders = null;
@@ -519,6 +522,10 @@ public sealed class KlingAIImageModel : IImageModel, IImageCaller
             )
         );
     }
+
+    // A positive option can be fractional or larger than an int. Task.Delay and CancelAfter take an int of at least 1.
+    private static int ClampMilliseconds(double value) =>
+        (int)Math.Min(Math.Max(Math.Ceiling(value), 1), int.MaxValue - 1);
 
     // The output URL comes from response text: it is validated, and a hop off the API origin gets no credentials.
     private async Task<byte[]> DownloadAsync(
