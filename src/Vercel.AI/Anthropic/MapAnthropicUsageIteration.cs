@@ -82,10 +82,7 @@ public static class MapAnthropicUsageIteration
     private static bool TryTokenCount(JsonElement source, string name, out long? count)
     {
         count = null;
-        if (
-            !source.TryGetProperty(name, out var value)
-            || value.ValueKind == JsonValueKind.Null
-        )
+        if (!source.TryGetProperty(name, out var value) || value.ValueKind == JsonValueKind.Null)
         {
             return true;
         }

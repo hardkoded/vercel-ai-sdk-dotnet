@@ -81,8 +81,8 @@ public sealed class CreateAnthropicAwsTests
         var handler = new CaptureHandler
         {
             ResponseBody = """
-            {"type":"message","id":"msg_1","model":"claude-sonnet-4-6","role":"assistant","content":[],"stop_reason":"end_turn","usage":{"input_tokens":10,"output_tokens":5,"iterations":[{"type":"advisor_message","model":"claude-opus-4-8","input_tokens":100,"output_tokens":10,"cache_creation_input_tokens":20,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":20}}]}}
-            """,
+                {"type":"message","id":"msg_1","model":"claude-sonnet-4-6","role":"assistant","content":[],"stop_reason":"end_turn","usage":{"input_tokens":10,"output_tokens":5,"iterations":[{"type":"advisor_message","model":"claude-opus-4-8","input_tokens":100,"output_tokens":10,"cache_creation_input_tokens":20,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":20}}]}}
+                """,
         };
         var model = AnthropicParity
             .Aws(
