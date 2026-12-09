@@ -741,18 +741,27 @@ public sealed class LiveOverAnApplicationWebSocketRelayTests : IDisposable
 
         _browser.Socket.CloseFromServer(1007, "Request contains an invalid argument", true);
 
+        // Upstream sees Closing here because its close continuation waits for a microtask. The
+        // continuation can finish on another thread first, so Error is also a valid reading.
+        Assert.True(session.Snapshot.Status is RealtimeStatus.Closing or RealtimeStatus.Error);
+        // A bounded wait, not a fixed delay: wait for the exact conditions asserted below. The
+        // close error is reported synchronously only when the codec has no incoming message
+        // pending (`reportCloseErrorImmediately` in BrowserRealtimeTransport); otherwise it is
+        // reported from the drain's `OnClose`/`Fail` path, as upstream does. Incoming processing
+        // runs after a thread-pool `Task.Yield`, so `Ready`'s fixed `Flush` delay does not
+        // guarantee the pending message has drained under load. Status/finalization alone do
+        // not imply the error was reported: `Fail` publishes Error/Unconfirmed before it calls
+        // `ReportError`, so the wait must include `errors` itself.
+        await Vercel.AI.Tests.Upstream.ProviderUtils.Wait.UntilAsync(() =>
+            errors.Count == 1
+            && session.Snapshot.Status == RealtimeStatus.Error
+            && session.Snapshot.Session?.Finalization == RealtimeFinalization.Unconfirmed
+        );
+
         var error = Assert.Single(errors);
         Assert.Equal(
             "Realtime WebSocket closed unexpectedly (code 1007: Request contains an invalid argument)",
             error.Message
-        );
-        // Upstream sees Closing here because its close continuation waits for a microtask. The
-        // continuation can finish on another thread first, so Error is also a valid reading.
-        Assert.True(session.Snapshot.Status is RealtimeStatus.Closing or RealtimeStatus.Error);
-        // A bounded wait, not a fixed delay: the close settles on another thread.
-        await Vercel.AI.Tests.Upstream.ProviderUtils.Wait.UntilAsync(() =>
-            session.Snapshot.Status == RealtimeStatus.Error
-            && session.Snapshot.Session?.Finalization == RealtimeFinalization.Unconfirmed
         );
         Assert.Equal(RealtimeStatus.Error, session.Snapshot.Status);
         Assert.Equal(RealtimeFinalization.Unconfirmed, session.Snapshot.Session!.Finalization);
