@@ -87,14 +87,17 @@ public static class MapAnthropicUsageIteration
             return true;
         }
 
+        // Number.isSafeInteger: finite, integral and within +/-(2^53 - 1), whatever the JSON spelling.
         if (
             value.ValueKind == JsonValueKind.Number
-            && value.TryGetInt64(out var parsed)
+            && value.TryGetDouble(out var parsed)
+            && !double.IsInfinity(parsed)
             && parsed >= 0
-            && parsed <= 9007199254740991L
+            && parsed <= 9007199254740991d
+            && Math.Floor(parsed) == parsed
         )
         {
-            count = parsed;
+            count = (long)parsed;
             return true;
         }
 
