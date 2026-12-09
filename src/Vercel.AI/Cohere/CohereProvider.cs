@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Cohere;
 
@@ -301,21 +302,70 @@ public sealed class CohereRerankingModel : IRerankingModel
         IReadOnlyList<string> documents,
         int? topN,
         CancellationToken cancellationToken,
-        IReadOnlyDictionary<string, string?>? headers = null
+        IReadOnlyDictionary<string, string?>? headers = null,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions = null
     )
     {
+        var (maxTokensPerDoc, priority) = ParseRerankingOptions(providerOptions);
         var result = await RerankAsync(
                 new CohereRerankRequest
                 {
                     Query = query,
                     TextDocuments = documents,
                     TopN = topN,
+                    MaxTokensPerDoc = maxTokensPerDoc,
+                    Priority = priority,
                     Headers = ProviderExchange.ToRequestHeaders(headers),
                 },
                 cancellationToken
             )
             .ConfigureAwait(false);
         return new RerankResult(result.Ranking);
+    }
+
+    // Maps to cohereRerankingModelOptionsSchema: { maxTokensPerDoc?: number, priority?: number }.
+    private static (int? MaxTokensPerDoc, int? Priority) ParseRerankingOptions(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+    {
+        if (
+            providerOptions is null
+            || !providerOptions.TryGetValue("cohere", out var options)
+            || options.ValueKind == JsonValueKind.Null
+        )
+        {
+            return (null, null);
+        }
+
+        if (options.ValueKind != JsonValueKind.Object)
+        {
+            throw new InvalidArgumentError(
+                "providerOptions",
+                options.GetRawText(),
+                "Invalid cohere provider options: expected an object."
+            );
+        }
+
+        return (ReadInteger(options, "maxTokensPerDoc"), ReadInteger(options, "priority"));
+    }
+
+    private static int? ReadInteger(JsonElement options, string name)
+    {
+        if (!options.TryGetProperty(name, out var value))
+        {
+            return null;
+        }
+
+        if (value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var number))
+        {
+            return number;
+        }
+
+        throw new InvalidArgumentError(
+            "providerOptions",
+            options.GetRawText(),
+            $"Invalid cohere provider options: {name} must be an integer."
+        );
     }
 
     /// <summary>Reranks text or JSON documents and returns the response body.</summary>

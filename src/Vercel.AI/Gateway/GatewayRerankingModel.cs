@@ -37,14 +37,17 @@ public sealed class GatewayRerankingModel : IRerankingModel, IRerankCaller
         IReadOnlyList<string> documents,
         int? topN,
         CancellationToken cancellationToken,
-        IReadOnlyDictionary<string, string?>? headers = null
+        IReadOnlyDictionary<string, string?>? headers = null,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions = null
     )
     {
         var call = new RerankModelCall(
             new RerankModelDocuments("text", (documents ?? []).Cast<object?>().ToList()),
             query,
             topN,
-            null,
+            providerOptions is null
+                ? null
+                : System.Text.Json.JsonSerializer.SerializeToElement(providerOptions),
             ProviderExchange.ToRequestHeaders(headers),
             cancellationToken
         );

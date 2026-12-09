@@ -636,7 +636,8 @@ public sealed class AiClient : IAiClient
             options.Documents,
             options.TopN,
             cancellationToken,
-            options.Headers
+            options.Headers,
+            options.ProviderOptions
         );
     }
 
@@ -898,6 +899,9 @@ public sealed class RerankOptions
 
     /// <summary>Maximum results.</summary>
     public int? TopN { get; set; }
+
+    /// <summary>Provider options, keyed by provider id (upstream <c>providerOptions</c>).</summary>
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
 
     /// <summary>Headers for this call. They override the provider headers.</summary>
     public IReadOnlyDictionary<string, string?>? Headers { get; set; }

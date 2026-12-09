@@ -554,13 +554,14 @@ public interface IRerankingModel
     /// <summary>Model id.</summary>
     string ModelId { get; }
 
-    /// <summary>Reranks documents for a query. <paramref name="headers"/> are sent with this call and override the provider headers.</summary>
+    /// <summary>Reranks documents for a query. <paramref name="headers"/> are sent with this call and override the provider headers. <paramref name="providerOptions"/> is keyed by provider id (upstream <c>providerOptions</c>).</summary>
     Task<RerankResult> DoRerankAsync(
         string query,
         IReadOnlyList<string> documents,
         int? topN,
         CancellationToken cancellationToken,
-        IReadOnlyDictionary<string, string?>? headers = null
+        IReadOnlyDictionary<string, string?>? headers = null,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions = null
     );
 }
 

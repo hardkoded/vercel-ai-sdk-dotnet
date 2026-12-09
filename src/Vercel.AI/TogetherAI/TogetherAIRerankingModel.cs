@@ -32,14 +32,17 @@ public sealed class TogetherAIRerankingModel : IRerankingModel, Operations.IRera
         IReadOnlyList<string> documents,
         int? topN,
         CancellationToken cancellationToken,
-        IReadOnlyDictionary<string, string?>? headers = null
+        IReadOnlyDictionary<string, string?>? headers = null,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions = null
     )
     {
         var call = new Operations.RerankModelCall(
             new Operations.RerankModelDocuments("text", documents ?? Array.Empty<string>()),
             query,
             topN,
-            null,
+            providerOptions is null
+                ? null
+                : System.Text.Json.JsonSerializer.SerializeToElement(providerOptions),
             ProviderExchange.ToRequestHeaders(headers),
             cancellationToken
         );

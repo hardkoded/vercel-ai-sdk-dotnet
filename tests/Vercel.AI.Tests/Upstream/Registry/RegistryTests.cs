@@ -816,7 +816,8 @@ public sealed class RegistryTests
             IReadOnlyList<string> documents,
             int? topN,
             CancellationToken cancellationToken,
-            IReadOnlyDictionary<string, string?>? headers = null
+            IReadOnlyDictionary<string, string?>? headers = null,
+            IReadOnlyDictionary<string, System.Text.Json.JsonElement>? providerOptions = null
         ) => throw new NotSupportedException();
 
         public Task<VideoResult> DoGenerateAsync(

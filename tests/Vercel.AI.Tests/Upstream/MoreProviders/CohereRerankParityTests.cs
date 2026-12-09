@@ -101,7 +101,21 @@ public sealed class CohereRerankParityTests
     public async Task Text_documents_are_sent_with_rerank_options()
     {
         var (provider, handler) = Client();
-        await Texts(provider).ConfigureAwait(false);
+        await provider
+            .RerankingModel("rerank-english-v3.0")
+            .DoRerankAsync(
+                "rainy day",
+                ["sunny day at the beach", "rainy day in the city"],
+                2,
+                CancellationToken.None,
+                providerOptions: new Dictionary<string, JsonElement>
+                {
+                    ["cohere"] = JsonSerializer.SerializeToElement(
+                        new { maxTokensPerDoc = 1000, priority = 1 }
+                    ),
+                }
+            )
+            .ConfigureAwait(false);
         AssertRequest(handler.Calls[0].Text, "sunny day at the beach", "rainy day in the city");
     }
 
