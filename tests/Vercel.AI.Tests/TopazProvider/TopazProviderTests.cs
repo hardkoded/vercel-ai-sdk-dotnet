@@ -10,6 +10,7 @@ using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.Util;
 using TopazProviderType = Vercel.AI.Topaz.TopazProvider;
+using TopazSettings = Vercel.AI.Topaz.TopazProviderSettings;
 
 namespace Vercel.AI.Tests.TopazProvider;
 
@@ -200,6 +201,70 @@ public sealed class TopazProviderTests
         {
             Environment.SetEnvironmentVariable("TOPAZ_API_KEY", saved);
         }
+    }
+
+    [Fact]
+    public void ProviderSettingsCanBePassedToCreate()
+    {
+        var settings = new TopazSettings
+        {
+            ApiKey = "test-key",
+            BaseUrl = "https://proxy.example.com/topaz/",
+        };
+        settings.Headers["X-Custom"] = "custom-value";
+
+        var provider = TopazProviderType.Create(
+            settings,
+            pollIntervalMillis: 123,
+            pollTimeoutMillis: 456
+        );
+
+        Assert.IsType<TopazSettings>(provider.Options);
+        Assert.Equal(
+            TopazProviderType.DefaultBaseUrl,
+            TopazProviderType.Create(new TopazSettings { ApiKey = "test-key" }).Options.BaseUrl
+        );
+        Assert.Equal("https://proxy.example.com/topaz", provider.Options.BaseUrl);
+        Assert.Equal("custom-value", provider.Options.Headers["X-Custom"]);
+        Assert.Equal(123, provider.PollIntervalMillis);
+        Assert.Equal(456, provider.PollTimeoutMillis);
+
+        var image = provider.ImageModel("wonder-3.5");
+        Assert.IsType<Vercel.AI.Topaz.TopazImageModel>(image);
+        Assert.Equal("topaz.image", image.Provider);
+        Assert.Equal("wonder-3.5", image.ModelId);
+
+        var video = provider.VideoModel("proteus");
+        Assert.IsType<Vercel.AI.Topaz.TopazVideoModel>(video);
+        Assert.Equal("topaz.video", video.Provider);
+        Assert.Equal("proteus", video.ModelId);
+    }
+
+    [Fact]
+    public void DefaultReturnsTheSameInstanceWithoutResolvingAnApiKey()
+    {
+        var saved = Environment.GetEnvironmentVariable("TOPAZ_API_KEY");
+        try
+        {
+            Environment.SetEnvironmentVariable("TOPAZ_API_KEY", null);
+
+            var first = TopazProviderType.Default;
+            var second = TopazProviderType.Default;
+
+            Assert.Same(first, second);
+            Assert.Equal(TopazProviderType.DefaultBaseUrl, first.Options.BaseUrl);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("TOPAZ_API_KEY", saved);
+        }
+    }
+
+    [Fact]
+    public void VersionMatchesThePackageVersion()
+    {
+        Assert.Equal(AiSdkVersion.Version, TopazProviderType.Version);
+        Assert.False(string.IsNullOrEmpty(TopazProviderType.Version));
     }
 
     [Fact]

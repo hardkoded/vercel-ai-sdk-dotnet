@@ -27,14 +27,6 @@ public sealed class TopazVideoModel : IVideoModel, IVideoCaller
     private const int DefaultPollIntervalMillis = 2000;
     private const int DefaultPollTimeoutMillis = 600000;
 
-    private static readonly Dictionary<string, string> ApiModelIds = new Dictionary<string, string>(
-        StringComparer.Ordinal
-    )
-    {
-        { "proteus", "prob-4" },
-        { "starlight-precise-2.6", "slp-2.6" },
-    };
-
     private static readonly Dictionary<string, string> MediaTypeContainers = new Dictionary<
         string,
         string
@@ -304,7 +296,7 @@ public sealed class TopazVideoModel : IVideoModel, IVideoCaller
 
     private static string ResolveApiModelId(string modelId)
     {
-        return ApiModelIds.TryGetValue(modelId, out var apiModelId) ? apiModelId : modelId;
+        return TopazModelCatalog.GetTopazVideoModelEntry(modelId).RequestConfig!.Video!.ApiModelId;
     }
 
     /// <inheritdoc />

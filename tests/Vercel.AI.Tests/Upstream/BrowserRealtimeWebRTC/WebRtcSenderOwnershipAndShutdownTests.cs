@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Text;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
@@ -277,7 +278,15 @@ public sealed class WebRtcSenderOwnershipAndShutdownTests : IDisposable
         );
         _browser.GetUserMediaOnce(media.Task);
         var starting = c.Rtc.StartCaptureAsync();
-        await Flush();
+        // Wait until the capture actually reaches getUserMedia: a fixed flush can expire first on a
+        // stalled runner, and then the stop below returns before the late stream is ever obtained.
+        var waited = Stopwatch.StartNew();
+        while (_browser.GetUserMediaCount == 0 && waited.Elapsed < TimeSpan.FromSeconds(10))
+        {
+            await Task.Delay(10);
+        }
+
+        Assert.Equal(1, _browser.GetUserMediaCount);
         await c.Rtc.StopCaptureAsync();
         media.SetResult(_browser.Stream);
         await starting;

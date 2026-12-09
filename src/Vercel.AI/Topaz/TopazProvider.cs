@@ -4,10 +4,19 @@
 
 using Microsoft.Extensions.DependencyInjection;
 using Vercel.AI.OpenAICompatible;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Topaz;
+
+/// <summary>
+/// Topaz provider settings. Maps to <c>TopazProviderSettings</c>: upstream <c>apiKey</c> is
+/// <see cref="OpenAICompatibleOptions.ApiKey"/>, <c>baseURL</c> is <see cref="OpenAICompatibleOptions.BaseUrl"/>,
+/// <c>headers</c> is <see cref="OpenAICompatibleOptions.Headers"/>, and <c>fetch</c> is the handler passed to
+/// <see cref="TopazProvider.Create(TopazProviderSettings?, HttpMessageHandler?, int?, int?)"/>.
+/// </summary>
+public sealed class TopazProviderSettings : OpenAICompatibleOptions { }
 
 /// <summary>Topaz provider.</summary>
 public sealed class TopazProvider : OpenAICompatibleProvider
@@ -17,6 +26,16 @@ public sealed class TopazProvider : OpenAICompatibleProvider
 
     /// <summary>Default API origin.</summary>
     public const string DefaultBaseUrl = "https://api.topazlabs.com";
+
+    /// <summary>Package version. Maps to the upstream <c>VERSION</c> export.</summary>
+    public static readonly string Version = AiSdkVersion.Version;
+
+    private static readonly Lazy<TopazProvider> DefaultProvider = new(() =>
+        Create(new TopazProviderSettings())
+    );
+
+    /// <summary>Provider that reads <c>TOPAZ_API_KEY</c> when a request is made. Maps to <c>topaz</c>.</summary>
+    public static TopazProvider Default => DefaultProvider.Value;
 
     /// <summary>Creates a provider. The poll settings apply to every image model it creates.</summary>
     public TopazProvider(
@@ -52,6 +71,18 @@ public sealed class TopazProvider : OpenAICompatibleProvider
     {
         throw new NoSuchModelError(modelId, "embeddingModel");
     }
+
+    /// <summary>Creates a provider from <see cref="TopazProviderSettings"/>. Maps to <c>createTopaz</c>.</summary>
+    /// <param name="settings">Provider settings.</param>
+    /// <param name="handler">Optional message handler, as on the <c>OpenAICompatibleOptions</c> overload.</param>
+    /// <param name="pollIntervalMillis">Poll interval in milliseconds between status checks.</param>
+    /// <param name="pollTimeoutMillis">Overall polling timeout in milliseconds.</param>
+    public static TopazProvider Create(
+        TopazProviderSettings? settings,
+        HttpMessageHandler? handler = null,
+        int? pollIntervalMillis = null,
+        int? pollTimeoutMillis = null
+    ) => Create((OpenAICompatibleOptions?)settings, handler, pollIntervalMillis, pollTimeoutMillis);
 
     /// <summary>Creates a provider.</summary>
     /// <param name="options">Provider options.</param>
