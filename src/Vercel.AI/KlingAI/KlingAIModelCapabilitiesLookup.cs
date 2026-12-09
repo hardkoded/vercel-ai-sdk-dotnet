@@ -11,6 +11,7 @@ public static class KlingAIModelCapabilitiesLookup
 {
     private static readonly ProviderOptionDefinitions s_providerOptions = new()
     {
+        Image = KlingAIProviderOptions.Image,
         Video = KlingAIProviderOptions.Video,
     };
 

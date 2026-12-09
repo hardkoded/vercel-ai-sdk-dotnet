@@ -24,14 +24,24 @@ public static class KlingAIAuth
     /// <summary>Environment variable that holds the legacy secret key.</summary>
     public const string SecretKeyEnvironmentVariable = "KLINGAI_SECRET_KEY";
 
+    private const string ApiKeyOnlyErrorMessage =
+        "KlingAI 4.0+ video and image models require an API key and do not support legacy accessKey/secretKey authentication. "
+        + "Pass the 'apiKey' parameter or set the KLINGAI_API_KEY environment variable.";
+
     /// <summary>
     /// Resolves the bearer token. Explicit values win over environment variables, and the API key wins over the access key / secret key pair:
-    /// <c>apiKey</c>, then <c>accessKey</c> with <c>secretKey</c>, then <c>KLINGAI_API_KEY</c>, then <c>KLINGAI_ACCESS_KEY</c> with <c>KLINGAI_SECRET_KEY</c>.
+    /// <c>apiKey</c>, then <c>accessKey</c> with <c>secretKey</c> (skipped when <paramref name="apiKeyOnly"/> is true),
+    /// then <c>KLINGAI_API_KEY</c>, then <c>KLINGAI_ACCESS_KEY</c> with <c>KLINGAI_SECRET_KEY</c> (skipped when <paramref name="apiKeyOnly"/> is true).
     /// </summary>
+    /// <param name="apiKey">Explicit API key.</param>
+    /// <param name="accessKey">Legacy access key. Signs a JWT with <paramref name="secretKey"/> for the legacy v1-v3 video models only.</param>
+    /// <param name="secretKey">Legacy secret key.</param>
+    /// <param name="apiKeyOnly">True for Kling 4.0+ video and image models, which accept an API key only. Maps to <c>apiKeyOnly</c>.</param>
     public static string ResolveAuthToken(
         string? apiKey = null,
         string? accessKey = null,
-        string? secretKey = null
+        string? secretKey = null,
+        bool apiKeyOnly = false
     )
     {
         var explicitApiKey = apiKey?.Trim();
@@ -40,7 +50,7 @@ public static class KlingAIAuth
             return explicitApiKey!;
         }
 
-        if (accessKey != null && secretKey != null)
+        if (!apiKeyOnly && accessKey != null && secretKey != null)
         {
             return GenerateAuthToken(accessKey, secretKey);
         }
@@ -49,6 +59,11 @@ public static class KlingAIAuth
         if (environmentApiKey != null)
         {
             return environmentApiKey;
+        }
+
+        if (apiKeyOnly)
+        {
+            throw new AiSdkException(ApiKeyOnlyErrorMessage);
         }
 
         var hasLegacyCredentials =

@@ -101,30 +101,32 @@ A missing key falls back to its environment variable.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIAuth.cs#L74)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIAuth.cs#L89)
 
 <a id="Vercel_AI_KlingAI_KlingAIAuth_ResolveAuthToken_"></a>
-<a id="Vercel_AI_KlingAI_KlingAIAuth_ResolveAuthToken_System_String_System_String_System_String_"></a>
+<a id="Vercel_AI_KlingAI_KlingAIAuth_ResolveAuthToken_System_String_System_String_System_String_System_Boolean_"></a>
 
-### ResolveAuthToken(string?, string?, string?)
+### ResolveAuthToken(string?, string?, string?, bool)
 
 
 ```csharp
-public static string ResolveAuthToken(string? apiKey = null, string? accessKey = null, string? secretKey = null)
+public static string ResolveAuthToken(string? apiKey = null, string? accessKey = null, string? secretKey = null, bool apiKeyOnly = false)
 ```
 
 
 Resolves the bearer token. Explicit values win over environment variables, and the API key wins over the access key / secret key pair:
-`apiKey`, then `accessKey` with `secretKey`, then `KLINGAI_API_KEY`, then `KLINGAI_ACCESS_KEY` with `KLINGAI_SECRET_KEY`.
+`apiKey`, then `accessKey` with `secretKey` (skipped when `apiKeyOnly` is true),
+then `KLINGAI_API_KEY`, then `KLINGAI_ACCESS_KEY` with `KLINGAI_SECRET_KEY` (skipped when `apiKeyOnly` is true).
 
 **Parameters**
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `apiKey` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `accessKey` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `secretKey` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `apiKey` | [string](https://learn.microsoft.com/dotnet/api/system.string) | Explicit API key. |
+| `accessKey` | [string](https://learn.microsoft.com/dotnet/api/system.string) | Legacy access key. Signs a JWT with `secretKey` for the legacy v1-v3 video models only. |
+| `secretKey` | [string](https://learn.microsoft.com/dotnet/api/system.string) | Legacy secret key. |
+| `apiKeyOnly` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) | True for Kling 4.0+ video and image models, which accept an API key only. Maps to `apiKeyOnly`. |
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIAuth.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIAuth.cs#L40)

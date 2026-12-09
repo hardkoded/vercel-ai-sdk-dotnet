@@ -171,4 +171,72 @@ public sealed class ResolveKlingAIAuthTokenTests : IDisposable
 
         Assert.Contains("KlingAI secret key", error.Message);
     }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "should reject explicit accessKey/secretKey when apiKeyOnly is true and no KLINGAI_API_KEY is set",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
+    )]
+    public void Should_reject_explicit_accessKey_secretKey_when_apiKeyOnly_is_true_and_no_KLINGAI_API_KEY_is_set()
+    {
+        var error = Assert.Throws<AiSdkException>(() =>
+            KlingAIAuthType.ResolveAuthToken(accessKey: "ak", secretKey: "sk", apiKeyOnly: true)
+        );
+
+        Assert.Contains("require an API key", error.Message);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "should fall back to KLINGAI_API_KEY when apiKeyOnly is true even if explicit accessKey/secretKey are set",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
+    )]
+    public void Should_fall_back_to_KLINGAI_API_KEY_when_apiKeyOnly_is_true_even_if_explicit_accessKey_secretKey_are_set()
+    {
+        _env.Stub("KLINGAI_API_KEY", "env-api-key");
+
+        Assert.Equal(
+            "env-api-key",
+            KlingAIAuthType.ResolveAuthToken(accessKey: "ak", secretKey: "sk", apiKeyOnly: true)
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should reject env-only accessKey/secretKey when apiKeyOnly is true",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
+    )]
+    public void Should_reject_env_only_accessKey_secretKey_when_apiKeyOnly_is_true()
+    {
+        _env.Stub("KLINGAI_ACCESS_KEY", "env-access-key");
+        _env.Stub("KLINGAI_SECRET_KEY", "env-secret-key");
+
+        var error = Assert.Throws<AiSdkException>(() =>
+            KlingAIAuthType.ResolveAuthToken(apiKeyOnly: true)
+        );
+
+        Assert.Contains("require an API key", error.Message);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should accept apiKey or KLINGAI_API_KEY when apiKeyOnly is true",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
+    )]
+    public void Should_accept_apiKey_or_KLINGAI_API_KEY_when_apiKeyOnly_is_true()
+    {
+        Assert.Equal(
+            "explicit-api-key",
+            KlingAIAuthType.ResolveAuthToken(apiKey: "explicit-api-key", apiKeyOnly: true)
+        );
+
+        _env.Stub("KLINGAI_API_KEY", "env-api-key");
+        Assert.Equal("env-api-key", KlingAIAuthType.ResolveAuthToken(apiKeyOnly: true));
+    }
 }

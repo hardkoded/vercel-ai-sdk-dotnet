@@ -1368,7 +1368,7 @@ The model throws `InvalidArgumentException` before any request when the call goe
 
 ## Kling AI
 
-The Kling AI provider (`Vercel.AI.KlingAI`) supports Kling AI video generation models: text-to-video, image-to-video, reference-to-video (multi-image), motion control, and multi-shot video generation. It supports video generation only.
+The Kling AI provider (`Vercel.AI.KlingAI`) supports Kling AI video generation models (text-to-video, image-to-video, reference-to-video (multi-image), motion control, multi-shot video generation, and the unified Kling 4.0 models) and the Kling Image 4.0 image model.
 
 ### Provider instance
 
@@ -1392,29 +1392,58 @@ These settings are optional:
 - **BaseUrl** _string_: The API URL prefix. Defaults to `https://api-singapore.klingai.com`.
 - **Headers** _IDictionary&lt;string, string&gt;_: Additional request headers.
 
-`AddKlingAI` registers the provider with dependency injection. `LanguageModel`, `EmbeddingModel`, and `ImageModel` throw a `NoSuchModelError`.
+`AddKlingAI` registers the provider with dependency injection. `LanguageModel` and `EmbeddingModel` throw a `NoSuchModelError`.
 
 ### Authentication
 
 Kling AI supports two authentication schemes:
 
 - **API key** (recommended): a single key sent as a bearer token. Set `KLINGAI_API_KEY` or pass `ApiKey`.
-- **Access key and secret key** (legacy): a key pair the provider uses to sign a short-lived JWT (HS256, valid for 30 minutes) for each request. Set `KLINGAI_ACCESS_KEY` and `KLINGAI_SECRET_KEY`, or pass `AccessKey` and `SecretKey`.
+- **Access key and secret key** (legacy): a key pair the provider uses to sign a short-lived JWT (HS256, valid for 30 minutes) for each request. Set `KLINGAI_ACCESS_KEY` and `KLINGAI_SECRET_KEY`, or pass `AccessKey` and `SecretKey`. Only the legacy Kling v1-v3 video models accept it. The Kling 4.0+ video models (`kling-4.0`, `kling-4.0-flash`) and Kling Image 4.0 (`kling-image-4.0`) require an API key (`ApiKey` or `KLINGAI_API_KEY`).
 
 Credentials are resolved in this order, and explicit settings win over environment variables:
 
 1. `ApiKey`
-2. `AccessKey` and `SecretKey`
+2. `AccessKey` and `SecretKey` (skipped for Kling 4.0+ video and image models)
 3. The `KLINGAI_API_KEY` environment variable
-4. The `KLINGAI_ACCESS_KEY` and `KLINGAI_SECRET_KEY` environment variables
+4. The `KLINGAI_ACCESS_KEY` and `KLINGAI_SECRET_KEY` environment variables (skipped for Kling 4.0+ video and image models)
 
-The credentials are read when a request is sent, so a missing key fails then and not when the provider is created. `KlingAIAuth.ResolveAuthToken` and `KlingAIAuth.GenerateAuthToken` expose the same logic.
+A Kling 4.0+ video or image model fails before it sends a request when only legacy credentials are set. A single provider with `AccessKey` and `SecretKey` and `KLINGAI_API_KEY` in the environment serves the legacy v1-v3 models with the key pair and the Kling 4.0+ models with the API key.
+
+The credentials are read when a request is sent, so a missing key fails then and not when the provider is created. `KlingAIAuth.ResolveAuthToken` (with its `apiKeyOnly` argument) and `KlingAIAuth.GenerateAuthToken` expose the same logic.
 
 ### Video models
 
-Create a model with `klingai.VideoModel("kling-v3.0-t2v")` or its alias `klingai.Video("kling-v3.0-t2v")`. `KlingAIVideoModel` implements `IVideoCaller`, so pass it as the `Model` of `GenerateVideoRequest`. The suffix of the model id selects the mode: `-t2v`, `-i2v`, or `-motion-control`. Any other model id throws a `NoSuchModelError` when the video starts. Not every option works with every model version and mode. See the [Kling AI capability map](https://app.klingai.com/global/dev/document-api/apiReference/model/skillsMap).
+Create a model with `klingai.VideoModel("kling-v3.0-t2v")` or its alias `klingai.Video("kling-v3.0-t2v")`. `KlingAIVideoModel` implements `IVideoCaller`, so pass it as the `Model` of `GenerateVideoRequest`. The suffix of the model id selects the mode: `-t2v`, `-i2v`, or `-motion-control`. A Kling 4.0+ id (`kling-4.0`, `kling-4.0-flash`, or a later `kling-<4+>` id) uses the unified protocol described below. Any other model id throws a `NoSuchModelError` when the video starts. Not every option works with every model version and mode. See the [Kling AI capability map](https://app.klingai.com/global/dev/document-api/apiReference/model/skillsMap).
 
 The model creates a task, then polls it until it finishes. The result is the video URL, and the bytes are not downloaded.
+
+#### Unified video generation (Kling 4.0+)
+
+`kling-4.0` and `kling-4.0-flash` route between the text-to-video (`/text-to-video/{model}`), image-to-video (`/image-to-video/{model}`), and Omni multi-reference (`/omni-video/{model}`) endpoints from the inputs you pass. The operation is `{ taskId, endpointPath, apiVersion: "v4" }`, and `GetVideoStatus` reads the task with `GET /tasks?task_ids=...`.
+
+```csharp
+var result = await GenerateVideo.GenerateVideoAsync(
+    new GenerateVideoRequest
+    {
+        Model = (IVideoCaller)klingai.VideoModel("kling-4.0"),
+        Prompt = new VideoPrompt("A quiet rainstorm over a neon-lit alley at dusk."),
+        AspectRatio = "adaptive",
+        Duration = 5,
+        ProviderOptions = OperationJson.Parse("""{ "klingai": { "resolution": "1080p" } }"""),
+    }
+);
+```
+
+- A prompt alone goes to text-to-video. Keyframes (`Image`, or `FrameImages` with `first_frame` and `last_frame`) go to image-to-video, or to Omni when an aspect ratio is set because image-to-video takes none. Reference images, reference videos, `elements`, `audio`, and an `adaptive` aspect ratio go to Omni. `providerOptions.klingai.endpoint` picks the endpoint yourself.
+- `Resolution` maps to a tier by its short side: `720p`, `1080p`, or `4k` (`kling-4.0-flash` accepts `720p` only). `providerOptions.klingai.resolution` wins. A resolution without a tier adds a warning and uses the default.
+- `AspectRatio` accepts `21:9`, `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, and `adaptive`. `7:3` is sent as `21:9`. Other ratios are dropped with a warning. `providerOptions.klingai.aspectRatio` wins.
+- `Duration` is sent as a number. `WebhookUrl` is sent as `callback_url`, and `providerOptions.klingai.callbackUrl` wins.
+- `providerOptions.klingai.contents` sends the structured `contents` array yourself (`prompt`, `first_frame`, `middle_frame`, `last_frame`, `refer_image`, `feature_video`, `base_video`, and `element` items with your own `@id` names). It replaces `Image`, `FrameImages`, `InputReferences`, and `elements`.
+- `providerOptions.klingai.referenceVideoType` is `feature` (the default) or `base` for video files in `InputReferences`. A video reference needs a URL. At most one `base_video` is sent.
+- `providerOptions.klingai.elements` is an array of `{ elementId, id }`, used as `@id` in the prompt. `audio` is `native` or `original` (Omni only). `externalTaskId` and `watermarkEnabled` are sent in `options`.
+- Kling 4.0 always generates audio, so `GenerateAudio = false` adds a warning. `Fps`, `Seed`, `N` greater than 1, and the legacy-only options (`mode`, `negativePrompt`, `sound`, `cfgScale`, `cameraControl`, `staticMask`, `dynamicMasks`, `multiShot`, `shotType`, `multiPrompt`, `elementList`, `voiceList`, `videoUrl`, `characterOrientation`, `keepOriginalSound`) add warnings and are not sent. Unknown keys are not forwarded. `kling-4.0-flash` has no `last_frame`, `middle_frame`, or `imageTail`, so they are dropped with a warning.
+- A completed task has `providerMetadata.klingai` with the `taskId`, the `videos` (`id`, `url`, `watermarkUrl`, `duration`), `usage` (`inputDuration`, `outputDuration` in seconds), and `billing` (`chargeType`, `cashType`, `amount`, `currency`, `packageType`, `listPrice`) when the API reports them.
 
 #### Text to video
 
@@ -1613,13 +1642,41 @@ Status polls send the credentials to the configured Kling AI origin only. A redi
 
 #### Video model ids
 
+Kling 4.0: `kling-4.0`, `kling-4.0-flash`.
+
 Text to video: `kling-v3.0-t2v`, `kling-v2.6-t2v`, `kling-v2.5-turbo-t2v`, `kling-v2.1-master-t2v`, `kling-v2-master-t2v`, `kling-v1.6-t2v`, `kling-v1-t2v`.
 
 Image to video: `kling-v3.0-i2v`, `kling-v2.6-i2v`, `kling-v2.5-turbo-i2v`, `kling-v2.1-master-i2v`, `kling-v2.1-i2v`, `kling-v2-master-i2v`, `kling-v1.6-i2v`, `kling-v1.5-i2v`, `kling-v1-i2v`.
 
 Motion control: `kling-v3.0-motion-control`, `kling-v2.6-motion-control`.
 
-Any other model id with one of the three suffixes is also accepted.
+Any other model id with one of the three suffixes, or a later `kling-<4+>` id, is also accepted.
+
+### Image models
+
+Create a model with `klingai.ImageModel("kling-image-4.0")` or its alias `klingai.Image("kling-image-4.0")`. `KlingAIImageModel` implements `IImageCaller`, so pass it as the `Model` of `GenerateImageRequest`. It needs an API key (see Authentication).
+
+```csharp
+var result = await GenerateImage.GenerateImageAsync(
+    new GenerateImageRequest
+    {
+        Model = (IImageCaller)klingai.ImageModel("kling-image-4.0"),
+        Text = "A sunlit botanical greenhouse in cinematic detail",
+        AspectRatio = "16:9",
+        ProviderOptions = OperationJson.Parse("""{ "klingai": { "resolution": "2k" } }"""),
+    }
+);
+```
+
+The model submits a task to `POST /image-generation/kling-4.0`, polls `GET /tasks?task_ids=...` (every 2 seconds, for up to 5 minutes), and downloads each output image. A download is checked with the download URL rules, receives no credentials, and stops at 100 MiB. The model accepts the id `kling-4.0` too.
+
+- In `single` mode, `N` creates 1 to 9 independent images (`MaxImagesPerCall` is 9). In `series` mode (`resultType: "series"`), `seriesAmount` (2 to 10, or `auto`) creates a coordinated series in one call, and `N` greater than 1 adds a warning.
+- Reference images go in the `Files` of the request (URL, bytes, or base64, up to 10 with the elements). Name them in the prompt as `@id`. The ids come from `providerOptions.klingai.fileIds` by index, then from `ImageModelFile.ProviderOptions` (`{ "klingai": { "id": "scene" } }`), then default to `image_1`, `image_2`, and so on. `providerOptions.klingai.elements` adds `{ elementId, id }` elements.
+- `AspectRatio` accepts `16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `3:2`, `2:3`, `21:9`, and `auto`. `7:3` is sent as `21:9`. `providerOptions.klingai.aspectRatio` wins.
+- Other `providerOptions.klingai` options: `resolution` (`2k` by default, `4k`, `8k`), `watermarkEnabled`, `externalTaskId`, `callbackUrl`, `pollIntervalMs`, and `pollTimeoutMs`.
+- `Size` and `Seed` add `unsupported` warnings. A mask throws an `UnsupportedFunctionalityException`, and an empty prompt throws an `AiSdkException` before any request.
+- A task that is missing from `/tasks` is retried 3 times. A failed task, an unknown status, a task that reaches `pollTimeoutMs`, or a response with no image throws an `AiSdkException`.
+- `providerMetadata.klingai` has the `taskId`, `inputReferenceCount` (files plus elements), `billing`, and an `images` array. Each entry has the `url`, and the `watermarkUrl` and `groupId` when reported. The first entry repeats the `taskId`, `inputReferenceCount`, and `billing`.
 
 ## Tencent Cloud
 

@@ -9,6 +9,7 @@ using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
+using Options = Vercel.AI.KlingAI.KlingAIVideoModelOptions;
 
 namespace Vercel.AI.KlingAI;
 
@@ -147,7 +148,13 @@ public sealed class KlingAIVideoModel : IVideoModel, IVideoCaller
         var timestamp = _clock();
         var warnings = new List<OperationWarning>();
         var mode = DetectMode(ModelId);
-        var options = ReadOptions(call.ProviderOptions);
+        var options = Options.Read(call.ProviderOptions, mode == "v4");
+
+        if (mode == "v4")
+        {
+            return await StartV4Async(call, options, warnings, timestamp, cancellationToken)
+                .ConfigureAwait(false);
+        }
 
         var referenceImages = GetReferenceImages(call, warnings);
         var effectiveMode = mode == "i2v" && referenceImages != null ? "mi2v" : mode;
@@ -227,6 +234,15 @@ public sealed class KlingAIVideoModel : IVideoModel, IVideoCaller
     {
         call = call ?? throw new ArgumentNullException(nameof(call));
         var timestamp = _clock();
+        if (
+            call.Operation is JsonElement { ValueKind: JsonValueKind.Object } v4Operation
+            && String(v4Operation, "apiVersion") == "v4"
+        )
+        {
+            return await StatusV4Async(call, v4Operation, timestamp, cancellationToken)
+                .ConfigureAwait(false);
+        }
+
         var taskId = call.Operation is JsonElement { ValueKind: JsonValueKind.Object } operation
             ? String(operation, "taskId")
             : null;
@@ -290,24 +306,143 @@ public sealed class KlingAIVideoModel : IVideoModel, IVideoCaller
         return new VideoStatusResult("pending", response: Response(response, timestamp));
     }
 
+    private async Task<VideoStartResult> StartV4Async(
+        VideoModelCall call,
+        Options options,
+        List<OperationWarning> warnings,
+        DateTimeOffset timestamp,
+        CancellationToken cancellationToken
+    )
+    {
+        var (endpointPath, body) = KlingAIV4Video.BuildKlingV4VideoRequest(
+            ModelId,
+            call,
+            options,
+            warnings
+        );
+        var response = await SendAsync(
+                HttpMethod.Post,
+                ApiKeys.Combine(_provider.Options.BaseUrl, endpointPath),
+                ProviderExchange.Json(body.ToJsonString()),
+                call,
+                cancellationToken,
+                apiKeyOnly: true
+            )
+            .ConfigureAwait(false);
+
+        var createResponse = KlingAIV4Tasks.ParseCreateTaskResponse(response.Body);
+        if (createResponse.Code != 0)
+        {
+            throw new AiSdkException(
+                "KlingAI video generation failed (code "
+                    + createResponse.Code.ToString(CultureInfo.InvariantCulture)
+                    + "): "
+                    + createResponse.Message
+            );
+        }
+
+        if (string.IsNullOrEmpty(createResponse.TaskId))
+        {
+            throw new AiSdkException(
+                "No task id returned from KlingAI API. Response: " + response.Body
+            );
+        }
+
+        var operation = new JsonObject
+        {
+            ["taskId"] = createResponse.TaskId,
+            ["endpointPath"] = endpointPath,
+            ["apiVersion"] = "v4",
+        };
+        return new VideoStartResult(
+            OperationJson.Parse(operation.ToJsonString()),
+            warnings,
+            response: Response(response, timestamp)
+        );
+    }
+
+    private async Task<VideoStatusResult> StatusV4Async(
+        VideoModelCall call,
+        JsonElement operation,
+        DateTimeOffset timestamp,
+        CancellationToken cancellationToken
+    )
+    {
+        var taskId = String(operation, "taskId");
+        if (string.IsNullOrEmpty(taskId))
+        {
+            throw new InvalidArgumentException(
+                "operation",
+                call.Operation,
+                "KlingAI operations are objects with a taskId and an endpointPath."
+            );
+        }
+
+        var query = await KlingAIV4Tasks
+            .QueryKlingV4TaskAsync(_provider, taskId!, call.Headers, cancellationToken)
+            .ConfigureAwait(false);
+        var response = new ProviderResponse(
+            query.ResponseHeaders,
+            timestamp: timestamp.UtcDateTime,
+            modelId: ModelId
+        );
+        var task = query.Task;
+        if (query.Response.Code != 0)
+        {
+            return new VideoStatusResult(
+                "error",
+                error: "Video generation status query failed (code "
+                    + query.Response.Code.ToString(CultureInfo.InvariantCulture)
+                    + "): "
+                    + query.Response.Message,
+                response: response
+            );
+        }
+
+        if (task == null)
+        {
+            return new VideoStatusResult(
+                "error",
+                error: "Task " + taskId + " not found in KlingAI status response.",
+                response: response
+            );
+        }
+
+        if (task.Status == "succeeded")
+        {
+            return KlingAIV4Video.BuildKlingV4VideoCompletedResult(task, taskId!, response);
+        }
+
+        if (task.Status == "failed")
+        {
+            return new VideoStatusResult(
+                "error",
+                error: "Video generation failed (task "
+                    + taskId
+                    + "): "
+                    + (string.IsNullOrEmpty(task.Message) ? "Unknown error" : task.Message),
+                response: response
+            );
+        }
+
+        if (!KlingAIV4Tasks.KlingV4PendingStatuses.Contains(task.Status))
+        {
+            return new VideoStatusResult(
+                "error",
+                error: "Unexpected status \"" + task.Status + "\" for KlingAI task " + taskId + ".",
+                response: response
+            );
+        }
+
+        return new VideoStatusResult("pending", response: response);
+    }
+
     private static string DetectMode(string modelId)
     {
-        if (modelId.EndsWith("-t2v", StringComparison.Ordinal))
-        {
-            return "t2v";
-        }
-
-        if (modelId.EndsWith("-i2v", StringComparison.Ordinal))
-        {
-            return "i2v";
-        }
-
-        if (modelId.EndsWith("-motion-control", StringComparison.Ordinal))
-        {
-            return "motion-control";
-        }
-
-        throw new NoSuchModelError(modelId, "videoModel");
+        var mode = KlingAIModelCatalog
+            .GetKlingAIVideoModelEntry(modelId)
+            .RequestConfig?.Video?.Mode;
+        return mode ?? throw new NoSuchModelError(modelId, "videoModel");
     }
 
     // 'kling-v2.6-t2v' -> 'kling-v2-6', 'kling-v3.0-t2v' -> 'kling-v3'.
@@ -786,7 +921,8 @@ public sealed class KlingAIVideoModel : IVideoModel, IVideoCaller
         Uri uri,
         HttpContent? content,
         VideoModelCall call,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        bool apiKeyOnly = false
     )
     {
         try
@@ -798,14 +934,17 @@ public sealed class KlingAIVideoModel : IVideoModel, IVideoCaller
                     uri,
                     content,
                     ProviderExchange.Merge(
-                        await _provider.CreateHeadersAsync(cancellationToken).ConfigureAwait(false),
+                        await _provider
+                            .CreateHeadersAsync(apiKeyOnly, cancellationToken)
+                            .ConfigureAwait(false),
                         call.Headers
                     ),
                     cancellationToken
                 )
                 .ConfigureAwait(false);
         }
-        catch (ApiException exception) when (ErrorMessage(exception.ResponseBody) is { } message)
+        catch (ApiException exception)
+            when (KlingAIError.ErrorMessage(exception.ResponseBody) is { } message)
         {
             throw ProviderHttp.MapStatus(exception.StatusCode, message, exception.ResponseBody);
         }
@@ -837,28 +976,10 @@ public sealed class KlingAIVideoModel : IVideoModel, IVideoCaller
                 )
                 .ConfigureAwait(false);
         }
-        catch (ApiException exception) when (ErrorMessage(exception.ResponseBody) is { } message)
+        catch (ApiException exception)
+            when (KlingAIError.ErrorMessage(exception.ResponseBody) is { } message)
         {
             throw ProviderHttp.MapStatus(exception.StatusCode, message, exception.ResponseBody);
-        }
-    }
-
-    // KlingAI errors are { code, message }.
-    private static string? ErrorMessage(string? body)
-    {
-        try
-        {
-            using var document = JsonDocument.Parse(body ?? string.Empty);
-            return
-                document.RootElement.ValueKind == JsonValueKind.Object
-                && document.RootElement.TryGetProperty("code", out var code)
-                && code.ValueKind == JsonValueKind.Number
-                ? String(document.RootElement, "message")
-                : null;
-        }
-        catch (JsonException)
-        {
-            return null;
         }
     }
 
@@ -905,100 +1026,5 @@ public sealed class KlingAIVideoModel : IVideoModel, IVideoCaller
             && value.ValueKind == JsonValueKind.String
             ? value.GetString()
             : null;
-    }
-
-    private static Options ReadOptions(JsonElement providerOptions)
-    {
-        if (
-            providerOptions.ValueKind != JsonValueKind.Object
-            || !providerOptions.TryGetProperty(KlingAIProvider.ProviderId, out var klingai)
-            || klingai.ValueKind == JsonValueKind.Null
-        )
-        {
-            return new Options(default);
-        }
-
-        if (klingai.ValueKind != JsonValueKind.Object)
-        {
-            throw Invalid("klingai", "expected an object.");
-        }
-
-        var options = new Options(klingai);
-        options.Enum("mode", "std", "pro");
-        options.Enum("sound", "on", "off");
-        options.Enum("shotType", "customize", "intelligence");
-        options.Enum("characterOrientation", "image", "video");
-        options.Enum("keepOriginalSound", "yes", "no");
-        options.Kind("pollIntervalMs", JsonValueKind.Number);
-        options.Kind("pollTimeoutMs", JsonValueKind.Number);
-        options.Kind("negativePrompt", JsonValueKind.String);
-        options.Kind("cfgScale", JsonValueKind.Number);
-        options.Kind("cameraControl", JsonValueKind.Object);
-        options.Kind("imageTail", JsonValueKind.String);
-        options.Kind("staticMask", JsonValueKind.String);
-        options.Kind("dynamicMasks", JsonValueKind.Array);
-        options.Kind("multiShot", JsonValueKind.True, JsonValueKind.False);
-        options.Kind("multiPrompt", JsonValueKind.Array);
-        options.Kind("elementList", JsonValueKind.Array);
-        options.Kind("voiceList", JsonValueKind.Array);
-        options.Kind("videoUrl", JsonValueKind.String);
-        options.Kind("watermarkEnabled", JsonValueKind.True, JsonValueKind.False);
-        return options;
-    }
-
-    private static InvalidArgumentException Invalid(string name, string message)
-    {
-        return new InvalidArgumentException(
-            "providerOptions." + name,
-            null,
-            "Invalid KlingAI provider options: " + message
-        );
-    }
-
-    // The klingai provider options. A null value counts as not set.
-    private sealed class Options
-    {
-        public Options(JsonElement raw)
-        {
-            Raw = raw;
-        }
-
-        public JsonElement Raw { get; }
-
-        public JsonElement? Get(string name)
-        {
-            return
-                Raw.ValueKind == JsonValueKind.Object
-                && Raw.TryGetProperty(name, out var value)
-                && value.ValueKind != JsonValueKind.Null
-                ? value
-                : null;
-        }
-
-        public string? String(string name)
-        {
-            return Get(name) is { ValueKind: JsonValueKind.String } value
-                ? value.GetString()
-                : null;
-        }
-
-        public void Enum(string name, params string[] allowed)
-        {
-            if (
-                Get(name) is { } value
-                && (value.ValueKind != JsonValueKind.String || !allowed.Contains(value.GetString()))
-            )
-            {
-                throw Invalid(name, "expected one of " + string.Join(", ", allowed) + ".");
-            }
-        }
-
-        public void Kind(string name, params JsonValueKind[] kinds)
-        {
-            if (Get(name) is { } value && !kinds.Contains(value.ValueKind))
-            {
-                throw Invalid(name, "has the wrong type.");
-            }
-        }
     }
 }

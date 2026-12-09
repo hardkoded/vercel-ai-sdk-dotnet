@@ -8,7 +8,8 @@ Browse the upstream catalog of Kling AI models and their pricing on the [Vercel 
 
 | Kind | Factory method | Model ids in this port's tests and docs |
 | --- | --- | --- |
-| Video | `VideoModel` | [`kling-v3.0-t2v`](https://vercel.com/ai-gateway/models/kling-v3.0-t2v), [`kling-v3.0-i2v`](https://vercel.com/ai-gateway/models/kling-v3.0-i2v), [`kling-v3.0-motion-control`](https://vercel.com/ai-gateway/models/kling-v3.0-motion-control) |
+| Image | `ImageModel` | `kling-image-4.0` |
+| Video | `VideoModel` | `kling-4.0`, `kling-4.0-flash`, [`kling-v3.0-t2v`](https://vercel.com/ai-gateway/models/kling-v3.0-t2v), [`kling-v3.0-i2v`](https://vercel.com/ai-gateway/models/kling-v3.0-i2v), [`kling-v3.0-motion-control`](https://vercel.com/ai-gateway/models/kling-v3.0-motion-control) |
 
 A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
 
@@ -33,6 +34,15 @@ await File.WriteAllBytesAsync("video.mp4", result.Video.Data);
 <sup><a href='/examples/ProviderDocs/KlingAiDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-kling-ai-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
+Image model:
+
+```csharp
+var imageModel = (IImageCaller)KlingAIProvider.Create().ImageModel("kling-image-4.0");
+var image = await GenerateImage.GenerateImageAsync(
+    new GenerateImageRequest { Model = imageModel, Text = "A sunlit botanical greenhouse" }
+);
+```
+
 See the [Providers](providers.md) guide for authentication and provider options.
 
 ## Model capabilities
@@ -51,3 +61,14 @@ if (model is not null)
     }
 }
 ```
+
+### Kling 4.0 and Kling Image 4.0
+
+| Model | Description | Image input | First frame | Last frame | Reference images | Reference video | Resolution | Duration |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `kling-4.0` | Unified T2V, multi-keyframe I2V, and Omni multi-reference video (720p/1080p/4K, 3-30s, native audio) | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| `kling-4.0-flash` | Fast T2V, first-frame I2V, and Omni multi-reference video (720p, 3-20s, native audio) | Yes | Yes | No | Yes | Yes | 720p only | Yes |
+
+| Model | Image editing | Mask input | Sizes | Max images per call |
+| --- | --- | --- | --- | --- |
+| `kling-image-4.0` | Yes | No | 2K, 4K, and 8K resolution tiers with aspect ratios 16:9, 9:16, 1:1, 4:3, 3:4, 3:2, 2:3, 21:9, or auto. | 9 |

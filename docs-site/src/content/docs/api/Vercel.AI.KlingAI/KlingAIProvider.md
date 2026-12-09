@@ -1,6 +1,6 @@
 ---
 title: "KlingAIProvider"
-description: "KlingAI provider. It supports video generation only."
+description: "KlingAI provider. It supports video and image generation."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class KlingAIProvider : OpenAICompatibleProvider
 ```
 
 
-KlingAI provider. It supports video generation only.
+KlingAI provider. It supports video and image generation.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
 
@@ -48,7 +48,7 @@ The credentials are read when a request is sent, so a missing key fails then and
 | `httpClient` | [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient) |  |
 | `options` | [OpenAICompatibleOptions](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleOptions/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIProvider.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIProvider.cs#L45)
 
 ## Fields
 
@@ -108,7 +108,7 @@ Creates a provider.
 
 **Returns:** [KlingAIProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIProvider.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIProvider.cs#L77)
 
 <a id="Vercel_AI_KlingAI_KlingAIProvider_EmbeddingModel_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIProvider_EmbeddingModel_System_String_"></a>
@@ -131,7 +131,30 @@ Returns an embedding model.
 
 **Returns:** [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIProvider.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIProvider.cs#L58)
+
+<a id="Vercel_AI_KlingAI_KlingAIProvider_Image_"></a>
+<a id="Vercel_AI_KlingAI_KlingAIProvider_Image_System_String_"></a>
+
+### Image(string)
+
+
+```csharp
+public IImageModel Image(string modelId)
+```
+
+
+Creates an image model. Same as [ImageModel(string)](#Vercel_AI_KlingAI_KlingAIProvider_ImageModel_System_String_).
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIProvider.cs#L67)
 
 <a id="Vercel_AI_KlingAI_KlingAIProvider_ImageModel_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIProvider_ImageModel_System_String_"></a>
@@ -154,7 +177,7 @@ Returns an image model.
 
 **Returns:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIProvider.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIProvider.cs#L64)
 
 <a id="Vercel_AI_KlingAI_KlingAIProvider_LanguageModel_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIProvider_LanguageModel_System_String_"></a>
@@ -177,7 +200,7 @@ Returns a language model.
 
 **Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIProvider.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIProvider.cs#L52)
 
 <a id="Vercel_AI_KlingAI_KlingAIProvider_ResolveApiKeyAsync_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIProvider_ResolveApiKeyAsync_System_Threading_CancellationToken_"></a>
@@ -200,7 +223,7 @@ Resolves the bearer token on every call. An API key is sent as is. A legacy acce
 
 **Returns:** [Task&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIProvider.cs#L103)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIProvider.cs#L126)
 
 <a id="Vercel_AI_KlingAI_KlingAIProvider_Video_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIProvider_Video_System_String_"></a>
@@ -223,7 +246,7 @@ Creates a video model. Same as [VideoModel(string)](#Vercel_AI_KlingAI_KlingAIPr
 
 **Returns:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIProvider.cs#L98)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIProvider.cs#L100)
 
 <a id="Vercel_AI_KlingAI_KlingAIProvider_VideoModel_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIProvider_VideoModel_System_String_"></a>
@@ -246,4 +269,4 @@ Returns a video model.
 
 **Returns:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIProvider.cs#L95)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIProvider.cs#L97)

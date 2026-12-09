@@ -153,7 +153,8 @@ internal static class ProviderExchange
         IReadOnlyDictionary<string, string?>? untrustedHeaders = null,
         Vercel.AI.Util.DownloadFetch? downloadFetch = null,
         Func<int, string, ApiException>? failedResponseHandler = null,
-        long? maxPendingBodyBytes = null
+        long? maxPendingBodyBytes = null,
+        long? maxBytes = null
     )
     {
         if (downloadFetch != null)
@@ -277,7 +278,12 @@ internal static class ProviderExchange
                     else
                     {
                         bytes = await ResponseBodies
-                            .ReadResponseWithSizeLimitAsync(response, url, null, cancellationToken)
+                            .ReadResponseWithSizeLimitAsync(
+                                response,
+                                url,
+                                maxBytes,
+                                cancellationToken
+                            )
                             .ConfigureAwait(false);
                     }
 
