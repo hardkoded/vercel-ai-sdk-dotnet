@@ -1498,37 +1498,7 @@ public sealed class AnthropicStream
         var mapped = new JsonArray();
         foreach (var iteration in iterations.EnumerateArray())
         {
-            var item = new JsonObject { ["type"] = AnthropicJson.String(iteration, "type") };
-            if (AnthropicJson.String(iteration, "model") is { } iterationModel)
-            {
-                item["model"] = iterationModel;
-            }
-
-            item["inputTokens"] = iteration.TryGetProperty("input_tokens", out var input)
-                ? AnthropicJson.Node(input)
-                : null;
-            item["outputTokens"] = iteration.TryGetProperty("output_tokens", out var output)
-                ? AnthropicJson.Node(output)
-                : null;
-            if (
-                iteration.TryGetProperty("cache_creation_input_tokens", out var cacheCreation)
-                && cacheCreation.ValueKind == JsonValueKind.Number
-                && cacheCreation.GetDouble() != 0
-            )
-            {
-                item["cacheCreationInputTokens"] = AnthropicJson.Node(cacheCreation);
-            }
-
-            if (
-                iteration.TryGetProperty("cache_read_input_tokens", out var cacheRead)
-                && cacheRead.ValueKind == JsonValueKind.Number
-                && cacheRead.GetDouble() != 0
-            )
-            {
-                item["cacheReadInputTokens"] = AnthropicJson.Node(cacheRead);
-            }
-
-            mapped.Add(item);
+            mapped.Add(MapAnthropicUsageIteration.Map(iteration));
         }
 
         return mapped;

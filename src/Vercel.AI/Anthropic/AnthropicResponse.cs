@@ -1144,22 +1144,7 @@ public static class AnthropicResponse
         var mapped = new JsonArray();
         foreach (var iteration in iterations.EnumerateArray())
         {
-            var item = new JsonObject { ["type"] = AnthropicJson.String(iteration, "type") };
-            CopyString(iteration, "model", item, "model");
-            item["inputTokens"] = iteration.TryGetProperty("input_tokens", out var input)
-                ? AnthropicJson.Node(input)
-                : null;
-            item["outputTokens"] = iteration.TryGetProperty("output_tokens", out var output)
-                ? AnthropicJson.Node(output)
-                : null;
-            CopyTruthyNumber(
-                iteration,
-                "cache_creation_input_tokens",
-                item,
-                "cacheCreationInputTokens"
-            );
-            CopyTruthyNumber(iteration, "cache_read_input_tokens", item, "cacheReadInputTokens");
-            mapped.Add(item);
+            mapped.Add(MapAnthropicUsageIteration.Map(iteration));
         }
 
         return mapped;
@@ -1263,23 +1248,6 @@ public static class AnthropicResponse
         if (AnthropicJson.String(source, name) is { } value)
         {
             target[targetName] = value;
-        }
-    }
-
-    private static void CopyTruthyNumber(
-        JsonElement source,
-        string name,
-        JsonObject target,
-        string targetName
-    )
-    {
-        if (
-            source.TryGetProperty(name, out var value)
-            && value.ValueKind == JsonValueKind.Number
-            && value.GetDouble() != 0
-        )
-        {
-            target[targetName] = AnthropicJson.Node(value);
         }
     }
 
