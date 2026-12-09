@@ -76,7 +76,43 @@ Cohere reports the reasoning tokens of a response in `usage.tokens.reasoning_tok
 
 ## Embedding options
 
-Pass the `cohere` provider options to `DoEmbedAsync` to set `inputType`, `truncate`, `embeddingType` (`float`, `int8`, `uint8`, `binary`, or `ubinary`), and `outputDimension`. `outputDimension` must be 256, 512, 768, 1024, 1536, or 2048. Any other value throws before the request is sent. The embeddings come back in the requested format without conversion.
+Pass the `cohere` provider options to `DoEmbedAsync` to set `inputType`, `truncate`, `embeddingType` (`float`, `int8`, `uint8`, `binary`, or `ubinary`), `outputDimension`, and `content`. `outputDimension` must be 256, 512, 768, 1024, 1536, or 2048. Any other value throws before the request is sent. The embeddings come back in the requested format without conversion.
+
+`inputType` is `search_document`, `search_query` (the default), `classification`, `clustering`, or `image`. Embed v3.0 models require `image` for images. `usage` counts `input_tokens` plus `image_tokens`. Embed v3.0 bills images per image and reports no tokens, so an image-only call reports 0.
+
+### Image embeddings
+
+Embed v3.0 and newer models can embed images. Pass the images with the `content` provider option. It has one entry per value: the parts of an entry are sent after the text of the value at the same index. An entry is `null` for a text-only value, or a non-empty array of `{ "type": "image_url", "image_url": { "url" } }` and `{ "type": "text", "text" }` parts. Use an empty string as the value to embed an image without text. The number of entries must equal the number of values, or the call throws `InvalidArgumentError`. Without `content`, the request sends `texts`. With it, the request sends `inputs`, because Cohere accepts only one of them. `EmbedMany` slices `content` together with the values when it splits a call into requests of 96 values (`TransformProviderOptionsAsync`).
+
+```csharp
+var model = CohereProvider.Create().EmbeddingModel("embed-v4.0");
+var result = await model.DoEmbedAsync(
+    ["A drawing of a cat"],
+    new Dictionary<string, JsonElement>
+    {
+        ["cohere"] = JsonSerializer.SerializeToElement(
+            new
+            {
+                inputType = "search_document",
+                content = new[]
+                {
+                    new[]
+                    {
+                        new
+                        {
+                            type = "image_url",
+                            image_url = new { url = $"data:image/png;base64,{Convert.ToBase64String(image)}" },
+                        },
+                    },
+                },
+            }
+        ),
+    },
+    CancellationToken.None
+);
+```
+
+Images have to be base64 data URIs in `image/jpeg`, `image/png`, `image/webp`, or `image/gif` format. Cohere rejects other URLs. Embed v3.0 models accept one image per call, without text, and require `inputType: "image"`. Embed v4.0 and newer models accept several images, and text and images in the same input. The port does not enforce these limits: a request that breaks them gets Cohere's error. `CohereEmbeddingCapabilities.ImageInput` and the `content` entry of the model's embedding provider options report this per model.
 
 ## Files and images
 
