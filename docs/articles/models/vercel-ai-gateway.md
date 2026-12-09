@@ -42,4 +42,16 @@ Console.WriteLine(result.Text);
 
 Extraction model: see [Extraction](extraction.md) for text and PDF examples.
 
+## Streaming speech models
+
+> Streaming speech is an experimental feature.
+
+Speech models that support streaming can be used with `StreamSpeech.Start` (`experimental_streamSpeech`). `GatewaySpeechModel` implements `IStreamingSpeechCaller`: the gateway provider connects to AI Gateway over a WebSocket, forwards text deltas as they arrive, and streams audio chunks back. Gateway WebSocket auth is carried in the subprotocols, so no header-capable WebSocket implementation is needed.
+
+Streaming speech works only with models that the [AI Gateway model catalog](https://vercel.com/ai-gateway/models) lists with streaming speech support. A string model id (for example `elevenlabs/eleven-flash-v2.5`) resolves through the global provider, which is AI Gateway by default. Pass `OutputFormat` (for example `audio/pcm` at 24000 Hz) through `StreamSpeechRequest`, then read audio chunks from `result.AudioStream` and usage from `result.Usage`.
+
+### Streaming speech in the browser
+
+To stream speech from browser code without exposing your Gateway credential, mint a short-lived client secret on your server with `ExperimentalSpeechGetTokenAsync` and pass the token to the browser. The token is bound to the streaming speech surface and the requested model. In the browser, create the gateway provider with the token as its API key and get the model with `SpeechModel` (or `Speech`).
+
 See the [Providers](providers.md) guide for authentication and provider options.

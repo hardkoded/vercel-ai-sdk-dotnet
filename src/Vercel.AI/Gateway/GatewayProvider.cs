@@ -44,7 +44,7 @@ public sealed class GatewayOptions
     /// <summary>How frequently to refresh the metadata cache of <see cref="GatewayProvider.GetAvailableModelsAsync"/>, in milliseconds. Defaults to five minutes.</summary>
     public int? MetadataCacheRefreshMillis { get; set; }
 
-    /// <summary>Custom WebSocket implementation for streaming transcription. Defaults to <c>ClientWebSocket</c>. Maps to <c>webSocket</c>.</summary>
+    /// <summary>Custom WebSocket implementation for streaming transcription and streaming speech. Defaults to <c>ClientWebSocket</c>. Maps to <c>webSocket</c>.</summary>
     public WebSocketFactory? WebSocket { get; set; }
 
     /// <summary>Maps to <c>_internal.currentDate</c>. For testing purposes only.</summary>

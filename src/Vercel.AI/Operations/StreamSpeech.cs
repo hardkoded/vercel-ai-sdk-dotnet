@@ -341,7 +341,7 @@ public sealed class StreamSpeechRequest : OperationRequest
     /// <summary>Speech model instance. Takes precedence over <see cref="ModelId"/>. It must support streaming speech.</summary>
     public ISpeechCaller? Model { get; set; }
 
-    /// <summary>Model id resolved through <see cref="SpeechModels.Default"/>.</summary>
+    /// <summary>Model id resolved through <see cref="SpeechModels.Default"/> when set, otherwise through the global provider (AI Gateway by default).</summary>
     public string? ModelId { get; set; }
 
     /// <summary>The text to convert to speech, as one complete string.</summary>
@@ -889,7 +889,11 @@ public static class StreamSpeech
         if (request.Model is null && request.ModelId is { } id)
         {
             request.ModelWasString = true;
+            // String ids resolve through the one global-provider path (`ResolveModel`, as in `StreamTranscribe`):
+            // the default provider when one is set, otherwise AI Gateway. `SpeechModels.Default` stays an explicit
+            // override ahead of that path.
             model = SpeechModels.Default?.Invoke(id)
+                ?? ResolveModel.ResolveSpeechModel(null, id) as ISpeechCaller
                 ?? throw new UnsupportedFunctionalityException(
                     "streaming speech",
                     "No speech model resolved for \""
