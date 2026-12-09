@@ -274,6 +274,7 @@ public sealed class GatewaySpeechModel : ISpeechModel, ISpeechCaller, IStreaming
         );
 
         var startFrameJson = startFrame.ToJson();
+        var startFrameBody = JsonDocument.Parse(startFrameJson).RootElement.Clone();
         var session = new Session(call, authMethod);
         session.Start(
             new Uri(ToGatewaySpeechUrl(_provider.Options.BaseUrl, ModelId)),
@@ -289,8 +290,14 @@ public sealed class GatewaySpeechModel : ISpeechModel, ISpeechCaller, IStreaming
         return new SpeechModelStreamResult(
             session.Read(),
             new SpeechModelStreamResponse { Timestamp = currentDate, ModelId = ModelId },
-            JsonDocument.Parse(startFrameJson).RootElement.Clone()
-        );
+            startFrameBody
+        )
+        {
+            // The start frame is annotated like upstream so telemetry never sees providerOptions.gateway.byok values.
+            RedactRequestBody = RedactGatewayRequestCredentials
+                .WithGatewayRequestTelemetryRedaction(startFrameBody)
+                .Redact,
+        };
     }
 
     /// <summary>Keeps text-delta frames under 64 KiB (envelope rule 7) even when JSON escapes every code unit as <c>\uXXXX</c>.</summary>
