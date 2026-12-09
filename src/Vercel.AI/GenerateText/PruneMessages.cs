@@ -433,7 +433,11 @@ public static class MessagePruning
             return message;
         }
 
-        return new AssistantModelMessage(kept) { ProviderOptions = message.ProviderOptions };
+        return new AssistantModelMessage(kept)
+        {
+            ProviderOptions = message.ProviderOptions,
+            Summary = message.Summary,
+        };
     }
 
     private static List<Entry> EntriesOf(List<ModelMessage> group)

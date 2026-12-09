@@ -24,6 +24,7 @@ Generated from the XML documentation of `Vercel.AI`. Regenerate it with `npm run
 - [Vercel.AI.Cartesia](/api/Vercel.AI.Cartesia/) — Public types in the `Vercel.AI.Cartesia` namespace.
 - [Vercel.AI.Cerebras](/api/Vercel.AI.Cerebras/) — Public types in the `Vercel.AI.Cerebras` namespace.
 - [Vercel.AI.Cohere](/api/Vercel.AI.Cohere/) — Public types in the `Vercel.AI.Cohere` namespace.
+- [Vercel.AI.Compaction](/api/Vercel.AI.Compaction/) — Helpers that compact long conversations: token usage, summary messages, exchange splitting, tool result mapping, and history validation.
 - [Vercel.AI.Deepgram](/api/Vercel.AI.Deepgram/) — Public types in the `Vercel.AI.Deepgram` namespace.
 - [Vercel.AI.DeepInfra](/api/Vercel.AI.DeepInfra/) — Public types in the `Vercel.AI.DeepInfra` namespace.
 - [Vercel.AI.DeepSeek](/api/Vercel.AI.DeepSeek/) — Public types in the `Vercel.AI.DeepSeek` namespace.

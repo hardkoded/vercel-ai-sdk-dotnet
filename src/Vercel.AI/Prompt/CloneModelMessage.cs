@@ -19,6 +19,10 @@ internal static class CloneModelMessage
         for (var i = 0; i < copy.Length; i++)
         {
             copy[i] = CloneMessage(messages[i]);
+            if (!ReferenceEquals(copy[i], messages[i]) && messages[i].Summary != null)
+            {
+                copy[i].Summary = messages[i].Summary;
+            }
         }
 
         return copy;

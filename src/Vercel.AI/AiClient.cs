@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Vercel.AI.Compaction;
 using Vercel.AI.Gateway;
 using Vercel.AI.GenerateObject;
 using Vercel.AI.GenerateText;
@@ -1123,6 +1124,71 @@ public static class Ai
     public static IReadOnlyList<ModelMessage> PruneMessages(PruneMessagesOptions options)
     {
         return MessagePruning.PruneMessages(options);
+    }
+
+    /// <summary>Validates that a message history is structurally sound and obeys tool-call, result, and approval pairing. Maps to <c>validateModelMessages</c>.</summary>
+    public static ValidateModelMessagesResult ValidateModelMessages(
+        ValidateModelMessagesOptions options
+    )
+    {
+        return ModelMessageValidation.ValidateModelMessages(options);
+    }
+
+    /// <summary>Transforms <c>tool-result</c> outputs in messages without deleting tool exchanges. Maps to <c>mapToolResults</c>.</summary>
+    public static IReadOnlyList<ModelMessage> MapToolResults(
+        IReadOnlyList<ModelMessage> messages,
+        Func<MapToolResultContext, ToolModelMessage?> transform
+    )
+    {
+        return ToolResultMapping.MapToolResults(messages, transform);
+    }
+
+    /// <summary>Groups messages into atomic exchanges that must not be split apart. Maps to <c>groupMessageExchanges</c>.</summary>
+    public static IReadOnlyList<MessageExchange> GroupMessageExchanges(
+        IReadOnlyList<ModelMessage> messages
+    )
+    {
+        return MessageExchanges.GroupMessageExchanges(messages);
+    }
+
+    /// <summary>Splits messages into system, custom, older, and recent messages along atomic exchange boundaries. Maps to <c>splitMessages</c>.</summary>
+    public static SplitMessagesResult SplitMessages(SplitMessagesOptions options)
+    {
+        return MessageExchanges.SplitMessages(options);
+    }
+
+    /// <summary>Marks a message as a compaction summary. Maps to <c>markSummaryMessage</c>.</summary>
+    public static TMessage MarkSummaryMessage<TMessage>(TMessage message)
+        where TMessage : ModelMessage
+    {
+        return SummaryMessages.MarkSummaryMessage(message);
+    }
+
+    /// <summary>Creates a <c>user</c> message marked as a compaction summary. Maps to <c>createSummaryMessage</c>.</summary>
+    public static UserModelMessage CreateSummaryMessage(string content)
+    {
+        return SummaryMessages.CreateSummaryMessage(content);
+    }
+
+    /// <summary>Returns true when a message is marked as a compaction summary. Maps to <c>isSummaryMessage</c>.</summary>
+    public static bool IsSummaryMessage(ModelMessage message)
+    {
+        return SummaryMessages.IsSummaryMessage(message);
+    }
+
+    /// <summary>Extracts the latest marked summary message from a message list. Maps to <c>extractSummary</c>.</summary>
+    public static ExtractSummaryResult<TMessage> ExtractSummary<TMessage>(
+        IReadOnlyList<TMessage> messages
+    )
+        where TMessage : ModelMessage
+    {
+        return SummaryMessages.ExtractSummary(messages);
+    }
+
+    /// <summary>Creates an aggregator for provider-reported token usage across requests and steps. Maps to <c>tokenUsage</c>.</summary>
+    public static TokenUsage TokenUsage(TokenUsageOptions? options = null)
+    {
+        return new TokenUsage(options);
     }
 
     /// <summary>Converts UI messages from a chat UI into model messages. Maps to <c>convertToModelMessages</c>.</summary>

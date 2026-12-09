@@ -26,6 +26,13 @@ const pages = [
         target: "/tools/",
     },
     {
+        source: "docs/articles/compaction.md",
+        output: "compaction.md",
+        title: "Compaction",
+        label: "Compaction",
+        target: "/compaction/",
+    },
+    {
         source: "docs/articles/speech.md",
         output: "speech.md",
         title: "Speech",

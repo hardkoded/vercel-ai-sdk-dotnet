@@ -37,6 +37,7 @@ const namespaceBlurbs = {
     "Vercel.AI.AmazonBedrock": "Amazon Bedrock provider.",
     "Vercel.AI.Anthropic": "Anthropic Messages provider.",
     "Vercel.AI.AspNetCore": "UI message stream responses for ASP.NET Core.",
+    "Vercel.AI.Compaction": "Helpers that compact long conversations: token usage, summary messages, exchange splitting, tool result mapping, and history validation.",
     "Vercel.AI.Azure": "Azure OpenAI provider.",
     "Vercel.AI.Gateway": "Vercel AI Gateway provider.",
     "Vercel.AI.Google": "Google Gemini and Vertex provider.",
