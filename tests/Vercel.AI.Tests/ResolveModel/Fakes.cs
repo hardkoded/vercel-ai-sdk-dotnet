@@ -87,7 +87,8 @@ internal sealed class FakeRerankingModel(string provider, string modelId) : IRer
         IReadOnlyList<string> documents,
         int? topN,
         CancellationToken cancellationToken,
-        IReadOnlyDictionary<string, string?>? headers = null
+        IReadOnlyDictionary<string, string?>? headers = null,
+        IReadOnlyDictionary<string, System.Text.Json.JsonElement>? providerOptions = null
     ) => throw new NotSupportedException();
 }
 

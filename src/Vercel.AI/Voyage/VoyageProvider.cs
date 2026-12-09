@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Voyage;
 
@@ -442,21 +443,70 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
             IReadOnlyList<string> documents,
             int? topN,
             CancellationToken cancellationToken,
-            IReadOnlyDictionary<string, string?>? headers = null
+            IReadOnlyDictionary<string, string?>? headers = null,
+            IReadOnlyDictionary<string, JsonElement>? providerOptions = null
         )
         {
-            var result = await RerankAsync(
+            var (returnDocuments, truncation) = ParseRerankingOptions(providerOptions);
+        var result = await RerankAsync(
                     new VoyageRerankRequest
                     {
                         Query = query,
                         TextDocuments = documents,
                         TopK = topN,
+                        ReturnDocuments = returnDocuments,
+                        Truncation = truncation,
                         Headers = ProviderExchange.ToRequestHeaders(headers),
                     },
                     cancellationToken
                 )
                 .ConfigureAwait(false);
             return new RerankResult(result.Ranking);
+        }
+
+        // Maps to voyageRerankingModelOptionsSchema: { returnDocuments?: boolean, truncation?: boolean }.
+        private static (bool? ReturnDocuments, bool? Truncation) ParseRerankingOptions(
+            IReadOnlyDictionary<string, JsonElement>? providerOptions
+        )
+        {
+            if (
+                providerOptions is null
+                || !providerOptions.TryGetValue("voyage", out var options)
+                || options.ValueKind == JsonValueKind.Null
+            )
+            {
+                return (null, null);
+            }
+
+            if (options.ValueKind != JsonValueKind.Object)
+            {
+                throw new InvalidArgumentError(
+                    "providerOptions",
+                    options.GetRawText(),
+                    "Invalid voyage provider options: expected an object."
+                );
+            }
+
+            return (ReadBoolean(options, "returnDocuments"), ReadBoolean(options, "truncation"));
+        }
+
+        private static bool? ReadBoolean(JsonElement options, string name)
+        {
+            if (!options.TryGetProperty(name, out var value) || value.ValueKind == JsonValueKind.Null)
+            {
+                return null;
+            }
+
+            if (value.ValueKind is JsonValueKind.True or JsonValueKind.False)
+            {
+                return value.GetBoolean();
+            }
+
+            throw new InvalidArgumentError(
+                "providerOptions",
+                options.GetRawText(),
+                $"Invalid voyage provider options: {name} must be a boolean."
+            );
         }
 
         /// <summary>Reranks text or JSON documents.</summary>

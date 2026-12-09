@@ -301,7 +301,8 @@ public sealed class CohereRerankingModel : IRerankingModel
         IReadOnlyList<string> documents,
         int? topN,
         CancellationToken cancellationToken,
-        IReadOnlyDictionary<string, string?>? headers = null
+        IReadOnlyDictionary<string, string?>? headers = null,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions = null
     )
     {
         var result = await RerankAsync(
