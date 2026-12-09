@@ -572,7 +572,7 @@ public sealed class CohereRerankingModel : IRerankingModel
         IReadOnlyDictionary<string, JsonElement>? providerOptions = null
     )
     {
-        var (maxTokensPerDoc, priority) = ParseRerankingOptions(providerOptions);
+        var (maxTokensPerDoc, priority, relevantSpans) = ParseRerankingOptions(providerOptions);
         var result = await RerankAsync(
                 new CohereRerankRequest
                 {
@@ -581,6 +581,7 @@ public sealed class CohereRerankingModel : IRerankingModel
                     TopN = topN,
                     MaxTokensPerDoc = maxTokensPerDoc,
                     Priority = priority,
+                    RelevantSpans = relevantSpans,
                     Headers = ProviderExchange.ToRequestHeaders(headers),
                 },
                 cancellationToken
@@ -589,10 +590,12 @@ public sealed class CohereRerankingModel : IRerankingModel
         return new RerankResult(result.Ranking);
     }
 
-    // Maps to cohereRerankingModelOptionsSchema: { maxTokensPerDoc?: number, priority?: number }.
-    private static (int? MaxTokensPerDoc, int? Priority) ParseRerankingOptions(
-        IReadOnlyDictionary<string, JsonElement>? providerOptions
-    )
+    // Maps to cohereRerankingModelOptionsSchema: { maxTokensPerDoc?, priority?, relevantSpans?: { threshold?, maxSpans? } }.
+    private static (
+        int? MaxTokensPerDoc,
+        int? Priority,
+        CohereRerankRelevantSpans? RelevantSpans
+    ) ParseRerankingOptions(IReadOnlyDictionary<string, JsonElement>? providerOptions)
     {
         if (
             providerOptions is null
@@ -600,7 +603,7 @@ public sealed class CohereRerankingModel : IRerankingModel
             || options.ValueKind == JsonValueKind.Null
         )
         {
-            return (null, null);
+            return (null, null, null);
         }
 
         if (options.ValueKind != JsonValueKind.Object)
@@ -612,7 +615,52 @@ public sealed class CohereRerankingModel : IRerankingModel
             );
         }
 
-        return (ReadInteger(options, "maxTokensPerDoc"), ReadInteger(options, "priority"));
+        return (
+            ReadInteger(options, "maxTokensPerDoc"),
+            ReadInteger(options, "priority"),
+            ReadRelevantSpans(options)
+        );
+    }
+
+    private static CohereRerankRelevantSpans? ReadRelevantSpans(JsonElement options)
+    {
+        if (
+            !options.TryGetProperty("relevantSpans", out var spans)
+            || spans.ValueKind == JsonValueKind.Null
+        )
+        {
+            return null;
+        }
+
+        if (spans.ValueKind != JsonValueKind.Object)
+        {
+            throw new InvalidArgumentError(
+                "providerOptions",
+                options.GetRawText(),
+                "Invalid cohere provider options: relevantSpans must be an object."
+            );
+        }
+
+        double? threshold = null;
+        if (spans.TryGetProperty("threshold", out var thresholdValue))
+        {
+            if (thresholdValue.ValueKind != JsonValueKind.Number)
+            {
+                throw new InvalidArgumentError(
+                    "providerOptions",
+                    options.GetRawText(),
+                    "Invalid cohere provider options: relevantSpans.threshold must be a number."
+                );
+            }
+
+            threshold = thresholdValue.GetDouble();
+        }
+
+        return new CohereRerankRelevantSpans
+        {
+            Threshold = threshold,
+            MaxSpans = ReadInteger(spans, "maxSpans"),
+        };
     }
 
     private static int? ReadInteger(JsonElement options, string name)
@@ -690,6 +738,22 @@ public sealed class CohereRerankingModel : IRerankingModel
             body["priority"] = priority;
         }
 
+        if (request.RelevantSpans is { } relevantSpans)
+        {
+            var spansBody = new JsonObject { ["mode"] = "enabled" };
+            if (relevantSpans.Threshold is { } threshold)
+            {
+                spansBody["threshold"] = threshold;
+            }
+
+            if (relevantSpans.MaxSpans is { } maxSpans)
+            {
+                spansBody["max_spans"] = maxSpans;
+            }
+
+            body["relevant_spans"] = spansBody;
+        }
+
         var headers = ProviderExchange.Merge(
             await _provider.HeadersAsync(null, cancellationToken).ConfigureAwait(false),
             request.Headers
@@ -708,6 +772,7 @@ public sealed class CohereRerankingModel : IRerankingModel
         {
             var root = response.RawValue;
             var ranking = new List<RerankItem>();
+            var relevantSpansMetadata = new JsonArray();
             if (
                 root.TryGetProperty("results", out var results)
                 && results.ValueKind == JsonValueKind.Array
@@ -718,7 +783,32 @@ public sealed class CohereRerankingModel : IRerankingModel
                     var score = item.TryGetProperty("relevance_score", out var relevance)
                         ? relevance.GetDouble()
                         : 0;
-                    ranking.Add(new RerankItem(item.GetProperty("index").GetInt32(), score));
+                    var index = item.GetProperty("index").GetInt32();
+                    ranking.Add(new RerankItem(index, score));
+
+                    // Only returned for documents with at least one relevant span.
+                    var spans = new JsonArray();
+                    if (
+                        item.TryGetProperty("relevant_spans", out var itemSpans)
+                        && itemSpans.ValueKind == JsonValueKind.Array
+                    )
+                    {
+                        foreach (var span in itemSpans.EnumerateArray())
+                        {
+                            spans.Add(
+                                new JsonObject
+                                {
+                                    ["start"] = span.GetProperty("start").GetInt32(),
+                                    ["end"] = span.GetProperty("end").GetInt32(),
+                                    ["score"] = span.GetProperty("score").GetDouble(),
+                                }
+                            );
+                        }
+                    }
+
+                    relevantSpansMetadata.Add(
+                        new JsonObject { ["index"] = index, ["spans"] = spans }
+                    );
                 }
             }
 
@@ -727,10 +817,21 @@ public sealed class CohereRerankingModel : IRerankingModel
                 && idValue.ValueKind == JsonValueKind.String
                     ? idValue.GetString()
                     : null;
+            JsonElement? providerMetadata = null;
+            if (request.RelevantSpans is not null)
+            {
+                providerMetadata = JsonSerializer.SerializeToElement(
+                    new JsonObject
+                    {
+                        ["cohere"] = new JsonObject { ["relevantSpans"] = relevantSpansMetadata },
+                    }
+                );
+            }
+
             return new CohereRerankResult(
                 ranking,
                 warnings,
-                null,
+                providerMetadata,
                 new CohereRerankResponse(id, response.ResponseHeaders, root.Clone())
             );
         }
@@ -779,8 +880,21 @@ public sealed class CohereRerankRequest
     /// <summary><c>priority</c>, when set.</summary>
     public int? Priority { get; set; }
 
+    /// <summary>Upstream <c>relevantSpans</c> provider option. Setting it sends <c>relevant_spans</c> with <c>mode: "enabled"</c>.</summary>
+    public CohereRerankRelevantSpans? RelevantSpans { get; set; }
+
     /// <summary>Headers merged over the provider headers.</summary>
     public IDictionary<string, string>? Headers { get; set; }
+}
+
+/// <summary>Upstream <c>CohereRerankingModelOptions.relevantSpans</c>. An empty instance uses Cohere's defaults.</summary>
+public sealed class CohereRerankRelevantSpans
+{
+    /// <summary>Only spans with a relevance score above the threshold are returned. Cohere's default is 0.1.</summary>
+    public double? Threshold { get; set; }
+
+    /// <summary>The maximum number of spans per document. All relevant spans are returned when it is not set.</summary>
+    public int? MaxSpans { get; set; }
 }
 
 /// <summary>Cohere rerank HTTP response.</summary>
@@ -808,7 +922,11 @@ public sealed class CohereRerankResponse
     public JsonElement Body { get; }
 }
 
-/// <summary>Cohere rerank result. Provider metadata stays unset.</summary>
+/// <summary>
+/// Cohere rerank result. <see cref="ProviderMetadata"/> is set only when the <c>relevantSpans</c> option is set:
+/// <c>{ "cohere": { "relevantSpans": [{ "index", "spans": [{ "start", "end", "score" }] }] } }</c>, one entry per ranked
+/// document in ranking order, with positions counted in Unicode code points (upstream <c>CohereRerankingProviderMetadata</c>).
+/// </summary>
 public sealed class CohereRerankResult
 {
     /// <summary>Creates a rerank result.</summary>
