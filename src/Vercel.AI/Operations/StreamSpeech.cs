@@ -313,6 +313,12 @@ public sealed class SpeechModelStreamResult
 
     /// <summary>Request body or setup payload sent to the provider API.</summary>
     public JsonElement? RequestBody { get; }
+
+    /// <summary>
+    /// The provider's telemetry view of <see cref="RequestBody"/>, or null when the body needs no redaction. Maps to the
+    /// <c>withTelemetryRedaction</c> annotation of the request body.
+    /// </summary>
+    public Func<JsonElement, JsonElement>? RedactRequestBody { get; init; }
 }
 
 /// <summary>
