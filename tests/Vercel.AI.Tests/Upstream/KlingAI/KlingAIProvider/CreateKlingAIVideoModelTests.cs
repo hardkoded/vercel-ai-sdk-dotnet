@@ -42,7 +42,8 @@ public sealed class CreateKlingAIVideoModelTests : IDisposable
     [Fact]
     [UpstreamTest(
         Prefix + "should require API key authentication for Kling 4.0 video and image models",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task Should_require_API_key_authentication_for_Kling_4_0_video_and_image_models()
     {

@@ -18,7 +18,8 @@ public sealed class DoStatusTests
     [Fact]
     [UpstreamTest(
         Prefix + "queries /tasks?task_ids=... and surfaces videos, usage, and billing metadata",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task queries_tasks_task_ids_and_surfaces_videos_usage_and_billing_metadata()
     {
@@ -44,7 +45,8 @@ public sealed class DoStatusTests
     [Fact]
     [UpstreamTest(
         Prefix + "returns pending for submitted and processing tasks",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task returns_pending_for_submitted_and_processing_tasks()
     {
@@ -61,7 +63,8 @@ public sealed class DoStatusTests
     [Fact]
     [UpstreamTest(
         Prefix + "returns error when task status is failed",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task returns_error_when_task_status_is_failed()
     {
@@ -79,7 +82,8 @@ public sealed class DoStatusTests
     [Fact]
     [UpstreamTest(
         Prefix + "validates redirects on v4 task status requests",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task validates_redirects_on_v4_task_status_requests()
     {
@@ -99,7 +103,8 @@ public sealed class DoStatusTests
     [Fact]
     [UpstreamTest(
         Prefix + "returns error when /tasks returns empty data or a mismatched task id",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task returns_error_when_tasks_returns_empty_data_or_a_mismatched_task_id()
     {
@@ -124,7 +129,8 @@ public sealed class DoStatusTests
     [Fact]
     [UpstreamTest(
         Prefix + "returns error when /tasks returns an unexpected status",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task returns_error_when_tasks_returns_an_unexpected_status()
     {

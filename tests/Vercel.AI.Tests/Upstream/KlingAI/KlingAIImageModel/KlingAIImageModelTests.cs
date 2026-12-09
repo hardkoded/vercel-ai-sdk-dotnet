@@ -39,7 +39,11 @@ public sealed class KlingAIImageModelTests
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "exposes expected model metadata", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Prefix + "exposes expected model metadata",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
+    )]
     public void exposes_expected_model_metadata()
     {
         var model = CreateModel(new Server().Handler);
@@ -55,7 +59,8 @@ public sealed class KlingAIImageModelTests
     [Fact]
     [UpstreamTest(
         Prefix + "generates a single image from a text prompt and returns bytes and metadata",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task generates_a_single_image_from_a_text_prompt_and_returns_bytes_and_metadata()
     {
@@ -100,7 +105,8 @@ public sealed class KlingAIImageModelTests
     [Fact]
     [UpstreamTest(
         Prefix + "also maps raw kling-4.0 model IDs to /image-generation/kling-4.0",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task also_maps_raw_kling_4_0_model_IDs_to_image_generation_kling_4_0()
     {
@@ -117,7 +123,8 @@ public sealed class KlingAIImageModelTests
     [Fact]
     [UpstreamTest(
         Prefix + "sends reference images (URL and binary) and elements with custom IDs",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task sends_reference_images_URL_and_binary_and_elements_with_custom_IDs()
     {
@@ -153,7 +160,8 @@ public sealed class KlingAIImageModelTests
     [Fact]
     [UpstreamTest(
         Prefix + "supports series mode with seriesAmount and warns when n > 1",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task supports_series_mode_with_seriesAmount_and_warns_when_n_gt_1()
     {
@@ -193,7 +201,8 @@ public sealed class KlingAIImageModelTests
     [Fact]
     [UpstreamTest(
         Prefix + "polls while status is submitted or processing",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task polls_while_status_is_submitted_or_processing()
     {
@@ -218,7 +227,8 @@ public sealed class KlingAIImageModelTests
     [Fact]
     [UpstreamTest(
         Prefix + "throws UnsupportedFunctionalityError when mask is provided",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task throws_UnsupportedFunctionalityError_when_mask_is_provided()
     {
@@ -237,7 +247,8 @@ public sealed class KlingAIImageModelTests
     [Fact]
     [UpstreamTest(
         Prefix + "emits warnings for unsupported size, seed, and aspectRatio",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task emits_warnings_for_unsupported_size_seed_and_aspectRatio()
     {
@@ -266,7 +277,8 @@ public sealed class KlingAIImageModelTests
     [Fact]
     [UpstreamTest(
         Prefix + "throws when the task status is failed",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task throws_when_the_task_status_is_failed()
     {
@@ -287,7 +299,8 @@ public sealed class KlingAIImageModelTests
     [Fact]
     [UpstreamTest(
         Prefix + "rejects unsafe redirect targets when downloading output images",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task rejects_unsafe_redirect_targets_when_downloading_output_images()
     {
@@ -309,7 +322,8 @@ public sealed class KlingAIImageModelTests
     [Fact]
     [UpstreamTest(
         Prefix + "throws locally when prompt is empty",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task throws_locally_when_prompt_is_empty()
     {
@@ -329,7 +343,8 @@ public sealed class KlingAIImageModelTests
     [UpstreamTest(
         Prefix
             + "tolerates brief missing-task lag, then fails after consecutive misses or on unexpected status",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task tolerates_brief_missing_task_lag_then_fails_after_consecutive_misses_or_on_unexpected_status()
     {
@@ -379,7 +394,8 @@ public sealed class KlingAIImageModelTests
     [Fact]
     [UpstreamTest(
         Prefix + "works with abortSignal even when AbortSignal.any is unavailable",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task works_with_abortSignal_even_when_AbortSignal_any_is_unavailable()
     {
@@ -398,7 +414,8 @@ public sealed class KlingAIImageModelTests
     [Fact]
     [UpstreamTest(
         Prefix + "rejects downloaded images that exceed the size limit",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task rejects_downloaded_images_that_exceed_the_size_limit()
     {

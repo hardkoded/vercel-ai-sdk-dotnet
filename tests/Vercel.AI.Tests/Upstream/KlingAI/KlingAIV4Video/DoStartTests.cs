@@ -18,7 +18,8 @@ public sealed class DoStartTests
     [UpstreamTest(
         Prefix
             + "routes text-only prompts to /text-to-video/kling-4.0 with integer duration and mapped resolution",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task routes_text_only_prompts_to_text_to_video_kling_4_0_with_integer_duration_and_mapped_resolution()
     {
@@ -55,7 +56,8 @@ public sealed class DoStartTests
     [Fact]
     [UpstreamTest(
         Prefix + "routes keyframes without aspectRatio to /image-to-video/kling-4.0",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task routes_keyframes_without_aspectRatio_to_image_to_video_kling_4_0()
     {
@@ -94,7 +96,8 @@ public sealed class DoStartTests
     [Fact]
     [UpstreamTest(
         Prefix + "routes keyframes paired with aspectRatio to /omni-video/kling-4.0",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task routes_keyframes_paired_with_aspectRatio_to_omni_video_kling_4_0()
     {
@@ -124,7 +127,8 @@ public sealed class DoStartTests
     [Fact]
     [UpstreamTest(
         Prefix + "routes Omni inputs (reference images, videos, elements) to /omni-video/kling-4.0",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task routes_Omni_inputs_reference_images_videos_elements_to_omni_video_kling_4_0()
     {
@@ -157,7 +161,8 @@ public sealed class DoStartTests
     [Fact]
     [UpstreamTest(
         Prefix + "supports explicit contents with middle_frame and custom @ids",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task supports_explicit_contents_with_middle_frame_and_custom_ids()
     {
@@ -185,7 +190,8 @@ public sealed class DoStartTests
     [Fact]
     [UpstreamTest(
         Prefix + "routes kling-4.0-flash and warns on unsupported top-level 1080p resolution",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task routes_kling_4_0_flash_and_warns_on_unsupported_top_level_1080p_resolution()
     {
@@ -210,7 +216,8 @@ public sealed class DoStartTests
     [Fact]
     [UpstreamTest(
         Prefix + "routes future v4+ model IDs through the v4 protocol",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task routes_future_v4_plus_model_IDs_through_the_v4_protocol()
     {
@@ -231,7 +238,8 @@ public sealed class DoStartTests
     [Fact]
     [UpstreamTest(
         Prefix + "warns on generateAudio: false, legacy options, and does not forward unknown keys",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task warns_on_generateAudio_false_legacy_options_and_does_not_forward_unknown_keys()
     {

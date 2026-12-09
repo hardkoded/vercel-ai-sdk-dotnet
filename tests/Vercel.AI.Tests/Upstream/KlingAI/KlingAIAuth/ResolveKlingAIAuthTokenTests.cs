@@ -176,7 +176,8 @@ public sealed class ResolveKlingAIAuthTokenTests : IDisposable
     [UpstreamTest(
         Prefix
             + "should reject explicit accessKey/secretKey when apiKeyOnly is true and no KLINGAI_API_KEY is set",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public void Should_reject_explicit_accessKey_secretKey_when_apiKeyOnly_is_true_and_no_KLINGAI_API_KEY_is_set()
     {
@@ -191,7 +192,8 @@ public sealed class ResolveKlingAIAuthTokenTests : IDisposable
     [UpstreamTest(
         Prefix
             + "should fall back to KLINGAI_API_KEY when apiKeyOnly is true even if explicit accessKey/secretKey are set",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public void Should_fall_back_to_KLINGAI_API_KEY_when_apiKeyOnly_is_true_even_if_explicit_accessKey_secretKey_are_set()
     {
@@ -206,7 +208,8 @@ public sealed class ResolveKlingAIAuthTokenTests : IDisposable
     [Fact]
     [UpstreamTest(
         Prefix + "should reject env-only accessKey/secretKey when apiKeyOnly is true",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public void Should_reject_env_only_accessKey_secretKey_when_apiKeyOnly_is_true()
     {
@@ -223,7 +226,8 @@ public sealed class ResolveKlingAIAuthTokenTests : IDisposable
     [Fact]
     [UpstreamTest(
         Prefix + "should accept apiKey or KLINGAI_API_KEY when apiKeyOnly is true",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public void Should_accept_apiKey_or_KLINGAI_API_KEY_when_apiKeyOnly_is_true()
     {

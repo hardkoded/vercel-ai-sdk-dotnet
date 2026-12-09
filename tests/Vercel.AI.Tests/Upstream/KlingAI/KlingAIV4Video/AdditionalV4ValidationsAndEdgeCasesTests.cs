@@ -17,7 +17,8 @@ public sealed class AdditionalV4ValidationsAndEdgeCasesTests
     [Fact]
     [UpstreamTest(
         Prefix + "omits id from first_frame on kling-4.0-flash image-to-video",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task omits_id_from_first_frame_on_kling_4_0_flash_image_to_video()
     {
@@ -47,7 +48,8 @@ public sealed class AdditionalV4ValidationsAndEdgeCasesTests
     [Fact]
     [UpstreamTest(
         Prefix + "warns and omits last_frame, imageTail, and middle_frame on kling-4.0-flash",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task warns_and_omits_last_frame_imageTail_and_middle_frame_on_kling_4_0_flash()
     {
@@ -107,7 +109,8 @@ public sealed class AdditionalV4ValidationsAndEdgeCasesTests
     [Fact]
     [UpstreamTest(
         Prefix + "preserves explicit contents prompt on text-to-video over top-level prompt",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task preserves_explicit_contents_prompt_on_text_to_video_over_top_level_prompt()
     {
@@ -130,7 +133,8 @@ public sealed class AdditionalV4ValidationsAndEdgeCasesTests
     [Fact]
     [UpstreamTest(
         Prefix + "routes top-level aspectRatio \"adaptive\" to /omni-video without dropping it",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task routes_top_level_aspectRatio_adaptive_to_omni_video_without_dropping_it()
     {
@@ -154,7 +158,8 @@ public sealed class AdditionalV4ValidationsAndEdgeCasesTests
     [Fact]
     [UpstreamTest(
         Prefix + "warns and omits unsupported top-level video aspectRatio",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task warns_and_omits_unsupported_top_level_video_aspectRatio()
     {
@@ -172,7 +177,8 @@ public sealed class AdditionalV4ValidationsAndEdgeCasesTests
     [Fact]
     [UpstreamTest(
         Prefix + "supports providerOptions.klingai.callbackUrl on v4 video",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task supports_providerOptions_klingai_callbackUrl_on_v4_video()
     {
@@ -200,7 +206,8 @@ public sealed class AdditionalV4ValidationsAndEdgeCasesTests
     [Fact]
     [UpstreamTest(
         Prefix + "rejects kling-image-4.0 passed to video()",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task rejects_kling_image_4_0_passed_to_video()
     {
@@ -218,7 +225,8 @@ public sealed class AdditionalV4ValidationsAndEdgeCasesTests
     [Fact]
     [UpstreamTest(
         Prefix + "keeps legacy passthrough options untouched for legacy v1-v3 models",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public async Task keeps_legacy_passthrough_options_untouched_for_legacy_v1_v3_models()
     {

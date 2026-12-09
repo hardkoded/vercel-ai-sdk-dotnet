@@ -16,7 +16,8 @@ public sealed class CreateKlingAIImageTests
     [Fact]
     [UpstreamTest(
         Prefix + "should construct an image model with default configuration",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public void Should_construct_an_image_model_with_default_configuration()
     {
@@ -35,7 +36,8 @@ public sealed class CreateKlingAIImageTests
     [Fact]
     [UpstreamTest(
         Prefix + "should expose imageModel as an alias for image",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
     )]
     public void Should_expose_imageModel_as_an_alias_for_image()
     {
