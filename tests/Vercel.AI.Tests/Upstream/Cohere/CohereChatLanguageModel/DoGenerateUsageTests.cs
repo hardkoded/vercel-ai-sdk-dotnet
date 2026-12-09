@@ -88,7 +88,8 @@ public sealed class DoGenerateUsageTests
     [Fact]
     [UpstreamTest(
         Chat + "should report reasoning tokens and exclude them from the text tokens",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "9fdc2f9bcab36eb11290dc6d05b7baf05039a53f"
     )]
     public async Task Should_report_reasoning_tokens_and_exclude_them_from_the_text_tokens()
     {

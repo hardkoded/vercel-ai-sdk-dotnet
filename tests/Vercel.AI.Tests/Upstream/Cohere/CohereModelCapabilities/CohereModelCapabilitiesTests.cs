@@ -15,7 +15,8 @@ public sealed class CohereModelCapabilitiesTests
     [Fact]
     [UpstreamTest(
         Suite + "should report the chat provider options that a model accepts",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "5c49190864c434db3220173a3d7139256de71e5e"
     )]
     public void Should_report_the_chat_provider_options_that_a_model_accepts()
     {
@@ -66,7 +67,8 @@ public sealed class CohereModelCapabilitiesTests
     [Fact]
     [UpstreamTest(
         Suite + "should report log probabilities as a sampling capability",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "5c49190864c434db3220173a3d7139256de71e5e"
     )]
     public void Should_report_log_probabilities_as_a_sampling_capability()
     {

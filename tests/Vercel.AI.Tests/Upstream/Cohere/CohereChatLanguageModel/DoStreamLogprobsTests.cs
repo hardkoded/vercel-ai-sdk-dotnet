@@ -28,7 +28,8 @@ public sealed class DoStreamLogprobsTests
     [Fact]
     [UpstreamTest(
         Suite + "should request the log probabilities and return them with the finish part",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "5c49190864c434db3220173a3d7139256de71e5e"
     )]
     public async Task Should_request_the_log_probabilities_and_return_them_with_the_finish_part()
     {
@@ -63,7 +64,8 @@ public sealed class DoStreamLogprobsTests
     [Fact]
     [UpstreamTest(
         Suite + "should return the log probabilities of reasoning and text",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "5c49190864c434db3220173a3d7139256de71e5e"
     )]
     public async Task Should_return_the_log_probabilities_of_reasoning_and_text()
     {
@@ -91,7 +93,8 @@ public sealed class DoStreamLogprobsTests
     [Fact]
     [UpstreamTest(
         Suite + "should not return provider metadata without log probabilities",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "5c49190864c434db3220173a3d7139256de71e5e"
     )]
     public async Task Should_not_return_provider_metadata_without_log_probabilities()
     {

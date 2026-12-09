@@ -16,7 +16,8 @@ public sealed class DoGenerateProviderOptionsTests
     [Fact]
     [UpstreamTest(
         Suite + "should not send provider option parameters by default",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "5c49190864c434db3220173a3d7139256de71e5e"
     )]
     public async Task Should_not_send_provider_option_parameters_by_default()
     {
@@ -35,7 +36,8 @@ public sealed class DoGenerateProviderOptionsTests
     [Fact]
     [UpstreamTest(
         Suite + "should send the safety mode, citation options, strict tools and priority",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "5c49190864c434db3220173a3d7139256de71e5e"
     )]
     public async Task Should_send_the_safety_mode_citation_options_strict_tools_and_priority()
     {
