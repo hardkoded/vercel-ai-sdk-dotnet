@@ -48,4 +48,51 @@ public sealed class ProviderOptionsTests
         Assert.Contains("invalid blackForestLabs provider options", exception.Message);
         Assert.Empty(server.Calls);
     }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "should warn and omit mode, which FLUX 3 does not support",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldWarnAndOmitModeWhichFlux3DoesNotSupport()
+    {
+        var server = CreateServer();
+
+        var result = await CreateModel(server)
+            .DoGenerateAsync(Call(blackForestLabs: "{\"mode\":\"fast\"}"), CancellationToken.None);
+
+        AssertJson("{\"mode\":\"t2v\",\"prompt\":\"" + PromptText + "\"}", RequestBody(server));
+        Assert.Equal(
+            [
+                (
+                    "unsupported",
+                    "mode",
+                    "FLUX 3 video does not support mode. Use providerOptions.blackForestLabs.draft for a fast preview. "
+                        + "The mode option was ignored."
+                ),
+            ],
+            result.Warnings.Select(Warning)
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "should reject a resolution tier only FLUX 3.1 supports",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldRejectAResolutionTierOnlyFlux31Supports()
+    {
+        var server = CreateServer();
+
+        var exception = await Assert.ThrowsAsync<InvalidArgumentException>(() =>
+            CreateModel(server)
+                .DoGenerateAsync(
+                    Call(blackForestLabs: "{\"resolution\":\"uhd\"}"),
+                    CancellationToken.None
+                )
+        );
+
+        Assert.Contains("invalid blackForestLabs provider options", exception.Message);
+        Assert.Empty(server.Calls);
+    }
 }

@@ -19,6 +19,8 @@ internal static class BlackForestLabsVideoModelFixture
     public const string PromptText = "A white kitten chases a butterfly across a sunlit garden.";
     public const string TestBaseUrl = "https://api.example.com/v1";
     public const string SubmitUrl = TestBaseUrl + "/flux-3-video";
+    public const string Flux31SubmitUrl = TestBaseUrl + "/flux-3.1-video";
+    public const string FutureModelSubmitUrl = TestBaseUrl + "/flux-3.2-video";
     public const string PollUrl = "https://api.example.com/poll";
     public const string VideoUrl = "https://api.example.com/output/video-001.mp4";
     public const string RequestId = "req-123";
@@ -52,6 +54,8 @@ internal static class BlackForestLabsVideoModelFixture
     {
         var server = new BlackForestLabsServer();
         server.Json(SubmitUrl, SubmitResponse);
+        server.Json(Flux31SubmitUrl, SubmitResponse);
+        server.Json(FutureModelSubmitUrl, SubmitResponse);
         server.Json(PollUrl, ReadyResponse);
         return server;
     }
@@ -61,7 +65,8 @@ internal static class BlackForestLabsVideoModelFixture
         BlackForestLabsServer server,
         Func<DateTimeOffset>? currentDate = null,
         int pollIntervalMillis = 1,
-        int pollTimeoutMillis = 5000
+        int pollTimeoutMillis = 5000,
+        string modelId = "flux-3-video"
     )
     {
         var options = new OpenAICompatibleOptions { BaseUrl = TestBaseUrl, ApiKey = "test-key" };
@@ -71,7 +76,7 @@ internal static class BlackForestLabsVideoModelFixture
             pollIntervalMillis,
             pollTimeoutMillis
         );
-        return new Model(provider, "flux-3-video", currentDate);
+        return new Model(provider, modelId, currentDate);
     }
 
     /// <summary>The <c>defaultOptions</c> with overrides. <paramref name="blackForestLabs"/> is the JSON of <c>providerOptions.blackForestLabs</c>.</summary>
