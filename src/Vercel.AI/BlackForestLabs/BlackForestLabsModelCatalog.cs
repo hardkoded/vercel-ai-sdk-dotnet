@@ -33,11 +33,31 @@ internal sealed class BlackForestLabsImageRequestConfig
     public string InputImageKey { get; init; } = "input_image";
 }
 
-/// <summary>Maps to <c>requestConfig</c> of a Black Forest Labs model entry. Video entries declare none.</summary>
+/// <summary>Maps to the <c>modelApi</c> of <c>requestConfig.video</c> in <c>getBlackForestLabsVideoModelEntry</c>.</summary>
+internal enum BlackForestLabsVideoModelApi
+{
+    /// <summary>Upstream <c>'flux-3-video'</c>.</summary>
+    Flux3Video,
+
+    /// <summary>Upstream <c>'latest'</c>.</summary>
+    Latest,
+}
+
+/// <summary>Maps to <c>requestConfig.video</c> of a Black Forest Labs video model entry.</summary>
+internal sealed class BlackForestLabsVideoRequestConfig
+{
+    /// <summary>Upstream <c>modelApi</c>.</summary>
+    public BlackForestLabsVideoModelApi ModelApi { get; init; }
+}
+
+/// <summary>Maps to <c>requestConfig</c> of a Black Forest Labs model entry.</summary>
 internal sealed class BlackForestLabsRequestConfig
 {
     /// <summary>Upstream <c>image</c>.</summary>
     public BlackForestLabsImageRequestConfig? Image { get; init; }
+
+    /// <summary>Upstream <c>video</c>.</summary>
+    public BlackForestLabsVideoRequestConfig? Video { get; init; }
 }
 
 /// <summary>Known options accepted under <c>providerOptions.blackForestLabs</c>. Maps to <c>blackForestLabsProviderOptions</c>.</summary>
@@ -84,24 +104,27 @@ internal static class BlackForestLabsProviderOptions
         new Dictionary<string, ProviderOptionDefinition>(StringComparer.Ordinal)
         {
             ["resolution"] = new(
-                "Output resolution tier. Takes precedence over the top-level `resolution`, which is expressed as `{width}x{height}` and has to be mapped onto a tier."
+                "Output resolution tier: `hd` or `fhd`, plus `qhd` and `uhd` on FLUX 3.1 video. Takes precedence over the top-level `resolution`, which is expressed as `{width}x{height}` and has to be mapped onto a tier."
             ),
             ["aspectRatio"] = new(
-                "Aspect ratio of the generated video. Takes precedence over the top-level `aspectRatio`, and unlike it can be set to `auto`."
+                "Aspect ratio of the generated video. Takes precedence over the top-level `aspectRatio`, and unlike it can be set to `auto`. `9:21` requires FLUX 3.1 video."
             ),
             ["keyframes"] = new(
-                "Keyframes for image-to-video generation, for the shapes the top-level `image` and `frameImages` options cannot express: more than two images, or images pinned to a specific second. Takes precedence over both. One image opens the clip, two open and close it, and with more the extras are spaced evenly in between. Three or more plain images require an explicit `duration`."
+                "Keyframes for image-to-video generation, for the shapes the top-level `image` and `frameImages` options cannot express: more than two images, or images pinned to a specific second. Takes precedence over both. One image opens the clip, two open and close it, and with more the extras are spaced evenly in between. Three or more plain images require an explicit `duration`. `flux-3-video` only."
             ),
             ["safetyTolerance"] = new(
-                "Moderation strictness from 0 (strictest) to 4. Defaults to 2. Sexual content is capped at 3 and hate content at 2 regardless of the request, and any request carrying conditioning media is capped at 2."
+                "Moderation strictness from 0 (strictest). Defaults to 2. FLUX 3 video accepts up to 4. FLUX 3.1 video accepts up to 6 with an approved organization moderation policy, and up to 4 otherwise. On FLUX 3 video, sexual content is capped at 3 and hate content at 2 regardless of the request, and any request carrying conditioning media is capped at 2."
             ),
             ["draft"] = new(
-                "Render a fast, lower-quality preview instead of the finished video. Defaults to `false`."
+                "Render a fast, lower-quality preview instead of the finished video. Defaults to `false`. `flux-3-video` only; use `mode: 'fast'` on FLUX 3.1 video."
             ),
             ["draftCache"] = new(
-                "Encrypted draft-cache bundle from a prior `draft` generation, which switches the request to draft-enhance mode: the bundle is replayed at full quality. Either the base64-encoded `.bin` downloaded from the draft's `draftCache` URL, or that URL itself while it is still in its expiry window."
+                "Encrypted draft-cache bundle from a prior `draft` generation, which switches the request to draft-enhance mode: the bundle is replayed at full quality. `flux-3-video` only. Either the base64-encoded `.bin` downloaded from the draft's `draftCache` URL, or that URL itself while it is still in its expiry window."
             ),
             ["version"] = new("Model version to pin. Only `latest` is available today."),
+            ["mode"] = new(
+                "Speed and quality trade-off for FLUX 3.1 video: `fast` returns sooner, `quality` gives the highest fidelity. Defaults to `quality`. Not supported by `flux-3-video`."
+            ),
         };
 }
 
@@ -128,7 +151,11 @@ internal static class BlackForestLabsModelCatalog
     ];
 
     /// <summary>Maps to <c>videoModelIds</c>.</summary>
-    internal static readonly IReadOnlyList<string> VideoModelIds = ["flux-3-video"];
+    internal static readonly IReadOnlyList<string> VideoModelIds =
+    [
+        "flux-3.1-video",
+        "flux-3-video",
+    ];
 
     private static readonly IReadOnlyDictionary<string, string> s_imageDescriptions =
         new Dictionary<string, string>(StringComparer.Ordinal)
@@ -161,6 +188,8 @@ internal static class BlackForestLabsModelCatalog
     private static readonly IReadOnlyDictionary<string, string> s_videoDescriptions =
         new Dictionary<string, string>(StringComparer.Ordinal)
         {
+            ["flux-3.1-video"] =
+                "Up to 4K and 20 seconds, with synchronized audio, in fast or quality mode. Text-to-video, a start frame, and up to eight image, video, and audio references.",
             ["flux-3-video"] =
                 "Up to full-HD and 20 seconds, with synchronized audio. Text-to-video, keyframes, and video continuation.",
         };
@@ -233,23 +262,37 @@ internal static class BlackForestLabsModelCatalog
     /// <summary>Returns the entry of a video model. Maps to <c>getBlackForestLabsVideoModelEntry</c>.</summary>
     internal static ModelEntry<BlackForestLabsRequestConfig> GetBlackForestLabsVideoModelEntry(
         string modelId
-    ) =>
-        new()
+    )
+    {
+        // FLUX 3.1 video and unknown model IDs inherit the latest supported video API.
+        var modelApi =
+            modelId == "flux-3-video"
+                ? BlackForestLabsVideoModelApi.Flux3Video
+                : BlackForestLabsVideoModelApi.Latest;
+        var isFlux3Video = modelApi == BlackForestLabsVideoModelApi.Flux3Video;
+        return new ModelEntry<BlackForestLabsRequestConfig>
         {
             Capabilities = new ModelCapabilities
             {
                 Video = new VideoCapabilities
                 {
+                    Description = s_videoDescriptions.TryGetValue(modelId, out var description)
+                        ? description
+                        : null,
                     Inputs = new VideoInputCapabilities
                     {
                         Text = ModelCapability.Supported,
                         Image = ModelCapability.Supported,
                         FirstFrame = ModelCapability.Supported,
-                        LastFrame = ModelCapability.Supported,
-                        ReferenceImage = ModelCapability.Unsupported,
+                        LastFrame = ModelCapability.From(isFlux3Video),
+                        ReferenceImage = ModelCapability.From(!isFlux3Video),
                         ReferenceVideo = ModelCapability.Supported,
                     },
-                    GenerateAudio = ModelCapability.Supported,
+                    GenerateAudio = isFlux3Video
+                        ? ModelCapability.Supported
+                        : ModelCapability.When(
+                            "Audio is always generated; disabling it is unsupported."
+                        ),
                     AspectRatio = ModelCapability.Supported,
                     Resolution = ModelCapability.Supported,
                     Duration = ModelCapability.Supported,
@@ -262,7 +305,12 @@ internal static class BlackForestLabsModelCatalog
             {
                 Video = Unknown(BlackForestLabsProviderOptions.Video),
             },
+            RequestConfig = new BlackForestLabsRequestConfig
+            {
+                Video = new BlackForestLabsVideoRequestConfig { ModelApi = modelApi },
+            },
         };
+    }
 
     private static BlackForestLabsModelApi GetModelApi(string modelId)
     {

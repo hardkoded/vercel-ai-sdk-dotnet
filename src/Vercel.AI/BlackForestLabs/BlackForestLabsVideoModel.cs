@@ -17,7 +17,7 @@ using static Vercel.AI.BlackForestLabs.BlackForestLabsApi;
 namespace Vercel.AI.BlackForestLabs;
 
 /// <summary>
-/// Black Forest Labs FLUX 3 video model. <see cref="DoStartAsync"/> submits a job and <see cref="DoStatusAsync"/> reads it.
+/// Black Forest Labs FLUX 3 and FLUX 3.1 video model. <see cref="DoStartAsync"/> submits a job and <see cref="DoStatusAsync"/> reads it.
 /// The video is returned as a signed URL and is never downloaded. The operation is a JSON object with the
 /// <c>requestId</c>, the <c>pollingUrl</c>, and the estimates of the submit response.
 /// </summary>
@@ -43,7 +43,23 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
         "auto",
     };
 
+    private static readonly string[] LatestAspectRatios = [.. AspectRatios, "9:21"];
+
     private static readonly string[] Resolutions = { "hd", "fhd" };
+
+    private static readonly string[] LatestResolutions = [.. Resolutions, "qhd", "uhd"];
+
+    /// <summary>
+    /// Pixel count of each latest-API tier at 16:9. A tier keeps its pixel count across aspect ratios
+    /// (<c>fhd</c> is 1920 × 1088 at 16:9 and 1440 × 1440 at 1:1), so a <c>{width}x{height}</c> maps to the tier nearest its pixel count.
+    /// </summary>
+    private static readonly (string Tier, double Pixels)[] LatestResolutionTierPixels =
+    [
+        ("hd", 1280 * 720),
+        ("fhd", 1920 * 1080),
+        ("qhd", 2560 * 1440),
+        ("uhd", 3840 * 2160),
+    ];
 
     private static readonly Regex Dimensions = new Regex(
         "^([0-9]+)x([0-9]+)\\z",
@@ -599,11 +615,29 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
     private (JsonObject Body, List<OperationWarning> Warnings) GetArgs(VideoModelCall call)
     {
         var warnings = new List<OperationWarning>();
-        var options = VideoOptions.Parse(call.ProviderOptions);
+        var modelApi = BlackForestLabsModelCatalog
+            .GetBlackForestLabsVideoModelEntry(ModelId)
+            .RequestConfig!.Video!.ModelApi;
+        var isLatest = modelApi == BlackForestLabsVideoModelApi.Latest;
+        var label = isLatest ? "FLUX 3.1 video" : "FLUX 3 video";
+        var aspectRatios = isLatest ? LatestAspectRatios : AspectRatios;
+        var resolutions = isLatest ? LatestResolutions : Resolutions;
+        var options = VideoOptions.Parse(call.ProviderOptions, isLatest);
 
-        if (options.DraftCache != null)
+        if (!isLatest && options.Mode != null)
         {
-            return GetDraftEnhanceArgs(call, options);
+            warnings.Add(
+                OperationWarning.Unsupported(
+                    "mode",
+                    "FLUX 3 video does not support mode. Use providerOptions.blackForestLabs.draft for a fast preview. "
+                        + "The mode option was ignored."
+                )
+            );
+        }
+
+        if (!isLatest && options.DraftCache != null)
+        {
+            return GetDraftEnhanceArgs(call, options, warnings);
         }
 
         if (call.Fps != null)
@@ -611,16 +645,14 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
             warnings.Add(
                 OperationWarning.Unsupported(
                     "fps",
-                    "FLUX 3 video does not support a custom frame rate."
+                    label + " does not support a custom frame rate."
                 )
             );
         }
 
         if (call.Seed != null)
         {
-            warnings.Add(
-                OperationWarning.Unsupported("seed", "FLUX 3 video does not accept a seed.")
-            );
+            warnings.Add(OperationWarning.Unsupported("seed", label + " does not accept a seed."));
         }
 
         if (call.N > 1)
@@ -628,7 +660,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
             warnings.Add(
                 OperationWarning.Unsupported(
                     "n",
-                    "FLUX 3 video generates a single video per call. Only 1 video will be generated."
+                    label + " generates a single video per call. Only 1 video will be generated."
                 )
             );
         }
@@ -638,7 +670,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
         var resolution = options.Resolution;
         if (call.Resolution != null)
         {
-            var resolved = ResolveTopLevelResolution(call.Resolution);
+            var resolved = ResolveTopLevelResolution(call.Resolution, isLatest);
             if (resolution != null)
             {
                 if (resolved == null)
@@ -648,7 +680,11 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
                             "resolution",
                             "Unrecognized resolution \""
                                 + call.Resolution
-                                + "\". FLUX 3 video supports \"hd\" and \"fhd\", "
+                                + "\". "
+                                + label
+                                + " supports "
+                                + QuoteTiers(resolutions, "and")
+                                + ", "
                                 + "so providerOptions.blackForestLabs.resolution (\""
                                 + resolution
                                 + "\") was used instead."
@@ -663,8 +699,11 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
                         "resolution",
                         "Unrecognized resolution \""
                             + call.Resolution
-                            + "\". FLUX 3 video supports "
-                            + "\"hd\" and \"fhd\", or a {width}x{height} value to map onto one."
+                            + "\". "
+                            + label
+                            + " supports "
+                            + QuoteTiers(resolutions, "and")
+                            + ", or a {width}x{height} value to map onto one."
                     )
                 );
             }
@@ -677,7 +716,10 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
                         new OperationWarning(
                             "compatibility",
                             feature: "resolution",
-                            details: "FLUX 3 video renders at \"hd\" or \"fhd\"; the requested resolution "
+                            details: label
+                                + " renders at "
+                                + QuoteTiers(resolutions, "or")
+                                + "; the requested resolution "
                                 + "\""
                                 + call.Resolution
                                 + "\" was mapped to \""
@@ -693,7 +735,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
         var aspectRatio = options.AspectRatio;
         if (aspectRatio == null && call.AspectRatio != null)
         {
-            if (Array.IndexOf(AspectRatios, call.AspectRatio) >= 0)
+            if (Array.IndexOf(aspectRatios, call.AspectRatio) >= 0)
             {
                 aspectRatio = call.AspectRatio;
             }
@@ -702,13 +744,79 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
                 warnings.Add(
                     OperationWarning.Unsupported(
                         "aspectRatio",
-                        "FLUX 3 video does not support the aspect ratio \""
+                        label
+                            + " does not support the aspect ratio \""
                             + call.AspectRatio
                             + "\". "
                             + "Using the provider default (auto)."
                     )
                 );
             }
+        }
+
+        var duration = ResolveDuration(call.Duration, label, warnings);
+
+        if (isLatest)
+        {
+            if (call.GenerateAudio == false)
+            {
+                warnings.Add(
+                    OperationWarning.Unsupported(
+                        "generateAudio",
+                        "FLUX 3.1 video always renders synchronized audio. generateAudio: false was ignored."
+                    )
+                );
+            }
+
+            if (options.Keyframes != null)
+            {
+                warnings.Add(
+                    OperationWarning.Unsupported(
+                        "keyframes",
+                        "FLUX 3.1 video takes a single start frame instead of keyframes. Pass it as `image` or a "
+                            + "`first_frame` frameImage. providerOptions.blackForestLabs.keyframes was ignored."
+                    )
+                );
+            }
+
+            if (options.Draft == true)
+            {
+                warnings.Add(
+                    OperationWarning.Unsupported(
+                        "draft",
+                        "FLUX 3.1 video has no draft pass. Set providerOptions.blackForestLabs.mode to 'fast' for a "
+                            + "quicker render. The draft option was ignored."
+                    )
+                );
+            }
+
+            if (options.DraftCache != null)
+            {
+                warnings.Add(
+                    OperationWarning.Unsupported(
+                        "draftCache",
+                        "FLUX 3.1 video cannot enhance a FLUX 3 draft. The draftCache option was ignored."
+                    )
+                );
+            }
+
+            var latestBody = new JsonObject { ["prompt"] = call.Prompt ?? string.Empty };
+            Set(latestBody, "mode", options.Mode);
+            Set(latestBody, "aspect_ratio", aspectRatio);
+            if (duration != null)
+            {
+                latestBody["duration"] = (long)duration.Value;
+            }
+
+            Set(latestBody, "resolution", resolution);
+            Set(latestBody, "version", options.Version);
+            if (options.SafetyTolerance != null)
+            {
+                latestBody["safety_tolerance"] = options.SafetyTolerance.Value;
+            }
+
+            AddLatestInputs(latestBody, call, warnings);
+            return (latestBody, warnings);
         }
 
         // Resolve first/last frame inputs. A standalone `image` is treated as the first frame (image-to-video).
@@ -870,62 +978,6 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
             }
         }
 
-        // Duration: whole seconds between 5 and 20, or omitted to let the API pick one that matches the content.
-        var duration = call.Duration;
-        if (duration != null)
-        {
-            var requested = FormatNumber(call.Duration!.Value);
-            if (Math.Floor(duration.Value) != duration.Value)
-            {
-                // Math.Round would round half to even. JavaScript rounds half up.
-                var rounded = Math.Floor(duration.Value + 0.5);
-                warnings.Add(
-                    OperationWarning.Unsupported(
-                        "duration",
-                        "FLUX 3 video requires a whole number of seconds. The requested duration of "
-                            + FormatNumber(duration.Value)
-                            + " was rounded to "
-                            + FormatNumber(rounded)
-                            + "."
-                    )
-                );
-                duration = rounded;
-            }
-
-            if (duration > MaxDurationSeconds)
-            {
-                warnings.Add(
-                    OperationWarning.Unsupported(
-                        "duration",
-                        "FLUX 3 video supports at most "
-                            + MaxDurationSeconds.ToString(CultureInfo.InvariantCulture)
-                            + " seconds. The requested duration of "
-                            + requested
-                            + " was clamped to "
-                            + MaxDurationSeconds.ToString(CultureInfo.InvariantCulture)
-                            + "."
-                    )
-                );
-                duration = MaxDurationSeconds;
-            }
-            else if (duration < MinDurationSeconds)
-            {
-                warnings.Add(
-                    OperationWarning.Unsupported(
-                        "duration",
-                        "FLUX 3 video requires at least "
-                            + MinDurationSeconds.ToString(CultureInfo.InvariantCulture)
-                            + " seconds. The requested duration of "
-                            + requested
-                            + " was clamped to "
-                            + MinDurationSeconds.ToString(CultureInfo.InvariantCulture)
-                            + "."
-                    )
-                );
-                duration = MinDurationSeconds;
-            }
-        }
-
         var untimedKeyframeCount = keyframes?.Count(keyframe =>
             keyframe?.GetValueKind() == JsonValueKind.String
         )
@@ -989,10 +1041,10 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
     /// </summary>
     private static (JsonObject Body, List<OperationWarning> Warnings) GetDraftEnhanceArgs(
         VideoModelCall call,
-        VideoOptions options
+        VideoOptions options,
+        List<OperationWarning> warnings
     )
     {
-        var warnings = new List<OperationWarning>();
         var pinnedByBundle = new (string Feature, bool IsSet)[]
         {
             ("prompt", (call.Prompt?.Trim().Length ?? 0) > 0),
@@ -1062,10 +1114,13 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
     /// The API takes a named tier (<c>hd</c>/<c>fhd</c>) while the top-level <c>resolution</c> is <c>{width}x{height}</c>,
     /// so a caller may reasonably pass either.
     /// </summary>
-    private static (string Tier, bool Derived)? ResolveTopLevelResolution(string resolution)
+    private static (string Tier, bool Derived)? ResolveTopLevelResolution(
+        string resolution,
+        bool isLatest
+    )
     {
         var named = resolution.ToLowerInvariant();
-        if (Array.IndexOf(Resolutions, named) >= 0)
+        if (Array.IndexOf(isLatest ? LatestResolutions : Resolutions, named) >= 0)
         {
             return (named, false);
         }
@@ -1076,11 +1131,221 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
             return null;
         }
 
-        var shorterSide = Math.Min(
-            double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture),
-            double.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture)
-        );
-        return (shorterSide <= 720 ? "hd" : "fhd", shorterSide != 720 && shorterSide != 1080);
+        var width = double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
+        var height = double.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture);
+
+        if (!isLatest)
+        {
+            var shorterSide = Math.Min(width, height);
+            return (shorterSide <= 720 ? "hd" : "fhd", shorterSide != 720 && shorterSide != 1080);
+        }
+
+        var pixels = width * height;
+        var nearest = LatestResolutionTierPixels[0];
+        foreach (var candidate in LatestResolutionTierPixels)
+        {
+            if (Math.Abs(pixels - candidate.Pixels) < Math.Abs(pixels - nearest.Pixels))
+            {
+                nearest = candidate;
+            }
+        }
+
+        return (nearest.Tier, pixels != nearest.Pixels);
+    }
+
+    private static string QuoteTiers(IReadOnlyList<string> tiers, string conjunction)
+    {
+        var quoted = tiers.Select(tier => "\"" + tier + "\"").ToList();
+        return quoted.Count > 2
+            ? string.Join(", ", quoted.Take(quoted.Count - 1))
+                + ", "
+                + conjunction
+                + " "
+                + quoted[quoted.Count - 1]
+            : string.Join(" " + conjunction + " ", quoted);
+    }
+
+    /// <summary>Duration is whole seconds between 5 and 20, or omitted to let the API pick one that matches the content.</summary>
+    private static double? ResolveDuration(
+        double? requested,
+        string label,
+        List<OperationWarning> warnings
+    )
+    {
+        if (requested == null)
+        {
+            return null;
+        }
+
+        var duration = requested.Value;
+        var requestedText = FormatNumber(duration);
+        if (Math.Floor(duration) != duration)
+        {
+            // Math.Round would round half to even. JavaScript rounds half up.
+            var rounded = Math.Floor(duration + 0.5);
+            warnings.Add(
+                OperationWarning.Unsupported(
+                    "duration",
+                    label
+                        + " requires a whole number of seconds. The requested duration of "
+                        + requestedText
+                        + " was rounded to "
+                        + FormatNumber(rounded)
+                        + "."
+                )
+            );
+            duration = rounded;
+        }
+
+        if (duration > MaxDurationSeconds)
+        {
+            warnings.Add(
+                OperationWarning.Unsupported(
+                    "duration",
+                    label
+                        + " supports at most "
+                        + MaxDurationSeconds.ToString(CultureInfo.InvariantCulture)
+                        + " seconds. The requested duration of "
+                        + requestedText
+                        + " was clamped to "
+                        + MaxDurationSeconds.ToString(CultureInfo.InvariantCulture)
+                        + "."
+                )
+            );
+            duration = MaxDurationSeconds;
+        }
+        else if (duration < MinDurationSeconds)
+        {
+            warnings.Add(
+                OperationWarning.Unsupported(
+                    "duration",
+                    label
+                        + " requires at least "
+                        + MinDurationSeconds.ToString(CultureInfo.InvariantCulture)
+                        + " seconds. The requested duration of "
+                        + requestedText
+                        + " was clamped to "
+                        + MinDurationSeconds.ToString(CultureInfo.InvariantCulture)
+                        + "."
+                )
+            );
+            duration = MinDurationSeconds;
+        }
+
+        return duration;
+    }
+
+    /// <summary>
+    /// Inline reference data is sent as a data URI: the API reads an audio reference's format from its media type,
+    /// and raw base64 audio as WAV. Maps to <c>toLatestReference</c>.
+    /// </summary>
+    private static JsonObject ToLatestReference(VideoModelFile file, string type)
+    {
+        return file.Type == "url"
+            ? new JsonObject { ["type"] = type, ["url"] = file.Url }
+            : new JsonObject
+            {
+                ["type"] = type,
+                ["base64"] = "data:" + file.MediaType + ";base64," + ToBlackForestLabsFile(file),
+            };
+    }
+
+    /// <summary>
+    /// The latest API infers the task from its media: a single opening <c>start_frame</c> for image-to-video, or typed
+    /// <c>references</c> that the prompt cites as IMAGE_n, VIDEO_n, or AUDIO_n by their order within a type. It rejects a
+    /// request that sends both. Maps to <c>getLatestInputs</c>.
+    /// </summary>
+    private static void AddLatestInputs(
+        JsonObject body,
+        VideoModelCall call,
+        List<OperationWarning> warnings
+    )
+    {
+        var firstFrameImage = call
+            .FrameImages?.FirstOrDefault(frame => frame.FrameType == "first_frame")
+            ?.Image;
+        var startFrame = firstFrameImage ?? call.Image;
+
+        if (startFrame != null && NonImageFrameMediaType(startFrame) != null)
+        {
+            warnings.Add(
+                OperationWarning.Unsupported(
+                    firstFrameImage != null ? "frameImages" : "image",
+                    "FLUX 3.1 video only accepts an image as the start frame; the \""
+                        + startFrame.MediaType
+                        + "\" file was ignored. "
+                        + "Pass videos and audio as inputReferences instead."
+                )
+            );
+            startFrame = null;
+        }
+
+        if (call.FrameImages?.Any(frame => frame.FrameType == "last_frame") == true)
+        {
+            warnings.Add(
+                OperationWarning.Unsupported(
+                    "frameImages",
+                    "FLUX 3.1 video does not support a last_frame. The last_frame was ignored."
+                )
+            );
+        }
+
+        var references = new JsonArray();
+        foreach (var file in call.InputReferences ?? Array.Empty<VideoModelFile>())
+        {
+            var topLevelMediaType =
+                file.MediaType != null ? MediaTypes.GetTopLevelMediaType(file.MediaType) : null;
+
+            if (topLevelMediaType == null)
+            {
+                warnings.Add(
+                    new OperationWarning(
+                        "compatibility",
+                        feature: "inputReferences",
+                        details: "FLUX 3.1 video needs the type of each reference, so the reference with no mediaType was sent as an image. "
+                            + "Pass { url, mediaType } to send a video or audio reference."
+                    )
+                );
+                references.Add(ToLatestReference(file, "image"));
+            }
+            else if (topLevelMediaType is "image" or "video" or "audio")
+            {
+                references.Add(ToLatestReference(file, topLevelMediaType));
+            }
+            else
+            {
+                warnings.Add(
+                    OperationWarning.Unsupported(
+                        "inputReferences",
+                        "FLUX 3.1 video accepts image, video, and audio references; the \""
+                            + file.MediaType
+                            + "\" reference was ignored."
+                    )
+                );
+            }
+        }
+
+        if (startFrame == null)
+        {
+            if (references.Count > 0)
+            {
+                body["references"] = references;
+            }
+
+            return;
+        }
+
+        if (references.Count > 0)
+        {
+            warnings.Add(
+                OperationWarning.Unsupported(
+                    "inputReferences",
+                    "FLUX 3.1 video cannot combine a start frame with references. The references were ignored."
+                )
+            );
+        }
+
+        body["start_frame"] = ToBlackForestLabsFile(startFrame);
     }
 
     private static string? NonImageFrameMediaType(VideoModelFile file)
@@ -1169,7 +1434,10 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
 
         public string? Version { get; private set; }
 
-        public static VideoOptions Parse(JsonElement providerOptions)
+        /// <summary>Upstream <c>mode</c>: <c>fast</c> or <c>quality</c>.</summary>
+        public string? Mode { get; private set; }
+
+        public static VideoOptions Parse(JsonElement providerOptions, bool isLatest)
         {
             var options = new VideoOptions();
             if (
@@ -1192,10 +1460,18 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
                 switch (property.Name)
                 {
                     case "resolution":
-                        options.Resolution = OneOf(value, "resolution", Resolutions);
+                        options.Resolution = OneOf(
+                            value,
+                            "resolution",
+                            isLatest ? LatestResolutions : Resolutions
+                        );
                         break;
                     case "aspectRatio":
-                        options.AspectRatio = OneOf(value, "aspectRatio", AspectRatios);
+                        options.AspectRatio = OneOf(
+                            value,
+                            "aspectRatio",
+                            isLatest ? LatestAspectRatios : AspectRatios
+                        );
                         break;
                     case "keyframes":
                         options.Keyframes = ReadKeyframes(value);
@@ -1205,9 +1481,13 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
                             value.ValueKind == JsonValueKind.Number
                             && value.TryGetInt32(out var tolerance)
                             && tolerance >= 0
-                            && tolerance <= 4
+                            && tolerance <= (isLatest ? 6 : 4)
                                 ? tolerance
-                                : throw Invalid("safetyTolerance must be an integer from 0 to 4.");
+                                : throw Invalid(
+                                    "safetyTolerance must be an integer from 0 to "
+                                        + (isLatest ? "6" : "4")
+                                        + "."
+                                );
                         break;
                     case "draft":
                         options.Draft = value.ValueKind is JsonValueKind.True or JsonValueKind.False
@@ -1222,6 +1502,9 @@ public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
                         break;
                     case "version":
                         options.Version = OneOf(value, "version", "latest");
+                        break;
+                    case "mode":
+                        options.Mode = OneOf(value, "mode", "fast", "quality");
                         break;
                 }
             }

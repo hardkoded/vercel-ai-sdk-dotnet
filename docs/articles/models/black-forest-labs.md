@@ -9,7 +9,7 @@ Browse the upstream catalog of Black Forest Labs models and their pricing on the
 | Kind | Factory method | Model ids in this port's tests and docs |
 | --- | --- | --- |
 | Image | `Image`, `ImageModel` | [`flux-pro-1.1`](https://vercel.com/ai-gateway/models/flux-pro-1.1), [`flux-pro-1.1-ultra`](https://vercel.com/ai-gateway/models/flux-pro-1.1-ultra) |
-| Video | `Video`, `VideoModel` | [`flux-3-video`](https://vercel.com/ai-gateway/models/flux-3-video) |
+| Video | `Video`, `VideoModel` | [`flux-3.1-video`](https://vercel.com/ai-gateway/models/flux-3.1-video), [`flux-3-video`](https://vercel.com/ai-gateway/models/flux-3-video) |
 
 A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
 
