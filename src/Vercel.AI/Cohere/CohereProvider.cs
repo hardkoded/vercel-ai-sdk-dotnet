@@ -2,9 +2,14 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
+using EmbeddingModelCall = Vercel.AI.Operations.EmbeddingModelCall;
+using EmbeddingModelResponse = Vercel.AI.Operations.EmbeddingModelResponse;
+using IEmbeddingCaller = Vercel.AI.Operations.IEmbeddingCaller;
+using ProviderResponse = Vercel.AI.Operations.ProviderResponse;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Util;
@@ -110,7 +115,7 @@ public sealed class CohereProvider : ProviderBase
 }
 
 /// <summary>Cohere embedding model.</summary>
-public sealed class CohereEmbeddingModel : IEmbeddingModel
+public sealed class CohereEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
 {
     private readonly CohereProvider _provider;
 
@@ -131,6 +136,125 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel
     public string ModelId { get; }
 
     /// <inheritdoc />
+    public int? MaxEmbeddingsPerCall => CohereModelCatalog.MaxEmbeddingsPerCall;
+
+    /// <inheritdoc />
+    public double? MaxInputBytesPerCall => null;
+
+    /// <inheritdoc />
+    public bool SupportsParallelCalls => CohereModelCatalog.SupportsParallelCalls;
+
+    /// <summary>
+    /// Slices the per-value <c>cohere.content</c> option for one automatic batch of <c>embedMany</c>.
+    /// Maps to <c>EXPERIMENTAL_EMBEDDING_MODEL_PROVIDER_OPTIONS_TRANSFORMER</c>.
+    /// </summary>
+    public Task<JsonElement?> TransformProviderOptionsAsync(
+        JsonElement? providerOptions,
+        IReadOnlyList<string> values,
+        int startIndex,
+        int endIndex,
+        CancellationToken cancellationToken
+    )
+    {
+        // Leave schema validation to doEmbed, after middleware transforms options.
+        if (
+            providerOptions is not { ValueKind: JsonValueKind.Object } bag
+            || !bag.TryGetProperty(CohereProvider.ProviderName, out var cohere)
+            || cohere.ValueKind != JsonValueKind.Object
+            || !cohere.TryGetProperty("content", out var content)
+            || content.ValueKind != JsonValueKind.Array
+        )
+        {
+            return Task.FromResult(providerOptions);
+        }
+
+        ValidateContentLength(content.GetArrayLength(), values.Count);
+
+        var sliced = new JsonArray();
+        var index = 0;
+        foreach (var entry in content.EnumerateArray())
+        {
+            if (index >= startIndex && index < endIndex)
+            {
+                sliced.Add(JsonNode.Parse(entry.GetRawText()));
+            }
+
+            index++;
+        }
+
+        var copy = new JsonObject();
+        foreach (var property in bag.EnumerateObject())
+        {
+            if (property.Name != CohereProvider.ProviderName)
+            {
+                copy[property.Name] = JsonNode.Parse(property.Value.GetRawText());
+                continue;
+            }
+
+            var options = new JsonObject();
+            foreach (var inner in property.Value.EnumerateObject())
+            {
+                options[inner.Name] =
+                    inner.Name == "content" ? sliced : JsonNode.Parse(inner.Value.GetRawText());
+            }
+
+            copy[property.Name] = options;
+        }
+
+        return Task.FromResult<JsonElement?>(JsonValues.ParseOrEmpty(copy.ToJsonString()));
+    }
+
+    /// <inheritdoc />
+    public async Task<EmbeddingModelResponse> DoEmbedAsync(
+        EmbeddingModelCall call,
+        CancellationToken cancellationToken
+    )
+    {
+        if (call is null)
+        {
+            throw new ArgumentNullException(nameof(call));
+        }
+
+        Dictionary<string, JsonElement>? providerOptions = null;
+        if (call.ProviderOptions is { ValueKind: JsonValueKind.Object } options)
+        {
+            providerOptions = [];
+            foreach (var property in options.EnumerateObject())
+            {
+                providerOptions[property.Name] = property.Value.Clone();
+            }
+        }
+
+        var headers = new Dictionary<string, string?>();
+        foreach (var pair in call.Headers)
+        {
+            headers[pair.Key] = pair.Value;
+        }
+
+        var result = await DoEmbedAsync(
+                call.Values,
+                providerOptions,
+                cancellationToken,
+                call.Dimensions,
+                headers
+            )
+            .ConfigureAwait(false);
+        var vectors = new List<double[]>();
+        foreach (var embedding in result.Embeddings)
+        {
+            vectors.Add(Array.ConvertAll(embedding, value => (double)value));
+        }
+
+        return new EmbeddingModelResponse(
+            vectors,
+            result.Tokens,
+            response: result.Response is { Body: { } responseBody } info
+                ? new ProviderResponse(info.Headers, JsonValues.ParseOrEmpty(responseBody))
+                : null
+        );
+    }
+
+    /// <inheritdoc />
     public async Task<EmbeddingResult> DoEmbedAsync(
         IReadOnlyList<string> values,
         IReadOnlyDictionary<string, JsonElement>? providerOptions,
@@ -140,19 +264,52 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel
     )
     {
         var embeddingType = EmbeddingType(providerOptions);
-        var texts = new JsonArray();
-        foreach (var value in values)
+        var content = ContentOption(providerOptions);
+        if (content is not null)
         {
-            texts.Add(value);
+            ValidateContentLength(content.Count, values.Count);
         }
 
-        var body = new JsonObject
+        var body = new JsonObject { ["model"] = ModelId };
+        body["embedding_types"] = new JsonArray(embeddingType);
+        // Only one of texts and inputs can be sent.
+        if (content is null)
         {
-            ["model"] = ModelId,
-            ["texts"] = texts,
-            ["embedding_types"] = new JsonArray(embeddingType),
-            ["input_type"] = Option(providerOptions, "inputType")?.GetString() ?? "search_query",
-        };
+            var texts = new JsonArray();
+            foreach (var value in values)
+            {
+                texts.Add(value);
+            }
+
+            body["texts"] = texts;
+        }
+        else
+        {
+            var inputs = new JsonArray();
+            for (var index = 0; index < values.Count; index++)
+            {
+                var parts = content[index];
+                var inputParts = new JsonArray();
+                if (parts is null || values[index] != string.Empty)
+                {
+                    inputParts.Add(new JsonObject { ["type"] = "text", ["text"] = values[index] });
+                }
+
+                if (parts is not null)
+                {
+                    foreach (var part in parts)
+                    {
+                        inputParts.Add(part?.DeepClone());
+                    }
+                }
+
+                inputs.Add(new JsonObject { ["content"] = inputParts });
+            }
+
+            body["inputs"] = inputs;
+        }
+
+        body["input_type"] = InputType(providerOptions);
         if (Option(providerOptions, "truncate") is { } truncate)
         {
             body["truncate"] = truncate.GetString();
@@ -229,17 +386,120 @@ public sealed class CohereEmbeddingModel : IEmbeddingModel
             vectors.Add(vector);
         }
 
+        // Image inputs are billed in image tokens. Embed v3.0 models bill images per image and
+        // report no tokens for them.
         int? tokens =
             root.TryGetProperty("meta", out var meta)
             && meta.TryGetProperty("billed_units", out var billed)
-            && billed.TryGetProperty("input_tokens", out var inputTokens)
-                ? inputTokens.GetInt32()
+                ? TokenCount(billed, "input_tokens") + TokenCount(billed, "image_tokens")
                 : null;
         return new EmbeddingResult(
             vectors,
             tokens,
             response: new EmbeddingResponseInfo(response.ResponseHeaders, responseBody)
         );
+    }
+
+    private static int TokenCount(JsonElement billed, string name) =>
+        billed.TryGetProperty(name, out var count) && count.ValueKind == JsonValueKind.Number
+            ? count.GetInt32()
+            : 0;
+
+    private static void ValidateContentLength(int contentCount, int valueCount)
+    {
+        if (contentCount != valueCount)
+        {
+            throw new InvalidArgumentError(
+                "providerOptions",
+                null,
+                "The number of providerOptions.cohere.content entries ("
+                    + contentCount.ToString(CultureInfo.InvariantCulture)
+                    + ") must match the number of values ("
+                    + valueCount.ToString(CultureInfo.InvariantCulture)
+                    + ")."
+            );
+        }
+    }
+
+    private static string InputType(IReadOnlyDictionary<string, JsonElement>? providerOptions)
+    {
+        var type = Option(providerOptions, "inputType")?.GetString() ?? "search_query";
+        return type is "search_document" or "search_query" or "classification" or "clustering" or "image"
+            ? type
+            : throw new AiSdkException(
+                "invalid cohere provider options: inputType must be search_document, search_query, classification, clustering, or image."
+            );
+    }
+
+    // The cohereEmbeddingContentPartSchema: an array per value of text and image_url parts, or null.
+    private static List<JsonArray?>? ContentOption(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+    {
+        if (Option(providerOptions, "content") is not { } content)
+        {
+            return null;
+        }
+
+        const string invalid =
+            "invalid cohere provider options: content must be an array with one entry per value: null, or a non-empty array of { type: 'text', text } and { type: 'image_url', image_url: { url } } parts.";
+        if (content.ValueKind != JsonValueKind.Array)
+        {
+            throw new AiSdkException(invalid);
+        }
+
+        var entries = new List<JsonArray?>();
+        foreach (var entry in content.EnumerateArray())
+        {
+            if (entry.ValueKind == JsonValueKind.Null)
+            {
+                entries.Add(null);
+                continue;
+            }
+
+            if (entry.ValueKind != JsonValueKind.Array || entry.GetArrayLength() == 0)
+            {
+                throw new AiSdkException(invalid);
+            }
+
+            var parts = new JsonArray();
+            foreach (var part in entry.EnumerateArray())
+            {
+                if (!IsContentPart(part))
+                {
+                    throw new AiSdkException(invalid);
+                }
+
+                parts.Add(JsonNode.Parse(part.GetRawText()));
+            }
+
+            entries.Add(parts);
+        }
+
+        return entries;
+    }
+
+    private static bool IsContentPart(JsonElement part)
+    {
+        if (
+            part.ValueKind != JsonValueKind.Object
+            || !part.TryGetProperty("type", out var type)
+            || type.ValueKind != JsonValueKind.String
+        )
+        {
+            return false;
+        }
+
+        return type.GetString() switch
+        {
+            "text" => part.TryGetProperty("text", out var text)
+                && text.ValueKind == JsonValueKind.String,
+            "image_url" => part.TryGetProperty("image_url", out var image)
+                && image.ValueKind == JsonValueKind.Object
+                && image.TryGetProperty("url", out var url)
+                && url.ValueKind == JsonValueKind.String,
+            _ => false,
+        };
     }
 
     private static string EmbeddingType(IReadOnlyDictionary<string, JsonElement>? providerOptions)

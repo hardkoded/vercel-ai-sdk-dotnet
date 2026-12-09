@@ -22,6 +22,7 @@ public static class CohereProviderOptions
             ["inputType"] = new("Intended use of the input embeddings."),
             ["truncate"] = new("How to truncate inputs exceeding the token limit."),
             ["outputDimension"] = new("Output embedding dimensions."),
+            ["content"] = new("Per-value image content for image and mixed inputs."),
         };
 
     /// <summary>Reranking options (upstream <c>cohereProviderOptions.reranking</c>), keyed by option name.</summary>
@@ -48,6 +49,9 @@ public sealed class CohereEmbeddingCapabilities : EmbeddingCapabilities
 
     /// <summary>Upstream <c>embeddingTypes</c>: the embedding formats the model returns.</summary>
     public IReadOnlyList<string> EmbeddingTypes { get; init; } = [];
+
+    /// <summary>Upstream <c>imageInput</c>: embeds images that are passed with the <c>content</c> provider option.</summary>
+    public ModelCapability ImageInput { get; init; } = ModelCapability.Unknown;
 
     /// <summary>Upstream <c>maxEmbeddingsPerCall</c>.</summary>
     public int MaxEmbeddingsPerCall { get; init; }
@@ -210,44 +214,69 @@ internal static class CohereModelCatalog
         ),
     ];
 
+    // Upstream singleImageWithoutText: the Embed v3.0 restriction on image input.
+    private static readonly ModelCapability s_singleImageWithoutText = ModelCapability.When(
+        "One image per call, without text, and with inputType: 'image'."
+    );
+
     // Embedding model matrix. Upstream embeddingModelDefinitions: id, default dimensions, dimensions, embedding types.
     private static readonly (
         string ModelId,
         int DefaultDimensions,
         int[] Dimensions,
-        string[] EmbeddingTypes
+        string[] EmbeddingTypes,
+        ModelCapability Images
     )[] s_embeddingModelDefinitions =
     [
         (
             "embed-v5.0-pro",
             2048,
             [256, 512, 768, 1024, 1536, 2048],
-            ["float", "int8", "uint8", "binary", "ubinary"]
+            ["float", "int8", "uint8", "binary", "ubinary"],
+            ModelCapability.Supported
         ),
         (
             "embed-v5.0-fast",
             2048,
             [256, 512, 768, 1024, 1536, 2048],
-            ["float", "int8", "uint8", "binary", "ubinary"]
+            ["float", "int8", "uint8", "binary", "ubinary"],
+            ModelCapability.Supported
         ),
         (
             "embed-v4.0",
             1536,
             [256, 512, 1024, 1536],
-            ["float", "int8", "uint8", "binary", "ubinary"]
+            ["float", "int8", "uint8", "binary", "ubinary"],
+            ModelCapability.Supported
         ),
-        ("embed-english-v3.0", 1024, [1024], ["float", "int8", "uint8", "binary", "ubinary"]),
-        ("embed-multilingual-v3.0", 1024, [1024], ["float", "int8", "uint8", "binary", "ubinary"]),
-        ("embed-english-light-v3.0", 384, [384], ["float", "int8", "uint8", "binary", "ubinary"]),
+        (
+            "embed-english-v3.0",
+            1024,
+            [1024],
+            ["float", "int8", "uint8", "binary", "ubinary"],
+            s_singleImageWithoutText
+        ),
+        (
+            "embed-multilingual-v3.0",
+            1024,
+            [1024],
+            ["float", "int8", "uint8", "binary", "ubinary"],
+            s_singleImageWithoutText
+        ),
+        (
+            "embed-english-light-v3.0",
+            384,
+            [384],
+            ["float", "int8", "uint8", "binary", "ubinary"],
+            s_singleImageWithoutText
+        ),
         (
             "embed-multilingual-light-v3.0",
             384,
             [384],
-            ["float", "int8", "uint8", "binary", "ubinary"]
+            ["float", "int8", "uint8", "binary", "ubinary"],
+            s_singleImageWithoutText
         ),
-        ("embed-english-v2.0", 4096, [4096], ["float"]),
-        ("embed-english-light-v2.0", 1024, [1024], ["float"]),
-        ("embed-multilingual-v2.0", 768, [768], ["float"]),
     ];
 
     // Maps to cohereRerankingModelEntries.
@@ -300,7 +329,8 @@ internal static class CohereModelCatalog
                 return CreateEmbeddingModelEntry(
                     row.DefaultDimensions,
                     row.Dimensions,
-                    row.EmbeddingTypes
+                    row.EmbeddingTypes,
+                    row.Images
                 );
             }
         }
@@ -418,7 +448,8 @@ internal static class CohereModelCatalog
     private static ModelEntry<CohereRequestConfig> CreateEmbeddingModelEntry(
         int defaultDimensions,
         int[] dimensions,
-        string[] embeddingTypes
+        string[] embeddingTypes,
+        ModelCapability images
     )
     {
         var customDimensions = dimensions.Length > 1;
@@ -432,6 +463,7 @@ internal static class CohereModelCatalog
                     CustomDimensions = ModelCapability.From(customDimensions),
                     Dimensions = dimensions,
                     EmbeddingTypes = embeddingTypes,
+                    ImageInput = images,
                     MaxEmbeddingsPerCall = MaxEmbeddingsPerCall,
                     SupportsParallelCalls = SupportsParallelCalls,
                 },
@@ -448,6 +480,7 @@ internal static class CohereModelCatalog
                             embeddingTypes.Length == 1
                                 ? ModelCapability.When("Only embeddingType: 'float' is supported.")
                                 : ModelCapability.Supported,
+                        ["content"] = images,
                     }
                 ),
             },
