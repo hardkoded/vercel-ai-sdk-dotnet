@@ -14,6 +14,7 @@ public static class CohereModelCapabilitiesLookup
         Language = CohereProviderOptions.Language,
         Embedding = CohereProviderOptions.Embedding,
         Reranking = CohereProviderOptions.Reranking,
+        Transcription = CohereProviderOptions.Transcription,
     };
 
     private static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> s_endpoints =

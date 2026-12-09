@@ -1,0 +1,91 @@
+// Copyright 2023 Vercel, Inc.
+// Copyright 2026 Darío Kondratiuk
+// SPDX-License-Identifier: Apache-2.0
+
+using System.Text.Json;
+using Vercel.AI.ProviderUtils;
+
+namespace Vercel.AI.Cohere;
+
+/// <summary>
+/// Cohere transcription options, read from <c>providerOptions.cohere</c>. Maps to <c>CohereTranscriptionModelOptions</c> of
+/// <c>cohere-transcription-model-options.ts</c>.
+/// </summary>
+public sealed class CohereTranscriptionModelOptions
+{
+    /// <summary>
+    /// The language of the audio as an ISO-639-1 code, such as <c>en</c>, or <c>auto</c> to let the model detect it.
+    /// Cohere requires a language for every request. Transcribe 2 models default to <c>auto</c>. Earlier models do not
+    /// detect the language, so this option is required for them.
+    /// </summary>
+    public string? Language { get; set; }
+
+    /// <summary>The sampling temperature, between 0 and 1.</summary>
+    public double? Temperature { get; set; }
+
+    /// <summary>
+    /// <c>verbatim</c> keeps the transcript as spoken. <c>clean</c> removes disfluencies such as filler words and
+    /// repetitions. Only Transcribe 2 models support <c>clean</c>. Defaults to <c>verbatim</c>.
+    /// </summary>
+    public string? TranscriptMode { get; set; }
+
+    /// <summary>
+    /// Reads and validates <c>providerOptions.cohere</c>. Returns null when the namespace is missing. Maps to
+    /// <c>parseProviderOptions</c> with <c>cohereTranscriptionModelOptionsSchema</c>.
+    /// </summary>
+    internal static CohereTranscriptionModelOptions? Parse(JsonElement providerOptions)
+    {
+        if (
+            providerOptions.ValueKind != JsonValueKind.Object
+            || !providerOptions.TryGetProperty("cohere", out var cohere)
+            || cohere.ValueKind == JsonValueKind.Null
+        )
+        {
+            return null;
+        }
+
+        if (cohere.ValueKind != JsonValueKind.Object)
+        {
+            throw Invalid("expected an object", cohere);
+        }
+
+        var options = new CohereTranscriptionModelOptions();
+        foreach (var property in cohere.EnumerateObject())
+        {
+            var value = property.Value;
+            if (value.ValueKind == JsonValueKind.Null)
+            {
+                continue;
+            }
+
+            switch (property.Name)
+            {
+                case "language":
+                    options.Language =
+                        value.ValueKind == JsonValueKind.String
+                            ? value.GetString()
+                            : throw Invalid("language must be a string", value);
+                    break;
+                case "temperature":
+                    options.Temperature =
+                        value.ValueKind == JsonValueKind.Number
+                        && value.GetDouble() is >= 0 and <= 1
+                            ? value.GetDouble()
+                            : throw Invalid("temperature must be a number between 0 and 1", value);
+                    break;
+                case "transcriptMode":
+                    options.TranscriptMode =
+                        value.ValueKind == JsonValueKind.String
+                        && value.GetString() is "verbatim" or "clean"
+                            ? value.GetString()
+                            : throw Invalid("transcriptMode must be verbatim or clean", value);
+                    break;
+            }
+        }
+
+        return options;
+    }
+
+    private static TypeValidationException Invalid(string message, JsonElement value) =>
+        new("Invalid Cohere transcription provider options: " + message + ".", value.Clone());
+}

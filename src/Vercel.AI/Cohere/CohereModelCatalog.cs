@@ -37,6 +37,15 @@ public static class CohereProviderOptions
             ["maxTokensPerDoc"] = new("Token limit for each document."),
             ["priority"] = new("Request processing priority."),
         };
+
+    /// <summary>Transcription options (upstream <c>cohereProviderOptions.transcription</c>), keyed by option name.</summary>
+    public static readonly IReadOnlyDictionary<string, ProviderOptionDefinition> Transcription =
+        new Dictionary<string, ProviderOptionDefinition>(StringComparer.Ordinal)
+        {
+            ["language"] = new("Input audio language in ISO-639-1 format, or 'auto' to detect it."),
+            ["temperature"] = new("Sampling temperature, between zero and one."),
+            ["transcriptMode"] = new("Verbatim transcript, or a clean one without disfluencies."),
+        };
 }
 
 /// <summary>The reasoning capabilities of a Cohere model: the shared <see cref="LanguageReasoningCapabilities"/> plus the token budget.</summary>
@@ -63,6 +72,35 @@ public sealed class CohereEmbeddingCapabilities : EmbeddingCapabilities
 
     /// <summary>Upstream <c>supportsParallelCalls</c>.</summary>
     public bool SupportsParallelCalls { get; init; }
+}
+
+/// <summary>Transcription capabilities of a Cohere model. Upstream <c>TranscriptionCapabilities</c> of <c>cohere-model-catalog.ts</c>.</summary>
+public sealed class CohereTranscriptionCapabilities : TranscriptionCapabilities
+{
+    /// <summary>Upstream <c>languageDetection</c>: detects the spoken language when <c>language</c> is <c>auto</c>.</summary>
+    public ModelCapability LanguageDetection { get; init; } = ModelCapability.Unknown;
+
+    /// <summary>Upstream <c>wordTimestamps</c>.</summary>
+    public ModelCapability WordTimestamps { get; init; } = ModelCapability.Unknown;
+
+    /// <summary>Upstream <c>cleanTranscripts</c>: removes disfluencies when <c>transcriptMode</c> is <c>clean</c>.</summary>
+    public ModelCapability CleanTranscripts { get; init; } = ModelCapability.Unknown;
+}
+
+/// <summary>Maps to the transcription <c>requestConfig</c> of a Cohere model entry. Upstream <c>TranscriptionRequestConfig</c>.</summary>
+internal sealed class CohereTranscriptionRequestConfig
+{
+    /// <summary>
+    /// Upstream <c>language</c>. Sent when the <c>language</c> provider option is omitted. The API requires a language for
+    /// every request, so a model without a default needs the option.
+    /// </summary>
+    public string? Language { get; init; }
+
+    /// <summary>
+    /// Upstream <c>responseFormat</c>. Sent with every request. Without it, the format is only requested when a call asks
+    /// for word timestamps.
+    /// </summary>
+    public string? ResponseFormat { get; init; }
 }
 
 /// <summary>Maps to the language <c>requestConfig</c> of a Cohere model entry.</summary>
@@ -93,6 +131,9 @@ internal sealed class CohereRequestConfig
 
     /// <summary>Upstream <c>requestConfig.embedding</c>.</summary>
     public CohereEmbeddingRequestConfig? Embedding { get; init; }
+
+    /// <summary>Upstream <c>requestConfig.transcription</c>.</summary>
+    public CohereTranscriptionRequestConfig? Transcription { get; init; }
 }
 
 /// <summary>What a Cohere language model does with function tools. Upstream <c>functionTools</c> cell.</summary>
@@ -410,6 +451,41 @@ internal static class CohereModelCatalog
         "rerank-multilingual-v3.0",
     ];
 
+    // Transcription model matrix: model IDs by capability. Upstream transcriptionModelDefinitions. To add a model, add a
+    // row and fill in every column. Nothing is derived from the model ID.
+    private static readonly (
+        string ModelId,
+        ModelCapability LanguageDetection,
+        ModelCapability VerboseJson,
+        ModelCapability CleanTranscripts
+    )[] s_transcriptionModelDefinitions =
+    [
+        (
+            "cohere-transcribe-2.0",
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            ModelCapability.Supported
+        ),
+        (
+            "cohere-transcribe-2.0-nano",
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            ModelCapability.Supported
+        ),
+        (
+            "cohere-transcribe-03-2026",
+            ModelCapability.Unsupported,
+            ModelCapability.Unsupported,
+            ModelCapability.Unsupported
+        ),
+        (
+            "cohere-transcribe-arabic-07-2026",
+            ModelCapability.Unsupported,
+            ModelCapability.Unsupported,
+            ModelCapability.Unsupported
+        ),
+    ];
+
     private static readonly CohereEmbeddingRequestConfig s_embeddingRequestConfig = new();
 
     /// <summary>Entries of every listed model id. Upstream <c>cohereModelCatalog</c>.</summary>
@@ -488,6 +564,34 @@ internal static class CohereModelCatalog
             )
         );
 
+    /// <summary>
+    /// Returns the entry of a listed transcription model ID from its row. Every other model ID uses the row for unlisted
+    /// IDs: it detects the language by default and only uses <c>verbose_json</c> when a call asks for word timestamps.
+    /// Upstream <c>getCohereTranscriptionModelEntry</c>.
+    /// </summary>
+    internal static ModelEntry<CohereRequestConfig> GetCohereTranscriptionModelEntry(string modelId)
+    {
+        foreach (var row in s_transcriptionModelDefinitions)
+        {
+            if (string.Equals(row.ModelId, modelId, StringComparison.Ordinal))
+            {
+                return CreateTranscriptionModelEntry(
+                    row.LanguageDetection,
+                    row.VerboseJson,
+                    row.CleanTranscripts,
+                    ModelCapability.Supported
+                );
+            }
+        }
+
+        return CreateTranscriptionModelEntry(
+            ModelCapability.Unknown,
+            ModelCapability.Unknown,
+            ModelCapability.Unknown,
+            ModelCapability.Unknown
+        );
+    }
+
     private static Dictionary<string, ModelEntry<CohereRequestConfig>> CreateEntries()
     {
         var entries = new Dictionary<string, ModelEntry<CohereRequestConfig>>(
@@ -506,6 +610,11 @@ internal static class CohereModelCatalog
         foreach (var id in s_rerankingModelIds)
         {
             entries[id] = CreateRerankingModelEntry(true);
+        }
+
+        foreach (var row in s_transcriptionModelDefinitions)
+        {
+            entries[row.ModelId] = GetCohereTranscriptionModelEntry(row.ModelId);
         }
 
         return entries;
@@ -630,6 +739,73 @@ internal static class CohereModelCatalog
                 ),
             },
             RequestConfig = new CohereRequestConfig { Embedding = s_embeddingRequestConfig },
+        };
+    }
+
+    private static bool IsUnsupported(ModelCapability capability) =>
+        !capability.IsSupported && !capability.IsUnknown && capability.Condition is null;
+
+    /// <summary>
+    /// Maps a matrix row to its entry. Nothing here inspects the model ID. <paramref name="support"/> is what the entry
+    /// reports for everything the row does not decide: supported for a listed model ID, unknown for every other ID.
+    /// </summary>
+    private static ModelEntry<CohereRequestConfig> CreateTranscriptionModelEntry(
+        ModelCapability languageDetection,
+        ModelCapability verboseJson,
+        ModelCapability cleanTranscripts,
+        ModelCapability support
+    )
+    {
+        var exceptions = new Dictionary<string, ModelCapability>(StringComparer.Ordinal)
+        {
+            ["transcriptMode"] = IsUnsupported(cleanTranscripts)
+                ? ModelCapability.When("Only 'verbatim' is supported.")
+                : cleanTranscripts,
+        };
+        if (IsUnsupported(languageDetection))
+        {
+            exceptions["language"] = ModelCapability.When(
+                "Required: the model does not detect the language automatically."
+            );
+        }
+
+        return new ModelEntry<CohereRequestConfig>
+        {
+            Capabilities = new ModelCapabilities
+            {
+                Transcription = new CohereTranscriptionCapabilities
+                {
+                    Transcription = support,
+                    Streaming = ModelCapability.Unsupported,
+                    Duration = verboseJson,
+                    Segments = ModelCapability.Unsupported,
+                    Language = verboseJson.IsSupported
+                        ? ModelCapability.When(
+                            "Returned when a language code is requested. A language detected with 'auto' is not reported."
+                        )
+                        : verboseJson,
+                    LanguageDetection = languageDetection,
+                    WordTimestamps = verboseJson,
+                    CleanTranscripts = cleanTranscripts,
+                },
+            },
+            ProviderOptions = new ModelProviderOptions
+            {
+                Transcription = DeclareProviderOptions(
+                    CohereProviderOptions.Transcription,
+                    support,
+                    exceptions
+                ),
+            },
+            RequestConfig = new CohereRequestConfig
+            {
+                // A language is always required. Only a model that is known not to detect it has no default.
+                Transcription = new CohereTranscriptionRequestConfig
+                {
+                    Language = IsUnsupported(languageDetection) ? null : "auto",
+                    ResponseFormat = verboseJson.IsSupported ? "verbose_json" : null,
+                },
+            },
         };
     }
 

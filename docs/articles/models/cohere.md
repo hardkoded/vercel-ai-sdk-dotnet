@@ -11,6 +11,7 @@ Browse the upstream catalog of Cohere models and their pricing on the [Vercel AI
 | Language | `LanguageModel` | `command-a-plus-05-2026`, `command-r-plus-08-2024`, `command-r-08-2024` |
 | Embedding | `EmbeddingModel` | `embed-english-v3.0`, [`embed-v4.0`](https://vercel.com/ai-gateway/models/embed-v4.0) |
 | Reranking | `RerankingModel` | `rerank-english-v3.0` |
+| Transcription | `TranscriptionModel` | `cohere-transcribe-2.0`, `cohere-transcribe-2.0-nano`, `cohere-transcribe-03-2026`, `cohere-transcribe-arabic-07-2026` |
 
 A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
 
@@ -113,6 +114,107 @@ var result = await model.DoEmbedAsync(
 ```
 
 Images have to be base64 data URIs in `image/jpeg`, `image/png`, `image/webp`, or `image/gif` format. Cohere rejects other URLs. Embed v3.0 models accept one image per call, without text, and require `inputType: "image"`. Embed v4.0 and newer models accept several images, and text and images in the same input. The port does not enforce these limits: a request that breaks them gets Cohere's error. `CohereEmbeddingCapabilities.ImageInput` and the `content` entry of the model's embedding provider options report this per model.
+
+## Transcription
+
+`CohereProvider.TranscriptionModel(id)` returns a `CohereTranscriptionModel` for the [Cohere audio transcriptions API](https://docs.cohere.com/reference/create-audio-transcription). It implements `ITranscriptionModel` and `ITranscriptionCaller`, so it works with `Transcribe.TranscribeAsync`. Cohere accepts FLAC, MP3, MPEG, MPGA, OGG, and WAV files of up to 25MB. Any other type gets the API's error. Cohere has no audio URL parameter and no streaming transcription, so the model implements neither `ITranscriptionUrlCaller` nor streaming.
+
+<!-- snippet: transcribe-cohere-basic -->
+<a id='snippet-transcribe-cohere-basic'></a>
+```cs
+var model = (ITranscriptionCaller)
+    CohereProvider.Create().TranscriptionModel("cohere-transcribe-2.0");
+var result = await Transcribe.TranscribeAsync(
+    new TranscribeRequest { Model = model, Audio = await File.ReadAllBytesAsync(audioPath) }
+);
+
+Console.WriteLine("Text: " + result.Text);
+Console.WriteLine("Duration: " + result.DurationInSeconds);
+Console.WriteLine("Language: " + result.Language);
+Console.WriteLine("Warnings: " + result.Warnings.Count);
+Console.WriteLine("Responses: " + result.Responses.Count);
+```
+<sup><a href='/examples/TranscribeCohereBasic/Program.cs#L21-L33' title='Snippet source file'>snippet source</a> | <a href='#snippet-transcribe-cohere-basic' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+### Word timestamps
+
+Cohere Transcribe 2 models return the start and end time of each word when `TranscribeRequest.TimestampGranularities` has `"word"`. The words are in `Words`. Cohere does not provide segment timestamps: `Segments` is always empty, and requesting `"segment"` adds an `unsupported` warning. A model without word timestamps adds the same warning when you request `"word"`.
+
+<!-- snippet: transcribe-cohere-word-timestamps -->
+<a id='snippet-transcribe-cohere-word-timestamps'></a>
+```cs
+var model = (ITranscriptionCaller)
+    CohereProvider.Create().TranscriptionModel("cohere-transcribe-2.0");
+var result = await Transcribe.TranscribeAsync(
+    new TranscribeRequest
+    {
+        Model = model,
+        Audio = await File.ReadAllBytesAsync(audioPath),
+        TimestampGranularities = new[] { "word" },
+    }
+);
+
+Console.WriteLine("Text: " + result.Text);
+Console.WriteLine("Duration: " + result.DurationInSeconds);
+foreach (var word in result.Words ?? [])
+{
+    Console.WriteLine($"{word.Text}: {word.StartSecond}-{word.EndSecond}");
+}
+
+Console.WriteLine("Warnings: " + result.Warnings.Count);
+```
+<sup><a href='/examples/TranscribeCohereWordTimestamps/Program.cs#L21-L41' title='Snippet source file'>snippet source</a> | <a href='#snippet-transcribe-cohere-word-timestamps' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+### Transcription options
+
+Pass these under `providerOptions.cohere`. They are read by `CohereTranscriptionModelOptions`. A value of the wrong type or outside its range throws a `TypeValidationException` before the request is sent.
+
+| Option | Sent as | Values |
+| --- | --- | --- |
+| `language` | `language` | An ISO-639-1 code such as `en`, or `auto` to let the model detect it. Cohere requires a language for every request. Transcribe 2 models and model ids that the catalog does not list default to `auto`. `cohere-transcribe-03-2026` and `cohere-transcribe-arabic-07-2026` do not detect the language: the call throws `InvalidArgumentError` when you omit the option for them. |
+| `temperature` | `temperature` | A number from 0 to 1. |
+| `transcriptMode` | `transcript_mode` | `verbatim` (the default) keeps the transcript as spoken. `clean` removes disfluencies such as filler words and repetitions. Only Transcribe 2 models support `clean`. |
+
+<!-- snippet: transcribe-cohere-transcript-mode -->
+<a id='snippet-transcribe-cohere-transcript-mode'></a>
+```cs
+var model = (ITranscriptionCaller)
+    CohereProvider.Create().TranscriptionModel("cohere-transcribe-2.0-nano");
+var result = await Transcribe.TranscribeAsync(
+    new TranscribeRequest
+    {
+        Model = model,
+        Audio = await File.ReadAllBytesAsync(audioPath),
+        // transcriptMode "clean" removes filler words and repetitions from the transcript.
+        // language "en" skips automatic language detection.
+        ProviderOptions = OperationJson.Parse(
+            """{"cohere":{"transcriptMode":"clean","language":"en"}}"""
+        ),
+    }
+);
+
+Console.WriteLine("Text: " + result.Text);
+Console.WriteLine("Duration: " + result.DurationInSeconds);
+Console.WriteLine("Language: " + result.Language);
+Console.WriteLine("Warnings: " + result.Warnings.Count);
+```
+<sup><a href='/examples/TranscribeCohereTranscriptMode/Program.cs#L21-L41' title='Snippet source file'>snippet source</a> | <a href='#snippet-transcribe-cohere-transcript-mode' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+Transcribe 2 models always request the `verbose_json` response format, so `DurationInSeconds` is set. The first-generation models reject that format and never get it. For a model id that the catalog does not list, the format is requested only for word timestamps. The `file` part is always the last multipart field, because Cohere rejects form fields after it.
+
+Cohere does not report the language that a model detects. `Language` is `null` unless you request a language code from a Transcribe 2 model, which returns that code. `Segments` is always empty.
+
+| Model | Duration | Word timestamps | Language detection | Clean transcripts |
+| --- | --- | --- | --- | --- |
+| `cohere-transcribe-2.0` | yes | yes | yes | yes |
+| `cohere-transcribe-2.0-nano` | yes | yes | yes | yes |
+| `cohere-transcribe-03-2026` | no | no | no | no |
+| `cohere-transcribe-arabic-07-2026` | no | no | no | no |
+
+`CohereTranscriptionCapabilities` (read from `CohereModelCapabilitiesLookup.Get(modelId).Endpoints["transcription"].Capabilities.Transcription` with a cast) adds `WordTimestamps`, `LanguageDetection`, and `CleanTranscripts` to the shared transcription capabilities.
 
 ## Files and images
 

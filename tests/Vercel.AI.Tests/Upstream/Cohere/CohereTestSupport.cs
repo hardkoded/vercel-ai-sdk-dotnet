@@ -484,4 +484,72 @@ internal static class CohereTestSupport
 
         return node;
     }
+
+    /// <summary>One part of a multipart request body, in the order it was sent.</summary>
+    public sealed record MultipartPart(
+        string Name,
+        string? FileName,
+        string? ContentType,
+        byte[] Body
+    )
+    {
+        public string Text => Encoding.UTF8.GetString(Body);
+    }
+
+    // Splits a multipart/form-data body on its boundary. The upstream test server's requestBodyMultipart.
+    public static List<MultipartPart> Multipart(ParityCall call)
+    {
+        var contentType = call.Header("Content-Type")!;
+        var boundary = "--" + contentType.Split("boundary=")[1].Trim('"', ' ');
+        var text = Encoding.Latin1.GetString(call.Body);
+        var parts = new List<MultipartPart>();
+        foreach (var chunk in text.Split(new[] { boundary }, StringSplitOptions.None).Skip(1))
+        {
+            if (chunk.StartsWith("--", StringComparison.Ordinal))
+            {
+                break;
+            }
+
+            var headerEnd = chunk.IndexOf("\r\n\r\n", StringComparison.Ordinal);
+            var headers = chunk[..headerEnd].Trim('\r', '\n');
+            var body = chunk[(headerEnd + 4)..^2];
+            string? Header(string name) =>
+                headers
+                    .Split("\r\n")
+                    .FirstOrDefault(line =>
+                        line.StartsWith(name + ":", StringComparison.OrdinalIgnoreCase)
+                    );
+            var disposition = Header("Content-Disposition")!;
+            // HttpClient writes a parameter value with quotes only when it needs them.
+            string? Attribute(string name)
+            {
+                var match = System.Text.RegularExpressions.Regex.Match(
+                    disposition,
+                    "(?:;|\\s)" + name + "=(?:\"([^\"]*)\"|([^;\\s]*))",
+                    System.Text.RegularExpressions.RegexOptions.None,
+                    TimeSpan.FromSeconds(1)
+                );
+                return match.Success
+                    ? (match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value)
+                    : null;
+            }
+
+            parts.Add(
+                new MultipartPart(
+                    Attribute("name")!,
+                    Attribute("filename"),
+                    Header("Content-Type")?.Split(':', 2)[1].Trim(),
+                    Encoding.Latin1.GetBytes(body)
+                )
+            );
+        }
+
+        return parts;
+    }
+
+    // The fields of a multipart request without the file part, keyed by name.
+    public static Dictionary<string, string> Fields(ParityCall call) =>
+        Multipart(call)
+            .Where(part => part.Name != "file")
+            .ToDictionary(part => part.Name, part => part.Text);
 }
