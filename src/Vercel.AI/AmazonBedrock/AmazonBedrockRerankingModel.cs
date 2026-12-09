@@ -42,7 +42,9 @@ public sealed class AmazonBedrockRerankingModel : IRerankingModel, Operations.IR
             new Operations.RerankModelDocuments("text", documents.ToArray()),
             query,
             topN,
-            providerOptions is null ? null : System.Text.Json.JsonSerializer.SerializeToElement(providerOptions),
+            providerOptions is null
+                ? null
+                : System.Text.Json.JsonSerializer.SerializeToElement(providerOptions),
             ProviderExchange.ToRequestHeaders(headers),
             cancellationToken
         );

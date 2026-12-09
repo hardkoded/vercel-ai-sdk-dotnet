@@ -40,7 +40,9 @@ public sealed class TogetherAIRerankingModel : IRerankingModel, Operations.IRera
             new Operations.RerankModelDocuments("text", documents ?? Array.Empty<string>()),
             query,
             topN,
-            providerOptions is null ? null : System.Text.Json.JsonSerializer.SerializeToElement(providerOptions),
+            providerOptions is null
+                ? null
+                : System.Text.Json.JsonSerializer.SerializeToElement(providerOptions),
             ProviderExchange.ToRequestHeaders(headers),
             cancellationToken
         );

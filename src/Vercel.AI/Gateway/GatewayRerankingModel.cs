@@ -45,7 +45,9 @@ public sealed class GatewayRerankingModel : IRerankingModel, IRerankCaller
             new RerankModelDocuments("text", (documents ?? []).Cast<object?>().ToList()),
             query,
             topN,
-            providerOptions is null ? null : System.Text.Json.JsonSerializer.SerializeToElement(providerOptions),
+            providerOptions is null
+                ? null
+                : System.Text.Json.JsonSerializer.SerializeToElement(providerOptions),
             ProviderExchange.ToRequestHeaders(headers),
             cancellationToken
         );
