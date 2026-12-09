@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Transcribes a local audio file with Cohere and prints the word timestamps.</Description>
+    </PropertyGroup>
+</Project>

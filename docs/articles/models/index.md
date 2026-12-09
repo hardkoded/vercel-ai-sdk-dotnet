@@ -18,7 +18,7 @@ To extract typed values from text and files, see [Extraction](extraction.md).
 | [ByteDance](bytedance.md) | Image, Video |
 | [Cartesia](cartesia.md) | Transcription |
 | [Cerebras](cerebras.md) | Language |
-| [Cohere](cohere.md) | Language, Embedding, Reranking |
+| [Cohere](cohere.md) | Language, Embedding, Reranking, Transcription |
 | [Deepgram](deepgram.md) | Speech, Transcription |
 | [DeepInfra](deepinfra.md) | Language, Image |
 | [DeepSeek](deepseek.md) | Language |

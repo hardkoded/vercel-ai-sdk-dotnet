@@ -127,6 +127,9 @@
         <Project Path="examples/StreamSpeechDeepgramBasic/StreamSpeechDeepgramBasic.csproj" />
         <Project Path="examples/StreamTranscribeDeepgramFlux/StreamTranscribeDeepgramFlux.csproj" />
         <Project Path="examples/StreamTranscribeDeepgramFluxMultilingual/StreamTranscribeDeepgramFluxMultilingual.csproj" />
+        <Project Path="examples/TranscribeCohereBasic/TranscribeCohereBasic.csproj" />
+        <Project Path="examples/TranscribeCohereTranscriptMode/TranscribeCohereTranscriptMode.csproj" />
+        <Project Path="examples/TranscribeCohereWordTimestamps/TranscribeCohereWordTimestamps.csproj" />
         <Project Path="examples/TranscribeDeepgramNova3Medical/TranscribeDeepgramNova3Medical.csproj" />
         <Project Path="examples/GenerateSpeechAssemblyAIBasic/GenerateSpeechAssemblyAIBasic.csproj" />
         <Project Path="examples/TranscribeAssemblyAIBasic/TranscribeAssemblyAIBasic.csproj" />

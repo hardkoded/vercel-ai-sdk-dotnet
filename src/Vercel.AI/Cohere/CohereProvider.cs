@@ -79,6 +79,10 @@ public sealed class CohereProvider : ProviderBase
     public override IRerankingModel RerankingModel(string modelId) =>
         new CohereRerankingModel(this, modelId);
 
+    /// <inheritdoc />
+    public override ITranscriptionModel TranscriptionModel(string modelId) =>
+        new CohereTranscriptionModel(this, modelId);
+
     internal async Task<Dictionary<string, string?>> HeadersAsync(
         IReadOnlyDictionary<string, string?>? callHeaders,
         CancellationToken cancellationToken

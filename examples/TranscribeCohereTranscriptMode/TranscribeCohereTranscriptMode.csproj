@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Transcribes a local audio file with Cohere cohere-transcribe-2.0-nano and a clean transcript.</Description>
+    </PropertyGroup>
+</Project>

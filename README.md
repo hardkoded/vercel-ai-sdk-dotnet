@@ -207,6 +207,9 @@ Every code block in this README comes from a project in [examples](examples). Ea
 | [TranscribeAssemblyAIBasic](examples/TranscribeAssemblyAIBasic) | Transcribes a local audio file with AssemblyAI assemblyai-stt-3-7. |
 | [TranscribeAssemblyAIString](examples/TranscribeAssemblyAIString) | Transcribes a base64 audio string with AssemblyAI assemblyai-stt-3-7. |
 | [TranscribeAssemblyAIUrl](examples/TranscribeAssemblyAIUrl) | Transcribes audio from a URL with AssemblyAI assemblyai-stt-3-7. |
+| [TranscribeCohereBasic](examples/TranscribeCohereBasic) | Transcribes a local audio file with Cohere cohere-transcribe-2.0. |
+| [TranscribeCohereTranscriptMode](examples/TranscribeCohereTranscriptMode) | Transcribes a local audio file with Cohere cohere-transcribe-2.0-nano and a clean transcript. |
+| [TranscribeCohereWordTimestamps](examples/TranscribeCohereWordTimestamps) | Transcribes a local audio file with Cohere and prints the word timestamps. |
 | [TranscribeGladiaV2Options](examples/TranscribeGladiaV2Options) | Transcribe audio with Gladia solaria-3, a language config and PII redaction. |
 | [Tools](examples/Tools) | Let the model call a tool and read its result. |
 | [McpImageContent](examples/McpImageContent) | Convert an MCP image tool result into a model file part. |
