@@ -32,10 +32,46 @@ var result = await Ai.GenerateTextAsync(
 
 Console.WriteLine(result.Text);
 ```
-<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-1' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L19-L30' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Video models are described in [Alibaba video models](providers.md#alibaba-video-models).
+
+## Reasoning effort
+
+Set `reasoningEffort` in the `alibaba` provider options to send it as `reasoning_effort`, as given. `qwen4-max` accepts `xhigh`:
+
+<!-- snippet: models-alibaba-4 -->
+<a id='snippet-models-alibaba-4'></a>
+```cs
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = AlibabaProvider.Create().LanguageModel("qwen4-max"),
+        Prompt = "How many \"r\"s are in the word \"strawberry\"?",
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["alibaba"] = JsonDocument
+                .Parse("""{"reasoningEffort":"xhigh"}""")
+                .RootElement.Clone(),
+        },
+    }
+);
+
+Console.WriteLine("Reasoning:");
+Console.WriteLine(result.ReasoningText);
+Console.WriteLine();
+Console.WriteLine("Text:");
+Console.WriteLine(result.Text);
+Console.WriteLine();
+Console.WriteLine(
+    $"Token usage: {result.Usage.InputTokens} in, {result.Usage.OutputTokens} out"
+);
+Console.WriteLine("Finish reason: " + result.FinishReason);
+```
+<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L55-L80' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-4' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
 ## Provider settings
 
 `AlibabaProvider.Create` takes `OpenAICompatibleOptions`. Pass `AlibabaProviderSettings`, which extends it, for the Alibaba settings:
@@ -59,7 +95,7 @@ var provider = AlibabaProvider.Create(
     }
 );
 ```
-<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L34-L42' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-2' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L35-L43' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-2' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `ChatModel(id)` and `LanguageModel(id)` create the same `AlibabaChatLanguageModel`.
@@ -100,6 +136,101 @@ var result = await Ai.GenerateTextAsync(
 
 The minimum content length for a cache block is 1,024 tokens. Alibaba allows at most 4 cache breakpoints per request. More than 4 add a warning, and only the last 4 take effect.
 
+With `promptCacheOptions`, `mode: 'implicit'` places the breakpoint automatically at the end of the input, and the cache entry it writes is an explicit cache entry with the requested TTL. This example requests a 1-hour explicit cache with automatic caching (the cached prefix must contain at least 1,024 tokens):
+
+<!-- snippet: models-alibaba-5 -->
+<a id='snippet-models-alibaba-5'></a>
+```cs
+// Demonstrates a 1-hour explicit cache with automatic caching. The cached prefix must contain at
+// least 1,024 tokens. `mode: 'implicit'` only places the breakpoint automatically at the end of
+// the input; the cache entry it writes is an explicit cache entry with the requested TTL.
+var longDocument = string.Concat(
+    Enumerable.Repeat("Paris is the capital of France. ", 400)
+);
+
+foreach (
+    var question in new[] { "Summarize this document.", "What is the capital of France?" }
+)
+{
+    var result = await Ai.GenerateTextAsync(
+        new GenerateTextOptions
+        {
+            Model = AlibabaProvider.Create().LanguageModel("qwen4-max"),
+            ProviderOptions = new Dictionary<string, JsonElement>
+            {
+                ["alibaba"] = JsonDocument
+                    .Parse(
+                        """{"enableThinking":false,"promptCacheOptions":{"mode":"implicit","ttl":"1h"}}"""
+                    )
+                    .RootElement.Clone(),
+            },
+            Messages =
+            [
+                new UserModelMessage(longDocument),
+                new AssistantModelMessage([
+                    new AssistantTextPart("I have read the document."),
+                ]),
+                new UserModelMessage(question),
+            ],
+        }
+    );
+
+    var cacheWritesByTtl =
+        result.FinalStep.Usage.Raw is { } raw
+        && raw.TryGetProperty("prompt_tokens_details", out var promptTokensDetails)
+        && promptTokensDetails.TryGetProperty("cache_creation", out var cacheCreation)
+            ? cacheCreation.GetRawText()
+            : null;
+
+    Console.WriteLine("Question: " + question);
+    Console.WriteLine(
+        "Text: " + result.Text.Substring(0, Math.Min(80, result.Text.Length))
+    );
+    Console.WriteLine($"Cache read tokens: {result.Usage.CacheReadTokens ?? 0}");
+    Console.WriteLine($"Cache write tokens: {result.Usage.CacheWriteTokens ?? 0}");
+    Console.WriteLine($"Cache writes by TTL: {cacheWritesByTtl}");
+    Console.WriteLine();
+}
+```
+<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L85-L136' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-5' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+## Video input
+
+A language model accepts a `video/mp4` file part with a remote URL alongside text:
+
+<!-- snippet: models-alibaba-6 -->
+<a id='snippet-models-alibaba-6'></a>
+```cs
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = AlibabaProvider.Create().LanguageModel("qwen4-max"),
+        Messages =
+        [
+            new UserModelMessage([
+                new TextContentPart("Describe what happens in this video."),
+                new FileContentPart(
+                    "video/mp4",
+                    "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/en-US/20250415/nvwkcj/test.mp4",
+                    null,
+                    null
+                ),
+            ]),
+        ],
+    }
+);
+
+Console.WriteLine("Text:");
+Console.WriteLine(result.Text);
+Console.WriteLine();
+Console.WriteLine(
+    $"Token usage: {result.Usage.InputTokens} in, {result.Usage.OutputTokens} out"
+);
+```
+<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L141-L167' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-6' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
 ## Embedding models
 
 `Embedding(id)` and `EmbeddingModel(id)` create an `AlibabaEmbeddingModel` for text embeddings:
@@ -109,7 +240,7 @@ The minimum content length for a cache block is 1,024 tokens. Alibaba allows at 
 ```cs
 var model = AlibabaProvider.Create().Embedding("text-embedding-v4");
 ```
-<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L47-L49' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-3' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L48-L50' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-3' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Alibaba text embedding models take up to 10 values per call. A call with more throws `TooManyEmbeddingValuesForCallException`. `EmbedMany` splits larger batches and sends them one after the other.
