@@ -84,6 +84,10 @@ Implement `IStreamingSpeechCaller.DoStreamAsync`, which receives a `SpeechModelS
 
 `DeepgramSpeechModel` implements `IStreamingSpeechCaller` for Flux and Aura voices, with downstream backpressure. See [Deepgram streaming speech](providers.md#deepgram-streaming-speech).
 
+### Gateway streaming speech
+
+`GatewaySpeechModel` implements `IStreamingSpeechCaller` over AI Gateway's WebSocket, using the experimental speech-stream envelope: the client sends one `speech-stream.start` frame, input text as `speech-stream.text-delta` frames (each carrying its text part's `Voice` and `ProviderOptions`), and a `speech-stream.text-done` frame; each server frame is one JSON-serialized speech stream part with base64 audio. Text deltas are forwarded as they arrive, split to stay under server frame-size limits. Streaming speech works only with models that the AI Gateway model catalog lists with streaming speech support; a string model id resolves through the global provider (AI Gateway by default). Gateway WebSocket auth is carried in the subprotocols, so no header-capable WebSocket implementation is needed. To stream speech from browser code without exposing your Gateway credential, mint a short-lived token on your server with `GatewayProvider.ExperimentalSpeechGetTokenAsync` and use it as the browser client's Gateway API key.
+
 ### ElevenLabs streaming speech
 
 `ElevenLabsSpeechModel` implements `IStreamingSpeechCaller`, so `StreamSpeech.Start` uses the ElevenLabs text-to-speech WebSocket (`stream-input`). Text deltas are forwarded as they arrive, so you can pipe a language model's text stream straight into speech, and audio chunks stream back as they are generated. Music and sound-effects models do not stream; `DoStreamAsync` throws an `UnsupportedFunctionalityException`.
