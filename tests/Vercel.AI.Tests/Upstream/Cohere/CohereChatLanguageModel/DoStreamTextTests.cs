@@ -70,6 +70,23 @@ public sealed class DoStreamTextTests
 
     [Fact]
     [UpstreamTest(
+        Suite + "should report reasoning tokens and exclude them from the text tokens",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "9fdc2f9bcab36eb11290dc6d05b7baf05039a53f"
+    )]
+    public async Task Should_report_reasoning_tokens_and_exclude_them_from_the_text_tokens()
+    {
+        var finish = await Finish(
+            "{\"billed_units\":{\"input_tokens\":14,\"output_tokens\":73},\"tokens\":{\"input_tokens\":39,\"output_tokens\":77,\"reasoning_tokens\":72},\"cached_tokens\":0}"
+        );
+
+        Assert.Equal(77, finish.Usage.OutputTokens);
+        Assert.Equal(5, finish.Usage.TextTokens);
+        Assert.Equal(72, finish.Usage.ReasoningTokens);
+    }
+
+    [Fact]
+    [UpstreamTest(
         Suite + "should include raw chunks when includeRawChunks is enabled",
         Coverage = UpstreamCoverage.Covered
     )]

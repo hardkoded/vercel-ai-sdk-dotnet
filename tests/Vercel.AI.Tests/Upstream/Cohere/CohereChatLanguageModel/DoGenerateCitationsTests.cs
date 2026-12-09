@@ -45,7 +45,7 @@ public sealed class DoGenerateCitationsTests
     {
         var result = await Model(
                 JsonFixture("cohere-citations"),
-                "command-r-plus",
+                "command-r-plus-08-2024",
                 Ids("test-citation-id")
             )
             .DoGenerateAsync(
@@ -94,7 +94,7 @@ public sealed class DoGenerateCitationsTests
 
         JsonAssert.Equal(
             body,
-            "{\"documents\":[{\"data\":{\"text\":\"This is a test document.\",\"title\":\"test.txt\"}}],\"messages\":[{\"content\":\"What does this say?\",\"role\":\"user\"}],\"model\":\"command-r-plus\"}"
+            "{\"documents\":[{\"data\":{\"text\":\"This is a test document.\",\"title\":\"test.txt\"}}],\"messages\":[{\"content\":\"What does this say?\",\"role\":\"user\"}],\"model\":\"command-r-plus-08-2024\"}"
         );
     }
 
@@ -115,7 +115,7 @@ public sealed class DoGenerateCitationsTests
 
         JsonAssert.Equal(
             body,
-            "{\"documents\":[{\"data\":{\"text\":\"First document content\",\"title\":\"doc1.txt\"}},{\"data\":{\"text\":\"Second document content\",\"title\":\"doc2.txt\"}}],\"messages\":[{\"content\":\"What do these documents say?\",\"role\":\"user\"}],\"model\":\"command-r-plus\"}"
+            "{\"documents\":[{\"data\":{\"text\":\"First document content\",\"title\":\"doc1.txt\"}},{\"data\":{\"text\":\"Second document content\",\"title\":\"doc2.txt\"}}],\"messages\":[{\"content\":\"What do these documents say?\",\"role\":\"user\"}],\"model\":\"command-r-plus-08-2024\"}"
         );
     }
 
@@ -132,7 +132,7 @@ public sealed class DoGenerateCitationsTests
 
         JsonAssert.Equal(
             body,
-            "{\"documents\":[{\"data\":{\"text\":\"{\\\"key\\\": \\\"value\\\"}\",\"title\":\"data.json\"}}],\"messages\":[{\"content\":\"What is in this JSON?\",\"role\":\"user\"}],\"model\":\"command-r-plus\"}"
+            "{\"documents\":[{\"data\":{\"text\":\"{\\\"key\\\": \\\"value\\\"}\",\"title\":\"data.json\"}}],\"messages\":[{\"content\":\"What is in this JSON?\",\"role\":\"user\"}],\"model\":\"command-r-plus-08-2024\"}"
         );
     }
 
@@ -204,7 +204,7 @@ public sealed class DoGenerateCitationsTests
             "{\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Automation of tasks\"}],\"citations\":[{\"text\":\"Automation of tasks\",\"sources\":[{\"type\":\"document\",\"id\":\"doc:0\",\"document\":{\"id\":\"doc:0\",\"text\":\"AI provides automation of tasks.\",\"extra_field\":\"passed through\"}}],\"type\":\"TEXT_CONTENT\"}]},\"finish_reason\":\"COMPLETE\",\"usage\":{\"tokens\":{\"input_tokens\":10,\"output_tokens\":5}}}"
         );
 
-        var result = await Model(handler, "command-r-plus", Ids("test-citation-id"))
+        var result = await Model(handler, "command-r-plus-08-2024", Ids("test-citation-id"))
             .DoGenerateAsync(TestPrompt(), CancellationToken.None);
 
         Assert.Collection(

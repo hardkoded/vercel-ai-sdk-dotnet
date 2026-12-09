@@ -85,6 +85,27 @@ public sealed class DoGenerateUsageTests
         );
     }
 
+    [Fact]
+    [UpstreamTest(
+        Chat + "should report reasoning tokens and exclude them from the text tokens",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "9fdc2f9bcab36eb11290dc6d05b7baf05039a53f"
+    )]
+    public async Task Should_report_reasoning_tokens_and_exclude_them_from_the_text_tokens()
+    {
+        var handler = JsonBody(
+            "{\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"17 * 20 = 340, 17 * 3 = 51\"},{\"type\":\"text\",\"text\":\"391\"}]},\"finish_reason\":\"COMPLETE\",\"usage\":{\"billed_units\":{\"input_tokens\":16,\"output_tokens\":79},\"tokens\":{\"input_tokens\":1402,\"output_tokens\":84,\"reasoning_tokens\":67},\"cached_tokens\":1360}}"
+        );
+
+        var usage = (
+            await Model(handler).DoGenerateAsync(TestPrompt(), CancellationToken.None)
+        ).Usage;
+
+        Assert.Equal(84, usage.OutputTokens);
+        Assert.Equal(17, usage.TextTokens);
+        Assert.Equal(67, usage.ReasoningTokens);
+    }
+
     private static void AssertUndefinedCounts(LanguageModelUsage usage)
     {
         Assert.Null(usage.InputTokens);

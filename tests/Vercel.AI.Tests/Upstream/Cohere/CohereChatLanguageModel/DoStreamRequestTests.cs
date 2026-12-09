@@ -13,7 +13,7 @@ public sealed class DoStreamRequestTests
     private const string Chat = "packages/cohere/src/cohere-chat-language-model.test.ts::";
     private const string Suite = Chat + "doStream > request::";
     private const string Body =
-        "{\"messages\":[{\"content\":\"you are a friendly bot!\",\"role\":\"system\"},{\"content\":\"Hello\",\"role\":\"user\"}],\"model\":\"command-r-plus\",\"stream\":true}";
+        "{\"messages\":[{\"content\":\"you are a friendly bot!\",\"role\":\"system\"},{\"content\":\"Hello\",\"role\":\"user\"}],\"model\":\"command-r-plus-08-2024\",\"stream\":true}";
 
     private static LanguageModelCallOptions Options()
     {

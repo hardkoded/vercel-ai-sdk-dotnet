@@ -12,6 +12,11 @@ public static class CohereProviderOptions
         new Dictionary<string, ProviderOptionDefinition>(StringComparer.Ordinal)
         {
             ["thinking"] = new("Enable or disable reasoning and set its token budget."),
+            ["safetyMode"] = new("Safety instruction that is inserted into the prompt."),
+            ["citationOptions"] = new("How citations are generated for documents."),
+            ["strictTools"] = new("Force tool calls to follow the tool definitions strictly."),
+            ["logprobs"] = new("Return the log probabilities of the generated tokens."),
+            ["priority"] = new("Request processing priority."),
         };
 
     /// <summary>Embedding options (upstream <c>cohereProviderOptions.embedding</c>), keyed by option name.</summary>
@@ -108,105 +113,221 @@ internal static class CohereModelCatalog
     /// <summary>Maps to <c>cohereEmbeddingModelLimits</c>.</summary>
     internal const bool SupportsParallelCalls = true;
 
-    // Language model matrix. Upstream languageModelDefinitions: id, image, objectGeneration, function tools, reasoning.
+    // Language model matrix. Upstream languageModelDefinitions: id, image, objectGeneration, function tools, reasoning,
+    // safetyModes, citations, strictTools, logprobs.
+    private static readonly ModelCapability s_withoutSafetyModeOff = ModelCapability.When(
+        "'OFF' is not supported."
+    );
+
     private static readonly (
         string ModelId,
         ModelCapability Image,
         ModelCapability ObjectGeneration,
         FunctionTools Tools,
-        ModelCapability Reasoning
+        ModelCapability Reasoning,
+        ModelCapability SafetyModes,
+        ModelCapability Citations,
+        ModelCapability StrictTools,
+        ModelCapability Logprobs
     )[] s_languageModelDefinitions =
     [
+        (
+            "command-a-plus-05-2026",
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            FunctionTools.Streaming,
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            ModelCapability.Supported
+        ),
         (
             "command-a-03-2025",
             ModelCapability.Unsupported,
             ModelCapability.Supported,
             FunctionTools.Streaming,
-            ModelCapability.Unknown
+            ModelCapability.Unsupported,
+            s_withoutSafetyModeOff,
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            ModelCapability.Unsupported
         ),
         (
             "command-a-reasoning-08-2025",
             ModelCapability.Unsupported,
             ModelCapability.Supported,
             FunctionTools.Streaming,
-            ModelCapability.Supported
+            ModelCapability.Supported,
+            s_withoutSafetyModeOff,
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            ModelCapability.Unsupported
         ),
         (
             "command-a-vision-07-2025",
             ModelCapability.Supported,
             ModelCapability.Supported,
+            FunctionTools.None,
+            ModelCapability.Unsupported,
+            s_withoutSafetyModeOff,
+            ModelCapability.Supported,
+            ModelCapability.Unsupported,
+            ModelCapability.Supported
+        ),
+        (
+            "command-a-translate-08-2025",
+            ModelCapability.Unsupported,
+            ModelCapability.Supported,
             FunctionTools.Streaming,
-            ModelCapability.Unknown
+            ModelCapability.Unsupported,
+            s_withoutSafetyModeOff,
+            ModelCapability.Supported,
+            ModelCapability.Unsupported,
+            ModelCapability.Unsupported
         ),
         (
             "command-r7b-12-2024",
             ModelCapability.Unsupported,
             ModelCapability.Supported,
             FunctionTools.Streaming,
-            ModelCapability.Unknown
+            ModelCapability.Unsupported,
+            s_withoutSafetyModeOff,
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            ModelCapability.Supported
         ),
         (
-            "command-r-plus-04-2024",
+            "command-r7b-arabic-02-2025",
             ModelCapability.Unsupported,
             ModelCapability.Supported,
             FunctionTools.Streaming,
-            ModelCapability.Unknown
+            ModelCapability.Unsupported,
+            s_withoutSafetyModeOff,
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            ModelCapability.Supported
         ),
         (
-            "command-r-plus",
+            "command-r-plus-08-2024",
             ModelCapability.Unsupported,
             ModelCapability.Supported,
             FunctionTools.Streaming,
-            ModelCapability.Unknown
+            ModelCapability.Unsupported,
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            ModelCapability.Supported
         ),
         (
             "command-r-08-2024",
             ModelCapability.Unsupported,
             ModelCapability.Supported,
             FunctionTools.Streaming,
-            ModelCapability.Unknown
-        ),
-        (
-            "command-r-03-2024",
             ModelCapability.Unsupported,
             ModelCapability.Supported,
-            FunctionTools.Streaming,
-            ModelCapability.Unknown
-        ),
-        (
-            "command-r",
-            ModelCapability.Unsupported,
             ModelCapability.Supported,
-            FunctionTools.Streaming,
-            ModelCapability.Unknown
-        ),
-        (
-            "command",
-            ModelCapability.Unsupported,
-            ModelCapability.Unsupported,
-            FunctionTools.None,
-            ModelCapability.Unknown
+            ModelCapability.Supported,
+            ModelCapability.Supported
         ),
         (
             "command-nightly",
             ModelCapability.Unsupported,
+            ModelCapability.Supported,
+            FunctionTools.Streaming,
             ModelCapability.Unsupported,
-            FunctionTools.None,
-            ModelCapability.Unknown
+            s_withoutSafetyModeOff,
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            ModelCapability.Unsupported
         ),
         (
-            "command-light",
+            "north-mini-code-1.0",
             ModelCapability.Unsupported,
             ModelCapability.Unsupported,
-            FunctionTools.None,
-            ModelCapability.Unknown
+            FunctionTools.Streaming,
+            ModelCapability.Supported,
+            ModelCapability.Supported,
+            ModelCapability.Unsupported,
+            ModelCapability.Supported,
+            ModelCapability.Supported
         ),
         (
-            "command-light-nightly",
+            "north-small-translate-1.0",
             ModelCapability.Unsupported,
             ModelCapability.Unsupported,
             FunctionTools.None,
-            ModelCapability.Unknown
+            ModelCapability.Unsupported,
+            ModelCapability.Supported,
+            ModelCapability.Unsupported,
+            ModelCapability.Unsupported,
+            ModelCapability.Supported
+        ),
+        (
+            "c4ai-aya-expanse-32b",
+            ModelCapability.Unsupported,
+            ModelCapability.Unsupported,
+            FunctionTools.None,
+            ModelCapability.Unsupported,
+            ModelCapability.Unsupported,
+            ModelCapability.Unsupported,
+            ModelCapability.Unsupported,
+            ModelCapability.Unsupported
+        ),
+        (
+            "c4ai-aya-vision-32b",
+            ModelCapability.Supported,
+            ModelCapability.Unsupported,
+            FunctionTools.None,
+            ModelCapability.Unsupported,
+            ModelCapability.Unsupported,
+            ModelCapability.Supported,
+            ModelCapability.Unsupported,
+            ModelCapability.Supported
+        ),
+        (
+            "tiny-aya-global",
+            ModelCapability.Unsupported,
+            ModelCapability.Unsupported,
+            FunctionTools.Unknown,
+            ModelCapability.Unsupported,
+            s_withoutSafetyModeOff,
+            ModelCapability.Supported,
+            ModelCapability.Unsupported,
+            ModelCapability.Supported
+        ),
+        (
+            "tiny-aya-earth",
+            ModelCapability.Unsupported,
+            ModelCapability.Unsupported,
+            FunctionTools.Unknown,
+            ModelCapability.Unsupported,
+            s_withoutSafetyModeOff,
+            ModelCapability.Supported,
+            ModelCapability.Unsupported,
+            ModelCapability.Supported
+        ),
+        (
+            "tiny-aya-fire",
+            ModelCapability.Unsupported,
+            ModelCapability.Unsupported,
+            FunctionTools.Unknown,
+            ModelCapability.Unsupported,
+            s_withoutSafetyModeOff,
+            ModelCapability.Supported,
+            ModelCapability.Unsupported,
+            ModelCapability.Supported
+        ),
+        (
+            "tiny-aya-water",
+            ModelCapability.Unsupported,
+            ModelCapability.Unsupported,
+            FunctionTools.Unknown,
+            ModelCapability.Unsupported,
+            s_withoutSafetyModeOff,
+            ModelCapability.Supported,
+            ModelCapability.Unsupported,
+            ModelCapability.Supported
         ),
     ];
 
@@ -277,7 +398,12 @@ internal static class CohereModelCatalog
                     row.Image,
                     row.ObjectGeneration,
                     row.Tools,
-                    row.Reasoning
+                    row.Reasoning,
+                    row.SafetyModes,
+                    row.Citations,
+                    row.StrictTools,
+                    row.Logprobs,
+                    ModelCapability.Supported
                 );
             }
         }
@@ -286,6 +412,11 @@ internal static class CohereModelCatalog
             ModelCapability.Unknown,
             ModelCapability.Unknown,
             FunctionTools.Unknown,
+            ModelCapability.Unknown,
+            ModelCapability.Unknown,
+            ModelCapability.Unknown,
+            ModelCapability.Unknown,
+            ModelCapability.Unknown,
             ModelCapability.Unknown
         );
     }
@@ -350,12 +481,21 @@ internal static class CohereModelCatalog
         return entries;
     }
 
-    /// <summary>Maps a matrix row to its entry. Nothing here inspects the model ID.</summary>
+    /// <summary>
+    /// Maps a matrix row to its entry. Nothing here inspects the model ID. <paramref name="support"/> is what the entry
+    /// reports for the provider options that the row does not decide: supported for a listed model ID, unknown for every
+    /// other ID.
+    /// </summary>
     private static ModelEntry<CohereRequestConfig> CreateLanguageModelEntry(
         ModelCapability image,
         ModelCapability objectGeneration,
         FunctionTools tools,
-        ModelCapability reasoning
+        ModelCapability reasoning,
+        ModelCapability safetyModes,
+        ModelCapability citations,
+        ModelCapability strictTools,
+        ModelCapability logprobs,
+        ModelCapability support
     ) =>
         new()
         {
@@ -393,7 +533,7 @@ internal static class CohereModelCatalog
                     {
                         Temperature = ModelCapability.Unknown,
                         TopP = ModelCapability.Unknown,
-                        Logprobs = ModelCapability.Unsupported,
+                        Logprobs = logprobs,
                     },
                 },
             },
@@ -402,6 +542,11 @@ internal static class CohereModelCatalog
                 Language = new Dictionary<string, ModelCapability>(StringComparer.Ordinal)
                 {
                     ["thinking"] = reasoning,
+                    ["safetyMode"] = safetyModes,
+                    ["citationOptions"] = citations,
+                    ["strictTools"] = strictTools,
+                    ["logprobs"] = logprobs,
+                    ["priority"] = support,
                 },
             },
             RequestConfig = new CohereRequestConfig

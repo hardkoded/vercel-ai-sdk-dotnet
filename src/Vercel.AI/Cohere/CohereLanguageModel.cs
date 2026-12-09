@@ -18,6 +18,17 @@ public sealed class CohereLanguageModel : ILanguageModel
 {
     private const int MaxThinkingBudget = 32768;
 
+    private static readonly string[] s_safetyModes = ["CONTEXTUAL", "STRICT", "OFF"];
+
+    private static readonly string[] s_citationModes =
+    [
+        "ENABLED",
+        "DISABLED",
+        "FAST",
+        "ACCURATE",
+        "OFF",
+    ];
+
     private readonly CohereProvider _provider;
 
     /// <summary>Creates a model.</summary>
@@ -145,6 +156,17 @@ public sealed class CohereLanguageModel : ILanguageModel
         var usage = root.TryGetProperty("usage", out var usageElement)
             ? Usage(usageElement)
             : new LanguageModelUsage(null, null, null);
+
+        // Returned when `logprobs` is requested.
+        JsonElement? providerMetadata = null;
+        if (
+            root.TryGetProperty("logprobs", out var logprobs)
+            && logprobs.ValueKind != JsonValueKind.Null
+        )
+        {
+            providerMetadata = LogprobsMetadata(ValidateLogprobs(logprobs).EnumerateArray());
+        }
+
         return new LanguageModelGenerateResult(
             content,
             MapFinishReason(finishReason),
@@ -152,6 +174,7 @@ public sealed class CohereLanguageModel : ILanguageModel
             finishReason,
             warnings,
             String(root, "id") ?? String(root, "generation_id"),
+            providerMetadata,
             rawResponse: response.Body,
             responseHeaders: response.Headers,
             request: LanguageModelStreamRequest.FromJson(body.ToJsonString())
@@ -211,7 +234,8 @@ public sealed class CohereLanguageModel : ILanguageModel
             yield return new FinishStreamPart(
                 state.FinishReason,
                 state.Usage,
-                state.RawFinishReason
+                state.RawFinishReason,
+                state.Logprobs.Count > 0 ? LogprobsMetadata(state.Logprobs) : null
             );
         }
         finally
@@ -259,6 +283,7 @@ public sealed class CohereLanguageModel : ILanguageModel
             body["documents"] = documents;
         }
 
+        AddProviderOptions(body, options);
         if (Thinking(options, warnings) is { } thinking)
         {
             body["thinking"] = thinking;
@@ -346,6 +371,154 @@ public sealed class CohereLanguageModel : ILanguageModel
         return new JsonObject { ["type"] = "enabled", ["token_budget"] = tokenBudget };
     }
 
+    // Upstream cohereLanguageModelChatOptions: a parameter is only added to the request when its option is set.
+    private static void AddProviderOptions(JsonObject body, LanguageModelCallOptions options)
+    {
+        if (
+            options.ProviderOptions is null
+            || !options.ProviderOptions.TryGetValue(CohereProvider.ProviderName, out var cohere)
+            || cohere.ValueKind != JsonValueKind.Object
+        )
+        {
+            return;
+        }
+
+        if (OptionValue(cohere, "safetyMode") is { } safetyMode)
+        {
+            body["safety_mode"] = EnumOption(safetyMode, "safetyMode", s_safetyModes);
+        }
+
+        if (OptionValue(cohere, "citationOptions") is { } citationOptions)
+        {
+            if (citationOptions.ValueKind != JsonValueKind.Object)
+            {
+                throw InvalidOption("citationOptions", citationOptions);
+            }
+
+            var citationMode = OptionValue(citationOptions, "mode");
+            body["citation_options"] = new JsonObject
+            {
+                ["mode"] = citationMode is { } mode
+                    ? EnumOption(mode, "citationOptions.mode", s_citationModes)
+                    : null,
+            };
+        }
+
+        if (OptionValue(cohere, "strictTools") is { } strictTools)
+        {
+            body["strict_tools"] = BooleanOption(strictTools, "strictTools");
+        }
+
+        if (OptionValue(cohere, "logprobs") is { } logprobs)
+        {
+            body["logprobs"] = BooleanOption(logprobs, "logprobs");
+        }
+
+        if (OptionValue(cohere, "priority") is { } priority)
+        {
+            if (priority.ValueKind != JsonValueKind.Number)
+            {
+                throw InvalidOption("priority", priority);
+            }
+
+            body["priority"] = JsonNode.Parse(priority.GetRawText());
+        }
+    }
+
+    private static JsonElement? OptionValue(JsonElement options, string name) =>
+        options.TryGetProperty(name, out var value) && value.ValueKind != JsonValueKind.Null
+            ? value
+            : null;
+
+    private static string EnumOption(JsonElement value, string name, string[] allowed) =>
+        value.ValueKind == JsonValueKind.String
+        && value.GetString() is { } text
+        && Array.IndexOf(allowed, text) >= 0
+            ? text
+            : throw InvalidOption(name, value);
+
+    private static bool BooleanOption(JsonElement value, string name) =>
+        value.ValueKind is JsonValueKind.True or JsonValueKind.False
+            ? value.GetBoolean()
+            : throw InvalidOption(name, value);
+
+    private static TypeValidationException InvalidOption(string name, JsonElement value) =>
+        new("Invalid Cohere provider option " + name + ".", value.Clone());
+
+    // The log probabilities of the tokens of one text chunk: { text, token_ids, logprobs }.
+    private static JsonElement ValidateLogprobs(JsonElement logprobs)
+    {
+        if (logprobs.ValueKind != JsonValueKind.Array)
+        {
+            throw new TypeValidationException(
+                "Cohere logprobs must be an array.",
+                logprobs.Clone()
+            );
+        }
+
+        foreach (var item in logprobs.EnumerateArray())
+        {
+            ValidateLogprobsItem(item);
+        }
+
+        return logprobs;
+    }
+
+    private static void ValidateLogprobsItem(JsonElement item)
+    {
+        if (item.ValueKind != JsonValueKind.Object)
+        {
+            throw new TypeValidationException(
+                "Cohere logprobs entry must be an object.",
+                item.Clone()
+            );
+        }
+
+        if (
+            item.TryGetProperty("text", out var text)
+            && text.ValueKind is not (JsonValueKind.String or JsonValueKind.Null)
+        )
+        {
+            throw new TypeValidationException(
+                "Cohere logprobs text must be a string.",
+                item.Clone()
+            );
+        }
+
+        foreach (var name in new[] { "token_ids", "logprobs" })
+        {
+            if (
+                !item.TryGetProperty(name, out var numbers)
+                || numbers.ValueKind == JsonValueKind.Null
+            )
+            {
+                continue;
+            }
+
+            if (
+                numbers.ValueKind != JsonValueKind.Array
+                || numbers.EnumerateArray().Any(number => number.ValueKind != JsonValueKind.Number)
+            )
+            {
+                throw new TypeValidationException(
+                    "Cohere logprobs " + name + " must be an array of numbers.",
+                    item.Clone()
+                );
+            }
+        }
+    }
+
+    private static JsonElement LogprobsMetadata(IEnumerable<JsonElement> logprobs) =>
+        JsonSerializer.SerializeToElement(
+            new Dictionary<string, object>
+            {
+                [CohereProvider.ProviderName] = new Dictionary<string, object>
+                {
+                    ["logprobs"] = logprobs.ToList(),
+                },
+            }
+        );
+
     private static FinishReason MapFinishReason(string? finishReason)
     {
         return finishReason switch
@@ -374,6 +547,7 @@ public sealed class CohereLanguageModel : ILanguageModel
 
         int? input = null;
         int? output = null;
+        int? reasoning = null;
         if (
             usage.TryGetProperty("tokens", out var tokens)
             && tokens.ValueKind != JsonValueKind.Null
@@ -381,6 +555,9 @@ public sealed class CohereLanguageModel : ILanguageModel
         {
             input = Count(tokens, "input_tokens", usage);
             output = Count(tokens, "output_tokens", usage);
+
+            // Only reported when the model reasoned. Included in output_tokens.
+            reasoning = Count(tokens, "reasoning_tokens", usage);
         }
 
         if (
@@ -413,9 +590,12 @@ public sealed class CohereLanguageModel : ILanguageModel
             output,
             null,
             cacheRead,
+            reasoningTokens: reasoning,
             raw: usage.Clone(),
             noCacheInputTokens: noCache,
-            textTokens: output
+            textTokens: output is not null && reasoning is not null
+                ? Math.Max(0, output.Value - reasoning.Value)
+                : output
         );
     }
 
@@ -473,6 +653,9 @@ public sealed class CohereLanguageModel : ILanguageModel
 
         public LanguageModelUsage Usage { get; private set; } = new(null, null, null);
 
+        // The log probabilities of the content-delta events, for text and for reasoning.
+        public List<JsonElement> Logprobs { get; } = [];
+
         public List<LanguageModelStreamPart> Read(string data)
         {
             var parts = new List<LanguageModelStreamPart>();
@@ -510,6 +693,23 @@ public sealed class CohereLanguageModel : ILanguageModel
 
                     break;
                 case "content-delta":
+                    if (
+                        chunk.TryGetProperty("logprobs", out var chunkLogprobs)
+                        && chunkLogprobs.ValueKind != JsonValueKind.Null
+                    )
+                    {
+                        try
+                        {
+                            ValidateLogprobsItem(chunkLogprobs);
+                            Logprobs.Add(chunkLogprobs.Clone());
+                        }
+                        catch (TypeValidationException error)
+                        {
+                            Fail(parts, error);
+                            break;
+                        }
+                    }
+
                     var content = Content(chunk);
                     if (String(content, "thinking") is { } thinking)
                     {

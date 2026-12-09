@@ -35,7 +35,7 @@ public sealed class DoGenerateTextTests
         Assert.Equal(10, result.Usage.OutputTokens);
         Assert.NotNull(result.Request?.Body);
         Assert.Equal(
-            "command-r-plus",
+            "command-r-plus-08-2024",
             result.Request!.Body!.Value.GetProperty("model").GetString()
         );
         JsonAssert.Equal(JsonDocumentOf(result.RawResponse!), Fixture("cohere-text.json"));

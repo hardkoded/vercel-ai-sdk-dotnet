@@ -8,7 +8,7 @@ Browse the upstream catalog of Cohere models and their pricing on the [Vercel AI
 
 | Kind | Factory method | Model ids in this port's tests and docs |
 | --- | --- | --- |
-| Language | `LanguageModel` | `command-r-plus` |
+| Language | `LanguageModel` | `command-a-plus-05-2026`, `command-r-plus-08-2024`, `command-r-08-2024` |
 | Embedding | `EmbeddingModel` | `embed-english-v3.0`, [`embed-v4.0`](https://vercel.com/ai-gateway/models/embed-v4.0) |
 | Reranking | `RerankingModel` | `rerank-english-v3.0` |
 
@@ -21,7 +21,7 @@ Language model:
 <!-- snippet: models-cohere-1 -->
 <a id='snippet-models-cohere-1'></a>
 ```cs
-var model = CohereProvider.Create().LanguageModel("command-r-plus");
+var model = CohereProvider.Create().LanguageModel("command-a-plus-05-2026");
 var result = await Ai.GenerateTextAsync(
     new GenerateTextOptions
     {
@@ -34,6 +34,45 @@ Console.WriteLine(result.Text);
 ```
 <sup><a href='/examples/ProviderDocs/CohereDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-cohere-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
+
+## Chat options
+
+Pass the `cohere` provider options to a chat call. A parameter is only sent when its option is set.
+
+| Option | Sent as | Values |
+| --- | --- | --- |
+| `thinking` | `thinking` | `{ "type": "enabled" \| "disabled", "tokenBudget": number }` |
+| `safetyMode` | `safety_mode` | `CONTEXTUAL` (the default), `STRICT`, or `OFF`. `OFF` is rejected by most models released since Command R7B. Cohere uses `CONTEXTUAL` whenever tools or documents are sent. |
+| `citationOptions` | `citation_options` | `{ "mode": "ENABLED" \| "DISABLED" \| "FAST" \| "ACCURATE" \| "OFF" }`. Which modes a model accepts depends on the model. |
+| `strictTools` | `strict_tools` | `true` forces tool calls to follow the tool definitions strictly. Only valid when tools are sent. |
+| `logprobs` | `logprobs` | `true` returns the log probabilities, see below. |
+| `priority` | `priority` | A number from 0 to 999. Lower numbers are handled earlier when the system is under load. The default is 0. |
+
+An option with a value of the wrong type or outside the listed values throws a `TypeValidationException` before the request is sent. Not every model accepts every option. `CohereModelCapabilitiesLookup.Get(modelId)` reports the support for each option.
+
+```csharp
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = CohereProvider.Create().LanguageModel("command-r-08-2024"),
+        Prompt = "Write a vegetarian lasagna recipe for 4 people.",
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["cohere"] = JsonSerializer.SerializeToElement(
+                new { safetyMode = "STRICT", priority = 1 }
+            ),
+        },
+    }
+);
+```
+
+### Log probabilities
+
+With `logprobs: true`, the log probabilities are returned in `ProviderMetadata` under `cohere.logprobs`, in Cohere's shape: one `{ text, token_ids, logprobs }` entry per text chunk. For `DoGenerateAsync` this is the `logprobs` array of the response. For `DoStreamAsync` the entries of the `content-delta` events are collected and returned with the finish part. Both include the tokens of reasoning content. Without log probabilities there is no provider metadata.
+
+### Reasoning tokens
+
+Cohere reports the reasoning tokens of a response in `usage.tokens.reasoning_tokens`. They are included in the output tokens. `LanguageModelUsage.ReasoningTokens` holds them and `TextTokens` is the output total minus the reasoning tokens. When Cohere omits the field, `ReasoningTokens` is null and `TextTokens` equals the output total.
 
 ## Embedding options
 
