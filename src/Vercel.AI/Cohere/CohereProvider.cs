@@ -351,7 +351,7 @@ public sealed class CohereRerankingModel : IRerankingModel
 
     private static int? ReadInteger(JsonElement options, string name)
     {
-        if (!options.TryGetProperty(name, out var value) || value.ValueKind == JsonValueKind.Null)
+        if (!options.TryGetProperty(name, out var value))
         {
             return null;
         }

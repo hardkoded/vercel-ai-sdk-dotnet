@@ -492,10 +492,7 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
 
         private static bool? ReadBoolean(JsonElement options, string name)
         {
-            if (
-                !options.TryGetProperty(name, out var value)
-                || value.ValueKind == JsonValueKind.Null
-            )
+            if (!options.TryGetProperty(name, out var value))
             {
                 return null;
             }
