@@ -546,6 +546,7 @@ public static class AnthropicToolPreparer
         CopyOptional(node, args, "maxUses", "max_uses");
         CopyArray(node, args, "allowedDomains", "allowed_domains");
         CopyArray(node, args, "blockedDomains", "blocked_domains");
+        CopyArray(node, args, "allowedCallers", "allowed_callers");
         if (
             args.ValueKind == JsonValueKind.Object
             && args.TryGetProperty("userLocation", out var location)
