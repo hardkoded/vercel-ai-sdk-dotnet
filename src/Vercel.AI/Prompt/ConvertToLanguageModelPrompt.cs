@@ -244,7 +244,8 @@ public static class LanguageModelPrompts
             LogWarnings.Log(new LogWarningsOptions(warnings));
         }
 
-        return converted;
+        // The summary flag is never forwarded to providers.
+        return converted.Summary is null ? converted : converted.CopyWithSummary(null);
     }
 
     /// <summary>Downloads files from URLs in the user messages. Maps to <c>downloadAssets</c>.</summary>

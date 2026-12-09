@@ -633,6 +633,7 @@ public sealed class Agent : IAgent
             Prompt = prompt,
             Messages = messages,
             Tools = Options.Tools,
+            PrepareStep = Options.PrepareStep,
             StopWhen = Options.StopWhen ?? StopWhen.CreateDefaultStopCondition(20),
             Temperature = Options.Temperature,
             MaxOutputTokens = Options.MaxOutputTokens,
@@ -745,6 +746,9 @@ public class AgentOptions
 
     /// <summary>Tools.</summary>
     public IReadOnlyList<Tool>? Tools { get; set; }
+
+    /// <summary>Called before each step. <see cref="PrepareCall"/> can replace it. Maps to <c>prepareStep</c> of the <c>ToolLoopAgent</c> settings.</summary>
+    public Func<PrepareStepContext, PrepareStepUpdate?>? PrepareStep { get; set; }
 
     /// <summary>Deprecated alias for <see cref="OnStepEnd"/>; <see cref="OnStepEnd"/> wins when both are set. Maps to <c>onStepFinish</c> of the <c>ToolLoopAgent</c> settings.</summary>
     [Obsolete("Use OnStepEnd instead.")]

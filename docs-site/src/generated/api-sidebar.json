@@ -56,6 +56,10 @@
     "slug": "api/Vercel.AI.Cohere"
   },
   {
+    "label": "Vercel.AI.Compaction",
+    "slug": "api/Vercel.AI.Compaction"
+  },
+  {
     "label": "Vercel.AI.Deepgram",
     "slug": "api/Vercel.AI.Deepgram"
   },

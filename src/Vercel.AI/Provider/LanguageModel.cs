@@ -778,6 +778,23 @@ public abstract class ModelMessage
 
     /// <summary>Message role.</summary>
     public string Role { get; }
+
+    /// <summary>
+    /// Whether this message represents a compaction summary of earlier conversation history. It is never forwarded to providers.
+    /// Set it with <c>MarkSummaryMessage</c> or <c>CreateSummaryMessage</c>. Maps to <c>summary</c>.
+    /// </summary>
+    public bool? Summary { get; internal set; }
+
+    // A copy of this message with its summary flag set. Messages are immutable, so the copy shares the parts of the original.
+    internal ModelMessage CopyWithSummary(bool? summary)
+    {
+        var copy = (ModelMessage)MemberwiseClone();
+        copy.OnCopied(this);
+        copy.Summary = summary;
+        return copy;
+    }
+
+    private protected virtual void OnCopied(ModelMessage original) { }
 }
 
 /// <summary>System instructions.</summary>
@@ -1941,6 +1958,15 @@ public sealed class ToolModelMessage : ModelMessage
     }
 
     private IReadOnlyList<ToolModelMessage>? _results;
+
+    // A single-result message lists itself in the cached results. A copy must list the copy.
+    private protected override void OnCopied(ModelMessage original)
+    {
+        if (_results is { Count: 1 } results && ReferenceEquals(results[0], original))
+        {
+            _results = null;
+        }
+    }
 
     /// <summary>The <c>tool-approval-response</c> parts of this tool message, which come before its results. Maps to the <c>tool-approval-response</c> parts of upstream's tool content.</summary>
     public IReadOnlyList<ToolApprovalResponseModelMessage> ApprovalResponses

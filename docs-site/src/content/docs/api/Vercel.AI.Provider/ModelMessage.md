@@ -68,3 +68,21 @@ Message role.
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L780)
+
+<a id="Vercel_AI_Provider_ModelMessage_Summary_"></a>
+<a id="Vercel_AI_Provider_ModelMessage_Summary"></a>
+
+### Summary
+
+
+```csharp
+public bool? Summary { get; }
+```
+
+
+Whether this message represents a compaction summary of earlier conversation history. It is never forwarded to providers.
+Set it with `MarkSummaryMessage` or `CreateSummaryMessage`. Maps to `summary`.
+
+**Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L786)
