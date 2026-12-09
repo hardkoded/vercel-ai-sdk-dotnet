@@ -164,10 +164,19 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
         string teardown
     )
     {
-        var (session, _, errors, _) = await SetupManual(profile);
+        var (session, model, errors, _) = await SetupManual(profile);
         var ws = Socket;
         ws.ClearSendCount();
+        // Park the queued send in serialization, as upstream's tick ordering parks it in the promise
+        // queue: without the gate the thread-pool send can transmit before the teardown below runs.
+        var pending = FakeRealtime.Deferred<bool>();
+        model.SerializeClientEventHandler = async clientEvent =>
+        {
+            await pending.Task;
+            return Identity(clientEvent);
+        };
         session.SendAudio(ManualAudio);
+        await Flush();
         if (teardown == "dispose")
         {
             session.Dispose();
@@ -177,6 +186,7 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
             session.Disconnect();
         }
 
+        pending.SetResult(true);
         var snapshot = session.Snapshot;
         await Flush();
         Assert.Equal(0, errors.Count);
