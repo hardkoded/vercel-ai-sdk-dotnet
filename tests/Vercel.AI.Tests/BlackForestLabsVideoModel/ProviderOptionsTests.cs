@@ -52,7 +52,8 @@ public sealed class ProviderOptionsTests
     [Fact]
     [UpstreamTest(
         Id + "should warn and omit mode, which FLUX 3 does not support",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "0e57b46f6bf7cad9c5dba46a81cc5cc6556f41ca"
     )]
     public async Task ShouldWarnAndOmitModeWhichFlux3DoesNotSupport()
     {
@@ -78,7 +79,8 @@ public sealed class ProviderOptionsTests
     [Fact]
     [UpstreamTest(
         Id + "should reject a resolution tier only FLUX 3.1 supports",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "0e57b46f6bf7cad9c5dba46a81cc5cc6556f41ca"
     )]
     public async Task ShouldRejectAResolutionTierOnlyFlux31Supports()
     {

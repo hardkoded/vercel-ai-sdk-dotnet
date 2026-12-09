@@ -20,7 +20,8 @@ public sealed class Flux31VideoTests
     [Fact]
     [UpstreamTest(
         Id + "should submit text-to-video without the FLUX 3 task mode",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "0e57b46f6bf7cad9c5dba46a81cc5cc6556f41ca"
     )]
     public async Task ShouldSubmitTextToVideoWithoutTheFlux3TaskMode()
     {
@@ -37,7 +38,8 @@ public sealed class Flux31VideoTests
     [Fact]
     [UpstreamTest(
         Id + "should send mode, the uhd tier, and the 9:21 aspect ratio",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "0e57b46f6bf7cad9c5dba46a81cc5cc6556f41ca"
     )]
     public async Task ShouldSendModeTheUhdTierAndThe921AspectRatio()
     {
@@ -69,7 +71,8 @@ public sealed class Flux31VideoTests
     [InlineData("2560x1440", "qhd")]
     [UpstreamTest(
         Id + "should map %s onto %s by pixel count without warning",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "0e57b46f6bf7cad9c5dba46a81cc5cc6556f41ca"
     )]
     public async Task ShouldMapSizeOntoTierByPixelCountWithoutWarning(string size, string tier)
     {
@@ -85,7 +88,8 @@ public sealed class Flux31VideoTests
     [Fact]
     [UpstreamTest(
         Id + "should snap a size to the tier nearest its pixel count and report it",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "0e57b46f6bf7cad9c5dba46a81cc5cc6556f41ca"
     )]
     public async Task ShouldSnapASizeToTheTierNearestItsPixelCountAndReportIt()
     {
@@ -110,7 +114,8 @@ public sealed class Flux31VideoTests
     [Fact]
     [UpstreamTest(
         Id + "should send an image as the start frame",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "0e57b46f6bf7cad9c5dba46a81cc5cc6556f41ca"
     )]
     public async Task ShouldSendAnImageAsTheStartFrame()
     {
@@ -129,7 +134,11 @@ public sealed class Flux31VideoTests
     }
 
     [Fact]
-    [UpstreamTest(Id + "should drop a last_frame and warn", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Id + "should drop a last_frame and warn",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "0e57b46f6bf7cad9c5dba46a81cc5cc6556f41ca"
+    )]
     public async Task ShouldDropALastFrameAndWarn()
     {
         var server = CreateServer();
@@ -165,7 +174,8 @@ public sealed class Flux31VideoTests
     [Fact]
     [UpstreamTest(
         Id + "should send typed references in order, with inline data as a data URI",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "0e57b46f6bf7cad9c5dba46a81cc5cc6556f41ca"
     )]
     public async Task ShouldSendTypedReferencesInOrderWithInlineDataAsADataUri()
     {
@@ -200,7 +210,8 @@ public sealed class Flux31VideoTests
     [Fact]
     [UpstreamTest(
         Id + "should send a reference without a mediaType as an image and warn",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "0e57b46f6bf7cad9c5dba46a81cc5cc6556f41ca"
     )]
     public async Task ShouldSendAReferenceWithoutAMediaTypeAsAnImageAndWarn()
     {
@@ -239,7 +250,8 @@ public sealed class Flux31VideoTests
     [Fact]
     [UpstreamTest(
         Id + "should keep the start frame and drop references when both are given",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "0e57b46f6bf7cad9c5dba46a81cc5cc6556f41ca"
     )]
     public async Task ShouldKeepTheStartFrameAndDropReferencesWhenBothAreGiven()
     {
@@ -270,7 +282,8 @@ public sealed class Flux31VideoTests
     [Fact]
     [UpstreamTest(
         Id + "should warn about FLUX 3 options and disabled audio without sending them",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "0e57b46f6bf7cad9c5dba46a81cc5cc6556f41ca"
     )]
     public async Task ShouldWarnAboutFlux3OptionsAndDisabledAudioWithoutSendingThem()
     {
@@ -295,7 +308,8 @@ public sealed class Flux31VideoTests
     [Fact]
     [UpstreamTest(
         Id + "should use the FLUX 3.1 request format for unknown model IDs",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "0e57b46f6bf7cad9c5dba46a81cc5cc6556f41ca"
     )]
     public async Task ShouldUseTheFlux31RequestFormatForUnknownModelIds()
     {
