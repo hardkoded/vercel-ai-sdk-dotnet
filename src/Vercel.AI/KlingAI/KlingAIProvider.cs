@@ -25,7 +25,7 @@ public sealed class KlingAIOptions : OpenAICompatibleOptions
     public string? SecretKey { get; set; }
 }
 
-/// <summary>KlingAI provider. It supports video generation only.</summary>
+/// <summary>KlingAI provider. It supports video and image generation.</summary>
 public sealed class KlingAIProvider : OpenAICompatibleProvider
 {
     /// <summary>Provider id.</summary>
@@ -33,6 +33,8 @@ public sealed class KlingAIProvider : OpenAICompatibleProvider
 
     /// <summary>Default API origin.</summary>
     public const string DefaultBaseUrl = "https://api-singapore.klingai.com";
+
+    private static readonly AsyncLocal<bool> s_apiKeyOnly = new();
 
     internal readonly HttpClient _httpClient;
 
@@ -59,10 +61,10 @@ public sealed class KlingAIProvider : OpenAICompatibleProvider
     }
 
     /// <inheritdoc />
-    public override IImageModel ImageModel(string modelId)
-    {
-        throw new NoSuchModelError(modelId, "imageModel");
-    }
+    public override IImageModel ImageModel(string modelId) => new KlingAIImageModel(this, modelId);
+
+    /// <summary>Creates an image model. Same as <see cref="ImageModel"/>.</summary>
+    public IImageModel Image(string modelId) => ImageModel(modelId);
 
     /// <summary>Creates a provider.</summary>
     /// <param name="options">Provider options.</param>
@@ -98,6 +100,27 @@ public sealed class KlingAIProvider : OpenAICompatibleProvider
     public IVideoModel Video(string modelId) => VideoModel(modelId);
 
     /// <summary>
+    /// Builds the request headers. Kling 4.0+ video and image models pass <paramref name="apiKeyOnly"/> as true: they
+    /// accept an API key only, so a legacy access key and secret key fail early.
+    /// </summary>
+    internal async Task<Dictionary<string, string?>> CreateHeadersAsync(
+        bool apiKeyOnly,
+        CancellationToken cancellationToken
+    )
+    {
+        var previous = s_apiKeyOnly.Value;
+        s_apiKeyOnly.Value = apiKeyOnly;
+        try
+        {
+            return await CreateHeadersAsync(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            s_apiKeyOnly.Value = previous;
+        }
+    }
+
+    /// <summary>
     /// Resolves the bearer token on every call. An API key is sent as is. A legacy access key and secret key sign a fresh JWT.
     /// </summary>
     protected override async Task<string?> ResolveApiKeyAsync(CancellationToken cancellationToken)
@@ -106,7 +129,12 @@ public sealed class KlingAIProvider : OpenAICompatibleProvider
         var apiKey = Options.ApiKey is null
             ? null
             : await Options.ApiKey.ResolveAsync(cancellationToken).ConfigureAwait(false);
-        return KlingAIAuth.ResolveAuthToken(apiKey, kling?.AccessKey, kling?.SecretKey);
+        return KlingAIAuth.ResolveAuthToken(
+            apiKey,
+            kling?.AccessKey,
+            kling?.SecretKey,
+            s_apiKeyOnly.Value
+        );
     }
 
     private static OpenAICompatibleOptions Prepare(OpenAICompatibleOptions? options)
@@ -119,7 +147,6 @@ public sealed class KlingAIProvider : OpenAICompatibleProvider
                 : options.BaseUrl.TrimEnd('/');
         options.ApiKeyEnvironmentVariable = KlingAIAuth.ApiKeyEnvironmentVariable;
         options.SupportsEmbeddings = false;
-        options.SupportsImages = false;
         options.ApiKeyStyle = ApiKeyStyle.Bearer;
         options.UserAgent = ProviderExchange.UserAgent("klingai");
         return options;

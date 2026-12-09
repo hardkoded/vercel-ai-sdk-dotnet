@@ -37,16 +37,4 @@ public sealed class CreateKlingAIUnsupportedModelTypesTests
 
         Assert.Throws<NoSuchModelError>(() => provider.EmbeddingModel("some-model"));
     }
-
-    [Fact]
-    [UpstreamTest(
-        Prefix + "should throw NoSuchModelError for imageModel",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public void Should_throw_NoSuchModelError_for_imageModel()
-    {
-        var provider = KlingAIProviderType.Create();
-
-        Assert.Throws<NoSuchModelError>(() => provider.ImageModel("some-model"));
-    }
 }
