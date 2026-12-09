@@ -28,7 +28,7 @@ internal static class CohereTestSupport
 
     public static ILanguageModel Model(
         ParityHandler handler,
-        string modelId = "command-r-plus",
+        string modelId = "command-r-plus-08-2024",
         Func<string>? generateId = null
     )
     {
@@ -171,7 +171,7 @@ internal static class CohereTestSupport
     {
         var options = new CohereOptions { ApiKey = "test-api-key" };
         options.Headers["Custom-Provider-Header"] = "provider-header-value";
-        return CohereProvider.Create(options, handler).LanguageModel("command-r-plus");
+        return CohereProvider.Create(options, handler).LanguageModel("command-r-plus-08-2024");
     }
 
     public static void AssertTestHeaders(ParityCall call)

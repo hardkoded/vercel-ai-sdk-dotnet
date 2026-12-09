@@ -47,7 +47,7 @@ public sealed class DoStreamTests
         var handler = new ParityHandler(_ => ParityHandler.Bytes(bytes, "text/event-stream"));
         var model = CohereProvider
             .Create(new CohereOptions { ApiKey = "test-api-key" }, handler)
-            .LanguageModel("command-r-plus");
+            .LanguageModel("command-r-plus-08-2024");
         var options = new LanguageModelCallOptions
         {
             Prompt = new ModelMessage[]

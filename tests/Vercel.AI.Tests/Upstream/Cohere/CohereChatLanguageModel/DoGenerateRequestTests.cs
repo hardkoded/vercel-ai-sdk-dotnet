@@ -17,7 +17,7 @@ public sealed class DoGenerateRequestTests
         "[{\"content\":\"you are a friendly bot!\",\"role\":\"system\"},{\"content\":\"Hello\",\"role\":\"user\"}]";
 
     private static string Json(string messages, string extra = "") =>
-        "{\"messages\":" + messages + ",\"model\":\"command-r-plus\"" + extra + "}";
+        "{\"messages\":" + messages + ",\"model\":\"command-r-plus-08-2024\"" + extra + "}";
 
     [Fact]
     [UpstreamTest(Suite + "should pass model and messages", Coverage = UpstreamCoverage.Covered)]

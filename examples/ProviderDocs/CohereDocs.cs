@@ -16,7 +16,7 @@ internal static class CohereDocs
     public static async Task Example1(string key)
     {
         #region models-cohere-1
-        var model = CohereProvider.Create().LanguageModel("command-r-plus");
+        var model = CohereProvider.Create().LanguageModel("command-a-plus-05-2026");
         var result = await Ai.GenerateTextAsync(
             new GenerateTextOptions
             {
