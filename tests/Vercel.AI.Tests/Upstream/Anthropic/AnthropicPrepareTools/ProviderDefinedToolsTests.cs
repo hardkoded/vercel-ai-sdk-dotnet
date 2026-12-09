@@ -92,6 +92,54 @@ public sealed class ProviderDefinedToolsTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "should forward allowedCallers on web search and web fetch tools",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_forward_allowedCallers_on_web_search_and_web_fetch_tools()
+    {
+        foreach (
+            var (id, name) in new[]
+            {
+                ("anthropic.web_search_20250305", "web_search"),
+                ("anthropic.web_search_20260209", "web_search"),
+                ("anthropic.web_search_20260318", "web_search"),
+                ("anthropic.web_fetch_20250910", "web_fetch"),
+                ("anthropic.web_fetch_20260209", "web_fetch"),
+                ("anthropic.web_fetch_20260318", "web_fetch"),
+            }
+        )
+        {
+            var result = Prepare([ProviderTool(id, name, "{\"allowedCallers\":[\"direct\"]}")]);
+
+            var tool = Assert.IsAssignableFrom<System.Text.Json.Nodes.JsonObject>(
+                Assert.Single(result.Tools!)
+            );
+            Assert.Equal("[\"direct\"]", tool["allowed_callers"]!.ToJsonString());
+        }
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should omit allowed_callers on web tools when not specified",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_omit_allowed_callers_on_web_tools_when_not_specified()
+    {
+        var result = Prepare([
+            ProviderTool("anthropic.web_search_20260318", "web_search", "{}"),
+            ProviderTool("anthropic.web_fetch_20260318", "web_fetch", "{}"),
+        ]);
+
+        Assert.Equal(2, result.Tools!.Count);
+        foreach (var node in result.Tools)
+        {
+            var tool = Assert.IsAssignableFrom<System.Text.Json.Nodes.JsonObject>(node);
+            Assert.False(tool.ContainsKey("allowed_callers"));
+        }
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "should correctly prepare web_search_20260209",
         Coverage = UpstreamCoverage.Covered
     )]
