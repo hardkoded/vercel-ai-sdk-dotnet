@@ -15,7 +15,7 @@ Namespace: [Vercel.AI](/api/Vercel.AI/)
 
 
 ```csharp
-public class LanguageInputCapabilities
+public sealed class LanguageInputCapabilities
 ```
 
 
@@ -23,9 +23,7 @@ Upstream `ModelCapabilities.language.inputs`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Derived:** [GoogleInputCapabilities](/api/Vercel.AI.Google/GoogleInputCapabilities/), [MoonshotLanguageInputCapabilities](/api/Vercel.AI.Moonshot/MoonshotLanguageInputCapabilities/)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L120)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L117)
 
 ## Properties
 
@@ -44,7 +42,7 @@ Audio input.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L126)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L123)
 
 <a id="Vercel_AI_LanguageInputCapabilities_Image_"></a>
 <a id="Vercel_AI_LanguageInputCapabilities_Image"></a>
@@ -61,4 +59,4 @@ Image input.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L123)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L120)

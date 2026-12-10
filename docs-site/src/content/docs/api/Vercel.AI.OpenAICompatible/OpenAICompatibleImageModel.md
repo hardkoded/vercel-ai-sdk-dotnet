@@ -54,23 +54,6 @@ Creates an image model.
 
 ## Properties
 
-<a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModel_MaxImagesPerCall_"></a>
-<a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModel_MaxImagesPerCall"></a>
-
-### MaxImagesPerCall
-
-
-```csharp
-public int? MaxImagesPerCall { get; }
-```
-
-
-Maximum images in one call. Maps to `maxImagesPerCall`.
-
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L970)
-
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModel_ModelId_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModel_ModelId"></a>
 
@@ -105,66 +88,9 @@ Provider id.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L964)
 
-<a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModel_SupportsFileInputs_"></a>
-<a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModel_SupportsFileInputs"></a>
-
-### SupportsFileInputs
-
-
-```csharp
-public bool? SupportsFileInputs { get; }
-```
-
-
-Unknown for OpenAI-compatible models. Maps to `supportsFileInputs`.
-
-**Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L973)
-
-<a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModel_SupportsMaskInputs_"></a>
-<a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModel_SupportsMaskInputs"></a>
-
-### SupportsMaskInputs
-
-
-```csharp
-public bool? SupportsMaskInputs { get; }
-```
-
-
-Unknown for OpenAI-compatible models. Maps to `supportsMaskInputs`.
-
-**Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L976)
-
 ## Methods
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModel_DoGenerateAsync_"></a>
-<a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModel_DoGenerateAsync_Vercel_AI_Operations_ImageModelCall_System_Threading_CancellationToken_"></a>
-
-### DoGenerateAsync(ImageModelCall, CancellationToken)
-
-
-```csharp
-public Task<ImageModelResult> DoGenerateAsync(ImageModelCall call, CancellationToken cancellationToken)
-```
-
-
-Generates images. Maps to `doGenerate` on an image model.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `call` | [ImageModelCall](/api/Vercel.AI.Operations/ImageModelCall/) |  |
-| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
-
-**Returns:** [Task&lt;ImageModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L991)
-
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModel_DoGenerateAsync_Vercel_AI_Provider_ImageCallOptions_System_Threading_CancellationToken_"></a>
 
 ### DoGenerateAsync(ImageCallOptions, CancellationToken)
@@ -175,6 +101,8 @@ public Task<ImageGenerationResult> DoGenerateAsync(ImageCallOptions options, Can
 ```
 
 
+Generates images. Maps to `doGenerate` on an image model.
+
 **Parameters**
 
 | Name | Type | Description |
@@ -184,73 +112,4 @@ public Task<ImageGenerationResult> DoGenerateAsync(ImageCallOptions options, Can
 
 **Returns:** [Task&lt;ImageGenerationResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L997)
-
-<a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModel_ResolveMaxImagesPerCallAsync_"></a>
-<a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModel_ResolveMaxImagesPerCallAsync_System_Threading_CancellationToken_"></a>
-
-### ResolveMaxImagesPerCallAsync(CancellationToken)
-
-
-```csharp
-public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken)
-```
-
-
-Resolves a functional per-call limit. The default returns [MaxImagesPerCall](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_MaxImagesPerCall).
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
-
-**Returns:** [Task&lt;int?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L987)
-
-<a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModel_ResolveSupportsFileInputsAsync_"></a>
-<a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModel_ResolveSupportsFileInputsAsync_System_Threading_CancellationToken_"></a>
-
-### ResolveSupportsFileInputsAsync(CancellationToken)
-
-
-```csharp
-public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken)
-```
-
-
-Resolves [SupportsFileInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsFileInputs) for models that resolve it asynchronously. The default returns [SupportsFileInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsFileInputs).
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
-
-**Returns:** [Task&lt;bool?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L979)
-
-<a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModel_ResolveSupportsMaskInputsAsync_"></a>
-<a id="Vercel_AI_OpenAICompatible_OpenAICompatibleImageModel_ResolveSupportsMaskInputsAsync_System_Threading_CancellationToken_"></a>
-
-### ResolveSupportsMaskInputsAsync(CancellationToken)
-
-
-```csharp
-public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken)
-```
-
-
-Resolves [SupportsMaskInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsMaskInputs) for models that resolve it asynchronously. The default returns [SupportsMaskInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsMaskInputs).
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
-
-**Returns:** [Task&lt;bool?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L983)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleProvider.cs#L970)

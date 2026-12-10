@@ -1,6 +1,6 @@
 ---
 title: "GoogleModelCapabilities"
-description: "Tool capabilities of a model id, as declared in the model catalog."
+description: "Which Gemini request features a model id accepts."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class GoogleModelCapabilities
 ```
 
 
-Tool capabilities of a model id, as declared in the model catalog.
+Which Gemini request features a model id accepts.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleModelCapabilities.cs#L8)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleModelCapabilities.cs#L10)
 
 ## Constructors
 
@@ -34,7 +34,7 @@ Tool capabilities of a model id, as declared in the model catalog.
 
 
 ```csharp
-public GoogleModelCapabilities(bool supportsProviderTools, bool supportsFileSearch, bool supportsMixedTools)
+public GoogleModelCapabilities(bool supportsGemini2Tools, bool supportsFileSearch, bool usesGemini3Features)
 ```
 
 
@@ -44,11 +44,11 @@ Creates a capability set.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `supportsProviderTools` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
+| `supportsGemini2Tools` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 | `supportsFileSearch` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
-| `supportsMixedTools` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
+| `usesGemini3Features` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleModelCapabilities.cs#L11)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleModelCapabilities.cs#L13)
 
 ## Properties
 
@@ -67,7 +67,24 @@ File Search tool.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleModelCapabilities.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleModelCapabilities.cs#L28)
+
+<a id="Vercel_AI_Google_GoogleModelCapabilities_SupportsGemini2Tools_"></a>
+<a id="Vercel_AI_Google_GoogleModelCapabilities_SupportsGemini2Tools"></a>
+
+### SupportsGemini2Tools
+
+
+```csharp
+public bool SupportsGemini2Tools { get; }
+```
+
+
+Google Search, URL context, code execution, and similar tools.
+
+**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleModelCapabilities.cs#L25)
 
 <a id="Vercel_AI_Google_GoogleModelCapabilities_SupportsMixedTools_"></a>
 <a id="Vercel_AI_Google_GoogleModelCapabilities_SupportsMixedTools"></a>
@@ -76,29 +93,30 @@ File Search tool.
 
 
 ```csharp
-public bool SupportsMixedTools { get; }
+public bool SupportsMixedTools { get; init; }
 ```
 
 
-Function tools and provider tools in one request.
+Function tools and provider tools in one request. The Gemini API rejects it for the image models.
+Maps to `getGoogleModelCapabilities().supportsMixedTools`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleModelCapabilities.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleModelCapabilities.cs#L37)
 
-<a id="Vercel_AI_Google_GoogleModelCapabilities_SupportsProviderTools_"></a>
-<a id="Vercel_AI_Google_GoogleModelCapabilities_SupportsProviderTools"></a>
+<a id="Vercel_AI_Google_GoogleModelCapabilities_UsesGemini3Features_"></a>
+<a id="Vercel_AI_Google_GoogleModelCapabilities_UsesGemini3Features"></a>
 
-### SupportsProviderTools
+### UsesGemini3Features
 
 
 ```csharp
-public bool SupportsProviderTools { get; }
+public bool UsesGemini3Features { get; }
 ```
 
 
-Google Search, URL context, code execution, and similar tools.
+Gemini 3 request shape, including combined tools and thought-signature handling.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleModelCapabilities.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleModelCapabilities.cs#L31)

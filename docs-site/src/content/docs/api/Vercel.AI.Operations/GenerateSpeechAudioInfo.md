@@ -23,7 +23,7 @@ Metadata about the generated audio of a [GenerateSpeechEndEvent](/api/Vercel.AI.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L171)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L186)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates the metadata.
 | `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `format` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L174)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L189)
 
 ## Properties
 
@@ -67,7 +67,7 @@ Size of the audio in bytes.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L182)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L197)
 
 <a id="Vercel_AI_Operations_GenerateSpeechAudioInfo_Format_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechAudioInfo_Format"></a>
@@ -84,7 +84,7 @@ Format of the audio.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L188)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L203)
 
 <a id="Vercel_AI_Operations_GenerateSpeechAudioInfo_MediaType_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechAudioInfo_MediaType"></a>
@@ -101,4 +101,4 @@ Media type of the audio.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L185)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L200)

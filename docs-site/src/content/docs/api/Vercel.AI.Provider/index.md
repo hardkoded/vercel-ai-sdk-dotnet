@@ -22,7 +22,7 @@ Language model, embedding, image, and other model contracts.
 | [AssistantContentPart](/api/Vercel.AI.Provider/AssistantContentPart/) | One part of an assistant message, kept in the order the model produced it. |
 | [AssistantCustomPart](/api/Vercel.AI.Provider/AssistantCustomPart/) | A provider-specific part, identified by Kind. |
 | [AssistantFilePart](/api/Vercel.AI.Provider/AssistantFilePart/) | A file in an assistant message. Maps to the assistant file part. |
-| [AssistantModelMessage](/api/Vercel.AI.Provider/AssistantModelMessage/) | An assistant message. Subclass it to carry caller fields; they survive MarkSummaryMessage, which copies the message. |
+| [AssistantModelMessage](/api/Vercel.AI.Provider/AssistantModelMessage/) | An assistant message. |
 | [AssistantReasoningFilePart](/api/Vercel.AI.Provider/AssistantReasoningFilePart/) | A file the model produced as part of its reasoning. Maps to the assistant reasoning-file part. |
 | [AssistantReasoningPart](/api/Vercel.AI.Provider/AssistantReasoningPart/) | Reasoning in an assistant message. |
 | [AssistantTextPart](/api/Vercel.AI.Provider/AssistantTextPart/) | Text in an assistant message. |
@@ -71,7 +71,6 @@ Language model, embedding, image, and other model contracts.
 | [ImageFileIdContentPart](/api/Vercel.AI.Provider/ImageFileIdContentPart/) | A deprecated image-file-id part inside a tool result. Use JsonElement%7d) with the image media type instead. Maps to { type: 'image-file-id', fileId, providerOptions } in the tool result content, where fileId is a string or a map from provider name to file id. |
 | [ImageFileReferenceContentPart](/api/Vercel.AI.Provider/ImageFileReferenceContentPart/) | A deprecated image-file-reference part inside a tool result. Use JsonElement%7d) with the image media type instead. Maps to { type: 'image-file-reference', providerReference, providerOptions } in the tool result content. |
 | [ImageGenerationResult](/api/Vercel.AI.Provider/ImageGenerationResult/) | Image generation result. |
-| [ImageModelExtensions](/api/Vercel.AI.Provider/ImageModelExtensions/) | Runs an ImageCallOptions call on an IImageModel. |
 | [ImageResponseInfo](/api/Vercel.AI.Provider/ImageResponseInfo/) | Response metadata of an image call. Maps to response of doGenerate on an image model. |
 | [ImageUrlContentPart](/api/Vercel.AI.Provider/ImageUrlContentPart/) | A deprecated image-url part inside a tool result. Use FileContentPart with the image media type and a URL instead. Maps to { type: 'image-url', url, providerOptions } in the tool result content. |
 | [InternalServerException](/api/Vercel.AI.Provider/InternalServerException/) | HTTP 500-599. |
@@ -125,7 +124,7 @@ Language model, embedding, image, and other model contracts.
 | [SpeechCallOptions](/api/Vercel.AI.Provider/SpeechCallOptions/) | Speech call settings. |
 | [SpeechResult](/api/Vercel.AI.Provider/SpeechResult/) | Speech synthesis result. |
 | [StreamStartStreamPart](/api/Vercel.AI.Provider/StreamStartStreamPart/) | Marks the start of a stream and carries call warnings. |
-| [SystemModelMessage](/api/Vercel.AI.Provider/SystemModelMessage/) | System instructions. Subclass it to carry caller fields; they survive MarkSummaryMessage, which copies the message. |
+| [SystemModelMessage](/api/Vercel.AI.Provider/SystemModelMessage/) | System instructions. |
 | [TextContentPart](/api/Vercel.AI.Provider/TextContentPart/) | Text in a user message. |
 | [TextDeltaStreamPart](/api/Vercel.AI.Provider/TextDeltaStreamPart/) | A text delta. |
 | [TextEndStreamPart](/api/Vercel.AI.Provider/TextEndStreamPart/) | Marks the end of one text block. |
@@ -138,14 +137,14 @@ Language model, embedding, image, and other model contracts.
 | [ToolInputDeltaStreamPart](/api/Vercel.AI.Provider/ToolInputDeltaStreamPart/) | A streamed tool-argument fragment. |
 | [ToolInputEndStreamPart](/api/Vercel.AI.Provider/ToolInputEndStreamPart/) | Marks the end of streamed tool input. |
 | [ToolInputStartStreamPart](/api/Vercel.AI.Provider/ToolInputStartStreamPart/) | Marks the start of streamed tool input. |
-| [ToolModelMessage](/api/Vercel.AI.Provider/ToolModelMessage/) | A tool result fed back to the model. Subclass it to carry caller fields; they survive MarkSummaryMessage, which copies the message. |
+| [ToolModelMessage](/api/Vercel.AI.Provider/ToolModelMessage/) | A tool result fed back to the model. |
 | [ToolResultStreamPart](/api/Vercel.AI.Provider/ToolResultStreamPart/) | A tool result the provider reported. |
 | [TranscriptionResult](/api/Vercel.AI.Provider/TranscriptionResult/) | Transcription result. |
 | [UnprocessableEntityException](/api/Vercel.AI.Provider/UnprocessableEntityException/) | HTTP 422. |
 | [UploadedFile](/api/Vercel.AI.Provider/UploadedFile/) | An uploaded file. |
 | [UploadedSkill](/api/Vercel.AI.Provider/UploadedSkill/) | An uploaded skill. |
 | [UserContentPart](/api/Vercel.AI.Provider/UserContentPart/) | A user content part. |
-| [UserModelMessage](/api/Vercel.AI.Provider/UserModelMessage/) | A user message. Subclass it to carry caller fields; they survive MarkSummaryMessage, which copies the message. |
+| [UserModelMessage](/api/Vercel.AI.Provider/UserModelMessage/) | A user message. |
 | [VideoCallOptions](/api/Vercel.AI.Provider/VideoCallOptions/) | Video call settings. |
 | [VideoResult](/api/Vercel.AI.Provider/VideoResult/) | Video generation result. |
 

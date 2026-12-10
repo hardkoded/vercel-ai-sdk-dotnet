@@ -23,7 +23,7 @@ Speech call settings.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L398)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L339)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates speech options.
 | --- | --- | --- |
 | `text` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L401)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L342)
 
 ## Properties
 
@@ -65,7 +65,7 @@ Headers for this call. They override the provider headers. Maps to `headers`.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L428)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L369)
 
 <a id="Vercel_AI_Provider_SpeechCallOptions_Instructions_"></a>
 <a id="Vercel_AI_Provider_SpeechCallOptions_Instructions"></a>
@@ -82,7 +82,7 @@ Instructions for the speech generation, such as "Speak in a slow and steady tone
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L416)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L357)
 
 <a id="Vercel_AI_Provider_SpeechCallOptions_Language_"></a>
 <a id="Vercel_AI_Provider_SpeechCallOptions_Language"></a>
@@ -99,7 +99,7 @@ ISO 639-1 language code such as `en`, or `auto` for detection. Provider support 
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L422)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L363)
 
 <a id="Vercel_AI_Provider_SpeechCallOptions_OutputFormat_"></a>
 <a id="Vercel_AI_Provider_SpeechCallOptions_OutputFormat"></a>
@@ -116,7 +116,7 @@ Desired output format such as `mp3` or `wav`. Maps to `outputFormat`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L413)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L354)
 
 <a id="Vercel_AI_Provider_SpeechCallOptions_ProviderOptions_"></a>
 <a id="Vercel_AI_Provider_SpeechCallOptions_ProviderOptions"></a>
@@ -133,7 +133,7 @@ Additional provider-specific options, keyed by provider name. Maps to `providerO
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L425)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L366)
 
 <a id="Vercel_AI_Provider_SpeechCallOptions_Speed_"></a>
 <a id="Vercel_AI_Provider_SpeechCallOptions_Speed"></a>
@@ -150,7 +150,7 @@ Speed of the speech generation. Maps to `speed`.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L419)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L360)
 
 <a id="Vercel_AI_Provider_SpeechCallOptions_Text_"></a>
 <a id="Vercel_AI_Provider_SpeechCallOptions_Text"></a>
@@ -167,7 +167,7 @@ Text to speak.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L407)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L348)
 
 <a id="Vercel_AI_Provider_SpeechCallOptions_Voice_"></a>
 <a id="Vercel_AI_Provider_SpeechCallOptions_Voice"></a>
@@ -184,4 +184,4 @@ Voice id, when the provider uses one.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L410)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/OtherModels.cs#L351)

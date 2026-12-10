@@ -25,7 +25,7 @@ Event passed to telemetry integrations when speech generation begins. Maps to `G
 
 **Implements:** [IOperationStartEvent](/api/Vercel.AI/IOperationStartEvent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L192)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L207)
 
 ## Constructors
 
@@ -59,7 +59,7 @@ Creates the event.
 | `headers` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 | `providerOptions` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L195)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L210)
 
 ## Properties
 
@@ -78,7 +78,7 @@ The version of the SDK that emitted the event. Set only on events sent to teleme
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L264)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L279)
 
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_CallId_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_CallId"></a>
@@ -95,7 +95,7 @@ Unique identifier for this speech generation call.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L225)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L240)
 
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_FunctionId_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_FunctionId"></a>
@@ -112,7 +112,7 @@ Copied from [FunctionId](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_TelemetryOpt
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L273)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L288)
 
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_Headers_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_Headers"></a>
@@ -129,7 +129,7 @@ Additional HTTP headers sent with the request.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L258)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L273)
 
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_Instructions_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_Instructions"></a>
@@ -146,7 +146,7 @@ Additional speech instructions.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L246)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L261)
 
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_Language_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_Language"></a>
@@ -163,7 +163,7 @@ The requested language.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L252)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L267)
 
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_MaxRetries_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_MaxRetries"></a>
@@ -180,7 +180,7 @@ Maximum number of retries for failed requests.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L255)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L270)
 
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_ModelId_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_ModelId"></a>
@@ -197,7 +197,7 @@ The specific model identifier.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L234)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L249)
 
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_OperationId_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_OperationId"></a>
@@ -214,7 +214,7 @@ public string OperationId { get; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L228)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L243)
 
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_OutputFormat_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_OutputFormat"></a>
@@ -231,7 +231,7 @@ The requested output format.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L243)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L258)
 
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_Provider_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_Provider"></a>
@@ -248,7 +248,7 @@ The provider identifier.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L231)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L246)
 
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_ProviderOptions"></a>
@@ -265,7 +265,7 @@ Additional provider-specific options.
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L261)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L276)
 
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_RecordInputs_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_RecordInputs"></a>
@@ -282,7 +282,7 @@ Copied from [RecordInputs](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_TelemetryO
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L267)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L282)
 
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_RecordOutputs_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_RecordOutputs"></a>
@@ -299,7 +299,7 @@ Copied from [RecordOutputs](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_Telemetry
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L270)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L285)
 
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_Speed_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_Speed"></a>
@@ -316,7 +316,7 @@ The requested speech speed.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L249)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L264)
 
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_Text_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_Text"></a>
@@ -333,7 +333,7 @@ The text to convert to speech.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L237)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L252)
 
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_Voice_"></a>
 <a id="Vercel_AI_Operations_GenerateSpeechStartEvent_Voice"></a>
@@ -350,4 +350,4 @@ The requested voice.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L240)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L255)

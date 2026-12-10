@@ -14,7 +14,7 @@ Google Gemini and Vertex provider.
 
 | Type | Summary |
 | --- | --- |
-| [ConvertToGoogleInteractionsInputResult](/api/Vercel.AI.Google/ConvertToGoogleInteractionsInputResult/) | The result of LanguageModelTool%7d). Maps to ConvertToGoogleInteractionsInputResult. |
+| [ConvertToGoogleInteractionsInputResult](/api/Vercel.AI.Google/ConvertToGoogleInteractionsInputResult/) | The result of String). Maps to ConvertToGoogleInteractionsInputResult. |
 | [GoogleAssistantPart](/api/Vercel.AI.Google/GoogleAssistantPart/) | An assistant content part. |
 | [GoogleAssistantTurn](/api/Vercel.AI.Google/GoogleAssistantTurn/) | An assistant turn. |
 | [GoogleAudioMetadata](/api/Vercel.AI.Google/GoogleAudioMetadata/) | Clip selection for audio file parts. Maps to audioMetadata. |
@@ -32,33 +32,24 @@ Google Gemini and Vertex provider.
 | [GoogleFileUserPart](/api/Vercel.AI.Google/GoogleFileUserPart/) | A user file. Kind is url, data, text, or reference. |
 | [GoogleFinishReason](/api/Vercel.AI.Google/GoogleFinishReason/) | Maps Gemini finish reasons onto the shared finish-reason enum. |
 | [GoogleGeneratedFile](/api/Vercel.AI.Google/GoogleGeneratedFile/) | A generated file. Files the model marks as thoughts are GeneratedReasoningFile instead. |
-| [GoogleImageMetadata](/api/Vercel.AI.Google/GoogleImageMetadata/) | Role of an input image in a mask-constrained edit. Maps to imageMetadata. |
 | [GoogleImageModel](/api/Vercel.AI.Google/GoogleImageModel/) | Gemini image generation. The call runs through GoogleLanguageModel with the IMAGE response modality, so the google provider options apply, and googleSearch enables Google Search grounding. |
 | [GoogleImageSettings](/api/Vercel.AI.Google/GoogleImageSettings/) | Image model settings. Maps to GoogleImageSettings. |
-| [GoogleInputCapabilities](/api/Vercel.AI.Google/GoogleInputCapabilities/) | Maps to the inputs section of GoogleLanguageCapabilities. |
 | [GoogleInteractionsAgent](/api/Vercel.AI.Google/GoogleInteractionsAgent/) | An agent to call through the Interactions API: { agent: name } or { managedAgent: name } upstream. |
 | [GoogleInteractionsFinish](/api/Vercel.AI.Google/GoogleInteractionsFinish/) | Maps an Interactions API status onto a finish reason. |
 | [GoogleInteractionsInput](/api/Vercel.AI.Google/GoogleInteractionsInput/) | Converts a prompt into an Interactions input array. Maps to convertToGoogleInteractionsInput. |
 | [GoogleInteractionsModel](/api/Vercel.AI.Google/GoogleInteractionsModel/) | Language model that posts to the Gemini Interactions API. |
-| [GoogleInteractionsModelCapabilities](/api/Vercel.AI.Google/GoogleInteractionsModelCapabilities/) | The Interactions-only features of a Google model. Maps to the return type of getGoogleInteractionsModelCapabilities. |
 | [GoogleInteractionsOutput](/api/Vercel.AI.Google/GoogleInteractionsOutput/) | Reads the steps of an Interactions response into generated content. Maps to parseGoogleInteractionsOutputs. |
-| [GoogleInteractionsSystemMessageOptions](/api/Vercel.AI.Google/GoogleInteractionsSystemMessageOptions/) | The google options of a system message sent to the Gemini Interactions API. Maps to GoogleInteractionsSystemMessageOptions in google-interactions-system-message-options.ts. |
-| [GoogleInteractionsToolOptions](/api/Vercel.AI.Google/GoogleInteractionsToolOptions/) | The google options of a function tool for the Gemini Interactions API. Maps to GoogleInteractionsToolOptions in google-interactions-system-message-options.ts. |
 | [GoogleInteractionsTools](/api/Vercel.AI.Google/GoogleInteractionsTools/) | Maps tool definitions and toolChoice onto the Gemini Interactions tools[] and toolchoice request fields. Port of prepare-google-interactions-tools.ts. |
 | [GoogleJson](/api/Vercel.AI.Google/GoogleJson/) | JSON settings shared by Gemini request builders. |
 | [GoogleJsonAccumulator](/api/Vercel.AI.Google/GoogleJsonAccumulator/) | Builds a JSON object from Gemini streaming partialArgs chunks. Concatenated text deltas plus Finalize() match the serialized object. Keys such as proto are stored as ordinary properties. |
 | [GoogleJsonSchema](/api/Vercel.AI.Google/GoogleJsonSchema/) | Rewrites JSON Schema so Gemini responseJsonSchema accepts it. |
-| [GoogleLanguageCapabilities](/api/Vercel.AI.Google/GoogleLanguageCapabilities/) | Maps to GoogleLanguageCapabilities. |
 | [GoogleLanguageModel](/api/Vercel.AI.Google/GoogleLanguageModel/) | Gemini language model. Posts to models/{id}:generateContent. |
-| [GoogleLanguageModelConfig](/api/Vercel.AI.Google/GoogleLanguageModelConfig/) | Per-model config of GoogleLanguageModel. Maps the upstream GoogleLanguageModelConfig. Headers maps the upstream Resolvable: an object, a promise, a callback or an async callback are all a function that returns a task. Only provider, baseURL and headers are mapped; the id generator and the supported URLs come from the GoogleProvider. |
 | [GoogleMcpServerOptions](/api/Vercel.AI.Google/GoogleMcpServerOptions/) | Arguments of String). |
 | [GoogleMediaResolution](/api/Vercel.AI.Google/GoogleMediaResolution/) | Rendering resolution for one file. Maps to mediaResolution. |
 | [GoogleMessageOptions](/api/Vercel.AI.Google/GoogleMessageOptions/) | Settings for converting a prompt into Gemini contents. |
 | [GoogleMessages](/api/Vercel.AI.Google/GoogleMessages/) | Converts prompts into Gemini contents. |
-| [GoogleModelCapabilities](/api/Vercel.AI.Google/GoogleModelCapabilities/) | Tool capabilities of a model id, as declared in the model catalog. |
-| [GoogleModelCapabilitiesLookup](/api/Vercel.AI.Google/GoogleModelCapabilitiesLookup/) | Public model capability lookup. Upstream googleModelCapabilities. |
-| [GoogleModelCapability](/api/Vercel.AI.Google/GoogleModelCapability/) | Looks up the tool capabilities of a Gemini model id. Maps to getGoogleModelCapabilities. |
-| [GoogleModelCatalog](/api/Vercel.AI.Google/GoogleModelCatalog/) | Model ids and what they support. Maps to google-model-catalog.ts. |
+| [GoogleModelCapabilities](/api/Vercel.AI.Google/GoogleModelCapabilities/) | Which Gemini request features a model id accepts. |
+| [GoogleModelCapability](/api/Vercel.AI.Google/GoogleModelCapability/) | Classifies Gemini model ids. Unknown future Gemini ids inherit the newest behavior. |
 | [GoogleModelPath](/api/Vercel.AI.Google/GoogleModelPath/) | Builds the resource path Gemini expects for a model id. |
 | [GoogleOptions](/api/Vercel.AI.Google/GoogleOptions/) | Gemini settings. |
 | [GoogleParseContext](/api/Vercel.AI.Google/GoogleParseContext/) | Ids and metadata keys used while parsing a Gemini response. |
@@ -79,10 +70,8 @@ Google Gemini and Vertex provider.
 | [GoogleRealtimeTranslationConfig](/api/Vercel.AI.Google/GoogleRealtimeTranslationConfig/) | Gemini Live Translation configuration. Maps to translationConfig of GoogleRealtimeModelOptions. |
 | [GoogleReasoning](/api/Vercel.AI.Google/GoogleReasoning/) | Reasoning text that can carry a thought signature. |
 | [GoogleReasoningAssistantPart](/api/Vercel.AI.Google/GoogleReasoningAssistantPart/) | Assistant reasoning. |
-| [GoogleReasoningCapabilities](/api/Vercel.AI.Google/GoogleReasoningCapabilities/) | Maps to the reasoning section of GoogleLanguageCapabilities. |
 | [GoogleRequest](/api/Vercel.AI.Google/GoogleRequest/) | Builds a Gemini generateContent body. |
 | [GoogleResponse](/api/Vercel.AI.Google/GoogleResponse/) | Parses a Gemini generateContent response. |
-| [GoogleSamplingCapabilities](/api/Vercel.AI.Google/GoogleSamplingCapabilities/) | Maps to the sampling section of GoogleLanguageCapabilities. |
 | [GoogleSearchOptions](/api/Vercel.AI.Google/GoogleSearchOptions/) | Arguments of String). Maps to GoogleSearchToolArgs. |
 | [GoogleServiceCollectionExtensions](/api/Vercel.AI.Google/GoogleServiceCollectionExtensions/) | Registers Google and Vertex. |
 | [GoogleSpeechCall](/api/Vercel.AI.Google/GoogleSpeechCall/) | Speech request settings beyond the shared text and voice fields. |
@@ -103,7 +92,6 @@ Google Gemini and Vertex provider.
 | [GoogleTokenUsage](/api/Vercel.AI.Google/GoogleTokenUsage/) | Token usage converted from Gemini usageMetadata. |
 | [GoogleToolCall](/api/Vercel.AI.Google/GoogleToolCall/) | A tool call that records whether the provider executed it. |
 | [GoogleToolCallAssistantPart](/api/Vercel.AI.Google/GoogleToolCallAssistantPart/) | An assistant function or server tool call. |
-| [GoogleToolCapabilities](/api/Vercel.AI.Google/GoogleToolCapabilities/) | Maps to the tools section of GoogleLanguageCapabilities. |
 | [GoogleToolContentPart](/api/Vercel.AI.Google/GoogleToolContentPart/) | One multimodal tool-result part. |
 | [GoogleToolPreparation](/api/Vercel.AI.Google/GoogleToolPreparation/) | Tools and toolConfig prepared for a generateContent request. |
 | [GoogleToolResult](/api/Vercel.AI.Google/GoogleToolResult/) | A provider-executed tool result. |

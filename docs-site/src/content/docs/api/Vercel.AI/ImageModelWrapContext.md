@@ -28,13 +28,13 @@ What `wrapGenerate` receives for an image model: the call after `transformParams
 ## Constructors
 
 <a id="Vercel_AI_ImageModelWrapContext__ctor_"></a>
-<a id="Vercel_AI_ImageModelWrapContext__ctor_Vercel_AI_Operations_ImageModelCall_Vercel_AI_Provider_IImageModel_System_Func_System_Threading_CancellationToken_System_Threading_Tasks_Task_Vercel_AI_Operations_ImageModelResult___"></a>
+<a id="Vercel_AI_ImageModelWrapContext__ctor_Vercel_AI_Operations_ImageModelCall_Vercel_AI_Operations_IImageCaller_System_Func_System_Threading_CancellationToken_System_Threading_Tasks_Task_Vercel_AI_Operations_ImageModelResult___"></a>
 
-### `ImageModelWrapContext(ImageModelCall, IImageModel, Func<CancellationToken, Task<ImageModelResult>>)`
+### `ImageModelWrapContext(ImageModelCall, IImageCaller, Func<CancellationToken, Task<ImageModelResult>>)`
 
 
 ```csharp
-public ImageModelWrapContext(ImageModelCall call, IImageModel model, Func<CancellationToken, Task<ImageModelResult>> doGenerate)
+public ImageModelWrapContext(ImageModelCall call, IImageCaller model, Func<CancellationToken, Task<ImageModelResult>> doGenerate)
 ```
 
 
@@ -45,7 +45,7 @@ Creates a context.
 | Name | Type | Description |
 | --- | --- | --- |
 | `call` | [ImageModelCall](/api/Vercel.AI.Operations/ImageModelCall/) |  |
-| `model` | [IImageModel](/api/Vercel.AI.Provider/IImageModel/) |  |
+| `model` | [IImageCaller](/api/Vercel.AI.Operations/IImageCaller/) |  |
 | `doGenerate` | [Func&lt;CancellationToken, Task&lt;ImageModelResult&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2) |  |
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ImageModelMiddleware.cs#L17)
@@ -76,13 +76,13 @@ The call after `transformParams`. Maps to `params`.
 
 
 ```csharp
-public IImageModel Model { get; }
+public IImageCaller Model { get; }
 ```
 
 
 The wrapped model.
 
-**Value:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
+**Value:** [IImageCaller](/api/Vercel.AI.Operations/IImageCaller/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ImageModelMiddleware.cs#L32)
 

@@ -23,7 +23,7 @@ Reads the `steps` of an Interactions response into generated content. Maps to `p
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractions.cs#L1075)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractions.cs#L892)
 
 ## Methods
 
@@ -51,4 +51,4 @@ processing steps as custom parts, function calls, and built-in tool calls and re
 
 **Returns:** [(IReadOnlyList&lt;GeneratedContent&gt; Content, bool HasFunctionCall)](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractions.cs#L1104)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractions.cs#L921)

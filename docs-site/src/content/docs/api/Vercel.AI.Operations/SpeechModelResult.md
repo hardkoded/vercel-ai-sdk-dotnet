@@ -23,7 +23,7 @@ Speech model response.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L65)
 
 ## Constructors
 
@@ -51,7 +51,7 @@ Creates a speech result.
 | `request` | [ProviderRequest](/api/Vercel.AI.Operations/ProviderRequest/) |  |
 | `usage` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L68)
 
 ## Properties
 
@@ -70,7 +70,7 @@ Audio bytes. Empty when the provider returned none.
 
 **Value:** [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L87)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L86)
 
 <a id="Vercel_AI_Operations_SpeechModelResult_ProviderMetadata_"></a>
 <a id="Vercel_AI_Operations_SpeechModelResult_ProviderMetadata"></a>
@@ -87,7 +87,7 @@ Provider metadata.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L92)
 
 <a id="Vercel_AI_Operations_SpeechModelResult_Request_"></a>
 <a id="Vercel_AI_Operations_SpeechModelResult_Request"></a>
@@ -104,7 +104,7 @@ Request metadata, such as the body sent to the provider. Maps to `request`.
 
 **Value:** [ProviderRequest](/api/Vercel.AI.Operations/ProviderRequest/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L99)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L98)
 
 <a id="Vercel_AI_Operations_SpeechModelResult_Response_"></a>
 <a id="Vercel_AI_Operations_SpeechModelResult_Response"></a>
@@ -121,7 +121,7 @@ Response metadata.
 
 **Value:** [ProviderResponse](/api/Vercel.AI.Operations/ProviderResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L95)
 
 <a id="Vercel_AI_Operations_SpeechModelResult_Usage_"></a>
 <a id="Vercel_AI_Operations_SpeechModelResult_Usage"></a>
@@ -138,7 +138,7 @@ Usage reported by the provider, in the provider's native shape. Maps to `usage`.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L102)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L101)
 
 <a id="Vercel_AI_Operations_SpeechModelResult_Warnings_"></a>
 <a id="Vercel_AI_Operations_SpeechModelResult_Warnings"></a>
@@ -155,4 +155,4 @@ Warnings.
 
 **Value:** [IReadOnlyList&lt;OperationWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateSpeech.cs#L89)

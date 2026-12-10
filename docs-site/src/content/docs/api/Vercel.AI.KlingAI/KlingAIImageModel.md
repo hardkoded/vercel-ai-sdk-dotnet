@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.KlingAI](/api/Vercel.AI.KlingAI/)
 
 
 ```csharp
-public sealed class KlingAIImageModel : IImageModel
+public sealed class KlingAIImageModel : IImageModel, IImageCaller
 ```
 
 
@@ -24,7 +24,7 @@ Maps to `KlingAIImageModel`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Implements:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
+**Implements:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/), [IImageCaller](/api/Vercel.AI.Operations/IImageCaller/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModel.cs#L20)
 
@@ -170,7 +170,7 @@ public Task<ImageModelResult> DoGenerateAsync(ImageModelCall options, Cancellati
 ```
 
 
-Generates images. Maps to `doGenerate` on an image model.
+Generates images.
 
 **Parameters**
 
@@ -180,6 +180,29 @@ Generates images. Maps to `doGenerate` on an image model.
 | `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
 
 **Returns:** [Task&lt;ImageModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModel.cs#L120)
+
+<a id="Vercel_AI_KlingAI_KlingAIImageModel_DoGenerateAsync_Vercel_AI_Provider_ImageCallOptions_System_Threading_CancellationToken_"></a>
+
+### DoGenerateAsync(ImageCallOptions, CancellationToken)
+
+
+```csharp
+public Task<ImageGenerationResult> DoGenerateAsync(ImageCallOptions options, CancellationToken cancellationToken)
+```
+
+
+Generates images. Maps to `doGenerate` on an image model.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `options` | [ImageCallOptions](/api/Vercel.AI.Provider/ImageCallOptions/) |  |
+| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
+
+**Returns:** [Task&lt;ImageGenerationResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIImageModel.cs#L85)
 
@@ -194,7 +217,7 @@ public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationTok
 ```
 
 
-Resolves a functional per-call limit. The default returns [MaxImagesPerCall](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_MaxImagesPerCall).
+Resolves a functional per-call limit. The default returns [MaxImagesPerCall](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_MaxImagesPerCall).
 
 **Parameters**
 
@@ -217,7 +240,7 @@ public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellation
 ```
 
 
-Resolves [SupportsFileInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsFileInputs) for models that resolve it asynchronously. The default returns [SupportsFileInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsFileInputs).
+Resolves [SupportsFileInputs](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_SupportsFileInputs) for models that resolve it asynchronously. The default returns [SupportsFileInputs](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_SupportsFileInputs).
 
 **Parameters**
 
@@ -240,7 +263,7 @@ public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellation
 ```
 
 
-Resolves [SupportsMaskInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsMaskInputs) for models that resolve it asynchronously. The default returns [SupportsMaskInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsMaskInputs).
+Resolves [SupportsMaskInputs](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_SupportsMaskInputs) for models that resolve it asynchronously. The default returns [SupportsMaskInputs](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_SupportsMaskInputs).
 
 **Parameters**
 

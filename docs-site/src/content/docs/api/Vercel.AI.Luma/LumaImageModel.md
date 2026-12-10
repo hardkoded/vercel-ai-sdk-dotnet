@@ -142,29 +142,6 @@ True when the model takes a mask, false when it takes input images but no mask, 
 ## Methods
 
 <a id="Vercel_AI_Luma_LumaImageModel_DoGenerateAsync_"></a>
-<a id="Vercel_AI_Luma_LumaImageModel_DoGenerateAsync_Vercel_AI_Operations_ImageModelCall_System_Threading_CancellationToken_"></a>
-
-### DoGenerateAsync(ImageModelCall, CancellationToken)
-
-
-```csharp
-public Task<ImageModelResult> DoGenerateAsync(ImageModelCall call, CancellationToken cancellationToken)
-```
-
-
-Generates images. Maps to `doGenerate` on an image model.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `call` | [ImageModelCall](/api/Vercel.AI.Operations/ImageModelCall/) |  |
-| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
-
-**Returns:** [Task&lt;ImageModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Luma/LumaImageModel.cs#L145)
-
 <a id="Vercel_AI_Luma_LumaImageModel_DoGenerateAsync_Vercel_AI_Provider_ImageCallOptions_System_Threading_CancellationToken_"></a>
 
 ### DoGenerateAsync(ImageCallOptions, CancellationToken)
@@ -175,6 +152,8 @@ public Task<ImageGenerationResult> DoGenerateAsync(ImageCallOptions options, Can
 ```
 
 
+Generates images. Maps to `doGenerate` on an image model.
+
 **Parameters**
 
 | Name | Type | Description |
@@ -184,7 +163,7 @@ public Task<ImageGenerationResult> DoGenerateAsync(ImageCallOptions options, Can
 
 **Returns:** [Task&lt;ImageGenerationResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Luma/LumaImageModel.cs#L151)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Luma/LumaImageModel.cs#L131)
 
 <a id="Vercel_AI_Luma_LumaImageModel_GenerateAsync_"></a>
 <a id="Vercel_AI_Luma_LumaImageModel_GenerateAsync_Vercel_AI_Luma_LumaImageRequest_System_Threading_CancellationToken_"></a>
@@ -208,73 +187,4 @@ Generates one image.
 
 **Returns:** [Task&lt;LumaImageGeneration&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Luma/LumaImageModel.cs#L174)
-
-<a id="Vercel_AI_Luma_LumaImageModel_ResolveMaxImagesPerCallAsync_"></a>
-<a id="Vercel_AI_Luma_LumaImageModel_ResolveMaxImagesPerCallAsync_System_Threading_CancellationToken_"></a>
-
-### ResolveMaxImagesPerCallAsync(CancellationToken)
-
-
-```csharp
-public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken)
-```
-
-
-Resolves a functional per-call limit. The default returns [MaxImagesPerCall](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_MaxImagesPerCall).
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
-
-**Returns:** [Task&lt;int?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Luma/LumaImageModel.cs#L141)
-
-<a id="Vercel_AI_Luma_LumaImageModel_ResolveSupportsFileInputsAsync_"></a>
-<a id="Vercel_AI_Luma_LumaImageModel_ResolveSupportsFileInputsAsync_System_Threading_CancellationToken_"></a>
-
-### ResolveSupportsFileInputsAsync(CancellationToken)
-
-
-```csharp
-public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken)
-```
-
-
-Resolves [SupportsFileInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsFileInputs) for models that resolve it asynchronously. The default returns [SupportsFileInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsFileInputs).
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
-
-**Returns:** [Task&lt;bool?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Luma/LumaImageModel.cs#L133)
-
-<a id="Vercel_AI_Luma_LumaImageModel_ResolveSupportsMaskInputsAsync_"></a>
-<a id="Vercel_AI_Luma_LumaImageModel_ResolveSupportsMaskInputsAsync_System_Threading_CancellationToken_"></a>
-
-### ResolveSupportsMaskInputsAsync(CancellationToken)
-
-
-```csharp
-public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken)
-```
-
-
-Resolves [SupportsMaskInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsMaskInputs) for models that resolve it asynchronously. The default returns [SupportsMaskInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsMaskInputs).
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
-
-**Returns:** [Task&lt;bool?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Luma/LumaImageModel.cs#L137)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Luma/LumaImageModel.cs#L154)

@@ -23,7 +23,7 @@ Audio format of a speech stream, such as `audio/pcm` at 24000 Hz or `audio/mpeg`
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L12)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates a format.
 | `type` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `rate` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L15)
 
 ## Properties
 
@@ -66,7 +66,7 @@ Sample rate in Hz. Only applicable for formats that require a rate.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L25)
 
 <a id="Vercel_AI_Operations_SpeechAudioFormat_Type_"></a>
 <a id="Vercel_AI_Operations_SpeechAudioFormat_Type"></a>
@@ -83,4 +83,4 @@ Audio format type, such as `audio/pcm`, `audio/pcmu`, or `audio/pcma`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L22)

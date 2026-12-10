@@ -20,7 +20,6 @@ Public types in the `Vercel.AI.AssemblyAI` namespace.
 | [AssemblyAIErrorParseResult](/api/Vercel.AI.AssemblyAI/AssemblyAIErrorParseResult/) | Result of parsing an AssemblyAI error body. |
 | [AssemblyAIFailedResponseHandler](/api/Vercel.AI.AssemblyAI/AssemblyAIFailedResponseHandler/) | Creates .NET API exceptions from AssemblyAI failed JSON responses. |
 | [AssemblyAILanguageDetectionOptions](/api/Vercel.AI.AssemblyAI/AssemblyAILanguageDetectionOptions/) | Options for automatic language detection. Maps to languageDetectionOptions. |
-| [AssemblyAIModelCapabilitiesLookup](/api/Vercel.AI.AssemblyAI/AssemblyAIModelCapabilitiesLookup/) | Public model capability lookup. Upstream assemblyaiModelCapabilities. |
 | [AssemblyAIOptions](/api/Vercel.AI.AssemblyAI/AssemblyAIOptions/) | AssemblyAI settings. |
 | [AssemblyAIProvider](/api/Vercel.AI.AssemblyAI/AssemblyAIProvider/) | AssemblyAI provider. |
 | [AssemblyAIProvider.AssemblyAISpeechModel](/api/Vercel.AI.AssemblyAI/AssemblyAIProvider.AssemblyAISpeechModel/) | AssemblyAI text-to-speech model. Requests are buffered, not streamed. |

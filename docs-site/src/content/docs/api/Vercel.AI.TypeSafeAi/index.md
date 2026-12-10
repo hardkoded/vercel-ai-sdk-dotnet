@@ -18,6 +18,5 @@ TypeSafe decision models.
 | [TypeSafeAiDecisionModelConfig](/api/Vercel.AI.TypeSafeAi/TypeSafeAiDecisionModelConfig/) | Settings for a TypeSafeAiDecisionModel. |
 | [TypeSafeAiEvaluationModel](/api/Vercel.AI.TypeSafeAi/TypeSafeAiEvaluationModel/) | Deprecated alias of TypeSafeAiDecisionModel. |
 | [TypeSafeAiEvaluationModelConfig](/api/Vercel.AI.TypeSafeAi/TypeSafeAiEvaluationModelConfig/) | Deprecated alias of TypeSafeAiDecisionModelConfig. |
-| [TypeSafeAiModelCapabilitiesLookup](/api/Vercel.AI.TypeSafeAi/TypeSafeAiModelCapabilitiesLookup/) | Public model capability lookup. Upstream typeSafeAiModelCapabilities. |
 | [TypeSafeAiOptions](/api/Vercel.AI.TypeSafeAi/TypeSafeAiOptions/) | TypeSafe provider settings. |
 | [TypeSafeAiProvider](/api/Vercel.AI.TypeSafeAi/TypeSafeAiProvider/) | TypeSafe's experimental decision capability. It has no language, embedding, or image models. |
