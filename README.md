@@ -199,6 +199,9 @@ Every code block in this README comes from a project in [examples](examples). Ea
 | [StreamVertexFunctionCallArgsEmptyContainers](examples/StreamVertexFunctionCallArgsEmptyContainers) | Stream a Vertex tool call whose arguments contain empty arrays and objects. |
 | [StreamVertexFunctionCallArgsObject](examples/StreamVertexFunctionCallArgsObject) | Stream a Vertex tool call whose objects end with trailing `{}` terminators. |
 | [EmbedVertexMultimodal](examples/EmbedVertexMultimodal) | Embed an image with Vertex gemini-embedding-2 through the multimodal `content` option. |
+| [EmbedCohereImage](examples/EmbedCohereImage) | Embed an image with Cohere embed-v4.0 through the `content` option. |
+| [EmbedCohereEmbedV3Image](examples/EmbedCohereEmbedV3Image) | Embed a single image with Cohere embed-english-v3.0 through the `content` option. |
+| [EmbedManyCohereImage](examples/EmbedManyCohereImage) | Embed an image and two texts with Cohere embed-v4.0 and compare them with cosine similarity. |
 | [Agent](examples/Agent) | Run an agent that calls a tool. |
 | [Providers](examples/Providers) | Call a model through the Gateway and through a provider directly. |
 | [StreamText](examples/StreamText) | Stream text as the model writes it. |
