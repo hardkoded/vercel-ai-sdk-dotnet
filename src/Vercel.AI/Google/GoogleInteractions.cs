@@ -589,10 +589,30 @@ public static class GoogleInteractionsInput
             block["processing"] = options.Processing;
         }
 
+        if (options.ReferenceType != null && kind != "image")
+        {
+            warnings.Add(
+                new CallWarning(
+                    "other",
+                    $"google.interactions: referenceType applies to image parts only; ignored for \"{mediaType}\"."
+                )
+            );
+        }
+        else if (options.ReferenceType != null)
+        {
+            block["annotations"] = new JsonArray(
+                new JsonObject
+                {
+                    ["type"] = "image_metadata",
+                    ["reference_type"] = options.ReferenceType,
+                }
+            );
+        }
+
         return block;
     }
 
-    private static (string? Resolution, JsonNode? Processing) FileOptions(
+    private static (string? Resolution, JsonNode? Processing, string? ReferenceType) FileOptions(
         IReadOnlyDictionary<string, JsonElement>? providerOptions
     )
     {
@@ -602,7 +622,22 @@ public static class GoogleInteractionsInput
             || google.ValueKind != JsonValueKind.Object
         )
         {
-            return (null, null);
+            return (null, null, null);
+        }
+
+        string? referenceType = null;
+        if (OptionalProperty(google, "referenceType", out var referenceTypeValue))
+        {
+            referenceType =
+                referenceTypeValue.ValueKind == JsonValueKind.String
+                    ? referenceTypeValue.GetString()
+                    : null;
+            if (referenceType is not ("base_image" or "mask"))
+            {
+                throw InvalidFileOptions(
+                    "providerOptions.google.referenceType must be one of: base_image, mask."
+                );
+            }
         }
 
         string? resolution = null;
@@ -622,14 +657,14 @@ public static class GoogleInteractionsInput
             || processing.ValueKind == JsonValueKind.Null
         )
         {
-            return (resolution, null);
+            return (resolution, null, referenceType);
         }
 
         if (processing.ValueKind == JsonValueKind.String)
         {
             var mode = processing.GetString();
             return mode is "agentic" or "static"
-                ? (resolution, JsonValue.Create(mode))
+                ? (resolution, JsonValue.Create(mode), referenceType)
                 : throw new AiSdkException(
                     "providerOptions.google.processing must be one of: agentic, static."
                 );
@@ -692,7 +727,7 @@ public static class GoogleInteractionsInput
             ("visibleCells", "visible_cells", false, null),
             ("contentLayers", "content_layers", false, new[] { "data", "formulas", "visual" })
         );
-        return (resolution, result);
+        return (resolution, result, referenceType);
     }
 
     private static InvalidArgumentException InvalidFileOptions(string message) =>
@@ -1557,6 +1592,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
         var reasoningWarnings = new List<ModelWarning>();
         var thinkingSummaries = EnumOption(options, "thinkingSummaries", "auto", "none");
         var serviceTier = EnumOption(options, "serviceTier", "flex", "standard", "priority");
+        var imageTask = EnumOption(options, "imageTask", "upscale", "svg_layering");
         var previousInteractionId = StringOption(options, "previousInteractionId");
         var store = Store(options);
         var labels = LabelsOption(options);
@@ -1729,6 +1765,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
             AddIf(dropped, thinkingLevel != null, "thinkingLevel");
             AddIf(dropped, thinkingSummaries != null, "thinkingSummaries");
             AddIf(dropped, GoogleOption(options, "imageConfig") != null, "imageConfig");
+            AddIf(dropped, imageTask != null, "imageTask");
             if (dropped.Count > 0)
             {
                 warnings.Add(
@@ -1778,6 +1815,11 @@ public sealed class GoogleInteractionsModel : ILanguageModel
             GoogleJson.Set(generationConfig, "thinking_level", mappedLevel);
             GoogleJson.Set(generationConfig, "thinking_summaries", thinkingSummaries);
             GoogleJson.Set(generationConfig, "tool_choice", preparedTools?.ToolChoice);
+            if (imageTask != null)
+            {
+                generationConfig["image_config"] = new JsonObject { ["task"] = imageTask };
+            }
+
             if (generationConfig.Count > 0)
             {
                 input["generation_config"] = generationConfig;
@@ -1834,7 +1876,7 @@ public sealed class GoogleInteractionsModel : ILanguageModel
                 fields = new[] { "mimeType", "schema" };
                 break;
             case "image":
-                fields = new[] { "mimeType", "aspectRatio", "imageSize" };
+                fields = new[] { "mimeType", "aspectRatio", "imageSize", "background" };
                 break;
             case "audio":
                 fields = new[] { "mimeType" };

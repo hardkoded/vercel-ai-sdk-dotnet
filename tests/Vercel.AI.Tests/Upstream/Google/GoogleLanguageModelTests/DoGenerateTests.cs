@@ -1543,6 +1543,28 @@ public sealed class DoGenerateTests
 
     [Fact]
     [UpstreamTest(
+        TestId + "should pass imageConfig.background, imageConfig.task and an 8K imageSize",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "a0e23c477efa60cc50f1c9e6fff1d92ea58b0b2d"
+    )]
+    public async Task Should_pass_imageConfig_background_imageConfig_task_and_an_8K_imageSize()
+    {
+        const string imageConfig =
+            """{"imageSize":"8K","background":"TRANSPARENT","task":"UPSCALE"}""";
+        var (result, handler) = await RunAsync(
+            GoogleTestSupport.Fixture("google-text"),
+            WithProviderOptions("{\"google\":{\"imageConfig\":" + imageConfig + "}}")
+        );
+
+        GoogleTestSupport.JsonEqual(
+            JsonNode.Parse(handler.Bodies[0])!["generationConfig"]!["imageConfig"],
+            imageConfig
+        );
+        Assert.Empty(result.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
         TestId + "should pass imageConfig with both aspectRatio and imageSize",
         Coverage = UpstreamCoverage.Covered
     )]

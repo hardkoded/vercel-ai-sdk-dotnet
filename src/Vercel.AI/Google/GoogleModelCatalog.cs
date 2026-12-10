@@ -393,6 +393,37 @@ public static class GoogleModelCatalog
         StringComparer.Ordinal
     )
     {
+        ["gemini-nano-banana-3"] = new()
+        {
+            Types = ["language", "interactions", "image"],
+            Language = new()
+            {
+                Documented = true,
+                Image = GoogleCap.Yes,
+                Audio = GoogleCap.No,
+                ExternalFileUrls = true,
+                ObjectGeneration = GoogleCap.No,
+                GoogleSearch = GoogleCap.Yes,
+                UrlContext = GoogleCap.No,
+                FunctionTools = null,
+                ProviderTools = GoogleProviderTools.WithoutFileSearch,
+                CodeExecution = GoogleCap.No,
+                Reasoning = GoogleCap.Yes,
+                ThinkingLevels = ["minimal", "medium", "high"],
+                ThinkingFormat = GoogleThinkingFormat.Level,
+                MinThinkingBudget = null,
+                MaxThinkingBudget = 24576,
+                Sampling = GoogleCap.Unknown,
+                Penalties = GoogleCap.Unknown,
+                SystemInstruction = GoogleSystemInstruction.System,
+                ProviderOptions = new Dictionary<string, ModelCapability>(StringComparer.Ordinal)
+                {
+                    ["responseModalities"] = ModelCapability.When(
+                        "Supports IMAGE or TEXT and IMAGE together. TEXT-only output was not confirmed; AUDIO output is not supported."
+                    ),
+                },
+            },
+        },
         ["gemini-nano-banana-2.1"] = new()
         {
             Types = ["language", "interactions", "image"],

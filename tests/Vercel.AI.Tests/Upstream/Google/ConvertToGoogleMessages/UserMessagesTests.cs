@@ -166,6 +166,53 @@ public sealed class UserMessagesTests
         );
     }
 
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/convert-to-google-messages.test.ts::user messages::should include imageMetadata on base and mask image parts",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "a0e23c477efa60cc50f1c9e6fff1d92ea58b0b2d"
+    )]
+    public void Should_include_imageMetadata_on_base_and_mask_image_parts()
+    {
+        var result = GoogleMessages.Convert(
+            new GoogleTurn[]
+            {
+                new GoogleUserTurn(
+                    new GoogleUserPart[]
+                    {
+                        new GoogleFileUserPart("image/png", "data")
+                        {
+                            Base64 = "AQID",
+                            ProviderOptions = GoogleTestSupport.ProviderOptions(
+                                """{"google":{"imageMetadata":{"referenceType":"BASE_IMAGE"}}}"""
+                            ),
+                        },
+                        new GoogleFileUserPart("image/png", "data")
+                        {
+                            Base64 = "BAUG",
+                            ProviderOptions = GoogleTestSupport.ProviderOptions(
+                                """{"google":{"imageMetadata":{"referenceType":"MASK"}}}"""
+                            ),
+                        },
+                        new GoogleTextUserPart("Replace the mug inside the mask."),
+                    }
+                ),
+            },
+            new GoogleMessageOptions()
+        );
+
+        GoogleTestSupport.JsonEqual(
+            result.Contents[0]!["parts"],
+            """
+            [
+              {"inlineData":{"mimeType":"image/png","data":"AQID"},"imageMetadata":{"referenceType":"BASE_IMAGE"}},
+              {"inlineData":{"mimeType":"image/png","data":"BAUG"},"imageMetadata":{"referenceType":"MASK"}},
+              {"text":"Replace the mug inside the mask."}
+            ]
+            """
+        );
+    }
+
     private static GooglePrompt Convert(GoogleFileUserPart file)
     {
         return GoogleMessages.Convert(
