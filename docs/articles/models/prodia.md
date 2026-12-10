@@ -10,15 +10,15 @@ Browse the upstream catalog of Prodia models and their pricing on the [Vercel AI
 | --- | --- | --- |
 | Image | `ImageModel` | `inference.flux.schnell.txt2img.v2` |
 
-A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
+A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents.
 
 ## Example
 
 Image model:
 
-```csharp
-using Vercel.AI.Prodia;
-
+<!-- snippet: models-prodia-1 -->
+<a id='snippet-models-prodia-1'></a>
+```cs
 var model = ProdiaProvider.Create().ImageModel("inference.flux.schnell.txt2img.v2");
 var result = await GenerateImage.GenerateImageAsync(
     new GenerateImageRequest { Model = model, Text = "A red apple sticker" }
@@ -26,5 +26,24 @@ var result = await GenerateImage.GenerateImageAsync(
 
 await File.WriteAllBytesAsync("image.png", result.Image.Data!);
 ```
+<sup><a href='/examples/ProviderDocs/ProdiaDocs.cs#L18-L25' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-prodia-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
+
+## Model capabilities
+
+Use `ProdiaModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Prodia` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
+
+```csharp
+using Vercel.AI.Prodia;
+
+var model = ProdiaModelCapabilitiesLookup.Get("inference.flux.schnell.txt2img.v2");
+if (model is not null)
+{
+    foreach (var (endpoint, metadata) in model.Endpoints)
+    {
+        Console.WriteLine($"{endpoint}: {metadata.Operation}");
+    }
+}
+```

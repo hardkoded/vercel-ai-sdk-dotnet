@@ -17,9 +17,9 @@ A model id in the table is one that the tests or docs use. It is not the complet
 
 Video model:
 
-```csharp
-using Vercel.AI.HeyGen;
-
+<!-- snippet: models-heygen-1 -->
+<a id='snippet-models-heygen-1'></a>
+```cs
 var model = (IVideoCaller)HeyGenProvider.Create().Video("heygen-video-1");
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
@@ -31,5 +31,21 @@ var result = await GenerateVideo.GenerateVideoAsync(
 
 await File.WriteAllBytesAsync("video.mp4", result.Video.Data);
 ```
+<sup><a href='/examples/ProviderDocs/HeygenDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-heygen-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
+
+## Model capabilities
+
+Use `HeyGenModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.HeyGen` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
+
+```csharp
+using Vercel.AI.HeyGen;
+
+var model = HeyGenModelCapabilitiesLookup.Get("heygen-video-1");
+foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
+{
+    Console.WriteLine($"{endpoint}: {metadata.Operation}");
+}
+```

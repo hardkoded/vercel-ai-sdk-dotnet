@@ -10,15 +10,15 @@ Browse the upstream catalog of Hume models and their pricing on the [Vercel AI G
 | --- | --- | --- |
 | Speech | `SpeechModel` | `default` |
 
-A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
+A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents.
 
 ## Example
 
 Speech model:
 
-```csharp
-using Vercel.AI.Hume;
-
+<!-- snippet: models-hume-1 -->
+<a id='snippet-models-hume-1'></a>
+```cs
 var model = HumeProvider.Create().Speech();
 var result = await model.GenerateAsync(
     new HumeSpeechRequest("Hello from the Vercel AI SDK for .NET."),
@@ -27,5 +27,24 @@ var result = await model.GenerateAsync(
 
 await File.WriteAllBytesAsync("speech.mp3", result.Audio);
 ```
+<sup><a href='/examples/ProviderDocs/HumeDocs.cs#L18-L26' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-hume-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
+
+## Model capabilities
+
+Use `HumeModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Hume` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list. Hume has no selectable model id, so the only id it lists is the empty string.
+
+```csharp
+using Vercel.AI.Hume;
+
+var model = HumeModelCapabilitiesLookup.Get("");
+if (model is not null)
+{
+    foreach (var (endpoint, metadata) in model.Endpoints)
+    {
+        Console.WriteLine($"{endpoint}: {metadata.Operation}");
+    }
+}
+```

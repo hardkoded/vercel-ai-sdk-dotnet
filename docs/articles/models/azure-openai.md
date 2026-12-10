@@ -9,23 +9,30 @@ Browse the upstream catalog of Azure OpenAI models and their pricing on the [Ver
 | Kind | Factory method | Model ids in this port's tests and docs |
 | --- | --- | --- |
 | Speech | `SpeechModel` | [`mai-voice-2`](https://vercel.com/ai-gateway/models/mai-voice-2), `tts-1`, [`mai-voice-2-flash`](https://vercel.com/ai-gateway/models/mai-voice-2-flash) |
-| Transcription | `TranscriptionModel` | [`mai-transcribe-2`](https://vercel.com/ai-gateway/models/mai-transcribe-2), `whisper-1`, `mai-transcribe-1.5`, `MAI-Transcribe-2-Streaming`, [`mai-transcribe-2-streaming`](https://vercel.com/ai-gateway/models/mai-transcribe-2-streaming) |
+| Transcription | `TranscriptionModel` | [`mai-transcribe-2`](https://vercel.com/ai-gateway/models/mai-transcribe-2), `mai-transcribe-1.5`, `whisper-1`, `MAI-Transcribe-2-Streaming`, [`mai-transcribe-2-streaming`](https://vercel.com/ai-gateway/models/mai-transcribe-2-streaming) |
 
 A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
 
 ## Example
 
-Speech model:
+Transcription model:
 
-```csharp
-using Vercel.AI.Azure;
-
-var model = AzureOpenAIProvider.Create().SpeechModel("mai-voice-2");
-var result = await GenerateSpeech.GenerateSpeechAsync(
-    new GenerateSpeechRequest { Model = model, Text = "Hello from the Vercel AI SDK for .NET." }
+<!-- snippet: models-azure-openai-1 -->
+<a id='snippet-models-azure-openai-1'></a>
+```cs
+var model = (ITranscriptionCaller)
+    AzureOpenAIProvider.Create().TranscriptionModel("mai-transcribe-2");
+var result = await Transcribe.TranscribeAsync(
+    new TranscribeRequest
+    {
+        Model = model,
+        Audio = await File.ReadAllBytesAsync("audio.mp3"),
+    }
 );
 
-await File.WriteAllBytesAsync("speech.mp3", result.Audio.Data);
+Console.WriteLine(result.Text);
 ```
+<sup><a href='/examples/ProviderDocs/AzureOpenaiDocs.cs#L18-L30' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-azure-openai-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.

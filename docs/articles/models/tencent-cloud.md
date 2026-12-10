@@ -17,9 +17,9 @@ A model id in the table is one that the tests or docs use. It is not the complet
 
 Language model:
 
-```csharp
-using Vercel.AI.Tencent;
-
+<!-- snippet: models-tencent-cloud-1 -->
+<a id='snippet-models-tencent-cloud-1'></a>
+```cs
 var model = TencentProvider.Create().LanguageModel("hy4");
 var result = await Ai.GenerateTextAsync(
     new GenerateTextOptions
@@ -31,5 +31,21 @@ var result = await Ai.GenerateTextAsync(
 
 Console.WriteLine(result.Text);
 ```
+<sup><a href='/examples/ProviderDocs/TencentCloudDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-tencent-cloud-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
+
+## Model capabilities
+
+Use `TencentModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Tencent` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
+
+```csharp
+using Vercel.AI.Tencent;
+
+var model = TencentModelCapabilitiesLookup.Get("hy4");
+foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
+{
+    Console.WriteLine($"{endpoint}: {metadata.Operation}");
+}
+```
