@@ -77,10 +77,12 @@ public sealed class ProviderHttp
     /// <summary>
     /// A <see cref="FetchFunction"/> that sends through this client's <see cref="HttpClient"/>, timeout, and test seams, with no retries.
     /// Maps to a provider's <c>config.fetch</c>, which a provider passes to <c>postJsonToApi</c>, <c>getFromApi</c>, and the other
-    /// API functions. The send waits for the response body, so a body that stalls is bounded by the client's timeout. A cancel by
+    /// API functions. By default the send waits for the response body, so a body that stalls is bounded by the client's timeout. A cancel by
     /// the caller surfaces as <see cref="ApiUserAbortException"/>, a timeout as <see cref="ApiTimeoutException"/>.
     /// </summary>
-    internal FetchFunction ToFetchFunction() =>
+    internal FetchFunction ToFetchFunction(
+        HttpCompletionOption completionOption = HttpCompletionOption.ResponseContentRead
+    ) =>
         async (url, init) =>
         {
             var content = init.Body;
@@ -98,7 +100,7 @@ public sealed class ProviderHttp
                     init.Signal,
                     null,
                     0,
-                    HttpCompletionOption.ResponseContentRead
+                    completionOption
                 )
                 .ConfigureAwait(false);
         };
