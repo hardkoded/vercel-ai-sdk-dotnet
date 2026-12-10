@@ -95,15 +95,7 @@ public sealed class RelevantSpansTests
         var (model, handler) = Model(DefaultFixture);
 
         var result = await model
-            .RerankAsync(
-                new CohereRerankRequest
-                {
-                    Query = Query,
-                    TextDocuments = s_documents,
-                    TopN = 3,
-                },
-                CancellationToken.None
-            )
+            .DoRerankAsync(Query, s_documents, 3, CancellationToken.None)
             .ConfigureAwait(false);
 
         using var body = JsonDocument.Parse(handler.Calls[0].Text);
@@ -122,20 +114,19 @@ public sealed class RelevantSpansTests
         var (model, _) = Model(SpansFixture());
 
         var result = await model
-            .RerankAsync(
-                new CohereRerankRequest
-                {
-                    Query = Query,
-                    TextDocuments = s_documents,
-                    TopN = 3,
-                    RelevantSpans = new CohereRerankRelevantSpans { Threshold = 0.1, MaxSpans = 3 },
-                },
-                CancellationToken.None
+            .DoRerankAsync(
+                Query,
+                s_documents,
+                3,
+                CancellationToken.None,
+                providerOptions: Options(
+                    new { relevantSpans = new { threshold = 0.1, maxSpans = 3 } }
+                )
             )
             .ConfigureAwait(false);
 
         Assert.Collection(
-            result.Ranking,
+            result.Items,
             item =>
             {
                 Assert.Equal(3, item.Index);
@@ -170,6 +161,11 @@ public sealed class RelevantSpansTests
 
         Assert.Equal(4, relevantSpans[2].GetProperty("index").GetInt32());
         Assert.Equal(0, relevantSpans[2].GetProperty("spans").GetArrayLength());
+
+        var typed = CohereRerankingProviderMetadata.From(result.ProviderMetadata);
+        Assert.NotNull(typed);
+        Assert.Equal([3, 0, 4], typed!.RelevantSpans.Select(entry => entry.Index));
+        Assert.Equal(new CohereRelevantSpan(0, 139, 0.9983893), typed.RelevantSpans[0].Spans[0]);
     }
 
     private static void AssertSpan(JsonElement span, int start, int end, double score)

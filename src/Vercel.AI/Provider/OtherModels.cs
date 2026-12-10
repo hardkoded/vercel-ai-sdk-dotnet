@@ -536,13 +536,17 @@ public sealed class RerankItem
 public sealed class RerankResult
 {
     /// <summary>Creates a rerank result.</summary>
-    public RerankResult(IReadOnlyList<RerankItem> items)
+    public RerankResult(IReadOnlyList<RerankItem> items, JsonElement? providerMetadata = null)
     {
         Items = items ?? Array.Empty<RerankItem>();
+        ProviderMetadata = providerMetadata;
     }
 
     /// <summary>Documents ordered by relevance.</summary>
     public IReadOnlyList<RerankItem> Items { get; }
+
+    /// <summary>Provider-specific metadata keyed by provider id (upstream <c>providerMetadata</c>), or null.</summary>
+    public JsonElement? ProviderMetadata { get; }
 }
 
 /// <summary>Reranking model specification.</summary>

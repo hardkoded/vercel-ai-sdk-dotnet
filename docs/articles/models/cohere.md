@@ -36,6 +36,36 @@ Console.WriteLine(result.Text);
 <sup><a href='/examples/ProviderDocs/CohereDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-cohere-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
+## Reranking relevant spans
+
+Rerank 5 models can return the passages of each document that are most relevant to the query. Set the `relevantSpans` provider option (an empty object uses the defaults). The spans come back in `ProviderMetadata`, in the order of the ranking. `CohereRerankingProviderMetadata.From` reads them as typed values. Positions count Unicode code points.
+
+```cs
+var model = CohereProvider.Create().RerankingModel("rerank-v5.0-pro");
+var result = await model.DoRerankAsync(
+    "What is the capital of the United States?",
+    documents,
+    topN: 3,
+    CancellationToken.None,
+    providerOptions: new Dictionary<string, JsonElement>
+    {
+        ["cohere"] = JsonSerializer.SerializeToElement(
+            new { relevantSpans = new { threshold = 0.1, maxSpans = 3 } }
+        ),
+    }
+);
+
+var metadata = CohereRerankingProviderMetadata.From(result.ProviderMetadata);
+foreach (var entry in metadata!.RelevantSpans)
+{
+    var characters = documents[entry.Index].EnumerateRunes().ToArray();
+    foreach (var span in entry.Spans)
+    {
+        Console.WriteLine($"{span.Score} {string.Concat(characters[span.Start..span.End])}");
+    }
+}
+```
+
 ## Chat options
 
 Pass the `cohere` provider options to a chat call. A parameter is only sent when its option is set.

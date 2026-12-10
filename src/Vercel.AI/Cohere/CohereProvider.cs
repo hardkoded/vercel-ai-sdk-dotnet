@@ -591,7 +591,7 @@ public sealed class CohereRerankingModel : IRerankingModel, Operations.IRerankCa
                 cancellationToken
             )
             .ConfigureAwait(false);
-        return new RerankResult(result.Ranking);
+        return new RerankResult(result.Ranking, result.ProviderMetadata);
     }
 
     /// <summary>
@@ -1025,12 +1025,64 @@ public sealed class CohereRerankResult
     /// <summary>Warnings. Object documents produce one compatibility warning.</summary>
     public IReadOnlyList<CohereRerankWarning> Warnings { get; }
 
-    /// <summary>Always null. The raw payload is <see cref="CohereRerankResponse.Body"/>.</summary>
+    /// <summary>The <c>cohere.relevantSpans</c> metadata, or null. See <see cref="CohereRerankingProviderMetadata.From"/>.</summary>
     public JsonElement? ProviderMetadata { get; }
 
     /// <summary>Response id, headers, and body.</summary>
     public CohereRerankResponse Response { get; }
 }
+
+/// <summary>
+/// Typed view of <c>providerMetadata.cohere</c> of a rerank result (upstream <c>CohereRerankingProviderMetadata</c>).
+/// </summary>
+public sealed class CohereRerankingProviderMetadata
+{
+    /// <summary>Relevant spans per ranked document, in ranking order. Set only when the <c>relevantSpans</c> option is set.</summary>
+    public IReadOnlyList<CohereRelevantSpansEntry> RelevantSpans { get; init; } = [];
+
+    /// <summary>
+    /// Reads the Cohere entry of a rerank <paramref name="providerMetadata"/>. Returns null when there is none.
+    /// </summary>
+    public static CohereRerankingProviderMetadata? From(JsonElement? providerMetadata)
+    {
+        if (
+            providerMetadata is not { ValueKind: JsonValueKind.Object } root
+            || !root.TryGetProperty("cohere", out var cohere)
+            || cohere.ValueKind != JsonValueKind.Object
+            || !cohere.TryGetProperty("relevantSpans", out var entries)
+            || entries.ValueKind != JsonValueKind.Array
+        )
+        {
+            return null;
+        }
+
+        var result = new List<CohereRelevantSpansEntry>();
+        foreach (var entry in entries.EnumerateArray())
+        {
+            var spans = new List<CohereRelevantSpan>();
+            foreach (var span in entry.GetProperty("spans").EnumerateArray())
+            {
+                spans.Add(
+                    new CohereRelevantSpan(
+                        span.GetProperty("start").GetInt32(),
+                        span.GetProperty("end").GetInt32(),
+                        span.GetProperty("score").GetDouble()
+                    )
+                );
+            }
+
+            result.Add(new CohereRelevantSpansEntry(entry.GetProperty("index").GetInt32(), spans));
+        }
+
+        return new CohereRerankingProviderMetadata { RelevantSpans = result };
+    }
+}
+
+/// <summary>Relevant spans of one reranked document.</summary>
+public sealed record CohereRelevantSpansEntry(int Index, IReadOnlyList<CohereRelevantSpan> Spans);
+
+/// <summary>A relevant span. Positions count Unicode code points.</summary>
+public sealed record CohereRelevantSpan(int Start, int End, double Score);
 
 /// <summary>Registers Cohere.</summary>
 public static class CohereServiceCollectionExtensions
