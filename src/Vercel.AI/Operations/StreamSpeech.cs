@@ -4,6 +4,7 @@
 
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using Vercel.AI.Provider;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Operations;
@@ -325,7 +326,7 @@ public sealed class SpeechModelStreamResult
 /// A speech model that can also stream speech audio for streamed text input.
 /// Maps to <c>Experimental_StreamingSpeechModelV4</c>.
 /// </summary>
-public interface IStreamingSpeechCaller : ISpeechCaller
+public interface IStreamingSpeechCaller : ISpeechModel
 {
     /// <summary>Streams speech audio for streamed text input.</summary>
     Task<SpeechModelStreamResult> DoStreamAsync(
@@ -338,16 +339,16 @@ public interface IStreamingSpeechCaller : ISpeechCaller
 public static class SpeechModels
 {
     /// <summary>Default provider factory. Null means the provider has no speech models.</summary>
-    public static Func<string, ISpeechCaller?>? Default { get; set; }
+    public static Func<string, ISpeechModel?>? Default { get; set; }
 }
 
 /// <summary>Options for <see cref="StreamSpeech.Start"/>.</summary>
 public sealed class StreamSpeechRequest : OperationRequest
 {
     /// <summary>Speech model instance. Takes precedence over <see cref="ModelId"/>. It must support streaming speech.</summary>
-    public ISpeechCaller? Model { get; set; }
+    public ISpeechModel? Model { get; set; }
 
-    /// <summary>Model id resolved through <see cref="SpeechModels.Default"/> when set, otherwise through the global provider (AI Gateway by default).</summary>
+    /// <summary>Model id resolved through <see cref="SpeechModels.Default"/> when it is set and returns a model, otherwise through the global provider (AI Gateway by default).</summary>
     public string? ModelId { get; set; }
 
     /// <summary>The text to convert to speech, as one complete string.</summary>
@@ -891,7 +892,7 @@ public static class StreamSpeech
             throw new ArgumentNullException(nameof(request));
         }
 
-        ISpeechCaller model;
+        ISpeechModel model;
         if (request.Model is null && request.ModelId is { } id)
         {
             request.ModelWasString = true;
@@ -899,12 +900,12 @@ public static class StreamSpeech
             // the default provider when one is set, otherwise AI Gateway. `SpeechModels.Default` stays an explicit
             // override ahead of that path.
             model = SpeechModels.Default?.Invoke(id)
-                ?? ResolveModel.ResolveSpeechModel(null, id) as ISpeechCaller
+                ?? ResolveModel.ResolveSpeechModel(null, id)
                 ?? throw new UnsupportedFunctionalityException(
                     "streaming speech",
                     "No speech model resolved for \""
                         + id
-                        + "\". Set SpeechModels.Default to a factory that returns an ISpeechCaller, or pass a model instance through StreamSpeechRequest.Model."
+                        + "\". Set SpeechModels.Default to a factory that returns an ISpeechModel, or pass a model instance through StreamSpeechRequest.Model."
                 );
         }
         else
@@ -949,7 +950,7 @@ public static class StreamSpeech
         );
     }
 
-    private static Exception Unsupported(ISpeechCaller model, bool modelWasString)
+    private static Exception Unsupported(ISpeechModel model, bool modelWasString)
     {
         var message =
             "The "

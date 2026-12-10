@@ -20,7 +20,7 @@ Speech model:
 <!-- snippet: models-fish-audio-1 -->
 <a id='snippet-models-fish-audio-1'></a>
 ```cs
-var model = (ISpeechCaller)FishAudioProvider.Create().Speech("s1");
+var model = FishAudioProvider.Create().Speech("s1");
 var result = await GenerateSpeech.GenerateSpeechAsync(
     new GenerateSpeechRequest
     {

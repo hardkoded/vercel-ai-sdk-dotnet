@@ -95,6 +95,29 @@ Provider id.
 ## Methods
 
 <a id="Vercel_AI_Azure_AzureSpeechSpeechModel_DoGenerateAsync_"></a>
+<a id="Vercel_AI_Azure_AzureSpeechSpeechModel_DoGenerateAsync_Vercel_AI_Operations_SpeechModelCall_System_Threading_CancellationToken_"></a>
+
+### DoGenerateAsync(SpeechModelCall, CancellationToken)
+
+
+```csharp
+public Task<SpeechModelResult> DoGenerateAsync(SpeechModelCall call, CancellationToken cancellationToken)
+```
+
+
+Synthesizes speech. [GenerateSpeech](/api/Vercel.AI.Operations/GenerateSpeech/) calls the [SpeechModelCall](/api/Vercel.AI.Operations/SpeechModelCall/) overload.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `call` | [SpeechModelCall](/api/Vercel.AI.Operations/SpeechModelCall/) |  |
+| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
+
+**Returns:** [Task&lt;SpeechModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechSpeechModel.cs#L104)
+
 <a id="Vercel_AI_Azure_AzureSpeechSpeechModel_DoGenerateAsync_Vercel_AI_Provider_SpeechCallOptions_System_Threading_CancellationToken_"></a>
 
 ### DoGenerateAsync(SpeechCallOptions, CancellationToken)
@@ -105,7 +128,7 @@ public Task<SpeechResult> DoGenerateAsync(SpeechCallOptions options, Cancellatio
 ```
 
 
-Synthesizes speech.
+Synthesizes speech with the provider-level call settings.
 
 **Parameters**
 
@@ -116,7 +139,7 @@ Synthesizes speech.
 
 **Returns:** [Task&lt;SpeechResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechSpeechModel.cs#L104)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechSpeechModel.cs#L110)
 
 <a id="Vercel_AI_Azure_AzureSpeechSpeechModel_GenerateAsync_"></a>
 <a id="Vercel_AI_Azure_AzureSpeechSpeechModel_GenerateAsync_Vercel_AI_OpenAI_OpenAISpeechCall_Vercel_AI_Azure_AzureSpeechSpeechModelOptions_System_Threading_CancellationToken_"></a>
@@ -141,4 +164,4 @@ Synthesizes speech with SSML. Maps to `doGenerate(options, azureOptions)`.
 
 **Returns:** [Task&lt;OpenAISpeechResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechSpeechModel.cs#L124)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechSpeechModel.cs#L130)

@@ -19,7 +19,7 @@ var provider = DeepgramProvider.Create();
 var speech = await GenerateSpeech.GenerateSpeechAsync(
     new GenerateSpeechRequest
     {
-        Model = (ISpeechCaller)provider.SpeechModel("aura-2"),
+        Model = provider.SpeechModel("aura-2"),
         Voice = "thalia",
         Text =
             "The patient was prescribed ten milligrams of atorvastatin daily for hyperlipidemia, and metformin for type two diabetes.",

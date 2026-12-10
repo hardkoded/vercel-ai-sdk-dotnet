@@ -21,7 +21,7 @@ var provider = DeepgramProvider.Create();
 var speech = await GenerateSpeech.GenerateSpeechAsync(
     new GenerateSpeechRequest
     {
-        Model = (ISpeechCaller)provider.SpeechModel("flux"),
+        Model = provider.SpeechModel("flux"),
         Voice = "haley",
         Text = "Hello from the AI SDK! Flux detects when a speaker has finished their turn.",
         OutputFormat = "pcm",

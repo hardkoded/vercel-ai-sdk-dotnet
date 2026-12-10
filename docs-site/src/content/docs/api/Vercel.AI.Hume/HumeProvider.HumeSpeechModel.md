@@ -89,6 +89,29 @@ Provider id.
 ## Methods
 
 <a id="Vercel_AI_Hume_HumeProvider_HumeSpeechModel_DoGenerateAsync_"></a>
+<a id="Vercel_AI_Hume_HumeProvider_HumeSpeechModel_DoGenerateAsync_Vercel_AI_Operations_SpeechModelCall_System_Threading_CancellationToken_"></a>
+
+### DoGenerateAsync(SpeechModelCall, CancellationToken)
+
+
+```csharp
+public Task<SpeechModelResult> DoGenerateAsync(SpeechModelCall call, CancellationToken cancellationToken)
+```
+
+
+Synthesizes speech. [GenerateSpeech](/api/Vercel.AI.Operations/GenerateSpeech/) calls the [SpeechModelCall](/api/Vercel.AI.Operations/SpeechModelCall/) overload.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `call` | [SpeechModelCall](/api/Vercel.AI.Operations/SpeechModelCall/) |  |
+| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
+
+**Returns:** [Task&lt;SpeechModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeProvider.cs#L282)
+
 <a id="Vercel_AI_Hume_HumeProvider_HumeSpeechModel_DoGenerateAsync_Vercel_AI_Provider_SpeechCallOptions_System_Threading_CancellationToken_"></a>
 
 ### DoGenerateAsync(SpeechCallOptions, CancellationToken)
@@ -99,7 +122,7 @@ public Task<SpeechResult> DoGenerateAsync(SpeechCallOptions options, Cancellatio
 ```
 
 
-Synthesizes speech.
+Synthesizes speech with the provider-level call settings.
 
 **Parameters**
 
@@ -110,7 +133,7 @@ Synthesizes speech.
 
 **Returns:** [Task&lt;SpeechResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeProvider.cs#L282)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeProvider.cs#L288)
 
 <a id="Vercel_AI_Hume_HumeProvider_HumeSpeechModel_GenerateAsync_"></a>
 <a id="Vercel_AI_Hume_HumeProvider_HumeSpeechModel_GenerateAsync_Vercel_AI_Hume_HumeSpeechRequest_System_Threading_CancellationToken_"></a>
@@ -134,4 +157,4 @@ Synthesizes speech and returns the audio bytes with response metadata.
 
 **Returns:** [Task&lt;HumeSpeechResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeProvider.cs#L293)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeProvider.cs#L299)

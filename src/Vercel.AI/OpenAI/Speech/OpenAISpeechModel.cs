@@ -132,7 +132,7 @@ public sealed class OpenAISpeechPreparation
 }
 
 /// <summary>OpenAI speech model.</summary>
-public sealed class OpenAISpeechModel : ISpeechModel, ISpeechCaller
+public sealed class OpenAISpeechModel : ISpeechModel
 {
     private static readonly string[] Formats = { "mp3", "opus", "aac", "flac", "wav", "pcm" };
 

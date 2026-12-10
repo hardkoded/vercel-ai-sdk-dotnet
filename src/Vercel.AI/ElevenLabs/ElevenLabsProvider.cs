@@ -834,7 +834,7 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
     }
 
     /// <summary>ElevenLabs text-to-speech model.</summary>
-    public sealed class ElevenLabsSpeechModel : ISpeechModel, ISpeechCaller, IStreamingSpeechCaller
+    public sealed class ElevenLabsSpeechModel : ISpeechModel, IStreamingSpeechCaller
     {
         private static readonly Dictionary<string, string> OutputFormats = new Dictionary<
             string,

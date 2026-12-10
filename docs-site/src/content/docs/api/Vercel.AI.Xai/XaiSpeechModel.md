@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Xai](/api/Vercel.AI.Xai/)
 
 
 ```csharp
-public sealed class XaiSpeechModel : ISpeechModel, ISpeechCaller
+public sealed class XaiSpeechModel : ISpeechModel
 ```
 
 
@@ -23,7 +23,7 @@ xAI text-to-speech model, over `/tts`. Maps to `XaiSpeechModel`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Implements:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/), [ISpeechCaller](/api/Vercel.AI.Operations/ISpeechCaller/)
+**Implements:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiSpeechModel.cs#L15)
 
@@ -118,7 +118,7 @@ public Task<SpeechModelResult> DoGenerateAsync(SpeechModelCall call, Cancellatio
 ```
 
 
-Generates speech audio.
+Synthesizes speech. [GenerateSpeech](/api/Vercel.AI.Operations/GenerateSpeech/) calls the [SpeechModelCall](/api/Vercel.AI.Operations/SpeechModelCall/) overload.
 
 **Parameters**
 
@@ -141,7 +141,7 @@ public Task<SpeechResult> DoGenerateAsync(SpeechCallOptions options, Cancellatio
 ```
 
 
-Synthesizes speech.
+Synthesizes speech with the provider-level call settings.
 
 **Parameters**
 

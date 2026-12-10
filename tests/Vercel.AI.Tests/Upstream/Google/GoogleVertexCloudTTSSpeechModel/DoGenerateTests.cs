@@ -43,7 +43,7 @@ public sealed class DoGenerateTests
         return GoogleVertexProvider.Create(options, handler);
     }
 
-    private static ISpeechCaller Model(
+    private static ISpeechModel Model(
         RecordingHandler handler,
         Action<VertexOptions>? configure = null,
         DateTimeOffset? now = null
@@ -55,7 +55,7 @@ public sealed class DoGenerateTests
             provider.Clock = () => clock;
         }
 
-        return (ISpeechCaller)provider.SpeechModel("chirp-3-hd");
+        return provider.SpeechModel("chirp-3-hd");
     }
 
     private static SpeechModelCall Call(

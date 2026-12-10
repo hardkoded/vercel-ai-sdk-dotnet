@@ -788,6 +788,11 @@ public sealed class RegistryTests
 
         public string ModelId { get; }
 
+        public Task<Vercel.AI.Operations.SpeechModelResult> DoGenerateAsync(
+            Vercel.AI.Operations.SpeechModelCall call,
+            CancellationToken cancellationToken
+        ) => throw new NotSupportedException();
+
         public Task<EmbeddingResult> DoEmbedAsync(
             IReadOnlyList<string> values,
             IReadOnlyDictionary<string, JsonElement>? providerOptions,

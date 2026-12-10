@@ -101,6 +101,24 @@ public sealed class AzureSpeechSpeechModel : ISpeechModel
     public string ModelId { get; }
 
     /// <inheritdoc />
+    public async Task<global::Vercel.AI.Operations.SpeechModelResult> DoGenerateAsync(
+        global::Vercel.AI.Operations.SpeechModelCall call,
+        CancellationToken cancellationToken
+    )
+    {
+        if (call is null)
+        {
+            throw new ArgumentNullException(nameof(call));
+        }
+
+        var openaiCall = SpeechModelBridge.ToOpenAICall(call);
+        return SpeechModelBridge.FromOpenAIResult(
+            await GenerateAsync(openaiCall, AzureOptionsOf(openaiCall), cancellationToken)
+                .ConfigureAwait(false)
+        );
+    }
+
+    /// <inheritdoc />
     public async Task<SpeechResult> DoGenerateAsync(
         SpeechCallOptions options,
         CancellationToken cancellationToken
@@ -111,13 +129,20 @@ public sealed class AzureSpeechSpeechModel : ISpeechModel
             throw new ArgumentNullException(nameof(options));
         }
 
-        var result = await GenerateAsync(
-                new OpenAISpeechCall(options.Text) { Voice = options.Voice },
-                new AzureSpeechSpeechModelOptions(),
-                cancellationToken
-            )
+        var openaiCall = SpeechModelBridge.ToOpenAICall(options);
+        var result = await GenerateAsync(openaiCall, AzureOptionsOf(openaiCall), cancellationToken)
             .ConfigureAwait(false);
         return new SpeechResult(result.Audio, result.MediaType);
+    }
+
+    private static AzureSpeechSpeechModelOptions AzureOptionsOf(OpenAISpeechCall call)
+    {
+        var parsed = AzureSpeechModelOptions.Parse(call.ProviderOptions);
+        return new AzureSpeechSpeechModelOptions
+        {
+            Style = parsed?.Style,
+            StyleDegree = parsed?.StyleDegree,
+        };
     }
 
     /// <summary>Synthesizes speech with SSML. Maps to <c>doGenerate(options, azureOptions)</c>.</summary>

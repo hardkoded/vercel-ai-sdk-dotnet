@@ -160,7 +160,7 @@ public sealed class FishAudioProvider : OpenAICompatibleProvider
     }
 
     /// <summary>Fish Audio speech model. Posts to <c>/v1/tts</c> and selects the model with a <c>model</c> header.</summary>
-    public sealed class FishSpeechModel : ISpeechModel, ISpeechCaller
+    public sealed class FishSpeechModel : ISpeechModel
     {
         private static readonly string[] Formats = { "wav", "pcm", "mp3", "opus" };
 

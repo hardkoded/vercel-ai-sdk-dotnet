@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.OpenAI](/api/Vercel.AI.OpenAI/)
 
 
 ```csharp
-public sealed class OpenAISpeechModel : ISpeechModel, ISpeechCaller
+public sealed class OpenAISpeechModel : ISpeechModel
 ```
 
 
@@ -23,7 +23,7 @@ OpenAI speech model.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Implements:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/), [ISpeechCaller](/api/Vercel.AI.Operations/ISpeechCaller/)
+**Implements:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Speech/OpenAISpeechModel.cs#L135)
 
@@ -124,7 +124,7 @@ public Task<SpeechModelResult> DoGenerateAsync(SpeechModelCall call, Cancellatio
 ```
 
 
-Generates speech audio.
+Synthesizes speech. [GenerateSpeech](/api/Vercel.AI.Operations/GenerateSpeech/) calls the [SpeechModelCall](/api/Vercel.AI.Operations/SpeechModelCall/) overload.
 
 **Parameters**
 
@@ -147,7 +147,7 @@ public Task<SpeechResult> DoGenerateAsync(SpeechCallOptions options, Cancellatio
 ```
 
 
-Synthesizes speech.
+Synthesizes speech with the provider-level call settings.
 
 **Parameters**
 

@@ -58,6 +58,11 @@ internal sealed class FakeSpeechModel(string provider, string modelId) : ISpeech
 
     public string ModelId => modelId;
 
+    public Task<Vercel.AI.Operations.SpeechModelResult> DoGenerateAsync(
+        Vercel.AI.Operations.SpeechModelCall call,
+        CancellationToken cancellationToken
+    ) => throw new NotSupportedException();
+
     public Task<SpeechResult> DoGenerateAsync(
         SpeechCallOptions options,
         CancellationToken cancellationToken

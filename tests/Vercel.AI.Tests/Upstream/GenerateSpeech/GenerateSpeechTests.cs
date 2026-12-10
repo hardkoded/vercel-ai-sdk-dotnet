@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Tests.Upstream.Telemetry;
 using GenerateSpeechOperation = Vercel.AI.Operations.GenerateSpeech;
 
@@ -152,7 +153,7 @@ public sealed class GenerateSpeechTests
     }
 
     private sealed class SpeechModel(Func<SpeechModelCall, Task<SpeechModelResult>> generate)
-        : ISpeechCaller
+        : ISpeechModel
     {
         public string Provider => "mock-provider";
 
@@ -162,5 +163,10 @@ public sealed class GenerateSpeechTests
             SpeechModelCall call,
             CancellationToken cancellationToken
         ) => generate(call);
+
+        public Task<SpeechResult> DoGenerateAsync(
+            SpeechCallOptions options,
+            CancellationToken cancellationToken
+        ) => throw new NotSupportedException();
     }
 }

@@ -16,8 +16,7 @@ internal static class ElevenlabsDocs
     public static async Task Example1(string key)
     {
         #region models-elevenlabs-1
-        var model = (ISpeechCaller)
-            ElevenLabsProvider.Create().SpeechModel("eleven_multilingual_v2");
+        var model = ElevenLabsProvider.Create().SpeechModel("eleven_multilingual_v2");
         var result = await GenerateSpeech.GenerateSpeechAsync(
             new GenerateSpeechRequest
             {

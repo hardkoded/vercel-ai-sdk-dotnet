@@ -13,7 +13,7 @@ using Vercel.AI.ProviderUtils;
 namespace Vercel.AI.Mistral;
 
 /// <summary>Mistral text-to-speech model. Maps to <c>MistralSpeechModel</c>.</summary>
-public sealed class MistralSpeechModel : ISpeechModel, ISpeechCaller
+public sealed class MistralSpeechModel : ISpeechModel
 {
     private static readonly JsonSerializerOptions BodyOptions = new()
     {

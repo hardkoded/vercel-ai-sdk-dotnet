@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Fal](/api/Vercel.AI.Fal/)
 
 
 ```csharp
-public sealed class FalSpeechModel : ISpeechModel, ISpeechCaller
+public sealed class FalSpeechModel : ISpeechModel
 ```
 
 
@@ -23,7 +23,7 @@ Fal text-to-speech model. Posts to `https://fal.run/{modelId}` and downloads the
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Implements:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/), [ISpeechCaller](/api/Vercel.AI.Operations/ISpeechCaller/)
+**Implements:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Fal/FalSpeechModel.cs#L14)
 
@@ -101,7 +101,7 @@ public Task<SpeechModelResult> DoGenerateAsync(SpeechModelCall call, Cancellatio
 ```
 
 
-Generates speech audio.
+Synthesizes speech. [GenerateSpeech](/api/Vercel.AI.Operations/GenerateSpeech/) calls the [SpeechModelCall](/api/Vercel.AI.Operations/SpeechModelCall/) overload.
 
 **Parameters**
 
@@ -124,7 +124,7 @@ public Task<SpeechResult> DoGenerateAsync(SpeechCallOptions options, Cancellatio
 ```
 
 
-Synthesizes speech.
+Synthesizes speech with the provider-level call settings.
 
 **Parameters**
 

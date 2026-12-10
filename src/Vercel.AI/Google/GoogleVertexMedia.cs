@@ -12,7 +12,7 @@ using Vercel.AI.ProviderUtils;
 namespace Vercel.AI.Google;
 
 /// <summary>Cloud Text-to-Speech <c>text:synthesize</c> for Chirp 3 HD voices.</summary>
-public sealed class GoogleVertexCloudSpeechModel : ISpeechModel, ISpeechCaller
+public sealed class GoogleVertexCloudSpeechModel : ISpeechModel
 {
     /// <summary>Synthesize endpoint. Cloud TTS uses one non-regional host.</summary>
     public const string SynthesizeUrl = "https://texttospeech.googleapis.com/v1/text:synthesize";

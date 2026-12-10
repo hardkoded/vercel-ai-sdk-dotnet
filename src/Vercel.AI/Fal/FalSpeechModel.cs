@@ -11,7 +11,7 @@ using Vercel.AI.ProviderUtils;
 namespace Vercel.AI.Fal;
 
 /// <summary>Fal text-to-speech model. Posts to <c>https://fal.run/{modelId}</c> and downloads the returned audio.</summary>
-public sealed class FalSpeechModel : ISpeechModel, ISpeechCaller
+public sealed class FalSpeechModel : ISpeechModel
 {
     private readonly FalProvider _provider;
     private readonly Func<DateTime>? _clock;

@@ -23,7 +23,7 @@ Resolves string speech model ids.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L332)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L339)
 
 ## Properties
 
@@ -34,12 +34,12 @@ Resolves string speech model ids.
 
 
 ```csharp
-public static Func<string, ISpeechCaller?>? Default { get; set; }
+public static Func<string, ISpeechModel?>? Default { get; set; }
 ```
 
 
 Default provider factory. Null means the provider has no speech models.
 
-**Value:** [Func&lt;string, ISpeechCaller&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
+**Value:** [Func&lt;string, ISpeechModel&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L335)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L342)

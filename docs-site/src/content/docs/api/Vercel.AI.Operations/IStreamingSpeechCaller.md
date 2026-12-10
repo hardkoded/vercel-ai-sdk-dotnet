@@ -15,13 +15,13 @@ Namespace: [Vercel.AI.Operations](/api/Vercel.AI.Operations/)
 
 
 ```csharp
-public interface IStreamingSpeechCaller : ISpeechCaller
+public interface IStreamingSpeechCaller : ISpeechModel
 ```
 
 
 A speech model that can also stream speech audio for streamed text input.
 Maps to `Experimental_StreamingSpeechModelV4`.
 
-**Derived:** [DeepgramProvider.DeepgramSpeechModel](/api/Vercel.AI.Deepgram/DeepgramProvider.DeepgramSpeechModel/), [ElevenLabsProvider.ElevenLabsSpeechModel](/api/Vercel.AI.ElevenLabs/ElevenLabsProvider.ElevenLabsSpeechModel/)
+**Derived:** [DeepgramProvider.DeepgramSpeechModel](/api/Vercel.AI.Deepgram/DeepgramProvider.DeepgramSpeechModel/), [ElevenLabsProvider.ElevenLabsSpeechModel](/api/Vercel.AI.ElevenLabs/ElevenLabsProvider.ElevenLabsSpeechModel/), [GatewaySpeechModel](/api/Vercel.AI.Gateway/GatewaySpeechModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L322)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L329)

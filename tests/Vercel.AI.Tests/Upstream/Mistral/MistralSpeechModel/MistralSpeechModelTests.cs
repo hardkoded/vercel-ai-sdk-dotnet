@@ -20,8 +20,7 @@ public sealed class MistralSpeechModelTests
     )]
     public void Should_expose_correct_provider_and_model_information()
     {
-        var model = (Vercel.AI.Operations.ISpeechCaller)
-            CreateProvider(AudioHandler()).SpeechModel(ModelId);
+        var model = CreateProvider(AudioHandler()).SpeechModel(ModelId);
 
         Assert.Equal("mistral.speech", model.Provider);
         Assert.Equal(ModelId, model.ModelId);
