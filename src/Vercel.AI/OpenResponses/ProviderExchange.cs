@@ -154,9 +154,12 @@ internal static class ProviderExchange
         Vercel.AI.Util.DownloadFetch? downloadFetch = null,
         Func<int, string, ApiException>? failedResponseHandler = null,
         long? maxPendingBodyBytes = null,
-        long? maxBytes = null
+        long? maxBytes = null,
+        CancellationToken? bodyCancellationToken = null
     )
     {
+        // Once the response headers are in, the body is read under this token. Without it the same token as the request.
+        var bodyToken = bodyCancellationToken ?? cancellationToken;
         if (downloadFetch != null)
         {
             return await GetResponseUrlThroughFetchAsync(
@@ -227,7 +230,7 @@ internal static class ProviderExchange
                                         response,
                                         url,
                                         MaxErrorBodyBytes,
-                                        cancellationToken
+                                        bodyToken
                                     )
                                     .ConfigureAwait(false)
                             );
@@ -259,7 +262,7 @@ internal static class ProviderExchange
                                     response,
                                     url,
                                     pendingLimit,
-                                    cancellationToken
+                                    bodyToken
                                 )
                                 .ConfigureAwait(false);
                         }
@@ -282,7 +285,7 @@ internal static class ProviderExchange
                                 response,
                                 url,
                                 maxBytes,
-                                cancellationToken
+                                bodyToken
                             )
                             .ConfigureAwait(false);
                     }
