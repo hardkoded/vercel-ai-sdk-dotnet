@@ -87,6 +87,8 @@
         <Project Path="examples/GenerateTextMiniMaxCacheControl/GenerateTextMiniMaxCacheControl.csproj" />
         <Project Path="examples/GenerateTextMiniMaxBasic/GenerateTextMiniMaxBasic.csproj" />
         <Project Path="examples/GenerateVideoHeyGenLongClip/GenerateVideoHeyGenLongClip.csproj" />
+        <Project Path="examples/GenerateVideoBlackForestLabsFlux31Video/GenerateVideoBlackForestLabsFlux31Video.csproj" />
+        <Project Path="examples/GenerateVideoBlackForestLabsFlux31VideoReferences/GenerateVideoBlackForestLabsFlux31VideoReferences.csproj" />
         <Project Path="examples/GenerateVideoXaiBasic/GenerateVideoXaiBasic.csproj" />
         <Project Path="examples/GenerateVideoXaiCost/GenerateVideoXaiCost.csproj" />
         <Project Path="examples/GenerateVideoXaiEdit/GenerateVideoXaiEdit.csproj" />

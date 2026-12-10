@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Generates a FLUX 3.1 video from image and audio references with Black Forest Labs.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="data/comic-cat.png" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="data/sunlit_lounge.png" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="data/galileo.mp3" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+</Project>
