@@ -406,34 +406,34 @@ public sealed class VoyageParityTests
         );
     }
 
-    private static Task<VoyageRerankResult> Objects(VoyageProvider provider)
+    private static Task<RerankModelResponse> Objects(VoyageProvider provider)
     {
-        var model = (VoyageProvider.VoyageRerankingModel)provider.RerankingModel("rerank-2.5");
-        return model.RerankAsync(
-            new VoyageRerankRequest
-            {
-                Query = "rainy day",
-                TopK = 2,
-                ObjectDocuments = new[]
+        return Call(
+            provider,
+            new RerankModelDocuments(
+                "object",
+                new object?[]
                 {
                     new JsonObject { ["example"] = "sunny day at the beach" },
                     new JsonObject { ["example"] = "rainy day in the city" },
-                },
-            },
-            CancellationToken.None
+                }
+            )
         );
     }
 
-    private static Task<VoyageRerankResult> Texts(VoyageProvider provider)
+    private static Task<RerankModelResponse> Texts(VoyageProvider provider)
+    {
+        return Call(provider, new RerankModelDocuments("text", Values.Cast<object?>().ToList()));
+    }
+
+    private static Task<RerankModelResponse> Call(
+        VoyageProvider provider,
+        RerankModelDocuments documents
+    )
     {
         var model = (VoyageProvider.VoyageRerankingModel)provider.RerankingModel("rerank-2.5");
-        return model.RerankAsync(
-            new VoyageRerankRequest
-            {
-                Query = "rainy day",
-                TopK = 2,
-                TextDocuments = Values,
-            },
+        return model.DoRerankAsync(
+            new RerankModelCall(documents, "rainy day", 2, null, null, CancellationToken.None),
             CancellationToken.None
         );
     }
@@ -447,19 +447,19 @@ public sealed class VoyageParityTests
         }
     }
 
-    private static void AssertRanking(IReadOnlyList<RerankItem> ranking)
+    private static void AssertRanking(IReadOnlyList<RerankModelRank> ranking)
     {
         Assert.Equal(1, ranking[0].Index);
-        Assert.Equal(0.5703125, ranking[0].Score, 7);
+        Assert.Equal(0.5703125, ranking[0].RelevanceScore, 7);
         Assert.Equal(0, ranking[1].Index);
-        Assert.Equal(0.255859375, ranking[1].Score, 7);
+        Assert.Equal(0.255859375, ranking[1].RelevanceScore, 7);
     }
 
-    private static void AssertRerankBody(VoyageRerankResult result)
+    private static void AssertRerankBody(RerankModelResponse result)
     {
-        Assert.Equal(RerankJson, result.Body.GetRawText());
-        Assert.Equal("157", Header(result.Headers, "content-length"));
-        Assert.Equal("application/json", Header(result.Headers, "content-type"));
+        Assert.Equal(RerankJson, result.Response!.Body!.Value.GetRawText());
+        Assert.Equal("157", Header(result.Response!.Headers!, "content-length"));
+        Assert.Equal("application/json", Header(result.Response!.Headers!, "content-type"));
     }
 
     private static string? Header(IReadOnlyDictionary<string, string> headers, string name)

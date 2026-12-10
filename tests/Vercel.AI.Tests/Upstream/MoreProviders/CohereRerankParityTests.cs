@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Cohere;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.Tests.MoreProviders;
 
@@ -185,36 +186,49 @@ public sealed class CohereRerankParityTests
         );
     }
 
-    private static Task<CohereRerankResult> Objects(CohereProvider provider)
+    private static Task<RerankModelResponse> Objects(CohereProvider provider)
     {
-        return ((CohereRerankingModel)provider.RerankingModel("rerank-english-v3.0")).RerankAsync(
-            new CohereRerankRequest
-            {
-                Query = "rainy day",
-                TopN = 2,
-                MaxTokensPerDoc = 1000,
-                Priority = 1,
-                ObjectDocuments = new[]
+        return Call(
+            provider,
+            new RerankModelDocuments(
+                "object",
+                new object?[]
                 {
                     new JsonObject { ["example"] = "sunny day at the beach" },
                     new JsonObject { ["example"] = "rainy day in the city" },
-                },
-            },
-            CancellationToken.None
+                }
+            )
         );
     }
 
-    private static Task<CohereRerankResult> Texts(CohereProvider provider)
+    private static Task<RerankModelResponse> Texts(CohereProvider provider)
     {
-        return ((CohereRerankingModel)provider.RerankingModel("rerank-english-v3.0")).RerankAsync(
-            new CohereRerankRequest
-            {
-                Query = "rainy day",
-                TopN = 2,
-                MaxTokensPerDoc = 1000,
-                Priority = 1,
-                TextDocuments = new[] { "sunny day at the beach", "rainy day in the city" },
-            },
+        return Call(
+            provider,
+            new RerankModelDocuments(
+                "text",
+                new object?[] { "sunny day at the beach", "rainy day in the city" }
+            )
+        );
+    }
+
+    private static Task<RerankModelResponse> Call(
+        CohereProvider provider,
+        RerankModelDocuments documents
+    )
+    {
+        using var options = JsonDocument.Parse(
+            "{\"cohere\":{\"maxTokensPerDoc\":1000,\"priority\":1}}"
+        );
+        return ((CohereRerankingModel)provider.RerankingModel("rerank-english-v3.0")).DoRerankAsync(
+            new RerankModelCall(
+                documents,
+                "rainy day",
+                2,
+                options.RootElement.Clone(),
+                null,
+                CancellationToken.None
+            ),
             CancellationToken.None
         );
     }
@@ -231,24 +245,24 @@ public sealed class CohereRerankParityTests
         Assert.Equal(1, body.RootElement.GetProperty("priority").GetInt32());
     }
 
-    private static void AssertRanking(IReadOnlyList<RerankItem> ranking)
+    private static void AssertRanking(IReadOnlyList<RerankModelRank> ranking)
     {
         Assert.Equal(1, ranking[0].Index);
-        Assert.Equal(0.10183054, ranking[0].Score, 8);
+        Assert.Equal(0.10183054, ranking[0].RelevanceScore, 8);
         Assert.Equal(0, ranking[1].Index);
-        Assert.Equal(0.03762639, ranking[1].Score, 8);
+        Assert.Equal(0.03762639, ranking[1].RelevanceScore, 8);
     }
 
-    private static void AssertResponse(CohereRerankResult result)
+    private static void AssertResponse(RerankModelResponse result)
     {
-        Assert.Equal("b44fe75b-e3d3-489a-b61e-1a1aede3ef72", result.Response.Id);
-        Assert.Equal(Fixture, result.Response.Body.GetRawText());
-        Assert.Equal("212", Header(result.Response.Headers, "content-length"));
-        Assert.Equal("application/json", Header(result.Response.Headers, "content-type"));
+        Assert.Equal("b44fe75b-e3d3-489a-b61e-1a1aede3ef72", result.Response!.Id);
+        Assert.Equal(Fixture, result.Response!.Body!.Value.GetRawText());
+        Assert.Equal("212", Header(result.Response!.Headers!, "content-length"));
+        Assert.Equal("application/json", Header(result.Response!.Headers!, "content-type"));
         Assert.Equal(
             "2",
             result
-                .Response.Body.GetProperty("meta")
+                .Response!.Body!.Value.GetProperty("meta")
                 .GetProperty("api_version")
                 .GetProperty("version")
                 .GetString()
@@ -256,7 +270,7 @@ public sealed class CohereRerankParityTests
         Assert.Equal(
             1,
             result
-                .Response.Body.GetProperty("meta")
+                .Response!.Body!.Value.GetProperty("meta")
                 .GetProperty("billed_units")
                 .GetProperty("search_units")
                 .GetInt32()
