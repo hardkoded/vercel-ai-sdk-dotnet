@@ -10,6 +10,7 @@ using Vercel.AI.Operations;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Google;
 
@@ -46,6 +47,194 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
         _config = config;
     }
 
+    /// <summary>The tool-result download settings: the per-model config wins over the provider's.</summary>
+    internal GoogleToolResultDownloadSettings? ToolResultDownloadSettings =>
+        _config?.DownloadToolResultFiles is { } files
+            ? new GoogleToolResultDownloadSettings(
+                files.MaxBytes,
+                files.SupportsGoogleCloudStorageUrls,
+                files.Fetch
+            )
+            : _provider.ToolResultDownloadSettings;
+
+    /// <summary>
+    /// Serializes the model id and its config (provider id, endpoint, resolved request headers and
+    /// <c>downloadToolResultFiles</c>) for a workflow boundary. Maps to <c>[WORKFLOW_SERIALIZE]</c>. The HTTP client
+    /// and <see cref="DownloadToolResultFilesConfig.Fetch"/> are not serialized. Headers that need asynchronous work throw
+    /// <see cref="SerializationError"/>.
+    /// </summary>
+    public SerializedModelOptions Serialize()
+    {
+        var pending = _config is null
+            ? _provider.HeadersAsync(CancellationToken.None)
+            : ResolveConfigHeadersAsync(_config);
+        if (!pending.IsCompleted)
+        {
+            throw new SerializationError("Cannot serialize asynchronous model options.");
+        }
+
+        var headers = new Dictionary<string, string>();
+        foreach (var pair in pending.GetAwaiter().GetResult())
+        {
+            if (pair.Value != null)
+            {
+                headers[pair.Key] = pair.Value;
+            }
+        }
+
+        var config = new Dictionary<string, object?>
+        {
+            ["provider"] = Provider,
+            ["baseURL"] = _config?.BaseUrl ?? _provider.Options.BaseUrl,
+            ["headers"] = headers,
+        };
+        if (ToolResultDownloadSettings is { } files)
+        {
+            config["downloadToolResultFiles"] = new Dictionary<string, object?>
+            {
+                ["maxBytes"] = files.MaxBytes,
+                ["supportsGoogleCloudStorageUrls"] = files.SupportsGoogleCloudStorageUrls,
+            };
+        }
+
+        return ModelOptionsSerialization.SerializeModelOptions(ModelId, config);
+    }
+
+    /// <summary>
+    /// Restores a model from <see cref="Serialize"/>. Maps to <c>[WORKFLOW_DESERIALIZE]</c>. Pass <paramref name="httpClient"/> to
+    /// send the requests through a custom handler.
+    /// </summary>
+    public static GoogleLanguageModel Deserialize(
+        SerializedModelOptions options,
+        HttpClient? httpClient = null
+    )
+    {
+        if (options == null)
+        {
+            throw new ArgumentNullException(nameof(options));
+        }
+
+        var headers = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        if (options.Config.TryGetValue("headers", out var rawHeaders))
+        {
+            foreach (var pair in AsObject(rawHeaders))
+            {
+                if (AsString(pair.Value) is { } value)
+                {
+                    headers[pair.Key] = value;
+                }
+            }
+        }
+
+        var baseUrl =
+            options.Config.TryGetValue("baseURL", out var url) && AsString(url) is { } text
+                ? text
+                : new GoogleOptions().BaseUrl ?? string.Empty;
+        var providerId =
+            options.Config.TryGetValue("provider", out var id) && AsString(id) is { } name
+                ? name
+                : "google.generative-ai";
+        var config = new GoogleLanguageModelConfig(providerId, baseUrl, _ =>
+            Task.FromResult<IReadOnlyDictionary<string, string?>>(headers)
+        );
+        if (
+            options.Config.TryGetValue("downloadToolResultFiles", out var raw)
+            && AsObject(raw) is { Count: > 0 } files
+        )
+        {
+            config.DownloadToolResultFiles = new DownloadToolResultFilesConfig(
+                files.TryGetValue("maxBytes", out var max) ? AsLong(max) : 0,
+                files.TryGetValue("supportsGoogleCloudStorageUrls", out var gs) && AsBool(gs)
+            );
+        }
+
+        var providerOptions = new GoogleOptions { BaseUrl = baseUrl };
+        if (
+            headers.TryGetValue("x-goog-api-key", out var apiKey)
+            && !string.IsNullOrWhiteSpace(apiKey)
+        )
+        {
+            providerOptions.ApiKey = apiKey;
+        }
+
+        var provider = new GoogleProvider(httpClient ?? new HttpClient(), providerOptions);
+        return new GoogleLanguageModel(provider, options.ModelId, config);
+    }
+
+    private static Task<Dictionary<string, string?>> ResolveConfigHeadersAsync(
+        GoogleLanguageModelConfig config
+    )
+    {
+        var pending = config.Headers(CancellationToken.None);
+        if (!pending.IsCompleted)
+        {
+            throw new SerializationError("Cannot serialize asynchronous model options.");
+        }
+
+        return Task.FromResult(
+            (pending.GetAwaiter().GetResult() ?? new Dictionary<string, string?>()).ToDictionary(
+                pair => pair.Key,
+                pair => pair.Value
+            )
+        );
+    }
+
+    private static string? AsString(object? value) =>
+        value switch
+        {
+            string text => text,
+            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
+            _ => null,
+        };
+
+    private static long AsLong(object? value) =>
+        value switch
+        {
+            long number => number,
+            int number => number,
+            JsonElement { ValueKind: JsonValueKind.Number } element => element.GetInt64(),
+            _ => 0,
+        };
+
+    private static bool AsBool(object? value) =>
+        value switch
+        {
+            bool flag => flag,
+            JsonElement { ValueKind: JsonValueKind.True } => true,
+            _ => false,
+        };
+
+    private static Dictionary<string, object?> AsObject(object? value)
+    {
+        var result = new Dictionary<string, object?>();
+        switch (value)
+        {
+            case JsonElement { ValueKind: JsonValueKind.Object } element:
+                foreach (var property in element.EnumerateObject())
+                {
+                    result[property.Name] = property.Value;
+                }
+
+                break;
+            case IEnumerable<KeyValuePair<string, string>> strings:
+                foreach (var pair in strings)
+                {
+                    result[pair.Key] = pair.Value;
+                }
+
+                break;
+            case IEnumerable<KeyValuePair<string, object?>> objects:
+                foreach (var pair in objects)
+                {
+                    result[pair.Key] = pair.Value;
+                }
+
+                break;
+        }
+
+        return result;
+    }
+
     /// <inheritdoc />
     public string SpecificationVersion
     {
@@ -72,7 +261,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
             Provider,
             options,
             streaming,
-            _provider.ToolResultDownloadSettings?.SupportsGoogleCloudStorageUrls ?? false
+            ToolResultDownloadSettings?.SupportsGoogleCloudStorageUrls ?? false
         );
     }
 
@@ -81,7 +270,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
         CancellationToken cancellationToken
     )
     {
-        var settings = _provider.ToolResultDownloadSettings;
+        var settings = ToolResultDownloadSettings;
         if (settings is null)
         {
             return options;
@@ -1473,4 +1662,27 @@ public sealed class GoogleLanguageModelConfig
 
     /// <summary>Resolves the request headers, including the credential.</summary>
     public Func<CancellationToken, Task<IReadOnlyDictionary<string, string?>>> Headers { get; }
+
+    /// <summary>Settings for downloading remote files in tool results before conversion. Maps to <c>downloadToolResultFiles</c>.</summary>
+    public DownloadToolResultFilesConfig? DownloadToolResultFiles { get; set; }
+}
+
+/// <summary>The <c>downloadToolResultFiles</c> config of <see cref="GoogleLanguageModelConfig"/>.</summary>
+public sealed class DownloadToolResultFilesConfig
+{
+    /// <summary>Creates the settings.</summary>
+    public DownloadToolResultFilesConfig(long maxBytes, bool supportsGoogleCloudStorageUrls = false)
+    {
+        MaxBytes = maxBytes;
+        SupportsGoogleCloudStorageUrls = supportsGoogleCloudStorageUrls;
+    }
+
+    /// <summary>Maximum size of each downloaded file in bytes.</summary>
+    public long MaxBytes { get; }
+
+    /// <summary>Whether <c>gs://</c> URLs reach the model without a download.</summary>
+    public bool SupportsGoogleCloudStorageUrls { get; }
+
+    /// <summary>Transport for untrusted file URLs, without provider authentication. Not serialized.</summary>
+    public DownloadFetch? Fetch { get; set; }
 }

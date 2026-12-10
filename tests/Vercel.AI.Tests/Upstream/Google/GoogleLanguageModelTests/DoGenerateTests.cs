@@ -12,6 +12,7 @@ using Vercel.AI.Provider;
 namespace Vercel.AI.Tests.GoogleLanguageModelTests;
 
 /// <summary>Port of <c>google-language-model.test.ts</c> &gt; <c>doGenerate</c> (the tests added for AUDIO response modalities and thought signatures on text).</summary>
+[Collection("DownloadFetch")]
 public sealed class DoGenerateTests
 {
     private const string StopResponse =
@@ -925,6 +926,91 @@ public sealed class DoGenerateTests
 
         Assert.Contains("URL scheme must be http, https, or data, got gs:", error.Message);
         Assert.Empty(handler.Uris);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        TestId + "should preserve Vertex tool result URL handling across workflow serialization",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_preserve_Vertex_tool_result_URL_handling_across_workflow_serialization()
+    {
+        const string toolResultFileUrl = "https://example.com/tool-result-image.jpg";
+        var downloads = new List<string>();
+        var previous = Vercel.AI.Util.Download.Fetch;
+        Vercel.AI.Util.Download.Fetch = (url, request) =>
+        {
+            downloads.Add(url);
+            return Task.FromResult(
+                Vercel.AI.Util.DownloadResponse.Bytes(new byte[] { 0xff, 0xd8, 0xff }, "image/jpeg")
+            );
+        };
+        try
+        {
+            var handler = new SequencedHandler().Json(DoneResponse);
+            var provider = GoogleProvider.Create(
+                new GoogleOptions { ApiKey = "test-api-key", GenerateId = () => "test-id" },
+                handler
+            );
+            var originalModel = new GoogleLanguageModel(
+                provider,
+                "gemini-3.7-flash",
+                new GoogleLanguageModelConfig(
+                    "google.vertex.chat",
+                    "https://generativelanguage.googleapis.com/v1beta",
+                    _ =>
+                        Task.FromResult<IReadOnlyDictionary<string, string?>>(
+                            new Dictionary<string, string?> { ["x-goog-api-key"] = "test-api-key" }
+                        )
+                )
+                {
+                    DownloadToolResultFiles = new DownloadToolResultFilesConfig(
+                        7 * 1024 * 1024,
+                        supportsGoogleCloudStorageUrls: true
+                    ),
+                }
+            );
+
+            var serialized = originalModel.Serialize();
+
+            var serializedDownloads = Assert.IsAssignableFrom<IDictionary<string, object?>>(
+                serialized.Config["downloadToolResultFiles"]
+            );
+            Assert.Equal(2, serializedDownloads.Count);
+            Assert.Equal(7L * 1024 * 1024, serializedDownloads["maxBytes"]);
+            Assert.Equal(true, serializedDownloads["supportsGoogleCloudStorageUrls"]);
+
+            var restoredModel = GoogleLanguageModel.Deserialize(
+                serialized,
+                new HttpClient(handler)
+            );
+
+            await restoredModel.DoGenerateAsync(
+                ToolResult(
+                    "viewFiles",
+                    new FileContentPart("image/png", "gs://example-bucket/result.png", null, null),
+                    new FileContentPart("image/jpeg", toolResultFileUrl, null, null)
+                ),
+                CancellationToken.None
+            );
+
+            Assert.Equal(new[] { toolResultFileUrl }, downloads);
+            Assert.Single(handler.Uris);
+            Assert.Equal(
+                "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.7-flash:generateContent",
+                handler.Uris[0]
+            );
+            var contents = JsonNode.Parse(handler.Bodies[0])!["contents"]!;
+            var parts = contents[0]!["parts"]![0]!["functionResponse"]!["parts"]!;
+            GoogleTestSupport.JsonEqual(
+                parts,
+                """[{"fileData":{"mimeType":"image/png","fileUri":"gs://example-bucket/result.png"}},{"inlineData":{"mimeType":"image/jpeg","data":"/9j/"}}]"""
+            );
+        }
+        finally
+        {
+            Vercel.AI.Util.Download.Fetch = previous;
+        }
     }
 
     [Fact]
