@@ -10,10 +10,7 @@ namespace Vercel.AI.Tests.E2e.Cohere;
 public sealed class BasicTextGenerationTests
 {
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_generate_text(string modelId)
     {
         CohereFeatureSuite.SkipWithoutApiKey();
@@ -32,10 +29,7 @@ public sealed class BasicTextGenerationTests
     }
 
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_generate_text_with_system_prompt(string modelId)
     {
         CohereFeatureSuite.SkipWithoutApiKey();
@@ -63,10 +57,7 @@ public sealed class BasicTextGenerationTests
     }
 
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_stream_text(string modelId)
     {
         CohereFeatureSuite.SkipWithoutApiKey();

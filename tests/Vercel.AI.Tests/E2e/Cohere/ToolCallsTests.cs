@@ -14,10 +14,7 @@ public sealed class ToolCallsTests
         "{\"type\":\"object\",\"properties\":{\"expression\":{\"type\":\"string\",\"description\":\"The mathematical expression to evaluate\"}},\"required\":[\"expression\"]}";
 
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_generate_text_with_tool_calls(string modelId)
     {
         CohereFeatureSuite.SkipWithoutApiKey();
@@ -45,10 +42,7 @@ public sealed class ToolCallsTests
     }
 
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_stream_text_with_tool_calls(string modelId)
     {
         CohereFeatureSuite.SkipWithoutApiKey();
@@ -88,10 +82,7 @@ public sealed class ToolCallsTests
     }
 
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_handle_multiple_sequential_tool_calls(string modelId)
     {
         CohereFeatureSuite.SkipWithoutApiKey();

@@ -36,9 +36,21 @@ var result = await Ai.GenerateTextAsync(
         Model = CohereProvider.Create().LanguageModel("command-a-03-2025"),
         Tools = [WeatherTool()],
         Prompt = "What is the weather in San Francisco?",
-        ProviderOptions = new Dictionary<string, JsonElement> { ["cohere"] = JsonDocument.Parse("""{"strictTools":true}""").RootElement.Clone() },
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["cohere"] = JsonDocument.Parse("""{"strictTools":true}""").RootElement.Clone(),
+        },
     }
 );
 
-Console.WriteLine("Tool calls: " + string.Join(", ", result.ToolCalls.Select(call => call.ToolName + " " + call.ArgumentsJson)));
-Console.WriteLine("Tool results: " + string.Join(", ", result.ToolResults.Select(toolResult => toolResult.OutputJson)));
+Console.WriteLine(
+    "Tool calls: "
+        + string.Join(
+            ", ",
+            result.ToolCalls.Select(call => call.ToolName + " " + call.ArgumentsJson)
+        )
+);
+Console.WriteLine(
+    "Tool results: "
+        + string.Join(", ", result.ToolResults.Select(toolResult => toolResult.OutputJson))
+);

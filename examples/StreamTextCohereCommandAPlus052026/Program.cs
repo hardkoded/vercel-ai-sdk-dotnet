@@ -52,7 +52,9 @@ await foreach (var part in result.Stream())
             Console.Write(delta.Text);
             break;
         case ToolCallPart call:
-            Console.WriteLine($"\nTool call: {call.ToolCall.ToolName} {call.ToolCall.ArgumentsJson}");
+            Console.WriteLine(
+                $"\nTool call: {call.ToolCall.ToolName} {call.ToolCall.ArgumentsJson}"
+            );
             break;
         case ToolResultPart toolResult:
             Console.WriteLine($"Tool result: {toolResult.Result.OutputJson}\n");

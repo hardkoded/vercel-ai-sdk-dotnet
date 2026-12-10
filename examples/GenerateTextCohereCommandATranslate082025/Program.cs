@@ -17,7 +17,8 @@ var result = await Ai.GenerateTextAsync(
     new GenerateTextOptions
     {
         Model = CohereProvider.Create().LanguageModel("command-a-translate-08-2025"),
-        Prompt = "Translate this text to German: The weather in Berlin is surprisingly sunny today.",
+        Prompt =
+            "Translate this text to German: The weather in Berlin is surprisingly sunny today.",
     }
 );
 

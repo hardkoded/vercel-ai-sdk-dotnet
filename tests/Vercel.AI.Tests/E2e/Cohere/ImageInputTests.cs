@@ -32,10 +32,7 @@ public sealed class ImageInputTests
         );
 
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_generate_text_with_image_URL_input(string modelId)
     {
         CohereFeatureSuite.SkipWithoutApiKey();
@@ -55,10 +52,7 @@ public sealed class ImageInputTests
     }
 
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_generate_text_with_image_input(string modelId)
     {
         CohereFeatureSuite.SkipWithoutApiKey();
@@ -77,10 +71,7 @@ public sealed class ImageInputTests
     }
 
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_stream_text_with_image_URL_input(string modelId)
     {
         CohereFeatureSuite.SkipWithoutApiKey();
@@ -106,10 +97,7 @@ public sealed class ImageInputTests
     }
 
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_stream_text_with_image_input(string modelId)
     {
         CohereFeatureSuite.SkipWithoutApiKey();

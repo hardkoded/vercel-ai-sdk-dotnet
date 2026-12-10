@@ -41,8 +41,17 @@ var result = await Ai.GenerateTextAsync(
     }
 );
 
-Console.WriteLine("Tool calls: " + string.Join(", ", result.Steps[0].ToolCalls.Select(call => call.ToolName + " " + call.ArgumentsJson)));
-Console.WriteLine("Tool results: " + string.Join(", ", result.Steps[0].ToolResults.Select(toolResult => toolResult.OutputJson)));
+Console.WriteLine(
+    "Tool calls: "
+        + string.Join(
+            ", ",
+            result.Steps[0].ToolCalls.Select(call => call.ToolName + " " + call.ArgumentsJson)
+        )
+);
+Console.WriteLine(
+    "Tool results: "
+        + string.Join(", ", result.Steps[0].ToolResults.Select(toolResult => toolResult.OutputJson))
+);
 Console.WriteLine();
 
 Console.WriteLine("Text:");

@@ -10,10 +10,7 @@ namespace Vercel.AI.Tests.E2e.Cohere;
 public sealed class PdfInputTests
 {
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_generate_text_with_PDF_input(string modelId)
     {
         CohereFeatureSuite.SkipWithoutApiKey();

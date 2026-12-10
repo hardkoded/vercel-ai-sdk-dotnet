@@ -32,10 +32,7 @@ public sealed class ObjectGenerationTests
     private const string Str = "{\"type\":\"string\"}";
 
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_generate_basic_blog_metadata(string modelId)
     {
         var result = await Generate(
@@ -54,10 +51,7 @@ public sealed class ObjectGenerationTests
     }
 
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_generate_a_simple_object(string modelId)
     {
         var result = await Generate(
@@ -74,10 +68,7 @@ public sealed class ObjectGenerationTests
     }
 
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_generate_multiple_simple_items(string modelId)
     {
         var result = await Generate(
@@ -95,10 +86,7 @@ public sealed class ObjectGenerationTests
     }
 
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_generate_nested_objects(string modelId)
     {
         var result = await Generate(
@@ -138,10 +126,7 @@ public sealed class ObjectGenerationTests
     }
 
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_generate_arrays_of_objects(string modelId)
     {
         var result = await Generate(
@@ -188,10 +173,7 @@ public sealed class ObjectGenerationTests
     }
 
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_stream_RPG_character_list(string modelId)
     {
         var (result, parts) = await StreamParts(
@@ -209,10 +191,7 @@ public sealed class ObjectGenerationTests
     }
 
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_stream_complex_nested_objects(string modelId)
     {
         var (result, parts) = await StreamParts(
@@ -287,10 +266,7 @@ public sealed class ObjectGenerationTests
 
     // JSON Schema has no extend(); the cross-referenced zod schema serializes to the same shape as the flat one.
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_handle_cross_referenced_schemas(string modelId)
     {
         AssertSkincare(
@@ -303,10 +279,7 @@ public sealed class ObjectGenerationTests
     }
 
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_handle_equivalent_flat_schemas(string modelId)
     {
         AssertSkincare(

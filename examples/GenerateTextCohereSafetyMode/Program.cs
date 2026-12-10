@@ -23,7 +23,9 @@ foreach (var safetyMode in new[] { "CONTEXTUAL", "STRICT" })
             MaxOutputTokens = 150,
             ProviderOptions = new Dictionary<string, JsonElement>
             {
-                ["cohere"] = JsonDocument.Parse($$"""{"safetyMode":"{{safetyMode}}"}""").RootElement.Clone(),
+                ["cohere"] = JsonDocument
+                    .Parse($$"""{"safetyMode":"{{safetyMode}}"}""")
+                    .RootElement.Clone(),
             },
         }
     );

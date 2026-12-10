@@ -12,10 +12,7 @@ public sealed class SchemaAndPromptVariationsTests
     private const string Str = "{\"type\":\"string\"}";
 
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_generate_with_field_descriptions(string modelId)
     {
         CohereFeatureSuite.SkipWithoutApiKey();
@@ -46,10 +43,7 @@ public sealed class SchemaAndPromptVariationsTests
     }
 
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_handle_detailed_system_prompts(string modelId)
     {
         CohereFeatureSuite.SkipWithoutApiKey();
@@ -93,10 +87,7 @@ public sealed class SchemaAndPromptVariationsTests
     }
 
     [SkippableTheory]
-    [MemberData(
-        nameof(CohereFeatureSuite.LanguageModels),
-        MemberType = typeof(CohereFeatureSuite)
-    )]
+    [MemberData(nameof(CohereFeatureSuite.LanguageModels), MemberType = typeof(CohereFeatureSuite))]
     public async Task Should_generate_complex_objects_with_both_descriptions_and_system_context(
         string modelId
     )

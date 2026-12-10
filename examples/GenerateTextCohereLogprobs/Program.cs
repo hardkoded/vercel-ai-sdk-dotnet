@@ -18,10 +18,15 @@ var result = await Ai.GenerateTextAsync(
     {
         Model = CohereProvider.Create().LanguageModel("command-r-08-2024"),
         Prompt = "Write one short sentence about San Francisco.",
-        ProviderOptions = new Dictionary<string, JsonElement> { ["cohere"] = JsonDocument.Parse("""{"logprobs":true}""").RootElement.Clone() },
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["cohere"] = JsonDocument.Parse("""{"logprobs":true}""").RootElement.Clone(),
+        },
     }
 );
 
 Console.WriteLine(result.Text);
 Console.WriteLine();
-Console.WriteLine("Logprobs: " + result.ProviderMetadata?.GetProperty("cohere").GetProperty("logprobs"));
+Console.WriteLine(
+    "Logprobs: " + result.ProviderMetadata?.GetProperty("cohere").GetProperty("logprobs")
+);

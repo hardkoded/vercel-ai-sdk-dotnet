@@ -21,12 +21,15 @@ var result = await Ai.GenerateTextAsync(
         Reasoning = "low",
         Messages =
         [
-            new UserModelMessage(
-                [
-                    new TextContentPart("Which animal is in the image, and what is it doing?"),
-                    new FileContentPart("image/png", null, File.ReadAllBytes("data/comic-cat.png"), null),
-                ]
-            ),
+            new UserModelMessage([
+                new TextContentPart("Which animal is in the image, and what is it doing?"),
+                new FileContentPart(
+                    "image/png",
+                    null,
+                    File.ReadAllBytes("data/comic-cat.png"),
+                    null
+                ),
+            ]),
         ],
     }
 );

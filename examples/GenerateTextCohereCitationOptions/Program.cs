@@ -22,20 +22,20 @@ foreach (var mode in new[] { "ENABLED", "DISABLED" })
             Model = CohereProvider.Create().LanguageModel("command-a-03-2025"),
             Messages =
             [
-                new UserModelMessage(
-                    [
-                        new TextContentPart("Which penguins are the tallest?"),
-                        FileContentPart.FromText(
-                            "text/plain",
-                            "Emperor penguins are the tallest penguins, growing up to 122 cm.",
-                            "tallest-penguins.txt"
-                        ),
-                    ]
-                ),
+                new UserModelMessage([
+                    new TextContentPart("Which penguins are the tallest?"),
+                    FileContentPart.FromText(
+                        "text/plain",
+                        "Emperor penguins are the tallest penguins, growing up to 122 cm.",
+                        "tallest-penguins.txt"
+                    ),
+                ]),
             ],
             ProviderOptions = new Dictionary<string, JsonElement>
             {
-                ["cohere"] = JsonDocument.Parse($$$"""{"citationOptions":{"mode":"{{{mode}}}"}}""").RootElement.Clone(),
+                ["cohere"] = JsonDocument
+                    .Parse($$$"""{"citationOptions":{"mode":"{{{mode}}}"}}""")
+                    .RootElement.Clone(),
             },
         }
     );
