@@ -49,14 +49,7 @@ internal static class ImageModelBridge
         foreach (var image in result.Images)
         {
             var bytes = image is string text ? Convert.FromBase64String(text) : (byte[])image!;
-            images.Add(
-                new ProviderImage(
-                    Vercel.AI.ProviderUtils.MediaTypes.DetectMediaType(bytes, "image")
-                        ?? "image/png",
-                    bytes,
-                    null
-                )
-            );
+            images.Add(new ProviderImage(DetectImageMediaType(bytes), bytes, null));
         }
 
         var usage = result.Usage is null
@@ -78,6 +71,27 @@ internal static class ImageModelBridge
             result.ProviderMetadata,
             result.IsRetryable
         );
+    }
+
+    private static string DetectImageMediaType(byte[] bytes)
+    {
+        var detected = Vercel.AI.ProviderUtils.MediaTypes.DetectMediaType(bytes, "image");
+        if (detected is not null)
+        {
+            return detected;
+        }
+
+        // SVG is text, so it has no binary signature. QuiverAI returns it.
+        var head = System.Text.Encoding.UTF8.GetString(bytes, 0, Math.Min(bytes.Length, 512));
+        return
+            head.TrimStart('\uFEFF', ' ', '\t', '\r', '\n')
+                .StartsWith("<svg", StringComparison.OrdinalIgnoreCase)
+            || (
+                head.TrimStart().StartsWith("<?xml", StringComparison.Ordinal)
+                && head.Contains("<svg")
+            )
+            ? "image/svg+xml"
+            : "image/png";
     }
 
     internal static ImageCallOptions ToCallOptions(ImageModelCall call)
