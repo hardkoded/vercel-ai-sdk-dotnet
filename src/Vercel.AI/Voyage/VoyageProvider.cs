@@ -417,7 +417,7 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
     }
 
     /// <summary>Voyage reranking model.</summary>
-    public sealed class VoyageRerankingModel : IRerankingModel
+    public sealed class VoyageRerankingModel : IRerankingModel, Operations.IRerankCaller
     {
         private readonly VoyageProvider _provider;
 
@@ -462,6 +462,72 @@ public sealed class VoyageProvider : OpenAICompatibleProvider
                 )
                 .ConfigureAwait(false);
             return new RerankResult(result.Ranking);
+        }
+
+        /// <summary>
+        /// Reranks text or object documents through the full model call. Object documents are stringified and
+        /// produce a compatibility warning. The response carries the raw body and headers.
+        /// </summary>
+        public async Task<Operations.RerankModelResponse> DoRerankAsync(
+            Operations.RerankModelCall call,
+            CancellationToken cancellationToken
+        )
+        {
+            if (call == null)
+            {
+                throw new ArgumentNullException(nameof(call));
+            }
+
+            IReadOnlyDictionary<string, JsonElement>? providerOptions = null;
+            if (call.ProviderOptions is { ValueKind: JsonValueKind.Object } optionsElement)
+            {
+                var map = new Dictionary<string, JsonElement>();
+                foreach (var property in optionsElement.EnumerateObject())
+                {
+                    map[property.Name] = property.Value.Clone();
+                }
+
+                providerOptions = map;
+            }
+
+            var (returnDocuments, truncation) = ParseRerankingOptions(providerOptions);
+            var request = new VoyageRerankRequest
+            {
+                Query = call.Query,
+                TopK = call.TopN,
+                ReturnDocuments = returnDocuments,
+                Truncation = truncation,
+                Headers = call.Headers?.ToDictionary(pair => pair.Key, pair => pair.Value),
+            };
+            if (call.Documents.Type == "object")
+            {
+                request.ObjectDocuments = call
+                    .Documents.Values.Select(value =>
+                        JsonSerializer.SerializeToNode(value) as JsonObject ?? new JsonObject()
+                    )
+                    .ToList();
+            }
+            else
+            {
+                request.TextDocuments = call
+                    .Documents.Values.Select(value => value?.ToString() ?? "")
+                    .ToList();
+            }
+
+            var result = await RerankAsync(request, cancellationToken).ConfigureAwait(false);
+            return new Operations.RerankModelResponse(
+                result
+                    .Ranking.Select(item => new Operations.RerankModelRank(item.Index, item.Score))
+                    .ToList(),
+                result
+                    .Warnings.Select(warning => new Operations.OperationWarning(
+                        warning.Type,
+                        feature: warning.Feature,
+                        details: warning.Details
+                    ))
+                    .ToList(),
+                response: new Operations.ProviderResponse(result.Headers, result.Body)
+            );
         }
 
         // Maps to voyageRerankingModelOptionsSchema: { returnDocuments?: boolean, truncation?: boolean }.
