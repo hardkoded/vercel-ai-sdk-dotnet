@@ -49,6 +49,8 @@ Repeated compaction passes need to recognize an existing summary message in the 
 - `Ai.IsSummaryMessage(message)` checks whether a message has `Summary` set to `true`.
 - `Ai.ExtractSummary(messages)` returns the most recent marked summary (`Summary`), its index (`SummaryIndex`, or -1), and the remaining messages without any marked summary (`Messages`).
 
+Upstream's helpers are generic over the stored message type, so custom fields survive. In C#, subclass `UserModelMessage`, `AssistantModelMessage`, `ToolModelMessage` or `SystemModelMessage` and add your fields. `MarkSummaryMessage` copies the message with its runtime type, so the fields stay, and `ExtractSummary` returns your type. `SplitMessages` and `GroupMessageExchanges` return the same instances you passed in, so cast them back.
+
 `Ai.PruneMessages` and the message cloning that the generate calls do keep `Summary`.
 
 <!-- snippet: articles-compaction-2 -->

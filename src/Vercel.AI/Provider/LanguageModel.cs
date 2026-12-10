@@ -798,7 +798,7 @@ public abstract class ModelMessage
 }
 
 /// <summary>System instructions.</summary>
-public sealed class SystemModelMessage : ModelMessage
+public class SystemModelMessage : ModelMessage
 {
     /// <summary>Creates a system message.</summary>
     public SystemModelMessage(string content)
@@ -1185,8 +1185,8 @@ public sealed class CustomContentPart : UserContentPart
     public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
 }
 
-/// <summary>A user message.</summary>
-public sealed class UserModelMessage : ModelMessage
+/// <summary>A user message. Subclass it to carry caller fields; they survive <c>MarkSummaryMessage</c>, which copies the message.</summary>
+public class UserModelMessage : ModelMessage
 {
     /// <summary>Creates a user message from text.</summary>
     public UserModelMessage(string text)
@@ -1468,8 +1468,8 @@ public sealed class AssistantToolApprovalRequestPart : AssistantContentPart
     public JsonElement? InputSchemaInput { get; init; }
 }
 
-/// <summary>An assistant message.</summary>
-public sealed class AssistantModelMessage : ModelMessage
+/// <summary>An assistant message. Subclass it to carry caller fields; they survive <c>MarkSummaryMessage</c>, which copies the message.</summary>
+public class AssistantModelMessage : ModelMessage
 {
     /// <summary>Creates an assistant message.</summary>
     public AssistantModelMessage(
@@ -1807,7 +1807,7 @@ public sealed class ToolApprovalResponseModelMessage : ModelMessage
 }
 
 /// <summary>A tool result fed back to the model.</summary>
-public sealed class ToolModelMessage : ModelMessage
+public class ToolModelMessage : ModelMessage
 {
     private static readonly string[] OutputTypes =
     {

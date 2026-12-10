@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.Compaction;
 using Vercel.AI.Provider;
+using Vercel.AI.Tests.Upstream.MessageSupport;
 using static Vercel.AI.Tests.Upstream.MessageSupport.MessagesTestSupport;
 
 namespace Vercel.AI.Tests.Upstream.GroupMessageExchanges;
@@ -113,19 +114,18 @@ public sealed class SplitMessagesTests
     [UpstreamTest(
         Prefix
             + "group-message-exchanges.test.ts::splitMessages::splits by token budget while preserving atomic tool exchanges and custom fields",
-        Coverage = UpstreamCoverage.Partial,
-        Commit = Commit,
-        Note = "A .NET message has no custom fields such as Eve's kind, so the test does not check that they survive."
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
     )]
     public void SplitsByTokenBudgetWhilePreservingAtomicToolExchangesAndCustomFields()
     {
         ModelMessage[] messages =
         [
-            new UserModelMessage("Turn 1"),
+            new EveUserMessage("Turn 1", "user"),
             AssistantText("Answer 1"),
-            new UserModelMessage("Turn 2"),
+            new EveUserMessage("Turn 2", "user"),
             .. ToolExchange("call-2", new string('x', 200)),
-            new UserModelMessage("Turn 3"),
+            new EveUserMessage("Turn 3", "user"),
             AssistantText("Answer 3"),
         ];
 
@@ -145,7 +145,7 @@ public sealed class SplitMessagesTests
         // Turn 3 (user + assistant) fits within 100 chars; adding call-2 (200+ chars) would exceed.
         Assert.Equal(messages.TakeLast(2), result.Recent);
         Assert.Equal(messages.SkipLast(2), result.Older);
-        Assert.Equal("user", result.Recent[0].Role);
+        Assert.Equal("user", Assert.IsType<EveUserMessage>(result.Recent[0]).Kind);
     }
 
     // The text that upstream's JSON.stringify(message.content) measures.
