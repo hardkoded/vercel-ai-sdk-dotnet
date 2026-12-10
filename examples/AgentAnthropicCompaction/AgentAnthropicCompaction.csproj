@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Compacts an Anthropic agent's history with the compaction helpers and a summary model.</Description>
+    </PropertyGroup>
+</Project>

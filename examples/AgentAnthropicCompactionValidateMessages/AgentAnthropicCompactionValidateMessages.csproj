@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Validates a rewritten message history with ValidateModelMessages.</Description>
+    </PropertyGroup>
+</Project>
