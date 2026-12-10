@@ -4,6 +4,7 @@
 
 using Vercel.AI.BlackForestLabs;
 using Vercel.AI.Operations;
+using Vercel.AI.Util;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("BFL_API_KEY")))
 {
@@ -29,6 +30,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
             new VideoReference(File.ReadAllBytes("data/galileo.mp3"), "audio/mpeg"),
         ],
         Duration = 8,
+        Download = Download.CreateDownload(),
         ProviderOptions = OperationJson.Parse(
             """{ "blackForestLabs": { "pollTimeoutMillis": 600000 } }"""
         ),

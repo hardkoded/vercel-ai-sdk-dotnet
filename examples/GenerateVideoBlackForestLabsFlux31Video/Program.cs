@@ -4,6 +4,7 @@
 
 using Vercel.AI.BlackForestLabs;
 using Vercel.AI.Operations;
+using Vercel.AI.Util;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("BFL_API_KEY")))
 {
@@ -23,6 +24,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
         ),
         AspectRatio = "16:9",
         Duration = 5,
+        Download = Download.CreateDownload(),
         ProviderOptions = OperationJson.Parse(
             """
             { "blackForestLabs": { "mode": "fast", "resolution": "hd", "pollTimeoutMillis": 600000 } }
