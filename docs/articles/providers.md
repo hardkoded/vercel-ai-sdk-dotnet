@@ -3639,7 +3639,7 @@ var config = new RealtimeModelV4SessionConfig
 
 ## xAI speech
 
-`XaiProvider.SpeechModel()` creates the model for the [xAI Text to Speech API](https://docs.x.ai/developers/model-capabilities/audio/text-to-speech) (`XaiSpeechModel`, provider id `xai.speech`). The endpoint needs no model id, so the model id is empty. `XaiProvider.SpeechModel(string)` is the `ISpeechModel` factory and uses the id you pass. The model implements `ISpeechModel` and `ISpeechCaller`, so it works with `GenerateSpeech`. A request posts JSON to `{base}/tts`.
+`XaiProvider.SpeechModel()` creates the model for the [xAI Text to Speech API](https://docs.x.ai/developers/model-capabilities/audio/text-to-speech) (`XaiSpeechModel`, provider id `xai.speech`). The endpoint needs no model id, so the model id is empty. `XaiProvider.SpeechModel(string)` is the `ISpeechModel` factory and uses the id you pass. The model implements `ISpeechModel`, so it works with `GenerateSpeech` without a cast. A request posts JSON to `{base}/tts`.
 
 Namespaces: `Vercel.AI.Xai`.
 

@@ -17,9 +17,9 @@ A model id in the table is one that the tests or docs use. It is not the complet
 
 Language model:
 
-<!-- snippet: models-quiverai-1 -->
-<a id='snippet-models-quiverai-1'></a>
-```cs
+```csharp
+using Vercel.AI.QuiverAI;
+
 var model = QuiverAIProvider.Create().LanguageModel("arrow-2");
 var result = await Ai.GenerateTextAsync(
     new GenerateTextOptions
@@ -31,21 +31,5 @@ var result = await Ai.GenerateTextAsync(
 
 Console.WriteLine(result.Text);
 ```
-<sup><a href='/examples/ProviderDocs/QuiveraiDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-quiverai-1' title='Start of snippet'>anchor</a></sup>
-<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
-
-## Model capabilities
-
-Use `QuiverAIModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.QuiverAI` to look up a model's declared capabilities and provider options, grouped by endpoint: `responses` for language models and `image` for image models. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
-
-```csharp
-using Vercel.AI.QuiverAI;
-
-var model = QuiverAIModelCapabilitiesLookup.Get("arrow-2");
-foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
-{
-    Console.WriteLine($"{endpoint}: {metadata.Operation}");
-}
-```

@@ -8,7 +8,7 @@ Browse the upstream catalog of Anthropic models and their pricing on the [Vercel
 
 | Kind | Factory method | Model ids in this port's tests and docs |
 | --- | --- | --- |
-| Language | `LanguageModel` | `claude-3-haiku-20240307`, [`claude-sonnet-4-6`](https://vercel.com/ai-gateway/models/claude-sonnet-4.6), [`claude-haiku-4-5`](https://vercel.com/ai-gateway/models/claude-haiku-4.5), [`claude-opus-4-8`](https://vercel.com/ai-gateway/models/claude-opus-4.8), [`claude-opus-5`](https://vercel.com/ai-gateway/models/claude-opus-5) |
+| Language | `LanguageModel` | `claude-3-haiku-20240307`, [`claude-sonnet-4-6`](https://vercel.com/ai-gateway/models/claude-sonnet-4.6), [`claude-haiku-4-5`](https://vercel.com/ai-gateway/models/claude-haiku-4.5), `claude-opus-4-6`, [`claude-opus-4-8`](https://vercel.com/ai-gateway/models/claude-opus-4.8), [`claude-opus-5`](https://vercel.com/ai-gateway/models/claude-opus-5) |
 | Decision | `DecisionModel` | `claude-haiku-4-5-20251001`, [`claude-sonnet-4-6`](https://vercel.com/ai-gateway/models/claude-sonnet-4.6) |
 
 A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
@@ -17,9 +17,9 @@ A model id in the table is one that the tests or docs use. It is not the complet
 
 Language model:
 
-<!-- snippet: models-anthropic-1 -->
-<a id='snippet-models-anthropic-1'></a>
-```cs
+```csharp
+using Vercel.AI.Anthropic;
+
 var model = AnthropicProvider.Create().LanguageModel("claude-3-haiku-20240307");
 var result = await Ai.GenerateTextAsync(
     new GenerateTextOptions
@@ -31,41 +31,5 @@ var result = await Ai.GenerateTextAsync(
 
 Console.WriteLine(result.Text);
 ```
-<sup><a href='/examples/ProviderDocs/AnthropicDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-anthropic-1' title='Start of snippet'>anchor</a></sup>
-<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
-
-## Model capabilities
-
-Use `AnthropicModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Anthropic` to look up a model's declared capabilities and provider options under the `messages` endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list, including the hidden Opus 4.0/4.1 and Sonnet 4.0 rows, which stay available for requests.
-
-The result carries inputs, object generation, tool usage and streaming, reasoning support and native efforts, sampling, and the support of each `providerOptions.anthropic` option (including `inferenceGeo`, `speed` (fast mode), `taskBudget`, `contextManagement`, and `midConversationSystemMessages`). An option with `ModelCapability.Unknown` is not declared, which is different from unsupported.
-
-```csharp
-using Vercel.AI.Anthropic;
-
-var model = AnthropicModelCapabilitiesLookup.Get("claude-opus-4-8");
-if (model is null)
-{
-    return;
-}
-
-foreach (var (endpoint, metadata) in model.Endpoints)
-{
-    Console.WriteLine($"{endpoint}: {metadata.Operation}");
-}
-```
-
-The shared `LanguageCapabilities` section does not carry everything Anthropic declares. The language section of a Anthropic result is a `AnthropicLanguageCapabilities`, which derives from it and adds `Tools.ForcedChoice`, `Tools.ComputerUse`, `Tools.WebSearch`, `Tools.ToolSearch`, `Reasoning.Adaptive`, `Reasoning.Budget`, `Sampling.TopK`, `NativeStructuredOutput` and `Compaction`. Cast it to read them:
-
-```csharp
-var language = model?.Endpoints["messages"].Capabilities.Language as AnthropicLanguageCapabilities;
-```
-
-For Claude Platform on AWS, use `AnthropicAwsModelCapabilitiesLookup.Get(modelId)`. It looks up the same Anthropic catalog and returns the same endpoints with the provider `anthropic-aws`.
-
-```csharp
-var model = AnthropicAwsModelCapabilitiesLookup.Get("claude-opus-4-8");
-Console.WriteLine(model?.Provider);
-```

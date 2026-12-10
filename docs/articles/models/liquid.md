@@ -16,9 +16,9 @@ A model id in the table is one that the tests or docs use. It is not the complet
 
 Decision model:
 
-<!-- snippet: models-liquid-1 -->
-<a id='snippet-models-liquid-1'></a>
-```cs
+```csharp
+using Vercel.AI.Liquid;
+
 var model = LiquidProvider.Create().DecisionModel("d1.2");
 var result = await Decide.DecideAsync(
     new DecideRequest
@@ -47,21 +47,5 @@ foreach (var answer in result.Answers)
     Console.WriteLine($"{answer.Key}: {answer.Value.Choice}");
 }
 ```
-<sup><a href='/examples/ProviderDocs/LiquidDocs.cs#L18-L46' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-liquid-1' title='Start of snippet'>anchor</a></sup>
-<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
-
-## Model capabilities
-
-Use `LiquidModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Liquid` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
-
-```csharp
-using Vercel.AI.Liquid;
-
-var model = LiquidModelCapabilitiesLookup.Get("d1.2");
-foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
-{
-    Console.WriteLine($"{endpoint}: {metadata.Operation}");
-}
-```

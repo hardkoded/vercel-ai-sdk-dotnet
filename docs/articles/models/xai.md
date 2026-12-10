@@ -9,7 +9,9 @@ Browse the upstream catalog of xAI models and their pricing on the [Vercel AI Ga
 | Kind | Factory method | Model ids in this port's tests and docs |
 | --- | --- | --- |
 | Language | `LanguageModel`, `ResponsesModel` | [`grok-4.3`](https://vercel.com/ai-gateway/models/grok-4.3), `grok-4-fast-non-reasoning` |
+| Image | `ImageModel` | `grok-imagine-image` |
 | Transcription | `TranscriptionModel` | `grok-voice-transcribe-2.0` |
+| Video | `Video`, `VideoModel` | `grok-imagine-video` |
 
 A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
 
@@ -17,9 +19,9 @@ A model id in the table is one that the tests or docs use. It is not the complet
 
 Language model:
 
-<!-- snippet: models-xai-1 -->
-<a id='snippet-models-xai-1'></a>
-```cs
+```csharp
+using Vercel.AI.Xai;
+
 var model = XaiProvider.Create().ResponsesModel("grok-4.3");
 var result = await Ai.GenerateTextAsync(
     new GenerateTextOptions
@@ -31,23 +33,5 @@ var result = await Ai.GenerateTextAsync(
 
 Console.WriteLine(result.Text);
 ```
-<sup><a href='/examples/ProviderDocs/XaiDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-xai-1' title='Start of snippet'>anchor</a></sup>
-<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
-
-## Model capabilities
-
-Use `XaiModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Xai` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
-
-```csharp
-using Vercel.AI.Xai;
-
-var model = XaiModelCapabilitiesLookup.Get("grok-4.5");
-foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
-{
-    Console.WriteLine($"{endpoint}: {metadata.Operation}");
-}
-```
-
-Language models report their endpoint as `responses`. The two video models (`grok-imagine-video`, `grok-imagine-video-1.5`) report an empty `VideoCapabilities`. Details xAI declares beyond the shared capability types are on derived types you read with a cast: `XaiLanguageCapabilities` (`Reasoning.PortableEfforts`), `XaiImageCapabilities` (`Resolutions`, `AspectRatios`), `XaiSpeechCapabilities` (`Language`, `Speed`, `OutputFormats`) and `XaiTranscriptionCapabilities` (`WordTimestamps`, `Diarization`, `Multichannel`).

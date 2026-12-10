@@ -4,8 +4,6 @@ One page per provider, with the model kinds this port implements, the model ids 
 
 The upstream catalog is the [Vercel AI Gateway models page](https://vercel.com/ai-gateway/models).
 
-To extract typed values from text and files, see [Extraction](extraction.md).
-
 | Provider | Kinds |
 | --- | --- |
 | [Alibaba](alibaba.md) | Language, Embedding, Video |
@@ -18,7 +16,7 @@ To extract typed values from text and files, see [Extraction](extraction.md).
 | [ByteDance](bytedance.md) | Image, Video |
 | [Cartesia](cartesia.md) | Transcription |
 | [Cerebras](cerebras.md) | Language |
-| [Cohere](cohere.md) | Language, Embedding, Reranking, Transcription |
+| [Cohere](cohere.md) | Language, Embedding, Transcription, Reranking |
 | [Deepgram](deepgram.md) | Speech, Transcription |
 | [DeepInfra](deepinfra.md) | Language, Image |
 | [DeepSeek](deepseek.md) | Language |
@@ -28,12 +26,12 @@ To extract typed values from text and files, see [Extraction](extraction.md).
 | [Fish Audio](fish-audio.md) | Speech, Transcription |
 | [Gladia](gladia.md) | Transcription |
 | [GMI Cloud](gmi-cloud.md) | Language |
-| [Google Generative AI](google-generative-ai.md) | Language, Embedding, Image, Speech, Transcription, Decision |
+| [Google Generative AI](google-generative-ai.md) | Language, Embedding, Image, Speech, Transcription, Video, Decision |
 | [Groq](groq.md) | Language, Transcription |
 | [HeyGen](heygen.md) | Video, Decision |
 | [Hugging Face](hugging-face.md) | Language |
 | [Hume](hume.md) | Speech |
-| [Kling AI](kling-ai.md) | Video |
+| [Kling AI](kling-ai.md) | Image, Video |
 | [Liquid](liquid.md) | Decision |
 | [Luma](luma.md) | Image |
 | [MiniMax](minimax.md) | Language, Image, Video |
@@ -49,12 +47,12 @@ To extract typed values from text and files, see [Extraction](extraction.md).
 | [Replicate](replicate.md) | Image |
 | [Rev.ai](rev-ai.md) | Transcription |
 | [ScaleDown](scaledown.md) | Decision |
-| [SubQ](subquadratic.md) | Language, Decision |
+| [SubQ](subq.md) | Language, Decision |
 | [Tencent Cloud](tencent-cloud.md) | Language, Video |
 | [Together AI](together-ai.md) | Language, Reranking |
-| [Topaz Labs](topaz.md) | Image, Video |
+| [Topaz](topaz.md) | Image, Video |
 | [TypeSafe](typesafe.md) | Decision |
-| [Vercel AI Gateway](vercel-ai-gateway.md) | Language, Embedding, Image, Video, Reranking, Decision, Extraction |
+| [Vercel AI Gateway](vercel-ai-gateway.md) | Language, Embedding, Image, Speech, Transcription, Video, Reranking, Decision |
 | [Voyage](voyage.md) | Embedding, Reranking |
-| [xAI](xai.md) | Language, Transcription |
+| [xAI](xai.md) | Language, Image, Transcription, Video |
 | [Z.ai](z-ai.md) | Language |

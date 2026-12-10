@@ -8,11 +8,12 @@ Browse the upstream catalog of Google Generative AI models and their pricing on 
 
 | Kind | Factory method | Model ids in this port's tests and docs |
 | --- | --- | --- |
-| Language | `LanguageModel` | `gemini-pro`, [`gemini-2.5-flash`](https://vercel.com/ai-gateway/models/gemini-2.5-flash), `endpoints/1234567890`, `gemini-3-pro-preview`, `meta/llama-3.1-8b-instruct-maas`, `claude-sonnet-4-5@20250929` |
-| Embedding | `EmbeddingModel` | `embedding-001`, [`text-embedding-005`](https://vercel.com/ai-gateway/models/text-embedding-005), [`gemini-embedding-2`](https://vercel.com/ai-gateway/models/gemini-embedding-2), `text`, [`gemini-embedding-001`](https://vercel.com/ai-gateway/models/gemini-embedding-001) |
-| Image | `ImageModel` | [`gemini-2.5-flash-image`](https://vercel.com/ai-gateway/models/gemini-2.5-flash-image), `imagen-3.0-generate-002` |
-| Speech | `SpeechModel` | `chirp-3-hd`, `gemini-2.5-flash-tts`, `gemini-2.5-pro-tts` |
-| Transcription | `TranscriptionModel` | [`gemini-3.5-transcribe`](https://vercel.com/ai-gateway/models/gemini-3.5-transcribe), [`gemini-3.5-transcribe-live`](https://vercel.com/ai-gateway/models/gemini-3.5-transcribe-live), `chirp_2`, `chirp_3` |
+| Language | `Chat`, `LanguageModel` | `gemini-pro`, [`gemini-2.5-flash`](https://vercel.com/ai-gateway/models/gemini-2.5-flash), `xai/grok-4.1-fast-reasoning`, `endpoints/1234567890`, `gemini-3-pro-preview`, `meta/llama-3.1-8b-instruct-maas` |
+| Embedding | `EmbeddingModel` | `embedding-001`, `text`, [`text-embedding-005`](https://vercel.com/ai-gateway/models/text-embedding-005), [`gemini-embedding-2`](https://vercel.com/ai-gateway/models/gemini-embedding-2), [`gemini-embedding-001`](https://vercel.com/ai-gateway/models/gemini-embedding-001) |
+| Image | `Image`, `ImageModel` | [`gemini-2.5-flash-image`](https://vercel.com/ai-gateway/models/gemini-2.5-flash-image) |
+| Speech | `Speech`, `SpeechModel` | `chirp-3-hd`, `gemini-2.5-flash-tts`, `gemini-2.5-flash-preview-tts`, `gemini-2.5-pro-tts`, `gemini-2.5-pro-preview-tts` |
+| Transcription | `TranscriptionModel` | [`gemini-3.5-transcribe`](https://vercel.com/ai-gateway/models/gemini-3.5-transcribe), [`gemini-3.5-transcribe-live`](https://vercel.com/ai-gateway/models/gemini-3.5-transcribe-live), `chirp_3`, `chirp_2` |
+| Video | `Video`, `VideoModel` | `veo-2.0-generate-001`, `veo-3.1-generate-preview`, `veo-3.0-generate-001`, `veo-3.1-generate` |
 | Decision | `DecisionModel` | [`gemini-decision-1`](https://vercel.com/ai-gateway/models/gemini-decision-1) |
 
 A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
@@ -21,9 +22,9 @@ A model id in the table is one that the tests or docs use. It is not the complet
 
 Language model:
 
-<!-- snippet: models-google-generative-ai-1 -->
-<a id='snippet-models-google-generative-ai-1'></a>
-```cs
+```csharp
+using Vercel.AI.Google;
+
 var model = GoogleProvider.Create().LanguageModel("gemini-pro");
 var result = await Ai.GenerateTextAsync(
     new GenerateTextOptions
@@ -35,50 +36,5 @@ var result = await Ai.GenerateTextAsync(
 
 Console.WriteLine(result.Text);
 ```
-<sup><a href='/examples/ProviderDocs/GoogleGenerativeAiDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-google-generative-ai-1' title='Start of snippet'>anchor</a></sup>
-<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
-
-## Model capabilities
-
-Use `GoogleModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Google` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list. A `ModelCapability` property the catalog does not declare is `ModelCapability.Unknown`, which is different from unsupported. Boolean and numeric properties (such as `Tools.Mixed` or `Reasoning.MaxBudget`) cannot be unknown: read them only from a section the catalog declares, because a default `false` or `0` in an empty section does not establish support. A section the catalog does not declare for the model is `null`, and `DefaultDimensions` is `null` when undeclared.
-
-The language section is a `GoogleLanguageCapabilities`, which derives from `LanguageCapabilities` and adds `Inputs.ExternalFileUrls`, `Tools.ProviderTools`, `Tools.CodeExecution`, `Tools.GoogleSearch`, `Tools.UrlContext`, `Tools.FileSearch`, `Tools.Mixed`, `Tools.FunctionResponseParts`, `Tools.ThoughtSignatures`, `Reasoning.MinBudget`, `Reasoning.MaxBudget`, `Sampling.TopK`, `Sampling.Penalties` and `StructuredOutputWithFunctionTools`. A model that supports Interactions also has an `interactions` endpoint.
-
-```csharp
-using Vercel.AI.Google;
-
-var model = GoogleModelCapabilitiesLookup.Get("gemini-3.5-flash");
-var language = model?.Endpoints["generateContent"].Capabilities.Language as GoogleLanguageCapabilities;
-```
-
-The request builder reads the same catalog for ids it lists. It falls back to Gemini family and version rules for any other id (prefixed ids, Vertex AI paths, and new Gemini models), so new models keep working before they are listed.
-
-| Model | Image input | Object generation | Tool usage | Tool streaming | Google Search | URL context |
-| --- | --- | --- | --- | --- | --- | --- |
-| `gemini-nano-banana-3` | ✅ | ❌ | ❌ | ❌ | ✅ | ❌ |
-| `gemini-nano-banana-2.1` | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
-| `gemini-4-argon` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-4-carbon` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-4-hydrogen` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-4-neon` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-3.8-flash` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-3.7-flash` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-3.6-flash` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-3.5-flash` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-3.5-flash-lite` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-3.1-pro-preview` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-3.1-flash-image-preview` | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
-| `gemini-3.1-flash-lite-preview` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-3-pro-image-preview` | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
-| `gemini-3-flash-preview` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-2.5-pro` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-2.5-flash` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `gemini-2.5-flash-lite` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-
-A ❔ cell is not declared. A ⚠️ cell is conditional; read the condition from the lookup result.
-
-## Multimodal embeddings
-
-Pass `content` in the call's `google` provider options to embed images, audio, video or files together with the text. There is one entry per value. An entry is a list of Gemini parts, such as `inlineData` or `fileData`, or `null` for a text-only value. The parts follow the value's text in the request. The number of entries must match the number of values, or the call throws.

@@ -8,55 +8,24 @@ Browse the upstream catalog of Deepgram models and their pricing on the [Vercel 
 
 | Kind | Factory method | Model ids in this port's tests and docs |
 | --- | --- | --- |
-| Speech | `SpeechModel` | `flux`, `aura-2` |
-| Transcription | `TranscriptionModel` | `nova-3`, `nova-3-medical`, `flux-general-en`, `flux-general-multi` |
+| Speech | `SpeechModel` | `aura-2`, `aura-2-helena-en` |
+| Transcription | `TranscriptionModel` | `nova-3`, `flux-general-en` |
 
-A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents.
+A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
 
 ## Example
 
-Transcription model:
-
-<!-- snippet: models-deepgram-1 -->
-<a id='snippet-models-deepgram-1'></a>
-```cs
-var model = (ITranscriptionCaller)DeepgramProvider.Create().TranscriptionModel("nova-3");
-var result = await Transcribe.TranscribeAsync(
-    new TranscribeRequest
-    {
-        Model = model,
-        Audio = await File.ReadAllBytesAsync("audio.mp3"),
-    }
-);
-
-Console.WriteLine(result.Text);
-```
-<sup><a href='/examples/ProviderDocs/DeepgramDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-deepgram-1' title='Start of snippet'>anchor</a></sup>
-<!-- endSnippet -->
-
-Flux models add turn-based streaming and text-to-speech:
-
-- Flux speech-to-text (`flux-general-en`, `flux-general-multi`) streams with `StreamTranscribe.Start`. Batch `Transcribe` throws. See [Deepgram Flux streaming transcription](../providers.md#deepgram-flux-streaming-transcription).
-- Flux text-to-speech (`flux` plus `Voice` and `Language`) works with `GenerateAsync` and with `StreamSpeech.Start`. See [Deepgram Flux text-to-speech](../providers.md#deepgram-flux-text-to-speech) and [Deepgram streaming speech](../providers.md#deepgram-streaming-speech).
-
-Runnable examples live in `examples/`: `GenerateSpeechDeepgramFlux`, `GenerateSpeechDeepgramFluxMultilingual`, `StreamSpeechDeepgramBasic`, `StreamTranscribeDeepgramFlux`, `StreamTranscribeDeepgramFluxMultilingual`, and `TranscribeDeepgramNova3Medical`.
-
-See the [Providers](providers.md) guide for authentication and provider options.
-
-## Model capabilities
-
-Use `DeepgramModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Deepgram` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
+Speech model:
 
 ```csharp
 using Vercel.AI.Deepgram;
 
-var model = DeepgramModelCapabilitiesLookup.Get("nova-3");
-foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
-{
-    Console.WriteLine($"{endpoint}: {metadata.Operation}");
-}
+var model = DeepgramProvider.Create().SpeechModel("aura-2");
+var result = await GenerateSpeech.GenerateSpeechAsync(
+    new GenerateSpeechRequest { Model = model, Text = "Hello from the Vercel AI SDK for .NET." }
+);
+
+await File.WriteAllBytesAsync("speech.mp3", result.Audio.Data);
 ```
 
-## Errors
-
-A failed speech or transcription request throws an `ApiException`. Its message is the `err_msg` of the Deepgram error response.
+See the [Providers](providers.md) guide for authentication and provider options.

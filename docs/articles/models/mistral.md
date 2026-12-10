@@ -17,9 +17,9 @@ A model id in the table is one that the tests or docs use. It is not the complet
 
 Language model:
 
-<!-- snippet: models-mistral-1 -->
-<a id='snippet-models-mistral-1'></a>
-```cs
+```csharp
+using Vercel.AI.Mistral;
+
 var model = MistralProvider.Create().LanguageModel("mistral-small-latest");
 var result = await Ai.GenerateTextAsync(
     new GenerateTextOptions
@@ -31,36 +31,5 @@ var result = await Ai.GenerateTextAsync(
 
 Console.WriteLine(result.Text);
 ```
-<sup><a href='/examples/ProviderDocs/MistralDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-mistral-1' title='Start of snippet'>anchor</a></sup>
-<!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.
-
-## Model capabilities
-
-Use `MistralModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Mistral` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.
-
-```csharp
-using Vercel.AI.Mistral;
-
-var model = MistralModelCapabilitiesLookup.Get("mistral-large-latest");
-Console.WriteLine(model?.Availability.Status);
-foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
-{
-    Console.WriteLine($"{endpoint}: {metadata.Operation}");
-}
-```
-
-A language model has two endpoints, `chat` and `conversation`. They differ in reasoning, tools and some provider options. The result also carries `Availability`, which says whether the model is `active` or `deprecated` and why.
-
-The shared `TranscriptionCapabilities` and `SpeechCapabilities` sections do not carry everything Mistral declares. The transcription section of a Mistral result is a `MistralTranscriptionCapabilities`, which derives from it and adds `LanguageWithTimestamps`, `Timestamps`, `Diarization`, `ContextBias` and `TimestampGranularities`. The speech section is a `MistralSpeechCapabilities`, which adds `SavedVoices`, `ReferenceAudio`, `NonStreaming` and `OutputFormats`. Cast them to read these fields:
-
-```csharp
-var model = MistralModelCapabilitiesLookup.Get("voxtral-mini-transcribe-latest");
-var transcription = model?.Endpoints["transcription"].Capabilities.Transcription as MistralTranscriptionCapabilities;
-Console.WriteLine(transcription?.Diarization.IsSupported);
-```
-
-## Errors
-
-A failed embedding, speech, transcription or realtime session request throws an `ApiException`. Its message is the `message` of the Mistral error response.
