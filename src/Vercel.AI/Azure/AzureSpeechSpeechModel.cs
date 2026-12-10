@@ -111,12 +111,9 @@ public sealed class AzureSpeechSpeechModel : ISpeechModel
             throw new ArgumentNullException(nameof(call));
         }
 
+        var openaiCall = SpeechModelBridge.ToOpenAICall(call);
         return SpeechModelBridge.FromOpenAIResult(
-            await GenerateAsync(
-                    SpeechModelBridge.ToOpenAICall(call),
-                    new AzureSpeechSpeechModelOptions(),
-                    cancellationToken
-                )
+            await GenerateAsync(openaiCall, AzureOptionsOf(openaiCall), cancellationToken)
                 .ConfigureAwait(false)
         );
     }
@@ -132,13 +129,20 @@ public sealed class AzureSpeechSpeechModel : ISpeechModel
             throw new ArgumentNullException(nameof(options));
         }
 
-        var result = await GenerateAsync(
-                SpeechModelBridge.ToOpenAICall(options),
-                new AzureSpeechSpeechModelOptions(),
-                cancellationToken
-            )
+        var openaiCall = SpeechModelBridge.ToOpenAICall(options);
+        var result = await GenerateAsync(openaiCall, AzureOptionsOf(openaiCall), cancellationToken)
             .ConfigureAwait(false);
         return new SpeechResult(result.Audio, result.MediaType);
+    }
+
+    private static AzureSpeechSpeechModelOptions AzureOptionsOf(OpenAISpeechCall call)
+    {
+        var parsed = AzureSpeechModelOptions.Parse(call.ProviderOptions);
+        return new AzureSpeechSpeechModelOptions
+        {
+            Style = parsed?.Style,
+            StyleDegree = parsed?.StyleDegree,
+        };
     }
 
     /// <summary>Synthesizes speech with SSML. Maps to <c>doGenerate(options, azureOptions)</c>.</summary>
