@@ -281,12 +281,7 @@ internal static class ProviderExchange
                     else
                     {
                         bytes = await ResponseBodies
-                            .ReadResponseWithSizeLimitAsync(
-                                response,
-                                url,
-                                maxBytes,
-                                bodyToken
-                            )
+                            .ReadResponseWithSizeLimitAsync(response, url, maxBytes, bodyToken)
                             .ConfigureAwait(false);
                     }
 

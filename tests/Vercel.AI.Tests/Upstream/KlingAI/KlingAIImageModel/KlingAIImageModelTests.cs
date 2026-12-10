@@ -403,7 +403,11 @@ public sealed class KlingAIImageModelTests
         {
             RespondAsync = async call =>
             {
-                if (call.Uri.ToString().Contains("/image-generation/kling-4.0", StringComparison.Ordinal))
+                if (
+                    call
+                        .Uri.ToString()
+                        .Contains("/image-generation/kling-4.0", StringComparison.Ordinal)
+                )
                 {
                     return ParityHandler.Json(CreateTaskResponse);
                 }
