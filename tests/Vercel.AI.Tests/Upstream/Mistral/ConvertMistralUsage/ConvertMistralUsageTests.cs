@@ -122,4 +122,45 @@ public sealed class ConvertMistralUsageTests
 
         AssertUsage(UsageConverter.Convert(raw), 100, 60, 40, 20, raw);
     }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should map reasoning tokens from completion_tokens_details.reasoning_tokens",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_map_reasoning_tokens_from_completion_tokens_details_reasoning_tokens()
+    {
+        var raw = Json(
+            "{\"prompt_tokens\":27,\"completion_tokens\":731,\"total_tokens\":758,\"completion_tokens_details\":{\"reasoning_tokens\":92}}"
+        );
+
+        var usage = UsageConverter.Convert(raw);
+
+        Assert.Equal(27, usage.InputTokens);
+        Assert.Equal(27, usage.NoCacheInputTokens);
+        Assert.Null(usage.CacheReadTokens);
+        Assert.Null(usage.CacheWriteTokens);
+        Assert.Equal(731, usage.OutputTokens);
+        Assert.Equal(639, usage.TextTokens);
+        Assert.Equal(92, usage.ReasoningTokens);
+        Assert.Equal(raw.GetRawText(), usage.Raw!.Value.GetRawText());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should keep reasoning undefined when completion_tokens_details has no reasoning_tokens",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_keep_reasoning_undefined_when_completion_tokens_details_has_no_reasoning_tokens()
+    {
+        var raw = Json(
+            "{\"prompt_tokens\":27,\"completion_tokens\":50,\"total_tokens\":77,\"completion_tokens_details\":{\"reasoning_tokens\":null}}"
+        );
+
+        var usage = UsageConverter.Convert(raw);
+
+        Assert.Equal(50, usage.OutputTokens);
+        Assert.Equal(50, usage.TextTokens);
+        Assert.Null(usage.ReasoningTokens);
+    }
 }
