@@ -72,11 +72,7 @@ public sealed class MessageSubclassFieldsTests
         };
 
         var result = MessagePruning.PruneMessages(
-            new PruneMessagesOptions
-            {
-                Messages = [tool],
-                EmptyMessages = PruneEmptyMessages.Keep,
-            }
+            new PruneMessagesOptions { Messages = [tool], EmptyMessages = PruneEmptyMessages.Keep }
         );
 
         var kept = Assert.IsType<TaggedTool>(Assert.Single(result, m => m is ToolModelMessage));
@@ -107,7 +103,10 @@ public sealed class MessageSubclassFieldsTests
         [
             new TaggedSystem("rules", "s"),
             new TaggedUser([File(bytes)], "u"),
-            new TaggedAssistant([new AssistantFilePart("application/octet-stream", null, bytes)], "a"),
+            new TaggedAssistant(
+                [new AssistantFilePart("application/octet-stream", null, bytes)],
+                "a"
+            ),
             new TaggedTool("c1", "t", [File(bytes)], "t"),
         ];
 
@@ -126,9 +125,11 @@ public sealed class MessageSubclassFieldsTests
         Assert.Same(tool, Assert.Single(tool.Results));
         Assert.NotSame(
             bytes,
-            Assert.IsType<FileContentPart>(Assert.IsType<List<UserContentPart>>(
-                tool.OutputContent!.ToList()
-            )[0]).Data
+            Assert
+                .IsType<FileContentPart>(
+                    Assert.IsType<List<UserContentPart>>(tool.OutputContent!.ToList())[0]
+                )
+                .Data
         );
     }
 
@@ -137,7 +138,10 @@ public sealed class MessageSubclassFieldsTests
     {
         var bytes = new byte[] { 1, 2, 3 };
         var grouped = new TaggedGrouped(
-            [new ToolModelMessage("c1", "t", [File(bytes)]), new ToolModelMessage("c2", "t", "x", false)],
+            [
+                new ToolModelMessage("c1", "t", [File(bytes)]),
+                new ToolModelMessage("c2", "t", "x", false),
+            ],
             "g"
         );
 
