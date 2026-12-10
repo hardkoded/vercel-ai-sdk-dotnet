@@ -541,11 +541,17 @@ public sealed class McpClientTests
             },
         };
 
-        var error = await Assert.ThrowsAsync<MCPClientError>(() => Client.ConnectAsync(transport));
+        var client = await Client.CreateAsync(transport);
+
+        var error = await Assert.ThrowsAsync<MCPClientError>(() => client.ListToolsAsync());
 
         Assert.Contains("MCP tools pagination exceeded 100 pages", error.Message);
         Assert.Equal(100, cursors.Count);
         Assert.Equal(100, cursors.Distinct().Count());
+
+        // Manual pagination stays unbounded because the caller drives it.
+        var manual = await client.ListToolDefinitionsAsync("manual-cursor");
+        Assert.Equal("page-101-tool", Assert.Single(manual.Tools).Name);
     }
 
     [Fact]
