@@ -148,7 +148,8 @@ public sealed class ConvertMistralUsageTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should keep reasoning undefined when completion_tokens_details has no reasoning_tokens",
+        Prefix
+            + "should keep reasoning undefined when completion_tokens_details has no reasoning_tokens",
         Coverage = UpstreamCoverage.Covered
     )]
     public void Should_keep_reasoning_undefined_when_completion_tokens_details_has_no_reasoning_tokens()
