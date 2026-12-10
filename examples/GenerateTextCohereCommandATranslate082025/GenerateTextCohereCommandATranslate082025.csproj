@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Translates text with Cohere Command A Translate.</Description>
+    </PropertyGroup>
+</Project>
