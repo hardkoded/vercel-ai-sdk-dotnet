@@ -27,6 +27,8 @@ Public types in the `Vercel.AI.Mistral` namespace.
 | [MistralLanguageModelChatOptions](/api/Vercel.AI.Mistral/MistralLanguageModelChatOptions/) | Mistral language model provider options. Maps to MistralLanguageModelChatOptions. |
 | [MistralLanguageModelEntry](/api/Vercel.AI.Mistral/MistralLanguageModelEntry/) | Language model entry of the Mistral catalog. Maps to MistralLanguageModelEntry. |
 | [MistralModelAvailability](/api/Vercel.AI.Mistral/MistralModelAvailability/) | Availability of a catalog model. Maps to the entry's availability. |
+| [MistralModelCapabilitiesLookup](/api/Vercel.AI.Mistral/MistralModelCapabilitiesLookup/) | Public model capability lookup. Upstream mistralModelCapabilities. |
+| [MistralModelCapabilitiesResult](/api/Vercel.AI.Mistral/MistralModelCapabilitiesResult/) | Result of Get(string): the shared metadata plus the model's availability. |
 | [MistralModelCatalog](/api/Vercel.AI.Mistral/MistralModelCatalog/) | Mistral model catalog. Maps to mistral-model-catalog.ts. |
 | [MistralModelEntry](/api/Vercel.AI.Mistral/MistralModelEntry/) | An entry of Entries. Maps to MistralModelEntry. Exactly the sections the model declares are set. |
 | [MistralOptions](/api/Vercel.AI.Mistral/MistralOptions/) | Mistral settings. Maps to MistralProviderSettings. |

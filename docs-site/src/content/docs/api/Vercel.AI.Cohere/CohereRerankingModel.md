@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Cohere](/api/Vercel.AI.Cohere/)
 
 
 ```csharp
-public sealed class CohereRerankingModel : IRerankingModel
+public sealed class CohereRerankingModel : IRerankingModel, IRerankCaller
 ```
 
 
@@ -23,9 +23,9 @@ Cohere rerank model.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Implements:** [IRerankingModel](/api/Vercel.AI.Provider/IRerankingModel/)
+**Implements:** [IRerankingModel](/api/Vercel.AI.Provider/IRerankingModel/), [IRerankCaller](/api/Vercel.AI.Operations/IRerankCaller/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L282)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L552)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a reranking model.
 | `provider` | [CohereProvider](/api/Vercel.AI.Cohere/CohereProvider/) |  |
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L287)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L557)
 
 ## Properties
 
@@ -68,7 +68,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L297)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L567)
 
 <a id="Vercel_AI_Cohere_CohereRerankingModel_Provider_"></a>
 <a id="Vercel_AI_Cohere_CohereRerankingModel_Provider"></a>
@@ -85,7 +85,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L294)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L564)
 
 ## Methods
 
@@ -115,7 +115,31 @@ Reranks documents for a query. `headers` are sent with this call and override th
 
 **Returns:** [Task&lt;RerankResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L300)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L570)
+
+<a id="Vercel_AI_Cohere_CohereRerankingModel_DoRerankAsync_Vercel_AI_Operations_RerankModelCall_System_Threading_CancellationToken_"></a>
+
+### DoRerankAsync(RerankModelCall, CancellationToken)
+
+
+```csharp
+public Task<RerankModelResponse> DoRerankAsync(RerankModelCall call, CancellationToken cancellationToken)
+```
+
+
+Reranks text or object documents through the full model call. Object documents are stringified and
+produce a compatibility warning. The response carries the raw body, headers, and id.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `call` | [RerankModelCall](/api/Vercel.AI.Operations/RerankModelCall/) |  |
+| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
+
+**Returns:** [Task&lt;RerankModelResponse&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L601)
 
 <a id="Vercel_AI_Cohere_CohereRerankingModel_RerankAsync_"></a>
 <a id="Vercel_AI_Cohere_CohereRerankingModel_RerankAsync_Vercel_AI_Cohere_CohereRerankRequest_System_Threading_CancellationToken_"></a>
@@ -139,4 +163,4 @@ Reranks text or JSON documents and returns the response body.
 
 **Returns:** [Task&lt;CohereRerankResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L422)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L762)

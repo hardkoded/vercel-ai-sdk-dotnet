@@ -92,7 +92,7 @@ Vercel AI Gateway provider.
 | [GatewayResponseError](/api/Vercel.AI.Gateway/GatewayResponseError/) | The Gateway error body could not be read. |
 | [GatewayServiceCollectionExtensions](/api/Vercel.AI.Gateway/GatewayServiceCollectionExtensions/) | Registers the Gateway provider. |
 | [GatewaySpeechFactoryGetTokenResult](/api/Vercel.AI.Gateway/GatewaySpeechFactoryGetTokenResult/) | The result of minting a streaming speech client secret. Maps to GatewaySpeechFactoryGetTokenResult. |
-| [GatewaySpeechModel](/api/Vercel.AI.Gateway/GatewaySpeechModel/) | Gateway speech model, routed through /speech-model. Maps to GatewaySpeechModel in gateway-speech-model.ts. doGenerate is ported here; the streaming doStream is tracked in #752. |
+| [GatewaySpeechModel](/api/Vercel.AI.Gateway/GatewaySpeechModel/) | Gateway speech model, routed through /speech-model. Maps to GatewaySpeechModel in gateway-speech-model.ts. Streaming speech runs over the /speech-model WebSocket. |
 | [GatewaySpeechModelId](/api/Vercel.AI.Gateway/GatewaySpeechModelId/) | Known AI Gateway model ids. Maps to GatewaySpeechModelId; any other string is accepted too. |
 | [GatewaySpendReport](/api/Vercel.AI.Gateway/GatewaySpendReport/) | Fetches a spend report (GET /v1/report) from the Gateway. |
 | [GatewaySpendReportParams](/api/Vercel.AI.Gateway/GatewaySpendReportParams/) | Parameters of CancellationToken). Maps to GatewaySpendReportParams. |

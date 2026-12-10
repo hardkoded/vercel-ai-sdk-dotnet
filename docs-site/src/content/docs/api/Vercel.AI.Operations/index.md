@@ -271,11 +271,9 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [IExtractionProvider](/api/Vercel.AI.Operations/IExtractionProvider/) | A provider that returns extraction models. String model ids resolve through it. Maps to the optional extractionModel factory of a provider. |
 | [IFileStore](/api/Vercel.AI.Operations/IFileStore/) | Files API. |
 | [IFileStoreProvider](/api/Vercel.AI.Operations/IFileStoreProvider/) | Provider that can expose a files API. |
-| [IImageCaller](/api/Vercel.AI.Operations/IImageCaller/) | Image model used by GenerateImage. |
 | [IRerankCaller](/api/Vercel.AI.Operations/IRerankCaller/) | Reranking model used by Rerank. |
 | [ISkillStore](/api/Vercel.AI.Operations/ISkillStore/) | Skills API. |
 | [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/) | Provider that can expose a skills API. |
-| [ISpeechCaller](/api/Vercel.AI.Operations/ISpeechCaller/) | Speech model used by GenerateSpeech. |
 | [ISpeechTranslationCaller](/api/Vercel.AI.Operations/ISpeechTranslationCaller/) | Speech translation model used by StreamTranslate. |
 | [IStreamingSpeechCaller](/api/Vercel.AI.Operations/IStreamingSpeechCaller/) | A speech model that can also stream speech audio for streamed text input. Maps to ExperimentalStreamingSpeechModelV4. |
 | [ITranscriptionCaller](/api/Vercel.AI.Operations/ITranscriptionCaller/) | Transcription model used by Transcribe. |

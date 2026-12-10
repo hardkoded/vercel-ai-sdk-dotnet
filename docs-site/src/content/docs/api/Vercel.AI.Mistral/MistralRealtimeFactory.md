@@ -50,7 +50,7 @@ Server-only: releases a voice session after the browser disconnects. Maps to `cl
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeFactory.cs#L118)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralRealtimeFactory.cs#L116)
 
 <a id="Vercel_AI_Mistral_MistralRealtimeFactory_CreateSessionAsync_"></a>
 <a id="Vercel_AI_Mistral_MistralRealtimeFactory_CreateSessionAsync_System_String_Vercel_AI_Provider_RealtimeModelV4SessionConfig_System_Threading_CancellationToken_"></a>

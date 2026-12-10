@@ -17,6 +17,7 @@ Public types in the `Vercel.AI.RevAI` namespace.
 | [RevAIError](/api/Vercel.AI.RevAI/RevAIError/) | Parses Rev.ai error JSON. |
 | [RevAIErrorData](/api/Vercel.AI.RevAI/RevAIErrorData/) | Parsed Rev.ai error object. |
 | [RevAIErrorParseResult](/api/Vercel.AI.RevAI/RevAIErrorParseResult/) | Result of parsing a Rev.ai error body. |
+| [RevAIModelCapabilitiesLookup](/api/Vercel.AI.RevAI/RevAIModelCapabilitiesLookup/) | Public model capability lookup. Upstream revaiModelCapabilities. |
 | [RevAIOptions](/api/Vercel.AI.RevAI/RevAIOptions/) | Rev.ai settings. |
 | [RevAIProvider](/api/Vercel.AI.RevAI/RevAIProvider/) | Rev.ai speech-to-text provider. |
 | [RevAIProvider.RevAITranscriptionModel](/api/Vercel.AI.RevAI/RevAIProvider.RevAITranscriptionModel/) | Rev.ai asynchronous transcription model. |

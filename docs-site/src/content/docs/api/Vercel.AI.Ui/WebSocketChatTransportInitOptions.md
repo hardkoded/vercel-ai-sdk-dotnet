@@ -44,6 +44,44 @@ Extra application data included in each send and resume request.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/WebSocketChatTransport.cs#L365)
 
+<a id="Vercel_AI_Ui_WebSocketChatTransportInitOptions_ConnectTimeout_"></a>
+<a id="Vercel_AI_Ui_WebSocketChatTransportInitOptions_ConnectTimeout"></a>
+
+### ConnectTimeout
+
+
+```csharp
+public TimeSpan ConnectTimeout { get; init; }
+```
+
+
+How long to wait for the WebSocket to open. A timeout closes the connection, so the next request opens a new one,
+and throws [TimeoutException](https://learn.microsoft.com/dotnet/api/system.timeoutexception). Defaults to 30 seconds. Use [InfiniteTimeSpan](https://learn.microsoft.com/dotnet/api/system.threading.timeout.infinitetimespan) for no bound.
+.NET-only: upstream has no timeouts.
+
+**Value:** [TimeSpan](https://learn.microsoft.com/dotnet/api/system.timespan)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/WebSocketChatTransport.cs#L381)
+
+<a id="Vercel_AI_Ui_WebSocketChatTransportInitOptions_DrainTimeout_"></a>
+<a id="Vercel_AI_Ui_WebSocketChatTransportInitOptions_DrainTimeout"></a>
+
+### DrainTimeout
+
+
+```csharp
+public TimeSpan DrainTimeout { get; init; }
+```
+
+
+How long to wait for the socket send buffer to drain before a frame is sent. A timeout throws [TimeoutException](https://learn.microsoft.com/dotnet/api/system.timeoutexception).
+Defaults to 30 seconds. Use [InfiniteTimeSpan](https://learn.microsoft.com/dotnet/api/system.threading.timeout.infinitetimespan) for no bound.
+.NET-only: upstream has no timeouts.
+
+**Value:** [TimeSpan](https://learn.microsoft.com/dotnet/api/system.timespan)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/WebSocketChatTransport.cs#L388)
+
 <a id="Vercel_AI_Ui_WebSocketChatTransportInitOptions_Headers_"></a>
 <a id="Vercel_AI_Ui_WebSocketChatTransportInitOptions_Headers"></a>
 
@@ -129,6 +167,25 @@ Optional WebSocket subprotocols used during the connection handshake.
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/WebSocketChatTransport.cs#L353)
+
+<a id="Vercel_AI_Ui_WebSocketChatTransportInitOptions_ResumeAckTimeout_"></a>
+<a id="Vercel_AI_Ui_WebSocketChatTransportInitOptions_ResumeAckTimeout"></a>
+
+### ResumeAckTimeout
+
+
+```csharp
+public TimeSpan ResumeAckTimeout { get; init; }
+```
+
+
+How long to wait for the server to acknowledge a resume request (a `start` or `no-active` frame).
+A timeout fails the resume request with [TimeoutException](https://learn.microsoft.com/dotnet/api/system.timeoutexception). Defaults to 10 seconds.
+Use [InfiniteTimeSpan](https://learn.microsoft.com/dotnet/api/system.threading.timeout.infinitetimespan) for no bound. .NET-only: upstream has no timeouts.
+
+**Value:** [TimeSpan](https://learn.microsoft.com/dotnet/api/system.timespan)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/WebSocketChatTransport.cs#L395)
 
 <a id="Vercel_AI_Ui_WebSocketChatTransportInitOptions_Url_"></a>
 <a id="Vercel_AI_Ui_WebSocketChatTransportInitOptions_Url"></a>

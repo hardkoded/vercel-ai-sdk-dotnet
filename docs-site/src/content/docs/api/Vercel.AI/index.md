@@ -43,7 +43,7 @@ Client, text generation, streaming, tools, and agents.
 | [ClientRealtimeWebSocket](/api/Vercel.AI/ClientRealtimeWebSocket/) | An IRealtimeWebSocket over ClientWebSocket. Stands in for the browser WebSocket that BrowserRealtimeTransport opens upstream. |
 | [CustomPart](/api/Vercel.AI/CustomPart/) | Content that only the provider understands, such as a compaction. Maps to the custom stream part. |
 | [CustomProvider](/api/Vercel.AI/CustomProvider/) | A provider backed by caller-supplied models. Maps to customProvider. A model id that is not registered goes to FallbackProvider, or throws NoSuchModelError when there is none. |
-| [DecisionCapabilities](/api/Vercel.AI/DecisionCapabilities/) | Upstream ModelCapabilities.decision. |
+| [DecisionCapabilities](/api/Vercel.AI/DecisionCapabilities/) | Upstream ModelCapabilities.decision. Not sealed: a provider derives its own type to expose the extra fields its catalog declares. |
 | [DecisionInputCapabilities](/api/Vercel.AI/DecisionInputCapabilities/) | Upstream ModelCapabilities.decision.inputs. |
 | [DecisionQuestionTypeCapabilities](/api/Vercel.AI/DecisionQuestionTypeCapabilities/) | Upstream ModelCapabilities.decision.questionTypes. |
 | [DefaultEmbeddingSettingsMiddleware](/api/Vercel.AI/DefaultEmbeddingSettingsMiddleware/) | Applies default settings for an embedding model. Maps to defaultEmbeddingSettingsMiddleware. |
@@ -53,7 +53,7 @@ Client, text generation, streaming, tools, and agents.
 | [DurableParentSpanContext](/api/Vercel.AI/DurableParentSpanContext/) | The span a durable run was started under. Maps to the parentSpanContext of DurableTelemetryContext. |
 | [DurableTelemetryContext](/api/Vercel.AI/DurableTelemetryContext/) | Serializable tracing identity shared by the processes of a durable run. Maps to DurableTelemetryContext in telemetry/telemetry.ts. |
 | [DurableTelemetryEventContext](/api/Vercel.AI/DurableTelemetryEventContext/) | Identifies live model events and the run events reported after completion. Maps to DurableTelemetryEventContext. |
-| [EmbeddingCapabilities](/api/Vercel.AI/EmbeddingCapabilities/) | Upstream ModelCapabilities.embedding. |
+| [EmbeddingCapabilities](/api/Vercel.AI/EmbeddingCapabilities/) | Upstream ModelCapabilities.embedding. Not sealed: a provider derives its own type to expose the extra fields its catalog declares, and its lookup returns that instance, so a caller reads them with a cast. |
 | [EmbeddingModelMiddleware](/api/Vercel.AI/EmbeddingModelMiddleware/) | Passes every operation through. Override what the middleware changes. |
 | [EmbeddingModelMiddlewareExtensions](/api/Vercel.AI/EmbeddingModelMiddlewareExtensions/) | Wraps an embedding model with middleware. Maps to wrapEmbeddingModel. |
 | [EmbeddingModelWrapContext](/api/Vercel.AI/EmbeddingModelWrapContext/) | What wrapEmbed receives: the call after transformParams, the model, and the way to continue. |
@@ -80,11 +80,11 @@ Client, text generation, streaming, tools, and agents.
 | [GenerateTextStepErrorEvent](/api/Vercel.AI/GenerateTextStepErrorEvent/) | Passed to OnStepError when a step that started fails before it produces a step result. Carries the step start event of the failed step and the error. Maps to GenerateTextStepErrorEvent. |
 | [GenerateTextStepStartEvent](/api/Vercel.AI/GenerateTextStepStartEvent/) | Passed to OnStepStart when a step begins, before the provider is called. Maps to GenerateTextStepStartEvent. |
 | [GenerateVideoOptions](/api/Vercel.AI/GenerateVideoOptions/) | Video options. |
-| [ImageCapabilities](/api/Vercel.AI/ImageCapabilities/) | Upstream ModelCapabilities.image. |
+| [ImageCapabilities](/api/Vercel.AI/ImageCapabilities/) | Upstream ModelCapabilities.image. Not sealed: a provider derives its own type to expose the extra fields its catalog declares, and its lookup returns that instance, so a caller reads them with a cast. |
 | [ImageModelMiddleware](/api/Vercel.AI/ImageModelMiddleware/) | Passes every operation through. Override what the middleware changes. |
 | [ImageModelMiddlewareExtensions](/api/Vercel.AI/ImageModelMiddlewareExtensions/) | Wraps an image model with middleware. Maps to wrapImageModel. |
 | [ImageModelWrapContext](/api/Vercel.AI/ImageModelWrapContext/) | What wrapGenerate receives for an image model: the call after transformParams, the model, and the way to continue. |
-| [LanguageCapabilities](/api/Vercel.AI/LanguageCapabilities/) | Upstream ModelCapabilities.language. |
+| [LanguageCapabilities](/api/Vercel.AI/LanguageCapabilities/) | Upstream ModelCapabilities.language. Not sealed: a provider derives its own type to expose the extra fields its catalog declares, and its lookup returns that instance, so a caller reads them with a cast. |
 | [LanguageInputCapabilities](/api/Vercel.AI/LanguageInputCapabilities/) | Upstream ModelCapabilities.language.inputs. |
 | [LanguageModelCallEndEvent](/api/Vercel.AI/LanguageModelCallEndEvent/) | Passed to OnLanguageModelCallEnd after a provider model call returns. |
 | [LanguageModelCallStartEvent](/api/Vercel.AI/LanguageModelCallStartEvent/) | Passed to OnLanguageModelCallStart before the model is called. |
@@ -141,12 +141,12 @@ Client, text generation, streaming, tools, and agents.
 | [ReasoningFilePart](/api/Vercel.AI/ReasoningFilePart/) | A file the model generated as part of its reasoning. A URL has been downloaded by the time this part is emitted. Maps to the reasoning-file stream part. |
 | [ReasoningStartPart](/api/Vercel.AI/ReasoningStartPart/) | A reasoning block started. Maps to reasoning-start. |
 | [RequestOrigin](/api/Vercel.AI/RequestOrigin/) | Removes credentials, paths, queries, and fragments of a request URL before telemetry. Maps to telemetry/get-request-origin.ts. |
-| [RerankingCapabilities](/api/Vercel.AI/RerankingCapabilities/) | Upstream ModelCapabilities.reranking. |
+| [RerankingCapabilities](/api/Vercel.AI/RerankingCapabilities/) | Upstream ModelCapabilities.reranking. Not sealed: a provider derives its own type to expose the extra fields its catalog declares, and its lookup returns that instance, so a caller reads them with a cast. |
 | [RerankingDocumentCapabilities](/api/Vercel.AI/RerankingDocumentCapabilities/) | Upstream ModelCapabilities.reranking.documents. |
 | [RerankOptions](/api/Vercel.AI/RerankOptions/) | Rerank options. |
 | [SimulateStreamingMiddleware](/api/Vercel.AI/SimulateStreamingMiddleware/) | Turns a non-streaming model into a stream of one call. Maps to simulateStreamingMiddleware. |
 | [SourcePart](/api/Vercel.AI/SourcePart/) | A cited source. |
-| [SpeechCapabilities](/api/Vercel.AI/SpeechCapabilities/) | Upstream ModelCapabilities.speech. |
+| [SpeechCapabilities](/api/Vercel.AI/SpeechCapabilities/) | Upstream ModelCapabilities.speech. Not sealed: a provider derives its own type to expose the extra fields its catalog declares, and its lookup returns that instance, so a caller reads them with a cast. |
 | [SpeechTranslationCapabilities](/api/Vercel.AI/SpeechTranslationCapabilities/) | Upstream ModelCapabilities.speechTranslation. |
 | [StartPart](/api/Vercel.AI/StartPart/) | The full stream started. It is the first part of the stream. |
 | [StartStepPart](/api/Vercel.AI/StartStepPart/) | A step started. It comes before the parts of that step. |
@@ -195,7 +195,7 @@ Client, text generation, streaming, tools, and agents.
 | [TracingChannel](/api/Vercel.AI/TracingChannel/) | The telemetry tracing channel. Maps to telemetry/tracing-channel.ts. Upstream publishes on a Node diagnosticschannel tracing channel. The port publishes on a DiagnosticListener with the same name, one event per sub-channel of the tracing channel: start, end, asyncStart, asyncEnd and error. Each event value is a TelemetryTracingChannelMessage. |
 | [TracingChannelStepEvent](/api/Vercel.AI/TracingChannelStepEvent/) | The event of a step span. Upstream publishes the object literal { callId, stepNumber }, which needs a type here. |
 | [TranscribeOptions](/api/Vercel.AI/TranscribeOptions/) | Transcription options. |
-| [TranscriptionCapabilities](/api/Vercel.AI/TranscriptionCapabilities/) | Upstream ModelCapabilities.transcription. |
+| [TranscriptionCapabilities](/api/Vercel.AI/TranscriptionCapabilities/) | Upstream ModelCapabilities.transcription. Not sealed: a provider derives its own type to expose the extra fields its catalog declares, and its lookup returns that instance, so a caller reads them with a cast. |
 | [TranslateOptions](/api/Vercel.AI/TranslateOptions/) | Speech translation options. |
 | [VideoCapabilities](/api/Vercel.AI/VideoCapabilities/) | Upstream ModelCapabilities.video. |
 | [VideoInputCapabilities](/api/Vercel.AI/VideoInputCapabilities/) | Upstream ModelCapabilities.video.inputs. |

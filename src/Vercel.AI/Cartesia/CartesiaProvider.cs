@@ -210,7 +210,7 @@ public sealed class CartesiaProvider : OpenAICompatibleProvider
 }
 
 /// <summary>Cartesia text-to-speech model. Posts to <c>/tts/bytes</c>.</summary>
-public sealed class CartesiaSpeechModel : ISpeechModel, ISpeechCaller
+public sealed class CartesiaSpeechModel : ISpeechModel
 {
     private static readonly int[] SampleRates = { 8000, 16000, 22050, 24000, 44100, 48000 };
 

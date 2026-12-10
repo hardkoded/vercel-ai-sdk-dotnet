@@ -52,4 +52,4 @@ Builds the request for a language-model call.
 
 **Returns:** [GooglePreparedRequest](/api/Vercel.AI.Google/GooglePreparedRequest/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRequest.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRequest.cs#L60)

@@ -1,0 +1,63 @@
+---
+title: "ElevenLabsTranscriptionRuntimeCapabilities"
+description: "Transcription capabilities the ElevenLabs catalog declares beyond TranscriptionCapabilities. Upstream capabilities.transcription.timestamps and capabilities...."
+editUrl: false
+prev: false
+next: false
+sidebar:
+  label: "ElevenLabsTranscriptionRuntimeCapabilities"
+  hidden: true
+---
+
+<a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionRuntimeCapabilities"></a>
+
+Namespace: [Vercel.AI.ElevenLabs](/api/Vercel.AI.ElevenLabs/)
+
+
+```csharp
+public sealed class ElevenLabsTranscriptionRuntimeCapabilities
+```
+
+
+Transcription capabilities the ElevenLabs catalog declares beyond [TranscriptionCapabilities](/api/Vercel.AI/TranscriptionCapabilities/).
+Upstream `capabilities.transcription.timestamps` and `capabilities.transcription.languageDetection`.
+
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsModelCapabilitiesLookup.cs#L27)
+
+## Properties
+
+<a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionRuntimeCapabilities_LanguageDetection_"></a>
+<a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionRuntimeCapabilities_LanguageDetection"></a>
+
+### LanguageDetection
+
+
+```csharp
+public ModelCapability LanguageDetection { get; init; }
+```
+
+
+Upstream `languageDetection`.
+
+**Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsModelCapabilitiesLookup.cs#L33)
+
+<a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionRuntimeCapabilities_Timestamps_"></a>
+<a id="Vercel_AI_ElevenLabs_ElevenLabsTranscriptionRuntimeCapabilities_Timestamps"></a>
+
+### Timestamps
+
+
+```csharp
+public ModelCapability Timestamps { get; init; }
+```
+
+
+Upstream `timestamps`.
+
+**Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsModelCapabilitiesLookup.cs#L30)

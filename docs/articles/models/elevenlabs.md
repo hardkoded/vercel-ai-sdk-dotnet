@@ -21,7 +21,7 @@ Speech model:
 <!-- snippet: models-elevenlabs-1 -->
 <a id='snippet-models-elevenlabs-1'></a>
 ```cs
-var model = (ISpeechCaller)
+var model = 
     ElevenLabsProvider.Create().SpeechModel("eleven_multilingual_v2");
 var result = await GenerateSpeech.GenerateSpeechAsync(
     new GenerateSpeechRequest

@@ -68,6 +68,7 @@ Generated from the XML documentation of `Vercel.AI`. Regenerate it with `npm run
 - [Vercel.AI.Tencent](/api/Vercel.AI.Tencent/) — Public types in the `Vercel.AI.Tencent` namespace.
 - [Vercel.AI.Testing](/api/Vercel.AI.Testing/) — Test doubles for language models.
 - [Vercel.AI.TogetherAI](/api/Vercel.AI.TogetherAI/) — Public types in the `Vercel.AI.TogetherAI` namespace.
+- [Vercel.AI.Topaz](/api/Vercel.AI.Topaz/) — Public types in the `Vercel.AI.Topaz` namespace.
 - [Vercel.AI.TypeSafeAi](/api/Vercel.AI.TypeSafeAi/) — TypeSafe decision models.
 - [Vercel.AI.Ui](/api/Vercel.AI.Ui/) — UI message conversion.
 - [Vercel.AI.Util](/api/Vercel.AI.Util/) — Errors, downloads, warnings, and helpers.

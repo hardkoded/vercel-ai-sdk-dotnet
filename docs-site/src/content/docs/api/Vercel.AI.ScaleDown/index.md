@@ -21,6 +21,7 @@ Public types in the `Vercel.AI.ScaleDown` namespace.
 | [ScaleDownExtractionModelConfig](/api/Vercel.AI.ScaleDown/ScaleDownExtractionModelConfig/) | Settings for a ScaleDownExtractionModel. Maps to ScaleDownExtractionModelConfig. |
 | [ScaleDownExtractionModelId](/api/Vercel.AI.ScaleDown/ScaleDownExtractionModelId/) | Known extraction model ids. Maps to ScaleDownExtractionModelId. Any other string is accepted. |
 | [ScaleDownExtractionModelOptions](/api/Vercel.AI.ScaleDown/ScaleDownExtractionModelOptions/) | Provider options of a ScaleDown extraction model, under providerOptions.scaledown. Maps to ScaleDownExtractionModelOptions. |
+| [ScaleDownModelCapabilitiesLookup](/api/Vercel.AI.ScaleDown/ScaleDownModelCapabilitiesLookup/) | Public model capability lookup. Upstream scaleDownModelCapabilities. |
 | [ScaleDownProvider](/api/Vercel.AI.ScaleDown/ScaleDownProvider/) | ScaleDown's experimental decision and extraction capabilities. It has no language, embedding, or image models. |
 | [ScaleDownProviderSettings](/api/Vercel.AI.ScaleDown/ScaleDownProviderSettings/) | ScaleDown provider settings. Maps to ScaleDownProviderSettings. |
 | [ScaleDownServiceCollectionExtensions](/api/Vercel.AI.ScaleDown/ScaleDownServiceCollectionExtensions/) | Registers ScaleDown. |

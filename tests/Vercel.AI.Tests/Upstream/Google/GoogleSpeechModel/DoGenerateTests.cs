@@ -254,7 +254,7 @@ public sealed class DoGenerateTests
             "{\"promptTokenCount\":6,\"cachedContentTokenCount\":5,\"candidatesTokenCount\":67,\"totalTokenCount\":73,\"candidatesTokensDetails\":[{\"modality\":\"AUDIO\",\"tokenCount\":67}]}"
         );
 
-        var modelResult = await ((ISpeechCaller)model)
+        var modelResult = await model
             .DoGenerateAsync(
                 new SpeechModelCall(
                     "Hello.",

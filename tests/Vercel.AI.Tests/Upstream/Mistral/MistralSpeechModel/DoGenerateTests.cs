@@ -19,8 +19,8 @@ public sealed class DoGenerateTests
 {
     private const string Id = "packages/mistral/src/mistral-speech-model.test.ts::doGenerate::";
 
-    private static ISpeechCaller Speech(MistralProvider provider, string modelId = ModelId) =>
-        (ISpeechCaller)provider.SpeechModel(modelId);
+    private static ISpeechModel Speech(MistralProvider provider, string modelId = ModelId) =>
+        provider.SpeechModel(modelId);
 
     private static SpeechModelCall Call(
         string text,

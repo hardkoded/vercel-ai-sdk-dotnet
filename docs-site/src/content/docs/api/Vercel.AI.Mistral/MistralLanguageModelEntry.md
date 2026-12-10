@@ -23,7 +23,7 @@ Language model entry of the Mistral catalog. Maps to `MistralLanguageModelEntry`
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L172)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L154)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Upstream `capabilities.language`.
 
 **Value:** [MistralLanguageCapabilities](/api/Vercel.AI.Mistral/MistralLanguageCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L175)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L157)
 
 <a id="Vercel_AI_Mistral_MistralLanguageModelEntry_ProviderOptions_"></a>
 <a id="Vercel_AI_Mistral_MistralLanguageModelEntry_ProviderOptions"></a>
@@ -59,4 +59,4 @@ Upstream `providerOptions.language`: support of each option in [Language](/api/V
 
 **Value:** [IReadOnlyDictionary&lt;string, ModelCapability&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L178)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L160)

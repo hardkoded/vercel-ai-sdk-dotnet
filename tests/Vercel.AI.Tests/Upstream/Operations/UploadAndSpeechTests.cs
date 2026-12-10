@@ -841,7 +841,7 @@ public sealed class UploadAndSpeechTests
         }
     }
 
-    private sealed class SpeechFake : ISpeechCaller
+    private sealed class SpeechFake : Vercel.AI.Provider.ISpeechModel
     {
         public byte[] Audio { get; set; } = new byte[] { 9 };
 
@@ -878,5 +878,10 @@ public sealed class UploadAndSpeechTests
                 )
             );
         }
+
+        public Task<Vercel.AI.Provider.SpeechResult> DoGenerateAsync(
+            Vercel.AI.Provider.SpeechCallOptions options,
+            CancellationToken cancellationToken
+        ) => throw new NotSupportedException();
     }
 }

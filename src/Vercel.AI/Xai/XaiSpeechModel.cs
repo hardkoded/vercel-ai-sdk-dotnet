@@ -12,7 +12,7 @@ using Vercel.AI.ProviderUtils;
 namespace Vercel.AI.Xai;
 
 /// <summary>xAI text-to-speech model, over <c>/tts</c>. Maps to <c>XaiSpeechModel</c>.</summary>
-public sealed class XaiSpeechModel : ISpeechModel, ISpeechCaller
+public sealed class XaiSpeechModel : ISpeechModel
 {
     private static readonly JsonSerializerOptions BodyOptions = new()
     {

@@ -107,17 +107,17 @@ Specification version.
 ## Methods
 
 <a id="Vercel_AI_Gateway_GatewayRerankingModel_DoRerankAsync_"></a>
-<a id="Vercel_AI_Gateway_GatewayRerankingModel_DoRerankAsync_System_String_System_Collections_Generic_IReadOnlyList_System_String__System_Nullable_System_Int32__System_Threading_CancellationToken_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__"></a>
+<a id="Vercel_AI_Gateway_GatewayRerankingModel_DoRerankAsync_System_String_System_Collections_Generic_IReadOnlyList_System_String__System_Nullable_System_Int32__System_Threading_CancellationToken_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__"></a>
 
-### `DoRerankAsync(string, IReadOnlyList<string>, int?, CancellationToken, IReadOnlyDictionary<string, string?>?)`
+### `DoRerankAsync(string, IReadOnlyList<string>, int?, CancellationToken, IReadOnlyDictionary<string, string?>?, IReadOnlyDictionary<string, JsonElement>?)`
 
 
 ```csharp
-public Task<RerankResult> DoRerankAsync(string query, IReadOnlyList<string> documents, int? topN, CancellationToken cancellationToken, IReadOnlyDictionary<string, string?>? headers = null)
+public Task<RerankResult> DoRerankAsync(string query, IReadOnlyList<string> documents, int? topN, CancellationToken cancellationToken, IReadOnlyDictionary<string, string?>? headers = null, IReadOnlyDictionary<string, JsonElement>? providerOptions = null)
 ```
 
 
-Reranks documents for a query. `headers` are sent with this call and override the provider headers.
+Reranks documents for a query. `headers` are sent with this call and override the provider headers. `providerOptions` is keyed by provider id (upstream `providerOptions`).
 
 **Parameters**
 
@@ -128,6 +128,7 @@ Reranks documents for a query. `headers` are sent with this call and override th
 | `topN` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 | `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
 | `headers` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
+| `providerOptions` | [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 
 **Returns:** [Task&lt;RerankResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
@@ -154,4 +155,4 @@ Reranks text or object documents.
 
 **Returns:** [Task&lt;RerankModelResponse&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRerankingModel.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRerankingModel.cs#L64)

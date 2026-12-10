@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.ElevenLabs](/api/Vercel.AI.ElevenLabs/)
 
 
 ```csharp
-public sealed class ElevenLabsProvider.ElevenLabsSpeechModel : ISpeechModel, IStreamingSpeechCaller, ISpeechCaller
+public sealed class ElevenLabsProvider.ElevenLabsSpeechModel : IStreamingSpeechCaller, ISpeechModel
 ```
 
 
@@ -23,7 +23,7 @@ ElevenLabs text-to-speech model.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Implements:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/), [IStreamingSpeechCaller](/api/Vercel.AI.Operations/IStreamingSpeechCaller/), [ISpeechCaller](/api/Vercel.AI.Operations/ISpeechCaller/)
+**Implements:** [IStreamingSpeechCaller](/api/Vercel.AI.Operations/IStreamingSpeechCaller/), [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ElevenLabs/ElevenLabsProvider.cs#L837)
 
@@ -100,7 +100,7 @@ public Task<SpeechModelResult> DoGenerateAsync(SpeechModelCall call, Cancellatio
 ```
 
 
-Generates speech audio.
+Synthesizes speech. [GenerateSpeech](/api/Vercel.AI.Operations/GenerateSpeech/) calls the [SpeechModelCall](/api/Vercel.AI.Operations/SpeechModelCall/) overload.
 
 **Parameters**
 
@@ -123,7 +123,7 @@ public Task<SpeechResult> DoGenerateAsync(SpeechCallOptions options, Cancellatio
 ```
 
 
-Synthesizes speech.
+Synthesizes speech with the provider-level call settings.
 
 **Parameters**
 

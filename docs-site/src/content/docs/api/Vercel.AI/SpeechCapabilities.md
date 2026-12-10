@@ -1,6 +1,6 @@
 ---
 title: "SpeechCapabilities"
-description: "Upstream ModelCapabilities.speech."
+description: "Upstream ModelCapabilities.speech. Not sealed: a provider derives its own type to expose the extra fields its catalog declares, and its lookup returns that i..."
 editUrl: false
 prev: false
 next: false
@@ -15,15 +15,18 @@ Namespace: [Vercel.AI](/api/Vercel.AI/)
 
 
 ```csharp
-public sealed class SpeechCapabilities
+public class SpeechCapabilities
 ```
 
 
-Upstream `ModelCapabilities.speech`.
+Upstream `ModelCapabilities.speech`. Not sealed: a provider derives its own type to expose the extra
+fields its catalog declares, and its lookup returns that instance, so a caller reads them with a cast.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L336)
+**Derived:** [MistralSpeechCapabilities](/api/Vercel.AI.Mistral/MistralSpeechCapabilities/), [XaiSpeechCapabilities](/api/Vercel.AI.Xai/XaiSpeechCapabilities/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L372)
 
 ## Properties
 
@@ -42,7 +45,7 @@ A human-readable model description. Not in the upstream type; upstream Fal entri
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L339)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L375)
 
 <a id="Vercel_AI_SpeechCapabilities_Instructions_"></a>
 <a id="Vercel_AI_SpeechCapabilities_Instructions"></a>
@@ -59,4 +62,4 @@ Upstream `instructions`.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L342)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L378)

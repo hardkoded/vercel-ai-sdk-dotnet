@@ -31,7 +31,7 @@ An agent that takes options on each call. Maps to `ToolLoopAgent` with a `CALL_O
 
 **Implements:** `IAgent&lt;TCallOptions&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1687)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1689)
 
 ## Constructors
 
@@ -55,7 +55,7 @@ Creates an agent. The default stop condition is 20 steps.
 | `options` | `AgentOptions&lt;TCallOptions&gt;` |  |
 | `client` | [IAiClient](/api/Vercel.AI/IAiClient/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1696)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1698)
 
 ## Properties
 
@@ -74,7 +74,7 @@ Agent options.
 
 **Value:** `AgentOptions&lt;TCallOptions&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1708)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1710)
 
 <a id="Vercel_AI_Agent_1_Tools_"></a>
 <a id="Vercel_AI_Agent_1_Tools"></a>
@@ -91,7 +91,7 @@ The tools of the agent. Maps to `tools`.
 
 **Value:** [IReadOnlyList&lt;Tool&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1711)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1713)
 
 ## Methods
 
@@ -133,7 +133,7 @@ Generates a reply to `messages` with `options`. Maps to `generate`.
 
 **Returns:** [Task&lt;GenerateTextResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1763)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1765)
 
 <a id="Vercel_AI_Agent_1_GenerateAsync_System_String__0_System_Threading_CancellationToken_Vercel_AI_Prompt_TimeoutConfiguration_Vercel_AI_GenerateText_ISteering_Vercel_AI_ProviderUtils_ISandboxSession_System_Func_Vercel_AI_GenerateTextStepStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionEndEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_StepResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStepStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_StepResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionEndEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__"></a>
 
@@ -173,7 +173,7 @@ Generates a reply to `prompt` with `options`, which are validated against
 
 **Returns:** [Task&lt;GenerateTextResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1717)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1719)
 
 <a id="Vercel_AI_Agent_1_Stream_"></a>
 <a id="Vercel_AI_Agent_1_Stream_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_ModelMessage___0_System_Threading_CancellationToken_Vercel_AI_Util_AbortSignal_Vercel_AI_Prompt_TimeoutConfiguration_Vercel_AI_GenerateText_ISteering_System_Func_Vercel_AI_StepResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__Vercel_AI_ProviderUtils_ISandboxSession_System_Func_Vercel_AI_GenerateTextStepStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionEndEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStepStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_StepResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionEndEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__"></a>
@@ -214,7 +214,7 @@ Streams a reply to `messages` with `options`. Maps to `stream`.
 
 **Returns:** [StreamTextResult](/api/Vercel.AI/StreamTextResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1861)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1863)
 
 <a id="Vercel_AI_Agent_1_Stream_System_String__0_System_Threading_CancellationToken_Vercel_AI_Util_AbortSignal_Vercel_AI_Prompt_TimeoutConfiguration_Vercel_AI_GenerateText_ISteering_Vercel_AI_ProviderUtils_ISandboxSession_System_Func_Vercel_AI_GenerateTextStepStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionEndEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_StepResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextStepStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_StepResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_GenerateTextResult_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionStartEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__System_Func_Vercel_AI_ToolExecutionEndEvent_System_Threading_CancellationToken_System_Threading_Tasks_Task__"></a>
 
@@ -254,4 +254,4 @@ Streams a reply to `prompt` with `options`. Maps to `stream`.
 
 **Returns:** [StreamTextResult](/api/Vercel.AI/StreamTextResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1813)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L1815)

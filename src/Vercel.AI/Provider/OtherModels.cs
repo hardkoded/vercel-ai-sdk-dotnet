@@ -437,7 +437,13 @@ public interface ISpeechModel
     /// <summary>Model id.</summary>
     string ModelId { get; }
 
-    /// <summary>Synthesizes speech.</summary>
+    /// <summary>Synthesizes speech. <see cref="Operations.GenerateSpeech"/> calls the <see cref="Operations.SpeechModelCall"/> overload.</summary>
+    Task<Operations.SpeechModelResult> DoGenerateAsync(
+        Operations.SpeechModelCall call,
+        CancellationToken cancellationToken
+    );
+
+    /// <summary>Synthesizes speech with the provider-level call settings.</summary>
     Task<SpeechResult> DoGenerateAsync(
         SpeechCallOptions options,
         CancellationToken cancellationToken

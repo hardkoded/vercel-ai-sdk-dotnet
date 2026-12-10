@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Tests.MoreProviders;
 using Vercel.AI.Xai;
 
@@ -52,8 +53,7 @@ internal static class XaiSpeechTestSupport
         );
     }
 
-    public static ISpeechCaller Speech(Vercel.AI.Xai.XaiProvider provider) =>
-        (ISpeechCaller)provider.SpeechModel();
+    public static ISpeechModel Speech(Vercel.AI.Xai.XaiProvider provider) => provider.SpeechModel();
 
     public static SpeechModelCall Call(
         string text = Text,

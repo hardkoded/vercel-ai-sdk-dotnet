@@ -23,7 +23,7 @@ Upstream `ModelCapabilities.video`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L192)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L210)
 
 ## Properties
 
@@ -42,7 +42,24 @@ Aspect ratio.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L201)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L225)
+
+<a id="Vercel_AI_VideoCapabilities_Description_"></a>
+<a id="Vercel_AI_VideoCapabilities_Description"></a>
+
+### Description
+
+
+```csharp
+public string? Description { get; init; }
+```
+
+
+A human-readable model description. Not in the upstream type; upstream KlingAI and ByteDance entries spread it into `capabilities.video`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L213)
 
 <a id="Vercel_AI_VideoCapabilities_Duration_"></a>
 <a id="Vercel_AI_VideoCapabilities_Duration"></a>
@@ -59,7 +76,7 @@ Duration.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L207)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L231)
 
 <a id="Vercel_AI_VideoCapabilities_Fps_"></a>
 <a id="Vercel_AI_VideoCapabilities_Fps"></a>
@@ -76,7 +93,7 @@ Frames per second.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L210)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L234)
 
 <a id="Vercel_AI_VideoCapabilities_GenerateAudio_"></a>
 <a id="Vercel_AI_VideoCapabilities_GenerateAudio"></a>
@@ -93,7 +110,7 @@ Audio generation.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L198)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L222)
 
 <a id="Vercel_AI_VideoCapabilities_Inputs_"></a>
 <a id="Vercel_AI_VideoCapabilities_Inputs"></a>
@@ -110,7 +127,7 @@ Upstream `inputs`.
 
 **Value:** [VideoInputCapabilities](/api/Vercel.AI/VideoInputCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L195)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L219)
 
 <a id="Vercel_AI_VideoCapabilities_MaxVideosPerCall_"></a>
 <a id="Vercel_AI_VideoCapabilities_MaxVideosPerCall"></a>
@@ -126,6 +143,23 @@ public int? MaxVideosPerCall { get; init; }
 Null means the catalog does not declare a fixed limit.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L240)
+
+<a id="Vercel_AI_VideoCapabilities_Name_"></a>
+<a id="Vercel_AI_VideoCapabilities_Name"></a>
+
+### Name
+
+
+```csharp
+public string? Name { get; init; }
+```
+
+
+A human-readable model name. Not in the upstream type; upstream ByteDance entries spread it into `capabilities.video`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L216)
 
@@ -144,7 +178,7 @@ Resolution.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L204)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L228)
 
 <a id="Vercel_AI_VideoCapabilities_Seed_"></a>
 <a id="Vercel_AI_VideoCapabilities_Seed"></a>
@@ -161,4 +195,4 @@ Seed.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L213)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L237)

@@ -17,7 +17,6 @@ Public types in the `Vercel.AI.DeepSeek` namespace.
 | [DeepSeekAssistantMessageProviderOptions](/api/Vercel.AI.DeepSeek/DeepSeekAssistantMessageProviderOptions/) | The deepseek provider options of an assistant message. Maps to DeepSeekAssistantMessageProviderOptions. |
 | [DeepSeekChatConfig](/api/Vercel.AI.DeepSeek/DeepSeekChatConfig/) | The configuration of a DeepSeekChatLanguageModel. Maps to DeepSeekChatConfig. Transport is .NET-only. It replaces upstream's headers and fetch. |
 | [DeepSeekChatLanguageModel](/api/Vercel.AI.DeepSeek/DeepSeekChatLanguageModel/) | DeepSeek Chat Completions language model. Maps to DeepSeekChatLanguageModel. |
-| [DeepSeekEndpointCapabilities](/api/Vercel.AI.DeepSeek/DeepSeekEndpointCapabilities/) | Endpoint support of a DeepSeek language model. Upstream LanguageCapabilities.endpoints. |
 | [DeepSeekEndpointOptions](/api/Vercel.AI.DeepSeek/DeepSeekEndpointOptions/) | What the serving endpoint supports. Upstream DeepSeekEndpointOptions. |
 | [DeepSeekFilePartProviderOptions](/api/Vercel.AI.DeepSeek/DeepSeekFilePartProviderOptions/) | The deepseek provider options of an image part. Maps to DeepSeekFilePartProviderOptions. |
 | [DeepSeekFileStore](/api/Vercel.AI.DeepSeek/DeepSeekFileStore/) | Uploads images to POST /files with purpose userdata. |

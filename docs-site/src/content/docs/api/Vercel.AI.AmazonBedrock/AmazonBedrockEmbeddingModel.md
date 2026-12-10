@@ -170,7 +170,7 @@ Embeds each value. Maps to `doEmbed`. `providerOptions` is keyed by provider id.
 
 **Returns:** [Task&lt;EmbeddingResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockEmbeddingModel.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockEmbeddingModel.cs#L65)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockEmbeddingModel_DoEmbedAsync_Vercel_AI_Provider_EmbeddingCallOptions_System_Threading_CancellationToken_"></a>
 
@@ -193,4 +193,4 @@ Embeds each value. Values, provider options, headers, and dimensions travel in `
 
 **Returns:** [Task&lt;EmbeddingResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockEmbeddingModel.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockEmbeddingModel.cs#L85)

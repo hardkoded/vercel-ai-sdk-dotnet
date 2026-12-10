@@ -279,6 +279,12 @@ public sealed class HumeProvider : OpenAICompatibleProvider
         }
 
         /// <inheritdoc />
+        public Task<global::Vercel.AI.Operations.SpeechModelResult> DoGenerateAsync(
+            global::Vercel.AI.Operations.SpeechModelCall call,
+            CancellationToken cancellationToken
+        ) => SpeechModelBridge.GenerateAsync(this, call, cancellationToken);
+
+        /// <inheritdoc />
         public async Task<SpeechResult> DoGenerateAsync(
             SpeechCallOptions options,
             CancellationToken cancellationToken

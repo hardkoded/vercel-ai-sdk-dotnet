@@ -4,6 +4,7 @@
 
 using System.Runtime.CompilerServices;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Tests.Upstream.Operations.StreamSpeech;
 
@@ -38,6 +39,11 @@ internal sealed class MockStreamingSpeechModel : IStreamingSpeechCaller
         return DoGenerate(call, cancellationToken);
     }
 
+    public Task<SpeechResult> DoGenerateAsync(
+        SpeechCallOptions options,
+        CancellationToken cancellationToken
+    ) => throw new NotSupportedException();
+
     public Task<SpeechModelStreamResult> DoStreamAsync(
         SpeechModelStreamCall call,
         CancellationToken cancellationToken
@@ -47,7 +53,7 @@ internal sealed class MockStreamingSpeechModel : IStreamingSpeechCaller
     }
 }
 
-internal sealed class MockSpeechModel : ISpeechCaller
+internal sealed class MockSpeechModel : ISpeechModel
 {
     public string Provider
     {
@@ -66,6 +72,11 @@ internal sealed class MockSpeechModel : ISpeechCaller
     {
         throw new NotSupportedException();
     }
+
+    public Task<SpeechResult> DoGenerateAsync(
+        SpeechCallOptions options,
+        CancellationToken cancellationToken
+    ) => throw new NotSupportedException();
 }
 
 /// <summary>A text source that records whether its enumerator was released.</summary>

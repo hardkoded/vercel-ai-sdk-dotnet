@@ -101,6 +101,9 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | [SecureJson](/api/Vercel.AI.ProviderUtils/SecureJson/) | Parses JSON and rejects proto and constructor.prototype payload keys. |
 | [SerializationError](/api/Vercel.AI.ProviderUtils/SerializationError/) | A value could not be serialized. Maps to SerializationError. |
 | [SerializedModelOptions](/api/Vercel.AI.ProviderUtils/SerializedModelOptions/) | A serialized model id and config. Maps to the result of serializeModelOptions. |
+| [SpeechStreamClientFrame](/api/Vercel.AI.ProviderUtils/SpeechStreamClientFrame/) | Server-side classification of a client text frame. Maps to SpeechStreamClientFrame. |
+| [SpeechStreamEnvelope](/api/Vercel.AI.ProviderUtils/SpeechStreamEnvelope/) | Experimental speech-stream WebSocket envelope (v1): the standard serialization of the streaming speech model doStream over a WebSocket. Maps to speech-stream-envelope.ts. |
+| [SpeechStreamStartFrame](/api/Vercel.AI.ProviderUtils/SpeechStreamStartFrame/) | The client's session start frame. Maps to SpeechStreamStartFrame. Optional keys are omitted when null. |
 | [SseParser](/api/Vercel.AI.ProviderUtils/SseParser/) | Reads Server-Sent Events data: lines. |
 | [StringifyWithBigIntAndCyclesUtil](/api/Vercel.AI.ProviderUtils/StringifyWithBigIntAndCyclesUtil/) | Maps to stringify-with-bigint-and-cycles.ts. |
 | [TelemetryRedactedValue](/api/Vercel.AI.ProviderUtils/TelemetryRedactedValue/) | A JSON value with the provider-owned telemetry view attached. The view is not part of the value, so the original is untouched. Maps to a value annotated by withTelemetryRedaction in @ai-sdk/provider-utils. |

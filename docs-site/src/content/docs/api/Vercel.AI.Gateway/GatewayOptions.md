@@ -160,7 +160,7 @@ public WebSocketFactory? WebSocket { get; set; }
 ```
 
 
-Custom WebSocket implementation for streaming transcription. Defaults to `ClientWebSocket`. Maps to `webSocket`.
+Custom WebSocket implementation for streaming transcription and streaming speech. Defaults to `ClientWebSocket`. Maps to `webSocket`.
 
 **Value:** [WebSocketFactory](/api/Vercel.AI.ProviderUtils/WebSocketFactory/)
 

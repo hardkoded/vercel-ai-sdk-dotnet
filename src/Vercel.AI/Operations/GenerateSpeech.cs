@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Operations;
 
@@ -99,22 +100,6 @@ public sealed class SpeechModelResult
 
     /// <summary>Usage reported by the provider, in the provider's native shape. Maps to <c>usage</c>.</summary>
     public JsonElement? Usage { get; }
-}
-
-/// <summary>Speech model used by <see cref="GenerateSpeech"/>.</summary>
-public interface ISpeechCaller
-{
-    /// <summary>Provider id.</summary>
-    string Provider { get; }
-
-    /// <summary>Model id.</summary>
-    string ModelId { get; }
-
-    /// <summary>Generates speech audio.</summary>
-    Task<SpeechModelResult> DoGenerateAsync(
-        SpeechModelCall call,
-        CancellationToken cancellationToken
-    );
 }
 
 /// <summary>Generated speech audio.</summary>
@@ -364,8 +349,11 @@ public sealed class GenerateSpeechEndEvent : IOperationEndEvent
 /// <summary>Options for <see cref="GenerateSpeech.GenerateSpeechAsync"/>.</summary>
 public sealed class GenerateSpeechRequest : OperationRequest
 {
-    /// <summary>Speech model.</summary>
-    public ISpeechCaller? Model { get; set; }
+    /// <summary>Speech model. Takes precedence over <see cref="ModelId"/>.</summary>
+    public ISpeechModel? Model { get; set; }
+
+    /// <summary>Model id resolved through the default provider, or Gateway when none is set. Used when <see cref="Model"/> is null.</summary>
+    public string? ModelId { get; set; }
 
     /// <summary>Text to speak.</summary>
     public string Text { get; set; } = string.Empty;
@@ -403,8 +391,12 @@ public static class GenerateSpeech
             throw new ArgumentNullException(nameof(request));
         }
 
-        var model = request.Model
-            ?? throw new InvalidArgumentException("model", null, "model is required");
+        if (request.Model is null && string.IsNullOrWhiteSpace(request.ModelId))
+        {
+            throw new InvalidArgumentException("model", null, "model is required");
+        }
+
+        var model = ResolveModel.ResolveSpeechModel(request.Model, request.ModelId);
         var token = request.CancellationToken.CanBeCanceled
             ? request.CancellationToken
             : cancellationToken;

@@ -23,7 +23,7 @@ A stream error from the provider.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [LanguageModelStreamPart](/api/Vercel.AI.Provider/LanguageModelStreamPart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3240)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3328)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates an error part that carries the error object itself (upstream `error: unk
 | --- | --- | --- |
 | `exception` | [Exception](https://learn.microsoft.com/dotnet/api/system.exception) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3258)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3346)
 
 <a id="Vercel_AI_Provider_ErrorStreamPart__ctor_System_String_"></a>
 
@@ -66,7 +66,7 @@ Creates an error part.
 | --- | --- | --- |
 | `message` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3243)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3331)
 
 <a id="Vercel_AI_Provider_ErrorStreamPart__ctor_Vercel_AI_Prompt_ProviderStreamError_"></a>
 
@@ -86,7 +86,7 @@ Creates an error part that carries the provider's structured error.
 | --- | --- | --- |
 | `error` | [ProviderStreamError](/api/Vercel.AI.Prompt/ProviderStreamError/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3250)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3338)
 
 ## Properties
 
@@ -106,7 +106,7 @@ Null when the provider reported only a message.
 
 **Value:** [ProviderStreamError](/api/Vercel.AI.Prompt/ProviderStreamError/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3275)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3363)
 
 <a id="Vercel_AI_Provider_ErrorStreamPart_Exception_"></a>
 <a id="Vercel_AI_Provider_ErrorStreamPart_Exception"></a>
@@ -123,7 +123,7 @@ The error object, such as an [ApiException](/api/Vercel.AI.Provider/ApiException
 
 **Value:** [Exception](https://learn.microsoft.com/dotnet/api/system.exception)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3269)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3357)
 
 <a id="Vercel_AI_Provider_ErrorStreamPart_Message_"></a>
 <a id="Vercel_AI_Provider_ErrorStreamPart_Message"></a>
@@ -140,4 +140,4 @@ Error message.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3266)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L3354)

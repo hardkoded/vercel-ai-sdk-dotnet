@@ -15,7 +15,7 @@ Namespace: [Vercel.AI](/api/Vercel.AI/)
 
 
 ```csharp
-public sealed class LanguageToolCapabilities
+public class LanguageToolCapabilities
 ```
 
 
@@ -23,7 +23,9 @@ Upstream `ModelCapabilities.language.tools`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L127)
+**Derived:** [AnthropicToolCapabilities](/api/Vercel.AI.Anthropic/AnthropicToolCapabilities/), [DeepSeekToolCapabilities](/api/Vercel.AI.DeepSeek/DeepSeekToolCapabilities/), [GoogleToolCapabilities](/api/Vercel.AI.Google/GoogleToolCapabilities/), [GroqToolCapabilities](/api/Vercel.AI.Groq/GroqToolCapabilities/), [MoonshotLanguageToolCapabilities](/api/Vercel.AI.Moonshot/MoonshotLanguageToolCapabilities/), [OpenAIToolCapabilities](/api/Vercel.AI.OpenAI/OpenAIToolCapabilities/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L130)
 
 ## Properties
 
@@ -42,7 +44,7 @@ Tool streaming.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L133)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L136)
 
 <a id="Vercel_AI_LanguageToolCapabilities_Usage_"></a>
 <a id="Vercel_AI_LanguageToolCapabilities_Usage"></a>
@@ -59,4 +61,4 @@ Tool usage.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L130)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L133)

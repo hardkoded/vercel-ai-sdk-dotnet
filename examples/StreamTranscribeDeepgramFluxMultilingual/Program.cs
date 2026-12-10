@@ -21,7 +21,7 @@ var provider = DeepgramProvider.Create();
 var speech = await GenerateSpeech.GenerateSpeechAsync(
     new GenerateSpeechRequest
     {
-        Model = (ISpeechCaller)provider.SpeechModel("flux"),
+        Model = provider.SpeechModel("flux"),
         Voice = "carmen",
         Language = "es",
         Text = "¡Hola! Esta es una prueba de transcripción multilingüe con Flux.",

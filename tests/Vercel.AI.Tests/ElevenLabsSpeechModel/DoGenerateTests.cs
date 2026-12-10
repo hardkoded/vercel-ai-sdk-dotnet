@@ -103,7 +103,7 @@ public sealed class DoGenerateTests
             new OpenAICompatibleOptions { ApiKey = "test-api-key" },
             handler
         );
-        var model = (ISpeechCaller)provider.SpeechModel("eleven_multilingual_v2");
+        var model = provider.SpeechModel("eleven_multilingual_v2");
 
         var result = await model.DoGenerateAsync(
             new SpeechModelCall(

@@ -23,7 +23,7 @@ Reranking capabilities of a Cohere model. Upstream `RerankingCapabilities` of `c
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [RerankingCapabilities](/api/Vercel.AI/RerankingCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereModelCatalog.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereModelCatalog.cs#L53)
 
 ## Properties
 
@@ -42,4 +42,4 @@ Upstream `relevantSpans`: returns the spans of each document that are most relev
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereModelCatalog.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereModelCatalog.cs#L56)

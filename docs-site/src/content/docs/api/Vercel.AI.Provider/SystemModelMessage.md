@@ -1,6 +1,6 @@
 ---
 title: "SystemModelMessage"
-description: "System instructions."
+description: "System instructions. Subclass it to carry caller fields; they survive MarkSummaryMessage, which copies the message."
 editUrl: false
 prev: false
 next: false
@@ -15,11 +15,11 @@ Namespace: [Vercel.AI.Provider](/api/Vercel.AI.Provider/)
 
 
 ```csharp
-public sealed class SystemModelMessage : ModelMessage
+public class SystemModelMessage : ModelMessage
 ```
 
 
-System instructions.
+System instructions. Subclass it to carry caller fields; they survive `MarkSummaryMessage`, which copies the message.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ModelMessage](/api/Vercel.AI.Provider/ModelMessage/)
 

@@ -23,7 +23,7 @@ A request to approve a tool call, kept in an assistant message.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [AssistantContentPart](/api/Vercel.AI.Provider/AssistantContentPart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1420)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1445)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates a tool-approval-request part.
 | `toolCallId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `isAutomatic` | [bool?](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1423)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1448)
 
 ## Properties
 
@@ -67,7 +67,7 @@ Approval id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1436)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1461)
 
 <a id="Vercel_AI_Provider_AssistantToolApprovalRequestPart_InputSchemaInput_"></a>
 <a id="Vercel_AI_Provider_AssistantToolApprovalRequestPart_InputSchemaInput"></a>
@@ -84,7 +84,7 @@ The input of the call before its input schema transformed it. Maps to `inputSche
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1451)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1476)
 
 <a id="Vercel_AI_Provider_AssistantToolApprovalRequestPart_IsAutomatic_"></a>
 <a id="Vercel_AI_Provider_AssistantToolApprovalRequestPart_IsAutomatic"></a>
@@ -101,7 +101,7 @@ Whether the approval was decided automatically, when known.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1442)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1467)
 
 <a id="Vercel_AI_Provider_AssistantToolApprovalRequestPart_Reason_"></a>
 <a id="Vercel_AI_Provider_AssistantToolApprovalRequestPart_Reason"></a>
@@ -118,7 +118,7 @@ Why the call needs approval, when a reason was given.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1445)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1470)
 
 <a id="Vercel_AI_Provider_AssistantToolApprovalRequestPart_Signature_"></a>
 <a id="Vercel_AI_Provider_AssistantToolApprovalRequestPart_Signature"></a>
@@ -135,7 +135,7 @@ HMAC-SHA256 signature that binds this request to its tool call, when the request
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1448)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1473)
 
 <a id="Vercel_AI_Provider_AssistantToolApprovalRequestPart_ToolCallId_"></a>
 <a id="Vercel_AI_Provider_AssistantToolApprovalRequestPart_ToolCallId"></a>
@@ -152,4 +152,4 @@ Id of the tool call that needs approval.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1439)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L1464)

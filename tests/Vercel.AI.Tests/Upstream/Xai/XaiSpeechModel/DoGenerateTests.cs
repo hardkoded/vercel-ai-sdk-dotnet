@@ -306,7 +306,7 @@ public sealed class DoGenerateTests
         var testDate = new DateTime(0, DateTimeKind.Utc);
         var model = new Vercel.AI.Xai.XaiSpeechModel(CreateProvider(handler), "", () => testDate);
 
-        var result = await ((ISpeechCaller)model).DoGenerateAsync(Call(), CancellationToken.None);
+        var result = await model.DoGenerateAsync(Call(), CancellationToken.None);
 
         Assert.Equal(testDate, result.Response.Timestamp);
         Assert.Equal("", result.Response.ModelId);

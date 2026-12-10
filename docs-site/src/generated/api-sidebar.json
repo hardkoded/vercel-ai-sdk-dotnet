@@ -232,6 +232,10 @@
     "slug": "api/Vercel.AI.TogetherAI"
   },
   {
+    "label": "Vercel.AI.Topaz",
+    "slug": "api/Vercel.AI.Topaz"
+  },
+  {
     "label": "Vercel.AI.TypeSafeAi",
     "slug": "api/Vercel.AI.TypeSafeAi"
   },

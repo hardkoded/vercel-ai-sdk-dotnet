@@ -134,7 +134,7 @@ public sealed class GoogleSpeechInspection
 }
 
 /// <summary>Gemini text-to-speech. Posts to <c>generateContent</c> with an audio response modality.</summary>
-public sealed class GoogleSpeechModel : ISpeechModel, ISpeechCaller
+public sealed class GoogleSpeechModel : ISpeechModel
 {
     private const int DefaultSampleRate = 24000;
 

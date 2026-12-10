@@ -27,7 +27,7 @@ The server must implement the protocol represented by [WebSocketChatTransportReq
 
 **Implements:** [IChatTransport](/api/Vercel.AI.Ui/IChatTransport/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/WebSocketChatTransport.cs#L548)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/WebSocketChatTransport.cs#L569)
 
 ## Constructors
 
@@ -50,7 +50,7 @@ Creates a transport.
 | --- | --- | --- |
 | `options` | [WebSocketChatTransportInitOptions](/api/Vercel.AI.Ui/WebSocketChatTransportInitOptions/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/WebSocketChatTransport.cs#L570)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/WebSocketChatTransport.cs#L594)
 
 ## Properties
 
@@ -70,7 +70,7 @@ Complete replays must reset the streaming message state before processing the fi
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/WebSocketChatTransport.cs#L588)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/WebSocketChatTransport.cs#L635)
 
 ## Methods
 
@@ -88,7 +88,7 @@ public void Close()
 Closes the current connection and errors any active response streams.
 A later request opens a new connection.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/WebSocketChatTransport.cs#L809)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/WebSocketChatTransport.cs#L903)
 
 <a id="Vercel_AI_Ui_WebSocketChatTransport_ReconnectToStreamAsync_"></a>
 <a id="Vercel_AI_Ui_WebSocketChatTransport_ReconnectToStreamAsync_Vercel_AI_Ui_ChatTransportReconnectToStreamOptions_System_Threading_CancellationToken_"></a>
@@ -113,7 +113,7 @@ Returns null if no active stream exists for the chat session.
 
 **Returns:** [Task&lt;IAsyncEnumerable&lt;JsonObject&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/WebSocketChatTransport.cs#L692)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/WebSocketChatTransport.cs#L739)
 
 <a id="Vercel_AI_Ui_WebSocketChatTransport_SendMessagesAsync_"></a>
 <a id="Vercel_AI_Ui_WebSocketChatTransport_SendMessagesAsync_Vercel_AI_Ui_ChatTransportSendMessagesOptions_System_Threading_CancellationToken_"></a>
@@ -137,4 +137,4 @@ Sends messages to the chat API endpoint and returns the streaming response.
 
 **Returns:** [Task&lt;IAsyncEnumerable&lt;JsonObject&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/WebSocketChatTransport.cs#L591)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Ui/WebSocketChatTransport.cs#L638)

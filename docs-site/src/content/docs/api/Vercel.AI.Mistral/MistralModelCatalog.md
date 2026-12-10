@@ -23,7 +23,7 @@ Mistral model catalog. Maps to `mistral-model-catalog.ts`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L255)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L238)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The 2026-12-03 audit returned invalid-model and model-not-in-use errors. Maps to
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L305)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L288)
 
 <a id="Vercel_AI_Mistral_MistralModelCatalog_EmbeddingModelIdList_"></a>
 <a id="Vercel_AI_Mistral_MistralModelCatalog_EmbeddingModelIdList"></a>
@@ -59,7 +59,7 @@ Known embedding model ids. Maps to `MistralModelIds['embedding']`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L359)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L342)
 
 <a id="Vercel_AI_Mistral_MistralModelCatalog_Entries_"></a>
 <a id="Vercel_AI_Mistral_MistralModelCatalog_Entries"></a>
@@ -76,7 +76,7 @@ Entries of every model id that declares capabilities. Maps to `mistralModelCatal
 
 **Value:** [IReadOnlyDictionary&lt;string, MistralModelEntry&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L435)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L418)
 
 <a id="Vercel_AI_Mistral_MistralModelCatalog_LanguageModelIds_"></a>
 <a id="Vercel_AI_Mistral_MistralModelCatalog_LanguageModelIds"></a>
@@ -93,7 +93,7 @@ Known language model ids. Maps to `MistralModelIds['language']`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L355)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L338)
 
 <a id="Vercel_AI_Mistral_MistralModelCatalog_SpeechModelIdList_"></a>
 <a id="Vercel_AI_Mistral_MistralModelCatalog_SpeechModelIdList"></a>
@@ -110,7 +110,7 @@ Known speech model ids. Maps to `MistralModelIds['speech']`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L362)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L345)
 
 <a id="Vercel_AI_Mistral_MistralModelCatalog_TranscriptionModelIdList_"></a>
 <a id="Vercel_AI_Mistral_MistralModelCatalog_TranscriptionModelIdList"></a>
@@ -127,7 +127,7 @@ Known transcription model ids. Maps to `MistralModelIds['transcription']`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L365)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L348)
 
 ## Methods
 
@@ -152,7 +152,7 @@ Returns the entry of a language model. Any other model id resolves to an entry w
 
 **Returns:** [MistralLanguageModelEntry](/api/Vercel.AI.Mistral/MistralLanguageModelEntry/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L438)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L421)
 
 <a id="Vercel_AI_Mistral_MistralModelCatalog_GetMistralSpeechModelEntry_"></a>
 <a id="Vercel_AI_Mistral_MistralModelCatalog_GetMistralSpeechModelEntry_System_String_"></a>
@@ -175,7 +175,7 @@ Returns the entry of a speech model. Maps to `getMistralSpeechModelEntry`.
 
 **Returns:** [MistralSpeechModelEntry](/api/Vercel.AI.Mistral/MistralSpeechModelEntry/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L452)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L435)
 
 <a id="Vercel_AI_Mistral_MistralModelCatalog_GetMistralTranscriptionModelEntry_"></a>
 <a id="Vercel_AI_Mistral_MistralModelCatalog_GetMistralTranscriptionModelEntry_System_String_"></a>
@@ -198,4 +198,4 @@ Returns the entry of a transcription model. Maps to `getMistralTranscriptionMode
 
 **Returns:** [MistralTranscriptionModelEntry](/api/Vercel.AI.Mistral/MistralTranscriptionModelEntry/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L444)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L427)

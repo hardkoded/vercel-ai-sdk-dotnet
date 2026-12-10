@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Azure](/api/Vercel.AI.Azure/)
 
 
 ```csharp
-public sealed class AzureImageModel : IImageModel, IImageCaller
+public sealed class AzureImageModel : IImageModel
 ```
 
 
@@ -24,7 +24,7 @@ Azure image model. Routes each call to the MAI image API or the OpenAI image API
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Implements:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/), [IImageCaller](/api/Vercel.AI.Operations/IImageCaller/)
+**Implements:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureImageModel.cs#L18)
 
@@ -171,7 +171,7 @@ public Task<ImageModelResult> DoGenerateAsync(ImageModelCall call, CancellationT
 ```
 
 
-Generates images.
+Generates images. Maps to `doGenerate` on an image model.
 
 **Parameters**
 
@@ -193,8 +193,6 @@ Generates images.
 public Task<ImageGenerationResult> DoGenerateAsync(ImageCallOptions options, CancellationToken cancellationToken)
 ```
 
-
-Generates images. Maps to `doGenerate` on an image model.
 
 **Parameters**
 
@@ -218,7 +216,7 @@ public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationTok
 ```
 
 
-Resolves a functional per-call limit. The default returns [MaxImagesPerCall](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_MaxImagesPerCall).
+Resolves a functional per-call limit. The default returns [MaxImagesPerCall](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_MaxImagesPerCall).
 
 **Parameters**
 
@@ -241,7 +239,7 @@ public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellation
 ```
 
 
-Resolves [SupportsFileInputs](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_SupportsFileInputs) for models that resolve it asynchronously. The default returns [SupportsFileInputs](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_SupportsFileInputs).
+Resolves [SupportsFileInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsFileInputs) for models that resolve it asynchronously. The default returns [SupportsFileInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsFileInputs).
 
 **Parameters**
 
@@ -264,7 +262,7 @@ public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellation
 ```
 
 
-Resolves [SupportsMaskInputs](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_SupportsMaskInputs) for models that resolve it asynchronously. The default returns [SupportsMaskInputs](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_SupportsMaskInputs).
+Resolves [SupportsMaskInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsMaskInputs) for models that resolve it asynchronously. The default returns [SupportsMaskInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsMaskInputs).
 
 **Parameters**
 

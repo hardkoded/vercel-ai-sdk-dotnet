@@ -23,7 +23,7 @@ Optional Voyage embedding fields.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Voyage/VoyageProvider.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Voyage/VoyageProvider.cs#L16)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates a request for `values`.
 | --- | --- | --- |
 | `values` | [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Voyage/VoyageProvider.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Voyage/VoyageProvider.cs#L19)
 
 ## Properties
 
@@ -65,7 +65,7 @@ Headers merged over the provider headers.
 
 **Value:** [IDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Voyage/VoyageProvider.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Voyage/VoyageProvider.cs#L40)
 
 <a id="Vercel_AI_Voyage_VoyageEmbeddingRequest_InputType_"></a>
 <a id="Vercel_AI_Voyage_VoyageEmbeddingRequest_InputType"></a>
@@ -82,7 +82,7 @@ public string? InputType { get; set; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Voyage/VoyageProvider.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Voyage/VoyageProvider.cs#L28)
 
 <a id="Vercel_AI_Voyage_VoyageEmbeddingRequest_OutputDimension_"></a>
 <a id="Vercel_AI_Voyage_VoyageEmbeddingRequest_OutputDimension"></a>
@@ -99,7 +99,7 @@ public int? OutputDimension { get; set; }
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Voyage/VoyageProvider.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Voyage/VoyageProvider.cs#L31)
 
 <a id="Vercel_AI_Voyage_VoyageEmbeddingRequest_OutputDtype_"></a>
 <a id="Vercel_AI_Voyage_VoyageEmbeddingRequest_OutputDtype"></a>
@@ -116,7 +116,7 @@ public string? OutputDtype { get; set; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Voyage/VoyageProvider.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Voyage/VoyageProvider.cs#L37)
 
 <a id="Vercel_AI_Voyage_VoyageEmbeddingRequest_Truncation_"></a>
 <a id="Vercel_AI_Voyage_VoyageEmbeddingRequest_Truncation"></a>
@@ -133,7 +133,7 @@ public bool? Truncation { get; set; }
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Voyage/VoyageProvider.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Voyage/VoyageProvider.cs#L34)
 
 <a id="Vercel_AI_Voyage_VoyageEmbeddingRequest_Values_"></a>
 <a id="Vercel_AI_Voyage_VoyageEmbeddingRequest_Values"></a>
@@ -150,4 +150,4 @@ Texts to embed.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Voyage/VoyageProvider.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Voyage/VoyageProvider.cs#L25)

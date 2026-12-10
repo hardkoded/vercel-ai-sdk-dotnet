@@ -422,7 +422,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
     }
 
     /// <summary>Deepgram Aura text-to-speech model.</summary>
-    public sealed class DeepgramSpeechModel : ISpeechModel, ISpeechCaller, IStreamingSpeechCaller
+    public sealed class DeepgramSpeechModel : ISpeechModel, IStreamingSpeechCaller
     {
         private static readonly string[] Pcm = { "linear16", "mulaw", "alaw" };
         private static readonly string[] NoContainer = { "mp3", "flac", "aac" };

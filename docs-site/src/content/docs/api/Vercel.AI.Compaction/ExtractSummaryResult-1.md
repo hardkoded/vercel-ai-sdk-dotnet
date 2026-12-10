@@ -48,7 +48,7 @@ All messages excluding any marked summary messages, preserving order.
 
 **Value:** [IReadOnlyList&lt;TMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/SummaryMessage.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/SummaryMessage.cs#L31)
 
 <a id="Vercel_AI_Compaction_ExtractSummaryResult_1_Summary_"></a>
 <a id="Vercel_AI_Compaction_ExtractSummaryResult_1_Summary"></a>
@@ -65,7 +65,7 @@ The most recent marked summary message found, or null if none exist.
 
 **Value:** `TMessage`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/SummaryMessage.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/SummaryMessage.cs#L25)
 
 <a id="Vercel_AI_Compaction_ExtractSummaryResult_1_SummaryIndex_"></a>
 <a id="Vercel_AI_Compaction_ExtractSummaryResult_1_SummaryIndex"></a>
@@ -82,4 +82,4 @@ The index of `Summary` in the input list, or -1 if none exist.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/SummaryMessage.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/SummaryMessage.cs#L28)

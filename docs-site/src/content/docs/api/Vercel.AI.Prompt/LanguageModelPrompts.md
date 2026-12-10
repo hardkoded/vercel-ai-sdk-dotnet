@@ -103,7 +103,7 @@ Downloads files from URLs in the user messages. Maps to `downloadAssets`.
 
 **Returns:** [Task&lt;IReadOnlyDictionary&lt;string, DownloadResult&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1) — Downloaded data by URL. Only URLs the download function returned data for.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/ConvertToLanguageModelPrompt.cs#L252)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/ConvertToLanguageModelPrompt.cs#L253)
 
 <a id="Vercel_AI_Prompt_LanguageModelPrompts_MapToolResultOutput_"></a>
 <a id="Vercel_AI_Prompt_LanguageModelPrompts_MapToolResultOutput_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_UserContentPart__System_Collections_Generic_IReadOnlyDictionary_System_String_Vercel_AI_Util_DownloadResult__System_String_System_Collections_Generic_ICollection_Vercel_AI_Util_ModelWarning__"></a>
@@ -129,4 +129,4 @@ Maps the `content` output of a tool result to its language model form. Maps to `
 
 **Returns:** [IReadOnlyList&lt;UserContentPart&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/ConvertToLanguageModelPrompt.cs#L395)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/ConvertToLanguageModelPrompt.cs#L396)

@@ -14,7 +14,7 @@ namespace Vercel.AI.Gateway;
 /// Gateway speech model, routed through <c>/speech-model</c>. Maps to <c>GatewaySpeechModel</c> in
 /// <c>gateway-speech-model.ts</c>. Streaming speech runs over the <c>/speech-model</c> WebSocket.
 /// </summary>
-public sealed class GatewaySpeechModel : ISpeechModel, ISpeechCaller, IStreamingSpeechCaller
+public sealed class GatewaySpeechModel : ISpeechModel, IStreamingSpeechCaller
 {
     private readonly GatewayProvider _provider;
 

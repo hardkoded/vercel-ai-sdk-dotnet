@@ -15,68 +15,34 @@ Namespace: [Vercel.AI.DeepSeek](/api/Vercel.AI.DeepSeek/)
 
 
 ```csharp
-public sealed class DeepSeekLanguageCapabilities
+public sealed class DeepSeekLanguageCapabilities : LanguageCapabilities
 ```
 
 
 The language capabilities of a DeepSeek model. Upstream `LanguageCapabilities` of `deepseek-model-catalog.ts`.
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [LanguageCapabilities](/api/Vercel.AI/LanguageCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L115)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L94)
+
+## Constructors
+
+<a id="Vercel_AI_DeepSeek_DeepSeekLanguageCapabilities__ctor_"></a>
+<a id="Vercel_AI_DeepSeek_DeepSeekLanguageCapabilities__ctor"></a>
+
+### DeepSeekLanguageCapabilities()
+
+
+```csharp
+public DeepSeekLanguageCapabilities()
+```
+
+
+Creates the capabilities with empty sections.
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L97)
 
 ## Properties
-
-<a id="Vercel_AI_DeepSeek_DeepSeekLanguageCapabilities_Endpoints_"></a>
-<a id="Vercel_AI_DeepSeek_DeepSeekLanguageCapabilities_Endpoints"></a>
-
-### Endpoints
-
-
-```csharp
-public DeepSeekEndpointCapabilities Endpoints { get; init; }
-```
-
-
-Upstream `endpoints`.
-
-**Value:** [DeepSeekEndpointCapabilities](/api/Vercel.AI.DeepSeek/DeepSeekEndpointCapabilities/)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L139)
-
-<a id="Vercel_AI_DeepSeek_DeepSeekLanguageCapabilities_Inputs_"></a>
-<a id="Vercel_AI_DeepSeek_DeepSeekLanguageCapabilities_Inputs"></a>
-
-### Inputs
-
-
-```csharp
-public LanguageInputCapabilities Inputs { get; init; }
-```
-
-
-Upstream `inputs`.
-
-**Value:** [LanguageInputCapabilities](/api/Vercel.AI/LanguageInputCapabilities/)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L121)
-
-<a id="Vercel_AI_DeepSeek_DeepSeekLanguageCapabilities_ObjectGeneration_"></a>
-<a id="Vercel_AI_DeepSeek_DeepSeekLanguageCapabilities_ObjectGeneration"></a>
-
-### ObjectGeneration
-
-
-```csharp
-public ModelCapability ObjectGeneration { get; init; }
-```
-
-
-Upstream `objectGeneration`.
-
-**Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L124)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageCapabilities_Reasoning_"></a>
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageCapabilities_Reasoning"></a>
@@ -93,7 +59,7 @@ Upstream `reasoning`.
 
 **Value:** [DeepSeekReasoningCapabilities](/api/Vercel.AI.DeepSeek/DeepSeekReasoningCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L130)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L118)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageCapabilities_Sampling_"></a>
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageCapabilities_Sampling"></a>
@@ -110,7 +76,7 @@ Upstream `sampling`.
 
 **Value:** [DeepSeekSamplingCapabilities](/api/Vercel.AI.DeepSeek/DeepSeekSamplingCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L133)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L131)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageCapabilities_StructuredOutput_"></a>
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageCapabilities_StructuredOutput"></a>
@@ -127,7 +93,7 @@ Upstream `structuredOutput`.
 
 **Value:** [DeepSeekStructuredOutputCapabilities](/api/Vercel.AI.DeepSeek/DeepSeekStructuredOutputCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L136)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L148)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageCapabilities_TextGeneration_"></a>
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageCapabilities_TextGeneration"></a>
@@ -144,7 +110,7 @@ Upstream `textGeneration`.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L118)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L145)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageCapabilities_Tools_"></a>
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageCapabilities_Tools"></a>
@@ -161,4 +127,4 @@ Upstream `tools`.
 
 **Value:** [DeepSeekToolCapabilities](/api/Vercel.AI.DeepSeek/DeepSeekToolCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L127)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L105)
