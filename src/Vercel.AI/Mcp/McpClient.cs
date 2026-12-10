@@ -267,6 +267,9 @@ public sealed class McpClient
 
     private const int DefaultMaxToolCallRetries = 0;
     private const int MaxInputRequiredRounds = 10;
+
+    // Upper bound for the tool-list pages that ListToolsAsync fetches automatically. Maps to MAX_AUTOMATIC_TOOL_PAGES.
+    private const int MaxAutomaticToolPages = 100;
     private const int InputRequiredRetryDelay = 250;
     private const int DefaultProtocolDiscoveryTimeoutMilliseconds = 1000;
     private const string DefaultClientName = "ai-sdk-mcp-client";
@@ -458,14 +461,34 @@ public sealed class McpClient
     )
     {
         var definitions = new List<McpTool>();
-        string? cursor = null;
-        do
+        var requestedCursors = new HashSet<string>(StringComparer.Ordinal);
+        var pageCount = 1;
+        var page = await ListToolDefinitionsAsync(null, options, cancellationToken)
+            .ConfigureAwait(false);
+        definitions.AddRange(page.Tools);
+
+        while (page.NextCursor is { } cursor)
         {
-            var page = await ListToolDefinitionsAsync(cursor, options, cancellationToken)
+            // A server that hands back a cursor it already received never makes progress.
+            if (requestedCursors.Contains(cursor))
+            {
+                throw new MCPClientError("Repeated MCP tools pagination cursor");
+            }
+
+            if (pageCount >= MaxAutomaticToolPages)
+            {
+                throw new MCPClientError(
+                    $"MCP tools pagination exceeded {MaxAutomaticToolPages} pages. "
+                        + "Paginate manually with ListToolDefinitionsAsync(cursor) and ToolsFromDefinitions()."
+                );
+            }
+
+            requestedCursors.Add(cursor);
+            pageCount++;
+            page = await ListToolDefinitionsAsync(cursor, options, cancellationToken)
                 .ConfigureAwait(false);
             definitions.AddRange(page.Tools);
-            cursor = page.NextCursor;
-        } while (cursor is not null);
+        }
 
         return ToolsFromDefinitions(new McpListToolsResult(definitions), schemas);
     }
