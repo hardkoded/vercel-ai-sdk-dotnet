@@ -101,7 +101,6 @@ public sealed class XaiImageModel : IImageModel
         return Task.FromResult(MaxImagesPerCall);
     }
 
-
     /// <inheritdoc />
     public async Task<ImageModelResult> DoGenerateAsync(
         ImageModelCall call,

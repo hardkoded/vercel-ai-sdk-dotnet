@@ -75,7 +75,6 @@ public sealed class GoogleVertexImageModel : IImageModel
         return Task.FromResult<int?>(MaxImagesPerCall);
     }
 
-
     /// <inheritdoc />
     public async Task<ImageModelResult> DoGenerateAsync(
         ImageModelCall call,

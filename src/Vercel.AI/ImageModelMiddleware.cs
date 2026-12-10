@@ -216,5 +216,4 @@ internal sealed class MiddlewareImageModel(
             )
             .ConfigureAwait(false);
     }
-
 }

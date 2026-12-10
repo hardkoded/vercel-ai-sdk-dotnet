@@ -74,7 +74,6 @@ public sealed class AmazonBedrockImageModel : IImageModel
         return Task.FromResult(MaxImagesPerCall);
     }
 
-
     /// <inheritdoc />
     public async Task<ImageModelResult> DoGenerateAsync(
         ImageModelCall call,

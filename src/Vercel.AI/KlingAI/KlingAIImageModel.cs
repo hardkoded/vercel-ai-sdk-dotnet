@@ -81,7 +81,6 @@ public sealed class KlingAIImageModel : IImageModel
     public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken) =>
         Task.FromResult(MaxImagesPerCall);
 
-
     /// <inheritdoc />
     public async Task<ImageModelResult> DoGenerateAsync(
         ImageModelCall options,
