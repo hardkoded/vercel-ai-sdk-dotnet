@@ -90,7 +90,7 @@ const pages = [
     },
 ];
 
-// docs/articles/models/*.md: one page per provider, written by build/generate-model-pages.py.
+// docs/articles/models/*.md: one page per provider, hand-written, with MarkdownSnippets examples.
 const modelsDir = path.join(repoRoot, "docs/articles/models");
 for (const file of (await readdir(modelsDir).catch(() => [])).filter((name) => name.endsWith(".md")).sort()) {
     const raw = await readFile(path.join(modelsDir, file), "utf8");
