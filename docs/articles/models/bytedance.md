@@ -20,7 +20,7 @@ Image model:
 <!-- snippet: models-bytedance-1 -->
 <a id='snippet-models-bytedance-1'></a>
 ```cs
-var model = (IImageCaller)ByteDanceProvider.Create().ImageModel("seedream-5-0-260128");
+var model = ByteDanceProvider.Create().ImageModel("seedream-5-0-260128");
 var result = await GenerateImage.GenerateImageAsync(
     new GenerateImageRequest { Model = model, Text = "A red apple sticker" }
 );

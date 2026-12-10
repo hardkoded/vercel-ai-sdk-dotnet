@@ -37,7 +37,7 @@ await File.WriteAllBytesAsync("video.mp4", result.Video.Data);
 Image model:
 
 ```csharp
-var imageModel = (IImageCaller)KlingAIProvider.Create().ImageModel("kling-image-4.0");
+var imageModel = KlingAIProvider.Create().ImageModel("kling-image-4.0");
 var image = await GenerateImage.GenerateImageAsync(
     new GenerateImageRequest { Model = imageModel, Text = "A sunlit botanical greenhouse" }
 );

@@ -22,7 +22,7 @@ Image model. The example reads an existing `input.png` image to enhance:
 <!-- snippet: models-topaz-1 -->
 <a id='snippet-models-topaz-1'></a>
 ```cs
-var model = (IImageCaller)TopazProvider.Create().ImageModel("wonder-3.5");
+var model = TopazProvider.Create().ImageModel("wonder-3.5");
 var result = await GenerateImage.GenerateImageAsync(
     new GenerateImageRequest
     {

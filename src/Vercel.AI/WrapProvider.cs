@@ -50,9 +50,7 @@ public static class WrapProvider
                 return model;
             }
 
-            return model is IImageCaller caller
-                ? (IImageModel)caller.WrapImageModel(imageModelMiddleware)
-                : model;
+            return model.WrapImageModel(imageModelMiddleware);
         }
 
         public override IEmbeddingModel EmbeddingModel(string modelId) =>

@@ -433,11 +433,7 @@ public static class MessagePruning
             return message;
         }
 
-        return new AssistantModelMessage(kept)
-        {
-            ProviderOptions = message.ProviderOptions,
-            Summary = message.Summary,
-        };
+        return message.CopyWithParts(kept, true);
     }
 
     private static List<Entry> EntriesOf(List<ModelMessage> group)

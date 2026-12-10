@@ -58,16 +58,7 @@ internal static class CloneModelMessage
             return message;
         }
 
-        return new AssistantModelMessage(
-            assistant.Text,
-            assistant.ToolCalls,
-            assistant.Reasoning,
-            assistant.ReasoningProviderOptions,
-            parts
-        )
-        {
-            ProviderOptions = assistant.ProviderOptions,
-        };
+        return assistant.CopyWithParts(parts, false);
     }
 
     private static ModelMessage CloneUserMessage(UserModelMessage user)
@@ -94,9 +85,7 @@ internal static class CloneModelMessage
             content[i] = part;
         }
 
-        return changed
-            ? new UserModelMessage(content) { ProviderOptions = user.ProviderOptions }
-            : user;
+        return changed ? user.CopyWithContent(content) : user;
     }
 
     private static ToolModelMessage CloneToolMessage(ToolModelMessage tool)
@@ -108,18 +97,8 @@ internal static class CloneModelMessage
                 return tool;
             }
 
-            // The content constructor snapshots the parts, which copies every byte payload.
-            return new ToolModelMessage(
-                tool.ToolCallId,
-                tool.ToolName,
-                tool.OutputContent,
-                tool.ProviderMetadata
-            )
-            {
-                ProviderOptions = tool.ProviderOptions,
-                OutputProviderOptions = tool.OutputProviderOptions,
-                MessageProviderOptions = tool.MessageProviderOptions,
-            };
+            // The snapshot copies every byte payload.
+            return tool.CopyWithOutputContent(tool.OutputContent);
         }
 
         var results = new ToolModelMessage[tool.Results.Count];
@@ -135,13 +114,7 @@ internal static class CloneModelMessage
             return tool;
         }
 
-        return new ToolModelMessage(results)
-        {
-            ProviderOptions = tool.ProviderOptions,
-            OutputProviderOptions = tool.OutputProviderOptions,
-            MessageProviderOptions = tool.MessageProviderOptions,
-            ApprovalResponses = tool.ApprovalResponses,
-        };
+        return tool.CopyWithResults(results);
     }
 
     private static AssistantContentPart ClonePart(AssistantContentPart part)

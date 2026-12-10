@@ -46,6 +46,26 @@ public sealed class DeepInfraImageModel : IImageModel
     /// <summary>True when the model takes a mask, false when it takes input images but no mask, null when unknown. Maps to <c>supportsMaskInputs</c>.</summary>
     public bool? SupportsMaskInputs => SupportsFileInputs;
 
+    int? IImageModel.MaxImagesPerCall => MaxImagesPerCall;
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<bool?>(SupportsFileInputs);
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<bool?>(SupportsMaskInputs);
+
+    /// <inheritdoc />
+    public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<int?>(MaxImagesPerCall);
+
+    /// <inheritdoc />
+    public Task<global::Vercel.AI.Operations.ImageModelResult> DoGenerateAsync(
+        global::Vercel.AI.Operations.ImageModelCall call,
+        CancellationToken cancellationToken
+    ) => ImageModelBridge.GenerateAsync(this, call, cancellationToken);
+
     private static readonly HashSet<string> FileInputModels = new(StringComparer.Ordinal)
     {
         "stabilityai/sd3.5",

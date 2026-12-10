@@ -55,7 +55,8 @@ public sealed class GatewayRerankingModel : IRerankingModel, IRerankCaller
         return new Provider.RerankResult(
             response
                 .Ranking.Select(rank => new RerankItem(rank.Index, rank.RelevanceScore))
-                .ToList()
+                .ToList(),
+            response.ProviderMetadata
         );
     }
 

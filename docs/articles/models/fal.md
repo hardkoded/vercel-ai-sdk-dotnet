@@ -21,7 +21,7 @@ Image model:
 <!-- snippet: models-fal-1 -->
 <a id='snippet-models-fal-1'></a>
 ```cs
-var model = (IImageCaller)FalProvider.Create().ImageModel("fal-ai/flux/dev");
+var model = FalProvider.Create().ImageModel("fal-ai/flux/dev");
 var result = await GenerateImage.GenerateImageAsync(
     new GenerateImageRequest { Model = model, Text = "A red apple sticker" }
 );

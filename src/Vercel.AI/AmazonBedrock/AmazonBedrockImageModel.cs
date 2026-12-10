@@ -14,7 +14,7 @@ using ProviderGeneratedImage = Vercel.AI.Provider.GeneratedImage;
 namespace Vercel.AI.AmazonBedrock;
 
 /// <summary>Amazon Bedrock <c>InvokeModel</c> image model, such as Nova Canvas. Maps to <c>AmazonBedrockImageModel</c>.</summary>
-public sealed class AmazonBedrockImageModel : IImageModel, IImageCaller
+public sealed class AmazonBedrockImageModel : IImageModel
 {
     private readonly AmazonBedrockProvider _provider;
     private readonly Func<DateTime>? _currentDate;

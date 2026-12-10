@@ -170,46 +170,6 @@ public sealed class ImageModelResult
     public bool? IsRetryable { get; }
 }
 
-/// <summary>Image model used by <see cref="GenerateImage"/>.</summary>
-public interface IImageCaller
-{
-    /// <summary>Provider id.</summary>
-    string Provider { get; }
-
-    /// <summary>Model id.</summary>
-    string ModelId { get; }
-
-    /// <summary>Maximum images in one call. Null uses 1.</summary>
-    int? MaxImagesPerCall { get; }
-
-    /// <summary>
-    /// True when the model supports image file inputs for image editing, false when it does not, null when unknown.
-    /// Callers should only route image editing requests to the model when this is true. Maps to <c>supportsFileInputs</c>.
-    /// </summary>
-    bool? SupportsFileInputs { get; }
-
-    /// <summary>
-    /// True when the model supports mask inputs for image editing, false when it does not, null when unknown.
-    /// Mask support is advertised separately because some models support file inputs without masks. Maps to <c>supportsMaskInputs</c>.
-    /// </summary>
-    bool? SupportsMaskInputs { get; }
-
-    /// <summary>Resolves <see cref="SupportsFileInputs"/> for models that resolve it asynchronously. The default returns <see cref="SupportsFileInputs"/>.</summary>
-    Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken);
-
-    /// <summary>Resolves <see cref="SupportsMaskInputs"/> for models that resolve it asynchronously. The default returns <see cref="SupportsMaskInputs"/>.</summary>
-    Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken);
-
-    /// <summary>Resolves a functional per-call limit. The default returns <see cref="MaxImagesPerCall"/>.</summary>
-    Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken);
-
-    /// <summary>Generates images.</summary>
-    Task<ImageModelResult> DoGenerateAsync(
-        ImageModelCall call,
-        CancellationToken cancellationToken
-    );
-}
-
 /// <summary>A generated image file.</summary>
 public sealed class GeneratedImage
 {
@@ -373,8 +333,11 @@ public sealed class ImagePrompt
 /// <summary>Options for <see cref="GenerateImage.GenerateImageAsync"/>.</summary>
 public sealed class GenerateImageRequest : OperationRequest
 {
-    /// <summary>Image model.</summary>
-    public IImageCaller? Model { get; set; }
+    /// <summary>Image model. Takes precedence over <see cref="ModelId"/>.</summary>
+    public IImageModel? Model { get; set; }
+
+    /// <summary>Model id resolved through the default provider, or Gateway when none is set. Used when <see cref="Model"/> is null.</summary>
+    public string? ModelId { get; set; }
 
     /// <summary>Text prompt. Ignored when <see cref="Prompt"/> is set.</summary>
     public string? Text { get; set; }
@@ -423,8 +386,12 @@ public static class GenerateImage
             throw new ArgumentNullException(nameof(request));
         }
 
-        var model = request.Model
-            ?? throw new InvalidArgumentException("model", null, "model is required");
+        if (request.Model is null && string.IsNullOrWhiteSpace(request.ModelId))
+        {
+            throw new InvalidArgumentException("model", null, "model is required");
+        }
+
+        var model = ResolveModel.ResolveImageModel(request.Model, request.ModelId);
         var token = request.CancellationToken.CanBeCanceled
             ? request.CancellationToken
             : cancellationToken;
@@ -526,7 +493,7 @@ public static class GenerateImage
     }
 
     private static async Task<IReadOnlyList<ImageModelResult>> GenerateCallAsync(
-        IImageCaller model,
+        IImageModel model,
         GenerateImageRequest request,
         int count,
         IReadOnlyDictionary<string, string> headers,

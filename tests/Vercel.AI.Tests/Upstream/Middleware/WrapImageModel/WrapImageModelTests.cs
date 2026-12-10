@@ -61,7 +61,8 @@ public sealed class WrapImageModelTests
     public async Task Should_call_transformParams_middleware_for_doGenerate()
     {
         var mockModel = new MockImageModel();
-        var transformCalls = new List<(ImageModelCall Call, IImageCaller Model)>();
+        var transformCalls =
+            new List<(ImageModelCall Call, Vercel.AI.Provider.IImageModel Model)>();
         var wrappedModel = mockModel.WrapImageModel(
             new LambdaImageMiddleware
             {
@@ -127,7 +128,7 @@ public sealed class WrapImageModelTests
     [UpstreamTest(
         Id + "should support models that use \"this\" context in maxImagesPerCall",
         Coverage = UpstreamCoverage.Covered,
-        Note = "The upstream function-valued maxImagesPerCall is IImageCaller.ResolveMaxImagesPerCallAsync."
+        Note = "The upstream function-valued maxImagesPerCall is IImageModel.ResolveMaxImagesPerCallAsync."
     )]
     public async Task Should_support_models_that_use_this_context_in_maxImagesPerCall()
     {

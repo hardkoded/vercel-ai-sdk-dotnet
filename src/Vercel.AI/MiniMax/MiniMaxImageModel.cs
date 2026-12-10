@@ -51,7 +51,7 @@ public sealed class MiniMaxImageModelConfig
 /// MiniMax image model. It posts to <c>{baseURL}/images/generations</c>, or <c>/images/edits</c> when input images are given,
 /// asks for URL output, and downloads each image.
 /// </summary>
-public sealed class MiniMaxImageModel : IImageModel, IImageCaller
+public sealed class MiniMaxImageModel : IImageModel
 {
     private const int ImagesPerCall = 10;
 

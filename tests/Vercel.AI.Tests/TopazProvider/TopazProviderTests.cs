@@ -187,7 +187,7 @@ public sealed class TopazProviderTests
             Environment.SetEnvironmentVariable("TOPAZ_API_KEY", null);
             var server = new TopazServer();
             var provider = CreateProvider(null, server);
-            var caller = Assert.IsAssignableFrom<IImageCaller>(provider.ImageModel("wonder-3.5"));
+            var caller = Assert.IsAssignableFrom<IImageModel>(provider.ImageModel("wonder-3.5"));
 
             // The key is loaded lazily, when headers are first resolved.
             var exception = await Assert.ThrowsAsync<AiSdkException>(() =>

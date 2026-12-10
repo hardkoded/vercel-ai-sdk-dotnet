@@ -16,7 +16,7 @@ internal static class BytedanceDocs
     public static async Task Example1(string key)
     {
         #region models-bytedance-1
-        var model = (IImageCaller)ByteDanceProvider.Create().ImageModel("seedream-5-0-260128");
+        var model = ByteDanceProvider.Create().ImageModel("seedream-5-0-260128");
         var result = await GenerateImage.GenerateImageAsync(
             new GenerateImageRequest { Model = model, Text = "A red apple sticker" }
         );
