@@ -1081,11 +1081,16 @@ public sealed class GenerateImageTests
         return Convert.FromBase64String(Png);
     }
 
-    private sealed class ImageFake : IImageCaller
+    private sealed class ImageFake : Vercel.AI.Provider.IImageModel
     {
         public string Provider => "test-provider";
 
         public string ModelId => "test-model";
+
+        public Task<Vercel.AI.Provider.ImageGenerationResult> DoGenerateAsync(
+            Vercel.AI.Provider.ImageCallOptions options,
+            CancellationToken cancellationToken
+        ) => throw new NotSupportedException();
 
         public int? MaxImagesPerCall { get; set; }
 

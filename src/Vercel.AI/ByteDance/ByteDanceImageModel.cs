@@ -12,7 +12,7 @@ using ProviderGeneratedImage = Vercel.AI.Provider.GeneratedImage;
 namespace Vercel.AI.ByteDance;
 
 /// <summary>ByteDance Seedream image model. Input files turn a generation into an edit.</summary>
-public sealed class ByteDanceImageModel : IImageModel, IImageCaller
+public sealed class ByteDanceImageModel : IImageModel
 {
     private static readonly HashSet<string> HandledOptions = new(StringComparer.Ordinal)
     {

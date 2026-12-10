@@ -20,7 +20,7 @@ Image model:
 <!-- snippet: models-black-forest-labs-1 -->
 <a id='snippet-models-black-forest-labs-1'></a>
 ```cs
-var model = (IImageCaller)BlackForestLabsProvider.Create().ImageModel("flux-pro-1.1");
+var model = BlackForestLabsProvider.Create().ImageModel("flux-pro-1.1");
 var result = await GenerateImage.GenerateImageAsync(
     new GenerateImageRequest { Model = model, Text = "A red apple sticker" }
 );

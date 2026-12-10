@@ -147,10 +147,10 @@ public sealed class WrapProviderTests
     }
 
     private sealed class RecordingImageMiddleware(
-        Func<global::Vercel.AI.Operations.IImageCaller, string?> overrideModelId
+        Func<global::Vercel.AI.Provider.IImageModel, string?> overrideModelId
     ) : ImageModelMiddleware
     {
-        public override string? OverrideModelId(global::Vercel.AI.Operations.IImageCaller model) =>
+        public override string? OverrideModelId(global::Vercel.AI.Provider.IImageModel model) =>
             overrideModelId(model);
     }
 

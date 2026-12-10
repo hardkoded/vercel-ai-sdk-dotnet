@@ -966,6 +966,33 @@ public sealed class OpenAICompatibleImageModel : IImageModel
     /// <inheritdoc />
     public string ModelId { get; }
 
+    /// <summary>Maximum images in one call. Maps to <c>maxImagesPerCall</c>.</summary>
+    public int? MaxImagesPerCall => 10;
+
+    /// <summary>Unknown for OpenAI-compatible models. Maps to <c>supportsFileInputs</c>.</summary>
+    public bool? SupportsFileInputs => null;
+
+    /// <summary>Unknown for OpenAI-compatible models. Maps to <c>supportsMaskInputs</c>.</summary>
+    public bool? SupportsMaskInputs => null;
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<bool?>(SupportsFileInputs);
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<bool?>(SupportsMaskInputs);
+
+    /// <inheritdoc />
+    public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<int?>(MaxImagesPerCall);
+
+    /// <inheritdoc />
+    public Task<global::Vercel.AI.Operations.ImageModelResult> DoGenerateAsync(
+        global::Vercel.AI.Operations.ImageModelCall call,
+        CancellationToken cancellationToken
+    ) => ImageModelBridge.GenerateAsync(this, call, cancellationToken);
+
     /// <inheritdoc />
     public async Task<ImageGenerationResult> DoGenerateAsync(
         ImageCallOptions options,

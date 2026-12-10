@@ -61,6 +61,26 @@ public sealed class TogetherAIImageModel : IImageModel
     /// <summary>Null when the file input support is unknown, otherwise false. Maps to <c>supportsMaskInputs</c>.</summary>
     public bool? SupportsMaskInputs => SupportsFileInputs == null ? null : false;
 
+    int? IImageModel.MaxImagesPerCall => MaxImagesPerCall;
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<bool?>(SupportsFileInputs);
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<bool?>(SupportsMaskInputs);
+
+    /// <inheritdoc />
+    public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<int?>(MaxImagesPerCall);
+
+    /// <inheritdoc />
+    public Task<global::Vercel.AI.Operations.ImageModelResult> DoGenerateAsync(
+        global::Vercel.AI.Operations.ImageModelCall call,
+        CancellationToken cancellationToken
+    ) => ImageModelBridge.GenerateAsync(this, call, cancellationToken);
+
     private static bool? ToNullable(ModelCapability support) =>
         support.IsUnknown ? null : support.IsSupported;
 

@@ -22,7 +22,7 @@ namespace Vercel.AI.Topaz;
 /// processed per call. It submits multipart form data to <c>/image/v1/enhance-gen/async</c>, polls the process status,
 /// then downloads the resulting image.
 /// </summary>
-public sealed class TopazImageModel : IImageModel, IImageCaller
+public sealed class TopazImageModel : IImageModel
 {
     private readonly TopazProvider _provider;
     private readonly Func<DateTimeOffset> _clock;

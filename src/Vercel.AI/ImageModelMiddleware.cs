@@ -16,7 +16,7 @@ public sealed class ImageModelWrapContext
     /// <summary>Creates a context.</summary>
     public ImageModelWrapContext(
         ImageModelCall call,
-        IImageCaller model,
+        IImageModel model,
         Func<CancellationToken, Task<ImageModelResult>> doGenerate
     )
     {
@@ -29,7 +29,7 @@ public sealed class ImageModelWrapContext
     public ImageModelCall Call { get; }
 
     /// <summary>The wrapped model.</summary>
-    public IImageCaller Model { get; }
+    public IImageModel Model { get; }
 
     /// <summary>Calls <c>doGenerate</c> of the wrapped model with <see cref="Call"/>.</summary>
     public Task<ImageModelResult> DoGenerateAsync(CancellationToken cancellationToken) =>
@@ -42,7 +42,7 @@ public interface IImageModelMiddleware
     /// <summary>Transforms the call before it runs. Maps to <c>transformParams</c>.</summary>
     Task<ImageModelCall> TransformParamsAsync(
         ImageModelCall call,
-        IImageCaller model,
+        IImageModel model,
         CancellationToken cancellationToken
     );
 
@@ -53,31 +53,31 @@ public interface IImageModelMiddleware
     );
 
     /// <summary>Overrides the provider id. Null keeps the model's. Maps to <c>overrideProvider</c>.</summary>
-    string? OverrideProvider(IImageCaller model);
+    string? OverrideProvider(IImageModel model);
 
     /// <summary>Overrides the model id. Null keeps the model's. Maps to <c>overrideModelId</c>.</summary>
-    string? OverrideModelId(IImageCaller model);
+    string? OverrideModelId(IImageModel model);
 
     /// <summary>Overrides the maximum images per call. Null keeps the model's. Maps to <c>overrideMaxImagesPerCall</c>.</summary>
-    int? OverrideMaxImagesPerCall(IImageCaller model);
+    int? OverrideMaxImagesPerCall(IImageModel model);
 
     /// <summary>
-    /// Overrides <see cref="IImageCaller.SupportsFileInputs"/>. Null keeps the model's. A function that returns null overrides it to unknown.
+    /// Overrides <see cref="IImageModel.SupportsFileInputs"/>. Null keeps the model's. A function that returns null overrides it to unknown.
     /// Maps to <c>overrideSupportsFileInputs</c>.
     /// </summary>
-    Func<IImageCaller, bool?>? OverrideSupportsFileInputs { get; }
+    Func<IImageModel, bool?>? OverrideSupportsFileInputs { get; }
 
     /// <summary>
-    /// Overrides <see cref="IImageCaller.SupportsMaskInputs"/>. Null keeps the model's. A function that returns null overrides it to unknown.
+    /// Overrides <see cref="IImageModel.SupportsMaskInputs"/>. Null keeps the model's. A function that returns null overrides it to unknown.
     /// Maps to <c>overrideSupportsMaskInputs</c>.
     /// </summary>
-    Func<IImageCaller, bool?>? OverrideSupportsMaskInputs { get; }
+    Func<IImageModel, bool?>? OverrideSupportsMaskInputs { get; }
 
     /// <summary>Asynchronous variant of <see cref="OverrideSupportsFileInputs"/>. Takes precedence over it when both are set.</summary>
-    Func<IImageCaller, Task<bool?>>? OverrideSupportsFileInputsAsync { get; }
+    Func<IImageModel, Task<bool?>>? OverrideSupportsFileInputsAsync { get; }
 
     /// <summary>Asynchronous variant of <see cref="OverrideSupportsMaskInputs"/>. Takes precedence over it when both are set.</summary>
-    Func<IImageCaller, Task<bool?>>? OverrideSupportsMaskInputsAsync { get; }
+    Func<IImageModel, Task<bool?>>? OverrideSupportsMaskInputsAsync { get; }
 }
 
 /// <summary>Passes every operation through. Override what the middleware changes.</summary>
@@ -86,7 +86,7 @@ public abstract class ImageModelMiddleware : IImageModelMiddleware
     /// <inheritdoc />
     public virtual Task<ImageModelCall> TransformParamsAsync(
         ImageModelCall call,
-        IImageCaller model,
+        IImageModel model,
         CancellationToken cancellationToken
     ) => Task.FromResult(call);
 
@@ -97,25 +97,25 @@ public abstract class ImageModelMiddleware : IImageModelMiddleware
     ) => context.DoGenerateAsync(cancellationToken);
 
     /// <inheritdoc />
-    public virtual string? OverrideProvider(IImageCaller model) => null;
+    public virtual string? OverrideProvider(IImageModel model) => null;
 
     /// <inheritdoc />
-    public virtual string? OverrideModelId(IImageCaller model) => null;
+    public virtual string? OverrideModelId(IImageModel model) => null;
 
     /// <inheritdoc />
-    public virtual int? OverrideMaxImagesPerCall(IImageCaller model) => null;
+    public virtual int? OverrideMaxImagesPerCall(IImageModel model) => null;
 
     /// <inheritdoc />
-    public virtual Func<IImageCaller, bool?>? OverrideSupportsFileInputs => null;
+    public virtual Func<IImageModel, bool?>? OverrideSupportsFileInputs => null;
 
     /// <inheritdoc />
-    public virtual Func<IImageCaller, bool?>? OverrideSupportsMaskInputs => null;
+    public virtual Func<IImageModel, bool?>? OverrideSupportsMaskInputs => null;
 
     /// <inheritdoc />
-    public virtual Func<IImageCaller, Task<bool?>>? OverrideSupportsFileInputsAsync => null;
+    public virtual Func<IImageModel, Task<bool?>>? OverrideSupportsFileInputsAsync => null;
 
     /// <inheritdoc />
-    public virtual Func<IImageCaller, Task<bool?>>? OverrideSupportsMaskInputsAsync => null;
+    public virtual Func<IImageModel, Task<bool?>>? OverrideSupportsMaskInputsAsync => null;
 }
 
 /// <summary>Wraps an image model with middleware. Maps to <c>wrapImageModel</c>.</summary>
@@ -125,8 +125,8 @@ public static class ImageModelMiddlewareExtensions
     /// Wraps <paramref name="model"/>. The first middleware transforms the input first, and the last is wrapped directly around the model.
     /// <paramref name="modelId"/> and <paramref name="providerId"/> override the ids of every wrapper.
     /// </summary>
-    public static IImageCaller WrapImageModel(
-        this IImageCaller model,
+    public static IImageModel WrapImageModel(
+        this IImageModel model,
         IEnumerable<IImageModelMiddleware> middleware,
         string? modelId = null,
         string? providerId = null
@@ -151,8 +151,8 @@ public static class ImageModelMiddlewareExtensions
     }
 
     /// <summary>Wraps <paramref name="model"/> with one middleware.</summary>
-    public static IImageCaller WrapImageModel(
-        this IImageCaller model,
+    public static IImageModel WrapImageModel(
+        this IImageModel model,
         IImageModelMiddleware middleware,
         string? modelId = null,
         string? providerId = null
@@ -160,11 +160,11 @@ public static class ImageModelMiddlewareExtensions
 }
 
 internal sealed class MiddlewareImageModel(
-    IImageCaller inner,
+    IImageModel inner,
     IImageModelMiddleware middleware,
     string? modelId,
     string? providerId
-) : IImageCaller, IImageModel
+) : IImageModel
 {
     public string Provider => providerId ?? middleware.OverrideProvider(inner) ?? inner.Provider;
 

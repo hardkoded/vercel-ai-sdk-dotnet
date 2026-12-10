@@ -213,6 +213,26 @@ public sealed class OpenAIImageModel : IImageModel
     /// </summary>
     public bool? SupportsMaskInputs => EditingSupport(ModelId);
 
+    int? IImageModel.MaxImagesPerCall => MaxImagesPerCall;
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<bool?>(SupportsFileInputs);
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<bool?>(SupportsMaskInputs);
+
+    /// <inheritdoc />
+    public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<int?>(MaxImagesPerCall);
+
+    /// <inheritdoc />
+    public Task<global::Vercel.AI.Operations.ImageModelResult> DoGenerateAsync(
+        global::Vercel.AI.Operations.ImageModelCall call,
+        CancellationToken cancellationToken
+    ) => ImageModelBridge.GenerateAsync(this, call, cancellationToken);
+
     /// <summary>Maximum images for <paramref name="modelId"/>.</summary>
     public static int MaxImages(string modelId)
     {

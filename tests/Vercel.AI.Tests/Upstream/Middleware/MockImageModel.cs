@@ -8,7 +8,7 @@ using Vercel.AI.Provider;
 namespace Vercel.AI.Tests.Upstream.Middleware;
 
 /// <summary>Maps to <c>MockImageModelV4</c>.</summary>
-internal class MockImageModel : IImageCaller, IImageModel
+internal class MockImageModel : IImageModel
 {
     public string Provider { get; init; } = "mock-provider";
 

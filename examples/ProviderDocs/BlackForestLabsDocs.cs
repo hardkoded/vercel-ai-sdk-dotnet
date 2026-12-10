@@ -16,7 +16,7 @@ internal static class BlackForestLabsDocs
     public static async Task Example1(string key)
     {
         #region models-black-forest-labs-1
-        var model = (IImageCaller)BlackForestLabsProvider.Create().ImageModel("flux-pro-1.1");
+        var model = BlackForestLabsProvider.Create().ImageModel("flux-pro-1.1");
         var result = await GenerateImage.GenerateImageAsync(
             new GenerateImageRequest { Model = model, Text = "A red apple sticker" }
         );

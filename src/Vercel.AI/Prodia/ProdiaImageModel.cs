@@ -13,7 +13,7 @@ using ProviderGeneratedImage = Vercel.AI.Provider.GeneratedImage;
 namespace Vercel.AI.Prodia;
 
 /// <summary>Prodia text-to-image model. It submits one job per image and reads the multipart result.</summary>
-public sealed class ProdiaImageModel : IImageModel, IImageCaller
+public sealed class ProdiaImageModel : IImageModel
 {
     private static readonly string[] StylePresets =
     {

@@ -13,7 +13,7 @@ using ProviderImage = Vercel.AI.Provider.GeneratedImage;
 namespace Vercel.AI.Fal;
 
 /// <summary>Fal image model. Posts to <c>{baseURL}/{modelId}</c> and downloads each returned image.</summary>
-public sealed class FalImageModel : IImageModel, IImageCaller
+public sealed class FalImageModel : IImageModel
 {
     // Provider options that have a deprecated snake_case spelling, as (camelCase, snake_case).
     private static readonly (string Camel, string Snake)[] RenamedOptions =

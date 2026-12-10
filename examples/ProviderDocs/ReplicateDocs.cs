@@ -16,8 +16,7 @@ internal static class ReplicateDocs
     public static async Task Example1(string key)
     {
         #region models-replicate-1
-        var model = (IImageCaller)
-            ReplicateProvider.Create().ImageModel("black-forest-labs/flux-schnell");
+        var model = ReplicateProvider.Create().ImageModel("black-forest-labs/flux-schnell");
         var result = await GenerateImage.GenerateImageAsync(
             new GenerateImageRequest { Model = model, Text = "A red apple sticker" }
         );

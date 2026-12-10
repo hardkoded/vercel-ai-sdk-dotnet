@@ -1347,7 +1347,7 @@ public sealed class GatewayEmbeddingModel : IEmbeddingModel
 }
 
 /// <summary>Gateway image model.</summary>
-public sealed class GatewayImageModel : IImageModel, IImageCaller
+public sealed class GatewayImageModel : IImageModel
 {
     private const string StreamingImageDecodingOption = "experimental_streamingImageDecoding";
 

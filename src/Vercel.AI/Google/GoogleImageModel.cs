@@ -22,7 +22,7 @@ public sealed class GoogleImageSettings
 /// Gemini image generation. The call runs through <see cref="GoogleLanguageModel"/> with the <c>IMAGE</c> response modality,
 /// so the <c>google</c> provider options apply, and <c>googleSearch</c> enables Google Search grounding.
 /// </summary>
-public sealed class GoogleImageModel : IImageModel, IImageCaller
+public sealed class GoogleImageModel : IImageModel
 {
     private readonly GoogleProvider _provider;
 
@@ -46,7 +46,7 @@ public sealed class GoogleImageModel : IImageModel, IImageCaller
     /// <summary>Images accepted in one call.</summary>
     public int MaxImagesPerCall { get; }
 
-    int? IImageCaller.MaxImagesPerCall => MaxImagesPerCall;
+    int? IImageModel.MaxImagesPerCall => MaxImagesPerCall;
 
     /// <summary><see langword="true"/> for Gemini image models that take input images, otherwise <see langword="null"/>. Maps to <c>supportsFileInputs</c>.</summary>
     public bool? SupportsFileInputs =>
