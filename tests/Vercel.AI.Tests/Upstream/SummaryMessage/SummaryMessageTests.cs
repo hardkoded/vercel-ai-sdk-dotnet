@@ -6,6 +6,7 @@ using Vercel.AI.Compaction;
 using Vercel.AI.GenerateText;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
+using Vercel.AI.Tests.Upstream.MessageSupport;
 using static Vercel.AI.Tests.Upstream.MessageSupport.MessagesTestSupport;
 
 namespace Vercel.AI.Tests.Upstream.SummaryMessage;
@@ -19,9 +20,8 @@ public sealed class SummaryMessageTests
     [UpstreamTest(
         Prefix
             + "summary-message.test.ts::summary-message::marks and detects a summary message via summary while preserving custom fields and providerOptions",
-        Coverage = UpstreamCoverage.Partial,
-        Commit = Commit,
-        Note = "A .NET message has no custom fields such as Eve's kind, so the test does not check that they survive."
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
     )]
     public void MarksAndDetectsASummaryMessageViaSummaryWhilePreservingCustomFieldsAndProviderOptions()
     {
@@ -31,12 +31,16 @@ public sealed class SummaryMessageTests
                 new { cacheControl = new { type = "ephemeral" } }
             ),
         };
-        var original = new UserModelMessage("Summary so far") { ProviderOptions = providerOptions };
+        var original = new EveUserMessage("Summary so far", "context.compaction")
+        {
+            ProviderOptions = providerOptions,
+        };
 
         var marked = Ai.MarkSummaryMessage(original);
 
         Assert.False(Ai.IsSummaryMessage(original));
         Assert.True(Ai.IsSummaryMessage(marked));
+        Assert.Equal("context.compaction", marked.Kind);
         Assert.True(marked.Summary);
         Assert.Same(providerOptions, marked.ProviderOptions);
         Assert.Equal(original.Content, marked.Content);
