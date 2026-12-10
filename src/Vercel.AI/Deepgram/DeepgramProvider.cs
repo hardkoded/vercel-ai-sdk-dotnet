@@ -626,10 +626,11 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
             var isFlux = DeepgramSpeechModelId.IsDeepgramFluxSpeechModelId(ModelId);
 
             var query = new Dictionary<string, string> { ["model"] = upstreamModelId };
+            var tags = new List<string>();
             ApplyOutputFormat(query, request.OutputFormat, isFlux);
             if (deepgram != null)
             {
-                ApplyProviderOptions(query, deepgram.Value, warnings, isFlux, ModelId);
+                ApplyProviderOptions(query, tags, deepgram.Value, warnings, isFlux, ModelId);
             }
 
             if (
@@ -675,7 +676,13 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
             var json = requestBody.ToJsonString();
             var response = await PostToApi
                 .PostJsonToApiAsync(
-                    _provider.Url(isFlux ? "/v2/speak" : "/v1/speak", query.ToList()),
+                    _provider.Url(
+                        isFlux ? "/v2/speak" : "/v1/speak",
+                        [
+                            .. query,
+                            .. tags.Select(tag => new KeyValuePair<string, string>("tag", tag)),
+                        ]
+                    ),
                     requestBody,
                     ResponseHandlers.CreateBinaryResponseAsync,
                     DeepgramFailedResponseHandler.Instance,
@@ -802,6 +809,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
 
         private static void ApplyProviderOptions(
             Dictionary<string, string> query,
+            List<string> tags,
             JsonElement deepgram,
             List<ModelWarning> warnings,
             bool isFlux,
@@ -1052,9 +1060,15 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                 query["mip_opt_out"] = QueryValue(mipOptOut);
             }
 
-            if (Child(deepgram, "tag") is { } tag && QueryValue(tag).Length > 0)
+            // Deepgram takes multiple `tag` values as repeated query parameters
+            // (`tag=a&tag=b`), not comma-joined.
+            if (Child(deepgram, "tag") is { } tag)
             {
-                query["tag"] = QueryValue(tag);
+                var entries =
+                    tag.ValueKind == JsonValueKind.Array
+                        ? tag.EnumerateArray().Select(QueryValue)
+                        : [QueryValue(tag)];
+                tags.AddRange(entries.Where(entry => entry.Length > 0));
             }
         }
 

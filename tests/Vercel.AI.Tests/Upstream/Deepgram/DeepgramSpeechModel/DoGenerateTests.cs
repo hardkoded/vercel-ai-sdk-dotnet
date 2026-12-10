@@ -336,8 +336,11 @@ public sealed class DoGenerateTests
     }
 
     [Fact]
-    [UpstreamTest(Speech + "should handle array tag", Coverage = UpstreamCoverage.Covered)]
-    public async Task Array_tags_are_joined()
+    [UpstreamTest(
+        Speech + "should send array tags as repeated query parameters",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_send_array_tags_as_repeated_query_parameters()
     {
         var handler = SpeechHandler();
         await SpeechModel(handler)
@@ -349,7 +352,27 @@ public sealed class DoGenerateTests
                 },
                 CancellationToken.None
             );
-        Assert.Equal("tag1,tag2", Query(handler)["tag"]);
+        Assert.Equal(["tag1", "tag2"], Query(handler).GetValues("tag")!);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Speech + "should omit tag query parameter for an empty tag array",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_omit_tag_query_parameter_for_an_empty_tag_array()
+    {
+        var handler = SpeechHandler();
+        await SpeechModel(handler)
+            .GenerateAsync(
+                new DeepgramSpeechRequest(Hello)
+                {
+                    Voice = "helena",
+                    ProviderOptions = Options("{\"tag\":[]}"),
+                },
+                CancellationToken.None
+            );
+        Assert.Null(Query(handler).GetValues("tag"));
     }
 
     [Fact]
