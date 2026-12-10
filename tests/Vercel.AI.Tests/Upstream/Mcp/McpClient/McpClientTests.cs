@@ -455,7 +455,9 @@ public sealed class McpClientTests
                 );
                 var page = cursors.Count;
                 var next = "same-cursor";
-                return "{\"tools\":[{\"name\":\"page-" + page + "-tool\",\"inputSchema\":{\"type\":\"object\"}}]"
+                return "{\"tools\":[{\"name\":\"page-"
+                    + page
+                    + "-tool\",\"inputSchema\":{\"type\":\"object\"}}]"
                     + (next is null ? "" : ",\"nextCursor\":\"" + next + "\"")
                     + "}";
             },
@@ -494,8 +496,14 @@ public sealed class McpClientTests
                     parameters.TryGetProperty("cursor", out var value) ? value.GetString() : null
                 );
                 var page = cursors.Count;
-                var next = (page <= 3 ? new[] { "first-cursor", "second-cursor", "first-cursor" }[page - 1] : null);
-                return "{\"tools\":[{\"name\":\"page-" + page + "-tool\",\"inputSchema\":{\"type\":\"object\"}}]"
+                var next = (
+                    page <= 3
+                        ? new[] { "first-cursor", "second-cursor", "first-cursor" }[page - 1]
+                        : null
+                );
+                return "{\"tools\":[{\"name\":\"page-"
+                    + page
+                    + "-tool\",\"inputSchema\":{\"type\":\"object\"}}]"
                     + (next is null ? "" : ",\"nextCursor\":\"" + next + "\"")
                     + "}";
             },
@@ -535,7 +543,9 @@ public sealed class McpClientTests
                 );
                 var page = cursors.Count;
                 var next = "cursor-" + page;
-                return "{\"tools\":[{\"name\":\"page-" + page + "-tool\",\"inputSchema\":{\"type\":\"object\"}}]"
+                return "{\"tools\":[{\"name\":\"page-"
+                    + page
+                    + "-tool\",\"inputSchema\":{\"type\":\"object\"}}]"
                     + (next is null ? "" : ",\"nextCursor\":\"" + next + "\"")
                     + "}";
             },
