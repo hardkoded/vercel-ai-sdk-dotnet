@@ -10,8 +10,14 @@ using Vercel.AI.Provider;
 
 namespace Vercel.AI.ProviderUtils;
 
+/// <summary>A result whose value still reads from the response. .NET-only.</summary>
+internal interface IOwnsResponse
+{
+    bool OwnsResponse { get; }
+}
+
 /// <summary>A handled response value with the response headers.</summary>
-public sealed class ResponseHandlerResult<T>
+public sealed class ResponseHandlerResult<T> : IOwnsResponse
 {
     /// <summary>Creates a result.</summary>
     public ResponseHandlerResult(T value, IReadOnlyDictionary<string, string> responseHeaders)
@@ -22,6 +28,12 @@ public sealed class ResponseHandlerResult<T>
 
     /// <summary>Handled value.</summary>
     public T Value { get; }
+
+    /// <inheritdoc />
+    bool IOwnsResponse.OwnsResponse => OwnsResponse;
+
+    /// <summary>True when the value reads from the response later, so the value releases the response and <c>postToApi</c> must not. .NET-only: JavaScript has no response to release.</summary>
+    internal bool OwnsResponse { get; init; }
 
     /// <summary>Response headers.</summary>
     public IReadOnlyDictionary<string, string> ResponseHeaders { get; }
@@ -258,6 +270,7 @@ public static class ResponseHandlers
         var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
         return new ResponseHandlerResult<IAsyncEnumerable<JsonParseResult>>(
             ReadEvents(
+                response,
                 stream,
                 schema,
                 (int)response.StatusCode,
@@ -268,7 +281,10 @@ public static class ResponseHandlers
                 maxEventSize
             ),
             headers
-        );
+        )
+        {
+            OwnsResponse = true,
+        };
     }
 
     /// <summary>Creates a handler of failed responses that builds the error with <see cref="CreateStatusCodeErrorResponseAsync"/>. Maps to <c>createStatusCodeErrorResponseHandler</c>.</summary>
@@ -382,6 +398,7 @@ public static class ResponseHandlers
     }
 
     private static async IAsyncEnumerable<JsonParseResult> ReadEvents(
+        HttpResponseMessage response,
         Stream stream,
         JsonNode? schema,
         int statusCode,
@@ -392,6 +409,7 @@ public static class ResponseHandlers
         int maxEventSize
     )
     {
+        using (response)
         using (stream)
         {
             var enumerator = JsonStreams

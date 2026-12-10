@@ -39,7 +39,7 @@ public sealed class DoGenerateTextTests
             result.Request!.Body!.Value.GetProperty("model").GetString()
         );
         JsonAssert.Equal(JsonDocumentOf(result.RawResponse!), Fixture("cohere-text.json"));
-        Assert.Equal("application/json", result.ResponseHeaders["Content-Type"]);
+        Assert.Equal("application/json", result.ResponseHeaders["content-type"]);
     }
 
     private static System.Text.Json.JsonElement JsonDocumentOf(string json) => Json(json);

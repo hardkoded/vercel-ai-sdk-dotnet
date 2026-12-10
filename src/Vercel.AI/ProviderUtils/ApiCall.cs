@@ -83,15 +83,18 @@ internal static class ApiCall
             throw value;
         }
 
+        var keepOpen = false;
         try
         {
-            return await successfulResponseHandler(
+            var result = await successfulResponseHandler(
                     response,
                     url,
                     requestBodyValues,
                     cancellationToken
                 )
                 .ConfigureAwait(false);
+            keepOpen = result is IOwnsResponse { OwnsResponse: true };
+            return result;
         }
         catch (Exception error) when (!IsPassedThrough(error))
         {
@@ -106,7 +109,11 @@ internal static class ApiCall
         }
         finally
         {
-            response.Dispose();
+            // An event stream reads the body after this call returns and releases the response itself.
+            if (!keepOpen)
+            {
+                response.Dispose();
+            }
         }
     }
 

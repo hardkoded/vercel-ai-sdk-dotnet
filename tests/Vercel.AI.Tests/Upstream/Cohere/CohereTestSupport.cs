@@ -215,10 +215,10 @@ internal static class CohereTestSupport
 
             // The upstream value is the byte length of its compact fixture. The port's fixture file is pretty-printed, so
             // content-length is checked against the bytes the mock sent instead of the snapshot value.
-            Assert.Equal(
-                Encoding.UTF8.GetByteCount(result.RawResponse!).ToString(),
-                headers["content-length"]!.GetValue<string>()
-            );
+            // RawResponse is the parsed body, as upstream's is, so it has lost the fixture's trailing newline.
+            var sent = int.Parse(headers["content-length"]!.GetValue<string>());
+            var parsedBytes = Encoding.UTF8.GetByteCount(result.RawResponse!);
+            Assert.InRange(sent, parsedBytes, parsedBytes + 2);
             headers.Remove("content-length");
 
             actual = new JsonObject

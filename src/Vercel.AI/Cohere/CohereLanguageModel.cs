@@ -64,21 +64,20 @@ public sealed class CohereLanguageModel : ILanguageModel
     {
         var warnings = new List<CallWarning>();
         var body = Build(options, warnings);
-        var response = await _provider
-            .Http.SendJsonStringAsync(
-                HttpMethod.Post,
-                ChatUri,
-                body.ToJsonString(),
+        var response = await PostToApi
+            .PostJsonToApiAsync(
+                ChatUri.ToString(),
+                body,
+                ResponseHandlers.CreateJsonResponseHandler<bool>(_ => true),
+                CohereError.CohereFailedResponseHandler,
                 await _provider
                     .HeadersAsync(options.Headers, cancellationToken)
                     .ConfigureAwait(false),
-                cancellationToken
+                cancellationToken,
+                _provider.Http.ToFetchFunction()
             )
             .ConfigureAwait(false);
-        using var document = JsonDocument.Parse(
-            string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
-        );
-        var root = document.RootElement;
+        var root = response.RawValue;
         var content = new List<GeneratedContent>();
         if (
             root.TryGetProperty("message", out var message)
@@ -175,8 +174,8 @@ public sealed class CohereLanguageModel : ILanguageModel
             warnings,
             String(root, "id") ?? String(root, "generation_id"),
             providerMetadata,
-            rawResponse: response.Body,
-            responseHeaders: response.Headers,
+            rawResponse: response.RawValue.GetRawText(),
+            responseHeaders: response.ResponseHeaders,
             request: LanguageModelStreamRequest.FromJson(body.ToJsonString())
         );
     }
@@ -191,26 +190,37 @@ public sealed class CohereLanguageModel : ILanguageModel
         var body = Build(options, warnings);
         body["stream"] = true;
         var json = body.ToJsonString();
-        var sse = await _provider
-            .Http.OpenSseResponseAsync(
-                ChatUri,
-                json,
+        var response = await PostToApi
+            .PostJsonToApiAsync(
+                ChatUri.ToString(),
+                body,
+                (response, url, requestBodyValues, token) =>
+                    ResponseHandlers.CreateEventSourceResponseAsync(
+                        response,
+                        url,
+                        requestBodyValues,
+                        null,
+                        token
+                    ),
+                CohereError.CohereFailedResponseHandler,
                 await _provider
                     .HeadersAsync(options.Headers, cancellationToken)
                     .ConfigureAwait(false),
-                cancellationToken
+                cancellationToken,
+                _provider.Http.ToFetchFunction(HttpCompletionOption.ResponseHeadersRead)
             )
             .ConfigureAwait(false);
-        return sse.ToStreamResult(
-            StreamAsync(options, warnings, sse.Events, GenerateId, cancellationToken),
-            json
+        return new LanguageModelStreamResult(
+            StreamAsync(options, warnings, response.Value, GenerateId, cancellationToken),
+            LanguageModelStreamRequest.FromJson(json),
+            new LanguageModelStreamResponse(response.ResponseHeaders)
         );
     }
 
     private static async IAsyncEnumerable<LanguageModelStreamPart> StreamAsync(
         LanguageModelCallOptions options,
         List<CallWarning> warnings,
-        IAsyncEnumerable<string> source,
+        IAsyncEnumerable<JsonParseResult> source,
         Func<string> generateId,
         [EnumeratorCancellation] CancellationToken cancellationToken
     )
@@ -656,15 +666,14 @@ public sealed class CohereLanguageModel : ILanguageModel
         // The log probabilities of the content-delta events, for text and for reasoning.
         public List<JsonElement> Logprobs { get; } = [];
 
-        public List<LanguageModelStreamPart> Read(string data)
+        public List<LanguageModelStreamPart> Read(JsonParseResult parsed)
         {
             var parts = new List<LanguageModelStreamPart>();
             if (_includeRawChunks)
             {
-                parts.Add(new RawStreamPart(data));
+                parts.Add(new RawStreamPart(parsed.RawValue?.GetRawText() ?? string.Empty));
             }
 
-            var parsed = JsonParsing.SafeParse(data);
             if (!parsed.Success)
             {
                 Fail(parts, parsed.Error!);
