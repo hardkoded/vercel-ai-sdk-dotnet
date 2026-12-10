@@ -331,7 +331,8 @@ internal static class KlingAIV4Tasks
         KlingAIProvider provider,
         string taskId,
         IEnumerable<KeyValuePair<string, string>>? callHeaders,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        CancellationToken? bodyCancellationToken = null
     )
     {
         var baseUrl = provider.Options.BaseUrl;
@@ -357,7 +358,8 @@ internal static class KlingAIV4Tasks
                     headers,
                     cancellationToken,
                     ProviderExchange.DownloadClient(provider.Options),
-                    ProviderExchange.UserAgentOnly(headers)
+                    ProviderExchange.UserAgentOnly(headers),
+                    bodyCancellationToken: bodyCancellationToken
                 )
                 .ConfigureAwait(false);
         }

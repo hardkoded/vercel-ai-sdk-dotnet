@@ -393,6 +393,45 @@ public sealed class KlingAIImageModelTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "does not misreport a real task failure as a timeout when pollTimeoutMs elapses",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"
+    )]
+    public async Task does_not_misreport_a_real_task_failure_as_a_timeout_when_pollTimeoutMs_elapses()
+    {
+        var slowFailHandler = new ParityHandler
+        {
+            RespondAsync = async call =>
+            {
+                if (
+                    call
+                        .Uri.ToString()
+                        .Contains("/image-generation/kling-4.0", StringComparison.Ordinal)
+                )
+                {
+                    return ParityHandler.Json(CreateTaskResponse);
+                }
+
+                // Like the upstream mock, this response ignores the abort signal.
+                await Task.Delay(25).ConfigureAwait(false);
+                return ParityHandler.Json(TasksResponse("failed", "Provider rejected prompt"));
+            },
+        };
+
+        var model = CreateModel(slowFailHandler);
+        var error = await Assert
+            .ThrowsAsync<AiSdkException>(() =>
+                model.DoGenerateAsync(
+                    Options("Slow fail", klingai: "{\"pollIntervalMs\":1,\"pollTimeoutMs\":5}"),
+                    CancellationToken.None
+                )
+            )
+            .ConfigureAwait(false);
+        Assert.Contains("Provider rejected prompt", error.Message);
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "works with abortSignal even when AbortSignal.any is unavailable",
         Coverage = UpstreamCoverage.Covered,
         Commit = "e6ef8394ea41191ab80ded7a759c53de90e3220b"

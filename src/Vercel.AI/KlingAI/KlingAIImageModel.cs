@@ -364,7 +364,13 @@ public sealed class KlingAIImageModel : IImageModel, IImageCaller
                 while (true)
                 {
                     var query = await KlingAIV4Tasks
-                        .QueryKlingV4TaskAsync(_provider, taskId!, callHeaders, polling.Token)
+                        .QueryKlingV4TaskAsync(
+                            _provider,
+                            taskId!,
+                            callHeaders,
+                            polling.Token,
+                            cancellationToken
+                        )
                         .ConfigureAwait(false);
 
                     if (query.Response.Code != 0)
