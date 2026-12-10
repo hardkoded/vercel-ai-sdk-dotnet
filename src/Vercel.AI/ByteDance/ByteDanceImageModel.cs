@@ -82,15 +82,6 @@ public sealed class ByteDanceImageModel : IImageModel
     }
 
     /// <inheritdoc />
-    public Task<ImageGenerationResult> DoGenerateAsync(
-        ImageCallOptions options,
-        CancellationToken cancellationToken
-    )
-    {
-        return GenerateAsync(options, null, cancellationToken);
-    }
-
-    /// <inheritdoc />
     public async Task<ImageModelResult> DoGenerateAsync(
         ImageModelCall call,
         CancellationToken cancellationToken

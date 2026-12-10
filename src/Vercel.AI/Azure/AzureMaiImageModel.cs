@@ -18,7 +18,7 @@ namespace Vercel.AI.Azure;
 /// The API returns one PNG per request and takes <c>width</c>/<c>height</c>, not <c>size</c>.
 /// Maps to <c>AzureMaiImageModel</c> in <c>azure-mai-image-model.ts</c>.
 /// </summary>
-internal sealed class AzureMaiImageModel : IImageModel
+internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
 {
     // MAI rejects either side below 768px; 1024x1024 is its default output.
     private const int MinSide = 768;

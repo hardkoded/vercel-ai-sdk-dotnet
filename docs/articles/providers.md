@@ -3148,6 +3148,8 @@ An invalid option throws `InvalidArgumentException` (`invalid amazonBedrock prov
 
 `EmbeddingResult.Response` holds the raw headers and body of the call, and `EmbeddingResult.Warnings` its warnings. To send per-call headers, `dimensions`, or a `user` to an OpenAI-compatible embedding model, pass an `EmbeddingCallOptions` to `OpenAICompatibleEmbeddingModel.DoEmbedAsync`. The model keeps no per-call state, so concurrent calls do not see each other.
 
+`IImageModel` has one `DoGenerateAsync(ImageModelCall, CancellationToken)`, like upstream `ImageModelV4.doGenerate`. `model.DoGenerateAsync(ImageCallOptions, CancellationToken)` is an extension method that maps the options to an `ImageModelCall` and the `ImageModelResult` back to an `ImageGenerationResult`, with warnings, usage, response info, provider metadata and `IsRetryable`.
+
 `ImageCallOptions` carries `Seed`, `Files`, `Mask`, `ProviderOptions`, and `Headers` for each call. `ImageGenerationResult` returns `CallWarnings`, `Response` (timestamp, model id, headers), and `Usage`. Image models keep no per-call state, so concurrent calls on one model do not see each other.
 
 Gateway sends `dimensions` next to `values` and keeps `providerOptions` as its own object. It does not merge them.

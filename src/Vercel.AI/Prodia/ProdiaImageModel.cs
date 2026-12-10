@@ -87,29 +87,6 @@ public sealed class ProdiaImageModel : IImageModel
     }
 
     /// <inheritdoc />
-    public async Task<ImageGenerationResult> DoGenerateAsync(
-        ImageCallOptions options,
-        CancellationToken cancellationToken
-    )
-    {
-        options = options ?? throw new ArgumentNullException(nameof(options));
-        var call = options.ToModelCall(cancellationToken);
-        var result = await DoGenerateAsync(call, cancellationToken).ConfigureAwait(false);
-        var data = (byte[])result.Images[0]!;
-        return new ImageGenerationResult(
-            new[]
-            {
-                new ProviderGeneratedImage(
-                    MediaTypes.DetectMediaType(data, "image") ?? "image/png",
-                    data,
-                    null
-                ),
-            },
-            result.Warnings.Select(warning => warning.ToCallWarning()).ToList()
-        );
-    }
-
-    /// <inheritdoc />
     public async Task<ImageModelResult> DoGenerateAsync(
         ImageModelCall call,
         CancellationToken cancellationToken

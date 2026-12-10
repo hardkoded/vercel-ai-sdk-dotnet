@@ -15,7 +15,7 @@ namespace Vercel.AI.Azure;
 /// Azure image model. Routes each call to the MAI image API or the OpenAI image API. Resolves the API per call:
 /// <c>providerOptions</c> also reach this model through a gateway. Maps to <c>AzureImageModel</c> in <c>azure-openai-provider.ts</c>.
 /// </summary>
-public sealed class AzureImageModel : IImageModel
+public sealed class AzureImageModel : IImageModel, IImageCallOptionsModel
 {
     private readonly AzureOpenAIOptions _config;
     private readonly OpenAIImageModel _openai;

@@ -91,27 +91,6 @@ public sealed class QuiverAIImageModel : IImageModel
     }
 
     /// <inheritdoc />
-    public async Task<ImageGenerationResult> DoGenerateAsync(
-        ImageCallOptions options,
-        CancellationToken cancellationToken
-    )
-    {
-        options = options ?? throw new ArgumentNullException(nameof(options));
-        var call = options.ToModelCall(cancellationToken);
-        var result = await DoGenerateAsync(call, cancellationToken).ConfigureAwait(false);
-        return new ImageGenerationResult(
-            result
-                .Images.Select(image => new ProviderGeneratedImage(
-                    "image/svg+xml",
-                    (byte[])image!,
-                    null
-                ))
-                .ToArray(),
-            result.Warnings.Select(warning => warning.ToCallWarning()).ToList()
-        );
-    }
-
-    /// <inheritdoc />
     public async Task<ImageModelResult> DoGenerateAsync(
         ImageModelCall call,
         CancellationToken cancellationToken

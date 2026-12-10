@@ -226,13 +226,42 @@ public interface IImageModel
     /// <summary>Resolves a functional per-call limit. The default returns <see cref="MaxImagesPerCall"/>.</summary>
     Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken);
 
-    /// <summary>Generates images. Maps to <c>doGenerate</c> on an image model. <see cref="Operations.GenerateImage"/> calls this overload.</summary>
+    /// <summary>Generates images. Maps to <c>doGenerate</c> on an image model.</summary>
     Task<Operations.ImageModelResult> DoGenerateAsync(
         Operations.ImageModelCall call,
         CancellationToken cancellationToken
     );
+}
 
-    /// <summary>Generates images with the provider-level call settings.</summary>
+/// <summary>Runs an <see cref="ImageCallOptions"/> call on an <see cref="IImageModel"/>.</summary>
+public static class ImageModelExtensions
+{
+    /// <summary>Generates images with the provider-level call settings. Maps the options to an <see cref="Operations.ImageModelCall"/> and the result back.</summary>
+    public static Task<ImageGenerationResult> DoGenerateAsync(
+        this IImageModel model,
+        ImageCallOptions options,
+        CancellationToken cancellationToken
+    )
+    {
+        if (model is null)
+        {
+            throw new ArgumentNullException(nameof(model));
+        }
+
+        if (options is null)
+        {
+            throw new ArgumentNullException(nameof(options));
+        }
+
+        return model is IImageCallOptionsModel native
+            ? native.DoGenerateAsync(options, cancellationToken)
+            : ImageModelBridge.GenerateAsync(model, options, cancellationToken);
+    }
+}
+
+/// <summary>An image model that implements the <see cref="ImageCallOptions"/> path itself and serves <c>doGenerate</c> through <see cref="ImageModelBridge"/>.</summary>
+internal interface IImageCallOptionsModel
+{
     Task<ImageGenerationResult> DoGenerateAsync(
         ImageCallOptions options,
         CancellationToken cancellationToken

@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Operations;
+using ProviderImage = Vercel.AI.Provider.GeneratedImage;
 
 namespace Vercel.AI.Provider;
 
@@ -28,6 +29,69 @@ internal static class ImageModelBridge
             .DoGenerateAsync(ToCallOptions(call), cancellationToken)
             .ConfigureAwait(false);
         return ToModelResult(result);
+    }
+
+    internal static async Task<ImageGenerationResult> GenerateAsync(
+        IImageModel model,
+        ImageCallOptions options,
+        CancellationToken cancellationToken
+    )
+    {
+        var result = await model
+            .DoGenerateAsync(options.ToModelCall(cancellationToken), cancellationToken)
+            .ConfigureAwait(false);
+        return ToGenerationResult(result);
+    }
+
+    internal static ImageGenerationResult ToGenerationResult(ImageModelResult result)
+    {
+        var images = new List<ProviderImage>();
+        foreach (var image in result.Images)
+        {
+            var bytes = image is string text ? Convert.FromBase64String(text) : (byte[])image!;
+            images.Add(new ProviderImage(DetectImageMediaType(bytes), bytes, null));
+        }
+
+        var usage = result.Usage is null
+            ? null
+            : new LanguageModelUsage(
+                result.Usage.InputTokens,
+                result.Usage.OutputTokens,
+                result.Usage.TotalTokens
+            );
+        return new ImageGenerationResult(
+            images,
+            result.Warnings.Select(warning => warning.ToCallWarning()).ToList(),
+            new ImageResponseInfo(
+                result.Response.Timestamp ?? DateTime.UtcNow,
+                result.Response.ModelId,
+                result.Response.Headers
+            ),
+            usage,
+            result.ProviderMetadata,
+            result.IsRetryable
+        );
+    }
+
+    private static string DetectImageMediaType(byte[] bytes)
+    {
+        var detected = Vercel.AI.ProviderUtils.MediaTypes.DetectMediaType(bytes, "image");
+        if (detected is not null)
+        {
+            return detected;
+        }
+
+        // SVG is text, so it has no binary signature. QuiverAI returns it.
+        var head = System.Text.Encoding.UTF8.GetString(bytes, 0, Math.Min(bytes.Length, 512));
+        return
+            head.TrimStart('\uFEFF', ' ', '\t', '\r', '\n')
+                .StartsWith("<svg", StringComparison.OrdinalIgnoreCase)
+            || (
+                head.TrimStart().StartsWith("<?xml", StringComparison.Ordinal)
+                && head.Contains("<svg")
+            )
+            ? "image/svg+xml"
+            : "image/png";
     }
 
     internal static ImageCallOptions ToCallOptions(ImageModelCall call)

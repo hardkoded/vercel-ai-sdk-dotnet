@@ -49,9 +49,4 @@ internal class MockImageModel : IImageModel
             ? Task.FromResult(new ImageModelResult([]))
             : OnDoGenerate(call);
     }
-
-    Task<ImageGenerationResult> IImageModel.DoGenerateAsync(
-        ImageCallOptions options,
-        CancellationToken cancellationToken
-    ) => throw new NotSupportedException();
 }

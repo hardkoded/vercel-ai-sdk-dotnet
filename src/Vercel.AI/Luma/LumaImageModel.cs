@@ -96,7 +96,7 @@ public sealed class LumaImageGeneration : ImageGenerationResult
 }
 
 /// <summary>Luma Dream Machine image model. It submits a generation, polls it, and downloads the image.</summary>
-public sealed class LumaImageModel : IImageModel
+public sealed class LumaImageModel : IImageModel, IImageCallOptionsModel
 {
     private const int DefaultPollIntervalMillis = 500;
     private const int DefaultMaxPollAttempts = 60000 / DefaultPollIntervalMillis;

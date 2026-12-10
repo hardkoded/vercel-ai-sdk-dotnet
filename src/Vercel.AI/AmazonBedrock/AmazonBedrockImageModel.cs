@@ -75,37 +75,6 @@ public sealed class AmazonBedrockImageModel : IImageModel
     }
 
     /// <inheritdoc />
-    public async Task<ImageGenerationResult> DoGenerateAsync(
-        ImageCallOptions options,
-        CancellationToken cancellationToken
-    )
-    {
-        options = options ?? throw new ArgumentNullException(nameof(options));
-        var result = await DoGenerateAsync(
-                options.ToModelCall(cancellationToken),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        var images = new List<ProviderGeneratedImage>();
-        foreach (var image in result.Images)
-        {
-            var data = image is string base64 ? Convert.FromBase64String(base64) : (byte[])image!;
-            images.Add(
-                new ProviderGeneratedImage(
-                    MediaTypes.DetectMediaType(data, "image") ?? "image/png",
-                    data,
-                    null
-                )
-            );
-        }
-
-        return new ImageGenerationResult(
-            images,
-            result.Warnings.Select(warning => warning.ToCallWarning()).ToList()
-        );
-    }
-
-    /// <inheritdoc />
     public async Task<ImageModelResult> DoGenerateAsync(
         ImageModelCall call,
         CancellationToken cancellationToken

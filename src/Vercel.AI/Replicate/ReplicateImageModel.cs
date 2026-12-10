@@ -93,38 +93,6 @@ public sealed class ReplicateImageModel : IImageModel
     }
 
     /// <inheritdoc />
-    public async Task<ImageGenerationResult> DoGenerateAsync(
-        ImageCallOptions options,
-        CancellationToken cancellationToken
-    )
-    {
-        if (options is null)
-        {
-            throw new ArgumentNullException(nameof(options));
-        }
-
-        var call = options.ToModelCall(cancellationToken);
-        var result = await DoGenerateAsync(call, cancellationToken).ConfigureAwait(false);
-        var images = new List<ProviderImage>();
-        foreach (var image in result.Images)
-        {
-            var bytes = (byte[])image!;
-            images.Add(
-                new ProviderImage(
-                    MediaTypes.DetectMediaType(bytes, "image") ?? "image/png",
-                    bytes,
-                    null
-                )
-            );
-        }
-
-        return new ImageGenerationResult(
-            images,
-            result.Warnings.Select(warning => warning.ToCallWarning()).ToList()
-        );
-    }
-
-    /// <inheritdoc />
     public async Task<ImageModelResult> DoGenerateAsync(
         ImageModelCall call,
         CancellationToken cancellationToken

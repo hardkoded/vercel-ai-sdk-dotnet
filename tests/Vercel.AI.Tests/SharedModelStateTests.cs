@@ -469,8 +469,8 @@ public sealed class SharedModelStateTests
         Assert.Equal(3, call.Seed);
         Assert.Same(Png, call.Files!.Single());
         Assert.Same(Png, call.Mask);
-        Assert.Same(providerOptions, call.ProviderOptions);
-        Assert.Equal("a", call.Headers!["X-Call"]);
+        Assert.True(call.ProviderOptions!.Value.TryGetProperty("p", out _));
+        Assert.Equal("a", call.Headers["X-Call"]);
     }
 
     [Fact]
@@ -517,7 +517,7 @@ public sealed class SharedModelStateTests
 
     private sealed class CapturingImageModel : IImageModel
     {
-        public ImageCallOptions? Call { get; private set; }
+        public Vercel.AI.Operations.ImageModelCall? Call { get; private set; }
 
         public string Provider => "test";
 
@@ -541,17 +541,10 @@ public sealed class SharedModelStateTests
         public Task<Vercel.AI.Operations.ImageModelResult> DoGenerateAsync(
             Vercel.AI.Operations.ImageModelCall call,
             CancellationToken cancellationToken
-        ) => throw new NotSupportedException();
-
-        public Task<ImageGenerationResult> DoGenerateAsync(
-            ImageCallOptions options,
-            CancellationToken cancellationToken
         )
         {
-            Call = options;
-            return Task.FromResult(
-                new ImageGenerationResult(Array.Empty<Vercel.AI.Provider.GeneratedImage>())
-            );
+            Call = call;
+            return Task.FromResult(new Vercel.AI.Operations.ImageModelResult([]));
         }
     }
 

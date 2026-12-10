@@ -102,59 +102,6 @@ public sealed class MiniMaxImageModel : IImageModel
     }
 
     /// <inheritdoc />
-    public async Task<ImageGenerationResult> DoGenerateAsync(
-        ImageCallOptions options,
-        CancellationToken cancellationToken
-    )
-    {
-        if (options is null)
-        {
-            throw new ArgumentNullException(nameof(options));
-        }
-
-        var result = await DoGenerateAsync(
-                options.ToModelCall(cancellationToken),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        var images = new List<ProviderImage>();
-        foreach (var image in result.Images)
-        {
-            var bytes = (byte[])image!;
-            images.Add(
-                new ProviderImage(
-                    MediaTypes.DetectMediaType(bytes, "image") ?? "image/png",
-                    bytes,
-                    null
-                )
-            );
-        }
-
-        var usage =
-            result.Usage == null
-                ? null
-                : new LanguageModelUsage(
-                    result.Usage.InputTokens,
-                    result.Usage.OutputTokens,
-                    result.Usage.TotalTokens
-                );
-        var response = new ImageResponseInfo(
-            result.Response.Timestamp is { } timestamp
-                ? new DateTimeOffset(timestamp)
-                : DateTimeOffset.UtcNow,
-            result.Response.ModelId,
-            result.Response.Headers
-        );
-        return new ImageGenerationResult(
-            images,
-            result.Warnings.Select(warning => warning.ToCallWarning()).ToList(),
-            response,
-            usage,
-            result.ProviderMetadata
-        );
-    }
-
-    /// <inheritdoc />
     public async Task<ImageModelResult> DoGenerateAsync(
         ImageModelCall call,
         CancellationToken cancellationToken

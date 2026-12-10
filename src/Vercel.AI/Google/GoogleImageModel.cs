@@ -81,56 +81,6 @@ public sealed class GoogleImageModel : IImageModel
     }
 
     /// <inheritdoc />
-    public async Task<ImageGenerationResult> DoGenerateAsync(
-        ImageCallOptions options,
-        CancellationToken cancellationToken
-    )
-    {
-        options ??= new ImageCallOptions(string.Empty);
-        var result = await DoGenerateAsync(
-                options.ToModelCall(cancellationToken),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        var images = new List<ProviderGeneratedImage>(result.Images.Count);
-        foreach (var image in result.Images)
-        {
-            var bytes = (byte[])image!;
-            images.Add(
-                new ProviderGeneratedImage(
-                    MediaTypes.DetectMediaType(bytes, "image") ?? "image/png",
-                    bytes,
-                    null
-                )
-            );
-        }
-
-        var response = result.Response;
-        var usage =
-            result.Usage == null
-                ? null
-                : new LanguageModelUsage(
-                    result.Usage.InputTokens,
-                    result.Usage.OutputTokens,
-                    result.Usage.TotalTokens
-                );
-        return new ImageGenerationResult(
-            images,
-            result.Warnings.Select(warning => warning.ToCallWarning()).ToList(),
-            new ImageResponseInfo(
-                new DateTimeOffset(
-                    DateTime.SpecifyKind(response.Timestamp ?? DateTime.UtcNow, DateTimeKind.Utc)
-                ),
-                response.ModelId,
-                response.Headers
-            ),
-            usage,
-            result.ProviderMetadata,
-            result.IsRetryable
-        );
-    }
-
-    /// <inheritdoc />
     public async Task<ImageModelResult> DoGenerateAsync(
         ImageModelCall call,
         CancellationToken cancellationToken

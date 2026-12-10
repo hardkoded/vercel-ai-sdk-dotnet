@@ -14,7 +14,7 @@ namespace Vercel.AI.DeepInfra;
 /// DeepInfra image model. Generation posts to <c>/inference/{model}</c>.
 /// Edits post multipart to the OpenAI-compatible <c>/openai/images/edits</c> route.
 /// </summary>
-public sealed class DeepInfraImageModel : IImageModel
+public sealed class DeepInfraImageModel : IImageModel, IImageCallOptionsModel
 {
     private readonly DeepInfraProvider _provider;
     private readonly Func<DateTimeOffset>? _clock;
