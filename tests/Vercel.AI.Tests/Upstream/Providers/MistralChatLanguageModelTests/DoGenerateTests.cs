@@ -18,7 +18,7 @@ public sealed class DoGenerateTests
         "packages/mistral/src/mistral-chat-language-model.test.ts::doGenerate::";
 
     private const string RawUsage =
-        "{\"prompt_tokens\":20,\"completion_tokens\":2,\"total_tokens\":22,\"prompt_audio_seconds\":1,\"request_count\":1,\"service_tier\":\"standard\",\"num_cached_tokens\":0,\"prompt_tokens_details\":{\"cached_tokens\":0,\"audio_tokens\":1,\"messages\":[{\"role\":\"user\",\"total_tokens\":20,\"settings_tokens\":null,\"truncated\":false,\"usage_count\":1}],\"additional_prompt_detail\":{\"value\":true}},\"prompt_token_details\":{\"cached_tokens\":0,\"audio_tokens\":1,\"additional_prompt_token_detail\":[\"value\"]},\"completion_tokens_details\":{\"reasoning_tokens\":7,\"additional_completion_detail\":\"value\"},\"additional_usage_field\":{\"nested\":true}}";
+        "{\"prompt_tokens\":20,\"completion_tokens\":2,\"total_tokens\":22,\"prompt_audio_seconds\":1,\"request_count\":1,\"service_tier\":\"standard\",\"num_cached_tokens\":0,\"prompt_tokens_details\":{\"cached_tokens\":0,\"audio_tokens\":1,\"messages\":[{\"role\":\"user\",\"total_tokens\":20,\"settings_tokens\":null,\"truncated\":false,\"usage_count\":1}],\"additional_prompt_detail\":{\"value\":true}},\"prompt_token_details\":{\"cached_tokens\":0,\"audio_tokens\":1,\"additional_prompt_token_detail\":[\"value\"]},\"completion_tokens_details\":{\"reasoning_tokens\":1,\"additional_completion_detail\":\"value\"},\"additional_usage_field\":{\"nested\":true}}";
 
     [Fact]
     [UpstreamTest(Prefix + "should pass tools and toolChoice", Coverage = UpstreamCoverage.Covered)]
@@ -134,10 +134,10 @@ public sealed class DoGenerateTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should preserve the complete raw usage object without changing normalized usage",
+        Prefix + "should map reasoning tokens and preserve the complete raw usage object",
         Coverage = UpstreamCoverage.Covered
     )]
-    public async Task Should_preserve_the_complete_raw_usage_object_without_changing_normalized_usage()
+    public async Task Should_map_reasoning_tokens_and_preserve_the_complete_raw_usage_object()
     {
         var capture = JsonFixture("mistral-usage-details");
 
@@ -149,8 +149,8 @@ public sealed class DoGenerateTests
         Assert.Null(usage.CacheReadTokens);
         Assert.Null(usage.CacheWriteTokens);
         Assert.Equal(2, usage.OutputTokens);
-        Assert.Equal(2, usage.TextTokens);
-        Assert.Null(usage.ReasoningTokens);
+        Assert.Equal(1, usage.TextTokens);
+        Assert.Equal(1, usage.ReasoningTokens);
         Assert.True(
             JsonNode.DeepEquals(
                 JsonNode.Parse(usage.Raw!.Value.GetRawText()),

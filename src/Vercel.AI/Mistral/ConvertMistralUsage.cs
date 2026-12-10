@@ -26,16 +26,24 @@ internal static class ConvertMistralUsage
             ?? Details(value, "prompt_token_details")
             ?? 0;
 
+        var reasoningTokens =
+            value.TryGetProperty("completion_tokens_details", out var completion)
+            && completion.ValueKind == JsonValueKind.Object
+                ? Count(completion, "reasoning_tokens")
+                : null;
+
         return new LanguageModelUsage(
             promptTokens,
             completionTokens,
             null,
             cacheReadTokens == 0 ? null : cacheReadTokens,
             null,
-            null,
+            reasoningTokens,
             value.Clone(),
             promptTokens - cacheReadTokens,
-            completionTokens
+            reasoningTokens is null
+                ? completionTokens
+                : Math.Max(0, completionTokens - reasoningTokens.Value)
         );
     }
 
