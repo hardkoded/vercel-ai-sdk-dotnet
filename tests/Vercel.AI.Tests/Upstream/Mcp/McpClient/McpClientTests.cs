@@ -430,7 +430,8 @@ public sealed class McpClientTests
     [Fact]
     [UpstreamTest(
         "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should reject a repeated tools pagination cursor",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8f381816e312c0550bf5dd544693c2661ebd449f"
     )]
     public async Task ShouldRejectARepeatedToolsPaginationCursor()
     {
@@ -472,7 +473,8 @@ public sealed class McpClientTests
     [Fact]
     [UpstreamTest(
         "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should reject a tools pagination cursor cycle",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8f381816e312c0550bf5dd544693c2661ebd449f"
     )]
     public async Task ShouldRejectAToolsPaginationCursorCycle()
     {
@@ -518,7 +520,8 @@ public sealed class McpClientTests
     [Fact]
     [UpstreamTest(
         "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should bound automatic tools pagination when the server never stops paginating",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8f381816e312c0550bf5dd544693c2661ebd449f"
     )]
     public async Task ShouldBoundAutomaticToolsPaginationWhenTheServerNeverStopsPaginating()
     {
