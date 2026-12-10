@@ -996,7 +996,10 @@ public sealed class DoGenerateTests
 
             Assert.Equal(new[] { toolResultFileUrl }, downloads);
             Assert.Single(handler.Uris);
-            Assert.Contains("gemini-3.7-flash:generateContent", handler.Uris[0]);
+            Assert.Equal(
+                "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.7-flash:generateContent",
+                handler.Uris[0]
+            );
             var contents = JsonNode.Parse(handler.Bodies[0])!["contents"]!;
             var parts = contents[0]!["parts"]![0]!["functionResponse"]!["parts"]!;
             GoogleTestSupport.JsonEqual(

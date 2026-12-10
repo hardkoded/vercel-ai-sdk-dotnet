@@ -88,7 +88,7 @@ public sealed partial class GoogleLanguageModel : ILanguageModel
             ["baseURL"] = _config?.BaseUrl ?? _provider.Options.BaseUrl,
             ["headers"] = headers,
         };
-        if (_config?.DownloadToolResultFiles is { } files)
+        if (ToolResultDownloadSettings is { } files)
         {
             config["downloadToolResultFiles"] = new Dictionary<string, object?>
             {
