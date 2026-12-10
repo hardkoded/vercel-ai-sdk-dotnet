@@ -797,7 +797,7 @@ public abstract class ModelMessage
     private protected virtual void OnCopied(ModelMessage original) { }
 }
 
-/// <summary>System instructions.</summary>
+/// <summary>System instructions. Subclass it to carry caller fields; they survive <c>MarkSummaryMessage</c>, which copies the message.</summary>
 public class SystemModelMessage : ModelMessage
 {
     /// <summary>Creates a system message.</summary>
@@ -1806,7 +1806,7 @@ public sealed class ToolApprovalResponseModelMessage : ModelMessage
     internal IReadOnlyDictionary<string, JsonElement>? MessageProviderOptions { get; init; }
 }
 
-/// <summary>A tool result fed back to the model.</summary>
+/// <summary>A tool result fed back to the model. Subclass it to carry caller fields; they survive <c>MarkSummaryMessage</c>, which copies the message.</summary>
 public class ToolModelMessage : ModelMessage
 {
     private static readonly string[] OutputTypes =
