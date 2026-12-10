@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Aggregates provider-reported token usage across agent steps.</Description>
+    </PropertyGroup>
+</Project>
