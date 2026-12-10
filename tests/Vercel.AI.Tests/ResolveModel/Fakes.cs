@@ -50,11 +50,6 @@ internal sealed class FakeImageModel(string provider, string modelId) : IImageMo
         Vercel.AI.Operations.ImageModelCall call,
         CancellationToken cancellationToken
     ) => throw new NotSupportedException();
-
-    public Task<ImageGenerationResult> DoGenerateAsync(
-        ImageCallOptions options,
-        CancellationToken cancellationToken
-    ) => throw new NotSupportedException();
 }
 
 internal sealed class FakeSpeechModel(string provider, string modelId) : ISpeechModel

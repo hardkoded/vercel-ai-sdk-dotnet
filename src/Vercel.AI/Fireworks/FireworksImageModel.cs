@@ -14,7 +14,7 @@ using ImageModelFile = Vercel.AI.Operations.ImageModelFile;
 namespace Vercel.AI.Fireworks;
 
 /// <summary>Fireworks image model. Sync models return bytes. Kontext models poll <c>get_result</c>.</summary>
-public sealed class FireworksImageModel : IImageModel
+public sealed class FireworksImageModel : IImageModel, IImageCallOptionsModel
 {
     private readonly FireworksProvider _provider;
 

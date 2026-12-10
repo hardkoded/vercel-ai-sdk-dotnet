@@ -140,7 +140,7 @@ public sealed class OpenAIImageGeneration
 }
 
 /// <summary>OpenAI image generation and edit model.</summary>
-public sealed class OpenAIImageModel : IImageModel
+public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
 {
     // `data:` URL of a markup image: media type, optional base64 marker, payload.
     private static readonly Regex MarkupDataUrl = new(

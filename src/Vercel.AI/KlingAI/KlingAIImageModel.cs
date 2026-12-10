@@ -81,40 +81,6 @@ public sealed class KlingAIImageModel : IImageModel
     public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken) =>
         Task.FromResult(MaxImagesPerCall);
 
-    /// <inheritdoc />
-    public async Task<ImageGenerationResult> DoGenerateAsync(
-        ImageCallOptions options,
-        CancellationToken cancellationToken
-    )
-    {
-        options = options ?? throw new ArgumentNullException(nameof(options));
-        var result = await DoGenerateAsync(
-                options.ToModelCall(cancellationToken),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        var images = result
-            .Images.Select(image =>
-            {
-                var data = (byte[])image!;
-                return new ProviderGeneratedImage(
-                    MediaTypes.DetectMediaType(data, "image") ?? "image/png",
-                    data,
-                    null
-                );
-            })
-            .ToList();
-        return new ImageGenerationResult(
-            images,
-            result.Warnings.Select(warning => warning.ToCallWarning()).ToList(),
-            new ImageResponseInfo(
-                new DateTimeOffset(result.Response.Timestamp ?? DateTime.UtcNow),
-                result.Response.ModelId,
-                result.Response.Headers
-            ),
-            providerMetadata: result.ProviderMetadata
-        );
-    }
 
     /// <inheritdoc />
     public async Task<ImageModelResult> DoGenerateAsync(

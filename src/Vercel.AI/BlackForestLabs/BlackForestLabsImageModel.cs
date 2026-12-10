@@ -163,37 +163,6 @@ public sealed class BlackForestLabsImageModel : IImageModel
         return Task.FromResult(MaxImagesPerCall);
     }
 
-    /// <inheritdoc />
-    public async Task<ImageGenerationResult> DoGenerateAsync(
-        ImageCallOptions options,
-        CancellationToken cancellationToken
-    )
-    {
-        options = options ?? throw new ArgumentNullException(nameof(options));
-        var result = await DoGenerateAsync(
-                options.ToModelCall(cancellationToken),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        var data = (byte[])result.Images[0]!;
-        var info = new ImageResponseInfo(
-            new DateTimeOffset(result.Response.Timestamp ?? DateTime.UtcNow),
-            result.Response.ModelId,
-            result.Response.Headers
-        );
-        return new ImageGenerationResult(
-            new[]
-            {
-                new ProviderGeneratedImage(
-                    MediaTypes.DetectMediaType(data, "image") ?? "image/png",
-                    data,
-                    null
-                ),
-            },
-            result.Warnings.Select(warning => warning.ToCallWarning()).ToList(),
-            info
-        );
-    }
 
     /// <inheritdoc />
     public async Task<ImageModelResult> DoGenerateAsync(

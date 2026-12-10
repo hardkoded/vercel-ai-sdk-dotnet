@@ -1400,54 +1400,6 @@ public sealed class GatewayImageModel : IImageModel
         return Task.FromResult(MaxImagesPerCall);
     }
 
-    /// <inheritdoc />
-    public async Task<ImageGenerationResult> DoGenerateAsync(
-        ImageCallOptions options,
-        CancellationToken cancellationToken
-    )
-    {
-        if (options is null)
-        {
-            throw new ArgumentNullException(nameof(options));
-        }
-
-        var result = await DoGenerateAsync(
-                options.ToModelCall(cancellationToken),
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        var images = new List<ProviderImage>();
-        foreach (var image in result.Images)
-        {
-            var bytes = image is string text ? Convert.FromBase64String(text) : (byte[])image!;
-            images.Add(
-                new ProviderImage(
-                    MediaTypes.DetectMediaType(bytes, "image") ?? "image/png",
-                    bytes,
-                    null
-                )
-            );
-        }
-
-        var response = new ImageResponseInfo(
-            result.Response.Timestamp ?? DateTime.UtcNow,
-            result.Response.ModelId,
-            result.Response.Headers
-        );
-        var usage = result.Usage is null
-            ? null
-            : new LanguageModelUsage(
-                result.Usage.InputTokens,
-                result.Usage.OutputTokens,
-                result.Usage.TotalTokens
-            );
-        return new ImageGenerationResult(
-            images,
-            result.Warnings.Select(warning => warning.ToCallWarning()).ToList(),
-            response,
-            usage
-        );
-    }
 
     /// <inheritdoc />
     public async Task<ImageModelResult> DoGenerateAsync(

@@ -12,7 +12,7 @@ using ImageModelFile = Vercel.AI.Operations.ImageModelFile;
 namespace Vercel.AI.TogetherAI;
 
 /// <summary>Together image generation. Posts <c>/images/generations</c> with width, height, and base64 output.</summary>
-public sealed class TogetherAIImageModel : IImageModel
+public sealed class TogetherAIImageModel : IImageModel, IImageCallOptionsModel
 {
     // Diffusion-only provider options that non-diffusion models reject.
     private static readonly string[] DiffusionOptions =

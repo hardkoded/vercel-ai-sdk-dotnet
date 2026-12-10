@@ -943,7 +943,7 @@ public sealed class OpenAICompatibleEmbeddingModel : IEmbeddingModel
 }
 
 /// <summary>OpenAI-compatible image model.</summary>
-public sealed class OpenAICompatibleImageModel : IImageModel
+public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsModel
 {
     private readonly OpenAICompatibleProvider _provider;
     private readonly Func<DateTimeOffset>? _clock;
