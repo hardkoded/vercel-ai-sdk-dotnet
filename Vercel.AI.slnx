@@ -8,6 +8,13 @@
         <Project Path="examples/AgentAnthropicCompactionTokenUsage/AgentAnthropicCompactionTokenUsage.csproj" />
         <Project Path="examples/AgentAnthropicCompactionTokenUsageCacheHit/AgentAnthropicCompactionTokenUsageCacheHit.csproj" />
         <Project Path="examples/AgentAnthropicCompactionValidateMessages/AgentAnthropicCompactionValidateMessages.csproj" />
+        <Project Path="examples/GenerateTextCohereCitationOptions/GenerateTextCohereCitationOptions.csproj" />
+        <Project Path="examples/GenerateTextCohereCommandAPlus052026/GenerateTextCohereCommandAPlus052026.csproj" />
+        <Project Path="examples/GenerateTextCohereCommandATranslate082025/GenerateTextCohereCommandATranslate082025.csproj" />
+        <Project Path="examples/GenerateTextCohereLogprobs/GenerateTextCohereLogprobs.csproj" />
+        <Project Path="examples/GenerateTextCohereNorthMiniCode10/GenerateTextCohereNorthMiniCode10.csproj" />
+        <Project Path="examples/GenerateTextCohereSafetyMode/GenerateTextCohereSafetyMode.csproj" />
+        <Project Path="examples/GenerateTextCohereStrictTools/GenerateTextCohereStrictTools.csproj" />
         <Project Path="examples/Lib/Lib.csproj" />
         <Project Path="examples/AzureResponsesTools/AzureResponsesTools.csproj" />
         <Project Path="examples/DecidePerplexityBasic/DecidePerplexityBasic.csproj" />
@@ -39,6 +46,8 @@
         <Project Path="examples/GatewayToolTakoSearchVariableCost/GatewayToolTakoSearchVariableCost.csproj" />
         <Project Path="examples/GenerateTextGatewayToolTakoContents/GenerateTextGatewayToolTakoContents.csproj" />
         <Project Path="examples/GenerateTextGatewayToolTakoContentsParams/GenerateTextGatewayToolTakoContentsParams.csproj" />
+        <Project Path="examples/StreamTextCohereCommandAPlus052026/StreamTextCohereCommandAPlus052026.csproj" />
+        <Project Path="examples/StreamTextCohereLogprobs/StreamTextCohereLogprobs.csproj" />
         <Project Path="examples/StreamTextGatewayToolTakoContents/StreamTextGatewayToolTakoContents.csproj" />
         <Project Path="examples/GatewayRealtimeLive/GatewayRealtimeLive.csproj" />
         <Project Path="examples/GenerateTextGatewayToolDeepSeekSearch/GenerateTextGatewayToolDeepSeekSearch.csproj" />

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Streams text and prints the token log probabilities from Cohere.</Description>
+    </PropertyGroup>
+</Project>

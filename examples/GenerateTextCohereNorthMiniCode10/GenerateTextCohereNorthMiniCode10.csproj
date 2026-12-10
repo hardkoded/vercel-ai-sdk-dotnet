@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Calls a tool with Cohere North Mini Code and low reasoning.</Description>
+    </PropertyGroup>
+</Project>

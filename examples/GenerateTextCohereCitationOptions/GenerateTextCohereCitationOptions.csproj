@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Turns Cohere citations on and off with citationOptions.</Description>
+    </PropertyGroup>
+</Project>

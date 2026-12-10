@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Calls a tool with strict tool schemas on Cohere.</Description>
+    </PropertyGroup>
+</Project>
