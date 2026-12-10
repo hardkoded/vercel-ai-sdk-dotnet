@@ -18,7 +18,7 @@ var google = GoogleProvider.Create(new GoogleOptions { ApiKey = apiKey });
 var result = await GenerateImage.GenerateImageAsync(
     new GenerateImageRequest
     {
-        Model = (IImageCaller)google.Image("gemini-nano-banana-3"),
+        Model = google.Image("gemini-nano-banana-3"),
         Text = "A nano banana in a fancy restaurant",
     }
 );
