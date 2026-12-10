@@ -98,8 +98,6 @@ PROVIDER_EXPR = {
 }
 CALLERS = {
     "embedding": "IEmbeddingCaller",
-    "image": "IImageCaller",
-    "speech": "ISpeechCaller",
     "transcription": "ITranscriptionCaller",
     "video": "IVideoCaller",
     "reranking": "IRerankCaller",
@@ -339,7 +337,7 @@ EXAMPLES = {
         "Console.WriteLine(result.Text);",
     ],
     ("ElevenLabs", "speech"): [
-        'var model = (ISpeechCaller)ElevenLabsProvider.Create().SpeechModel("{ID}");',
+        'var model = ElevenLabsProvider.Create().SpeechModel("{ID}");',
         "var result = await GenerateSpeech.GenerateSpeechAsync(",
         '    new GenerateSpeechRequest { Model = model, Text = "Hello from the Vercel AI SDK for .NET." }',
         ");",
