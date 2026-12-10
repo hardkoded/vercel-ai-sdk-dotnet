@@ -1,6 +1,13 @@
 <Solution>
     <Folder Name="/examples/">
         <Project Path="examples/Agent/Agent.csproj" />
+        <Project Path="examples/AgentAnthropicCompaction/AgentAnthropicCompaction.csproj" />
+        <Project Path="examples/AgentAnthropicCompactionMapToolResults/AgentAnthropicCompactionMapToolResults.csproj" />
+        <Project Path="examples/AgentAnthropicCompactionSplitMessages/AgentAnthropicCompactionSplitMessages.csproj" />
+        <Project Path="examples/AgentAnthropicCompactionSummaryMessage/AgentAnthropicCompactionSummaryMessage.csproj" />
+        <Project Path="examples/AgentAnthropicCompactionTokenUsage/AgentAnthropicCompactionTokenUsage.csproj" />
+        <Project Path="examples/AgentAnthropicCompactionTokenUsageCacheHit/AgentAnthropicCompactionTokenUsageCacheHit.csproj" />
+        <Project Path="examples/AgentAnthropicCompactionValidateMessages/AgentAnthropicCompactionValidateMessages.csproj" />
         <Project Path="examples/GenerateTextCohereCitationOptions/GenerateTextCohereCitationOptions.csproj" />
         <Project Path="examples/GenerateTextCohereCommandAPlus052026/GenerateTextCohereCommandAPlus052026.csproj" />
         <Project Path="examples/GenerateTextCohereCommandATranslate082025/GenerateTextCohereCommandATranslate082025.csproj" />

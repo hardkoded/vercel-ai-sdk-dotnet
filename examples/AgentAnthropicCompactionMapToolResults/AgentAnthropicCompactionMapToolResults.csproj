@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Truncates old tool results with MapToolResults inside PrepareStep.</Description>
+    </PropertyGroup>
+</Project>

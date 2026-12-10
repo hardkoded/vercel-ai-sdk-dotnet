@@ -6,6 +6,12 @@ using Vercel.AI.Provider;
 
 namespace Vercel.AI.Tests.Upstream.MessageSupport;
 
+/// <summary>Port of upstream's <c>UserModelMessage &amp; { kind }</c> (Eve's stored history message): a user message with a custom field.</summary>
+internal sealed class EveUserMessage(string text, string kind) : UserModelMessage(text)
+{
+    internal string Kind { get; } = kind;
+}
+
 /// <summary>Builders for the message literals of the tests of <c>packages/ai/src/messages</c>.</summary>
 internal static class MessagesTestSupport
 {

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Folds a previous summary message into a new one with ExtractSummary.</Description>
+    </PropertyGroup>
+</Project>

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Tracks Anthropic prompt cache reads and writes across two agent turns.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="data/error-message.txt" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+</Project>

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Drops old turns with SplitMessages as a zero-LLM sliding window.</Description>
+    </PropertyGroup>
+</Project>
