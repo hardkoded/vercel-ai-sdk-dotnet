@@ -164,7 +164,8 @@ internal static class AnthropicResponseSchema
         ("input_tokens", Number),
         ("output_tokens", Number),
         ("cache_creation_input_tokens", Nullish(Number)),
-        ("cache_read_input_tokens", Nullish(Number))
+        ("cache_read_input_tokens", Nullish(Number)),
+        ("cache_creation", Optional(Any))
     );
 
     private static readonly Rule Usage = Object(

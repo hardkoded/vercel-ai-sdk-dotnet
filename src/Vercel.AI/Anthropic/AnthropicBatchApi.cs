@@ -1257,18 +1257,7 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
         var mapped = new JsonArray();
         foreach (var iteration in iterations.EnumerateArray())
         {
-            var item = new JsonObject { ["type"] = Str(iteration, "type") };
-            CopyString(iteration, "model", item, "model");
-            item["inputTokens"] = AnthropicJson.Node(iteration.GetProperty("input_tokens"));
-            item["outputTokens"] = AnthropicJson.Node(iteration.GetProperty("output_tokens"));
-            CopyTruthyNumber(
-                iteration,
-                "cache_creation_input_tokens",
-                item,
-                "cacheCreationInputTokens"
-            );
-            CopyTruthyNumber(iteration, "cache_read_input_tokens", item, "cacheReadInputTokens");
-            mapped.Add(item);
+            mapped.Add(MapAnthropicUsageIteration.Map(iteration));
         }
 
         return mapped;
@@ -1349,23 +1338,6 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
         if (Str(source, name) is { } value)
         {
             target[targetName] = value;
-        }
-    }
-
-    private static void CopyTruthyNumber(
-        JsonElement source,
-        string name,
-        JsonObject target,
-        string targetName
-    )
-    {
-        if (
-            source.TryGetProperty(name, out var value)
-            && value.ValueKind == JsonValueKind.Number
-            && value.GetDouble() != 0
-        )
-        {
-            target[targetName] = AnthropicJson.Node(value);
         }
     }
 

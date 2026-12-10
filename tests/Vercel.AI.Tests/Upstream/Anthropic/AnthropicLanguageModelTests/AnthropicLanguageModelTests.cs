@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
 using Vercel.AI.Tests.Upstream;
+using static Vercel.AI.Tests.AnthropicLanguageModelTests.AnthropicLanguageModelTestSupport;
 
 namespace Vercel.AI.Tests.AnthropicLanguageModelTests;
 
@@ -79,5 +80,87 @@ public sealed class AnthropicLanguageModelTests
             )
         );
         Assert.Contains("mid-conversation-system-2026-04-07", handler.Headers["anthropic-beta"]);
+    }
+
+    [Theory]
+    [InlineData("generate", 11802, 192, 21581, 97)]
+    [InlineData("stream", 11802, 172, 21553, 100)]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel::preserves recorded Advisor 1h cache writes on $mode",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "9415f5c0255005d8c2228e80c02d4b72ca004345"
+    )]
+    public async Task Preserves_recorded_Advisor_1h_cache_writes_on_mode(
+        string mode,
+        int firstWrite,
+        int secondWrite,
+        int input,
+        int output
+    )
+    {
+        int[] writes = [firstWrite, secondWrite];
+        var options = Options(
+            tools:
+            [
+                ProviderTool(
+                    "anthropic.advisor_20260301",
+                    "advisor",
+                    """{"model":"claude-opus-4-8","caching":{"type":"ephemeral","ttl":"1h"}}"""
+                ),
+            ]
+        );
+        LanguageModelUsage usage;
+        JsonElement? providerMetadata;
+        if (mode == "generate")
+        {
+            var result = await DoGenerate(
+                JsonFixture("anthropic-advisor-cache-1h"),
+                options,
+                "claude-sonnet-4-6"
+            );
+            usage = result.Usage;
+            providerMetadata = result.ProviderMetadata;
+        }
+        else
+        {
+            var parts = await DoStream(
+                ChunksFixture("anthropic-advisor-cache-1h"),
+                options,
+                "claude-sonnet-4-6"
+            );
+            var finish = parts.OfType<FinishStreamPart>().First();
+            usage = finish.Usage;
+            providerMetadata = finish.ProviderMetadata;
+        }
+
+        var raw = usage.Raw!.Value.GetProperty("iterations").EnumerateArray().ToArray();
+        var rawAdvisor = raw.Where(row => row.GetProperty("type").GetString() == "advisor_message")
+            .ToArray();
+        Assert.Equal(writes.Length, rawAdvisor.Length);
+        for (var i = 0; i < writes.Length; i++)
+        {
+            var split = rawAdvisor[i].GetProperty("cache_creation");
+            Assert.Equal(0, split.GetProperty("ephemeral_5m_input_tokens").GetInt32());
+            Assert.Equal(writes[i], split.GetProperty("ephemeral_1h_input_tokens").GetInt32());
+        }
+
+        var metadata = providerMetadata!
+            .Value.GetProperty("anthropic")
+            .GetProperty("iterations")
+            .EnumerateArray()
+            .Where(row => row.GetProperty("type").GetString() == "advisor_message")
+            .ToArray();
+        Assert.Equal(writes.Length, metadata.Length);
+        for (var i = 0; i < writes.Length; i++)
+        {
+            Assert.Equal("claude-opus-4-8", metadata[i].GetProperty("model").GetString());
+            var split = metadata[i].GetProperty("cacheCreation");
+            Assert.Equal(0, split.GetProperty("ephemeral5mInputTokens").GetInt32());
+            Assert.Equal(writes[i], split.GetProperty("ephemeral1hInputTokens").GetInt32());
+        }
+
+        Assert.Equal(input, usage.InputTokens);
+        Assert.Equal(0, usage.CacheWriteTokens);
+        Assert.Equal(output, usage.OutputTokens);
     }
 }
