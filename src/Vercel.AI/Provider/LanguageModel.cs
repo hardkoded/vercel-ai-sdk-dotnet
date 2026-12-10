@@ -1200,10 +1200,18 @@ public class UserModelMessage : ModelMessage
     }
 
     /// <summary>User content parts.</summary>
-    public IReadOnlyList<UserContentPart> Content { get; }
+    public IReadOnlyList<UserContentPart> Content { get; private set; }
 
     /// <summary>Provider-specific options for this message, such as an Amazon Bedrock <c>cachePoint</c>.</summary>
     public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
+
+    // A copy of this message with other content. The copy keeps the runtime type and every field of a subclass.
+    internal UserModelMessage CopyWithContent(IReadOnlyList<UserContentPart> content)
+    {
+        var copy = (UserModelMessage)MemberwiseClone();
+        copy.Content = content;
+        return copy;
+    }
 }
 
 /// <summary>One part of an assistant message, kept in the order the model produced it.</summary>
@@ -1616,19 +1624,39 @@ public class AssistantModelMessage : ModelMessage
     public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
 
     /// <summary>Assistant text.</summary>
-    public string? Text { get; }
+    public string? Text { get; private set; }
 
     /// <summary>Tool calls made in this turn.</summary>
-    public IReadOnlyList<GeneratedToolCall> ToolCalls { get; }
+    public IReadOnlyList<GeneratedToolCall> ToolCalls { get; private set; }
 
     /// <summary>Reasoning text, when the provider returned it.</summary>
-    public string? Reasoning { get; }
+    public string? Reasoning { get; private set; }
 
     /// <summary>Provider options of the reasoning part, such as an OpenAI <c>itemId</c>.</summary>
-    public IReadOnlyDictionary<string, JsonElement>? ReasoningProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ReasoningProviderOptions { get; private set; }
 
     /// <summary>The content parts in the order the model produced them, each with its own provider options.</summary>
-    public IReadOnlyList<AssistantContentPart> Parts { get; }
+    public IReadOnlyList<AssistantContentPart> Parts { get; private set; }
+
+    // A copy of this message with other parts. The copy keeps the runtime type and every field of a subclass.
+    // With deriveFields, the text, reasoning, and tool calls come from the new parts. Otherwise they stay as they are.
+    internal AssistantModelMessage CopyWithParts(
+        IReadOnlyList<AssistantContentPart> parts,
+        bool deriveFields
+    )
+    {
+        var copy = (AssistantModelMessage)MemberwiseClone();
+        copy.Parts = parts;
+        if (deriveFields)
+        {
+            copy.Text = JoinText(parts, "text");
+            copy.ToolCalls = ToolCallsOf(parts);
+            copy.Reasoning = JoinText(parts, "reasoning");
+            copy.ReasoningProviderOptions = FirstReasoningOptions(parts);
+        }
+
+        return copy;
+    }
 
     private static IReadOnlyList<AssistantContentPart> DefaultParts(
         string? text,
@@ -1954,7 +1982,7 @@ public class ToolModelMessage : ModelMessage
         OutputType = "text";
         OutputJson = string.Empty;
         _results = [];
-        ApprovalResponses = approvalResponses;
+        _approvalResponses = approvalResponses;
     }
 
     private IReadOnlyList<ToolModelMessage>? _results;
@@ -1971,8 +1999,37 @@ public class ToolModelMessage : ModelMessage
     /// <summary>The <c>tool-approval-response</c> parts of this tool message, which come before its results. Maps to the <c>tool-approval-response</c> parts of upstream's tool content.</summary>
     public IReadOnlyList<ToolApprovalResponseModelMessage> ApprovalResponses
     {
-        get => field ?? [];
-        init;
+        get => _approvalResponses ?? [];
+        init => _approvalResponses = value;
+    }
+
+    private IReadOnlyList<ToolApprovalResponseModelMessage>? _approvalResponses;
+
+    // A copy of this message with other output content. The copy keeps the runtime type and every field of a subclass.
+    internal ToolModelMessage CopyWithOutputContent(IReadOnlyList<UserContentPart> content)
+    {
+        var snapshot = Snapshot(content);
+        var copy = (ToolModelMessage)MemberwiseClone();
+        copy.OnCopied(this);
+        copy.OutputContent = snapshot;
+        copy.OutputJson = SerializeContent(snapshot);
+        return copy;
+    }
+
+    // A copy of this grouped message with other results. Its single-result members describe the first result.
+    internal ToolModelMessage CopyWithResults(IReadOnlyList<ToolModelMessage> results)
+    {
+        var flat = new List<ToolModelMessage>();
+        foreach (var result in results)
+        {
+            flat.AddRange(result.Results);
+        }
+
+        var copy = (ToolModelMessage)MemberwiseClone();
+        copy.OutputContent = flat[0].OutputContent;
+        copy.OutputJson = flat[0].OutputJson;
+        copy._results = flat;
+        return copy;
     }
 
     /// <summary>Splits the approval responses out of tool messages, each as a message of its own before the tool message that carried it. Other messages pass through.</summary>
@@ -2039,8 +2096,13 @@ public class ToolModelMessage : ModelMessage
     }
 
     // The results without the approval responses. They are the results of this message, so no result is rebuilt.
-    private ToolModelMessage WithoutApprovalResponses() =>
-        new(Results) { MessageProviderOptions = MessageProviderOptions };
+    private ToolModelMessage WithoutApprovalResponses()
+    {
+        var copy = (ToolModelMessage)MemberwiseClone();
+        copy.OnCopied(this);
+        copy._approvalResponses = null;
+        return copy;
+    }
 
     /// <summary>The tool results this message carries, one per executed call. A single-result message lists itself.</summary>
     public IReadOnlyList<ToolModelMessage> Results => _results ??= new[] { this };
@@ -2087,13 +2149,13 @@ public class ToolModelMessage : ModelMessage
     public string ToolName { get; }
 
     /// <summary>JSON result. For <c>text</c> and <c>error-text</c> it is the text itself. For <c>execution-denied</c> it is the reason, or empty for none.</summary>
-    public string OutputJson { get; }
+    public string OutputJson { get; private set; }
 
     /// <summary>The <c>reason</c> of an <c>execution-denied</c> output. Null when the output has no reason, which differs from an empty reason.</summary>
     public string? ExecutionDeniedReason { get; }
 
     /// <summary>Text, file, and custom parts of a multi-part output, or null for a single value. <see cref="OutputJson"/> holds the same parts as JSON text.</summary>
-    public IReadOnlyList<UserContentPart>? OutputContent { get; }
+    public IReadOnlyList<UserContentPart>? OutputContent { get; private set; }
 
     /// <summary>Whether the tool failed.</summary>
     public bool IsError { get; }
