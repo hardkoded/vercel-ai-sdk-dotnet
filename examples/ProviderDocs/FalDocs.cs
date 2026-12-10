@@ -16,7 +16,7 @@ internal static class FalDocs
     public static async Task Example1(string key)
     {
         #region models-fal-1
-        var model = (IImageCaller)FalProvider.Create().ImageModel("fal-ai/flux/dev");
+        var model = FalProvider.Create().ImageModel("fal-ai/flux/dev");
         var result = await GenerateImage.GenerateImageAsync(
             new GenerateImageRequest { Model = model, Text = "A red apple sticker" }
         );

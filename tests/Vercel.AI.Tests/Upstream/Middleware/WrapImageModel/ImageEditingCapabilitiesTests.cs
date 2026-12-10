@@ -15,7 +15,7 @@ public sealed class ImageEditingCapabilitiesTests
         Id + "should preserve asynchronously resolved unknown capabilities",
         Coverage = UpstreamCoverage.Covered,
         Commit = "525efc552b",
-        Note = "The upstream promise-valued capability is IImageCaller.ResolveSupports*InputsAsync."
+        Note = "The upstream promise-valued capability is IImageModel.ResolveSupports*InputsAsync."
     )]
     public async Task Should_preserve_asynchronously_resolved_unknown_capabilities()
     {

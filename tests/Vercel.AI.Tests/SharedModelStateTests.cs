@@ -523,6 +523,26 @@ public sealed class SharedModelStateTests
 
         public string ModelId => "m";
 
+        public int? MaxImagesPerCall => null;
+
+        public bool? SupportsFileInputs => null;
+
+        public bool? SupportsMaskInputs => null;
+
+        public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<bool?>(null);
+
+        public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<bool?>(null);
+
+        public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<int?>(null);
+
+        public Task<Vercel.AI.Operations.ImageModelResult> DoGenerateAsync(
+            Vercel.AI.Operations.ImageModelCall call,
+            CancellationToken cancellationToken
+        ) => throw new NotSupportedException();
+
         public Task<ImageGenerationResult> DoGenerateAsync(
             ImageCallOptions options,
             CancellationToken cancellationToken

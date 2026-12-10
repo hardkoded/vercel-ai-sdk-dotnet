@@ -205,7 +205,7 @@ public sealed class QuiverAIParityTests
         const string source = "<svg><rect width=\"10\" height=\"10\"/></svg>";
         var handler = Handler();
         var providerOptions = Json("{\"quiverai\":{\"operation\":\"edit\"}}");
-        IImageCaller model = Model(handler, modelId);
+        IImageModel model = Model(handler, modelId);
         var editingModel = useMiddleware
             ? model.WrapImageModel(new SetProviderOptionsMiddleware(providerOptions))
             : model;
@@ -251,7 +251,7 @@ public sealed class QuiverAIParityTests
     {
         public override Task<ImageModelCall> TransformParamsAsync(
             ImageModelCall call,
-            IImageCaller model,
+            IImageModel model,
             CancellationToken cancellationToken
         ) =>
             Task.FromResult(

@@ -114,7 +114,7 @@ public sealed class BlackForestLabsProviderTests
             BaseUrl = "https://api.example.com/v1",
         };
         options.Headers["x-extra-header"] = "extra";
-        var model = (IImageCaller)CreateProvider(server, options).ImageModel("flux-pro-1.1");
+        var model = CreateProvider(server, options).ImageModel("flux-pro-1.1");
 
         await model.DoGenerateAsync(
             ImageCall("A serene mountain landscape at sunset"),
@@ -148,8 +148,7 @@ public sealed class BlackForestLabsProviderTests
             ApiKey = "test-api-key",
             BaseUrl = "https://api.example.com/v1",
         };
-        var model = (IImageCaller)
-            CreateProvider(server, options, 10, 25).ImageModel("flux-pro-1.1");
+        var model = CreateProvider(server, options, 10, 25).ImageModel("flux-pro-1.1");
 
         var exception = await Assert.ThrowsAsync<AiSdkException>(() =>
             model.DoGenerateAsync(ImageCall("Timeout test"), CancellationToken.None)

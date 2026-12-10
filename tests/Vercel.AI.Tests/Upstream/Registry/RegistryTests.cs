@@ -651,9 +651,9 @@ public sealed class RegistryTests
 
     private sealed class OverrideIdMiddleware : ImageModelMiddleware
     {
-        public List<Vercel.AI.Operations.IImageCaller> Models { get; } = new();
+        public List<Vercel.AI.Provider.IImageModel> Models { get; } = new();
 
-        public override string? OverrideModelId(Vercel.AI.Operations.IImageCaller model)
+        public override string? OverrideModelId(Vercel.AI.Provider.IImageModel model)
         {
             Models.Add(model);
             return "override-" + model.ModelId;
@@ -798,6 +798,26 @@ public sealed class RegistryTests
 
         public Task<ImageGenerationResult> DoGenerateAsync(
             ImageCallOptions options,
+            CancellationToken cancellationToken
+        ) => throw new NotSupportedException();
+
+        public int? MaxImagesPerCall => null;
+
+        public bool? SupportsFileInputs => null;
+
+        public bool? SupportsMaskInputs => null;
+
+        public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<bool?>(null);
+
+        public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<bool?>(null);
+
+        public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<int?>(null);
+
+        public Task<Vercel.AI.Operations.ImageModelResult> DoGenerateAsync(
+            Vercel.AI.Operations.ImageModelCall call,
             CancellationToken cancellationToken
         ) => throw new NotSupportedException();
 

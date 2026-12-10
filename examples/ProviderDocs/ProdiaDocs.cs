@@ -16,8 +16,7 @@ internal static class ProdiaDocs
     public static async Task Example1(string key)
     {
         #region models-prodia-1
-        var model = (IImageCaller)
-            ProdiaProvider.Create().ImageModel("inference.flux.schnell.txt2img.v2");
+        var model = ProdiaProvider.Create().ImageModel("inference.flux.schnell.txt2img.v2");
         var result = await GenerateImage.GenerateImageAsync(
             new GenerateImageRequest { Model = model, Text = "A red apple sticker" }
         );

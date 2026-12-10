@@ -768,7 +768,7 @@ To reduce peak memory, opt in with the experimental Gateway provider option `exp
 var result = await GenerateImage.GenerateImageAsync(
     new GenerateImageRequest
     {
-        Model = (IImageCaller)gateway.ImageModel("bfl/flux-kontext-pro"),
+        Model = gateway.ImageModel("bfl/flux-kontext-pro"),
         Text = "A mountain lake at sunrise",
         ProviderOptions = JsonDocument
             .Parse("""{ "gateway": { "experimental_streamingImageDecoding": true } }""")
@@ -1655,13 +1655,13 @@ Any other model id with one of the three suffixes, or a later `kling-<4+>` id, i
 
 ### Image models
 
-Create a model with `klingai.ImageModel("kling-image-4.0")` or its alias `klingai.Image("kling-image-4.0")`. `KlingAIImageModel` implements `IImageCaller`, so pass it as the `Model` of `GenerateImageRequest`. It needs an API key (see Authentication).
+Create a model with `klingai.ImageModel("kling-image-4.0")` or its alias `klingai.Image("kling-image-4.0")`. `KlingAIImageModel` implements `IImageModel`, so pass it as the `Model` of `GenerateImageRequest`. It needs an API key (see Authentication).
 
 ```csharp
 var result = await GenerateImage.GenerateImageAsync(
     new GenerateImageRequest
     {
-        Model = (IImageCaller)klingai.ImageModel("kling-image-4.0"),
+        Model = klingai.ImageModel("kling-image-4.0"),
         Text = "A sunlit botanical greenhouse in cinematic detail",
         AspectRatio = "16:9",
         ProviderOptions = OperationJson.Parse("""{ "klingai": { "resolution": "2k" } }"""),
@@ -3682,7 +3682,7 @@ Pass xAI controls under the `xai` key of `ProviderOptions` (`XaiSpeechModelOptio
 
 ## xAI image
 
-`XaiProvider.ImageModel(modelId)` (alias `XaiProvider.Image(modelId)`) creates an image model (`XaiImageModel`, provider id `xai.image`). It implements `IImageModel` and `IImageCaller`, so it works with `GenerateImage`. A call without input images posts to `{base}/images/generations`. A call with input images posts to `{base}/images/edits`, with one image as `image` and several as `images`. A URL image is sent as it is and file bytes as a base64 data URI. The model asks for `b64_json`, and when the response carries only URLs, it downloads them.
+`XaiProvider.ImageModel(modelId)` (alias `XaiProvider.Image(modelId)`) creates an image model (`XaiImageModel`, provider id `xai.image`). It implements `IImageModel`, so it works with `GenerateImage`. A call without input images posts to `{base}/images/generations`. A call with input images posts to `{base}/images/edits`, with one image as `image` and several as `images`. A URL image is sent as it is and file bytes as a base64 data URI. The model asks for `b64_json`, and when the response carries only URLs, it downloads them.
 
 Namespaces: `Vercel.AI.Xai`.
 
@@ -3695,7 +3695,7 @@ var xai = XaiProvider.Create(
 var result = await GenerateImage.GenerateImageAsync(
     new GenerateImageRequest
     {
-        Model = (IImageCaller)xai.ImageModel("grok-imagine-image"),
+        Model = xai.ImageModel("grok-imagine-image"),
         Text = "A futuristic cityscape at sunset",
         AspectRatio = "16:9",
     }
@@ -3728,7 +3728,7 @@ Set `responseFormat` to `url` to get the xAI-hosted URL of each generated image 
 var result = await GenerateImage.GenerateImageAsync(
     new GenerateImageRequest
     {
-        Model = (IImageCaller)xai.ImageModel("grok-imagine-image"),
+        Model = xai.ImageModel("grok-imagine-image"),
         Text = "A salamander at dusk in a forest pond surrounded by fireflies.",
         ProviderOptions = OperationJson.Parse(
             """
@@ -3753,7 +3753,7 @@ Set `storageOptions` to keep a copy of each generated image in the [xAI Files AP
 var result = await GenerateImage.GenerateImageAsync(
     new GenerateImageRequest
     {
-        Model = (IImageCaller)xai.ImageModel("grok-imagine-image"),
+        Model = xai.ImageModel("grok-imagine-image"),
         Text = "A salamander at dusk in a forest pond surrounded by fireflies.",
         ProviderOptions = OperationJson.Parse(
             """

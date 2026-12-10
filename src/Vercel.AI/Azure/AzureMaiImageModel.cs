@@ -58,6 +58,30 @@ internal sealed class AzureMaiImageModel : IImageModel
     /// <summary>MAI edits do not take masks.</summary>
     public bool SupportsMaskInputs => false;
 
+    int? IImageModel.MaxImagesPerCall => MaxImagesPerCall;
+
+    bool? IImageModel.SupportsFileInputs => SupportsFileInputs;
+
+    bool? IImageModel.SupportsMaskInputs => SupportsMaskInputs;
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<bool?>(SupportsFileInputs);
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<bool?>(SupportsMaskInputs);
+
+    /// <inheritdoc />
+    public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<int?>(MaxImagesPerCall);
+
+    /// <inheritdoc />
+    public Task<global::Vercel.AI.Operations.ImageModelResult> DoGenerateAsync(
+        global::Vercel.AI.Operations.ImageModelCall call,
+        CancellationToken cancellationToken
+    ) => ImageModelBridge.GenerateAsync(this, call, cancellationToken);
+
     /// <summary>
     /// Width and height for an aspect ratio such as <c>16:9</c>, keeping the default 1024x1024 pixel budget and raising the
     /// short side to 768. Null when the ratio is not valid. Maps to <c>dimensionsForAspectRatio</c>.

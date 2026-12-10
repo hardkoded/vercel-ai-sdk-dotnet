@@ -18,7 +18,7 @@ namespace Vercel.AI.BlackForestLabs;
 /// Black Forest Labs image model. It submits the request, polls <c>polling_url</c> until the task is <c>Ready</c>,
 /// then downloads the sample. Model ids pick the legacy, FLUX 3, Klein, or latest (FLUX 3.1 Image) image API.
 /// </summary>
-public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
+public sealed class BlackForestLabsImageModel : IImageModel
 {
     private const int DefaultPollIntervalMillis = 500;
     private const int DefaultPollTimeoutMillis = 60000;

@@ -1015,10 +1015,8 @@ public sealed class ProviderRegistry
         var model = Model(providerAndModel, "imageModel", (provider, modelId) =>
             provider.ImageModel(modelId)
         );
-        return
-            ImageModelMiddleware is { Count: > 0 } middleware
-            && model is Operations.IImageCaller caller
-            ? (IImageModel)caller.WrapImageModel(middleware)
+        return ImageModelMiddleware is { Count: > 0 } middleware
+            ? model.WrapImageModel(middleware)
             : model;
     }
 

@@ -18,7 +18,7 @@ var xai = XaiProvider.Create();
 var result = await GenerateImage.GenerateImageAsync(
     new GenerateImageRequest
     {
-        Model = (IImageCaller)xai.ImageModel("grok-imagine-image"),
+        Model = xai.ImageModel("grok-imagine-image"),
         Text = "A salamander at dusk in a forest pond surrounded by fireflies.",
         ProviderOptions = OperationJson.Parse(
             """

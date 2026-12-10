@@ -19,15 +19,14 @@ Image model:
 <!-- snippet: models-prodia-1 -->
 <a id='snippet-models-prodia-1'></a>
 ```cs
-var model = (IImageCaller)
-    ProdiaProvider.Create().ImageModel("inference.flux.schnell.txt2img.v2");
+var model = ProdiaProvider.Create().ImageModel("inference.flux.schnell.txt2img.v2");
 var result = await GenerateImage.GenerateImageAsync(
     new GenerateImageRequest { Model = model, Text = "A red apple sticker" }
 );
 
 await File.WriteAllBytesAsync("image.png", result.Image.Data!);
 ```
-<sup><a href='/examples/ProviderDocs/ProdiaDocs.cs#L18-L26' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-prodia-1' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/ProdiaDocs.cs#L18-L25' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-prodia-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 See the [Providers](providers.md) guide for authentication and provider options.

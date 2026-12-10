@@ -16,7 +16,7 @@ internal static class TopazDocs
     public static async Task Example1(string key)
     {
         #region models-topaz-1
-        var model = (IImageCaller)TopazProvider.Create().ImageModel("wonder-3.5");
+        var model = TopazProvider.Create().ImageModel("wonder-3.5");
         var result = await GenerateImage.GenerateImageAsync(
             new GenerateImageRequest
             {

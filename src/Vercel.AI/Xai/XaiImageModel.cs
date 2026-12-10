@@ -49,7 +49,7 @@ public sealed class XaiImageModelConfig
 }
 
 /// <summary>xAI image model, over <c>/images/generations</c> and <c>/images/edits</c>. Maps to <c>XaiImageModel</c>.</summary>
-public sealed class XaiImageModel : IImageModel, IImageCaller
+public sealed class XaiImageModel : IImageModel
 {
     private readonly XaiImageModelConfig _config;
 

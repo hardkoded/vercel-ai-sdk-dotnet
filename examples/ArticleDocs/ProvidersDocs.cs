@@ -388,7 +388,7 @@ internal static class ProvidersDocs
         var result = await GenerateImage.GenerateImageAsync(
             new GenerateImageRequest
             {
-                Model = (IImageCaller)gateway.ImageModel("bfl/flux-kontext-pro"),
+                Model = gateway.ImageModel("bfl/flux-kontext-pro"),
                 Text = "A mountain lake at sunrise",
                 ProviderOptions = JsonDocument
                     .Parse("""{ "gateway": { "experimental_streamingImageDecoding": true } }""")
@@ -1490,7 +1490,7 @@ internal static class ProvidersDocs
         var result = await GenerateImage.GenerateImageAsync(
             new GenerateImageRequest
             {
-                Model = (IImageCaller)xai.ImageModel("grok-imagine-image"),
+                Model = xai.ImageModel("grok-imagine-image"),
                 Text = "A futuristic cityscape at sunset",
                 AspectRatio = "16:9",
             }

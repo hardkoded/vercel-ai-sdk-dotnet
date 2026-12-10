@@ -17,7 +17,7 @@ namespace Vercel.AI.KlingAI;
 /// KlingAI image model (Kling Image 4.0). It submits a task, polls <c>GET /tasks</c> and downloads the images.
 /// Maps to <c>KlingAIImageModel</c>.
 /// </summary>
-public sealed class KlingAIImageModel : IImageModel, IImageCaller
+public sealed class KlingAIImageModel : IImageModel
 {
     private const int DefaultPollIntervalMs = 2000;
     private const int DefaultPollTimeoutMs = 300_000;

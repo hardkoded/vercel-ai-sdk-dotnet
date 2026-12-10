@@ -15,7 +15,7 @@ namespace Vercel.AI.Google;
 /// Gemini image generation on Vertex AI. The call runs through <see cref="GoogleLanguageModel"/> with the <c>IMAGE</c> response modality.
 /// Provider options are read from <c>googleVertex</c>, then <c>vertex</c>. Maps to <c>GoogleVertexImageModel</c>.
 /// </summary>
-public sealed class GoogleVertexImageModel : IImageModel, IImageCaller
+public sealed class GoogleVertexImageModel : IImageModel
 {
     private readonly GoogleVertexProvider _provider;
 
@@ -41,7 +41,7 @@ public sealed class GoogleVertexImageModel : IImageModel, IImageCaller
         get { return 1; }
     }
 
-    int? IImageCaller.MaxImagesPerCall => MaxImagesPerCall;
+    int? IImageModel.MaxImagesPerCall => MaxImagesPerCall;
 
     /// <summary><see langword="true"/> for Gemini image models that take input images, otherwise <see langword="null"/>. Maps to <c>supportsFileInputs</c>.</summary>
     public bool? SupportsFileInputs =>

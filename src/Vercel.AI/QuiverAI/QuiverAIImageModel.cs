@@ -17,7 +17,7 @@ namespace Vercel.AI.QuiverAI;
 /// QuiverAI SVG model. <c>providerOptions.quiverai.operation</c> selects <c>generate</c> (default),
 /// <c>vectorize</c>, <c>animate</c>, or <c>edit</c>. Invalid requests throw before any HTTP call.
 /// </summary>
-public sealed class QuiverAIImageModel : IImageModel, IImageCaller
+public sealed class QuiverAIImageModel : IImageModel
 {
     private const int MaxAnimationSourceBase64Length = 1_066_668;
     private const int MaxEditSvgBytes = 200_000;

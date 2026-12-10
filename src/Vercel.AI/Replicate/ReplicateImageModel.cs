@@ -16,7 +16,7 @@ namespace Vercel.AI.Replicate;
 /// Replicate image model. It creates a prediction, polls it when the sync wait expires, and downloads each output image.
 /// A <c>model:version</c> id posts to <c>/predictions</c>; other ids post to <c>/models/{model}/predictions</c>.
 /// </summary>
-public sealed class ReplicateImageModel : IImageModel, IImageCaller
+public sealed class ReplicateImageModel : IImageModel
 {
     private const int DefaultPollIntervalMillis = 500;
     private const int DefaultMaxPollAttempts = 240;
