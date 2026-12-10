@@ -429,6 +429,146 @@ public sealed class McpClientTests
 
     [Fact]
     [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should reject a repeated tools pagination cursor",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8f381816e312c0550bf5dd544693c2661ebd449f"
+    )]
+    public async Task ShouldRejectARepeatedToolsPaginationCursor()
+    {
+        var cursors = new List<string?>();
+        var transport = new ScriptedTransport(
+            (
+                "initialize",
+                "{\"protocolVersion\":\"2025-11-25\",\"serverInfo\":{\"name\":\"scripted-cursor-server\",\"version\":\"1.0.0\"},\"capabilities\":{\"tools\":{}}}"
+            ),
+            ("tools/list", null)
+        )
+        {
+            Handler = (method, parameters) =>
+            {
+                if (method != "tools/list")
+                {
+                    return null;
+                }
+
+                cursors.Add(
+                    parameters.TryGetProperty("cursor", out var value) ? value.GetString() : null
+                );
+                var page = cursors.Count;
+                var next = "same-cursor";
+                return "{\"tools\":[{\"name\":\"page-"
+                    + page
+                    + "-tool\",\"inputSchema\":{\"type\":\"object\"}}]"
+                    + (next is null ? "" : ",\"nextCursor\":\"" + next + "\"")
+                    + "}";
+            },
+        };
+
+        var error = await Assert.ThrowsAsync<MCPClientError>(() => Client.ConnectAsync(transport));
+
+        Assert.Contains("Repeated MCP tools pagination cursor", error.Message);
+        Assert.Equal([null, "same-cursor"], cursors);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should reject a tools pagination cursor cycle",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8f381816e312c0550bf5dd544693c2661ebd449f"
+    )]
+    public async Task ShouldRejectAToolsPaginationCursorCycle()
+    {
+        var cursors = new List<string?>();
+        var transport = new ScriptedTransport(
+            (
+                "initialize",
+                "{\"protocolVersion\":\"2025-11-25\",\"serverInfo\":{\"name\":\"scripted-cursor-server\",\"version\":\"1.0.0\"},\"capabilities\":{\"tools\":{}}}"
+            ),
+            ("tools/list", null)
+        )
+        {
+            Handler = (method, parameters) =>
+            {
+                if (method != "tools/list")
+                {
+                    return null;
+                }
+
+                cursors.Add(
+                    parameters.TryGetProperty("cursor", out var value) ? value.GetString() : null
+                );
+                var page = cursors.Count;
+                var next = (
+                    page <= 3
+                        ? new[] { "first-cursor", "second-cursor", "first-cursor" }[page - 1]
+                        : null
+                );
+                return "{\"tools\":[{\"name\":\"page-"
+                    + page
+                    + "-tool\",\"inputSchema\":{\"type\":\"object\"}}]"
+                    + (next is null ? "" : ",\"nextCursor\":\"" + next + "\"")
+                    + "}";
+            },
+        };
+
+        var error = await Assert.ThrowsAsync<MCPClientError>(() => Client.ConnectAsync(transport));
+
+        Assert.Contains("Repeated MCP tools pagination cursor", error.Message);
+        Assert.Equal([null, "first-cursor", "second-cursor"], cursors);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should bound automatic tools pagination when the server never stops paginating",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8f381816e312c0550bf5dd544693c2661ebd449f"
+    )]
+    public async Task ShouldBoundAutomaticToolsPaginationWhenTheServerNeverStopsPaginating()
+    {
+        var cursors = new List<string?>();
+        var transport = new ScriptedTransport(
+            (
+                "initialize",
+                "{\"protocolVersion\":\"2025-11-25\",\"serverInfo\":{\"name\":\"scripted-cursor-server\",\"version\":\"1.0.0\"},\"capabilities\":{\"tools\":{}}}"
+            ),
+            ("tools/list", null)
+        )
+        {
+            Handler = (method, parameters) =>
+            {
+                if (method != "tools/list")
+                {
+                    return null;
+                }
+
+                cursors.Add(
+                    parameters.TryGetProperty("cursor", out var value) ? value.GetString() : null
+                );
+                var page = cursors.Count;
+                var next = "cursor-" + page;
+                return "{\"tools\":[{\"name\":\"page-"
+                    + page
+                    + "-tool\",\"inputSchema\":{\"type\":\"object\"}}]"
+                    + (next is null ? "" : ",\"nextCursor\":\"" + next + "\"")
+                    + "}";
+            },
+        };
+
+        var client = await Client.CreateAsync(transport);
+
+        var error = await Assert.ThrowsAsync<MCPClientError>(() => client.ListToolsAsync());
+
+        Assert.Contains("MCP tools pagination exceeded 100 pages", error.Message);
+        Assert.Equal(100, cursors.Count);
+        Assert.Equal(100, cursors.Distinct().Count());
+
+        // Manual pagination stays unbounded because the caller drives it.
+        var manual = await client.ListToolDefinitionsAsync("manual-cursor");
+        Assert.Equal("page-101-tool", Assert.Single(manual.Tools).Name);
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should throw if the server does not support any tools",
         Coverage = UpstreamCoverage.Covered
     )]
