@@ -120,6 +120,31 @@ public sealed class SummaryMessageTests
     [Fact]
     [UpstreamTest(
         Prefix
+            + "summary-message.test.ts::summary-message::validates the summary field in modelMessageSchema",
+        Coverage = UpstreamCoverage.Partial,
+        Commit = Commit,
+        Note = "The port has no modelMessageSchema. It checks ValidateModelMessages instead, and a typed bool? Summary cannot hold the non-boolean 'yes', so that rejection case is enforced by the compiler."
+    )]
+    public void ValidatesTheSummaryFieldInModelMessageSchema()
+    {
+        var summaryUser = new UserModelMessage("Compacted summary");
+        summaryUser.Summary = true;
+        var regularAssistant = new AssistantModelMessage("Regular reply", null, null);
+        regularAssistant.Summary = false;
+
+        var result = ModelMessageValidation.ValidateModelMessages(
+            new ValidateModelMessagesOptions { Messages = [summaryUser, regularAssistant] }
+        );
+
+        Assert.True(result.Valid);
+        Assert.Empty(result.Issues);
+        Assert.True(result.Messages[0].Summary);
+        Assert.False(result.Messages[1].Summary);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
             + "summary-message.test.ts::summary-message::preserves summary across cloneModelMessages and pruneMessages",
         Coverage = UpstreamCoverage.Covered,
         Commit = Commit
