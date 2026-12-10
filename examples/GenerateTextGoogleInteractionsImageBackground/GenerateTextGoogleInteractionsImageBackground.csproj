@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Generates a transparent-background image with Gemini Nano Banana 3 on the Interactions API.</Description>
+    </PropertyGroup>
+</Project>

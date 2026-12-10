@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Generates an image with Gemini Nano Banana 3.</Description>
+    </PropertyGroup>
+</Project>

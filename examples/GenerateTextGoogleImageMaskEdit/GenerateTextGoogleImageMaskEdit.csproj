@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Edits only the masked pixels of an image with Gemini Nano Banana 3.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="data/sunlit_lounge.png" CopyToOutputDirectory="PreserveNewest" />
+        <None
+            Include="data/sunlit_lounge_mask_black_white.png"
+            CopyToOutputDirectory="PreserveNewest"
+        />
+    </ItemGroup>
+</Project>
