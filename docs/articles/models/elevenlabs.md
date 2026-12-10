@@ -21,8 +21,7 @@ Speech model:
 <!-- snippet: models-elevenlabs-1 -->
 <a id='snippet-models-elevenlabs-1'></a>
 ```cs
-var model = 
-    ElevenLabsProvider.Create().SpeechModel("eleven_multilingual_v2");
+var model = ElevenLabsProvider.Create().SpeechModel("eleven_multilingual_v2");
 var result = await GenerateSpeech.GenerateSpeechAsync(
     new GenerateSpeechRequest
     {
@@ -33,7 +32,7 @@ var result = await GenerateSpeech.GenerateSpeechAsync(
 
 await File.WriteAllBytesAsync("speech.mp3", result.Audio.Data);
 ```
-<sup><a href='/examples/ProviderDocs/ElevenlabsDocs.cs#L18-L30' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-elevenlabs-1' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/ElevenlabsDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-elevenlabs-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Transcription model:
@@ -51,7 +50,7 @@ var result = await model.TranscribeAsync(
 
 Console.WriteLine(result.Text);
 ```
-<sup><a href='/examples/ProviderDocs/ElevenlabsDocs.cs#L35-L45' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-elevenlabs-2' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/ElevenlabsDocs.cs#L34-L44' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-elevenlabs-2' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Streaming transcription with Scribe v2 Realtime:
