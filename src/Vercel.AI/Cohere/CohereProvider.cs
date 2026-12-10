@@ -640,7 +640,9 @@ public sealed class CohereRerankingModel : IRerankingModel, Operations.IRerankCa
         }
         else
         {
-            request.TextDocuments = call.Documents.Values.Select(value => value?.ToString() ?? "").ToList();
+            request.TextDocuments = call
+                .Documents.Values.Select(value => value?.ToString() ?? "")
+                .ToList();
         }
 
         var result = await RerankAsync(request, cancellationToken).ConfigureAwait(false);
