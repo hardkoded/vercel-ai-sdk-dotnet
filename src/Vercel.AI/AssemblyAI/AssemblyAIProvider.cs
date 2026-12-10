@@ -554,10 +554,54 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
         public string ModelId { get; }
 
         /// <inheritdoc />
-        public Task<global::Vercel.AI.Operations.SpeechModelResult> DoGenerateAsync(
-            global::Vercel.AI.Operations.SpeechModelCall call,
+        public async Task<SpeechModelResult> DoGenerateAsync(
+            SpeechModelCall call,
             CancellationToken cancellationToken
-        ) => SpeechModelBridge.GenerateAsync(this, call, cancellationToken);
+        )
+        {
+            call = call ?? throw new ArgumentNullException(nameof(call));
+            var providerOptions = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+            if (call.ProviderOptions.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var property in call.ProviderOptions.EnumerateObject())
+                {
+                    providerOptions[property.Name] = property.Value.Clone();
+                }
+            }
+
+            var result = await GenerateAsync(
+                    new AssemblyAISpeechRequest(call.Text)
+                    {
+                        Voice = call.Voice,
+                        OutputFormat = call.OutputFormat,
+                        Instructions = call.Instructions,
+                        Speed = call.Speed,
+                        Language = call.Language,
+                        ProviderOptions = providerOptions,
+                        Headers = call.Headers.ToDictionary(pair => pair.Key, pair => pair.Value),
+                    },
+                    cancellationToken
+                )
+                .ConfigureAwait(false);
+            JsonElement? usage = null;
+            if (result.Usage?.Characters is { } characters)
+            {
+                usage = JsonSerializer.SerializeToElement(new { characters });
+            }
+
+            return new SpeechModelResult(
+                result.Audio,
+                result.Warnings.Select(SpeechModelBridge.ToWarning).ToList(),
+                result.ProviderMetadata,
+                new ProviderResponse(
+                    result.Response.Headers,
+                    timestamp: result.Response.Timestamp.UtcDateTime,
+                    modelId: result.Response.ModelId
+                ),
+                new ProviderRequest(result.RequestBody),
+                usage
+            );
+        }
 
         /// <inheritdoc />
         public async Task<SpeechResult> DoGenerateAsync(

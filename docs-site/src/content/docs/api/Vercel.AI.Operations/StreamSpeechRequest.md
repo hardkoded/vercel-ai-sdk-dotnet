@@ -106,7 +106,7 @@ public string? ModelId { get; set; }
 ```
 
 
-Model id resolved through [Default](/api/Vercel.AI.Operations/SpeechModels/#Vercel_AI_Operations_SpeechModels_Default) when set, otherwise through the global provider (AI Gateway by default).
+Model id resolved through [Default](/api/Vercel.AI.Operations/SpeechModels/#Vercel_AI_Operations_SpeechModels_Default) when it is set and returns a model, otherwise through the global provider (AI Gateway by default).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 

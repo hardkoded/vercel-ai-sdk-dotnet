@@ -348,7 +348,7 @@ public sealed class StreamSpeechRequest : OperationRequest
     /// <summary>Speech model instance. Takes precedence over <see cref="ModelId"/>. It must support streaming speech.</summary>
     public ISpeechModel? Model { get; set; }
 
-    /// <summary>Model id resolved through <see cref="SpeechModels.Default"/> when set, otherwise through the global provider (AI Gateway by default).</summary>
+    /// <summary>Model id resolved through <see cref="SpeechModels.Default"/> when it is set and returns a model, otherwise through the global provider (AI Gateway by default).</summary>
     public string? ModelId { get; set; }
 
     /// <summary>The text to convert to speech, as one complete string.</summary>

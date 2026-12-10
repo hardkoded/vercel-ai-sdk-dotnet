@@ -101,10 +101,25 @@ public sealed class AzureSpeechSpeechModel : ISpeechModel
     public string ModelId { get; }
 
     /// <inheritdoc />
-    public Task<global::Vercel.AI.Operations.SpeechModelResult> DoGenerateAsync(
+    public async Task<global::Vercel.AI.Operations.SpeechModelResult> DoGenerateAsync(
         global::Vercel.AI.Operations.SpeechModelCall call,
         CancellationToken cancellationToken
-    ) => SpeechModelBridge.GenerateAsync(this, call, cancellationToken);
+    )
+    {
+        if (call is null)
+        {
+            throw new ArgumentNullException(nameof(call));
+        }
+
+        return SpeechModelBridge.FromOpenAIResult(
+            await GenerateAsync(
+                    SpeechModelBridge.ToOpenAICall(call),
+                    new AzureSpeechSpeechModelOptions(),
+                    cancellationToken
+                )
+                .ConfigureAwait(false)
+        );
+    }
 
     /// <inheritdoc />
     public async Task<SpeechResult> DoGenerateAsync(
@@ -118,7 +133,7 @@ public sealed class AzureSpeechSpeechModel : ISpeechModel
         }
 
         var result = await GenerateAsync(
-                new OpenAISpeechCall(options.Text) { Voice = options.Voice },
+                SpeechModelBridge.ToOpenAICall(options),
                 new AzureSpeechSpeechModelOptions(),
                 cancellationToken
             )

@@ -4,7 +4,9 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.OpenAI;
 using Vercel.AI.Operations;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Provider;
 
@@ -43,6 +45,82 @@ internal static class SpeechModelBridge
             ProviderOptions = ImageModelBridge.ToProviderOptions(call.ProviderOptions),
             Headers = call.Headers.ToDictionary(pair => pair.Key, pair => (string?)pair.Value),
         };
+    }
+
+    /// <summary>Maps the call to the OpenAI-shaped speech call that the Azure models take, keeping every setting.</summary>
+    internal static OpenAISpeechCall ToOpenAICall(SpeechModelCall call)
+    {
+        return new OpenAISpeechCall(call.Text)
+        {
+            Voice = call.Voice,
+            Speed = call.Speed,
+            Instructions = call.Instructions,
+            OutputFormat = call.OutputFormat,
+            Language = call.Language,
+            ProviderOptions = call.ProviderOptions,
+            Headers = call.Headers.ToDictionary(pair => pair.Key, pair => (string?)pair.Value),
+        };
+    }
+
+    /// <summary>Maps the provider-level options to the OpenAI-shaped speech call, keeping every setting.</summary>
+    internal static OpenAISpeechCall ToOpenAICall(SpeechCallOptions options)
+    {
+        JsonElement? providerOptions = null;
+        if (options.ProviderOptions is { } dictionary)
+        {
+            providerOptions = JsonSerializer.SerializeToElement(dictionary);
+        }
+
+        return new OpenAISpeechCall(options.Text)
+        {
+            Voice = options.Voice,
+            Speed = options.Speed,
+            Instructions = options.Instructions,
+            OutputFormat = options.OutputFormat,
+            Language = options.Language,
+            ProviderOptions = providerOptions,
+            Headers = options.Headers,
+        };
+    }
+
+    internal static SpeechModelResult FromOpenAIResult(OpenAISpeechResult result)
+    {
+        return new SpeechModelResult(
+            result.Audio,
+            result
+                .Warnings.Select(warning => new OperationWarning(
+                    warning.Type,
+                    warning.Message,
+                    warning.Feature,
+                    warning.Details
+                ))
+                .ToList(),
+            response: new ProviderResponse(
+                result.Headers,
+                timestamp: result.Timestamp.UtcDateTime,
+                modelId: result.ModelId
+            ),
+            request: result.RequestBody is null ? null : new ProviderRequest(result.RequestBody)
+        );
+    }
+
+    internal static OperationWarning ToWarning(ModelWarning warning)
+    {
+        switch (warning)
+        {
+            case UnsupportedWarning unsupported:
+                return OperationWarning.Unsupported(unsupported.Feature, unsupported.Details);
+            case CompatibilityWarning compatibility:
+                return new OperationWarning(
+                    "compatibility",
+                    feature: compatibility.Feature,
+                    details: compatibility.Details
+                );
+            case OtherWarning other:
+                return OperationWarning.Other(other.Message);
+            default:
+                return new OperationWarning(warning.Type);
+        }
     }
 
     internal static SpeechModelResult ToModelResult(SpeechResult result, string modelId)

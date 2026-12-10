@@ -279,10 +279,44 @@ public sealed class HumeProvider : OpenAICompatibleProvider
         }
 
         /// <inheritdoc />
-        public Task<global::Vercel.AI.Operations.SpeechModelResult> DoGenerateAsync(
+        public async Task<global::Vercel.AI.Operations.SpeechModelResult> DoGenerateAsync(
             global::Vercel.AI.Operations.SpeechModelCall call,
             CancellationToken cancellationToken
-        ) => SpeechModelBridge.GenerateAsync(this, call, cancellationToken);
+        )
+        {
+            if (call is null)
+            {
+                throw new ArgumentNullException(nameof(call));
+            }
+
+            var result = await GenerateAsync(
+                    new HumeSpeechRequest(call.Text)
+                    {
+                        Voice = call.Voice,
+                        OutputFormat = call.OutputFormat ?? "mp3",
+                        Speed = call.Speed,
+                        Language = call.Language,
+                        Headers = call.Headers.ToDictionary(pair => pair.Key, pair => pair.Value),
+                    },
+                    cancellationToken
+                )
+                .ConfigureAwait(false);
+            return new global::Vercel.AI.Operations.SpeechModelResult(
+                result.Audio,
+                result
+                    .Warnings.Select(warning => new global::Vercel.AI.Operations.OperationWarning(
+                        warning.Type,
+                        feature: warning.Feature,
+                        details: warning.Details
+                    ))
+                    .ToList(),
+                response: new global::Vercel.AI.Operations.ProviderResponse(
+                    result.Response.Headers,
+                    timestamp: result.Response.Timestamp.UtcDateTime,
+                    modelId: result.Response.ModelId
+                )
+            );
+        }
 
         /// <inheritdoc />
         public async Task<SpeechResult> DoGenerateAsync(
@@ -290,7 +324,18 @@ public sealed class HumeProvider : OpenAICompatibleProvider
             CancellationToken cancellationToken
         )
         {
-            var request = new HumeSpeechRequest(options.Text) { Voice = options.Voice };
+            var request = new HumeSpeechRequest(options.Text)
+            {
+                Voice = options.Voice,
+                OutputFormat = options.OutputFormat ?? "mp3",
+                Speed = options.Speed,
+                Language = options.Language,
+                Headers = options.Headers is null
+                    ? null
+                    : options
+                        .Headers.Where(pair => pair.Value != null)
+                        .ToDictionary(pair => pair.Key, pair => pair.Value!),
+            };
             var result = await GenerateAsync(request, cancellationToken).ConfigureAwait(false);
             return new SpeechResult(result.Audio, result.MediaType);
         }
