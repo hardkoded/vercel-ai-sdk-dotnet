@@ -128,6 +128,10 @@
     "slug": "api/Vercel.AI.Hume"
   },
   {
+    "label": "Vercel.AI.Inworld",
+    "slug": "api/Vercel.AI.Inworld"
+  },
+  {
     "label": "Vercel.AI.KlingAI",
     "slug": "api/Vercel.AI.KlingAI"
   },

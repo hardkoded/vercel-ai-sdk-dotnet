@@ -33,6 +33,7 @@ To extract typed values from text and files, see [Extraction](extraction.md).
 | [HeyGen](heygen.md) | Video, Decision |
 | [Hugging Face](hugging-face.md) | Language |
 | [Hume](hume.md) | Speech |
+| [Inworld](inworld.md) | Speech, Transcription |
 | [Kling AI](kling-ai.md) | Video |
 | [Liquid](liquid.md) | Decision |
 | [Luma](luma.md) | Image |
