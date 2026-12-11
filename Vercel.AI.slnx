@@ -159,6 +159,7 @@
         <Project Path="examples/TranscribeCohereTranscriptMode/TranscribeCohereTranscriptMode.csproj" />
         <Project Path="examples/TranscribeCohereWordTimestamps/TranscribeCohereWordTimestamps.csproj" />
         <Project Path="examples/TranscribeDeepgramNova3Medical/TranscribeDeepgramNova3Medical.csproj" />
+        <Project Path="examples/TranscribeDeepgramAudioIntelligence/TranscribeDeepgramAudioIntelligence.csproj" />
         <Project Path="examples/GenerateSpeechAssemblyAIBasic/GenerateSpeechAssemblyAIBasic.csproj" />
         <Project Path="examples/TranscribeAssemblyAIBasic/TranscribeAssemblyAIBasic.csproj" />
         <Project Path="examples/TranscribeAssemblyAIString/TranscribeAssemblyAIString.csproj" />
