@@ -17,7 +17,7 @@ namespace Vercel.AI.Mcp;
 /// <c>endpoint</c> event, then <see cref="SendAsync"/> posts JSON-RPC messages to that endpoint. Responses arrive on the stream.
 /// </summary>
 public sealed class SseMcpTransport
-    : IMcpCancellationTransport,
+    : IMcpRequestIdTransport,
         IMcpLifecycleTransport,
         IMcpServerRequestTransport,
         IDisposable
@@ -280,10 +280,30 @@ public sealed class SseMcpTransport
     ) => CallAsync(method, parameters, static _ => { }, cancellationToken);
 
     /// <inheritdoc />
-    public async Task<JsonElement> CallAsync(
+    public int ReserveRequestId() => Interlocked.Increment(ref _id);
+
+    /// <inheritdoc />
+    public Task<JsonElement> CallAsync(
+        string method,
+        JsonElement parameters,
+        IReadOnlyDictionary<string, string>? headers,
+        int requestId,
+        CancellationToken cancellationToken
+    ) => CallWithIdAsync(method, parameters, requestId, onRequestId: null, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<JsonElement> CallAsync(
         string method,
         JsonElement parameters,
         Action<int> onRequestId,
+        CancellationToken cancellationToken
+    ) => CallWithIdAsync(method, parameters, id: null, onRequestId, cancellationToken);
+
+    private async Task<JsonElement> CallWithIdAsync(
+        string method,
+        JsonElement parameters,
+        int? id,
+        Action<int>? onRequestId,
         CancellationToken cancellationToken
     )
     {
@@ -300,18 +320,18 @@ public sealed class SseMcpTransport
             }
         }
 
-        var id = Interlocked.Increment(ref _id);
-        onRequestId(id);
+        var requestId = id ?? ReserveRequestId();
+        onRequestId?.Invoke(requestId);
         var completion = new TaskCompletionSource<JsonElement>(
             TaskCreationOptions.RunContinuationsAsynchronously
         );
-        _pending[id] = completion;
+        _pending[requestId] = completion;
         try
         {
             var request = new JsonObject
             {
                 ["jsonrpc"] = "2.0",
-                ["id"] = id,
+                ["id"] = requestId,
                 ["method"] = method,
                 ["params"] = JsonNode.Parse(parameters.GetRawText()),
             };
@@ -324,7 +344,7 @@ public sealed class SseMcpTransport
         }
         finally
         {
-            _pending.TryRemove(id, out _);
+            _pending.TryRemove(requestId, out _);
         }
     }
 
