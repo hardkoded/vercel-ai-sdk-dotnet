@@ -361,6 +361,127 @@ public sealed class TelemetryTests
 
     [Fact]
     [UpstreamTest(
+        "packages/ai/src/extract/extract.test.ts::telemetry::strips part provider options from extraction telemetry only",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = UpstreamCommit
+    )]
+    public async Task Strips_part_provider_options_from_extraction_telemetry_only()
+    {
+        var starts = new List<ExtractStartEvent>();
+        var modelStarts = new List<ExtractionModelCallStartEvent>();
+        var url = new Uri("https://files.example.com/invoice.pdf?X-Amz-Signature=secret");
+        var providerOptions = new Dictionary<string, JsonElement>
+        {
+            ["anthropic"] = OperationJson.Parse(
+                "{\"title\":\"private-title\",\"context\":\"private-context\"}"
+            ),
+        };
+        var jsonPart = new DecisionJsonPart(
+            OperationJson.Parse("{\"providerOptions\":{\"user\":{\"value\":\"keep\"}}}")
+        );
+        var fileState = DecisionState.From(
+            new DecisionStatePart[]
+            {
+                new DecisionTextPart("Invoice") { ProviderOptions = providerOptions },
+                new DecisionFilePart("application/pdf", FilePartInput.FromUrl(url))
+                {
+                    ProviderOptions = providerOptions,
+                },
+                jsonPart,
+            }
+        );
+        byte[] bytes = [1, 2, 3];
+        var model = Setup(new ExtractionModelResult(InvoiceNumberAnswer(), []));
+
+        Task Collect(ExtractStartEvent item, CancellationToken _)
+        {
+            starts.Add(item);
+            return Task.CompletedTask;
+        }
+
+        Task CollectModel(ExtractionModelCallStartEvent item, CancellationToken _)
+        {
+            modelStarts.Add(item);
+            return Task.CompletedTask;
+        }
+
+        await ExtractOperation.ExtractAsync(
+            new ExtractRequest
+            {
+                Model = model,
+                State = fileState,
+                Fields = InvoiceNumberField(),
+                Download = requests =>
+                    Task.FromResult<IReadOnlyList<DownloadResult>>(
+                        requests.Select(_ => new DownloadResult(bytes, "application/pdf")).ToArray()
+                    ),
+                Telemetry = new TelemetryOptions
+                {
+                    RecordInputs = true,
+                    Integrations =
+                    [
+                        new TestTelemetry
+                        {
+                            OnExtractStart = Collect,
+                            OnExtractionModelCallStart = CollectModel,
+                            OnExtractionModelCallEnd = (item, token) => CollectModel(item, token),
+                            OnExtractEnd = (item, token) => Collect(item, token),
+                        },
+                    ],
+                },
+            }
+        );
+
+        Assert.Equal(2, starts.Count);
+        Assert.Equal(2, modelStarts.Count);
+        foreach (var item in starts)
+        {
+            var parts = item.State!.Parts!;
+            Assert.Equal(3, parts.Count);
+            var text = Assert.IsType<DecisionTextPart>(parts[0]);
+            Assert.Equal("Invoice", text.Text);
+            Assert.Null(text.ProviderOptions);
+            var file = Assert.IsType<DecisionFilePart>(parts[1]);
+            Assert.Equal("application/pdf", file.MediaType);
+            Assert.Equal("[redacted]", file.Data.TextData);
+            Assert.Null(file.ProviderOptions);
+            Assert.Same(jsonPart, parts[2]);
+        }
+
+        foreach (var item in modelStarts)
+        {
+            Assert.Equal(3, item.State.Count);
+            var text = Assert.IsType<DecisionModelTextPart>(item.State[0]);
+            Assert.Equal("Invoice", text.Text);
+            Assert.Null(text.ProviderOptions);
+            var file = Assert.IsType<DecisionModelFilePart>(item.State[1]);
+            Assert.Equal("application/pdf", file.MediaType);
+            Assert.Equal("data", file.Data.DataType);
+            Assert.Equal(bytes, file.Data.Bytes);
+            Assert.Null(file.ProviderOptions);
+            var json = Assert.IsType<DecisionModelJsonPart>(item.State[2]);
+            Assert.Equal(jsonPart.Value.GetRawText(), json.Value.GetRawText());
+        }
+
+        var originalText = Assert.IsType<DecisionTextPart>(fileState.Parts![0]);
+        Assert.Same(providerOptions, originalText.ProviderOptions);
+        var originalFile = Assert.IsType<DecisionFilePart>(fileState.Parts[1]);
+        Assert.Equal(url, originalFile.Data.Url);
+        Assert.Same(providerOptions, originalFile.ProviderOptions);
+
+        var sent = Assert.Single(model.Calls).State;
+        Assert.Equal(3, sent.Count);
+        var sentText = Assert.IsType<DecisionModelTextPart>(sent[0]);
+        Assert.Equal("Invoice", sentText.Text);
+        Assert.Same(providerOptions, sentText.ProviderOptions);
+        var sentFile = Assert.IsType<DecisionModelFilePart>(sent[1]);
+        Assert.Equal("application/pdf", sentFile.MediaType);
+        Assert.Equal(bytes, sentFile.Data.Bytes);
+        Assert.Same(providerOptions, sentFile.ProviderOptions);
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/ai/src/extract/extract.test.ts::telemetry::redacts the url of a failed download from telemetry errors",
         Coverage = UpstreamCoverage.Covered,
         Commit = UpstreamCommit

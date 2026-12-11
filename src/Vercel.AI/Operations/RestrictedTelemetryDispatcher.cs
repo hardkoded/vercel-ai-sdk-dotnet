@@ -149,14 +149,18 @@ internal sealed class RestrictedTelemetryDispatcher
         var redacted = new DecisionStatePart[parts.Count];
         for (var index = 0; index < parts.Count; index++)
         {
-            redacted[index] =
-                parts[index] is DecisionFilePart file && IsFileLocation(file.Data)
-                    ? new DecisionFilePart(file.MediaType, FilePartInput.FromString(Redacted))
-                    {
-                        FileName = file.FileName,
-                        ProviderOptions = file.ProviderOptions,
-                    }
-                    : parts[index];
+            redacted[index] = parts[index] switch
+            {
+                DecisionTextPart text => new DecisionTextPart(text.Text),
+                DecisionFilePart file => new DecisionFilePart(
+                    file.MediaType,
+                    IsFileLocation(file.Data) ? FilePartInput.FromString(Redacted) : file.Data
+                )
+                {
+                    FileName = file.FileName,
+                },
+                var other => other,
+            };
         }
 
         return DecisionState.From(redacted);
@@ -169,18 +173,20 @@ internal sealed class RestrictedTelemetryDispatcher
         var redacted = new DecisionModelStatePart[state.Count];
         for (var index = 0; index < state.Count; index++)
         {
-            redacted[index] =
-                state[index] is DecisionModelFilePart file
-                && file.Data.DataType is "url" or "reference"
-                    ? new DecisionModelFilePart(
-                        file.MediaType,
-                        new LanguageModelFilePart("text", null) { Text = Redacted }
-                    )
-                    {
-                        FileName = file.FileName,
-                        ProviderOptions = file.ProviderOptions,
-                    }
-                    : state[index];
+            redacted[index] = state[index] switch
+            {
+                DecisionModelTextPart text => new DecisionModelTextPart(text.Text),
+                DecisionModelFilePart file => new DecisionModelFilePart(
+                    file.MediaType,
+                    file.Data.DataType is "url" or "reference"
+                        ? new LanguageModelFilePart("text", null) { Text = Redacted }
+                        : file.Data
+                )
+                {
+                    FileName = file.FileName,
+                },
+                var other => other,
+            };
         }
 
         return redacted;
