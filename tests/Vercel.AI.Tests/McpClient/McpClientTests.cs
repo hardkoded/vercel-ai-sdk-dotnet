@@ -519,8 +519,11 @@ public sealed class McpClientTests
 
         public Task<JsonElement> NextSent() => _sent.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
+        public int SentCount { get; private set; }
+
         public Task SendAsync(JsonElement message, CancellationToken cancellationToken = default)
         {
+            SentCount++;
             _sent.TrySetResult(message.Clone());
             return Task.CompletedTask;
         }
