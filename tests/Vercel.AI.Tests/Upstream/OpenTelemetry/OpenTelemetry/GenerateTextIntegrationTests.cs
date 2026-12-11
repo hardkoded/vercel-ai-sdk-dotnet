@@ -209,4 +209,55 @@ public sealed class GenerateTextIntegrationTests
             ParseJsonAttribute(rootSpan.Attributes, "gen_ai.output.messages")
         );
     }
+
+    [Fact]
+    [UpstreamTest(
+        Test + "serializes Uint8Array file data in content tool results as base64 in gen_ai.input.messages",
+        Coverage = UpstreamCoverage.Partial,
+        Note = "A tool returns file data to the model as base64 text (FileToolModelContentPart), not as bytes, so the bytes input is not reachable."
+    )]
+    public async Task Serializes_Uint8Array_file_data_in_content_tool_results_as_base64_in_gen_ai_input_messages()
+    {
+        using var tracer = new MockTracer();
+        var integration = new OtelIntegration(new OtelOptions { Tracer = tracer.Source });
+        const string base64 = "iVBOR///";
+        var viewImage = Tool.Function(
+            "viewImage",
+            null,
+            "{\"type\":\"object\",\"properties\":{}}",
+            (_, _) => Task.FromResult("{\"ok\":true}")
+        );
+        viewImage.ToModelOutput = _ => new ContentToolModelOutput([
+            new FileToolModelContentPart("image/png", base64),
+        ]);
+
+        await new AiClient(
+            GatewayProvider.Create(new GatewayOptions { ApiKey = "test" })
+        ).GenerateTextAsync(
+            new GenerateTextOptions
+            {
+                Model = OpenAiChatMockModel.Generate(
+                    [new GeneratedToolCall("call-img", "viewImage", "{}")],
+                    [new GeneratedText("Done.")]
+                ),
+                Prompt = "Inspect the image.",
+                Tools = [viewImage],
+                StopWhen = StopWhen.IsStepCount(2),
+                Telemetry = new TelemetryOptions { Integrations = [integration] },
+            }
+        );
+
+        var secondChatSpan = tracer.FinishedSpans.Where(span => span.Name == "chat gpt-4").ElementAt(1);
+        var raw = (string)secondChatSpan.Attributes["gen_ai.input.messages"]!;
+        Assert.Contains(base64, raw);
+        var toolMessage = ParseJsonAttribute(secondChatSpan.Attributes, "gen_ai.input.messages")!
+            .AsArray()
+            .First(message => (string?)message!["role"] == "tool")!;
+        OtelJson.Equal(
+            """
+            {"type":"content","value":[{"type":"file","mediaType":"image/png","data":{"type":"data","data":"iVBOR///"}}]}
+            """,
+            toolMessage["parts"]![0]!["response"]
+        );
+    }
 }

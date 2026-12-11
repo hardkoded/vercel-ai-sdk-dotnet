@@ -314,6 +314,8 @@ internal static class GenAiFormatMessages
         result.OutputType switch
         {
             "text" or "error-text" => result.OutputJson,
+            "json" or "error-json" when result.OutputContent is { } content =>
+                Gateway.V4Json.ToolContentOutput(content),
             "json" or "error-json" => ParseJson(result.OutputJson),
             "execution-denied" => new Dictionary<string, object?>(StringComparer.Ordinal)
             {
