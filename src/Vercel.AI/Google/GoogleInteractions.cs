@@ -119,6 +119,8 @@ public static class GoogleInteractionsInput
 
         var systemTexts = new List<string>();
         var steps = new JsonArray();
+        var mcpCallIds = new HashSet<string>(StringComparer.Ordinal);
+        var mcpServerNamesByCallId = new Dictionary<string, string>(StringComparer.Ordinal);
         JsonObject? pendingSystemInput = null;
         var messageIndex = -1;
         foreach (var message in messages)
@@ -243,7 +245,7 @@ public static class GoogleInteractionsInput
 
                     break;
                 case AssistantModelMessage assistant:
-                    ConvertAssistant(assistant, steps, warnings, mediaResolution);
+                    ConvertAssistant(assistant, steps, warnings, mediaResolution, mcpCallIds, mcpServerNamesByCallId);
                     break;
                 case ToolModelMessage tool:
                     steps.Add(ConvertToolResultPart(tool, warnings, mediaResolution));
@@ -302,7 +304,9 @@ public static class GoogleInteractionsInput
         AssistantModelMessage assistant,
         JsonArray steps,
         List<CallWarning> warnings,
-        string? mediaResolution
+        string? mediaResolution,
+        HashSet<string> mcpCallIds,
+        Dictionary<string, string> mcpServerNamesByCallId
     )
     {
         // Adjacent text and file content coalesces into one model_output step. Reasoning and tool calls are their own steps.
@@ -394,6 +398,50 @@ public static class GoogleInteractionsInput
                     }
 
                     break;
+                case AssistantToolCallPart { ToolCall.ProviderExecuted: true } builtinCall:
+                    Flush();
+                    var builtinStep = ConvertBuiltinToolCallPart(
+                        builtinCall.ToolCall.ToolCallId,
+                        builtinCall.ToolCall.ToolName,
+                        SafeParseToolArgs(builtinCall.ToolCall.ArgumentsJson),
+                        NonEmptyString(signature),
+                        NonEmptyString(GoogleOption(part.ProviderOptions, "searchType")),
+                        NonEmptyString(GoogleOption(part.ProviderOptions, "serverName")),
+                        mcpCallIds,
+                        mcpServerNamesByCallId,
+                        warnings
+                    );
+                    if (builtinStep != null)
+                    {
+                        steps.Add(builtinStep);
+                    }
+
+                    break;
+                case AssistantToolResultPart builtinResult:
+                    Flush();
+                    var builtinResultStep = ConvertBuiltinToolResultPart(
+                        builtinResult.ToolCallId,
+                        builtinResult.ToolName,
+                        builtinResult.Output,
+                        NonEmptyString(signature),
+                        NonEmptyString(GoogleOption(part.ProviderOptions, "serverName"))
+                            ?? (
+                                mcpServerNamesByCallId.TryGetValue(
+                                    builtinResult.ToolCallId,
+                                    out var recoveredServerName
+                                )
+                                    ? recoveredServerName
+                                    : null
+                            ),
+                        mcpCallIds,
+                        warnings
+                    );
+                    if (builtinResultStep != null)
+                    {
+                        steps.Add(builtinResultStep);
+                    }
+
+                    break;
                 case AssistantToolCallPart toolCall:
                     Flush();
                     var functionCall = new JsonObject
@@ -413,6 +461,197 @@ public static class GoogleInteractionsInput
         }
 
         Flush();
+    }
+
+    private static string? NonEmptyString(string? value)
+    {
+        return string.IsNullOrEmpty(value) ? null : value;
+    }
+
+    private static JsonObject? ConvertBuiltinToolCallPart(
+        string toolCallId,
+        string toolName,
+        JsonNode args,
+        string? signature,
+        string? searchType,
+        string? serverName,
+        HashSet<string> mcpCallIds,
+        Dictionary<string, string> mcpServerNamesByCallId,
+        List<CallWarning> warnings
+    )
+    {
+        JsonObject Step(string type, bool withArguments = true)
+        {
+            var step = new JsonObject { ["type"] = type, ["id"] = toolCallId };
+            if (withArguments)
+            {
+                step["arguments"] = args.DeepClone();
+            }
+
+            return step;
+        }
+
+        JsonObject step;
+        if (serverName != null || toolName == "mcp_server_tool")
+        {
+            mcpCallIds.Add(toolCallId);
+            if (serverName != null)
+            {
+                mcpServerNamesByCallId[toolCallId] = serverName;
+            }
+
+            step = new JsonObject
+            {
+                ["type"] = "mcp_server_tool_call",
+                ["id"] = toolCallId,
+                ["name"] = toolName,
+            };
+            GoogleJson.Set(step, "server_name", serverName);
+            step["arguments"] = args.DeepClone();
+            GoogleJson.Set(step, "signature", signature);
+            return step;
+        }
+
+        switch (toolName)
+        {
+            case "google_search":
+                step = Step("google_search_call");
+                GoogleJson.Set(step, "search_type", searchType);
+                break;
+            case "code_execution":
+                step = Step("code_execution_call");
+                break;
+            case "url_context":
+                step = Step("url_context_call");
+                break;
+            case "file_search":
+                step = Step("file_search_call", withArguments: false);
+                break;
+            case "google_maps":
+                step = Step("google_maps_call");
+                break;
+            default:
+                warnings.Add(
+                    new CallWarning(
+                        "other",
+                        $"google.interactions: unsupported provider-executed tool call \"{toolName}\"; part dropped."
+                    )
+                );
+                return null;
+        }
+
+        GoogleJson.Set(step, "signature", signature);
+        return step;
+    }
+
+    private static JsonObject? ConvertBuiltinToolResultPart(
+        string toolCallId,
+        string toolName,
+        ToolModelMessage output,
+        string? signature,
+        string? serverName,
+        HashSet<string> mcpCallIds,
+        List<CallWarning> warnings
+    )
+    {
+        // Upstream unwrapBuiltinToolResultOutput: error outputs and a denied execution become `is_error`.
+        var isError = output.OutputType is "error-json" or "error-text" or "execution-denied";
+        JsonNode? value;
+        if (output.OutputType == "execution-denied")
+        {
+            value = output.ExecutionDeniedReason ?? "Tool execution denied by user.";
+        }
+        else if (output.OutputType is "text" or "error-text")
+        {
+            value = output.OutputJson;
+        }
+        else
+        {
+            try
+            {
+                value = JsonNode.Parse(output.OutputJson);
+            }
+            catch (JsonException)
+            {
+                value = output.OutputJson;
+            }
+        }
+
+        JsonObject Step(string type, string key = "result")
+        {
+            var step = new JsonObject { ["type"] = type, ["call_id"] = toolCallId };
+            if (value is JsonArray array)
+            {
+                step[key] = array.DeepClone();
+            }
+
+            return step;
+        }
+
+        JsonObject result;
+        if (serverName != null || mcpCallIds.Contains(toolCallId) || toolName == "mcp_server_tool")
+        {
+            result = new JsonObject
+            {
+                ["type"] = "mcp_server_tool_result",
+                ["call_id"] = toolCallId,
+                ["name"] = toolName,
+            };
+            GoogleJson.Set(result, "server_name", serverName);
+            if (value != null)
+            {
+                result["result"] = value.DeepClone();
+            }
+        }
+        else
+        {
+            switch (toolName)
+            {
+                case "google_search":
+                    result = Step("google_search_result");
+                    break;
+                case "code_execution":
+                    result = new JsonObject
+                    {
+                        ["type"] = "code_execution_result",
+                        ["call_id"] = toolCallId,
+                    };
+                    if (value != null)
+                    {
+                        result["result"] =
+                            value is JsonValue text && text.TryGetValue<string>(out var str)
+                                ? str
+                                : value.ToJsonString();
+                    }
+
+                    break;
+                case "url_context":
+                    result = Step("url_context_result");
+                    break;
+                case "file_search":
+                    result = Step("file_search_result");
+                    break;
+                case "google_maps":
+                    result = Step("google_maps_result");
+                    break;
+                default:
+                    warnings.Add(
+                        new CallWarning(
+                            "other",
+                            $"google.interactions: unsupported assistant tool-result \"{toolName}\"; part dropped."
+                        )
+                    );
+                    return null;
+            }
+        }
+
+        if (isError)
+        {
+            result["is_error"] = true;
+        }
+
+        GoogleJson.Set(result, "signature", signature);
+        return result;
     }
 
     private static CallWarning UnsupportedAssistantPart(string type)
@@ -1207,7 +1446,19 @@ public static class GoogleInteractionsOutput
                                     ? GoogleInteractionsStreaming.String(step, "name")
                                         ?? "mcp_server_tool"
                                     : type.Substring(0, type.Length - "_call".Length),
-                                ArgumentsJson(step)
+                                ArgumentsJson(step),
+                                Metadata(
+                                    NonEmptySignature(step),
+                                    interactionId,
+                                    searchType: GoogleInteractionsStreaming.String(
+                                        step,
+                                        "search_type"
+                                    ),
+                                    serverName: GoogleInteractionsStreaming.String(
+                                        step,
+                                        "server_name"
+                                    )
+                                )
                             )
                             {
                                 ProviderExecuted = true,
@@ -1224,8 +1475,21 @@ public static class GoogleInteractionsOutput
                                     ? GoogleInteractionsStreaming.String(step, "name")
                                         ?? "mcp_server_tool"
                                     : type.Substring(0, type.Length - "_result".Length),
-                                step["result"]?.ToJsonString() ?? "null"
+                                step["result"]?.ToJsonString() ?? "null",
+                                step["is_error"] is JsonValue isErrorNode
+                                    && isErrorNode.TryGetValue<bool>(out var isError)
+                                    && isError
                             )
+                            {
+                                ProviderMetadata = Metadata(
+                                    NonEmptySignature(step),
+                                    interactionId,
+                                    serverName: GoogleInteractionsStreaming.String(
+                                        step,
+                                        "server_name"
+                                    )
+                                ),
+                            }
                         );
                         foreach (
                             var source in GoogleInteractionsSources.BuiltinToolResultToSources(
@@ -1338,12 +1602,21 @@ public static class GoogleInteractionsOutput
             : "{}";
     }
 
+    // Upstream passes `signature || undefined` for built-in steps: an empty signature is no signature.
+    private static string? NonEmptySignature(JsonObject step)
+    {
+        var signature = Signature(step);
+        return string.IsNullOrEmpty(signature) ? null : signature;
+    }
+
     // `providerMetadata.google` of an output part: the signature, the interaction id, and the processing ids a later turn round-trips.
     private static JsonElement? Metadata(
         string? signature,
         string? interactionId,
         string? processingId = null,
-        string? processingCallId = null
+        string? processingCallId = null,
+        string? searchType = null,
+        string? serverName = null
     )
     {
         var google = new JsonObject();
@@ -1351,6 +1624,8 @@ public static class GoogleInteractionsOutput
         GoogleJson.Set(google, "interactionId", interactionId);
         GoogleJson.Set(google, "processingId", processingId);
         GoogleJson.Set(google, "processingCallId", processingCallId);
+        GoogleJson.Set(google, "searchType", string.IsNullOrEmpty(searchType) ? null : searchType);
+        GoogleJson.Set(google, "serverName", string.IsNullOrEmpty(serverName) ? null : serverName);
         return google.Count == 0
             ? null
             : JsonSerializer.SerializeToElement(new JsonObject { ["google"] = google });

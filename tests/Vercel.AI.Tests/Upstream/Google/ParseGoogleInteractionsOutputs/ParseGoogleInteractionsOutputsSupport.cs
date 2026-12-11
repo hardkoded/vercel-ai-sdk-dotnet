@@ -69,6 +69,17 @@ internal static class ParseGoogleInteractionsOutputsSupport
                 }
 
                 break;
+            case GeneratedToolResult toolResult:
+                node["toolCallId"] = toolResult.ToolCallId;
+                node["toolName"] = toolResult.ToolName;
+                node["result"] = JsonNode.Parse(toolResult.ResultJson);
+                if (toolResult.IsError)
+                {
+                    node["isError"] = true;
+                }
+
+                Metadata(node, toolResult.ProviderMetadata);
+                break;
             case GoogleGeneratedFile file:
                 node["mediaType"] = file.MediaType;
                 node["data"] =

@@ -609,6 +609,35 @@ internal sealed class GoogleInteractionsStreamTransform
             : JsonSerializer.SerializeToElement(new JsonObject { ["google"] = google });
     }
 
+    // `providerMetadata.google` of a built-in tool call or result: signature, interaction id, search type, server name.
+    private JsonElement? BuiltinMetadata(string? signature, string? searchType, string? serverName)
+    {
+        var google = new JsonObject();
+        if (signature != null)
+        {
+            google["signature"] = signature;
+        }
+
+        if (_interactionId != null)
+        {
+            google["interactionId"] = _interactionId;
+        }
+
+        if (searchType != null)
+        {
+            google["searchType"] = searchType;
+        }
+
+        if (serverName != null)
+        {
+            google["serverName"] = serverName;
+        }
+
+        return google.Count == 0
+            ? null
+            : JsonSerializer.SerializeToElement(new JsonObject { ["google"] = google });
+    }
+
     private void Created(JsonObject value, List<LanguageModelStreamPart> parts)
     {
         var interaction = value["interaction"] as JsonObject;
@@ -755,6 +784,9 @@ internal sealed class GoogleInteractionsStreamTransform
                             ? GoogleInteractionsStreaming.String(step, "name") ?? "mcp_server_tool"
                             : Strip(type, "_call"),
                     Arguments = step!["arguments"] as JsonObject ?? new JsonObject(),
+                    Signature = NonEmpty(GoogleInteractionsStreaming.String(step, "signature")),
+                    SearchType = NonEmpty(GoogleInteractionsStreaming.String(step, "search_type")),
+                    ServerName = NonEmpty(GoogleInteractionsStreaming.String(step, "server_name")),
                 };
                 break;
             case { } type when BuiltinToolResultTypes.Contains(type):
@@ -768,6 +800,12 @@ internal sealed class GoogleInteractionsStreamTransform
                             ? GoogleInteractionsStreaming.String(step, "name") ?? "mcp_server_tool"
                             : Strip(type, "_result"),
                     Result = step!["result"]?.DeepClone(),
+                    IsError = step["is_error"] is JsonValue isError
+                    && isError.TryGetValue<bool>(out var isErrorValue)
+                        ? isErrorValue
+                        : null,
+                    Signature = NonEmpty(GoogleInteractionsStreaming.String(step, "signature")),
+                    ServerName = NonEmpty(GoogleInteractionsStreaming.String(step, "server_name")),
                 };
                 break;
             default:
@@ -938,6 +976,12 @@ internal sealed class GoogleInteractionsStreamTransform
                         ?? open.ToolName;
                 }
 
+                open.Signature = NonEmpty(GoogleInteractionsStreaming.String(delta, "signature"))
+                    ?? open.Signature;
+                open.SearchType = NonEmpty(GoogleInteractionsStreaming.String(delta, "search_type"))
+                    ?? open.SearchType;
+                open.ServerName = NonEmpty(GoogleInteractionsStreaming.String(delta, "server_name"))
+                    ?? open.ServerName;
                 break;
             case OpenBlockKind.BuiltinToolResult when type == open.BlockType:
                 open.ToolCallId = NonEmpty(GoogleInteractionsStreaming.String(delta, "call_id"))
@@ -953,6 +997,15 @@ internal sealed class GoogleInteractionsStreamTransform
                         ?? open.ToolName;
                 }
 
+                if (delta["is_error"] is JsonValue deltaIsError && deltaIsError.TryGetValue<bool>(out var deltaIsErrorValue))
+                {
+                    open.IsError = deltaIsErrorValue;
+                }
+
+                open.Signature = NonEmpty(GoogleInteractionsStreaming.String(delta, "signature"))
+                    ?? open.Signature;
+                open.ServerName = NonEmpty(GoogleInteractionsStreaming.String(delta, "server_name"))
+                    ?? open.ServerName;
                 break;
         }
     }
@@ -1010,7 +1063,8 @@ internal sealed class GoogleInteractionsStreamTransform
                     new ToolCallStreamPart(
                         open.ToolCallId!,
                         open.ToolName!,
-                        (open.Arguments ?? new JsonObject()).ToJsonString()
+                        (open.Arguments ?? new JsonObject()).ToJsonString(),
+                        BuiltinMetadata(open.Signature, open.SearchType, open.ServerName)
                     )
                     {
                         ProviderExecuted = true,
@@ -1024,6 +1078,10 @@ internal sealed class GoogleInteractionsStreamTransform
                         open.ToolName!,
                         JsonSerializer.SerializeToElement(open.Result)
                     )
+                    {
+                        IsError = open.IsError == true,
+                        ProviderMetadata = BuiltinMetadata(open.Signature, null, open.ServerName),
+                    }
                 );
                 var block = new JsonObject
                 {
@@ -1144,6 +1202,12 @@ internal sealed class GoogleInteractionsStreamTransform
         internal JsonObject? Arguments { get; set; }
 
         internal JsonNode? Result { get; set; }
+
+        internal bool? IsError { get; set; }
+
+        internal string? SearchType { get; set; }
+
+        internal string? ServerName { get; set; }
 
         internal string? CustomKind { get; init; }
 
