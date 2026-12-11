@@ -5,6 +5,7 @@
 using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -88,6 +89,176 @@ public sealed class McpRequestOptions
 
     /// <summary>Upper bound in milliseconds for the whole request. The smaller of it and <see cref="Timeout"/> applies. Maps to <c>maxTotalTimeout</c>.</summary>
     public int? MaxTotalTimeout { get; set; }
+
+    /// <summary>
+    /// Called with each <c>notifications/progress</c> notification the server sends for this request. Setting it attaches a unique
+    /// <c>_meta.progressToken</c> to the request. Maps to <c>onProgress</c>.
+    /// </summary>
+    public Action<ProgressNotificationParams>? OnProgress { get; set; }
+
+    /// <summary>
+    /// True restarts the <see cref="Timeout"/> timer on each progress update for this request. <see cref="MaxTotalTimeout"/> still bounds
+    /// the whole request. Needs <see cref="OnProgress"/>. Maps to <c>resetTimeoutOnProgress</c>.
+    /// </summary>
+    public bool ResetTimeoutOnProgress { get; set; }
+}
+
+/// <summary>A token that ties <c>notifications/progress</c> notifications to a request. A string or an integer. Maps to <c>ProgressToken</c>.</summary>
+public sealed class ProgressToken : IEquatable<ProgressToken>
+{
+    /// <summary>Creates a string token.</summary>
+    public ProgressToken(string value) =>
+        StringValue = value ?? throw new ArgumentNullException(nameof(value));
+
+    /// <summary>Creates an integer token.</summary>
+    public ProgressToken(long value) => NumberValue = value;
+
+    /// <summary>The value of a string token, otherwise null.</summary>
+    public string? StringValue { get; }
+
+    /// <summary>The value of an integer token, otherwise null.</summary>
+    public long? NumberValue { get; }
+
+    /// <inheritdoc />
+    public bool Equals(ProgressToken? other) =>
+        other is not null && StringValue == other.StringValue && NumberValue == other.NumberValue;
+
+    /// <inheritdoc />
+    public override bool Equals(object? obj) => Equals(obj as ProgressToken);
+
+    /// <inheritdoc />
+    public override int GetHashCode() =>
+        StringValue is { } text ? text.GetHashCode() : NumberValue.GetHashCode();
+
+    /// <inheritdoc />
+    public override string ToString() =>
+        StringValue ?? NumberValue!.Value.ToString(CultureInfo.InvariantCulture);
+
+    internal JsonNode ToJsonNode() =>
+        StringValue is { } text ? JsonValue.Create(text)! : JsonValue.Create(NumberValue!.Value);
+}
+
+/// <summary>The <c>params</c> of a <c>notifications/progress</c> notification. Maps to <c>ProgressNotificationParams</c>.</summary>
+public sealed class ProgressNotificationParams
+{
+    /// <summary>Creates the parameters from their properties.</summary>
+    public ProgressNotificationParams(
+        ProgressToken progressToken,
+        double progress,
+        double? total = null,
+        string? message = null,
+        JsonElement? meta = null
+    )
+    {
+        ProgressToken = progressToken ?? throw new ArgumentNullException(nameof(progressToken));
+        Progress = progress;
+        Total = total;
+        Message = message;
+        Meta = meta;
+    }
+
+    /// <summary>The token of the request the notification belongs to.</summary>
+    public ProgressToken ProgressToken { get; }
+
+    /// <summary>The progress so far.</summary>
+    public double Progress { get; }
+
+    /// <summary>The total, when known.</summary>
+    public double? Total { get; }
+
+    /// <summary>A human-readable status, when the server sent one.</summary>
+    public string? Message { get; }
+
+    /// <summary>The <c>_meta</c> object, when the server sent one.</summary>
+    public JsonElement? Meta { get; }
+
+    /// <summary>Reads the parameters. Returns false unless the token and a numeric progress are present and any <c>total</c> is numeric, <c>message</c> a string and <c>_meta</c> an object.</summary>
+    internal static bool TryParse(JsonElement element, out ProgressNotificationParams? parameters)
+    {
+        parameters = null;
+        if (
+            element.ValueKind != JsonValueKind.Object
+            || !element.TryGetProperty("progressToken", out var tokenElement)
+            || !element.TryGetProperty("progress", out var progressElement)
+            || progressElement.ValueKind != JsonValueKind.Number
+        )
+        {
+            return false;
+        }
+
+        ProgressToken token;
+        if (tokenElement.ValueKind == JsonValueKind.String)
+        {
+            token = new ProgressToken(tokenElement.GetString()!);
+        }
+        else if (
+            tokenElement.ValueKind == JsonValueKind.Number
+            && tokenElement.TryGetInt64(out var id)
+        )
+        {
+            token = new ProgressToken(id);
+        }
+        else
+        {
+            return false;
+        }
+
+        double? total = null;
+        if (element.TryGetProperty("total", out var totalElement))
+        {
+            if (totalElement.ValueKind != JsonValueKind.Number)
+            {
+                return false;
+            }
+
+            total = totalElement.GetDouble();
+        }
+
+        string? message = null;
+        if (element.TryGetProperty("message", out var messageElement))
+        {
+            if (messageElement.ValueKind != JsonValueKind.String)
+            {
+                return false;
+            }
+
+            message = messageElement.GetString();
+        }
+
+        JsonElement? meta = null;
+        if (element.TryGetProperty("_meta", out var metaElement))
+        {
+            if (metaElement.ValueKind != JsonValueKind.Object)
+            {
+                return false;
+            }
+
+            meta = metaElement.Clone();
+        }
+
+        parameters = new ProgressNotificationParams(
+            token,
+            progressElement.GetDouble(),
+            total,
+            message,
+            meta
+        );
+        return true;
+    }
+}
+
+/// <summary>A <c>notifications/progress</c> notification. Maps to <c>ProgressNotification</c>.</summary>
+public sealed class ProgressNotification
+{
+    /// <summary>Creates a notification.</summary>
+    public ProgressNotification(ProgressNotificationParams parameters) =>
+        Params = parameters ?? throw new ArgumentNullException(nameof(parameters));
+
+    /// <summary>The method, always <c>notifications/progress</c>.</summary>
+    public string Method => "notifications/progress";
+
+    /// <summary>The notification parameters.</summary>
+    public ProgressNotificationParams Params { get; }
 }
 
 /// <summary>
@@ -373,6 +544,8 @@ public sealed partial class McpClient
     private readonly object _notificationGate = new();
     private readonly ConcurrentDictionary<int, SubscriptionEntry> _subscriptions = new();
     private Func<JsonRpcNotification, Task>[] _notificationHandlers = [];
+    private readonly ConcurrentDictionary<ProgressToken, ProgressHandler> _progressHandlers = new();
+    private long _progressTokenCounter;
 
     private McpClient(IMcpTransport transport, McpClientOptions options)
     {
@@ -1054,9 +1227,32 @@ public sealed partial class McpClient
                 )
                 : null
         );
+        if (
+            notification.Method == "notifications/progress"
+            && message.TryGetProperty("params", out var progressParameters)
+            && ProgressNotificationParams.TryParse(progressParameters, out var progress)
+            && _progressHandlers.TryGetValue(progress!.ProgressToken, out var entry)
+        )
+        {
+            entry.ResetTimeout?.Invoke();
+            try
+            {
+                entry.OnProgress(progress);
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                ReportHandlerError(error);
+            }
+        }
+
         RouteSubscriptionNotification(notification);
         DispatchNotification(notification);
     }
+
+    private sealed record ProgressHandler(
+        Action<ProgressNotificationParams> OnProgress,
+        Action? ResetTimeout
+    );
 
     private void DispatchNotification(JsonRpcNotification notification)
     {
@@ -1416,32 +1612,50 @@ public sealed partial class McpClient
     )
     {
         options?.CancellationToken.ThrowIfCancellationRequested();
-        var startedAt = Stopwatch.StartNew();
+
+        // The total bound spans every round. Each round has its own timeout, which a progress update restarts when asked.
+        using var maxTotalSource = new CancellationTokenSource();
+        if (options?.MaxTotalTimeout is { } maxTotal)
+        {
+            StartTimeout(maxTotalSource, maxTotal);
+        }
+
+        var resetTimeout = options is { ResetTimeoutOnProgress: true, Timeout: not null };
         var next = parameters;
         for (var round = 0; ; round++)
         {
-            var timeout = GetEffectiveTimeout(
-                options?.Timeout,
-                options?.MaxTotalTimeout is { } maxTotal
-                    ? (int)Math.Max(0, maxTotal - startedAt.ElapsedMilliseconds)
-                    : null
-            );
             using var timeoutSource = new CancellationTokenSource();
-            if (timeout is { } milliseconds)
+            if (options?.Timeout is { } milliseconds)
             {
-                timeoutSource.CancelAfter(milliseconds);
+                StartTimeout(timeoutSource, milliseconds);
             }
 
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(
                 cancellationToken,
                 options?.CancellationToken ?? default,
                 timeoutSource.Token,
+                maxTotalSource.Token,
                 _closeSource.Token
             );
             var token = linked.Token;
             int? requestId = null;
+            ProgressToken? progressToken = null;
             try
             {
+                if (options?.OnProgress is { } onProgress)
+                {
+                    progressToken = new ProgressToken(
+                        Interlocked.Increment(ref _progressTokenCounter)
+                    );
+                    _progressHandlers[progressToken] = new ProgressHandler(
+                        onProgress,
+                        resetTimeout
+                            ? () => RestartTimeout(timeoutSource, options!.Timeout!.Value)
+                            : null
+                    );
+                    next = WithProgressToken(next, progressToken);
+                }
+
                 token.ThrowIfCancellationRequested();
                 var result = await RequestOnceAsync(
                         method,
@@ -1456,17 +1670,32 @@ public sealed partial class McpClient
                     return result;
                 }
 
+                if (resetTimeout)
+                {
+                    // The server answered, so the input phase gets a full timeout, like upstream.
+                    RestartTimeout(timeoutSource, options!.Timeout!.Value);
+                }
+
                 next = await ContinueInputRequiredAsync(parameters, result, round, token)
                     .ConfigureAwait(false);
             }
             catch (Exception error)
-                when (timeoutSource.IsCancellationRequested
+                when ((
+                        maxTotalSource.IsCancellationRequested
+                        || timeoutSource.IsCancellationRequested
+                    )
                     && !cancellationToken.IsCancellationRequested
                     && options?.CancellationToken.IsCancellationRequested != true
                 )
             {
                 var timedOut = new MCPClientError(
-                    "Request timed out after " + timeout + "ms",
+                    "Request timed out after "
+                        + (
+                            maxTotalSource.IsCancellationRequested
+                                ? options?.MaxTotalTimeout
+                                : options?.Timeout
+                        )
+                        + "ms",
                     cause: error
                 );
                 SendCancellationNotification(requestId, timedOut.Message);
@@ -1492,7 +1721,53 @@ public sealed partial class McpClient
                 SendCancellationNotification(requestId, null);
                 throw;
             }
+            finally
+            {
+                if (progressToken is not null)
+                {
+                    _progressHandlers.TryRemove(progressToken, out _);
+                }
+            }
         }
+    }
+
+    /// <summary>Starts the timer of a request. A zero or negative timeout fails at once, before anything is sent.</summary>
+    private static void StartTimeout(CancellationTokenSource source, int milliseconds)
+    {
+        if (milliseconds <= 0)
+        {
+            source.Cancel();
+            return;
+        }
+
+        source.CancelAfter(milliseconds);
+    }
+
+    /// <summary>Restarts the timer of a request. A request that already timed out or finished stays as it is.</summary>
+    private static void RestartTimeout(CancellationTokenSource source, int milliseconds)
+    {
+        try
+        {
+            if (!source.IsCancellationRequested)
+            {
+                StartTimeout(source, milliseconds);
+            }
+        }
+        catch (ObjectDisposedException)
+        {
+            // The request finished while the progress update arrived.
+        }
+    }
+
+    /// <summary>Adds <c>_meta.progressToken</c> to the parameters. The request id of the transport is not known yet, so the token is the client's own.</summary>
+    private static JsonElement WithProgressToken(JsonElement parameters, ProgressToken token)
+    {
+        var prepared = JsonNode.Parse(parameters.GetRawText()) as JsonObject ?? new JsonObject();
+        var meta = prepared["_meta"] as JsonObject ?? new JsonObject();
+        meta["progressToken"] = token.ToJsonNode();
+        prepared["_meta"] = meta;
+        using var document = JsonDocument.Parse(prepared.ToJsonString());
+        return document.RootElement.Clone();
     }
 
     private static bool IsInputRequired(JsonElement result) =>

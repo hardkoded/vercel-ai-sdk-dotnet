@@ -666,7 +666,7 @@ With an `OutputSchema`, the tool returns the `structuredContent` of the result, 
 
 On the modern protocol over streamable HTTP, a tool schema may annotate a boolean, integer, or string property with `x-mcp-header` (an HTTP token name). Listing collects those bindings (`McpToolHeaders.GetBindings`): a tool whose annotations are invalid — unreachable property, duplicate header name, or a different property type — is dropped and reported through `McpClientOptions.OnUncaughtError`. Calling the tool then mirrors each bound argument into a `Mcp-Param-<header>` request header (values are plain ASCII or the `=?base64?...?=` sentinel, like other MCP header values); an argument that does not match its bound type fails the call with `Failed to create MCP headers for tool "<name>"`. Only `HttpMcpTransport` sends these headers; a custom transport opts in by implementing `IMcpToolParameterHeadersTransport`, and SSE and legacy transports never send them.
 
-## MCP notifications and request cancellation
+## MCP notifications, progress and request cancellation
 
 `McpClient.OnNotification(handler)` (`onNotification` upstream) registers a handler for the JSON-RPC notifications the server sends in-band. The handler receives a `JsonRpcNotification` (`Method` and `Params`). It returns an `IDisposable`: dispose it to unsubscribe. A notification with no handler is ignored. An exception from a handler, thrown or faulted, goes to `McpClientOptions.OnUncaughtError` and does not stop the other handlers, even when that callback throws. Registering the same handler twice keeps one registration, like upstream's `Set`. This needs a transport that delivers server messages (`IMcpServerRequestTransport`, which the built-in transports implement).
 
@@ -714,6 +714,27 @@ var outcome = await subscription.Closed; // Graceful, or not with Reason / Error
 - `CloseAsync()` is idempotent. It closes the HTTP stream, or sends `notifications/cancelled` on a transport with `SendsCancellationNotification`. Cancelling `McpRequestOptions.CancellationToken` or the `cancellationToken` does the same once the subscription is acknowledged, and aborts the request before that.
 - `McpRequestOptions.Timeout` and `MaxTotalTimeout` bound the wait for the acknowledgment only.
 - The transport must report request ids (`IMcpCancellationTransport`), as `HttpMcpTransport` and `StdioMcpTransport` do. Upstream's client assigns ids itself.
+
+### Progress and timeout reset
+
+Set `McpRequestOptions.OnProgress` to follow a long request. The client attaches a unique `_meta.progressToken` to the request and routes each matching `notifications/progress` notification to the callback as a `ProgressNotificationParams` (`ProgressToken`, `Progress`, `Total`, `Message`) until the request settles. Notifications with an unknown or finished token are ignored. A callback that throws goes to `McpClientOptions.OnUncaughtError`. Every progress notification also still reaches the `OnNotification` handlers.
+
+`McpRequestOptions.ResetTimeoutOnProgress` restarts the `Timeout` timer on each matching progress update, while `MaxTotalTimeout` stays a hard bound on the whole request. The error names the bound that fired: `Request timed out after Nms`.
+
+```csharp
+var result = await client.CallToolAsync(
+    "process-batch",
+    options: new McpRequestOptions
+    {
+        Timeout = 120,
+        MaxTotalTimeout = 2000,
+        ResetTimeoutOnProgress = true,
+        OnProgress = progress => Console.WriteLine($"{progress.Progress}/{progress.Total} {progress.Message}"),
+    }
+);
+```
+
+Unlike upstream, the progress token is the client's own counter and not the JSON-RPC request id, because each transport owns request ids.
 
 ## MCP Apps
 
