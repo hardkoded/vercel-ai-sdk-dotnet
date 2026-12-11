@@ -553,10 +553,11 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
                     : null;
             if (gladia is { } options)
             {
-                var error = ProviderOptionShape.Validate(
+                var parsed = ProviderOptionShape.Parse(
                     options,
                     GladiaTranscriptionModelOptions.GladiaTranscriptionModelOptionsShape(),
-                    false
+                    false,
+                    out var error
                 );
                 if (error != null)
                 {
@@ -567,7 +568,7 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
                     );
                 }
 
-                AddOptions(body, options, warnings);
+                AddOptions(body, parsed!.Value, warnings);
             }
 
             if (ModelId == "solaria-3")

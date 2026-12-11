@@ -4,11 +4,26 @@
 
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Vercel.AI.ProviderUtils;
 
-/// <summary>Checks one provider option value. Returns an error message, or null when the value is valid.</summary>
-internal delegate string? OptionValidator(JsonElement value);
+/// <summary>
+/// One provider option validator. <see cref="Validate"/> returns an error message, or null when the value is valid.
+/// <see cref="Normalize"/> returns the parsed value with unknown object keys stripped, like Zod's parsed result.
+/// </summary>
+internal sealed class OptionValidator(
+    Func<JsonElement, string?> validate,
+    Func<JsonElement, JsonNode?>? normalize = null
+)
+{
+    /// <summary>Checks <paramref name="value"/>. Returns an error message, or null when the value is valid.</summary>
+    public string? Validate(JsonElement value) => validate(value);
+
+    /// <summary>Returns <paramref name="value"/> as parsed by the shape. Call it only for a valid value.</summary>
+    public JsonNode? Normalize(JsonElement value) =>
+        normalize != null ? normalize(value) : JsonNode.Parse(value.GetRawText());
+}
 
 /// <summary>
 /// Validators for the option shapes that upstream describes with zod. A shape is a map from option name to
@@ -19,22 +34,24 @@ internal static class ProviderOptionShape
     /// <summary>Maps to <c>z.string()</c> with an optional <c>.min(length)</c>.</summary>
     public static OptionValidator String(int minLength = 0)
     {
-        return value =>
+        return new OptionValidator(value =>
             value.ValueKind != JsonValueKind.String ? "expected string, received " + Describe(value)
             : minLength > 0 && value.GetString()!.Length < minLength
                 ? "expected at least "
                     + minLength.ToString(CultureInfo.InvariantCulture)
                     + " character(s)"
-            : null;
+            : null
+        );
     }
 
     /// <summary>Maps to <c>z.boolean()</c>.</summary>
     public static OptionValidator Boolean()
     {
-        return value =>
+        return new OptionValidator(value =>
             value.ValueKind is JsonValueKind.True or JsonValueKind.False
                 ? null
-                : "expected boolean, received " + Describe(value);
+                : "expected boolean, received " + Describe(value)
+        );
     }
 
     /// <summary>Maps to <c>z.number()</c> with optional <c>.int()</c>, <c>.min()</c> and <c>.max()</c>.</summary>
@@ -44,7 +61,7 @@ internal static class ProviderOptionShape
         bool integer = false
     )
     {
-        return value =>
+        return new OptionValidator(value =>
         {
             if (value.ValueKind != JsonValueKind.Number || !value.TryGetDouble(out var number))
             {
@@ -66,31 +83,34 @@ internal static class ProviderOptionShape
             return max is { } upper && number > upper
                 ? "expected a number of at most " + upper.ToString(CultureInfo.InvariantCulture)
                 : null;
-        };
+        });
     }
 
     /// <summary>Maps to <c>z.enum([...])</c>.</summary>
     public static OptionValidator Enum(params string[] values)
     {
-        return value =>
+        return new OptionValidator(value =>
             value.ValueKind == JsonValueKind.String && Array.IndexOf(values, value.GetString()) >= 0
                 ? null
-                : "expected one of " + string.Join(" | ", values);
+                : "expected one of " + string.Join(" | ", values)
+        );
     }
 
     /// <summary>Maps to <c>z.literal(...)</c> for a string.</summary>
     public static OptionValidator Literal(string expected)
     {
-        return value =>
+        return new OptionValidator(value =>
             value.ValueKind == JsonValueKind.String && value.GetString() == expected
                 ? null
-                : "expected " + expected;
+                : "expected " + expected
+        );
     }
 
     /// <summary>Maps to <c>z.array(item)</c> with an optional <c>.length(n)</c>.</summary>
     public static OptionValidator ArrayOf(OptionValidator item, int? length = null)
     {
-        return value =>
+        return new OptionValidator(
+            value =>
         {
             if (value.ValueKind != JsonValueKind.Array)
             {
@@ -107,7 +127,7 @@ internal static class ProviderOptionShape
             var index = 0;
             foreach (var element in value.EnumerateArray())
             {
-                var error = item(element);
+                var error = item.Validate(element);
                 if (error != null)
                 {
                     return "[" + index.ToString(CultureInfo.InvariantCulture) + "]: " + error;
@@ -117,30 +137,60 @@ internal static class ProviderOptionShape
             }
 
             return null;
-        };
+        },
+            value =>
+            {
+                var result = new JsonArray();
+                foreach (var element in value.EnumerateArray())
+                {
+                    result.Add(item.Normalize(element));
+                }
+
+                return result;
+            }
+        );
     }
 
     /// <summary>Maps to <c>.nullish()</c>: the value may also be null.</summary>
     public static OptionValidator Nullish(OptionValidator inner)
     {
-        return value => value.ValueKind == JsonValueKind.Null ? null : inner(value);
+        return new OptionValidator(
+            value => value.ValueKind == JsonValueKind.Null ? null : inner.Validate(value),
+            value =>
+                value.ValueKind == JsonValueKind.Null ? null : inner.Normalize(value)
+        );
     }
 
     /// <summary>Maps to <c>z.union([...])</c>: the value is valid when one validator accepts it.</summary>
     public static OptionValidator Union(params OptionValidator[] options)
     {
-        return value =>
-        {
-            foreach (var option in options)
+        return new OptionValidator(
+            value =>
             {
-                if (option(value) == null)
+                foreach (var option in options)
                 {
-                    return null;
+                    if (option.Validate(value) == null)
+                    {
+                        return null;
+                    }
                 }
-            }
 
-            return "invalid value";
-        };
+                return "invalid value";
+            },
+            value =>
+            {
+                // Zod returns the result of the first option that accepts the value.
+                foreach (var option in options)
+                {
+                    if (option.Validate(value) == null)
+                    {
+                        return option.Normalize(value);
+                    }
+                }
+
+                return JsonNode.Parse(value.GetRawText());
+            }
+        );
     }
 
     /// <summary>
@@ -153,7 +203,10 @@ internal static class ProviderOptionShape
         params string[] required
     )
     {
-        return value => Validate(value, shape, strict, required);
+        return new OptionValidator(
+            value => Validate(value, shape, strict, required),
+            value => NormalizeObject(value, shape)
+        );
     }
 
     /// <summary>Validates <paramref name="value"/> against <paramref name="shape"/>. Returns the first error, or null.</summary>
@@ -189,7 +242,7 @@ internal static class ProviderOptionShape
                 continue;
             }
 
-            var error = validator(property.Value);
+            var error = validator.Validate(property.Value);
             if (error != null)
             {
                 return property.Name + ": " + error;
@@ -197,6 +250,45 @@ internal static class ProviderOptionShape
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Validates <paramref name="value"/> against <paramref name="shape"/> and returns the parsed value with unknown
+    /// object keys stripped, like Zod's parsed result. Maps to the value that <c>parseProviderOptions</c> returns.
+    /// </summary>
+    public static JsonElement? Parse(
+        JsonElement value,
+        IReadOnlyDictionary<string, OptionValidator> shape,
+        bool strict,
+        out string? error,
+        params string[] required
+    )
+    {
+        error = Validate(value, shape, strict, required);
+        if (error != null)
+        {
+            return null;
+        }
+
+        using var document = JsonDocument.Parse(NormalizeObject(value, shape).ToJsonString());
+        return document.RootElement.Clone();
+    }
+
+    private static JsonObject NormalizeObject(
+        JsonElement value,
+        IReadOnlyDictionary<string, OptionValidator> shape
+    )
+    {
+        var result = new JsonObject();
+        foreach (var property in value.EnumerateObject())
+        {
+            if (shape.TryGetValue(property.Name, out var validator))
+            {
+                result[property.Name] = validator.Normalize(property.Value);
+            }
+        }
+
+        return result;
     }
 
     /// <summary>Copies the entries of <paramref name="overrides"/> over <paramref name="target"/>, like an object spread.</summary>

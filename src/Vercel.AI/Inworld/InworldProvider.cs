@@ -164,7 +164,14 @@ public sealed class InworldProvider : OpenAICompatibleProvider
             && inworld.ValueKind != JsonValueKind.Null
                 ? inworld
                 : null;
-        if (options is { } value && ProviderOptionShape.Validate(value, shape, false) is { } error)
+        if (options is not { } value)
+        {
+            return null;
+        }
+
+        // The parsed value drops unknown keys, like the result of Zod's parse.
+        var parsed = ProviderOptionShape.Parse(value, shape, false, out var error);
+        if (error != null)
         {
             throw new InvalidArgumentError(
                 "providerOptions",
@@ -173,7 +180,7 @@ public sealed class InworldProvider : OpenAICompatibleProvider
             );
         }
 
-        return options;
+        return parsed;
     }
 
     internal static JsonElement? Option(JsonElement? options, string name)

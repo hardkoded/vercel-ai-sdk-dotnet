@@ -72,8 +72,9 @@ public sealed class MistralEmbeddingModelOptions
     {
         return new Dictionary<string, OptionValidator>(StringComparer.Ordinal)
         {
-            ["metadata"] = value =>
-                value.ValueKind == JsonValueKind.Object ? null : "expected object",
+            ["metadata"] = new OptionValidator(value =>
+                value.ValueKind == JsonValueKind.Object ? null : "expected object"
+            ),
             ["outputDimension"] = ProviderOptionShape.Number(min: 1, integer: true),
             ["outputDtype"] = ProviderOptionShape.Enum(
                 "float",

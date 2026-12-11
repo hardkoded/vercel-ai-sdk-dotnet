@@ -26,10 +26,11 @@ internal static class MistralLanguageModelConversationOptions
             return null;
         }
 
-        var error = ProviderOptionShape.Validate(
+        var parsed = ProviderOptionShape.Parse(
             value,
             MistralLanguageModelChatOptions.Shape(),
-            false
+            false,
+            out var error
         );
         if (error != null)
         {
@@ -40,6 +41,6 @@ internal static class MistralLanguageModelConversationOptions
             );
         }
 
-        return MistralLanguageModelChatOptions.FromJson(value);
+        return MistralLanguageModelChatOptions.FromJson(parsed!.Value);
     }
 }

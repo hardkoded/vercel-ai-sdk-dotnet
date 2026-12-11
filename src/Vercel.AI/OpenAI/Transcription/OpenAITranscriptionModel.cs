@@ -755,10 +755,11 @@ public sealed class OpenAITranscriptionModel : ITranscriptionModel, ITranscripti
         var openai = OpenAIJson.Child(call.ProviderOptions, "openai");
         if (openai is { } provided)
         {
-            var error = ProviderOptionShape.Validate(
+            ProviderOptionShape.Parse(
                 provided,
                 OpenAITranscriptionModelOptions.OpenAITranscriptionModelOptionsShape(),
-                false
+                false,
+                out var error
             );
             if (error != null)
             {
