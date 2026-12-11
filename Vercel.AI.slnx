@@ -139,6 +139,7 @@
         <Project Path="examples/GenerateVideoXaiWebhookOptions/GenerateVideoXaiWebhookOptions.csproj" />
         <Project Path="examples/McpImageContent/McpImageContent.csproj" />
         <Project Path="examples/McpNotificationsAndCancellation/McpNotificationsAndCancellation.csproj" />
+        <Project Path="examples/McpSubscriptions/McpSubscriptions.csproj" />
         <Project Path="examples/OpenResponsesBareExtension/OpenResponsesBareExtension.csproj" />
         <Project Path="examples/Providers/Providers.csproj" />
         <Project Path="examples/ProviderDocs/ProviderDocs.csproj" />
