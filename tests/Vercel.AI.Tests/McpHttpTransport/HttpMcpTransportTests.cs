@@ -1843,7 +1843,9 @@ public sealed class HttpMcpTransportTests
                 )
             );
             content.Headers.ContentType = new MediaTypeHeaderValue("text/event-stream");
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = content });
+            return Task.FromResult(
+                new HttpResponseMessage(HttpStatusCode.OK) { Content = content }
+            );
         };
         using var transport = Legacy(
             server,

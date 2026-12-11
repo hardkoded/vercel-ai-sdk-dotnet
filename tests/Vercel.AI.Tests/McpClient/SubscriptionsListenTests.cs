@@ -175,9 +175,8 @@ public sealed class SubscriptionsListenTests
         var legacyTransport = new ListenTransport(modern: false);
         var legacyClient = await Client.CreateAsync(legacyTransport);
         var legacyError = await Assert.ThrowsAsync<MCPClientError>(() =>
-            legacyClient.SubscribeAsync(
-                new McpSubscriptionFilter { ToolsListChanged = true },
-                _ => Task.CompletedTask
+            legacyClient.SubscribeAsync(new McpSubscriptionFilter { ToolsListChanged = true }, _ =>
+                Task.CompletedTask
             )
         );
         Assert.Equal(
@@ -230,9 +229,8 @@ public sealed class SubscriptionsListenTests
         var clientClosedResult = await clientClosedSub.Closed.WaitAsync(TimeSpan.FromSeconds(10));
         Assert.False(clientClosedResult.Graceful);
         Assert.Equal("Subscription closed by client", clientClosedResult.Reason);
-        var cancel = Assert.Single(
-            transport.Notifications,
-            n => n.Method == "notifications/cancelled"
+        var cancel = Assert.Single(transport.Notifications, n =>
+            n.Method == "notifications/cancelled"
         );
         Assert.Equal(clientClosed.Id, cancel.Parameters.GetProperty("requestId").GetInt32());
         Assert.Equal(
@@ -275,9 +273,8 @@ public sealed class SubscriptionsListenTests
         var httpSub = await httpTask.WaitAsync(TimeSpan.FromSeconds(10));
         await httpSub.CloseAsync();
         Assert.True(httpListen.Token.IsCancellationRequested);
-        Assert.DoesNotContain(
-            httpTransport.Notifications,
-            n => n.Method == "notifications/cancelled"
+        Assert.DoesNotContain(httpTransport.Notifications, n =>
+            n.Method == "notifications/cancelled"
         );
         await httpClient.CloseAsync();
     }
@@ -334,10 +331,7 @@ public sealed class SubscriptionsListenTests
     private sealed class ListenTransport(
         bool modern = true,
         bool sendsCancellationNotification = false
-    )
-        : IMcpCancellationTransport,
-            IMcpServerRequestTransport,
-            IMcpProtocolVersionDiscoveryTransport
+    ) : IMcpCancellationTransport, IMcpServerRequestTransport, IMcpProtocolVersionDiscoveryTransport
     {
         private readonly Dictionary<int, TaskCompletionSource<JsonElement>> _pending = [];
         private int _next;

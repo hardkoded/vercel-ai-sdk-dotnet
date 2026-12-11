@@ -89,7 +89,8 @@ public sealed partial class McpClient
             options?.CancellationToken ?? default,
             cancellationToken
         );
-        return await entry.StartAsync(document.RootElement.Clone(), ackTimeout)
+        return await entry
+            .StartAsync(document.RootElement.Clone(), ackTimeout)
             .ConfigureAwait(false);
     }
 
@@ -100,7 +101,8 @@ public sealed partial class McpClient
             return id.TryGetInt32(out var number) ? number : null;
         }
 
-        return id.ValueKind == JsonValueKind.String
+        return
+            id.ValueKind == JsonValueKind.String
             && int.TryParse(
                 id.GetString(),
                 NumberStyles.Integer,
@@ -187,10 +189,7 @@ public sealed partial class McpClient
                 HandleSubscriptionChangeNotification(notification);
                 break;
             case "notifications/resources/updated":
-                if (
-                    TryGetStringField(notification.Params, "uri", out var uri)
-                    && uri is not null
-                )
+                if (TryGetStringField(notification.Params, "uri", out var uri) && uri is not null)
                 {
                     HandleSubscriptionChangeNotification(notification);
                 }
@@ -226,7 +225,8 @@ public sealed partial class McpClient
             _ = task?.ContinueWith(
                 finished => ReportHandlerError(finished.Exception!.GetBaseException()),
                 CancellationToken.None,
-                TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+                TaskContinuationOptions.OnlyOnFaulted
+                    | TaskContinuationOptions.ExecuteSynchronously,
                 TaskScheduler.Default
             );
         }

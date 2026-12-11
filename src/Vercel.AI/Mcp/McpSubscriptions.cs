@@ -72,9 +72,7 @@ public sealed class McpSubscriptionFilter
             var kind = property.Value.ValueKind;
             switch (property.Name)
             {
-                case "toolsListChanged"
-                or "promptsListChanged"
-                or "resourcesListChanged":
+                case "toolsListChanged" or "promptsListChanged" or "resourcesListChanged":
                     if (kind is not (JsonValueKind.True or JsonValueKind.False))
                     {
                         return false;
@@ -98,7 +96,9 @@ public sealed class McpSubscriptionFilter
                 case "resourceSubscriptions":
                     if (
                         kind != JsonValueKind.Array
-                        || property.Value.EnumerateArray().Any(v => v.ValueKind != JsonValueKind.String)
+                        || property
+                            .Value.EnumerateArray()
+                            .Any(v => v.ValueKind != JsonValueKind.String)
                     )
                     {
                         return false;
@@ -142,11 +142,7 @@ public sealed class McpSubscriptionNotification
 public sealed class McpSubscriptionCloseResult
 {
     /// <summary>Creates a result.</summary>
-    public McpSubscriptionCloseResult(
-        bool graceful,
-        string? reason = null,
-        Exception? error = null
-    )
+    public McpSubscriptionCloseResult(bool graceful, string? reason = null, Exception? error = null)
     {
         Graceful = graceful;
         Reason = reason;
