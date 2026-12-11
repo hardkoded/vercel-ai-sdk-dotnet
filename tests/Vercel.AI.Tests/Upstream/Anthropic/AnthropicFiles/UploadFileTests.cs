@@ -36,7 +36,7 @@ public sealed class UploadFileTests
 
     [Fact]
     [UpstreamTest(
-        "packages/anthropic/src/anthropic-files.test.ts::AnthropicFiles > uploadFile::rejects stream data at runtime and cancels the stream",
+        Prefix + "rejects stream data at runtime and cancels the stream",
         Coverage = UpstreamCoverage.Covered,
         Commit = Commit
     )]
