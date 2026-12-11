@@ -800,10 +800,11 @@ internal sealed class GoogleInteractionsStreamTransform
                             ? GoogleInteractionsStreaming.String(step, "name") ?? "mcp_server_tool"
                             : Strip(type, "_result"),
                     Result = step!["result"]?.DeepClone(),
-                    IsError = step["is_error"] is JsonValue isError
-                    && isError.TryGetValue<bool>(out var isErrorValue)
-                        ? isErrorValue
-                        : null,
+                    IsError =
+                        step["is_error"] is JsonValue isError
+                        && isError.TryGetValue<bool>(out var isErrorValue)
+                            ? isErrorValue
+                            : null,
                     Signature = NonEmpty(GoogleInteractionsStreaming.String(step, "signature")),
                     ServerName = NonEmpty(GoogleInteractionsStreaming.String(step, "server_name")),
                 };
@@ -997,7 +998,10 @@ internal sealed class GoogleInteractionsStreamTransform
                         ?? open.ToolName;
                 }
 
-                if (delta["is_error"] is JsonValue deltaIsError && deltaIsError.TryGetValue<bool>(out var deltaIsErrorValue))
+                if (
+                    delta["is_error"] is JsonValue deltaIsError
+                    && deltaIsError.TryGetValue<bool>(out var deltaIsErrorValue)
+                )
                 {
                     open.IsError = deltaIsErrorValue;
                 }

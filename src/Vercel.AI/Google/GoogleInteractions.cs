@@ -245,7 +245,14 @@ public static class GoogleInteractionsInput
 
                     break;
                 case AssistantModelMessage assistant:
-                    ConvertAssistant(assistant, steps, warnings, mediaResolution, mcpCallIds, mcpServerNamesByCallId);
+                    ConvertAssistant(
+                        assistant,
+                        steps,
+                        warnings,
+                        mediaResolution,
+                        mcpCallIds,
+                        mcpServerNamesByCallId
+                    );
                     break;
                 case ToolModelMessage tool:
                     steps.Add(ConvertToolResultPart(tool, warnings, mediaResolution));
