@@ -372,7 +372,7 @@ public Task SendAsync(JsonElement message, CancellationToken cancellationToken =
 ```
 
 
-Posts one JSON-RPC message. The response, if any, reaches [OnMessage](#Vercel_AI_Mcp_HttpMcpTransport_OnMessage) and the pending `CancellationToken)`.
+Posts one JSON-RPC message. The response, if any, reaches [OnMessage](#Vercel_AI_Mcp_HttpMcpTransport_OnMessage) and the pending call.
 A JSON-RPC error answering the request is thrown here and not reported to [OnError](#Vercel_AI_Mcp_HttpMcpTransport_OnError). Maps to `send()`.
 
 **Parameters**

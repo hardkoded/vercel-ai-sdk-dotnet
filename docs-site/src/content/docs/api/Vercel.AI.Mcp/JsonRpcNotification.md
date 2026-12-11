@@ -23,18 +23,18 @@ A JSON-RPC notification the server sent. Maps to upstream's `JSONRPCNotification
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L162)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L185)
 
 ## Constructors
 
 <a id="Vercel_AI_Mcp_JsonRpcNotification__ctor_"></a>
-<a id="Vercel_AI_Mcp_JsonRpcNotification__ctor_System_String_System_Nullable_System_Text_Json_JsonElement__"></a>
+<a id="Vercel_AI_Mcp_JsonRpcNotification__ctor_System_String_Vercel_AI_Mcp_JsonRpcNotificationParams_"></a>
 
-### JsonRpcNotification(string, JsonElement?)
+### JsonRpcNotification(string, JsonRpcNotificationParams?)
 
 
 ```csharp
-public JsonRpcNotification(string method, JsonElement? parameters = null)
+public JsonRpcNotification(string method, JsonRpcNotificationParams? parameters = null)
 ```
 
 
@@ -45,9 +45,9 @@ Creates a notification.
 | Name | Type | Description |
 | --- | --- | --- |
 | `method` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `parameters` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
+| `parameters` | [JsonRpcNotificationParams](/api/Vercel.AI.Mcp/JsonRpcNotificationParams/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L165)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L188)
 
 ## Properties
 
@@ -66,7 +66,7 @@ The notification method, for example `notifications/message`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L172)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L195)
 
 <a id="Vercel_AI_Mcp_JsonRpcNotification_Params_"></a>
 <a id="Vercel_AI_Mcp_JsonRpcNotification_Params"></a>
@@ -75,12 +75,12 @@ The notification method, for example `notifications/message`.
 
 
 ```csharp
-public JsonElement? Params { get; }
+public JsonRpcNotificationParams? Params { get; }
 ```
 
 
 The notification parameters, when the server sent them.
 
-**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+**Value:** [JsonRpcNotificationParams](/api/Vercel.AI.Mcp/JsonRpcNotificationParams/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L175)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L198)

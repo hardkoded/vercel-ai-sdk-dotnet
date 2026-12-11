@@ -158,11 +158,34 @@ public interface IMcpCancellationTransport : IMcpNotificationTransport
     );
 }
 
+/// <summary>
+/// The <c>params</c> of a JSON-RPC notification. Maps to upstream's <c>NotificationParams</c>: an extensible object with an optional
+/// object-valued <c>_meta</c>.
+/// </summary>
+public sealed class JsonRpcNotificationParams
+{
+    /// <summary>Creates the parameters from their properties.</summary>
+    public JsonRpcNotificationParams(IReadOnlyDictionary<string, JsonElement> fields)
+    {
+        Fields = fields ?? throw new ArgumentNullException(nameof(fields));
+        Meta =
+            fields.TryGetValue("_meta", out var meta) && meta.ValueKind == JsonValueKind.Object
+                ? meta
+                : null;
+    }
+
+    /// <summary>The <c>_meta</c> object, when the server sent one. Maps to <c>_meta</c>.</summary>
+    public JsonElement? Meta { get; }
+
+    /// <summary>Every property of the parameters, <c>_meta</c> and extension fields included.</summary>
+    public IReadOnlyDictionary<string, JsonElement> Fields { get; }
+}
+
 /// <summary>A JSON-RPC notification the server sent. Maps to upstream's <c>JSONRPCNotification</c>.</summary>
 public sealed class JsonRpcNotification
 {
     /// <summary>Creates a notification.</summary>
-    public JsonRpcNotification(string method, JsonElement? parameters = null)
+    public JsonRpcNotification(string method, JsonRpcNotificationParams? parameters = null)
     {
         Method = method;
         Params = parameters;
@@ -172,7 +195,7 @@ public sealed class JsonRpcNotification
     public string Method { get; }
 
     /// <summary>The notification parameters, when the server sent them.</summary>
-    public JsonElement? Params { get; }
+    public JsonRpcNotificationParams? Params { get; }
 }
 
 /// <summary>Options of <see cref="McpClient.ConnectAsync(IMcpTransport, McpClientOptions, CancellationToken)"/>. Maps to <c>MCPClientConfig</c>.</summary>
@@ -995,7 +1018,11 @@ public sealed class McpClient
 
         lock (_notificationGate)
         {
-            _notificationHandlers = [.. _notificationHandlers, handler];
+            // Like upstream's Set, registering the same handler twice keeps one registration.
+            if (Array.IndexOf(_notificationHandlers, handler) < 0)
+            {
+                _notificationHandlers = [.. _notificationHandlers, handler];
+            }
         }
 
         return new NotificationSubscription(this, handler);
@@ -1019,7 +1046,12 @@ public sealed class McpClient
     {
         var notification = new JsonRpcNotification(
             message.GetProperty("method").GetString() ?? string.Empty,
-            message.TryGetProperty("params", out var parameters) ? parameters.Clone() : null
+            message.TryGetProperty("params", out var parameters)
+            && parameters.ValueKind == JsonValueKind.Object
+                ? new JsonRpcNotificationParams(
+                    parameters.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.Clone())
+                )
+                : null
         );
         DispatchNotification(notification);
     }
@@ -1038,7 +1070,7 @@ public sealed class McpClient
             {
                 var task = handler(notification);
                 _ = task?.ContinueWith(
-                    finished => OnError(finished.Exception!.GetBaseException()),
+                    finished => ReportHandlerError(finished.Exception!.GetBaseException()),
                     CancellationToken.None,
                     TaskContinuationOptions.OnlyOnFaulted
                         | TaskContinuationOptions.ExecuteSynchronously,
@@ -1047,8 +1079,20 @@ public sealed class McpClient
             }
             catch (Exception error) when (error is not OutOfMemoryException)
             {
-                OnError(error);
+                ReportHandlerError(error);
             }
+        }
+    }
+
+    private void ReportHandlerError(Exception error)
+    {
+        try
+        {
+            OnError(error);
+        }
+        catch (Exception) when (error is not OutOfMemoryException)
+        {
+            // An error callback that throws must not stop the other handlers.
         }
     }
 
@@ -1071,16 +1115,23 @@ public sealed class McpClient
         }
 
         using var document = JsonDocument.Parse(parameters.ToJsonString());
-        var task = notifier.NotifyAsync(
-            "notifications/cancelled",
-            document.RootElement.Clone(),
-            CancellationToken.None
-        );
-        // Best effort: a failure to deliver the cancellation is ignored.
-        _ = task.ContinueWith(
-            static finished => _ = finished.Exception,
-            TaskContinuationOptions.OnlyOnFaulted
-        );
+        try
+        {
+            var task = notifier.NotifyAsync(
+                "notifications/cancelled",
+                document.RootElement.Clone(),
+                CancellationToken.None
+            );
+            // Best effort: a failure to deliver the cancellation is ignored.
+            _ = task.ContinueWith(
+                static finished => _ = finished.Exception,
+                TaskContinuationOptions.OnlyOnFaulted
+            );
+        }
+        catch (Exception) when (parameters is not null)
+        {
+            // A transport that throws synchronously must not replace the caller's cancellation or timeout.
+        }
     }
 
     private sealed class NotificationSubscription(

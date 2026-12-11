@@ -668,7 +668,7 @@ On the modern protocol over streamable HTTP, a tool schema may annotate a boolea
 
 ## MCP notifications and request cancellation
 
-`McpClient.OnNotification(handler)` (`onNotification` upstream) registers a handler for the JSON-RPC notifications the server sends in-band. The handler receives a `JsonRpcNotification` (`Method` and `Params`). It returns an `IDisposable`: dispose it to unsubscribe. A notification with no handler is ignored. An exception from a handler, thrown or faulted, goes to `McpClientOptions.OnUncaughtError` and does not stop the other handlers. This needs a transport that delivers server messages (`IMcpServerRequestTransport`, which the built-in transports implement).
+`McpClient.OnNotification(handler)` (`onNotification` upstream) registers a handler for the JSON-RPC notifications the server sends in-band. The handler receives a `JsonRpcNotification` (`Method` and `Params`). It returns an `IDisposable`: dispose it to unsubscribe. A notification with no handler is ignored. An exception from a handler, thrown or faulted, goes to `McpClientOptions.OnUncaughtError` and does not stop the other handlers, even when that callback throws. Registering the same handler twice keeps one registration, like upstream's `Set`. This needs a transport that delivers server messages (`IMcpServerRequestTransport`, which the built-in transports implement).
 
 ```csharp
 using var subscription = client.OnNotification(notification =>
@@ -680,11 +680,11 @@ using var subscription = client.OnNotification(notification =>
 
 A request is cancelled with `McpRequestOptions.CancellationToken` or ends at `McpRequestOptions.Timeout` / `MaxTotalTimeout`:
 
-- On Streamable HTTP, cancelling closes the HTTP request and any open SSE response stream, and a response that resolves afterwards is dropped (`HttpMcpTransport.DropsAbortedResponses` is true on the modern protocol).
+- On Streamable HTTP, cancelling closes the HTTP request and any open SSE response stream, and a response that resolves afterward is dropped (`HttpMcpTransport.DropsAbortedResponses` is true on the modern protocol). Dropping is best effort: a response that completes in the instant before the cancellation registers can still reach the caller.
 - On stdio and legacy SSE, the client sends a best-effort `notifications/cancelled` with the request id. On a timeout it carries the reason `Request timed out after Nms`. A `CancellationToken` has no reason, so a caller cancel sends none.
-- A custom transport opts in to `notifications/cancelled` by implementing `IMcpCancellationTransport` (`sendsCancellationNotification`, `dropsAbortedResponses`). It reports the id of each request through `onRequestId`.
+- A custom transport opts in to `notifications/cancelled` by implementing `IMcpCancellationTransport` and returning `true` from `SendsCancellationNotification`. It reports the id of each request through `onRequestId`. `DropsAbortedResponses` tells the client whether the transport guarantees no late response; the client does not enforce it.
 
-Unlike upstream, the client keeps no table of cancelled request ids: each transport owns request ids and matches responses itself, so a late response for a cancelled request is ignored there and never raises a protocol error.
+Unlike upstream, the client keeps no table of cancelled request ids: each transport owns request ids and matches responses itself, so how a late response for a cancelled request is handled depends on the transport. The built-in transports ignore it and never raise a protocol error.
 
 ## MCP Apps
 

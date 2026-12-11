@@ -221,7 +221,7 @@ public sealed class HttpMcpTransport
     }
 
     /// <summary>
-    /// Posts one JSON-RPC message. The response, if any, reaches <see cref="OnMessage"/> and the pending <see cref="CallAsync(string, JsonElement, CancellationToken)"/>.
+    /// Posts one JSON-RPC message. The response, if any, reaches <see cref="OnMessage"/> and the pending call.
     /// A JSON-RPC error answering the request is thrown here and not reported to <see cref="OnError"/>. Maps to <c>send()</c>.
     /// </summary>
     public Task SendAsync(JsonElement message, CancellationToken cancellationToken = default) =>

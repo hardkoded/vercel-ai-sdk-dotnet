@@ -1224,16 +1224,16 @@ public sealed class HttpMcpTransportTests
     )]
     public async Task Should_drop_JSON_responses_resolved_after_options_signal_aborts_and_expose_dropsAbortedResponses()
     {
-        var release = new TaskCompletionSource<bool>(
-            TaskCreationOptions.RunContinuationsAsynchronously
+        var body = new GatedBodyStream(
+            "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"resultType\":\"complete\",\"content\":[]}}"
         );
         var handler = new DelegateHandler(
-            async (_, _) =>
+            (_, _) =>
             {
-                await release.Task.ConfigureAwait(false);
-                return Json(
-                    "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"resultType\":\"complete\",\"content\":[]}}"
-                );
+                // Headers arrive at once. The body read is what stays pending.
+                var content = new StreamContent(body);
+                content.Headers.ContentType = MediaTypeHeaderValue.Parse("application/json");
+                return new HttpResponseMessage(HttpStatusCode.OK) { Content = content };
             }
         );
         var messages = new List<JsonElement>();
@@ -1250,8 +1250,10 @@ public sealed class HttpMcpTransportTests
         using var abort = new CancellationTokenSource();
         using var parameters = JsonDocument.Parse("{\"name\":\"slow-tool\",\"arguments\":{}}");
         var call = transport.CallAsync("tools/call", parameters.RootElement, abort.Token);
+        await body.ReadStarted.WaitAsync(TimeSpan.FromSeconds(10));
+
         abort.Cancel();
-        release.SetResult(true);
+        body.Release();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => call);
         Assert.Empty(messages);
 
@@ -1261,6 +1263,61 @@ public sealed class HttpMcpTransportTests
             initialProtocolVersion: Vercel.AI.Mcp.McpClient.LatestLegacyProtocolVersion
         );
         Assert.False(legacy.DropsAbortedResponses);
+    }
+
+    private sealed class GatedBodyStream(string json) : Stream
+    {
+        private readonly TaskCompletionSource<bool> _release = new(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        private readonly TaskCompletionSource<bool> _started = new(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        private readonly MemoryStream _inner = new(Encoding.UTF8.GetBytes(json));
+
+        public Task ReadStarted => _started.Task;
+
+        public void Release() => _release.TrySetResult(true);
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override async Task<int> ReadAsync(
+            byte[] buffer,
+            int offset,
+            int count,
+            CancellationToken cancellationToken
+        )
+        {
+            _started.TrySetResult(true);
+            // Like upstream's json() promise, the body ignores the abort and resolves when released.
+            await _release.Task.ConfigureAwait(false);
+            return await _inner.ReadAsync(buffer, offset, count, CancellationToken.None);
+        }
+
+        public override int Read(byte[] buffer, int offset, int count) =>
+            throw new NotSupportedException();
+
+        public override void Flush() { }
+
+        public override long Seek(long offset, SeekOrigin origin) =>
+            throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) =>
+            throw new NotSupportedException();
     }
 
     private sealed class DisposeTrackingStream : Stream

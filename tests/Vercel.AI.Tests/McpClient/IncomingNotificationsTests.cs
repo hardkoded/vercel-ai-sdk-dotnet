@@ -62,11 +62,9 @@ public sealed class IncomingNotificationsTests
         Assert.Single(receivedFirst);
         Assert.Equal(2, receivedSecond.Count);
         Assert.Equal("notifications/resources/updated", receivedSecond[1].Method);
-        Assert.Equal(
-            "file:///demo.txt",
-            receivedSecond[1].Params!.Value.GetProperty("uri").GetString()
-        );
+        Assert.Equal("file:///demo.txt", receivedSecond[1].Params!.Fields["uri"].GetString());
         Assert.Empty(errors);
+        Assert.Equal(0, transport.SentCount);
     }
 
     [Fact]

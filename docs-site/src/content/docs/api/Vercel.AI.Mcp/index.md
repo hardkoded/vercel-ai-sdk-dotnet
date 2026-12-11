@@ -22,6 +22,7 @@ Model Context Protocol client and transports.
 | [InvalidGrantError](/api/Vercel.AI.Mcp/InvalidGrantError/) | OAuth invalidgrant. |
 | [JsonRpcMessages](/api/Vercel.AI.Mcp/JsonRpcMessages/) | Checks JSON-RPC 2.0 requests, notifications, results, and errors. |
 | [JsonRpcNotification](/api/Vercel.AI.Mcp/JsonRpcNotification/) | A JSON-RPC notification the server sent. Maps to upstream's JSONRPCNotification. |
+| [JsonRpcNotificationParams](/api/Vercel.AI.Mcp/JsonRpcNotificationParams/) | The params of a JSON-RPC notification. Maps to upstream's NotificationParams: an extensible object with an optional object-valued meta. |
 | [ListEventsResult](/api/Vercel.AI.Mcp/ListEventsResult/) | The result of events/list. Maps to ListEventsResult. |
 | [ManagedListSubscriptionsInput](/api/Vercel.AI.Mcp/ManagedListSubscriptionsInput/) | The input of CancellationToken). |
 | [ManagedMcpEvents](/api/Vercel.AI.Mcp/ManagedMcpEvents/) | Catalog discovery uses MCP; all subscription operations use the adapter. Maps to ManagedMCPEvents. |
