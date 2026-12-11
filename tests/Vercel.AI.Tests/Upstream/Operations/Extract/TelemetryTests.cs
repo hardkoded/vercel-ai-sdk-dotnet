@@ -478,6 +478,8 @@ public sealed class TelemetryTests
         Assert.Equal("application/pdf", sentFile.MediaType);
         Assert.Equal(bytes, sentFile.Data.Bytes);
         Assert.Same(providerOptions, sentFile.ProviderOptions);
+        var sentJson = Assert.IsType<DecisionModelJsonPart>(sent[2]);
+        Assert.Equal(jsonPart.Value.GetRawText(), sentJson.Value.GetRawText());
     }
 
     [Fact]
