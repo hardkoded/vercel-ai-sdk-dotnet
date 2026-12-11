@@ -41,7 +41,8 @@ public sealed class GoogleToolsInputSchemasTests
     [Fact]
     [UpstreamTest(
         Prefix + "preserves google_search queries and extra fields",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "c04b75428e70193be8b3da0c1ead5b3d7ac0a941"
     )]
     public void Preserves_google_search_queries_and_extra_fields()
     {
@@ -52,7 +53,11 @@ public sealed class GoogleToolsInputSchemasTests
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "preserves url_context urls", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Prefix + "preserves url_context urls",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "c04b75428e70193be8b3da0c1ead5b3d7ac0a941"
+    )]
     public void Preserves_url_context_urls()
     {
         AssertPreserved(
@@ -62,7 +67,11 @@ public sealed class GoogleToolsInputSchemasTests
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "preserves google_maps queries", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Prefix + "preserves google_maps queries",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "c04b75428e70193be8b3da0c1ead5b3d7ac0a941"
+    )]
     public void Preserves_google_maps_queries()
     {
         AssertPreserved(
@@ -74,7 +83,8 @@ public sealed class GoogleToolsInputSchemasTests
     [Fact]
     [UpstreamTest(
         Prefix + "preserves file_search and mcp_server arguments",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "c04b75428e70193be8b3da0c1ead5b3d7ac0a941"
     )]
     public void Preserves_file_search_and_mcp_server_arguments()
     {
