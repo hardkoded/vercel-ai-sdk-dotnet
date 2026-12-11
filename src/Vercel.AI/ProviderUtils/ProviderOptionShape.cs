@@ -51,7 +51,8 @@ internal static class ProviderOptionShape
                 return "expected number, received " + Describe(value);
             }
 
-            if (integer && number != Math.Floor(number))
+            // Zod v4 `.int()` accepts only safe integers.
+            if (integer && (number != Math.Floor(number) || Math.Abs(number) > 9007199254740991d))
             {
                 return "expected integer";
             }
