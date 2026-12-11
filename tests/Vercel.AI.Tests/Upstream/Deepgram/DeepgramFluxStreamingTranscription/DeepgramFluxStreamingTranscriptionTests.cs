@@ -813,7 +813,9 @@ public sealed class DeepgramFluxStreamingTranscriptionTests
     )]
     public async Task Sends_redactUsage_as_redact_usage_on_v2_listen(bool redactUsage)
     {
-        var (url, warnings) = await Connect("{\"redactUsage\":" + (redactUsage ? "true" : "false") + "}");
+        var (url, warnings) = await Connect(
+            "{\"redactUsage\":" + (redactUsage ? "true" : "false") + "}"
+        );
         Assert.Equal("/v2/listen", url.AbsolutePath);
         Assert.Equal(new[] { redactUsage ? "true" : "false" }, Query(url)["redact_usage"]);
         Assert.Empty(warnings);
@@ -827,7 +829,9 @@ public sealed class DeepgramFluxStreamingTranscriptionTests
         Coverage = UpstreamCoverage.Covered,
         Commit = "2bb952675fb79e7ce97576296f54a4a2236bdf6a"
     )]
-    public async Task Omits_redact_usage_on_v2_listen_when_redactUsage_is_unset_or_null(string deepgram)
+    public async Task Omits_redact_usage_on_v2_listen_when_redactUsage_is_unset_or_null(
+        string deepgram
+    )
     {
         var (url, _) = await Connect(deepgram);
         Assert.False(Query(url).ContainsKey("redact_usage"));
@@ -867,7 +871,11 @@ public sealed class DeepgramFluxStreamingTranscriptionTests
         Coverage = UpstreamCoverage.Covered,
         Commit = "2bb952675fb79e7ce97576296f54a4a2236bdf6a"
     )]
-    public async Task Skips_empty_and_whitespace_only_keyterm_entries_on_v2_listen(string keyterm, string expected, int count)
+    public async Task Skips_empty_and_whitespace_only_keyterm_entries_on_v2_listen(
+        string keyterm,
+        string expected,
+        int count
+    )
     {
         var (url, warnings) = await Connect("{\"keyterm\":" + keyterm + "}");
         var sent = Query(url).TryGetValue("keyterm", out var values) ? values : new List<string>();
@@ -933,7 +941,9 @@ public sealed class DeepgramFluxStreamingTranscriptionTests
         Coverage = UpstreamCoverage.Covered,
         Commit = "2bb952675fb79e7ce97576296f54a4a2236bdf6a"
     )]
-    public async Task Omits_keyterm_on_v2_listen_when_keyterm_is_unset_null_or_an_empty_list(string deepgram)
+    public async Task Omits_keyterm_on_v2_listen_when_keyterm_is_unset_null_or_an_empty_list(
+        string deepgram
+    )
     {
         var (url, warnings) = await Connect(deepgram);
         Assert.False(Query(url).ContainsKey("keyterm"));
@@ -942,7 +952,8 @@ public sealed class DeepgramFluxStreamingTranscriptionTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "does not send detectEntities on /v2/listen and warns, as Flux has no entity detection",
+        Prefix
+            + "does not send detectEntities on /v2/listen and warns, as Flux has no entity detection",
         Coverage = UpstreamCoverage.Covered,
         Commit = "2bb952675fb79e7ce97576296f54a4a2236bdf6a"
     )]
@@ -966,7 +977,10 @@ public sealed class DeepgramFluxStreamingTranscriptionTests
         var (url, _) = await Connect(
             "{\"keyterm\":[\"Acme\",\"Jane Doe\"],\"mipOptOut\":true,\"redactUsage\":true}"
         );
-        Assert.Equal("?model=flux-general-en&encoding=linear16&sample_rate=16000&keyterm=Acme&keyterm=Jane+Doe&mip_opt_out=true&redact_usage=true", url.Query);
+        Assert.Equal(
+            "?model=flux-general-en&encoding=linear16&sample_rate=16000&keyterm=Acme&keyterm=Jane+Doe&mip_opt_out=true&redact_usage=true",
+            url.Query
+        );
     }
 
     // Opens a session with the options and returns its URL and the warnings on stream-start.
@@ -995,12 +1009,7 @@ public sealed class DeepgramFluxStreamingTranscriptionTests
     {
         MockWebSocket.Reset();
         var error = await Assert.ThrowsAsync<InvalidArgumentException>(() =>
-            Stream(
-                Model(),
-                Audio(),
-                Pcm16,
-                providerOptions: "{\"deepgram\":" + deepgram + "}"
-            )
+            Stream(Model(), Audio(), Pcm16, providerOptions: "{\"deepgram\":" + deepgram + "}")
         );
         Assert.Equal("providerOptions", error.Parameter);
         Assert.Empty(MockWebSocket.Instances);

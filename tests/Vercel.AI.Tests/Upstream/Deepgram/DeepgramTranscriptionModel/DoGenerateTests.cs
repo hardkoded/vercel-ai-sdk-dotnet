@@ -122,9 +122,15 @@ public sealed class DoGenerateTests
     public async Task Passes_redactUsage_as_the_redact_usage_query_parameter(bool redactUsage)
     {
         var handler = Handler("deepgram-transcription");
-        var result = await Generate(handler, "{\"deepgram\":{\"redactUsage\":" + (redactUsage ? "true" : "false") + "}}");
+        var result = await Generate(
+            handler,
+            "{\"deepgram\":{\"redactUsage\":" + (redactUsage ? "true" : "false") + "}}"
+        );
 
-        Assert.Equal(new[] { redactUsage ? "true" : "false" }, Query(handler).GetValues("redact_usage"));
+        Assert.Equal(
+            new[] { redactUsage ? "true" : "false" },
+            Query(handler).GetValues("redact_usage")
+        );
         Assert.Empty(result.Warnings);
     }
 
@@ -180,7 +186,11 @@ public sealed class DoGenerateTests
         Coverage = UpstreamCoverage.Covered,
         Commit = "2bb952675fb79e7ce97576296f54a4a2236bdf6a"
     )]
-    public async Task Skips_empty_and_whitespace_only_keyterm_entries(string keyterm, string expected, int count)
+    public async Task Skips_empty_and_whitespace_only_keyterm_entries(
+        string keyterm,
+        string expected,
+        int count
+    )
     {
         var handler = Handler("deepgram-transcription");
         await Generate(handler, "{\"deepgram\":{\"keyterm\":" + keyterm + "}}");
@@ -265,7 +275,9 @@ public sealed class DoGenerateTests
         Coverage = UpstreamCoverage.Covered,
         Commit = "2bb952675fb79e7ce97576296f54a4a2236bdf6a"
     )]
-    public async Task Does_not_send_keyterm_when_unset_null_or_an_empty_list(string? providerOptions)
+    public async Task Does_not_send_keyterm_when_unset_null_or_an_empty_list(
+        string? providerOptions
+    )
     {
         var handler = Handler("deepgram-transcription");
         await Generate(handler, providerOptions);

@@ -214,9 +214,7 @@ internal static class DeepgramStreamingTranscription
         {
             Query = string.Join(
                 "&",
-                query.Select(pair =>
-                    FormEncode(pair.Key) + "=" + FormEncode(pair.Value)
-                )
+                query.Select(pair => FormEncode(pair.Key) + "=" + FormEncode(pair.Value))
             ),
         }.Uri;
 

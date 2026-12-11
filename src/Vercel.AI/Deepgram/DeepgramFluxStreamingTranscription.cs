@@ -240,8 +240,8 @@ internal static class DeepgramFluxStreamingTranscription
                 "&",
                 query.Select(pair =>
                     DeepgramStreamingTranscription.FormEncode(pair.Key)
-                        + "="
-                        + DeepgramStreamingTranscription.FormEncode(pair.Value)
+                    + "="
+                    + DeepgramStreamingTranscription.FormEncode(pair.Value)
                 )
             ),
         }.Uri;

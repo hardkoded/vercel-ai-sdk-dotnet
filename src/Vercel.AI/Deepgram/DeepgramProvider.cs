@@ -372,7 +372,12 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
     internal string Url(string path, IReadOnlyList<KeyValuePair<string, string>> query) =>
         ApiKeys.Combine(Options.BaseUrl, path).AbsoluteUri
         + "?"
-        + string.Join("&", query.Select(pair => pair.Key + "=" + DeepgramStreamingTranscription.FormEncode(pair.Value)));
+        + string.Join(
+            "&",
+            query.Select(pair =>
+                pair.Key + "=" + DeepgramStreamingTranscription.FormEncode(pair.Value)
+            )
+        );
 
     internal async Task<IReadOnlyDictionary<string, string?>> CreateRequestHeadersAsync(
         IDictionary<string, string>? headers,
