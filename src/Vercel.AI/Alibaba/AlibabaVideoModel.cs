@@ -399,7 +399,7 @@ public sealed class AlibabaVideoModel : IVideoModel, IVideoCaller
         {
             var slash = reference.MediaType.IndexOf('/');
             var topLevelType = (
-                slash >= 0 ? reference.MediaType[..slash] : reference.MediaType
+                slash >= 0 ? reference.MediaType.Substring(0, slash) : reference.MediaType
             ).ToLowerInvariant();
             return topLevelType is "image" or "video" or "audio" ? topLevelType : null;
         }
