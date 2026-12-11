@@ -372,7 +372,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
     internal string Url(string path, IReadOnlyList<KeyValuePair<string, string>> query) =>
         ApiKeys.Combine(Options.BaseUrl, path).AbsoluteUri
         + "?"
-        + string.Join("&", query.Select(pair => pair.Key + "=" + Uri.EscapeDataString(pair.Value)));
+        + string.Join("&", query.Select(pair => pair.Key + "=" + DeepgramStreamingTranscription.FormEncode(pair.Value)));
 
     internal async Task<IReadOnlyDictionary<string, string?>> CreateRequestHeadersAsync(
         IDictionary<string, string>? headers,
@@ -1194,6 +1194,7 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
             ("paragraphs", "paragraphs"),
             ("punctuate", "punctuate"),
             ("redact", "redact"),
+            ("redactUsage", "redact_usage"),
             ("replace", "replace"),
             ("search", "search"),
             ("sentiment", "sentiment"),
@@ -1356,12 +1357,8 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                     continue;
                 }
 
-                // Deepgram takes several values of a list option (redact) as a repeated parameter.
-                foreach (
-                    var entry in value.ValueKind == JsonValueKind.Array
-                        ? value.EnumerateArray().ToArray()
-                        : new[] { value }
-                )
+                // Deepgram takes several values of a list option (redact, keyterm) as a repeated parameter.
+                foreach (var entry in DeepgramStreamingTranscription.QueryEntries(option, value))
                 {
                     query.Add(new KeyValuePair<string, string>(name, QueryValue(entry)));
                 }

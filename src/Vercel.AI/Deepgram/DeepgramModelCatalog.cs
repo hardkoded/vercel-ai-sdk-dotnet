@@ -61,9 +61,11 @@ public static class DeepgramProviderOptions
             ["redact"] = new(
                 "Specify terms or patterns to redact from the transcript. Can be a string or array of strings."
             ),
-            ["replace"] = new("String to replace redacted content with."),
+            ["replace"] = new("Find and replace terms in the transcript, as `find:replacement`."),
             ["search"] = new("Term or phrase to search for in the transcript."),
-            ["keyterm"] = new("Key term to identify in the transcript."),
+            ["keyterm"] = new(
+                "Key terms to boost recognition of. Each list entry is sent as a separate `keyterm` parameter; a single string is one term."
+            ),
             ["diarize"] = new("Whether to identify different speakers in the audio."),
             ["utterances"] = new("Whether to segment the transcript into utterances."),
             ["uttSplit"] = new(
@@ -73,6 +75,9 @@ public static class DeepgramProviderOptions
                 "Whether to include filler words (um, uh, etc.) in the transcript."
             ),
             ["mipOptOut"] = new("Opts out requests from the Deepgram Model Improvement Program."),
+            ["redactUsage"] = new(
+                "Store `[REDACTED]` in Deepgram's usage records in place of the user-supplied text parameters (such as `keyterm`, `replace` and `search`). Does not change the transcription or the response."
+            ),
             ["streaming"] = new(
                 "Options for live transcription over the /v1/listen (Nova) and /v2/listen (Flux) WebSockets."
             ),
@@ -240,6 +245,7 @@ public static class DeepgramModelCatalog
             );
             providerOptions["keyterm"] = ModelCapability.Supported;
             providerOptions["mipOptOut"] = ModelCapability.Supported;
+            providerOptions["redactUsage"] = ModelCapability.Supported;
             providerOptions["streaming"] = ModelCapability.When(
                 "Flux turn options only (eotThreshold, eagerEotThreshold, eotTimeoutMs, languageHints)."
             );
@@ -280,7 +286,6 @@ public static class DeepgramModelCatalog
                 "topics",
                 "intents",
                 "sentiment",
-                "detectEntities",
                 "utterances",
                 "uttSplit",
             }
