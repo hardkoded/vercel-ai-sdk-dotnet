@@ -166,6 +166,12 @@ internal static class GoogleInteractionsStreamSupport
                 node["toolCallId"] = result.ToolCallId;
                 node["toolName"] = result.ToolName;
                 node["result"] = JsonNode.Parse(result.Result.GetRawText());
+                if (result.IsError)
+                {
+                    node["isError"] = true;
+                }
+
+                Metadata(node, result.ProviderMetadata);
                 break;
             case SourceStreamPart source:
                 node["sourceType"] = "url";
