@@ -119,7 +119,8 @@ public sealed class StringifyForTelemetryTests
 
     [Fact]
     [UpstreamTest(
-        Test + "should convert Uint8Array files inside tool-result content outputs to base64 strings",
+        Test
+            + "should convert Uint8Array files inside tool-result content outputs to base64 strings",
         Coverage = UpstreamCoverage.Covered
     )]
     public void Should_convert_Uint8Array_files_inside_tool_result_content_outputs_to_base64_strings()
@@ -128,10 +129,7 @@ public sealed class StringifyForTelemetryTests
             new ToolModelMessage(
                 "call_1",
                 "viewImage",
-                [
-                    new TextContentPart("See file"),
-                    new FileContentPart("image/png", null, Png, null),
-                ]
+                [new TextContentPart("See file"), new FileContentPart("image/png", null, Png, null)]
             ),
         ]);
 

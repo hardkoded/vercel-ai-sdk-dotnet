@@ -212,7 +212,8 @@ public sealed class GenerateTextIntegrationTests
 
     [Fact]
     [UpstreamTest(
-        Test + "serializes Uint8Array file data in content tool results as base64 in gen_ai.input.messages",
+        Test
+            + "serializes Uint8Array file data in content tool results as base64 in gen_ai.input.messages",
         Coverage = UpstreamCoverage.Partial,
         Note = "A tool returns file data to the model as base64 text (FileToolModelContentPart), not as bytes, so the bytes input is not reachable."
     )]
@@ -247,7 +248,9 @@ public sealed class GenerateTextIntegrationTests
             }
         );
 
-        var secondChatSpan = tracer.FinishedSpans.Where(span => span.Name == "chat gpt-4").ElementAt(1);
+        var secondChatSpan = tracer
+            .FinishedSpans.Where(span => span.Name == "chat gpt-4")
+            .ElementAt(1);
         var raw = (string)secondChatSpan.Attributes["gen_ai.input.messages"]!;
         Assert.Contains(base64, raw);
         var toolMessage = ParseJsonAttribute(secondChatSpan.Attributes, "gen_ai.input.messages")!
