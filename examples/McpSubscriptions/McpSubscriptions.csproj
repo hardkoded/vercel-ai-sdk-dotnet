@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Subscribes to MCP change notifications with subscriptions/listen.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="server.mjs" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+</Project>
