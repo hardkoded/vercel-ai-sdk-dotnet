@@ -109,6 +109,9 @@ Model Context Protocol client and transports.
 | [OAuthResources](/api/Vercel.AI.Mcp/OAuthResources/) | OAuth resource URL checks from the MCP authorization helper. |
 | [OAuthTokens](/api/Vercel.AI.Mcp/OAuthTokens/) | OAuth 2.1 token response. Maps to OAuthTokensSchema. |
 | [OpenIdProviderDiscoveryMetadata](/api/Vercel.AI.Mcp/OpenIdProviderDiscoveryMetadata/) | OpenID Connect Discovery 1.0 provider metadata, which may include the OAuth 2.0 codechallengemethodssupported field. Maps to OpenIdProviderDiscoveryMetadataSchema. |
+| [ProgressNotification](/api/Vercel.AI.Mcp/ProgressNotification/) | A notifications/progress notification. Maps to ProgressNotification. |
+| [ProgressNotificationParams](/api/Vercel.AI.Mcp/ProgressNotificationParams/) | The params of a notifications/progress notification. Maps to ProgressNotificationParams. |
+| [ProgressToken](/api/Vercel.AI.Mcp/ProgressToken/) | A token that ties notifications/progress notifications to a request. A string or an integer. Maps to ProgressToken. |
 | [ServerError](/api/Vercel.AI.Mcp/ServerError/) | OAuth servererror. |
 | [SseMcpTransport](/api/Vercel.AI.Mcp/SseMcpTransport/) | MCP over the legacy HTTP+SSE transport. StartAsync(CancellationToken) opens a GET event stream, waits for the endpoint event, then CancellationToken) posts JSON-RPC messages to that endpoint. Responses arrive on the stream. |
 | [StdioEnvironment](/api/Vercel.AI.Mcp/StdioEnvironment/) | Environment passed to an MCP stdio child. The caller's dictionary is not modified. |
