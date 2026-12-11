@@ -42,7 +42,16 @@ public sealed class AlibabaVideoModelOptions
         "link",
     ];
 
-    private static readonly string[] Ratios = ["adaptive", "21:9", "16:9", "9:16", "1:1", "4:3", "3:4"];
+    private static readonly string[] Ratios =
+    [
+        "adaptive",
+        "21:9",
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:3",
+        "3:4",
+    ];
 
     private static readonly string[] ReferenceTaskTypes = ["auto", "reference", "edit", "extend"];
 

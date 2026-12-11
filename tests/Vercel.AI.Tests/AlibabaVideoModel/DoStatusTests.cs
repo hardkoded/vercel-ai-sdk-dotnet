@@ -191,7 +191,10 @@ public sealed class DoStatusTests
                     "/output/video-001.mp4\"",
                     "/out.mov\",\"last_frame_url\":\"https://dashscope-result.oss.aliyuncs.com/last.jpg\""
                 )
-                .Replace("\"size\":\"1920x1080\"", "\"size\":\"1920x1080\",\"output_format\":\"mov\"")
+                .Replace(
+                    "\"size\":\"1920x1080\"",
+                    "\"size\":\"1920x1080\",\"output_format\":\"mov\""
+                )
         );
 
         var result = await Status(CreateModel(server, "happywan"), "task-abc-123");

@@ -892,7 +892,9 @@ public sealed class AlibabaVideoModel : IVideoModel, IVideoCaller
                 (
                     "referenceTaskType",
                     "reference_task_type",
-                    alibabaOptions?.ReferenceTaskType is { } taskType ? JsonValue.Create(taskType) : null
+                    alibabaOptions?.ReferenceTaskType is { } taskType
+                        ? JsonValue.Create(taskType)
+                        : null
                 ),
                 (
                     "returnLastFrame",
@@ -983,8 +985,8 @@ public sealed class AlibabaVideoModel : IVideoModel, IVideoCaller
         }
 
         var lastFrameUrl = String(output, "last_frame_url");
-        var outputFormat =
-            String(output, "output_format") ?? String(Property(statusResponse, "usage"), "output_format");
+        var outputFormat = String(output, "output_format")
+            ?? String(Property(statusResponse, "usage"), "output_format");
 
         var alibaba = new JsonObject { ["taskId"] = taskId, ["videoUrl"] = videoUrl };
         if (lastFrameUrl != null)
@@ -1019,7 +1021,11 @@ public sealed class AlibabaVideoModel : IVideoModel, IVideoCaller
                 new VideoOutput(
                     "url",
                     videoUrl,
-                    mediaType: string.Equals(outputFormat, "mov", StringComparison.OrdinalIgnoreCase)
+                    mediaType: string.Equals(
+                        outputFormat,
+                        "mov",
+                        StringComparison.OrdinalIgnoreCase
+                    )
                         ? "video/quicktime"
                         : "video/mp4"
                 ),

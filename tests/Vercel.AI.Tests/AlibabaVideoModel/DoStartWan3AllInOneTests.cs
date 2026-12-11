@@ -264,8 +264,11 @@ public sealed class DoStartWan3AllInOneTests
     }
 
     [Fact]
-    [UpstreamTest(Id + "should accept the 21:9 ratio", Coverage = UpstreamCoverage.Covered,
-        Commit = "653886cf8a44362bb18c454aae8f36437df11049")]
+    [UpstreamTest(
+        Id + "should accept the 21:9 ratio",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "653886cf8a44362bb18c454aae8f36437df11049"
+    )]
     public async Task ShouldAcceptThe219Ratio()
     {
         var server = new AlibabaVideoServer();
