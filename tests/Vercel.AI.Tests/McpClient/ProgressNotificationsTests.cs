@@ -22,8 +22,7 @@ public sealed class ProgressNotificationsTests
     [UpstreamTest(
         Prefix
             + "should attach _meta.progressToken in %s era, route matching notifications, and ignore unknown or completed tokens",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The transport owns the JSON-RPC request id, so the progress token is the client's own counter and not the request id. The test reads the token from the sent request.",
+        Coverage = UpstreamCoverage.Covered,
         Commit = Commit
     )]
     public async Task Should_attach_meta_progressToken_in_era_route_matching_notifications_and_ignore_unknown_or_completed_tokens(
@@ -53,6 +52,7 @@ public sealed class ProgressNotificationsTests
         var sent = await transport.NextToolCall();
         var meta = sent.Parameters.GetProperty("_meta");
         var progressToken = meta.GetProperty("progressToken").GetInt64();
+        Assert.Equal(sent.RequestId, progressToken);
         if (modern)
         {
             Assert.Equal(
@@ -210,13 +210,15 @@ public sealed class ProgressNotificationsTests
         return document.RootElement.Clone();
     }
 
-    private sealed class ToolCall(JsonElement parameters)
+    private sealed class ToolCall(JsonElement parameters, int requestId)
     {
         private readonly TaskCompletionSource<JsonElement> _result = new(
             TaskCreationOptions.RunContinuationsAsynchronously
         );
 
         public JsonElement Parameters { get; } = parameters;
+
+        public int RequestId { get; } = requestId;
 
         public JsonElement ProgressToken =>
             Parameters.GetProperty("_meta").GetProperty("progressToken");
@@ -228,8 +230,41 @@ public sealed class ProgressNotificationsTests
 
     private sealed class ProgressTransport(bool modern)
         : IMcpProtocolVersionDiscoveryTransport,
-            IMcpServerRequestTransport
+            IMcpServerRequestTransport,
+            IMcpRequestIdTransport
     {
+        private int _lastId;
+        public bool SendsCancellationNotification => true;
+
+        public bool DropsAbortedResponses => false;
+
+        public int ReserveRequestId() => Interlocked.Increment(ref _lastId);
+
+        public Task NotifyAsync(
+            string method,
+            JsonElement parameters,
+            CancellationToken cancellationToken
+        ) => Task.CompletedTask;
+
+        public Task<JsonElement> CallAsync(
+            string method,
+            JsonElement parameters,
+            Action<int> onRequestId,
+            CancellationToken cancellationToken
+        )
+        {
+            onRequestId(ReserveRequestId());
+            return CallAsync(method, parameters, cancellationToken);
+        }
+
+        public Task<JsonElement> CallAsync(
+            string method,
+            JsonElement parameters,
+            IReadOnlyDictionary<string, string>? headers,
+            int requestId,
+            CancellationToken cancellationToken
+        ) => CallCoreAsync(method, parameters, requestId, cancellationToken);
+
         private readonly BlockingCollection<ToolCall> _calls = [];
         private int _toolCallCount;
 
@@ -259,9 +294,16 @@ public sealed class ProgressNotificationsTests
         public Task SendAsync(JsonElement message, CancellationToken cancellationToken = default) =>
             Task.CompletedTask;
 
-        public async Task<JsonElement> CallAsync(
+        public Task<JsonElement> CallAsync(
             string method,
             JsonElement parameters,
+            CancellationToken cancellationToken
+        ) => CallCoreAsync(method, parameters, 0, cancellationToken);
+
+        private async Task<JsonElement> CallCoreAsync(
+            string method,
+            JsonElement parameters,
+            int requestId,
             CancellationToken cancellationToken
         )
         {
@@ -286,7 +328,7 @@ public sealed class ProgressNotificationsTests
                     );
                 case "tools/call":
                     Interlocked.Increment(ref _toolCallCount);
-                    var call = new ToolCall(parameters.Clone());
+                    var call = new ToolCall(parameters.Clone(), requestId);
                     _calls.Add(call);
                     return await call.Result.WaitAsync(cancellationToken);
                 default:

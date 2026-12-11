@@ -734,7 +734,7 @@ var result = await client.CallToolAsync(
 );
 ```
 
-Unlike upstream, the progress token is the client's own counter and not the JSON-RPC request id, because each transport owns request ids.
+Like upstream, the progress token is the JSON-RPC request id. `HttpMcpTransport`, `SseMcpTransport` and `StdioMcpTransport` take the id from the client. A custom transport opts in by implementing `IMcpRequestIdTransport`: the client calls `ReserveRequestId()` and sends the request under that id. A transport that does not implement it keeps its own ids, and the progress token is a counter of the client.
 
 ## MCP Apps
 

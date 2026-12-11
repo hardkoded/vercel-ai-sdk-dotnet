@@ -21,7 +21,7 @@ namespace Vercel.AI.Mcp;
 public sealed class HttpMcpTransport
     : IMcpProtocolVersionDiscoveryTransport,
         IMcpToolParameterHeadersTransport,
-        IMcpCancellationTransport,
+        IMcpRequestIdTransport,
         IMcpLifecycleTransport,
         IMcpServerRequestTransport,
         IDisposable
@@ -271,6 +271,18 @@ public sealed class HttpMcpTransport
     ) => CallCoreAsync(method, parameters, headers: null, cancellationToken, onRequestId);
 
     /// <inheritdoc />
+    public int ReserveRequestId() => Interlocked.Increment(ref _id);
+
+    /// <inheritdoc />
+    public Task<JsonElement> CallAsync(
+        string method,
+        JsonElement parameters,
+        IReadOnlyDictionary<string, string>? headers,
+        int requestId,
+        CancellationToken cancellationToken
+    ) => CallCoreAsync(method, parameters, headers, cancellationToken, requestId: requestId);
+
+    /// <inheritdoc />
     public Task<JsonElement> CallWithHeadersAsync(
         string method,
         JsonElement parameters,
@@ -283,10 +295,11 @@ public sealed class HttpMcpTransport
         JsonElement parameters,
         IReadOnlyDictionary<string, string>? headers,
         CancellationToken cancellationToken,
-        Action<int>? onRequestId = null
+        Action<int>? onRequestId = null,
+        int? requestId = null
     )
     {
-        var id = Interlocked.Increment(ref _id);
+        var id = requestId ?? ReserveRequestId();
         onRequestId?.Invoke(id);
         var completion = new TaskCompletionSource<JsonElement>(
             TaskCreationOptions.RunContinuationsAsynchronously

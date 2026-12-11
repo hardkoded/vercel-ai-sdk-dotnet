@@ -330,6 +330,30 @@ public interface IMcpCancellationTransport : IMcpNotificationTransport
 }
 
 /// <summary>
+/// A transport that sends a request under a JSON-RPC id the client picked, so the client can use the id as the
+/// <c>_meta.progressToken</c> of the request. Maps to upstream's client, which owns the request ids and sets
+/// <c>progressToken: messageId</c>. It is a separate interface because <see cref="IMcpTransport"/> cannot gain members on
+/// netstandard2.0. A transport that does not implement it keeps its own ids, and the client falls back to its own progress tokens.
+/// </summary>
+public interface IMcpRequestIdTransport : IMcpCancellationTransport
+{
+    /// <summary>Reserves the id of the next request. The client passes it back to <see cref="CallAsync(string, JsonElement, IReadOnlyDictionary{string, string}?, int, CancellationToken)"/>.</summary>
+    int ReserveRequestId();
+
+    /// <summary>
+    /// Calls <paramref name="method"/> under <paramref name="requestId"/>, which <see cref="ReserveRequestId"/> returned.
+    /// <paramref name="headers"/> are sent on the request when the transport mirrors tool parameter headers, and ignored otherwise.
+    /// </summary>
+    Task<JsonElement> CallAsync(
+        string method,
+        JsonElement parameters,
+        IReadOnlyDictionary<string, string>? headers,
+        int requestId,
+        CancellationToken cancellationToken
+    );
+}
+
+/// <summary>
 /// The <c>params</c> of a JSON-RPC notification. Maps to upstream's <c>NotificationParams</c>: an extensible object with an optional
 /// object-valued <c>_meta</c>.
 /// </summary>
@@ -1639,13 +1663,21 @@ public sealed partial class McpClient
             );
             var token = linked.Token;
             int? requestId = null;
+            int? reservedId = null;
             ProgressToken? progressToken = null;
             try
             {
                 if (options?.OnProgress is { } onProgress)
                 {
+                    // Upstream sets progressToken to the request message id. A transport that takes the id from the client does the same.
+                    if (_transport is IMcpRequestIdTransport idTransport)
+                    {
+                        reservedId = idTransport.ReserveRequestId();
+                        requestId = reservedId;
+                    }
+
                     progressToken = new ProgressToken(
-                        Interlocked.Increment(ref _progressTokenCounter)
+                        reservedId ?? Interlocked.Increment(ref _progressTokenCounter)
                     );
                     _progressHandlers[progressToken] = new ProgressHandler(
                         onProgress,
@@ -1662,7 +1694,8 @@ public sealed partial class McpClient
                         next,
                         token,
                         allowInputRequired: true,
-                        onRequestId: id => requestId = id
+                        onRequestId: id => requestId = id,
+                        reservedRequestId: reservedId
                     )
                     .ConfigureAwait(false);
                 if (!IsInputRequired(result))
@@ -1759,7 +1792,7 @@ public sealed partial class McpClient
         }
     }
 
-    /// <summary>Adds <c>_meta.progressToken</c> to the parameters. The request id of the transport is not known yet, so the token is the client's own.</summary>
+    /// <summary>Adds <c>_meta.progressToken</c> to the parameters. The token is the request id for a transport that takes ids from the client, and the client's own counter otherwise.</summary>
     private static JsonElement WithProgressToken(JsonElement parameters, ProgressToken token)
     {
         var prepared = JsonNode.Parse(parameters.GetRawText()) as JsonObject ?? new JsonObject();
@@ -1932,13 +1965,16 @@ public sealed partial class McpClient
         string method,
         JsonElement parameters,
         Action<int>? onRequestId,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        int? reservedRequestId = null
     ) =>
-        onRequestId is not null
+        reservedRequestId is { } reserved && _transport is IMcpRequestIdTransport idTransport
+            ? idTransport.CallAsync(method, parameters, null, reserved, cancellationToken)
+        : onRequestId is not null
         && _transport
             is IMcpCancellationTransport { SendsCancellationNotification: true } cancellable
             ? cancellable.CallAsync(method, parameters, onRequestId, cancellationToken)
-            : _transport.CallAsync(method, parameters, cancellationToken);
+        : _transport.CallAsync(method, parameters, cancellationToken);
 
     /// <summary>Sends one request. A modern server gets the protocol metadata and must answer with a <c>resultType</c>. Maps to <c>requestOnce</c>.</summary>
     private async Task<JsonElement> RequestOnceAsync(
@@ -1946,14 +1982,21 @@ public sealed partial class McpClient
         JsonElement parameters,
         CancellationToken cancellationToken,
         bool allowInputRequired = false,
-        Action<int>? onRequestId = null
+        Action<int>? onRequestId = null,
+        int? reservedRequestId = null
     )
     {
         var toolHeaders = GetToolRequestHeaders(method, parameters);
         JsonElement result;
         if (!_isModern)
         {
-            result = await CallTransportAsync(method, parameters, onRequestId, cancellationToken)
+            result = await CallTransportAsync(
+                    method,
+                    parameters,
+                    onRequestId,
+                    cancellationToken,
+                    reservedRequestId
+                )
                 .ConfigureAwait(false);
         }
         else
@@ -1969,6 +2012,18 @@ public sealed partial class McpClient
             using var document = JsonDocument.Parse(prepared.ToJsonString());
             result =
                 toolHeaders is not null
+                && reservedRequestId is { } reservedWithHeaders
+                && _transport is IMcpRequestIdTransport headerIdTransport
+                    ? await headerIdTransport
+                        .CallAsync(
+                            method,
+                            document.RootElement,
+                            toolHeaders,
+                            reservedWithHeaders,
+                            cancellationToken
+                        )
+                        .ConfigureAwait(false)
+                : toolHeaders is not null
                 && _transport is IMcpToolParameterHeadersTransport headerTransport
                     ? await headerTransport
                         .CallWithHeadersAsync(
@@ -1978,13 +2033,14 @@ public sealed partial class McpClient
                             cancellationToken
                         )
                         .ConfigureAwait(false)
-                    : await CallTransportAsync(
-                            method,
-                            document.RootElement,
-                            onRequestId,
-                            cancellationToken
-                        )
-                        .ConfigureAwait(false);
+                : await CallTransportAsync(
+                        method,
+                        document.RootElement,
+                        onRequestId,
+                        cancellationToken,
+                        reservedRequestId
+                    )
+                    .ConfigureAwait(false);
             if (
                 result.ValueKind != JsonValueKind.Object
                 || !result.TryGetProperty("resultType", out var resultType)
@@ -2390,7 +2446,7 @@ public sealed class StdioMcpOptions
 
 /// <summary>MCP over a child process using newline-delimited JSON-RPC messages.</summary>
 public sealed class StdioMcpTransport
-    : IMcpCancellationTransport,
+    : IMcpRequestIdTransport,
         IMcpLifecycleTransport,
         IMcpServerRequestTransport,
         IDisposable
@@ -2689,16 +2745,38 @@ public sealed class StdioMcpTransport
     ) => CallAsync(method, parameters, static _ => { }, cancellationToken);
 
     /// <inheritdoc />
-    public async Task<JsonElement> CallAsync(
+    public int ReserveRequestId() => Interlocked.Increment(ref _id);
+
+    /// <inheritdoc />
+    public Task<JsonElement> CallAsync(
+        string method,
+        JsonElement parameters,
+        IReadOnlyDictionary<string, string>? headers,
+        int requestId,
+        CancellationToken cancellationToken
+    ) => CallWithIdAsync(method, parameters, requestId, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<JsonElement> CallAsync(
         string method,
         JsonElement parameters,
         Action<int> onRequestId,
         CancellationToken cancellationToken
     )
     {
-        cancellationToken.ThrowIfCancellationRequested();
-        var id = Interlocked.Increment(ref _id);
+        var id = ReserveRequestId();
         onRequestId(id);
+        return CallWithIdAsync(method, parameters, id, cancellationToken);
+    }
+
+    private async Task<JsonElement> CallWithIdAsync(
+        string method,
+        JsonElement parameters,
+        int id,
+        CancellationToken cancellationToken
+    )
+    {
+        cancellationToken.ThrowIfCancellationRequested();
         var request = new JsonObject
         {
             ["jsonrpc"] = "2.0",
