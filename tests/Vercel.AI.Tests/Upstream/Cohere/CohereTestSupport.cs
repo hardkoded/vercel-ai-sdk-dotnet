@@ -228,6 +228,7 @@ internal static class CohereTestSupport
                     result.FinishReason,
                     result.RawFinishReason
                 ),
+                ["providerMetadata"] = Meta(result.ProviderMetadata),
                 ["request"] = new JsonObject
                 {
                     ["body"] = JsonNode.Parse(result.Request!.Body!.Value.GetRawText()),
@@ -476,6 +477,7 @@ internal static class CohereTestSupport
                     finish.FinishReason,
                     finish.RawFinishReason
                 );
+                node["providerMetadata"] = Meta(finish.ProviderMetadata);
                 node["usage"] = UsageSnapshot(finish.Usage);
                 break;
             default:

@@ -47,7 +47,7 @@ public sealed class DoStreamLogprobsTests
         Assert.Equal("MAX_TOKENS", finish.RawFinishReason);
         JsonAssert.Equal(
             finish.ProviderMetadata!.Value,
-            "{\"cohere\":{\"logprobs\":[{\"text\":\"Hello\",\"token_ids\":[28339],\"logprobs\":[-0.35610703]},{\"text\":\" there\",\"token_ids\":[2782],\"logprobs\":[-0.28278017]},{\"text\":\"!\",\"token_ids\":[8],\"logprobs\":[-0.00025888908]},{\"text\":\" It\",\"token_ids\":[2332],\"logprobs\":[-0.19623011]},{\"text\":\"'s\",\"token_ids\":[1914],\"logprobs\":[-0.00006437094]},{\"text\":\" great\",\"token_ids\":[4153],\"logprobs\":[-0.30644256]},{\"text\":\" to\",\"token_ids\":[1726],\"logprobs\":[-2.3841855e-7]},{\"text\":\" connect\",\"token_ids\":[8671],\"logprobs\":[-0.85927266]}]}}"
+            "{\"cohere\":{\"billedUnits\":{\"inputTokens\":3,\"outputTokens\":8},\"logprobs\":[{\"text\":\"Hello\",\"token_ids\":[28339],\"logprobs\":[-0.35610703]},{\"text\":\" there\",\"token_ids\":[2782],\"logprobs\":[-0.28278017]},{\"text\":\"!\",\"token_ids\":[8],\"logprobs\":[-0.00025888908]},{\"text\":\" It\",\"token_ids\":[2332],\"logprobs\":[-0.19623011]},{\"text\":\"'s\",\"token_ids\":[1914],\"logprobs\":[-0.00006437094]},{\"text\":\" great\",\"token_ids\":[4153],\"logprobs\":[-0.30644256]},{\"text\":\" to\",\"token_ids\":[1726],\"logprobs\":[-2.3841855e-7]},{\"text\":\" connect\",\"token_ids\":[8671],\"logprobs\":[-0.85927266]}]}}"
         );
         Assert.Equal(203, finish.Usage.InputTokens);
         Assert.Equal(192, finish.Usage.CacheReadTokens);
@@ -92,17 +92,20 @@ public sealed class DoStreamLogprobsTests
 
     [Fact]
     [UpstreamTest(
-        Suite + "should not return provider metadata without log probabilities",
+        Suite + "should return only the billed units without log probabilities",
         Coverage = UpstreamCoverage.Covered,
-        Commit = "5c49190864c434db3220173a3d7139256de71e5e"
+        Commit = "05b402faca9ba7b1184a29b325c7783952f6ea61"
     )]
-    public async Task Should_not_return_provider_metadata_without_log_probabilities()
+    public async Task Should_return_only_the_billed_units_without_log_probabilities()
     {
         var options = TestPrompt();
         options.IncludeRawChunks = false;
 
         var parts = await Stream(Model(ChunksFixture("cohere-text")), options);
 
-        Assert.Null(Assert.IsType<FinishStreamPart>(parts[^1]).ProviderMetadata);
+        JsonAssert.Equal(
+            Assert.IsType<FinishStreamPart>(parts[^1]).ProviderMetadata!.Value,
+            "{\"cohere\":{\"billedUnits\":{\"inputTokens\":12,\"outputTokens\":7}}}"
+        );
     }
 }

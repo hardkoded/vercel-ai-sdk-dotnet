@@ -142,6 +142,10 @@ public sealed class DoStreamTextTests
         Assert.Equal(10, finish.Usage.TextTokens);
         Assert.Null(finish.Usage.ReasoningTokens);
         JsonAssert.Equal(finish.Usage.Raw!.Value, rawUsage);
+        JsonAssert.Equal(
+            finish.ProviderMetadata!.Value,
+            "{\"cohere\":{\"billedUnits\":{\"inputTokens\":12,\"outputTokens\":7}}}"
+        );
     }
 
     [Fact]
@@ -165,6 +169,7 @@ public sealed class DoStreamTextTests
         Assert.Equal(10, finish.Usage.TextTokens);
         Assert.Null(finish.Usage.ReasoningTokens);
         JsonAssert.Equal(finish.Usage.Raw!.Value, rawUsage);
+        Assert.Null(finish.ProviderMetadata);
     }
 
     [Fact]
@@ -203,6 +208,10 @@ public sealed class DoStreamTextTests
         Assert.Null(finish.Usage.CacheWriteTokens);
         Assert.Null(finish.Usage.ReasoningTokens);
         JsonAssert.Equal(finish.Usage.Raw!.Value, rawUsage);
+        JsonAssert.Equal(
+            finish.ProviderMetadata!.Value,
+            "{\"cohere\":{\"billedUnits\":{\"inputTokens\":88,\"outputTokens\":13}}}"
+        );
     }
 
     [Theory]
