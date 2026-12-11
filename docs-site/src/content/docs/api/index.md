@@ -42,6 +42,7 @@ Generated from the XML documentation of `Vercel.AI`. Regenerate it with `npm run
 - [Vercel.AI.HeyGen](/api/Vercel.AI.HeyGen/) — Public types in the `Vercel.AI.HeyGen` namespace.
 - [Vercel.AI.HuggingFace](/api/Vercel.AI.HuggingFace/) — Public types in the `Vercel.AI.HuggingFace` namespace.
 - [Vercel.AI.Hume](/api/Vercel.AI.Hume/) — Public types in the `Vercel.AI.Hume` namespace.
+- [Vercel.AI.Inworld](/api/Vercel.AI.Inworld/) — Public types in the `Vercel.AI.Inworld` namespace.
 - [Vercel.AI.KlingAI](/api/Vercel.AI.KlingAI/) — Public types in the `Vercel.AI.KlingAI` namespace.
 - [Vercel.AI.Liquid](/api/Vercel.AI.Liquid/) — Public types in the `Vercel.AI.Liquid` namespace.
 - [Vercel.AI.Luma](/api/Vercel.AI.Luma/) — Public types in the `Vercel.AI.Luma` namespace.

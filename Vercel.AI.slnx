@@ -165,6 +165,10 @@
         <Project Path="examples/TranscribeAssemblyAIString/TranscribeAssemblyAIString.csproj" />
         <Project Path="examples/TranscribeAssemblyAIUrl/TranscribeAssemblyAIUrl.csproj" />
         <Project Path="examples/TranscribeGladiaV2Options/TranscribeGladiaV2Options.csproj" />
+        <Project Path="examples/GenerateSpeechInworldBasic/GenerateSpeechInworldBasic.csproj" />
+        <Project Path="examples/GenerateSpeechInworldDeliveryMode/GenerateSpeechInworldDeliveryMode.csproj" />
+        <Project Path="examples/TranscribeInworldBasic/TranscribeInworldBasic.csproj" />
+        <Project Path="examples/TranscribeInworldProviderOptions/TranscribeInworldProviderOptions.csproj" />
         <Project Path="examples/Tools/Tools.csproj" />
         <Project Path="examples/UIMessageStream/UIMessageStream.csproj" />
     </Folder>
