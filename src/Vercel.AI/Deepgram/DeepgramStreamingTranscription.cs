@@ -34,6 +34,7 @@ internal static class DeepgramStreamingTranscription
         "uttSplit",
         "fillerWords",
         "mipOptOut",
+        "redactUsage",
     };
 
     private static readonly Dictionary<string, string> Mappings = new Dictionary<string, string>
@@ -43,11 +44,13 @@ internal static class DeepgramStreamingTranscription
         ["punctuate"] = "punctuate",
         ["diarize"] = "diarize",
         ["fillerWords"] = "filler_words",
+        ["detectEntities"] = "detect_entities",
         ["redact"] = "redact",
         ["replace"] = "replace",
         ["search"] = "search",
         ["keyterm"] = "keyterm",
         ["mipOptOut"] = "mip_opt_out",
+        ["redactUsage"] = "redact_usage",
     };
 
     // The Flux turn options, which the parsed schema keeps next to the Nova ones.
@@ -158,11 +161,7 @@ internal static class DeepgramStreamingTranscription
                     continue;
                 }
 
-                foreach (
-                    var entry in value.ValueKind == JsonValueKind.Array
-                        ? value.EnumerateArray().ToArray()
-                        : new[] { value }
-                )
+                foreach (var entry in QueryEntries(key, value))
                 {
                     query.Add(new KeyValuePair<string, string>(parameter, QueryValue(entry)));
                 }
@@ -215,9 +214,7 @@ internal static class DeepgramStreamingTranscription
         {
             Query = string.Join(
                 "&",
-                query.Select(pair =>
-                    Uri.EscapeDataString(pair.Key) + "=" + Uri.EscapeDataString(pair.Value)
-                )
+                query.Select(pair => FormEncode(pair.Key) + "=" + FormEncode(pair.Value))
             ),
         }.Uri;
 
@@ -249,10 +246,14 @@ internal static class DeepgramStreamingTranscription
             var value = property.Value;
             var valid = property.Name switch
             {
-                "language" or "replace" or "search" or "keyterm" => IsNullOr(
-                    value,
-                    JsonValueKind.String
-                ),
+                "language" or "replace" or "search" => IsNullOr(value, JsonValueKind.String),
+                "keyterm" => value.ValueKind is JsonValueKind.Null or JsonValueKind.String
+                    || (
+                        value.ValueKind == JsonValueKind.Array
+                        && value
+                            .EnumerateArray()
+                            .All(entry => entry.ValueKind == JsonValueKind.String)
+                    ),
                 "detectLanguage"
                 or "smartFormat"
                 or "punctuate"
@@ -264,7 +265,8 @@ internal static class DeepgramStreamingTranscription
                 or "diarize"
                 or "utterances"
                 or "fillerWords"
-                or "mipOptOut" => value.ValueKind
+                or "mipOptOut"
+                or "redactUsage" => value.ValueKind
                     is JsonValueKind.Null
                         or JsonValueKind.True
                         or JsonValueKind.False,
@@ -347,6 +349,45 @@ internal static class DeepgramStreamingTranscription
     {
         return value.ValueKind == JsonValueKind.Null || value.ValueKind == kind;
     }
+
+    /// <summary>
+    /// The <c>keyterm</c> entries to send. Deepgram treats an empty <c>keyterm</c> parameter as a term, so a list skips
+    /// empty and whitespace-only entries; a single string is sent as given. Maps to <c>getDeepgramKeyterms</c>.
+    /// </summary>
+    internal static IEnumerable<JsonElement> GetDeepgramKeyterms(JsonElement keyterm) =>
+        keyterm.ValueKind == JsonValueKind.Array
+            ? keyterm
+                .EnumerateArray()
+                .Where(entry => !IsBlankLikeJsTrim(entry.GetString()!))
+                .ToArray()
+            : new[] { keyterm };
+
+    /// <summary>
+    /// The entries to send for an option: a list sends each entry as its own parameter. .NET-only helper that
+    /// inlines upstream's per-option <c>Array.isArray(sent) ? sent : [sent]</c> loop.
+    /// </summary>
+    internal static IEnumerable<JsonElement> QueryEntries(string key, JsonElement value) =>
+        key == "keyterm" ? GetDeepgramKeyterms(value)
+        : value.ValueKind == JsonValueKind.Array ? value.EnumerateArray().ToArray()
+        : new[] { value };
+
+    // ECMAScript String.prototype.trim: WhiteSpace + LineTerminator. U+0085 is excluded; U+FEFF is included.
+    private static bool IsBlankLikeJsTrim(string value)
+    {
+        foreach (var c in value)
+        {
+            if (!(c == '\uFEFF' || (c != '\u0085' && char.IsWhiteSpace(c))))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Encodes a query component like <c>URLSearchParams</c>: a space becomes <c>+</c>.</summary>
+    internal static string FormEncode(string value) =>
+        Uri.EscapeDataString(value).Replace("%20", "+").Replace("~", "%7E").Replace("%2A", "*");
 
     internal static string QueryValue(JsonElement value)
     {

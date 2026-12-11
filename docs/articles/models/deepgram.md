@@ -39,6 +39,13 @@ Flux models add turn-based streaming and text-to-speech:
 - Flux speech-to-text (`flux-general-en`, `flux-general-multi`) streams with `StreamTranscribe.Start`. Batch `Transcribe` throws. See [Deepgram Flux streaming transcription](../providers.md#deepgram-flux-streaming-transcription).
 - Flux text-to-speech (`flux` plus `Voice` and `Language`) works with `GenerateAsync` and with `StreamSpeech.Start`. See [Deepgram Flux text-to-speech](../providers.md#deepgram-flux-text-to-speech) and [Deepgram streaming speech](../providers.md#deepgram-streaming-speech).
 
+Transcription options (`providerOptions.deepgram`), for pre-recorded and live transcription:
+
+- `keyterm` takes a string or a list of strings. Each list entry is sent as its own `keyterm` parameter. Empty and whitespace-only entries are skipped. Do not join terms into one string: Deepgram reads a comma-separated value as one literal term.
+- `redactUsage` (bool) stores `[REDACTED]` in Deepgram's usage records in place of the user-supplied text parameters (such as `keyterm`, `replace` and `search`). It does not change the transcription. It is sent as `redact_usage` on pre-recorded, live Nova and Flux transcription.
+- `detectEntities` is sent as `detect_entities` on pre-recorded and live Nova transcription. Flux has no entity detection and ignores it with a warning.
+- `replace` is Deepgram's find and replace, written as `find:replacement`.
+
 Runnable examples live in `examples/`: `GenerateSpeechDeepgramFlux`, `GenerateSpeechDeepgramFluxMultilingual`, `StreamSpeechDeepgramBasic`, `StreamTranscribeDeepgramFlux`, `StreamTranscribeDeepgramFluxMultilingual`, and `TranscribeDeepgramNova3Medical`.
 
 See the [Providers](providers.md) guide for authentication and provider options.

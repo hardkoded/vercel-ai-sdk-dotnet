@@ -30,6 +30,7 @@ internal static class DeepgramFluxStreamingTranscription
         ["redact"] = "redact",
         ["keyterm"] = "keyterm",
         ["mipOptOut"] = "mip_opt_out",
+        ["redactUsage"] = "redact_usage",
     };
 
     private static readonly (string Option, string Parameter)[] StreamingMappings =
@@ -139,11 +140,7 @@ internal static class DeepgramFluxStreamingTranscription
                     continue;
                 }
 
-                foreach (
-                    var entry in value.ValueKind == JsonValueKind.Array
-                        ? value.EnumerateArray().ToArray()
-                        : new[] { value }
-                )
+                foreach (var entry in DeepgramStreamingTranscription.QueryEntries(key, value))
                 {
                     query.Add(
                         new KeyValuePair<string, string>(
@@ -242,7 +239,9 @@ internal static class DeepgramFluxStreamingTranscription
             Query = string.Join(
                 "&",
                 query.Select(pair =>
-                    Uri.EscapeDataString(pair.Key) + "=" + Uri.EscapeDataString(pair.Value)
+                    DeepgramStreamingTranscription.FormEncode(pair.Key)
+                    + "="
+                    + DeepgramStreamingTranscription.FormEncode(pair.Value)
                 )
             ),
         }.Uri;

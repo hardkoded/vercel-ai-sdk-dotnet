@@ -737,13 +737,13 @@ public sealed class DeepgramFluxStreamingTranscriptionTests
         )
         {
             var index = pair.IndexOf('=');
-            var key = Uri.UnescapeDataString(pair.Substring(0, index));
+            var key = Uri.UnescapeDataString(pair.Substring(0, index).Replace('+', ' '));
             if (!query.TryGetValue(key, out var list))
             {
                 query[key] = list = new List<string>();
             }
 
-            list.Add(Uri.UnescapeDataString(pair.Substring(index + 1)));
+            list.Add(Uri.UnescapeDataString(pair.Substring(index + 1).Replace('+', ' ')));
         }
 
         return query;
@@ -801,5 +801,219 @@ public sealed class DeepgramFluxStreamingTranscriptionTests
         }
 
         return turn;
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [UpstreamTest(
+        Prefix + "sends redactUsage %s as redact_usage on /v2/listen",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "2bb952675fb79e7ce97576296f54a4a2236bdf6a"
+    )]
+    public async Task Sends_redactUsage_as_redact_usage_on_v2_listen(bool redactUsage)
+    {
+        var (url, warnings) = await Connect(
+            "{\"redactUsage\":" + (redactUsage ? "true" : "false") + "}"
+        );
+        Assert.Equal("/v2/listen", url.AbsolutePath);
+        Assert.Equal(new[] { redactUsage ? "true" : "false" }, Query(url)["redact_usage"]);
+        Assert.Empty(warnings);
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("{\"redactUsage\":null}")]
+    [UpstreamTest(
+        Prefix + "omits redact_usage on /v2/listen when redactUsage is %s",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "2bb952675fb79e7ce97576296f54a4a2236bdf6a"
+    )]
+    public async Task Omits_redact_usage_on_v2_listen_when_redactUsage_is_unset_or_null(
+        string deepgram
+    )
+    {
+        var (url, _) = await Connect(deepgram);
+        Assert.False(Query(url).ContainsKey("redact_usage"));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "sends each keyterm entry as its own parameter on /v2/listen",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "2bb952675fb79e7ce97576296f54a4a2236bdf6a"
+    )]
+    public async Task Sends_each_keyterm_entry_as_its_own_parameter_on_v2_listen()
+    {
+        var (url, warnings) = await Connect(
+            "{\"keyterm\":[\"Acme\",\"Jane Doe\",\"one, two\",\"R&D\",\"C++\",\"Zürich\"]}"
+        );
+        Assert.Equal(
+            new[] { "Acme", "Jane Doe", "one, two", "R&D", "C++", "Zürich" },
+            Query(url)["keyterm"]
+        );
+        Assert.Contains(
+            "keyterm=Acme&keyterm=Jane+Doe&keyterm=one%2C+two&keyterm=R%26D&keyterm=C%2B%2B&keyterm=Z%C3%BCrich",
+            url.Query,
+            StringComparison.Ordinal
+        );
+        Assert.Empty(warnings);
+    }
+
+    [Theory]
+    [InlineData("[\"Acme\",\"\"]", "Acme", 1)]
+    [InlineData("[\"  \",\"Acme\",\"\\t\"]", "Acme", 1)]
+    [InlineData("[\" Acme \"]", " Acme ", 1)]
+    [InlineData("[\"\"]", "", 0)]
+    [InlineData("[\" \"]", "", 0)]
+    [InlineData("[\"\\uFEFF\"]", "", 0)]
+    [InlineData("[\"\\u0085\"]", "\u0085", 1)]
+    [UpstreamTest(
+        Prefix + "skips empty and whitespace-only keyterm entries in %j on /v2/listen",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "2bb952675fb79e7ce97576296f54a4a2236bdf6a"
+    )]
+    public async Task Skips_empty_and_whitespace_only_keyterm_entries_on_v2_listen(
+        string keyterm,
+        string expected,
+        int count
+    )
+    {
+        var (url, warnings) = await Connect("{\"keyterm\":" + keyterm + "}");
+        var sent = Query(url).TryGetValue("keyterm", out var values) ? values : new List<string>();
+        Assert.Equal(count == 0 ? Array.Empty<string>() : expected.Split('|'), sent);
+        Assert.Empty(warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "rejects a keyterm list with a non-string entry on /v2/listen",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "2bb952675fb79e7ce97576296f54a4a2236bdf6a"
+    )]
+    public async Task Rejects_a_keyterm_list_with_a_non_string_entry_on_v2_listen()
+    {
+        await AssertRejects("{\"keyterm\":[\"Acme\",42]}");
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "sends a single empty keyterm string as given on /v2/listen",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "2bb952675fb79e7ce97576296f54a4a2236bdf6a"
+    )]
+    public async Task Sends_a_single_empty_keyterm_string_as_given_on_v2_listen()
+    {
+        var (url, _) = await Connect("{\"keyterm\":\"\"}");
+        Assert.Equal(new[] { "" }, Query(url)["keyterm"]);
+    }
+
+    [Theory]
+    [InlineData("\"true\"")]
+    [InlineData("1")]
+    [InlineData("\"yes\"")]
+    [UpstreamTest(
+        Prefix + "rejects a non-boolean redactUsage %j on /v2/listen",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "2bb952675fb79e7ce97576296f54a4a2236bdf6a"
+    )]
+    public async Task Rejects_a_non_boolean_redactUsage_on_v2_listen(string redactUsage)
+    {
+        await AssertRejects("{\"redactUsage\":" + redactUsage + "}");
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "sends a single keyterm string as one parameter on /v2/listen",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "2bb952675fb79e7ce97576296f54a4a2236bdf6a"
+    )]
+    public async Task Sends_a_single_keyterm_string_as_one_parameter_on_v2_listen()
+    {
+        var (url, _) = await Connect("{\"keyterm\":\"Jane Doe\"}");
+        Assert.Equal(new[] { "Jane Doe" }, Query(url)["keyterm"]);
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("{\"keyterm\":null}")]
+    [InlineData("{\"keyterm\":[]}")]
+    [UpstreamTest(
+        Prefix + "omits keyterm on /v2/listen when keyterm is %s",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "2bb952675fb79e7ce97576296f54a4a2236bdf6a"
+    )]
+    public async Task Omits_keyterm_on_v2_listen_when_keyterm_is_unset_null_or_an_empty_list(
+        string deepgram
+    )
+    {
+        var (url, warnings) = await Connect(deepgram);
+        Assert.False(Query(url).ContainsKey("keyterm"));
+        Assert.Empty(warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "does not send detectEntities on /v2/listen and warns, as Flux has no entity detection",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "2bb952675fb79e7ce97576296f54a4a2236bdf6a"
+    )]
+    public async Task Does_not_send_detectEntities_on_v2_listen_and_warns()
+    {
+        var (url, warnings) = await Connect("{\"detectEntities\":true}");
+        Assert.False(Query(url).ContainsKey("detect_entities"));
+        var warning = Assert.Single(warnings);
+        Assert.Equal("unsupported", warning.Type);
+        Assert.Equal("providerOptions.deepgram.detectEntities", warning.Feature);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "builds the /v2/listen query with keyterm, mipOptOut and redactUsage",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "2bb952675fb79e7ce97576296f54a4a2236bdf6a"
+    )]
+    public async Task Builds_the_v2_listen_query_with_keyterm_mipOptOut_and_redactUsage()
+    {
+        var (url, _) = await Connect(
+            "{\"keyterm\":[\"Acme\",\"Jane Doe\"],\"mipOptOut\":true,\"redactUsage\":true}"
+        );
+        Assert.Equal(
+            "?model=flux-general-en&encoding=linear16&sample_rate=16000&keyterm=Acme&keyterm=Jane+Doe&mip_opt_out=true&redact_usage=true",
+            url.Query
+        );
+    }
+
+    // Opens a session with the options and returns its URL and the warnings on stream-start.
+    private static async Task<(Uri Url, IReadOnlyList<OperationWarning> Warnings)> Connect(
+        string deepgram
+    )
+    {
+        MockWebSocket.Reset();
+        var result = await Stream(
+            Model(),
+            Audio(),
+            Pcm16,
+            providerOptions: "{\"deepgram\":" + deepgram + "}"
+        );
+        var parts = Collect(result);
+        var socket = MockWebSocket.Instances[0];
+        socket.Open();
+        await Wait.UntilAsync(() => socket.Sent.Count == 3);
+        socket.ServerClose();
+        var first = (await parts)[0];
+        Assert.Equal("stream-start", first.Type);
+        return (socket.Url, first.Warnings!);
+    }
+
+    private static async Task AssertRejects(string deepgram)
+    {
+        MockWebSocket.Reset();
+        var error = await Assert.ThrowsAsync<InvalidArgumentException>(() =>
+            Stream(Model(), Audio(), Pcm16, providerOptions: "{\"deepgram\":" + deepgram + "}")
+        );
+        Assert.Equal("providerOptions", error.Parameter);
+        Assert.Empty(MockWebSocket.Instances);
     }
 }
