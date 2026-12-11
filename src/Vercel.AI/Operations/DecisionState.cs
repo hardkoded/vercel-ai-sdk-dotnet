@@ -34,6 +34,9 @@ public sealed class DecisionTextPart : DecisionStatePart
 
     /// <summary>Text.</summary>
     public string Text { get; }
+
+    /// <summary>Provider-specific options for this part.</summary>
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
 }
 
 /// <summary>A file part of decision state. A URL is downloaded before the model call.</summary>
@@ -103,6 +106,9 @@ public sealed class DecisionModelTextPart : DecisionModelStatePart
 
     /// <summary>Text.</summary>
     public string Text { get; }
+
+    /// <summary>Provider-specific options for this part.</summary>
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
 }
 
 /// <summary>A file part the model receives. Maps to <c>LanguageModelV4FilePart</c>.</summary>
@@ -301,7 +307,12 @@ public sealed class DecisionState
             switch (part)
             {
                 case DecisionTextPart textPart:
-                    prepared.Add(new DecisionModelTextPart(textPart.Text));
+                    prepared.Add(
+                        new DecisionModelTextPart(textPart.Text)
+                        {
+                            ProviderOptions = textPart.ProviderOptions,
+                        }
+                    );
                     break;
                 case DecisionJsonPart jsonPart:
                     prepared.Add(new DecisionModelJsonPart(jsonPart.Value));
