@@ -18,7 +18,8 @@ public sealed class IncomingNotificationsTests
         Prefix
             + "should dispatch notifications to registered handlers, support unsubscribe, and ignore notifications without handlers",
         Coverage = UpstreamCoverage.Covered,
-        Note = "Uses an in-memory transport instead of the mocked SSE transport."
+        Note = "Uses an in-memory transport instead of the mocked SSE transport.",
+        Commit = "92d5878fd74f2f236e1710398b41b6439227ce9c"
     )]
     public async Task Should_dispatch_notifications_to_registered_handlers_support_unsubscribe_and_ignore_notifications_without_handlers()
     {
@@ -73,7 +74,8 @@ public sealed class IncomingNotificationsTests
         Prefix
             + "should forward sync and async notification handler errors to onUncaughtError without breaking other handlers",
         Coverage = UpstreamCoverage.Covered,
-        Note = "Uses an in-memory transport instead of the mocked SSE transport."
+        Note = "Uses an in-memory transport instead of the mocked SSE transport.",
+        Commit = "92d5878fd74f2f236e1710398b41b6439227ce9c"
     )]
     public async Task Should_forward_sync_and_async_notification_handler_errors_to_onUncaughtError_without_breaking_other_handlers()
     {

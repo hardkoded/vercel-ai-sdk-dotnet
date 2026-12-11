@@ -19,7 +19,8 @@ public sealed class RequestCancellationTests
         Prefix
             + "should send notifications/cancelled on abort and timeout when transport enables sendsCancellationNotification",
         Coverage = UpstreamCoverage.Partial,
-        Note = "A CancellationToken carries no reason, so the abort case sends no reason. The timeout case checks its reason."
+        Note = "A CancellationToken carries no reason, so the abort case sends no reason. The timeout case checks its reason.",
+        Commit = "92d5878fd74f2f236e1710398b41b6439227ce9c"
     )]
     public async Task Sends_notifications_cancelled_on_abort_and_timeout_when_the_transport_enables_it()
     {
@@ -62,7 +63,8 @@ public sealed class RequestCancellationTests
         Prefix
             + "should not send notifications/cancelled when sendsCancellationNotification is not enabled and should ignore late responses for cancelled requests",
         Coverage = UpstreamCoverage.Partial,
-        Note = "The transport owns request ids and correlation, so a late response is ignored without a tombstone and no unknown-ID protocol error exists to assert."
+        Note = "The transport owns request ids and correlation, so a late response is ignored without a tombstone and no unknown-ID protocol error exists to assert.",
+        Commit = "92d5878fd74f2f236e1710398b41b6439227ce9c"
     )]
     public async Task Does_not_send_notifications_cancelled_when_the_transport_does_not_enable_it_and_ignores_late_responses()
     {

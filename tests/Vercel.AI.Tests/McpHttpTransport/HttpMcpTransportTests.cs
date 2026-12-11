@@ -1172,7 +1172,8 @@ public sealed class HttpMcpTransportTests
     [Fact]
     [UpstreamTest(
         Prefix + "should cancel an open SSE response stream reader when options.signal aborts",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "92d5878fd74f2f236e1710398b41b6439227ce9c"
     )]
     public async Task Should_cancel_an_open_SSE_response_stream_reader_when_options_signal_aborts()
     {
@@ -1218,7 +1219,8 @@ public sealed class HttpMcpTransportTests
     [UpstreamTest(
         Prefix
             + "should drop JSON responses resolved after options.signal aborts and expose dropsAbortedResponses",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "92d5878fd74f2f236e1710398b41b6439227ce9c"
     )]
     public async Task Should_drop_JSON_responses_resolved_after_options_signal_aborts_and_expose_dropsAbortedResponses()
     {

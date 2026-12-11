@@ -67,7 +67,8 @@ public sealed class SendTests
     [Fact]
     [UpstreamTest(
         "packages/mcp/src/tool/mcp-stdio/mcp-stdio-transport.test.ts::StdioMCPTransport > send::should enable sendsCancellationNotification and reject send when signal is already aborted",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "92d5878fd74f2f236e1710398b41b6439227ce9c"
     )]
     public async Task ShouldEnableSendsCancellationNotificationAndRejectSendWhenSignalIsAlreadyAborted()
     {
