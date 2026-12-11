@@ -637,6 +637,9 @@ TESTS_JS_ONLY = {
     "packages/provider-utils/src/is-url-supported.test.ts::isUrlSupported > stateful regular expressions::restores caller-owned state when evaluation throws",
     # A C# `new` cannot reach a provider function: the provider is a class, not a callable.
     "packages/amazon-bedrock/src/amazon-bedrock-provider.test.ts::AmazonBedrockProvider > createAmazonBedrock::should throw error when called with new keyword",
+    # TypeScript declaration merging of `globalThis.AI_SDK_*` across installed SDK versions. .NET has no
+    # ambient globals and no compiler API to check type declarations against.
+    "packages/ai/src/global.test.ts::global declaration compatibility::type-checks alongside patched versions $versions",
 }
 
 
