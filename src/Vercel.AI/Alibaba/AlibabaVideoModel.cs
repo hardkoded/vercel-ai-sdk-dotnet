@@ -80,6 +80,12 @@ public sealed class AlibabaVideoModel : IVideoModel, IVideoCaller
         "3:4",
     };
 
+    private static readonly Regex AudioUrlPattern = new(
+        @"\.(mp3|wav)([?#]|\z)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1)
+    );
+
     private static readonly Regex VideoUrlPattern = new(
         @"\.(mp4|mov)([?#]|\z)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
@@ -385,9 +391,34 @@ public sealed class AlibabaVideoModel : IVideoModel, IVideoCaller
         return GetFirstFrameImage(options) ?? options.Image;
     }
 
-    private static bool IsVideoUrl(string url)
+    // The kind of an inputReferences entry: its top-level media type when one is given, otherwise (URLs
+    // only) the file extension, defaulting to an image. Maps to getReferenceKind.
+    private static string? GetReferenceKind(VideoModelFile reference)
     {
-        return VideoUrlPattern.IsMatch(url);
+        if (reference.MediaType != null)
+        {
+            var slash = reference.MediaType.IndexOf('/');
+            var topLevelType = (
+                slash >= 0 ? reference.MediaType.Substring(0, slash) : reference.MediaType
+            ).ToLowerInvariant();
+            return topLevelType is "image" or "video" or "audio" ? topLevelType : null;
+        }
+
+        if (reference.Type == "url")
+        {
+            var url = reference.Url ?? string.Empty;
+            if (VideoUrlPattern.IsMatch(url))
+            {
+                return "video";
+            }
+
+            if (AudioUrlPattern.IsMatch(url))
+            {
+                return "audio";
+            }
+        }
+
+        return "image";
     }
 
     // Builds the input.media array (wan2.7 and wan3) from inputReferences plus the frame images the
@@ -397,7 +428,8 @@ public sealed class AlibabaVideoModel : IVideoModel, IVideoCaller
         AlibabaVideoModelOptions? alibabaOptions,
         List<OperationWarning> warnings,
         VideoModelFile? first,
-        VideoModelFile? last
+        VideoModelFile? last,
+        bool supportsAudioReferences
     )
     {
         if (alibabaOptions?.Media is { Count: > 0 } explicitMedia)
@@ -421,28 +453,40 @@ public sealed class AlibabaVideoModel : IVideoModel, IVideoCaller
 
         foreach (var reference in options.InputReferences ?? [])
         {
-            if (reference.Type == "url")
+            var kind = GetReferenceKind(reference);
+
+            if (kind == null)
             {
-                var url = reference.Url ?? string.Empty;
+                warnings.Add(
+                    OperationWarning.Unsupported(
+                        "inputReferences",
+                        "Alibaba accepts image, video, and audio references; the \""
+                            + reference.MediaType
+                            + "\" reference was skipped."
+                    )
+                );
+            }
+            else if (kind == "audio" && !supportsAudioReferences)
+            {
+                warnings.Add(
+                    OperationWarning.Unsupported(
+                        "inputReferences",
+                        "Audio references are only supported on wan3 models such as HappyWan. "
+                            + "The audio reference was skipped."
+                    )
+                );
+            }
+            else if (reference.Type == "url")
+            {
                 media.Add(
                     new JsonObject
                     {
-                        ["type"] = IsVideoUrl(url) ? "reference_video" : "reference_image",
-                        ["url"] = url,
+                        ["type"] = "reference_" + kind,
+                        ["url"] = reference.Url ?? string.Empty,
                     }
                 );
             }
-            else if (reference.MediaType?.StartsWith("image/", StringComparison.Ordinal) == true)
-            {
-                media.Add(
-                    new JsonObject
-                    {
-                        ["type"] = "reference_image",
-                        ["url"] = FileDataConversions.ConvertImageModelFileToDataUri(reference),
-                    }
-                );
-            }
-            else
+            else if (kind == "video")
             {
                 warnings.Add(
                     OperationWarning.Unsupported(
@@ -450,6 +494,17 @@ public sealed class AlibabaVideoModel : IVideoModel, IVideoCaller
                         "Alibaba reference-to-video requires URL references for videos. "
                             + "Non-URL video reference was skipped."
                     )
+                );
+            }
+            else
+            {
+                // Images and audio may be sent inline as data URIs.
+                media.Add(
+                    new JsonObject
+                    {
+                        ["type"] = "reference_" + kind,
+                        ["url"] = FileDataConversions.ConvertImageModelFileToDataUri(reference),
+                    }
                 );
             }
         }
@@ -638,7 +693,8 @@ public sealed class AlibabaVideoModel : IVideoModel, IVideoCaller
                 alibabaOptions,
                 warnings,
                 startImage,
-                GetLastFrameImage(options)
+                GetLastFrameImage(options),
+                true
             );
             if (media != null)
             {
@@ -655,7 +711,8 @@ public sealed class AlibabaVideoModel : IVideoModel, IVideoCaller
                     alibabaOptions,
                     warnings,
                     GetFirstFrameImage(options),
-                    null
+                    null,
+                    false
                 );
                 if (media != null)
                 {
@@ -828,6 +885,56 @@ public sealed class AlibabaVideoModel : IVideoModel, IVideoCaller
             }
         }
 
+        // wan3-only parameters
+        foreach (
+            var (option, parameter, value) in new (string, string, JsonNode?)[]
+            {
+                (
+                    "referenceTaskType",
+                    "reference_task_type",
+                    alibabaOptions?.ReferenceTaskType is { } taskType
+                        ? JsonValue.Create(taskType)
+                        : null
+                ),
+                (
+                    "returnLastFrame",
+                    "return_last_frame",
+                    alibabaOptions?.ReturnLastFrame is { } returnLastFrame
+                        ? JsonValue.Create(returnLastFrame)
+                        : null
+                ),
+                (
+                    "outputFormat",
+                    "output_format",
+                    alibabaOptions?.OutputFormat is { } outputFormat
+                        ? JsonValue.Create(outputFormat)
+                        : null
+                ),
+            }
+        )
+        {
+            if (value == null)
+            {
+                continue;
+            }
+
+            if (wan3)
+            {
+                parameters[parameter] = value;
+            }
+            else
+            {
+                warnings.Add(
+                    OperationWarning.Unsupported(
+                        option,
+                        "The "
+                            + option
+                            + " option is only supported on wan3 models such as HappyWan. It was ignored."
+                    )
+                );
+            }
+        }
+
         // Warn about unsupported standard options
         if (!string.IsNullOrEmpty(options.AspectRatio) && !supportsRatio)
         {
@@ -877,7 +984,16 @@ public sealed class AlibabaVideoModel : IVideoModel, IVideoCaller
             throw new AiSdkException("No video URL in response. Task ID: " + taskId);
         }
 
+        var lastFrameUrl = String(output, "last_frame_url");
+        var outputFormat = String(output, "output_format")
+            ?? String(Property(statusResponse, "usage"), "output_format");
+
         var alibaba = new JsonObject { ["taskId"] = taskId, ["videoUrl"] = videoUrl };
+        if (lastFrameUrl != null)
+        {
+            alibaba["lastFrameUrl"] = lastFrameUrl;
+        }
+
         if (String(output, "actual_prompt") is { Length: > 0 } actualPrompt)
         {
             alibaba["actualPrompt"] = actualPrompt;
@@ -901,7 +1017,19 @@ public sealed class AlibabaVideoModel : IVideoModel, IVideoCaller
 
         return new VideoStatusResult(
             "completed",
-            [new VideoOutput("url", videoUrl, mediaType: "video/mp4")],
+            [
+                new VideoOutput(
+                    "url",
+                    videoUrl,
+                    mediaType: string.Equals(
+                        outputFormat,
+                        "mov",
+                        StringComparison.OrdinalIgnoreCase
+                    )
+                        ? "video/quicktime"
+                        : "video/mp4"
+                ),
+            ],
             warnings: warnings,
             providerMetadata: OperationJson.Parse(
                 new JsonObject { ["alibaba"] = alibaba }.ToJsonString()

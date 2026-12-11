@@ -181,6 +181,132 @@ public sealed class DoStartWan3AllInOneTests
 
     [Fact]
     [UpstreamTest(
+        Id + "should map inputReferences to typed media, including audio",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "653886cf8a44362bb18c454aae8f36437df11049"
+    )]
+    public async Task ShouldMapInputReferencesToTypedMediaIncludingAudio()
+    {
+        var server = new AlibabaVideoServer();
+
+        var result = await Start(
+            CreateModel(server, "happywan"),
+            Call(
+                inputReferences:
+                [
+                    VideoModelFile.FromUrl("https://example.com/cast", "image/png"),
+                    VideoModelFile.FromUrl("https://example.com/scene", "video/mp4"),
+                    VideoModelFile.FromUrl("https://example.com/voice", "audio/mpeg"),
+                    Url("https://example.com/theme.wav?sig=1"),
+                    VideoModelFile.FromBase64("UklGRg==", "audio/wav"),
+                ]
+            )
+        );
+
+        AssertJson(
+            "[{\"type\":\"reference_image\",\"url\":\"https://example.com/cast\"},{\"type\":\"reference_video\",\"url\":\"https://example.com/scene\"},{\"type\":\"reference_audio\",\"url\":\"https://example.com/voice\"},{\"type\":\"reference_audio\",\"url\":\"https://example.com/theme.wav?sig=1\"},{\"type\":\"reference_audio\",\"url\":\"data:audio/wav;base64,UklGRg==\"}]",
+            RequestBody(server)["input"]!["media"]
+        );
+        Assert.Empty(result.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "should skip audio references on wan2.7, which does not take them",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "653886cf8a44362bb18c454aae8f36437df11049"
+    )]
+    public async Task ShouldSkipAudioReferencesOnWan27WhichDoesNotTakeThem()
+    {
+        var server = new AlibabaVideoServer();
+
+        var result = await Start(
+            CreateModel(server, "wan2.7-r2v"),
+            Call(
+                inputReferences:
+                [
+                    Url("https://example.com/ref.jpg"),
+                    Url("https://example.com/voice.mp3"),
+                ]
+            )
+        );
+
+        AssertJson(
+            "[{\"type\":\"reference_image\",\"url\":\"https://example.com/ref.jpg\"}]",
+            RequestBody(server)["input"]!["media"]
+        );
+        Assert.True(HasWarning(result.Warnings, "inputReferences"));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "should send the task type, last frame, and output format options",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "653886cf8a44362bb18c454aae8f36437df11049"
+    )]
+    public async Task ShouldSendTheTaskTypeLastFrameAndOutputFormatOptions()
+    {
+        var server = new AlibabaVideoServer();
+
+        await Start(
+            CreateModel(server, "happywan"),
+            Call(
+                duration: -1,
+                inputReferences: [Url("https://example.com/clip.mp4")],
+                alibaba: "{\"ratio\":\"adaptive\",\"referenceTaskType\":\"edit\",\"returnLastFrame\":true,\"outputFormat\":\"mov\"}"
+            )
+        );
+
+        AssertJson(
+            "{\"duration\":-1,\"ratio\":\"adaptive\",\"reference_task_type\":\"edit\",\"return_last_frame\":true,\"output_format\":\"mov\"}",
+            RequestBody(server)["parameters"]
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "should accept the 21:9 ratio",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "653886cf8a44362bb18c454aae8f36437df11049"
+    )]
+    public async Task ShouldAcceptThe219Ratio()
+    {
+        var server = new AlibabaVideoServer();
+
+        await Start(CreateModel(server, "happywan-prime"), Call(alibaba: "{\"ratio\":\"21:9\"}"));
+
+        Assert.Equal("21:9", (string?)RequestBody(server)["parameters"]!["ratio"]);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "should warn about wan3-only options on older models",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "653886cf8a44362bb18c454aae8f36437df11049"
+    )]
+    public async Task ShouldWarnAboutWan3OnlyOptionsOnOlderModels()
+    {
+        var server = new AlibabaVideoServer();
+
+        var result = await Start(
+            CreateModel(server, "wan2.7-t2v"),
+            Call(
+                alibaba: "{\"referenceTaskType\":\"extend\",\"returnLastFrame\":true,\"outputFormat\":\"mov\"}"
+            )
+        );
+
+        var parameters = RequestBody(server)["parameters"];
+        AssertNoProperty("reference_task_type", parameters);
+        AssertNoProperty("return_last_frame", parameters);
+        AssertNoProperty("output_format", parameters);
+        foreach (var feature in new[] { "referenceTaskType", "returnLastFrame", "outputFormat" })
+        {
+            Assert.True(HasWarning(result.Warnings, feature));
+        }
+    }
+
+    [Fact]
+    [UpstreamTest(
         Id + "should warn about shotType, which wan3 dropped",
         Coverage = UpstreamCoverage.Covered
     )]

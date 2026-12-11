@@ -177,6 +177,41 @@ public sealed class DoStatusTests
 
     [Fact]
     [UpstreamTest(
+        Id + "should return the last frame URL and the mov media type",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "653886cf8a44362bb18c454aae8f36437df11049"
+    )]
+    public async Task ShouldReturnTheLastFrameUrlAndTheMovMediaType()
+    {
+        var server = new AlibabaVideoServer();
+        server.Json(
+            TaskUrl,
+            SucceededTaskResponse
+                .Replace(
+                    "/output/video-001.mp4\"",
+                    "/out.mov\",\"last_frame_url\":\"https://dashscope-result.oss.aliyuncs.com/last.jpg\""
+                )
+                .Replace(
+                    "\"size\":\"1920x1080\"",
+                    "\"size\":\"1920x1080\",\"output_format\":\"mov\""
+                )
+        );
+
+        var result = await Status(CreateModel(server, "happywan"), "task-abc-123");
+
+        Assert.Equal("completed", result.Status);
+        var video = Assert.Single(result.Videos);
+        Assert.Equal("url", video.Type);
+        Assert.Equal("https://dashscope-result.oss.aliyuncs.com/out.mov", video.Url);
+        Assert.Equal("video/quicktime", video.MediaType);
+        Assert.Equal(
+            "https://dashscope-result.oss.aliyuncs.com/last.jpg",
+            (string?)Metadata(result)!["alibaba"]!["lastFrameUrl"]
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
         Id + "should include timestamp, modelId, and headers in response",
         Coverage = UpstreamCoverage.Covered
     )]
