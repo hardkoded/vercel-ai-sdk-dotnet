@@ -33,11 +33,11 @@ public sealed class GenerateModelSettingsTests
     [Theory]
     [MemberData(nameof(DecisionTypes))]
     [UpstreamTest(
-        Prefix + "writes one decision settings file for catalog types $types",
+        Prefix + "writes decision catalog IDs for upstream types $types",
         Coverage = UpstreamCoverage.Covered,
         Commit = "f886264eb6605d8c5a9bc26532a214d97fc72cd5"
     )]
-    public async Task Writes_one_decision_settings_file_for_catalog_types(string[] types)
+    public async Task Writes_decision_catalog_IDs_for_upstream_types(string[] types)
     {
         var run = await RunAsync(types.Select(type => ($"provider/{type}", type)));
 
@@ -64,11 +64,11 @@ public sealed class GenerateModelSettingsTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "writes the extraction settings file for extraction catalog models",
+        Prefix + "writes extraction catalog IDs for upstream extraction models",
         Coverage = UpstreamCoverage.Covered,
         Commit = "f886264eb6605d8c5a9bc26532a214d97fc72cd5"
     )]
-    public async Task Writes_the_extraction_settings_file_for_extraction_catalog_models()
+    public async Task Writes_extraction_catalog_IDs_for_upstream_extraction_models()
     {
         var run = await RunAsync([("provider/extract", "extraction")]);
 
