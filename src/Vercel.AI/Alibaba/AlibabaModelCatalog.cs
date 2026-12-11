@@ -219,10 +219,19 @@ internal static class AlibabaProviderOptions
                 "Reference URLs for reference-to-video mode (wan2.6 models). Array of URLs to images (0-5) and/or videos (0-3), max 5 total. Use character identifiers (character1, character2) in prompts to reference them."
             ),
             ["media"] = new(
-                "Explicit media array (wan2.7 and wan3 models). Overrides the automatic mapping from `inputReferences` and `frameImages`. Use `Image 1`, `Video 1`, etc. in prompts to reference media items (images, videos, and audio are counted separately, in array order). `reference_audio`, `file`, and `link` are wan3-only and have no top-level call option, so they can only be passed here. wan3 also rejects mixing `reference_*`/`file`/`link` with `first_frame`/`last_frame`."
+                "Explicit media array (wan2.7 and wan3 models). Overrides the automatic mapping from `inputReferences` and `frameImages`. Use `Image 1`, `Video 1`, etc. in prompts to reference media items (images, videos, and audio are counted separately, in array order). `reference_audio`, `file`, and `link` are wan3-only. `file` and `link` have no top-level call option, so they can only be passed here; audio references can also be passed as `inputReferences` with an `audio/*` media type. wan3 also rejects mixing `reference_*`/`file`/`link` with `first_frame`/`last_frame`."
             ),
             ["ratio"] = new(
-                "Aspect ratio (wan2.7 text-to-video and reference-to-video models, and every wan3 generation). `adaptive` is wan3-only, and is its default."
+                "Aspect ratio (wan2.7 text-to-video and reference-to-video models, and every wan3 generation). `adaptive` and `21:9` are wan3-only, and `adaptive` is its default."
+            ),
+            ["referenceTaskType"] = new(
+                "Task type for wan3 models such as HappyWan. `auto` (the default) infers the task from the media. `edit` changes an input video and requires `ratio: 'adaptive'` and `duration: -1`. `extend` continues an input video and requires `ratio: 'adaptive'`. Text-to-video and image-to-video requests must use `auto`."
+            ),
+            ["returnLastFrame"] = new(
+                "Return the last frame of the generated video as a JPEG (wan3 models such as HappyWan). Its URL is returned as `providerMetadata.alibaba.lastFrameUrl`. Defaults to false."
+            ),
+            ["outputFormat"] = new(
+                "Output container for wan3 models such as HappyWan. Defaults to `mp4`."
             ),
             ["pollIntervalMs"] = new(
                 "Polling interval in milliseconds. Defaults to 5000 (5 seconds)."
@@ -407,6 +416,9 @@ internal static class AlibabaModelCatalog
             "2-10s (with video ref), 2-15s"
         ),
         ["wan3.0-video"] = new("wan3", "t2v", null, null, null),
+        ["happywan"] = new("wan3", "t2v", "Optional", ["480P", "720P", "1080P"], "2-45s"),
+        ["happywan-prime"] = new("wan3", "t2v", "Optional", ["480P", "720P", "1080P"], "2-45s"),
+        ["happywan-prime-us"] = new("wan3", "t2v", "Optional", ["480P", "720P", "1080P"], "2-45s"),
     };
 
     /// <summary>
@@ -572,6 +584,9 @@ internal static class AlibabaModelCatalog
         providerOptions["audio"] = ModelCapability.From(!wan27);
         providerOptions["media"] = ModelCapability.From(tiered);
         providerOptions["ratio"] = ModelCapability.From(aspectRatio);
+        providerOptions["referenceTaskType"] = ModelCapability.From(latest);
+        providerOptions["returnLastFrame"] = ModelCapability.From(latest);
+        providerOptions["outputFormat"] = ModelCapability.From(latest);
         providerOptions["referenceUrls"] = ModelCapability.When(
             "Reference-to-video generation using the legacy media protocol."
         );

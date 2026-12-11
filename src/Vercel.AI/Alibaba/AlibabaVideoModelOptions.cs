@@ -42,7 +42,11 @@ public sealed class AlibabaVideoModelOptions
         "link",
     ];
 
-    private static readonly string[] Ratios = ["adaptive", "16:9", "9:16", "1:1", "4:3", "3:4"];
+    private static readonly string[] Ratios = ["adaptive", "21:9", "16:9", "9:16", "1:1", "4:3", "3:4"];
+
+    private static readonly string[] ReferenceTaskTypes = ["auto", "reference", "edit", "extend"];
+
+    private static readonly string[] OutputFormats = ["mp4", "mov"];
 
     /// <summary>Negative prompt to specify what to avoid (max 500 chars).</summary>
     public string? NegativePrompt { get; set; }
@@ -78,17 +82,36 @@ public sealed class AlibabaVideoModelOptions
     /// Explicit media array (wan2.7 and wan3 models). Overrides the automatic mapping from
     /// <c>inputReferences</c> and <c>frameImages</c>. Use <c>Image 1</c>, <c>Video 1</c>, etc. in prompts to
     /// reference media items (images, videos, and audio are counted separately, in array order).
-    /// <c>reference_audio</c>, <c>file</c>, and <c>link</c> are wan3-only and have no top-level call option, so
-    /// they can only be passed here. wan3 also rejects mixing <c>reference_*</c>/<c>file</c>/<c>link</c> with
+    /// <c>reference_audio</c>, <c>file</c>, and <c>link</c> are wan3-only. <c>file</c> and <c>link</c> have no
+    /// top-level call option, so they can only be passed here; audio references can also be passed as
+    /// <c>inputReferences</c> with an <c>audio/*</c> media type. wan3 also rejects mixing <c>reference_*</c>/<c>file</c>/<c>link</c> with
     /// <c>first_frame</c>/<c>last_frame</c>.
     /// </summary>
     public IReadOnlyList<AlibabaVideoModelOptionsMedia>? Media { get; set; }
 
     /// <summary>
     /// Aspect ratio (wan2.7 text-to-video and reference-to-video models, and every wan3 generation).
-    /// <c>adaptive</c> is wan3-only, and is its default.
+    /// <c>adaptive</c> and <c>21:9</c> are wan3-only, and <c>adaptive</c> is its default.
     /// </summary>
     public string? Ratio { get; set; }
+
+    /// <summary>
+    /// Task type for wan3 models such as HappyWan. <c>auto</c> (the default) infers the task from the media.
+    /// <c>edit</c> changes an input video and requires <c>ratio: 'adaptive'</c> and <c>duration: -1</c>.
+    /// <c>extend</c> continues an input video and requires <c>ratio: 'adaptive'</c>. Text-to-video and
+    /// image-to-video requests must use <c>auto</c>. One of <c>auto</c>, <c>reference</c>, <c>edit</c>,
+    /// <c>extend</c>.
+    /// </summary>
+    public string? ReferenceTaskType { get; set; }
+
+    /// <summary>
+    /// Return the last frame of the generated video as a JPEG (wan3 models such as HappyWan). Its URL is
+    /// returned as <c>providerMetadata.alibaba.lastFrameUrl</c>. Defaults to false.
+    /// </summary>
+    public bool? ReturnLastFrame { get; set; }
+
+    /// <summary>Output container for wan3 models such as HappyWan: <c>mp4</c> (the default) or <c>mov</c>.</summary>
+    public string? OutputFormat { get; set; }
 
     /// <summary>Polling interval in milliseconds. Defaults to 5000 (5 seconds).</summary>
     public double? PollIntervalMs { get; set; }
@@ -163,6 +186,15 @@ public sealed class AlibabaVideoModelOptions
                     break;
                 case "ratio":
                     options.Ratio = Enum(property, Ratios);
+                    break;
+                case "referenceTaskType":
+                    options.ReferenceTaskType = Enum(property, ReferenceTaskTypes);
+                    break;
+                case "returnLastFrame":
+                    options.ReturnLastFrame = Boolean(property);
+                    break;
+                case "outputFormat":
+                    options.OutputFormat = Enum(property, OutputFormats);
                     break;
                 case "pollIntervalMs":
                     options.PollIntervalMs = Positive(property);

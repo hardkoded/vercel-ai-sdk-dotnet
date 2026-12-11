@@ -44,7 +44,7 @@ Defaults to true on wan3.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L73)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_AudioUrl_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_AudioUrl"></a>
@@ -61,7 +61,7 @@ URL to audio file for audio-video sync (WAV/MP3, 3-30s, max 15MB).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L55)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Media_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Media"></a>
@@ -77,13 +77,14 @@ public IReadOnlyList<AlibabaVideoModelOptionsMedia>? Media { get; set; }
 Explicit media array (wan2.7 and wan3 models). Overrides the automatic mapping from
 `inputReferences` and `frameImages`. Use `Image 1`, `Video 1`, etc. in prompts to
 reference media items (images, videos, and audio are counted separately, in array order).
-`reference_audio`, `file`, and `link` are wan3-only and have no top-level call option, so
-they can only be passed here. wan3 also rejects mixing `reference_*`/`file`/`link` with
+`reference_audio`, `file`, and `link` are wan3-only. `file` and `link` have no
+top-level call option, so they can only be passed here; audio references can also be passed as
+`inputReferences` with an `audio/*` media type. wan3 also rejects mixing `reference_*`/`file`/`link` with
 `first_frame`/`last_frame`.
 
 **Value:** [IReadOnlyList&lt;AlibabaVideoModelOptionsMedia&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L85)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L90)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_NegativePrompt_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_NegativePrompt"></a>
@@ -100,7 +101,24 @@ Negative prompt to specify what to avoid (max 500 chars).
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L52)
+
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_OutputFormat_"></a>
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_OutputFormat"></a>
+
+### OutputFormat
+
+
+```csharp
+public string? OutputFormat { get; set; }
+```
+
+
+Output container for wan3 models such as HappyWan: `mp4` (the default) or `mov`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L114)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_PollIntervalMs_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_PollIntervalMs"></a>
@@ -117,7 +135,7 @@ Polling interval in milliseconds. Defaults to 5000 (5 seconds).
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L94)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L117)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_PollTimeoutMs_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_PollTimeoutMs"></a>
@@ -134,7 +152,7 @@ Maximum wait time in milliseconds for video generation. Defaults to 600000 (10 m
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L97)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L120)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_PromptExtend_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_PromptExtend"></a>
@@ -151,7 +169,7 @@ Enable prompt extension/rewriting for better generation. Defaults to true.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L58)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Ratio_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Ratio"></a>
@@ -165,11 +183,32 @@ public string? Ratio { get; set; }
 
 
 Aspect ratio (wan2.7 text-to-video and reference-to-video models, and every wan3 generation).
-`adaptive` is wan3-only, and is its default.
+`adaptive` and `21:9` are wan3-only, and `adaptive` is its default.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L91)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L96)
+
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_ReferenceTaskType_"></a>
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_ReferenceTaskType"></a>
+
+### ReferenceTaskType
+
+
+```csharp
+public string? ReferenceTaskType { get; set; }
+```
+
+
+Task type for wan3 models such as HappyWan. `auto` (the default) infers the task from the media.
+`edit` changes an input video and requires `ratio: 'adaptive'` and `duration: -1`.
+`extend` continues an input video and requires `ratio: 'adaptive'`. Text-to-video and
+image-to-video requests must use `auto`. One of `auto`, `reference`, `edit`,
+`extend`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L105)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_ReferenceUrls_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_ReferenceUrls"></a>
@@ -187,7 +226,25 @@ videos (0-3), max 5 total. Use character identifiers (character1, character2) in
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L79)
+
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_ReturnLastFrame_"></a>
+<a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_ReturnLastFrame"></a>
+
+### ReturnLastFrame
+
+
+```csharp
+public bool? ReturnLastFrame { get; set; }
+```
+
+
+Return the last frame of the generated video as a JPEG (wan3 models such as HappyWan). Its URL is
+returned as `providerMetadata.alibaba.lastFrameUrl`. Defaults to false.
+
+**Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L111)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_ShotType_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_ShotType"></a>
@@ -205,7 +262,7 @@ Shot type: `single` for single-shot or `multi` for multi-shot narrative
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L64)
 
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Watermark_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaVideoModelOptions_Watermark"></a>
@@ -222,7 +279,7 @@ Whether to add watermark to generated video. Defaults to false.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L67)
 
 ## Methods
 
@@ -248,4 +305,4 @@ Reads `providerOptions.alibaba`. Returns null when absent. An invalid value thro
 
 **Returns:** [AlibabaVideoModelOptions](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L103)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModelOptions.cs#L126)
