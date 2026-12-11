@@ -45,6 +45,8 @@ These JavaScript packages are Node or browser products, not the model SDK:
 - `langchain`, `llamaindex`
 - `devtools`, `codemod`, `test-server`, `tui`, `harness*`, `workflow*`, `sandbox-*`, `policy-opa`, `code-mode`
 
+`workflow*` includes `WorkflowAgent` (`packages/workflow/src/workflow-agent.ts`, `workflow-agent-telemetry.ts` and their tests). It is a runtime for Vercel's durable Workflow DevKit, which has no .NET counterpart, so the SDK has no agent that emits the `ai.workflowAgent.stream` durable telemetry. `OpenTelemetry.ExperimentalDurable` and `DurableTelemetryContext` stay, for a host runtime that reports durable events itself. Decided in [#1853](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/1853), closed as not planned. Do not open a follow-up issue for it.
+
 ### Upstream tests not ported
 
 - All `provider-utils/to-json-schema/zod3-to-json-schema` tests (50). The port has no Zod schema model and will not add one, so there is nothing to convert. Decided in [#1982](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/1982).
