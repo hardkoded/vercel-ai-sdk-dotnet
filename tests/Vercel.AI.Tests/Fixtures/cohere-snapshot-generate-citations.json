@@ -212,5 +212,13 @@
       }
     }
   },
-  "warnings": []
+  "warnings": [],
+  "providerMetadata": {
+    "cohere": {
+      "billedUnits": {
+        "inputTokens": 39,
+        "outputTokens": 27
+      }
+    }
+  }
 }

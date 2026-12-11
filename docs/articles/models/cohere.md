@@ -99,7 +99,28 @@ var result = await Ai.GenerateTextAsync(
 
 ### Log probabilities
 
-With `logprobs: true`, the log probabilities are returned in `ProviderMetadata` under `cohere.logprobs`, in Cohere's shape: one `{ text, token_ids, logprobs }` entry per text chunk. For `DoGenerateAsync` this is the `logprobs` array of the response. For `DoStreamAsync` the entries of the `content-delta` events are collected and returned with the finish part. Both include the tokens of reasoning content. Without log probabilities there is no provider metadata.
+With `logprobs: true`, the log probabilities are returned in `ProviderMetadata` under `cohere.logprobs`, in Cohere's shape: one `{ text, token_ids, logprobs }` entry per text chunk. For `DoGenerateAsync` this is the `logprobs` array of the response. For `DoStreamAsync` the entries of the `content-delta` events are collected and returned with the finish part. Both include the tokens of reasoning content. Without log probabilities and without billed units there is no provider metadata.
+
+### Billed units
+
+Cohere does not bill the tokens it adds to the prompt itself, so the billed units of a call can be lower than its token usage. They are returned in `ProviderMetadata` under `cohere.billedUnits`, next to the regular token usage. `CohereLanguageModelChatProviderMetadata.From` reads them as a typed `CohereBilledUnits`:
+
+```csharp
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = CohereProvider.Create().LanguageModel("command-a-03-2025"),
+        Prompt = "Write a haiku about the ocean.",
+    }
+);
+
+var billedUnits = CohereLanguageModelChatProviderMetadata.From(result.ProviderMetadata)?.BilledUnits;
+
+Console.WriteLine(result.Usage.InputTokens); // tokens the model processed
+Console.WriteLine(billedUnits?.InputTokens); // input tokens Cohere bills
+```
+
+`CohereBilledUnits` can contain `InputTokens`, `OutputTokens`, `SearchUnits`, and `Classifications`. Keys that Cohere omits are null. With streaming, the billed units are returned on the finish part.
 
 ### Reasoning tokens
 

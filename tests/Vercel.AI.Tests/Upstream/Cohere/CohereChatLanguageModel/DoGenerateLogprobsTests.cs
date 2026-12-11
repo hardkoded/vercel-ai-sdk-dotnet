@@ -33,21 +33,24 @@ public sealed class DoGenerateLogprobsTests
         Assert.True(Json(handler.Calls[0].Text).GetProperty("logprobs").GetBoolean());
         JsonAssert.Equal(
             result.ProviderMetadata!.Value,
-            "{\"cohere\":{\"logprobs\":[{\"text\":\"Hello\",\"token_ids\":[28339],\"logprobs\":[-0.20925146]},{\"text\":\"!\",\"token_ids\":[8],\"logprobs\":[-0.76003593]},{\"text\":\" It\",\"token_ids\":[2332],\"logprobs\":[-0.35428324]},{\"text\":\"'s\",\"token_ids\":[1914],\"logprobs\":[-0.00050567713]},{\"text\":\" great\",\"token_ids\":[4153],\"logprobs\":[-0.26957017]},{\"text\":\" to\",\"token_ids\":[1726],\"logprobs\":[-5.9604633e-7]},{\"text\":\" connect\",\"token_ids\":[8671],\"logprobs\":[-0.70860577]},{\"text\":\" with\",\"token_ids\":[1865],\"logprobs\":[-0.0005252174]}]}}"
+            "{\"cohere\":{\"billedUnits\":{\"inputTokens\":3,\"outputTokens\":8},\"logprobs\":[{\"text\":\"Hello\",\"token_ids\":[28339],\"logprobs\":[-0.20925146]},{\"text\":\"!\",\"token_ids\":[8],\"logprobs\":[-0.76003593]},{\"text\":\" It\",\"token_ids\":[2332],\"logprobs\":[-0.35428324]},{\"text\":\"'s\",\"token_ids\":[1914],\"logprobs\":[-0.00050567713]},{\"text\":\" great\",\"token_ids\":[4153],\"logprobs\":[-0.26957017]},{\"text\":\" to\",\"token_ids\":[1726],\"logprobs\":[-5.9604633e-7]},{\"text\":\" connect\",\"token_ids\":[8671],\"logprobs\":[-0.70860577]},{\"text\":\" with\",\"token_ids\":[1865],\"logprobs\":[-0.0005252174]}]}}"
         );
     }
 
     [Fact]
     [UpstreamTest(
-        Suite + "should not return provider metadata without log probabilities",
+        Suite + "should return only the billed units without log probabilities",
         Coverage = UpstreamCoverage.Covered,
-        Commit = "5c49190864c434db3220173a3d7139256de71e5e"
+        Commit = "05b402faca9ba7b1184a29b325c7783952f6ea61"
     )]
-    public async Task Should_not_return_provider_metadata_without_log_probabilities()
+    public async Task Should_return_only_the_billed_units_without_log_probabilities()
     {
         var result = await Model(JsonFixture("cohere-text"))
             .DoGenerateAsync(TestPrompt(), CancellationToken.None);
 
-        Assert.Null(result.ProviderMetadata);
+        JsonAssert.Equal(
+            result.ProviderMetadata!.Value,
+            "{\"cohere\":{\"billedUnits\":{\"inputTokens\":12,\"outputTokens\":7}}}"
+        );
     }
 }
