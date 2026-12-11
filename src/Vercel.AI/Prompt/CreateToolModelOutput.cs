@@ -122,11 +122,20 @@ public class ToolModelContentPart
     public string Text { get; }
 }
 
-/// <summary>An inline base64 file part inside a content tool output.</summary>
+/// <summary>An inline file part (base64 text or bytes) inside a content tool output.</summary>
 public sealed class FileToolModelContentPart : ToolModelContentPart
 {
     /// <summary>Creates a file part.</summary>
     public FileToolModelContentPart(string mediaType, string data, string? fileName = null)
+        : base("file", string.Empty)
+    {
+        MediaType = mediaType ?? throw new ArgumentNullException(nameof(mediaType));
+        Data = FilePartInput.TaggedData(data);
+        FileName = fileName;
+    }
+
+    /// <summary>Creates a file part from inline bytes, like a <c>Uint8Array</c> in <c>data: { type: 'data', data }</c>.</summary>
+    public FileToolModelContentPart(string mediaType, byte[] data, string? fileName = null)
         : base("file", string.Empty)
     {
         MediaType = mediaType ?? throw new ArgumentNullException(nameof(mediaType));

@@ -1128,3 +1128,5 @@ var search = GatewayPerplexitySearch.Create(
 `GatewayPerplexitySearchConfig` sets defaults: `MaxResults` (1-20), `MaxTokensPerPage` (256-2048), `MaxTokens` (up to 1,000,000), `Country`, `SearchDomainFilter` (prefix a domain with `-` to exclude it), `SearchLanguageFilter` and `SearchRecencyFilter` (`day`, `week`, `month`, `year`). The recency filter can't be combined with the model's `search_after_date` or `search_before_date`.
 
 The model fills `query` (a string, or up to 5 strings) and the same options in snake_case, plus the date filters. A result holds `id` and `results` (`title`, `url`, `snippet`, optional `date` and `lastUpdated`). A failure holds `error`, `message` and an optional `statusCode`.
+
+A custom tool can return file data to the model from `ToModelOutput` as a `ContentToolModelOutput` holding a `FileToolModelContentPart`. Build the part from a base64 string or from a `byte[]` (upstream's `Uint8Array`): `new FileToolModelContentPart("image/png", bytes)`. OpenTelemetry records the bytes as base64 in `gen_ai.input.messages`.
