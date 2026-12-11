@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Mcp](/api/Vercel.AI.Mcp/)
 
 
 ```csharp
-public sealed class HttpMcpTransport : IMcpProtocolVersionDiscoveryTransport, IMcpToolParameterHeadersTransport, IMcpNotificationTransport, IMcpLifecycleTransport, IMcpServerRequestTransport, IMcpTransport, IDisposable
+public sealed class HttpMcpTransport : IMcpProtocolVersionDiscoveryTransport, IMcpToolParameterHeadersTransport, IMcpCancellationTransport, IMcpNotificationTransport, IMcpLifecycleTransport, IMcpServerRequestTransport, IMcpTransport, IDisposable
 ```
 
 
@@ -25,7 +25,7 @@ opens an inbound `GET` event stream for server messages. Maps to upstream's `Htt
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Implements:** [IMcpProtocolVersionDiscoveryTransport](/api/Vercel.AI.Mcp/IMcpProtocolVersionDiscoveryTransport/), [IMcpToolParameterHeadersTransport](/api/Vercel.AI.Mcp/IMcpToolParameterHeadersTransport/), [IMcpNotificationTransport](/api/Vercel.AI.Mcp/IMcpNotificationTransport/), [IMcpLifecycleTransport](/api/Vercel.AI.Mcp/IMcpLifecycleTransport/), [IMcpServerRequestTransport](/api/Vercel.AI.Mcp/IMcpServerRequestTransport/), [IMcpTransport](/api/Vercel.AI.Mcp/IMcpTransport/), [IDisposable](https://learn.microsoft.com/dotnet/api/system.idisposable)
+**Implements:** [IMcpProtocolVersionDiscoveryTransport](/api/Vercel.AI.Mcp/IMcpProtocolVersionDiscoveryTransport/), [IMcpToolParameterHeadersTransport](/api/Vercel.AI.Mcp/IMcpToolParameterHeadersTransport/), [IMcpCancellationTransport](/api/Vercel.AI.Mcp/IMcpCancellationTransport/), [IMcpNotificationTransport](/api/Vercel.AI.Mcp/IMcpNotificationTransport/), [IMcpLifecycleTransport](/api/Vercel.AI.Mcp/IMcpLifecycleTransport/), [IMcpServerRequestTransport](/api/Vercel.AI.Mcp/IMcpServerRequestTransport/), [IMcpTransport](/api/Vercel.AI.Mcp/IMcpTransport/), [IDisposable](https://learn.microsoft.com/dotnet/api/system.idisposable)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L21)
 
@@ -62,6 +62,24 @@ Creates a transport that posts to `endpoint`.
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L77)
 
 ## Properties
+
+<a id="Vercel_AI_Mcp_HttpMcpTransport_DropsAbortedResponses_"></a>
+<a id="Vercel_AI_Mcp_HttpMcpTransport_DropsAbortedResponses"></a>
+
+### DropsAbortedResponses
+
+
+```csharp
+public bool DropsAbortedResponses { get; }
+```
+
+
+True on the modern protocol, where aborting the request closes the HTTP response and drops any response resolved afterwards.
+Maps to `dropsAbortedResponses`.
+
+**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L256)
 
 <a id="Vercel_AI_Mcp_HttpMcpTransport_OnClose_"></a>
 <a id="Vercel_AI_Mcp_HttpMcpTransport_OnClose"></a>
@@ -132,6 +150,24 @@ Maps to `MCPTransport.protocolVersion`. It is get-only so a transport can keep i
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L118)
 
+<a id="Vercel_AI_Mcp_HttpMcpTransport_SendsCancellationNotification_"></a>
+<a id="Vercel_AI_Mcp_HttpMcpTransport_SendsCancellationNotification"></a>
+
+### SendsCancellationNotification
+
+
+```csharp
+public bool SendsCancellationNotification { get; }
+```
+
+
+True when the client sends a best-effort `notifications/cancelled` notification when an in-flight request is aborted or
+times out. Maps to `sendsCancellationNotification`.
+
+**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L250)
+
 <a id="Vercel_AI_Mcp_HttpMcpTransport_SupportsMcpToolParameterHeaders_"></a>
 <a id="Vercel_AI_Mcp_HttpMcpTransport_SupportsMcpToolParameterHeaders"></a>
 
@@ -186,6 +222,32 @@ True when the client waits for the discovery response, with no timeout and no fa
 ## Methods
 
 <a id="Vercel_AI_Mcp_HttpMcpTransport_CallAsync_"></a>
+<a id="Vercel_AI_Mcp_HttpMcpTransport_CallAsync_System_String_System_Text_Json_JsonElement_System_Action_System_Int32__System_Threading_CancellationToken_"></a>
+
+### `CallAsync(string, JsonElement, Action<int>, CancellationToken)`
+
+
+```csharp
+public Task<JsonElement> CallAsync(string method, JsonElement parameters, Action<int> onRequestId, CancellationToken cancellationToken)
+```
+
+
+Calls `method` like `CancellationToken)` and reports the JSON-RPC id of the request
+through `onRequestId` before it is sent.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `method` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `parameters` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
+| `onRequestId` | [Action&lt;int&gt;](https://learn.microsoft.com/dotnet/api/system.action-1) |  |
+| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
+
+**Returns:** [Task&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L266)
+
 <a id="Vercel_AI_Mcp_HttpMcpTransport_CallAsync_System_String_System_Text_Json_JsonElement_System_Threading_CancellationToken_"></a>
 
 ### CallAsync(string, JsonElement, CancellationToken)
@@ -208,7 +270,7 @@ Calls `method` and returns the JSON-RPC result.
 
 **Returns:** [Task&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L250)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L259)
 
 <a id="Vercel_AI_Mcp_HttpMcpTransport_CallWithHeadersAsync_"></a>
 <a id="Vercel_AI_Mcp_HttpMcpTransport_CallWithHeadersAsync_System_String_System_Text_Json_JsonElement_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_"></a>
@@ -234,7 +296,7 @@ Calls `method`, sending `headers` on the request when set.
 
 **Returns:** [Task&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L257)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L274)
 
 <a id="Vercel_AI_Mcp_HttpMcpTransport_CloseAsync_"></a>
 <a id="Vercel_AI_Mcp_HttpMcpTransport_CloseAsync_System_Threading_CancellationToken_"></a>
@@ -297,7 +359,7 @@ Sends the notification `method`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L309)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L328)
 
 <a id="Vercel_AI_Mcp_HttpMcpTransport_SendAsync_"></a>
 <a id="Vercel_AI_Mcp_HttpMcpTransport_SendAsync_System_Text_Json_JsonElement_System_Threading_CancellationToken_"></a>

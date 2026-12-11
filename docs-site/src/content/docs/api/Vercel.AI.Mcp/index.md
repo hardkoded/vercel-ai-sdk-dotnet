@@ -21,6 +21,7 @@ Model Context Protocol client and transports.
 | [InvalidClientError](/api/Vercel.AI.Mcp/InvalidClientError/) | OAuth invalidclient. |
 | [InvalidGrantError](/api/Vercel.AI.Mcp/InvalidGrantError/) | OAuth invalidgrant. |
 | [JsonRpcMessages](/api/Vercel.AI.Mcp/JsonRpcMessages/) | Checks JSON-RPC 2.0 requests, notifications, results, and errors. |
+| [JsonRpcNotification](/api/Vercel.AI.Mcp/JsonRpcNotification/) | A JSON-RPC notification the server sent. Maps to upstream's JSONRPCNotification. |
 | [ListEventsResult](/api/Vercel.AI.Mcp/ListEventsResult/) | The result of events/list. Maps to ListEventsResult. |
 | [ManagedListSubscriptionsInput](/api/Vercel.AI.Mcp/ManagedListSubscriptionsInput/) | The input of CancellationToken). |
 | [ManagedMcpEvents](/api/Vercel.AI.Mcp/ManagedMcpEvents/) | Catalog discovery uses MCP; all subscription operations use the adapter. Maps to ManagedMCPEvents. |
@@ -130,6 +131,7 @@ Model Context Protocol client and transports.
 
 | Type | Summary |
 | --- | --- |
+| [IMcpCancellationTransport](/api/Vercel.AI.Mcp/IMcpCancellationTransport/) | A transport that tells the client how an aborted or timed-out request is cancelled on the wire. Maps to the sendsCancellationNotification and dropsAbortedResponses members of upstream's MCPTransport. It is a separate interface because IMcpTransport cannot gain members on netstandard2.0. Transports that own the request id report it through onRequestId, since the client needs it for notifications/cancelled. |
 | [IMcpEventAdapter](/api/Vercel.AI.Mcp/IMcpEventAdapter/) | Creates bound subscription operations once per client, before the transport starts. Receives transport metadata, not credentials or a live transport instance. HTTP/SSE URLs are the configured endpoints, not resolved redirect targets. Maps to MCPEventAdapter. |
 | [IMcpEventOperations](/api/Vercel.AI.Mcp/IMcpEventOperations/) | Bound to an authorized account and destination by the application. The backend owns callback provisioning, verification, persistence, renewal and cleanup. Implementations must honor the cancellation token and preserve actionable errors. Cancelling a request does not cancel an already accepted remote subscription. Maps to MCPEventOperations. |
 | [IMcpEvents](/api/Vercel.AI.Mcp/IMcpEvents/) | Direct event operations of a client. Maps to MCPEvents. |

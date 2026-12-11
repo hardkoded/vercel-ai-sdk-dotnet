@@ -127,6 +127,54 @@ public interface IMcpNotificationTransport : IMcpTransport
     Task NotifyAsync(string method, JsonElement parameters, CancellationToken cancellationToken);
 }
 
+/// <summary>
+/// A transport that tells the client how an aborted or timed-out request is cancelled on the wire. Maps to the
+/// <c>sendsCancellationNotification</c> and <c>dropsAbortedResponses</c> members of upstream's <c>MCPTransport</c>. It is a separate
+/// interface because <see cref="IMcpTransport"/> cannot gain members on netstandard2.0. Transports that own the request id report
+/// it through <c>onRequestId</c>, since the client needs it for <c>notifications/cancelled</c>.
+/// </summary>
+public interface IMcpCancellationTransport : IMcpNotificationTransport
+{
+    /// <summary>
+    /// True when the client sends a best-effort <c>notifications/cancelled</c> notification when an in-flight request is aborted or
+    /// times out. Maps to <c>sendsCancellationNotification</c>.
+    /// </summary>
+    bool SendsCancellationNotification { get; }
+
+    /// <summary>
+    /// True when the transport guarantees that an aborted request delivers no late response. Maps to <c>dropsAbortedResponses</c>.
+    /// </summary>
+    bool DropsAbortedResponses { get; }
+
+    /// <summary>
+    /// Calls <paramref name="method"/> like <see cref="IMcpTransport.CallAsync"/> and reports the JSON-RPC id of the request
+    /// through <c>onRequestId</c> before it is sent.
+    /// </summary>
+    Task<JsonElement> CallAsync(
+        string method,
+        JsonElement parameters,
+        Action<int> onRequestId,
+        CancellationToken cancellationToken
+    );
+}
+
+/// <summary>A JSON-RPC notification the server sent. Maps to upstream's <c>JSONRPCNotification</c>.</summary>
+public sealed class JsonRpcNotification
+{
+    /// <summary>Creates a notification.</summary>
+    public JsonRpcNotification(string method, JsonElement? parameters = null)
+    {
+        Method = method;
+        Params = parameters;
+    }
+
+    /// <summary>The notification method, for example <c>notifications/message</c>.</summary>
+    public string Method { get; }
+
+    /// <summary>The notification parameters, when the server sent them.</summary>
+    public JsonElement? Params { get; }
+}
+
 /// <summary>Options of <see cref="McpClient.ConnectAsync(IMcpTransport, McpClientOptions, CancellationToken)"/>. Maps to <c>MCPClientConfig</c>.</summary>
 public sealed class McpClientOptions
 {
@@ -299,6 +347,8 @@ public sealed class McpClient
     private McpInitializeResult? _initializeResult;
     private string? _serverInstructions;
     private Func<McpElicitationRequest, Task<McpElicitResult>>? _elicitationRequestHandler;
+    private readonly object _notificationGate = new();
+    private Func<JsonRpcNotification, Task>[] _notificationHandlers = [];
 
     private McpClient(IMcpTransport transport, McpClientOptions options)
     {
@@ -346,7 +396,7 @@ public sealed class McpClient
                     }
                     else
                     {
-                        OnError(new MCPClientError("Unsupported message type"));
+                        OnNotificationMessage(message);
                     }
                 }
             };
@@ -932,6 +982,115 @@ public sealed class McpClient
 
     private void OnError(Exception error) => _options.OnUncaughtError?.Invoke(error);
 
+    /// <summary>
+    /// Registers a handler for incoming JSON-RPC notifications from the server. Dispose the result to unsubscribe. Errors a handler
+    /// throws go to <see cref="McpClientOptions.OnUncaughtError"/>. Maps to <c>onNotification</c>.
+    /// </summary>
+    public IDisposable OnNotification(Func<JsonRpcNotification, Task> handler)
+    {
+        if (handler is null)
+        {
+            throw new ArgumentNullException(nameof(handler));
+        }
+
+        lock (_notificationGate)
+        {
+            _notificationHandlers = [.. _notificationHandlers, handler];
+        }
+
+        return new NotificationSubscription(this, handler);
+    }
+
+    private void RemoveNotificationHandler(Func<JsonRpcNotification, Task> handler)
+    {
+        lock (_notificationGate)
+        {
+            var index = Array.IndexOf(_notificationHandlers, handler);
+            if (index >= 0)
+            {
+                var copy = _notificationHandlers.ToList();
+                copy.RemoveAt(index);
+                _notificationHandlers = [.. copy];
+            }
+        }
+    }
+
+    private void OnNotificationMessage(JsonElement message)
+    {
+        var notification = new JsonRpcNotification(
+            message.GetProperty("method").GetString() ?? string.Empty,
+            message.TryGetProperty("params", out var parameters) ? parameters.Clone() : null
+        );
+        DispatchNotification(notification);
+    }
+
+    private void DispatchNotification(JsonRpcNotification notification)
+    {
+        Func<JsonRpcNotification, Task>[] handlers;
+        lock (_notificationGate)
+        {
+            handlers = _notificationHandlers;
+        }
+
+        foreach (var handler in handlers)
+        {
+            try
+            {
+                var task = handler(notification);
+                _ = task?.ContinueWith(
+                    finished => OnError(finished.Exception!.GetBaseException()),
+                    CancellationToken.None,
+                    TaskContinuationOptions.OnlyOnFaulted
+                        | TaskContinuationOptions.ExecuteSynchronously,
+                    TaskScheduler.Default
+                );
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                OnError(error);
+            }
+        }
+    }
+
+    private void SendCancellationNotification(int? requestId, string? reason)
+    {
+        if (
+            requestId is not { } id
+            || _closeSource.IsCancellationRequested
+            || _transport
+                is not IMcpCancellationTransport { SendsCancellationNotification: true } notifier
+        )
+        {
+            return;
+        }
+
+        var parameters = new JsonObject { ["requestId"] = id };
+        if (!string.IsNullOrEmpty(reason))
+        {
+            parameters["reason"] = reason;
+        }
+
+        using var document = JsonDocument.Parse(parameters.ToJsonString());
+        var task = notifier.NotifyAsync(
+            "notifications/cancelled",
+            document.RootElement.Clone(),
+            CancellationToken.None
+        );
+        // Best effort: a failure to deliver the cancellation is ignored.
+        _ = task.ContinueWith(
+            static finished => _ = finished.Exception,
+            TaskContinuationOptions.OnlyOnFaulted
+        );
+    }
+
+    private sealed class NotificationSubscription(
+        McpClient client,
+        Func<JsonRpcNotification, Task> handler
+    ) : IDisposable
+    {
+        public void Dispose() => client.RemoveNotificationHandler(handler);
+    }
+
     private static int? GetEffectiveTimeout(McpRequestOptions options) =>
         GetEffectiveTimeout(options.Timeout, options.MaxTotalTimeout);
 
@@ -1227,10 +1386,17 @@ public sealed class McpClient
                 _closeSource.Token
             );
             var token = linked.Token;
+            int? requestId = null;
             try
             {
                 token.ThrowIfCancellationRequested();
-                var result = await RequestOnceAsync(method, next, token, allowInputRequired: true)
+                var result = await RequestOnceAsync(
+                        method,
+                        next,
+                        token,
+                        allowInputRequired: true,
+                        onRequestId: id => requestId = id
+                    )
                     .ConfigureAwait(false);
                 if (!IsInputRequired(result))
                 {
@@ -1246,13 +1412,19 @@ public sealed class McpClient
                     && options?.CancellationToken.IsCancellationRequested != true
                 )
             {
-                throw new MCPClientError("Request timed out after " + timeout + "ms", cause: error);
+                var timedOut = new MCPClientError(
+                    "Request timed out after " + timeout + "ms",
+                    cause: error
+                );
+                SendCancellationNotification(requestId, timedOut.Message);
+                throw timedOut;
             }
             catch (Exception error)
                 when (options?.CancellationToken.IsCancellationRequested == true
                     && !cancellationToken.IsCancellationRequested
                 )
             {
+                SendCancellationNotification(requestId, null);
                 throw new MCPClientError("Request was aborted", cause: error);
             }
             catch (Exception error)
@@ -1261,6 +1433,11 @@ public sealed class McpClient
                 )
             {
                 throw new MCPClientError("Connection closed", cause: error);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                SendCancellationNotification(requestId, null);
+                throw;
             }
         }
     }
@@ -1423,20 +1600,32 @@ public sealed class McpClient
         return document.RootElement.Clone();
     }
 
+    private Task<JsonElement> CallTransportAsync(
+        string method,
+        JsonElement parameters,
+        Action<int>? onRequestId,
+        CancellationToken cancellationToken
+    ) =>
+        onRequestId is not null
+        && _transport
+            is IMcpCancellationTransport { SendsCancellationNotification: true } cancellable
+            ? cancellable.CallAsync(method, parameters, onRequestId, cancellationToken)
+            : _transport.CallAsync(method, parameters, cancellationToken);
+
     /// <summary>Sends one request. A modern server gets the protocol metadata and must answer with a <c>resultType</c>. Maps to <c>requestOnce</c>.</summary>
     private async Task<JsonElement> RequestOnceAsync(
         string method,
         JsonElement parameters,
         CancellationToken cancellationToken,
-        bool allowInputRequired = false
+        bool allowInputRequired = false,
+        Action<int>? onRequestId = null
     )
     {
         var toolHeaders = GetToolRequestHeaders(method, parameters);
         JsonElement result;
         if (!_isModern)
         {
-            result = await _transport
-                .CallAsync(method, parameters, cancellationToken)
+            result = await CallTransportAsync(method, parameters, onRequestId, cancellationToken)
                 .ConfigureAwait(false);
         }
         else
@@ -1461,8 +1650,12 @@ public sealed class McpClient
                             cancellationToken
                         )
                         .ConfigureAwait(false)
-                    : await _transport
-                        .CallAsync(method, document.RootElement, cancellationToken)
+                    : await CallTransportAsync(
+                            method,
+                            document.RootElement,
+                            onRequestId,
+                            cancellationToken
+                        )
                         .ConfigureAwait(false);
             if (
                 result.ValueKind != JsonValueKind.Object
@@ -1869,7 +2062,7 @@ public sealed class StdioMcpOptions
 
 /// <summary>MCP over a child process using newline-delimited JSON-RPC messages.</summary>
 public sealed class StdioMcpTransport
-    : IMcpNotificationTransport,
+    : IMcpCancellationTransport,
         IMcpLifecycleTransport,
         IMcpServerRequestTransport,
         IDisposable
@@ -2155,13 +2348,29 @@ public sealed class StdioMcpTransport
     }
 
     /// <inheritdoc />
-    public async Task<JsonElement> CallAsync(
+    public bool SendsCancellationNotification => true;
+
+    /// <inheritdoc />
+    public bool DropsAbortedResponses => false;
+
+    /// <inheritdoc />
+    public Task<JsonElement> CallAsync(
         string method,
         JsonElement parameters,
         CancellationToken cancellationToken
+    ) => CallAsync(method, parameters, static _ => { }, cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<JsonElement> CallAsync(
+        string method,
+        JsonElement parameters,
+        Action<int> onRequestId,
+        CancellationToken cancellationToken
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var id = Interlocked.Increment(ref _id);
+        onRequestId(id);
         var request = new JsonObject
         {
             ["jsonrpc"] = "2.0",

@@ -666,6 +666,26 @@ With an `OutputSchema`, the tool returns the `structuredContent` of the result, 
 
 On the modern protocol over streamable HTTP, a tool schema may annotate a boolean, integer, or string property with `x-mcp-header` (an HTTP token name). Listing collects those bindings (`McpToolHeaders.GetBindings`): a tool whose annotations are invalid — unreachable property, duplicate header name, or a different property type — is dropped and reported through `McpClientOptions.OnUncaughtError`. Calling the tool then mirrors each bound argument into a `Mcp-Param-<header>` request header (values are plain ASCII or the `=?base64?...?=` sentinel, like other MCP header values); an argument that does not match its bound type fails the call with `Failed to create MCP headers for tool "<name>"`. Only `HttpMcpTransport` sends these headers; a custom transport opts in by implementing `IMcpToolParameterHeadersTransport`, and SSE and legacy transports never send them.
 
+## MCP notifications and request cancellation
+
+`McpClient.OnNotification(handler)` (`onNotification` upstream) registers a handler for the JSON-RPC notifications the server sends in-band. The handler receives a `JsonRpcNotification` (`Method` and `Params`). It returns an `IDisposable`: dispose it to unsubscribe. A notification with no handler is ignored. An exception from a handler, thrown or faulted, goes to `McpClientOptions.OnUncaughtError` and does not stop the other handlers. This needs a transport that delivers server messages (`IMcpServerRequestTransport`, which the built-in transports implement).
+
+```csharp
+using var subscription = client.OnNotification(notification =>
+{
+    Console.WriteLine($"{notification.Method} {notification.Params}");
+    return Task.CompletedTask;
+});
+```
+
+A request is cancelled with `McpRequestOptions.CancellationToken` or ends at `McpRequestOptions.Timeout` / `MaxTotalTimeout`:
+
+- On Streamable HTTP, cancelling closes the HTTP request and any open SSE response stream, and a response that resolves afterwards is dropped (`HttpMcpTransport.DropsAbortedResponses` is true on the modern protocol).
+- On stdio and legacy SSE, the client sends a best-effort `notifications/cancelled` with the request id. On a timeout it carries the reason `Request timed out after Nms`. A `CancellationToken` has no reason, so a caller cancel sends none.
+- A custom transport opts in to `notifications/cancelled` by implementing `IMcpCancellationTransport` (`sendsCancellationNotification`, `dropsAbortedResponses`). It reports the id of each request through `onRequestId`.
+
+Unlike upstream, the client keeps no table of cancelled request ids: each transport owns request ids and matches responses itself, so a late response for a cancelled request is ignored there and never raises a protocol error.
+
 ## MCP Apps
 
 MCP Apps extend MCP tools with interactive `ui://` resources that a host renders. `McpApps` (`mcp-apps.ts` upstream) holds the helpers.

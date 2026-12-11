@@ -21,7 +21,7 @@ namespace Vercel.AI.Mcp;
 public sealed class HttpMcpTransport
     : IMcpProtocolVersionDiscoveryTransport,
         IMcpToolParameterHeadersTransport,
-        IMcpNotificationTransport,
+        IMcpCancellationTransport,
         IMcpLifecycleTransport,
         IMcpServerRequestTransport,
         IDisposable
@@ -221,7 +221,7 @@ public sealed class HttpMcpTransport
     }
 
     /// <summary>
-    /// Posts one JSON-RPC message. The response, if any, reaches <see cref="OnMessage"/> and the pending <see cref="CallAsync"/>.
+    /// Posts one JSON-RPC message. The response, if any, reaches <see cref="OnMessage"/> and the pending <see cref="CallAsync(string, JsonElement, CancellationToken)"/>.
     /// A JSON-RPC error answering the request is thrown here and not reported to <see cref="OnError"/>. Maps to <c>send()</c>.
     /// </summary>
     public Task SendAsync(JsonElement message, CancellationToken cancellationToken = default) =>
@@ -247,11 +247,28 @@ public sealed class HttpMcpTransport
     public bool SupportsMcpToolParameterHeaders => true;
 
     /// <inheritdoc />
+    public bool SendsCancellationNotification => false;
+
+    /// <summary>
+    /// True on the modern protocol, where aborting the request closes the HTTP response and drops any response resolved afterwards.
+    /// Maps to <c>dropsAbortedResponses</c>.
+    /// </summary>
+    public bool DropsAbortedResponses => IsModernProtocol;
+
+    /// <inheritdoc />
     public Task<JsonElement> CallAsync(
         string method,
         JsonElement parameters,
         CancellationToken cancellationToken
     ) => CallCoreAsync(method, parameters, headers: null, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<JsonElement> CallAsync(
+        string method,
+        JsonElement parameters,
+        Action<int> onRequestId,
+        CancellationToken cancellationToken
+    ) => CallCoreAsync(method, parameters, headers: null, cancellationToken, onRequestId);
 
     /// <inheritdoc />
     public Task<JsonElement> CallWithHeadersAsync(
@@ -265,10 +282,12 @@ public sealed class HttpMcpTransport
         string method,
         JsonElement parameters,
         IReadOnlyDictionary<string, string>? headers,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        Action<int>? onRequestId = null
     )
     {
         var id = Interlocked.Increment(ref _id);
+        onRequestId?.Invoke(id);
         var completion = new TaskCompletionSource<JsonElement>(
             TaskCreationOptions.RunContinuationsAsynchronously
         );
@@ -484,8 +503,11 @@ public sealed class HttpMcpTransport
                     var body = await CancellableReads
                         .ReadAsStringAsync(response.Content, linked.Token)
                         .ConfigureAwait(false);
+                    // A response resolved after the request was aborted is dropped.
+                    cancellationToken.ThrowIfCancellationRequested();
                     foreach (var jsonRpcMessage in ParseMessages(body))
                     {
+                        cancellationToken.ThrowIfCancellationRequested();
                         DispatchMessage(jsonRpcMessage);
                     }
 
@@ -553,7 +575,7 @@ public sealed class HttpMcpTransport
             {
                 await ReadEventsAsync(stream, linked.Token, (eventName, data, eventId) =>
                     {
-                        if (!IsMessageEvent(eventName))
+                        if (!IsMessageEvent(eventName) || linked.IsCancellationRequested)
                         {
                             return;
                         }

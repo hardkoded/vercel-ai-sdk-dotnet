@@ -17,7 +17,7 @@ namespace Vercel.AI.Mcp;
 /// <c>endpoint</c> event, then <see cref="SendAsync"/> posts JSON-RPC messages to that endpoint. Responses arrive on the stream.
 /// </summary>
 public sealed class SseMcpTransport
-    : IMcpNotificationTransport,
+    : IMcpCancellationTransport,
         IMcpLifecycleTransport,
         IMcpServerRequestTransport,
         IDisposable
@@ -267,9 +267,23 @@ public sealed class SseMcpTransport
     }
 
     /// <inheritdoc />
+    public bool SendsCancellationNotification => true;
+
+    /// <inheritdoc />
+    public bool DropsAbortedResponses => false;
+
+    /// <inheritdoc />
+    public Task<JsonElement> CallAsync(
+        string method,
+        JsonElement parameters,
+        CancellationToken cancellationToken
+    ) => CallAsync(method, parameters, static _ => { }, cancellationToken);
+
+    /// <inheritdoc />
     public async Task<JsonElement> CallAsync(
         string method,
         JsonElement parameters,
+        Action<int> onRequestId,
         CancellationToken cancellationToken
     )
     {
@@ -287,6 +301,7 @@ public sealed class SseMcpTransport
         }
 
         var id = Interlocked.Increment(ref _id);
+        onRequestId(id);
         var completion = new TaskCompletionSource<JsonElement>(
             TaskCreationOptions.RunContinuationsAsynchronously
         );

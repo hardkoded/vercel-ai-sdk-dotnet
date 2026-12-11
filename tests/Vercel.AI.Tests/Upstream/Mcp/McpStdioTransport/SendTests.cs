@@ -64,6 +64,30 @@ public sealed class SendTests
         Assert.Contains("\"method\":\"test\"", Encoding.UTF8.GetString(input.Written.ToArray()));
     }
 
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-stdio/mcp-stdio-transport.test.ts::StdioMCPTransport > send::should enable sendsCancellationNotification and reject send when signal is already aborted",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldEnableSendsCancellationNotificationAndRejectSendWhenSignalIsAlreadyAborted()
+    {
+        using var input = new MemoryStream();
+        using var output = new MemoryStream();
+        using var transport = new StdioMcpTransport(input, output);
+        Assert.True(transport.SendsCancellationNotification);
+
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        using var document = JsonDocument.Parse("{}");
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            transport.CallAsync("test", document.RootElement, cancellation.Token)
+        );
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            transport.SendAsync(document.RootElement, cancellation.Token)
+        );
+        Assert.Empty(input.ToArray());
+    }
+
     private sealed class GatedStream : Stream
     {
         private readonly TaskCompletionSource<bool> _gate = new(
