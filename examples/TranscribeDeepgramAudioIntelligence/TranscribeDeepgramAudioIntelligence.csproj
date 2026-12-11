@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Reads Deepgram audio intelligence, entities and speaker labels from provider metadata.</Description>
+    </PropertyGroup>
+</Project>

@@ -240,7 +240,22 @@ public sealed class DeepgramTranscriptionResult
         IReadOnlyList<ModelWarning> warnings,
         DeepgramResponse response
     )
+        : this(text, segments, language, durationInSeconds, warnings, response, null, null) { }
+
+    /// <summary>Creates a transcription result with provider metadata and response warnings.</summary>
+    public DeepgramTranscriptionResult(
+        string text,
+        IReadOnlyList<TranscriptSegment> segments,
+        string? language,
+        double? durationInSeconds,
+        IReadOnlyList<ModelWarning> warnings,
+        DeepgramResponse response,
+        DeepgramTranscriptionProviderMetadata? providerMetadata,
+        IReadOnlyList<OperationWarning>? responseWarnings
+    )
     {
+        ProviderMetadata = providerMetadata;
+        ResponseWarnings = responseWarnings ?? Array.Empty<OperationWarning>();
         Text = text ?? string.Empty;
         Segments = segments ?? Array.Empty<TranscriptSegment>();
         Language = language;
@@ -266,6 +281,15 @@ public sealed class DeepgramTranscriptionResult
 
     /// <summary>Response metadata.</summary>
     public DeepgramResponse Response { get; }
+
+    /// <summary>
+    /// Audio intelligence, entities and speaker labels, when Deepgram returned any of them. Maps to
+    /// <c>providerMetadata.deepgram</c>.
+    /// </summary>
+    public DeepgramTranscriptionProviderMetadata? ProviderMetadata { get; }
+
+    /// <summary>Features Deepgram accepted but did not run, from <c>metadata.warnings</c>.</summary>
+    public IReadOnlyList<OperationWarning> ResponseWarnings { get; }
 }
 
 /// <summary>Deepgram provider.</summary>
@@ -1306,12 +1330,20 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                 );
             }
 
+            // Features Deepgram accepted but did not run come back as warnings.
+            warnings.AddRange(result.ResponseWarnings);
+
             return new TranscriptionModelResult(
                 result.Text,
                 result.Segments,
                 result.Language,
                 result.DurationInSeconds,
                 warnings,
+                providerMetadata: result.ProviderMetadata is { } deepgramMetadata
+                    ? DeepgramTranscriptionProviderMetadataParser.ToProviderMetadata(
+                        deepgramMetadata
+                    )
+                    : null,
                 usage: result.DurationInSeconds is { } seconds
                     ? JsonSerializer.SerializeToElement(
                         new Dictionary<string, double> { ["seconds"] = seconds }
@@ -1419,7 +1451,11 @@ public sealed class DeepgramProvider : OpenAICompatibleProvider
                 Child(channel, "detected_language")?.GetString(),
                 Child(Child(root, "metadata"), "duration")?.GetDouble(),
                 Array.Empty<ModelWarning>(),
-                new DeepgramResponse(timestamp, ModelId, response.ResponseHeaders, root.Clone())
+                new DeepgramResponse(timestamp, ModelId, response.ResponseHeaders, root.Clone()),
+                DeepgramTranscriptionProviderMetadataParser.ExtractDeepgramTranscriptionProviderMetadata(
+                    root
+                ),
+                DeepgramTranscriptionProviderMetadataParser.ExtractDeepgramResponseWarnings(root)
             );
         }
     }
