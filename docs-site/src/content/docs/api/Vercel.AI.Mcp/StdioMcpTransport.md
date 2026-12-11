@@ -186,7 +186,7 @@ public Task<JsonElement> CallAsync(string method, JsonElement parameters, Action
 ```
 
 
-Calls `method` like `CancellationToken)` and reports the JSON-RPC id of the request
+Calls `method` like `IMcpTransport.CallAsync` and reports the JSON-RPC id of the request
 through `onRequestId` before it is sent.
 
 **Parameters**

@@ -147,7 +147,7 @@ public interface IMcpCancellationTransport : IMcpNotificationTransport
     bool DropsAbortedResponses { get; }
 
     /// <summary>
-    /// Calls <paramref name="method"/> like <see cref="IMcpTransport.CallAsync"/> and reports the JSON-RPC id of the request
+    /// Calls <paramref name="method"/> like <c>IMcpTransport.CallAsync</c> and reports the JSON-RPC id of the request
     /// through <c>onRequestId</c> before it is sent.
     /// </summary>
     Task<JsonElement> CallAsync(
