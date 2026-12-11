@@ -181,6 +181,8 @@ public sealed class DoGenerateTests
     [InlineData("[\" Acme \"]", " Acme ", 1)]
     [InlineData("[\"\"]", "", 0)]
     [InlineData("[\" \"]", "", 0)]
+    [InlineData("[\"\\uFEFF\"]", "", 0)]
+    [InlineData("[\"\\u0085\"]", "\u0085", 1)]
     [UpstreamTest(
         Prefix + "transcription::should skip empty and whitespace-only keyterm entries in %j",
         Coverage = UpstreamCoverage.Covered,

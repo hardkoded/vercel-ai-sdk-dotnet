@@ -351,20 +351,38 @@ internal static class DeepgramStreamingTranscription
     }
 
     /// <summary>
-    /// The entries to send for an option. Deepgram treats an empty <c>keyterm</c> parameter as a term, so a list skips
+    /// The <c>keyterm</c> entries to send. Deepgram treats an empty <c>keyterm</c> parameter as a term, so a list skips
     /// empty and whitespace-only entries; a single string is sent as given. Maps to <c>getDeepgramKeyterms</c>.
     /// </summary>
-    internal static IEnumerable<JsonElement> QueryEntries(string key, JsonElement value)
+    internal static IEnumerable<JsonElement> GetDeepgramKeyterms(JsonElement keyterm) =>
+        keyterm.ValueKind == JsonValueKind.Array
+            ? keyterm
+                .EnumerateArray()
+                .Where(entry => !IsBlankLikeJsTrim(entry.GetString()!))
+                .ToArray()
+            : new[] { keyterm };
+
+    /// <summary>
+    /// The entries to send for an option: a list sends each entry as its own parameter. .NET-only helper that
+    /// inlines upstream's per-option <c>Array.isArray(sent) ? sent : [sent]</c> loop.
+    /// </summary>
+    internal static IEnumerable<JsonElement> QueryEntries(string key, JsonElement value) =>
+        key == "keyterm" ? GetDeepgramKeyterms(value)
+        : value.ValueKind == JsonValueKind.Array ? value.EnumerateArray().ToArray()
+        : new[] { value };
+
+    // ECMAScript String.prototype.trim: WhiteSpace + LineTerminator. U+0085 is excluded; U+FEFF is included.
+    private static bool IsBlankLikeJsTrim(string value)
     {
-        if (value.ValueKind != JsonValueKind.Array)
+        foreach (var c in value)
         {
-            return new[] { value };
+            if (!(c == '\uFEFF' || (c != '\u0085' && char.IsWhiteSpace(c))))
+            {
+                return false;
+            }
         }
 
-        var entries = value.EnumerateArray();
-        return key == "keyterm"
-            ? entries.Where(entry => !string.IsNullOrWhiteSpace(entry.GetString())).ToArray()
-            : entries.ToArray();
+        return true;
     }
 
     /// <summary>Encodes a query component like <c>URLSearchParams</c>: a space becomes <c>+</c>.</summary>

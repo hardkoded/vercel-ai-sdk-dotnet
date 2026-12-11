@@ -866,6 +866,8 @@ public sealed class DeepgramFluxStreamingTranscriptionTests
     [InlineData("[\" Acme \"]", " Acme ", 1)]
     [InlineData("[\"\"]", "", 0)]
     [InlineData("[\" \"]", "", 0)]
+    [InlineData("[\"\\uFEFF\"]", "", 0)]
+    [InlineData("[\"\\u0085\"]", "\u0085", 1)]
     [UpstreamTest(
         Prefix + "skips empty and whitespace-only keyterm entries in %j on /v2/listen",
         Coverage = UpstreamCoverage.Covered,
