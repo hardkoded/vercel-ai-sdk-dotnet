@@ -157,7 +157,13 @@ public sealed class InworldProvider : OpenAICompatibleProvider
         IReadOnlyDictionary<string, OptionValidator> shape
     )
     {
-        var options = InworldOptions(providerOptions);
+        // Maps to parseProviderOptions: a missing or null container is optional, any other value is validated.
+        JsonElement? options =
+            providerOptions.ValueKind == JsonValueKind.Object
+            && providerOptions.TryGetProperty(ProviderOptionsKey, out var inworld)
+            && inworld.ValueKind != JsonValueKind.Null
+                ? inworld
+                : null;
         if (options is { } value && ProviderOptionShape.Validate(value, shape, false) is { } error)
         {
             throw new InvalidArgumentError(

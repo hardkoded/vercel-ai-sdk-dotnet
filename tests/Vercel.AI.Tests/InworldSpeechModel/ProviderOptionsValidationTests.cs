@@ -14,6 +14,9 @@ public sealed class ProviderOptionsValidationTests
 {
     [Theory]
     [InlineData("""{"inworld":{"sampleRate":7999}}""")]
+    [InlineData("""{"inworld":{"bitRate":9007199254740992}}""")]
+    [InlineData("""{"inworld":"bad"}""")]
+    [InlineData("""{"inworld":[]}""")]
     [InlineData("""{"inworld":{"sampleRate":16000.5}}""")]
     [InlineData("""{"inworld":{"sampleRate":"16000"}}""")]
     [InlineData("""{"inworld":{"bitRate":0}}""")]

@@ -15,6 +15,8 @@ public sealed class ProviderOptionsValidationTests
 {
     [Theory]
     [InlineData("""{"inworld":{"audioEncoding":"WAV"}}""")]
+    [InlineData("""{"inworld":{"sampleRate":9007199254740992}}""")]
+    [InlineData("""{"inworld":"bad"}""")]
     [InlineData("""{"inworld":{"language":1}}""")]
     [InlineData("""{"inworld":{"sampleRate":0}}""")]
     [InlineData("""{"inworld":{"sampleRate":16000.5}}""")]
