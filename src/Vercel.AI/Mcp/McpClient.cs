@@ -1970,11 +1970,11 @@ public sealed partial class McpClient
     ) =>
         reservedRequestId is { } reserved && _transport is IMcpRequestIdTransport idTransport
             ? idTransport.CallAsync(method, parameters, null, reserved, cancellationToken)
-            : onRequestId is not null
+        : onRequestId is not null
         && _transport
             is IMcpCancellationTransport { SendsCancellationNotification: true } cancellable
             ? cancellable.CallAsync(method, parameters, onRequestId, cancellationToken)
-            : _transport.CallAsync(method, parameters, cancellationToken);
+        : _transport.CallAsync(method, parameters, cancellationToken);
 
     /// <summary>Sends one request. A modern server gets the protocol metadata and must answer with a <c>resultType</c>. Maps to <c>requestOnce</c>.</summary>
     private async Task<JsonElement> RequestOnceAsync(
@@ -2033,14 +2033,14 @@ public sealed partial class McpClient
                             cancellationToken
                         )
                         .ConfigureAwait(false)
-                    : await CallTransportAsync(
-                            method,
-                            document.RootElement,
-                            onRequestId,
-                            cancellationToken,
-                            reservedRequestId
-                        )
-                        .ConfigureAwait(false);
+                : await CallTransportAsync(
+                        method,
+                        document.RootElement,
+                        onRequestId,
+                        cancellationToken,
+                        reservedRequestId
+                    )
+                    .ConfigureAwait(false);
             if (
                 result.ValueKind != JsonValueKind.Object
                 || !result.TryGetProperty("resultType", out var resultType)
