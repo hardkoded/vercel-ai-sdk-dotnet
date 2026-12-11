@@ -24,8 +24,18 @@ public sealed class GoogleToolsInputSchemasTests
         );
 
         Assert.True(result.Success);
-        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(json), JsonNode.Parse(result.Value!.Value.GetRawText())));
-        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(json), JsonNode.Parse(result.RawValue!.Value.GetRawText())));
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse(json),
+                JsonNode.Parse(result.Value!.Value.GetRawText())
+            )
+        );
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse(json),
+                JsonNode.Parse(result.RawValue!.Value.GetRawText())
+            )
+        );
     }
 
     [Fact]
