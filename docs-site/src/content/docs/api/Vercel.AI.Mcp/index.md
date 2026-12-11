@@ -90,6 +90,10 @@ Model Context Protocol client and transports.
 | [McpResource](/api/Vercel.AI.Mcp/McpResource/) | A resource the server can read. Maps to Resource. |
 | [McpResourceContents](/api/Vercel.AI.Mcp/McpResourceContents/) | One entry of the contents of a resources/read result. Maps to the resource contents of ReadResourceResult. |
 | [McpResourceTemplate](/api/Vercel.AI.Mcp/McpResourceTemplate/) | A resource template. Maps to ResourceTemplate. |
+| [McpSubscription](/api/Vercel.AI.Mcp/McpSubscription/) | An acknowledged subscriptions/listen subscription. Maps to upstream's MCPSubscription. |
+| [McpSubscriptionCloseResult](/api/Vercel.AI.Mcp/McpSubscriptionCloseResult/) | How a subscription ended. Maps to upstream's MCPSubscriptionCloseResult. |
+| [McpSubscriptionFilter](/api/Vercel.AI.Mcp/McpSubscriptionFilter/) | The change notifications a subscriptions/listen request asks for, or the subset the server agreed to honor. Maps to upstream's SubscriptionFilter. |
+| [McpSubscriptionNotification](/api/Vercel.AI.Mcp/McpSubscriptionNotification/) | A change notification routed to a subscription: notifications/tools/listchanged, notifications/prompts/listchanged, notifications/resources/listchanged or notifications/resources/updated (which carries uri in its parameters). Maps to upstream's MCPSubscriptionNotification. |
 | [McpTool](/api/Vercel.AI.Mcp/McpTool/) | A tool definition from tools/list. Maps to MCPTool. |
 | [McpToolAnnotations](/api/Vercel.AI.Mcp/McpToolAnnotations/) | Behavior hints of an MCP tool. Maps to the annotations of MCPTool. |
 | [McpToolHeaders](/api/Vercel.AI.Mcp/McpToolHeaders/) | Reads x-mcp-header annotations and encodes Mcp-Param- headers. |

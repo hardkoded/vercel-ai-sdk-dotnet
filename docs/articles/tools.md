@@ -686,6 +686,35 @@ A request is cancelled with `McpRequestOptions.CancellationToken` or ends at `Mc
 
 Unlike upstream, the client keeps no table of cancelled request ids: each transport owns request ids and matches responses itself, so how a late response for a cancelled request is handled depends on the transport. The built-in transports ignore it and never raise a protocol error.
 
+### Change subscriptions (`subscriptions/listen`)
+
+`McpClient.SubscribeAsync(filter, onNotification, options, cancellationToken)` (`subscribe` upstream) opens a `subscriptions/listen` stream on a modern (`2026-07-28`) server. It sends the `McpSubscriptionFilter` (`ToolsListChanged`, `PromptsListChanged`, `ResourcesListChanged`, `ResourceSubscriptions`) and completes once the server sends `notifications/subscriptions/acknowledged`. On a legacy server it throws `MCPClientError` with `subscriptions/listen requires MCP protocol version 2026-07-28`.
+
+```csharp
+var subscription = await client.SubscribeAsync(
+    new McpSubscriptionFilter
+    {
+        ToolsListChanged = true,
+        ResourceSubscriptions = ["file:///status.json"],
+    },
+    notification =>
+    {
+        Console.WriteLine($"{notification.Method} {notification.Params}");
+        return Task.CompletedTask;
+    }
+);
+
+Console.WriteLine($"honored filter: {subscription.Notifications.ToolsListChanged}");
+var outcome = await subscription.Closed; // Graceful, or not with Reason / Error
+```
+
+- The `McpSubscription` has `Id` (the request id, which is the `subscriptionId` of its notifications), `Notifications` (the subset the server agreed to honor), `Closed` and `CloseAsync()` (`close`).
+- Change notifications (`notifications/tools/list_changed`, `prompts/list_changed`, `resources/list_changed` and `resources/updated`) are routed to the subscription by `_meta["io.modelcontextprotocol/subscriptionId"]`, so several subscriptions can share one connection. One that arrives before the acknowledgment is dropped and reported through `McpClientOptions.OnUncaughtError`. Handlers of `OnNotification` still see every notification. An exception from `onNotification` goes to `OnUncaughtError` too.
+- `Closed` never faults. It completes with `Graceful = true` when the server ends the stream with its terminal result. It completes with `Graceful = false` and a `Reason` when the server sends `notifications/cancelled` or the client closes the subscription, and with an `Error` when the connection drops.
+- `CloseAsync()` is idempotent. It closes the HTTP stream, or sends `notifications/cancelled` on a transport with `SendsCancellationNotification`. Cancelling `McpRequestOptions.CancellationToken` or the `cancellationToken` does the same once the subscription is acknowledged, and aborts the request before that.
+- `McpRequestOptions.Timeout` and `MaxTotalTimeout` bound the wait for the acknowledgment only.
+- The transport must report request ids (`IMcpCancellationTransport`), as `HttpMcpTransport` and `StdioMcpTransport` do. Upstream's client assigns ids itself.
+
 ### Progress and timeout reset
 
 Set `McpRequestOptions.OnProgress` to follow a long request. The client attaches a unique `_meta.progressToken` to the request and routes each matching `notifications/progress` notification to the callback as a `ProgressNotificationParams` (`ProgressToken`, `Progress`, `Total`, `Message`) until the request settles. Notifications with an unknown or finished token are ignored. A callback that throws goes to `McpClientOptions.OnUncaughtError`. Every progress notification also still reaches the `OnNotification` handlers.

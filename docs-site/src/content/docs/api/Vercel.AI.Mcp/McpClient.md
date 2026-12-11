@@ -23,7 +23,7 @@ An MCP client. It connects to a server, keeps what the server announced, and ada
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L331)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.Subscriptions.cs#L11)
 
 ## Fields
 
@@ -76,7 +76,7 @@ Experimental event discovery and webhook subscription lifecycle. Maps to `experi
 
 **Value:** [IMcpEvents](/api/Vercel.AI.Mcp/IMcpEvents/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L445)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L446)
 
 <a id="Vercel_AI_Mcp_McpClient_InitializeResult_"></a>
 <a id="Vercel_AI_Mcp_McpClient_InitializeResult"></a>
@@ -93,7 +93,7 @@ The result of initialization or discovery. Maps to `initializeResult`.
 
 **Value:** [McpInitializeResult](/api/Vercel.AI.Mcp/McpInitializeResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L457)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L458)
 
 <a id="Vercel_AI_Mcp_McpClient_Instructions_"></a>
 <a id="Vercel_AI_Mcp_McpClient_Instructions"></a>
@@ -110,7 +110,7 @@ The server instructions from initialization or discovery, if any. Maps to `instr
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L462)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L463)
 
 <a id="Vercel_AI_Mcp_McpClient_ManagedEvents_"></a>
 <a id="Vercel_AI_Mcp_McpClient_ManagedEvents"></a>
@@ -128,7 +128,7 @@ Maps to `experimental_events` of a `ManagedMCPClient`.
 
 **Value:** [ManagedMcpEvents](/api/Vercel.AI.Mcp/ManagedMcpEvents/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L451)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L452)
 
 <a id="Vercel_AI_Mcp_McpClient_ServerInfo_"></a>
 <a id="Vercel_AI_Mcp_McpClient_ServerInfo"></a>
@@ -145,7 +145,7 @@ The server name and version from initialization or discovery. Maps to `serverInf
 
 **Value:** [McpConfiguration](/api/Vercel.AI.Mcp/McpConfiguration/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L454)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L455)
 
 ## Methods
 
@@ -173,7 +173,7 @@ Calls `tools/call` and returns the normalized result, including tools only the a
 
 **Returns:** [Task&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1789)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1791)
 
 <a id="Vercel_AI_Mcp_McpClient_CloseAsync_"></a>
 <a id="Vercel_AI_Mcp_McpClient_CloseAsync_System_Threading_CancellationToken_"></a>
@@ -196,7 +196,7 @@ Closes the transport the client started. Maps to `close()`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L884)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L885)
 
 <a id="Vercel_AI_Mcp_McpClient_CompleteAsync_"></a>
 <a id="Vercel_AI_Mcp_McpClient_CompleteAsync_Vercel_AI_Mcp_McpCompleteParams_System_Threading_CancellationToken_Vercel_AI_Mcp_McpRequestOptions_"></a>
@@ -221,7 +221,7 @@ Calls `completion/complete`. Maps to `complete`.
 
 **Returns:** [Task&lt;McpCompleteResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1910)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1912)
 
 <a id="Vercel_AI_Mcp_McpClient_ConnectAsync_"></a>
 <a id="Vercel_AI_Mcp_McpClient_ConnectAsync_Vercel_AI_Mcp_IMcpTransport_System_Threading_CancellationToken_"></a>
@@ -245,7 +245,7 @@ Connects to the server and returns its tools: initializes, then calls `tools/lis
 
 **Returns:** [Task&lt;IReadOnlyList&lt;Tool&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L465)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L466)
 
 <a id="Vercel_AI_Mcp_McpClient_ConnectAsync_Vercel_AI_Mcp_IMcpTransport_Vercel_AI_Mcp_McpClientOptions_System_Threading_CancellationToken_"></a>
 
@@ -270,7 +270,7 @@ otherwise calls `initialize`. Then calls `tools/list`.
 
 **Returns:** [Task&lt;IReadOnlyList&lt;Tool&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L474)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L475)
 
 <a id="Vercel_AI_Mcp_McpClient_CreateAsync_"></a>
 <a id="Vercel_AI_Mcp_McpClient_CreateAsync_Vercel_AI_Mcp_IMcpTransport_Vercel_AI_Mcp_McpClientOptions_System_Threading_CancellationToken_"></a>
@@ -297,7 +297,7 @@ Creates a client and initializes it: probes with `server/discover` when
 
 **Returns:** [Task&lt;McpClient&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L491)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L492)
 
 <a id="Vercel_AI_Mcp_McpClient_GetPromptAsync_"></a>
 <a id="Vercel_AI_Mcp_McpClient_GetPromptAsync_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__System_Threading_CancellationToken_Vercel_AI_Mcp_McpRequestOptions_"></a>
@@ -323,7 +323,7 @@ Calls `prompts/get`. Maps to `getPrompt`.
 
 **Returns:** [Task&lt;McpGetPromptResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1884)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1886)
 
 <a id="Vercel_AI_Mcp_McpClient_ListPromptsAsync_"></a>
 <a id="Vercel_AI_Mcp_McpClient_ListPromptsAsync_System_String_System_Threading_CancellationToken_Vercel_AI_Mcp_McpRequestOptions_"></a>
@@ -348,7 +348,7 @@ Calls `prompts/list`. Maps to `listPrompts`.
 
 **Returns:** [Task&lt;McpListPromptsResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1866)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1868)
 
 <a id="Vercel_AI_Mcp_McpClient_ListResourceTemplatesAsync_"></a>
 <a id="Vercel_AI_Mcp_McpClient_ListResourceTemplatesAsync_System_Threading_CancellationToken_Vercel_AI_Mcp_McpRequestOptions_"></a>
@@ -372,7 +372,7 @@ Calls `resources/templates/list`. Maps to `listResourceTemplates`.
 
 **Returns:** [Task&lt;McpListResourceTemplatesResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1849)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1851)
 
 <a id="Vercel_AI_Mcp_McpClient_ListResourcesAsync_"></a>
 <a id="Vercel_AI_Mcp_McpClient_ListResourcesAsync_System_String_System_Threading_CancellationToken_Vercel_AI_Mcp_McpRequestOptions_"></a>
@@ -397,7 +397,7 @@ Calls `resources/list`. Maps to `listResources`.
 
 **Returns:** [Task&lt;McpListResourcesResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1831)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1833)
 
 <a id="Vercel_AI_Mcp_McpClient_ListToolDefinitionsAsync_"></a>
 <a id="Vercel_AI_Mcp_McpClient_ListToolDefinitionsAsync_System_String_Vercel_AI_Mcp_McpRequestOptions_System_Threading_CancellationToken_"></a>
@@ -424,7 +424,7 @@ Maps to `listTools()`.
 
 **Returns:** [Task&lt;McpListToolsResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L574)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L575)
 
 <a id="Vercel_AI_Mcp_McpClient_ListToolsAsync_"></a>
 <a id="Vercel_AI_Mcp_McpClient_ListToolsAsync_System_Collections_Generic_IReadOnlyDictionary_System_String_Vercel_AI_Mcp_McpToolSchema__System_Threading_CancellationToken_Vercel_AI_Mcp_McpRequestOptions_"></a>
@@ -450,7 +450,7 @@ typed by their schemas. Maps to `client.tools({ schemas })`.
 
 **Returns:** [Task&lt;IReadOnlyList&lt;Tool&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L530)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L531)
 
 <a id="Vercel_AI_Mcp_McpClient_ListToolsAsync_System_Threading_CancellationToken_"></a>
 
@@ -472,7 +472,7 @@ Maps `tools/list` onto SDK tools. Execution calls `tools/call`.
 
 **Returns:** [Task&lt;IReadOnlyList&lt;Tool&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L522)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L523)
 
 <a id="Vercel_AI_Mcp_McpClient_ListToolsAsync_Vercel_AI_Mcp_IMcpTransport_System_Threading_CancellationToken_"></a>
 
@@ -495,7 +495,7 @@ Maps `tools/list` onto SDK tools without initializing. Execution calls `tools/ca
 
 **Returns:** [Task&lt;IReadOnlyList&lt;Tool&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L508)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L509)
 
 <a id="Vercel_AI_Mcp_McpClient_OnElicitationRequest_"></a>
 <a id="Vercel_AI_Mcp_McpClient_OnElicitationRequest_System_Func_Vercel_AI_Mcp_McpElicitationRequest_System_Threading_Tasks_Task_Vercel_AI_Mcp_McpElicitResult___"></a>
@@ -518,7 +518,7 @@ The upstream `schema` argument, which only accepts `ElicitationRequestSchema`, h
 | --- | --- | --- |
 | `handler` | [Func&lt;McpElicitationRequest, Task&lt;McpElicitResult&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L880)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L881)
 
 <a id="Vercel_AI_Mcp_McpClient_OnNotification_"></a>
 <a id="Vercel_AI_Mcp_McpClient_OnNotification_System_Func_Vercel_AI_Mcp_JsonRpcNotification_System_Threading_Tasks_Task__"></a>
@@ -542,7 +542,7 @@ throws go to [OnUncaughtError](/api/Vercel.AI.Mcp/McpClientOptions/#Vercel_AI_Mc
 
 **Returns:** [IDisposable](https://learn.microsoft.com/dotnet/api/system.idisposable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1012)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1013)
 
 <a id="Vercel_AI_Mcp_McpClient_ReadResourceAsync_"></a>
 <a id="Vercel_AI_Mcp_McpClient_ReadResourceAsync_System_String_System_Threading_CancellationToken_Vercel_AI_Mcp_McpRequestOptions_"></a>
@@ -567,7 +567,36 @@ Calls `resources/read`. Maps to `readResource`.
 
 **Returns:** [Task&lt;McpReadResourceResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1813)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1815)
+
+<a id="Vercel_AI_Mcp_McpClient_SubscribeAsync_"></a>
+<a id="Vercel_AI_Mcp_McpClient_SubscribeAsync_Vercel_AI_Mcp_McpSubscriptionFilter_System_Func_Vercel_AI_Mcp_McpSubscriptionNotification_System_Threading_Tasks_Task__Vercel_AI_Mcp_McpRequestOptions_System_Threading_CancellationToken_"></a>
+
+### `SubscribeAsync(McpSubscriptionFilter, Func<McpSubscriptionNotification, Task>, McpRequestOptions?, CancellationToken)`
+
+
+```csharp
+public Task<McpSubscription> SubscribeAsync(McpSubscriptionFilter notifications, Func<McpSubscriptionNotification, Task> onNotification, McpRequestOptions? options = null, CancellationToken cancellationToken = default)
+```
+
+
+Opens a `subscriptions/listen` subscription (MCP `2026-07-28`) and completes once the server sends
+`notifications/subscriptions/acknowledged`. Change notifications for the subscription go to `onNotification`.
+The transport must report request ids ([IMcpCancellationTransport](/api/Vercel.AI.Mcp/IMcpCancellationTransport/)), which the built-in HTTP and stdio transports do.
+Maps to `subscribe`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `notifications` | [McpSubscriptionFilter](/api/Vercel.AI.Mcp/McpSubscriptionFilter/) | The change notifications to ask for. |
+| `onNotification` | [Func&lt;McpSubscriptionNotification, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-2) | Receives each change notification of the subscription. A failure goes to [OnUncaughtError](/api/Vercel.AI.Mcp/McpClientOptions/#Vercel_AI_Mcp_McpClientOptions_OnUncaughtError). |
+| `options` | [McpRequestOptions](/api/Vercel.AI.Mcp/McpRequestOptions/) | Bounds the wait for the acknowledgment and can abort the subscription. |
+| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) | Cancels the wait for the acknowledgment, and closes the subscription once it is acknowledged. |
+
+**Returns:** [Task&lt;McpSubscription&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.Subscriptions.cs#L25)
 
 <a id="Vercel_AI_Mcp_McpClient_ToolsFromDefinitions_"></a>
 <a id="Vercel_AI_Mcp_McpClient_ToolsFromDefinitions_Vercel_AI_Mcp_McpListToolsResult_System_Collections_Generic_IReadOnlyDictionary_System_String_Vercel_AI_Mcp_McpToolSchema__"></a>
@@ -592,4 +621,4 @@ With `schemas`, only the listed tools are returned, typed by their schemas. Maps
 
 **Returns:** [IReadOnlyList&lt;Tool&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L687)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L688)
