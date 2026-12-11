@@ -1740,6 +1740,209 @@ public sealed class HttpMcpTransportTests
         }
     }
 
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "should ignore SSE keep-alive comment lines on long-lived streams and deliver notifications cleanly",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "5a21b583684150034ef4b8c649cab2ecce1433ee"
+    )]
+    public async Task Should_ignore_SSE_keep_alive_comment_lines_on_long_lived_streams_and_deliver_notifications_cleanly()
+    {
+        var controller = new TestResponseController();
+        var server = new HttpTestServer();
+        server.Response = (_, request, _) =>
+            Task.FromResult(
+                request.Method == HttpMethod.Post
+                    ? HttpTestServer.Controlled(controller)
+                    : HttpTestServer.Error(HttpStatusCode.MethodNotAllowed, string.Empty)
+            );
+        using var transport = Legacy(
+            server,
+            initialProtocolVersion: Vercel.AI.Mcp.McpClient.LatestProtocolVersion
+        );
+        var received = new List<string>();
+        var errors = new List<Exception>();
+        transport.OnMessage = message =>
+        {
+            lock (received)
+            {
+                received.Add(message.GetRawText());
+            }
+        };
+        transport.OnError = errors.Add;
+        await transport.StartAsync();
+
+        controller.Write(":\r\n");
+        controller.Write(
+            "event: message\ndata: {\"jsonrpc\":\"2.0\",\"method\":\"notifications/subscriptions/acknowledged\",\"params\":{\"notifications\":{\"toolsListChanged\":true},\"_meta\":{\"io.modelcontextprotocol/subscriptionId\":1}}}\n\n"
+        );
+        controller.Write(": keep-alive\n\n:\n\n");
+        controller.Write(
+            "event: message\ndata: {\"jsonrpc\":\"2.0\",\"method\":\"notifications/tools/list_changed\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/subscriptionId\":1}}}\n\n"
+        );
+        controller.Write(
+            "event: message\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"resultType\":\"complete\"}}\n\n"
+        );
+        controller.Close();
+
+        await SendAsync(
+            transport,
+            RequestJson(
+                "subscriptions/listen",
+                parameters: "{\"notifications\":{\"toolsListChanged\":true}}"
+            )
+        );
+
+        await WaitUntilAsync(() =>
+        {
+            lock (received)
+            {
+                return received.Count == 3;
+            }
+        });
+        lock (received)
+        {
+            Assert.Equal(
+                [
+                    "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/subscriptions/acknowledged\",\"params\":{\"notifications\":{\"toolsListChanged\":true},\"_meta\":{\"io.modelcontextprotocol/subscriptionId\":1}}}",
+                    "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/tools/list_changed\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/subscriptionId\":1}}}",
+                    "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"resultType\":\"complete\"}}",
+                ],
+                received
+            );
+        }
+
+        Assert.Empty(errors);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "should cancel the SSE stream reader once the terminal JSON-RPC response is received even if the server keeps the stream open",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "5a21b583684150034ef4b8c649cab2ecce1433ee"
+    )]
+    public async Task Should_cancel_the_SSE_stream_reader_once_the_terminal_JSON_RPC_response_is_received_even_if_the_server_keeps_the_stream_open()
+    {
+        var cancelled = false;
+        var server = new HttpTestServer();
+        server.Response = (_, request, _) =>
+        {
+            if (request.Method != HttpMethod.Post)
+            {
+                return Task.FromResult(
+                    HttpTestServer.Error(HttpStatusCode.MethodNotAllowed, string.Empty)
+                );
+            }
+
+            var content = new StreamContent(
+                new OpenStream(
+                    "event: message\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"resultType\":\"complete\"}}\n\n",
+                    () => cancelled = true
+                )
+            );
+            content.Headers.ContentType = new MediaTypeHeaderValue("text/event-stream");
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = content });
+        };
+        using var transport = Legacy(
+            server,
+            initialProtocolVersion: Vercel.AI.Mcp.McpClient.LatestProtocolVersion
+        );
+        var received = new List<string>();
+        var errors = new List<Exception>();
+        transport.OnMessage = message =>
+        {
+            lock (received)
+            {
+                received.Add(message.GetRawText());
+            }
+        };
+        transport.OnError = errors.Add;
+        await transport.StartAsync();
+
+        await SendAsync(
+            transport,
+            RequestJson(
+                "subscriptions/listen",
+                parameters: "{\"notifications\":{\"toolsListChanged\":true}}"
+            )
+        );
+
+        await WaitUntilAsync(() => Volatile.Read(ref cancelled));
+        lock (received)
+        {
+            Assert.Equal(
+                ["{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"resultType\":\"complete\"}}"],
+                received
+            );
+        }
+
+        Assert.Empty(errors);
+    }
+
+    /// <summary>Yields its text, then stays open until the read is cancelled. Maps to the open <c>ReadableStream</c> of upstream's test.</summary>
+    private sealed class OpenStream(string text, Action onCancel) : Stream
+    {
+        private readonly byte[] _bytes = Encoding.UTF8.GetBytes(text);
+        private int _offset;
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override void Flush() { }
+
+        public override int Read(byte[] buffer, int offset, int count) =>
+            throw new NotSupportedException();
+
+        public override async Task<int> ReadAsync(
+            byte[] buffer,
+            int offset,
+            int count,
+            CancellationToken cancellationToken
+        )
+        {
+            if (_offset < _bytes.Length)
+            {
+                var length = Math.Min(count, _bytes.Length - _offset);
+                Array.Copy(_bytes, _offset, buffer, offset, length);
+                _offset += length;
+                return length;
+            }
+
+            try
+            {
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                onCancel();
+                throw;
+            }
+
+            return 0;
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) =>
+            throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) =>
+            throw new NotSupportedException();
+    }
+
     private static HttpResponseMessage AbortableSseResponse(Action onAbort)
     {
         var content = new StreamContent(new AbortableStream(onAbort));

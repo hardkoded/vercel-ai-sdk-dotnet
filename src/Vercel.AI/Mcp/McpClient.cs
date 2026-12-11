@@ -328,7 +328,7 @@ public sealed class McpInitializeResult
 }
 
 /// <summary>An MCP client. It connects to a server, keeps what the server announced, and adapts MCP tools to <see cref="Tool"/>.</summary>
-public sealed class McpClient
+public sealed partial class McpClient
 {
     /// <summary>Latest MCP protocol version. Maps to <c>LATEST_PROTOCOL_VERSION</c>.</summary>
     public const string LatestProtocolVersion = "2026-07-28";
@@ -371,6 +371,7 @@ public sealed class McpClient
     private string? _serverInstructions;
     private Func<McpElicitationRequest, Task<McpElicitResult>>? _elicitationRequestHandler;
     private readonly object _notificationGate = new();
+    private readonly ConcurrentDictionary<int, SubscriptionEntry> _subscriptions = new();
     private Func<JsonRpcNotification, Task>[] _notificationHandlers = [];
 
     private McpClient(IMcpTransport transport, McpClientOptions options)
@@ -1053,6 +1054,7 @@ public sealed class McpClient
                 )
                 : null
         );
+        RouteSubscriptionNotification(notification);
         DispatchNotification(notification);
     }
 
