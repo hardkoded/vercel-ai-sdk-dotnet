@@ -110,10 +110,19 @@ public sealed class RequestCancellationTests
 
         public void Receive(string json) => OnMessage!(JsonDocument.Parse(json).RootElement);
 
-        public Task<int> NextCallId() => Task.Run(() => _ids.Take());
+        public Task<int> NextCallId() =>
+            Task.Run(() =>
+                _ids.TryTake(out var id, 10_000)
+                    ? id
+                    : throw new TimeoutException("No request id was reported.")
+            );
 
         public Task<(string Method, JsonElement Params)> NextNotification() =>
-            Task.Run(() => _notifications.Take());
+            Task.Run(() =>
+                _notifications.TryTake(out var item, 10_000)
+                    ? item
+                    : throw new TimeoutException("No notification was sent.")
+            );
 
         public Task SendAsync(JsonElement message, CancellationToken cancellationToken = default) =>
             Task.CompletedTask;
