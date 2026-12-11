@@ -151,4 +151,33 @@ public sealed class FormatInputMessagesTests
             Formatter.FormatInputMessages(prompt)
         );
     }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/otel/src/gen-ai-format-messages.test.ts::formatInputMessages::should base64-encode binary file data in content tool result outputs",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "d367b8cf407a93857f003cd4ec048e6720c71233"
+    )]
+    public void Should_base64_encode_binary_file_data_in_content_tool_result_outputs()
+    {
+        byte[] bytes = [0x89, 0x50, 0x4e, 0x47, 0xff, 0xff];
+        ModelMessage[] prompt =
+        [
+            new ToolModelMessage(
+                "call_file",
+                "viewImage",
+                [
+                    new TextContentPart("Captured image:"),
+                    new FileContentPart("image/png", null, bytes, "capture.png"),
+                ]
+            ),
+        ];
+
+        OtelJson.Equal(
+            """
+            [{"parts":[{"id":"call_file","response":{"type":"content","value":[{"type":"text","text":"Captured image:"},{"type":"file","mediaType":"image/png","data":{"type":"data","data":"iVBOR///"},"filename":"capture.png"}]},"type":"tool_call_response"}],"role":"tool"}]
+            """,
+            Formatter.FormatInputMessages(prompt)
+        );
+    }
 }

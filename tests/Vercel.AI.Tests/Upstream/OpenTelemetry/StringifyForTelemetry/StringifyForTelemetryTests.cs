@@ -116,4 +116,52 @@ public sealed class StringifyForTelemetryTests
             result
         );
     }
+
+    [Fact]
+    [UpstreamTest(
+        Test
+            + "should convert Uint8Array files inside tool-result content outputs to base64 strings",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "d367b8cf407a93857f003cd4ec048e6720c71233"
+    )]
+    public void Should_convert_Uint8Array_files_inside_tool_result_content_outputs_to_base64_strings()
+    {
+        var result = Stringify.StringifyForTelemetryPrompt([
+            new ToolModelMessage(
+                "call_1",
+                "viewImage",
+                [new TextContentPart("See file"), new FileContentPart("image/png", null, Png, null)]
+            ),
+        ]);
+
+        Assert.Equal(
+            """[{"role":"tool","content":[{"type":"tool-result","toolCallId":"call_1","toolName":"viewImage","output":{"type":"content","value":[{"type":"text","text":"See file"},{"type":"file","mediaType":"image/png","data":{"type":"data","data":"iVBOR///"}}]}}]}]""",
+            result
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Test + "should keep tool-result content files that are not binary as they are",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "d367b8cf407a93857f003cd4ec048e6720c71233"
+    )]
+    public void Should_keep_tool_result_content_files_that_are_not_binary_as_they_are()
+    {
+        var result = Stringify.StringifyForTelemetryPrompt([
+            new ToolModelMessage(
+                "call_1",
+                "viewFiles",
+                [
+                    new FileContentPart("image/jpeg", "https://example.com/image.jpg", null, null),
+                    FileContentPart.FromText("text/plain", "hello"),
+                ]
+            ),
+        ]);
+
+        Assert.Equal(
+            """[{"role":"tool","content":[{"type":"tool-result","toolCallId":"call_1","toolName":"viewFiles","output":{"type":"content","value":[{"type":"file","mediaType":"image/jpeg","data":{"type":"url","url":"https://example.com/image.jpg"}},{"type":"file","mediaType":"text/plain","data":{"type":"text","text":"hello"}}]}}]}]""",
+            result
+        );
+    }
 }

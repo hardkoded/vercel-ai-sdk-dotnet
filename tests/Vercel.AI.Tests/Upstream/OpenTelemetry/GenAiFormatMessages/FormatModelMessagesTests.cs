@@ -163,4 +163,40 @@ public sealed class FormatModelMessagesTests
             Formatter.FormatModelMessages((string?)null, messages)
         );
     }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/otel/src/gen-ai-format-messages.test.ts::formatModelMessages::should base64-encode binary data in model tool-result content outputs",
+        Coverage = UpstreamCoverage.Partial,
+        Note = "The port has one byte[] type, so the ArrayBuffer, Buffer, cross-realm and image-data inputs do not apply.",
+        Commit = "d367b8cf407a93857f003cd4ec048e6720c71233"
+    )]
+    public void Should_base64_encode_binary_data_in_model_tool_result_content_outputs()
+    {
+        // The port has one byte[] type, so the ArrayBuffer, Buffer, cross-realm and image-data cases of upstream do not apply.
+        byte[] bytes = [0x89, 0x50, 0x4e, 0x47, 0xff, 0xff];
+        ModelMessage[] messages =
+        [
+            new ToolModelMessage(
+                "tc_bytes",
+                "viewImage",
+                [
+                    new FileContentPart("image/png", null, bytes, null),
+                    new FileContentPart(
+                        "application/pdf",
+                        "https://example.com/doc.pdf",
+                        null,
+                        null
+                    ),
+                ]
+            ),
+        ];
+
+        OtelJson.Equal(
+            """
+            [{"parts":[{"id":"tc_bytes","response":{"type":"content","value":[{"type":"file","mediaType":"image/png","data":{"type":"data","data":"iVBOR///"}},{"type":"file","mediaType":"application/pdf","data":{"type":"url","url":"https://example.com/doc.pdf"}}]},"type":"tool_call_response"}],"role":"tool"}]
+            """,
+            Formatter.FormatModelMessages((string?)null, messages)
+        );
+    }
 }
