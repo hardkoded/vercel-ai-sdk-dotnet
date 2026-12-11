@@ -204,6 +204,12 @@ public sealed class ProgressNotificationsTests
     private static string Progress(JsonElement token, double progress, double? total = null) =>
         Progress(token.GetRawText(), progress, total);
 
+    private static JsonElement ParseClone(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        return document.RootElement.Clone();
+    }
+
     private sealed class ToolCall(JsonElement parameters)
     {
         private readonly TaskCompletionSource<JsonElement> _result = new(
@@ -217,8 +223,7 @@ public sealed class ProgressNotificationsTests
 
         public Task<JsonElement> Result => _result.Task;
 
-        public void Complete(string json) =>
-            _result.TrySetResult(JsonDocument.Parse(json).RootElement.Clone());
+        public void Complete(string json) => _result.TrySetResult(ParseClone(json));
     }
 
     private sealed class ProgressTransport(bool modern)
@@ -242,8 +247,7 @@ public sealed class ProgressNotificationsTests
 
         public void SetProtocolVersion(string version) => ProtocolVersion = version;
 
-        public void Receive(string json) =>
-            OnMessage!(JsonDocument.Parse(json).RootElement.Clone());
+        public void Receive(string json) => OnMessage!(ParseClone(json));
 
         public Task<ToolCall> NextToolCall() =>
             Task.Run(() =>

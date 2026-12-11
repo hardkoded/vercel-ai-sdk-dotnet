@@ -172,7 +172,7 @@ public sealed class ProgressNotificationParams
     /// <summary>The <c>_meta</c> object, when the server sent one.</summary>
     public JsonElement? Meta { get; }
 
-    /// <summary>Reads the parameters. Returns false when they do not match <c>ProgressNotificationParamsSchema</c>.</summary>
+    /// <summary>Reads the parameters. Returns false unless the token and a numeric progress are present and any <c>total</c> is numeric, <c>message</c> a string and <c>_meta</c> an object.</summary>
     internal static bool TryParse(JsonElement element, out ProgressNotificationParams? parameters)
     {
         parameters = null;
