@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Receives MCP in-band notifications and cancels an in-flight request.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="server.mjs" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+</Project>
