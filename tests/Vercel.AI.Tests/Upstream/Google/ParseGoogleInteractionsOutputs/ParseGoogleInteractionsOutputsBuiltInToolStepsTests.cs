@@ -34,7 +34,8 @@ public sealed class ParseGoogleInteractionsOutputsBuiltInToolStepsTests
     [UpstreamTest(
         Prefix
             + "preserves signature, interactionId, searchType, serverName, and isError on built-in tool steps",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "c04b75428e70193be8b3da0c1ead5b3d7ac0a941"
     )]
     public void Preserves_signature_interactionId_searchType_serverName_and_isError_on_built_in_tool_steps()
     {
@@ -75,7 +76,8 @@ public sealed class ParseGoogleInteractionsOutputsBuiltInToolStepsTests
     [Fact]
     [UpstreamTest(
         Prefix + "omits empty signatures on built-in tool steps",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "c04b75428e70193be8b3da0c1ead5b3d7ac0a941"
     )]
     public void Omits_empty_signatures_on_built_in_tool_steps()
     {

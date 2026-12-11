@@ -51,7 +51,8 @@ public sealed class ConvertToGoogleInteractionsInputProviderExecutedBuiltInToolR
     [UpstreamTest(
         Prefix
             + "replays mixed google_search and client function_call without unmatched function calls or warnings",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "c04b75428e70193be8b3da0c1ead5b3d7ac0a941"
     )]
     public void Replays_mixed_google_search_and_client_function_call_without_unmatched_function_calls_or_warnings()
     {
@@ -93,7 +94,8 @@ public sealed class ConvertToGoogleInteractionsInputProviderExecutedBuiltInToolR
     [UpstreamTest(
         Prefix
             + "replays code_execution, url_context, file_search, google_maps, and mcp_server_tool steps",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "c04b75428e70193be8b3da0c1ead5b3d7ac0a941"
     )]
     public void Replays_code_execution_url_context_file_search_google_maps_and_mcp_server_tool_steps()
     {
@@ -151,7 +153,8 @@ public sealed class ConvertToGoogleInteractionsInputProviderExecutedBuiltInToolR
     [UpstreamTest(
         Prefix
             + "replays MCP tools whose name collides with a built-in Google tool as mcp_server_tool steps",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "c04b75428e70193be8b3da0c1ead5b3d7ac0a941"
     )]
     public void Replays_MCP_tools_whose_name_collides_with_a_built_in_Google_tool_as_mcp_server_tool_steps()
     {
@@ -186,7 +189,8 @@ public sealed class ConvertToGoogleInteractionsInputProviderExecutedBuiltInToolR
     [UpstreamTest(
         Prefix
             + "drops unrecognized provider-executed tool calls and assistant tool results with warnings",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "c04b75428e70193be8b3da0c1ead5b3d7ac0a941"
     )]
     public void Drops_unrecognized_provider_executed_tool_calls_and_assistant_tool_results_with_warnings()
     {

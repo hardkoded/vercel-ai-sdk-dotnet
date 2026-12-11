@@ -75,7 +75,8 @@ public sealed class ToolCallIdsTests
     [Fact]
     [UpstreamTest(
         "packages/google/src/interactions/build-google-interactions-stream-transform.test.ts::buildGoogleInteractionsStreamTransform — tool call IDs::preserves signature, searchType, serverName, and isError across built-in tool start and delta events",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "c04b75428e70193be8b3da0c1ead5b3d7ac0a941"
     )]
     public void Preserves_signature_searchType_serverName_and_isError_across_built_in_tool_start_and_delta_events()
     {
