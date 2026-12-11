@@ -214,8 +214,6 @@ public sealed class GenerateTextIntegrationTests
     [UpstreamTest(
         Test
             + "serializes Uint8Array file data in content tool results as base64 in gen_ai.input.messages",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "A tool returns file data to the model as base64 text (FileToolModelContentPart), not as bytes, so the bytes input is not reachable.",
         Commit = "d367b8cf407a93857f003cd4ec048e6720c71233"
     )]
     public async Task Serializes_Uint8Array_file_data_in_content_tool_results_as_base64_in_gen_ai_input_messages()
@@ -223,6 +221,7 @@ public sealed class GenerateTextIntegrationTests
         using var tracer = new MockTracer();
         var integration = new OtelIntegration(new OtelOptions { Tracer = tracer.Source });
         const string base64 = "iVBOR///";
+        byte[] bytes = [0x89, 0x50, 0x4e, 0x47, 0xff, 0xff];
         var viewImage = Tool.Function(
             "viewImage",
             null,
@@ -230,7 +229,7 @@ public sealed class GenerateTextIntegrationTests
             (_, _) => Task.FromResult("{\"ok\":true}")
         );
         viewImage.ToModelOutput = _ => new ContentToolModelOutput([
-            new FileToolModelContentPart("image/png", base64),
+            new FileToolModelContentPart("image/png", bytes),
         ]);
 
         await new AiClient(

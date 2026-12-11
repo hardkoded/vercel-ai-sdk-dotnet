@@ -4634,7 +4634,7 @@ internal static class Generation
                 new FileContentPart(
                     file.MediaType,
                     null,
-                    Convert.FromBase64String(file.Data.TextData ?? string.Empty),
+                    file.Data.Bytes ?? Convert.FromBase64String(file.Data.TextData ?? string.Empty),
                     file.FileName
                 )
             );
