@@ -190,7 +190,10 @@ public sealed class InworldTranscriptionModel : ITranscriptionModel, ITranscript
 
     private JsonObject GetArgs(TranscriptionModelCall call)
     {
-        var inworld = InworldOptions(call.ProviderOptions);
+        var inworld = ParseInworldOptions(
+            call.ProviderOptions,
+            InworldTranscriptionModelOptions.InworldTranscriptionModelOptionsShape()
+        );
 
         // Request word timestamps by default so that `segments` is populated, matching how callers expect
         // transcription results to carry timings.

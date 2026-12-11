@@ -219,7 +219,10 @@ public sealed class InworldSpeechModel : ISpeechModel
     private (JsonObject Body, List<OperationWarning> Warnings) GetArgs(SpeechModelCall call)
     {
         var warnings = new List<OperationWarning>();
-        var inworld = InworldOptions(call.ProviderOptions);
+        var inworld = ParseInworldOptions(
+            call.ProviderOptions,
+            InworldSpeechModelOptions.InworldSpeechModelOptionsShape()
+        );
 
         if (string.IsNullOrWhiteSpace(call.Voice))
         {

@@ -87,7 +87,7 @@ Set these under `ProviderOptions["inworld"]`, as a JSON object with camelCase ke
 | `pronunciationDictionarySettings` | `{ "dictionaries": [{ "dictionary": "workspaces/{workspace_id}/pronunciationDictionaries/{dictionary_id}" }] }`. Needs `inworld-tts-2` and an explicit `Language`. |
 | `lipsyncConfig` | `{ "visemeSet": "OPENXR" }`. An empty object enables lip-sync with the default viseme set. Returns `timestampInfo.lipsyncAlignment`. |
 
-The port does not validate these options before the request. The Inworld API rejects an invalid value, and the failure surfaces as an `ApiException`.
+The port validates these options before the request, like upstream's `inworldSpeechModelOptionsSchema`: `sampleRate` is an integer from 8000 to 48000, `bitRate` is a positive integer, `temperature` is from 0 to 2, and `deliveryMode`, `timestampType`, `applyTextNormalization` and `lipsyncConfig.visemeSet` take only the values above. A bad value throws an `InvalidArgumentError` for `providerOptions` and sends no request.
 
 ### Usage and provider metadata
 
@@ -133,6 +133,8 @@ Set these under `ProviderOptions["inworld"]`.
 | `prompts` | Custom vocabulary terms (up to 100) that bias recognition. |
 | `includeWordTimestamps` | Per-word timings. Defaults to `true` in this provider so that `Segments` is populated. Set `false` to disable. |
 | `voiceProfile` | `{ "enableVoiceProfile": true, "topN": 5, "allowedLabels": { "age": [], "gender": [], "emotion": [], "vocalStyle": [], "accent": [] } }`. Sent as `transcribeConfig.voiceProfileConfig`. |
+
+The port validates these options before the request, like upstream's `inworldTranscriptionModelOptionsSchema`: `audioEncoding` is one of the listed encodings, `sampleRate`, `numberOfChannels` and `voiceProfile.topN` are positive integers, and the other values must have the types shown. A bad value throws an `InvalidArgumentError` for `providerOptions` and sends no request.
 
 ### Results and provider metadata
 

@@ -148,6 +148,28 @@ public sealed class InworldProvider : OpenAICompatibleProvider
         return null;
     }
 
+    /// <summary>
+    /// Validates the <c>inworld</c> provider options against <paramref name="shape"/> before the request. Maps to
+    /// <c>parseProviderOptions</c> with the model options schema.
+    /// </summary>
+    internal static JsonElement? ParseInworldOptions(
+        JsonElement providerOptions,
+        IReadOnlyDictionary<string, OptionValidator> shape
+    )
+    {
+        var options = InworldOptions(providerOptions);
+        if (options is { } value && ProviderOptionShape.Validate(value, shape, false) is { } error)
+        {
+            throw new InvalidArgumentError(
+                "providerOptions",
+                value.GetRawText(),
+                "invalid inworld provider options: " + error
+            );
+        }
+
+        return options;
+    }
+
     internal static JsonElement? Option(JsonElement? options, string name)
     {
         return
