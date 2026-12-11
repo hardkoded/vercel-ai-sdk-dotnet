@@ -795,17 +795,29 @@ internal static class DeepgramStreamingTranscription
             var speechFinal =
                 root.TryGetProperty("speech_final", out var speech)
                 && speech.ValueKind == JsonValueKind.True;
-            var metadata = JsonSerializer.SerializeToElement(
-                new Dictionary<string, object>
-                {
-                    ["deepgram"] = new Dictionary<string, object> { ["speechFinal"] = speechFinal },
-                }
+            var streamingMetadata = new DeepgramStreamingTranscriptionProviderMetadata
+            {
+                SpeechFinal = speechFinal,
+            };
+            var metadata = DeepgramTranscriptionProviderMetadataParser.ToProviderMetadata(
+                streamingMetadata
             );
             if (
                 root.TryGetProperty("is_final", out var isFinal)
                 && isFinal.ValueKind == JsonValueKind.True
             )
             {
+                // Speaker labels and entities, parsed apart so that they never fail the stream.
+                var (entities, speakerLabels) =
+                    DeepgramTranscriptionProviderMetadataParser.ExtractDeepgramStreamingResultMetadata(
+                        root,
+                        channelIndex ?? 0
+                    );
+                streamingMetadata.Entities = entities;
+                streamingMetadata.SpeakerLabels = speakerLabels;
+                metadata = DeepgramTranscriptionProviderMetadataParser.ToProviderMetadata(
+                    streamingMetadata
+                );
                 if (transcript.Length > 0)
                 {
                     _finalTexts.Add(

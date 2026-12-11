@@ -1175,6 +1175,343 @@ public sealed class DeepgramStreamingTranscriptionTests
         );
     }
 
+    private const string ProviderMetadataCommit = "a0284d4b2846db67b5388eccad50ef0250dd1881";
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "adds speaker labels and entities to final transcript parts",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = ProviderMetadataCommit
+    )]
+    public async Task Adds_speaker_labels_and_entities_to_final_transcript_parts()
+    {
+        JsonObject Diarized(bool isFinal)
+        {
+            var message = Results("Hello! Acme.", isFinal, 1);
+            message["channel"]!["alternatives"]![0]!["words"] = new JsonArray(
+                new JsonObject
+                {
+                    ["word"] = "hello",
+                    ["punctuated_word"] = "Hello!",
+                    ["start"] = 0.2,
+                    ["end"] = 0.8,
+                    ["speaker"] = 0,
+                },
+                new JsonObject
+                {
+                    ["word"] = "acme",
+                    ["punctuated_word"] = "Acme.",
+                    ["start"] = 0.9,
+                    ["end"] = 1.3,
+                    ["speaker"] = 1,
+                }
+            );
+            message["entities"] = new JsonArray(
+                new JsonObject
+                {
+                    ["label"] = "ORGANIZATION",
+                    ["value"] = "Acme",
+                    ["confidence"] = 0.9,
+                    ["start_word"] = 1,
+                    ["end_word"] = 2,
+                }
+            );
+            return message;
+        }
+
+        var values = await RunSession(Diarized(false), Diarized(true));
+
+        var partial = Assert.Single(values, part => part.Type == "transcript-partial");
+        AssertJson("{\"deepgram\":{\"speechFinal\":false}}", partial.ProviderMetadata);
+        var final = Assert.Single(values, part => part.Type == "transcript-final");
+        Assert.Equal("Hello! Acme.", final.Text);
+        Assert.Equal(0, final.StartSecond);
+        Assert.Equal(1.5, final.EndSecond);
+        Assert.Equal(1, final.ChannelIndex);
+        AssertJson(
+            """
+            {"deepgram":{"speechFinal":true,
+              "entities":[{"channelIndex":1,"label":"ORGANIZATION","value":"Acme","confidence":0.9,"startWord":1,"endWord":2}],
+              "speakerLabels":[
+                {"channelIndex":1,"text":"Hello!","startSecond":0.2,"endSecond":0.8,"speaker":0},
+                {"channelIndex":1,"text":"Acme.","startSecond":0.9,"endSecond":1.3,"speaker":1}]}}
+            """,
+            final.ProviderMetadata
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "accepts entities on the transcript alternative",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = ProviderMetadataCommit
+    )]
+    public async Task Accepts_entities_on_the_transcript_alternative()
+    {
+        var message = Results("Hello!", true);
+        message["channel"]!["alternatives"]![0]!["entities"] = new JsonArray(
+            new JsonObject
+            {
+                ["label"] = "NAME",
+                ["value"] = "Hello",
+                ["start_word"] = 0,
+                ["end_word"] = 1,
+            }
+        );
+
+        var values = await RunSession(message);
+
+        AssertJson(
+            """
+            {"deepgram":{"speechFinal":true,
+              "entities":[{"channelIndex":0,"label":"NAME","value":"Hello","startWord":0,"endWord":1}]}}
+            """,
+            Assert.Single(values, part => part.Type == "transcript-final").ProviderMetadata
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "drops malformed speaker labels and entities without failing the stream",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = ProviderMetadataCommit
+    )]
+    public async Task Drops_malformed_speaker_labels_and_entities_without_failing_the_stream()
+    {
+        var message = Results("Hello!", true);
+        message["entities"] = "unexpected";
+        message["channel"]!["alternatives"]![0]!["words"] = new JsonArray(
+            new JsonObject
+            {
+                ["word"] = "hello",
+                ["punctuated_word"] = "Hello!",
+                ["start"] = 0.2,
+                ["end"] = 0.8,
+                ["speaker"] = "zero",
+            }
+        );
+
+        var values = await RunSession(message);
+
+        var final = Assert.Single(values, part => part.Type == "transcript-final");
+        Assert.Equal("Hello!", final.Text);
+        Assert.Equal(0, final.StartSecond);
+        Assert.Equal(1.5, final.EndSecond);
+        Assert.Equal(0, final.ChannelIndex);
+        AssertJson("{\"deepgram\":{\"speechFinal\":true}}", final.ProviderMetadata);
+        Assert.Equal("finish", values[^1].Type);
+        Assert.Equal("Hello!", values[^1].Text);
+    }
+
+    [Theory]
+    [InlineData(
+        "keeps the well-formed entities and speaker labels among malformed ones",
+        """[{"label":"NAME","value":"Hello","end_word":1},{"label":"NAME","value":"Hello","start_word":0,"end_word":1},{"label":"NAME","value":null,"start_word":0,"end_word":1},{"label":"NAME","value":"Hello","start_word":"0","end_word":"1"}]""",
+        """[{"word":"hello","punctuated_word":"Hello","start":0.2,"end":0.5,"speaker":0},{"word":"there","start":0.5,"end":0.8,"speaker":"one"}]""",
+        """{"entities":[{"channelIndex":0,"label":"NAME","value":"Hello","startWord":0,"endWord":1}],"speakerLabels":[{"channelIndex":0,"text":"Hello","startSecond":0.2,"endSecond":0.5,"speaker":0}]}"""
+    )]
+    [InlineData(
+        "leaves out entities and speaker labels whose items are all malformed",
+        """[{"label":"NAME","value":null,"start_word":0,"end_word":1},42]""",
+        """[{"word":"hello","start":0.2,"end":0.8,"speaker":"zero"}]""",
+        "{}"
+    )]
+    [UpstreamTest(
+        Prefix + "%s",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = ProviderMetadataCommit
+    )]
+    public async Task Keeps_the_well_formed_entities_and_speaker_labels(
+        string name,
+        string entities,
+        string words,
+        string expected
+    )
+    {
+        Assert.NotEmpty(name);
+        var message = Results("Hello!", true);
+        message["entities"] = JsonNode.Parse(entities);
+        message["channel"]!["alternatives"]![0]!["words"] = JsonNode.Parse(words);
+
+        var values = await RunSession(message);
+
+        var expectedMetadata = JsonNode.Parse(expected)!.AsObject();
+        var deepgram = new JsonObject { ["speechFinal"] = true };
+        foreach (var (key, value) in expectedMetadata.ToList())
+        {
+            expectedMetadata.Remove(key);
+            deepgram[key] = value;
+        }
+
+        AssertJson(
+            new JsonObject { ["deepgram"] = deepgram }.ToJsonString(),
+            Assert.Single(values, part => part.Type == "transcript-final").ProviderMetadata
+        );
+        Assert.Equal("finish", values[^1].Type);
+        Assert.Equal("Hello!", values[^1].Text);
+    }
+
+    // Opens a Nova session with `detectEntities`, sends one final `Results` message and returns the session's URL,
+    // warnings and parts.
+    private static async Task<(
+        ModelStreamPart? Final,
+        Uri Url,
+        IReadOnlyList<OperationWarning> Warnings
+    )> StreamWithEntities(bool detectEntities)
+    {
+        MockWebSocket.Reset();
+        var result = await Stream(
+            Model(),
+            Audio(),
+            Pcm16,
+            providerOptions: "{\"deepgram\":{\"detectEntities\":"
+                + (detectEntities ? "true" : "false")
+                + "}}"
+        );
+        var parts = Collect(result);
+        var socket = MockWebSocket.Instances[0];
+        socket.Open();
+        await Wait.UntilAsync(() => socket.Sent.Count == 3);
+        // The shape a live Nova-3 session sends with detect_entities=true: the list sits at the top level of the
+        // final `Results` message.
+        var message = Results("Call Jane at Acme.");
+        if (detectEntities)
+        {
+            message["entities"] = new JsonArray(
+                new JsonObject
+                {
+                    ["label"] = "NAME",
+                    ["value"] = "Jane",
+                    ["raw_value"] = "jane",
+                    ["confidence"] = 0.98,
+                    ["start_word"] = 1,
+                    ["end_word"] = 2,
+                },
+                new JsonObject
+                {
+                    ["label"] = "ORGANIZATION",
+                    ["value"] = "Acme",
+                    ["raw_value"] = "acme",
+                    ["confidence"] = 0.95,
+                    ["start_word"] = 3,
+                    ["end_word"] = 4,
+                }
+            );
+        }
+
+        socket.Message(message);
+        socket.Message(new JsonObject { ["type"] = "Metadata", ["duration"] = 1.5 });
+        var values = await parts;
+        return (
+            values.FirstOrDefault(part => part.Type == "transcript-final"),
+            socket.Url,
+            values[0].Warnings!
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "returns the entities of a final Results message when detectEntities is true",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = ProviderMetadataCommit
+    )]
+    public async Task Returns_the_entities_of_a_final_Results_message_when_detectEntities_is_true()
+    {
+        var (final, url, warnings) = await StreamWithEntities(true);
+
+        Assert.Equal(new[] { "true" }, Query(url)["detect_entities"]);
+        Assert.Empty(warnings);
+        Assert.Equal("transcript-final", final!.Type);
+        // Exact: the streaming metadata type is everything the part carries.
+        AssertJson(
+            """
+            {"deepgram":{"speechFinal":true,"entities":[
+              {"channelIndex":0,"label":"NAME","value":"Jane","rawValue":"jane","confidence":0.98,"startWord":1,"endWord":2},
+              {"channelIndex":0,"label":"ORGANIZATION","value":"Acme","rawValue":"acme","confidence":0.95,"startWord":3,"endWord":4}]}}
+            """,
+            final.ProviderMetadata
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "sends detect_entities=false and returns no entities when detectEntities is false",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = ProviderMetadataCommit
+    )]
+    public async Task Sends_detect_entities_false_and_returns_no_entities_when_detectEntities_is_false()
+    {
+        var (final, url, warnings) = await StreamWithEntities(false);
+
+        Assert.Equal(new[] { "false" }, Query(url)["detect_entities"]);
+        Assert.Empty(warnings);
+        Assert.False(
+            final!.ProviderMetadata!.Value.GetProperty("deepgram").TryGetProperty("entities", out _)
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "warns about detectEntities on Flux and does not send it",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = ProviderMetadataCommit
+    )]
+    public async Task Warns_about_detectEntities_on_Flux_and_does_not_send_it()
+    {
+        MockWebSocket.Reset();
+        var provider = DeepgramProvider.Create(
+            new DeepgramOptions { ApiKey = "test-key", WebSocket = MockWebSocket.Factory }
+        );
+        var result = await Stream(
+            provider.TranscriptionModel("flux-general-en"),
+            Audio(),
+            Pcm16,
+            providerOptions: "{\"deepgram\":{\"detectEntities\":true}}"
+        );
+        var parts = Collect(result);
+        var socket = MockWebSocket.Instances[0];
+        Assert.False(Query(socket.Url).ContainsKey("detect_entities"));
+        socket.Open();
+        await Task.Delay(50);
+        socket.ServerClose();
+
+        var first = (await parts)[0];
+        Assert.Equal("stream-start", first.Type);
+        var warning = Assert.Single(first.Warnings!);
+        Assert.Equal("unsupported", warning.Type);
+        Assert.Equal("providerOptions.deepgram.detectEntities", warning.Feature);
+    }
+
+    // Opens a Nova session, sends the messages and a Metadata message, and returns the parts.
+    private static async Task<List<ModelStreamPart>> RunSession(params JsonObject[] messages)
+    {
+        MockWebSocket.Reset();
+        var result = await Stream(Model(), Audio(), Pcm16);
+        var parts = Collect(result);
+        var socket = MockWebSocket.Instances[0];
+        socket.Open();
+        await Wait.UntilAsync(() => socket.Sent.Count == 3);
+        foreach (var message in messages)
+        {
+            socket.Message(message);
+        }
+
+        socket.Message(new JsonObject { ["type"] = "Metadata", ["duration"] = 1.5 });
+        return await parts;
+    }
+
+    private static void AssertJson(string expected, JsonElement? actual)
+    {
+        Assert.NotNull(actual);
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse(expected),
+                JsonNode.Parse(actual!.Value.GetRawText())
+            ),
+            "Expected " + expected + " but was " + actual.Value.GetRawText()
+        );
+    }
+
     // Opens a session with the options and returns its URL and the warnings on stream-start.
     private static async Task<(Uri Url, IReadOnlyList<OperationWarning> Warnings)> Connect(
         string deepgram

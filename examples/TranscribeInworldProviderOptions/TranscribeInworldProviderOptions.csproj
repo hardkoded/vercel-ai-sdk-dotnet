@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Transcribes audio with Inworld inworld/inworld-stt-1, a language hint, prompts and voice profile detection.</Description>
+    </PropertyGroup>
+</Project>

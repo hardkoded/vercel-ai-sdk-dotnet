@@ -119,5 +119,13 @@
       }
     }
   },
-  "warnings": []
+  "warnings": [],
+  "providerMetadata": {
+    "cohere": {
+      "billedUnits": {
+        "inputTokens": 119,
+        "outputTokens": 52
+      }
+    }
+  }
 }

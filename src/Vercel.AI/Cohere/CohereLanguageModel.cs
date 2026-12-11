@@ -156,15 +156,20 @@ public sealed class CohereLanguageModel : ILanguageModel
             ? Usage(usageElement)
             : new LanguageModelUsage(null, null, null);
 
-        // Returned when `logprobs` is requested.
-        JsonElement? providerMetadata = null;
+        // Logprobs are returned when `logprobs` is requested.
+        IEnumerable<JsonElement>? logprobs = null;
         if (
-            root.TryGetProperty("logprobs", out var logprobs)
-            && logprobs.ValueKind != JsonValueKind.Null
+            root.TryGetProperty("logprobs", out var logprobsElement)
+            && logprobsElement.ValueKind != JsonValueKind.Null
         )
         {
-            providerMetadata = LogprobsMetadata(ValidateLogprobs(logprobs).EnumerateArray());
+            logprobs = ValidateLogprobs(logprobsElement).EnumerateArray().ToList();
         }
+
+        var providerMetadata = CohereChatProviderMetadata.GetCohereChatProviderMetadata(
+            logprobs,
+            usage.Raw
+        );
 
         return new LanguageModelGenerateResult(
             content,
@@ -245,7 +250,10 @@ public sealed class CohereLanguageModel : ILanguageModel
                 state.FinishReason,
                 state.Usage,
                 state.RawFinishReason,
-                state.Logprobs.Count > 0 ? LogprobsMetadata(state.Logprobs) : null
+                CohereChatProviderMetadata.GetCohereChatProviderMetadata(
+                    state.Logprobs.Count > 0 ? state.Logprobs : null,
+                    state.Usage.Raw
+                )
             );
         }
         finally
@@ -518,17 +526,6 @@ public sealed class CohereLanguageModel : ILanguageModel
         }
     }
 
-    private static JsonElement LogprobsMetadata(IEnumerable<JsonElement> logprobs) =>
-        JsonSerializer.SerializeToElement(
-            new Dictionary<string, object>
-            {
-                [CohereProvider.ProviderName] = new Dictionary<string, object>
-                {
-                    ["logprobs"] = logprobs.ToList(),
-                },
-            }
-        );
-
     private static FinishReason MapFinishReason(string? finishReason)
     {
         return finishReason switch
@@ -542,7 +539,8 @@ public sealed class CohereLanguageModel : ILanguageModel
     }
 
     // Input and output come from usage.tokens, which Cohere may leave out. Billed units are a different measure
-    // than tokens, so they are only validated and kept in the raw usage. The usage object is kept unchanged as raw usage.
+    // than tokens, so they are never used as token counts. They are returned in providerMetadata.cohere.billedUnits.
+    // The usage object is kept unchanged as raw usage.
     private static LanguageModelUsage Usage(JsonElement usage)
     {
         if (usage.ValueKind == JsonValueKind.Null)
@@ -577,6 +575,8 @@ public sealed class CohereLanguageModel : ILanguageModel
         {
             Count(billed, "input_tokens", usage);
             Count(billed, "output_tokens", usage);
+            Count(billed, "search_units", usage);
+            Count(billed, "classifications", usage);
         }
 
         int? cacheRead = null;
@@ -609,7 +609,7 @@ public sealed class CohereLanguageModel : ILanguageModel
         );
     }
 
-    private static int? Count(JsonElement owner, string name, JsonElement usage)
+    internal static int? Count(JsonElement owner, string name, JsonElement usage)
     {
         if (owner.ValueKind != JsonValueKind.Object)
         {

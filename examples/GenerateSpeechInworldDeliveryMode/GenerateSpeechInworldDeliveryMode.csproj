@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Generates speech with Inworld inworld-tts-2 using a delivery mode, word timestamps and lip-sync visemes.</Description>
+    </PropertyGroup>
+</Project>

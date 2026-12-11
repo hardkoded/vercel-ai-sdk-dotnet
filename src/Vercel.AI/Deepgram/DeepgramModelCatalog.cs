@@ -294,6 +294,18 @@ public static class DeepgramModelCatalog
             providerOptions[key] = batchOnly;
         }
 
+        // Deepgram supports entity detection on streaming for Nova, Nova-2, Nova-3 and Enhanced, not for Base models.
+        if (modelId.StartsWith("base", StringComparison.Ordinal))
+        {
+            providerOptions["detectEntities"] = batchOnly;
+        }
+
+        // Deepgram offers keyterm prompting on Nova-3 models and Flux only.
+        if (known && !modelId.StartsWith("nova-3", StringComparison.Ordinal))
+        {
+            providerOptions["keyterm"] = ModelCapability.Unsupported;
+        }
+
         return new DeepgramTranscriptionCapabilities(
             false,
             new TranscriptionCapabilities

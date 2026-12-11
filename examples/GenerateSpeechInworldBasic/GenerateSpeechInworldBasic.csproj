@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Generates speech with Inworld inworld-tts-2 and saves it to a file.</Description>
+    </PropertyGroup>
+</Project>
