@@ -111,33 +111,33 @@ internal static class ProviderOptionShape
     {
         return new OptionValidator(
             value =>
-        {
-            if (value.ValueKind != JsonValueKind.Array)
             {
-                return "expected array, received " + Describe(value);
-            }
-
-            if (length is { } expected && value.GetArrayLength() != expected)
-            {
-                return "expected an array of exactly "
-                    + expected.ToString(CultureInfo.InvariantCulture)
-                    + " item(s)";
-            }
-
-            var index = 0;
-            foreach (var element in value.EnumerateArray())
-            {
-                var error = item.Validate(element);
-                if (error != null)
+                if (value.ValueKind != JsonValueKind.Array)
                 {
-                    return "[" + index.ToString(CultureInfo.InvariantCulture) + "]: " + error;
+                    return "expected array, received " + Describe(value);
                 }
 
-                index++;
-            }
+                if (length is { } expected && value.GetArrayLength() != expected)
+                {
+                    return "expected an array of exactly "
+                        + expected.ToString(CultureInfo.InvariantCulture)
+                        + " item(s)";
+                }
 
-            return null;
-        },
+                var index = 0;
+                foreach (var element in value.EnumerateArray())
+                {
+                    var error = item.Validate(element);
+                    if (error != null)
+                    {
+                        return "[" + index.ToString(CultureInfo.InvariantCulture) + "]: " + error;
+                    }
+
+                    index++;
+                }
+
+                return null;
+            },
             value =>
             {
                 var result = new JsonArray();
@@ -156,8 +156,7 @@ internal static class ProviderOptionShape
     {
         return new OptionValidator(
             value => value.ValueKind == JsonValueKind.Null ? null : inner.Validate(value),
-            value =>
-                value.ValueKind == JsonValueKind.Null ? null : inner.Normalize(value)
+            value => value.ValueKind == JsonValueKind.Null ? null : inner.Normalize(value)
         );
     }
 

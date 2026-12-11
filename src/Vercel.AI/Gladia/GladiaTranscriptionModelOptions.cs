@@ -37,7 +37,10 @@ internal static class GladiaTranscriptionModelOptions
         {
             ["contextPrompt"] = ProviderOptionShape.Nullish(text),
             ["customVocabulary"] = ProviderOptionShape.Nullish(
-                ProviderOptionShape.Union(flag, ProviderOptionShape.ArrayOf(new OptionValidator(_ => null)))
+                ProviderOptionShape.Union(
+                    flag,
+                    ProviderOptionShape.ArrayOf(new OptionValidator(_ => null))
+                )
             ),
             ["customVocabularyConfig"] = ProviderOptionShape.Nullish(
                 ProviderOptionShape.ObjectOf(
