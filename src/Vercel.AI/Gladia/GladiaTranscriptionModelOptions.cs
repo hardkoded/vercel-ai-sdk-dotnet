@@ -37,7 +37,10 @@ internal static class GladiaTranscriptionModelOptions
         {
             ["contextPrompt"] = ProviderOptionShape.Nullish(text),
             ["customVocabulary"] = ProviderOptionShape.Nullish(
-                ProviderOptionShape.Union(flag, ProviderOptionShape.ArrayOf(_ => null))
+                ProviderOptionShape.Union(
+                    flag,
+                    ProviderOptionShape.ArrayOf(new OptionValidator(_ => null))
+                )
             ),
             ["customVocabularyConfig"] = ProviderOptionShape.Nullish(
                 ProviderOptionShape.ObjectOf(
@@ -151,13 +154,14 @@ internal static class GladiaTranscriptionModelOptions
                 ProviderOptionShape.ObjectOf(
                     new Dictionary<string, OptionValidator>(StringComparer.Ordinal)
                     {
-                        ["spellingDictionary"] = value =>
+                        ["spellingDictionary"] = new OptionValidator(value =>
                             value.ValueKind != System.Text.Json.JsonValueKind.Object
                                 ? "expected object"
                                 : value
                                     .EnumerateObject()
-                                    .Select(entry => strings(entry.Value))
-                                    .FirstOrDefault(error => error != null),
+                                    .Select(entry => strings.Validate(entry.Value))
+                                    .FirstOrDefault(error => error != null)
+                        ),
                     },
                     false,
                     "spellingDictionary"
@@ -195,8 +199,12 @@ internal static class GladiaTranscriptionModelOptions
                     ["processedTextType"] = ProviderOptionShape.Enum("MARKER", "MASK"),
                 }
             ),
-            ["customMetadata"] = ProviderOptionShape.Nullish(value =>
-                value.ValueKind == System.Text.Json.JsonValueKind.Object ? null : "expected object"
+            ["customMetadata"] = ProviderOptionShape.Nullish(
+                new OptionValidator(value =>
+                    value.ValueKind == System.Text.Json.JsonValueKind.Object
+                        ? null
+                        : "expected object"
+                )
             ),
             ["sentences"] = ProviderOptionShape.Nullish(flag),
             ["displayMode"] = ProviderOptionShape.Nullish(flag),

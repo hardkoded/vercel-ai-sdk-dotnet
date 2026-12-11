@@ -63,7 +63,7 @@ internal sealed class AzureTranscriptionModelOptionsSchema
             return new AzureTranscriptionModelOptionsSchema(null, null, null);
         }
 
-        var error = ProviderOptionShape.Validate(options, Shape(), true);
+        var parsed = ProviderOptionShape.Parse(options, Shape(), true, out var error);
         if (error != null)
         {
             throw new InvalidArgumentException(
@@ -74,9 +74,9 @@ internal sealed class AzureTranscriptionModelOptionsSchema
         }
 
         return new AzureTranscriptionModelOptionsSchema(
-            OpenAIJson.String(options, "api"),
-            OpenAIJson.String(options, "language"),
-            options
+            OpenAIJson.String(parsed!.Value, "api"),
+            OpenAIJson.String(parsed.Value, "language"),
+            parsed.Value
         );
     }
 
