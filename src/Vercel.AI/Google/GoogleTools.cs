@@ -87,7 +87,8 @@ public static class GoogleTools
             Args(
                 ("searchTypes", options?.SearchTypes?.DeepClone()),
                 ("timeRangeFilter", options?.TimeRangeFilter?.DeepClone())
-            )
+            ),
+            QueriesInputSchema
         );
     }
 
@@ -100,13 +101,13 @@ public static class GoogleTools
     /// <summary>The <c>google.google_maps</c> tool. Maps to <c>googleMaps</c>.</summary>
     public static Tool GoogleMaps(string name = "google_maps")
     {
-        return Tool.ProviderDefined("google.google_maps", name, Args());
+        return Tool.ProviderDefined("google.google_maps", name, Args(), QueriesInputSchema);
     }
 
     /// <summary>The <c>google.url_context</c> tool. Maps to <c>urlContext</c>.</summary>
     public static Tool UrlContext(string name = "url_context")
     {
-        return Tool.ProviderDefined("google.url_context", name, Args());
+        return Tool.ProviderDefined("google.url_context", name, Args(), UrlsInputSchema);
     }
 
     /// <summary>The <c>google.file_search</c> tool. Maps to <c>fileSearch</c>.</summary>
@@ -133,7 +134,8 @@ public static class GoogleTools
                     "metadataFilter",
                     options.MetadataFilter != null ? JsonValue.Create(options.MetadataFilter) : null
                 )
-            )
+            ),
+            LooseInputSchema
         );
     }
 
@@ -199,11 +201,33 @@ public static class GoogleTools
                 ("url", options?.Url != null ? JsonValue.Create(options.Url) : null),
                 ("headers", headers),
                 ("allowedTools", allowed)
-            )
+            ),
+            LooseInputSchema
         );
         tool.RedactArgs = toolArgs =>
             RedactGoogleToolCredentials.RedactGoogleToolArgs("google.mcp_server", toolArgs);
         return tool;
+    }
+
+    // Maps to `z.looseObject({})`: the model-supplied arguments are kept.
+    private static readonly JsonElement LooseInputSchema = Schema(
+        """{"type":"object","additionalProperties":true}"""
+    );
+
+    // Maps to `z.looseObject({ queries: z.array(z.string()).optional() })`.
+    private static readonly JsonElement QueriesInputSchema = Schema(
+        """{"type":"object","properties":{"queries":{"type":"array","items":{"type":"string"}}},"additionalProperties":true}"""
+    );
+
+    // Maps to `z.looseObject({ urls: z.array(z.string()).optional() })`.
+    private static readonly JsonElement UrlsInputSchema = Schema(
+        """{"type":"object","properties":{"urls":{"type":"array","items":{"type":"string"}}},"additionalProperties":true}"""
+    );
+
+    private static JsonElement Schema(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        return document.RootElement.Clone();
     }
 
     /// <summary>The JSON object of the arguments that are set.</summary>
