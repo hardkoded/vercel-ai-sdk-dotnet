@@ -215,7 +215,8 @@ public sealed class GenerateTextIntegrationTests
         Test
             + "serializes Uint8Array file data in content tool results as base64 in gen_ai.input.messages",
         Coverage = UpstreamCoverage.Partial,
-        Note = "A tool returns file data to the model as base64 text (FileToolModelContentPart), not as bytes, so the bytes input is not reachable."
+        Note = "A tool returns file data to the model as base64 text (FileToolModelContentPart), not as bytes, so the bytes input is not reachable.",
+        Commit = "d367b8cf407a93857f003cd4ec048e6720c71233"
     )]
     public async Task Serializes_Uint8Array_file_data_in_content_tool_results_as_base64_in_gen_ai_input_messages()
     {

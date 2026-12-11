@@ -155,7 +155,8 @@ public sealed class FormatInputMessagesTests
     [Fact]
     [UpstreamTest(
         "packages/otel/src/gen-ai-format-messages.test.ts::formatInputMessages::should base64-encode binary file data in content tool result outputs",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "d367b8cf407a93857f003cd4ec048e6720c71233"
     )]
     public void Should_base64_encode_binary_file_data_in_content_tool_result_outputs()
     {
