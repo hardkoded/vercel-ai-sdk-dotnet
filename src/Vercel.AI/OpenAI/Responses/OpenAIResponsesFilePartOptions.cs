@@ -34,6 +34,12 @@ public sealed class OpenAIResponsesAudioFormat
 /// </summary>
 public sealed class OpenAIResponsesFilePartOptions
 {
+    /// <summary>
+    /// Video read execution mode of a <c>video/*</c> file reference: <c>server</c> or <c>client</c>. It must match the
+    /// <c>Execution</c> of <see cref="OpenAITools.VideoRead"/>. Defaults to the tool's mode, or <c>server</c>.
+    /// </summary>
+    public string? Execution { get; set; }
+
     /// <summary>Audio format metadata for <c>audio/*</c> inputs. See <see cref="OpenAIResponsesAudioFormat"/>.</summary>
     public OpenAIResponsesAudioFormat? AudioFormat { get; set; }
 
@@ -51,6 +57,11 @@ public sealed class OpenAIResponsesFilePartOptions
     )
     {
         var json = new JsonObject();
+        if (Execution != null)
+        {
+            json["execution"] = Execution;
+        }
+
         if (AudioFormat is { } format)
         {
             var audioFormat = new JsonObject { ["type"] = format.Type };

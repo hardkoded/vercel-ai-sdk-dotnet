@@ -204,6 +204,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         ["openai.apply_patch"] = "apply_patch",
         ["openai.tool_search"] = "tool_search",
         ["openai.programmatic_tool_calling"] = "programmatic_tool_calling",
+        ["openai.video_read"] = "video_read",
     };
 
     internal static ToolNameMapping CreateToolNameMapping(
@@ -463,9 +464,32 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 CustomProviderToolNames = customProviderToolNames,
                 OutputSchemaToolNames = outputSchemaToolNames,
                 SupportsAsyncToolCalling = capabilities.SupportsAsyncToolCalling,
+                SupportsVideoUnderstanding = capabilities.VideoUnderstanding,
                 ProviderOptionsName = providerOptionsName,
             }
         );
+        var videoReadExecution = prepared
+            .Tools?.OfType<JsonObject>()
+            .FirstOrDefault(tool => tool["type"]?.GetValue<string>() == "video_read")
+            ?["execution"]?.GetValue<string>();
+        if (
+            videoReadExecution == "client"
+            && OpenAIJson.String(openai, "previousResponseId") != null
+        )
+        {
+            throw new UnsupportedFunctionalityException(
+                "client video reads with previousResponseId",
+                "Omit previousResponseId to use the default stateless client video loop."
+            );
+        }
+
+        // Client video reads replay the video items in the prompt, so they default to stateless requests.
+        var storeOption = OpenAIJson.Bool(openai, "store")
+            ?? (
+                videoReadExecution == "client" && OpenAIJson.String(openai, "conversation") == null
+                    ? false
+                    : (bool?)null
+            );
         var allowedTools = ParseAllowedTools(openai);
         var allowedToolNames =
             allowedTools == null
@@ -502,7 +526,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             configurationUpdateUnsupportedReason,
             providerOptionsName,
             hasContinuation,
-            OpenAIJson.Bool(openai, "store") ?? true,
+            storeOption ?? true,
             customToolNames: customProviderToolNames.Count > 0 ? customProviderToolNames : null,
             outputSchemaToolNames: outputSchemaToolNames,
             isReasoningModel: reasoning,
@@ -524,6 +548,13 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     tool.IsProviderDefined && tool.ProviderToolId == "openai.tool_search"
                 )
                 ?.Name,
+            videoReadToolName: options
+                .Tools?.FirstOrDefault(tool =>
+                    tool.IsProviderDefined && tool.ProviderToolId == "openai.video_read"
+                )
+                ?.Name,
+            videoReadExecution: videoReadExecution,
+            supportsVideoUnderstanding: capabilities.VideoUnderstanding,
             fileIdPrefixes: FileIdPrefixesFor(providerOptionsName),
             passThroughUnsupportedFiles: OpenAIJson.Bool(openai, "passThroughUnsupportedFiles")
                 ?? false,
@@ -679,7 +710,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
 
         Copy(body, "conversation", OpenAIJson.String(openai, "conversation"));
         Copy(body, "previous_response_id", OpenAIJson.String(openai, "previousResponseId"));
-        if (OpenAIJson.Bool(openai, "store") is { } store)
+        if (storeOption is { } store)
         {
             body["store"] = store;
         }
@@ -860,7 +891,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
 
         // store defaults to true in the OpenAI responses API, so check for false exactly:
         if (
-            OpenAIJson.Bool(openai, "store") == false
+            storeOption == false
             && reasoning
             && (
                 supportsEncryptedReasoningWithPreviousResponseId
@@ -1706,6 +1737,82 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                         }
                     );
                     break;
+                case OpenAIResponsesApi.VideoMetadataCall videoMetadataCall:
+                    var isHostedVideoMetadata = videoMetadataCall.Execution == "server";
+                    if (!isHostedVideoMetadata)
+                    {
+                        hasFunctionCall = true;
+                    }
+
+                    content.Add(
+                        new GeneratedToolCall(
+                            videoMetadataCall.CallId,
+                            toolNameMapping?.ToCustomToolName("video_read") ?? "video_read",
+                            OpenAIResponsesOutput.VideoMetadataCallInput(videoMetadataCall),
+                            OpenAIResponsesOutput.ItemMetadata(
+                                videoMetadataCall.Id,
+                                providerOptionsName
+                            )
+                        )
+                        {
+                            ProviderExecuted = isHostedVideoMetadata,
+                        }
+                    );
+                    break;
+                case OpenAIResponsesApi.VideoMetadataCallOutput videoMetadataOutput:
+                    content.Add(
+                        new GeneratedToolResult(
+                            videoMetadataOutput.CallId,
+                            toolNameMapping?.ToCustomToolName("video_read") ?? "video_read",
+                            OpenAIResponsesOutput.VideoMetadataCallOutputResult(videoMetadataOutput)
+                        )
+                        {
+                            ProviderMetadata = OpenAIResponsesOutput.ItemMetadata(
+                                videoMetadataOutput.Id,
+                                providerOptionsName
+                            ),
+                        }
+                    );
+                    break;
+                case OpenAIResponsesApi.VideoReadCall videoReadCall:
+                    var videoReadInput = OpenAIResponsesOutput.VideoReadCallInput(videoReadCall);
+                    var isHostedVideoRead =
+                        OpenAIResponsesOutput.VideoReadCallExecution(videoReadCall) == "server";
+                    if (!isHostedVideoRead)
+                    {
+                        hasFunctionCall = true;
+                    }
+
+                    content.Add(
+                        new GeneratedToolCall(
+                            videoReadCall.CallId,
+                            toolNameMapping?.ToCustomToolName("video_read") ?? "video_read",
+                            videoReadInput,
+                            OpenAIResponsesOutput.ItemMetadata(
+                                videoReadCall.Id,
+                                providerOptionsName
+                            )
+                        )
+                        {
+                            ProviderExecuted = isHostedVideoRead,
+                        }
+                    );
+                    break;
+                case OpenAIResponsesApi.VideoReadCallOutput videoReadOutput:
+                    content.Add(
+                        new GeneratedToolResult(
+                            videoReadOutput.CallId,
+                            toolNameMapping?.ToCustomToolName("video_read") ?? "video_read",
+                            OpenAIResponsesOutput.VideoReadCallOutputResult(videoReadOutput)
+                        )
+                        {
+                            ProviderMetadata = OpenAIResponsesOutput.ItemMetadata(
+                                videoReadOutput.Id,
+                                providerOptionsName
+                            ),
+                        }
+                    );
+                    break;
                 case OpenAIResponsesApi.ComputerCall { CallId: null } computerCall:
                     var computerUseName = toolNameMapping?.ToCustomToolName("computer_use")
                         ?? "computer_use";
@@ -2219,10 +2326,14 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         string? toolSearchToolName = null,
         IReadOnlyList<string>? fileIdPrefixes = null,
         bool passThroughUnsupportedFiles = false,
+        string? videoReadToolName = null,
+        string? videoReadExecution = null,
+        bool supportsVideoUnderstanding = false,
         bool supportsAudioUnderstanding = false
     )
     {
         var input = new JsonArray();
+        var videoReadCallKinds = new Dictionary<string, string>(StringComparer.Ordinal);
         var seenAdditionalToolWarnings = new HashSet<string>();
         var droppedAdditionalToolNames = new List<string>();
         var programmaticToolCallIds = new HashSet<string>();
@@ -2366,6 +2477,24 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
 
                             parts.Add(item);
                         }
+                        else if (
+                            part is FileContentPart videoFile
+                            && OpenAIJson.TopLevel(
+                                videoFile.MediaType ?? "application/octet-stream"
+                            ) == "video"
+                        )
+                        {
+                            parts.Add(
+                                ConvertVideoFile(
+                                    videoFile,
+                                    providerOptionsName,
+                                    fileIdPrefixes,
+                                    videoReadExecution,
+                                    supportsVideoUnderstanding,
+                                    warnings
+                                )
+                            );
+                        }
                         else if (part is FileContentPart file)
                         {
                             var item = ConvertFile(
@@ -2442,7 +2571,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                                 hasConversation,
                                 toolNameMapping,
                                 toolSearchToolName,
-                                warnings
+                                warnings,
+                                videoReadToolName,
+                                hasPreviousResponseId
                             );
                             continue;
                         }
@@ -2542,6 +2673,22 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                                     providerOptionsName
                                 ),
                                 store
+                            );
+                            continue;
+                        }
+
+                        if (videoReadToolName != null && call.ToolName == videoReadToolName)
+                        {
+                            AddVideoReadCall(
+                                input,
+                                call,
+                                PartProviderOptionsFor(
+                                    AssistantCallOptions(assistant, call),
+                                    providerOptionsName
+                                ),
+                                store,
+                                hasPreviousResponseId,
+                                videoReadCallKinds
                             );
                             continue;
                         }
@@ -2845,6 +2992,28 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                                 ["status"] = "completed",
                                 ["tools"] = ToolSearchOutputTools(tool.OutputJson),
                             }
+                        );
+                        break;
+                    }
+
+                    if (videoReadToolName != null && tool.ToolName == videoReadToolName)
+                    {
+                        videoReadCallKinds.TryGetValue(tool.ToolCallId, out var callKind);
+                        var videoValue =
+                            tool.OutputType == "json"
+                                ? JsonSerializer.Deserialize<JsonElement>(tool.OutputJson)
+                                : JsonSerializer.SerializeToElement(
+                                    new JsonObject
+                                    {
+                                        ["type"] = callKind ?? "read",
+                                        ["output"] =
+                                            tool.OutputType == "text"
+                                                ? tool.OutputJson
+                                                : "The requested video segment is unavailable.",
+                                    }
+                                );
+                        input.Add(
+                            ToVideoCallOutput(videoValue, callKind, tool.ToolCallId, null, "client")
                         );
                         break;
                     }
@@ -4645,6 +4814,191 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         input.Add(item);
     }
 
+    // A video_read call replays as an item reference when stored, else as a video_metadata_call or video_read_call item.
+    private static void AddVideoReadCall(
+        JsonArray input,
+        GeneratedToolCall call,
+        JsonElement? options,
+        bool store,
+        bool hasPreviousResponseId,
+        Dictionary<string, string> videoReadCallKinds
+    )
+    {
+        var id = OpenAIJson.String(options, "itemId");
+        var parsed = OpenAIVideoRead.ParseInput(call.ArgumentsJson);
+        var kind = parsed["type"]!.GetValue<string>();
+        videoReadCallKinds[call.ToolCallId] = kind;
+
+        if (hasPreviousResponseId && store && id != null)
+        {
+            return;
+        }
+
+        if (store && id != null)
+        {
+            input.Add(new JsonObject { ["type"] = "item_reference", ["id"] = id });
+            return;
+        }
+
+        var item = new JsonObject
+        {
+            ["type"] = kind == "metadata" ? "video_metadata_call" : "video_read_call",
+            ["id"] = id ?? call.ToolCallId,
+            ["call_id"] = call.ToolCallId,
+            ["execution"] = parsed["execution"]!.DeepClone(),
+        };
+        if (kind == "read")
+        {
+            item["status"] = "completed";
+            item["start_seconds"] = parsed["startSeconds"]!.DeepClone();
+            item["end_seconds"] = parsed["endSeconds"]!.DeepClone();
+            item["modalities"] = parsed["modalities"]!.DeepClone();
+        }
+
+        if (parsed["fileId"] is { } fileId)
+        {
+            item["file_id"] = fileId.DeepClone();
+        }
+
+        if (parsed["videoId"] is { } videoId)
+        {
+            item["video_id"] = videoId.DeepClone();
+        }
+
+        if (kind == "read")
+        {
+            if (parsed["frames"] is JsonObject frames)
+            {
+                var mapped = new JsonObject { ["fps"] = frames["fps"]!.DeepClone() };
+                if (frames["crop"] is { } crop)
+                {
+                    mapped["crop"] = crop.DeepClone();
+                }
+
+                if (frames["size"] is { } size)
+                {
+                    mapped["size"] = size.DeepClone();
+                }
+
+                item["frames"] = mapped;
+            }
+
+            if (parsed["compression"] is { } compression)
+            {
+                item["compression"] = compression.DeepClone();
+            }
+        }
+
+        input.Add(item);
+    }
+
+    // The result of a video_read call as a video_metadata_call_output or video_read_call_output item.
+    // Maps to toOpenAIResponsesVideoCallOutput.
+    private static JsonObject ToVideoCallOutput(
+        JsonElement value,
+        string? callKind,
+        string callId,
+        string? itemId,
+        string execution
+    )
+    {
+        var candidate = value;
+        if (value.ValueKind == JsonValueKind.Object)
+        {
+            var withExecution = JsonNode.Parse(value.GetRawText())!.AsObject();
+            withExecution["execution"] = execution;
+            candidate = JsonSerializer.SerializeToElement(withExecution);
+        }
+
+        var parsed = OpenAIVideoRead.ParseOutput(candidate);
+        var type = parsed["type"]!.GetValue<string>();
+        if (callKind != null && type != callKind)
+        {
+            throw new UnsupportedFunctionalityException(
+                "mismatched video tool result",
+                "Expected a " + callKind + " result for the client video call."
+            );
+        }
+
+        var item = new JsonObject();
+        item["type"] = type == "metadata" ? "video_metadata_call_output" : "video_read_call_output";
+        if (itemId != null)
+        {
+            item["id"] = itemId;
+        }
+
+        item["call_id"] = callId;
+        item["execution"] = execution;
+        var output = parsed["output"];
+        if (type == "metadata")
+        {
+            if (output is JsonObject metadata)
+            {
+                var mapped = new JsonObject
+                {
+                    ["duration_seconds"] = metadata["durationSeconds"]!.DeepClone(),
+                    ["width"] = metadata["width"]!.DeepClone(),
+                    ["height"] = metadata["height"]!.DeepClone(),
+                    ["has_audio"] = metadata["hasAudio"]!.DeepClone(),
+                };
+                if (metadata["sourceFps"] is { } sourceFps)
+                {
+                    mapped["source_fps"] = sourceFps.DeepClone();
+                }
+
+                item["output"] = mapped;
+            }
+            else
+            {
+                item["output"] = output?.DeepClone();
+            }
+
+            return item;
+        }
+
+        item["status"] = "completed";
+        if (output is JsonObject read)
+        {
+            var mapped = new JsonObject();
+            if (read["frames"] is JsonArray frames)
+            {
+                var mappedFrames = new JsonArray();
+                foreach (var frame in frames.OfType<JsonObject>())
+                {
+                    if (frame["imageUrl"] is { } imageUrl)
+                    {
+                        mappedFrames.Add(
+                            new JsonObject
+                            {
+                                ["timestamp_seconds"] = frame["timestampSeconds"]!.DeepClone(),
+                                ["image_url"] = imageUrl.DeepClone(),
+                            }
+                        );
+                    }
+                }
+
+                mapped["frames"] = mappedFrames;
+            }
+
+            if (read["audio"] is JsonObject { } audio && audio["audioUrl"] is { } audioUrl)
+            {
+                mapped["audio"] = new JsonObject
+                {
+                    ["start_seconds"] = audio["startSeconds"]!.DeepClone(),
+                    ["audio_url"] = audioUrl.DeepClone(),
+                };
+            }
+
+            item["output"] = mapped;
+        }
+        else
+        {
+            item["output"] = output?.DeepClone() ?? new JsonObject();
+        }
+
+        return item;
+    }
+
     // The tool results of an assistant message come from provider-executed tools.
     private static void AddAssistantToolResult(
         JsonArray input,
@@ -4654,7 +5008,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         bool hasConversation,
         ToolNameMapping? toolNameMapping,
         string? toolSearchToolName,
-        List<OpenAICallWarning> warnings
+        List<OpenAICallWarning> warnings,
+        string? videoReadToolName,
+        bool hasPreviousResponseId
     )
     {
         var output = part.Output;
@@ -4715,6 +5071,39 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                         ["status"] = "completed",
                         ["tools"] = ToolSearchOutputTools(output.OutputJson),
                     }
+                );
+            }
+
+            return;
+        }
+
+        if (videoReadToolName != null && part.ToolName == videoReadToolName)
+        {
+            var itemId = OpenAIJson.String(resultOptions, "itemId")
+                ?? OpenAIJson.String(
+                    PartProviderOptionsFor(ToOptions(output.ProviderMetadata), providerOptionsName),
+                    "itemId"
+                )
+                ?? part.ToolCallId;
+            if (hasPreviousResponseId && store)
+            {
+                return;
+            }
+
+            if (store)
+            {
+                input.Add(new JsonObject { ["type"] = "item_reference", ["id"] = itemId });
+            }
+            else if (output.OutputType == "json")
+            {
+                input.Add(
+                    ToVideoCallOutput(
+                        JsonSerializer.Deserialize<JsonElement>(output.OutputJson),
+                        null,
+                        part.ToolCallId,
+                        itemId,
+                        "server"
+                    )
                 );
             }
 
@@ -5203,6 +5592,127 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         }
 
         return null;
+    }
+
+    // A video file part becomes an input_video_reference item. Maps to the video branch of the file part conversion.
+    private static JsonObject ConvertVideoFile(
+        FileContentPart file,
+        string providerOptionsName,
+        IReadOnlyList<string>? fileIdPrefixes,
+        string? videoReadExecution,
+        bool supportsVideoUnderstanding,
+        List<OpenAICallWarning> warnings
+    )
+    {
+        if (!supportsVideoUnderstanding)
+        {
+            throw new UnsupportedFunctionalityException(
+                "video understanding",
+                "Video understanding is only supported by gpt-6.3-astra in the Responses API."
+            );
+        }
+
+        var requestedExecution = OpenAIJson.String(
+            ProviderOptionsFor(file.ProviderOptions, providerOptionsName),
+            "execution"
+        );
+        if (requestedExecution != null && requestedExecution is not ("server" or "client"))
+        {
+            throw new InvalidArgumentException(
+                "providerOptions",
+                requestedExecution,
+                "invalid " + providerOptionsName + " provider options"
+            );
+        }
+
+        if (
+            requestedExecution != null
+            && videoReadExecution != null
+            && requestedExecution != videoReadExecution
+        )
+        {
+            throw new UnsupportedFunctionalityException(
+                "video reference execution mismatch",
+                "Video reference execution \""
+                    + requestedExecution
+                    + "\" does not match video_read tool execution \""
+                    + videoReadExecution
+                    + "\"."
+            );
+        }
+
+        var execution = requestedExecution ?? videoReadExecution ?? "server";
+        if (
+            OpenAIJson.PromptCacheBreakpoint(
+                PartProviderOptionsFor(file.ProviderOptions, providerOptionsName)
+            ) != null
+        )
+        {
+            warnings.Add(
+                new OpenAICallWarning(
+                    "unsupported",
+                    "promptCacheBreakpoint on video inputs",
+                    "OpenAI input_video_reference items do not support prompt_cache_breakpoint."
+                )
+            );
+        }
+
+        if (file.ProviderReference != null)
+        {
+            var referenceId = ProviderReferences.ResolveProviderReference(
+                file.ProviderReference,
+                providerOptionsName
+            );
+            return execution == "client"
+                ? new JsonObject
+                {
+                    ["type"] = "input_video_reference",
+                    ["execution"] = "client",
+                    ["video_id"] = referenceId,
+                }
+                : new JsonObject
+                {
+                    ["type"] = "input_video_reference",
+                    ["execution"] = "server",
+                    ["file_id"] = referenceId,
+                };
+        }
+
+        if (file.Text != null)
+        {
+            throw UnsupportedFunctionality("text file parts");
+        }
+
+        if (!string.IsNullOrEmpty(file.Url))
+        {
+            throw new UnsupportedFunctionalityException(
+                "video file parts with URLs",
+                "OpenAI video understanding does not accept remote video URLs. Upload the video with the Files API for server execution or pass a client video ID reference for client execution."
+            );
+        }
+
+        if (file.Base64 != null && IsFileId(file.Base64, fileIdPrefixes))
+        {
+            if (execution == "client")
+            {
+                throw new UnsupportedFunctionalityException(
+                    "client video reference with file ID string",
+                    "Use a provider reference for client video execution."
+                );
+            }
+
+            return new JsonObject
+            {
+                ["type"] = "input_video_reference",
+                ["execution"] = "server",
+                ["file_id"] = file.Base64,
+            };
+        }
+
+        throw new UnsupportedFunctionalityException(
+            "inline video file data",
+            "OpenAI video understanding requires an uploaded Files API reference (server execution) or a client video ID reference (client execution), not inline video data."
+        );
     }
 
     private static JsonObject ConvertFile(

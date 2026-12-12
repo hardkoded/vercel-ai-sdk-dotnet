@@ -702,6 +702,29 @@ public static class OpenAITools
         return Create("openai.tool_search", "tool_search", args);
     }
 
+    /// <summary>
+    /// The video read tool (<c>openai.video_read</c>). It lets <c>gpt-6.3-astra</c> inspect video files agentically in the
+    /// Responses API, either through OpenAI-hosted reads (<c>server</c>, the default) or client-side reads (<c>client</c>),
+    /// which the application fulfills with <see cref="OpenAIVideoReadToolOptions.Execute"/>.
+    /// </summary>
+    public static Tool VideoRead(OpenAIVideoReadToolOptions? options = null)
+    {
+        var args = new JsonObject();
+        Set(args, "execution", options?.Execution);
+        var tool = Tool.ProviderDefined(
+            "openai.video_read",
+            "video_read",
+            JsonSerializer.SerializeToElement(args),
+            OpenAIClientTools.ParseSchema(OpenAIVideoRead.InputSchema)
+        );
+        return OpenAIClientTools.Build(
+            tool,
+            options?.Execute,
+            options?.NeedsApproval ?? false,
+            options?.NeedsApprovalFunction
+        );
+    }
+
     /// <summary>The web search preview tool (<c>openai.web_search_preview</c>).</summary>
     public static LanguageModelTool WebSearchPreview(
         OpenAIWebSearchPreviewToolOptions? options = null

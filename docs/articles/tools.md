@@ -520,6 +520,85 @@ A provider-executed tool can stream preliminary results too, such as the partial
 
 The approval flow of `streamText` is not ported yet ([#847](https://github.com/hardkoded/vercel-ai-sdk-dotnet/issues/847)), so an approved call does not stream its preliminary results.
 
+## Video understanding with `video_read`
+
+`gpt-6.3-astra` reads videos in the OpenAI Responses API through `OpenAITools.VideoRead` and `video/*` file parts in user messages. Video understanding is gated to the exact id `gpt-6.3-astra`: a dated snapshot, another model, or Chat Completions rejects the tool and a video file part with `UnsupportedFunctionalityException`. At most one `video_read` tool can be in a request.
+
+With `Execution = "server"` (the default), OpenAI reads a video that you uploaded with the Files API (`purpose: user_data`). Pass the upload as a provider reference file part, next to the tool. The calls and results come back as provider-executed tool calls and results of the tool you named.
+
+```csharp
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = OpenAIProvider.Create().ResponsesModel("gpt-6.3-astra"),
+        Tools = [OpenAITools.VideoRead(new OpenAIVideoReadToolOptions { Execution = "server" })],
+        Messages =
+        [
+            new UserModelMessage(
+                [
+                    FileContentPart.FromProviderReference(
+                        "video/mp4",
+                        new Dictionary<string, string> { ["openai"] = uploadedFileId }
+                    ),
+                    new TextContentPart("What happens in this video? Include approximate timestamps."),
+                ]
+            ),
+        ],
+    }
+);
+```
+
+A `video/*` file part becomes an `input_video_reference` item: `file_id` for server execution, `video_id` for client execution. A file id string with the `file-` prefix (`FileContentPart.FromBase64("video/mp4", "file-...")`) is accepted for server execution. Inline bytes and URLs are rejected with `UnsupportedFunctionalityException`, and so is a `promptCacheBreakpoint` on a video part: it is dropped with an `unsupported` warning. The part option `openai.execution` (`server` or `client`, typed as `OpenAIResponsesFilePartOptions`, `ToProviderOptions()`) must match the tool's `Execution`, and it defaults to the tool's mode, or `server`. Parts keep their order in a mixed message.
+
+With `Execution = "client"`, you keep the video in your own storage. Pass a client video id as the provider reference and answer the `metadata` and `read` calls of the model in `Execute`:
+
+```csharp
+var videoRead = OpenAITools.VideoRead(
+    new OpenAIVideoReadToolOptions
+    {
+        Execution = "client",
+        Execute = (input, options) =>
+            Task.FromResult(
+                input.Type == "metadata"
+                    ? new OpenAIVideoReadOutput
+                    {
+                        Type = "metadata",
+                        Output = new OpenAIVideoReadOutputValue
+                        {
+                            Metadata = new OpenAIVideoMetadata
+                            {
+                                DurationSeconds = 12,
+                                Width = 1920,
+                                Height = 1080,
+                                SourceFps = 30,
+                                HasAudio = true,
+                            },
+                        },
+                    }
+                    : new OpenAIVideoReadOutput
+                    {
+                        Type = "read",
+                        Output = new OpenAIVideoReadOutputValue
+                        {
+                            Frames =
+                            [
+                                new OpenAIVideoFrame
+                                {
+                                    TimestampSeconds = input.StartSeconds ?? 0,
+                                    ImageUrl = "data:image/jpeg;base64,...",
+                                },
+                            ],
+                        },
+                    }
+            ),
+    }
+);
+```
+
+Client video reads default to `store: false` when no `conversation` is set, and the SDK replays the calls and results in its stateless tool loop. `previousResponseId` is rejected with them, before a request is sent. A client result has to match its call: a `metadata` call needs a `metadata` result with the full metadata (duration, size, source frame rate, audio flag), otherwise the request is not sent. A text result is sent as text, and an error result is replaced with `The requested video segment is unavailable.` so no internal detail reaches the model.
+
+Earlier video references stay in the prompt on later turns. With `store` (the default) a hosted call and its result are sent as `item_reference` items. Without it they are replayed as `video_metadata_call`, `video_metadata_call_output`, `video_read_call`, and `video_read_call_output` items, with the frame and audio URLs and the `compression` of the call. A response that has an unfinished `video_read_call` or `video_read_call_output` fails with `InvalidResponseDataException`.
+
 ## Custom tools
 
 A custom tool is a non-function tool that takes free-form text. OpenAI Responses supports it. Declare it with `OpenAITools.CustomTool(new OpenAICustomToolOptions { Name = ... })`. Add `GrammarSyntax` (`regex` or `lark`) and `GrammarDefinition` to constrain the input. The tool has no `Execute`. Run it yourself and send the result back in a `ToolModelMessage`.

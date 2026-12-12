@@ -21,6 +21,7 @@ public sealed class OpenAILanguageModelCapabilities
         bool supportsNonReasoningParameters,
         bool supportsChatFunctionToolsWithReasoning,
         bool responsesLogprobsRequireNonReasoning,
+        bool videoUnderstanding,
         bool supportsAudioUnderstanding
     )
     {
@@ -34,6 +35,7 @@ public sealed class OpenAILanguageModelCapabilities
         SupportsNonReasoningParameters = supportsNonReasoningParameters;
         SupportsChatFunctionToolsWithReasoning = supportsChatFunctionToolsWithReasoning;
         ResponsesLogprobsRequireNonReasoning = responsesLogprobsRequireNonReasoning;
+        VideoUnderstanding = videoUnderstanding;
         SupportsAudioUnderstanding = supportsAudioUnderstanding;
     }
 
@@ -64,6 +66,9 @@ public sealed class OpenAILanguageModelCapabilities
     /// <summary>Whether the Responses API rejects logprobs while the model reasons. Maps to <c>endpoints.responses.logprobsRequireNonReasoning</c>.</summary>
     public bool ResponsesLogprobsRequireNonReasoning { get; }
 
+    /// <summary>Whether the Responses API accepts the <c>video_read</c> tool and video references. Maps to <c>endpoints.responses.videoUnderstanding</c>.</summary>
+    public bool VideoUnderstanding { get; }
+
     /// <summary>Whether Chat Completions accepts function tools together with reasoning.</summary>
     public bool SupportsChatFunctionToolsWithReasoning { get; }
 
@@ -86,6 +91,7 @@ public sealed class OpenAILanguageModelCapabilities
             row.SamplingAtReasoningEffortNone,
             row.ChatFunctionToolsWithReasoning,
             row.ResponsesLogprobsRequireNonReasoning,
+            row.VideoUnderstanding,
             entry.AudioUnderstanding
         );
     }

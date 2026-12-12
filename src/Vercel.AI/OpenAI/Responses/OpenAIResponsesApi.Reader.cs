@@ -234,6 +234,10 @@ internal static partial class OpenAIResponsesApi
             "shell_call_output" => ReadShellCallOutput(item),
             "tool_search_call" => ReadToolSearchCall(item),
             "tool_search_output" => ReadToolSearchOutput(item),
+            "video_metadata_call" => ReadVideoMetadataCall(item),
+            "video_metadata_call_output" => ReadVideoMetadataCallOutput(item),
+            "video_read_call" => ReadVideoReadCall(item),
+            "video_read_call_output" => ReadVideoReadCallOutput(item),
             var other => throw new InvalidOperationException(
                 "Unknown output item type " + other + "."
             ),
@@ -281,6 +285,10 @@ internal static partial class OpenAIResponsesApi
             "shell_call_output" => ReadShellCallOutput(item),
             "tool_search_call" => ReadToolSearchCall(item),
             "tool_search_output" => ReadToolSearchOutput(item),
+            "video_metadata_call" => ReadVideoMetadataCall(item),
+            "video_metadata_call_output" => ReadVideoMetadataCallOutput(item),
+            "video_read_call" => ReadVideoReadCall(item),
+            "video_read_call_output" => ReadVideoReadCallOutput(item),
             var other => throw new InvalidOperationException(
                 "Unknown output item type " + other + "."
             ),
@@ -339,6 +347,10 @@ internal static partial class OpenAIResponsesApi
             "shell_call_output" => ReadShellCallOutput(item),
             "tool_search_call" => ReadToolSearchCall(item),
             "tool_search_output" => ReadToolSearchOutput(item),
+            "video_metadata_call" => ReadVideoMetadataCall(item),
+            "video_metadata_call_output" => ReadVideoMetadataCallOutput(item),
+            "video_read_call" => ReadVideoReadCall(item),
+            "video_read_call_output" => ReadVideoReadCallOutput(item),
             var other => throw new InvalidOperationException(
                 "Unknown output item type " + other + "."
             ),
@@ -706,6 +718,110 @@ internal static partial class OpenAIResponsesApi
             item.Req("status"),
             [.. item.Prop("tools").EnumerateArray().Select(tool => tool.Clone())]
         );
+
+    private static VideoMetadataCall ReadVideoMetadataCall(JsonElement item) =>
+        new(
+            item.Req("id"),
+            item.Req("call_id"),
+            item.Req("execution"),
+            item.Str("file_id"),
+            item.Str("video_id")
+        );
+
+    private static VideoMetadataCallOutput ReadVideoMetadataCallOutput(JsonElement item)
+    {
+        VideoMetadataOutputValue? output = null;
+        if (item.Opt("output") is { } value && value.ValueKind != JsonValueKind.Null)
+        {
+            output =
+                value.ValueKind == JsonValueKind.String
+                    ? new VideoMetadataOutputValue(value.GetString(), null)
+                    : new VideoMetadataOutputValue(
+                        null,
+                        new VideoMetadataValue(
+                            value.Num("duration_seconds") ?? 0,
+                            value.Bool("has_audio") ?? false,
+                            value.Num("height") ?? 0,
+                            value.Num("width") ?? 0,
+                            value.Num("source_fps")
+                        )
+                    );
+        }
+
+        return new(item.Req("id"), item.Req("call_id"), item.Req("execution"), output);
+    }
+
+    private static VideoReadCall ReadVideoReadCall(JsonElement item)
+    {
+        var frames = item.Obj("frames");
+        var crop = frames?.Obj("crop");
+        var size = frames?.Obj("size");
+        return new(
+            item.Req("id"),
+            item.Req("call_id"),
+            item.Req("status"),
+            item.Str("execution"),
+            item.Str("file_id"),
+            item.Str("video_id"),
+            item.Num("start_seconds"),
+            item.Num("end_seconds"),
+            item.Opt("modalities") is { ValueKind: JsonValueKind.Array } modalities
+                ? [.. modalities.EnumerateArray().Select(modality => modality.GetString()!)]
+                : null,
+            frames is { } f
+                ? new VideoReadFrames(
+                    f.Num("fps") ?? 0,
+                    crop is { } c
+                        ? new VideoReadCrop(
+                            c.Num("x") ?? 0,
+                            c.Num("y") ?? 0,
+                            c.Num("width") ?? 0,
+                            c.Num("height") ?? 0
+                        )
+                        : null,
+                    size is { } sz
+                        ? new VideoReadSize(sz.Num("width") ?? 0, sz.Num("height") ?? 0)
+                        : null
+                )
+                : null,
+            item.Num("compression")
+        );
+    }
+
+    private static VideoReadCallOutput ReadVideoReadCallOutput(JsonElement item)
+    {
+        VideoReadOutputValue? output = null;
+        if (item.Opt("output") is { } value && value.ValueKind != JsonValueKind.Null)
+        {
+            if (value.ValueKind == JsonValueKind.String)
+            {
+                output = new VideoReadOutputValue(value.GetString(), null, null);
+            }
+            else
+            {
+                var frames = value.Opt("frames") is { ValueKind: JsonValueKind.Array } list
+                    ? list.EnumerateArray()
+                        .Select(frame => new VideoReadOutputFrame(
+                            frame.Num("timestamp_seconds") ?? 0,
+                            frame.Str("image_url")
+                        ))
+                        .ToList()
+                    : null;
+                var audio = value.Obj("audio") is { } a
+                    ? new VideoReadOutputAudio(a.Num("start_seconds") ?? 0, a.Str("audio_url"))
+                    : null;
+                output = new VideoReadOutputValue(null, frames, audio);
+            }
+        }
+
+        return new(
+            item.Req("id"),
+            item.Req("call_id"),
+            item.Req("execution"),
+            item.Req("status"),
+            output
+        );
+    }
 
     private static Usage? ReadUsage(JsonElement? usage)
     {

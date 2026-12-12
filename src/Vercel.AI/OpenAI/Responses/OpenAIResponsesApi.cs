@@ -422,6 +422,81 @@ internal static partial class OpenAIResponsesApi
         IReadOnlyList<JsonElement> Tools
     ) : IOutputItem, IAddedItem, IDoneItem;
 
+    /// <summary>A <c>video_metadata_call</c> item. The added chunk, the done chunk, and the response carry the same shape.</summary>
+    public sealed record VideoMetadataCall(
+        string Id,
+        string CallId,
+        string Execution,
+        string? FileId,
+        string? VideoId
+    ) : IOutputItem, IAddedItem, IDoneItem;
+
+    /// <summary>The metadata a <c>video_metadata_call_output</c> carries.</summary>
+    public sealed record VideoMetadataValue(
+        double DurationSeconds,
+        bool HasAudio,
+        double Height,
+        double Width,
+        double? SourceFps
+    );
+
+    /// <summary>The <c>output</c> of a <c>video_metadata_call_output</c>: a text or the metadata of a video.</summary>
+    public sealed record VideoMetadataOutputValue(string? Text, VideoMetadataValue? Metadata);
+
+    /// <summary>A <c>video_metadata_call_output</c> item. The added chunk, the done chunk, and the response carry the same shape.</summary>
+    public sealed record VideoMetadataCallOutput(
+        string Id,
+        string CallId,
+        string Execution,
+        VideoMetadataOutputValue? Output
+    ) : IOutputItem, IAddedItem, IDoneItem;
+
+    /// <summary>The frame options of a <c>video_read_call</c>.</summary>
+    public sealed record VideoReadFrames(double Fps, VideoReadCrop? Crop, VideoReadSize? Size);
+
+    /// <summary>A crop rectangle of a <c>video_read_call</c>.</summary>
+    public sealed record VideoReadCrop(double X, double Y, double Width, double Height);
+
+    /// <summary>A frame size of a <c>video_read_call</c>.</summary>
+    public sealed record VideoReadSize(double Width, double Height);
+
+    /// <summary>A <c>video_read_call</c> item. The added chunk, the done chunk, and the response carry the same shape.</summary>
+    public sealed record VideoReadCall(
+        string Id,
+        string CallId,
+        string Status,
+        string? Execution,
+        string? FileId,
+        string? VideoId,
+        double? StartSeconds,
+        double? EndSeconds,
+        IReadOnlyList<string>? Modalities,
+        VideoReadFrames? Frames,
+        double? Compression
+    ) : IOutputItem, IAddedItem, IDoneItem;
+
+    /// <summary>A frame of a <c>video_read_call_output</c>.</summary>
+    public sealed record VideoReadOutputFrame(double TimestampSeconds, string? ImageUrl);
+
+    /// <summary>The audio of a <c>video_read_call_output</c>.</summary>
+    public sealed record VideoReadOutputAudio(double StartSeconds, string? AudioUrl);
+
+    /// <summary>The <c>output</c> of a <c>video_read_call_output</c>: a text, or frames and audio.</summary>
+    public sealed record VideoReadOutputValue(
+        string? Text,
+        IReadOnlyList<VideoReadOutputFrame>? Frames,
+        VideoReadOutputAudio? Audio
+    );
+
+    /// <summary>A <c>video_read_call_output</c> item. The added chunk, the done chunk, and the response carry the same shape.</summary>
+    public sealed record VideoReadCallOutput(
+        string Id,
+        string CallId,
+        string Execution,
+        string Status,
+        VideoReadOutputValue? Output
+    ) : IOutputItem, IAddedItem, IDoneItem;
+
     /// <summary>A <c>mcp_call</c> item. The done chunk and the response carry the same shape.</summary>
     public sealed record McpCall(
         string Id,

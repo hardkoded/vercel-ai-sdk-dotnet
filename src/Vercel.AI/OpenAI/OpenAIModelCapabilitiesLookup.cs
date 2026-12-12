@@ -15,6 +15,16 @@ public sealed class OpenAIToolCapabilities : LanguageToolCapabilities
 
     /// <summary>Upstream <c>async</c>: async tool calling. Declared on the Responses endpoint only.</summary>
     public bool? Async { get; init; }
+
+    /// <summary>Upstream <c>videoRead</c>: the <c>video_read</c> tool. Declared on the Responses endpoint only.</summary>
+    public bool? VideoRead { get; init; }
+}
+
+/// <summary>Input support of an OpenAI language endpoint. Upstream <c>inputs</c>, which OpenAI extends with <c>video</c>.</summary>
+public sealed class OpenAILanguageInputCapabilities : LanguageInputCapabilities
+{
+    /// <summary>Upstream <c>video</c>. Video input is supported by the Responses API only.</summary>
+    public ModelCapability Video { get; init; } = ModelCapability.Unknown;
 }
 
 /// <summary>Service tier support of an OpenAI language model. Upstream <c>serviceTiers</c>.</summary>
@@ -48,6 +58,19 @@ public sealed class OpenAILanguageCapabilities : LanguageCapabilities
     public OpenAILanguageCapabilities()
     {
         base.Tools = new OpenAIToolCapabilities();
+    }
+
+    /// <summary>Upstream <c>inputs</c>, extended with <c>video</c>.</summary>
+    public new OpenAILanguageInputCapabilities Inputs
+    {
+        get =>
+            base.Inputs as OpenAILanguageInputCapabilities
+            ?? new OpenAILanguageInputCapabilities
+            {
+                Image = base.Inputs.Image,
+                Audio = base.Inputs.Audio,
+            };
+        init => base.Inputs = value;
     }
 
     /// <summary>Upstream <c>tools</c>.</summary>
@@ -203,10 +226,13 @@ public static class OpenAIModelCapabilitiesLookup
 
         return new OpenAILanguageCapabilities
         {
-            Inputs = new LanguageInputCapabilities
+            Inputs = new OpenAILanguageInputCapabilities
             {
                 Image = documented,
                 Audio = ModelCapability.From(responses && entry.AudioUnderstanding),
+                Video = responses
+                    ? ModelCapability.From(row.VideoUnderstanding)
+                    : ModelCapability.Unsupported,
             },
             ObjectGeneration = row.ObjectGeneration is { } generation
                 ? ModelCapability.From(generation)
@@ -220,6 +246,7 @@ public static class OpenAIModelCapabilitiesLookup
                     && reasoning
                     && (responses || row.ChatFunctionToolsWithReasoning),
                 Async = responses ? row.AsyncTools : null,
+                VideoRead = responses ? row.VideoUnderstanding : null,
             },
             Reasoning = new LanguageReasoningCapabilities
             {

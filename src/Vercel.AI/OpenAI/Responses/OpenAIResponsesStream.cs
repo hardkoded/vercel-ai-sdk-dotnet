@@ -709,6 +709,51 @@ internal sealed class OpenAIResponsesStream
         }
     }
 
+    // A video_read call is emitted whole on output_item.done, with the finalized item fields.
+    private void VideoToolCall(
+        List<LanguageModelStreamPart> parts,
+        string callId,
+        string itemId,
+        bool isHosted,
+        string input
+    )
+    {
+        var toolName = ToCustomToolName("video_read");
+        if (!isHosted)
+        {
+            _hasFunctionCall = true;
+        }
+
+        parts.Add(
+            new ToolInputStartStreamPart(callId, toolName, providerExecuted: isHosted ? true : null)
+        );
+        parts.Add(new ToolInputDeltaStreamPart(callId, input));
+        parts.Add(new ToolInputEndStreamPart(callId));
+        parts.Add(
+            new ToolCallStreamPart(
+                callId,
+                toolName,
+                input,
+                OpenAIJson.ProviderMetadata(
+                    new JsonObject { ["itemId"] = itemId },
+                    _providerOptionsName
+                )
+            )
+            {
+                ProviderExecuted = isHosted,
+            }
+        );
+    }
+
+    private ToolResultStreamPart VideoToolResult(string callId, string itemId, string result) =>
+        new(callId, ToCustomToolName("video_read"), JsonSerializer.Deserialize<JsonElement>(result))
+        {
+            ProviderMetadata = OpenAIJson.ProviderMetadata(
+                new JsonObject { ["itemId"] = itemId },
+                _providerOptionsName
+            ),
+        };
+
     private void OutputItemDone(
         List<LanguageModelStreamPart> parts,
         OpenAIResponsesApi.OutputItemDone chunk
@@ -780,6 +825,42 @@ internal sealed class OpenAIResponsesStream
                             _providerOptionsName
                         ),
                     }
+                );
+                break;
+            case OpenAIResponsesApi.VideoMetadataCall videoMetadataCall:
+                VideoToolCall(
+                    parts,
+                    videoMetadataCall.CallId,
+                    videoMetadataCall.Id,
+                    videoMetadataCall.Execution == "server",
+                    OpenAIResponsesOutput.VideoMetadataCallInput(videoMetadataCall)
+                );
+                break;
+            case OpenAIResponsesApi.VideoMetadataCallOutput videoMetadataOutput:
+                parts.Add(
+                    VideoToolResult(
+                        videoMetadataOutput.CallId,
+                        videoMetadataOutput.Id,
+                        OpenAIResponsesOutput.VideoMetadataCallOutputResult(videoMetadataOutput)
+                    )
+                );
+                break;
+            case OpenAIResponsesApi.VideoReadCall videoReadCall:
+                VideoToolCall(
+                    parts,
+                    videoReadCall.CallId,
+                    videoReadCall.Id,
+                    OpenAIResponsesOutput.VideoReadCallExecution(videoReadCall) == "server",
+                    OpenAIResponsesOutput.VideoReadCallInput(videoReadCall)
+                );
+                break;
+            case OpenAIResponsesApi.VideoReadCallOutput videoReadOutput:
+                parts.Add(
+                    VideoToolResult(
+                        videoReadOutput.CallId,
+                        videoReadOutput.Id,
+                        OpenAIResponsesOutput.VideoReadCallOutputResult(videoReadOutput)
+                    )
                 );
                 break;
             case OpenAIResponsesApi.DoneFunctionCall functionCall:
