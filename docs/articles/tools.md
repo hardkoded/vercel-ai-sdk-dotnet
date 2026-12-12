@@ -666,6 +666,24 @@ With an `OutputSchema`, the tool returns the `structuredContent` of the result, 
 
 On the modern protocol over streamable HTTP, a tool schema may annotate a boolean, integer, or string property with `x-mcp-header` (an HTTP token name). Listing collects those bindings (`McpToolHeaders.GetBindings`): a tool whose annotations are invalid — unreachable property, duplicate header name, or a different property type — is dropped and reported through `McpClientOptions.OnUncaughtError`. Calling the tool then mirrors each bound argument into a `Mcp-Param-<header>` request header (values are plain ASCII or the `=?base64?...?=` sentinel, like other MCP header values); an argument that does not match its bound type fails the call with `Failed to create MCP headers for tool "<name>"`. Only `HttpMcpTransport` sends these headers; a custom transport opts in by implementing `IMcpToolParameterHeadersTransport`, and SSE and legacy transports never send them.
 
+## WebMCP transport
+
+`WebMcpTransport` (`Experimental_WebMCPTransport` upstream) adapts tools registered with the browser's [`document.modelContext`](https://webmachinelearning.github.io/webmcp/) to `McpClient`, without a network MCP server. .NET has no `document`, so the transport takes an `IWebMcpModelContext` (`WebMCPModelContext` upstream), which provides WebMCP's `GetToolsAsync` and `ExecuteToolAsync`. Implement it over your browser bridge, for example a Blazor WebAssembly JS interop call or a backend that relays to a connected page.
+
+```csharp
+var transport = new WebMcpTransport(modelContext);
+var client = await McpClient.CreateAsync(transport);
+var tools = await client.ListToolsAsync();
+```
+
+The optional `fromOrigins` constructor argument discovers tools exposed by additional frame origins, subject to browser permissions. When it is not empty, every tool name carries a stable `webmcp_<origin digest>_` namespace, so a secondary origin cannot claim a trusted tool's name. Use the names that `ListToolDefinitionsAsync` or `ListToolsAsync` return: duplicate names across frames get stable aliases such as `getCart_2`, and an origin may register at most 1024 tools.
+
+Results include text `content` and the parsed `structuredContent`. A `WebMcpException` named `OperationError` from `ExecuteToolAsync` becomes a tool result with `isError: true`. Any other failure rejects the request with an `MCPClientError` (`-32603`). A result that is not valid JSON, or that has a `__proto__` key, fails with `Invalid JSON returned by WebMCP tool` and never echoes the result.
+
+Tool lists are snapshots. List the tools again after a WebMCP `toolchange` event, and close the client when you no longer need it. Cancelling a call, or closing the client, cancels the `CancellationToken` passed to `ExecuteToolAsync`. Closing does not unregister the page's tools.
+
+`McpTool.OutputSchema` (`outputSchema`) now carries the output schema a server or WebMCP tool declares.
+
 ## MCP notifications, progress and request cancellation
 
 `McpClient.OnNotification(handler)` (`onNotification` upstream) registers a handler for the JSON-RPC notifications the server sends in-band. The handler receives a `JsonRpcNotification` (`Method` and `Params`). It returns an `IDisposable`: dispose it to unsubscribe. A notification with no handler is ignored. An exception from a handler, thrown or faulted, goes to `McpClientOptions.OnUncaughtError` and does not stop the other handlers, even when that callback throws. Registering the same handler twice keeps one registration, like upstream's `Set`. This needs a transport that delivers server messages (`IMcpServerRequestTransport`, which the built-in transports implement).

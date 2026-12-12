@@ -127,6 +127,10 @@ Model Context Protocol client and transports.
 | [UnauthorizedClientError](/api/Vercel.AI.Mcp/UnauthorizedClientError/) | OAuth unauthorizedclient. |
 | [UnauthorizedError](/api/Vercel.AI.Mcp/UnauthorizedError/) | The server demands authorization that the provider could not complete. Maps to UnauthorizedError. |
 | [UrlSearchParams](/api/Vercel.AI.Mcp/UrlSearchParams/) | An ordered list of form parameters. Maps to the JavaScript URLSearchParams that upstream uses to build token requests and authorization URLs. |
+| [WebMcpException](/api/Vercel.AI.Mcp/WebMcpException/) | An error with a DOM-style Name, as a browser bridge reports it. The transport turns an OperationError into a tool result with isError. It covers upstream's error.name check, which has no equivalent on a .NET exception. |
+| [WebMcpTool](/api/Vercel.AI.Mcp/WebMcpTool/) | A tool returned by WebMCP's ModelContext.getTools(). Maps to WebMCPTool. |
+| [WebMcpToolAnnotations](/api/Vercel.AI.Mcp/WebMcpToolAnnotations/) | Behavior hints of a WebMCP tool. Maps to the annotations of WebMCPTool. |
+| [WebMcpTransport](/api/Vercel.AI.Mcp/WebMcpTransport/) | Adapts WebMCP tools to the MCP client without a network MCP server. Pass document.modelContext through a browser bridge. Tool lists are snapshots; list tools again after a WebMCP toolchange event. Maps to WebMCPTransport. |
 | [WWWAuthenticateParams](/api/Vercel.AI.Mcp/WWWAuthenticateParams/) | The parameters of a WWW-Authenticate: Bearer challenge that OAuth reads. |
 
 ## Structs
@@ -147,10 +151,12 @@ Model Context Protocol client and transports.
 | [IMcpLifecycleTransport](/api/Vercel.AI.Mcp/IMcpLifecycleTransport/) | A transport the client starts and closes. McpClient calls StartAsync(CancellationToken) when it initializes and CloseAsync(CancellationToken) when it closes or when initialization fails. Maps to the start and close members of upstream's MCPTransport. It is a separate interface because IMcpTransport cannot gain members on netstandard2.0. |
 | [IMcpNotificationTransport](/api/Vercel.AI.Mcp/IMcpNotificationTransport/) | A transport that can send a JSON-RPC notification, which has no id and gets no response. The client sends notifications/initialized through it after initialize. It is a separate interface because IMcpTransport cannot gain members on netstandard2.0. |
 | [IMcpProtocolVersionDiscoveryTransport](/api/Vercel.AI.Mcp/IMcpProtocolVersionDiscoveryTransport/) | A transport that can probe the server with server/discover before legacy initialization. Maps to the supportsProtocolVersionDiscovery and waitsForProtocolVersionDiscovery members of upstream's MCPTransport. It is a separate interface because IMcpTransport cannot gain members on netstandard2.0. |
+| [IMcpRequestIdTransport](/api/Vercel.AI.Mcp/IMcpRequestIdTransport/) | A transport that sends a request under a JSON-RPC id the client picked, so the client can use the id as the meta.progressToken of the request. Maps to upstream's client, which owns the request ids and sets progressToken: messageId. It is a separate interface because IMcpTransport cannot gain members on netstandard2.0. A transport that does not implement it keeps its own ids, and the client falls back to its own progress tokens. |
 | [IMcpServerRequestTransport](/api/Vercel.AI.Mcp/IMcpServerRequestTransport/) | A transport that delivers the messages the server sends and accepts the client's replies, so the client can answer server requests such as ping and elicitation/create. Maps to the onmessage, onerror and send members of upstream's MCPTransport. It is a separate interface because IMcpTransport cannot gain members on netstandard2.0. |
 | [IMcpToolParameterHeadersTransport](/api/Vercel.AI.Mcp/IMcpToolParameterHeadersTransport/) | A transport that mirrors x-mcp-header tool parameters into request headers on tools/call, for the modern protocol. Maps to the supportsMcpToolParameterHeaders member of upstream's MCPTransport. It is a separate interface because IMcpTransport cannot gain members on netstandard2.0. |
 | [IMcpTransport](/api/Vercel.AI.Mcp/IMcpTransport/) | Sends one JSON-RPC call and returns the result object. |
 | [IOAuthClientProvider](/api/Vercel.AI.Mcp/IOAuthClientProvider/) | Stores OAuth state for one MCP server and sends the user to the authorization server. Maps to OAuthClientProvider. Members typed as a delegate are optional in upstream: return null to leave one out. |
+| [IWebMcpModelContext](/api/Vercel.AI.Mcp/IWebMcpModelContext/) | The consumer methods of document.modelContext. An application-provided browser bridge can implement the same interface on a backend. Maps to WebMCPModelContext. |
 
 ## Enums
 
