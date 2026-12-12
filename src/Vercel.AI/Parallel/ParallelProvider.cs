@@ -38,6 +38,8 @@ public sealed class ParallelProvider
         new ParallelProvider()
     );
 
+    private static volatile ParallelProvider? _defaultForTests;
+
     private readonly ParallelProviderSettings _options;
     private readonly HttpClient? _httpClient;
     private readonly string _baseUrl;
@@ -53,7 +55,13 @@ public sealed class ParallelProvider
     }
 
     /// <summary>Provider that reads <c>PARALLEL_API_KEY</c> when a request is made. Maps to <c>parallel</c>.</summary>
-    public static ParallelProvider Default => DefaultProvider.Value;
+    public static ParallelProvider Default => _defaultForTests ?? DefaultProvider.Value;
+
+    /// <summary>Replaces <see cref="Default"/> for a test that sends requests through a handler. Pass null to restore the real default.</summary>
+    internal static void SetDefaultForTests(ParallelProvider? provider)
+    {
+        _defaultForTests = provider;
+    }
 
     /// <summary>Specification version.</summary>
     public string SpecificationVersion => "v4";
