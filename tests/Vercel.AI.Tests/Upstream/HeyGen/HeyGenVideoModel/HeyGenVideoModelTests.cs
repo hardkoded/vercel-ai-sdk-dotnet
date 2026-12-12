@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using static Vercel.AI.Tests.Upstream.HeyGen.HeyGenVideoModel.HeyGenVideoModelSupport;
 using HeyGenProviderType = Vercel.AI.HeyGen.HeyGenProvider;
 using HeyGenVideoModelType = Vercel.AI.HeyGen.HeyGenVideoModel;
@@ -702,6 +703,50 @@ public sealed class HeyGenVideoModelTests
             .ConfigureAwait(false);
         Assert.Equal(400, failure.StatusCode);
         Assert.Equal("Invalid duration (invalid_parameter) [duration]", failure.Message);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "preserves the operation across workflow serialization",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Preserves_the_operation_across_workflow_serialization()
+    {
+        var server = new Server();
+        var model = CreateModel(server.Handler);
+        var started = await model
+            .DoStartAsync(Start(heygen: "{\"resolution\":\"2k\"}"), CancellationToken.None)
+            .ConfigureAwait(false);
+        var serialized = model.Serialize();
+        var config = serialized.Config;
+        Assert.Equal("heygen.video", config["provider"]);
+        Assert.Equal(BaseUrl, config["baseURL"]);
+        Assert.False(config.ContainsKey("_internal"));
+        var restored = HeyGenVideoModelType.Deserialize(
+            System.Text.Json.JsonSerializer.Deserialize<SerializedModelOptions>(
+                System.Text.Json.JsonSerializer.Serialize(serialized)
+            )!,
+            server.Handler
+        );
+
+        var result = await restored
+            .DoStatusAsync(
+                Status(((System.Text.Json.JsonElement)started.Operation!).GetRawText()),
+                CancellationToken.None
+            )
+            .ConfigureAwait(false);
+
+        Assert.Equal("completed", result.Status);
+        Matches(
+            Node(result.ProviderMetadata),
+            "{\"heygen\":{\"videos\":[{\"resolution\":\"2k\"}]}}"
+        );
+        Assert.Contains(
+            server.Calls[^1].Headers,
+            header =>
+                header.Key.Equals("x-api-key", StringComparison.OrdinalIgnoreCase)
+                && header.Value == "test-key"
+        );
     }
 
     [Fact]

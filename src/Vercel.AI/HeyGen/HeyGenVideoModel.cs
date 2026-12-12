@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
@@ -68,6 +69,88 @@ public sealed class HeyGenVideoModel : IVideoModel, IVideoCaller
         _provider = provider ?? throw new ArgumentNullException(nameof(provider));
         ModelId = modelId ?? throw new ArgumentNullException(nameof(modelId));
         _clock = clock ?? (() => DateTimeOffset.UtcNow);
+    }
+
+    /// <summary>
+    /// Serializes the model id, the endpoint, and the resolved request headers (including the API key) for a workflow boundary.
+    /// Maps to <c>[WORKFLOW_SERIALIZE]</c>. The HTTP handler and the clock are not serialized.
+    /// </summary>
+    public SerializedModelOptions Serialize()
+    {
+        var headers = new Dictionary<string, object?>();
+        foreach (var pair in _provider.CreateHeadersForSerialization())
+        {
+            // The provider adds the user agent to every request, so it is not part of the config.
+            if (
+                pair.Value != null
+                && !pair.Key.Equals("User-Agent", StringComparison.OrdinalIgnoreCase)
+            )
+            {
+                headers[pair.Key] = pair.Value;
+            }
+        }
+
+        var config = new Dictionary<string, object?>
+        {
+            ["provider"] = Provider,
+            ["baseURL"] = _provider.Options.BaseUrl,
+            ["headers"] = headers,
+        };
+        return ModelOptionsSerialization.SerializeModelOptions(ModelId, config);
+    }
+
+    /// <summary>Restores a model from <see cref="Serialize"/>. Maps to <c>[WORKFLOW_DESERIALIZE]</c>.</summary>
+    /// <param name="options">The serialized model id and config.</param>
+    /// <param name="handler">HTTP handler. Pass one from tests.</param>
+    public static HeyGenVideoModel Deserialize(
+        SerializedModelOptions options,
+        HttpMessageHandler? handler = null
+    )
+    {
+        if (options == null)
+        {
+            throw new ArgumentNullException(nameof(options));
+        }
+
+        var providerOptions = new OpenAICompatibleOptions();
+        if (options.Config.TryGetValue("baseURL", out var baseUrl) && AsString(baseUrl) is { } url)
+        {
+            providerOptions.BaseUrl = url;
+        }
+
+        if (options.Config.TryGetValue("headers", out var headers))
+        {
+            switch (headers)
+            {
+                case JsonElement { ValueKind: JsonValueKind.Object } element:
+                    foreach (var property in element.EnumerateObject())
+                    {
+                        if (property.Value.ValueKind == JsonValueKind.String)
+                        {
+                            RestoreHeader(
+                                providerOptions,
+                                property.Name,
+                                property.Value.GetString()!
+                            );
+                        }
+                    }
+
+                    break;
+                case IDictionary<string, object?> values:
+                    foreach (var pair in values)
+                    {
+                        if (AsString(pair.Value) is { } value)
+                        {
+                            RestoreHeader(providerOptions, pair.Key, value);
+                        }
+                    }
+
+                    break;
+            }
+        }
+
+        var provider = HeyGenProvider.Create(providerOptions, handler);
+        return new HeyGenVideoModel(provider, options.ModelId);
     }
 
     /// <inheritdoc />
@@ -844,5 +927,27 @@ public sealed class HeyGenVideoModel : IVideoModel, IVideoCaller
         public List<Asset> ReferenceImages { get; set; } = new();
         public List<Asset> ReferenceVideos { get; set; } = new();
         public List<Asset> ReferenceAudio { get; set; } = new();
+    }
+
+    private static void RestoreHeader(OpenAICompatibleOptions options, string name, string value)
+    {
+        if (name.Equals("x-api-key", StringComparison.OrdinalIgnoreCase))
+        {
+            options.ApiKey = value;
+        }
+        else
+        {
+            options.Headers[name] = value;
+        }
+    }
+
+    private static string? AsString(object? value)
+    {
+        return value switch
+        {
+            string text => text,
+            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
+            _ => null,
+        };
     }
 }
