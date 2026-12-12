@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Streams text from Meta muse-spark-1.3.</Description>
+    </PropertyGroup>
+</Project>

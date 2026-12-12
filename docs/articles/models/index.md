@@ -37,6 +37,7 @@ To extract typed values from text and files, see [Extraction](extraction.md).
 | [Kling AI](kling-ai.md) | Video |
 | [Liquid](liquid.md) | Decision |
 | [Luma](luma.md) | Image |
+| [Meta](meta.md) | Language, Image |
 | [MiniMax](minimax.md) | Language, Image, Video |
 | [Mistral](mistral.md) | Language, Embedding |
 | [Moonshot](moonshot.md) | Language |

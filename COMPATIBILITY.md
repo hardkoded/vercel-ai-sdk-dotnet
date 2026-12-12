@@ -21,6 +21,7 @@ The default `StopWhen` for `GenerateTextAsync` is one step. Tools requested by t
 | `@ai-sdk/amazon-bedrock` | `Vercel.AI.AmazonBedrock` |
 | `@ai-sdk/azure` | `Vercel.AI.Azure` |
 | `@ai-sdk/cohere` | `Vercel.AI.Cohere` |
+| `@ai-sdk/meta` | `Vercel.AI.Meta` |
 | `@ai-sdk/mistral` | `Vercel.AI.Mistral` |
 | OpenAI-compatible providers (Groq, DeepSeek, xAI, Together, and the others under `packages/`) | `Vercel.AI.<Provider>` |
 | Speech, transcription, image, video, and Voyage | one `Vercel.AI.<Provider>` package each |

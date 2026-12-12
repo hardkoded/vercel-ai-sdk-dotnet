@@ -1,0 +1,45 @@
+// Copyright 2023 Vercel, Inc.
+// Copyright 2026 Darío Kondratiuk
+// SPDX-License-Identifier: Apache-2.0
+
+using System.Text.Json;
+using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
+
+namespace Vercel.AI.Meta;
+
+/// <summary>
+/// Meta uses the OpenAI error envelope: <c>{ error: { message, type, param, code } }</c>. Maps to
+/// <c>metaErrorDataSchema</c> and <c>metaFailedResponseHandler</c> in <c>meta-error.ts</c>.
+/// </summary>
+internal static class MetaError
+{
+    /// <summary>Maps to <c>metaFailedResponseHandler</c>.</summary>
+    public static ApiException FailedResponseHandler(int statusCode, string body) =>
+        ProviderHttp.MapStatus(statusCode, ErrorToMessage(statusCode, body), body);
+
+    /// <summary>Maps to <c>errorToMessage</c>: the message of the error envelope.</summary>
+    internal static string ErrorToMessage(int statusCode, string body)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            if (
+                document.RootElement.ValueKind == JsonValueKind.Object
+                && document.RootElement.TryGetProperty("error", out var error)
+                && error.ValueKind == JsonValueKind.Object
+                && error.TryGetProperty("message", out var message)
+                && message.ValueKind == JsonValueKind.String
+            )
+            {
+                return message.GetString()!;
+            }
+        }
+        catch (JsonException)
+        {
+            // Falls through to the shared extraction.
+        }
+
+        return JsonValues.ExtractErrorMessage(body, statusCode);
+    }
+}

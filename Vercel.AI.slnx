@@ -167,6 +167,13 @@
         <Project Path="examples/TranscribeAssemblyAIString/TranscribeAssemblyAIString.csproj" />
         <Project Path="examples/TranscribeAssemblyAIUrl/TranscribeAssemblyAIUrl.csproj" />
         <Project Path="examples/TranscribeGladiaV2Options/TranscribeGladiaV2Options.csproj" />
+        <Project Path="examples/GenerateImageMetaBasic/GenerateImageMetaBasic.csproj" />
+        <Project Path="examples/GenerateImageMetaEdit/GenerateImageMetaEdit.csproj" />
+        <Project Path="examples/GenerateTextMetaBasic/GenerateTextMetaBasic.csproj" />
+        <Project Path="examples/GenerateTextMetaReasoningEffort/GenerateTextMetaReasoningEffort.csproj" />
+        <Project Path="examples/GenerateTextMetaWebSearch/GenerateTextMetaWebSearch.csproj" />
+        <Project Path="examples/StreamTextMetaBasic/StreamTextMetaBasic.csproj" />
+        <Project Path="examples/StreamTextMetaToolCall/StreamTextMetaToolCall.csproj" />
         <Project Path="examples/GenerateSpeechInworldBasic/GenerateSpeechInworldBasic.csproj" />
         <Project Path="examples/GenerateSpeechInworldDeliveryMode/GenerateSpeechInworldDeliveryMode.csproj" />
         <Project Path="examples/TranscribeInworldBasic/TranscribeInworldBasic.csproj" />

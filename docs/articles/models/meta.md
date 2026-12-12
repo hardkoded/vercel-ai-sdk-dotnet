@@ -1,0 +1,248 @@
+# Meta
+
+`MetaProvider` in the `Vercel.AI.Meta` namespace creates the [Meta Model API](https://dev.meta.ai) models that this port implements: the Muse language models, through the [Responses API](https://dev.meta.ai/docs/protocols/responses), and Muse Image, through the [images API](https://dev.meta.ai/docs/image-generation). The API reference lists every option: [MetaProvider](/api/Vercel.AI.Meta/MetaProvider/).
+
+## Models
+
+| Kind | Factory method | Model ids in this port's tests and docs |
+| --- | --- | --- |
+| Language | `LanguageModel`, `Responses` | `muse-spark-1.3`, `muse-spark-1.2`, `muse-wonder-1.0`, `muse-ember-1.1` |
+| Image | `Image`, `ImageModel` | `muse-image-1.0` |
+
+A model id in the table is one that the tests or docs use. Pass any id that the provider documents. The provider has no embedding models, so `EmbeddingModel` throws `NoSuchModelError`.
+
+## Setup
+
+Create an API key by following the [Meta quickstart](https://dev.meta.ai/docs/quickstart) and set it in the `META_API_KEY` environment variable:
+
+```bash
+export META_API_KEY=your_api_key_here
+```
+
+Meta's own documentation stores the key in `MODEL_API_KEY`. The provider does not read that variable. Set `META_API_KEY`, or pass the key with `ApiKey`.
+
+`MetaProvider.Create(new OpenAICompatibleOptions { ApiKey = ..., BaseUrl = ..., Headers = ... })` sets the credential (a string, or a `Resolvable<string>` that is resolved before each request), the base URL (default `https://api.meta.ai/v1`) and extra headers. `AddMeta(services)` registers the provider for dependency injection.
+
+`MetaModelCapabilitiesLookup.Get(modelId)` returns the declared capabilities and provider options of a catalog model, grouped by endpoint. It returns `null` for a model that the catalog does not list.
+
+## Language models
+
+Create a Muse model with `LanguageModel` or `Responses`:
+
+<!-- snippet: models-meta-1 -->
+<a id='snippet-models-meta-1'></a>
+```cs
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = MetaProvider.Create().LanguageModel("muse-spark-1.3"),
+        Prompt = "Explain why the sky is blue in two sentences.",
+    }
+);
+
+Console.WriteLine(result.Text);
+```
+<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L16-L26' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-1' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+Language models use Meta's Responses API, which is the only Meta endpoint that keeps reasoning across turns. They accept text, image, and PDF input, and support streaming, tool calls, and structured outputs. Images and PDFs can be passed as data or as URLs.
+
+Meta's Responses API follows the OpenAI Responses API. The provider is built on the OpenAI Responses model and adapts the requests where Meta differs, as described in the following sections.
+
+### Reasoning
+
+Muse Wonder, Muse Spark, and Muse Ember always reason before they answer. Set the effort with the top-level `Reasoning` option:
+
+<!-- snippet: models-meta-2 -->
+<a id='snippet-models-meta-2'></a>
+```cs
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = MetaProvider.Create().LanguageModel("muse-spark-1.3"),
+        Prompt = "How many prime numbers are there between 100 and 200?",
+        Reasoning = "high",
+    }
+);
+
+Console.WriteLine(result.ReasoningText);
+```
+<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L31-L42' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-2' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+Meta accepts `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. When `Reasoning` is omitted, Muse Wonder and Muse Ember use `max`, and Muse Spark uses `high`.
+
+- **none**: Reasoning cannot be turned off, so `none` is sent as `minimal` with a compatibility warning.
+- **max**: For models that do not support `max` (`muse-spark-1.2`, `muse-spark-1.2-contributor` and `muse-spark-1.1`), `max` is sent as `xhigh` with a compatibility warning. The [capabilities table](#language-model-capabilities) lists the efforts of each model.
+
+The raw reasoning is never returned. Reasoning text comes from reasoning summaries, which the provider requests with the `detailed` level by default. Meta does not return a summary for every response. Reasoning tokens are included in the output tokens and reported in the reasoning token count. `MaxOutputTokens` limits reasoning and answer tokens together.
+
+To set the effort or the summary level for Meta only, use the provider options. `MetaLanguageModelResponsesOptions.ToProviderOptions()` builds the `meta` entry:
+
+<!-- snippet: models-meta-3 -->
+<a id='snippet-models-meta-3'></a>
+```cs
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = MetaProvider.Create().LanguageModel("muse-spark-1.3"),
+        Prompt = "How many prime numbers are there between 100 and 200?",
+        ProviderOptions = new MetaLanguageModelResponsesOptions
+        {
+            ReasoningEffort = "max",
+            ReasoningSummary = "auto",
+        }.ToProviderOptions(),
+    }
+);
+
+Console.WriteLine(result.Text);
+```
+<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L47-L62' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-3' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+### Multi-turn conversations
+
+Meta recommends carrying reasoning across turns as encrypted reasoning, without storing responses on its servers. The provider follows that recommendation:
+
+- Requests set `store: false` and ask for the encrypted reasoning.
+- The encrypted reasoning is returned in the reasoning parts, under `providerMetadata.meta.reasoningEncryptedContent`.
+- When the response messages are sent back on a later turn, the provider returns the reasoning to Meta, so the model keeps its earlier reasoning. This also applies between the steps of a tool-calling loop.
+
+To let Meta manage the history, continue from a stored response with `PreviousResponseId`. The `store` default of the provider only applies without `PreviousResponseId`, so set `Store = true` on the first request.
+
+Requests with `PreviousResponseId` do not return encrypted reasoning, because Meta does not support the two together. This also applies when `Store` is `false`, which continues from a stored response without storing the new one.
+
+> **Warning:** Do not combine `Store = true` with response messages that you send back yourself. The provider then refers to the earlier assistant text and reasoning by their item IDs, and the Meta API does not resolve these references, so the model does not see them. The provider warns in that case. Keep the `store` default, or send only the new messages together with `PreviousResponseId`.
+
+### Message phase
+
+Meta labels assistant text with a `phase`. Text that the model writes before it calls a tool has the phase `commentary`, and text without a phase is a final answer. A model can end its turn early when its earlier narration looks like a final answer, so Meta asks for the phase to be sent back.
+
+The provider returns the phase under `providerMetadata.meta.phase` and sends it back with the response messages. Assistant text that comes before a tool call in the same message is sent as `commentary` when it has no phase, for example when the conversation comes from another provider. To set the phase yourself, set `{"meta":{"phase":"commentary"}}` as the provider options of the text part.
+
+### Provider options
+
+The following options are available under `providerOptions.meta`. `MetaLanguageModelResponsesOptions` holds them.
+
+- **ReasoningEffort** _string_: The reasoning effort. Takes precedence over the top-level `Reasoning` option. `none` is sent as `minimal`. Other values are sent as given.
+- **ReasoningSummary** _string_: The reasoning summary level: `auto`, `concise`, or `detailed`. Defaults to `detailed`. Set `reasoningSummary` to `null` in the raw provider options to request no summary.
+- **Store** _bool_: Whether Meta stores the response. Defaults to `false`, unless `PreviousResponseId` is set. See [Multi-turn conversations](#multi-turn-conversations).
+- **Include** _IReadOnlyList&lt;string&gt;_: Additional output to include in the response. `reasoning.encrypted_content` returns the encrypted reasoning of stored responses (`Store = true`). Requests with `Store = false` include it automatically. Meta rejects it together with `PreviousResponseId`.
+- **PreviousResponseId** _string_: The ID of a stored response to continue from.
+- **Instructions** _string_: Developer-level instructions for the request.
+- **MaxToolCalls** _int_: The maximum number of built-in tool calls.
+- **Metadata** _IReadOnlyDictionary&lt;string, string&gt;_: Metadata to store with the response.
+- **ParallelToolCalls** _bool_: Whether the model may call several tools in one turn.
+- **PromptCacheKey** _string_: Groups similar requests to improve cache hit rates.
+- **PromptCacheRetention** _string_: The prompt cache retention policy: `in_memory` or `24h`.
+- **SafetyIdentifier** _string_: A stable identifier for the end user, which helps Meta detect abuse.
+- **StrictJsonSchema** _bool_: Whether to use strict JSON schema validation for structured outputs and tools. Defaults to `true`.
+- **SystemMessageMode** _string_: The role used for system messages: `system`, `developer`, or `remove`. Defaults to `developer`.
+
+### Web search
+
+The reasoning models can ground their answers in web search results with `MetaTools.WebSearch`:
+
+<!-- snippet: models-meta-4 -->
+<a id='snippet-models-meta-4'></a>
+```cs
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = MetaProvider.Create().LanguageModel("muse-spark-1.3"),
+        Prompt = "What happened in San Francisco last week?",
+        Tools =
+        [
+            ToTool(
+                MetaTools.WebSearch(
+                    new OpenAIWebSearchToolOptions { SearchContextSize = "medium" }
+                )
+            ),
+        ],
+    }
+);
+
+Console.WriteLine(result.Text);
+```
+<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L67-L85' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-4' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+### Safety identifiers
+
+Meta recommends a stable identifier for the end user behind a request, and requires one for some accounts. Requests without an identifier then fail with the message `This request requires an end-user identifier`. Set `SafetyIdentifier` for language models, and `user` for [image models](#image-model-options).
+
+### Restrictions
+
+- **Temperature** and **TopP**: Omitted with an unsupported warning. Meta tunes its models for the default values.
+- **Image and PDF URLs**: Meta downloads URLs itself and follows the `robots.txt` of their origin. Pass the file data when Meta cannot download a URL.
+- **Audio and video input**: Not supported by the provider.
+
+### Moving from the OpenAI provider
+
+Meta models can also be used through the OpenAI provider with a custom base URL. When you move such an application to `MetaProvider`:
+
+- Options under `providerOptions.openai` still apply when `providerOptions.meta` is not set. `forceReasoning` is no longer needed.
+- Provider metadata is returned under `providerMetadata.meta`.
+- Encrypted reasoning that Meta produced and that earlier responses returned under `providerMetadata.openai` is still sent back to Meta. Reasoning from other providers is not sent.
+- The `phase` of assistant text that earlier responses returned under `providerMetadata.openai` is still sent back to Meta.
+- Other options of message parts under `providerOptions.openai`, such as item IDs, are not used. Set them under `providerOptions.meta`.
+
+### Language model capabilities
+
+| Model | Image Input | Object Generation | Tool Usage | Tool Streaming | Reasoning | Reasoning Efforts |
+| --- | --- | --- | --- | --- | --- | --- |
+| `muse-wonder-1.0` | Yes | Yes | Yes | Yes | Yes | minimal, low, medium, high, xhigh, max |
+| `muse-spark-1.3` | Yes | Yes | Yes | Yes | Yes | minimal, low, medium, high, xhigh, max |
+| `muse-spark-1.3-contributor` | Yes | Yes | Yes | Yes | Yes | minimal, low, medium, high, xhigh, max |
+| `muse-spark-1.2` | Yes | Yes | Yes | Yes | Yes | minimal, low, medium, high, xhigh |
+| `muse-spark-1.2-contributor` | Yes | Yes | Yes | Yes | Yes | minimal, low, medium, high, xhigh |
+| `muse-spark-1.1` | Yes | Yes | Yes | Yes | Yes | minimal, low, medium, high, xhigh |
+| `muse-ember-1.1` | Yes | Yes | Yes | Yes | Yes | minimal, low, medium, high, xhigh, max |
+| `muse-ember-1.0` | Yes | Yes | Yes | Yes | Yes | minimal, low, medium, high, xhigh, max |
+
+## Image models
+
+Create a Muse Image model with `Image` or `ImageModel`:
+
+<!-- snippet: models-meta-5 -->
+<a id='snippet-models-meta-5'></a>
+```cs
+var result = await GenerateImage.GenerateImageAsync(
+    new GenerateImageRequest
+    {
+        Model = MetaProvider.Create().Image("muse-image-1.0"),
+        Text = "A watercolor painting of a red fox in a snowy pine forest",
+        Size = "1792x1024",
+    }
+);
+
+await File.WriteAllBytesAsync("fox.webp", result.Image.Data!);
+```
+<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L90-L101' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-5' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
+`Size` sets the aspect ratio of the image. Meta produces the image at its own resolution, so the dimensions of the image can differ from the requested size. The size and file type that Meta generated are returned as `size` and `outputFormat` in `providerMetadata.meta.images`. `AspectRatio` and `Seed` are not supported and add an `unsupported` warning.
+
+### Image editing
+
+Pass input images with the images of the prompt to edit an image or to combine several images. The images go in a JSON body to `/images/edits`. Masks are not supported. A mask is not sent to Meta, and the provider warns that the edit applies to the whole image.
+
+### Image model options
+
+The following options are available under `providerOptions.meta`:
+
+- **outputFormat** _`png` | `jpeg` | `webp`_: The file type of the images. Defaults to `webp`.
+- **reasoningStrength** _`low` | `high`_: How much the model refines the image. `low` returns after a single pass. Defaults to `high`.
+- **toolEnablement** _object_: Muse Image can look up references and facts before it renders. All tools are available by default. Set a tool to `false` to turn it off:
+  - **enableImageSearch** _bool_: Search the web for visual references.
+  - **enableWebSearch** _bool_: Search the web for facts.
+  - **enableShell** _bool_: Run code to build layouts and charts.
+- **temperature** _number_: The sampling temperature of the planning step, between 0 and 2. It does not change how the image itself is sampled.
+- **moderation** _`auto` | `low`_: The moderation level. Only supported by models that enable it.
+- **user** _string_: A stable identifier for the end user, which helps Meta detect abuse.
+
+### Image model capabilities
+
+| Model | Sizes | Image Editing | Mask Input | Max Images Per Call |
+| --- | --- | --- | --- | --- |
+| `muse-image-1.0` | A `WxH` string that sets the aspect ratio. The output resolution is fixed. | Yes | No | 10 |

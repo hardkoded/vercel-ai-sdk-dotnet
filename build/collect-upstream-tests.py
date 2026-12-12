@@ -74,6 +74,7 @@ DOTNET_PROJECTS = {
     "huggingface": "Vercel.AI.HuggingFace",
     "hume": "Vercel.AI.Hume",
     "inworld": "Vercel.AI.Inworld",
+    "meta": "Vercel.AI",
     "klingai": "Vercel.AI.KlingAI",
     "luma": "Vercel.AI.Luma",
     "minimax": "Vercel.AI.MiniMax",

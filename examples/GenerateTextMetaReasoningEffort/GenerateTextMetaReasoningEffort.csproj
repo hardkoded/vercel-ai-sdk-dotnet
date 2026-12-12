@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Generates text with Meta muse-spark-1.3 at the max reasoning effort.</Description>
+    </PropertyGroup>
+</Project>

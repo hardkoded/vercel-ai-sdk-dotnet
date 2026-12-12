@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Grounds a Meta muse-spark-1.3 answer in web search results.</Description>
+    </PropertyGroup>
+</Project>
