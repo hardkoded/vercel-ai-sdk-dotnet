@@ -362,9 +362,9 @@ public sealed class ParallelDecisionModelTests
     [Fact]
     [UpstreamTest(
         Prefix + "uses environment auth, the default endpoint, and exported provider",
-        Coverage = UpstreamCoverage.Partial,
+        Coverage = UpstreamCoverage.Covered,
         Commit = UpstreamCommit,
-        Note = "The exported provider (parallel) is ParallelProvider.Default, which cannot take a test handler, so the environment key and the default endpoint are asserted on a provider created without settings."
+        Note = "The exported provider (parallel) is ParallelProvider.Default. It is exercised through SetDefaultForTests, which installs a provider created without settings on ParallelProvider.Default so its requests go to the test server."
     )]
     public async Task Uses_environment_auth_the_default_endpoint_and_exported_provider()
     {
@@ -378,10 +378,18 @@ public sealed class ParallelDecisionModelTests
         try
         {
             var server = new ParallelServer();
-            await ParallelProvider
-                .Create(handler: server)
-                .DecisionModel("fast")
-                .DoDecideAsync(Call(), CancellationToken.None);
+            ParallelProvider.SetDefaultForTests(ParallelProvider.Create(handler: server));
+            try
+            {
+                await ParallelProvider
+                    .Default.DecisionModel("fast")
+                    .DoDecideAsync(Call(), CancellationToken.None);
+            }
+            finally
+            {
+                ParallelProvider.SetDefaultForTests(null);
+            }
+
             var call = Assert.Single(server.Calls);
             Assert.Equal("https://api.parallel.ai/v1/decisions", call.Url);
             Assert.Equal("environment-key", call.Headers["x-api-key"]);
