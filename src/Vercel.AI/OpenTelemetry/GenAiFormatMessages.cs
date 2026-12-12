@@ -261,10 +261,41 @@ internal static class GenAiFormatMessages
         string role,
         string text,
         JsonElement? partMetadata
+    ) =>
+        BuildTextPart(
+            role,
+            text,
+            (JsonElement?)(
+                partMetadata is { ValueKind: JsonValueKind.Object } metadata
+                && metadata.TryGetProperty("anthropic", out var anthropic)
+                    ? anthropic
+                    : null
+            )
+        );
+
+    private static Dictionary<string, object?> FormatTextPart(
+        string role,
+        string text,
+        IReadOnlyDictionary<string, JsonElement>? partMetadata
+    ) =>
+        BuildTextPart(
+            role,
+            text,
+            (JsonElement?)(
+                partMetadata is not null && partMetadata.TryGetValue("anthropic", out var anthropic)
+                    ? anthropic
+                    : null
+            )
+        );
+
+    private static Dictionary<string, object?> BuildTextPart(
+        string role,
+        string text,
+        JsonElement? anthropic
     )
     {
         var part = Text(text);
-        if (role == "assistant" && IsAnthropicCompaction(partMetadata))
+        if (role == "assistant" && IsAnthropicCompaction(anthropic))
         {
             part["providerMetadata"] = new Dictionary<string, object?>(StringComparer.Ordinal)
             {
@@ -278,30 +309,13 @@ internal static class GenAiFormatMessages
         return part;
     }
 
-    private static Dictionary<string, object?> FormatTextPart(
-        string role,
-        string text,
-        IReadOnlyDictionary<string, JsonElement>? partMetadata
-    ) =>
-        FormatTextPart(
-            role,
-            text,
-            partMetadata is not null && partMetadata.TryGetValue("anthropic", out var anthropic)
-                ? JsonSerializer.SerializeToElement(
-                    new Dictionary<string, JsonElement> { ["anthropic"] = anthropic }
-                )
-                : null
-        );
-
     /// <summary>
-    /// Maps to <c>isAnthropicCompaction</c>: true when part provider metadata or provider options carry the Anthropic
-    /// context-compaction discriminator.
+    /// Maps to <c>isAnthropicCompaction</c>: true when the <c>anthropic</c> entry of part provider metadata or provider
+    /// options carries the context-compaction discriminator.
     /// </summary>
-    private static bool IsAnthropicCompaction(JsonElement? partMetadata) =>
-        partMetadata is { ValueKind: JsonValueKind.Object } metadata
-        && metadata.TryGetProperty("anthropic", out var anthropic)
-        && anthropic.ValueKind == JsonValueKind.Object
-        && anthropic.TryGetProperty("type", out var type)
+    private static bool IsAnthropicCompaction(JsonElement? anthropic) =>
+        anthropic is { ValueKind: JsonValueKind.Object } value
+        && value.TryGetProperty("type", out var type)
         && type.ValueKind == JsonValueKind.String
         && type.GetString() == "compaction";
 
