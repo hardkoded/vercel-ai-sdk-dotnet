@@ -76,6 +76,13 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
     /// </summary>
     public bool SupportsWebSearchSourcesInclude { get; init; } = true;
 
+    /// <summary>
+    /// Whether the provider supports the <c>reasoning.encrypted_content</c> include value in requests that continue from a
+    /// previous response. When false, the value is not added automatically to requests with <c>previousResponseId</c>.
+    /// Maps to <c>supportsEncryptedReasoningWithPreviousResponseId</c>. The default is true.
+    /// </summary>
+    public bool SupportsEncryptedReasoningWithPreviousResponseId { get; init; } = true;
+
     /// <summary>Creates a Responses model.</summary>
     public OpenAIResponsesLanguageModel(OpenAIProvider provider, string modelId)
     {
@@ -90,6 +97,31 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         _providerOptionsName = "openai";
         _url = () => ApiKeys.Combine(provider.Options.BaseUrl, "responses");
         _headers = provider.CreateOpenAIHeadersAsync;
+    }
+
+    /// <summary>
+    /// Creates a Responses model for a provider that is built on the Responses API, such as Meta. Request options and
+    /// provider metadata use <paramref name="providerOptionsName"/>, and options under <c>openai</c> still apply when
+    /// that key is absent. Maps to <c>providerOptionsName</c> of <c>OpenAIConfig</c>.
+    /// </summary>
+    internal OpenAIResponsesLanguageModel(
+        OpenAICompatible.OpenAICompatibleProvider provider,
+        string modelId,
+        string providerOptionsName
+    )
+    {
+        if (provider == null)
+        {
+            throw new ArgumentNullException(nameof(provider));
+        }
+
+        ModelId = modelId ?? throw new ArgumentNullException(nameof(modelId));
+        _http = provider.Http.WithoutRetries();
+        _providerName = provider.Options.ProviderName;
+        _providerOptionsName = providerOptionsName
+            ?? throw new ArgumentNullException(nameof(providerOptionsName));
+        _url = () => ApiKeys.Combine(provider.Options.BaseUrl, "responses");
+        _headers = provider.CreateHeadersAsync;
     }
 
     /// <summary>
@@ -343,7 +375,8 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         string providerOptionsName,
         bool supportsWebSearchSourcesInclude,
         string? requestModelId,
-        bool explicitMessageItemType = false
+        bool explicitMessageItemType = false,
+        bool supportsEncryptedReasoningWithPreviousResponseId = true
     )
     {
         options ??= new LanguageModelCallOptions();
@@ -827,6 +860,10 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         if (
             OpenAIJson.Bool(openai, "store") == false
             && reasoning
+            && (
+                supportsEncryptedReasoningWithPreviousResponseId
+                || OpenAIJson.String(openai, "previousResponseId") == null
+            )
             && !include.Contains("reasoning.encrypted_content")
         )
         {
@@ -992,7 +1029,8 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             _providerOptionsName,
             SupportsWebSearchSourcesInclude,
             _requestModelId,
-            _explicitMessageItemType
+            _explicitMessageItemType,
+            SupportsEncryptedReasoningWithPreviousResponseId
         );
         var headers = await _headers(options.Headers, cancellationToken).ConfigureAwait(false);
         ProviderTextResponse response;
@@ -1072,7 +1110,8 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             _providerOptionsName,
             SupportsWebSearchSourcesInclude,
             _requestModelId,
-            _explicitMessageItemType
+            _explicitMessageItemType,
+            SupportsEncryptedReasoningWithPreviousResponseId
         );
         var json = prepared.Body.ToJsonString();
         var streamHeaders = await _headers(options.Headers, cancellationToken)

@@ -220,7 +220,7 @@ public sealed partial class DoStreamTests
             new[]
             {
                 Start,
-                Meta,
+                MetaFrame,
                 "text-start 0",
                 "text-delta 0 \"Hello\"",
                 "text-start 1",
@@ -258,7 +258,7 @@ public sealed partial class DoStreamTests
             new[]
             {
                 Start,
-                Meta,
+                MetaFrame,
                 "tool-input-start tool-use-id test-tool",
                 "tool-input-delta tool-use-id \"{\\\"value\\\":\"",
                 "tool-input-delta tool-use-id \"\\\"Sparkle Day\\\"}\"",
@@ -315,7 +315,7 @@ public sealed partial class DoStreamTests
             new[]
             {
                 Start,
-                Meta,
+                MetaFrame,
                 "tool-input-start tool-use-id-1 test-tool-1",
                 "tool-input-delta tool-use-id-1 \"{\\\"value1\\\":\"",
                 "tool-input-start tool-use-id-2 test-tool-2",
@@ -416,7 +416,7 @@ public sealed partial class DoStreamTests
             new[]
             {
                 Start,
-                Meta,
+                MetaFrame,
                 "error \"Chunk Parsing Failed\"",
                 "finish error raw=undefined usage=" + NoUsage,
             },
@@ -646,7 +646,7 @@ public sealed partial class DoStreamTests
         var parts = await Stream(handler);
 
         Assert.Equal(
-            new[] { Start, Meta, "text-start 0", "text-delta 0 \"Hello\"" },
+            new[] { Start, MetaFrame, "text-start 0", "text-delta 0 \"Hello\"" },
             Render(parts.Take(4))
         );
         var finish = Assert.IsType<FinishStreamPart>(parts[4]);
@@ -968,7 +968,7 @@ public sealed partial class DoStreamTests
             new[]
             {
                 Start,
-                Meta,
+                MetaFrame,
                 "reasoning-start 0",
                 "reasoning-delta 0 \"I am thinking\"",
                 "reasoning-delta 0 \" about this problem...\"",
@@ -996,7 +996,7 @@ public sealed partial class DoStreamTests
             new[]
             {
                 Start,
-                Meta,
+                MetaFrame,
                 "reasoning-start 0",
                 "reasoning-delta 0 \"\" meta={\"amazonBedrock\":{\"redactedData\":\"redacted-reasoning-data\"},\"bedrock\":{\"redactedData\":\"redacted-reasoning-data\"}}",
                 "text-start 1",
@@ -1027,7 +1027,7 @@ public sealed partial class DoStreamTests
             new[]
             {
                 Start,
-                Meta,
+                MetaFrame,
                 "raw {\"contentBlockDelta\":{\"contentBlockIndex\":0,\"delta\":{\"text\":\"Hello\"}}}",
                 "text-start 0",
                 "text-delta 0 \"Hello\"",
@@ -1173,7 +1173,7 @@ public sealed partial class DoStreamTests
             new[]
             {
                 Start,
-                Meta,
+                MetaFrame,
                 "text-start 0",
                 "text-delta 0 \"{\\\"value\\\":\\\"test\\\"}\"",
                 "text-end 0",
@@ -1202,7 +1202,7 @@ public sealed partial class DoStreamTests
             new[]
             {
                 Start,
-                Meta,
+                MetaFrame,
                 "text-start 0",
                 "text-delta 0 \"Let me generate\"",
                 "text-delta 0 \" that JSON for you.\"",
@@ -1234,7 +1234,7 @@ public sealed partial class DoStreamTests
             new[]
             {
                 Start,
-                Meta,
+                MetaFrame,
                 "text-start 0",
                 "text-delta 0 \"Here is your data:\"",
                 "text-end 0",
@@ -1267,7 +1267,7 @@ public sealed partial class DoStreamTests
             new[]
             {
                 Start,
-                Meta,
+                MetaFrame,
                 "text-start 0",
                 "text-delta 0 \"First text block.\"",
                 "text-start 1",
@@ -1315,7 +1315,7 @@ public sealed partial class DoStreamTests
             new[]
             {
                 Start,
-                Meta,
+                MetaFrame,
                 "text-start 0",
                 "text-delta 0 \"Calling a tool first.\"",
                 "tool-input-start tool-1 get-weather",
@@ -1368,7 +1368,7 @@ public sealed partial class DoStreamTests
             new[]
             {
                 Start,
-                Meta,
+                MetaFrame,
                 "text-start 0",
                 "text-delta 0 \"Multiple tools.\"",
                 "tool-input-start tool-1 tool-a",
@@ -1427,7 +1427,7 @@ public sealed partial class DoStreamTests
             new[]
             {
                 Start,
-                Meta,
+                MetaFrame,
                 "text-start 0",
                 "text-delta 0 \"2 + 2 equals 4. Now let me check\"",
                 "text-delta 0 \" the weather for you.\"",
@@ -1517,7 +1517,7 @@ public sealed partial class DoStreamTests
 
         Assert.Equal(4, parts.Count);
         Assert.Equal(Start, Render(parts[0]));
-        Assert.Equal(Meta, Render(parts[1]));
+        Assert.Equal(MetaFrame, Render(parts[1]));
         var error = Assert.IsType<ErrorStreamPart>(parts[2]);
         var providerError = Assert.IsType<Vercel.AI.Prompt.ProviderStreamError>(error.Error);
         Assert.Null(providerError.Code);

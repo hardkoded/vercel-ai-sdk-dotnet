@@ -23,7 +23,7 @@ public sealed class DoStreamTextTests
             new[]
             {
                 Start,
-                Meta,
+                MetaFrame,
                 "text-start 0",
                 "text-delta 0 \"Let\"",
                 "text-delta 0 \" me count the \\\"\"",

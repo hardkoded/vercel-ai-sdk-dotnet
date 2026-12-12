@@ -1,0 +1,332 @@
+// Copyright 2023 Vercel, Inc.
+// Copyright 2026 Darío Kondratiuk
+// SPDX-License-Identifier: Apache-2.0
+
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Vercel.AI.Operations;
+using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
+
+namespace Vercel.AI.Meta;
+
+/// <summary>Settings of <see cref="MetaImageModel"/>. Maps to <c>MetaImageModelConfig</c>.</summary>
+public sealed class MetaImageModelConfig
+{
+    /// <summary>Creates a config. <paramref name="headers"/> maps <c>headers</c>.</summary>
+    public MetaImageModelConfig(
+        string provider,
+        string baseUrl,
+        Func<CancellationToken, Task<IReadOnlyDictionary<string, string?>>> headers,
+        HttpClient httpClient
+    )
+    {
+        Provider = provider ?? throw new ArgumentNullException(nameof(provider));
+        BaseUrl = baseUrl ?? throw new ArgumentNullException(nameof(baseUrl));
+        Headers = headers ?? throw new ArgumentNullException(nameof(headers));
+        HttpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+    }
+
+    /// <summary>Provider id, for example <c>meta.image</c>.</summary>
+    public string Provider { get; }
+
+    /// <summary>API base URL.</summary>
+    public string BaseUrl { get; }
+
+    /// <summary>Resolves the request headers, including the credential.</summary>
+    public Func<CancellationToken, Task<IReadOnlyDictionary<string, string?>>> Headers { get; }
+
+    /// <summary>Maps <c>fetch</c>: the HTTP client for API calls.</summary>
+    public HttpClient HttpClient { get; }
+
+    /// <summary>Sets the response timestamp and defaults to UTC now. Maps to <c>_internal.currentDate</c>.</summary>
+    public Func<DateTime>? CurrentDate { get; set; }
+}
+
+/// <summary>Meta image model, over <c>/images/generations</c> and <c>/images/edits</c>. Maps to <c>MetaImageModel</c>.</summary>
+public sealed class MetaImageModel : IImageModel
+{
+    private readonly MetaImageModelConfig _config;
+
+    /// <summary>Creates a model.</summary>
+    public MetaImageModel(string modelId, MetaImageModelConfig config)
+    {
+        _config = config ?? throw new ArgumentNullException(nameof(config));
+        ModelId = modelId ?? throw new ArgumentNullException(nameof(modelId));
+    }
+
+    /// <summary>Specification version.</summary>
+    public string SpecificationVersion => "v4";
+
+    /// <inheritdoc cref="IImageModel.Provider" />
+    public string Provider => _config.Provider;
+
+    /// <inheritdoc cref="IImageModel.ModelId" />
+    public string ModelId { get; }
+
+    /// <summary>Maximum images in one call. Maps to <c>maxImagesPerCall</c>.</summary>
+    public int? MaxImagesPerCall =>
+        MetaModelCatalog.GetMetaImageModelEntry(ModelId).Capabilities.MaxImagesPerCall;
+
+    /// <summary>Whether the model takes input images. Maps to <c>supportsFileInputs</c>.</summary>
+    public bool? SupportsFileInputs =>
+        Known(MetaModelCatalog.GetMetaImageModelEntry(ModelId).Capabilities.FileInput);
+
+    /// <summary>Whether the model takes a mask. Maps to <c>supportsMaskInputs</c>.</summary>
+    public bool? SupportsMaskInputs =>
+        Known(MetaModelCatalog.GetMetaImageModelEntry(ModelId).Capabilities.MaskInput);
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(SupportsFileInputs);
+
+    /// <inheritdoc />
+    public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(SupportsMaskInputs);
+
+    /// <inheritdoc />
+    public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(MaxImagesPerCall);
+
+    /// <inheritdoc />
+    public async Task<ImageModelResult> DoGenerateAsync(
+        ImageModelCall call,
+        CancellationToken cancellationToken
+    )
+    {
+        call = call ?? throw new ArgumentNullException(nameof(call));
+        var warnings = new List<OperationWarning>();
+
+        if (call.AspectRatio != null)
+        {
+            warnings.Add(
+                OperationWarning.Unsupported(
+                    "aspectRatio",
+                    "This model does not support aspect ratio. Use `size` instead, which sets the aspect ratio."
+                )
+            );
+        }
+
+        if (call.Seed != null)
+        {
+            warnings.Add(OperationWarning.Unsupported("seed"));
+        }
+
+        if (call.Mask != null)
+        {
+            warnings.Add(
+                OperationWarning.Unsupported(
+                    "mask",
+                    "Meta image edits do not support masks. The mask is not sent, so the edit applies to the whole image."
+                )
+            );
+        }
+
+        var metaOptions = MetaImageModelOptions.Parse(call.ProviderOptions);
+
+        var isEdit = call.Files is { Count: > 0 };
+        var timestamp = _config.CurrentDate?.Invoke() ?? DateTime.UtcNow;
+
+        var body = new JsonObject { ["model"] = ModelId, ["prompt"] = call.Prompt };
+        if (isEdit)
+        {
+            // Edits take a JSON body with data URLs or URLs. The OpenAI multipart format is not used, because it
+            // cannot carry Meta's own options.
+            body["images"] = new JsonArray(
+                call.Files!.Select(file =>
+                        (JsonNode?)
+                            new JsonObject
+                            {
+                                ["image_url"] = FileDataConversions.ConvertImageModelFileToDataUri(
+                                    file
+                                ),
+                            }
+                    )
+                    .ToArray()
+            );
+        }
+
+        body["n"] = call.N;
+        if (call.Size != null)
+        {
+            body["size"] = call.Size;
+        }
+
+        body["response_format"] = "b64_json";
+        if (metaOptions?.OutputFormat != null)
+        {
+            body["output_format"] = metaOptions.OutputFormat;
+        }
+
+        if (metaOptions?.ReasoningStrength != null)
+        {
+            body["reasoning_strength"] = metaOptions.ReasoningStrength;
+        }
+
+        if (metaOptions?.Moderation != null)
+        {
+            body["moderation"] = metaOptions.Moderation;
+        }
+
+        if (metaOptions?.Temperature != null)
+        {
+            body["temperature"] = metaOptions.Temperature;
+        }
+
+        if (metaOptions?.User != null)
+        {
+            body["user"] = metaOptions.User;
+        }
+
+        if (metaOptions is { HasToolEnablement: true })
+        {
+            var toolEnablement = new JsonObject();
+            if (metaOptions.EnableImageSearch != null)
+            {
+                toolEnablement["enable_image_search"] = metaOptions.EnableImageSearch;
+            }
+
+            if (metaOptions.EnableWebSearch != null)
+            {
+                toolEnablement["enable_web_search"] = metaOptions.EnableWebSearch;
+            }
+
+            if (metaOptions.EnableShell != null)
+            {
+                toolEnablement["enable_shell"] = metaOptions.EnableShell;
+            }
+
+            body["tool_enablement"] = toolEnablement;
+        }
+
+        var headers = ProviderExchange.Merge(
+            await _config.Headers(cancellationToken).ConfigureAwait(false),
+            call.Headers
+        );
+        var response = await ProviderExchange
+            .SendAsync(
+                _config.HttpClient,
+                HttpMethod.Post,
+                ApiKeys.Combine(_config.BaseUrl, isEdit ? "images/edits" : "images/generations"),
+                ProviderExchange.Json(body.ToJsonString()),
+                headers,
+                cancellationToken,
+                MetaError.FailedResponseHandler
+            )
+            .ConfigureAwait(false);
+
+        using var document = ParseResponse(response.Body);
+        var root = document.RootElement;
+        var data = root.GetProperty("data").EnumerateArray().ToList();
+
+        var metadata = new JsonArray();
+        foreach (var image in data)
+        {
+            var entry = new JsonObject();
+            if (Text(image, "revised_prompt") is { } revisedPrompt)
+            {
+                entry["revisedPrompt"] = revisedPrompt;
+            }
+
+            // Meta reports the size and format that it generated, which can differ from the requested ones.
+            if (Number(root, "created") is { } created)
+            {
+                entry["created"] = created;
+            }
+
+            if (Text(root, "size") is { } size)
+            {
+                entry["size"] = size;
+            }
+
+            if (Text(root, "background") is { } background)
+            {
+                entry["background"] = background;
+            }
+
+            if (Text(root, "output_format") is { } outputFormat)
+            {
+                entry["outputFormat"] = outputFormat;
+            }
+
+            metadata.Add(entry);
+        }
+
+        OperationUsage? usage = null;
+        if (
+            root.TryGetProperty("usage", out var usageElement)
+            && usageElement.ValueKind == JsonValueKind.Object
+        )
+        {
+            usage = new OperationUsage(
+                Integer(usageElement, "input_tokens"),
+                Integer(usageElement, "output_tokens"),
+                Integer(usageElement, "total_tokens")
+            );
+        }
+
+        return new ImageModelResult(
+            data.Select(image => (object?)image.GetProperty("b64_json").GetString()).ToArray(),
+            warnings,
+            usage,
+            OperationJson.Parse(
+                new JsonObject
+                {
+                    [MetaProvider.ProviderId] = new JsonObject { ["images"] = metadata },
+                }.ToJsonString()
+            ),
+            new ProviderResponse(response.Headers, timestamp: timestamp, modelId: ModelId)
+        );
+    }
+
+    private static bool? Known(ModelCapability capability) =>
+        capability.IsUnknown || capability.Condition != null ? null : capability.IsSupported;
+
+    private static JsonDocument ParseResponse(string body)
+    {
+        JsonDocument? document = null;
+        try
+        {
+            document = JsonDocument.Parse(body);
+            var root = document.RootElement;
+            if (
+                root.ValueKind != JsonValueKind.Object
+                || !root.TryGetProperty("data", out var data)
+                || data.ValueKind != JsonValueKind.Array
+                || data.EnumerateArray()
+                    .Any(image =>
+                        image.ValueKind != JsonValueKind.Object
+                        || !image.TryGetProperty("b64_json", out var b64)
+                        || b64.ValueKind != JsonValueKind.String
+                    )
+            )
+            {
+                throw new InvalidResponseDataException(body, "Invalid Meta image response.");
+            }
+
+            return document;
+        }
+        catch (JsonException)
+        {
+            document?.Dispose();
+            throw new InvalidResponseDataException(body, "Invalid Meta image response.");
+        }
+    }
+
+    private static string? Text(JsonElement item, string name) =>
+        item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
+            ? value.GetString()
+            : null;
+
+    private static double? Number(JsonElement item, string name) =>
+        item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number
+            ? value.GetDouble()
+            : null;
+
+    private static int? Integer(JsonElement item, string name) =>
+        item.TryGetProperty(name, out var value)
+        && value.ValueKind == JsonValueKind.Number
+        && value.TryGetInt32(out var number)
+            ? number
+            : null;
+}

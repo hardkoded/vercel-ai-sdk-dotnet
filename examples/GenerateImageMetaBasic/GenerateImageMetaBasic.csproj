@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Generates an image with Meta muse-image-1.0 and saves it to a file.</Description>
+    </PropertyGroup>
+</Project>

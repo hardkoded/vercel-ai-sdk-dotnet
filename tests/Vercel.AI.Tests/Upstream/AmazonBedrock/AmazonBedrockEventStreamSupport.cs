@@ -179,7 +179,7 @@ internal static class BedrockStreamSupport
 
     public const string Start = "stream-start warnings=0";
 
-    public const string Meta =
+    public const string MetaFrame =
         "response-metadata id=undefined modelId=anthropic.claude-3-haiku-20240307-v1:0 timestamp=undefined";
 
     public const string NoUsage =

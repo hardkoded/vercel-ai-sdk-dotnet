@@ -26,7 +26,7 @@ public sealed class DoStreamReasoningTests
             new[]
             {
                 Start,
-                Meta,
+                MetaFrame,
                 "reasoning-start 0",
                 "reasoning-delta 0 \"Let me count the r\"",
                 "reasoning-delta 0 \"'s in \\\"\"",

@@ -1,0 +1,195 @@
+[
+ {
+  "type": "stream-start",
+  "warnings": []
+ },
+ {
+  "id": "resp_6b19cb5f847b9d9ab5f140f4",
+  "modelId": "muse-spark-1.3",
+  "timestamp": "2026-12-09T21:42:55.000Z",
+  "type": "response-metadata"
+ },
+ {
+  "id": "rs_6b19cb5f847b9d9ab5f140f4:rs_01a25cc26de47614a54ebad4c9ac9e3c:0",
+  "providerMetadata": {
+   "meta": {
+    "itemId": "rs_6b19cb5f847b9d9ab5f140f4:rs_01a25cc26de47614a54ebad4c9ac9e3c",
+    "reasoningEncryptedContent": null
+   }
+  },
+  "type": "reasoning-start"
+ },
+ {
+  "delta": "Counting primes in a numeric range under abstract output constraints.",
+  "id": "rs_6b19cb5f847b9d9ab5f140f4:rs_01a25cc26de47614a54ebad4c9ac9e3c:0",
+  "providerMetadata": {
+   "meta": {
+    "itemId": "rs_6b19cb5f847b9d9ab5f140f4:rs_01a25cc26de47614a54ebad4c9ac9e3c"
+   }
+  },
+  "type": "reasoning-delta"
+ },
+ {
+  "id": "rs_6b19cb5f847b9d9ab5f140f4:rs_01a25cc26de47614a54ebad4c9ac9e3c:0",
+  "providerMetadata": {
+   "meta": {
+    "itemId": "rs_6b19cb5f847b9d9ab5f140f4:rs_01a25cc26de47614a54ebad4c9ac9e3c",
+    "reasoningEncryptedContent": "Q-PaDgFVm0Y4MfBHwcmIjNUBEDoZaP3KT6izYOkq1AKibVMQ2oDrvhCVftKiSQHCV2T06NoWJyCWhvOMVIBAwo3K31JVwClmbSGl3MoN5Mma-Gdcif1HohEtTGGbkcnZ8vseXBznWcDw7IxUmgbZsXm052sCWTnifjkTxkyLjTmRGDE8fCrM08aIaFOOXteDmk1Rp_mVAVKlVajwpcho2CuzmUdD2k_hMEQXVRhJPqhJSIlpntFQ23Lj2gSGk_-LJ66ggs0A5wOIb4rEhpNR6ZBh7fAKLkR_e-pbCiFgc1nUY-rTFBLhP-ChTMkVDgJkz2KgvoBN6MpjS84i-o3FGdIzCKrwKvfOtxOKJFJGsm3CzJ7eeFQxkFAzwXI9dtGlvGKozzqD_w8MKsYSHp8wMXWF-mTwAKXbzW9RPaiZc0E3QdcbUWRlMiZoiB4naqx1pONi_vW8or2bXKn0TRWK9cP9yEFGr498gE1H1cZVO1qln07jtPlBVTjPIslJ4zZGR7R3pDezIDcT5DG8XulTXn-hkrnAO6hYHGiuEeIvkoIV6ZnPUPcW3P-z_lFIndnBQdfw3ugNNP1wfKPmTyhryImsE2UHhEgUBR49HBwC42oH1EY1b8Cj0Nn_JtDpJSAEEBC-yyB8xpIDXShGqK2Yg5BdadPeANVDTwwc6_jZJ2-ay9RB6haDNB2MydsVFFTH3ZhHplyHg5DGzCpTwLGmgZ7NGxGGsnjLPz49F96FqqVhv_INJDkJU4c8nI6JcHZ24y2M-9UAZ7dMIT6xq4zrQULZGvqA48hrrThBX5Y-PKx7ymeaT3Ac0v58O9hIfuByWOiwIxyjrxpf7k-oionCr__9da2Q0QGKVKm88gzoS9UR0GRaEh29nj_WIXH86VrQeF830VCrPFwkHef8PLhwHTFMN9bbsDVOjKOmgPG_ZT6x8nH80vme9CJIYXn3k5oMgh9LQAqcqhLjH8d06yk7pK7YATSWSeydZz-9sq0dsZJgGl9gwNrFWEAGxyjX4AbMLjhuc51zOVjnh7vbFjelYvlyBoufT21uGm9ksv-6xHxL545CnzsDijWEDhyNike8zLPjJdO_Hj7N7m0ePIlpxpqZgZ-soHmt3ydpa9pK_G4Nim7hBWLCk-NhOzCcmISNKJrjTlgqd8MEeMuGGNekL1WEkZ4QScr9Ajsb-KaCa3p5XbskljYQjo3eJY7oUU12ijqVZOGhe2PmqQ_OuqfMzzFUTTsmzftjevz6LTf4dGvI-zsAbYgC3s8kMglo7_AONwuMnjVLg3qtpcGnZe1zalo9LFNy1bMfaURWgXEMpSTeFxdu9kPPDkThgPaS22xsju9xvRQVq-XBOotJCMjhPLsy7-FX6EcN-oRK1z_puXh-HLrwUqy2wIP2WyEN1okCBl0vt1TT15Y5mVclcVMX9ZVmrgxbdEkOnXmDFVkelp_tfo_QEGoR9wTxMD_WycXw1lKzPgrNXlCaw0tLGQiASks3CV8m3OkZi1ej5BbLz4sYjOdv-YeYwXeKp9hv5L005uuZAv8UwN3kGqk5n6tyNIv_oAXj9LbsX4xWekBsSq3zX8tLdv69YycwcuLKRnQOvxll0Ehdqnk1i0Z8qUvvUZLqFjsOiFv_Dfg0HpX75DMQ8TxIRO1EXPC0Ij2qkB_MhO8uoNIWaBeslufBhhWrPcjvlKN2aOz2lqDDpcr4zS50m1gCjrn9O7i4rl5q1XJcMlFATQQTrPMOSBgJ1uGSQ7ZV8kdfzgLeRuUBYay4wlJy95EAzJcclsKjl9Qak9NMkgSX9wnC8LvIdE-dOmtSi5LICL6J6m9x8UHMJNOTPkitVx0e-2VD9M9xbM5HCi6YZ3gwGq2yAqbzdJxe7RpCIpv4m8ACyHoY5ErW0ild0qS_LLPLgEQHKLaIUgnnEakszir4pK0UKRK6NZZcnloMbbZG6HhU4uREoOy8fdqoEoslrpCM31KN-18aihPLfNQRU8GEVRNtNonMlvtn_Wj6FaGI8VCEip_8CDugpAl7i5kg-Siz72gr2b0L-HCOetiRpg4UNAcZ0aKyN3vjxm1IZbps8HFTn0fy82CBknO74UJSMQeY7roF7rJ7Pw8Jv0IQ3jyBQmQkNUg3CtEd2Olm4WGNsrzkHaaJ1Mqze8zGkory3Q6sL9o56UZ09Iw6KSBmsipfSP0HylP7V3E8mhCQyYT3k2CAE6VHZ6lxAQfe4S35l7niDwYUBjoIITxycfmr1Hhzp6jrNoXF417dA53-4t6IUCpjXW2eHTBjxQgY3qdgY2LV2c11uOHBWGel8NOeMZ7JQws7oAYM2DrOmpo0-s4TrKybfeO9i1lbS0-5uy5UnjckyHZe8sl6AOgNYf_OoExYb8BprsmYaTD4OF08RGL4KDYjro2X2RLxe6blhvakRal_PKD28pDMV_zhFivBB_2a4BR6pwiZJpvXYbOClrYVCmmU7-TfM9sgbq84LJsca2QBSMUSp-64mR93JwEr_x7Lt6wuBpU4_2USdUR7ZYIgopy6IfXhOmrzJyhNbGZ27YBv3Jj_8eFNNMKNdhCWvLMWams2mnTf_LDFF4FolMDORrBZYTAZYuW32yceLfrymtWW3NsJREwc4BKLKvSMl2NF4HVB12M__k2otAiKfkrtRA7GNvCoKrbSJEzlqjqYRfmCISW2nVYHrkEX0jdCWVi7gfI5X9E-3XXgyzKxdzPVyj0EWrT_3D4hpNJADdgNVxZd3gYQ2Wf448mM5tpp7jSdoj24dDc3W2SCl2oXKyugvmOUZ5afdcPPbD8pLkJyDo0F2-TOQ_sXQ26IUzBOF1A2us0jk8wIc3wsC76TCP1fqItjPghtfbSMP1Jmby3hl37eeRTMgj9HtbhmvbouwM6AbmpDuYRPcs_W3ZGLRY-ISON0LBzQdDfs5wmkZy-FkbAT0_Jun5NaEp2QC5dlt4osgx1RG0lPRdlzJTKuGND4ilefXNx2JQgiU6zCnpHLjos3hW69eaPXdAXbkNNsmKryJ7LTuM_QOcIv7mjT-wrYxi4nZ7ZuoRD-xrYuwKcsaA64B2_7VZ4PHoFETCteuXUNQK5uzqs5HMMH97lqgyz_6iNK5kQ4IuYYEuzmyizNsmCcXQmALABNxS7HZp94tydsfsKmTYhvor1vkoktF-yzmQo8dgPSztTYxiU572M7mXa_Uwr_jCmlFbdgTzHxFPWEFeZ_MnEPiNzxiQnVpbOQQOn1HKdsLyq58r9Rz86J_2nW59eSdzvWEmoI6XAQ-roKLFaHBxWZn6hYyFuAfQh-jIAv9iHiAP3ymdMBtihGbGfBAPOgiZRRtQYnSuCKTcMSSpZd_K7sNkslBZfsuAYAINrUsUDbwDGuRcAyz3_d2a8N4hEFDiv5bV8PHvamLsGP9C-DkgwVimffy24DaTjn9f6OWNZGBtFuMpEGL5fYjVYM1toDRSRfHieq07XhxLTe78Ha6nYyLmtQ3eFx4oD1QL7MRzqRkThW6Q8vea9S_sRiekhcTky91mEIBJsx9KUGDshzfW6c9x-F6XHIlnowCQRIxgyxvzdSmvOkoxofYADSZoG3OC-2wMk_Y8HIF4g383x1n8u2p9cmJLidywYh7cWYwL-iVHX8Y5jUagZXJ-_1He6VkoIoTZHrKPzZ0A6n-hY_JrGyOYLgj4m7jVLJW4t2HO8prBk0y7XHLf1wRDJ49eM3FASLjdPTMnq9RL_HqzJ87kSz4dC-HZ0-syWV5zxV3cZby7VEpWCnLDvqPf6-ydA23OO3miIr02DUdtWovVdKpLFdRgP1aMSR7vMvuK_lMdGIr7dQ4-0h8XsIOCbLg-MubgqpRY741UcF15WWvuYZoOMN7NQl0iybhYLg5q7TjeI-ZPpQkanguNg62NkMyszXEiANWYn2KPTHrROqSDMI5oq_1puFaxTEMQaHeGFs9GP3ITFlusjQgqr6HamjNNLhpyax990OX01-nQboG-KMZDkQjq3gtItQ4DWMDzQFJZkFMRt4_i2UCnbO9aDqjAPoIU4YurVkvZB9prw7TRD-a6ko0K0p3nUqjRlukhT8nWrjeE5cfGhH9HHT551dk3zrlGYcmxCEN75MS6GWgY7DcfMtHo4h3F1yyEZw2bJJh2yGKrt1tH9qmDsUMY6tE2KOtL3g24lubrhXPJGggScRAIqv2hztCZW61sV_31RO9MZ2OmaYWuUqh1_n6KeqYK-d8aWcJapPglfSPWIQTYiQ3uz0ILSDQbQW6_Hl9MnuozKJR-GDknCI_5-aFO2MgHCR21l0R46eBDB9zL5_Ra_pcoCnPd_Ab5GE4nA9nq3toUOeTMl8cdW3y0PcSpS97_Sev1Me8QNDpgynWH8HgUrbOxeXltfoKrV9dETpd-NjUHHP4SeDtxns9cpRgmzIrD8Nl7IbNx4g1qjQ4DIPyfr_ejXjmYNhQ9gi1K5_3_SeM7iP3-IiynWeqgRrGbG7t9YztrIyFXhdx8PuMMqLlhFV8nbwSFvgz6ALuqziMxrvBACORVZ_-R6bZ99tk4C28mNBy7fPFA-Bkhfc0Xdj9ajRvlbWxR3mfjv_5cd9lNV0GX8WQEGZALj0IlLk-zWf2MwXZ6NvMnCEMSHy81y6qQ05nBrDpqZJXfTlNKKLBuHV1mqshfXsUsfll60wDbgDqnOIDxPvPsfWKlbYALqFd37fDryWgITLHrr3_TwkSxwlQGyxYqpUex4qsQ5PaKmKyMe6u3vbDyTgbsoYk48-63z0DCn5_TLH47oGzCeYCEwPtO10ID2KdKUTHEF7j6PHTYIdyjwml8LivEPglIZgbTcX6uvmBvjTwlInjk286cA6nB6wjePapHZXUElXQ__v88VQsvOI7TWKduOYLpFwo9QxrmzpB9Z6Nn8TOPiNq9TQnxT8rNVnQUvcIi6HgaEyDV9gqUnSyPFDSa0nwcLKUiRicy7NHYF0jgozjnC03JNxBv6uKdTlJ2xnGBvEFDHMPTTp8qC-hn09PNy4qIWfg2QPyeo8XdZOaIHCuzo81NWjyVxHEzu7I3eOkuEzV8rUi_AlCBMWUsraVfOgF1rMBDD6ot7l3oPVEOdUtO9z4wG_vDTV2jrY8nGivzZKnIUVIHS4LtMHLc-4U18dKhTXZfru0yFEntYK0TLSZhGIBs-EQzhtjZesdZZyABtYumcWo8wfUnV0--gz_Ems_oCQWn_XyMd-ijmUQoyX8BwnBW75heibcMmMSZNG6oGu6cTWqsz8-GOXvnos8RrafPcalQYYp-vujl5juMQsAo7o-3ug3zYH_0902y7JFNBzvi2fe1qd6cf2_5KBh-WHtgdyxWsUsngNI21QR1M3YFPJ6F12rLct5ibPcIaIjO_Vl2kQCts3MYpFEpbB7g7nkS6ay-PLcFW1EeBobsT5B0-SzDk6g8jJKY-HF4A81Jruag1tJKbnSfHEhmlkTNz7hiOBIociBd-bgGbDuCkR0TsiB_wKQopLfSM1s6CstWPP2CIT8nCvZA3NjEYL1uED4OjiRCoEbgyASsK05Q"
+   }
+  },
+  "type": "reasoning-end"
+ },
+ {
+  "id": "msg_01a25cc2781276d0b746a0a6fade08ca",
+  "providerMetadata": {
+   "meta": {
+    "itemId": "msg_01a25cc2781276d0b746a0a6fade08ca"
+   }
+  },
+  "type": "text-start"
+ },
+ {
+  "delta": "There are **6** prime numbers between 100",
+  "id": "msg_01a25cc2781276d0b746a0a6fade08ca",
+  "type": "text-delta"
+ },
+ {
+  "delta": " and 130:\n\n**101, 103, 107",
+  "id": "msg_01a25cc2781276d0b746a0a6fade08ca",
+  "type": "text-delta"
+ },
+ {
+  "delta": ", 109, 113, 127**\n\nBriefly",
+  "id": "msg_01a25cc2781276d0b746a0a6fade08ca",
+  "type": "text-delta"
+ },
+ {
+  "delta": ": A",
+  "id": "msg_01a25cc2781276d0b746a0a6fade08ca",
+  "type": "text-delta"
+ },
+ {
+  "delta": " number <",
+  "id": "msg_01a25cc2781276d0b746a0a6fade08ca",
+  "type": "text-delta"
+ },
+ {
+  "delta": "130",
+  "id": "msg_01a25cc2781276d0b746a0a6fade08ca",
+  "type": "text-delta"
+ },
+ {
+  "delta": " is prime if",
+  "id": "msg_01a25cc2781276d0b746a0a6fade08ca",
+  "type": "text-delta"
+ },
+ {
+  "delta": " it",
+  "id": "msg_01a25cc2781276d0b746a0a6fade08ca",
+  "type": "text-delta"
+ },
+ {
+  "delta": " is not divisible by 2, 3, 5",
+  "id": "msg_01a25cc2781276d0b746a0a6fade08ca",
+  "type": "text-delta"
+ },
+ {
+  "delta": ", 7, or 11 — the",
+  "id": "msg_01a25cc2781276d0b746a0a6fade08ca",
+  "type": "text-delta"
+ },
+ {
+  "delta": " primes up to $\\sqrt{130} \\approx 11",
+  "id": "msg_01a25cc2781276d0b746a0a6fade08ca",
+  "type": "text-delta"
+ },
+ {
+  "delta": ".4$.\n\nFiltering out ev",
+  "id": "msg_01a25cc2781276d0b746a0a6fade08ca",
+  "type": "text-delta"
+ },
+ {
+  "delta": "ens, multiples of 5",
+  "id": "msg_01a25cc2781276d0b746a0a6fade08ca",
+  "type": "text-delta"
+ },
+ {
+  "delta": ", sum",
+  "id": "msg_01a25cc2781276d0b746a0a6fade08ca",
+  "type": "text-delta"
+ },
+ {
+  "delta": "-of",
+  "id": "msg_01a25cc2781276d0b746a0a6fade08ca",
+  "type": "text-delta"
+ },
+ {
+  "delta": "-digits multiples of 3, etc., leaves",
+  "id": "msg_01a25cc2781276d0b746a0a6fade08ca",
+  "type": "text-delta"
+ },
+ {
+  "delta": " only those 6.\n\nCommon traps",
+  "id": "msg_01a25cc2781276d0b746a0a6fade08ca",
+  "type": "text-delta"
+ },
+ {
+  "delta": " like 119 = 7 × 17, 121",
+  "id": "msg_01a25cc2781276d0b746a0a6fade08ca",
+  "type": "text-delta"
+ },
+ {
+  "delta": " = 11 × 11, and 129",
+  "id": "msg_01a25cc2781276d0b746a0a6fade08ca",
+  "type": "text-delta"
+ },
+ {
+  "delta": " = 3 × 43 are not prime.",
+  "id": "msg_01a25cc2781276d0b746a0a6fade08ca",
+  "type": "text-delta"
+ },
+ {
+  "id": "msg_01a25cc2781276d0b746a0a6fade08ca",
+  "providerMetadata": {
+   "meta": {
+    "itemId": "msg_01a25cc2781276d0b746a0a6fade08ca"
+   }
+  },
+  "type": "text-end"
+ },
+ {
+  "finishReason": {
+   "unified": "stop"
+  },
+  "providerMetadata": {
+   "meta": {
+    "responseId": "resp_6b19cb5f847b9d9ab5f140f4",
+    "serviceTier": "default"
+   }
+  },
+  "type": "finish",
+  "usage": {
+   "inputTokens": {
+    "cacheRead": 0,
+    "noCache": 24,
+    "total": 24
+   },
+   "outputTokens": {
+    "reasoning": 441,
+    "text": 161,
+    "total": 602
+   },
+   "raw": {
+    "input_tokens": 24,
+    "input_tokens_details": {
+     "cached_tokens": 0
+    },
+    "output_tokens": 602,
+    "output_tokens_details": {
+     "reasoning_tokens": 441
+    },
+    "total_tokens": 626
+   }
+  }
+ }
+]

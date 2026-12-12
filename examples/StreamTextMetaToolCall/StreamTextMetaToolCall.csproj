@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Streams a Meta muse-ember-1.1 tool-calling loop with commentary before the tool calls.</Description>
+    </PropertyGroup>
+</Project>
