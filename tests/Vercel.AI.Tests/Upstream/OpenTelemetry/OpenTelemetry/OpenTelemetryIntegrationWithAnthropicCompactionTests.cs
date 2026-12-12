@@ -92,9 +92,7 @@ public sealed class OpenTelemetryIntegrationWithAnthropicCompactionTests
             responsePart.ProviderOptions!["anthropic"].GetProperty("signature").GetString()
         );
 
-        var chatSpans = tracer
-            .FinishedSpans.Where(span => span.Name == "chat gpt-4")
-            .ToList();
+        var chatSpans = tracer.FinishedSpans.Where(span => span.Name == "chat gpt-4").ToList();
         Assert.Equal(2, chatSpans.Count);
 
         OtelJson.Equal(

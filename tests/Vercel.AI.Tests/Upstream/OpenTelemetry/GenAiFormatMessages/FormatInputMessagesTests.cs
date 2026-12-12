@@ -191,31 +191,24 @@ public sealed class FormatInputMessagesTests
     {
         ModelMessage[] prompt =
         [
-            new UserModelMessage(
-                [
-                    new TextContentPart("Context summary")
+            new UserModelMessage([
+                new TextContentPart("Context summary") { ProviderOptions = CompactionOptions() },
+            ]),
+            new AssistantModelMessage([
+                new AssistantTextPart(
+                    "Summary of the earlier conversation.",
+                    CompactionOptions("compaction-signature")
+                ),
+                new AssistantTextPart(
+                    "Ordinary reply",
+                    new Dictionary<string, JsonElement>
                     {
-                        ProviderOptions = CompactionOptions(),
-                    },
-                ]
-            ),
-            new AssistantModelMessage(
-                [
-                    new AssistantTextPart(
-                        "Summary of the earlier conversation.",
-                        CompactionOptions("compaction-signature")
-                    ),
-                    new AssistantTextPart(
-                        "Ordinary reply",
-                        new Dictionary<string, JsonElement>
-                        {
-                            ["anthropic"] = JsonSerializer.SerializeToElement(
-                                new { cacheControl = new { type = "ephemeral" } }
-                            ),
-                        }
-                    ),
-                ]
-            ),
+                        ["anthropic"] = JsonSerializer.SerializeToElement(
+                            new { cacheControl = new { type = "ephemeral" } }
+                        ),
+                    }
+                ),
+            ]),
         ];
 
         OtelJson.Equal(

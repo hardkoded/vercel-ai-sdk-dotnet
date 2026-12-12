@@ -210,33 +210,29 @@ public sealed class FormatModelMessagesTests
     {
         ModelMessage[] messages =
         [
-            new UserModelMessage(
-                [
-                    new TextContentPart("Context summary")
+            new UserModelMessage([
+                new TextContentPart("Context summary")
+                {
+                    ProviderOptions = Options("""{"type":"compaction"}"""),
+                },
+            ]),
+            new AssistantModelMessage([
+                new AssistantTextPart(
+                    "Summary of the earlier conversation.",
+                    Options("""{"type":"compaction","signature":"compaction-signature"}""")
+                ),
+                new AssistantTextPart(
+                    "Ordinary reply",
+                    Options("""{"cacheControl":{"type":"ephemeral"}}""")
+                ),
+                new AssistantCustomPart(
+                    "openai.compaction",
+                    new Dictionary<string, JsonElement>
                     {
-                        ProviderOptions = Options("""{"type":"compaction"}"""),
-                    },
-                ]
-            ),
-            new AssistantModelMessage(
-                [
-                    new AssistantTextPart(
-                        "Summary of the earlier conversation.",
-                        Options("""{"type":"compaction","signature":"compaction-signature"}""")
-                    ),
-                    new AssistantTextPart(
-                        "Ordinary reply",
-                        Options("""{"cacheControl":{"type":"ephemeral"}}""")
-                    ),
-                    new AssistantCustomPart(
-                        "openai.compaction",
-                        new Dictionary<string, JsonElement>
-                        {
-                            ["openai"] = JsonDocument.Parse("""{"itemId":"cmp_1"}""").RootElement,
-                        }
-                    ),
-                ]
-            ),
+                        ["openai"] = JsonDocument.Parse("""{"itemId":"cmp_1"}""").RootElement,
+                    }
+                ),
+            ]),
         ];
 
         OtelJson.Equal(

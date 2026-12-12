@@ -393,11 +393,7 @@ internal static class GenAiFormatMessages
     private static Dictionary<string, object?> AssistantPart(AssistantContentPart part) =>
         part switch
         {
-            AssistantTextPart text => FormatTextPart(
-                "assistant",
-                text.Text,
-                text.ProviderOptions
-            ),
+            AssistantTextPart text => FormatTextPart("assistant", text.Text, text.ProviderOptions),
             AssistantReasoningPart reasoning => new(StringComparer.Ordinal)
             {
                 ["type"] = "reasoning",
