@@ -44,6 +44,8 @@ public sealed class ScaleDownProvider
         new ScaleDownProvider()
     );
 
+    private static volatile ScaleDownProvider? _defaultForTests;
+
     private readonly ScaleDownProviderSettings _options;
     private readonly HttpClient? _httpClient;
     private readonly string _baseUrl;
@@ -62,7 +64,13 @@ public sealed class ScaleDownProvider
     }
 
     /// <summary>Provider that reads <c>SCALEDOWN_API_KEY</c> when a request is made. Maps to <c>scaledown</c> and <c>scaleDown</c>.</summary>
-    public static ScaleDownProvider Default => DefaultProvider.Value;
+    public static ScaleDownProvider Default => _defaultForTests ?? DefaultProvider.Value;
+
+    /// <summary>Replaces <see cref="Default"/> for a test that sends requests through a handler. Pass null to restore the real default.</summary>
+    internal static void SetDefaultForTests(ScaleDownProvider? provider)
+    {
+        _defaultForTests = provider;
+    }
 
     /// <summary>Specification version.</summary>
     public string SpecificationVersion => "v4";

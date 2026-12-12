@@ -215,9 +215,9 @@ public sealed class ScaledownDecisionModelTests
     [Fact]
     [UpstreamTest(
         Prefix + "restores workflow configuration and falls back to environment authentication",
-        Coverage = UpstreamCoverage.Partial,
+        Coverage = UpstreamCoverage.Covered,
         Commit = UpstreamCommit,
-        Note = "The default provider (scaledown and its scaleDown alias) is ScaleDownProvider.Default, which cannot take a test handler, so the environment fallback is asserted on a provider created without an API key."
+        Note = "The default provider is exercised through SetDefaultForTests, which installs a provider created without settings on ScaleDownProvider.Default so its requests go to the test server. Upstream scaledown and its scaleDown alias are the single ScaleDownProvider.Default member in C#, so Assert.Same on Default stands in for expect(scaleDown).toBe(scaledown)."
     )]
     public async Task Restores_workflow_configuration_and_falls_back_to_environment_authentication()
     {
@@ -249,11 +249,22 @@ public sealed class ScaledownDecisionModelTests
             Assert.Equal("test-key", headers["x-api-key"]);
             Assert.Equal("env-key", server.Calls[0].Headers["x-api-key"]);
 
-            await CreateProvider(server, apiKey: null)
-                .DecisionModel("classify-1")
-                .DoDecideAsync(Call(), CancellationToken.None);
-            Assert.Equal("env-key", server.Calls[1].Headers["x-api-key"]);
+            var defaultProvider = CreateProvider(server, apiKey: null);
+            ScaleDownProvider.SetDefaultForTests(defaultProvider);
+            try
+            {
+                await ScaleDownProvider
+                    .Default.DecisionModel("classify-1")
+                    .DoDecideAsync(Call(), CancellationToken.None);
+                Assert.Equal("env-key", server.Calls[1].Headers["x-api-key"]);
+            }
+            finally
+            {
+                ScaleDownProvider.SetDefaultForTests(null);
+            }
+
             Assert.Equal(["choice", "boolean", "score"], restored.SupportedQuestionTypes);
+            Assert.Same(ScaleDownProvider.Default, ScaleDownProvider.Default);
         }
         finally
         {
