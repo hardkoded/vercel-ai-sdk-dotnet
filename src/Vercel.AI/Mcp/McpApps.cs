@@ -39,6 +39,9 @@ public sealed class McpTool
     /// <summary>The JSON Schema of the tool input. Maps to <c>inputSchema</c>. Default <c>{ "type": "object" }</c>.</summary>
     public JsonElement InputSchema { get; set; } = DefaultInputSchema.Clone();
 
+    /// <summary>The JSON Schema of the tool output, if the server declares one. Maps to <c>outputSchema</c>.</summary>
+    public JsonElement? OutputSchema { get; set; }
+
     /// <summary>The behavior hints of the tool. Maps to <c>annotations</c>.</summary>
     public McpToolAnnotations? Annotations { get; set; }
 
@@ -69,11 +72,24 @@ public sealed class McpTool
             throw new FormatException("Tool inputSchema must be an object.");
         }
 
+        if (
+            definition.TryGetProperty("outputSchema", out var declaredOutputSchema)
+            && declaredOutputSchema.ValueKind is not (JsonValueKind.Object or JsonValueKind.Null)
+        )
+        {
+            throw new FormatException("Tool outputSchema must be an object.");
+        }
+
         var tool = new McpTool(name)
         {
             Title = OptionalString(definition, "title"),
             Description = OptionalString(definition, "description"),
             InputSchema = inputSchema.Clone(),
+            OutputSchema =
+                definition.TryGetProperty("outputSchema", out var outputSchema)
+                && outputSchema.ValueKind == JsonValueKind.Object
+                    ? outputSchema.Clone()
+                    : null,
             Annotations = McpToolAnnotations.FromJson(definition),
             Meta = McpApps.ToDictionary(definition, "_meta"),
         };
@@ -94,6 +110,11 @@ public sealed class McpTool
         }
 
         result["inputSchema"] = JsonNode.Parse(InputSchema.GetRawText());
+        if (OutputSchema is { } outputSchema)
+        {
+            result["outputSchema"] = JsonNode.Parse(outputSchema.GetRawText());
+        }
+
         if (Annotations is not null)
         {
             result["annotations"] = Annotations.ToJson();
