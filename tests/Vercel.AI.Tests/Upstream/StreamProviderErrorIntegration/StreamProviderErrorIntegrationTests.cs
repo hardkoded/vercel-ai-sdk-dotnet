@@ -117,7 +117,12 @@ public sealed class StreamProviderErrorIntegrationTests
                         response = ResponseMeta(
                             "resp_overload",
                             "completed",
-                            new { input_tokens = 1, output_tokens = 1, total_tokens = 2 }
+                            new
+                            {
+                                input_tokens = 1,
+                                output_tokens = 1,
+                                total_tokens = 2,
+                            }
                         ),
                     }
                 ),
@@ -194,7 +199,10 @@ public sealed class StreamProviderErrorIntegrationTests
         int maxRetries
     )
     {
-        var provider = OpenAIProvider.Create(new OpenAIOptions { ApiKey = "test-api-key" }, handler);
+        var provider = OpenAIProvider.Create(
+            new OpenAIOptions { ApiKey = "test-api-key" },
+            handler
+        );
         return SteeringTestSupport
             .Client()
             .StreamTextAsync(
