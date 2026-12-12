@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Answers the client-executed video_read calls of gpt-6.3-astra with a two-image slideshow that the application reads locally.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="SkiaSharp" Version="3.119.1" />
+        <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.1" />
+        <None Include="data/comic-dog.png" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="data/comic-owl.png" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+</Project>

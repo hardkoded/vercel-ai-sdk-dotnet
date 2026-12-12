@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Asks gpt-6.3-astra about an uploaded video with the server-executed video_read tool, then asks a follow-up that refers back to it.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="data/prudence.mp4" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+</Project>

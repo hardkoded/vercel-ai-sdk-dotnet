@@ -597,6 +597,8 @@ var videoRead = OpenAITools.VideoRead(
 
 Client video reads default to `store: false` when no `conversation` is set, and the SDK replays the calls and results in its stateless tool loop. `previousResponseId` is rejected with them, before a request is sent. A client result has to match its call: a `metadata` call needs a `metadata` result with the full metadata (duration, size, source frame rate, audio flag), otherwise the request is not sent. A text result is sent as text, and an error result is replaced with `The requested video segment is unavailable.` so no internal detail reaches the model.
 
+The `GenerateTextOpenAIVideoUnderstanding` example uploads a video, asks about it with the server tool, then asks a follow-up with `previousResponseId`. The `GenerateTextOpenAIVideoUnderstandingClient` example answers the client calls with a two-image slideshow that it reads with SkiaSharp.
+
 Earlier video references stay in the prompt on later turns. With `store` (the default) a hosted call and its result are sent as `item_reference` items. Without it they are replayed as `video_metadata_call`, `video_metadata_call_output`, `video_read_call`, and `video_read_call_output` items, with the frame and audio URLs and the `compression` of the call. A response that has an unfinished `video_read_call` or `video_read_call_output` fails with `InvalidResponseDataException`.
 
 ## Custom tools
