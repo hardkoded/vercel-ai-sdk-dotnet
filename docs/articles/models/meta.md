@@ -120,6 +120,17 @@ Meta labels assistant text with a `phase`. Text that the model writes before it 
 
 The provider returns the phase under `providerMetadata.meta.phase` and sends it back with the response messages. Assistant text that comes before a tool call in the same message is sent as `commentary` when it has no phase, for example when the conversation comes from another provider. To set the phase yourself, set `{"meta":{"phase":"commentary"}}` as the provider options of the text part.
 
+### Typed provider metadata
+
+`MetaResponsesProviderMetadata`, `MetaResponsesReasoningProviderMetadata`, `MetaResponsesTextProviderMetadata` and `MetaResponsesSourceDocumentProviderMetadata` read the `meta` entry of a result's provider metadata as typed objects:
+
+```csharp
+var metadata = MetaResponsesProviderMetadata.From(result.ProviderMetadata);
+var responseId = metadata?.Meta.ResponseId;
+```
+
+Each has a `From` method that returns `null` when the metadata has no `meta` entry. Use `MetaResponsesTextProviderMetadata` on a text part, `MetaResponsesReasoningProviderMetadata` on a reasoning part and `MetaResponsesSourceDocumentProviderMetadata` on a document source.
+
 ### Provider options
 
 The following options are available under `providerOptions.meta`. `MetaLanguageModelResponsesOptions` holds them.
