@@ -236,9 +236,8 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
                 return Task.CompletedTask;
             }
 
-            // Cancel before clearing, so a listing that is still running sees the cancellation under the lock
-            // and cannot repopulate the state of a closed session.
-            controller.Cancel();
+            // Invalidate the session under the lock. A listing that is still running compares its session
+            // before it commits, so it cannot repopulate the state of a closed session. Cancel outside the lock.
             _controller = null;
             _tools = new Dictionary<string, WebMcpTool>(StringComparer.Ordinal);
             _aliases.Clear();
@@ -503,6 +502,12 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
 
     private async Task<JsonNode> ListToolsAsync(CancellationToken signal)
     {
+        CancellationTokenSource? session;
+        lock (_gate)
+        {
+            session = _controller;
+        }
+
         var registered = await _modelContext
             .GetToolsAsync(_fromOrigins, signal)
             .ConfigureAwait(false);
@@ -523,7 +528,11 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
         lock (_gate)
         {
             // A CloseAsync that ran meanwhile cleared the state. Do not repopulate it.
-            signal.ThrowIfCancellationRequested();
+            if (session is null || !ReferenceEquals(_controller, session))
+            {
+                throw new OperationCanceledException(signal);
+            }
+
             foreach (var tool in registered)
             {
                 var key = (tool.Origin, tool.Name);
