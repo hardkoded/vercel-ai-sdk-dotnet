@@ -278,17 +278,6 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
         CancellationToken cancellationToken
     )
     {
-        CancellationTokenSource? controller;
-        lock (_gate)
-        {
-            controller = _controller;
-        }
-
-        if (controller is null)
-        {
-            throw new MCPClientError("WebMCP transport is not started");
-        }
-
         // WebMCP has no initialization notification or server-to-client requests.
         if (
             message.ValueKind != JsonValueKind.Object
@@ -296,13 +285,33 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
             || !message.TryGetProperty("id", out var id)
         )
         {
+            lock (_gate)
+            {
+                if (_controller is null)
+                {
+                    throw new MCPClientError("WebMCP transport is not started");
+                }
+            }
+
             return null;
         }
 
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(
-            controller.Token,
-            cancellationToken
-        );
+        CancellationTokenSource linked;
+        lock (_gate)
+        {
+            if (_controller is null)
+            {
+                throw new MCPClientError("WebMCP transport is not started");
+            }
+
+            // Link under the lock so a concurrent CloseAsync cannot dispose the source first.
+            linked = CancellationTokenSource.CreateLinkedTokenSource(
+                _controller.Token,
+                cancellationToken
+            );
+        }
+
+        using var linkedScope = linked;
         var signal = linked.Token;
         signal.ThrowIfCancellationRequested();
 
@@ -322,7 +331,7 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
             signal.ThrowIfCancellationRequested();
             request["result"] = result;
         }
-        catch (Exception error) when (error is not OperationCanceledException || !signal.IsCancellationRequested)
+        catch (Exception error) when (!signal.IsCancellationRequested)
         {
             var failure = new JsonObject
             {
@@ -514,6 +523,8 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
         var tools = new JsonArray();
         lock (_gate)
         {
+            // A CloseAsync that ran meanwhile cleared the state. Do not repopulate it.
+            signal.ThrowIfCancellationRequested();
             foreach (var tool in registered)
             {
                 var key = (tool.Origin, tool.Name);
@@ -572,10 +583,10 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
 
         definition["description"] = tool.Description;
         definition["inputSchema"] =
-            tool.InputSchema is { } input
+            tool.InputSchema is { ValueKind: not JsonValueKind.Undefined } input
                 ? JsonNode.Parse(input.GetRawText())
                 : new JsonObject { ["type"] = "object", ["properties"] = new JsonObject() };
-        if (tool.OutputSchema is { } output)
+        if (tool.OutputSchema is { ValueKind: not JsonValueKind.Undefined } output)
         {
             definition["outputSchema"] = JsonNode.Parse(output.GetRawText());
         }
