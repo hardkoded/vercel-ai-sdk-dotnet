@@ -203,6 +203,84 @@ public sealed class ResponsesReasoningProviderMetadata
         };
 }
 
+/// <summary>The <c>caller</c> of a tool call. Maps to the <c>caller</c> of <c>ResponsesToolCallProviderMetadata</c>.</summary>
+public abstract class ResponsesToolCallCaller
+{
+    internal static ResponsesToolCallCaller? Read(JsonElement entry) =>
+        entry.TryGetProperty("caller", out var caller) && caller.ValueKind == JsonValueKind.Object
+            ? ResponsesProviderMetadata.String(caller, "type") switch
+            {
+                "direct" => new ResponsesDirectToolCallCaller(),
+                "program" => new ResponsesProgramToolCallCaller
+                {
+                    CallerId = ResponsesProviderMetadata.String(caller, "callerId") ?? "",
+                },
+                _ => null,
+            }
+            : null;
+}
+
+/// <summary>A tool call the model made directly (<c>{ type: 'direct' }</c>).</summary>
+public sealed class ResponsesDirectToolCallCaller : ResponsesToolCallCaller;
+
+/// <summary>A tool call a program made (<c>{ type: 'program', callerId }</c>).</summary>
+public sealed class ResponsesProgramToolCallCaller : ResponsesToolCallCaller
+{
+    /// <summary>The id of the calling program.</summary>
+    public string CallerId { get; init; } = "";
+}
+
+/// <summary>The <c>openai</c> entry of the provider metadata of a tool call. Maps to <c>ResponsesToolCallProviderMetadata</c>.</summary>
+public sealed class ResponsesToolCallProviderMetadata
+{
+    /// <summary>The id of the tool call item.</summary>
+    public string ItemId { get; init; } = "";
+
+    /// <summary>Whether the call runs asynchronously (<c>async</c>).</summary>
+    public bool? Async { get; init; }
+
+    /// <summary>The namespace of the tool.</summary>
+    public string? Namespace { get; init; }
+
+    /// <summary>Who made the call.</summary>
+    public ResponsesToolCallCaller? Caller { get; init; }
+
+    internal static ResponsesToolCallProviderMetadata Read(JsonElement entry) =>
+        new()
+        {
+            ItemId = ResponsesProviderMetadata.String(entry, "itemId") ?? "",
+            Async =
+                entry.TryGetProperty("async", out var isAsync)
+                && isAsync.ValueKind is JsonValueKind.True or JsonValueKind.False
+                    ? isAsync.GetBoolean()
+                    : null,
+            Namespace = ResponsesProviderMetadata.String(entry, "namespace"),
+            Caller = ResponsesToolCallCaller.Read(entry),
+        };
+}
+
+/// <summary>
+/// The <c>openai</c> entry of the provider metadata of a compaction part. Maps to <c>ResponsesCompactionProviderMetadata</c>.
+/// </summary>
+public sealed class ResponsesCompactionProviderMetadata
+{
+    /// <summary>The type, always <c>compaction</c>.</summary>
+    public string Type { get; init; } = "compaction";
+
+    /// <summary>The id of the compaction item.</summary>
+    public string ItemId { get; init; } = "";
+
+    /// <summary>The encrypted content (<c>encryptedContent</c>).</summary>
+    public string? EncryptedContent { get; init; }
+
+    internal static ResponsesCompactionProviderMetadata Read(JsonElement entry) =>
+        new()
+        {
+            ItemId = ResponsesProviderMetadata.String(entry, "itemId") ?? "",
+            EncryptedContent = ResponsesProviderMetadata.String(entry, "encryptedContent"),
+        };
+}
+
 /// <summary>An annotation of an output text. Maps to the <c>annotation</c> of <c>response.output_text.annotation.added</c>.</summary>
 public abstract class ResponsesOutputTextAnnotationProviderMetadata
 {
@@ -410,5 +488,31 @@ public sealed class OpenAIResponsesSourceDocumentProviderMetadata
     ) =>
         ResponsesProviderMetadata.Entry(providerMetadata, "openai") is { } entry
             ? new() { OpenAI = ResponsesSourceDocumentProviderMetadata.Read(entry) }
+            : null;
+}
+
+/// <summary>Maps to <c>OpenaiResponsesToolCallProviderMetadata</c>.</summary>
+public sealed class OpenAIResponsesToolCallProviderMetadata
+{
+    /// <summary>The <c>openai</c> entry.</summary>
+    public ResponsesToolCallProviderMetadata OpenAI { get; init; } = new();
+
+    /// <summary>Reads the entry of a part's provider metadata. Returns null when there is none.</summary>
+    public static OpenAIResponsesToolCallProviderMetadata? From(JsonElement? providerMetadata) =>
+        ResponsesProviderMetadata.Entry(providerMetadata, "openai") is { } entry
+            ? new() { OpenAI = ResponsesToolCallProviderMetadata.Read(entry) }
+            : null;
+}
+
+/// <summary>Maps to <c>OpenaiResponsesCompactionProviderMetadata</c>.</summary>
+public sealed class OpenAIResponsesCompactionProviderMetadata
+{
+    /// <summary>The <c>openai</c> entry.</summary>
+    public ResponsesCompactionProviderMetadata OpenAI { get; init; } = new();
+
+    /// <summary>Reads the entry of a part's provider metadata. Returns null when there is none.</summary>
+    public static OpenAIResponsesCompactionProviderMetadata? From(JsonElement? providerMetadata) =>
+        ResponsesProviderMetadata.Entry(providerMetadata, "openai") is { } entry
+            ? new() { OpenAI = ResponsesCompactionProviderMetadata.Read(entry) }
             : null;
 }

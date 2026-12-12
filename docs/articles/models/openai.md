@@ -85,6 +85,17 @@ Earlier audio parts are sent again, with their `format` and `prompt_cache_breakp
 
 A decision state image part takes the file part provider option `openai.imageDetail` (`low`, `high`, `auto`, or `original`). The value is sent as `detail` on the `input_image` item. Without the option no `detail` is sent.
 
+## Typed provider metadata
+
+`OpenAIResponsesProviderMetadata`, `OpenAIResponsesReasoningProviderMetadata`, `OpenAIResponsesTextProviderMetadata`, `OpenAIResponsesSourceDocumentProviderMetadata`, `OpenAIResponsesToolCallProviderMetadata` and `OpenAIResponsesCompactionProviderMetadata` read the `openai` entry of provider metadata as typed objects. Each has a `From` method that returns `null` when there is no `openai` entry:
+
+```csharp
+var toolCall = OpenAIResponsesToolCallProviderMetadata.From(toolCallPart.ProviderMetadata);
+var itemId = toolCall?.OpenAI.ItemId;
+```
+
+Use the tool-call class on a tool call part (`ItemId`, `Async`, `Namespace` and `Caller`) and the compaction class on an `openai.compaction` custom part (`ItemId` and `EncryptedContent`).
+
 ## Structured output schemas
 
 OpenAI structured output does not accept `propertyNames` or regex lookaround in `pattern`, so both are removed before the schema is sent, with a `compatibility` warning. A non-null `propertyNames` that is a boolean or has no explicit `type: "string"` is rejected with an `AiSdkException`. A singleton local reference `allOf` (`{ "allOf": [{ "$ref": "#/definitions/person" }] }`, which Zod 4 emits for recursive schemas) becomes a direct `$ref`. At the schema root, the referenced definition is expanded in place, because OpenAI requires an object at the root.
