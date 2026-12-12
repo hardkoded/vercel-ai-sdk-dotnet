@@ -1940,18 +1940,50 @@ internal static class Generation
                     && timeouts?.Signal.Aborted != true
                     && options.AbortSignal?.Aborted != true;
 
+                // The retries the step has used, shared by request-level retries and by retryable stream errors that arrive before the
+                // attempt produced output. Bounds the step to maxRetries + 1 model call attempts. Maps to retriesUsed.
+                var maxRetries = Vercel.AI.Operations.OperationRetry.ResolveMaxRetries(
+                    options.MaxRetries
+                );
+                var stepRetries = new StepRetries();
                 // Maps to retry(...) around streamLanguageModelCall: a retryable request error reruns the model call within the step budget.
-                Task<StreamLanguageModelCallResult> callLanguageModel(
-                    CancellationToken callToken
-                ) =>
-                    PrepareRetries
-                        .Prepare(options.MaxRetries, callToken)
+                // Each model call may use the retries the step has left, and its backoff continues the step's schedule. A call made after the
+                // step spent its budget behaves like maxRetries 0: it makes one attempt and reports that attempt's own error.
+                Task<StreamLanguageModelCallResult> callLanguageModel(CancellationToken callToken)
+                {
+                    var attemptsInCall = 0;
+                    return PrepareRetries
+                        .Prepare(
+                            Math.Max(0, maxRetries - stepRetries.Used),
+                            callToken,
+                            delay: options.ScheduleTimeout == null
+                                ? null
+                                : (milliseconds, delayToken) =>
+                                    StreamTextRetry.DelayAsync(options, milliseconds, delayToken),
+                            initialDelayInMs: (int)
+                                Math.Min(
+                                    int.MaxValue,
+                                    RetryWithExponentialBackoffRespectingRetryHeaders.DefaultInitialRetryDelayInMs
+                                        * Math.Pow(
+                                            RetryWithExponentialBackoffRespectingRetryHeaders.DefaultRetryBackoffFactor,
+                                            stepRetries.Used
+                                        )
+                                )
+                        )
                         .Retry.ExecuteAsync(() =>
-                            LanguageModelCallStreaming.StreamLanguageModelCall(
+                        {
+                            // every attempt after the first one is a retry of this call
+                            if (attemptsInCall++ > 0)
+                            {
+                                stepRetries.Used++;
+                            }
+
+                            return LanguageModelCallStreaming.StreamLanguageModelCall(
                                 streamOptions,
                                 callToken
-                            )
-                        );
+                            );
+                        });
+                }
 
                 StreamLanguageModelCallResult streamResult;
                 try
@@ -2013,22 +2045,21 @@ internal static class Generation
                 // executeToolsFromStream decides the approvals as the calls arrive and runs the tools at the end of the model call.
                 // With streamRetries, a provider error part reruns the model call of this step. The tool parts of an attempt
                 // wait until it ends.
-                var retry =
-                    options.StreamRetries == null
-                        ? null
-                        : new StreamTextRetry(
-                            options,
-                            abort,
-                            streamResult,
-                            streamRetries,
-                            errors,
-                            retryToken => callLanguageModel(retryToken),
-                            timeouts
-                        );
+                var retry = new StreamTextRetry(
+                    options,
+                    abort,
+                    streamResult,
+                    streamRetries,
+                    maxRetries,
+                    stepRetries,
+                    errors,
+                    retryToken => callLanguageModel(retryToken),
+                    timeouts
+                );
                 var enumerator = ExecuteToolsFromStream
                     .Execute(
                         InvokeToolCallbacksFromStream.Invoke(
-                            retry == null ? streamResult.Stream : retry.Read(attemptToken),
+                            retry.Read(attemptToken),
                             (
                                 toolCallerTools?.ExecutionOptions ?? StepOptions(options, update)
                             ).Tools,
@@ -2137,7 +2168,7 @@ internal static class Generation
                         )
                         {
                             stepStarted = true;
-                            buffer.Add(StepStart(null));
+                            buffer.Add(StepStart(warnings));
                         }
 
                         switch (part)
@@ -2414,17 +2445,12 @@ internal static class Generation
                                 )();
                                 stepResponseModelId = current.ModelId;
                                 warnings = attemptBoundary.Warnings;
-                                stepRequest = RequestMetadata(retry?.Current.Request);
+                                stepRequest = RequestMetadata(retry.Current.Request);
                                 buffer.Add(new StreamRetryBoundaryPart(stepRequest, warnings));
                                 break;
                             case ModelCallStartPart start:
+                                // Stream start parts do not count as the first chunk: the step starts with the first part that follows.
                                 warnings = start.Warnings;
-                                if (!stepStarted)
-                                {
-                                    stepStarted = true;
-                                    buffer.Add(StepStart(start.Warnings));
-                                }
-
                                 break;
                         }
 
@@ -2455,9 +2481,7 @@ internal static class Generation
                     timeouts?.ClearModelOutput();
                     try
                     {
-                        await abort
-                            .DisposeAsync(retry?.Current.Disposal ?? disposal)
-                            .ConfigureAwait(false);
+                        await abort.DisposeAsync(retry.Current.Disposal).ConfigureAwait(false);
                     }
                     finally
                     {
@@ -2554,7 +2578,7 @@ internal static class Generation
                     stepResponseId,
                     stepResponseTimestamp,
                     stepResponseModelId,
-                    (retry?.Current ?? streamResult).Response?.Headers
+                    retry.Current.Response?.Headers
                 );
                 // The step that the event processor records from the transformed parts replaces this one. This one carries
                 // the metadata of the model call, and its messages are not used.

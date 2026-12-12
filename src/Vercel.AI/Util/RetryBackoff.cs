@@ -15,10 +15,12 @@ public sealed class RetryOptions
     public int MaxRetries { get; set; } = 2;
 
     /// <summary>Delay before the first retry, in milliseconds. Default is 2000.</summary>
-    public int InitialDelayInMs { get; set; } = 2000;
+    public int InitialDelayInMs { get; set; } =
+        RetryWithExponentialBackoffRespectingRetryHeaders.DefaultInitialRetryDelayInMs;
 
     /// <summary>Multiplier applied after each retry. Default is 2.</summary>
-    public double BackoffFactor { get; set; } = 2;
+    public double BackoffFactor { get; set; } =
+        RetryWithExponentialBackoffRespectingRetryHeaders.DefaultRetryBackoffFactor;
 
     /// <summary>Aborts the wait between attempts.</summary>
     public CancellationToken AbortSignal { get; set; }
@@ -42,6 +44,12 @@ public sealed class RetryOptions
 /// </summary>
 public sealed class RetryWithExponentialBackoffRespectingRetryHeaders
 {
+    /// <summary>Delay before the first retry, in milliseconds. Maps to <c>DEFAULT_INITIAL_RETRY_DELAY_IN_MS</c>.</summary>
+    internal const int DefaultInitialRetryDelayInMs = 2000;
+
+    /// <summary>Multiplier applied after each retry. Maps to <c>DEFAULT_RETRY_BACKOFF_FACTOR</c>.</summary>
+    internal const int DefaultRetryBackoffFactor = 2;
+
     private readonly RetryOptions _options;
 
     /// <summary>Creates a retry strategy.</summary>
@@ -207,13 +215,20 @@ public sealed class RetryWithExponentialBackoffRespectingRetryHeaders
         }
     }
 
+    /// <summary>
+    /// Whether a failed model call is retryable. Used for failures while starting a model call and for retryable errors in a
+    /// response stream that produced no output yet. Maps to <c>isRetryableError</c>.
+    /// </summary>
+    internal static bool IsRetryableError(object? error)
+    {
+        return (error is ApiException api && api.IsRetryable)
+            || (error is GatewayError gateway && gateway.IsRetryable)
+            || (error is RetryableCallException call && call.IsRetryable);
+    }
+
     private async Task<bool> ShouldRetryAsync(Exception error)
     {
-        if (
-            (error is ApiException api && api.IsRetryable)
-            || (error is GatewayError gateway && gateway.IsRetryable)
-            || (error is RetryableCallException call && call.IsRetryable)
-        )
+        if (IsRetryableError(error))
         {
             return true;
         }
@@ -319,7 +334,9 @@ public static class PrepareRetries
         int? maxRetries,
         CancellationToken abortSignal = default,
         string parameter = "maxRetries",
-        int defaultMaxRetries = 2
+        int defaultMaxRetries = 2,
+        int? initialDelayInMs = null,
+        Func<int, CancellationToken, Task>? delay = null
     )
     {
         if (maxRetries != null)
@@ -340,7 +357,14 @@ public static class PrepareRetries
         return new Result(
             resolved,
             new RetryWithExponentialBackoffRespectingRetryHeaders(
-                new RetryOptions { MaxRetries = resolved, AbortSignal = abortSignal }
+                new RetryOptions
+                {
+                    MaxRetries = resolved,
+                    AbortSignal = abortSignal,
+                    Delay = delay,
+                    InitialDelayInMs = initialDelayInMs
+                        ?? RetryWithExponentialBackoffRespectingRetryHeaders.DefaultInitialRetryDelayInMs,
+                }
             )
         );
     }
