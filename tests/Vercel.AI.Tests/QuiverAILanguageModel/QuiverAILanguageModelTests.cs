@@ -265,7 +265,7 @@ public sealed class QuiverAILanguageModelTests
         }
 
         var failure = Assert.IsType<ErrorPart>(Assert.Single(parts, p => p is ErrorPart));
-        var error = Assert.IsType<Vercel.AI.Prompt.StreamProviderError>(failure.Error);
+        var error = Assert.IsType<Vercel.AI.Util.StreamProviderError>(failure.Error);
         Assert.Equal(503, error.StatusCode);
         Assert.True(error.IsRetryable);
     }

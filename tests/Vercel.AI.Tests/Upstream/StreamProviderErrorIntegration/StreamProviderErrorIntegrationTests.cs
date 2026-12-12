@@ -149,8 +149,6 @@ public sealed class StreamProviderErrorIntegrationTests
     [UpstreamTest(
         Prefix
             + "does not retry a non-retryable OpenAI Responses error arriving after the accepted grace window",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "Upstream asserts StreamProviderError.isInstance. The port normalizes to Vercel.AI.Prompt.StreamProviderError, which is not the marker-based Vercel.AI.Util.StreamProviderError (issue #2739).",
         Commit = Commit
     )]
     public async Task DoesNotRetryANonRetryableOpenAIResponsesErrorArrivingAfterTheAcceptedGraceWindow()
@@ -187,7 +185,8 @@ public sealed class StreamProviderErrorIntegrationTests
 
         Assert.Equal(1, handler.Calls);
         var error = Assert.Single(errors);
-        var providerError = Assert.IsType<Vercel.AI.Prompt.StreamProviderError>(error);
+        Assert.True(Vercel.AI.Util.StreamProviderError.IsInstance(error));
+        var providerError = Assert.IsType<Vercel.AI.Util.StreamProviderError>(error);
         Assert.Equal("insufficient_quota", providerError.Code);
         Assert.False(providerError.IsRetryable);
         Assert.Contains(parts, part => part.Type == "error");

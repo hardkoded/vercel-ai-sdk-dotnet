@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Prompt;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Tests.Upstream.Prompt;
 

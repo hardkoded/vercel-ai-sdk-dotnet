@@ -292,8 +292,7 @@ internal sealed class StreamTextRetry
     private static bool IsRetryableStreamError(Exception error)
     {
         return RetryWithExponentialBackoffRespectingRetryHeaders.IsRetryableError(error)
-            || (error is StreamProviderError { IsRetryable: true })
-            || (error is Vercel.AI.Prompt.StreamProviderError { IsRetryable: true });
+            || (error is StreamProviderError { IsRetryable: true });
     }
 
     // Waits on the options' scheduler when tests replace it, as upstream tests use fake timers.
