@@ -949,6 +949,372 @@ public sealed class ErrorsTests
     private static AiClient RetryClient() =>
         Vercel.AI.Tests.Upstream.GenerateTextSteering.SteeringTestSupport.Client();
 
+    private static ErrorStreamPart RetryableStreamError() =>
+        new(
+            new ProviderStreamError(
+                "Overloaded",
+                new { code = "server_is_overloaded", message = "Overloaded" },
+                code: "server_is_overloaded",
+                statusCode: 503,
+                isRetryable: true
+            )
+        );
+
+    private static ErrorStreamPart RetryableStreamError(string message) =>
+        new(new ProviderStreamError(message, new { message }, statusCode: 503, isRetryable: true));
+
+    private static ApiException RetryableRequestError(
+        string message,
+        IReadOnlyDictionary<string, string>? headers = null
+    ) =>
+        new(
+            message,
+            "https://api.test.com",
+            new { },
+            statusCode: 503,
+            responseHeaders: headers,
+            isRetryable: true
+        );
+
+    private static readonly Dictionary<string, string> ZeroRetryAfter = new()
+    {
+        ["retry-after-ms"] = "0",
+    };
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "should retry a retryable pre-output stream error using maxRetries without streamRetries",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8f41d40f2be8e3c7ed0471dd7b712d4cc676d419"
+    )]
+    public async Task Should_retry_a_retryable_pre_output_stream_error_using_maxRetries_without_streamRetries()
+    {
+        var errors = new List<Exception>();
+        var model = new StreamTextTransformTestSupport.CallsModel(
+            (call, _) =>
+                call == 0
+                    ? new StreamTextTransformTestSupport.CallScript(
+                        [
+                            new StreamStartStreamPart([]),
+                            new ResponseMetadataStreamPart(
+                                "failed-id",
+                                "m",
+                                DateTimeOffset.FromUnixTimeMilliseconds(1)
+                            ),
+                            RetryableStreamError(),
+                        ],
+                        Headers: ZeroRetryAfter
+                    )
+                    : new StreamTextTransformTestSupport.CallScript([
+                        new ResponseMetadataStreamPart(
+                            "recovered-id",
+                            "m",
+                            DateTimeOffset.FromUnixTimeMilliseconds(2)
+                        ),
+                        .. Recovered("1", "recovered"),
+                    ])
+        );
+
+        var result = RetryClient()
+            .StreamTextAsync(
+                new StreamTextOptions
+                {
+                    Model = model,
+                    Prompt = "test-input",
+                    MaxRetries = 2,
+                    OnError = (error, _) =>
+                    {
+                        errors.Add(error);
+                        return Task.CompletedTask;
+                    },
+                }
+            );
+
+        var parts = new List<TextStreamPart>();
+        await foreach (var part in result.Stream())
+        {
+            parts.Add(part);
+        }
+
+        Assert.Equal(2, model.CallCount);
+        Assert.Equal("recovered", await result.Text);
+        Assert.Empty(errors);
+        Assert.Equal("recovered-id", (await result.FinalStep).Response.Id);
+        Assert.DoesNotContain(parts, part => part.Type == "error");
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "should not retry a retryable stream error under maxRetries once content has started",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8f41d40f2be8e3c7ed0471dd7b712d4cc676d419"
+    )]
+    public async Task Should_not_retry_a_retryable_stream_error_under_maxRetries_once_content_has_started()
+    {
+        var errors = new List<Exception>();
+        var model = new StreamTextTransformTestSupport.CallsModel(
+            (_, _) =>
+                new StreamTextTransformTestSupport.CallScript(
+                    [
+                        new TextStartStreamPart("1"),
+                        new TextDeltaStreamPart("1", "partial"),
+                        RetryableStreamError("Overloaded"),
+                    ],
+                    Headers: ZeroRetryAfter
+                )
+        );
+
+        var result = RetryClient()
+            .StreamTextAsync(
+                new StreamTextOptions
+                {
+                    Model = model,
+                    Prompt = "test-input",
+                    MaxRetries = 2,
+                    OnError = (error, _) =>
+                    {
+                        errors.Add(error);
+                        return Task.CompletedTask;
+                    },
+                }
+            );
+
+        await result.ConsumeStreamAsync();
+
+        Assert.Equal(1, model.CallCount);
+        Assert.Single(errors);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "should share the maxRetries budget across request throws and pre-output stream errors",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8f41d40f2be8e3c7ed0471dd7b712d4cc676d419"
+    )]
+    public async Task Should_share_the_maxRetries_budget_across_request_throws_and_pre_output_stream_errors()
+    {
+        var errors = new List<Exception>();
+        var model = new StreamTextTransformTestSupport.CallsModel(
+            (call, _) =>
+                call switch
+                {
+                    0 => throw RetryableRequestError("initial overload", ZeroRetryAfter),
+                    1 => new StreamTextTransformTestSupport.CallScript(
+                        [new StreamStartStreamPart([]), RetryableStreamError("second overload")],
+                        Headers: ZeroRetryAfter
+                    ),
+                    _ => new StreamTextTransformTestSupport.CallScript(
+                        [new StreamStartStreamPart([]), RetryableStreamError("final overload")],
+                        Headers: ZeroRetryAfter
+                    ),
+                }
+        );
+
+        var result = RetryClient()
+            .StreamTextAsync(
+                new StreamTextOptions
+                {
+                    Model = model,
+                    Prompt = "test-input",
+                    MaxRetries = 2,
+                    OnError = (error, _) =>
+                    {
+                        errors.Add(error);
+                        return Task.CompletedTask;
+                    },
+                }
+            );
+
+        var parts = new List<TextStreamPart>();
+        await foreach (var part in result.Stream())
+        {
+            parts.Add(part);
+        }
+
+        Assert.Equal(3, model.CallCount);
+        var error = Assert.Single(errors);
+        Assert.IsType<Vercel.AI.Prompt.StreamProviderError>(error);
+        Assert.Equal("final overload", error.Message);
+        Assert.Contains(parts, part => part is ErrorPart { Error.Message: "final overload" });
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should not retry a pre-output retryable stream error when maxRetries is 0",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8f41d40f2be8e3c7ed0471dd7b712d4cc676d419"
+    )]
+    public async Task Should_not_retry_a_pre_output_retryable_stream_error_when_maxRetries_is_0()
+    {
+        var errors = new List<Exception>();
+        var model = new StreamTextTransformTestSupport.CallsModel(
+            (_, _) =>
+                new StreamTextTransformTestSupport.CallScript(
+                    [new StreamStartStreamPart([]), RetryableStreamError("Overloaded")],
+                    Headers: ZeroRetryAfter
+                )
+        );
+
+        var result = RetryClient()
+            .StreamTextAsync(
+                new StreamTextOptions
+                {
+                    Model = model,
+                    Prompt = "test-input",
+                    MaxRetries = 0,
+                    OnError = (error, _) =>
+                    {
+                        errors.Add(error);
+                        return Task.CompletedTask;
+                    },
+                }
+            );
+
+        await result.ConsumeStreamAsync();
+
+        Assert.Equal(1, model.CallCount);
+        Assert.Single(errors);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should continue the exponential backoff schedule after a pre-output stream retry",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8f41d40f2be8e3c7ed0471dd7b712d4cc676d419"
+    )]
+    public async Task Should_continue_the_exponential_backoff_schedule_after_a_pre_output_stream_retry()
+    {
+        var clock = new FakeClock();
+        var model = new StreamTextTransformTestSupport.CallsModel(
+            (call, _) =>
+                call switch
+                {
+                    0 => new StreamTextTransformTestSupport.CallScript([
+                        new StreamStartStreamPart([]),
+                        RetryableStreamError("initial stream overload"),
+                    ]),
+                    1 => throw RetryableRequestError("subsequent request overload"),
+                    _ => new StreamTextTransformTestSupport.CallScript(Recovered("1", "recovered")),
+                }
+        );
+
+        var result = RetryClient()
+            .StreamTextAsync(
+                new StreamTextOptions
+                {
+                    Model = model,
+                    Prompt = "test-input",
+                    MaxRetries = 2,
+                    ScheduleTimeout = clock.Schedule,
+                }
+            );
+        var textTask = result.Text;
+
+        // let the first call fail and start its retry wait before the clock moves
+        while (model.CallCount < 1)
+        {
+            await Task.Delay(10);
+        }
+
+        await clock.AdvanceAsync(0);
+        await clock.AdvanceAsync(1999);
+        Assert.Equal(1, model.CallCount);
+
+        await clock.AdvanceAsync(1);
+        Assert.Equal(2, model.CallCount);
+
+        // Next retry must wait 4000ms rather than restarting at 2000ms.
+        await clock.AdvanceAsync(3999);
+        Assert.Equal(2, model.CallCount);
+
+        await clock.AdvanceAsync(1);
+        Assert.Equal(3, model.CallCount);
+        Assert.Equal("recovered", await textTask.WaitAsync(TimeSpan.FromSeconds(10)));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should give explicit stream retries a fresh maxRetries budget",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8f41d40f2be8e3c7ed0471dd7b712d4cc676d419"
+    )]
+    public async Task Should_give_explicit_stream_retries_a_fresh_maxRetries_budget()
+    {
+        var model = FreshBudgetModel();
+
+        var result = RetryClient()
+            .StreamTextAsync(
+                new StreamTextOptions
+                {
+                    Model = model,
+                    Prompt = "test-input",
+                    MaxRetries = 1,
+                    StreamRetries = 1,
+                    OnError = (_, _) => Task.CompletedTask,
+                    ScheduleTimeout = (fire, _) => fire(),
+                }
+            );
+
+        await result.ConsumeStreamAsync();
+
+        Assert.Equal(4, model.CallCount);
+        Assert.Equal("recovered", await result.Text);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should give callback stream retries a fresh maxRetries budget",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8f41d40f2be8e3c7ed0471dd7b712d4cc676d419"
+    )]
+    public async Task Should_give_callback_stream_retries_a_fresh_maxRetries_budget()
+    {
+        var model = FreshBudgetModel();
+
+        var result = RetryClient()
+            .StreamTextAsync(
+                new StreamTextOptions
+                {
+                    Model = model,
+                    Prompt = "test-input",
+                    MaxRetries = 1,
+                    StreamRetries = 0,
+                    OnErrorRetry = (_, _) =>
+                        Task.FromResult<StreamTextOnErrorResult?>(
+                            new StreamTextOnErrorResult { Retry = true }
+                        ),
+                    ScheduleTimeout = (fire, _) => fire(),
+                }
+            );
+
+        await result.ConsumeStreamAsync();
+
+        Assert.Equal(4, model.CallCount);
+        Assert.Equal("recovered", await result.Text);
+    }
+
+    // The model of the two fresh-budget tests: a request error, a mid-stream failure after output, a request error, then a healthy stream.
+    private static StreamTextTransformTestSupport.CallsModel FreshBudgetModel() =>
+        new(
+            (call, _) =>
+                call switch
+                {
+                    0 or 2 => throw RetryableRequestError(
+                        "transient request error",
+                        ZeroRetryAfter
+                    ),
+                    1 => new StreamTextTransformTestSupport.CallScript([
+                        new TextStartStreamPart("1"),
+                        new TextDeltaStreamPart("1", "partial"),
+                        new ErrorStreamPart(new InvalidOperationException("mid-stream failure")),
+                    ]),
+                    _ => new StreamTextTransformTestSupport.CallScript(Recovered("2", "recovered")),
+                }
+        );
+
     [Fact]
     [UpstreamTest(
         Prefix + "should retry the current step after a provider error stream part",

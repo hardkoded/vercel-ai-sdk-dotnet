@@ -9,6 +9,12 @@ using Vercel.AI.Util;
 
 namespace Vercel.AI;
 
+// The retries a step has used. Maps to the retriesUsed variable of streamText.
+internal sealed class StepRetries
+{
+    public int Used { get; set; }
+}
+
 // The model call of one step that retries after a provider error part. It maps to the stream retry of streamText: the parts of the
 // failed attempt that were already streamed stay in the consumer-facing stream, a boundary part separates the attempts, and the tool
 // parts of an attempt wait until the attempt ends, so a failed attempt starts no tool.
@@ -17,11 +23,24 @@ internal sealed class StreamTextRetry
     private readonly StreamTextOptions _options;
     private readonly StreamAbort _abort;
     private readonly int _streamRetries;
+    private readonly int _maxRetries;
+    private readonly StepRetries _stepRetries;
     private readonly bool _canRetryViaOnError;
     private readonly bool _bufferToolParts;
     private readonly Func<CancellationToken, Task<StreamLanguageModelCallResult>> _callAgain;
     private readonly StreamTextErrorHandling _errors;
     private readonly CallTimeouts? _timeouts;
+
+    // The stream part types that may reach the consumer without showing model output. Maps to nonOutputStreamPartTypes: any other
+    // part type counts as output, so a part type added later blocks the retry by default.
+    private static readonly HashSet<Type> s_nonOutputStreamPartTypes =
+    [
+        typeof(ModelCallStartPart),
+        typeof(ModelCallResponseMetadataPart),
+        typeof(PingPart),
+        typeof(RawPart),
+    ];
+
     private int _automaticRetries;
     private int _callbackRetries;
 
@@ -30,6 +49,8 @@ internal sealed class StreamTextRetry
         StreamAbort abort,
         StreamLanguageModelCallResult initial,
         int streamRetries,
+        int maxRetries,
+        StepRetries stepRetries,
         StreamTextErrorHandling errors,
         Func<CancellationToken, Task<StreamLanguageModelCallResult>> callAgain,
         CallTimeouts? timeouts = null
@@ -39,6 +60,8 @@ internal sealed class StreamTextRetry
         _options = options;
         _abort = abort;
         _streamRetries = streamRetries;
+        _maxRetries = maxRetries;
+        _stepRetries = stepRetries;
         _errors = errors;
         _callAgain = callAgain;
         _canRetryViaOnError = options.StreamRetries != null && options.OnErrorRetry != null;
@@ -58,6 +81,8 @@ internal sealed class StreamTextRetry
         var openText = new HashSet<string>(StringComparer.Ordinal);
         var openReasoning = new HashSet<string>(StringComparer.Ordinal);
         var boundaryPending = false;
+        // whether the current attempt produced output the consumer can see
+        var hasReceivedAttemptOutput = false;
         try
         {
             while (true)
@@ -93,6 +118,13 @@ internal sealed class StreamTextRetry
                     continue;
                 }
 
+                // Unlike the parts above, the error itself is handled below: it only prevents a retry when it is not retryable or the
+                // attempt produced output already.
+                if (part is not ErrorPart && !s_nonOutputStreamPartTypes.Contains(part.GetType()))
+                {
+                    hasReceivedAttemptOutput = true;
+                }
+
                 var isToolPart =
                     part
                     is ToolInputStartPart
@@ -123,39 +155,88 @@ internal sealed class StreamTextRetry
                 // The failed attempt's output timers end with its error part.
                 _timeouts?.ClearModelOutput();
                 var failure = error.Error ?? new AiSdkException(error.Message);
-                // The part carries its error, so the event processor can tell that the error was reported.
-                var forwarded =
-                    error.Error == null ? new ErrorPart(error.Message) { Error = failure } : error;
                 var isToolChoiceViolation = failure is ToolChoiceViolationException;
-                var result = await _errors
-                    .NotifyAsync(error, failure, cancellationToken)
-                    .ConfigureAwait(false);
-                var callbackRequestedRetry = _canRetryViaOnError && result?.Retry == true;
-                var automaticRetry = !isToolChoiceViolation && _automaticRetries < _streamRetries;
-                var callbackRetry =
-                    !isToolChoiceViolation
-                    && !automaticRetry
-                    && callbackRequestedRetry
-                    && _callbackRetries < 1;
-                if (!automaticRetry && !callbackRetry)
+                // A retryable error that arrives after the response headers but before the attempt produced output replaces the attempt
+                // and shares the step's maxRetries budget.
+                var canRetryBeforeOutput =
+                    !hasReceivedAttemptOutput
+                    && !isToolChoiceViolation
+                    && _stepRetries.Used < _maxRetries
+                    && IsRetryableStreamError(failure);
+                double retryDelayInMs;
+                if (canRetryBeforeOutput)
                 {
-                    foreach (var held in Flush(buffered, openText, openReasoning))
-                    {
-                        yield return held;
-                    }
-
-                    _errors.MarkHandled(failure);
-                    yield return forwarded;
-                    continue;
+                    _stepRetries.Used++;
+                    retryDelayInMs =
+                        RetryWithExponentialBackoffRespectingRetryHeaders.GetRetryDelayInMs(
+                            failure,
+                            RetryWithExponentialBackoffRespectingRetryHeaders.DefaultInitialRetryDelayInMs
+                                * Math.Pow(
+                                    RetryWithExponentialBackoffRespectingRetryHeaders.DefaultRetryBackoffFactor,
+                                    _stepRetries.Used - 1
+                                ),
+                            _options.CurrentDate?.Invoke(),
+                            Current.Response?.Headers
+                        );
                 }
-
-                if (automaticRetry)
+                else if (_options.StreamRetries == null)
                 {
-                    _automaticRetries++;
+                    // Explicit stream retries are off: the event processor reports the error.
+                    yield return part;
+                    continue;
                 }
                 else
                 {
-                    _callbackRetries++;
+                    // The part carries its error, so the event processor can tell that the error was reported.
+                    var forwarded =
+                        error.Error == null
+                            ? new ErrorPart(error.Message) { Error = failure }
+                            : error;
+                    var result = await _errors
+                        .NotifyAsync(error, failure, cancellationToken)
+                        .ConfigureAwait(false);
+                    var callbackRequestedRetry = _canRetryViaOnError && result?.Retry == true;
+                    var automaticRetry =
+                        !isToolChoiceViolation && _automaticRetries < _streamRetries;
+                    var callbackRetry =
+                        !isToolChoiceViolation
+                        && !automaticRetry
+                        && callbackRequestedRetry
+                        && _callbackRetries < 1;
+                    if (!automaticRetry && !callbackRetry)
+                    {
+                        foreach (var held in Flush(buffered, openText, openReasoning))
+                        {
+                            yield return held;
+                        }
+
+                        _errors.MarkHandled(failure);
+                        yield return forwarded;
+                        continue;
+                    }
+
+                    if (automaticRetry)
+                    {
+                        _automaticRetries++;
+                    }
+                    else
+                    {
+                        _callbackRetries++;
+                    }
+
+                    // Explicit stream retries start a fresh attempt with the full maxRetries budget, as they always have.
+                    _stepRetries.Used = 0;
+                    retryDelayInMs =
+                        RetryWithExponentialBackoffRespectingRetryHeaders.GetRetryDelayInMs(
+                            failure,
+                            RetryWithExponentialBackoffRespectingRetryHeaders.DefaultInitialRetryDelayInMs
+                                * Math.Pow(
+                                    RetryWithExponentialBackoffRespectingRetryHeaders.DefaultRetryBackoffFactor,
+                                    _automaticRetries + _callbackRetries - 1
+                                ),
+                            _options.CurrentDate?.Invoke(),
+                            Current.Response?.Headers
+                        );
                 }
 
                 await DisposeAttemptAsync(enumerator).ConfigureAwait(false);
@@ -177,16 +258,7 @@ internal sealed class StreamTextRetry
                 try
                 {
                     // Like upstream, the retry waits with exponential backoff that honors the retry headers of the error and of the failed response.
-                    await DelayAsync(
-                            (int)
-                                RetryWithExponentialBackoffRespectingRetryHeaders.GetRetryDelayInMs(
-                                    failure,
-                                    2000d * Math.Pow(2, _automaticRetries + _callbackRetries - 1),
-                                    _options.CurrentDate?.Invoke(),
-                                    Current.Response?.Headers
-                                ),
-                            cancellationToken
-                        )
+                    await DelayAsync(_options, (int)retryDelayInMs, cancellationToken)
                         .ConfigureAwait(false);
                     retried = await _callAgain(cancellationToken).ConfigureAwait(false);
                 }
@@ -202,6 +274,7 @@ internal sealed class StreamTextRetry
                 }
 
                 Current = retried;
+                hasReceivedAttemptOutput = false;
                 // The retried attempt gets a fresh firstChunkMs budget as soon as its response stream starts.
                 _timeouts?.StartFirstChunk();
                 _abort.Track(retried.Disposal);
@@ -215,10 +288,22 @@ internal sealed class StreamTextRetry
         }
     }
 
-    // Waits on the options' scheduler when tests replace it, as upstream tests use fake timers.
-    private Task DelayAsync(int milliseconds, CancellationToken cancellationToken)
+    // Maps to isRetryableStreamError.
+    private static bool IsRetryableStreamError(Exception error)
     {
-        if (_options.ScheduleTimeout == null)
+        return RetryWithExponentialBackoffRespectingRetryHeaders.IsRetryableError(error)
+            || (error is StreamProviderError { IsRetryable: true })
+            || (error is Vercel.AI.Prompt.StreamProviderError { IsRetryable: true });
+    }
+
+    // Waits on the options' scheduler when tests replace it, as upstream tests use fake timers.
+    internal static Task DelayAsync(
+        StreamTextOptions options,
+        int milliseconds,
+        CancellationToken cancellationToken
+    )
+    {
+        if (options.ScheduleTimeout == null)
         {
             return milliseconds <= 0
                 ? Task.CompletedTask
@@ -229,7 +314,7 @@ internal sealed class StreamTextRetry
             TaskCreationOptions.RunContinuationsAsynchronously
         );
         var registration = cancellationToken.Register(() => done.TrySetCanceled(cancellationToken));
-        _options.ScheduleTimeout(() => done.TrySetResult(true), milliseconds);
+        options.ScheduleTimeout(() => done.TrySetResult(true), milliseconds);
         return done
             .Task.ContinueWith(
                 task =>

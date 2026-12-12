@@ -2469,12 +2469,13 @@ public sealed class StreamTextOptions : GenerateTextOptions
     public Func<StreamTextChunkEvent, CancellationToken, Task>? OnChunk { get; set; }
 
     /// <summary>
-    /// Maximum number of automatic retries for provider errors received after response streaming has started. Each retry reruns only
+    /// Maximum number of automatic retries for provider errors received after response streaming has started and the attempt
+    /// produced output. Errors before any output are retried through <c>MaxRetries</c> instead. Each retry reruns only
     /// the current model step. Completed earlier steps and their tool results are preserved.
     /// Partial output from a failed attempt that was already emitted cannot be retracted and remains in consumer-facing streams. It is
     /// excluded from the recovered step result, structured output parsing, response messages, and subsequent model steps.
     /// Set it to <c>0</c> to disable automatic retries while allowing <see cref="OnErrorRetry"/> to request retries. Leave it
-    /// <see langword="null"/> to disable all stream retry behavior. Maps to <c>streamRetries</c>.
+    /// <see langword="null"/> to disable explicit stream retry behavior. Maps to <c>streamRetries</c>.
     /// </summary>
     public int? StreamRetries { get; set; }
 
