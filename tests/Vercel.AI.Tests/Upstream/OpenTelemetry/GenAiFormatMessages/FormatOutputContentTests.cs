@@ -95,4 +95,42 @@ public sealed class FormatOutputContentTests
             )[0]["parts"]
         );
     }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/otel/src/gen-ai-format-messages.test.ts::formatOutputContent::should mark Anthropic compaction text parts",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "bf24f7692b6b458e84ff295cf9dfd8940411e91c"
+    )]
+    public void Should_mark_Anthropic_compaction_text_parts()
+    {
+        static JsonElement Metadata(string json) => JsonDocument.Parse(json).RootElement;
+
+        OtelJson.Equal(
+            """
+            [{"type":"text","content":"Summary of the earlier conversation.","providerMetadata":{"anthropic":{"type":"compaction"}}},{"type":"text","content":"Ordinary reply"},{"type":"custom","kind":"openai.compaction"}]
+            """,
+            Formatter.FormatOutputContent(
+                [
+                    new GeneratedText(
+                        "Summary of the earlier conversation.",
+                        providerMetadata: Metadata(
+                            """{"anthropic":{"type":"compaction","signature":"compaction-signature"}}"""
+                        )
+                    ),
+                    new GeneratedText(
+                        "Ordinary reply",
+                        providerMetadata: Metadata(
+                            """{"anthropic":{"cacheControl":{"type":"ephemeral"}}}"""
+                        )
+                    ),
+                    new GeneratedCustom(
+                        "openai.compaction",
+                        Metadata("""{"openai":{"itemId":"cmp_1"}}""")
+                    ),
+                ],
+                FinishReason.ToolCalls
+            )[0]["parts"]
+        );
+    }
 }

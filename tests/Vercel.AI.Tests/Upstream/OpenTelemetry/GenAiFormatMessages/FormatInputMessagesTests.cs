@@ -180,4 +180,57 @@ public sealed class FormatInputMessagesTests
             Formatter.FormatInputMessages(prompt)
         );
     }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/otel/src/gen-ai-format-messages.test.ts::formatInputMessages::should mark Anthropic compaction text parts in assistant messages only",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "bf24f7692b6b458e84ff295cf9dfd8940411e91c"
+    )]
+    public void Should_mark_Anthropic_compaction_text_parts_in_assistant_messages_only()
+    {
+        ModelMessage[] prompt =
+        [
+            new UserModelMessage(
+                [
+                    new TextContentPart("Context summary")
+                    {
+                        ProviderOptions = CompactionOptions(),
+                    },
+                ]
+            ),
+            new AssistantModelMessage(
+                [
+                    new AssistantTextPart(
+                        "Summary of the earlier conversation.",
+                        CompactionOptions("compaction-signature")
+                    ),
+                    new AssistantTextPart(
+                        "Ordinary reply",
+                        new Dictionary<string, JsonElement>
+                        {
+                            ["anthropic"] = JsonSerializer.SerializeToElement(
+                                new { cacheControl = new { type = "ephemeral" } }
+                            ),
+                        }
+                    ),
+                ]
+            ),
+        ];
+
+        OtelJson.Equal(
+            """
+            [{"role":"user","parts":[{"type":"text","content":"Context summary"}]},{"role":"assistant","parts":[{"type":"text","content":"Summary of the earlier conversation.","providerMetadata":{"anthropic":{"type":"compaction"}}},{"type":"text","content":"Ordinary reply"}]}]
+            """,
+            Formatter.FormatInputMessages(prompt)
+        );
+    }
+
+    private static Dictionary<string, JsonElement> CompactionOptions(string? signature = null) =>
+        new()
+        {
+            ["anthropic"] = signature is null
+                ? JsonSerializer.SerializeToElement(new { type = "compaction" })
+                : JsonSerializer.SerializeToElement(new { type = "compaction", signature }),
+        };
 }

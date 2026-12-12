@@ -75,7 +75,7 @@ internal static class GenAiFormatMessages
                     // Empty text without provider metadata is skipped, like in the response messages.
                     if (text.Text.Length > 0 || text.ProviderMetadata is not null)
                     {
-                        parts.Add(Text(text.Text));
+                        parts.Add(FormatTextPart("assistant", text.Text, text.ProviderMetadata));
                     }
 
                     break;
@@ -252,6 +252,59 @@ internal static class GenAiFormatMessages
     private static Dictionary<string, object?> Text(string content) =>
         new(StringComparer.Ordinal) { ["type"] = "text", ["content"] = content };
 
+    /// <summary>
+    /// Maps to <c>formatTextPart</c>. Compaction summaries keep the text part shape and gain only the compaction
+    /// marker; every other provider metadata stays out of the recorded messages. Anthropic only sends compaction blocks
+    /// in assistant messages, so a marked part of another role is recorded as ordinary text.
+    /// </summary>
+    private static Dictionary<string, object?> FormatTextPart(
+        string role,
+        string text,
+        JsonElement? partMetadata
+    )
+    {
+        var part = Text(text);
+        if (role == "assistant" && IsAnthropicCompaction(partMetadata))
+        {
+            part["providerMetadata"] = new Dictionary<string, object?>(StringComparer.Ordinal)
+            {
+                ["anthropic"] = new Dictionary<string, object?>(StringComparer.Ordinal)
+                {
+                    ["type"] = "compaction",
+                },
+            };
+        }
+
+        return part;
+    }
+
+    private static Dictionary<string, object?> FormatTextPart(
+        string role,
+        string text,
+        IReadOnlyDictionary<string, JsonElement>? partMetadata
+    ) =>
+        FormatTextPart(
+            role,
+            text,
+            partMetadata is not null && partMetadata.TryGetValue("anthropic", out var anthropic)
+                ? JsonSerializer.SerializeToElement(
+                    new Dictionary<string, JsonElement> { ["anthropic"] = anthropic }
+                )
+                : null
+        );
+
+    /// <summary>
+    /// Maps to <c>isAnthropicCompaction</c>: true when part provider metadata or provider options carry the Anthropic
+    /// context-compaction discriminator.
+    /// </summary>
+    private static bool IsAnthropicCompaction(JsonElement? partMetadata) =>
+        partMetadata is { ValueKind: JsonValueKind.Object } metadata
+        && metadata.TryGetProperty("anthropic", out var anthropic)
+        && anthropic.ValueKind == JsonValueKind.Object
+        && anthropic.TryGetProperty("type", out var type)
+        && type.ValueKind == JsonValueKind.String
+        && type.GetString() == "compaction";
+
     private static Dictionary<string, object?> Message(
         string role,
         List<Dictionary<string, object?>> parts
@@ -340,7 +393,11 @@ internal static class GenAiFormatMessages
     private static Dictionary<string, object?> AssistantPart(AssistantContentPart part) =>
         part switch
         {
-            AssistantTextPart text => Text(text.Text),
+            AssistantTextPart text => FormatTextPart(
+                "assistant",
+                text.Text,
+                text.ProviderOptions
+            ),
             AssistantReasoningPart reasoning => new(StringComparer.Ordinal)
             {
                 ["type"] = "reasoning",
