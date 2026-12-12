@@ -16,6 +16,12 @@ internal sealed class OpenAILanguageModelEntry
     /// <summary>The matrix row the entry was created from.</summary>
     public OpenAILanguageModelRow Row { get; init; } = new();
 
+    /// <summary>
+    /// Whether the Responses API accepts <c>input_audio</c>. Maps to
+    /// <c>capabilities.language.endpoints.responses.audioUnderstanding</c>. A dated snapshot does not inherit it.
+    /// </summary>
+    public bool AudioUnderstanding { get; init; }
+
     /// <summary>Per-option support. Maps to <c>providerOptions.language</c>.</summary>
     public IReadOnlyDictionary<string, ModelCapability> ProviderOptions { get; init; } =
         new Dictionary<string, ModelCapability>();
@@ -122,6 +128,7 @@ internal static partial class OpenAIModelCatalog
         {
             Discontinued = row.Discontinued,
             Row = row,
+            AudioUnderstanding = row.AudioUnderstanding,
             ProviderOptions = providerOptions,
         };
     }
@@ -224,7 +231,16 @@ internal static partial class OpenAIModelCatalog
         {
             if (s_listedLanguageModelEntries.Value.TryGetValue(id, out var entry))
             {
-                return entry;
+                // A dated snapshot uses the row of its base model, except for capabilities gated to an exact model id.
+                return id != modelId && entry.AudioUnderstanding
+                    ? new OpenAILanguageModelEntry
+                    {
+                        Discontinued = entry.Discontinued,
+                        Row = entry.Row,
+                        AudioUnderstanding = false,
+                        ProviderOptions = entry.ProviderOptions,
+                    }
+                    : entry;
             }
         }
 

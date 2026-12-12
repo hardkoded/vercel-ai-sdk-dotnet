@@ -38,6 +38,49 @@ Console.WriteLine(result.Text);
 
 See the [Providers](providers.md) guide for authentication and provider options.
 
+## Audio understanding
+
+`gpt-6.3-astra` accepts audio in the Responses API (`ResponsesModel`). An `audio/*` user file part becomes an `input_audio` item. Only the exact model id has it: dated snapshots, other models and Chat Completions do not, and a call with an audio part on them throws `UnsupportedFunctionalityException` (unless the `openai` option `passThroughUnsupportedFiles` is `true`, which sends the file as `input_file`). `OpenAILanguageModelCapabilities.SupportsAudioUnderstanding` and the `Inputs.Audio` capability of the `responses` endpoint report it.
+
+An audio part is inline bytes or an uploaded Files API reference. A remote URL is not accepted. Inline audio is sent as a base64 `data:` URL. The accepted media types are `audio/wav`, `audio/mpeg`, `audio/mp4`, `audio/webm`, `audio/ogg` and raw `audio/pcm`. The aliases `audio/x-wav`, `audio/wave`, `audio/mp3`, `audio/m4a` and `audio/x-m4a` are normalized, and a bare `audio` media type is detected from the bytes. Any other media type throws `UnsupportedFunctionalityException`.
+
+```csharp
+var model = OpenAIProvider.Create().ResponsesModel("gpt-6.3-astra");
+
+// Inline audio, or FileContentPart.FromProviderReference("audio/mpeg", uploaded.ProviderReference) for an uploaded file.
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = model,
+        Messages =
+        [
+            new UserModelMessage(
+                new UserContentPart[]
+                {
+                    new FileContentPart("audio/mpeg", null, await File.ReadAllBytesAsync("galileo.mp3"), null),
+                    new TextContentPart("Summarize what the speaker says in this recording."),
+                }
+            ),
+        ],
+    }
+);
+```
+
+Raw PCM (`audio/pcm`) needs the file part option `audioFormat` with an integer `sampleRate` from 8,000 to 48,000 Hz. A container format may carry `audioFormat` too, but its type must match the media type. A missing PCM sample rate, a conflicting format or an out-of-range sample rate is rejected. To cache a recording across follow-up questions, set `promptCacheOptions: { mode: "explicit" }` on the request and a `promptCacheBreakpoint` on the audio part. `OpenAIResponsesFilePartOptions` builds both options:
+
+```csharp
+var audio = new FileContentPart("audio/pcm", null, pcmBytes, null)
+{
+    ProviderOptions = new OpenAIResponsesFilePartOptions
+    {
+        AudioFormat = new OpenAIResponsesAudioFormat("audio/pcm", sampleRate: 16000),
+        PromptCacheBreakpoint = new OpenAIResponsesPromptCacheBreakpoint(),
+    }.ToProviderOptions(),
+};
+```
+
+Earlier audio parts are sent again, with their `format` and `prompt_cache_breakpoint`, when you replay the conversation on a later turn. The `GenerateTextOpenAIAudioUnderstanding` example asks a question about a recording and then a follow-up that refers back to it.
+
 ## Decision model images
 
 A decision state image part takes the file part provider option `openai.imageDetail` (`low`, `high`, `auto`, or `original`). The value is sent as `detail` on the `input_image` item. Without the option no `detail` is sent.

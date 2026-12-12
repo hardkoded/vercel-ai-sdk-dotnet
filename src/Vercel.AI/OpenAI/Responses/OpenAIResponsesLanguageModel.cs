@@ -526,7 +526,8 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 ?.Name,
             fileIdPrefixes: FileIdPrefixesFor(providerOptionsName),
             passThroughUnsupportedFiles: OpenAIJson.Bool(openai, "passThroughUnsupportedFiles")
-                ?? false
+                ?? false,
+            supportsAudioUnderstanding: capabilities.SupportsAudioUnderstanding
         );
         warnings.AddRange(converted.Warnings);
 
@@ -2217,7 +2218,8 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         Func<string, string, AdditionalToolResolution?>? findAdditionalToolDefinition = null,
         string? toolSearchToolName = null,
         IReadOnlyList<string>? fileIdPrefixes = null,
-        bool passThroughUnsupportedFiles = false
+        bool passThroughUnsupportedFiles = false,
+        bool supportsAudioUnderstanding = false
     )
     {
         var input = new JsonArray();
@@ -2371,7 +2373,8 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                                 partIndex,
                                 providerOptionsName,
                                 fileIdPrefixes,
-                                passThroughUnsupportedFiles
+                                passThroughUnsupportedFiles,
+                                supportsAudioUnderstanding
                             );
                             if (
                                 OpenAIJson.PromptCacheBreakpoint(
@@ -5207,12 +5210,23 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         int index,
         string providerOptionsName,
         IReadOnlyList<string>? fileIdPrefixes,
-        bool passThroughUnsupportedFiles
+        bool passThroughUnsupportedFiles,
+        bool supportsAudioUnderstanding
     )
     {
         var mediaType = file.MediaType ?? "application/octet-stream";
         var topLevel = OpenAIJson.TopLevel(mediaType);
         var detail = ImageDetailFor(file, providerOptionsName);
+
+        if (topLevel == "audio" && (supportsAudioUnderstanding || !passThroughUnsupportedFiles))
+        {
+            return ConvertAudioFile(
+                file,
+                providerOptionsName,
+                fileIdPrefixes,
+                supportsAudioUnderstanding
+            );
+        }
 
         if (file.ProviderReference != null)
         {
@@ -5301,6 +5315,206 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         }
 
         return document;
+    }
+
+    private const string AudioMediaTypesMessage =
+        "OpenAI Responses API audio understanding supports audio/wav, audio/mpeg, audio/mp4, audio/webm, audio/ogg, and audio/pcm.";
+
+    /// <summary>Maps to <c>normalizeOpenAIResponsesAudioMediaType</c>.</summary>
+    private static string? NormalizeAudioMediaType(string mediaType)
+    {
+        var semicolon = mediaType.IndexOf(';');
+        var baseMediaType = (semicolon < 0 ? mediaType : mediaType.Substring(0, semicolon))
+            .Trim()
+            .ToLowerInvariant();
+        return baseMediaType switch
+        {
+            "audio/wav" or "audio/wave" or "audio/x-wav" => "audio/wav",
+            "audio/mpeg" or "audio/mp3" => "audio/mpeg",
+            "audio/mp4" or "audio/m4a" or "audio/x-m4a" => "audio/mp4",
+            "audio/webm" => "audio/webm",
+            "audio/ogg" => "audio/ogg",
+            "audio/pcm" => "audio/pcm",
+            _ => null,
+        };
+    }
+
+    /// <summary>
+    /// Maps to <c>resolveOpenAIResponsesAudioFormat</c>. The <c>audioFormat</c> option is already validated by
+    /// <see cref="ParseAudioFormat"/>.
+    /// </summary>
+    private static JsonObject? ResolveAudioFormat(
+        string? mediaType,
+        OpenAIResponsesAudioFormat? audioFormat
+    )
+    {
+        JsonObject? mappedFormat = null;
+        if (audioFormat != null)
+        {
+            mappedFormat = new JsonObject { ["type"] = audioFormat.Type };
+            if (audioFormat.Type == "audio/pcm")
+            {
+                mappedFormat["sample_rate"] = audioFormat.SampleRate;
+            }
+        }
+
+        if (mediaType != null && audioFormat != null && mediaType != audioFormat.Type)
+        {
+            throw new UnsupportedFunctionalityException(
+                "conflicting audio media type and audioFormat",
+                "Audio media type \""
+                    + mediaType
+                    + "\" conflicts with audioFormat type \""
+                    + audioFormat.Type
+                    + "\"."
+            );
+        }
+
+        if (mediaType == "audio/pcm" && audioFormat?.Type != "audio/pcm")
+        {
+            throw new UnsupportedFunctionalityException(
+                "audio/pcm without sampleRate",
+                "Raw PCM audio requires providerOptions.openai.audioFormat with type \"audio/pcm\" and an integer sampleRate between 8000 and 48000 Hz."
+            );
+        }
+
+        return mappedFormat;
+    }
+
+    /// <summary>Validates the <c>audioFormat</c> file part option like <c>openaiResponsesFilePartOptionsSchema</c>.</summary>
+    private static OpenAIResponsesAudioFormat? ParseAudioFormat(JsonElement? providerOptions)
+    {
+        var raw = OpenAIJson.Child(providerOptions, "audioFormat");
+        if (raw is not { } format)
+        {
+            return null;
+        }
+
+        var type = OpenAIJson.String(format, "type");
+        var sampleRate = OpenAIJson.Child(format, "sampleRate");
+        var valid =
+            format.ValueKind == JsonValueKind.Object
+            && type switch
+            {
+                "audio/wav" or "audio/mpeg" or "audio/mp4" or "audio/webm" or "audio/ogg" => true,
+                "audio/pcm" => sampleRate is { ValueKind: JsonValueKind.Number } rate
+                    && rate.TryGetInt32(out var hz)
+                    && hz >= 8000
+                    && hz <= 48000,
+                _ => false,
+            };
+        if (!valid)
+        {
+            throw new InvalidArgumentException(
+                "providerOptions",
+                format.GetRawText(),
+                "invalid openai provider options"
+            );
+        }
+
+        return new OpenAIResponsesAudioFormat(
+            type!,
+            type == "audio/pcm" ? sampleRate!.Value.GetInt32() : null
+        );
+    }
+
+    /// <summary>
+    /// The <c>topLevel === 'audio'</c> branch of the user file part conversion: an <c>input_audio</c> item from an
+    /// uploaded file reference, a legacy file id, or inline bytes or base64.
+    /// </summary>
+    private static JsonObject ConvertAudioFile(
+        FileContentPart file,
+        string providerOptionsName,
+        IReadOnlyList<string>? fileIdPrefixes,
+        bool supportsAudioUnderstanding
+    )
+    {
+        if (!supportsAudioUnderstanding)
+        {
+            throw new UnsupportedFunctionalityException(
+                "audio understanding",
+                "Audio understanding is only supported by gpt-6.3-astra in the Responses API."
+            );
+        }
+
+        var mediaType = file.MediaType ?? "application/octet-stream";
+        var audioFormat = ParseAudioFormat(
+            PartProviderOptionsFor(file.ProviderOptions, providerOptionsName)
+        );
+
+        JsonObject Item(string key, string value, string? normalizedMediaType)
+        {
+            var format = ResolveAudioFormat(normalizedMediaType, audioFormat);
+            var item = new JsonObject { ["type"] = "input_audio", [key] = value };
+            if (format != null)
+            {
+                item["format"] = format;
+            }
+
+            return item;
+        }
+
+        string? NormalizeFullMediaType()
+        {
+            if (!MediaTypes.IsFullMediaType(mediaType))
+            {
+                return null;
+            }
+
+            return NormalizeAudioMediaType(mediaType)
+                ?? throw new UnsupportedFunctionalityException(
+                    "audio file part media type " + mediaType,
+                    AudioMediaTypesMessage
+                );
+        }
+
+        if (file.ProviderReference != null)
+        {
+            return Item(
+                "file_id",
+                ProviderReferences.ResolveProviderReference(
+                    file.ProviderReference,
+                    providerOptionsName
+                ),
+                NormalizeFullMediaType()
+            );
+        }
+
+        if (file.Text != null)
+        {
+            throw UnsupportedFunctionality("text file parts");
+        }
+
+        if (!string.IsNullOrEmpty(file.Url))
+        {
+            throw new UnsupportedFunctionalityException(
+                "audio file parts with remote URLs",
+                "OpenAI Responses API audio understanding does not accept remote audio URLs. Pass inline audio data or an uploaded Files API reference instead."
+            );
+        }
+
+        if (file.Base64 != null && IsFileId(file.Base64, fileIdPrefixes))
+        {
+            return Item("file_id", file.Base64, NormalizeFullMediaType());
+        }
+
+        var dataPart = new LanguageModelFilePart("data", mediaType)
+        {
+            Bytes = file.Data,
+            Base64 = file.Base64,
+        };
+        var fullMediaType =
+            !MediaTypes.IsFullMediaType(mediaType) && audioFormat != null
+                ? audioFormat.Type
+                : MediaTypes.ResolveFullMediaType(dataPart);
+        var normalized = NormalizeAudioMediaType(fullMediaType)
+            ?? throw new UnsupportedFunctionalityException(
+                "audio file part media type " + fullMediaType,
+                AudioMediaTypesMessage
+            );
+        var base64 = file.Base64
+            ?? (file.Data != null ? Convert.ToBase64String(file.Data) : string.Empty);
+        return Item("audio_url", "data:" + normalized + ";base64," + base64, normalized);
     }
 
     private static JsonObject MessageItem(string role, JsonNode content, bool explicitItem)

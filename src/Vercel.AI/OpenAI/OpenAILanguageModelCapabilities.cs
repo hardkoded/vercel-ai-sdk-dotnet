@@ -20,7 +20,8 @@ public sealed class OpenAILanguageModelCapabilities
         IReadOnlyList<string>? supportedReasoningEfforts,
         bool supportsNonReasoningParameters,
         bool supportsChatFunctionToolsWithReasoning,
-        bool responsesLogprobsRequireNonReasoning
+        bool responsesLogprobsRequireNonReasoning,
+        bool supportsAudioUnderstanding
     )
     {
         IsReasoningModel = isReasoningModel;
@@ -33,6 +34,7 @@ public sealed class OpenAILanguageModelCapabilities
         SupportsNonReasoningParameters = supportsNonReasoningParameters;
         SupportsChatFunctionToolsWithReasoning = supportsChatFunctionToolsWithReasoning;
         ResponsesLogprobsRequireNonReasoning = responsesLogprobsRequireNonReasoning;
+        SupportsAudioUnderstanding = supportsAudioUnderstanding;
     }
 
     /// <summary>Whether sampling parameters such as temperature are limited.</summary>
@@ -65,10 +67,14 @@ public sealed class OpenAILanguageModelCapabilities
     /// <summary>Whether Chat Completions accepts function tools together with reasoning.</summary>
     public bool SupportsChatFunctionToolsWithReasoning { get; }
 
+    /// <summary>Whether the Responses API accepts <c>input_audio</c>. Maps to <c>endpoints.responses.audioUnderstanding</c>.</summary>
+    public bool SupportsAudioUnderstanding { get; }
+
     /// <summary>Reads the request limits from the language model matrix. Maps to <c>getOpenAILanguageModelCapabilities</c>.</summary>
     public static OpenAILanguageModelCapabilities ForModel(string modelId)
     {
-        var row = OpenAIModelCatalog.GetOpenAILanguageModelEntry(modelId).Row;
+        var entry = OpenAIModelCatalog.GetOpenAILanguageModelEntry(modelId);
+        var row = entry.Row;
         return new OpenAILanguageModelCapabilities(
             row.ReasoningEfforts is not null,
             row.SystemMessageMode,
@@ -79,7 +85,8 @@ public sealed class OpenAILanguageModelCapabilities
             row.ReasoningEfforts,
             row.SamplingAtReasoningEffortNone,
             row.ChatFunctionToolsWithReasoning,
-            row.ResponsesLogprobsRequireNonReasoning
+            row.ResponsesLogprobsRequireNonReasoning,
+            entry.AudioUnderstanding
         );
     }
 

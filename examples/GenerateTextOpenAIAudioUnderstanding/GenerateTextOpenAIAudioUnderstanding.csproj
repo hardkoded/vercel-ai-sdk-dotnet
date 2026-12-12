@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Asks gpt-6.3-astra about a recording with the Responses API audio understanding, then asks a follow-up that refers back to it.</Description>
+    </PropertyGroup>
+</Project>

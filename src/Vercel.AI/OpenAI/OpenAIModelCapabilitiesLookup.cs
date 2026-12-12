@@ -98,7 +98,7 @@ public static class OpenAIModelCapabilitiesLookup
                     "language",
                     new ModelCapabilities
                     {
-                        Language = CreateLanguageCapabilities(language.Row, responses: true),
+                        Language = CreateLanguageCapabilities(language, responses: true),
                     },
                     OpenAIProviderOptions.Language.ToDictionary(
                         pair => pair.Key,
@@ -119,7 +119,7 @@ public static class OpenAIModelCapabilitiesLookup
                     "language",
                     new ModelCapabilities
                     {
-                        Language = CreateLanguageCapabilities(language.Row, responses: false),
+                        Language = CreateLanguageCapabilities(language, responses: false),
                     }
                 );
             }
@@ -185,10 +185,11 @@ public static class OpenAIModelCapabilitiesLookup
     }
 
     private static OpenAILanguageCapabilities CreateLanguageCapabilities(
-        OpenAILanguageModelRow row,
+        OpenAILanguageModelEntry entry,
         bool responses
     )
     {
+        var row = entry.Row;
         var documented = row.Documented ? ModelCapability.Supported : ModelCapability.Unknown;
         var usage = row.Tools is { } tools ? ModelCapability.From(tools.Usage) : documented;
         var streaming = row.Tools is { } t ? ModelCapability.From(t.Streaming) : documented;
@@ -205,7 +206,7 @@ public static class OpenAIModelCapabilitiesLookup
             Inputs = new LanguageInputCapabilities
             {
                 Image = documented,
-                Audio = row.Documented ? ModelCapability.Unsupported : ModelCapability.Unknown,
+                Audio = ModelCapability.From(responses && entry.AudioUnderstanding),
             },
             ObjectGeneration = row.ObjectGeneration is { } generation
                 ? ModelCapability.From(generation)
