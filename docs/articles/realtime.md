@@ -22,6 +22,8 @@ A model that mints client secrets implements `IClientSecretRealtimeModel` (`Real
 
 The final URL, from the model or the relay, must be an absolute `ws://` or `wss://` URL with a host and no fragment. Otherwise `Connect` throws before it opens a socket.
 
+`RealtimeToolDefinitions.GetRealtimeToolDefinitions(tools, toolsContext?)` converts a tool set into the `RealtimeModelV4ToolDefinition` list a session configuration takes. It maps `experimental_getRealtimeToolDefinitions` in `ai`: function and dynamic tools become definitions with their name, resolved description, and input schema as `Parameters`, and provider-defined tools are skipped. A tool's `DescriptionFactory` is resolved with its entry in `toolsContext`, when one is given.
+
 ## Wire-byte limits
 
 Continuous Live WebSocket sessions have a 128 KiB outgoing wire-frame limit (`EncodeRealtimeFrame.MaxFrameBytes`) and a 128 KiB combined buffered-send budget (`EncodeRealtimeFrame.MaxBufferedBytes`), including the next frame and the JSON or base64 encoding overhead. The transport measures the exact bytes it hands to the socket. Oversized control messages are rejected, not split into several commands. The rejected `SendEvent` task fails and `onError` is called. The connection stays open.

@@ -10,6 +10,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.AmazonBedrock;
 
@@ -115,7 +116,7 @@ internal sealed class AmazonBedrockSigningHandler : DelegatingHandler
         var resolved = await apiKey.ResolveAsync(cancellationToken).ConfigureAwait(false);
         if (apiKey.IsDynamic && string.IsNullOrWhiteSpace(resolved))
         {
-            throw new AiSdkException("Amazon Bedrock API key must be a non-empty string.");
+            throw new LoadAPIKeyError("Amazon Bedrock API key must be a non-empty string.");
         }
 
         return string.IsNullOrWhiteSpace(resolved) ? null : resolved.Trim();

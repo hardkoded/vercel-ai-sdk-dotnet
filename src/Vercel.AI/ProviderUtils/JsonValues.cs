@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Vercel.AI.ProviderUtils;
 
@@ -153,6 +154,240 @@ public static class JsonValues
         catch (JsonException) { }
 
         return body!;
+    }
+
+    /// <summary>
+    /// True when <paramref name="value"/> is a JSON value: null, a string, a number, a boolean, an array of JSON
+    /// values, or an object whose values are JSON values. Maps to <c>isJSONValue</c>. A <see cref="JsonElement"/> is
+    /// a JSON value unless it is <see cref="JsonValueKind.Undefined"/>.
+    /// </summary>
+    public static bool IsJsonValue(object? value)
+    {
+        switch (value)
+        {
+            case null:
+            case string:
+            case bool:
+            case byte:
+            case sbyte:
+            case short:
+            case ushort:
+            case int:
+            case uint:
+            case long:
+            case ulong:
+            case float:
+            case double:
+            case decimal:
+                return true;
+            case JsonElement element:
+                return IsJsonElementValue(element);
+            case JsonArray array:
+                foreach (var item in array)
+                {
+                    if (!IsJsonValue(item))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            case JsonObject obj:
+                foreach (var entry in obj)
+                {
+                    if (!IsJsonValue(entry.Value))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            case JsonValue:
+                return true;
+            case IDictionary<string, object?> dictionary:
+                foreach (var entry in dictionary)
+                {
+                    if (!IsJsonValue(entry.Value))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            case IReadOnlyDictionary<string, object?> dictionary:
+                foreach (var entry in dictionary)
+                {
+                    if (!IsJsonValue(entry.Value))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            case IEnumerable<object?> items:
+                foreach (var item in items)
+                {
+                    if (!IsJsonValue(item))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>True when <paramref name="value"/> is a JSON value. Maps to <c>isJSONValue</c>.</summary>
+    public static bool IsJsonValue(JsonElement value)
+    {
+        return IsJsonElementValue(value);
+    }
+
+    /// <summary>
+    /// True when <paramref name="value"/> is a JSON array whose items are JSON values.
+    /// Maps to <c>isJSONArray</c>. An array is not a JSON object here, unlike the JavaScript guard, under which
+    /// <c>typeof []</c> is <c>object</c>.
+    /// </summary>
+    public static bool IsJsonArray(object? value)
+    {
+        switch (value)
+        {
+            case JsonElement element:
+                return IsJsonElementArray(element);
+            case JsonArray array:
+                foreach (var item in array)
+                {
+                    if (!IsJsonValue(item))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            case IEnumerable<object?> items:
+                foreach (var item in items)
+                {
+                    if (!IsJsonValue(item))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>True when <paramref name="value"/> is a JSON array. Maps to <c>isJSONArray</c>.</summary>
+    public static bool IsJsonArray(JsonElement value)
+    {
+        return IsJsonElementArray(value);
+    }
+
+    /// <summary>
+    /// True when <paramref name="value"/> is a JSON object whose values are JSON values.
+    /// Maps to <c>isJSONObject</c>. An array is not a JSON object here, unlike the JavaScript guard, under which
+    /// <c>typeof []</c> is <c>object</c>.
+    /// </summary>
+    public static bool IsJsonObject(object? value)
+    {
+        switch (value)
+        {
+            case JsonElement element:
+                return IsJsonElementObject(element);
+            case JsonObject obj:
+                foreach (var entry in obj)
+                {
+                    if (!IsJsonValue(entry.Value))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            case IDictionary<string, object?> dictionary:
+                foreach (var entry in dictionary)
+                {
+                    if (!IsJsonValue(entry.Value))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            case IReadOnlyDictionary<string, object?> dictionary:
+                foreach (var entry in dictionary)
+                {
+                    if (!IsJsonValue(entry.Value))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>True when <paramref name="value"/> is a JSON object. Maps to <c>isJSONObject</c>.</summary>
+    public static bool IsJsonObject(JsonElement value)
+    {
+        return IsJsonElementObject(value);
+    }
+
+    private static bool IsJsonElementValue(JsonElement value)
+    {
+        switch (value.ValueKind)
+        {
+            case JsonValueKind.Undefined:
+                return false;
+            case JsonValueKind.Array:
+                return IsJsonElementArray(value);
+            case JsonValueKind.Object:
+                return IsJsonElementObject(value);
+            default:
+                return true;
+        }
+    }
+
+    private static bool IsJsonElementArray(JsonElement value)
+    {
+        if (value.ValueKind != JsonValueKind.Array)
+        {
+            return false;
+        }
+
+        foreach (var item in value.EnumerateArray())
+        {
+            if (!IsJsonElementValue(item))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsJsonElementObject(JsonElement value)
+    {
+        if (value.ValueKind != JsonValueKind.Object)
+        {
+            return false;
+        }
+
+        foreach (var entry in value.EnumerateObject())
+        {
+            if (!IsJsonElementValue(entry.Value))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Creates a new id. Maps to <c>generateId</c>.</summary>

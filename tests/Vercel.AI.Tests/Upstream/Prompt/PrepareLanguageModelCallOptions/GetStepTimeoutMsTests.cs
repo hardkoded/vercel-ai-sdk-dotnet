@@ -15,27 +15,25 @@ public sealed class GetStepTimeoutMsTests
     [Fact]
     [UpstreamTest(
         Prefix + "should return stepMs from an object",
-        Coverage = UpstreamCoverage.Covered,
-        Note = "Upstream's getStepTimeoutMs is the StepMs property here."
+        Coverage = UpstreamCoverage.Covered
     )]
     public void Should_return_stepMs_from_an_object()
     {
         var timeout = new TimeoutConfiguration { StepMs = 3000 };
 
-        Assert.Equal(3000, timeout.StepMs);
+        Assert.Equal(3000, TimeoutConfiguration.GetStepTimeoutMs(timeout));
     }
 
     [Fact]
     [UpstreamTest(
         Prefix + "should return undefined when timeout is undefined",
-        Coverage = UpstreamCoverage.Covered,
-        Note = "Upstream's getStepTimeoutMs is the StepMs property here."
+        Coverage = UpstreamCoverage.Covered
     )]
     public void Should_return_undefined_when_timeout_is_undefined()
     {
         TimeoutConfiguration? timeout = null;
 
-        Assert.Null(timeout?.StepMs);
+        Assert.Null(TimeoutConfiguration.GetStepTimeoutMs(timeout));
     }
 
     [Fact]
@@ -48,6 +46,6 @@ public sealed class GetStepTimeoutMsTests
     {
         TimeoutConfiguration timeout = TimeSpan.FromMilliseconds(5000);
 
-        Assert.Null(timeout.StepMs);
+        Assert.Null(TimeoutConfiguration.GetStepTimeoutMs(timeout));
     }
 }

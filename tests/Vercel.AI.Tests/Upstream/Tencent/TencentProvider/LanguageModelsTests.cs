@@ -6,6 +6,7 @@ using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Tencent;
+using Vercel.AI.Util;
 using static Vercel.AI.Tests.Upstream.Tencent.TencentProvider.TencentProviderSupport;
 using TencentProviderType = Vercel.AI.Tencent.TencentProvider;
 
@@ -96,13 +97,12 @@ public sealed class LanguageModelsTests : IDisposable
     [Fact]
     [UpstreamTest(
         Prefix + "throws when the API key is missing",
-        Coverage = UpstreamCoverage.Partial,
-        Commit = Commit,
-        Note = "The port throws AiSdkException; it has no LoadAPIKeyError, so the error type is not asserted."
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
     )]
     public async Task Throws_when_the_API_key_is_missing()
     {
-        var error = await Assert.ThrowsAsync<AiSdkException>(() =>
+        var error = await Assert.ThrowsAsync<LoadAPIKeyError>(() =>
             Create(new TencentOptions(), Server())
                 .LanguageModel("hy4")
                 .DoGenerateAsync(ChatPrompt(), CancellationToken.None)

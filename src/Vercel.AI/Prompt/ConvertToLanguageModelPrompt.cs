@@ -237,7 +237,7 @@ public static class LanguageModelPrompts
                 provider,
                 warnings
             ),
-            _ => message,
+            _ => ConvertOtherMessage(message),
         };
         if (warnings.Count > 0)
         {
@@ -246,6 +246,18 @@ public static class LanguageModelPrompts
 
         // The summary flag is never forwarded to providers.
         return converted.Summary is null ? converted : converted.CopyWithSummary(null);
+    }
+
+    // System messages and approval responses pass through unchanged. Upstream switches on the
+    // role string and throws InvalidMessageRoleError for any other role.
+    private static ModelMessage ConvertOtherMessage(ModelMessage message)
+    {
+        if (message.Role is not ("system" or "user" or "assistant" or "tool"))
+        {
+            throw new InvalidMessageRoleError(message.Role);
+        }
+
+        return message;
     }
 
     /// <summary>Downloads files from URLs in the user messages. Maps to <c>downloadAssets</c>.</summary>

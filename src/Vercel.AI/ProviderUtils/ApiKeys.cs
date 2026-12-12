@@ -2,7 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using Vercel.AI.Provider;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.ProviderUtils;
 
@@ -39,7 +39,7 @@ public static class ApiKeys
             }
         }
 
-        throw new AiSdkException(
+        throw new LoadAPIKeyError(
             "API key is required. Pass it explicitly or set the "
                 + environmentVariable
                 + " environment variable."

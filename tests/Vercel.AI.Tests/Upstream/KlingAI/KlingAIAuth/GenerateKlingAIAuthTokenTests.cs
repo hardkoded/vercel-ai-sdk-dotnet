@@ -4,6 +4,7 @@
 
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.Util;
 using KlingAIAuthType = Vercel.AI.KlingAI.KlingAIAuth;
 
 namespace Vercel.AI.Tests.Upstream.KlingAI.KlingAIAuth;
@@ -118,7 +119,7 @@ public sealed class GenerateKlingAIAuthTokenTests : IDisposable
     )]
     public void Should_throw_when_access_key_is_not_available()
     {
-        var error = Assert.Throws<AiSdkException>(() =>
+        var error = Assert.Throws<LoadSettingError>(() =>
             KlingAIAuthType.GenerateAuthToken(secretKey: "test-sk")
         );
 
@@ -132,7 +133,7 @@ public sealed class GenerateKlingAIAuthTokenTests : IDisposable
     )]
     public void Should_throw_when_secret_key_is_not_available()
     {
-        var error = Assert.Throws<AiSdkException>(() =>
+        var error = Assert.Throws<LoadSettingError>(() =>
             KlingAIAuthType.GenerateAuthToken(accessKey: "test-ak")
         );
 

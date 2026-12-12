@@ -74,7 +74,7 @@ public sealed class QuiverAIProvider : OpenAICompatibleProvider
     protected override async Task<string?> ResolveApiKeyAsync(CancellationToken cancellationToken)
     {
         return await base.ResolveApiKeyAsync(cancellationToken).ConfigureAwait(false)
-            ?? throw new AiSdkException(
+            ?? throw new LoadAPIKeyError(
                 "QuiverAI API key is missing. Pass it using the 'apiKey' parameter or the QUIVERAI_API_KEY environment variable."
             );
     }

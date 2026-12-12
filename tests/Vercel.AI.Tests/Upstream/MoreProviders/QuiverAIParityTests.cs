@@ -390,7 +390,7 @@ public sealed class QuiverAIParityTests
                 var handler = Handler();
                 var model = QuiverAIProvider.Create(null, handler).ImageModel("arrow-1");
                 var error = await Assert
-                    .ThrowsAsync<AiSdkException>(() =>
+                    .ThrowsAsync<LoadAPIKeyError>(() =>
                         model.DoGenerateAsync(
                             new ImageCallOptions("Draw a square icon."),
                             CancellationToken.None

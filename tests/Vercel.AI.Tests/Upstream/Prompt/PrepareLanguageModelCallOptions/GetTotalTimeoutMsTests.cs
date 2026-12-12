@@ -22,45 +22,42 @@ public sealed class GetTotalTimeoutMsTests
     {
         TimeoutConfiguration timeout = TimeSpan.FromMilliseconds(5000);
 
-        Assert.Equal(5000, timeout.TotalMs);
+        Assert.Equal(5000, TimeoutConfiguration.GetTotalTimeoutMs(timeout));
     }
 
     [Fact]
     [UpstreamTest(
         Prefix + "should return totalMs from an object",
-        Coverage = UpstreamCoverage.Covered,
-        Note = "Upstream's getTotalTimeoutMs is the TotalMs property here."
+        Coverage = UpstreamCoverage.Covered
     )]
     public void Should_return_totalMs_from_an_object()
     {
         var timeout = new TimeoutConfiguration { TotalMs = 10000 };
 
-        Assert.Equal(10000, timeout.TotalMs);
+        Assert.Equal(10000, TimeoutConfiguration.GetTotalTimeoutMs(timeout));
     }
 
     [Fact]
     [UpstreamTest(
         Prefix + "should return undefined when totalMs is not set",
-        Coverage = UpstreamCoverage.Covered,
-        Note = "Upstream's getTotalTimeoutMs is the TotalMs property here."
+        Coverage = UpstreamCoverage.Covered
     )]
     public void Should_return_undefined_when_totalMs_is_not_set()
     {
         var timeout = new TimeoutConfiguration { StepMs = 5000 };
 
-        Assert.Null(timeout.TotalMs);
+        Assert.Null(TimeoutConfiguration.GetTotalTimeoutMs(timeout));
     }
 
     [Fact]
     [UpstreamTest(
         Prefix + "should return undefined when timeout is undefined",
-        Coverage = UpstreamCoverage.Covered,
-        Note = "Upstream's getTotalTimeoutMs is the TotalMs property here."
+        Coverage = UpstreamCoverage.Covered
     )]
     public void Should_return_undefined_when_timeout_is_undefined()
     {
         TimeoutConfiguration? timeout = null;
 
-        Assert.Null(timeout?.TotalMs);
+        Assert.Null(TimeoutConfiguration.GetTotalTimeoutMs(timeout));
     }
 }
