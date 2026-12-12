@@ -349,7 +349,7 @@ public static class V4Json
                 ReadString(error, "message") ?? error.GetRawText(),
                 error.Clone(),
                 ReadString(error, "type"),
-                null,
+                ReadErrorCode(error),
                 error.TryGetProperty("statusCode", out var status)
                 && status.ValueKind == JsonValueKind.Number
                 && status.TryGetInt32(out var code)
@@ -361,6 +361,21 @@ public static class V4Json
                     : null
             )
         );
+    }
+
+    private static object? ReadErrorCode(JsonElement error)
+    {
+        if (!error.TryGetProperty("code", out var code))
+        {
+            return null;
+        }
+
+        return code.ValueKind switch
+        {
+            JsonValueKind.String => code.GetString(),
+            JsonValueKind.Number when code.TryGetInt64(out var number) => number,
+            _ => null,
+        };
     }
 
     private static JsonObject FileData(FileContentPart file)
