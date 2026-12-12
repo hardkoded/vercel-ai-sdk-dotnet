@@ -44,6 +44,106 @@ internal static class OpenAIResponsesSchema
         )
     );
 
+    private static readonly Rule VideoExecution = Enum("client", "server");
+
+    private static readonly Rule VideoStatus = Enum("in_progress", "completed", "incomplete");
+
+    private static readonly Rule VideoMetadataCall = Object(
+        ("id", String),
+        ("call_id", String),
+        ("execution", VideoExecution),
+        ("file_id", Nullish(String)),
+        ("video_id", Nullish(String))
+    );
+
+    private static readonly Rule VideoMetadataCallOutput = Object(
+        ("id", String),
+        ("call_id", String),
+        ("execution", VideoExecution),
+        (
+            "output",
+            Nullish(
+                Either(
+                    String,
+                    Object(
+                        ("duration_seconds", Number),
+                        ("has_audio", Boolean),
+                        ("height", Number),
+                        ("width", Number),
+                        ("source_fps", Nullish(Number))
+                    )
+                )
+            )
+        )
+    );
+
+    private static readonly Rule VideoReadCall = Object(
+        ("id", String),
+        ("call_id", String),
+        ("status", VideoStatus),
+        ("execution", Nullish(VideoExecution)),
+        ("file_id", Nullish(String)),
+        ("video_id", Nullish(String)),
+        ("start_seconds", Nullish(Number)),
+        ("end_seconds", Nullish(Number)),
+        ("modalities", Nullish(Array(Enum("frames", "audio")))),
+        (
+            "frames",
+            Nullish(
+                Object(
+                    ("fps", Number),
+                    (
+                        "crop",
+                        Nullish(
+                            Object(
+                                ("x", Number),
+                                ("y", Number),
+                                ("width", Number),
+                                ("height", Number)
+                            )
+                        )
+                    ),
+                    ("size", Nullish(Object(("width", Number), ("height", Number))))
+                )
+            )
+        ),
+        ("compression", Nullish(Number))
+    );
+
+    private static readonly Rule VideoReadCallOutput = Object(
+        ("id", String),
+        ("call_id", String),
+        ("execution", VideoExecution),
+        ("status", VideoStatus),
+        (
+            "output",
+            Nullish(
+                Either(
+                    String,
+                    Object(
+                        (
+                            "frames",
+                            Nullish(
+                                Array(
+                                    Object(
+                                        ("timestamp_seconds", Number),
+                                        ("image_url", Nullish(String))
+                                    )
+                                )
+                            )
+                        ),
+                        (
+                            "audio",
+                            Nullish(
+                                Object(("start_seconds", Number), ("audio_url", Nullish(String)))
+                            )
+                        )
+                    )
+                )
+            )
+        )
+    );
+
     private static readonly Rule ComputerAction = Union(
         (
             "click",
@@ -399,7 +499,11 @@ internal static class OpenAIResponsesSchema
                 ("status", Enum("in_progress", "completed", "incomplete")),
                 ("tools", Array(Record(Any)))
             )
-        )
+        ),
+        ("video_metadata_call", VideoMetadataCall),
+        ("video_metadata_call_output", VideoMetadataCallOutput),
+        ("video_read_call", VideoReadCall),
+        ("video_read_call_output", VideoReadCallOutput)
     );
 
     private static readonly Rule Usage = Object(
@@ -639,7 +743,11 @@ internal static class OpenAIResponsesSchema
             )
         ),
         ("tool_search_call", ToolSearchCall),
-        ("tool_search_output", ToolSearchOutput)
+        ("tool_search_output", ToolSearchOutput),
+        ("video_metadata_call", VideoMetadataCall),
+        ("video_metadata_call_output", VideoMetadataCallOutput),
+        ("video_read_call", VideoReadCall),
+        ("video_read_call_output", VideoReadCallOutput)
     );
 
     private static readonly Rule ChunkItemDone = Union(
@@ -767,7 +875,11 @@ internal static class OpenAIResponsesSchema
             )
         ),
         ("tool_search_call", ToolSearchCall),
-        ("tool_search_output", ToolSearchOutput)
+        ("tool_search_output", ToolSearchOutput),
+        ("video_metadata_call", VideoMetadataCall),
+        ("video_metadata_call_output", VideoMetadataCallOutput),
+        ("video_read_call", VideoReadCall),
+        ("video_read_call_output", VideoReadCallOutput)
     );
 
     private static readonly HashSet<string> ModeledChunkTypes =
@@ -819,6 +931,10 @@ internal static class OpenAIResponsesSchema
         "shell_call_output",
         "tool_search_call",
         "tool_search_output",
+        "video_metadata_call",
+        "video_metadata_call_output",
+        "video_read_call",
+        "video_read_call_output",
         "web_search_call",
     ];
 

@@ -55,6 +55,9 @@ internal sealed class OpenAILanguageModelRow
     /// <summary>Responses only accepts logprobs when the model is not reasoning.</summary>
     public bool ResponsesLogprobsRequireNonReasoning { get; init; }
 
+    /// <summary>Responses API supports video understanding via the <c>video_read</c> tool.</summary>
+    public bool VideoUnderstanding { get; set; }
+
     /// <summary><c>remove</c>, <c>system</c>, or <c>developer</c>.</summary>
     public string SystemMessageMode { get; init; } = "system";
 
@@ -64,6 +67,14 @@ internal sealed class OpenAILanguageModelRow
 
     /// <summary>Model-specific restrictions on accepted provider option values.</summary>
     public IReadOnlyDictionary<string, ModelCapability>? ProviderOptions { get; init; }
+
+    /// <summary>A copy of the row without video understanding, for a dated snapshot of an exact-ID gated model.</summary>
+    public OpenAILanguageModelRow WithoutVideoUnderstanding()
+    {
+        var copy = (OpenAILanguageModelRow)MemberwiseClone();
+        copy.VideoUnderstanding = false;
+        return copy;
+    }
 }
 
 /// <summary>Conditional support cells of the language model matrix. Maps to the constants above <c>openaiModelDefinitions</c>.</summary>
@@ -108,6 +119,10 @@ internal static class OpenAIModelConditions
 
     public static readonly ModelCapability WithoutUltrafast = ModelCapability.When(
         "ultrafast is not supported."
+    );
+
+    public static readonly ModelCapability ResponsesApiOnly = ModelCapability.When(
+        "Responses API only."
     );
 }
 
@@ -181,6 +196,7 @@ internal static class OpenAIModelDefinitions
                 ChatTemperature = true,
                 ChatFunctionToolsWithReasoning = false,
                 ResponsesLogprobsRequireNonReasoning = true,
+                VideoUnderstanding = true,
                 SystemMessageMode = "developer",
                 ProviderOptions = new Dictionary<string, ModelCapability>(StringComparer.Ordinal)
                 {

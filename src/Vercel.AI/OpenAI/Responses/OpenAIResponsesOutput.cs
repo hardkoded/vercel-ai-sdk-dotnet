@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 
 namespace Vercel.AI.OpenAI;
@@ -664,6 +665,208 @@ internal static class OpenAIResponsesOutput
         }
 
         return new JsonObject { ["tools"] = tools }.ToJsonString(JsonOptions);
+    }
+
+    /// <summary>The input a <c>video_metadata_call</c> reports. Maps to <c>mapVideoMetadataCallInput</c>.</summary>
+    public static string VideoMetadataCallInput(OpenAIResponsesApi.VideoMetadataCall item)
+    {
+        var input = new JsonObject { ["type"] = "metadata", ["execution"] = item.Execution };
+        if (item.FileId != null)
+        {
+            input["fileId"] = item.FileId;
+        }
+
+        if (item.VideoId != null)
+        {
+            input["videoId"] = item.VideoId;
+        }
+
+        return input.ToJsonString(JsonOptions);
+    }
+
+    /// <summary>The execution a <c>video_read_call</c> reports: its own, else <c>client</c> for a video id and <c>server</c> otherwise.</summary>
+    public static string VideoReadCallExecution(OpenAIResponsesApi.VideoReadCall item) =>
+        item.Execution ?? (item.VideoId != null ? "client" : "server");
+
+    /// <summary>
+    /// The input a <c>video_read_call</c> reports. Maps to <c>mapVideoReadCallInput</c>.
+    /// </summary>
+    /// <exception cref="InvalidResponseDataException">The call is not complete.</exception>
+    public static string VideoReadCallInput(OpenAIResponsesApi.VideoReadCall item)
+    {
+        if (
+            item.Status != "completed"
+            || item.StartSeconds == null
+            || item.EndSeconds == null
+            || item.Modalities == null
+        )
+        {
+            throw new InvalidResponseDataException(
+                item,
+                "OpenAI returned an incomplete video read call."
+            );
+        }
+
+        var input = new JsonObject
+        {
+            ["type"] = "read",
+            ["execution"] = VideoReadCallExecution(item),
+            ["status"] = item.Status,
+        };
+        if (item.FileId != null)
+        {
+            input["fileId"] = item.FileId;
+        }
+
+        if (item.VideoId != null)
+        {
+            input["videoId"] = item.VideoId;
+        }
+
+        input["startSeconds"] = item.StartSeconds;
+        input["endSeconds"] = item.EndSeconds;
+        input["modalities"] = new JsonArray([
+            .. item.Modalities.Select(modality => (JsonNode?)JsonValue.Create(modality)),
+        ]);
+        if (item.Frames is { } frames)
+        {
+            var mapped = new JsonObject { ["fps"] = frames.Fps };
+            if (frames.Crop is { } crop)
+            {
+                mapped["crop"] = new JsonObject
+                {
+                    ["x"] = crop.X,
+                    ["y"] = crop.Y,
+                    ["width"] = crop.Width,
+                    ["height"] = crop.Height,
+                };
+            }
+
+            if (frames.Size is { } size)
+            {
+                mapped["size"] = new JsonObject
+                {
+                    ["width"] = size.Width,
+                    ["height"] = size.Height,
+                };
+            }
+
+            input["frames"] = mapped;
+        }
+
+        if (item.Compression != null)
+        {
+            input["compression"] = item.Compression;
+        }
+
+        return input.ToJsonString(JsonOptions);
+    }
+
+    /// <summary>The result a <c>video_metadata_call_output</c> reports. Maps to <c>mapVideoMetadataCallOutput</c>.</summary>
+    public static string VideoMetadataCallOutputResult(
+        OpenAIResponsesApi.VideoMetadataCallOutput item
+    )
+    {
+        JsonNode output;
+        if (item.Output is null)
+        {
+            output = string.Empty;
+        }
+        else if (item.Output.Text is { } text)
+        {
+            output = text;
+        }
+        else
+        {
+            var metadata = item.Output.Metadata!;
+            var mapped = new JsonObject
+            {
+                ["durationSeconds"] = metadata.DurationSeconds,
+                ["width"] = metadata.Width,
+                ["height"] = metadata.Height,
+                ["hasAudio"] = metadata.HasAudio,
+            };
+            if (metadata.SourceFps != null)
+            {
+                mapped["sourceFps"] = metadata.SourceFps;
+            }
+
+            output = mapped;
+        }
+
+        return new JsonObject
+        {
+            ["type"] = "metadata",
+            ["execution"] = item.Execution,
+            ["output"] = output,
+        }.ToJsonString(JsonOptions);
+    }
+
+    /// <summary>
+    /// The result a <c>video_read_call_output</c> reports. Maps to <c>mapVideoReadCallOutput</c>.
+    /// </summary>
+    /// <exception cref="InvalidResponseDataException">The output is not complete.</exception>
+    public static string VideoReadCallOutputResult(OpenAIResponsesApi.VideoReadCallOutput item)
+    {
+        if (item.Status != "completed")
+        {
+            throw new InvalidResponseDataException(
+                item,
+                "OpenAI returned an incomplete video read output."
+            );
+        }
+
+        var result = new JsonObject
+        {
+            ["type"] = "read",
+            ["execution"] = item.Execution,
+            ["status"] = item.Status,
+        };
+        if (item.Output is { } value)
+        {
+            if (value.Text is { } text)
+            {
+                result["output"] = text;
+            }
+            else
+            {
+                var mapped = new JsonObject();
+                if (value.Frames is { } frames)
+                {
+                    var mappedFrames = new JsonArray();
+                    foreach (var frame in frames)
+                    {
+                        var mappedFrame = new JsonObject
+                        {
+                            ["timestampSeconds"] = frame.TimestampSeconds,
+                        };
+                        if (frame.ImageUrl != null)
+                        {
+                            mappedFrame["imageUrl"] = frame.ImageUrl;
+                        }
+
+                        mappedFrames.Add(mappedFrame);
+                    }
+
+                    mapped["frames"] = mappedFrames;
+                }
+
+                if (value.Audio is { } audio)
+                {
+                    var mappedAudio = new JsonObject { ["startSeconds"] = audio.StartSeconds };
+                    if (audio.AudioUrl != null)
+                    {
+                        mappedAudio["audioUrl"] = audio.AudioUrl;
+                    }
+
+                    mapped["audio"] = mappedAudio;
+                }
+
+                result["output"] = mapped;
+            }
+        }
+
+        return result.ToJsonString(JsonOptions);
     }
 
     /// <summary>The result a <c>computer_call</c> without a call id reports: its status.</summary>

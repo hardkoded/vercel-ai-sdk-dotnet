@@ -59,7 +59,7 @@ Console.WriteLine(model?.Endpoints["responses"].Operation);
 
 A language model has a `responses` and a `chat` endpoint, as far as the model supports them, and a `decision` endpoint when it can answer decision questions. The `responses` endpoint also carries the description and per-model support of each `providerOptions.openai` option. Image, embedding, transcription, speech translation and speech models have an endpoint of their own, and realtime models have `realtime` or `live`. The two aliases of the dated `gpt-image-2.5` models and `chatgpt-image-latest` resolve to an image endpoint.
 
-The language section of the `responses` and `chat` endpoints is an `OpenAILanguageCapabilities`. It derives from the shared `LanguageCapabilities` and adds `ServiceTiers`, `PromptCache`, `Tools.WithReasoning`, and, on `responses` only, `Tools.Async` and `ConfigurationUpdates`. Cast it to read them:
+The language section of the `responses` and `chat` endpoints is an `OpenAILanguageCapabilities`. It derives from the shared `LanguageCapabilities` and adds `ServiceTiers`, `PromptCache`, `Inputs.Video`, `Tools.WithReasoning`, and, on `responses` only, `Tools.Async`, `Tools.VideoRead` and `ConfigurationUpdates`. Video input is supported on `responses` for the exact id `gpt-6.3-astra` only. See [Video understanding](../tools.md#video-understanding-with-video_read). Cast it to read them:
 
 ```csharp
 var language = model?.Endpoints["responses"].Capabilities.Language as OpenAILanguageCapabilities;

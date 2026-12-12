@@ -20,7 +20,8 @@ public sealed class OpenAILanguageModelCapabilities
         IReadOnlyList<string>? supportedReasoningEfforts,
         bool supportsNonReasoningParameters,
         bool supportsChatFunctionToolsWithReasoning,
-        bool responsesLogprobsRequireNonReasoning
+        bool responsesLogprobsRequireNonReasoning,
+        bool videoUnderstanding
     )
     {
         IsReasoningModel = isReasoningModel;
@@ -33,6 +34,7 @@ public sealed class OpenAILanguageModelCapabilities
         SupportsNonReasoningParameters = supportsNonReasoningParameters;
         SupportsChatFunctionToolsWithReasoning = supportsChatFunctionToolsWithReasoning;
         ResponsesLogprobsRequireNonReasoning = responsesLogprobsRequireNonReasoning;
+        VideoUnderstanding = videoUnderstanding;
     }
 
     /// <summary>Whether sampling parameters such as temperature are limited.</summary>
@@ -62,6 +64,9 @@ public sealed class OpenAILanguageModelCapabilities
     /// <summary>Whether the Responses API rejects logprobs while the model reasons. Maps to <c>endpoints.responses.logprobsRequireNonReasoning</c>.</summary>
     public bool ResponsesLogprobsRequireNonReasoning { get; }
 
+    /// <summary>Whether the Responses API accepts the <c>video_read</c> tool and video references. Maps to <c>endpoints.responses.videoUnderstanding</c>.</summary>
+    public bool VideoUnderstanding { get; }
+
     /// <summary>Whether Chat Completions accepts function tools together with reasoning.</summary>
     public bool SupportsChatFunctionToolsWithReasoning { get; }
 
@@ -79,7 +84,8 @@ public sealed class OpenAILanguageModelCapabilities
             row.ReasoningEfforts,
             row.SamplingAtReasoningEffortNone,
             row.ChatFunctionToolsWithReasoning,
-            row.ResponsesLogprobsRequireNonReasoning
+            row.ResponsesLogprobsRequireNonReasoning,
+            row.VideoUnderstanding
         );
     }
 

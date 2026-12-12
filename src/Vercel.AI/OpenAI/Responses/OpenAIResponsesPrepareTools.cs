@@ -50,6 +50,9 @@ public sealed class PrepareResponsesToolsOptions
     /// <summary>Whether the model accepts <c>async</c> tools. When false, the option is dropped with a warning. Default true.</summary>
     public bool SupportsAsyncToolCalling { get; init; } = true;
 
+    /// <summary>Whether the model accepts the <c>video_read</c> tool. Default false.</summary>
+    public bool SupportsVideoUnderstanding { get; init; }
+
     /// <summary>Provider options name of the model, such as <c>azure</c>. Tool options under it win over <c>openai</c>. Default <c>openai</c>.</summary>
     public string ProviderOptionsName { get; init; } = "openai";
 }
@@ -150,6 +153,7 @@ internal static class OpenAIResponsesPrepareTools
         var customToolNames = options.CustomProviderToolNames ?? new HashSet<string>();
         var resolutions = new Dictionary<string, AllowedResolution>(StringComparer.Ordinal);
         var aliases = new Dictionary<string, AllowedResolution>(StringComparer.Ordinal);
+        var hasVideoReadTool = false;
 
         void Record(string toolName, AllowedResolution resolution, string? canonicalName)
         {
@@ -173,6 +177,27 @@ internal static class OpenAIResponsesPrepareTools
         {
             if (tool.IsProviderDefined)
             {
+                if (tool.ProviderToolId == "openai.video_read")
+                {
+                    if (!options.SupportsVideoUnderstanding)
+                    {
+                        throw new UnsupportedFunctionalityException(
+                            "openai.video_read tool",
+                            "Video understanding is only supported by gpt-6.3-astra in the Responses API."
+                        );
+                    }
+
+                    if (hasVideoReadTool)
+                    {
+                        throw new UnsupportedFunctionalityException(
+                            "multiple openai.video_read tools",
+                            "Supply the openai.video_read tool at most once per request."
+                        );
+                    }
+
+                    hasVideoReadTool = true;
+                }
+
                 var mapped = MapProviderTool(tool, options, warnings);
                 if (mapped == null)
                 {
@@ -962,6 +987,10 @@ internal static class OpenAIResponsesPrepareTools
                 }
 
                 Set(result, "format", Arg("format"));
+                return result;
+            case "openai.video_read":
+                result["type"] = "video_read";
+                result["execution"] = Arg("execution") ?? "server";
                 return result;
             case "openai.tool_search":
                 result["type"] = "tool_search";

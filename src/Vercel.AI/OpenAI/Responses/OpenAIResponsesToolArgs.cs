@@ -168,6 +168,12 @@ internal static class OpenAIResponsesToolArgs
         """
     )!;
 
+    private static readonly JsonNode VideoRead = JsonNode.Parse(
+        """
+        {"type":"object","properties":{"execution":{"enum":["server","client"]}}}
+        """
+    )!;
+
     private static readonly JsonNode UserLocation = JsonNode.Parse(
         """
         {"type":"object","properties":{
@@ -307,6 +313,8 @@ internal static class OpenAIResponsesToolArgs
                 return Shell;
             case "openai.tool_search":
                 return ToolSearch;
+            case "openai.video_read":
+                return VideoRead;
             case "openai.web_search":
                 return WebSearch;
             case "openai.web_search_preview":

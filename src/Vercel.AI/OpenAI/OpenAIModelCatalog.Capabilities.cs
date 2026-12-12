@@ -16,6 +16,9 @@ internal sealed class OpenAILanguageModelEntry
     /// <summary>The matrix row the entry was created from.</summary>
     public OpenAILanguageModelRow Row { get; init; } = new();
 
+    /// <summary>Video input support. Maps to <c>capabilities.language.inputs.video</c>.</summary>
+    public ModelCapability VideoInput { get; init; } = ModelCapability.Unknown;
+
     /// <summary>Per-option support. Maps to <c>providerOptions.language</c>.</summary>
     public IReadOnlyDictionary<string, ModelCapability> ProviderOptions { get; init; } =
         new Dictionary<string, ModelCapability>();
@@ -122,6 +125,10 @@ internal static partial class OpenAIModelCatalog
         {
             Discontinued = row.Discontinued,
             Row = row,
+            VideoInput =
+                row.VideoUnderstanding ? OpenAIModelConditions.ResponsesApiOnly
+                : row.Documented ? ModelCapability.Unsupported
+                : ModelCapability.Unknown,
             ProviderOptions = providerOptions,
         };
     }
@@ -218,14 +225,21 @@ internal static partial class OpenAIModelCatalog
     /// </summary>
     public static OpenAILanguageModelEntry GetOpenAILanguageModelEntry(string modelId)
     {
-        // A dated snapshot of a listed model uses that model's row.
-        var baseModelId = s_datedSnapshotSuffix.Replace(modelId, "");
-        foreach (var id in new[] { modelId, baseModelId })
+        if (s_listedLanguageModelEntries.Value.TryGetValue(modelId, out var listed))
         {
-            if (s_listedLanguageModelEntries.Value.TryGetValue(id, out var entry))
-            {
-                return entry;
-            }
+            return listed;
+        }
+
+        // A dated snapshot of a listed model uses that model's row, except for capabilities gated to an exact model ID.
+        var baseModelId = s_datedSnapshotSuffix.Replace(modelId, "");
+        if (
+            baseModelId != modelId
+            && s_listedLanguageModelEntries.Value.TryGetValue(baseModelId, out var entry)
+        )
+        {
+            return entry.Row.VideoUnderstanding
+                ? CreateOpenAILanguageModelEntry(entry.Row.WithoutVideoUnderstanding())
+                : entry;
         }
 
         return IsUnlistedReasoningModelId(modelId)
