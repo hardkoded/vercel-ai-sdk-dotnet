@@ -47,8 +47,8 @@ public sealed class OptionsTests
     [Fact]
     [UpstreamTest(
         Prefix + "rejects invalid option %j",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "MaxLength is an int, so the fractional case { maxLength: 1.5 } cannot be written."
+        Coverage = UpstreamCoverage.Covered,
+        Note = "The fractional case { maxLength: 1.5 } cannot be written: MaxLength is an int, so the compiler rejects it."
     )]
     public void RejectsInvalidOption()
     {
