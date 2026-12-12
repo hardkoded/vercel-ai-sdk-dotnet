@@ -19,6 +19,12 @@ internal sealed class OpenAILanguageModelEntry
     /// <summary>Video input support. Maps to <c>capabilities.language.inputs.video</c>.</summary>
     public ModelCapability VideoInput { get; init; } = ModelCapability.Unknown;
 
+    /// <summary>
+    /// Whether the Responses API accepts <c>input_audio</c>. Maps to
+    /// <c>capabilities.language.endpoints.responses.audioUnderstanding</c>. A dated snapshot does not inherit it.
+    /// </summary>
+    public bool AudioUnderstanding { get; init; }
+
     /// <summary>Per-option support. Maps to <c>providerOptions.language</c>.</summary>
     public IReadOnlyDictionary<string, ModelCapability> ProviderOptions { get; init; } =
         new Dictionary<string, ModelCapability>();
@@ -129,6 +135,7 @@ internal static partial class OpenAIModelCatalog
                 row.VideoUnderstanding ? OpenAIModelConditions.ResponsesApiOnly
                 : row.Documented ? ModelCapability.Unsupported
                 : ModelCapability.Unknown,
+            AudioUnderstanding = row.AudioUnderstanding,
             ProviderOptions = providerOptions,
         };
     }
@@ -230,16 +237,27 @@ internal static partial class OpenAIModelCatalog
             return listed;
         }
 
-        // A dated snapshot of a listed model uses that model's row, except for capabilities gated to an exact model ID.
+        // A dated snapshot of a listed model uses that model's row, except for capabilities gated to an exact model id.
         var baseModelId = s_datedSnapshotSuffix.Replace(modelId, "");
         if (
             baseModelId != modelId
             && s_listedLanguageModelEntries.Value.TryGetValue(baseModelId, out var entry)
         )
         {
-            return entry.Row.VideoUnderstanding
-                ? CreateOpenAILanguageModelEntry(entry.Row.WithoutVideoUnderstanding())
-                : entry;
+            if (!entry.AudioUnderstanding && !entry.Row.VideoUnderstanding)
+            {
+                return entry;
+            }
+
+            var row = entry.Row.WithoutVideoUnderstanding();
+            return new OpenAILanguageModelEntry
+            {
+                Discontinued = entry.Discontinued,
+                Row = row,
+                AudioUnderstanding = false,
+                VideoInput = row.Documented ? ModelCapability.Unsupported : ModelCapability.Unknown,
+                ProviderOptions = entry.ProviderOptions,
+            };
         }
 
         return IsUnlistedReasoningModelId(modelId)

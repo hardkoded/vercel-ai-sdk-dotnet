@@ -58,6 +58,9 @@ internal sealed class OpenAILanguageModelRow
     /// <summary>Responses API supports video understanding via the <c>video_read</c> tool.</summary>
     public bool VideoUnderstanding { get; set; }
 
+    /// <summary>Responses API supports direct audio understanding via <c>input_audio</c>.</summary>
+    public bool AudioUnderstanding { get; init; }
+
     /// <summary><c>remove</c>, <c>system</c>, or <c>developer</c>.</summary>
     public string SystemMessageMode { get; init; } = "system";
 
@@ -197,6 +200,7 @@ internal static class OpenAIModelDefinitions
                 ChatFunctionToolsWithReasoning = false,
                 ResponsesLogprobsRequireNonReasoning = true,
                 VideoUnderstanding = true,
+                AudioUnderstanding = true,
                 SystemMessageMode = "developer",
                 ProviderOptions = new Dictionary<string, ModelCapability>(StringComparer.Ordinal)
                 {

@@ -17,7 +17,8 @@ internal static class ConvertUserAndReasoningSupport
         string providerOptionsName = "openai",
         bool store = true,
         IReadOnlyList<string>? fileIdPrefixes = null,
-        bool passThroughUnsupportedFiles = false
+        bool passThroughUnsupportedFiles = false,
+        bool supportsAudioUnderstanding = false
     ) =>
         OpenAIResponsesLanguageModel.ConvertInput(
             prompt,
@@ -28,7 +29,8 @@ internal static class ConvertUserAndReasoningSupport
             false,
             store,
             fileIdPrefixes: fileIdPrefixes,
-            passThroughUnsupportedFiles: passThroughUnsupportedFiles
+            passThroughUnsupportedFiles: passThroughUnsupportedFiles,
+            supportsAudioUnderstanding: supportsAudioUnderstanding
         );
 
     public static UserModelMessage User(params UserContentPart[] parts) => new(parts);
