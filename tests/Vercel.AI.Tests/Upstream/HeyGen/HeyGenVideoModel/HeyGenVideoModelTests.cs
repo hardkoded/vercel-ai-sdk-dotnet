@@ -741,11 +741,9 @@ public sealed class HeyGenVideoModelTests
             Node(result.ProviderMetadata),
             "{\"heygen\":{\"videos\":[{\"resolution\":\"2k\"}]}}"
         );
-        Assert.Contains(
-            server.Calls[^1].Headers,
-            header =>
-                header.Key.Equals("x-api-key", StringComparison.OrdinalIgnoreCase)
-                && header.Value == "test-key"
+        Assert.Contains(server.Calls[^1].Headers, header =>
+            header.Key.Equals("x-api-key", StringComparison.OrdinalIgnoreCase)
+            && header.Value == "test-key"
         );
     }
 
