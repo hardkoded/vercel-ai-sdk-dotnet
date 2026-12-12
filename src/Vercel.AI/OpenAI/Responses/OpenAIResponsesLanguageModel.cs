@@ -2168,6 +2168,13 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
     private static bool IsConfigurationUpdate(JsonNode? item) =>
         item is JsonObject obj && obj["type"]?.GetValue<string>() == "configuration_update";
 
+    // The options of one message part. Upstream reads `part.providerOptions?.[providerOptionsName]` only, so options
+    // that are recorded under `openai` do not apply to a provider with its own options name, such as Meta.
+    private static JsonElement? PartProviderOptionsFor(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
+        string name
+    ) => providerOptions != null && providerOptions.TryGetValue(name, out var named) ? named : null;
+
     private static JsonElement? ProviderOptionsFor(
         IReadOnlyDictionary<string, JsonElement>? providerOptions,
         string name
@@ -2229,6 +2236,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             switch (message)
             {
                 case SystemModelMessage system:
+                    // Upstream falls back to `openai` for the options of a system message, but not for those of other parts.
                     var systemOptions = ProviderOptionsFor(
                         system.ProviderOptions,
                         providerOptionsName
@@ -2313,7 +2321,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     }
 
                     var systemBreakpoint = OpenAIJson.PromptCacheBreakpoint(
-                        ProviderOptionsFor(system.ProviderOptions, providerOptionsName)
+                        PartProviderOptionsFor(system.ProviderOptions, providerOptionsName)
                     );
                     JsonNode systemContent =
                         systemBreakpoint == null
@@ -2342,7 +2350,10 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                             };
                             if (
                                 OpenAIJson.PromptCacheBreakpoint(
-                                    ProviderOptionsFor(text.ProviderOptions, providerOptionsName)
+                                    PartProviderOptionsFor(
+                                        text.ProviderOptions,
+                                        providerOptionsName
+                                    )
                                 ) is
                                 { } textBreakpoint
                             )
@@ -2363,7 +2374,10 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                             );
                             if (
                                 OpenAIJson.PromptCacheBreakpoint(
-                                    ProviderOptionsFor(file.ProviderOptions, providerOptionsName)
+                                    PartProviderOptionsFor(
+                                        file.ProviderOptions,
+                                        providerOptionsName
+                                    )
                                 ) is
                                 { } fileBreakpoint
                             )
@@ -2378,21 +2392,23 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     input.Add(MessageItem("user", parts, explicitItem));
                     break;
                 case AssistantModelMessage assistant:
-                    AddStoredReasoning(
-                        input,
-                        assistant,
-                        providerOptionsName,
-                        hasContinuation || hasConversation || hasPreviousResponseId,
-                        store,
-                        warnings
-                    );
+                    var reasoningMessages = new Dictionary<string, JsonObject>();
                     var emittedTextItemIds = new HashSet<string>();
                     var hasPrecedingReasoning = false;
                     foreach (var assistantPart in assistant.Parts)
                     {
-                        if (assistantPart is AssistantReasoningPart)
+                        if (assistantPart is AssistantReasoningPart reasoningPart)
                         {
                             hasPrecedingReasoning = true;
+                            AddStoredReasoning(
+                                input,
+                                reasoningPart,
+                                reasoningMessages,
+                                providerOptionsName,
+                                hasContinuation || hasConversation || hasPreviousResponseId,
+                                store,
+                                warnings
+                            );
                             continue;
                         }
 
@@ -2485,7 +2501,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
 
                         if (
                             ToolCaller(
-                                ProviderOptionsFor(
+                                PartProviderOptionsFor(
                                     AssistantCallOptions(assistant, call),
                                     providerOptionsName
                                 )
@@ -2501,7 +2517,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                         if (
                             hasConversation
                             && OpenAIJson.String(
-                                ProviderOptionsFor(
+                                PartProviderOptionsFor(
                                     AssistantCallOptions(assistant, call),
                                     providerOptionsName
                                 ),
@@ -2517,7 +2533,10 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                             AddToolSearchCall(
                                 input,
                                 call,
-                                ProviderOptionsFor(callPart.ProviderOptions, providerOptionsName),
+                                PartProviderOptionsFor(
+                                    callPart.ProviderOptions,
+                                    providerOptionsName
+                                ),
                                 store
                             );
                             continue;
@@ -2528,7 +2547,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                             AddProgramCall(
                                 input,
                                 call,
-                                ProviderOptionsFor(
+                                PartProviderOptionsFor(
                                     AssistantCallOptions(assistant, call),
                                     providerOptionsName
                                 ),
@@ -2543,7 +2562,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                             AddShellCall(
                                 input,
                                 call,
-                                ProviderOptionsFor(
+                                PartProviderOptionsFor(
                                     AssistantCallOptions(assistant, call),
                                     providerOptionsName
                                 ),
@@ -2562,7 +2581,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                             AddLocalShellCall(
                                 input,
                                 call,
-                                ProviderOptionsFor(
+                                PartProviderOptionsFor(
                                     AssistantCallOptions(assistant, call),
                                     providerOptionsName
                                 ),
@@ -2581,7 +2600,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                             AddComputerCall(
                                 input,
                                 call,
-                                ProviderOptionsFor(
+                                PartProviderOptionsFor(
                                     AssistantCallOptions(assistant, call),
                                     providerOptionsName
                                 ),
@@ -2600,7 +2619,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                             AddApplyPatchCall(
                                 input,
                                 call,
-                                ProviderOptionsFor(
+                                PartProviderOptionsFor(
                                     AssistantCallOptions(assistant, call),
                                     providerOptionsName
                                 ),
@@ -2617,7 +2636,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                             if (
                                 store
                                 && OpenAIJson.String(
-                                    ProviderOptionsFor(
+                                    PartProviderOptionsFor(
                                         AssistantCallOptions(assistant, call),
                                         providerOptionsName
                                     ),
@@ -2640,7 +2659,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
 
                         if (customToolNames?.Contains(call.ToolName) == true)
                         {
-                            var callOptions = ProviderOptionsFor(
+                            var callOptions = PartProviderOptionsFor(
                                 assistant
                                     .Parts.OfType<AssistantToolCallPart>()
                                     .FirstOrDefault(part => part.ToolCall == call)
@@ -2700,7 +2719,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                                 ? "{}"
                                 : call.ArgumentsJson,
                         };
-                        var functionOptions = ProviderOptionsFor(
+                        var functionOptions = PartProviderOptionsFor(
                             callPart.ProviderOptions,
                             providerOptionsName
                         );
@@ -2718,7 +2737,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
 
                         if (
                             ToolCaller(
-                                ProviderOptionsFor(
+                                PartProviderOptionsFor(
                                     AssistantCallOptions(assistant, call),
                                     providerOptionsName
                                 )
@@ -2906,7 +2925,10 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     }
 
                     var resultCaller = ToolCaller(
-                        ProviderOptionsFor(ToOptions(tool.ProviderMetadata), providerOptionsName)
+                        PartProviderOptionsFor(
+                            ToOptions(tool.ProviderMetadata),
+                            providerOptionsName
+                        )
                     );
                     if (
                         tool.OutputType == "execution-denied"
@@ -3915,11 +3937,14 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         }
 
         var itemId = OpenAIJson.String(
-            ProviderOptionsFor(part.ProviderOptions, providerOptionsName),
+            PartProviderOptionsFor(part.ProviderOptions, providerOptionsName),
             "itemId"
         )
             ?? OpenAIJson.String(
-                ProviderOptionsFor(ToOptions(part.Output.ProviderMetadata), providerOptionsName),
+                PartProviderOptionsFor(
+                    ToOptions(part.Output.ProviderMetadata),
+                    providerOptionsName
+                ),
                 "itemId"
             )
             ?? part.ToolCallId;
@@ -4499,7 +4524,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             return;
         }
 
-        var options = ProviderOptionsFor(part.ProviderOptions, providerOptionsName);
+        var options = PartProviderOptionsFor(part.ProviderOptions, providerOptionsName);
         var id = OpenAIJson.String(options, "itemId");
         if (id == null || hasConversation)
         {
@@ -4536,7 +4561,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         HashSet<string> emittedTextItemIds
     )
     {
-        var options = ProviderOptionsFor(text.ProviderOptions, providerOptionsName);
+        var options = PartProviderOptionsFor(text.ProviderOptions, providerOptionsName);
         var id = OpenAIJson.String(options, "itemId");
 
         // A conversation already holds its items, so sending them again fails with "Duplicate item found".
@@ -4644,7 +4669,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
 
         var resolvedResultToolName = toolNameMapping?.ToProviderToolName(part.ToolName)
             ?? part.ToolName;
-        var resultOptions = ProviderOptionsFor(part.ProviderOptions, providerOptionsName);
+        var resultOptions = PartProviderOptionsFor(part.ProviderOptions, providerOptionsName);
 
         if (resolvedResultToolName is "web_search" or "web_search_preview")
         {
@@ -4666,7 +4691,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         {
             var itemId = OpenAIJson.String(resultOptions, "itemId")
                 ?? OpenAIJson.String(
-                    ProviderOptionsFor(ToOptions(output.ProviderMetadata), providerOptionsName),
+                    PartProviderOptionsFor(ToOptions(output.ProviderMetadata), providerOptionsName),
                     "itemId"
                 )
                 ?? part.ToolCallId;
@@ -4876,107 +4901,40 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
     // Reasoning already held by a conversation or previous response is filtered out.
     private static void AddStoredReasoning(
         JsonArray input,
-        AssistantModelMessage assistant,
+        AssistantReasoningPart reasoning,
+        Dictionary<string, JsonObject> reasoningMessages,
         string providerOptionsName,
         bool hasContinuation,
         bool store,
         List<OpenAICallWarning> warnings
     )
     {
-        var reasoningMessages = new Dictionary<string, JsonObject>();
-        foreach (var part in assistant.Parts)
+        var options = PartProviderOptionsFor(reasoning.ProviderOptions, providerOptionsName);
+        var reasoningId = OpenAIJson.String(options, "itemId");
+        var encryptedContent = OpenAIJson.String(options, "reasoningEncryptedContent");
+
+        if (hasContinuation && reasoningId != null)
         {
-            if (part is not AssistantReasoningPart reasoning)
-            {
-                continue;
-            }
+            return;
+        }
 
-            var options = ProviderOptionsFor(reasoning.ProviderOptions, providerOptionsName);
-            var reasoningId = OpenAIJson.String(options, "itemId");
-            var encryptedContent = OpenAIJson.String(options, "reasoningEncryptedContent");
-
-            if (hasContinuation && reasoningId != null)
+        if (reasoningId != null)
+        {
+            reasoningMessages.TryGetValue(reasoningId, out var reasoningMessage);
+            if (store)
             {
-                continue;
-            }
-
-            if (reasoningId != null)
-            {
-                reasoningMessages.TryGetValue(reasoningId, out var reasoningMessage);
-                if (store)
+                // use item references to refer to reasoning (single reference)
+                // when the first part is encountered
+                if (reasoningMessage == null)
                 {
-                    // use item references to refer to reasoning (single reference)
-                    // when the first part is encountered
-                    if (reasoningMessage == null)
-                    {
-                        input.Add(
-                            new JsonObject { ["type"] = "item_reference", ["id"] = reasoningId }
-                        );
+                    input.Add(new JsonObject { ["type"] = "item_reference", ["id"] = reasoningId });
 
-                        // store unused reasoning message to mark id as used
-                        reasoningMessages[reasoningId] = new JsonObject();
-                    }
-                }
-                else
-                {
-                    var summaryParts = new JsonArray();
-                    if (reasoning.Text.Length > 0)
-                    {
-                        summaryParts.Add(
-                            new JsonObject { ["type"] = "summary_text", ["text"] = reasoning.Text }
-                        );
-                    }
-                    else if (reasoningMessage != null)
-                    {
-                        warnings.Add(
-                            new OpenAICallWarning(
-                                "other",
-                                null,
-                                null,
-                                "Cannot append empty reasoning part to existing reasoning sequence. Skipping reasoning part: "
-                                    + StringifyReasoningPart(reasoning)
-                                    + "."
-                            )
-                        );
-                    }
-
-                    if (reasoningMessage == null)
-                    {
-                        var created = new JsonObject
-                        {
-                            ["type"] = "reasoning",
-                            ["id"] = reasoningId,
-                        };
-                        if (encryptedContent != null)
-                        {
-                            created["encrypted_content"] = encryptedContent;
-                        }
-
-                        created["summary"] = summaryParts;
-                        reasoningMessages[reasoningId] = created;
-                        input.Add(created);
-                    }
-                    else
-                    {
-                        var summary = (JsonArray)reasoningMessage["summary"]!;
-                        foreach (var summaryPart in summaryParts.ToArray())
-                        {
-                            summaryParts.Remove(summaryPart);
-                            summary.Add(summaryPart);
-                        }
-
-                        // updated encrypted content to enable setting it in the last summary part:
-                        if (encryptedContent != null)
-                        {
-                            reasoningMessage["encrypted_content"] = encryptedContent;
-                        }
-                    }
+                    // store unused reasoning message to mark id as used
+                    reasoningMessages[reasoningId] = new JsonObject();
                 }
             }
-            else if (encryptedContent != null)
+            else
             {
-                // No itemId, so fall back to encrypted_content. The API accepts reasoning
-                // items without an id when encrypted_content is provided.
                 var summaryParts = new JsonArray();
                 if (reasoning.Text.Length > 0)
                 {
@@ -4984,29 +4942,82 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                         new JsonObject { ["type"] = "summary_text", ["text"] = reasoning.Text }
                     );
                 }
+                else if (reasoningMessage != null)
+                {
+                    warnings.Add(
+                        new OpenAICallWarning(
+                            "other",
+                            null,
+                            null,
+                            "Cannot append empty reasoning part to existing reasoning sequence. Skipping reasoning part: "
+                                + StringifyReasoningPart(reasoning)
+                                + "."
+                        )
+                    );
+                }
 
-                input.Add(
-                    new JsonObject
+                if (reasoningMessage == null)
+                {
+                    var created = new JsonObject { ["type"] = "reasoning", ["id"] = reasoningId };
+                    if (encryptedContent != null)
                     {
-                        ["type"] = "reasoning",
-                        ["encrypted_content"] = encryptedContent,
-                        ["summary"] = summaryParts,
+                        created["encrypted_content"] = encryptedContent;
                     }
-                );
+
+                    created["summary"] = summaryParts;
+                    reasoningMessages[reasoningId] = created;
+                    input.Add(created);
+                }
+                else
+                {
+                    var summary = (JsonArray)reasoningMessage["summary"]!;
+                    foreach (var summaryPart in summaryParts.ToArray())
+                    {
+                        summaryParts.Remove(summaryPart);
+                        summary.Add(summaryPart);
+                    }
+
+                    // updated encrypted content to enable setting it in the last summary part:
+                    if (encryptedContent != null)
+                    {
+                        reasoningMessage["encrypted_content"] = encryptedContent;
+                    }
+                }
             }
-            else
+        }
+        else if (encryptedContent != null)
+        {
+            // No itemId, so fall back to encrypted_content. The API accepts reasoning
+            // items without an id when encrypted_content is provided.
+            var summaryParts = new JsonArray();
+            if (reasoning.Text.Length > 0)
             {
-                warnings.Add(
-                    new OpenAICallWarning(
-                        "other",
-                        null,
-                        null,
-                        "Non-OpenAI reasoning parts are not supported. Skipping reasoning part: "
-                            + StringifyReasoningPart(reasoning)
-                            + "."
-                    )
+                summaryParts.Add(
+                    new JsonObject { ["type"] = "summary_text", ["text"] = reasoning.Text }
                 );
             }
+
+            input.Add(
+                new JsonObject
+                {
+                    ["type"] = "reasoning",
+                    ["encrypted_content"] = encryptedContent,
+                    ["summary"] = summaryParts,
+                }
+            );
+        }
+        else
+        {
+            warnings.Add(
+                new OpenAICallWarning(
+                    "other",
+                    null,
+                    null,
+                    "Non-OpenAI reasoning parts are not supported. Skipping reasoning part: "
+                        + StringifyReasoningPart(reasoning)
+                        + "."
+                )
+            );
         }
     }
 
@@ -5029,7 +5040,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 FileContentPart file => file.ProviderOptions,
                 _ => null,
             };
-            var providerOptions = ProviderOptionsFor(options, providerOptionsName);
+            var providerOptions = PartProviderOptionsFor(options, providerOptionsName);
             var promptCacheBreakpoint = OpenAIJson.PromptCacheBreakpoint(providerOptions);
             JsonObject? converted;
             switch (item)

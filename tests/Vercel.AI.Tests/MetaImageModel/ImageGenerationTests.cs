@@ -52,7 +52,7 @@ public sealed class ImageGenerationTests
         );
         AssertJsonEqual(
             "{\"model\":\"muse-image-1.0\",\"prompt\":\""
-                + Prompt
+                + PromptText
                 + "\",\"n\":2,\"size\":\"1792x1024\",\"response_format\":\"b64_json\"}",
             call.Text
         );
@@ -77,7 +77,7 @@ public sealed class ImageGenerationTests
 
         AssertJsonEqual(
             "{\"model\":\"muse-image-1.0\",\"prompt\":\""
-                + Prompt
+                + PromptText
                 + "\",\"n\":1,\"response_format\":\"b64_json\",\"output_format\":\"png\",\"reasoning_strength\":\"low\",\"moderation\":\"low\",\"temperature\":0.4,\"user\":\"user-1\",\"tool_enablement\":{\"enable_image_search\":false,\"enable_shell\":true}}",
             handler.Calls[0].Text
         );
@@ -193,7 +193,7 @@ public sealed class ImageGenerationTests
             HttpStatusCode.BadRequest
         );
 
-        var error = await Assert.ThrowsAsync<ApiException>(() =>
+        var error = await Assert.ThrowsAnyAsync<ApiException>(() =>
             model.DoGenerateAsync(Call(), CancellationToken.None)
         );
 

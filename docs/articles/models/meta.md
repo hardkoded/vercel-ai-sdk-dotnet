@@ -30,6 +30,19 @@ Meta's own documentation stores the key in `MODEL_API_KEY`. The provider does no
 Create a Muse model with `LanguageModel` or `Responses`:
 
 <!-- snippet: models-meta-1 -->
+<a id='snippet-models-meta-1'></a>
+```cs
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = MetaProvider.Create().LanguageModel("muse-spark-1.3"),
+        Prompt = "Explain why the sky is blue in two sentences.",
+    }
+);
+
+Console.WriteLine(result.Text);
+```
+<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L16-L26' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Language models use Meta's Responses API, which is the only Meta endpoint that keeps reasoning across turns. They accept text, image, and PDF input, and support streaming, tool calls, and structured outputs. Images and PDFs can be passed as data or as URLs.
@@ -41,6 +54,20 @@ Meta's Responses API follows the OpenAI Responses API. The provider is built on 
 Muse Wonder, Muse Spark, and Muse Ember always reason before they answer. Set the effort with the top-level `Reasoning` option:
 
 <!-- snippet: models-meta-2 -->
+<a id='snippet-models-meta-2'></a>
+```cs
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = MetaProvider.Create().LanguageModel("muse-spark-1.3"),
+        Prompt = "How many prime numbers are there between 100 and 200?",
+        Reasoning = "high",
+    }
+);
+
+Console.WriteLine(result.ReasoningText);
+```
+<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L31-L42' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-2' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Meta accepts `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. When `Reasoning` is omitted, Muse Wonder and Muse Ember use `max`, and Muse Spark uses `high`.
@@ -53,6 +80,24 @@ The raw reasoning is never returned. Reasoning text comes from reasoning summari
 To set the effort or the summary level for Meta only, use the provider options. `MetaLanguageModelResponsesOptions.ToProviderOptions()` builds the `meta` entry:
 
 <!-- snippet: models-meta-3 -->
+<a id='snippet-models-meta-3'></a>
+```cs
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = MetaProvider.Create().LanguageModel("muse-spark-1.3"),
+        Prompt = "How many prime numbers are there between 100 and 200?",
+        ProviderOptions = new MetaLanguageModelResponsesOptions
+        {
+            ReasoningEffort = "max",
+            ReasoningSummary = "auto",
+        }.ToProviderOptions(),
+    }
+);
+
+Console.WriteLine(result.Text);
+```
+<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L47-L62' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-3' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ### Multi-turn conversations
@@ -99,6 +144,27 @@ The following options are available under `providerOptions.meta`. `MetaLanguageM
 The reasoning models can ground their answers in web search results with `MetaTools.WebSearch`:
 
 <!-- snippet: models-meta-4 -->
+<a id='snippet-models-meta-4'></a>
+```cs
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = MetaProvider.Create().LanguageModel("muse-spark-1.3"),
+        Prompt = "What happened in San Francisco last week?",
+        Tools =
+        [
+            ToTool(
+                MetaTools.WebSearch(
+                    new OpenAIWebSearchToolOptions { SearchContextSize = "medium" }
+                )
+            ),
+        ],
+    }
+);
+
+Console.WriteLine(result.Text);
+```
+<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L67-L85' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-4' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ### Safety identifiers
@@ -139,6 +205,20 @@ Meta models can also be used through the OpenAI provider with a custom base URL.
 Create a Muse Image model with `Image` or `ImageModel`:
 
 <!-- snippet: models-meta-5 -->
+<a id='snippet-models-meta-5'></a>
+```cs
+var result = await GenerateImage.GenerateImageAsync(
+    new GenerateImageRequest
+    {
+        Model = MetaProvider.Create().Image("muse-image-1.0"),
+        Text = "A watercolor painting of a red fox in a snowy pine forest",
+        Size = "1792x1024",
+    }
+);
+
+await File.WriteAllBytesAsync("fox.webp", result.Image.Data!);
+```
+<sup><a href='/examples/ProviderDocs/MetaDocs.cs#L90-L101' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-meta-5' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `Size` sets the aspect ratio of the image. Meta produces the image at its own resolution, so the dimensions of the image can differ from the requested size. The size and file type that Meta generated are returned as `size` and `outputFormat` in `providerMetadata.meta.images`. `AspectRatio` and `Seed` are not supported and add an `unsupported` warning.

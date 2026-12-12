@@ -474,7 +474,7 @@ public sealed class DoGenerateTests
         Assert.Equal("The capital of France is Paris.", text.Text);
         AssertJson(
             """{"meta":{"itemId":"msg_01a25cc073737182bb79ce739ba48371"}}""",
-            text.ProviderMetadata
+            MetadataOf(text)
         );
         Assert.Equal(FinishReason.Stop, result.FinishReason);
         Assert.Null(result.RawFinishReason);
@@ -510,7 +510,7 @@ public sealed class DoGenerateTests
         );
         AssertJson(
             """{"meta":{"itemId":"rs_01a25cc161c574f49af314bba0784290","phase":"commentary"}}""",
-            text.ProviderMetadata
+            MetadataOf(text)
         );
         Assert.Equal(FinishReason.ToolCalls, result.FinishReason);
     }

@@ -687,6 +687,117 @@ public sealed class DoGenerateBasicTextResponseTests
 
     [Fact]
     [UpstreamTest(
+        P + "should opt into reasoning.encrypted_content with store = false and previousResponseId",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "d3ac4a7ada6e3f30ba7f3305a05507e2b12914c1"
+    )]
+    public async Task Should_opt_into_reasoning_encrypted_content_with_store_false_and_previousResponseId()
+    {
+        var capture = new OpenAICapture { ResponseJson = OpenAITestSupport.ResponsesEmpty };
+
+        await OpenAITestSupport
+            .Provider(capture)
+            .ResponsesModel("gpt-5-mini")
+            .DoGenerateAsync(
+                SendOptions("""{"store":false,"previousResponseId":"resp_123"}"""),
+                CancellationToken.None
+            );
+
+        var body = JsonNode.Parse(capture.Body)!.AsObject();
+        OpenAITestSupport.Equal(body["include"], """["reasoning.encrypted_content"]""");
+        Assert.Equal("resp_123", body["previous_response_id"]!.GetValue<string>());
+        Assert.False(body["store"]!.GetValue<bool>());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P
+            + "should not opt into reasoning.encrypted_content with previousResponseId when the provider does not support the combination",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "d3ac4a7ada6e3f30ba7f3305a05507e2b12914c1"
+    )]
+    public async Task Should_not_opt_into_reasoning_encrypted_content_with_previousResponseId_when_the_provider_does_not_support_the_combination()
+    {
+        var capture = new OpenAICapture { ResponseJson = OpenAITestSupport.ResponsesEmpty };
+        var model = CustomModel(
+            capture,
+            "gpt-5-mini",
+            supportsEncryptedReasoningWithPreviousResponseId: false
+        );
+
+        await model.DoGenerateAsync(
+            SendOptions("""{"store":false,"previousResponseId":"resp_123"}"""),
+            CancellationToken.None
+        );
+
+        var body = JsonNode.Parse(capture.Body)!.AsObject();
+        Assert.Equal("resp_123", body["previous_response_id"]!.GetValue<string>());
+        Assert.False(body["store"]!.GetValue<bool>());
+        Assert.False(body.ContainsKey("include"));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P
+            + "should still opt into reasoning.encrypted_content without previousResponseId when the provider does not support the combination",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "d3ac4a7ada6e3f30ba7f3305a05507e2b12914c1"
+    )]
+    public async Task Should_still_opt_into_reasoning_encrypted_content_without_previousResponseId_when_the_provider_does_not_support_the_combination()
+    {
+        var capture = new OpenAICapture { ResponseJson = OpenAITestSupport.ResponsesEmpty };
+
+        await CustomModel(
+                capture,
+                "gpt-5-mini",
+                supportsEncryptedReasoningWithPreviousResponseId: false
+            )
+            .DoGenerateAsync(SendOptions("""{"store":false}"""), CancellationToken.None);
+
+        OpenAITestSupport.Equal(
+            JsonNode.Parse(capture.Body)!["include"],
+            """["reasoning.encrypted_content"]"""
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        P
+            + "should keep an explicit reasoning.encrypted_content include with previousResponseId when the provider does not support the combination",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "d3ac4a7ada6e3f30ba7f3305a05507e2b12914c1"
+    )]
+    public async Task Should_keep_an_explicit_reasoning_encrypted_content_include_with_previousResponseId_when_the_provider_does_not_support_the_combination()
+    {
+        var capture = new OpenAICapture { ResponseJson = OpenAITestSupport.ResponsesEmpty };
+
+        await CustomModel(
+                capture,
+                "gpt-5-mini",
+                supportsEncryptedReasoningWithPreviousResponseId: false
+            )
+            .DoGenerateAsync(
+                SendOptions(
+                    """{"include":["reasoning.encrypted_content"],"previousResponseId":"resp_123","store":false}"""
+                ),
+                CancellationToken.None
+            );
+
+        OpenAITestSupport.Equal(
+            JsonNode.Parse(capture.Body)!["include"],
+            """["reasoning.encrypted_content"]"""
+        );
+    }
+
+    private static LanguageModelCallOptions SendOptions(string openai) =>
+        new()
+        {
+            Prompt = OpenAITestSupport.Hello().Prompt,
+            ProviderOptions = OpenAITestSupport.OpenAIOptionsJson(openai),
+        };
+
+    [Fact]
+    [UpstreamTest(
         P + "should send store = true provider option without reasoning.encrypted_content",
         Coverage = UpstreamCoverage.Covered
     )]

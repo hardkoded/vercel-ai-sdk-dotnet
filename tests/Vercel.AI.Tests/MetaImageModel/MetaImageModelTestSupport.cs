@@ -21,7 +21,7 @@ internal static class MetaImageModelTestSupport
     internal const string Prefix = "packages/meta/src/meta-image-model.test.ts::MetaImageModel";
     internal const string GenerationsUrl = "https://api.meta.ai/v1/images/generations";
     internal const string EditsUrl = "https://api.meta.ai/v1/images/edits";
-    internal const string Prompt = "A watercolor painting of a red fox";
+    internal const string PromptText = "A watercolor painting of a red fox";
 
     internal static string Fixture(string name) =>
         File.ReadAllText(
@@ -57,7 +57,7 @@ internal static class MetaImageModelTestSupport
     }
 
     internal static ImageModelCall Call(
-        string prompt = Prompt,
+        string prompt = PromptText,
         IReadOnlyList<ImageModelFile>? files = null,
         ImageModelFile? mask = null,
         int n = 1,

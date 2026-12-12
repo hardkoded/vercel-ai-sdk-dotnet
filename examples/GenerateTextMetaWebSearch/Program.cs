@@ -20,16 +20,18 @@ var result = await Ai.GenerateTextAsync(
         Prompt = "What happened in San Francisco last week?",
         Tools =
         [
-            MetaTools.WebSearch(
-                new OpenAIWebSearchToolOptions
-                {
-                    SearchContextSize = "medium",
-                    UserLocation = new OpenAIApproximateLocation
+            ToTool(
+                MetaTools.WebSearch(
+                    new OpenAIWebSearchToolOptions
                     {
-                        City = "San Francisco",
-                        Region = "California",
-                    },
-                }
+                        SearchContextSize = "medium",
+                        UserLocation = new OpenAIApproximateLocation
+                        {
+                            City = "San Francisco",
+                            Region = "California",
+                        },
+                    }
+                )
             ),
         ],
         ProviderOptions = new MetaLanguageModelResponsesOptions
@@ -43,3 +45,6 @@ Console.WriteLine(result.Text);
 Console.WriteLine();
 Console.WriteLine("Sources: " + result.Sources.Count);
 Console.WriteLine("Token usage: " + result.Usage);
+
+static Tool ToTool(Vercel.AI.Provider.LanguageModelTool tool) =>
+    Tool.ProviderDefined(tool.ProviderToolId!, tool.Name, tool.Args);

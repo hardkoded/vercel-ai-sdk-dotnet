@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.OpenAI;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Provider;
 using Vercel.AI.Tests.OpenAIResponsesLanguageModelTests;
@@ -133,6 +134,10 @@ internal static class Support
             array.Skip(from).Take(end - from).Select(item => item?.DeepClone()).ToArray()
         );
     }
+
+    // The text of the Responses model carries its metadata on a subclass.
+    public static JsonElement? MetadataOf(GeneratedText text) =>
+        (text as OpenAIText)?.ProviderMetadata ?? text.ProviderMetadata;
 
     public static void AssertNoWarnings(LanguageModelGenerateResult result) =>
         Assert.Empty(result.Warnings);
