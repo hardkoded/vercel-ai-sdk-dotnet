@@ -55,6 +55,9 @@ internal sealed class OpenAILanguageModelRow
     /// <summary>Responses only accepts logprobs when the model is not reasoning.</summary>
     public bool ResponsesLogprobsRequireNonReasoning { get; init; }
 
+    /// <summary>Responses API supports direct audio understanding via <c>input_audio</c>.</summary>
+    public bool AudioUnderstanding { get; init; }
+
     /// <summary><c>remove</c>, <c>system</c>, or <c>developer</c>.</summary>
     public string SystemMessageMode { get; init; } = "system";
 
@@ -181,6 +184,7 @@ internal static class OpenAIModelDefinitions
                 ChatTemperature = true,
                 ChatFunctionToolsWithReasoning = false,
                 ResponsesLogprobsRequireNonReasoning = true,
+                AudioUnderstanding = true,
                 SystemMessageMode = "developer",
                 ProviderOptions = new Dictionary<string, ModelCapability>(StringComparer.Ordinal)
                 {
