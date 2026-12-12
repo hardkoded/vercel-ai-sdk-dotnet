@@ -13,7 +13,7 @@ namespace Vercel.AI.Tests.Upstream.Parallel.ParallelDecisionModel;
 public sealed class RequestLimitsTests
 {
     private const string UpstreamId =
-        "packages/parallel/src/parallel-decision-model.test.ts::request limits > ";
+        "packages/parallel/src/parallel-decision-model.test.ts::request limits::";
 
     public static IEnumerable<object[]> InvalidQuestions()
     {
