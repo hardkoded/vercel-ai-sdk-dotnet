@@ -298,6 +298,7 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
         }
 
         CancellationTokenSource linked;
+        CancellationTokenSource session;
         lock (_gate)
         {
             if (_controller is null)
@@ -306,6 +307,8 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
             }
 
             // Link under the lock so a concurrent CloseAsync cannot dispose the source first.
+            // The request keeps this session, so a restart cannot make it commit into the new one.
+            session = _controller;
             linked = CancellationTokenSource.CreateLinkedTokenSource(
                 _controller.Token,
                 cancellationToken
@@ -326,6 +329,7 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
             var result = await HandleRequestAsync(
                     methodElement.GetString() ?? string.Empty,
                     message.TryGetProperty("params", out var parameters) ? parameters : default,
+                    session,
                     signal
                 )
                 .ConfigureAwait(false);
@@ -359,6 +363,7 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
     private async Task<JsonNode> HandleRequestAsync(
         string method,
         JsonElement parameters,
+        CancellationTokenSource session,
         CancellationToken signal
     )
     {
@@ -378,15 +383,19 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
             case "ping":
                 return new JsonObject();
             case "tools/list":
-                return await ListToolsAsync(signal).ConfigureAwait(false);
+                return await ListToolsAsync(session, signal).ConfigureAwait(false);
             case "tools/call":
-                return await CallToolAsync(parameters, signal).ConfigureAwait(false);
+                return await CallToolAsync(parameters, session, signal).ConfigureAwait(false);
             default:
                 throw new MCPClientError("Unsupported WebMCP method: " + method, code: -32601);
         }
     }
 
-    private async Task<JsonNode> CallToolAsync(JsonElement parameters, CancellationToken signal)
+    private async Task<JsonNode> CallToolAsync(
+        JsonElement parameters,
+        CancellationTokenSource session,
+        CancellationToken signal
+    )
     {
         string? name = null;
         JsonElement args = default;
@@ -418,7 +427,7 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
 
         if (!listed)
         {
-            await ListToolsAsync(signal).ConfigureAwait(false);
+            await ListToolsAsync(session, signal).ConfigureAwait(false);
         }
 
         WebMcpTool? tool;
@@ -500,14 +509,11 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
         };
     }
 
-    private async Task<JsonNode> ListToolsAsync(CancellationToken signal)
+    private async Task<JsonNode> ListToolsAsync(
+        CancellationTokenSource session,
+        CancellationToken signal
+    )
     {
-        CancellationTokenSource? session;
-        lock (_gate)
-        {
-            session = _controller;
-        }
-
         var registered = await _modelContext
             .GetToolsAsync(_fromOrigins, signal)
             .ConfigureAwait(false);
@@ -528,7 +534,7 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
         lock (_gate)
         {
             // A CloseAsync that ran meanwhile cleared the state. Do not repopulate it.
-            if (session is null || !ReferenceEquals(_controller, session))
+            if (!ReferenceEquals(_controller, session))
             {
                 throw new OperationCanceledException(signal);
             }
