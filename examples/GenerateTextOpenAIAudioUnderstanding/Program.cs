@@ -35,7 +35,12 @@ var initialMessages = new List<ModelMessage>
 };
 
 var firstTurn = await Ai.GenerateTextAsync(
-    new GenerateTextOptions { Model = model, Messages = initialMessages }
+    new GenerateTextOptions
+    {
+        Model = model,
+        Messages = initialMessages,
+        Timeout = new TimeoutConfiguration { TotalMs = 120_000 },
+    }
 );
 
 Console.WriteLine("Turn 1: " + firstTurn.Text);
@@ -44,6 +49,7 @@ var followUp = await Ai.GenerateTextAsync(
     new GenerateTextOptions
     {
         Model = model,
+        Timeout = new TimeoutConfiguration { TotalMs = 120_000 },
         Messages =
         [
             .. initialMessages,

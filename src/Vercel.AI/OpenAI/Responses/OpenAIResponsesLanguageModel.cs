@@ -5384,6 +5384,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
     /// <summary>Validates the <c>audioFormat</c> file part option like <c>openaiResponsesFilePartOptionsSchema</c>.</summary>
     private static OpenAIResponsesAudioFormat? ParseAudioFormat(JsonElement? providerOptions)
     {
+        ValidatePromptCacheBreakpoint(providerOptions);
         var raw = OpenAIJson.Child(providerOptions, "audioFormat");
         if (raw is not { } format)
         {
@@ -5397,10 +5398,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             && type switch
             {
                 "audio/wav" or "audio/mpeg" or "audio/mp4" or "audio/webm" or "audio/ogg" => true,
-                "audio/pcm" => sampleRate is { ValueKind: JsonValueKind.Number } rate
-                    && rate.TryGetInt32(out var hz)
-                    && hz >= 8000
-                    && hz <= 48000,
+                "audio/pcm" => TryGetSampleRate(sampleRate, out _),
                 _ => false,
             };
         if (!valid)
@@ -5414,8 +5412,52 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
 
         return new OpenAIResponsesAudioFormat(
             type!,
-            type == "audio/pcm" ? sampleRate!.Value.GetInt32() : null
+            type == "audio/pcm" && TryGetSampleRate(sampleRate, out var hz) ? hz : null
         );
+    }
+
+    // `z.number().int().min(8000).max(48000)`: an integer-valued number such as 16000.0 is accepted.
+    private static bool TryGetSampleRate(JsonElement? value, out int sampleRate)
+    {
+        sampleRate = 0;
+        if (
+            value is not { ValueKind: JsonValueKind.Number } number
+            || !number.TryGetDouble(out var rate)
+            || rate != Math.Floor(rate)
+            || rate < 8000
+            || rate > 48000
+        )
+        {
+            return false;
+        }
+
+        sampleRate = (int)rate;
+        return true;
+    }
+
+    // `promptCacheBreakpoint` of `openaiResponsesFilePartOptionsSchema`: `mode` is `explicit` and `ttl` is `30m` or `12h`.
+    private static void ValidatePromptCacheBreakpoint(JsonElement? providerOptions)
+    {
+        if (OpenAIJson.Child(providerOptions, "promptCacheBreakpoint") is not { } breakpoint)
+        {
+            return;
+        }
+
+        if (
+            breakpoint.ValueKind != JsonValueKind.Object
+            || OpenAIJson.String(breakpoint, "mode") != "explicit"
+            || OpenAIJson.Child(breakpoint, "ttl") is { } ttl
+                && (
+                    ttl.ValueKind != JsonValueKind.String || ttl.GetString() is not ("30m" or "12h")
+                )
+        )
+        {
+            throw new InvalidArgumentException(
+                "providerOptions",
+                breakpoint.GetRawText(),
+                "invalid openai provider options"
+            );
+        }
     }
 
     /// <summary>
@@ -5438,8 +5480,14 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         }
 
         var mediaType = file.MediaType ?? "application/octet-stream";
+        // Like upstream's `parseFilePartOptions`, the options of `openai` apply when the provider has none.
         var audioFormat = ParseAudioFormat(
             PartProviderOptionsFor(file.ProviderOptions, providerOptionsName)
+                ?? (
+                    providerOptionsName != "openai"
+                        ? PartProviderOptionsFor(file.ProviderOptions, "openai")
+                        : null
+                )
         );
 
         JsonObject Item(string key, string value, string? normalizedMediaType)
