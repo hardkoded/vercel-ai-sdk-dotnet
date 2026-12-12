@@ -199,4 +199,50 @@ public sealed class FormatModelMessagesTests
             Formatter.FormatModelMessages((string?)null, messages)
         );
     }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/otel/src/gen-ai-format-messages.test.ts::formatModelMessages::should mark Anthropic compaction text parts in assistant messages only",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "bf24f7692b6b458e84ff295cf9dfd8940411e91c"
+    )]
+    public void Should_mark_Anthropic_compaction_text_parts_in_assistant_messages_only()
+    {
+        ModelMessage[] messages =
+        [
+            new UserModelMessage([
+                new TextContentPart("Context summary")
+                {
+                    ProviderOptions = Options("""{"type":"compaction"}"""),
+                },
+            ]),
+            new AssistantModelMessage([
+                new AssistantTextPart(
+                    "Summary of the earlier conversation.",
+                    Options("""{"type":"compaction","signature":"compaction-signature"}""")
+                ),
+                new AssistantTextPart(
+                    "Ordinary reply",
+                    Options("""{"cacheControl":{"type":"ephemeral"}}""")
+                ),
+                new AssistantCustomPart(
+                    "openai.compaction",
+                    new Dictionary<string, JsonElement>
+                    {
+                        ["openai"] = JsonDocument.Parse("""{"itemId":"cmp_1"}""").RootElement,
+                    }
+                ),
+            ]),
+        ];
+
+        OtelJson.Equal(
+            """
+            [{"role":"user","parts":[{"type":"text","content":"Context summary"}]},{"role":"assistant","parts":[{"type":"text","content":"Summary of the earlier conversation.","providerMetadata":{"anthropic":{"type":"compaction"}}},{"type":"text","content":"Ordinary reply"},{"type":"custom","kind":"openai.compaction"}]}]
+            """,
+            Formatter.FormatModelMessages((string?)null, messages)
+        );
+    }
+
+    private static Dictionary<string, JsonElement> Options(string anthropicJson) =>
+        new() { ["anthropic"] = JsonDocument.Parse(anthropicJson).RootElement };
 }
