@@ -36,7 +36,7 @@ public sealed class CreateMetaTests
             }
         )
         {
-            Assert.IsType<MetaResponsesLanguageModel>(model);
+            Assert.IsType<Vercel.AI.Meta.MetaResponsesLanguageModel>(model);
             Assert.Equal("meta.responses", model.Provider);
             Assert.Equal("muse-spark-1.3", model.ModelId);
             Assert.Equal("V4", model.SpecificationVersion);
