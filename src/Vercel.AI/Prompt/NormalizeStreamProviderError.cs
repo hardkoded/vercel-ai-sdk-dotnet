@@ -72,7 +72,7 @@ public static class StreamErrors
     /// </summary>
     public static object? NormalizeStreamProviderError(object? error)
     {
-        if (error is Exception || error is PreservedStreamError || error is StreamProviderError)
+        if (error is Exception || error is PreservedStreamError || StreamProviderError.IsInstance(error))
         {
             return error;
         }
