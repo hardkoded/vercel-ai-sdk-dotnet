@@ -95,7 +95,7 @@ public sealed class OpenAIVideoMetadata
     /// <summary>Height in pixels.</summary>
     public double Height { get; set; }
 
-    /// <summary>Source frames per second. A hosted result can omit it.</summary>
+    /// <summary>Source frames per second. Required in a client <c>metadata</c> result, as upstream requires it. A hosted result can omit it.</summary>
     public double? SourceFps { get; set; }
 
     /// <summary>Whether the video has an audio track.</summary>
