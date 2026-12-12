@@ -5,6 +5,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Provider;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.TogetherAI;
 
@@ -102,7 +103,7 @@ public sealed class TogetherAIProvider : OpenAICompatibleProvider
 
         if (Options.RequireApiKey)
         {
-            throw new AiSdkException(
+            throw new LoadAPIKeyError(
                 "API key is required. Pass it explicitly or set the "
                     + preferredName
                     + " environment variable."

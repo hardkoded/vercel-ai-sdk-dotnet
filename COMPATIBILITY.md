@@ -35,6 +35,26 @@ The default `StopWhen` for `GenerateTextAsync` is one step. Tools requested by t
 
 `@ai-sdk/parallel` is `Vercel.AI.Parallel`. It provides the experimental Parallel web-grounded decision model. See [Parallel](docs/articles/parallel.md).
 
+## Upstream exports with C# counterparts
+
+Names are the upstream exports an audit once found with no matching C# identifier (#2699). Each one lives in the C# type listed here; several were already folded into a type under a C# name and keep that name.
+
+| Upstream export | C# counterpart |
+| --- | --- |
+| `NoContentGeneratedError` (`@ai-sdk/provider`) | `Vercel.AI.Util.NoContentGeneratedError`. Upstream defines and exports it but does not throw it at the parity commit. |
+| `LoadAPIKeyError` (`@ai-sdk/provider`) | `Vercel.AI.Util.LoadAPIKeyError`, thrown by `ApiKeys.Require` (`loadApiKey`), `OpenAICompatibleProvider.ResolveApiKeyAsync`, the TogetherAI override, KlingAI token resolution, and the Amazon Bedrock, Gateway, and Anthropic-on-AWS dynamic API-key checks. A few provider-specific "API key is required" checks outside those paths still throw `AiSdkException` with their upstream messages. |
+| `LoadSettingError` (`@ai-sdk/provider`) | `Vercel.AI.Util.LoadSettingError`, thrown by the KlingAI and Tencent `loadSetting` helpers and by Tencent's SubAppId parsing. |
+| `isJSONValue`, `isJSONArray`, `isJSONObject` (`@ai-sdk/provider`) | `Vercel.AI.ProviderUtils.JsonValues.IsJsonValue`, `IsJsonArray`, and `IsJsonObject`, for `object?` values and `JsonElement`s. An array is not a JSON object here, unlike the JavaScript guard, under which `typeof []` is `object`. |
+| `InvalidStreamPartError` (`ai`) | `Vercel.AI.Util.InvalidStreamPartError`, carrying the offending `LanguageModelStreamPart` as `Chunk`. Upstream defines and exports it but does not throw it at the parity commit. |
+| `InvalidMessageRoleError` (`ai`) | `Vercel.AI.Util.InvalidMessageRoleError`, thrown when prompt conversion meets a message whose role is not `system`, `user`, `assistant`, or `tool`. The built-in message types fix their roles, so this is reachable only through a custom `ModelMessage` subclass. |
+| `isExecutableTool`, `ExecutableTool` (`@ai-sdk/provider-utils`) | `Vercel.AI.ProviderUtils.ToolExecution.IsExecutable(Tool?)` — true when `Execute`, `ExecuteWithOptions`, or `ExecuteStream` is set. C# has no type-alias narrowing, so there is no `ExecutableTool` type. The delegate overload stays too. |
+| `experimental_getRealtimeToolDefinitions` (`ai`) | `Vercel.AI.RealtimeToolDefinitions.GetRealtimeToolDefinitions`. It is synchronous because a tool's `InputSchema` is already a `JsonElement` here, where upstream awaits `asSchema(...).jsonSchema`. Provider-defined tools are skipped. |
+| `addLanguageModelUsage` (`ai`) | `LanguageModelUsage.Add` (`Vercel.AI.Provider`), which preserves `Raw` only when one side is `LanguageModelUsage.Null`. |
+| `addImageModelUsage` (`ai`) | `OperationUsage.AddImage` (`Vercel.AI.Operations`), which sums input, output, and total tokens for `GenerateImageAsync` totals. |
+| `getTotalTimeoutMs`, `getStepTimeoutMs`, `getFirstChunkTimeoutMs`, `getChunkTimeoutMs` (`ai`) | `TimeoutConfiguration.GetTotalTimeoutMs`, `GetStepTimeoutMs`, `GetFirstChunkTimeoutMs`, and `GetChunkTimeoutMs` (`Vercel.AI.Prompt`), next to the `TotalMs`/`StepMs`/`FirstChunkMs`/`ChunkMs` properties they read. A `TimeSpan` converts to the total only, as upstream's number form does. |
+| `expandParallelToolCall`, `isUndeclaredParallelToolCall` (`@ai-sdk/openai`, Responses) | `OpenAIParallelToolCall.Expand` and `OpenAIParallelToolCall.IsUndeclared`. Both are internal, as upstream's are: neither is exported from the `@ai-sdk/openai` package entry point. |
+| `warnIfDeprecatedProviderOptionsKey` (`@ai-sdk/openai-compatible`) | `OpenAICompatibleChat.WarnIfDeprecated`, next to `ResolveProviderOptionsKey`. Upstream's helper is an internal util, not a package entry-point export. |
+
 ## Not ported
 
 These JavaScript packages are Node or browser products, not the model SDK:

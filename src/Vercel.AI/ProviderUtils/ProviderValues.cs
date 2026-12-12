@@ -584,6 +584,20 @@ public static class ToolExecution
         return execute != null;
     }
 
+    /// <summary>
+    /// True when <paramref name="tool"/> exposes an execute function: <see cref="Tool.Execute"/>,
+    /// <see cref="Tool.ExecuteWithOptions"/>, or <see cref="Tool.ExecuteStream"/>. Maps to <c>isExecutableTool</c>.
+    /// </summary>
+    public static bool IsExecutable(Tool? tool)
+    {
+        return tool != null
+            && (
+                tool.Execute != null
+                || tool.ExecuteWithOptions != null
+                || tool.ExecuteStream != null
+            );
+    }
+
     /// <summary>Yields one final step from a single result.</summary>
     public static async IAsyncEnumerable<ToolStep<T>> ExecuteAsync<T>(Func<Task<T>> execute)
     {

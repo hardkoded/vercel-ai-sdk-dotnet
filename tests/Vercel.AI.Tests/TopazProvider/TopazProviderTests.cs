@@ -190,7 +190,7 @@ public sealed class TopazProviderTests
             var caller = Assert.IsAssignableFrom<IImageModel>(provider.ImageModel("wonder-3.5"));
 
             // The key is loaded lazily, when headers are first resolved.
-            var exception = await Assert.ThrowsAsync<AiSdkException>(() =>
+            var exception = await Assert.ThrowsAsync<LoadAPIKeyError>(() =>
                 caller.DoGenerateAsync(ImageCall(), CancellationToken.None)
             );
 

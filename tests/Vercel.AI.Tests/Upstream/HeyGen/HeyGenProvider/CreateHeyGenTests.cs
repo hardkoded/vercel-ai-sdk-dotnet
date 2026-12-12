@@ -7,6 +7,7 @@ using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Tests.MoreProviders;
+using Vercel.AI.Util;
 using HeyGenProviderType = Vercel.AI.HeyGen.HeyGenProvider;
 
 namespace Vercel.AI.Tests.Upstream.HeyGen.HeyGenProvider;
@@ -115,7 +116,7 @@ public sealed class CreateHeyGenTests
             var provider = HeyGenProviderType.Create(handler: new ParityHandler());
             var model = Assert.IsAssignableFrom<IVideoCaller>(provider.Video("heygen-video-1"));
             var error = await Assert
-                .ThrowsAsync<AiSdkException>(() =>
+                .ThrowsAsync<LoadAPIKeyError>(() =>
                     model.DoStatusAsync(Status(), CancellationToken.None)
                 )
                 .ConfigureAwait(false);

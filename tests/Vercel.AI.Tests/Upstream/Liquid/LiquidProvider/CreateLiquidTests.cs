@@ -8,6 +8,7 @@ using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Tests.MoreProviders;
+using Vercel.AI.Util;
 using LiquidProviderType = Vercel.AI.Liquid.LiquidProvider;
 
 namespace Vercel.AI.Tests.Upstream.Liquid.LiquidProvider;
@@ -106,7 +107,7 @@ public sealed class CreateLiquidTests
             var model = LiquidProviderType
                 .Create(handler: new ParityHandler())
                 .DecisionModel("d1.2");
-            var error = await Assert.ThrowsAsync<AiSdkException>(() =>
+            var error = await Assert.ThrowsAsync<LoadAPIKeyError>(() =>
                 model.DoDecideAsync(
                     new DecisionModelCall(
                         [new DecisionModelTextPart("Refund me.")],

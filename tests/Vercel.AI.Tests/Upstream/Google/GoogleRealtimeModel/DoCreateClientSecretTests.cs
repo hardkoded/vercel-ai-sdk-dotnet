@@ -7,6 +7,7 @@ using System.Net;
 using System.Text.Json.Nodes;
 using Vercel.AI.Google;
 using Vercel.AI.Provider;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Tests.Upstream.Google.GoogleRealtimeModel;
 
@@ -198,7 +199,7 @@ public sealed class DoCreateClientSecretTests
         );
         var model = (global::Vercel.AI.Google.GoogleRealtimeModel)
             provider.RealtimeModel("gemini-2.0-flash-live-001");
-        var error = await Assert.ThrowsAsync<AiSdkException>(() =>
+        var error = await Assert.ThrowsAsync<LoadAPIKeyError>(() =>
             model.CreateClientSecretAsync(null, null, CancellationToken.None)
         );
         Assert.Contains("API key is required", error.Message, StringComparison.Ordinal);

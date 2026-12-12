@@ -16,8 +16,11 @@ public sealed class ToolExecutionTests
     )]
     public void Executable_tool_detects_a_delegate()
     {
-        Func<Task<string>> execute = () => Task.FromResult("sunny");
-        Assert.True(ToolExecution.IsExecutable(execute));
+        var tool = Tool.Function("weather", "Get the weather", "{}", (input, token) =>
+            Task.FromResult("sunny")
+        );
+
+        Assert.True(ToolExecution.IsExecutable(tool));
     }
 
     [Fact]
@@ -27,7 +30,9 @@ public sealed class ToolExecutionTests
     )]
     public void Executable_tool_rejects_a_missing_delegate()
     {
-        Assert.False(ToolExecution.IsExecutable(null));
+        var tool = Tool.Function("weather", "Get the weather", "{}", execute: null);
+
+        Assert.False(ToolExecution.IsExecutable(tool));
     }
 
     [Fact]
@@ -37,8 +42,8 @@ public sealed class ToolExecutionTests
     )]
     public void Executable_tool_rejects_null()
     {
-        Delegate? execute = null;
-        Assert.False(ToolExecution.IsExecutable(execute));
+        Tool? tool = null;
+        Assert.False(ToolExecution.IsExecutable(tool));
     }
 
     [Fact]

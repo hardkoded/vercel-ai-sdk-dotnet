@@ -8,6 +8,7 @@ using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.AmazonBedrock;
 
@@ -323,7 +324,7 @@ public sealed class AmazonBedrockApiKeyFetch
                 apiKey = apiKey?.Trim();
                 if (string.IsNullOrEmpty(apiKey))
                 {
-                    throw new AiSdkException("Amazon Bedrock API key must be a non-empty string.");
+                    throw new LoadAPIKeyError("Amazon Bedrock API key must be a non-empty string.");
                 }
             }
         }

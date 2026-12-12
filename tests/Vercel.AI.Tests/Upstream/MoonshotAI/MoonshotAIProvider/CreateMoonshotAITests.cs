@@ -5,6 +5,7 @@
 using Vercel.AI.Moonshot;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Provider;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Tests.Upstream.MoonshotAI.MoonshotAIProvider;
 
@@ -34,7 +35,7 @@ public sealed class CreateMoonshotAITests
             Assert.Equal("Bearer mock-api-key", headers["Authorization"]);
 
             Environment.SetEnvironmentVariable(MoonshotProvider.ApiKeyVariable, null);
-            var error = await Assert.ThrowsAsync<AiSdkException>(() =>
+            var error = await Assert.ThrowsAsync<LoadAPIKeyError>(() =>
                 provider.CreateHeadersAsync()
             );
             Assert.Contains("MOONSHOT_API_KEY", error.Message);

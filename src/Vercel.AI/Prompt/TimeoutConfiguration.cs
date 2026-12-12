@@ -93,6 +93,42 @@ public sealed class TimeoutConfiguration
     }
 
     /// <summary>
+    /// The total timeout in milliseconds, or <c>null</c> when none is configured. Maps to <c>getTotalTimeoutMs</c>.
+    /// A <see cref="TimeSpan"/> converts to the total timeout only, so its <see cref="TotalMs"/> is the whole value.
+    /// </summary>
+    public static int? GetTotalTimeoutMs(TimeoutConfiguration? timeout)
+    {
+        return timeout?.TotalMs;
+    }
+
+    /// <summary>
+    /// The step timeout in milliseconds, or <c>null</c> when none is configured. Maps to <c>getStepTimeoutMs</c>.
+    /// A <see cref="TimeSpan"/> converts to the total timeout only, so it has no step timeout.
+    /// </summary>
+    public static int? GetStepTimeoutMs(TimeoutConfiguration? timeout)
+    {
+        return timeout?.StepMs;
+    }
+
+    /// <summary>
+    /// The first-chunk timeout in milliseconds, or <c>null</c> when none is configured. Maps to <c>getFirstChunkTimeoutMs</c>.
+    /// A <see cref="TimeSpan"/> converts to the total timeout only, so it has no first-chunk timeout.
+    /// </summary>
+    public static int? GetFirstChunkTimeoutMs(TimeoutConfiguration? timeout)
+    {
+        return timeout?.FirstChunkMs;
+    }
+
+    /// <summary>
+    /// The chunk timeout in milliseconds, or <c>null</c> when none is configured. Maps to <c>getChunkTimeoutMs</c>.
+    /// A <see cref="TimeSpan"/> converts to the total timeout only, so it has no chunk timeout.
+    /// </summary>
+    public static int? GetChunkTimeoutMs(TimeoutConfiguration? timeout)
+    {
+        return timeout?.ChunkMs;
+    }
+
+    /// <summary>
     /// The timeout of the tool <paramref name="toolName"/> in milliseconds: its entry in <see cref="Tools"/>, else <see cref="ToolMs"/>, else <c>null</c>.
     /// A <see cref="TimeSpan"/> converts to the total timeout only, so it has no tool timeout. Maps to <c>getToolTimeoutMs</c>.
     /// </summary>

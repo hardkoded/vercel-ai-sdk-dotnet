@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 using ProviderImage = Vercel.AI.Provider.GeneratedImage;
 
 namespace Vercel.AI.Gateway;
@@ -510,7 +511,7 @@ public sealed class GatewayProvider
             : await Options.ApiKey.ResolveAsync(cancellationToken).ConfigureAwait(false);
         if (Options.ApiKey is { IsDynamic: true } && string.IsNullOrWhiteSpace(resolvedApiKey))
         {
-            throw new AiSdkException("AI Gateway API key must be a non-empty string.");
+            throw new LoadAPIKeyError("AI Gateway API key must be a non-empty string.");
         }
 
         // Maps to loadOptionalSetting: an explicit string wins even when it is empty, otherwise the environment is read.

@@ -126,7 +126,7 @@ public sealed class VideoModelsTests : IDisposable
             SubAppId = "not-a-number",
         };
 
-        var error = await Assert.ThrowsAsync<AiSdkException>(() =>
+        var error = await Assert.ThrowsAsync<LoadSettingError>(() =>
             StartVideo(Create(options, Server()).Video("vod/VS/2.0"))
         );
 

@@ -5,6 +5,7 @@
 using Vercel.AI.Alibaba;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Provider;
+using Vercel.AI.Util;
 using AlibabaProviderType = Vercel.AI.Alibaba.AlibabaProvider;
 
 namespace Vercel.AI.Tests.AlibabaProvider;
@@ -40,7 +41,7 @@ public sealed class CreateAlibabaTests
             Assert.Equal("Alibaba Cloud (DashScope)", provider.Options.ApiKeyDescription);
 
             Environment.SetEnvironmentVariable(AlibabaProviderType.ApiKeyVariable, null);
-            var error = await Assert.ThrowsAsync<AiSdkException>(() =>
+            var error = await Assert.ThrowsAsync<LoadAPIKeyError>(() =>
                 provider.Core.CreateHeadersAsync(CancellationToken.None)
             );
             Assert.Equal(

@@ -4,6 +4,7 @@
 
 using System.Text.RegularExpressions;
 using Vercel.AI.Provider;
+using Vercel.AI.Util;
 using KlingAIAuthType = Vercel.AI.KlingAI.KlingAIAuth;
 
 namespace Vercel.AI.Tests.Upstream.KlingAI.KlingAIAuth;
@@ -146,7 +147,7 @@ public sealed class ResolveKlingAIAuthTokenTests : IDisposable
     )]
     public void Should_throw_an_api_key_centric_error_when_no_credentials_are_available()
     {
-        var error = Assert.Throws<AiSdkException>(() => KlingAIAuthType.ResolveAuthToken());
+        var error = Assert.Throws<LoadAPIKeyError>(() => KlingAIAuthType.ResolveAuthToken());
 
         Assert.Matches(
             new Regex(
@@ -167,7 +168,7 @@ public sealed class ResolveKlingAIAuthTokenTests : IDisposable
     {
         _env.Stub("KLINGAI_ACCESS_KEY", "env-access-key");
 
-        var error = Assert.Throws<AiSdkException>(() => KlingAIAuthType.ResolveAuthToken());
+        var error = Assert.Throws<LoadSettingError>(() => KlingAIAuthType.ResolveAuthToken());
 
         Assert.Contains("KlingAI secret key", error.Message);
     }

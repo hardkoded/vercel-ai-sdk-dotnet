@@ -10,6 +10,7 @@ using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 using Vercel.AI.Subquadratic;
 using Vercel.AI.Tests.MoreProviders;
+using Vercel.AI.Util;
 using SubquadraticProviderType = Vercel.AI.Subquadratic.SubquadraticProvider;
 
 namespace Vercel.AI.Tests.Upstream.Subquadratic.SubquadraticProvider;
@@ -172,11 +173,11 @@ public sealed class CreateSubquadraticTests
         try
         {
             var provider = SubquadraticProviderType.Create(handler: new ParityHandler());
-            var decisionError = await Assert.ThrowsAsync<AiSdkException>(() =>
+            var decisionError = await Assert.ThrowsAsync<LoadAPIKeyError>(() =>
                 provider.DecisionModel("subq-snap-1.2").DoDecideAsync(DecideCall())
             );
             Assert.Contains(KeyVariable, decisionError.Message);
-            var chatError = await Assert.ThrowsAsync<AiSdkException>(() =>
+            var chatError = await Assert.ThrowsAsync<LoadAPIKeyError>(() =>
                 provider
                     .LanguageModel("subq-savant-1.4")
                     .DoGenerateAsync(GenerateCall(), CancellationToken.None)

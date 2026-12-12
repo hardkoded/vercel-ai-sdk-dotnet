@@ -171,7 +171,7 @@ public sealed class TencentProvider : OpenAICompatibleProvider
             || subAppId <= 0
         )
         {
-            throw new AiSdkException("Tencent VOD SubAppId must be a positive integer.");
+            throw new LoadSettingError("Tencent VOD SubAppId must be a positive integer.");
         }
 
         return subAppId;
@@ -197,7 +197,7 @@ public sealed class TencentProvider : OpenAICompatibleProvider
 
         var fromEnvironment = OptionalEnvironment(environmentVariable);
         return fromEnvironment
-            ?? throw new AiSdkException(
+            ?? throw new LoadSettingError(
                 description
                     + " setting is missing. Pass it using the '"
                     + settingName

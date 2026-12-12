@@ -9,6 +9,7 @@ using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Anthropic;
 
@@ -355,7 +356,7 @@ public sealed class AnthropicAwsApiKeyFetch
                 apiKey = apiKey?.Trim();
                 if (string.IsNullOrEmpty(apiKey))
                 {
-                    throw new AiSdkException("Anthropic AWS API key must be a non-empty string.");
+                    throw new LoadAPIKeyError("Anthropic AWS API key must be a non-empty string.");
                 }
             }
         }

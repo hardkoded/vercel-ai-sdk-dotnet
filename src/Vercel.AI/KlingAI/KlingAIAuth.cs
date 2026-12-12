@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using Vercel.AI.Provider;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.KlingAI;
 
@@ -71,7 +72,7 @@ public static class KlingAIAuth
             || LoadTrimmed(secretKey, SecretKeyEnvironmentVariable) != null;
         if (!hasLegacyCredentials)
         {
-            throw new AiSdkException(
+            throw new LoadAPIKeyError(
                 "KlingAI API key is missing. Pass it using the 'apiKey' parameter "
                     + "or the KLINGAI_API_KEY environment variable. Alternatively, pass the "
                     + "legacy 'accessKey' and 'secretKey' parameters or the "
@@ -147,7 +148,7 @@ public static class KlingAIAuth
         var fromEnvironment = Environment.GetEnvironmentVariable(environmentVariable);
         if (fromEnvironment == null)
         {
-            throw new AiSdkException(
+            throw new LoadSettingError(
                 description
                     + " is missing. Pass it using the '"
                     + name

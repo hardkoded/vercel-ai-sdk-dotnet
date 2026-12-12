@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
+using Vercel.AI.Util;
 using ImageModelFile = Vercel.AI.Operations.ImageModelFile;
 
 namespace Vercel.AI.OpenAICompatible;
@@ -216,7 +217,7 @@ public class OpenAICompatibleProvider : ProviderBase
 
         if (Options.RequireApiKey)
         {
-            throw new AiSdkException(
+            throw new LoadAPIKeyError(
                 Options.ApiKeyDescription is { } description
                     ? description
                         + " API key is missing. Pass it using the 'apiKey' parameter or the "

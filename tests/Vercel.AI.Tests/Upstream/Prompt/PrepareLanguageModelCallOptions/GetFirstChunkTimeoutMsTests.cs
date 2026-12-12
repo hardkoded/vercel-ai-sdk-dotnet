@@ -15,27 +15,25 @@ public sealed class GetFirstChunkTimeoutMsTests
     [Fact]
     [UpstreamTest(
         Prefix + "should return firstChunkMs from an object",
-        Coverage = UpstreamCoverage.Covered,
-        Note = "Upstream's getFirstChunkTimeoutMs is the FirstChunkMs property here."
+        Coverage = UpstreamCoverage.Covered
     )]
     public void Should_return_firstChunkMs_from_an_object()
     {
         var timeout = new TimeoutConfiguration { FirstChunkMs = 1500 };
 
-        Assert.Equal(1500, timeout.FirstChunkMs);
+        Assert.Equal(1500, TimeoutConfiguration.GetFirstChunkTimeoutMs(timeout));
     }
 
     [Fact]
     [UpstreamTest(
         Prefix + "should return undefined when timeout is undefined",
-        Coverage = UpstreamCoverage.Covered,
-        Note = "Upstream's getFirstChunkTimeoutMs is the FirstChunkMs property here."
+        Coverage = UpstreamCoverage.Covered
     )]
     public void Should_return_undefined_when_timeout_is_undefined()
     {
         TimeoutConfiguration? timeout = null;
 
-        Assert.Null(timeout?.FirstChunkMs);
+        Assert.Null(TimeoutConfiguration.GetFirstChunkTimeoutMs(timeout));
     }
 
     [Fact]
@@ -48,6 +46,6 @@ public sealed class GetFirstChunkTimeoutMsTests
     {
         TimeoutConfiguration timeout = TimeSpan.FromMilliseconds(5000);
 
-        Assert.Null(timeout.FirstChunkMs);
+        Assert.Null(TimeoutConfiguration.GetFirstChunkTimeoutMs(timeout));
     }
 }
