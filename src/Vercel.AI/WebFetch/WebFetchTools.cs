@@ -75,6 +75,11 @@ public static class WebFetchTools
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
+    /// <summary>Deprecated alias of <see cref="Create"/>. Maps to <c>experimental_createWebFetchTool</c>.</summary>
+    [Obsolete("Use Create instead.")]
+    public static Tool ExperimentalCreateWebFetchTool(WebFetchToolOptions? options = null) =>
+        Create(options);
+
     /// <summary>
     /// Creates a provider-independent web fetch tool.
     /// The model calls the tool with a URL. HTML pages are converted to markdown with the main content extracted, and text
