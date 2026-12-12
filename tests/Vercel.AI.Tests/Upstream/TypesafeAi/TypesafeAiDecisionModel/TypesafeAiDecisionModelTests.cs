@@ -318,6 +318,33 @@ public sealed class TypesafeAiDecisionModelTests
         );
     }
 
+    [Fact]
+    [UpstreamTest(
+        Prefix + "maps text and JSON parts to native text state",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Maps_text_and_JSON_parts_to_native_text_state()
+    {
+        var server = Server();
+        await CreateProvider(server)
+            .DecisionModel("jev-latest")
+            .DoDecideAsync(
+                Call(
+                    state: new List<object?>
+                    {
+                        new Dictionary<string, object?>
+                        {
+                            ["type"] = "text",
+                            ["text"] = "Inspect.",
+                        },
+                        JsonPart(new List<object?> { 1, null }),
+                    }
+                ),
+                CancellationToken.None
+            );
+        Assert.Equal("Inspect.\n[1,null]", RequestState(server)!.GetValue<string>());
+    }
+
     [Theory]
     [InlineData(1)]
     [InlineData(10)]
