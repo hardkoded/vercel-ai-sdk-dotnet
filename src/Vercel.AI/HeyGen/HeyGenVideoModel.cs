@@ -80,11 +80,7 @@ public sealed class HeyGenVideoModel : IVideoModel, IVideoCaller
         var headers = new Dictionary<string, object?>();
         foreach (var pair in _provider.CreateHeadersForSerialization())
         {
-            // The provider adds the user agent to every request, so it is not part of the config.
-            if (
-                pair.Value != null
-                && !pair.Key.Equals("User-Agent", StringComparison.OrdinalIgnoreCase)
-            )
+            if (pair.Value != null)
             {
                 headers[pair.Key] = pair.Value;
             }
