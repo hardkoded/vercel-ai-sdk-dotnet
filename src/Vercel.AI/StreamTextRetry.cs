@@ -292,7 +292,10 @@ internal sealed class StreamTextRetry
     private static bool IsRetryableStreamError(Exception error)
     {
         return RetryWithExponentialBackoffRespectingRetryHeaders.IsRetryableError(error)
-            || (StreamProviderError.IsInstance(error) && error is StreamProviderError { IsRetryable: true });
+            || (
+                StreamProviderError.IsInstance(error)
+                && error is StreamProviderError { IsRetryable: true }
+            );
     }
 
     // Waits on the options' scheduler when tests replace it, as upstream tests use fake timers.
