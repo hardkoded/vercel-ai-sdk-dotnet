@@ -839,19 +839,25 @@ public sealed class OpenResponsesLanguageModel : ILanguageModel
         CancellationToken cancellationToken
     )
     {
-        var headers = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
+        var headers = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        var apiKey = _provider.Options.ApiKey is null
+            ? null
+            : await _provider.Options.ApiKey.ResolveAsync(cancellationToken).ConfigureAwait(false);
+        if (
+            string.IsNullOrWhiteSpace(apiKey)
+            && !string.IsNullOrEmpty(_provider.Options.ApiKeyEnvironmentVariable)
+        )
         {
-            ["Authorization"] =
-                "Bearer "
-                + await ApiKeys
-                    .RequireAsync(
-                        _provider.Options.ApiKey,
-                        _provider.Options.ApiKeyEnvironmentVariable,
-                        null,
-                        cancellationToken
-                    )
-                    .ConfigureAwait(false),
-        };
+            apiKey = Environment.GetEnvironmentVariable(
+                _provider.Options.ApiKeyEnvironmentVariable
+            );
+        }
+
+        if (!string.IsNullOrWhiteSpace(apiKey))
+        {
+            headers["Authorization"] = "Bearer " + apiKey;
+        }
+
         var configured = _provider.Options.Headers is null
             ? null
             : await _provider.Options.Headers.ResolveAsync(cancellationToken).ConfigureAwait(false);

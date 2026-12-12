@@ -33,4 +33,6 @@ Console.WriteLine(result.Text);
 <sup><a href='/examples/ProviderDocs/OpenResponsesDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-open-responses-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
+The API key is optional. When `OpenResponsesOptions.ApiKey` (or the `AI_GATEWAY_API_KEY` environment variable) holds a key, it is sent as a bearer token in the `Authorization` header. Without a key the header is omitted, so a local server that needs no authentication works.
+
 See the [Providers](providers.md) guide for authentication and provider options.
