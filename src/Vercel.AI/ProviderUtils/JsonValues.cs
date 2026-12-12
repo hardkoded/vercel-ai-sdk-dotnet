@@ -289,8 +289,10 @@ public static class JsonValues
 
     /// <summary>
     /// True when <paramref name="value"/> is a JSON object whose values are JSON values.
-    /// Maps to <c>isJSONObject</c>. An array is not a JSON object here, unlike the JavaScript guard, under which
-    /// <c>typeof []</c> is <c>object</c>.
+    /// Maps to <c>isJSONObject</c>. Like the JavaScript guard, under which <c>typeof []</c> is <c>object</c>,
+    /// an empty array or an array whose items are all JSON values is accepted (<see cref="JsonArray"/> and
+    /// <see cref="IEnumerable{T}"/> of <see cref="object"/>). A <see cref="JsonElement"/> is checked by kind, so
+    /// an array element is not an object.
     /// </summary>
     public static bool IsJsonObject(object? value)
     {
@@ -322,6 +324,26 @@ public static class JsonValues
                 foreach (var entry in dictionary)
                 {
                     if (!IsJsonValue(entry.Value))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            case JsonArray array:
+                foreach (var item in array)
+                {
+                    if (!IsJsonValue(item))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            case IEnumerable<object?> items:
+                foreach (var item in items)
+                {
+                    if (!IsJsonValue(item))
                     {
                         return false;
                     }

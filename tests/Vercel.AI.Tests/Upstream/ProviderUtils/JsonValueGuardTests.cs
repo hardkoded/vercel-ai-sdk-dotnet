@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Tests.Upstream.ProviderUtils;
@@ -64,9 +65,18 @@ public sealed class JsonValueGuardTests
         Assert.False(JsonValues.IsJsonValue(new DateTime(2026, 1, 1)));
         Assert.False(JsonValues.IsJsonValue(new object()));
         Assert.False(JsonValues.IsJsonArray(new Dictionary<string, object?>()));
-        Assert.False(JsonValues.IsJsonObject(new object?[] { 1 }));
+        Assert.False(JsonValues.IsJsonObject(new object?[] { new object() }));
         Assert.False(JsonValues.IsJsonValue(new object?[] { new object() }));
         Assert.False(JsonValues.IsJsonObject("value"));
+    }
+
+    [Fact]
+    public void TreatsArraysAsObjectsLikeTypeofObject()
+    {
+        Assert.True(JsonValues.IsJsonObject(Array.Empty<object?>()));
+        Assert.True(JsonValues.IsJsonObject(new object?[] { 1, "two", null }));
+        Assert.True(JsonValues.IsJsonObject(new JsonArray(1, "two")));
+        Assert.False(JsonValues.IsJsonObject(new List<object?> { new object() }));
     }
 
     [Fact]
