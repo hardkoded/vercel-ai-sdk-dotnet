@@ -306,10 +306,12 @@ public sealed class MetaImageModel : IImageModel
 
             return document;
         }
-        catch (JsonException)
+        catch (Exception error) when (error is JsonException or InvalidResponseDataException)
         {
             document?.Dispose();
-            throw new InvalidResponseDataException(body, "Invalid Meta image response.");
+            throw error is InvalidResponseDataException
+                ? error
+                : new InvalidResponseDataException(body, "Invalid Meta image response.");
         }
     }
 

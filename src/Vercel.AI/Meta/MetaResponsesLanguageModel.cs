@@ -28,7 +28,7 @@ public sealed class MetaResponsesLanguageModel : ILanguageModel
     }
 
     /// <inheritdoc />
-    public string SpecificationVersion => "V4";
+    public string SpecificationVersion => "v4";
 
     /// <inheritdoc />
     public string Provider => _model.Provider;

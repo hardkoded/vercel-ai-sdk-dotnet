@@ -125,8 +125,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
     }
 
     /// <summary>
-    /// Creates an Azure OpenAI Responses model. Message and request options are read from the
-    /// <c>azure</c> provider options first and fall back to <c>openai</c> when <c>azure</c> is absent.
+    /// Creates an Azure OpenAI Responses model. Request options and system-message options are read
+    /// from the <c>azure</c> provider options first and fall back to <c>openai</c> when <c>azure</c> is absent. Options of
+    /// other message parts are read from <c>azure</c> only, as upstream does.
     /// </summary>
     public OpenAIResponsesLanguageModel(Azure.AzureOpenAIProvider provider, string modelId)
         : this(provider, modelId, null) { }
