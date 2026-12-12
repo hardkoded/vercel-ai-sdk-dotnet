@@ -77,10 +77,11 @@ public sealed class McpTool
             Title = OptionalString(definition, "title"),
             Description = OptionalString(definition, "description"),
             InputSchema = inputSchema.Clone(),
-            OutputSchema = definition.TryGetProperty("outputSchema", out var outputSchema)
-            && outputSchema.ValueKind == JsonValueKind.Object
-                ? outputSchema.Clone()
-                : null,
+            OutputSchema =
+                definition.TryGetProperty("outputSchema", out var outputSchema)
+                && outputSchema.ValueKind == JsonValueKind.Object
+                    ? outputSchema.Clone()
+                    : null,
             Annotations = McpToolAnnotations.FromJson(definition),
             Meta = McpApps.ToDictionary(definition, "_meta"),
         };

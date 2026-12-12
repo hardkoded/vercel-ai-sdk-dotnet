@@ -15,7 +15,8 @@ namespace Vercel.AI.Tests.Upstream.Mcp.WebMcpTransport;
 /// <summary>Port of <c>webmcp-transport.test.ts</c> &gt; <c>WebMCPTransport</c>.</summary>
 public sealed class WebMcpTransportTests : IAsyncLifetime
 {
-    private const string Prefix = "packages/mcp/src/tool/webmcp-transport.test.ts::WebMCPTransport::";
+    private const string Prefix =
+        "packages/mcp/src/tool/webmcp-transport.test.ts::WebMCPTransport::";
     private const string Commit = "2052b77ab22e6a6f86389752557e260db939d152";
 
     private static readonly WebMcpTool Cart = new()
@@ -42,14 +43,17 @@ public sealed class WebMcpTransportTests : IAsyncLifetime
 
     [Fact]
     [UpstreamTest(
-        Prefix + "discovers tools through the public client and preserves schemas and browser metadata",
+        Prefix
+            + "discovers tools through the public client and preserves schemas and browser metadata",
         Coverage = UpstreamCoverage.Covered,
         Commit = Commit
     )]
     public async Task DiscoversToolsThroughThePublicClientAndPreservesSchemasAndBrowserMetadata()
     {
         var tool = With(Cart);
-        tool.InputSchema = Json("{\"type\":\"object\",\"additionalProperties\":{\"type\":\"string\"}}");
+        tool.InputSchema = Json(
+            "{\"type\":\"object\",\"additionalProperties\":{\"type\":\"string\"}}"
+        );
         tool.OutputSchema = Json(
             "{\"type\":\"object\",\"properties\":{\"items\":{\"type\":\"number\"}}}"
         );
@@ -73,7 +77,10 @@ public sealed class WebMcpTransportTests : IAsyncLifetime
         Assert.Equal(tool.Title, listed.Title);
         Assert.Equal(tool.Description, listed.Description);
         Assert.Equal(tool.InputSchema!.Value.GetRawText(), listed.InputSchema.GetRawText());
-        Assert.Equal(tool.OutputSchema!.Value.GetRawText(), listed.OutputSchema!.Value.GetRawText());
+        Assert.Equal(
+            tool.OutputSchema!.Value.GetRawText(),
+            listed.OutputSchema!.Value.GetRawText()
+        );
         Assert.True(listed.Annotations!.ReadOnlyHint);
         Assert.Null(listed.Annotations.DestructiveHint);
         Assert.Equal(
@@ -94,7 +101,8 @@ public sealed class WebMcpTransportTests : IAsyncLifetime
         "{\"isError\":true,\"content\":[]}"
     )]
     [UpstreamTest(
-        Prefix + "converts the serialized WebMCP result %s without treating application data as an MCP envelope",
+        Prefix
+            + "converts the serialized WebMCP result %s without treating application data as an MCP envelope",
         Coverage = UpstreamCoverage.Covered,
         Commit = Commit
     )]
@@ -104,7 +112,10 @@ public sealed class WebMcpTransportTests : IAsyncLifetime
         string text
     )
     {
-        var context = new FakeModelContext(Cart) { Execute = (_, _, _) => Task.FromResult(serialized) };
+        var context = new FakeModelContext(Cart)
+        {
+            Execute = (_, _, _) => Task.FromResult(serialized),
+        };
         var (client, _) = await Connect(context);
         var tools = await client.ListToolsAsync();
         var getCart = Assert.Single(tools, tool => tool.Name == "getCart");
@@ -122,7 +133,9 @@ public sealed class WebMcpTransportTests : IAsyncLifetime
         Assert.Equal(text, content.GetProperty("text").GetString());
         Assert.Equal(
             JsonNode.Parse(value)?.ToJsonString(),
-            JsonNode.Parse(result.RootElement.GetProperty("structuredContent").GetRawText())?.ToJsonString()
+            JsonNode
+                .Parse(result.RootElement.GetProperty("structuredContent").GetRawText())
+                ?.ToJsonString()
         );
         var modelOutput = Assert.IsType<ContentToolModelOutput>(
             getCart.ToModelOutput!(new ToolModelOutputCall("1", Json("{}"), output))
@@ -178,7 +191,8 @@ public sealed class WebMcpTransportTests : IAsyncLifetime
 
     [Fact]
     [UpstreamTest(
-        Prefix + "keeps colliding tool names bound to their original frame and origin across rediscovery",
+        Prefix
+            + "keeps colliding tool names bound to their original frame and origin across rediscovery",
         Coverage = UpstreamCoverage.Covered,
         Commit = Commit
     )]
@@ -191,10 +205,7 @@ public sealed class WebMcpTransportTests : IAsyncLifetime
         var suffixed = With(Cart);
         suffixed.Name = "getCart_2";
         var (client, context) = await Connect(Cart, otherFrame, otherOrigin, suffixed);
-        Assert.Equal(
-            ["getCart", "getCart_2", "getCart_3", "getCart_2_2"],
-            await Names(client)
-        );
+        Assert.Equal(["getCart", "getCart_2", "getCart_3", "getCart_2_2"], await Names(client));
 
         context.Tools = [suffixed, otherOrigin, otherFrame];
         Assert.Equal(["getCart_2_2", "getCart_3", "getCart_2"], await Names(client));
@@ -206,7 +217,8 @@ public sealed class WebMcpTransportTests : IAsyncLifetime
 
     [Fact]
     [UpstreamTest(
-        Prefix + "namespaces every origin before assigning aliases, even when a secondary origin appears first",
+        Prefix
+            + "namespaces every origin before assigning aliases, even when a secondary origin appears first",
         Coverage = UpstreamCoverage.Covered,
         Commit = Commit
     )]
@@ -301,7 +313,8 @@ public sealed class WebMcpTransportTests : IAsyncLifetime
 
     [Fact]
     [UpstreamTest(
-        Prefix + "skips new registrations from an exhausted origin without recycling approved names",
+        Prefix
+            + "skips new registrations from an exhausted origin without recycling approved names",
         Coverage = UpstreamCoverage.Covered,
         Commit = Commit
     )]
@@ -335,7 +348,8 @@ public sealed class WebMcpTransportTests : IAsyncLifetime
 
     [Fact]
     [UpstreamTest(
-        Prefix + "limits an oversized snapshot per origin without excluding trusted tools listed last",
+        Prefix
+            + "limits an oversized snapshot per origin without excluding trusted tools listed last",
         Coverage = UpstreamCoverage.Covered,
         Commit = Commit
     )]
@@ -361,7 +375,8 @@ public sealed class WebMcpTransportTests : IAsyncLifetime
 
     [Fact]
     [UpstreamTest(
-        Prefix + "isolates rotating origin quotas and admits new trusted tools after the secondary frame is removed",
+        Prefix
+            + "isolates rotating origin quotas and admits new trusted tools after the secondary frame is removed",
         Coverage = UpstreamCoverage.Covered,
         Commit = Commit
     )]
@@ -436,7 +451,8 @@ public sealed class WebMcpTransportTests : IAsyncLifetime
 
     [Fact]
     [UpstreamTest(
-        Prefix + "reports callback failures as tool errors and permission failures as request errors",
+        Prefix
+            + "reports callback failures as tool errors and permission failures as request errors",
         Coverage = UpstreamCoverage.Covered,
         Note = "A WebMcpException carries the DOM error name that upstream reads from error.name.",
         Commit = Commit
@@ -610,10 +626,11 @@ public sealed class WebMcpTransportTests : IAsyncLifetime
         return (client, transport);
     }
 
-    private async Task<(Client Client, FakeModelContext Context, Transport Transport)> ConnectWithTransport(
-        List<WebMcpTool>? tools,
-        IReadOnlyList<string>? fromOrigins
-    )
+    private async Task<(
+        Client Client,
+        FakeModelContext Context,
+        Transport Transport
+    )> ConnectWithTransport(List<WebMcpTool>? tools, IReadOnlyList<string>? fromOrigins)
     {
         var context = new FakeModelContext(tools ?? [Cart]);
         var transport = new Transport(context, fromOrigins);
@@ -632,10 +649,14 @@ public sealed class WebMcpTransportTests : IAsyncLifetime
         public List<IReadOnlyList<string>?> GetToolsOrigins { get; } = [];
 
         public List<(WebMcpTool Tool, JsonElement? Input, CancellationToken Token)> Calls { get; } =
-            [];
+        [];
 
-        public Func<WebMcpTool, JsonElement?, CancellationToken, Task<string>> Execute { get; set; } =
-            (_, _, _) => Task.FromResult("{\"items\":2}");
+        public Func<
+            WebMcpTool,
+            JsonElement?,
+            CancellationToken,
+            Task<string>
+        > Execute { get; set; } = (_, _, _) => Task.FromResult("{\"items\":2}");
 
         public Task<IReadOnlyList<WebMcpTool>> GetToolsAsync(
             IReadOnlyList<string>? fromOrigins = null,

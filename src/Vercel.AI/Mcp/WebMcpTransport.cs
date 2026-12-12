@@ -257,11 +257,9 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
     }
 
     private static string GetErrorMessage(Exception error) =>
-        error is WebMcpException { Message.Length: 0 } named
-            ? named.Name
-            : error.Message is { Length: > 0 } text
-                ? text
-                : error.GetType().Name;
+        error is WebMcpException { Message.Length: 0 } named ? named.Name
+        : error.Message is { Length: > 0 } text ? text
+        : error.GetType().Name;
 
     private static string OriginPrefix(string origin)
     {
@@ -445,9 +443,7 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
         string text;
         try
         {
-            text = await _modelContext
-                .ExecuteToolAsync(tool, input, signal)
-                .ConfigureAwait(false);
+            text = await _modelContext.ExecuteToolAsync(tool, input, signal).ConfigureAwait(false);
         }
         catch (Exception error)
         {
@@ -464,9 +460,8 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
                         new JsonObject
                         {
                             ["type"] = "text",
-                            ["text"] = operation.Message.Length > 0
-                                ? operation.Message
-                                : operation.Name,
+                            ["text"] =
+                                operation.Message.Length > 0 ? operation.Message : operation.Name,
                         },
                     },
                     ["isError"] = true,
@@ -582,10 +577,10 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
         }
 
         definition["description"] = tool.Description;
-        definition["inputSchema"] =
-            tool.InputSchema is { ValueKind: not JsonValueKind.Undefined } input
-                ? JsonNode.Parse(input.GetRawText())
-                : new JsonObject { ["type"] = "object", ["properties"] = new JsonObject() };
+        definition["inputSchema"] = tool.InputSchema
+            is { ValueKind: not JsonValueKind.Undefined } input
+            ? JsonNode.Parse(input.GetRawText())
+            : new JsonObject { ["type"] = "object", ["properties"] = new JsonObject() };
         if (tool.OutputSchema is { ValueKind: not JsonValueKind.Undefined } output)
         {
             definition["outputSchema"] = JsonNode.Parse(output.GetRawText());
