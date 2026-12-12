@@ -447,8 +447,7 @@ public sealed class QuiverAIParityTests
     [Fact]
     [UpstreamTest(
         Provider + "creates language models and throws for unsupported embedding models",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The port has no textEmbeddingModel alias."
+        Coverage = UpstreamCoverage.Covered
     )]
     public void CreatesLanguageModelsAndThrowsForUnsupportedEmbeddingModels()
     {
@@ -456,6 +455,9 @@ public sealed class QuiverAIParityTests
         Assert.Equal("arrow-2", provider.LanguageModel("arrow-2").ModelId);
         Assert.Equal("quiverai.responses", provider.LanguageModel("arrow-2-telos").Provider);
         Assert.Throws<NoSuchModelError>(() => provider.EmbeddingModel("embed-model"));
+#pragma warning disable CS0618 // TextEmbeddingModel is the deprecated alias under test.
+        Assert.Throws<NoSuchModelError>(() => provider.TextEmbeddingModel("embed-model"));
+#pragma warning restore CS0618
     }
 
     [Fact]

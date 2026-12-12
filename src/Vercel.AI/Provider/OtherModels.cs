@@ -895,6 +895,13 @@ public abstract class ProviderBase
         throw Unsupported(modelId, "embedding");
     }
 
+    /// <summary>Deprecated alias of <see cref="EmbeddingModel(string)"/>. Maps to <c>textEmbeddingModel</c>.</summary>
+    [Obsolete("Use EmbeddingModel instead.")]
+    public virtual IEmbeddingModel TextEmbeddingModel(string modelId)
+    {
+        return EmbeddingModel(modelId);
+    }
+
     /// <summary>Returns an image model.</summary>
     public virtual IImageModel ImageModel(string modelId)
     {

@@ -24,15 +24,17 @@ public sealed class CreateTencentTests : IDisposable
     [Fact]
     [UpstreamTest(
         Prefix + "throws NoSuchModelError for embedding and image models",
-        Coverage = UpstreamCoverage.Partial,
-        Commit = Commit,
-        Note = "The port has no textEmbeddingModel alias, so that check is not ported."
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
     )]
     public void Throws_NoSuchModelError_for_embedding_and_image_models()
     {
         var provider = TencentProviderType.Create();
 
         Assert.Throws<NoSuchModelError>(() => provider.EmbeddingModel("model"));
+#pragma warning disable CS0618 // TextEmbeddingModel is the deprecated alias under test.
+        Assert.Throws<NoSuchModelError>(() => provider.TextEmbeddingModel("model"));
+#pragma warning restore CS0618
         Assert.Throws<NoSuchModelError>(() => provider.ImageModel("model"));
     }
 }

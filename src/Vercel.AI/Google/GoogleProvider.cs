@@ -269,13 +269,6 @@ public class GoogleProvider
         return EmbeddingModel(modelId);
     }
 
-    /// <summary>Deprecated alias of <see cref="EmbeddingModel(string)"/>. Maps to <c>textEmbeddingModel</c>.</summary>
-    [Obsolete("Use EmbeddingModel instead.")]
-    public IEmbeddingModel TextEmbeddingModel(string modelId)
-    {
-        return EmbeddingModel(modelId);
-    }
-
     /// <summary>Creates an image model. Maps to <c>image</c>.</summary>
     public IImageModel Image(string modelId, GoogleImageSettings? settings = null)
     {
