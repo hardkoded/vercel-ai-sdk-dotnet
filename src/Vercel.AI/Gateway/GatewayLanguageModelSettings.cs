@@ -758,6 +758,9 @@ public static class GatewayModelId
     /// <summary><c>openai/gpt-6.2-sol-fast</c>.</summary>
     public const string OpenaiGpt62SolFast = "openai/gpt-6.2-sol-fast";
 
+    /// <summary><c>openai/gpt-6.3-astra</c>.</summary>
+    public const string OpenaiGpt63Astra = "openai/gpt-6.3-astra";
+
     /// <summary><c>openai/gpt-oss-120b</c>.</summary>
     public const string OpenaiGptOss120b = "openai/gpt-oss-120b";
 

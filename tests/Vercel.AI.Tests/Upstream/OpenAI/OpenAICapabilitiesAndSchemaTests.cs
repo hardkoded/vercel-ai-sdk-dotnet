@@ -131,6 +131,7 @@ public sealed class OpenAICapabilitiesAndSchemaTests
             {
                 "gpt-6-astra",
                 "gpt-6.1-sol",
+                "gpt-6.3-astra",
                 "gpt-6.2-astra",
                 "gpt-6.2-sol",
                 // Unlisted reasoning models use the generic reasoning row.
@@ -201,6 +202,7 @@ public sealed class OpenAICapabilitiesAndSchemaTests
             {
                 "o1",
                 "gpt-4.1",
+                "gpt-6.3-astra",
                 "gpt-6.2-astra",
                 "gpt-6.2-sol",
                 "gpt-99-chat-latest",

@@ -163,6 +163,30 @@ internal static class OpenAIModelDefinitions
     public static readonly IReadOnlyDictionary<string, OpenAILanguageModelRow> Rows =
         new Dictionary<string, OpenAILanguageModelRow>(StringComparer.Ordinal)
         {
+            ["gpt-6.3-astra"] = new()
+            {
+                Endpoints = ["chat", "responses"],
+                Documented = true,
+                ReasoningEfforts = ["low", "medium", "high", "xhigh", "max"],
+                SamplingAtReasoningEffortNone = false,
+                Temperature = ModelCapability.Unsupported,
+                TopP = ModelCapability.Unsupported,
+                Logprobs = ModelCapability.Unsupported,
+                AsyncTools = true,
+                FlexProcessing = false,
+                PriorityProcessing = true,
+                ConfigurationUpdates = true,
+                PromptCacheRetention = false,
+                PromptCacheOptions = true,
+                ChatTemperature = true,
+                ChatFunctionToolsWithReasoning = false,
+                ResponsesLogprobsRequireNonReasoning = true,
+                SystemMessageMode = "developer",
+                ProviderOptions = new Dictionary<string, ModelCapability>(StringComparer.Ordinal)
+                {
+                    ["serviceTier"] = OpenAIModelConditions.WithoutUltrafast,
+                },
+            },
             ["gpt-6.2-astra"] = new()
             {
                 Endpoints = ["chat", "responses"],
