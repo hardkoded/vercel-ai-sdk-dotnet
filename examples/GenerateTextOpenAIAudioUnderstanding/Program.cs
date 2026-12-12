@@ -4,6 +4,7 @@
 
 using Vercel.AI;
 using Vercel.AI.OpenAI;
+using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
 
 // OpenAI Responses API audio understanding with gpt-6.3-astra.
