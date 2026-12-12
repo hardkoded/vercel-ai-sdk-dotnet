@@ -35,7 +35,7 @@ public sealed class StreamProviderErrorIntegrationTests
     private const string Commit = "8f41d40f2be8e3c7ed0471dd7b712d4cc676d419";
 
     private const string PartialNote =
-        "Upstream asserts StreamProviderError.isInstance. The port normalizes to Vercel.AI.Prompt.StreamProviderError, which is not the marker-based Vercel.AI.Util.StreamProviderError (issue #2739).";
+        "Upstream asserts StreamProviderError.isInstance. The port normalizes to Vercel.AI.Util.StreamProviderError, which is not the marker-based Vercel.AI.Util.StreamProviderError (issue #2739).";
 
     private static string Sse(object frame) => $"data: {JsonSerializer.Serialize(frame)}\n\n";
 
@@ -73,7 +73,7 @@ public sealed class StreamProviderErrorIntegrationTests
         }
 
         var errorPart = Assert.IsType<ErrorPart>(Assert.Single(parts, p => p.Type == "error"));
-        var providerError = Assert.IsType<Vercel.AI.Prompt.StreamProviderError>(errorPart.Error);
+        var providerError = Assert.IsType<Vercel.AI.Util.StreamProviderError>(errorPart.Error);
         Assert.Equal(message, providerError.Message);
         Assert.Equal(type, providerError.Type);
         Assert.Equal(code?.ToString(), providerError.Code?.ToString());

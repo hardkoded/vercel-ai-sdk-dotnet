@@ -13,12 +13,13 @@ public sealed class AudioUnderstandingCapabilityTests
     [Fact]
     [UpstreamTest(
         "packages/openai/src/openai-language-model-capabilities.test.ts::getOpenAILanguageModelCapabilities > audio understanding capability::gates Responses API audio understanding to the exact gpt-6.3-astra model ID",
-        Coverage = UpstreamCoverage.Partial,
-        Commit = "ae3beec5c511d4a5be799058f9eb0bad28d02e86",
-        Note = "The port has no entry-level capabilities object, so the aggregate inputs.audio condition (Responses API only) is not asserted. The flag and the endpoint lookup are."
+        Commit = "ae3beec5c511d4a5be799058f9eb0bad28d02e86"
     )]
     public void Gates_Responses_API_audio_understanding_to_the_exact_gpt_6_3_astra_model_ID()
     {
+        var astraEntry = OpenAIModelCatalog.GetOpenAILanguageModelEntry("gpt-6.3-astra");
+        Assert.True(astraEntry.AudioUnderstanding);
+        Assert.Equal(OpenAIModelConditions.ResponsesApiOnly, astraEntry.AudioInput);
         Assert.True(
             OpenAILanguageModelCapabilities.ForModel("gpt-6.3-astra").SupportsAudioUnderstanding
         );
@@ -44,6 +45,9 @@ public sealed class AudioUnderstandingCapabilityTests
             }
         )
         {
+            var entry = OpenAIModelCatalog.GetOpenAILanguageModelEntry(modelId);
+            Assert.False(entry.AudioUnderstanding, modelId);
+            Assert.NotEqual(OpenAIModelConditions.ResponsesApiOnly, entry.AudioInput);
             Assert.False(
                 OpenAILanguageModelCapabilities.ForModel(modelId).SupportsAudioUnderstanding,
                 modelId

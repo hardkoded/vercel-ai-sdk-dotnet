@@ -101,7 +101,7 @@ public sealed class OpenResponsesIntegrationTests
     [UpstreamTest(
         Prefix + "normalizes an Open Responses error event without merging type and code",
         Coverage = UpstreamCoverage.Partial,
-        Note = "Upstream asserts StreamProviderError.isInstance. The port normalizes to Vercel.AI.Prompt.StreamProviderError, which is not the marker-based Vercel.AI.Util.StreamProviderError (issue #2739).",
+        Note = "Upstream asserts StreamProviderError.isInstance. The port normalizes to Vercel.AI.Util.StreamProviderError, which is not the marker-based Vercel.AI.Util.StreamProviderError (issue #2739).",
         Commit = Commit
     )]
     public async Task NormalizesAnOpenResponsesErrorEventWithoutMergingTypeAndCode()
@@ -151,7 +151,7 @@ public sealed class OpenResponsesIntegrationTests
         }
 
         var errorPart = Assert.IsType<ErrorPart>(Assert.Single(parts, p => p.Type == "error"));
-        var providerError = Assert.IsType<Vercel.AI.Prompt.StreamProviderError>(errorPart.Error);
+        var providerError = Assert.IsType<Vercel.AI.Util.StreamProviderError>(errorPart.Error);
         Assert.Equal(data.error.message, providerError.Message);
         Assert.Equal(data.type, providerError.Type);
         Assert.Equal(data.error.code, providerError.Code);

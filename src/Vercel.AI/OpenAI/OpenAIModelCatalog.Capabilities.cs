@@ -19,6 +19,9 @@ internal sealed class OpenAILanguageModelEntry
     /// <summary>Video input support. Maps to <c>capabilities.language.inputs.video</c>.</summary>
     public ModelCapability VideoInput { get; init; } = ModelCapability.Unknown;
 
+    /// <summary>Audio input support. Maps to <c>capabilities.language.inputs.audio</c>.</summary>
+    public ModelCapability AudioInput { get; init; } = ModelCapability.Unknown;
+
     /// <summary>
     /// Whether the Responses API accepts <c>input_audio</c>. Maps to
     /// <c>capabilities.language.endpoints.responses.audioUnderstanding</c>. A dated snapshot does not inherit it.
@@ -133,6 +136,10 @@ internal static partial class OpenAIModelCatalog
             Row = row,
             VideoInput =
                 row.VideoUnderstanding ? OpenAIModelConditions.ResponsesApiOnly
+                : row.Documented ? ModelCapability.Unsupported
+                : ModelCapability.Unknown,
+            AudioInput =
+                row.AudioUnderstanding ? OpenAIModelConditions.ResponsesApiOnly
                 : row.Documented ? ModelCapability.Unsupported
                 : ModelCapability.Unknown,
             AudioUnderstanding = row.AudioUnderstanding,
@@ -255,6 +262,7 @@ internal static partial class OpenAIModelCatalog
                 Discontinued = entry.Discontinued,
                 Row = row,
                 AudioUnderstanding = false,
+                AudioInput = row.Documented ? ModelCapability.Unsupported : ModelCapability.Unknown,
                 VideoInput = row.Documented ? ModelCapability.Unsupported : ModelCapability.Unknown,
                 ProviderOptions = entry.ProviderOptions,
             };
