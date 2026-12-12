@@ -173,6 +173,8 @@
         <Project Path="examples/GenerateTextMetaReasoningEffort/GenerateTextMetaReasoningEffort.csproj" />
         <Project Path="examples/GenerateTextMetaWebSearch/GenerateTextMetaWebSearch.csproj" />
         <Project Path="examples/GenerateTextOpenAIAudioUnderstanding/GenerateTextOpenAIAudioUnderstanding.csproj" />
+        <Project Path="examples/GenerateTextOpenAIVideoUnderstanding/GenerateTextOpenAIVideoUnderstanding.csproj" />
+        <Project Path="examples/GenerateTextOpenAIVideoUnderstandingClient/GenerateTextOpenAIVideoUnderstandingClient.csproj" />
         <Project Path="examples/StreamTextMetaBasic/StreamTextMetaBasic.csproj" />
         <Project Path="examples/StreamTextMetaToolCall/StreamTextMetaToolCall.csproj" />
         <Project Path="examples/GenerateSpeechInworldBasic/GenerateSpeechInworldBasic.csproj" />
