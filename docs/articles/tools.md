@@ -546,7 +546,7 @@ OpenAI Responses does not yet read `custom_tool_call` items in a response ([#571
 
 ## Web fetch tool
 
-`WebFetchTools.Create` (`Vercel.AI.WebFetch`) lets agents read web pages and documents by URL. It maps to `experimental_createWebFetchTool` of `@ai-sdk/tool-web-fetch` and is part of `Vercel.AI`.
+`WebFetchTools.Create` (`Vercel.AI.WebFetch`) lets agents read web pages and documents by URL. It maps to `experimental_createWebFetchTool` of `@ai-sdk/tool-web-fetch` and is part of `Vercel.AI`. `WebFetchTools.ExperimentalCreateWebFetchTool` is a deprecated alias of `Create` (upstream keeps `experimental_createWebFetchTool` as an alias of `createWebFetchTool`); use `Create`.
 
 Namespaces: `Vercel.AI.WebFetch`.
 
