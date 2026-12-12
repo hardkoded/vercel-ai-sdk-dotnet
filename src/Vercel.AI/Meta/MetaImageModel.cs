@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
@@ -53,6 +54,58 @@ public sealed class MetaImageModel : IImageModel
     {
         _config = config ?? throw new ArgumentNullException(nameof(config));
         ModelId = modelId ?? throw new ArgumentNullException(nameof(modelId));
+    }
+
+    /// <summary>
+    /// Serializes the model id and config for a workflow boundary. Maps to <c>[WORKFLOW_SERIALIZE]</c>. The API key and
+    /// headers are not part of the serialized config. Pass the key to <see cref="Deserialize"/>.
+    /// </summary>
+    public SerializedModelOptions Serialize() =>
+        ModelOptionsSerialization.SerializeModelOptions(
+            ModelId,
+            new Dictionary<string, object?>
+            {
+                ["provider"] = _config.Provider,
+                ["baseURL"] = _config.BaseUrl,
+            }
+        );
+
+    /// <summary>Restores a model from <see cref="Serialize"/>. Maps to <c>[WORKFLOW_DESERIALIZE]</c>.</summary>
+    /// <param name="serialized">The serialized model id and config.</param>
+    /// <param name="apiKey">API key. Defaults to the <c>META_API_KEY</c> environment variable.</param>
+    /// <param name="handler">HTTP handler. Pass one from tests.</param>
+    public static MetaImageModel Deserialize(
+        SerializedModelOptions serialized,
+        string? apiKey = null,
+        HttpMessageHandler? handler = null
+    )
+    {
+        serialized = serialized ?? throw new ArgumentNullException(nameof(serialized));
+        return MetaProvider
+            .Create(
+                new OpenAICompatibleOptions
+                {
+                    ApiKey = apiKey,
+                    BaseUrl = BaseUrlOf(serialized) ?? MetaProvider.DefaultBaseUrl,
+                },
+                handler
+            )
+            .Image(serialized.ModelId);
+    }
+
+    internal static string? BaseUrlOf(SerializedModelOptions serialized)
+    {
+        if (!serialized.Config.TryGetValue("baseURL", out var value))
+        {
+            return null;
+        }
+
+        return value switch
+        {
+            string text => text,
+            JsonElement { ValueKind: JsonValueKind.String } json => json.GetString(),
+            _ => null,
+        };
     }
 
     /// <summary>Specification version.</summary>

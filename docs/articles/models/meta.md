@@ -246,3 +246,7 @@ The following options are available under `providerOptions.meta`:
 | Model | Sizes | Image Editing | Mask Input | Max Images Per Call |
 | --- | --- | --- | --- | --- |
 | `muse-image-1.0` | A `WxH` string that sets the aspect ratio. The output resolution is fixed. | Yes | No | 10 |
+
+## Workflow serialization
+
+`MetaResponsesLanguageModel` and `MetaImageModel` have `Serialize()` and a static `Deserialize(serialized, apiKey, handler)`, mapping upstream's `[WORKFLOW_SERIALIZE]` and `[WORKFLOW_DESERIALIZE]`. The serialized config holds the provider name and the base URL. It never holds the API key or headers, so a serialized model is safe to store. Pass the key to `Deserialize`, or set `META_API_KEY`.
