@@ -1087,6 +1087,8 @@ HeyGen enforces its own [media limits](https://developers.heygen.com/docs/models
 
 `DecisionHeyGenModel.Serialize()` returns a `SerializedModelOptions` with the model id, `baseURL`, and the resolved request headers, including the `x-api-key` header. `DecisionHeyGenModel.Deserialize(options, httpClient)` restores the model. The HTTP client is not serialized.
 
+`HeyGenVideoModel.Serialize()` returns a `SerializedModelOptions` with the model id, `baseURL`, and the resolved request headers, including the `x-api-key` header, so the model can cross a workflow boundary. `HeyGenVideoModel.Deserialize(options, handler)` restores it. An operation returned by `DoStartAsync` is plain JSON, so it survives the same boundary and can be passed to `DoStatusAsync` on the restored model.
+
 | Model | Boolean | Choice | Score | Box | Image input | Reasoning | Max output tokens |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `heygen-decision-1` | Yes | Yes | Yes | No | Yes | No | No |
