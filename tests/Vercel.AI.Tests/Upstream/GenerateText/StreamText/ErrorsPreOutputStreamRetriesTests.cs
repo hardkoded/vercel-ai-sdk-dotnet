@@ -331,7 +331,7 @@ public sealed class ErrorsPreOutputStreamRetriesTests
         Assert.Equal(2, model.CallCount);
         Assert.Single(parts, part => part.Type == "error");
         var error = Assert.Single(errors);
-        Assert.IsType<Vercel.AI.Prompt.StreamProviderError>(error);
+        Assert.IsType<Vercel.AI.Util.StreamProviderError>(error);
         Assert.Equal(1, errorChunks);
     }
 

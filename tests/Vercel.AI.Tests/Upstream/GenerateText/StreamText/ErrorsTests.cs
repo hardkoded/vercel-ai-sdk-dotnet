@@ -1136,7 +1136,7 @@ public sealed class ErrorsTests
 
         Assert.Equal(3, model.CallCount);
         var error = Assert.Single(errors);
-        Assert.IsType<Vercel.AI.Prompt.StreamProviderError>(error);
+        Assert.IsType<Vercel.AI.Util.StreamProviderError>(error);
         Assert.Equal("final overload", error.Message);
         Assert.Contains(parts, part => part is ErrorPart { Error.Message: "final overload" });
     }

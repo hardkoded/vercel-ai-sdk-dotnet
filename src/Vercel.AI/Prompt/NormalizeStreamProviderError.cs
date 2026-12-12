@@ -2,6 +2,8 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using Vercel.AI.Util;
+
 namespace Vercel.AI.Prompt;
 
 /// <summary>A provider stream payload that already carries status metadata.</summary>
@@ -44,43 +46,6 @@ public sealed class ProviderStreamError
     public object? Data { get; }
 }
 
-/// <summary>A normalized stream provider error. Maps to <c>StreamProviderError</c>.</summary>
-public sealed class StreamProviderError : Exception
-{
-    /// <summary>Creates the error.</summary>
-    public StreamProviderError(
-        string message,
-        string? type,
-        object? code,
-        int? statusCode,
-        bool isRetryable,
-        object? data
-    )
-        : base(message)
-    {
-        Type = type;
-        Code = code;
-        StatusCode = statusCode;
-        IsRetryable = isRetryable;
-        Data = data;
-    }
-
-    /// <summary>Provider type.</summary>
-    public string? Type { get; }
-
-    /// <summary>Provider code.</summary>
-    public object? Code { get; }
-
-    /// <summary>HTTP status.</summary>
-    public int? StatusCode { get; }
-
-    /// <summary>Whether the caller should retry.</summary>
-    public bool IsRetryable { get; }
-
-    /// <summary>Original payload.</summary>
-    public new object? Data { get; }
-}
-
 /// <summary>An error-shaped value that must be returned unchanged.</summary>
 public sealed class PreservedStreamError
 {
@@ -107,7 +72,11 @@ public static class StreamErrors
     /// </summary>
     public static object? NormalizeStreamProviderError(object? error)
     {
-        if (error is Exception || error is PreservedStreamError || error is StreamProviderError)
+        if (
+            error is Exception
+            || error is PreservedStreamError
+            || StreamProviderError.IsInstance(error)
+        )
         {
             return error;
         }
