@@ -68,7 +68,7 @@ internal sealed class OpenAILanguageModelRow
     /// <summary>Model-specific restrictions on accepted provider option values.</summary>
     public IReadOnlyDictionary<string, ModelCapability>? ProviderOptions { get; init; }
 
-    /// <summary>A copy of the row without video understanding, for a dated snapshot of an exact-ID gated model.</summary>
+    /// <summary>A copy of the row without video understanding, for a dated snapshot of an exact-ID gated model. .NET-only helper for the inline exact-ID branch of <c>getOpenAILanguageModelEntry</c>, which builds the same copy with object spreads.</summary>
     public OpenAILanguageModelRow WithoutVideoUnderstanding()
     {
         var copy = (OpenAILanguageModelRow)MemberwiseClone();

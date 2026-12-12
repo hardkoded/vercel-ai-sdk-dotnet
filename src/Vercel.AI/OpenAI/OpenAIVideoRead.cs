@@ -102,7 +102,7 @@ public sealed class OpenAIVideoMetadata
     public bool HasAudio { get; set; }
 }
 
-/// <summary>A frame of a <c>read</c> result.</summary>
+/// <summary>A frame of a <c>read</c> result. Maps to the inline <c>frames</c> element of <c>videoReadOutputSchema</c>; typed here because C# has no inline shapes.</summary>
 public sealed class OpenAIVideoFrame
 {
     /// <summary>Timestamp of the frame in seconds.</summary>
@@ -112,7 +112,7 @@ public sealed class OpenAIVideoFrame
     public string? ImageUrl { get; set; }
 }
 
-/// <summary>The audio of a <c>read</c> result.</summary>
+/// <summary>The audio of a <c>read</c> result. Maps to the inline <c>audio</c> object of <c>videoReadOutputSchema</c>; typed here because C# has no inline shapes.</summary>
 public sealed class OpenAIVideoAudio
 {
     /// <summary>Start of the audio in seconds.</summary>
@@ -158,7 +158,7 @@ public sealed class OpenAIVideoReadOutput
     public OpenAIVideoReadOutputValue? Output { get; set; }
 }
 
-/// <summary>Options of <see cref="OpenAITools.VideoRead"/>.</summary>
+/// <summary>Options of <see cref="OpenAITools.VideoRead"/>. Maps to <c>OpenAIVideoReadArgs</c> and the factory options of <c>videoRead</c>; named like the other <c>*ToolOptions</c> of this port, which also carry <c>execute</c>.</summary>
 public sealed class OpenAIVideoReadToolOptions
 {
     /// <summary>

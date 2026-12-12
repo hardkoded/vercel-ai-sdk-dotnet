@@ -51,6 +51,15 @@ public sealed class VideoUnderstandingCapabilityTests
             Assert.False(entry.Row.VideoUnderstanding, modelId);
             Assert.False(OpenAILanguageModelCapabilities.ForModel(modelId).VideoUnderstanding);
             Assert.NotEqual(OpenAIModelConditions.ResponsesApiOnly, entry.VideoInput);
+            if (
+                OpenAIModelCapabilitiesLookup
+                    .Get(modelId)
+                    ?.Endpoints.TryGetValue("responses", out var endpoint) == true
+            )
+            {
+                var language = (OpenAILanguageCapabilities)endpoint.Capabilities.Language!;
+                Assert.False(language.Tools.VideoRead, modelId);
+            }
         }
     }
 }
