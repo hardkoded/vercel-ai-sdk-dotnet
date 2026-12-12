@@ -291,15 +291,24 @@ public sealed class WebMcpTransportTests : IAsyncLifetime
     [UpstreamTest(
         Prefix + "releases removed descriptors while reserving aliases for their original owners",
         Coverage = UpstreamCoverage.Covered,
-        Note = "The upstream assertion on the private tools map becomes the unknown-tool call, which the transport rejects with -32602.",
+        Note = "The upstream toHaveProperty('tools', new Map()) check reads the private _tools field by reflection.",
         Commit = Commit
     )]
     public async Task ReleasesRemovedDescriptorsWhileReservingAliasesForTheirOriginalOwners()
     {
-        var (client, context) = await Connect();
+        var (client, context, transport) = await ConnectWithTransport(null, null);
         await client.ListToolDefinitionsAsync();
         context.Tools = [];
         await client.ListToolDefinitionsAsync();
+        var tools = (System.Collections.IDictionary)
+            typeof(Transport)
+                .GetField(
+                    "_tools",
+                    System.Reflection.BindingFlags.Instance
+                        | System.Reflection.BindingFlags.NonPublic
+                )!
+                .GetValue(transport)!;
+        Assert.Empty(tools);
         var error = await Assert.ThrowsAsync<MCPClientError>(() => client.CallToolAsync("getCart"));
         Assert.Equal(-32602, error.Code);
 
@@ -399,14 +408,12 @@ public sealed class WebMcpTransportTests : IAsyncLifetime
         var newTrusted = With(Cart, name: "newTrustedTool");
         context.Tools = [With(secondary, name: "overflow"), Cart, newTrusted];
         var definitions = await client.ListToolDefinitionsAsync();
-        var metas = definitions
-            .Tools.Select(tool => JsonDocument.Parse(tool.Meta!["ai-sdk.dev/webmcp"].GetRawText()))
-            .ToList();
+        var metas = definitions.Tools.Select(tool => tool.Meta!["ai-sdk.dev/webmcp"]).ToList();
         Assert.Equal(2, metas.Count);
-        Assert.Equal(Cart.Name, metas[0].RootElement.GetProperty("name").GetString());
-        Assert.Equal(Cart.Origin, metas[0].RootElement.GetProperty("origin").GetString());
-        Assert.Equal(newTrusted.Name, metas[1].RootElement.GetProperty("name").GetString());
-        Assert.Equal(Cart.Origin, metas[1].RootElement.GetProperty("origin").GetString());
+        Assert.Equal(Cart.Name, metas[0].GetProperty("name").GetString());
+        Assert.Equal(Cart.Origin, metas[0].GetProperty("origin").GetString());
+        Assert.Equal(newTrusted.Name, metas[1].GetProperty("name").GetString());
+        Assert.Equal(Cart.Origin, metas[1].GetProperty("origin").GetString());
         Assert.Equal(trustedName, definitions.Tools[0].Name);
         await client.CallToolAsync(trustedName);
         var error = await Assert.ThrowsAsync<MCPClientError>(() =>

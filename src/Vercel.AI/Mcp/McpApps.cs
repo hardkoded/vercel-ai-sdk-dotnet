@@ -72,6 +72,14 @@ public sealed class McpTool
             throw new FormatException("Tool inputSchema must be an object.");
         }
 
+        if (
+            definition.TryGetProperty("outputSchema", out var declaredOutputSchema)
+            && declaredOutputSchema.ValueKind is not (JsonValueKind.Object or JsonValueKind.Null)
+        )
+        {
+            throw new FormatException("Tool outputSchema must be an object.");
+        }
+
         var tool = new McpTool(name)
         {
             Title = OptionalString(definition, "title"),

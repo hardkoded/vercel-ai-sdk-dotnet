@@ -180,6 +180,7 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
     /// <inheritdoc />
     public Task StartAsync(CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         lock (_gate)
         {
             if (_controller is not null)
@@ -235,6 +236,9 @@ public sealed class WebMcpTransport : IMcpLifecycleTransport, IMcpServerRequestT
                 return Task.CompletedTask;
             }
 
+            // Cancel before clearing, so a listing that is still running sees the cancellation under the lock
+            // and cannot repopulate the state of a closed session.
+            controller.Cancel();
             _controller = null;
             _tools = new Dictionary<string, WebMcpTool>(StringComparer.Ordinal);
             _aliases.Clear();
