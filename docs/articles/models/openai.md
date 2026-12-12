@@ -90,7 +90,7 @@ A decision state image part takes the file part provider option `openai.imageDet
 `OpenAIResponsesProviderMetadata`, `OpenAIResponsesReasoningProviderMetadata`, `OpenAIResponsesTextProviderMetadata`, `OpenAIResponsesSourceDocumentProviderMetadata`, `OpenAIResponsesToolCallProviderMetadata` and `OpenAIResponsesCompactionProviderMetadata` read the `openai` entry of provider metadata as typed objects. Each has a `From` method that returns `null` when there is no `openai` entry:
 
 ```csharp
-var toolCall = OpenAIResponsesToolCallProviderMetadata.From(toolCallPart.ProviderMetadata);
+var toolCall = OpenAIResponsesToolCallProviderMetadata.From(toolCallPart.ToolCall.ProviderMetadata);
 var itemId = toolCall?.OpenAI.ItemId;
 ```
 
