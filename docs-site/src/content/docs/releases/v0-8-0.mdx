@@ -1,0 +1,402 @@
+---
+title: "v0.8.0"
+description: "Vercel AI SDK for .NET v0.8.0: the Meta, Inworld, and Topaz providers, GPT-6.3 Astra audio and video understanding, richer Cohere support, Kling 4.0 and FLUX 3.1 video, MCP notifications and progress, and conversation compaction helpers."
+sidebar:
+  label: "v0.8.0"
+  order: 1
+editUrl: "https://github.com/hardkoded/vercel-ai-sdk-dotnet/edit/main/docs-site/src/content/docs/releases/v0-8-0.mdx"
+---
+
+_Released December 14, 2026_
+
+v0.8.0 adds three providers and a lot of new media and agent tooling. The new **Meta** provider brings the Muse language and image models, **Inworld** adds speech and transcription, and **Topaz** upscales and restores images and video. **GPT-6.3 Astra** can now listen to audio and watch video. **Cohere** gains chat options, image embeddings, Rerank 5 relevant spans, and transcription. **Kling 4.0**, **FLUX 3.1 video**, **HappyWan**, and **Nano Banana 3** extend generation. The **MCP client** reports notifications and progress, and a new set of **compaction helpers** keeps long conversations inside the context window.
+
+```bash
+dotnet add package Vercel.AI --version 0.8.0
+```
+
+The full changelog is on the [GitHub release](https://github.com/hardkoded/vercel-ai-sdk-dotnet/releases/tag/v0.8.0). Compare: [v0.7.0...v0.8.0](https://github.com/hardkoded/vercel-ai-sdk-dotnet/compare/v0.7.0...v0.8.0).
+
+## Meta provider
+
+`MetaProvider` (`Vercel.AI.Meta`, key `META_API_KEY`) creates the Muse language models through Meta's Responses API, and Muse Image through its images API ([#2732](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2732)). The language models take text, images, and PDFs, and support streaming, tools, structured output, and reasoning:
+
+```csharp
+using Vercel.AI;
+using Vercel.AI.Meta;
+
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = MetaProvider.Create().LanguageModel("muse-spark-1.3"),
+        Prompt = "How many prime numbers are there between 100 and 200?",
+        Reasoning = "high",
+    }
+);
+
+Console.WriteLine(result.ReasoningText);
+```
+
+Muse models always reason. `Reasoning` accepts `minimal` through `max`, and reasoning is carried across turns as encrypted reasoning, so multi-turn conversations and tool loops keep the model's earlier thinking. Ground answers in the web with `MetaTools.WebSearch`.
+
+Muse Image generates and edits images:
+
+```csharp
+var result = await GenerateImage.GenerateImageAsync(
+    new GenerateImageRequest
+    {
+        Model = MetaProvider.Create().Image("muse-image-1.0"),
+        Text = "A watercolor painting of a red fox in a snowy pine forest",
+        Size = "1792x1024",
+    }
+);
+
+await File.WriteAllBytesAsync("fox.webp", result.Image.Data!);
+```
+
+See the [Meta model page](/models/meta/) for provider options, typed provider metadata (`MetaResponsesProviderMetadata`), and image options.
+
+## Inworld and Topaz
+
+**Inworld** (`InworldProvider`, key `INWORLD_API_KEY`) adds text-to-speech (`inworld-tts-2`, `inworld-tts-2-flash`) and transcription (`inworld/inworld-stt-1`) ([#2667](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2667)). Every speech request needs a `Voice`:
+
+```csharp
+var result = await GenerateSpeech.GenerateSpeechAsync(
+    new GenerateSpeechRequest
+    {
+        Model = InworldProvider.Create().Speech("inworld-tts-2"),
+        Text = "Hello from Inworld!",
+        Voice = "Ashley",
+    }
+);
+
+await File.WriteAllBytesAsync("speech.mp3", result.Audio.Data);
+```
+
+**Topaz Labs** (`TopazProvider`) enhances media you already have: it upscales, denoises, sharpens, and restores. Image models (`wonder-3.5`) and video models (`proteus`, `starlight-precise-2.6`) need an input file, because they don't generate from a text prompt ([#2577](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2577)):
+
+```csharp
+var model = TopazProvider.Create().ImageModel("wonder-3.5");
+var result = await GenerateImage.GenerateImageAsync(
+    new GenerateImageRequest
+    {
+        Model = model,
+        Prompt = new ImagePrompt(
+            null,
+            new object?[] { await File.ReadAllBytesAsync("input.png") }
+        ),
+        Size = "4096x4096",
+    }
+);
+
+await File.WriteAllBytesAsync("image.png", result.Image.Data!);
+```
+
+See the [Inworld](/models/inworld/) and [Topaz](/models/topaz/) model pages.
+
+## GPT-6.3 Astra understands audio and video
+
+The OpenAI provider now supports `gpt-6.3-astra` ([#2731](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2731)), including **audio understanding** in the Responses API ([#2734](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2734)). Send an `audio/*` file part next to your question:
+
+```csharp
+var model = OpenAIProvider.Create().ResponsesModel("gpt-6.3-astra");
+
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = model,
+        Messages =
+        [
+            new UserModelMessage(
+                new UserContentPart[]
+                {
+                    new FileContentPart("audio/mpeg", null, await File.ReadAllBytesAsync("galileo.mp3"), null),
+                    new TextContentPart("Summarize what the speaker says in this recording."),
+                }
+            ),
+        ],
+    }
+);
+```
+
+Audio can be inline bytes or an uploaded Files API reference. WAV, MP3, MP4, WebM, Ogg, and raw PCM (with a sample rate) are accepted, and earlier audio parts are sent again when you continue the conversation.
+
+**Video understanding** works through `OpenAITools.VideoRead` ([#2737](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2737)). With the default server execution, OpenAI reads a video you uploaded with the Files API. With `Execution = "client"`, the video stays in your own storage and your `Execute` callback answers the model's `metadata` and `read` requests with frames:
+
+```csharp
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = OpenAIProvider.Create().ResponsesModel("gpt-6.3-astra"),
+        Tools = [OpenAITools.VideoRead(new OpenAIVideoReadToolOptions { Execution = "server" })],
+        Messages =
+        [
+            new UserModelMessage(
+                [
+                    FileContentPart.FromProviderReference(
+                        "video/mp4",
+                        new Dictionary<string, string> { ["openai"] = uploadedFileId }
+                    ),
+                    new TextContentPart("What happens in this video? Include approximate timestamps."),
+                ]
+            ),
+        ],
+    }
+);
+```
+
+Both features are limited to the exact model id `gpt-6.3-astra`. Other models and dated snapshots throw `UnsupportedFunctionalityException`. See [Tools](/tools/) and the [OpenAI model page](/models/openai/).
+
+## Cohere
+
+Cohere support grew across chat, embeddings, reranking, and audio. See the [Cohere model page](/models/cohere/).
+
+- **Chat**: the Command A Plus model (`command-a-plus-05-2026`) and the chat provider options `thinking`, `safetyMode`, `citationOptions`, `strictTools`, `logprobs`, and `priority`. Reasoning tokens appear in `LanguageModelUsage.ReasoningTokens` ([#2611](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2611)). Billed units come back in provider metadata, so you can compare billed tokens with processed tokens ([#2661](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2661)).
+- **Embeddings**: Embed v3.0 and newer embed images, or text and images together, through the `content` provider option ([#2613](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2613)).
+- **Reranking**: Rerank 5 models (such as `rerank-v5.0-pro`) can return the most relevant passages of each document ([#2615](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2615)).
+- **Transcription**: `CohereProvider.TranscriptionModel` supports the Cohere Transcribe models, with word timestamps ([#2616](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2616)).
+
+Reranking providers now accept provider options, and a rerank result carries provider metadata ([#2599](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2599), [#2633](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2633)). Highlight why a document matched:
+
+```csharp
+var model = CohereProvider.Create().RerankingModel("rerank-v5.0-pro");
+var result = await model.DoRerankAsync(
+    "What is the capital of the United States?",
+    documents,
+    topN: 3,
+    CancellationToken.None,
+    providerOptions: new Dictionary<string, JsonElement>
+    {
+        ["cohere"] = JsonSerializer.SerializeToElement(
+            new { relevantSpans = new { threshold = 0.1, maxSpans = 3 } }
+        ),
+    }
+);
+
+var metadata = CohereRerankingProviderMetadata.From(result.ProviderMetadata);
+foreach (var entry in metadata!.RelevantSpans)
+{
+    var characters = documents[entry.Index].EnumerateRunes().ToArray();
+    foreach (var span in entry.Spans)
+    {
+        Console.WriteLine($"{span.Score} {string.Concat(characters[span.Start..span.End])}");
+    }
+}
+```
+
+Positions count Unicode code points. Voyage reranking takes the same provider options (`returnDocuments`, `truncation`).
+
+## New image and video models
+
+**Kling 4.0** ([#2605](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2605)). `kling-4.0` and `kling-4.0-flash` pick text-to-video, image-to-video, or multi-reference video from the inputs you pass, with native audio. `kling-image-4.0` generates and edits images:
+
+```csharp
+var imageModel = KlingAIProvider.Create().ImageModel("kling-image-4.0");
+
+var image = await GenerateImage.GenerateImageAsync(
+    new GenerateImageRequest { Model = imageModel, Text = "A sunlit botanical greenhouse" }
+);
+```
+
+Kling 4.0 models need an API key (`ApiKey` or `KLINGAI_API_KEY`). The legacy access key and secret still work for the v1 to v3 models. See the [Kling AI model page](/models/kling-ai/).
+
+**FLUX 3.1 video** ([#2602](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2602)). `flux-3.1-video` from Black Forest Labs runs in `fast` or the default quality mode. The prompt can cite references by order within their type, such as "image 1" and "audio 1":
+
+```csharp
+var result = await GenerateVideo.GenerateVideoAsync(
+    new GenerateVideoRequest
+    {
+        Model = (IVideoCaller)BlackForestLabsProvider.Create().Video("flux-3.1-video"),
+        Prompt = new VideoPrompt(
+            "A brass clockwork fox spins playfully on a felt miniature stage "
+                + "under a warm tungsten spotlight, stop-motion on twos."
+        ),
+        AspectRatio = "16:9",
+        Duration = 5,
+        Download = Download.CreateDownload(),
+        ProviderOptions = OperationJson.Parse(
+            """{ "blackForestLabs": { "mode": "fast", "resolution": "hd" } }"""
+        ),
+    }
+);
+
+await File.WriteAllBytesAsync("video.mp4", result.Video.Data);
+```
+
+**HappyWan** ([#2665](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2665)). Alibaba's `happywan`, `happywan-prime`, and `happywan-prime-us` video models take audio references, edit or extend an existing video (`referenceTaskType`), return the last frame (`returnLastFrame`), and write `mp4` or `mov`. Alibaba also accepts `reasoningEffort` and explicit cache TTLs; see the [Alibaba model page](/models/alibaba/).
+
+**Nano Banana 3** ([#2618](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2618)). Google's `gemini-nano-banana-3` image model works with `GenerateImage`:
+
+```csharp
+var google = GoogleProvider.Create();
+
+var result = await GenerateImage.GenerateImageAsync(
+    new GenerateImageRequest
+    {
+        Model = google.Image("gemini-nano-banana-3"),
+        Text = "A nano banana in a fancy restaurant",
+    }
+);
+
+await File.WriteAllBytesAsync("banana.png", result.Image.Data!);
+```
+
+## MCP: notifications, progress, and cancellation
+
+The MCP client now reports what a server tells it while a call is running ([#2664](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2664), [#2669](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2669), [#2671](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2671)). See [Tools](/tools/) for the details.
+
+**Notifications.** `McpClient.OnNotification` registers a handler for server notifications. Dispose the result to unsubscribe:
+
+```csharp
+using var subscription = client.OnNotification(notification =>
+{
+    Console.WriteLine($"{notification.Method} {notification.Params}");
+    return Task.CompletedTask;
+});
+```
+
+**Progress.** Set `OnProgress` to follow a long request. `ResetTimeoutOnProgress` restarts the `Timeout` on every update, while `MaxTotalTimeout` stays a hard limit:
+
+```csharp
+var result = await client.CallToolAsync(
+    "process-batch",
+    options: new McpRequestOptions
+    {
+        Timeout = 120,
+        MaxTotalTimeout = 2000,
+        ResetTimeoutOnProgress = true,
+        OnProgress = progress => Console.WriteLine($"{progress.Progress}/{progress.Total} {progress.Message}"),
+    }
+);
+```
+
+**Cancellation.** A `CancellationToken` or a timeout now ends the request properly: Streamable HTTP closes the request and drops a late response, and stdio and SSE send `notifications/cancelled`.
+
+**Change subscriptions.** On a modern (`2026-07-28`) server, `McpClient.SubscribeAsync` opens a `subscriptions/listen` stream for tool, prompt, and resource changes:
+
+```csharp
+var subscription = await client.SubscribeAsync(
+    new McpSubscriptionFilter
+    {
+        ToolsListChanged = true,
+        ResourceSubscriptions = ["file:///status.json"],
+    },
+    notification =>
+    {
+        Console.WriteLine($"{notification.Method} {notification.Params}");
+        return Task.CompletedTask;
+    }
+);
+
+var outcome = await subscription.Closed; // Graceful, or not with Reason / Error
+```
+
+Also new: `WebMcpTransport` adapts tools that a page registers with the browser's WebMCP `document.modelContext` ([#2720](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2720)), `McpTool.OutputSchema` carries a tool's declared output schema, and `ListToolsAsync` follows tool-list pagination for up to 100 pages, then throws `MCPClientError` on a repeated cursor instead of looping.
+
+## Compaction helpers
+
+Long conversations outgrow the context window. The new `Vercel.AI.Compaction` helpers, also available as static methods on `Ai`, are small building blocks you compose inside `PrepareStep` instead of one fixed algorithm ([#2609](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2609)):
+
+| Helper | What it does |
+| --- | --- |
+| `Ai.TokenUsage()` | Tracks the input and output tokens the provider reports, so you compact on real numbers. |
+| `Ai.CreateSummaryMessage`, `ExtractSummary` | Mark a summary message, then find it again on the next pass instead of stacking summaries. |
+| `Ai.SplitMessages`, `GroupMessageExchanges` | Split history into older and recent messages without separating a tool call from its result. |
+| `Ai.MapToolResults` | Shorten, redact, or replace oversized tool results while the exchange stays intact. |
+| `Ai.ValidateModelMessages` | Check rewritten history for orphaned tool results and other problems before a provider returns an opaque HTTP 400. |
+
+Trim large old tool results and validate the result:
+
+```csharp
+var trimmed = Ai.MapToolResults(messages, context =>
+    context.ExchangesFromEnd > 2
+    && context.Output.OutputType == "text"
+    && context.Output.OutputJson.Length > 2_000
+        ? new ToolModelMessage(
+            context.ToolCallId,
+            context.ToolName,
+            context.Output.OutputJson[..2_000] + "\n...[truncated]",
+            false,
+            "text"
+        )
+        : null
+);
+
+var checkedHistory = Ai.ValidateModelMessages(
+    new ValidateModelMessagesOptions { Messages = trimmed, PreviousMessages = messages }
+);
+
+if (!checkedHistory.Valid)
+{
+    throw new InvalidOperationException(
+        string.Join("\n", checkedHistory.Issues.Select(issue => $"[{issue.Code}] {issue.Message}"))
+    );
+}
+```
+
+If you subclass `UserModelMessage`, `AssistantModelMessage`, `ToolModelMessage` or `SystemModelMessage` to store your own fields, the helpers, `Ai.PruneMessages`, and message cloning keep those fields. The [Compaction guide](/compaction/) wires all five helpers into one agent.
+
+## Streaming speech through the AI Gateway
+
+Gateway speech models now work with `StreamSpeech.Start` ([#2583](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2583)). Text goes to the Gateway over a WebSocket as it arrives, and audio streams back, so you can pipe a language model's text stream straight into speech:
+
+```csharp
+var result = StreamSpeech.Start(
+    new StreamSpeechRequest
+    {
+        Model = (IStreamingSpeechCaller)GatewayProvider.Create().SpeechModel("elevenlabs/eleven-flash-v2.5"),
+        TextStream = textDeltas, // an IAsyncEnumerable<SpeechTextPart>
+        OutputFormat = new SpeechAudioFormat("audio/pcm", 24000),
+    }
+);
+
+await foreach (var chunk in result.AudioStream)
+{
+    // play or save each audio chunk
+}
+```
+
+For browser apps, mint a short-lived token on your server with `ExperimentalSpeechGetTokenAsync` so the Gateway credential never reaches the browser. See the [Gateway model page](/models/vercel-ai-gateway/).
+
+## Deepgram
+
+- **Audio intelligence as provider metadata.** Summaries, topics, intents, sentiment, entities, speaker labels, and utterances come back in `ProviderMetadata.deepgram` ([#2660](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2660)). Live Nova streaming adds `speakerLabels` and `entities` to each final transcript part.
+- **New options** ([#2659](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2659)): `redactUsage`, `keyterm` as a list, and `detectEntities` on live transcription.
+
+See the [Deepgram model page](/models/deepgram/).
+
+## Automatic retry of early stream errors
+
+`MaxRetries` now also retries a retryable provider error that arrives on the response stream before the model produced any output, such as an OpenAI `server_is_overloaded` event ([#2729](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2729)). Once the model has produced output, the error is reported as before (or handled by `StreamRetries`).
+
+## Also in this release
+
+- Anthropic `web_search` and `web_fetch` tools accept `allowedCallers` ([#2603](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2603)), and cache-write usage is kept for each iteration of a response ([#2619](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2619)).
+- A custom tool can return file bytes to the model: build `FileToolModelContentPart` from a `byte[]` ([#2683](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2683)).
+- Google provider tools (`GoogleSearch`, `UrlContext`, `GoogleMaps`, `FileSearch`, `McpServer`) keep the arguments the model supplies ([#2682](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2682)), and Google Interactions replay built-in tool steps with their metadata ([#2673](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2673)).
+- OpenTelemetry records tool results that carry base64 file data ([#2676](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2676)) and marks Anthropic compaction summaries as text parts ([#2733](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2733)).
+- Typed provider metadata classes for OpenAI Responses tool calls and compaction items (`OpenAIResponsesToolCallProviderMetadata`, `OpenAIResponsesCompactionProviderMetadata`) and for Meta.
+- `ProviderBase.TextEmbeddingModel` and `WebFetchTools.ExperimentalCreateWebFetchTool` are deprecated aliases. Use `EmbeddingModel` and `WebFetchTools.Create`.
+
+## Fixes
+
+- KlingAI: a real task failure is no longer reported as a timeout ([#2625](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2625)).
+- Mistral: reasoning tokens are reported in usage ([#2620](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2620)).
+- Deepgram: speech array tags are sent as repeated query parameters ([#2622](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2622)).
+- HTTP responses are released on every exit path ([#2569](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2569)), and reading a response body now respects the request timeout ([#2570](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2570)).
+- `ModelMessage` subclass fields survive `PruneMessages` and message cloning ([#2635](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2635)).
+
+## Breaking changes
+
+- **`IImageCaller` and `ISpeechCaller` are gone.** Image and speech models now work directly through `IImageModel` and `ISpeechModel`, so the cast is no longer needed ([#2636](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2636), [#2639](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2639), [#2640](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2640)). Remove `(IImageCaller)` and `(ISpeechCaller)` casts:
+
+  ```csharp
+  // Before
+  Model = (IImageCaller)BlackForestLabsProvider.Create().ImageModel("flux-pro-1.1"),
+
+  // After
+  Model = BlackForestLabsProvider.Create().ImageModel("flux-pro-1.1"),
+  ```
+
+  `IImageModel` now exposes `MaxImagesPerCall`, `SupportsFileInputs`, and `SupportsMaskInputs`. If you implement `IImageModel` or `ISpeechModel` yourself, implement the new `DoGenerateAsync` members.
+- **`IRerankingModel.DoRerankAsync` takes a `providerOptions` argument, and `RerankResult` has a `ProviderMetadata` property.** Custom reranking models need the new parameter. Callers that don't pass it keep working.
