@@ -7,6 +7,7 @@ namespace Vercel.AI.Gateway;
 /// <summary>Known AI Gateway model ids. Maps to <c>GatewayImageModelId</c>; any other string is accepted too.</summary>
 public static class GatewayImageModelId
 {
+    // BEGIN GENERATED GATEWAY MODEL IDS
     /// <summary><c>bfl/flux-2-flex</c>.</summary>
     public const string BflFlux2Flex = "bfl/flux-2-flex";
 
@@ -27,6 +28,9 @@ public static class GatewayImageModelId
 
     /// <summary><c>bfl/flux-3-image-klein</c>.</summary>
     public const string BflFlux3ImageKlein = "bfl/flux-3-image-klein";
+
+    /// <summary><c>bfl/flux-3.1-image</c>.</summary>
+    public const string BflFlux31Image = "bfl/flux-3.1-image";
 
     /// <summary><c>bfl/flux-kontext-max</c>.</summary>
     public const string BflFluxKontextMax = "bfl/flux-kontext-max";
@@ -79,12 +83,6 @@ public static class GatewayImageModelId
     /// <summary><c>minimax/minimax-h3-image-highspeed</c>.</summary>
     public const string MinimaxMinimaxH3ImageHighspeed = "minimax/minimax-h3-image-highspeed";
 
-    /// <summary><c>openai/gpt-image-1-mini</c>.</summary>
-    public const string OpenaiGptImage1Mini = "openai/gpt-image-1-mini";
-
-    /// <summary><c>openai/gpt-image-1.5</c>.</summary>
-    public const string OpenaiGptImage15 = "openai/gpt-image-1.5";
-
     /// <summary><c>openai/gpt-image-2</c>.</summary>
     public const string OpenaiGptImage2 = "openai/gpt-image-2";
 
@@ -99,9 +97,6 @@ public static class GatewayImageModelId
 
     /// <summary><c>openai/gpt-image-2.6-sunburst</c>.</summary>
     public const string OpenaiGptImage26Sunburst = "openai/gpt-image-2.6-sunburst";
-
-    /// <summary><c>prodia/flux-fast-schnell</c>.</summary>
-    public const string ProdiaFluxFastSchnell = "prodia/flux-fast-schnell";
 
     /// <summary><c>recraft/recraft-v2</c>.</summary>
     public const string RecraftRecraftV2 = "recraft/recraft-v2";
@@ -121,6 +116,9 @@ public static class GatewayImageModelId
     /// <summary><c>recraft/recraft-v4.1-flash</c>.</summary>
     public const string RecraftRecraftV41Flash = "recraft/recraft-v4.1-flash";
 
+    /// <summary><c>recraft/recraft-v4.1-flash-v2</c>.</summary>
+    public const string RecraftRecraftV41FlashV2 = "recraft/recraft-v4.1-flash-v2";
+
     /// <summary><c>recraft/recraft-v4.1-pro</c>.</summary>
     public const string RecraftRecraftV41Pro = "recraft/recraft-v4.1-pro";
 
@@ -138,4 +136,5 @@ public static class GatewayImageModelId
 
     /// <summary><c>topaz/wonder-3.5</c>.</summary>
     public const string TopazWonder35 = "topaz/wonder-3.5";
+    // END GENERATED GATEWAY MODEL IDS
 }

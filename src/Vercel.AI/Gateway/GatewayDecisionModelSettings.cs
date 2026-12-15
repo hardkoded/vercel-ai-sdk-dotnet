@@ -7,8 +7,15 @@ namespace Vercel.AI.Gateway;
 /// <summary>Known AI Gateway model ids. Maps to <c>GatewayDecisionModelId</c>; any other string is accepted too.</summary>
 public static class GatewayDecisionModelId
 {
+    // BEGIN GENERATED GATEWAY MODEL IDS
+    /// <summary><c>baseten/bison-1</c>.</summary>
+    public const string BasetenBison1 = "baseten/bison-1";
+
     /// <summary><c>baseten/elephant-1</c>.</summary>
     public const string BasetenElephant1 = "baseten/elephant-1";
+
+    /// <summary><c>baseten/groundhog-1</c>.</summary>
+    public const string BasetenGroundhog1 = "baseten/groundhog-1";
 
     /// <summary><c>baseten/joey-1</c>.</summary>
     public const string BasetenJoey1 = "baseten/joey-1";
@@ -28,17 +35,14 @@ public static class GatewayDecisionModelId
     /// <summary><c>heygen/heygen-decision-1-turbo</c>.</summary>
     public const string HeygenHeygenDecision1Turbo = "heygen/heygen-decision-1-turbo";
 
-    /// <summary><c>liquid/d1</c>.</summary>
-    public const string LiquidD1 = "liquid/d1";
-
-    /// <summary><c>liquid/d1-ultra</c>.</summary>
-    public const string LiquidD1Ultra = "liquid/d1-ultra";
-
     /// <summary><c>liquid/d1.2</c>.</summary>
     public const string LiquidD12 = "liquid/d1.2";
 
     /// <summary><c>liquid/d1.2-ultra</c>.</summary>
     public const string LiquidD12Ultra = "liquid/d1.2-ultra";
+
+    /// <summary><c>liquid/d1.3-ultra</c>.</summary>
+    public const string LiquidD13Ultra = "liquid/d1.3-ultra";
 
     /// <summary><c>microsoft/decision-1.1</c>.</summary>
     public const string MicrosoftDecision11 = "microsoft/decision-1.1";
@@ -46,14 +50,11 @@ public static class GatewayDecisionModelId
     /// <summary><c>microsoft/microsoft-decision-1</c>.</summary>
     public const string MicrosoftMicrosoftDecision1 = "microsoft/microsoft-decision-1";
 
-    /// <summary><c>nace-ai/drex-max-finance</c>.</summary>
-    public const string NaceAiDrexMaxFinance = "nace-ai/drex-max-finance";
+    /// <summary><c>modaic/mo</c>.</summary>
+    public const string ModaicMo = "modaic/mo";
 
-    /// <summary><c>nace-ai/drex-max-v1.1</c>.</summary>
-    public const string NaceAiDrexMaxV11 = "nace-ai/drex-max-v1.1";
-
-    /// <summary><c>nace-ai/drex-v2.0</c>.</summary>
-    public const string NaceAiDrexV20 = "nace-ai/drex-v2.0";
+    /// <summary><c>nace-ai/drex-max-v1.2</c>.</summary>
+    public const string NaceAiDrexMaxV12 = "nace-ai/drex-max-v1.2";
 
     /// <summary><c>openai/gpt-6-luna-decisions</c>.</summary>
     public const string OpenaiGpt6LunaDecisions = "openai/gpt-6-luna-decisions";
@@ -76,6 +77,9 @@ public static class GatewayDecisionModelId
     /// <summary><c>scaledown/scaledown-classify-1</c>.</summary>
     public const string ScaledownScaledownClassify1 = "scaledown/scaledown-classify-1";
 
+    /// <summary><c>subquadratic/subq-snap-1.2</c>.</summary>
+    public const string SubquadraticSubqSnap12 = "subquadratic/subq-snap-1.2";
+
     /// <summary><c>typesafe-ai/jev</c>.</summary>
     public const string TypesafeAiJev = "typesafe-ai/jev";
 
@@ -84,4 +88,5 @@ public static class GatewayDecisionModelId
 
     /// <summary><c>typesafe-ai/jev-1.14.0</c>.</summary>
     public const string TypesafeAiJev1140 = "typesafe-ai/jev-1.14.0";
+    // END GENERATED GATEWAY MODEL IDS
 }

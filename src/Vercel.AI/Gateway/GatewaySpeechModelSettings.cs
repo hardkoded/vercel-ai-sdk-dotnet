@@ -7,6 +7,13 @@ namespace Vercel.AI.Gateway;
 /// <summary>Known AI Gateway model ids. Maps to <c>GatewaySpeechModelId</c>; any other string is accepted too.</summary>
 public static class GatewaySpeechModelId
 {
+    // BEGIN GENERATED GATEWAY MODEL IDS
+    /// <summary><c>assemblyai/tts-1</c>.</summary>
+    public const string AssemblyaiTts1 = "assemblyai/tts-1";
+
+    /// <summary><c>assemblyai/tts-1.1</c>.</summary>
+    public const string AssemblyaiTts11 = "assemblyai/tts-1.1";
+
     /// <summary><c>elevenlabs/eleven-flash-v2</c>.</summary>
     public const string ElevenlabsElevenFlashV2 = "elevenlabs/eleven-flash-v2";
 
@@ -49,11 +56,23 @@ public static class GatewaySpeechModelId
     /// <summary><c>fish-audio/s2.1-pro</c>.</summary>
     public const string FishAudioS21Pro = "fish-audio/s2.1-pro";
 
+    /// <summary><c>fish-audio/s3-pro</c>.</summary>
+    public const string FishAudioS3Pro = "fish-audio/s3-pro";
+
+    /// <summary><c>fish-audio/s3-pro-free</c>.</summary>
+    public const string FishAudioS3ProFree = "fish-audio/s3-pro-free";
+
     /// <summary><c>google/gemini-3.8-flash-lite-tts</c>.</summary>
     public const string GoogleGemini38FlashLiteTts = "google/gemini-3.8-flash-lite-tts";
 
     /// <summary><c>google/gemini-3.8-flash-tts</c>.</summary>
     public const string GoogleGemini38FlashTts = "google/gemini-3.8-flash-tts";
+
+    /// <summary><c>inworld/inworld-tts-2</c>.</summary>
+    public const string InworldInworldTts2 = "inworld/inworld-tts-2";
+
+    /// <summary><c>inworld/inworld-tts-2-flash</c>.</summary>
+    public const string InworldInworldTts2Flash = "inworld/inworld-tts-2-flash";
 
     /// <summary><c>microsoft/mai-voice-2</c>.</summary>
     public const string MicrosoftMaiVoice2 = "microsoft/mai-voice-2";
@@ -78,4 +97,5 @@ public static class GatewaySpeechModelId
 
     /// <summary><c>spacexai/grok-tts</c>.</summary>
     public const string SpacexaiGrokTts = "spacexai/grok-tts";
+    // END GENERATED GATEWAY MODEL IDS
 }
