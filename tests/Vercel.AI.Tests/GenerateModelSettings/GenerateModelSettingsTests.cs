@@ -103,6 +103,7 @@ public sealed class GenerateModelSettingsTests
 
         var run = await RunAsync([("scaledown/extract-1", "extraction")], existing);
 
+        Assert.Equal(1, run.FormatCalls);
         var written = Assert.Single(run.Written).Content;
         Assert.Contains("// header", written);
         Assert.Contains("internal static readonly object Catalog = new();", written);
