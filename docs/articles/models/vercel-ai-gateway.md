@@ -19,6 +19,24 @@ Browse the upstream catalog of Vercel AI Gateway models and their pricing on the
 
 A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
 
+## Look up model capabilities
+
+Use `GatewayModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Gateway` to look up a model's serving providers, declared capabilities, and supported option keys by namespace. It makes no API request and needs no configuration. The endpoint is keyed by modality. The lookup returns `null` for ids outside the bundled catalog.
+
+```csharp
+using Vercel.AI.Gateway;
+
+var model = GatewayModelCapabilitiesLookup.Get("openai/gpt-6-astra");
+if (model is not null)
+{
+    var language = model.Endpoints["language"];
+    Console.WriteLine(string.Join(", ", language.Capabilities.Providers));
+    Console.WriteLine(language.ProviderOptions["gateway"].Keys.Count);
+}
+```
+
+`Capabilities` holds `Providers`, `Variant`, `Reasoning`, `Fast`, and `Tiers`. `ProviderOptions` maps each top-level `providerOptions` namespace (`gateway`, plus every upstream provider namespace the model accepts) to its option keys. Each option is a `ModelCapability`: supported, unsupported, unknown, or supported under a condition. The result is a copy, so changing it does not change the catalog.
+
 ## Example
 
 Language model:
