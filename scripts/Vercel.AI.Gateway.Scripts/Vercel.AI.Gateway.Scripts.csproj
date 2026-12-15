@@ -5,4 +5,7 @@
         <IsPackable>false</IsPackable>
         <RootNamespace>Vercel.AI.Gateway.Scripts</RootNamespace>
     </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\Vercel.AI\Vercel.AI.csproj" />
+    </ItemGroup>
 </Project>
