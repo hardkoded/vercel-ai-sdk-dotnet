@@ -66,7 +66,10 @@ public sealed class McpClientTests
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "should pass the cursor when listing resource templates")]
+    [UpstreamTest(
+        Prefix + "should pass the cursor when listing resource templates",
+        Commit = "d3943ba838e3497b3e920748ec953d20269d63ef"
+    )]
     public async Task Should_pass_the_cursor_when_listing_resource_templates()
     {
         var transport = new ScriptedTransport();
@@ -82,7 +85,10 @@ public sealed class McpClientTests
     }
 
     [Fact]
-    [UpstreamTest(Prefix + "should page through resource templates with the returned cursor")]
+    [UpstreamTest(
+        Prefix + "should page through resource templates with the returned cursor",
+        Commit = "d3943ba838e3497b3e920748ec953d20269d63ef"
+    )]
     public async Task Should_page_through_resource_templates_with_the_returned_cursor()
     {
         var client = await Client.CreateAsync(
