@@ -865,7 +865,7 @@ var resource = await McpApps.ReadMcpAppResourceAsync(client, "ui://my-server/das
 
 `McpClient` exposes the other MCP server features beyond tools. Each call throws an `MCPClientError` ("Server does not support resources", "prompts" or "completions") when the server did not advertise that capability.
 
-- `ListResourcesAsync(cursor)` (`listResources`), `ReadResourceAsync(uri)` (`readResource`) and `ListResourceTemplatesAsync()` (`listResourceTemplates`).
+- `ListResourcesAsync(cursor)` (`listResources`), `ReadResourceAsync(uri)` (`readResource`) and `ListResourceTemplatesAsync(cursor)` (`listResourceTemplates`).
 - `ListPromptsAsync(cursor)` (`listPrompts`) and `GetPromptAsync(name, arguments)` (`getPrompt`). The deprecated `experimental_listPrompts` and `experimental_getPrompt` aliases are not ported.
 - `CompleteAsync(McpCompleteParams)` (`complete`). Build the reference with `McpCompletionReference.Prompt(name)` or `McpCompletionReference.Resource(uriTemplate)`, and pass already resolved arguments in `ContextArguments`.
 

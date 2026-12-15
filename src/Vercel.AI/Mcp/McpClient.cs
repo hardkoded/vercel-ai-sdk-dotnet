@@ -2180,6 +2180,7 @@ public sealed partial class McpClient
 
     /// <summary>Calls <c>resources/templates/list</c>. Maps to <c>listResourceTemplates</c>.</summary>
     public async Task<McpListResourceTemplatesResult> ListResourceTemplatesAsync(
+        string? cursor = null,
         CancellationToken cancellationToken = default,
         McpRequestOptions? options = null
     )
@@ -2187,7 +2188,7 @@ public sealed partial class McpClient
         AssertCapability("resources", "resources");
         var result = await RequestObjectAsync(
                 "resources/templates/list",
-                new JsonObject(),
+                CursorParameters(cursor),
                 cancellationToken,
                 options
             )

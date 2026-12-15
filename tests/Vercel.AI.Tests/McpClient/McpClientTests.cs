@@ -66,6 +66,45 @@ public sealed class McpClientTests
     }
 
     [Fact]
+    [UpstreamTest(
+        Prefix + "should pass the cursor when listing resource templates",
+        Commit = "d3943ba838e3497b3e920748ec953d20269d63ef"
+    )]
+    public async Task Should_pass_the_cursor_when_listing_resource_templates()
+    {
+        var transport = new ScriptedTransport();
+        var client = await Client.CreateAsync(transport, new McpClientOptions());
+
+        var result = await client.ListResourceTemplatesAsync("page-2");
+
+        Assert.Null(result.NextCursor);
+        Assert.Contains(transport.Calls, call =>
+            call.Method == "resources/templates/list"
+            && call.Parameters == "{\"cursor\":\"page-2\"}"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should page through resource templates with the returned cursor",
+        Commit = "d3943ba838e3497b3e920748ec953d20269d63ef"
+    )]
+    public async Task Should_page_through_resource_templates_with_the_returned_cursor()
+    {
+        var client = await Client.CreateAsync(
+            new ScriptedTransport { Paged = true },
+            new McpClientOptions()
+        );
+
+        var page1 = await client.ListResourceTemplatesAsync();
+        var page2 = await client.ListResourceTemplatesAsync(page1.NextCursor);
+
+        Assert.Equal(["first"], page1.ResourceTemplates.Select(t => t.Name));
+        Assert.Equal(["second"], page2.ResourceTemplates.Select(t => t.Name));
+        Assert.Null(page2.NextCursor);
+    }
+
+    [Fact]
     [UpstreamTest(Prefix + "should request completions from the server")]
     public async Task Should_request_completions_from_the_server()
     {
@@ -511,6 +550,8 @@ public sealed class McpClientTests
 
         public List<(string Method, string Parameters)> Calls { get; } = [];
 
+        public bool Paged { get; init; }
+
         public Action<JsonElement>? OnMessage { get; set; }
 
         public Action<Exception>? OnError { get; set; }
@@ -567,6 +608,18 @@ public sealed class McpClientTests
                 "resources/read" => JsonNode
                     .Parse(
                         "{\"contents\":[{\"uri\":\"file:///mock/resource.txt\",\"mimeType\":\"text/plain\",\"text\":\"Mock resource content\"}]}"
+                    )!
+                    .AsObject(),
+                "resources/templates/list"
+                    when parameters.TryGetProperty("cursor", out var cursor)
+                        && cursor.GetString() == "page-2" => JsonNode
+                    .Parse(
+                        "{\"resourceTemplates\":[{\"uriTemplate\":\"file:///b/{path}\",\"name\":\"second\"}]}"
+                    )!
+                    .AsObject(),
+                "resources/templates/list" when Paged => JsonNode
+                    .Parse(
+                        "{\"resourceTemplates\":[{\"uriTemplate\":\"file:///a/{path}\",\"name\":\"first\"}],\"nextCursor\":\"page-2\"}"
                     )!
                     .AsObject(),
                 "resources/templates/list" => JsonNode
