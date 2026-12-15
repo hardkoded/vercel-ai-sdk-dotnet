@@ -5,6 +5,12 @@
 using Vercel.AI.Gateway.Scripts;
 
 // Run from the repo root: dotnet run --project scripts/Vercel.AI.Gateway.Scripts
-var outputDir = Path.Combine(Directory.GetCurrentDirectory(), "src", "Vercel.AI", "Gateway");
+var outputPath = Path.Combine(
+    Directory.GetCurrentDirectory(),
+    "src",
+    "Vercel.AI",
+    "Gateway",
+    "GatewayModelCatalog.cs"
+);
 using var http = new HttpClient();
-await GenerateModelSettings.MainAsync(new GenerateModelSettingsHost(http, outputDir));
+await GenerateModelSettings.MainAsync(new GenerateModelSettingsHost(http, outputPath));

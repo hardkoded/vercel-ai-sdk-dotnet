@@ -60,5 +60,6 @@
     </Target>
     <ItemGroup>
         <InternalsVisibleTo Include="Vercel.AI.Tests" />
+        <InternalsVisibleTo Include="Vercel.AI.Gateway.Scripts" />
     </ItemGroup>
 </Project>
