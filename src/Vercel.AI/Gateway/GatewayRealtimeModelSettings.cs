@@ -7,6 +7,7 @@ namespace Vercel.AI.Gateway;
 /// <summary>Known AI Gateway model ids. Maps to <c>GatewayRealtimeModelId</c>; any other string is accepted too.</summary>
 public static class GatewayRealtimeModelId
 {
+    // BEGIN GENERATED GATEWAY MODEL IDS
     /// <summary><c>elevenlabs/eleven-realtime-v1-max</c>.</summary>
     public const string ElevenlabsElevenRealtimeV1Max = "elevenlabs/eleven-realtime-v1-max";
 
@@ -40,6 +41,7 @@ public static class GatewayRealtimeModelId
 
     /// <summary><c>spacexai/grok-voice-3.0</c>.</summary>
     public const string SpacexaiGrokVoice30 = "spacexai/grok-voice-3.0";
+    // END GENERATED GATEWAY MODEL IDS
 }
 
 /// <summary>

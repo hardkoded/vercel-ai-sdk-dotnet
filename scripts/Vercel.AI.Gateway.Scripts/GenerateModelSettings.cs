@@ -24,6 +24,15 @@ public static class GenerateModelSettings
     /// <summary>Upstream <c>END_DEFINITIONS_MARKER</c>.</summary>
     public const string EndDefinitionsMarker = "// END GENERATED GATEWAY MODEL DEFINITIONS";
 
+    /// <summary>
+    /// Start of the generated const block of a <c>Gateway*ModelSettings.cs</c> file. .NET-only: upstream derives
+    /// <c>GatewayModelIds</c> at the type level from <c>gatewayModelDefinitions</c>.
+    /// </summary>
+    public const string BeginModelIdsMarker = "// BEGIN GENERATED GATEWAY MODEL IDS";
+
+    /// <summary>End of the generated const block. See <see cref="BeginModelIdsMarker"/>.</summary>
+    public const string EndModelIdsMarker = "// END GENERATED GATEWAY MODEL IDS";
+
     /// <summary>Upstream <c>main</c>. The host replaces <c>fetch</c>, <c>fs</c> and <c>execFileSync</c>.</summary>
     public static async Task MainAsync(
         GenerateModelSettingsHost host,
@@ -90,10 +99,154 @@ public static class GenerateModelSettings
             // Preserve definitions for modalities omitted from the upstream response.
             var content = GenerateCatalogFile(mergedByType, existingContent);
             host.WriteFile(host.OutputPath, content);
-            host.Format([host.OutputPath]);
+            var written = new List<string> { host.OutputPath };
+            written.AddRange(WriteModelIdClasses(host, mergedByType));
+            host.Format(written);
         }
 
         host.Log("Model settings updated successfully");
+    }
+
+    // .NET-only: the settings file of each model type and the const class it holds.
+    private static readonly (GatewayModelType Type, string File)[] s_modelIdFiles =
+    [
+        (GatewayModelType.Language, "GatewayLanguageModelSettings.cs"),
+        (GatewayModelType.Embedding, "GatewayEmbeddingModelSettings.cs"),
+        (GatewayModelType.Decision, "GatewayDecisionModelSettings.cs"),
+        (GatewayModelType.Extraction, "GatewayExtractionModelSettings.cs"),
+        (GatewayModelType.Image, "GatewayImageModelSettings.cs"),
+        (GatewayModelType.Speech, "GatewaySpeechModelSettings.cs"),
+        (GatewayModelType.Transcription, "GatewayTranscriptionModelSettings.cs"),
+        (GatewayModelType.Video, "GatewayVideoModelSettings.cs"),
+        (GatewayModelType.Reranking, "GatewayRerankingModelSettings.cs"),
+        (GatewayModelType.Realtime, "GatewayRealtimeModelSettings.cs"),
+    ];
+
+    /// <summary>
+    /// Rewrites the const block of each <c>Gateway*ModelSettings.cs</c> file next to the catalog. .NET-only
+    /// stand-in for upstream's <c>GatewayModelIds</c> type, which TypeScript derives from the catalog.
+    /// </summary>
+    private static List<string> WriteModelIdClasses(
+        GenerateModelSettingsHost host,
+        IReadOnlyDictionary<
+            GatewayModelType,
+            IReadOnlyDictionary<string, GatewayModelRowSpec>
+        > definitionsByType
+    )
+    {
+        var written = new List<string>();
+        var dir = Path.GetDirectoryName(host.OutputPath) ?? string.Empty;
+        foreach (var (type, file) in s_modelIdFiles)
+        {
+            if (!definitionsByType.TryGetValue(type, out var models))
+            {
+                continue;
+            }
+
+            var path = Path.Combine(dir, file);
+            string existing;
+            try
+            {
+                existing = host.ReadFile(path);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                continue;
+            }
+
+            var updated = GenerateModelIdsFile(models.Keys, existing);
+            if (updated is not null && updated != existing)
+            {
+                host.WriteFile(path, updated);
+                written.Add(path);
+            }
+        }
+
+        return written;
+    }
+
+    /// <summary>
+    /// Replaces the block between the model id markers of a settings file with one <c>const string</c> per id.
+    /// Returns null when the file has no markers.
+    /// </summary>
+    public static string? GenerateModelIdsFile(IEnumerable<string> ids, string existingContent)
+    {
+        var startIdx = existingContent.IndexOf(BeginModelIdsMarker, StringComparison.Ordinal);
+        var endIdx = existingContent.IndexOf(EndModelIdsMarker, StringComparison.Ordinal);
+        if (startIdx == -1 || endIdx == -1 || endIdx < startIdx)
+        {
+            return null;
+        }
+
+        var lineStart = existingContent.LastIndexOf('\n', endIdx) + 1;
+        var keepStart = string.IsNullOrWhiteSpace(
+            existingContent.Substring(lineStart, endIdx - lineStart)
+        )
+            ? lineStart
+            : endIdx;
+        var sb = new StringBuilder();
+        var used = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var id in ids.OrderBy(i => i, StringComparer.Ordinal))
+        {
+            var name = ConstName(id);
+            if (!used.Add(name))
+            {
+                throw new InvalidOperationException(
+                    $"Model id '{id}' maps to the duplicate constant name '{name}'."
+                );
+            }
+
+            sb.Append("\n    /// <summary><c>")
+                .Append(id)
+                .Append("</c>.</summary>\n    public const string ")
+                .Append(name)
+                .Append(" = ")
+                .Append(Literal(id))
+                .Append(";\n");
+        }
+
+        return existingContent.Substring(0, startIdx + BeginModelIdsMarker.Length)
+            + "\n"
+            + (sb.Length > 0 ? sb.ToString().TrimStart('\n') : string.Empty)
+            + existingContent.Substring(keepStart);
+    }
+
+    // "alibaba/qwen3-coder-30b-a3b" -> "AlibabaQwen3Coder30bA3b": split on non-alphanumerics, upper-case the first letter.
+    private static string ConstName(string id)
+    {
+        var sb = new StringBuilder();
+        foreach (
+            var part in id.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+                .SelectMany(p => SplitNonAlphanumeric(p))
+        )
+        {
+            sb.Append(char.ToUpperInvariant(part[0])).Append(part, 1, part.Length - 1);
+        }
+
+        var name = sb.ToString();
+        return name.Length > 0 && char.IsDigit(name[0]) ? "_" + name : name;
+    }
+
+    private static IEnumerable<string> SplitNonAlphanumeric(string value)
+    {
+        var current = new StringBuilder();
+        foreach (var c in value)
+        {
+            if (char.IsLetterOrDigit(c))
+            {
+                current.Append(c);
+            }
+            else if (current.Length > 0)
+            {
+                yield return current.ToString();
+                current.Clear();
+            }
+        }
+
+        if (current.Length > 0)
+        {
+            yield return current.ToString();
+        }
     }
 
     /// <summary>Upstream <c>generateModelDefinitionsBlock</c>.</summary>

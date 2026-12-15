@@ -7,6 +7,7 @@ namespace Vercel.AI.Gateway;
 /// <summary>Known AI Gateway model ids. Maps to <c>GatewayRerankingModelId</c>; any other string is accepted too.</summary>
 public static class GatewayRerankingModelId
 {
+    // BEGIN GENERATED GATEWAY MODEL IDS
     /// <summary><c>cohere/rerank-v3.5</c>.</summary>
     public const string CohereRerankV35 = "cohere/rerank-v3.5";
 
@@ -33,4 +34,5 @@ public static class GatewayRerankingModelId
 
     /// <summary><c>voyage/rerank-3-lite</c>.</summary>
     public const string VoyageRerank3Lite = "voyage/rerank-3-lite";
+    // END GENERATED GATEWAY MODEL IDS
 }

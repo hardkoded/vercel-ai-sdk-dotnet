@@ -7,6 +7,7 @@ namespace Vercel.AI.Gateway;
 /// <summary>Known AI Gateway model ids. Maps to <c>GatewayEmbeddingModelId</c>; any other string is accepted too.</summary>
 public static class GatewayEmbeddingModelId
 {
+    // BEGIN GENERATED GATEWAY MODEL IDS
     /// <summary><c>alibaba/qwen3-embedding-0.6b</c>.</summary>
     public const string AlibabaQwen3Embedding06b = "alibaba/qwen3-embedding-0.6b";
 
@@ -91,4 +92,5 @@ public static class GatewayEmbeddingModelId
 
     /// <summary><c>voyage/voyage-law-2</c>.</summary>
     public const string VoyageVoyageLaw2 = "voyage/voyage-law-2";
+    // END GENERATED GATEWAY MODEL IDS
 }

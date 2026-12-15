@@ -7,6 +7,13 @@ namespace Vercel.AI.Gateway;
 /// <summary>Known AI Gateway model ids. Maps to <c>GatewayVideoModelId</c>; any other string is accepted too.</summary>
 public static class GatewayVideoModelId
 {
+    // BEGIN GENERATED GATEWAY MODEL IDS
+    /// <summary><c>alibaba/happywan</c>.</summary>
+    public const string AlibabaHappywan = "alibaba/happywan";
+
+    /// <summary><c>alibaba/happywan-prime</c>.</summary>
+    public const string AlibabaHappywanPrime = "alibaba/happywan-prime";
+
     /// <summary><c>alibaba/wan-v2.5-t2v-preview</c>.</summary>
     public const string AlibabaWanV25T2vPreview = "alibaba/wan-v2.5-t2v-preview";
 
@@ -39,6 +46,9 @@ public static class GatewayVideoModelId
 
     /// <summary><c>bfl/flux-3-video</c>.</summary>
     public const string BflFlux3Video = "bfl/flux-3-video";
+
+    /// <summary><c>bfl/flux-3.1-video</c>.</summary>
+    public const string BflFlux31Video = "bfl/flux-3.1-video";
 
     /// <summary><c>bytedance/seedance-2.0</c>.</summary>
     public const string BytedanceSeedance20 = "bytedance/seedance-2.0";
@@ -117,4 +127,5 @@ public static class GatewayVideoModelId
 
     /// <summary><c>topaz/starlight-precise-2.6</c>.</summary>
     public const string TopazStarlightPrecise26 = "topaz/starlight-precise-2.6";
+    // END GENERATED GATEWAY MODEL IDS
 }

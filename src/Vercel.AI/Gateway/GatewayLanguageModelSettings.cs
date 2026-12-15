@@ -7,6 +7,7 @@ namespace Vercel.AI.Gateway;
 /// <summary>Known AI Gateway model ids. Maps to <c>GatewayModelId</c>; any other string is accepted too.</summary>
 public static class GatewayModelId
 {
+    // BEGIN GENERATED GATEWAY MODEL IDS
     /// <summary><c>alibaba/qwen-3-14b</c>.</summary>
     public const string AlibabaQwen314b = "alibaba/qwen-3-14b";
 
@@ -21,9 +22,6 @@ public static class GatewayModelId
 
     /// <summary><c>alibaba/qwen3-coder-next</c>.</summary>
     public const string AlibabaQwen3CoderNext = "alibaba/qwen3-coder-next";
-
-    /// <summary><c>alibaba/qwen3-max-thinking</c>.</summary>
-    public const string AlibabaQwen3MaxThinking = "alibaba/qwen3-max-thinking";
 
     /// <summary><c>alibaba/qwen3-next-80b-a3b-instruct</c>.</summary>
     public const string AlibabaQwen3Next80bA3bInstruct = "alibaba/qwen3-next-80b-a3b-instruct";
@@ -76,8 +74,14 @@ public static class GatewayModelId
     /// <summary><c>alibaba/qwen3.8-omni-flash</c>.</summary>
     public const string AlibabaQwen38OmniFlash = "alibaba/qwen3.8-omni-flash";
 
+    /// <summary><c>alibaba/qwen4-35b-a3b</c>.</summary>
+    public const string AlibabaQwen435bA3b = "alibaba/qwen4-35b-a3b";
+
     /// <summary><c>alibaba/qwen4-max</c>.</summary>
     public const string AlibabaQwen4Max = "alibaba/qwen4-max";
+
+    /// <summary><c>amazon/ergo-1.0</c>.</summary>
+    public const string AmazonErgo10 = "amazon/ergo-1.0";
 
     /// <summary><c>amazon/nova-2-lite</c>.</summary>
     public const string AmazonNova2Lite = "amazon/nova-2-lite";
@@ -172,9 +176,6 @@ public static class GatewayModelId
     /// <summary><c>anthropic/claude-sonnet-4.5</c>.</summary>
     public const string AnthropicClaudeSonnet45 = "anthropic/claude-sonnet-4.5";
 
-    /// <summary><c>anthropic/claude-sonnet-4.5-batch</c>.</summary>
-    public const string AnthropicClaudeSonnet45Batch = "anthropic/claude-sonnet-4.5-batch";
-
     /// <summary><c>anthropic/claude-sonnet-4.6</c>.</summary>
     public const string AnthropicClaudeSonnet46 = "anthropic/claude-sonnet-4.6";
 
@@ -242,6 +243,9 @@ public static class GatewayModelId
     public const string DeepseekDeepseekV41Flash1017Ultrafast =
         "deepseek/deepseek-v4.1-flash-1017-ultrafast";
 
+    /// <summary><c>deepseek/deepseek-v4.1-flash-1214</c>.</summary>
+    public const string DeepseekDeepseekV41Flash1214 = "deepseek/deepseek-v4.1-flash-1214";
+
     /// <summary><c>deepseek/deepseek-v4.1-flash-fast</c>.</summary>
     public const string DeepseekDeepseekV41FlashFast = "deepseek/deepseek-v4.1-flash-fast";
 
@@ -254,9 +258,6 @@ public static class GatewayModelId
     /// <summary><c>google/gemini-2.5-flash</c>.</summary>
     public const string GoogleGemini25Flash = "google/gemini-2.5-flash";
 
-    /// <summary><c>google/gemini-2.5-flash-batch</c>.</summary>
-    public const string GoogleGemini25FlashBatch = "google/gemini-2.5-flash-batch";
-
     /// <summary><c>google/gemini-2.5-flash-image</c>.</summary>
     public const string GoogleGemini25FlashImage = "google/gemini-2.5-flash-image";
 
@@ -268,9 +269,6 @@ public static class GatewayModelId
 
     /// <summary><c>google/gemini-2.5-pro</c>.</summary>
     public const string GoogleGemini25Pro = "google/gemini-2.5-pro";
-
-    /// <summary><c>google/gemini-2.5-pro-batch</c>.</summary>
-    public const string GoogleGemini25ProBatch = "google/gemini-2.5-pro-batch";
 
     /// <summary><c>google/gemini-3-flash</c>.</summary>
     public const string GoogleGemini3Flash = "google/gemini-3-flash";
@@ -332,8 +330,14 @@ public static class GatewayModelId
     /// <summary><c>google/gemini-4-neon</c>.</summary>
     public const string GoogleGemini4Neon = "google/gemini-4-neon";
 
+    /// <summary><c>google/gemini-4-neon-fast</c>.</summary>
+    public const string GoogleGemini4NeonFast = "google/gemini-4-neon-fast";
+
     /// <summary><c>google/gemini-nano-banana-2.1</c>.</summary>
     public const string GoogleGeminiNanoBanana21 = "google/gemini-nano-banana-2.1";
+
+    /// <summary><c>google/gemini-nano-banana-3</c>.</summary>
+    public const string GoogleGeminiNanoBanana3 = "google/gemini-nano-banana-3";
 
     /// <summary><c>google/gemini-omni-1.2-flash</c>.</summary>
     public const string GoogleGeminiOmni12Flash = "google/gemini-omni-1.2-flash";
@@ -401,8 +405,14 @@ public static class GatewayModelId
     /// <summary><c>meta/llama-4-scout</c>.</summary>
     public const string MetaLlama4Scout = "meta/llama-4-scout";
 
+    /// <summary><c>meta/llama-guard-4-12b</c>.</summary>
+    public const string MetaLlamaGuard412b = "meta/llama-guard-4-12b";
+
     /// <summary><c>meta/muse-ember</c>.</summary>
     public const string MetaMuseEmber = "meta/muse-ember";
+
+    /// <summary><c>meta/muse-ember-1.1</c>.</summary>
+    public const string MetaMuseEmber11 = "meta/muse-ember-1.1";
 
     /// <summary><c>meta/muse-glimmer-30b</c>.</summary>
     public const string MetaMuseGlimmer30b = "meta/muse-glimmer-30b";
@@ -442,6 +452,9 @@ public static class GatewayModelId
 
     /// <summary><c>minimax/minimax-m3.1-flash</c>.</summary>
     public const string MinimaxMinimaxM31Flash = "minimax/minimax-m3.1-flash";
+
+    /// <summary><c>minimax/minimax-m4</c>.</summary>
+    public const string MinimaxMinimaxM4 = "minimax/minimax-m4";
 
     /// <summary><c>mistral/codestral</c>.</summary>
     public const string MistralCodestral = "mistral/codestral";
@@ -569,35 +582,14 @@ public static class GatewayModelId
     /// <summary><c>openai/gpt-5</c>.</summary>
     public const string OpenaiGpt5 = "openai/gpt-5";
 
-    /// <summary><c>openai/gpt-5-batch</c>.</summary>
-    public const string OpenaiGpt5Batch = "openai/gpt-5-batch";
-
     /// <summary><c>openai/gpt-5-codex</c>.</summary>
     public const string OpenaiGpt5Codex = "openai/gpt-5-codex";
-
-    /// <summary><c>openai/gpt-5-fast</c>.</summary>
-    public const string OpenaiGpt5Fast = "openai/gpt-5-fast";
 
     /// <summary><c>openai/gpt-5-mini</c>.</summary>
     public const string OpenaiGpt5Mini = "openai/gpt-5-mini";
 
-    /// <summary><c>openai/gpt-5-mini-batch</c>.</summary>
-    public const string OpenaiGpt5MiniBatch = "openai/gpt-5-mini-batch";
-
-    /// <summary><c>openai/gpt-5-mini-fast</c>.</summary>
-    public const string OpenaiGpt5MiniFast = "openai/gpt-5-mini-fast";
-
     /// <summary><c>openai/gpt-5-nano</c>.</summary>
     public const string OpenaiGpt5Nano = "openai/gpt-5-nano";
-
-    /// <summary><c>openai/gpt-5-nano-batch</c>.</summary>
-    public const string OpenaiGpt5NanoBatch = "openai/gpt-5-nano-batch";
-
-    /// <summary><c>openai/gpt-5-pro</c>.</summary>
-    public const string OpenaiGpt5Pro = "openai/gpt-5-pro";
-
-    /// <summary><c>openai/gpt-5-pro-batch</c>.</summary>
-    public const string OpenaiGpt5ProBatch = "openai/gpt-5-pro-batch";
 
     /// <summary><c>openai/gpt-5.1-codex</c>.</summary>
     public const string OpenaiGpt51Codex = "openai/gpt-5.1-codex";
@@ -761,6 +753,9 @@ public static class GatewayModelId
     /// <summary><c>openai/gpt-6.3-astra</c>.</summary>
     public const string OpenaiGpt63Astra = "openai/gpt-6.3-astra";
 
+    /// <summary><c>openai/gpt-6.3-astra-fast</c>.</summary>
+    public const string OpenaiGpt63AstraFast = "openai/gpt-6.3-astra-fast";
+
     /// <summary><c>openai/gpt-oss-120b</c>.</summary>
     public const string OpenaiGptOss120b = "openai/gpt-oss-120b";
 
@@ -776,17 +771,8 @@ public static class GatewayModelId
     /// <summary><c>openai/o1</c>.</summary>
     public const string OpenaiO1 = "openai/o1";
 
-    /// <summary><c>openai/o3</c>.</summary>
-    public const string OpenaiO3 = "openai/o3";
-
-    /// <summary><c>openai/o3-fast</c>.</summary>
-    public const string OpenaiO3Fast = "openai/o3-fast";
-
     /// <summary><c>openai/o3-mini</c>.</summary>
     public const string OpenaiO3Mini = "openai/o3-mini";
-
-    /// <summary><c>openai/o3-pro</c>.</summary>
-    public const string OpenaiO3Pro = "openai/o3-pro";
 
     /// <summary><c>openai/o4-mini</c>.</summary>
     public const string OpenaiO4Mini = "openai/o4-mini";
@@ -806,14 +792,14 @@ public static class GatewayModelId
     /// <summary><c>quiverai/arrow-2-telos</c>.</summary>
     public const string QuiveraiArrow2Telos = "quiverai/arrow-2-telos";
 
-    /// <summary><c>recursive/flint-v1.0</c>.</summary>
-    public const string RecursiveFlintV10 = "recursive/flint-v1.0";
+    /// <summary><c>recursive/flint-v1.1</c>.</summary>
+    public const string RecursiveFlintV11 = "recursive/flint-v1.1";
 
     /// <summary><c>reflection/beam</c>.</summary>
     public const string ReflectionBeam = "reflection/beam";
 
-    /// <summary><c>reflection/beam-free</c>.</summary>
-    public const string ReflectionBeamFree = "reflection/beam-free";
+    /// <summary><c>reflection/beam-contributor</c>.</summary>
+    public const string ReflectionBeamContributor = "reflection/beam-contributor";
 
     /// <summary><c>sakana/fugu-max</c>.</summary>
     public const string SakanaFuguMax = "sakana/fugu-max";
@@ -832,6 +818,9 @@ public static class GatewayModelId
 
     /// <summary><c>scaledown/scaledown-summarize-1</c>.</summary>
     public const string ScaledownScaledownSummarize1 = "scaledown/scaledown-summarize-1";
+
+    /// <summary><c>scaledown/toolcall</c>.</summary>
+    public const string ScaledownToolcall = "scaledown/toolcall";
 
     /// <summary><c>spacexai/grok-4.20-multi-agent</c>.</summary>
     public const string SpacexaiGrok420MultiAgent = "spacexai/grok-4.20-multi-agent";
@@ -875,17 +864,20 @@ public static class GatewayModelId
     /// <summary><c>spacexai/grok-4.7</c>.</summary>
     public const string SpacexaiGrok47 = "spacexai/grok-4.7";
 
-    /// <summary><c>spacexai/grok-build-0.1</c>.</summary>
-    public const string SpacexaiGrokBuild01 = "spacexai/grok-build-0.1";
-
     /// <summary><c>stealth/glyph-cluster</c>.</summary>
     public const string StealthGlyphCluster = "stealth/glyph-cluster";
 
     /// <summary><c>stepfun/step-3.7-flash</c>.</summary>
     public const string StepfunStep37Flash = "stepfun/step-3.7-flash";
 
+    /// <summary><c>stepfun/step-5</c>.</summary>
+    public const string StepfunStep5 = "stepfun/step-5";
+
     /// <summary><c>stepfun/step-5-preview</c>.</summary>
     public const string StepfunStep5Preview = "stepfun/step-5-preview";
+
+    /// <summary><c>subquadratic/subq-savant-1.4</c>.</summary>
+    public const string SubquadraticSubqSavant14 = "subquadratic/subq-savant-1.4";
 
     /// <summary><c>tencent/hy-mt2-lite</c>.</summary>
     public const string TencentHyMt2Lite = "tencent/hy-mt2-lite";
@@ -910,6 +902,9 @@ public static class GatewayModelId
 
     /// <summary><c>thinkingmachines/inkling</c>.</summary>
     public const string ThinkingmachinesInkling = "thinkingmachines/inkling";
+
+    /// <summary><c>thinkingmachines/inkling-2-mini</c>.</summary>
+    public const string ThinkingmachinesInkling2Mini = "thinkingmachines/inkling-2-mini";
 
     /// <summary><c>thinkingmachines/inkling-2-small</c>.</summary>
     public const string ThinkingmachinesInkling2Small = "thinkingmachines/inkling-2-small";
@@ -977,6 +972,10 @@ public static class GatewayModelId
     /// <summary><c>zai/glm-5.3-flashx-legal</c>.</summary>
     public const string ZaiGlm53FlashxLegal = "zai/glm-5.3-flashx-legal";
 
+    /// <summary><c>zai/glm-5.4</c>.</summary>
+    public const string ZaiGlm54 = "zai/glm-5.4";
+
     /// <summary><c>zai/glm-5v-turbo</c>.</summary>
     public const string ZaiGlm5vTurbo = "zai/glm-5v-turbo";
+    // END GENERATED GATEWAY MODEL IDS
 }
