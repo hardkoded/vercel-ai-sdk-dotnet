@@ -351,13 +351,13 @@ Calls `prompts/list`. Maps to `listPrompts`.
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L1868)
 
 <a id="Vercel_AI_Mcp_McpClient_ListResourceTemplatesAsync_"></a>
-<a id="Vercel_AI_Mcp_McpClient_ListResourceTemplatesAsync_System_Threading_CancellationToken_Vercel_AI_Mcp_McpRequestOptions_"></a>
+<a id="Vercel_AI_Mcp_McpClient_ListResourceTemplatesAsync_System_String_System_Threading_CancellationToken_Vercel_AI_Mcp_McpRequestOptions_"></a>
 
-### ListResourceTemplatesAsync(CancellationToken, McpRequestOptions?)
+### ListResourceTemplatesAsync(string?, CancellationToken, McpRequestOptions?)
 
 
 ```csharp
-public Task<McpListResourceTemplatesResult> ListResourceTemplatesAsync(CancellationToken cancellationToken = default, McpRequestOptions? options = null)
+public Task<McpListResourceTemplatesResult> ListResourceTemplatesAsync(string? cursor = null, CancellationToken cancellationToken = default, McpRequestOptions? options = null)
 ```
 
 
@@ -367,6 +367,7 @@ Calls `resources/templates/list`. Maps to `listResourceTemplates`.
 
 | Name | Type | Description |
 | --- | --- | --- |
+| `cursor` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
 | `options` | [McpRequestOptions](/api/Vercel.AI.Mcp/McpRequestOptions/) |  |
 
