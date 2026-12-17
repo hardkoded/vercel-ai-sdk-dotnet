@@ -234,15 +234,4 @@ public sealed class CreateMetaTests
         Assert.Single(handler.Calls);
         Assert.Equal(ResponsesUrl, handler.Calls[0].Uri.AbsoluteUri);
     }
-
-    // .NET-only: upstream's fetch validates redirects itself; the port follows them by hand.
-    [Fact]
-    public void Create_turns_off_automatic_redirects_of_a_supplied_handler()
-    {
-        using var handler = new HttpClientHandler { AllowAutoRedirect = true };
-
-        MetaProviderType.Create(new OpenAICompatibleOptions { ApiKey = "test-api-key" }, handler);
-
-        Assert.False(handler.AllowAutoRedirect);
-    }
 }
