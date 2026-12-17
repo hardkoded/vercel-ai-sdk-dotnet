@@ -339,11 +339,13 @@ public sealed class GoogleVertexProviderBaseTests
             .Create(options, capture)
             .DecisionModel("gemini-decision-2");
         Assert.Equal("google.vertex.decision", model.Provider);
+        Assert.Equal("gemini-decision-2", model.ModelId);
         await model.DoDecideAsync(GoogleDecisionSupport.Call());
         Assert.Equal(
             "https://aiplatform.googleapis.com/v1beta1/projects/test-project/locations/global/decisions",
             capture.Uri
         );
+        Assert.Equal("Bearer test-token", capture.Headers["Authorization"]);
     }
 
     [Fact]
