@@ -1972,6 +1972,7 @@ public static class GoogleModelCatalog
         ["gemini-3.5-transcribe-live"] = new() { Types = ["transcription"] },
         ["gemini-3.5-live-translate-preview"] = new() { Types = ["speechTranslation"] },
         ["gemini-decision-1"] = new() { Types = ["decision"] },
+        ["gemini-decision-2"] = new() { Types = ["decision"] },
     };
 
     /// <summary>Entries for every listed language model id, documented or not.</summary>

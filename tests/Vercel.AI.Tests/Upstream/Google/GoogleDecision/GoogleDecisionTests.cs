@@ -699,6 +699,57 @@ public sealed class GoogleDecisionTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "reads Vertex option namespaces when created by the Vertex provider",
+        Commit = "2006f960a714f938e4292a801914d3f6cebf5af1",
+        Coverage = UpstreamCoverage.Partial,
+        Note = "mediaResolution and file resolution are not ported yet (issue 2778), so only the namespace order, the warning names, and the URL are checked."
+    )]
+    public async Task Reads_Vertex_option_namespaces_when_created_by_the_Vertex_provider()
+    {
+        var capture = new GoogleDecisionCapture { ResponseJson = Fixture().ToJsonString() };
+        var vertexOptions = new VertexOptions
+        {
+            Project = "test-project",
+            Region = "global",
+            UpstreamRoutes = true,
+        };
+        vertexOptions.GenerateAuthToken = _ => Task.FromResult("test-token");
+        var provider = GoogleVertexProvider.Create(vertexOptions, capture);
+        var model = provider.DecisionModel("gemini-decision-2");
+        Assert.Equal("google.vertex.decision", model.Provider);
+        var result = await model.DoDecideAsync(
+            Call(
+                providerOptions: "{\"googleVertex\":{\"cachedContent\":\"cache-id\"},\"google\":{\"mediaResolution\":\"high\"}}"
+            )
+        );
+        Assert.Equal(
+            "https://aiplatform.googleapis.com/v1beta1/projects/test-project/locations/global/decisions",
+            capture.Uri
+        );
+        var warning = Assert.Single(result.Warnings);
+        Assert.Equal("unsupported", warning.Type);
+        Assert.Equal("providerOptions.googleVertex.cachedContent", warning.Feature);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "sends the gemini-decision-2 model ID to the Decisions endpoint",
+        Commit = "71814587861baed607a4bd05c98fe663db12b4dd",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Sends_the_gemini_decision_2_model_ID_to_the_Decisions_endpoint()
+    {
+        var (provider, capture) = SetupProvider();
+        var model = provider.DecisionModel("gemini-decision-2");
+        var result = await model.DoDecideAsync(Call());
+        Assert.Equal("gemini-decision-2", model.ModelId);
+        Assert.Equal("gemini-decision-2", result.Response!.ModelId);
+        Assert.Equal("https://example.com/v1beta/decisions", capture.Uri);
+        Assert.Equal("gemini-decision-2", (string?)RequestBody(capture)["model"]);
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "preserves the deprecated factory and direct model method",
         Commit = "f70336158e026a1aa493f41eb22fc8df7c6aadb1",
         Coverage = UpstreamCoverage.Covered

@@ -13,7 +13,7 @@ Browse the upstream catalog of Google Generative AI models and their pricing on 
 | Image | `ImageModel` | [`gemini-2.5-flash-image`](https://vercel.com/ai-gateway/models/gemini-2.5-flash-image), `imagen-3.0-generate-002` |
 | Speech | `SpeechModel` | `chirp-3-hd`, `gemini-2.5-flash-tts`, `gemini-2.5-pro-tts` |
 | Transcription | `TranscriptionModel` | [`gemini-3.5-transcribe`](https://vercel.com/ai-gateway/models/gemini-3.5-transcribe), [`gemini-3.5-transcribe-live`](https://vercel.com/ai-gateway/models/gemini-3.5-transcribe-live), `chirp_2`, `chirp_3` |
-| Decision | `DecisionModel` | [`gemini-decision-1`](https://vercel.com/ai-gateway/models/gemini-decision-1) |
+| Decision | `DecisionModel` | [`gemini-decision-2`](https://vercel.com/ai-gateway/models/gemini-decision-2), [`gemini-decision-1`](https://vercel.com/ai-gateway/models/gemini-decision-1) |
 
 A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
 

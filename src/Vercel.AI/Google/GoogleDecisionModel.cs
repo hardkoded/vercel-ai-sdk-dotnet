@@ -25,11 +25,21 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
     private static readonly string[] MediaKinds = { "image", "audio", "video", "document" };
 
     private readonly GoogleProvider _provider;
+    private readonly string? _baseUrl;
 
-    /// <summary>Creates a decision model. <paramref name="providerId"/> is the model provider id, such as <c>google.decision</c>.</summary>
-    public GoogleDecisionModel(GoogleProvider provider, string modelId, string providerId)
+    /// <summary>
+    /// Creates a decision model. <paramref name="providerId"/> is the model provider id, such as <c>google.decision</c>.
+    /// <paramref name="baseUrl"/> replaces the provider base URL, as Vertex does with the location resource.
+    /// </summary>
+    public GoogleDecisionModel(
+        GoogleProvider provider,
+        string modelId,
+        string providerId,
+        string? baseUrl = null
+    )
     {
         _provider = provider ?? throw new ArgumentNullException(nameof(provider));
+        _baseUrl = baseUrl;
         ModelId = modelId ?? throw new ArgumentNullException(nameof(modelId));
         Provider = providerId ?? throw new ArgumentNullException(nameof(providerId));
     }
@@ -71,7 +81,7 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
         var config = new Dictionary<string, object?>
         {
             ["provider"] = Provider,
-            ["baseURL"] = _provider.Options.BaseUrl,
+            ["baseURL"] = _baseUrl ?? _provider.Options.BaseUrl,
             ["headers"] = headers,
         };
         return ModelOptionsSerialization.SerializeModelOptions(ModelId, config);
@@ -205,7 +215,7 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
         var response = await _provider
             .Http.SendJsonStringAsync(
                 HttpMethod.Post,
-                ApiKeys.Combine(_provider.Options.BaseUrl, "decisions"),
+                ApiKeys.Combine(_baseUrl ?? _provider.Options.BaseUrl, "decisions"),
                 body.ToJsonString(Text),
                 headers,
                 cancellationToken
@@ -304,20 +314,32 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
             warnings.Add(new OperationWarning("unsupported", feature: "reasoning"));
         }
 
-        if (
-            call.ProviderOptions.ValueKind == JsonValueKind.Object
-            && call.ProviderOptions.TryGetProperty("google", out var google)
-            && google.ValueKind == JsonValueKind.Object
-        )
+        // The Vertex provider accepts options under googleVertex and vertex, and falls back to google.
+        // The first namespace that is present wins as a whole.
+        var namespaces = Provider.Contains("vertex", StringComparison.Ordinal)
+            ? new[] { "googleVertex", "vertex", "google" }
+            : new[] { "google" };
+        if (call.ProviderOptions.ValueKind == JsonValueKind.Object)
         {
-            foreach (var option in google.EnumerateObject())
+            foreach (var name in namespaces)
             {
-                warnings.Add(
-                    new OperationWarning(
-                        "unsupported",
-                        feature: "providerOptions.google." + option.Name
-                    )
-                );
+                if (
+                    call.ProviderOptions.TryGetProperty(name, out var options)
+                    && options.ValueKind == JsonValueKind.Object
+                )
+                {
+                    foreach (var option in options.EnumerateObject())
+                    {
+                        warnings.Add(
+                            new OperationWarning(
+                                "unsupported",
+                                feature: "providerOptions." + name + "." + option.Name
+                            )
+                        );
+                    }
+
+                    break;
+                }
             }
         }
 
