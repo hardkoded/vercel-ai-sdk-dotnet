@@ -397,6 +397,30 @@ public sealed class GoogleVertexProvider : GoogleProvider
         return base.Interactions(agent);
     }
 
+    /// <summary>
+    /// Decision models use the location resource (<c>.../locations/{location}/decisions</c>) and reject Express Mode.
+    /// The provider id is <c>google.vertex.decision</c>. Maps to <c>decisionModel</c>.
+    /// </summary>
+    public override GoogleDecisionModel DecisionModel(string modelId)
+    {
+        if (Vertex.UpstreamRoutes && Options.ApiKey is not null)
+        {
+            throw new InvalidOperationException(
+                "Google Vertex decision models do not support Express Mode API keys. Use standard Google Cloud credentials instead."
+            );
+        }
+
+        // The Decisions API is a location-scoped resource, so the base URL has no /publishers/google suffix.
+        const string suffix = "/publishers/google";
+        var baseUrl = Options.BaseUrl;
+        if (baseUrl.EndsWith(suffix, StringComparison.Ordinal))
+        {
+            baseUrl = baseUrl.Substring(0, baseUrl.Length - suffix.Length);
+        }
+
+        return new GoogleDecisionModel(this, modelId, "google.vertex.decision", baseUrl);
+    }
+
     /// <summary>Vertex image models call the Gemini image endpoint. The provider id is <c>google.vertex.image</c>.</summary>
     public override IImageModel ImageModel(string modelId)
     {

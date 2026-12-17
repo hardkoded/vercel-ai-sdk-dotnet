@@ -27,11 +27,21 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
     private static readonly string[] Resolutions = { "low", "medium", "high", "ultra_high" };
 
     private readonly GoogleProvider _provider;
+    private readonly string? _baseUrl;
 
-    /// <summary>Creates a decision model. <paramref name="providerId"/> is the model provider id, such as <c>google.decision</c>.</summary>
-    public GoogleDecisionModel(GoogleProvider provider, string modelId, string providerId)
+    /// <summary>
+    /// Creates a decision model. <paramref name="providerId"/> is the model provider id, such as <c>google.decision</c>.
+    /// <paramref name="baseUrl"/> replaces the provider base URL, as Vertex does with the location resource.
+    /// </summary>
+    public GoogleDecisionModel(
+        GoogleProvider provider,
+        string modelId,
+        string providerId,
+        string? baseUrl = null
+    )
     {
         _provider = provider ?? throw new ArgumentNullException(nameof(provider));
+        _baseUrl = baseUrl;
         ModelId = modelId ?? throw new ArgumentNullException(nameof(modelId));
         Provider = providerId ?? throw new ArgumentNullException(nameof(providerId));
     }
@@ -73,7 +83,7 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
         var config = new Dictionary<string, object?>
         {
             ["provider"] = Provider,
-            ["baseURL"] = _provider.Options.BaseUrl,
+            ["baseURL"] = _baseUrl ?? _provider.Options.BaseUrl,
             ["headers"] = headers,
         };
         return ModelOptionsSerialization.SerializeModelOptions(ModelId, config);
@@ -185,13 +195,31 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
             );
         }
 
+        var namespaces = Provider.Contains("vertex", StringComparison.Ordinal)
+            ? new[] { "googleVertex", "vertex", "google" }
+            : new[] { "google" };
+        var callOptions = default(JsonElement);
+        string? optionsNamespace = null;
+        if (call.ProviderOptions.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var name in namespaces)
+            {
+                if (
+                    call.ProviderOptions.TryGetProperty(name, out var options) && IsPresent(options)
+                )
+                {
+                    RequireObject(options, "providerOptions." + name);
+                    callOptions = options;
+                    optionsNamespace = name;
+                    break;
+                }
+            }
+        }
+
         var mediaResolution = ParseResolution(
-            call.ProviderOptions.ValueKind == JsonValueKind.Object
-            && call.ProviderOptions.TryGetProperty("google", out var callOptions)
-                ? callOptions
-                : default,
+            callOptions,
             "mediaResolution",
-            "providerOptions.google.mediaResolution"
+            "providerOptions." + optionsNamespace + ".mediaResolution"
         );
 
         var questions = new JsonObject();
@@ -203,7 +231,7 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
         var body = new JsonObject
         {
             ["model"] = ModelId,
-            ["input"] = BuildInput(call.State, mediaResolution),
+            ["input"] = BuildInput(call.State, mediaResolution, namespaces),
             ["questions"] = questions,
         };
 
@@ -216,7 +244,7 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
         var response = await _provider
             .Http.SendJsonStringAsync(
                 HttpMethod.Post,
-                ApiKeys.Combine(_provider.Options.BaseUrl, "decisions"),
+                ApiKeys.Combine(_baseUrl ?? _provider.Options.BaseUrl, "decisions"),
                 body.ToJsonString(Text),
                 headers,
                 cancellationToken
@@ -315,13 +343,9 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
             warnings.Add(new OperationWarning("unsupported", feature: "reasoning"));
         }
 
-        if (
-            call.ProviderOptions.ValueKind == JsonValueKind.Object
-            && call.ProviderOptions.TryGetProperty("google", out var google)
-            && google.ValueKind == JsonValueKind.Object
-        )
+        if (optionsNamespace != null)
         {
-            foreach (var option in google.EnumerateObject())
+            foreach (var option in callOptions.EnumerateObject())
             {
                 if (option.Name == "mediaResolution")
                 {
@@ -331,7 +355,7 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
                 warnings.Add(
                     new OperationWarning(
                         "unsupported",
-                        feature: "providerOptions.google." + option.Name
+                        feature: "providerOptions." + optionsNamespace + "." + option.Name
                     )
                 );
             }
@@ -376,6 +400,24 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
             providerMetadata,
             new ProviderResponse(response.Headers, root, modelId: ModelId)
         );
+    }
+
+    private static bool IsPresent(JsonElement value)
+    {
+        return value.ValueKind != JsonValueKind.Null && value.ValueKind != JsonValueKind.Undefined;
+    }
+
+    // The first namespace that is present is validated as a whole, so a malformed value is an error and never falls through.
+    private static void RequireObject(JsonElement value, string argument)
+    {
+        if (value.ValueKind != JsonValueKind.Object)
+        {
+            throw new InvalidArgumentException(
+                argument,
+                value.ToString(),
+                "Google Decisions provider options must be an object."
+            );
+        }
     }
 
     private static int? Count(JsonElement usage, string name)
@@ -429,7 +471,8 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
 
     private static JsonArray BuildInput(
         IReadOnlyList<DecisionModelStatePart> state,
-        string? mediaResolution
+        string? mediaResolution,
+        string[] namespaces
     )
     {
         var input = new JsonArray();
@@ -477,22 +520,32 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
             }
 
             string? fileResolution = null;
-            if (
-                file.ProviderOptions != null
-                && file.ProviderOptions.TryGetValue("google", out var fileOptions)
-            )
+            string? fileNamespace = null;
+            if (file.ProviderOptions != null)
             {
-                fileResolution = ParseResolution(
-                    fileOptions,
-                    "resolution",
-                    "state[" + index + "].providerOptions.google.resolution"
-                );
+                foreach (var name in namespaces)
+                {
+                    if (
+                        file.ProviderOptions.TryGetValue(name, out var fileOptions)
+                        && IsPresent(fileOptions)
+                    )
+                    {
+                        RequireObject(fileOptions, "state[" + index + "].providerOptions." + name);
+                        fileNamespace = name;
+                        fileResolution = ParseResolution(
+                            fileOptions,
+                            "resolution",
+                            "state[" + index + "].providerOptions." + name + ".resolution"
+                        );
+                        break;
+                    }
+                }
             }
 
             if (kind == "audio" && fileResolution != null)
             {
                 throw new InvalidArgumentException(
-                    "state[" + index + "].providerOptions.google.resolution",
+                    "state[" + index + "].providerOptions." + fileNamespace + ".resolution",
                     fileResolution,
                     "Google Decisions does not support resolution for audio."
                 );

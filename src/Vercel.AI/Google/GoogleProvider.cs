@@ -196,7 +196,7 @@ public class GoogleProvider
     /// Experimental decision model that uses the Gemini Decisions API (<c>POST /decisions</c>).
     /// The provider id is <c>google.decision</c>.
     /// </summary>
-    public GoogleDecisionModel DecisionModel(string modelId)
+    public virtual GoogleDecisionModel DecisionModel(string modelId)
     {
         var provider =
             System.Text.RegularExpressions.Regex.Replace(
