@@ -68,7 +68,7 @@ if (model is not null)
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `kling-4.0` | Unified T2V, multi-keyframe I2V, and Omni multi-reference video (720p/1080p/4K, 3-30s, native audio) | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | `kling-4.0-flash` | Fast T2V, first-frame I2V, and Omni multi-reference video (720p, 3-20s, native audio) | Yes | Yes | No | Yes | Yes | 720p only | Yes |
-| `kling-4.5-preview` | T2V, first/last-frame I2V, and 480p-to-1080p Draft Mode (480p/1080p, 3-45s or prompt duration/30s default, native audio) | Yes | Yes | Requires a first frame; last frame alone is not supported. | No | No | 480p (draft) and 1080p. | Yes |
+| `kling-4.5-preview` | T2V, first/last-frame I2V, and 480p-to-1080p Draft Mode (480p/1080p, 3-45s or prompt duration/30s default, native audio) | Yes | Yes | First frame required | No | No | 480p / 1080p | Yes |
 
 | Model | Image editing | Mask input | Sizes | Max images per call |
 | --- | --- | --- | --- | --- |
