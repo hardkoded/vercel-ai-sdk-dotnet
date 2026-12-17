@@ -47,6 +47,52 @@ public sealed class MetaModelCapabilitiesTests
 
     [Fact]
     [UpstreamTest(
+        Id + "returns the capabilities of a video model",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "78da9a2fb30eea0e4d3c01e783bc3500c6faca54"
+    )]
+    public void Returns_the_capabilities_of_a_video_model()
+    {
+        var video = MetaModelCapabilitiesLookup.Get("muse-video-2.0")!.Endpoints["video"];
+
+        Assert.Equal("video", video.Operation);
+        var capabilities = video.Capabilities.Video!;
+        Assert.True(capabilities.Inputs.Text.IsSupported);
+        Assert.True(capabilities.Inputs.Image.IsSupported);
+        Assert.Equal(
+            "Sent as an ordinary reference image; steer its role in the prompt.",
+            capabilities.Inputs.FirstFrame.Condition
+        );
+        Assert.False(capabilities.Inputs.LastFrame.IsSupported);
+        Assert.True(capabilities.Inputs.ReferenceImage.IsSupported);
+        Assert.True(capabilities.Inputs.ReferenceVideo.IsSupported);
+        Assert.Equal(
+            "Audio is always generated; disabling it is unsupported.",
+            capabilities.GenerateAudio.Condition
+        );
+        Assert.True(capabilities.AspectRatio.IsSupported);
+        Assert.True(capabilities.Resolution.IsSupported);
+        Assert.True(capabilities.Duration.IsSupported);
+        Assert.Equal("Fixed at 24 fps.", capabilities.Fps.Condition);
+        Assert.False(capabilities.Seed.IsSupported);
+        Assert.Equal(1, capabilities.MaxVideosPerCall);
+        foreach (
+            var option in new[]
+            {
+                "referenceImages",
+                "referenceVideos",
+                "referenceAudios",
+                "previousVideo",
+                "safetyIdentifier",
+            }
+        )
+        {
+            Assert.True(video.ProviderOptions![option].Support.IsSupported);
+        }
+    }
+
+    [Fact]
+    [UpstreamTest(
         Id + "returns undefined for unlisted models",
         Coverage = UpstreamCoverage.Covered,
         Commit = Commit

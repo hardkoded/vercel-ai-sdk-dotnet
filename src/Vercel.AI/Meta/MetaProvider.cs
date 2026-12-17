@@ -56,6 +56,24 @@ public sealed class MetaProvider : OpenAICompatibleProvider
             )
         );
 
+    /// <summary>Creates a Meta model for video generation. The provider id is <c>meta.video</c>.</summary>
+    public override IVideoModel VideoModel(string modelId) => Video(modelId);
+
+    /// <summary>Creates a Meta model for video generation. Same as <see cref="VideoModel(string)"/>.</summary>
+    public MetaVideoModel Video(string modelId) =>
+        new(
+            modelId,
+            new MetaVideoModelConfig(
+                ProviderId + ".video",
+                Options.BaseUrl,
+                async ct => await CreateHeadersAsync(ct).ConfigureAwait(false),
+                _httpClient
+            )
+            {
+                DownloadHttpClient = Options.DownloadHttpClient,
+            }
+        );
+
     /// <summary>Meta does not provide embedding models.</summary>
     /// <exception cref="NoSuchModelError">Always.</exception>
     public override IEmbeddingModel EmbeddingModel(string modelId) =>
