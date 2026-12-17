@@ -215,6 +215,40 @@ public sealed class DoGenerateTests
 
     [Fact]
     [UpstreamTest(
+        "packages/google/src/google-language-model.test.ts::doGenerate::should send mediaProcessing on video file parts",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "688b0f50a1a1de7a980adfb18247fff98949f0a2"
+    )]
+    public async Task Should_send_mediaProcessing_on_video_file_parts()
+    {
+        var handler = new RecordingHandler();
+        var model = GoogleTestSupport.Client(handler).LanguageModel("gemini-2.5-flash");
+        var file = new FileContentPart(
+            "video/mp4",
+            "https://www.youtube.com/watch?v=example",
+            null,
+            null
+        )
+        {
+            ProviderOptions = GoogleTestSupport.ProviderOptions(
+                """{"google":{"mediaProcessing":"AGENTIC"}}"""
+            ),
+        };
+
+        await model.DoGenerateAsync(
+            GoogleTestSupport.Prompt(new UserModelMessage(new UserContentPart[] { file })),
+            CancellationToken.None
+        );
+
+        using var body = JsonDocument.Parse(handler.Body);
+        GoogleTestSupport.JsonEqual(
+            body.RootElement.GetProperty("contents"),
+            """[{"role":"user","parts":[{"fileData":{"mimeType":"video/mp4","fileUri":"https://www.youtube.com/watch?v=example"},"mediaProcessing":"AGENTIC"}]}]"""
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/google/src/google-language-model.test.ts::doGenerate::should pass AUDIO responseModalities in provider options",
         Coverage = UpstreamCoverage.Covered
     )]
