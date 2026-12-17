@@ -85,6 +85,8 @@ public sealed class MetaProvider : OpenAICompatibleProvider
         HttpMessageHandler? handler = null
     )
     {
+        // Redirects are followed by hand so a content download never sends headers to another host.
+        RedirectGuard.DisableAutoRedirect(handler);
         var client = handler is null
             ? new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
             : new HttpClient(handler, disposeHandler: false);
@@ -122,7 +124,12 @@ public static class MetaServiceCollectionExtensions
         Action<OpenAICompatibleOptions>? configure = null
     )
     {
-        services.AddHttpClient(MetaProvider.ProviderId);
+        // Redirects are followed by hand so a content download never sends headers to another host.
+        services
+            .AddHttpClient(MetaProvider.ProviderId)
+            .ConfigurePrimaryHttpMessageHandler(() =>
+                new HttpClientHandler { AllowAutoRedirect = false }
+            );
         services.AddSingleton(sp =>
         {
             var options = new OpenAICompatibleOptions();
