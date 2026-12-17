@@ -107,9 +107,9 @@ public sealed class MediaProcessingTests
             GoogleTestSupport.ProviderOptions("""{"google":{"mediaProcessing":"AGENTIC"}}""")
         );
 
-        var result = GoogleMessages.Convert(
-            [new ToolModelMessage("call-1", "load_video", new UserContentPart[] { file })]
-        );
+        var result = GoogleMessages.Convert([
+            new ToolModelMessage("call-1", "load_video", new UserContentPart[] { file }),
+        ]);
 
         GoogleTestSupport.JsonEqual(
             result.Contents[0]!["parts"]![0]!,
