@@ -14,6 +14,8 @@ public sealed class ApiRoutingTests
         "packages/azure/src/azure-transcription-model.test.ts::API routing::";
 
     [Theory]
+    [InlineData("mai-transcribe-2.5", null, "speech", "MAI-Transcribe-2.5")]
+    [InlineData("MAI-Transcribe-2.5", null, "speech", "MAI-Transcribe-2.5")]
     [InlineData("mai-transcribe-2", null, "speech", "MAI-Transcribe-2")]
     [InlineData("MAI-Transcribe-2", null, "speech", "MAI-Transcribe-2")]
     [InlineData("MaI-TrAnScRiBe-2", null, "speech", "MAI-Transcribe-2")]
