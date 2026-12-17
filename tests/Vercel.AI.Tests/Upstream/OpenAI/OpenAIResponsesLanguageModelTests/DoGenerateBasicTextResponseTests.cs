@@ -88,6 +88,88 @@ public sealed class DoGenerateBasicTextResponseTests
         Assert.Empty(prepared.Warnings);
     }
 
+    [Fact]
+    [UpstreamTest(
+        "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doGenerate > basic text response::should omit prompt cache breakpoints for models without support",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8f41a5189c83a5eda00f3a7795dc5fce1c356513"
+    )]
+    public void Should_omit_prompt_cache_breakpoints_for_models_without_support()
+    {
+        var prepared = OpenAIResponsesLanguageModel.Prepare(
+            "gpt-5.5",
+            new LanguageModelCallOptions
+            {
+                Prompt = new ModelMessage[]
+                {
+                    new UserModelMessage([
+                        new TextContentPart("Hello")
+                        {
+                            ProviderOptions = new Dictionary<string, JsonElement>
+                            {
+                                ["openai"] = JsonDocument
+                                    .Parse("{\"promptCacheBreakpoint\":{\"mode\":\"explicit\"}}")
+                                    .RootElement.Clone(),
+                            },
+                        },
+                    ]),
+                },
+            },
+            false
+        );
+
+        OpenAITestSupport.Equal(
+            prepared.Body["input"],
+            "[{\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Hello\"}]}]"
+        );
+        var warning = Assert.Single(prepared.Warnings);
+        Assert.Equal("unsupported", warning.Type);
+        Assert.Equal("promptCacheBreakpoint", warning.Feature);
+        Assert.Equal(
+            "This model does not support prompt cache breakpoints, so they were not sent.",
+            warning.Details
+        );
+    }
+
+    [Theory]
+    [InlineData("gpt-5.6")]
+    [InlineData("custom-model")]
+    [UpstreamTest(
+        "packages/openai/src/responses/openai-responses-language-model.test.ts::OpenAIResponsesLanguageModel > doGenerate > basic text response::should send prompt cache breakpoints for %s",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8f41a5189c83a5eda00f3a7795dc5fce1c356513"
+    )]
+    public void Should_send_prompt_cache_breakpoints_for(string modelId)
+    {
+        var prepared = OpenAIResponsesLanguageModel.Prepare(
+            modelId,
+            new LanguageModelCallOptions
+            {
+                Prompt = new ModelMessage[]
+                {
+                    new UserModelMessage([
+                        new TextContentPart("Hello")
+                        {
+                            ProviderOptions = new Dictionary<string, JsonElement>
+                            {
+                                ["openai"] = JsonDocument
+                                    .Parse("{\"promptCacheBreakpoint\":{\"mode\":\"explicit\"}}")
+                                    .RootElement.Clone(),
+                            },
+                        },
+                    ]),
+                },
+            },
+            false
+        );
+
+        OpenAITestSupport.Equal(
+            prepared.Body["input"],
+            "[{\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Hello\",\"prompt_cache_breakpoint\":{\"mode\":\"explicit\"}}]}]"
+        );
+        Assert.Empty(prepared.Warnings);
+    }
+
     private static void AssertMappedWarning(
         OpenAIResponsesPreparedRequest prepared,
         string reasoning,

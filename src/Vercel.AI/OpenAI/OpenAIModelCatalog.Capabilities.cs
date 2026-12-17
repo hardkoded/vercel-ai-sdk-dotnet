@@ -42,7 +42,7 @@ internal sealed class OpenAIModelEntry
 
     public EmbeddingCapabilities? Embedding { get; set; }
 
-    public ImageCapabilities? Image { get; set; }
+    public OpenAIImageCapabilities? Image { get; set; }
 
     public TranscriptionCapabilities? Transcription { get; set; }
 
@@ -166,6 +166,8 @@ internal static partial class OpenAIModelCatalog
         ConfigurationUpdates = false,
         PromptCacheRetention = true,
         PromptCacheOptions = false,
+        // Custom deployments and models of other providers can support breakpoints, so they are sent as before.
+        PromptCacheBreakpoints = ModelCapability.Unknown,
         ChatTemperature = true,
         ChatFunctionToolsWithReasoning = true,
         ResponsesLogprobsRequireNonReasoning = false,
@@ -191,6 +193,7 @@ internal static partial class OpenAIModelCatalog
         ConfigurationUpdates = true,
         PromptCacheRetention = false,
         PromptCacheOptions = true,
+        PromptCacheBreakpoints = ModelCapability.Supported,
         ChatTemperature = true,
         ChatFunctionToolsWithReasoning = true,
         ResponsesLogprobsRequireNonReasoning = true,
@@ -411,18 +414,26 @@ internal static partial class OpenAIModelCatalog
     {
         var customSizes = "Standard presets and custom dimensions";
 
+        string[] dallEOutputFormats = ["png"];
+        string[] gptImageOutputFormats = ["png", "jpeg", "webp"];
+        string[] gptImage26OutputFormats = [.. gptImageOutputFormats, "gif", "svg"];
+
         OpenAIModelEntry Entry(
             IReadOnlyList<string>? sizes,
             string? sizesDescription,
             bool fileInput,
             int maxImagesPerCall,
-            bool discontinued = true
+            bool discontinued = true,
+            IReadOnlyList<string>? outputFormats = null,
+            bool complexity = false
         ) =>
             new()
             {
                 Discontinued = discontinued,
-                Image = new ImageCapabilities
+                Image = new OpenAIImageCapabilities
                 {
+                    OutputFormats = outputFormats ?? gptImageOutputFormats,
+                    Complexity = complexity,
                     Sizes = sizes,
                     SizesDescription = sizesDescription,
                     FileInput = ModelCapability.From(fileInput),
@@ -433,8 +444,24 @@ internal static partial class OpenAIModelCatalog
 
         return new Dictionary<string, OpenAIModelEntry>(StringComparer.Ordinal)
         {
-            ["gpt-image-2.6-flare"] = Entry(null, customSizes, true, 10, false),
-            ["gpt-image-2.6-sunburst"] = Entry(null, customSizes, true, 10, false),
+            ["gpt-image-2.6-flare"] = Entry(
+                null,
+                customSizes,
+                true,
+                10,
+                false,
+                gptImage26OutputFormats,
+                true
+            ),
+            ["gpt-image-2.6-sunburst"] = Entry(
+                null,
+                customSizes,
+                true,
+                10,
+                false,
+                gptImage26OutputFormats,
+                true
+            ),
             ["gpt-image-2.5-flare"] = Entry(null, customSizes, true, 10, false),
             ["gpt-image-2.5-sunburst"] = Entry(null, customSizes, true, 10, false),
             ["gpt-image-2"] = Entry(null, customSizes, true, 10, false),
@@ -442,8 +469,22 @@ internal static partial class OpenAIModelCatalog
             ["gpt-image-1.5"] = Entry(s_gptImageSizes, null, true, 10),
             ["gpt-image-1-mini"] = Entry(s_gptImageSizes, null, true, 10),
             ["gpt-image-1"] = Entry(s_gptImageSizes, null, true, 10),
-            ["dall-e-3"] = Entry(["1024x1024", "1792x1024", "1024x1792"], null, false, 1),
-            ["dall-e-2"] = Entry(["256x256", "512x512", "1024x1024"], null, true, 10),
+            ["dall-e-3"] = Entry(
+                ["1024x1024", "1792x1024", "1024x1792"],
+                null,
+                false,
+                1,
+                true,
+                dallEOutputFormats
+            ),
+            ["dall-e-2"] = Entry(
+                ["256x256", "512x512", "1024x1024"],
+                null,
+                true,
+                10,
+                true,
+                dallEOutputFormats
+            ),
         };
     }
 
@@ -454,8 +495,10 @@ internal static partial class OpenAIModelCatalog
             ["gpt-image-2.5-sunburst-2026-09-08"] = s_imageEntries["gpt-image-2.5-sunburst"],
             ["chatgpt-image-latest"] = new OpenAIModelEntry
             {
-                Image = new ImageCapabilities
+                Image = new OpenAIImageCapabilities
                 {
+                    OutputFormats = ["png", "jpeg", "webp"],
+                    Complexity = false,
                     SizesDescription = "Unknown",
                     FileInput = ModelCapability.Supported,
                     MaskInput = ModelCapability.Supported,

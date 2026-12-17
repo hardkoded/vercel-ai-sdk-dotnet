@@ -792,6 +792,12 @@ public static class GatewayModelId
     /// <summary><c>quiverai/arrow-2-telos</c>.</summary>
     public const string QuiveraiArrow2Telos = "quiverai/arrow-2-telos";
 
+    /// <summary><c>quiverai/arrow-2.5</c>.</summary>
+    public const string QuiveraiArrow25 = "quiverai/arrow-2.5";
+
+    /// <summary><c>quiverai/arrow-2.5-telos</c>.</summary>
+    public const string QuiveraiArrow25Telos = "quiverai/arrow-2.5-telos";
+
     /// <summary><c>recursive/flint-v1.1</c>.</summary>
     public const string RecursiveFlintV11 = "recursive/flint-v1.1";
 

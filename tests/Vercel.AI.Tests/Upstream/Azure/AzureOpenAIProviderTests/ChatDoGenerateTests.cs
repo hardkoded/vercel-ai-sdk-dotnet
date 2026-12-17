@@ -126,6 +126,54 @@ public sealed class ChatDoGenerateTests
 
     [Fact]
     [UpstreamTest(
+        "packages/azure/src/azure-openai-provider.test.ts::chat > doGenerate::should accept prompt cache breakpoints under the azure key",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "96cfeda1018583706a5deb9a68bcdaf357ca6b3e"
+    )]
+    public async Task Should_accept_prompt_cache_breakpoints_under_the_azure_key()
+    {
+        var handler = new BedrockRecordingHandler(ChatResponse);
+        var provider = AzureProvider.Create(
+            new AzureOpenAIOptions { ApiKey = "test-api-key", ResourceName = "test-resource" },
+            handler
+        );
+
+        await provider
+            .ChatModel("test-deployment", null)
+            .DoGenerateAsync(
+                new LanguageModelCallOptions
+                {
+                    Prompt = new ModelMessage[]
+                    {
+                        new SystemModelMessage(
+                            "Instructions",
+                            new Dictionary<string, JsonElement>
+                            {
+                                ["azure"] = Parse(
+                                    "{\"promptCacheBreakpoint\":{\"mode\":\"explicit\"}}"
+                                ),
+                            }
+                        ),
+                        new UserModelMessage("Hello"),
+                    },
+                },
+                CancellationToken.None
+            );
+
+        var messages = JsonNode.Parse(handler.Body)!["messages"]!;
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse(
+                    "[{\"role\":\"system\",\"content\":[{\"type\":\"text\",\"text\":\"Instructions\",\"prompt_cache_breakpoint\":{\"mode\":\"explicit\"}}]},{\"role\":\"user\",\"content\":\"Hello\"}]"
+                ),
+                messages
+            ),
+            messages.ToJsonString()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/azure/src/azure-openai-provider.test.ts::chat > doGenerate::should merge openai and azure options, preferring azure",
         Coverage = UpstreamCoverage.Covered,
         Commit = "6400cf8b881c1167e97d09be7f1bc74c97781d9d"

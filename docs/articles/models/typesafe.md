@@ -19,7 +19,7 @@ Decision model:
 <!-- snippet: models-typesafe-1 -->
 <a id='snippet-models-typesafe-1'></a>
 ```cs
-var model = TypeSafeAiProvider.Create().DecisionModel("jev-latest");
+var model = TypeSafeAiProvider.Create().DecisionModel("jev-1.16.0");
 var result = await Decide.DecideAsync(
     new DecideRequest
     {

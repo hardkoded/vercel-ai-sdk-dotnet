@@ -725,17 +725,27 @@ public class AnthropicLanguageModel : ILanguageModel
     {
         var prepared = Prepare(options, false);
         var body = prepared.Body.ToJsonString();
+        var snapshot = Snapshot(body);
         var headers = await CreateHeadersAsync(prepared, options, body, cancellationToken)
             .ConfigureAwait(false);
-        var response = await _provider
-            .Http.SendJsonStringAsync(
-                HttpMethod.Post,
-                _provider.RequestUri(ModelId, false),
-                body,
-                headers,
-                cancellationToken
-            )
-            .ConfigureAwait(false);
+        ProviderTextResponse response;
+        try
+        {
+            response = await _provider
+                .Http.SendJsonStringAsync(
+                    HttpMethod.Post,
+                    _provider.RequestUri(ModelId, false),
+                    body,
+                    headers,
+                    cancellationToken
+                )
+                .ConfigureAwait(false);
+        }
+        catch (ApiException error) when (error.RequestBodyValues is null)
+        {
+            throw WithRequestBodyValues(error, snapshot);
+        }
+
         var context = new AnthropicParseContext(
             prepared.UsesJsonResponseTool,
             prepared.ProviderOptionsName,
@@ -758,9 +768,40 @@ public class AnthropicLanguageModel : ILanguageModel
             response.Body,
             context,
             response.Headers,
-            LanguageModelStreamRequest.FromJson(body)
+            RequestWithRedaction(snapshot)
         );
     }
+
+    // Maps to the request body that postJsonToApi keeps in APICallError.requestBodyValues, annotated with the Anthropic telemetry view.
+    private static ApiException WithRequestBodyValues(ApiException error, JsonElement body) =>
+        ProviderHttp.MapStatusWithHeaders(
+            error.StatusCode,
+            error.Message,
+            error.ResponseBody,
+            error.ResponseHeaders,
+            error.Url,
+            RedactAnthropicRequestCredentials.WithAnthropicRequestTelemetryRedaction(body),
+            error.IsRetryable
+        );
+
+    // The serialized request is the one snapshot of what was sent: the redaction and the error body come from it, not from the
+    // mutable object a TransformRequestBody may keep.
+    private static JsonElement Snapshot(string json)
+    {
+        using var document = JsonDocument.Parse(
+            json,
+            new JsonDocumentOptions { MaxDepth = int.MaxValue }
+        );
+        return document.RootElement.Clone();
+    }
+
+    private static LanguageModelStreamRequest RequestWithRedaction(JsonElement snapshot) =>
+        new(snapshot)
+        {
+            RedactBody = RedactAnthropicRequestCredentials
+                .WithAnthropicRequestTelemetryRedaction(snapshot)
+                .Redact,
+        };
 
     /// <inheritdoc />
     public virtual async Task<LanguageModelStreamResult> DoStreamAsync(
@@ -770,23 +811,33 @@ public class AnthropicLanguageModel : ILanguageModel
     {
         var prepared = Prepare(options, true);
         var body = prepared.Body.ToJsonString();
+        var snapshot = Snapshot(body);
         var headers = await CreateHeadersAsync(prepared, options, body, cancellationToken)
             .ConfigureAwait(false);
-        var sse = await _provider
-            .Http.OpenSseResponseAsync(
-                _provider.RequestUri(ModelId, true),
-                body,
-                headers,
-                cancellationToken
-            )
-            .ConfigureAwait(false);
+        ProviderSseResponse sse;
+        try
+        {
+            sse = await _provider
+                .Http.OpenSseResponseAsync(
+                    _provider.RequestUri(ModelId, true),
+                    body,
+                    headers,
+                    cancellationToken
+                )
+                .ConfigureAwait(false);
+        }
+        catch (ApiException error) when (error.RequestBodyValues is null)
+        {
+            throw WithRequestBodyValues(error, snapshot);
+        }
+
         try
         {
             // The first chunk needs to be pulled immediately to check if it is an error.
             var events = await ThrowIfFirstChunkIsErrorAsync(
                     sse,
                     _provider.RequestUri(ModelId, true),
-                    prepared.Body,
+                    snapshot,
                     cancellationToken
                 )
                 .ConfigureAwait(false);
@@ -798,7 +849,10 @@ public class AnthropicLanguageModel : ILanguageModel
                     _provider.Options.GenerateId,
                     cancellationToken
                 ),
-                body
+                body,
+                RedactAnthropicRequestCredentials
+                    .WithAnthropicRequestTelemetryRedaction(snapshot)
+                    .Redact
             );
         }
         catch
@@ -816,7 +870,7 @@ public class AnthropicLanguageModel : ILanguageModel
     private static async Task<IAsyncEnumerable<string>> ThrowIfFirstChunkIsErrorAsync(
         ProviderSseResponse sse,
         Uri url,
-        JsonObject requestBodyValues,
+        JsonElement requestBodyValues,
         CancellationToken cancellationToken
     )
     {
@@ -872,7 +926,9 @@ public class AnthropicLanguageModel : ILanguageModel
                         }.ToJsonString(),
                         sse.Headers,
                         url.ToString(),
-                        requestBodyValues
+                        RedactAnthropicRequestCredentials.WithAnthropicRequestTelemetryRedaction(
+                            requestBodyValues
+                        )
                     );
                 }
 

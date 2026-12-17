@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Generates text through the Gateway with a session ID so the second request goes to the provider that served the first.</Description>
+    </PropertyGroup>
+</Project>

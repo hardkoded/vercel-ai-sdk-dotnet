@@ -9,24 +9,24 @@ using Vercel.AI.ProviderUtils;
 namespace Vercel.AI.Gateway;
 
 /// <summary>
-/// Gateway request bodies can carry request-scoped BYOK credentials in <c>providerOptions.gateway.byok</c>. The credentials must reach the Gateway,
-/// but telemetry-only copies must not expose them. Maps to <c>redact-gateway-request-credentials.ts</c>.
+/// Gateway request bodies can carry request-scoped credentials in <c>providerOptions</c>, including <c>providerOptions.gateway.byok</c> and
+/// <c>providerOptions.anthropic.mcpServers[].authorizationToken</c>. The credentials must reach the Gateway, but telemetry-only copies must not expose them. Maps to <c>redact-gateway-request-credentials.ts</c>.
 /// </summary>
 internal static class RedactGatewayRequestCredentials
 {
     private const string Redacted = "[redacted]";
 
     /// <summary>
-    /// Annotates a Gateway request body with a telemetry view that replaces every value under <c>providerOptions.gateway.byok</c> with
-    /// <c>[redacted]</c>. A body without BYOK credentials needs no redaction. Maps to <c>withGatewayRequestTelemetryRedaction</c>.
+    /// Annotates a Gateway request body with a telemetry view that replaces every value under <c>providerOptions.gateway.byok</c> and every
+    /// non-null <c>providerOptions.anthropic.mcpServers[].authorizationToken</c> with <c>[redacted]</c>. A body without these credentials needs no redaction. Maps to <c>withGatewayRequestTelemetryRedaction</c>.
     /// </summary>
     internal static TelemetryRedactedValue WithGatewayRequestTelemetryRedaction(JsonElement value)
     {
         if (
             value.ValueKind != JsonValueKind.Object
             || (
-                !HasByok(Property(value, "providerOptions"))
-                && !HasRequestByok(Property(value, "requests"))
+                !HasSensitiveProviderOptions(Property(value, "providerOptions"))
+                && !HasRequestSensitiveProviderOptions(Property(value, "requests"))
             )
         )
         {
@@ -65,13 +65,28 @@ internal static class RedactGatewayRequestCredentials
 
     private static void RedactProviderOptions(JsonObject owner)
     {
-        if (
-            owner["providerOptions"] is JsonObject providerOptions
-            && providerOptions["gateway"] is JsonObject gateway
-            && gateway["byok"] is { } byok
-        )
+        if (owner["providerOptions"] is not JsonObject providerOptions)
+        {
+            return;
+        }
+
+        if (providerOptions["gateway"] is JsonObject gateway && gateway["byok"] is { } byok)
         {
             gateway["byok"] = RedactByok(byok);
+        }
+
+        if (
+            providerOptions["anthropic"] is JsonObject anthropic
+            && anthropic["mcpServers"] is JsonArray mcpServers
+        )
+        {
+            foreach (var server in mcpServers)
+            {
+                if (server is JsonObject entry && entry["authorizationToken"] is not null)
+                {
+                    entry["authorizationToken"] = Redacted;
+                }
+            }
         }
     }
 
@@ -110,7 +125,24 @@ internal static class RedactGatewayRequestCredentials
         && gateway.ValueKind == JsonValueKind.Object
         && gateway.TryGetProperty("byok", out _);
 
-    private static bool HasRequestByok(JsonElement? requests) =>
+    private static bool HasAnthropicMcpToken(JsonElement? providerOptions) =>
+        providerOptions is { ValueKind: JsonValueKind.Object } options
+        && options.TryGetProperty("anthropic", out var anthropic)
+        && anthropic.ValueKind == JsonValueKind.Object
+        && anthropic.TryGetProperty("mcpServers", out var servers)
+        && servers.ValueKind == JsonValueKind.Array
+        && servers
+            .EnumerateArray()
+            .Any(server =>
+                server.ValueKind == JsonValueKind.Object
+                && server.TryGetProperty("authorizationToken", out var token)
+                && token.ValueKind != JsonValueKind.Null
+            );
+
+    private static bool HasSensitiveProviderOptions(JsonElement? providerOptions) =>
+        HasByok(providerOptions) || HasAnthropicMcpToken(providerOptions);
+
+    private static bool HasRequestSensitiveProviderOptions(JsonElement? requests) =>
         requests is { ValueKind: JsonValueKind.Array } array
         && array
             .EnumerateArray()
@@ -118,6 +150,6 @@ internal static class RedactGatewayRequestCredentials
                 request.ValueKind == JsonValueKind.Object
                 && request.TryGetProperty("options", out var options)
                 && options.ValueKind == JsonValueKind.Object
-                && HasByok(Property(options, "providerOptions"))
+                && HasSensitiveProviderOptions(Property(options, "providerOptions"))
             );
 }

@@ -16,7 +16,7 @@ internal static class TypesafeDocs
     public static async Task Example1(string key)
     {
         #region models-typesafe-1
-        var model = TypeSafeAiProvider.Create().DecisionModel("jev-latest");
+        var model = TypeSafeAiProvider.Create().DecisionModel("jev-1.16.0");
         var result = await Decide.DecideAsync(
             new DecideRequest
             {

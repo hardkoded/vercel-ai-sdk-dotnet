@@ -45,6 +45,9 @@ public sealed class OpenAIPromptCacheCapabilities
 
     /// <summary>Upstream <c>options</c>.</summary>
     public ModelCapability Options { get; init; } = ModelCapability.Unknown;
+
+    /// <summary>Upstream <c>breakpoints</c>. <c>false</c> means the model rejects <c>prompt_cache_breakpoint</c>.</summary>
+    public ModelCapability Breakpoints { get; init; } = ModelCapability.Unknown;
 }
 
 /// <summary>
@@ -94,6 +97,18 @@ public sealed class OpenAILanguageCapabilities : LanguageCapabilities
 
     /// <summary>Upstream <c>configurationUpdates</c>. Declared on the Responses endpoint only.</summary>
     public bool? ConfigurationUpdates { get; init; }
+}
+
+/// <summary>
+/// Image capabilities of an OpenAI model. Maps to <c>OpenAIImageCapabilities</c> of <c>openai-model-catalog.ts</c>.
+/// </summary>
+public sealed class OpenAIImageCapabilities : ImageCapabilities
+{
+    /// <summary>Maps to <c>outputFormats</c>: formats available for generation. Edits exclude <c>gif</c>.</summary>
+    public IReadOnlyList<string>? OutputFormats { get; init; }
+
+    /// <summary>Maps to <c>complexity</c>.</summary>
+    public bool? Complexity { get; init; }
 }
 
 /// <summary>Public model capability lookup. Upstream <c>openaiModelCapabilities</c>.</summary>
@@ -270,6 +285,7 @@ public static class OpenAIModelCapabilitiesLookup
             {
                 Retention = row.PromptCacheRetention,
                 Options = ModelCapability.From(row.PromptCacheOptions),
+                Breakpoints = row.PromptCacheBreakpoints,
             },
             ConfigurationUpdates = responses ? row.ConfigurationUpdates : null,
         };

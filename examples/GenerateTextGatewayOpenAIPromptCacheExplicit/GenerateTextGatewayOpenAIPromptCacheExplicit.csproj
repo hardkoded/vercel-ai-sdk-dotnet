@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Generates text through the Gateway with explicit OpenAI prompt cache breakpoints and reports the cache writes and reads.</Description>
+    </PropertyGroup>
+</Project>

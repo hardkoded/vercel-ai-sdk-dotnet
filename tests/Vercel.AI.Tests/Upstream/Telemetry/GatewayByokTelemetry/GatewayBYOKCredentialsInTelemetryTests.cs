@@ -106,6 +106,41 @@ public sealed class GatewayBYOKCredentialsInTelemetryTests
         Assert.DoesNotContain(ByokSecret, GatewayTelemetryDump.Dump((Exception)e.Error));
     }
 
+    [Fact]
+    [UpstreamTest(
+        Prefix + "keeps Anthropic MCP authorization tokens out of telemetry integration errors",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "799c600fe9063a4c8afd6461c81724278eea41e9"
+    )]
+    public async Task Keeps_Anthropic_MCP_authorization_tokens_out_of_telemetry_integration_errors()
+    {
+        const string mcpSecret = "mcp-gateway-secret-token";
+        var events = new List<TelemetryErrorEvent>();
+
+        await Assert.ThrowsAnyAsync<Exception>(() =>
+            new AiClient(CreateFailingGateway()).GenerateTextAsync(
+                new GenerateTextOptions
+                {
+                    Model = CreateFailingGateway().LanguageModel("anthropic/claude-sonnet-4-6"),
+                    Prompt = "hello",
+                    ProviderOptions = new Dictionary<string, JsonElement>
+                    {
+                        ["anthropic"] = JsonDocument
+                            .Parse(
+                                """{"mcpServers":[{"type":"url","name":"my-mcp","url":"https://mcp.example.com/sse","authorizationToken":"mcp-gateway-secret-token"}]}"""
+                            )
+                            .RootElement,
+                    },
+                    Telemetry = new TelemetryOptions { Integrations = [Integration(events)] },
+                }
+            )
+        );
+
+        var e = Assert.Single(events);
+        Assert.DoesNotContain(mcpSecret, GatewayTelemetryDump.Dump(e));
+        Assert.DoesNotContain(mcpSecret, GatewayTelemetryDump.Dump((Exception)e.Error));
+    }
+
     private sealed class FailingHandler : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(

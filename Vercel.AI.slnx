@@ -41,6 +41,7 @@
         <Project Path="examples/ExtractScaleDownDocument/ExtractScaleDownDocument.csproj" />
         <Project Path="examples/DecidePerplexityWebGrounding/DecidePerplexityWebGrounding.csproj" />
         <Project Path="examples/DecideHeyGenBasic/DecideHeyGenBasic.csproj" />
+        <Project Path="examples/DecideGoogleResolution/DecideGoogleResolution.csproj" />
         <Project Path="examples/DecideHeyGenVideo/DecideHeyGenVideo.csproj" />
         <Project Path="examples/DecideLiquidBasic/DecideLiquidBasic.csproj" />
         <Project Path="examples/DecideLiquidImage/DecideLiquidImage.csproj" />
@@ -67,6 +68,9 @@
         <Project Path="examples/StreamTextGatewayToolBrowserbaseSearch/StreamTextGatewayToolBrowserbaseSearch.csproj" />
         <Project Path="examples/GenerateTextGatewayToolBrowserbaseSearchParams/GenerateTextGatewayToolBrowserbaseSearchParams.csproj" />
         <Project Path="examples/StreamTextGatewayToolBrowserbaseSearchParams/StreamTextGatewayToolBrowserbaseSearchParams.csproj" />
+        <Project Path="examples/GenerateTextGatewayOpenAIPromptCacheExplicit/GenerateTextGatewayOpenAIPromptCacheExplicit.csproj" />
+        <Project Path="examples/GenerateTextGatewayProviderOptionsCaching/GenerateTextGatewayProviderOptionsCaching.csproj" />
+        <Project Path="examples/GenerateTextGatewayProviderOptionsSessionId/GenerateTextGatewayProviderOptionsSessionId.csproj" />
         <Project Path="examples/GenerateTextGatewayToolExaSearch/GenerateTextGatewayToolExaSearch.csproj" />
         <Project Path="examples/StreamTextGatewayToolExaSearch/StreamTextGatewayToolExaSearch.csproj" />
         <Project Path="examples/GenerateTextGatewayToolExaSearchParams/GenerateTextGatewayToolExaSearchParams.csproj" />
@@ -137,6 +141,7 @@
         <Project Path="examples/GenerateVideoXaiT2v1080p/GenerateVideoXaiT2v1080p.csproj" />
         <Project Path="examples/GenerateVideoXaiUploadUrl/GenerateVideoXaiUploadUrl.csproj" />
         <Project Path="examples/GenerateVideoXaiWebhookOptions/GenerateVideoXaiWebhookOptions.csproj" />
+        <Project Path="examples/LiveCamera/LiveCamera.csproj" />
         <Project Path="examples/McpImageContent/McpImageContent.csproj" />
         <Project Path="examples/McpNotificationsAndCancellation/McpNotificationsAndCancellation.csproj" />
         <Project Path="examples/McpSubscriptions/McpSubscriptions.csproj" />
@@ -168,6 +173,7 @@
         <Project Path="examples/TranscribeAssemblyAIUrl/TranscribeAssemblyAIUrl.csproj" />
         <Project Path="examples/TranscribeGladiaV2Options/TranscribeGladiaV2Options.csproj" />
         <Project Path="examples/GenerateImageMetaBasic/GenerateImageMetaBasic.csproj" />
+        <Project Path="examples/GenerateVideoMetaBasic/GenerateVideoMetaBasic.csproj" />
         <Project Path="examples/GenerateImageMetaEdit/GenerateImageMetaEdit.csproj" />
         <Project Path="examples/GenerateTextMetaBasic/GenerateTextMetaBasic.csproj" />
         <Project Path="examples/GenerateTextMetaReasoningEffort/GenerateTextMetaReasoningEffort.csproj" />

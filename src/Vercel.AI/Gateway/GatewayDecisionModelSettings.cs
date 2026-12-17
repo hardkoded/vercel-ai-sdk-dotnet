@@ -88,5 +88,8 @@ public static class GatewayDecisionModelId
 
     /// <summary><c>typesafe-ai/jev-1.14.0</c>.</summary>
     public const string TypesafeAiJev1140 = "typesafe-ai/jev-1.14.0";
+
+    /// <summary><c>typesafe-ai/jev-1.16.0</c>.</summary>
+    public const string TypesafeAiJev1160 = "typesafe-ai/jev-1.16.0";
     // END GENERATED GATEWAY MODEL IDS
 }

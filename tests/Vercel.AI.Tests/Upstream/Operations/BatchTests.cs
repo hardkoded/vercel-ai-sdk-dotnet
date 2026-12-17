@@ -617,6 +617,40 @@ public sealed class BatchTests
             image.ProviderMetadata!.Value.GetProperty("openai").GetProperty("revised").GetString()
         );
         Assert.Equal((int?)4, results[0].ImageUsage!.InputTokens);
+        Assert.Equal("image/png", image.MediaType);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "getBatchResults::uses explicit mediaTypes on successful image batch results",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "ea7d69507aed27f0f331974ec4bbd68ecec272cf"
+    )]
+    public async Task Uses_explicit_mediaTypes_on_successful_image_batch_results()
+    {
+        var svgBase64 = Convert.ToBase64String(
+            Encoding.UTF8.GetBytes("<svg xmlns=\"http://www.w3.org/2000/svg\"/>")
+        );
+        var item = new BatchItem("image", "image-svg", "succeeded")
+        {
+            Image = new BatchImageGeneration
+            {
+                Images = new object?[] { svgBase64 },
+                MediaTypes = new string?[] { "image/svg+xml" },
+            },
+        };
+        var results = await Read(
+            Batch.GetBatchResults(
+                new BatchRequestOptions
+                {
+                    Provider = ApiOrProvider<IBatchApi, IBatchProvider>.FromApi(
+                        new BatchFake { Items = new[] { item } }
+                    ),
+                    Batch = new BatchReference(2, "batch-1", "test"),
+                }
+            )
+        );
+        Assert.Equal("image/svg+xml", results[0].Images![0].MediaType);
     }
 
     [Fact]

@@ -18,6 +18,7 @@ internal static class OpenAIImageModelOptions
         "background",
         "outputFormat",
         "complexity",
+        "svg",
         "outputCompression",
         "user",
         "safetyIdentifier",

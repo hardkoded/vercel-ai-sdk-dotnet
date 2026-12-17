@@ -10,27 +10,125 @@ using System.Text.RegularExpressions;
 namespace Vercel.AI.Util;
 
 /// <summary>
-/// The outcome of one <see cref="ArrayOutputStreamParser"/> call that did not fall back: the elements published so far and the
-/// text that extends the JSON array published so far.
+/// Maps to <c>ArrayOutputSnapshot</c>. The parser only appends to its elements. Capturing the length keeps each published prefix
+/// stable without retaining a copy for every replay event.
 /// </summary>
-internal sealed class ArrayOutputStreamParseResult
+internal sealed class ArrayOutputSnapshot
 {
     // Maps to the 'fallback' result. The caller continues with the stateless partial parser.
-    public static readonly ArrayOutputStreamParseResult Fallback = new([], string.Empty);
+    public static readonly ArrayOutputSnapshot Fallback = new(
+        new ArrayOutputElements(),
+        0,
+        null,
+        false
+    );
 
-    public ArrayOutputStreamParseResult(IReadOnlyList<JsonElement> partial, string textDelta)
+    private readonly int? _previousCount;
+    private readonly bool _done;
+
+    public ArrayOutputSnapshot(
+        ArrayOutputElements elements,
+        int length,
+        int? previousCount,
+        bool done
+    )
     {
-        Partial = partial;
-        TextDelta = textDelta;
+        Elements = elements;
+        Length = length;
+        _previousCount = previousCount;
+        _done = done;
     }
 
-    public IReadOnlyList<JsonElement> Partial { get; }
+    /// <summary>The append-only elements shared by every snapshot of one parser. Read only the first <see cref="Length"/>.</summary>
+    public ArrayOutputElements Elements { get; }
 
-    public string TextDelta { get; }
+    public int Length { get; }
+
+    /// <summary>A fresh copy of the elements published by this snapshot.</summary>
+    public IReadOnlyList<JsonElement> Partial => Elements.Prefix(Length);
+
+    /// <summary>The <see cref="Partial"/> elements as a JSON array.</summary>
+    public JsonElement PartialElement => JsonSerializer.SerializeToElement(Partial);
+
+    // Only streamObject needs a JSON delta. streamText already has the raw text.
+    public string TextDelta
+    {
+        get
+        {
+            var start = _previousCount ?? 0;
+            var delta = new StringBuilder();
+            if (_previousCount == null)
+            {
+                delta.Append('[');
+            }
+            else if (start > 0)
+            {
+                delta.Append(',');
+            }
+
+            for (var index = start; index < Length; index++)
+            {
+                if (index > start)
+                {
+                    delta.Append(',');
+                }
+
+                delta.Append(JsonSerializer.Serialize(Elements[index]));
+            }
+
+            if (_done)
+            {
+                delta.Append(']');
+            }
+
+            return delta.ToString();
+        }
+    }
 }
 
-/// <summary>Maps to <c>ArrayOutputStreamParser</c>. Returns null for undefined, and <see cref="ArrayOutputStreamParseResult.Fallback"/> for 'fallback'.</summary>
-internal delegate ArrayOutputStreamParseResult? ArrayOutputStreamParser(string textDelta);
+/// <summary>
+/// The append-only storage behind <see cref="ArrayOutputSnapshot"/>. A growth copies into a new array, so a reader that holds an
+/// older array still sees every element that was published before it read.
+/// </summary>
+internal sealed class ArrayOutputElements
+{
+    private JsonElement[] _items = new JsonElement[4];
+    private int _count;
+    private int _prefixCopies;
+
+    public int Count => Volatile.Read(ref _count);
+
+    public JsonElement this[int index] => Volatile.Read(ref _items)[index];
+
+    public void Add(JsonElement value)
+    {
+        var items = _items;
+        if (_count == items.Length)
+        {
+            var grown = new JsonElement[items.Length * 2];
+            Array.Copy(items, grown, _count);
+            items = grown;
+        }
+
+        items[_count] = value;
+        Volatile.Write(ref _items, items);
+        Volatile.Write(ref _count, _count + 1);
+    }
+
+    // .NET-only test seam in place of vi.spyOn(ArrayOutputSnapshot.prototype, 'partial', 'get'): how many prefixes were copied.
+    internal int PrefixCopies => Volatile.Read(ref _prefixCopies);
+
+    public JsonElement[] Prefix(int length)
+    {
+        Interlocked.Increment(ref _prefixCopies);
+        var result = new JsonElement[length];
+        Array.Copy(Volatile.Read(ref _items), result, length);
+        return result;
+    }
+}
+
+/// <summary>Maps to <c>ArrayOutputStreamParser</c>. Returns null for undefined, and <see cref="ArrayOutputSnapshot.Fallback"/> for 'fallback'.</summary>
+internal delegate ArrayOutputSnapshot? ArrayOutputStreamParser(string textDelta);
 
 internal static class ArrayOutputStream
 {
@@ -76,7 +174,7 @@ internal static class ArrayOutputStream
         var escaped = false;
         var afterComma = false;
         JsonElement? pending = null;
-        var elements = new List<JsonElement>();
+        var elements = new ArrayOutputElements();
         int? publishedCount = null;
 
         bool FinishElement()
@@ -123,14 +221,14 @@ internal static class ArrayOutputStream
                         // existing behavior through the stateless parser.
                         if (!PrefixPattern.IsMatch(prefix.ToString()))
                         {
-                            return ArrayOutputStreamParseResult.Fallback;
+                            return ArrayOutputSnapshot.Fallback;
                         }
 
                         phase = Phase.Elements;
                     }
                     else if (prefix.Length > 256)
                     {
-                        return ArrayOutputStreamParseResult.Fallback;
+                        return ArrayOutputSnapshot.Fallback;
                     }
 
                     continue;
@@ -150,7 +248,7 @@ internal static class ArrayOutputStream
                         continue;
                     }
 
-                    return ArrayOutputStreamParseResult.Fallback;
+                    return ArrayOutputSnapshot.Fallback;
                 }
 
                 if (!inString && depth == 0 && (character == ',' || character == ']'))
@@ -159,12 +257,12 @@ internal static class ArrayOutputStream
                     {
                         if (!FinishElement())
                         {
-                            return ArrayOutputStreamParseResult.Fallback;
+                            return ArrayOutputSnapshot.Fallback;
                         }
                     }
                     else if (character == ',' || afterComma)
                     {
-                        return ArrayOutputStreamParseResult.Fallback;
+                        return ArrayOutputSnapshot.Fallback;
                     }
 
                     afterComma = character == ',';
@@ -223,33 +321,14 @@ internal static class ArrayOutputStream
                 return null;
             }
 
-            var previousCount = publishedCount ?? 0;
-            var delta = new StringBuilder();
-            if (publishedCount == null)
-            {
-                delta.Append('[');
-            }
-
-            if (previousCount > 0 && elements.Count > previousCount)
-            {
-                delta.Append(',');
-            }
-
-            delta.Append(
-                string.Join(
-                    ",",
-                    elements.Skip(previousCount).Select(value => JsonSerializer.Serialize(value))
-                )
+            var snapshot = new ArrayOutputSnapshot(
+                elements,
+                elements.Count,
+                publishedCount,
+                phase == Phase.Done
             );
-            if (phase == Phase.Done)
-            {
-                delta.Append(']');
-            }
-
             publishedCount = elements.Count;
-
-            // A snapshot prevents subsequent chunks from mutating already emitted arrays.
-            return new ArrayOutputStreamParseResult(elements.ToArray(), delta.ToString());
+            return snapshot;
         };
     }
 

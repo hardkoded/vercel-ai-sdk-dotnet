@@ -56,6 +56,24 @@ public sealed class MetaProvider : OpenAICompatibleProvider
             )
         );
 
+    /// <summary>Creates a Meta model for video generation. The provider id is <c>meta.video</c>.</summary>
+    public override IVideoModel VideoModel(string modelId) => Video(modelId);
+
+    /// <summary>Creates a Meta model for video generation. Same as <see cref="VideoModel(string)"/>.</summary>
+    public MetaVideoModel Video(string modelId) =>
+        new(
+            modelId,
+            new MetaVideoModelConfig(
+                ProviderId + ".video",
+                Options.BaseUrl,
+                async ct => await CreateHeadersAsync(ct).ConfigureAwait(false),
+                _httpClient
+            )
+            {
+                DownloadHttpClient = Options.DownloadHttpClient,
+            }
+        );
+
     /// <summary>Meta does not provide embedding models.</summary>
     /// <exception cref="NoSuchModelError">Always.</exception>
     public override IEmbeddingModel EmbeddingModel(string modelId) =>
@@ -67,8 +85,10 @@ public sealed class MetaProvider : OpenAICompatibleProvider
         HttpMessageHandler? handler = null
     )
     {
+        // Redirects are followed by hand so a content download never sends headers to another host.
+        RedirectGuard.DisableAutoRedirect(handler);
         var client = handler is null
-            ? new HttpClient()
+            ? new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
             : new HttpClient(handler, disposeHandler: false);
         return new MetaProvider(client, options);
     }
@@ -104,7 +124,12 @@ public static class MetaServiceCollectionExtensions
         Action<OpenAICompatibleOptions>? configure = null
     )
     {
-        services.AddHttpClient(MetaProvider.ProviderId);
+        // Redirects are followed by hand so a content download never sends headers to another host.
+        services
+            .AddHttpClient(MetaProvider.ProviderId)
+            .ConfigurePrimaryHttpMessageHandler(() =>
+                new HttpClientHandler { AllowAutoRedirect = false }
+            );
         services.AddSingleton(sp =>
         {
             var options = new OpenAICompatibleOptions();

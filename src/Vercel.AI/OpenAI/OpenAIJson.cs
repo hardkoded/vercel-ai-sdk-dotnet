@@ -279,6 +279,35 @@ internal static class OpenAIJson
         return JsonNode.Parse(breakpoint.Value.GetRawText()) as JsonObject;
     }
 
+    /// <summary>
+    /// Reads <c>promptCacheBreakpoint</c> under each of <paramref name="namespaces"/> of <paramref name="providerOptions"/>. Later
+    /// namespaces win, like the request options that are merged in the same order. Maps to <c>getPromptCacheBreakpoint</c>.
+    /// </summary>
+    public static JsonObject? PromptCacheBreakpoint(
+        JsonElement? providerOptions,
+        IReadOnlyList<string> namespaces
+    )
+    {
+        JsonElement? found = null;
+        if (providerOptions is { ValueKind: JsonValueKind.Object } options)
+        {
+            foreach (var name in namespaces)
+            {
+                if (
+                    options.TryGetProperty(name, out var named)
+                    && named.ValueKind == JsonValueKind.Object
+                    && named.TryGetProperty("promptCacheBreakpoint", out var breakpoint)
+                    && breakpoint.ValueKind != JsonValueKind.Null
+                )
+                {
+                    found = breakpoint;
+                }
+            }
+        }
+
+        return found == null ? null : JsonNode.Parse(found.Value.GetRawText()) as JsonObject;
+    }
+
     public static string? ImageDetail(JsonElement? providerOptions)
     {
         return String(OpenAIObject(providerOptions), "imageDetail");

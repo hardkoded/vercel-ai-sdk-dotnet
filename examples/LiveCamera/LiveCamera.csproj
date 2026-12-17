@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+    <PropertyGroup>
+        <Description>Web app that labels what the camera sees with Gemini Live on the Gateway.</Description>
+    </PropertyGroup>
+</Project>

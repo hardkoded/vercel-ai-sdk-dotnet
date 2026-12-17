@@ -69,6 +69,31 @@ public sealed class CreateMetaTests
 
     [Fact]
     [UpstreamTest(
+        Id + "creates video models",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "78da9a2fb30eea0e4d3c01e783bc3500c6faca54"
+    )]
+    public void Creates_video_models()
+    {
+        var provider = Create(Handler());
+
+        foreach (
+            var model in new IVideoModel[]
+            {
+                provider.Video("muse-video-2.0"),
+                provider.VideoModel("muse-video-2.0"),
+            }
+        )
+        {
+            Assert.IsType<Vercel.AI.Meta.MetaVideoModel>(model);
+            Assert.Equal("meta.video", model.Provider);
+            Assert.Equal("muse-video-2.0", model.ModelId);
+            Assert.Equal("v4", model.SpecificationVersion);
+        }
+    }
+
+    [Fact]
+    [UpstreamTest(
         Id + "throws for embedding models",
         Coverage = UpstreamCoverage.Covered,
         Commit = Commit

@@ -3004,6 +3004,8 @@ internal static class GatewayModelCatalog
             ["perplexity/sonar"] = new() { Providers = ["perplexity"], Reasoning = true },
             ["quiverai/arrow-2"] = new() { Providers = ["quiverai"], Reasoning = true },
             ["quiverai/arrow-2-telos"] = new() { Providers = ["quiverai"], Reasoning = true },
+            ["quiverai/arrow-2.5"] = new() { Providers = ["quiverai"], Reasoning = true },
+            ["quiverai/arrow-2.5-telos"] = new() { Providers = ["quiverai"], Reasoning = true },
             ["recursive/flint-v1.1"] = new() { Providers = ["recursive"], Reasoning = true },
             ["reflection/beam"] = new()
             {
@@ -3469,6 +3471,7 @@ internal static class GatewayModelCatalog
             ["typesafe-ai/jev"] = new() { Providers = ["typesafe-ai"] },
             ["typesafe-ai/jev-1.13.0"] = new() { Providers = ["digitalocean", "typesafe-ai"] },
             ["typesafe-ai/jev-1.14.0"] = new() { Providers = ["typesafe-ai"] },
+            ["typesafe-ai/jev-1.16.0"] = new() { Providers = ["typesafe-ai"] },
         },
         [GatewayModelType.Extraction] = new Dictionary<string, GatewayModelRowSpec>
         {

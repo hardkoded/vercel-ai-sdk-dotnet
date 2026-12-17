@@ -280,6 +280,48 @@ public sealed class ResponsesDoGenerateTests
 
     [Fact]
     [UpstreamTest(
+        Id + "should accept prompt cache breakpoints under the openai key",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "96cfeda1018583706a5deb9a68bcdaf357ca6b3e"
+    )]
+    public async Task Should_accept_prompt_cache_breakpoints_under_the_openai_key()
+    {
+        var capture = JsonFixture("azure-text.1");
+
+        await Generate(
+            capture,
+            new LanguageModelCallOptions
+            {
+                Prompt = new ModelMessage[]
+                {
+                    new SystemModelMessage(
+                        "Instructions",
+                        new Dictionary<string, JsonElement>
+                        {
+                            ["openai"] = JsonDocument
+                                .Parse("{\"promptCacheBreakpoint\":{\"mode\":\"explicit\"}}")
+                                .RootElement.Clone(),
+                        }
+                    ),
+                    new UserModelMessage("Hello"),
+                },
+            }
+        );
+
+        var input = RequestBody(capture)["input"]!;
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse(
+                    "[{\"role\":\"system\",\"content\":[{\"type\":\"input_text\",\"text\":\"Instructions\",\"prompt_cache_breakpoint\":{\"mode\":\"explicit\"}}]},{\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"Hello\"}]}]"
+                ),
+                input
+            ),
+            input.ToJsonString()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
         Id + "should forward include provider options to request body",
         Coverage = UpstreamCoverage.Covered
     )]

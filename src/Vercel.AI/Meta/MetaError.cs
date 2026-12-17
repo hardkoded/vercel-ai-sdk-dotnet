@@ -15,8 +15,21 @@ namespace Vercel.AI.Meta;
 internal static class MetaError
 {
     /// <summary>Maps to <c>metaFailedResponseHandler</c>.</summary>
-    public static ApiException FailedResponseHandler(int statusCode, string body) =>
-        ProviderHttp.MapStatus(statusCode, ErrorToMessage(statusCode, body), body);
+    public static ApiException FailedResponseHandler(int statusCode, string body)
+    {
+        var exception = ProviderHttp.MapStatus(statusCode, ErrorToMessage(statusCode, body), body);
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            exception.SetErrorData(document.RootElement.Clone());
+        }
+        catch (JsonException)
+        {
+            // Not JSON: the exception carries no parsed data.
+        }
+
+        return exception;
+    }
 
     /// <summary>Maps to <c>errorToMessage</c>: the message of the error envelope.</summary>
     internal static string ErrorToMessage(int statusCode, string body)

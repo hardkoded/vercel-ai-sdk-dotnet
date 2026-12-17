@@ -82,7 +82,7 @@ public sealed class QuiverAIImageModelOptions
     /// <summary>Sends <c>presencePenalty: null</c> (upstream's nullable) when <see cref="PresencePenalty"/> is not set.</summary>
     public bool PresencePenaltyIsNull { get; set; }
 
-    /// <summary>Maximum number of output tokens (1 - 65536 for Arrow 2 models, 131072 otherwise).</summary>
+    /// <summary>Maximum number of output tokens (1 - 65536 for Arrow 2 and 2.5 SVG endpoints, 131072 otherwise).</summary>
     public int? MaxOutputTokens { get; set; }
 
     /// <summary>Provider orchestrator token budget for SVG editing (1-65536).</summary>

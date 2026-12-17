@@ -2,22 +2,118 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using Vercel.AI.Provider;
 
 namespace Vercel.AI.ProviderUtils;
 
-/// <summary>Builds JSON Schema documents from explicit shapes. This is not a Zod converter.</summary>
+/// <summary>Builds JSON Schema documents from explicit shapes or from .NET types. This is not a Zod converter.</summary>
 public static class JsonSchemas
 {
     private static readonly JsonSerializerOptions Compact = new JsonSerializerOptions
     {
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
+
+#if NET9_0_OR_GREATER
+    /// <summary>
+    /// The options <see cref="FromType{T}"/> uses by default, to deserialize what the model sends: web naming,
+    /// enums as names, numbers only as numbers, and required non-optional constructor parameters. Read-only.
+    /// </summary>
+    public static JsonSerializerOptions TypeOptions { get; } = CreateTypeOptions();
+
+    /// <summary>
+    /// The schema of <typeparamref name="T"/>, with <see cref="DescriptionAttribute"/> on a property or record
+    /// parameter as its <c>description</c>. Objects disallow additional properties, as strict tool modes require. Not available on <c>netstandard2.0</c>.
+    /// </summary>
+    /// <param name="options">
+    /// Options that shape the schema. Pass the ones you deserialize with. Defaults to <see cref="TypeOptions"/>.
+    /// </param>
+    public static JsonElement FromType<T>(JsonSerializerOptions? options = null)
+    {
+        var serializer = options ?? TypeOptions;
+        if (serializer.TypeInfoResolver is null)
+        {
+            // Copy, so that the caller's options stay writable.
+            serializer = new JsonSerializerOptions(serializer)
+            {
+                TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
+            };
+        }
+
+        var exporter = new System.Text.Json.Schema.JsonSchemaExporterOptions
+        {
+            TreatNullObliviousAsNonNullable = true,
+            TransformSchemaNode = Complete,
+        };
+        var schema = System.Text.Json.Schema.JsonSchemaExporter.GetJsonSchemaAsNode(
+            serializer,
+            typeof(T),
+            exporter
+        );
+        if (schema is JsonObject root)
+        {
+            AddAdditionalProperties(root);
+        }
+
+        return JsonSerializer.SerializeToElement(schema);
+    }
+
+    private static JsonSerializerOptions CreateTypeOptions()
+    {
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
+        {
+            NumberHandling = JsonNumberHandling.Strict,
+            RespectNullableAnnotations = true,
+            RespectRequiredConstructorParameters = true,
+            TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
+            Converters = { new JsonStringEnumConverter() },
+        };
+        options.MakeReadOnly();
+        return options;
+    }
+
+    private static JsonNode Complete(
+        System.Text.Json.Schema.JsonSchemaExporterContext context,
+        JsonNode schema
+    )
+    {
+        // The exporter lists enum names without a type, which some providers require.
+        if (schema is JsonObject named && named.ContainsKey("enum") && !named.ContainsKey("type"))
+        {
+            named["type"] = "string";
+        }
+
+        var property = context.PropertyInfo;
+        var description = Describe(property?.AttributeProvider)
+            ?? Describe(property?.AssociatedParameter?.AttributeProvider);
+        if (description is null)
+        {
+            return schema;
+        }
+
+        // A property that accepts any value has the schema `true`, which cannot hold a description.
+        var described = schema as JsonObject ?? new JsonObject();
+        described["description"] = description;
+        return described;
+    }
+
+    private static string? Describe(System.Reflection.ICustomAttributeProvider? member)
+    {
+        return member
+            ?.GetCustomAttributes(typeof(DescriptionAttribute), inherit: false)
+            .OfType<DescriptionAttribute>()
+            .FirstOrDefault()
+            ?.Description;
+    }
+#endif
 
     /// <summary>Empty object schema used when a caller does not supply one.</summary>
     public static JsonObject EmptyObject()
