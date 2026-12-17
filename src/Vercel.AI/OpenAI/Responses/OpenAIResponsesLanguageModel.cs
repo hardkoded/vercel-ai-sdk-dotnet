@@ -444,6 +444,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             ?? (reasoning ? "developer" : capabilities.SystemMessageMode);
         var explicitItem =
             explicitMessageItemType || OpenAIJson.Bool(openai, "explicitMessageItemType") == true;
+        var promptCacheBreakpoints = new RemoveUnsupportedPromptCacheBreakpoints(
+            OpenAIModelCatalog.GetOpenAILanguageModelEntry(modelId).Row.PromptCacheBreakpoints
+        );
         var configurationUpdateUnsupportedReason = GetConfigurationUpdateUnsupportedReason(
             capabilities,
             openai
@@ -558,9 +561,11 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             fileIdPrefixes: FileIdPrefixesFor(providerOptionsName),
             passThroughUnsupportedFiles: OpenAIJson.Bool(openai, "passThroughUnsupportedFiles")
                 ?? false,
-            supportsAudioUnderstanding: capabilities.SupportsAudioUnderstanding
+            supportsAudioUnderstanding: capabilities.SupportsAudioUnderstanding,
+            promptCacheBreakpoints: promptCacheBreakpoints
         );
         warnings.AddRange(converted.Warnings);
+        promptCacheBreakpoints.AddWarning(warnings);
 
         // The schema accepts update efforts supported by any model. Check this model's list.
         string? UpdateEffortUnsupportedReason(string? updateEffort) =>
@@ -2279,6 +2284,15 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
 
     // The options of one message part. Upstream reads `part.providerOptions?.[providerOptionsName]` only, so options
     // that are recorded under `openai` do not apply to a provider with its own options name, such as Meta.
+    // Reads a breakpoint through the remover, which drops it for a model without support.
+    private static JsonObject? ReadBreakpoint(
+        RemoveUnsupportedPromptCacheBreakpoints? remover,
+        JsonElement? providerOptions
+    ) =>
+        remover is null
+            ? OpenAIJson.PromptCacheBreakpoint(providerOptions)
+            : remover.Read(providerOptions);
+
     private static JsonElement? PartProviderOptionsFor(
         IReadOnlyDictionary<string, JsonElement>? providerOptions,
         string name
@@ -2329,7 +2343,8 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         string? videoReadToolName = null,
         string? videoReadExecution = null,
         bool supportsVideoUnderstanding = false,
-        bool supportsAudioUnderstanding = false
+        bool supportsAudioUnderstanding = false,
+        RemoveUnsupportedPromptCacheBreakpoints? promptCacheBreakpoints = null
     )
     {
         var input = new JsonArray();
@@ -2434,7 +2449,8 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                         );
                     }
 
-                    var systemBreakpoint = OpenAIJson.PromptCacheBreakpoint(
+                    var systemBreakpoint = ReadBreakpoint(
+                        promptCacheBreakpoints,
                         PartProviderOptionsFor(system.ProviderOptions, providerOptionsName)
                     );
                     JsonNode systemContent =
@@ -2463,7 +2479,8 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                                 ["text"] = text.Text,
                             };
                             if (
-                                OpenAIJson.PromptCacheBreakpoint(
+                                ReadBreakpoint(
+                                    promptCacheBreakpoints,
                                     PartProviderOptionsFor(
                                         text.ProviderOptions,
                                         providerOptionsName
@@ -2506,7 +2523,8 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                                 supportsAudioUnderstanding
                             );
                             if (
-                                OpenAIJson.PromptCacheBreakpoint(
+                                ReadBreakpoint(
+                                    promptCacheBreakpoints,
                                     PartProviderOptionsFor(
                                         file.ProviderOptions,
                                         providerOptionsName
@@ -2970,7 +2988,8 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                                 findAdditionalToolDefinition,
                                 seenAdditionalToolWarnings,
                                 droppedAdditionalToolNames,
-                                warnings
+                                warnings,
+                                promptCacheBreakpoints
                             );
                         }
 
@@ -3019,9 +3038,10 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     }
 
                     // The output's own breakpoint wins over the tool result's.
-                    var toolBreakpoint = OpenAIJson.PromptCacheBreakpoint(
+                    var toolBreakpoint = ReadBreakpoint(
+                        promptCacheBreakpoints,
                         tool.OutputProviderOptions
-                    ) ?? OpenAIJson.PromptCacheBreakpoint(tool.ProviderMetadata);
+                    ) ?? ReadBreakpoint(promptCacheBreakpoints, tool.ProviderMetadata);
                     var toolIsCustom = customToolNames?.Contains(tool.ToolName) == true;
                     var toolHasSchema =
                         !toolIsCustom && outputSchemaToolNames?.Contains(tool.ToolName) == true;
@@ -3032,7 +3052,8 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                             tool.OutputContent,
                             providerOptionsName,
                             toolIsCustom,
-                            warnings
+                            warnings,
+                            promptCacheBreakpoints
                         );
                     }
                     else
@@ -3311,7 +3332,8 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         Func<string, string, AdditionalToolResolution?>? findAdditionalToolDefinition,
         ISet<string> seenAdditionalToolWarnings,
         List<string> droppedAdditionalToolNames,
-        List<OpenAICallWarning> warnings
+        List<OpenAICallWarning> warnings,
+        RemoveUnsupportedPromptCacheBreakpoints? promptCacheBreakpoints
     )
     {
         var texts = new List<string>();
@@ -3329,8 +3351,8 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 )
             );
             breakpoints.Add(
-                OpenAIJson.PromptCacheBreakpoint(result.OutputProviderOptions)
-                    ?? OpenAIJson.PromptCacheBreakpoint(result.ProviderMetadata)
+                ReadBreakpoint(promptCacheBreakpoints, result.OutputProviderOptions)
+                    ?? ReadBreakpoint(promptCacheBreakpoints, result.ProviderMetadata)
             );
         }
 
@@ -5420,7 +5442,8 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         IReadOnlyList<UserContentPart> content,
         string providerOptionsName,
         bool isCustom,
-        List<OpenAICallWarning> warnings
+        List<OpenAICallWarning> warnings,
+        RemoveUnsupportedPromptCacheBreakpoints? promptCacheBreakpoints
     )
     {
         var kind = isCustom ? "custom tool" : "tool";
@@ -5434,7 +5457,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 _ => null,
             };
             var providerOptions = PartProviderOptionsFor(options, providerOptionsName);
-            var promptCacheBreakpoint = OpenAIJson.PromptCacheBreakpoint(providerOptions);
+            var promptCacheBreakpoint = ReadBreakpoint(promptCacheBreakpoints, providerOptions);
             JsonObject? converted;
             switch (item)
             {

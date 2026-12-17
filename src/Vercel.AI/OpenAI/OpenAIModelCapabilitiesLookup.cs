@@ -45,6 +45,9 @@ public sealed class OpenAIPromptCacheCapabilities
 
     /// <summary>Upstream <c>options</c>.</summary>
     public ModelCapability Options { get; init; } = ModelCapability.Unknown;
+
+    /// <summary>Upstream <c>breakpoints</c>. <c>false</c> means the model rejects <c>prompt_cache_breakpoint</c>.</summary>
+    public ModelCapability Breakpoints { get; init; } = ModelCapability.Unknown;
 }
 
 /// <summary>
@@ -282,6 +285,7 @@ public static class OpenAIModelCapabilitiesLookup
             {
                 Retention = row.PromptCacheRetention,
                 Options = ModelCapability.From(row.PromptCacheOptions),
+                Breakpoints = row.PromptCacheBreakpoints,
             },
             ConfigurationUpdates = responses ? row.ConfigurationUpdates : null,
         };

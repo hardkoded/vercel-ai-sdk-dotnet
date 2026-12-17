@@ -3003,7 +3003,7 @@ var options = new LanguageModelCallOptions
 <sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1241-L1254' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-57' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
-In explicit mode, only content marked with `promptCacheBreakpoint` is cached. Set `{"mode":"explicit","ttl":"12h"}` under `openai` in the `ProviderOptions` of a system message, a `TextContentPart`, or a `FileContentPart`; the Responses request carries it as `prompt_cache_breakpoint`. `Usage.CacheWriteTokens` reports the tokens written, and `Usage.Raw` holds `input_tokens_details.cache_write_tokens_details` with `ttl_30m_tokens` and `ttl_12h_tokens`.
+In explicit mode, only content marked with `promptCacheBreakpoint` is cached. Set `{"mode":"explicit","ttl":"12h"}` under `openai` in the `ProviderOptions` of a system message, a `TextContentPart`, or a `FileContentPart`; the Responses request carries it as `prompt_cache_breakpoint`. `Usage.CacheWriteTokens` reports the tokens written, and `Usage.Raw` holds `input_tokens_details.cache_write_tokens_details` with `ttl_30m_tokens` and `ttl_12h_tokens`. Models before GPT-5.6 reject breakpoints, so the provider leaves them out of the request and returns an `unsupported` warning (`promptCacheBreakpoint`). Model ids the catalog does not list keep sending them; `OpenAILanguageCapabilities.PromptCache.Breakpoints` reports the support.
 
 ### OpenAI message names
 

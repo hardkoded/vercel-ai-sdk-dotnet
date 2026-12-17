@@ -201,7 +201,11 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
 
         var systemMode = OpenAIJson.String(openai, "systemMessageMode")
             ?? (reasoning ? "developer" : capabilities.SystemMessageMode);
-        var converted = OpenAIChatMessages.Convert(options.Prompt, systemMode);
+        var converted = OpenAIChatMessages.Convert(
+            options.Prompt,
+            systemMode,
+            OpenAIModelCatalog.GetOpenAILanguageModelEntry(modelId).Row.PromptCacheBreakpoints
+        );
         warnings.AddRange(converted.Warnings);
 
         var strictJsonSchema = OpenAIJson.Bool(openai, "strictJsonSchema") ?? true;
