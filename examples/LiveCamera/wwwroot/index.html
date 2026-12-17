@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What am I looking at?</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body { margin: 0; padding: 24px; font: 16px system-ui, sans-serif; background: #0b0b0c; color: #eee; }
+    main { max-width: 960px; margin: auto; }
+    .stage { position: relative; background: #000; border-radius: 12px; overflow: hidden; }
+    video, #overlay { display: block; width: 100%; }
+    #overlay { position: absolute; inset: 0; height: 100%; }
+    .bar { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+    button, input { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid #444; background: #1c1c1f; color: inherit; }
+    button:disabled { opacity: .5; }
+    input { flex: 1; min-width: 200px; }
+    ul { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+    li { background: #1c1c1f; border-radius: 99px; padding: 4px 12px; }
+    #status { color: #999; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>What am I looking at?</h1>
+  <p>Gemini Live 1 on Vercel AI Gateway. While scanning, a camera frame is sent about every 3 seconds, and each one costs credits.</p>
+  <div class="stage">
+    <video id="video" autoplay muted playsinline></video>
+    <canvas id="overlay"></canvas>
+  </div>
+  <div class="bar">
+    <button id="toggle">Start camera</button>
+    <span id="status"></span>
+  </div>
+  <ul id="elements"></ul>
+  <form id="ask" class="bar">
+    <input id="question" placeholder="Ask about what the camera sees" required>
+    <button disabled>Ask</button>
+  </form>
+  <p id="answer"></p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
