@@ -3469,6 +3469,7 @@ internal static class GatewayModelCatalog
             ["typesafe-ai/jev"] = new() { Providers = ["typesafe-ai"] },
             ["typesafe-ai/jev-1.13.0"] = new() { Providers = ["digitalocean", "typesafe-ai"] },
             ["typesafe-ai/jev-1.14.0"] = new() { Providers = ["typesafe-ai"] },
+            ["typesafe-ai/jev-1.16.0"] = new() { Providers = ["typesafe-ai"] },
         },
         [GatewayModelType.Extraction] = new Dictionary<string, GatewayModelRowSpec>
         {

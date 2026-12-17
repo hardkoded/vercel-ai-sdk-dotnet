@@ -53,6 +53,7 @@ public sealed class NonObviousNamespacesAliasesAndModalitySpecificRulesTests
             var id in new[]
             {
                 "typesafe-ai/jev",
+                "typesafe-ai/jev-1.16.0",
                 "microsoft/decision-1.1",
                 "modaic/mo",
                 "nace-ai/drex-max-v1.2",

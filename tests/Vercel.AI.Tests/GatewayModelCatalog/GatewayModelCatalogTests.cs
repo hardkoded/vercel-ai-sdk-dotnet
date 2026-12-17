@@ -36,7 +36,7 @@ public sealed class GatewayModelCatalogTests
         }
 
         Assert.Equal(allIds.Count, Catalog.Entries.Count);
-        Assert.Equal(535, allIds.Count);
+        Assert.Equal(536, allIds.Count);
         foreach (var id in Catalog.Entries.Keys)
         {
             Assert.True(allIds.Contains(id), $"extra catalog entry {id}");

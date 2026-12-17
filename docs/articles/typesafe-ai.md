@@ -9,7 +9,7 @@ var provider = TypeSafeAiProvider.Create(new TypeSafeAiOptions { ApiKey = "..." 
 var result = await Decide.DecideAsync(
     new DecideRequest
     {
-        Model = provider.DecisionModel("jev-latest"),
+        Model = provider.DecisionModel("jev-1.16.0"),
         State = DecisionState.FromJson(
             JsonSerializer.SerializeToElement(new { message = "I was charged twice." })
         ),
@@ -72,7 +72,9 @@ This feature is experimental, and a box is returned even when the target is abse
 
 ## Model ids
 
-`jev-1.13.0`, `jev-1.14.0`, `jev-latest`, and `jev-preview` are sent exactly as you pass them. Any other id is sent too. The default context window is 64k tokens for input and 32k for output.
+Use `jev-1.16.0` to pin [TypeSafe's first long-term support release](https://typesafe.ai/blog/jev-1-16), or `jev-latest` to follow the latest stable release. With the Gateway, pass `typesafe-ai/jev-1.16.0` as the model id.
+
+`jev-1.13.0`, `jev-1.14.0`, `jev-1.16.0`, `jev-latest`, and `jev-preview` are sent exactly as you pass them. Any other id is sent too. The default context window is 64k tokens for input and 32k for output.
 
 ## Long context
 

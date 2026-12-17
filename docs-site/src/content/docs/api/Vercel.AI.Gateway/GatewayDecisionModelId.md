@@ -442,3 +442,19 @@ public const string TypesafeAiJev1140 = "typesafe-ai/jev-1.14.0"
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L86)
+
+<a id="Vercel_AI_Gateway_GatewayDecisionModelId_TypesafeAiJev1160"></a>
+
+### TypesafeAiJev1160
+
+
+```csharp
+public const string TypesafeAiJev1160 = "typesafe-ai/jev-1.16.0"
+```
+
+
+`typesafe-ai/jev-1.16.0`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L93)
