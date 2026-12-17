@@ -83,12 +83,18 @@ public static class V4Json
 
         if (options.JsonSchema is { } schema)
         {
-            body["responseFormat"] = new JsonObject
+            var format = new JsonObject
             {
                 ["type"] = "json",
-                ["name"] = options.JsonSchemaName,
                 ["schema"] = PrepareSchema(JsonNode.Parse(schema.GetRawText())),
             };
+            // Upstream leaves an unset name out of the body. The Gateway rejects a null one.
+            if (options.JsonSchemaName is { } name)
+            {
+                format["name"] = name;
+            }
+
+            body["responseFormat"] = format;
         }
         else if (options.JsonResponse)
         {
