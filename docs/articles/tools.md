@@ -33,6 +33,30 @@ var result = await client.GenerateTextAsync(
 <sup><a href='/examples/Tools/Program.cs#L15-L38' title='Snippet source file'>snippet source</a> | <a href='#snippet-tools' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
+On `net10.0`, `JsonSchemas.FromType<T>()` (`Vercel.AI.ProviderUtils`) builds the schema from a .NET type, so you do not write it as a string. A `[Description]` attribute on a property or record parameter becomes its `description`, enums are listed by name, and objects disallow additional properties. Deserialize the arguments with `JsonSchemas.TypeOptions`. It returns a `JsonElement`, which `new Tool(...)`, `OutputSpec.Object` and `RealtimeModelV4ToolDefinition` accept. It is specific to .NET: upstream uses Zod for this.
+
+<!-- snippet: articles-tools-29 -->
+<a id='snippet-articles-tools-29'></a>
+```cs
+private sealed record WeatherInput([Description("City name.")] string City);
+
+private static Tool WeatherTool() =>
+    new(
+        "weather",
+        "Returns a short forecast.",
+        JsonSchemas.FromType<WeatherInput>(),
+        (arguments, cancellationToken) =>
+        {
+            var input = arguments.Deserialize<WeatherInput>(JsonSchemas.TypeOptions)!;
+            return Task.FromResult(
+                JsonSerializer.Serialize(new { input.City, forecast = "sunny" })
+            );
+        }
+    );
+```
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L531-L547' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-29' title='Start of snippet'>anchor</a></sup>
+<!-- endSnippet -->
+
 The default stop condition is one step. That step’s tool calls still run, and the loop stops before a second model call. Raise `IsStepCount`, or use `HasToolCall` / `IsLoopFinished`, when the model should see the tool result.
 
 `Agent` stops after 20 steps when `AgentOptions.StopWhen` is null. When that default limit is what stopped the loop, the agent logs one warning through `LogWarnings` (type `other`, with the provider and model of the last step). Set `StopWhen` explicitly, with `IsStepCount` or a custom condition, to raise the limit and silence it. `GenerateTextAsync` and `StreamTextAsync` do not log. `LogWarnings.Logger = false` suppresses the warning. `StepResult.Provider` and `StepResult.ModelId` name the model that produced each step.
@@ -73,7 +97,7 @@ ToolApproval = new ToolApprovalConfiguration
     },
 },
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L110-L123' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-2' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L111-L124' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-2' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 A `ToolApprovalStatus` is `not-applicable`, `approved`, `denied` or `user-approval`, each with an optional `Reason`. A null result means `not-applicable`, so the tool's own setting decides. Precedence: the generic function, then the per-tool entry, then `NeedsApprovalFunction`, then `NeedsApproval`.
@@ -110,7 +134,7 @@ tool.OnInputAvailable = options =>
     return Task.CompletedTask;
 };
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L132-L149' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-3' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L133-L150' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-3' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `Tool.DescriptionFactory` resolves the description per call, instead of the fixed `Description`. It receives a `ToolDescriptionContext` with the tool's entry of `ToolsContext` as `Context` and the `Description` of `ExperimentalSandbox` as `SandboxDescription`. This maps to a function-valued `description` upstream.
@@ -148,7 +172,7 @@ var result = await client.GenerateTextAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L154-L164' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-4' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L155-L165' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-4' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 A value below 1 throws `InvalidArgumentError` (`Parameter` is `toolCallConcurrency`) before the model is called. `StreamTextAsync` throws before it returns.
@@ -171,7 +195,7 @@ new ToolApprovalResponseModelMessage(
     providerExecuted: true
 )
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L170-L177' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-5' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L171-L178' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-5' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 The model never sees approval requests. A response without `ProviderExecuted` is dropped from the prompt. A denied response reaches the model with its `DeniedToolResult`, an `execution-denied` tool result whose output provider options are `{ "openai": { "approvalId": ... } }`.
@@ -192,7 +216,7 @@ var pruned = Ai.PruneMessages(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L183-L192' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-6' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L184-L193' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-6' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 - `Reasoning`: `PruneReasoning.None` (default), `All`, or `BeforeLastMessage`, which keeps the reasoning of the last message. Reasoning means `AssistantReasoningPart` and `AssistantReasoningFilePart`. Regular `AssistantFilePart` parts stay.
@@ -214,7 +238,7 @@ var messages = Ai.ConvertToModelMessages(
     new ConvertToModelMessagesOptions { IgnoreIncompleteToolCalls = true }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L197-L202' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-7' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L198-L203' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-7' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 - `Tools`: the tools by name. A `dynamic-tool` part with `Dynamic = false` whose tool is missing gets the output `Tool output omitted because the tool is no longer available.`
@@ -258,7 +282,7 @@ await client.GenerateTextAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L213-L223' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-8' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L214-L224' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-8' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Tool callers
@@ -290,7 +314,7 @@ await client.GenerateTextAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L228-L248' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-9' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L229-L249' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-9' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Tool search
@@ -372,7 +396,7 @@ var result = await client.GenerateTextAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L253-L265' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-10' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L254-L266' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-10' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 The model returns the call with `GeneratedToolCall.ProviderExecuted` set, followed by a `GeneratedToolResult` that has `IsError` when the tool failed. Both stay in the step `Content`, in order. Successful results also appear in the step `ToolResults`. Calls the provider ran do not start another step. When a step also has a client tool call, the next step replays the provider's call and result in the assistant message (`AssistantToolCallPart` and `AssistantToolResultPart`, with their provider metadata).
@@ -398,7 +422,7 @@ var tool = GatewayTakoSearch.Create(
     new GatewayTakoSearchConfig { MaxVariableCostUsd = 0.1 }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L270-L274' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-11' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L271-L275' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-11' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 - **Effort** _string?_ - `deep`, `fast` or `instant`. `fast` is the default balanced option.
@@ -423,7 +447,7 @@ Deserialize the tool output (`ExecutedTool.OutputJson`) into `TakoSearchOutput` 
 var output = JsonSerializer.Deserialize<TakoSearchOutput>(toolResult.Result.OutputJson);
 Console.WriteLine(output?.Response?.Usage?.VariableCost?.CostUsd);
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L279-L282' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-12' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L280-L283' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-12' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `GatewayTakoSearch.OutputSchema` describes these fields, including `relevance_score`, `content.export_pricing.variable_cost_max_usd` and `usage.variable_cost`. `export_pricing.free_rows` is deprecated and optional: Tako always sends 0 and will stop sending it. `GatewayTakoSearch.ResultContentSchema` is the schema of a card or web result `content`, for reuse by other Tako tools.
@@ -451,7 +475,7 @@ var tools = new[]
     ),
 };
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L502-L516' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-27' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L503-L517' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-27' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 The download link comes from a tool result, so a server that fetches it should treat it as untrusted input. `GuardedFetch` blocks private network addresses and checks the connection; see the `GenerateTextGatewayToolTakoContentsParams` example.
@@ -485,7 +509,7 @@ foreach (var item in output?.Response?.Contents ?? [])
     Console.WriteLine($"{item.SourceUrl}: {item.Delivery}, {item.TotalRows ?? 0} rows");
 }
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L521-L527' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-28' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L522-L528' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-28' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Tool failures, including a call refused by `MaxCostUsd`, arrive as tool errors: a `ToolErrorPart` in the stream, and a tool result with `IsError` set from `GenerateTextAsync`. `GatewayTakoContents.OutputSchema` describes the output.
@@ -511,7 +535,7 @@ static async IAsyncEnumerable<string> Attractions(string city)
     );
 }
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L287-L301' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-13' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L288-L302' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-13' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `StreamTextAsync` emits each streamed output as a `ToolResultPart` whose `ExecutedTool.Preliminary` is true, then one final `ToolResultPart` with the last output. In the UI message stream, a preliminary result is a `tool-output-available` chunk with `preliminary: true`. Only the final result reaches `StepResult.ToolResults`, the step content, and the model. `GenerateTextAsync` runs the tool the same way and keeps only the final result. A tool that yields nothing has the output `null`.
@@ -618,7 +642,7 @@ var writeSql = OpenAITools.CustomTool(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L306-L316' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-14' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L307-L317' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-14' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 When you send a custom tool call back in the next request, OpenAI Responses sends it as a `custom_tool_call` item. A string input is sent as is, and any other input as JSON. A call with an `itemId` in its OpenAI provider options is sent as an `item_reference` when the response is stored. An `async` option is kept. The result of the call is sent as `custom_tool_call_output`.
@@ -644,7 +668,7 @@ var result = await client.GenerateTextAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L321-L331' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-15' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L322-L332' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-15' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `WebFetchTools.Create` takes an optional `WebFetchToolOptions` and returns the tool, named `webFetch`, ready for `Tools`.
@@ -691,7 +715,7 @@ var webFetch = WebFetchTools.Create(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L336-L343' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-16' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L337-L344' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-16' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Content longer than `MaxLength` is truncated. The model is told to call the tool again with `offset` to continue reading. Converted documents are cached for a few minutes per tool instance, so reading at an offset does not fetch the page again.
@@ -712,7 +736,7 @@ var response = await Download.FetchUntrustedUrlAsync(
     fetch: guardedFetch
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L352-L359' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-17' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L353-L360' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-17' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Fetched content is untrusted and can contain prompt injections. When an agent has access to private data, a model could also be instructed to send that data to another site, for example in a URL query string. Restrict fetching with `AllowedDomains`, enable `RequireUrlInUserMessage` so only URLs from user messages can be fetched, or require tool approval (`NeedsApproval`).
@@ -740,7 +764,7 @@ var tools = await McpClient.ConnectAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L368-L382' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-18' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L369-L383' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-18' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 With an `OutputSchema`, the tool returns the `structuredContent` of the result, validated against the schema. Without `structuredContent`, it parses the first text content as JSON and validates that. A mismatch, invalid JSON, or a result with neither throws an `MCPClientError`. A result with `isError` set is returned as is, with no validation. The schema is also set as `Tool.OutputSchema`.
@@ -858,7 +882,7 @@ var client = await McpClient.CreateAsync(
 );
 var resource = await McpApps.ReadMcpAppResourceAsync(client, "ui://my-server/dashboard");
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L387-L393' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-19' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L388-L394' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-19' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## MCP resources, prompts and completions
@@ -882,7 +906,7 @@ var completion = await client.CompleteAsync(
     new McpCompleteParams(McpCompletionReference.Prompt("code_review"), "language", "py")
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L398-L408' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-20' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L399-L409' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-20' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## MCP tool call retries
@@ -897,7 +921,7 @@ var tools = await McpClient.ConnectAsync(
     new McpClientOptions { MaxRetries = 2 }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L413-L418' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-21' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L414-L419' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-21' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## MCP transports
@@ -911,7 +935,7 @@ Namespaces: `var transport = new SseMcpTransport(httpClient, new Uri("https://ex
 ```cs
 var tools = await McpClient.ConnectAsync(transport);
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L423-L425' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-22' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L424-L426' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-22' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `SseMcpTransport` mirrors upstream's `start`, `send`, `close`, `onmessage`, `onerror`, `onclose`, and `protocolVersion` as `StartAsync`, `SendAsync`, `CloseAsync`, `OnMessage`, `OnError`, `OnClose`, and `ProtocolVersion`. `CallAsync` starts the transport when needed. The `fetch` option is the `HttpClient` you pass in. The `redirect` option is the `McpRedirectMode` parameter (`Error` by default, `Follow` to accept redirects). In `Error` mode the transport throws an `MCPClientError` when a response is a redirect or comes from a different URL than the one it requested, because it cannot turn off redirects on your `HttpClient`. For a strict guarantee, build the client with `AllowAutoRedirect = false`.
@@ -941,7 +965,7 @@ var transport = new HttpMcpTransport(
     myProvider
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L430-L436' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-23' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L431-L437' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-23' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `IOAuthClientProvider` mirrors upstream's interface. The members upstream marks optional (`addClientAuthentication`, `invalidateCredentials`, `isClientInformationDynamicallyRegistered`, `saveClientInformation`, `authorizationServerInformation`, `saveAuthorizationServerInformation`, `validateAuthorizationServerURL`, `state`, `saveState`, `storedState`, `validateResourceURL`) are properties that hold a delegate. Return `null` to leave one out. Upstream's `tokens`, `saveTokens`, `redirectToAuthorization`, `saveCodeVerifier`, `codeVerifier` and `clientInformation` are `TokensAsync`, `SaveTokensAsync`, `RedirectToAuthorizationAsync`, `SaveCodeVerifierAsync`, `CodeVerifierAsync` and `ClientInformationAsync`. `redirectUrl` and `clientMetadata` are `RedirectUrl` and `ClientMetadata`. `URLSearchParams` is `UrlSearchParams`, and `Headers` is `HeaderCollection`.
@@ -1034,7 +1058,7 @@ var subscription = await client.Events.SubscribeAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L441-L470' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-24' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L442-L471' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-24' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `McpEventSignature.CreateMcpEventSecret`, `DecodeMcpEventSecret` and `VerifyMcpEventSignature` are public for custom handlers. On the modern protocol, `HttpMcpTransport` sends `Mcp-Method` on every request and `Mcp-Name` on `tools/call`, `prompts/get`, `resources/read` (the `uri`) and the `events/*` methods that carry a name.
@@ -1096,7 +1120,7 @@ var tool = new PromptTool("function")
 };
 var prepared = PromptTools.PrepareTools(tools, experimentalSandbox: session);
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L478-L485' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-25' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L479-L486' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-25' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 **Breaking change:** `ToolDescriptionContext.SandboxDescription` and the `sandboxDescription` parameter of `PromptTools.PrepareTools` are removed. Pass the session as `experimentalSandbox` and read `context.ExperimentalSandbox?.Description`.
@@ -1115,7 +1139,7 @@ var fetch = GatewayDeepSeekFetch.Create(
     new GatewayDeepSeekFetchConfig { Url = "https://example.com" }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L490-L497' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-26' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ToolsDocs.cs#L491-L498' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-tools-26' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `GatewayDeepSeekSearchConfig` is developer-only: the model can't see or set it, except where it pins an input.

@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.ComponentModel;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -526,4 +527,22 @@ internal static class ToolsDocs
         }
         #endregion
     }
+
+    #region articles-tools-29
+    private sealed record WeatherInput([Description("City name.")] string City);
+
+    private static Tool WeatherTool() =>
+        new(
+            "weather",
+            "Returns a short forecast.",
+            JsonSchemas.FromType<WeatherInput>(),
+            (arguments, cancellationToken) =>
+            {
+                var input = arguments.Deserialize<WeatherInput>(JsonSchemas.TypeOptions)!;
+                return Task.FromResult(
+                    JsonSerializer.Serialize(new { input.City, forecast = "sunny" })
+                );
+            }
+        );
+    #endregion
 }
