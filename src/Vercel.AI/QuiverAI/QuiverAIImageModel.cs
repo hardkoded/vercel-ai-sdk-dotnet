@@ -176,7 +176,7 @@ public sealed class QuiverAIImageModel : IImageModel
                 );
             }
 
-            mediaTypes.Add(itemMediaType);
+            mediaTypes.Add(itemMediaType ?? "image/svg+xml");
             var metadata = new JsonObject
             {
                 ["index"] = index++,
