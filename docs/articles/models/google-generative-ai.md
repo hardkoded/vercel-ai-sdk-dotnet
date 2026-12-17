@@ -79,6 +79,44 @@ The request builder reads the same catalog for ids it lists. It falls back to Ge
 
 A ❔ cell is not declared. A ⚠️ cell is conditional; read the condition from the lookup result.
 
+## Decision models: visual resolution
+
+Set the resolution Gemini uses to read an image, PDF, or video with `GoogleDecisionFileOptions.Resolution` on the file part. Lower resolutions use fewer input tokens. `GoogleDecisionModelOptions.MediaResolution` on the call sets a default for every image, PDF, and video that has no `resolution` of its own.
+
+```cs
+var result = await Decide.DecideAsync(
+    new DecideRequest
+    {
+        Model = GoogleProvider.Create().DecisionModel("gemini-decision-1"),
+        State = DecisionState.From([
+            new DecisionFilePart("image/png", FilePartInput.FromBytes(File.ReadAllBytes("receipt.png")))
+            {
+                ProviderOptions = new GoogleDecisionFileOptions
+                {
+                    Resolution = "ultra_high",
+                }.ToProviderOptions(),
+            },
+            new DecisionFilePart("application/pdf", FilePartInput.FromBytes(File.ReadAllBytes("contract.pdf"))),
+        ]),
+        Questions = new Dictionary<string, DecisionQuestion>
+        {
+            ["signed"] = new("boolean", "Is the contract signed?"),
+        },
+        ProviderOptions = JsonSerializer.SerializeToElement(
+            new GoogleDecisionModelOptions { MediaResolution = "low" }.ToProviderOptions()
+        ),
+    }
+);
+```
+
+- **Resolution** _`"low"` | `"medium"` | `"high"` | `"ultra_high"`_
+
+  Per-file option. Takes precedence over `MediaResolution`. `ultra_high` is supported for images only; Google rejects it for PDFs and video. Audio has no resolution, and setting `Resolution` on an audio file throws an `InvalidArgumentException`.
+
+- **MediaResolution** _`"low"` | `"medium"` | `"high"` | `"ultra_high"`_
+
+  Call-level default for images, PDFs, and video. Audio is not affected. The Decisions API has no call-level setting, so the provider sends this value on each visual file. Avoid `ultra_high` as the default when the state contains PDFs or video.
+
 ## Multimodal embeddings
 
 Pass `content` in the call's `google` provider options to embed images, audio, video or files together with the text. There is one entry per value. An entry is a list of Gemini parts, such as `inlineData` or `fileData`, or `null` for a text-only value. The parts follow the value's text in the request. The number of entries must match the number of values, or the call throws.

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Generates text through the Gateway with caching set to auto and reports the cache writes and reads.</Description>
+    </PropertyGroup>
+</Project>

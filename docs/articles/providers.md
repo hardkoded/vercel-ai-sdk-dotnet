@@ -2936,6 +2936,24 @@ var image = registry.ImageModel("openai:gpt-image-2");
 <sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1220-L1224' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-55' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
+## Gateway session affinity and prompt caching
+
+The Gateway reads these language model options from `providerOptions.gateway`. The port sends the object as given, so they need no typed class: pass a `Dictionary<string, JsonElement>` with a `gateway` entry.
+
+- `sessionId` (string): a stable, opaque identifier for the conversation, agent run, or workflow that the request belongs to. The Gateway groups requests with the same ID into a session and tries the provider that served the session's last request first, which keeps that provider's prompt cache warm. Without a session ID, the Gateway derives the session from the start of the conversation. See `examples/GenerateTextGatewayProviderOptionsSessionId`.
+- `sessionAffinity` (boolean): set it to `false` to stop the Gateway from pinning and promoting providers for the request, for example to keep the exact provider sequence from `order`. It defaults to `true` and applies to language models.
+- `caching` (`"auto"`): lets the Gateway add cache markers to the request for providers that only cache a prompt when the request marks what to cache, such as Anthropic. Without it, the Gateway adds no cache markers. See `examples/GenerateTextGatewayProviderOptionsCaching`.
+
+Session affinity is on by default. A provider's prompt cache belongs to the provider that served the request, so the Gateway remembers which provider served the session's last request and tries it first on the next one. `ProviderMetadata.gateway.routing` reports the session the Gateway used:
+
+- `clientSessionId`: the session ID.
+- `clientSessionIdSource`: `explicit` for an ID you send, `agent` for the session header that Claude Code sends, `fingerprint` for an ID that the Gateway derived from the conversation.
+- `affinity`: present when the Gateway tried the session's pinned provider first. `pinned` is `true` and `pinnedProvider` names that provider.
+
+The pinned provider goes ahead of the providers in `order` and ahead of the provider that `sort` ranks first. Filters such as `only` and `zeroDataRetention` apply first, so session affinity never routes to a provider that they exclude.
+
+Providers such as OpenAI and Google cache a prompt automatically. With `caching: "auto"` the first request writes the prompt to the provider's cache, and a later request that starts with the same prompt reports the tokens it read in `Usage.CacheReadTokens` (`Usage.CacheWriteTokens` reports the tokens written). To choose what is cached yourself, send the provider's own caching options under the provider name, as in `examples/GenerateTextGatewayOpenAIPromptCacheExplicit`: GPT-5.6 and later OpenAI models support explicit cache breakpoints (`promptCacheOptions` `{"mode":"explicit","ttl":"30m"}` plus `promptCacheBreakpoint` `{"mode":"explicit"}` on a `TextContentPart`; see [OpenAI prompt caching](#openai-prompt-caching)).
+
 ## Gateway decision fallbacks
 
 `providerOptions.gateway.models` for a decision request may start with one conditional entry, `{ "model": "...", "when": { ... } }`, followed by plain model ids. `when` is `confidenceBelow`, `probabilityBetween: [min, max]`, or an `any`, `all`, or `atLeast` group of conditions, nested at most 5 levels with 1 to 20 conditions per list. `GatewayDecisionModel` rejects an invalid shape with an `InvalidArgumentException` before any request. Other gateway options pass through unchanged.
@@ -3030,7 +3048,7 @@ var options = new LanguageModelCallOptions
 <sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L1241-L1254' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-57' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
-In explicit mode, only content marked with `promptCacheBreakpoint` is cached. Set `{"mode":"explicit","ttl":"12h"}` under `openai` in the `ProviderOptions` of a system message, a `TextContentPart`, or a `FileContentPart`; the Responses request carries it as `prompt_cache_breakpoint`. `Usage.CacheWriteTokens` reports the tokens written, and `Usage.Raw` holds `input_tokens_details.cache_write_tokens_details` with `ttl_30m_tokens` and `ttl_12h_tokens`.
+In explicit mode, only content marked with `promptCacheBreakpoint` is cached. Set `{"mode":"explicit","ttl":"12h"}` under `openai` in the `ProviderOptions` of a system message, a `TextContentPart`, or a `FileContentPart`; the Responses request carries it as `prompt_cache_breakpoint`. `Usage.CacheWriteTokens` reports the tokens written, and `Usage.Raw` holds `input_tokens_details.cache_write_tokens_details` with `ttl_30m_tokens` and `ttl_12h_tokens`. Models before GPT-5.6 reject breakpoints, so the provider leaves them out of the request and returns an `unsupported` warning (`promptCacheBreakpoint`). Model ids the catalog does not list keep sending them; `OpenAILanguageCapabilities.PromptCache.Breakpoints` reports the support.
 
 ### OpenAI message names
 

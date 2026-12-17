@@ -24,6 +24,8 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
 
     private static readonly string[] MediaKinds = { "image", "audio", "video", "document" };
 
+    private static readonly string[] Resolutions = { "low", "medium", "high", "ultra_high" };
+
     private readonly GoogleProvider _provider;
     private readonly string? _baseUrl;
 
@@ -193,6 +195,33 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
             );
         }
 
+        var namespaces = Provider.Contains("vertex", StringComparison.Ordinal)
+            ? new[] { "googleVertex", "vertex", "google" }
+            : new[] { "google" };
+        var callOptions = default(JsonElement);
+        string? optionsNamespace = null;
+        if (call.ProviderOptions.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var name in namespaces)
+            {
+                if (
+                    call.ProviderOptions.TryGetProperty(name, out var options)
+                    && options.ValueKind == JsonValueKind.Object
+                )
+                {
+                    callOptions = options;
+                    optionsNamespace = name;
+                    break;
+                }
+            }
+        }
+
+        var mediaResolution = ParseResolution(
+            callOptions,
+            "mediaResolution",
+            "providerOptions." + optionsNamespace + ".mediaResolution"
+        );
+
         var questions = new JsonObject();
         foreach (var pair in call.Questions)
         {
@@ -202,7 +231,7 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
         var body = new JsonObject
         {
             ["model"] = ModelId,
-            ["input"] = BuildInput(call.State),
+            ["input"] = BuildInput(call.State, mediaResolution, namespaces),
             ["questions"] = questions,
         };
 
@@ -314,32 +343,21 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
             warnings.Add(new OperationWarning("unsupported", feature: "reasoning"));
         }
 
-        // The Vertex provider accepts options under googleVertex and vertex, and falls back to google.
-        // The first namespace that is present wins as a whole.
-        var namespaces = Provider.Contains("vertex", StringComparison.Ordinal)
-            ? new[] { "googleVertex", "vertex", "google" }
-            : new[] { "google" };
-        if (call.ProviderOptions.ValueKind == JsonValueKind.Object)
+        if (optionsNamespace != null)
         {
-            foreach (var name in namespaces)
+            foreach (var option in callOptions.EnumerateObject())
             {
-                if (
-                    call.ProviderOptions.TryGetProperty(name, out var options)
-                    && options.ValueKind == JsonValueKind.Object
-                )
+                if (option.Name == "mediaResolution")
                 {
-                    foreach (var option in options.EnumerateObject())
-                    {
-                        warnings.Add(
-                            new OperationWarning(
-                                "unsupported",
-                                feature: "providerOptions." + name + "." + option.Name
-                            )
-                        );
-                    }
-
-                    break;
+                    continue;
                 }
+
+                warnings.Add(
+                    new OperationWarning(
+                        "unsupported",
+                        feature: "providerOptions." + optionsNamespace + "." + option.Name
+                    )
+                );
             }
         }
 
@@ -413,11 +431,36 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
             : JsonSerializer.Serialize(input.Value, Text);
     }
 
-    private static JsonArray BuildInput(IReadOnlyList<DecisionModelStatePart> state)
+    private static string? ParseResolution(JsonElement google, string name, string argument)
+    {
+        if (google.ValueKind != JsonValueKind.Object || !google.TryGetProperty(name, out var value))
+        {
+            return null;
+        }
+
+        var text = value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        if (text == null || !Resolutions.Contains(text))
+        {
+            throw new InvalidArgumentException(
+                argument,
+                value.ToString(),
+                "Invalid resolution: expected one of low, medium, high, ultra_high."
+            );
+        }
+
+        return text;
+    }
+
+    private static JsonArray BuildInput(
+        IReadOnlyList<DecisionModelStatePart> state,
+        string? mediaResolution,
+        string[] namespaces
+    )
     {
         var input = new JsonArray();
-        foreach (var part in state)
+        for (var index = 0; index < state.Count; index++)
         {
+            var part = state[index];
             if (part is DecisionModelTextPart text)
             {
                 input.Add(new JsonObject { ["type"] = "text", ["text"] = text.Text });
@@ -458,7 +501,44 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
                 );
             }
 
+            string? fileResolution = null;
+            string? fileNamespace = null;
+            if (file.ProviderOptions != null)
+            {
+                foreach (var name in namespaces)
+                {
+                    if (
+                        file.ProviderOptions.TryGetValue(name, out var fileOptions)
+                        && fileOptions.ValueKind == JsonValueKind.Object
+                    )
+                    {
+                        fileNamespace = name;
+                        fileResolution = ParseResolution(
+                            fileOptions,
+                            "resolution",
+                            "state[" + index + "].providerOptions." + name + ".resolution"
+                        );
+                        break;
+                    }
+                }
+            }
+
+            if (kind == "audio" && fileResolution != null)
+            {
+                throw new InvalidArgumentException(
+                    "state[" + index + "].providerOptions." + fileNamespace + ".resolution",
+                    fileResolution,
+                    "Google Decisions does not support resolution for audio."
+                );
+            }
+
+            var resolution = kind == "audio" ? null : fileResolution ?? mediaResolution;
             var item = new JsonObject { ["type"] = kind, ["mime_type"] = mediaType };
+            if (resolution != null)
+            {
+                item["resolution"] = resolution;
+            }
+
             if (dataType == "url")
             {
                 item["uri"] = file.Data.Url!.ToString();

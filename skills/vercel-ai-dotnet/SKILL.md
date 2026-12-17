@@ -78,6 +78,8 @@ Both take URL files in `State` only with `Download = Download.CreateDownload(fet
 
 ## Providers
 
+Gateway language models read `providerOptions.gateway.sessionId` (a stable conversation or run id; the Gateway tries the provider that served the session's last request first), `sessionAffinity: false` (opt out of provider pinning) and `caching: "auto"` (the Gateway adds cache markers). `ProviderMetadata.gateway.routing` reports `clientSessionId`, `clientSessionIdSource` and `affinity`. See `docs/articles/providers.md`.
+
 Each package exposes `CreateXxx()` / `AddXxx()` and reads the same environment variable as the JavaScript provider. Gateway uses `AI_GATEWAY_API_KEY` and `https://ai-gateway.vercel.sh/v4/ai`. OpenAI-compatible providers share `Vercel.AI.OpenAICompatible`.
 
 OpenAI transcription (`OpenAIProvider.TranscriptionModel(id)`, cast to `ITranscriptionCaller`) streams `gpt-transcribe`, `gpt-live-transcribe` and `gpt-realtime-whisper` over the Realtime WebSocket with `StreamTranscribe`; set `OpenAIOptions.WebSocket` for a custom socket. `providerOptions.openai` takes `include`, `languages` and `keywords` for REST calls. See `docs/articles/providers.md`.

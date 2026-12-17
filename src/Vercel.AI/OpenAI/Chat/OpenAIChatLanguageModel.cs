@@ -204,7 +204,8 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
         var converted = OpenAIChatMessages.Convert(
             options.Prompt,
             systemMode,
-            providerOptionsNames
+            providerOptionsNames,
+            OpenAIModelCatalog.GetOpenAILanguageModelEntry(modelId).Row.PromptCacheBreakpoints
         );
         warnings.AddRange(converted.Warnings);
 

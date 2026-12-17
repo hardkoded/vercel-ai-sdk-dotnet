@@ -701,8 +701,7 @@ public sealed class GoogleDecisionTests
     [UpstreamTest(
         Prefix + "reads Vertex option namespaces when created by the Vertex provider",
         Commit = "2006f960a714f938e4292a801914d3f6cebf5af1",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "mediaResolution and file resolution are not ported yet (issue 2778), so only the namespace order, the warning names, and the URL are checked."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Reads_Vertex_option_namespaces_when_created_by_the_Vertex_provider()
     {
@@ -719,7 +718,23 @@ public sealed class GoogleDecisionTests
         Assert.Equal("google.vertex.decision", model.Provider);
         var result = await model.DoDecideAsync(
             Call(
-                providerOptions: "{\"googleVertex\":{\"cachedContent\":\"cache-id\"},\"google\":{\"mediaResolution\":\"high\"}}"
+                providerOptions: "{\"googleVertex\":{\"mediaResolution\":\"low\",\"cachedContent\":\"cache-id\"},\"google\":{\"mediaResolution\":\"high\"}}",
+                state: new List<object?>
+                {
+                    File("image/png", Data("AQID")),
+                    File(
+                        "image/png",
+                        Data("AQID"),
+                        new Dictionary<string, object?>
+                        {
+                            ["vertex"] = new Dictionary<string, object?>
+                            {
+                                ["resolution"] = "ultra_high",
+                            },
+                        }
+                    ),
+                    File("image/png", Data("AQID"), Google("resolution", "medium")),
+                }
             )
         );
         Assert.Equal(
@@ -729,6 +744,121 @@ public sealed class GoogleDecisionTests
         var warning = Assert.Single(result.Warnings);
         Assert.Equal("unsupported", warning.Type);
         Assert.Equal("providerOptions.googleVertex.cachedContent", warning.Feature);
+        var input = RequestBody(capture)["input"]!.AsArray();
+        Assert.Equal(
+            new[] { "low", "ultra_high", "medium" },
+            input.Select(part => (string?)part!["resolution"]).ToArray()
+        );
+        var error = await Assert.ThrowsAsync<InvalidArgumentException>(() =>
+            model.DoDecideAsync(
+                Call(
+                    state: new List<object?>
+                    {
+                        File(
+                            "audio/mp3",
+                            Data("BwgJ"),
+                            new Dictionary<string, object?>
+                            {
+                                ["googleVertex"] = new Dictionary<string, object?>
+                                {
+                                    ["resolution"] = "low",
+                                },
+                            }
+                        ),
+                    }
+                )
+            )
+        );
+        Assert.Equal("state[0].providerOptions.googleVertex.resolution", error.Parameter);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "sends per-file resolution and the call-level default for visual files",
+        Commit = "084b1f110e7b8f66c52cae91aa9e863ce3477262",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Sends_per_file_resolution_and_the_call_level_default_for_visual_files()
+    {
+        var (model, capture) = Setup();
+        var result = await model.DoDecideAsync(
+            Call(
+                providerOptions: "{\"google\":{\"mediaResolution\":\"low\"}}",
+                state: new List<object?>
+                {
+                    new Dictionary<string, object?>
+                    {
+                        ["type"] = "text",
+                        ["text"] = "Check these files.",
+                    },
+                    File("image/png", Data("AQID"), Google("resolution", "ultra_high")),
+                    File("application/pdf", Data("BAUG")),
+                    File(
+                        "video/mp4",
+                        new Dictionary<string, object?>
+                        {
+                            ["type"] = "url",
+                            ["url"] = "https://example.com/clip.mp4",
+                        }
+                    ),
+                    File("audio/mp3", Data("BwgJ")),
+                }
+            )
+        );
+        Assert.Empty(result.Warnings);
+        var body = RequestBody(capture);
+        Assert.Equal(
+            new[] { "model", "input", "questions" },
+            body.Select(pair => pair.Key).ToArray()
+        );
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse(
+                    """
+                    [
+                      { "type": "text", "text": "Check these files." },
+                      { "type": "image", "mime_type": "image/png", "resolution": "ultra_high", "data": "AQID" },
+                      { "type": "document", "mime_type": "application/pdf", "resolution": "low", "data": "BAUG" },
+                      { "type": "video", "mime_type": "video/mp4", "resolution": "low", "uri": "https://example.com/clip.mp4" },
+                      { "type": "audio", "mime_type": "audio/mp3", "data": "BwgJ" }
+                    ]
+                    """
+                ),
+                body["input"]
+            )
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "ignores file options of other Google APIs and still warns about unsupported call options",
+        Commit = "084b1f110e7b8f66c52cae91aa9e863ce3477262",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Ignores_file_options_of_other_Google_APIs_and_still_warns_about_unsupported_call_options()
+    {
+        var (model, capture) = Setup();
+        var result = await model.DoDecideAsync(
+            Call(
+                providerOptions: "{\"google\":{\"mediaResolution\":\"high\",\"cachedContent\":\"cache-id\"}}",
+                state: new List<object?>
+                {
+                    File("image/png", Data("AQID"), Google("referenceType", "mask")),
+                }
+            )
+        );
+        var warning = Assert.Single(result.Warnings);
+        Assert.Equal("unsupported", warning.Type);
+        Assert.Equal("providerOptions.google.cachedContent", warning.Feature);
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse(
+                    """[{ "type": "image", "mime_type": "image/png", "resolution": "high", "data": "AQID" }]"""
+                ),
+                RequestBody(capture)["input"]
+            )
+        );
     }
 
     [Fact]
@@ -746,6 +876,49 @@ public sealed class GoogleDecisionTests
         Assert.Equal("gemini-decision-2", result.Response!.ModelId);
         Assert.Equal("https://example.com/v1beta/decisions", capture.Uri);
         Assert.Equal("gemini-decision-2", (string?)RequestBody(capture)["model"]);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "rejects resolution on audio and invalid resolution values before sending a request",
+        Commit = "084b1f110e7b8f66c52cae91aa9e863ce3477262",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Rejects_resolution_on_audio_and_invalid_resolution_values_before_sending_a_request()
+    {
+        var (model, capture) = Setup();
+        var error = await Assert.ThrowsAsync<InvalidArgumentException>(() =>
+            model.DoDecideAsync(
+                Call(
+                    state: new List<object?>
+                    {
+                        new Dictionary<string, object?> { ["type"] = "text", ["text"] = "Listen." },
+                        File("audio/mp3", Data("BwgJ"), Google("resolution", "low")),
+                    }
+                )
+            )
+        );
+        Assert.Equal("state[1].providerOptions.google.resolution", error.Parameter);
+        await Assert.ThrowsAsync<InvalidArgumentException>(() =>
+            model.DoDecideAsync(
+                Call(
+                    state: new List<object?>
+                    {
+                        File("image/png", Data("AQID"), Google("resolution", "extreme")),
+                    }
+                )
+            )
+        );
+        await Assert.ThrowsAsync<InvalidArgumentException>(() =>
+            model.DoDecideAsync(
+                Call(
+                    providerOptions: "{\"google\":{\"mediaResolution\":\"extreme\"}}",
+                    state: new List<object?> { File("image/png", Data("AQID")) }
+                )
+            )
+        );
+        Assert.Equal(0, capture.Calls);
     }
 
     [Fact]
@@ -846,14 +1019,34 @@ public sealed class GoogleDecisionTests
 
     private static Dictionary<string, object?> File(
         string mediaType,
-        Dictionary<string, object?> data
+        Dictionary<string, object?> data,
+        Dictionary<string, object?>? providerOptions = null
     )
     {
-        return new Dictionary<string, object?>
+        var part = new Dictionary<string, object?>
         {
             ["type"] = "file",
             ["mediaType"] = mediaType,
             ["data"] = data,
+        };
+        if (providerOptions != null)
+        {
+            part["providerOptions"] = providerOptions;
+        }
+
+        return part;
+    }
+
+    private static Dictionary<string, object?> Data(string base64)
+    {
+        return new Dictionary<string, object?> { ["type"] = "data", ["data"] = base64 };
+    }
+
+    private static Dictionary<string, object?> Google(string name, string value)
+    {
+        return new Dictionary<string, object?>
+        {
+            ["google"] = new Dictionary<string, object?> { [name] = value },
         };
     }
 

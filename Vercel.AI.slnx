@@ -41,6 +41,7 @@
         <Project Path="examples/ExtractScaleDownDocument/ExtractScaleDownDocument.csproj" />
         <Project Path="examples/DecidePerplexityWebGrounding/DecidePerplexityWebGrounding.csproj" />
         <Project Path="examples/DecideHeyGenBasic/DecideHeyGenBasic.csproj" />
+        <Project Path="examples/DecideGoogleResolution/DecideGoogleResolution.csproj" />
         <Project Path="examples/DecideHeyGenVideo/DecideHeyGenVideo.csproj" />
         <Project Path="examples/DecideLiquidBasic/DecideLiquidBasic.csproj" />
         <Project Path="examples/DecideLiquidImage/DecideLiquidImage.csproj" />
@@ -67,6 +68,9 @@
         <Project Path="examples/StreamTextGatewayToolBrowserbaseSearch/StreamTextGatewayToolBrowserbaseSearch.csproj" />
         <Project Path="examples/GenerateTextGatewayToolBrowserbaseSearchParams/GenerateTextGatewayToolBrowserbaseSearchParams.csproj" />
         <Project Path="examples/StreamTextGatewayToolBrowserbaseSearchParams/StreamTextGatewayToolBrowserbaseSearchParams.csproj" />
+        <Project Path="examples/GenerateTextGatewayOpenAIPromptCacheExplicit/GenerateTextGatewayOpenAIPromptCacheExplicit.csproj" />
+        <Project Path="examples/GenerateTextGatewayProviderOptionsCaching/GenerateTextGatewayProviderOptionsCaching.csproj" />
+        <Project Path="examples/GenerateTextGatewayProviderOptionsSessionId/GenerateTextGatewayProviderOptionsSessionId.csproj" />
         <Project Path="examples/GenerateTextGatewayToolExaSearch/GenerateTextGatewayToolExaSearch.csproj" />
         <Project Path="examples/StreamTextGatewayToolExaSearch/StreamTextGatewayToolExaSearch.csproj" />
         <Project Path="examples/GenerateTextGatewayToolExaSearchParams/GenerateTextGatewayToolExaSearchParams.csproj" />

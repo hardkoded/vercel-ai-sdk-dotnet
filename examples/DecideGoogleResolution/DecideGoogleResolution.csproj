@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Sets the visual resolution per file and as a call-level default for Gemini Decisions.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="data/comic-cat.png" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="data/ai.pdf" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+</Project>
