@@ -1373,7 +1373,11 @@ public abstract class OutputSpec
 /// <typeparam name="TOutput">The type of the parsed output.</typeparam>
 public abstract class OutputSpec<TOutput> : OutputSpec
 {
-    private static readonly JsonSerializerOptions s_options = new(JsonSerializerDefaults.Web);
+    // Schemas list enums by name, so read them by name. Numbers are still accepted.
+    private static readonly JsonSerializerOptions s_options = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() },
+    };
 
     internal OutputSpec() { }
 

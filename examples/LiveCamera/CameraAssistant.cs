@@ -2,17 +2,14 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.ComponentModel;
 using System.Net.WebSockets;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text.Json.Schema;
-using System.Text.Json.Serialization;
-using System.Text.Json.Serialization.Metadata;
 using Vercel.AI.Gateway;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace LiveCamera;
 
@@ -25,19 +22,10 @@ internal sealed class CameraAssistant(GatewayRealtimeModel model)
     // The model misses the frame when the prompt arrives right behind it.
     private static readonly TimeSpan FrameSettleTime = TimeSpan.FromMilliseconds(600);
 
-    // Drives both the tool schema and the parsing of the model's arguments.
-    private static readonly JsonSerializerOptions ToolJson = new(JsonSerializerDefaults.Web)
-    {
-        NumberHandling = JsonNumberHandling.Strict,
-        RespectNullableAnnotations = true,
-        RespectRequiredConstructorParameters = true,
-        TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
-    };
-
     private static readonly RealtimeModelV4ToolDefinition ReportTool = new(
         "report_elements",
         "Report the elements visible in the camera frame.",
-        SchemaOf<ScanResult>()
+        JsonSchemas.FromType<ScanResult>()
     );
 
     public async Task<ScanResult> ScanAsync(string frame, CancellationToken cancellationToken)
@@ -112,37 +100,14 @@ internal sealed class CameraAssistant(GatewayRealtimeModel model)
         }
     }
 
-    private static JsonElement SchemaOf<T>()
-    {
-        var exporter = new JsonSchemaExporterOptions
-        {
-            TreatNullObliviousAsNonNullable = true,
-            // The exporter ignores [Description], so copy it into the schema.
-            TransformSchemaNode = (context, schema) =>
-            {
-                var description = context
-                    .PropertyInfo?.AttributeProvider?.GetCustomAttributes(
-                        typeof(DescriptionAttribute),
-                        inherit: false
-                    )
-                    .OfType<DescriptionAttribute>()
-                    .FirstOrDefault();
-                if (description is not null && schema is JsonObject property)
-                {
-                    property["description"] = description.Description;
-                }
-
-                return schema;
-            },
-        };
-        return JsonSerializer.SerializeToElement(ToolJson.GetJsonSchemaAsNode(typeof(T), exporter));
-    }
-
     private static ScanResult ParseArguments(string arguments)
     {
         try
         {
-            var result = JsonSerializer.Deserialize<ScanResult>(arguments, ToolJson)!;
+            var result = JsonSerializer.Deserialize<ScanResult>(
+                arguments,
+                JsonSchemas.TypeOptions
+            )!;
             // The serializer cannot express the box length or reject a null item.
             return new ScanResult([.. result.Elements.Where(e => e is { Box.Length: 4 })]);
         }
@@ -223,7 +188,10 @@ internal sealed class CameraAssistant(GatewayRealtimeModel model)
                 {
                     // RealtimeModelV4ClientEvent has no video frame yet, so the example has its own.
                     await SendAsync(
-                        JsonSerializer.SerializeToNode(new VideoFrame(frame), ToolJson)!
+                        JsonSerializer.SerializeToNode(
+                            new VideoFrame(frame),
+                            JsonSchemas.TypeOptions
+                        )!
                     );
                     await Task.Delay(FrameSettleTime, timeout.Token);
                     await SendEventAsync(
