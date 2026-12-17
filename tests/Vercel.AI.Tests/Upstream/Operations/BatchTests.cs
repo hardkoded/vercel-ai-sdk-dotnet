@@ -623,7 +623,8 @@ public sealed class BatchTests
     [Fact]
     [UpstreamTest(
         Prefix + "getBatchResults::uses explicit mediaTypes on successful image batch results",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "ea7d69507aed27f0f331974ec4bbd68ecec272cf"
     )]
     public async Task Uses_explicit_mediaTypes_on_successful_image_batch_results()
     {

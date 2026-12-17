@@ -187,7 +187,8 @@ public sealed class GenerateImageTests
     [UpstreamTest(
         Prefix
             + "generateImage > base64 image data::should prefer explicit mediaTypes over byte detection and fall back when missing or generic",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "ea7d69507aed27f0f331974ec4bbd68ecec272cf"
     )]
     public async Task Prefers_explicit_mediaTypes_over_byte_detection_and_falls_back_when_missing_or_generic()
     {

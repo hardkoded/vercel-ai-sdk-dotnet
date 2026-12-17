@@ -632,7 +632,8 @@ public sealed class GatewayImageModelDoGenerateTests
     [Fact]
     [UpstreamTest(
         Prefix + "should forward mediaTypes when present and normalize nulls to undefined",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "ea7d69507aed27f0f331974ec4bbd68ecec272cf"
     )]
     public async Task Should_forward_mediaTypes_when_present_and_normalize_nulls_to_undefined()
     {
