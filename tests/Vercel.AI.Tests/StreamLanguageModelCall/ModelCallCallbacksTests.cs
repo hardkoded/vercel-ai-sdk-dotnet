@@ -205,6 +205,57 @@ public sealed class ModelCallCallbacksTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "should preserve text-end citations in onLanguageModelCallEnd content",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "105c6d3453699a4648f75a21cc7d8f65d1fc09d0"
+    )]
+    public async Task Should_preserve_text_end_citations_in_onLanguageModelCallEnd_content()
+    {
+        var citations = new List<Citation>
+        {
+            new(
+                new GeneratedSource("cited", "https://example.com/cited", "Cited reference"),
+                startIndex: 0,
+                endIndex: 5
+            ),
+        };
+        LanguageModelCallEndEvent? endEvent = null;
+
+        var result = await LanguageModelCallStreaming.StreamLanguageModelCall(
+            new StreamLanguageModelCallOptions
+            {
+                Model = Model(
+                    new TextStartStreamPart("text-1"),
+                    new TextDeltaStreamPart("text-1", "Hello"),
+                    new TextEndStreamPart(
+                        "text-1",
+                        citations,
+                        Json("{\"testProvider\":{\"key\":\"value\"}}")
+                    ),
+                    Finish()
+                ),
+                Prompt = "test prompt",
+                OnLanguageModelCallEnd = (@event, _) =>
+                {
+                    endEvent = @event;
+                    return Task.CompletedTask;
+                },
+            }
+        );
+        await Collect(result);
+
+        Assert.NotNull(endEvent);
+        var text = Assert.IsType<GeneratedText>(Assert.Single(endEvent.Content));
+        Assert.Equal("Hello", text.Text);
+        Assert.Same(citations, text.Citations);
+        Assert.Equal(
+            "{\"testProvider\":{\"key\":\"value\"}}",
+            text.ProviderMetadata!.Value.GetRawText()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "should generate a responseId when the provider does not send one",
         Coverage = UpstreamCoverage.Covered
     )]
