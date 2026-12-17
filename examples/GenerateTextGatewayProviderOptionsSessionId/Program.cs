@@ -27,9 +27,7 @@ async Task<GenerateTextResult> GenerateInSession(string prompt) =>
             Prompt = prompt,
             ProviderOptions = new Dictionary<string, JsonElement>
             {
-                ["gateway"] = JsonSerializer.SerializeToElement(
-                new { sessionId }
-                ),
+                ["gateway"] = JsonSerializer.SerializeToElement(new { sessionId }),
             },
         }
     );

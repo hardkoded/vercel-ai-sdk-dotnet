@@ -31,9 +31,7 @@ async Task<GenerateTextResult> GenerateWithCachedPrefix(string question) =>
             Prompt = question,
             ProviderOptions = new Dictionary<string, JsonElement>
             {
-                ["gateway"] = JsonSerializer.SerializeToElement(
-                new { caching = "auto" }
-                ),
+                ["gateway"] = JsonSerializer.SerializeToElement(new { caching = "auto" }),
             },
         }
     );

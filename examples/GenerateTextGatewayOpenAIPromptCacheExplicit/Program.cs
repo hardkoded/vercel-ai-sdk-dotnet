@@ -20,6 +20,7 @@ var stablePrefix = string.Concat(
         128
     )
 );
+
 // A fresh key ensures the first request demonstrates a cache write. Applications
 // should reuse a stable key for requests that share the same prefix.
 var promptCacheKey = $"ai-sdk:gateway:{Guid.NewGuid()}";
@@ -35,11 +36,11 @@ async Task<GenerateTextResult> GenerateWithCachedPrefix(string question) =>
             ProviderOptions = new Dictionary<string, JsonElement>
             {
                 ["openai"] = JsonSerializer.SerializeToElement(
-                new
-                {
-                    promptCacheKey,
-                    promptCacheOptions = new { mode = "explicit", ttl = "30m" },
-                }
+                    new
+                    {
+                        promptCacheKey,
+                        promptCacheOptions = new { mode = "explicit", ttl = "30m" },
+                    }
                 ),
             },
             Messages =
