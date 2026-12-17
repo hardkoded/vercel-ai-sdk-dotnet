@@ -2,7 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
 
@@ -15,7 +14,7 @@ namespace Vercel.AI.OpenAI;
 /// </summary>
 /// <remarks>
 /// Upstream rebuilds the prompt without the breakpoints before it converts it. The <see cref="ModelMessage"/> types
-/// are immutable, so the converters read every breakpoint through <see cref="Read"/>, which returns null instead.
+/// are immutable, so the converters pass every breakpoint they read through <see cref="Filter"/>, which returns null instead.
 /// The request is the same as if no breakpoint had been set. The breakpoints are kept when support is
 /// <c>true</c>, conditional, or <c>unknown</c>.
 /// </remarks>
@@ -25,10 +24,9 @@ internal sealed class RemoveUnsupportedPromptCacheBreakpoints(ModelCapability su
 
     private bool Removes => !support.IsSupported && !support.IsUnknown && support.Condition is null;
 
-    /// <summary>Reads the breakpoint of a provider options object, or null when it is absent or removed.</summary>
-    public JsonObject? Read(JsonElement? providerOptions)
+    /// <summary>Returns the breakpoint a converter read, or null when the model does not support it.</summary>
+    public JsonObject? Filter(JsonObject? breakpoint)
     {
-        var breakpoint = OpenAIJson.PromptCacheBreakpoint(providerOptions);
         if (breakpoint is null || !Removes)
         {
             return breakpoint;
