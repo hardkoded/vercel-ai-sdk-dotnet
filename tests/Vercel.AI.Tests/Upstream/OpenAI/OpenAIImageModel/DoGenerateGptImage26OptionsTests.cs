@@ -44,6 +44,267 @@ public sealed class DoGenerateGptImage26OptionsTests
         );
     }
 
+    private const string SvgCommit = "9d973196b3c4eb556407716a9b1695959edf9d5e";
+
+    private static string SvgBase64(string svg) =>
+        Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(svg));
+
+    private static OpenAIImageFile PngFile() =>
+        new(new byte[] { 137, 80, 78, 71 }, "image/png", "image.png");
+
+    [Fact]
+    [UpstreamTest(
+        Id
+            + "should map svg outputFormat and svg options for /images/generations and return image/svg+xml mediaTypes and svgUsage",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = SvgCommit
+    )]
+    public async Task Should_map_svg_outputFormat_and_svg_options_for_images_generations_and_return_svg_media_types_and_svgUsage()
+    {
+        var svgBase64 = SvgBase64(
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\"/></svg>"
+        );
+        var capture = new OpenAICapture
+        {
+            ResponseJson =
+                "{\"created\":1770935200,\"data\":[{\"b64_json\":\""
+                + svgBase64
+                + "\"}],\"output_format\":\"svg\",\"svg_usage\":{\"model\":\"gpt-5.4\",\"input_tokens\":120,\"output_tokens\":450,\"reasoning_tokens\":50,\"total_tokens\":570}}",
+        };
+        var model = new Vercel.AI.OpenAI.OpenAIImageModel(
+            OpenAITestSupport.Provider(capture),
+            "gpt-image-2.6-flare"
+        );
+
+        var result = await model.GenerateAsync(
+            new OpenAIImageCall("A cute baby sea otter")
+            {
+                Count = 1,
+                Size = "1024x1024",
+                ProviderOptions = OpenAITestSupport.Json(
+                    "{\"openai\":{\"outputFormat\":\"svg\",\"svg\":{\"model\":\"gpt-5.4\",\"reasoning\":{\"effort\":\"low\"}}}}"
+                ),
+            },
+            CancellationToken.None
+        );
+
+        OpenAITestSupport.Equal(
+            System.Text.Json.Nodes.JsonNode.Parse(capture.Body),
+            "{\"model\":\"gpt-image-2.6-flare\",\"prompt\":\"A cute baby sea otter\",\"n\":1,\"size\":\"1024x1024\",\"output_format\":\"svg\",\"svg\":{\"model\":\"gpt-5.4\",\"reasoning\":{\"effort\":\"low\"}}}"
+        );
+        Assert.Equal(svgBase64, Convert.ToBase64String(Assert.Single(result.Images).Data!));
+        Assert.Equal("image/svg+xml", Assert.Single(result.Images).MediaType);
+        var metadata = result.ProviderMetadata.GetProperty("openai").GetProperty("images")[0];
+        Assert.Equal("svg", metadata.GetProperty("outputFormat").GetString());
+        var svgUsage = metadata.GetProperty("svgUsage");
+        Assert.Equal("gpt-5.4", svgUsage.GetProperty("model").GetString());
+        Assert.Equal(120, svgUsage.GetProperty("inputTokens").GetInt32());
+        Assert.Equal(450, svgUsage.GetProperty("outputTokens").GetInt32());
+        Assert.Equal(50, svgUsage.GetProperty("reasoningTokens").GetInt32());
+        Assert.Equal(570, svgUsage.GetProperty("totalTokens").GetInt32());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "should map svg outputFormat and svg multipart fields for /images/edits",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = SvgCommit
+    )]
+    public async Task Should_map_svg_outputFormat_and_svg_multipart_fields_for_images_edits()
+    {
+        var svgBase64 = SvgBase64(
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"4\"/></svg>"
+        );
+        var capture = new OpenAICapture
+        {
+            ResponseJson =
+                "{\"created\":1770935200,\"data\":[{\"b64_json\":\""
+                + svgBase64
+                + "\"}],\"output_format\":\"svg\"}",
+        };
+        var model = new Vercel.AI.OpenAI.OpenAIImageModel(
+            OpenAITestSupport.Provider(capture),
+            "gpt-image-2.6-flare"
+        );
+
+        var result = await model.GenerateAsync(
+            new OpenAIImageCall("edit")
+            {
+                Files = new[] { PngFile() },
+                Count = 1,
+                Size = "1024x1024",
+                ProviderOptions = OpenAITestSupport.Json(
+                    "{\"openai\":{\"outputFormat\":\"svg\",\"svg\":{\"model\":\"gpt-5.4\",\"reasoning\":{\"effort\":\"medium\"}}}}"
+                ),
+            },
+            CancellationToken.None
+        );
+
+        var fields = capture
+            .Parts.Where(part => part.FileName == null)
+            .ToDictionary(
+                part => part.Name,
+                part => System.Text.Encoding.UTF8.GetString(part.Data)
+            );
+        Assert.Equal("svg", fields["output_format"]);
+        Assert.Equal("gpt-5.4", fields["svg[model]"]);
+        Assert.Equal("medium", fields["svg[reasoning][effort]"]);
+        Assert.Equal(svgBase64, Convert.ToBase64String(Assert.Single(result.Images).Data!));
+        Assert.Equal("image/svg+xml", Assert.Single(result.Images).MediaType);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id
+            + "should omit mediaTypes for raster formats when response omits output_format, but still return image/svg+xml for svg",
+        Coverage = UpstreamCoverage.Partial,
+        Commit = SvgCommit,
+        Note = "A generated image always has a media type, so the raster case checks the media type of the requested format (image/webp) instead of an absent mediaTypes."
+    )]
+    public async Task Should_default_raster_media_type_when_response_omits_output_format_but_still_return_svg_for_svg()
+    {
+        var capture = new OpenAICapture
+        {
+            ResponseJson = "{\"data\":[{\"b64_json\":\"AQID\"},{\"b64_json\":\"AQID\"}]}",
+        };
+        var model = new Vercel.AI.OpenAI.OpenAIImageModel(
+            OpenAITestSupport.Provider(capture),
+            "gpt-image-2.6-flare"
+        );
+
+        var rasterResult = await model.GenerateAsync(
+            new OpenAIImageCall("A cute baby sea otter")
+            {
+                Count = 1,
+                Size = "1024x1024",
+                ProviderOptions = OpenAITestSupport.Json("{\"openai\":{\"outputFormat\":\"webp\"}}"),
+            },
+            CancellationToken.None
+        );
+        Assert.All(rasterResult.Images, image => Assert.Equal("image/webp", image.MediaType));
+
+        var svgResult = await model.GenerateAsync(
+            new OpenAIImageCall("A cute baby sea otter")
+            {
+                Count = 1,
+                Size = "1024x1024",
+                ProviderOptions = OpenAITestSupport.Json("{\"openai\":{\"outputFormat\":\"svg\"}}"),
+            },
+            CancellationToken.None
+        );
+        Assert.Equal(
+            new[] { "image/svg+xml", "image/svg+xml" },
+            svgResult.Images.Select(image => image.MediaType)
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id
+            + "should omit mediaTypes for raster edits when response omits output_format, but still return image/svg+xml for svg edits",
+        Coverage = UpstreamCoverage.Partial,
+        Commit = SvgCommit,
+        Note = "A generated image always has a media type, so the raster case checks the media type of the requested format (image/webp) instead of an absent mediaTypes."
+    )]
+    public async Task Should_default_raster_media_type_for_edits_when_response_omits_output_format_but_still_return_svg_for_svg_edits()
+    {
+        var capture = new OpenAICapture
+        {
+            ResponseJson = "{\"created\":1770935200,\"data\":[{\"b64_json\":\"iVBORw0KGgo=\"}]}",
+        };
+        var model = new Vercel.AI.OpenAI.OpenAIImageModel(
+            OpenAITestSupport.Provider(capture),
+            "gpt-image-2.6-flare"
+        );
+
+        var rasterResult = await model.GenerateAsync(
+            new OpenAIImageCall("edit")
+            {
+                Files = new[] { PngFile() },
+                Count = 1,
+                Size = "1024x1024",
+                ProviderOptions = OpenAITestSupport.Json("{\"openai\":{\"outputFormat\":\"webp\"}}"),
+            },
+            CancellationToken.None
+        );
+        Assert.Equal("image/webp", Assert.Single(rasterResult.Images).MediaType);
+
+        var svgResult = await model.GenerateAsync(
+            new OpenAIImageCall("edit")
+            {
+                Files = new[] { PngFile() },
+                Count = 1,
+                Size = "1024x1024",
+                ProviderOptions = OpenAITestSupport.Json("{\"openai\":{\"outputFormat\":\"svg\"}}"),
+            },
+            CancellationToken.None
+        );
+        Assert.Equal("image/svg+xml", Assert.Single(svgResult.Images).MediaType);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "should reject svg for n > 1 on generations before sending a request",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = SvgCommit
+    )]
+    public async Task Should_reject_svg_for_n_greater_than_1_on_generations_before_sending_a_request()
+    {
+        var capture = new OpenAICapture();
+        var model = new Vercel.AI.OpenAI.OpenAIImageModel(
+            OpenAITestSupport.Provider(capture),
+            "gpt-image-2.6-flare"
+        );
+
+        var error = await Assert.ThrowsAnyAsync<Exception>(() =>
+            model.GenerateAsync(
+                new OpenAIImageCall("A cute baby sea otter")
+                {
+                    Count = 2,
+                    Size = "1024x1024",
+                    ProviderOptions = OpenAITestSupport.Json("{\"openai\":{\"outputFormat\":\"svg\"}}"),
+                },
+                CancellationToken.None
+            )
+        );
+
+        Assert.IsType<Vercel.AI.Operations.InvalidArgumentException>(error);
+        Assert.Contains("OpenAI SVG output only supports `n: 1` per request", error.Message);
+        Assert.Equal(0, capture.Calls);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "should reject svg for n > 1 on edits before sending a request",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = SvgCommit
+    )]
+    public async Task Should_reject_svg_for_n_greater_than_1_on_edits_before_sending_a_request()
+    {
+        var capture = new OpenAICapture();
+        var model = new Vercel.AI.OpenAI.OpenAIImageModel(
+            OpenAITestSupport.Provider(capture),
+            "gpt-image-2.6-flare"
+        );
+
+        var error = await Assert.ThrowsAnyAsync<Exception>(() =>
+            model.GenerateAsync(
+                new OpenAIImageCall("edit")
+                {
+                    Files = new[] { PngFile() },
+                    Count = 2,
+                    Size = "1024x1024",
+                    ProviderOptions = OpenAITestSupport.Json("{\"openai\":{\"outputFormat\":\"svg\"}}"),
+                },
+                CancellationToken.None
+            )
+        );
+
+        Assert.IsType<Vercel.AI.Operations.InvalidArgumentException>(error);
+        Assert.Contains("OpenAI SVG output only supports `n: 1` per request", error.Message);
+        Assert.Equal(0, capture.Calls);
+    }
+
     [Fact]
     [UpstreamTest(
         Id + "should reject gif for edits",

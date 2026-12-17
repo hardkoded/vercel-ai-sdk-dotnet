@@ -149,6 +149,17 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
         TimeSpan.FromSeconds(5)
     );
 
+    private static readonly string[] s_svgEfforts =
+    {
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+    };
+
     private readonly OpenAICompatibleProvider _provider;
     private readonly string _providerId;
     private readonly Func<string, Uri> _url;
@@ -336,6 +347,108 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
         }
     }
 
+    // Maps to the `svg` object of baseImageModelOptionsObject: model is a non-empty string, effort one of the listed values.
+    private static SvgOptions? ReadSvgOptions(JsonElement? openai)
+    {
+        if (openai is not { } options || !options.TryGetProperty("svg", out var svg))
+        {
+            return null;
+        }
+
+        if (svg.ValueKind != JsonValueKind.Object)
+        {
+            throw SvgTypeError("svg", svg, "an object");
+        }
+
+        string? model = null;
+        if (svg.TryGetProperty("model", out var modelElement))
+        {
+            if (modelElement.ValueKind != JsonValueKind.String)
+            {
+                throw SvgTypeError("svg.model", modelElement, "a string");
+            }
+
+            model = modelElement.GetString();
+        }
+
+        if (model is { Length: 0 })
+        {
+            throw new Operations.InvalidArgumentException(
+                "providerOptions.openai.svg.model",
+                model,
+                "svg.model must not be empty."
+            );
+        }
+
+        string? effort = null;
+        if (svg.TryGetProperty("reasoning", out var reasoning))
+        {
+            if (reasoning.ValueKind != JsonValueKind.Object)
+            {
+                throw SvgTypeError("svg.reasoning", reasoning, "an object");
+            }
+
+            if (reasoning.TryGetProperty("effort", out var effortElement))
+            {
+                if (effortElement.ValueKind != JsonValueKind.String)
+                {
+                    throw SvgTypeError("svg.reasoning.effort", effortElement, "a string");
+                }
+
+                effort = effortElement.GetString();
+            }
+
+            if (effort != null && Array.IndexOf(s_svgEfforts, effort) < 0)
+            {
+                throw new Operations.InvalidArgumentException(
+                    "providerOptions.openai.svg.reasoning.effort",
+                    effort,
+                    "svg.reasoning.effort must be one of: " + string.Join(", ", s_svgEfforts) + "."
+                );
+            }
+        }
+
+        return model == null && effort == null ? null : new SvgOptions(model, effort);
+    }
+
+    private static Operations.InvalidArgumentException SvgTypeError(
+        string name,
+        JsonElement value,
+        string expected
+    ) =>
+        new(
+            "providerOptions.openai." + name,
+            value.GetRawText(),
+            name + " must be " + expected + "."
+        );
+
+    // OpenAI returns one SVG per request, so n > 1 is rejected before a request is sent.
+    private static void ValidateSvgCount(string? outputFormat, int count)
+    {
+        if (outputFormat == "svg" && count > 1)
+        {
+            throw new Operations.InvalidArgumentException(
+                "n",
+                count,
+                "OpenAI SVG output only supports `n: 1` per request. Set `maxImagesPerCall: 1` in `generateImage` to generate multiple SVGs."
+            );
+        }
+    }
+
+    // Maps to getImageMediaType.
+    private static string? GetImageMediaType(string? outputFormat)
+    {
+        return outputFormat switch
+        {
+            "png" => "image/png",
+            "jpeg" => "image/jpeg",
+            "webp" => "image/webp",
+            "gif" => "image/gif",
+            "svg" => "image/svg+xml",
+            _ => null,
+        };
+    }
+
     // Maps to z.string().max(128) of safetyIdentifier.
     private static void ValidateSafetyIdentifier(string? safetyIdentifier)
     {
@@ -408,6 +521,8 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
         ValidateRange(OpenAIJson.Int(openai, "frameCount"), "frameCount", 2, 64);
         ValidateRange(OpenAIJson.Int(openai, "frameDurationMs"), "frameDurationMs", 20, 2000);
         ValidateSafetyIdentifier(OpenAIJson.String(openai, "safetyIdentifier"));
+        var svg = ReadSvgOptions(openai);
+        ValidateSvgCount(OpenAIJson.String(openai, "outputFormat"), call.Count);
         var body = new JsonObject
         {
             ["model"] = ModelId,
@@ -430,6 +545,18 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
         }
 
         Copy(body, "complexity", OpenAIJson.String(openai, "complexity"));
+        if (svg != null)
+        {
+            var svgBody = new JsonObject();
+            Copy(svgBody, "model", svg.Model);
+            if (svg.Effort != null)
+            {
+                svgBody["reasoning"] = new JsonObject { ["effort"] = svg.Effort };
+            }
+
+            body["svg"] = svgBody;
+        }
+
         if (OpenAIJson.Int(openai, "frameCount") is { } frameCount)
         {
             body["frame_count"] = frameCount;
@@ -459,7 +586,13 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
         using var document = JsonDocument.Parse(
             string.IsNullOrWhiteSpace(response.Body) ? "{}" : response.Body
         );
-        return Read(document.RootElement, warnings, timestamp, response.Headers);
+        return Read(
+            document.RootElement,
+            OpenAIJson.String(openai, "outputFormat"),
+            warnings,
+            timestamp,
+            response.Headers
+        );
     }
 
     private async Task<OpenAIImageGeneration> EditAsync(
@@ -482,6 +615,8 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
             );
         }
 
+        var svg = ReadSvgOptions(openai);
+        ValidateSvgCount(outputFormat, call.Count);
         var markup = OpenAIJson.String(openai, "markup");
         if (call.Mask != null && markup != null)
         {
@@ -517,6 +652,8 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
                 ?.ToString(System.Globalization.CultureInfo.InvariantCulture)
         );
         Add(content, "complexity", OpenAIJson.String(openai, "complexity"));
+        Add(content, "svg[model]", svg?.Model);
+        Add(content, "svg[reasoning][effort]", svg?.Effort);
         Add(content, "input_fidelity", OpenAIJson.String(openai, "inputFidelity"));
         Add(content, "moderation", OpenAIJson.String(openai, "moderation"));
         Add(content, "user", OpenAIJson.String(openai, "user"));
@@ -558,7 +695,13 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
         using var document = OpenAIJson.ParseResponse(
             System.Text.Encoding.UTF8.GetString(response.Body)
         );
-        return Read(document.RootElement, warnings, timestamp, response.Headers);
+        return Read(
+            document.RootElement,
+            OpenAIJson.String(openai, "outputFormat"),
+            warnings,
+            timestamp,
+            response.Headers
+        );
     }
 
     private static ByteArrayContent ToContent(ImageBlob blob)
@@ -653,12 +796,20 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
 
     private OpenAIImageGeneration Read(
         JsonElement root,
+        string? requestedOutputFormat,
         IReadOnlyList<OpenAICallWarning> warnings,
         DateTimeOffset timestamp,
         IReadOnlyDictionary<string, string> headers
     )
     {
         var images = new List<GeneratedImage>();
+        var resolvedMediaType =
+            GetImageMediaType(
+                root.TryGetProperty("output_format", out var format)
+                && format.ValueKind == JsonValueKind.String
+                    ? format.GetString()
+                    : requestedOutputFormat
+            ) ?? "image/png";
         var metadataImages = new JsonArray();
         var count =
             root.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Array
@@ -678,7 +829,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
                 {
                     images.Add(
                         new GeneratedImage(
-                            "image/png",
+                            resolvedMediaType,
                             Convert.FromBase64String(b64.GetString() ?? string.Empty),
                             null
                         )
@@ -689,7 +840,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
                     && url.ValueKind == JsonValueKind.String
                 )
                 {
-                    images.Add(new GeneratedImage("image/png", null, url.GetString()));
+                    images.Add(new GeneratedImage(resolvedMediaType, null, url.GetString()));
                 }
 
                 var entry = new JsonObject();
@@ -713,6 +864,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
                 CopyString(root, "quality", entry, "quality");
                 CopyString(root, "background", entry, "background");
                 CopyString(root, "output_format", entry, "outputFormat");
+                AddSvgUsage(root, entry);
 
                 if (imageTokens != null)
                 {
@@ -743,6 +895,42 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
             ModelId,
             headers
         );
+    }
+
+    // Maps to mapSvgUsage: `svg_usage` of the response becomes `svgUsage`, keeping only the fields that are present.
+    private static void AddSvgUsage(JsonElement root, JsonObject entry)
+    {
+        if (
+            !root.TryGetProperty("svg_usage", out var svgUsage)
+            || svgUsage.ValueKind != JsonValueKind.Object
+        )
+        {
+            return;
+        }
+
+        var usage = new JsonObject();
+        CopyString(svgUsage, "model", usage, "model");
+        CopyNumber(svgUsage, "input_tokens", usage, "inputTokens");
+        CopyNumber(svgUsage, "output_tokens", usage, "outputTokens");
+        CopyNumber(svgUsage, "reasoning_tokens", usage, "reasoningTokens");
+        CopyNumber(svgUsage, "total_tokens", usage, "totalTokens");
+        entry["svgUsage"] = usage;
+    }
+
+    private static void CopyNumber(
+        JsonElement source,
+        string sourceName,
+        JsonObject target,
+        string targetName
+    )
+    {
+        if (
+            source.TryGetProperty(sourceName, out var value)
+            && value.ValueKind == JsonValueKind.Number
+        )
+        {
+            target[targetName] = JsonNode.Parse(value.GetRawText());
+        }
     }
 
     private static void CopyString(
@@ -818,6 +1006,8 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
             content.Add(new StringContent(value), name);
         }
     }
+
+    private sealed record SvgOptions(string? Model, string? Effort);
 
     private sealed record ImageBlob(byte[] Data, string MediaType, string FileName);
 }
