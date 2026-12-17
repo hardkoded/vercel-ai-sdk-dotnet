@@ -195,6 +195,12 @@ public sealed class GeneratedImage
         get { return Convert.ToBase64String(Data); }
     }
 
+    /// <summary>
+    /// Image decoded as a UTF-8 string. Useful for text-based images such as SVGs. Decoded on first read and cached.
+    /// Maps to <c>DefaultGeneratedFile.text</c>.
+    /// </summary>
+    public string Text => field ??= System.Text.Encoding.UTF8.GetString(Data);
+
     /// <summary>Detected or fallback media type.</summary>
     public string MediaType { get; }
 
