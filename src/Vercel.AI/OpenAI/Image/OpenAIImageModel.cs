@@ -803,13 +803,12 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
     )
     {
         var images = new List<GeneratedImage>();
-        var resolvedMediaType =
-            GetImageMediaType(
-                root.TryGetProperty("output_format", out var format)
-                && format.ValueKind == JsonValueKind.String
-                    ? format.GetString()
-                    : requestedOutputFormat
-            ) ?? "image/png";
+        var resolvedMediaType = GetImageMediaType(
+            root.TryGetProperty("output_format", out var format)
+            && format.ValueKind == JsonValueKind.String
+                ? format.GetString()
+                : requestedOutputFormat
+        ) ?? "image/png";
         var metadataImages = new JsonArray();
         var count =
             root.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Array

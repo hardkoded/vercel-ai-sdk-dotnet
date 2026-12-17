@@ -177,7 +177,9 @@ public sealed class DoGenerateGptImage26OptionsTests
             {
                 Count = 1,
                 Size = "1024x1024",
-                ProviderOptions = OpenAITestSupport.Json("{\"openai\":{\"outputFormat\":\"webp\"}}"),
+                ProviderOptions = OpenAITestSupport.Json(
+                    "{\"openai\":{\"outputFormat\":\"webp\"}}"
+                ),
             },
             CancellationToken.None
         );
@@ -223,7 +225,9 @@ public sealed class DoGenerateGptImage26OptionsTests
                 Files = new[] { PngFile() },
                 Count = 1,
                 Size = "1024x1024",
-                ProviderOptions = OpenAITestSupport.Json("{\"openai\":{\"outputFormat\":\"webp\"}}"),
+                ProviderOptions = OpenAITestSupport.Json(
+                    "{\"openai\":{\"outputFormat\":\"webp\"}}"
+                ),
             },
             CancellationToken.None
         );
@@ -262,7 +266,9 @@ public sealed class DoGenerateGptImage26OptionsTests
                 {
                     Count = 2,
                     Size = "1024x1024",
-                    ProviderOptions = OpenAITestSupport.Json("{\"openai\":{\"outputFormat\":\"svg\"}}"),
+                    ProviderOptions = OpenAITestSupport.Json(
+                        "{\"openai\":{\"outputFormat\":\"svg\"}}"
+                    ),
                 },
                 CancellationToken.None
             )
@@ -294,7 +300,9 @@ public sealed class DoGenerateGptImage26OptionsTests
                     Files = new[] { PngFile() },
                     Count = 2,
                     Size = "1024x1024",
-                    ProviderOptions = OpenAITestSupport.Json("{\"openai\":{\"outputFormat\":\"svg\"}}"),
+                    ProviderOptions = OpenAITestSupport.Json(
+                        "{\"openai\":{\"outputFormat\":\"svg\"}}"
+                    ),
                 },
                 CancellationToken.None
             )
