@@ -7,7 +7,6 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
-
 namespace Vercel.AI.Util;
 
 /// <summary>
@@ -17,7 +16,12 @@ namespace Vercel.AI.Util;
 internal sealed class ArrayOutputSnapshot
 {
     // Maps to the 'fallback' result. The caller continues with the stateless partial parser.
-    public static readonly ArrayOutputSnapshot Fallback = new(new ArrayOutputElements(), 0, null, false);
+    public static readonly ArrayOutputSnapshot Fallback = new(
+        new ArrayOutputElements(),
+        0,
+        null,
+        false
+    );
 
     private readonly int? _previousCount;
     private readonly bool _done;

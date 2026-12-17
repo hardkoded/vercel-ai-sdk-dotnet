@@ -82,7 +82,12 @@ public sealed class CreateArrayOutputStreamParserTests
         var parser = StreamParsers.CreateArrayOutputStreamParser(NumberSchema, true);
         var first = parser("{\"elements\":[1,2");
         var last = parser(",3]}");
-        if (first == null || first == ArrayOutputSnapshot.Fallback || last == null || last == ArrayOutputSnapshot.Fallback)
+        if (
+            first == null
+            || first == ArrayOutputSnapshot.Fallback
+            || last == null
+            || last == ArrayOutputSnapshot.Fallback
+        )
         {
             throw new InvalidOperationException("Expected two snapshots");
         }
@@ -178,9 +183,6 @@ public sealed class CreateArrayOutputStreamParserTests
     public void Falls_back_on_schema_errors_for_legacy_array_output()
     {
         var parser = StreamParsers.CreateArrayOutputStreamParser(NumberSchema, false);
-        Assert.Same(
-            ArrayOutputSnapshot.Fallback,
-            parser("{\"elements\":[1,\"invalid\",2]}")
-        );
+        Assert.Same(ArrayOutputSnapshot.Fallback, parser("{\"elements\":[1,\"invalid\",2]}"));
     }
 }

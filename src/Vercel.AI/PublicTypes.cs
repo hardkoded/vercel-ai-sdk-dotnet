@@ -940,7 +940,10 @@ public abstract class OutputSpec
     }
 
     // Maps to createElementStreamTransform. Returns a stateful function from a partial output to the elements that are new.
-    internal virtual Func<EnrichedStreamPart, IEnumerable<JsonElement>>? CreateElementStreamTransform()
+    internal virtual Func<
+        EnrichedStreamPart,
+        IEnumerable<JsonElement>
+    >? CreateElementStreamTransform()
     {
         return null;
     }
@@ -1205,7 +1208,9 @@ public abstract class OutputSpec
                     )!;
                 }
 
-                yield return snapshot != null ? snapshot.Elements[published] : partial!.Value[published];
+                yield return snapshot != null
+                    ? snapshot.Elements[published]
+                    : partial!.Value[published];
             }
 
             setPublished(published);
@@ -1424,7 +1429,10 @@ internal sealed class TypedOutput<TOutput>(OutputSpec inner) : OutputSpec<TOutpu
         return inner.ParsePartialOutput(text);
     }
 
-    internal override Func<EnrichedStreamPart, IEnumerable<JsonElement>>? CreateElementStreamTransform()
+    internal override Func<
+        EnrichedStreamPart,
+        IEnumerable<JsonElement>
+    >? CreateElementStreamTransform()
     {
         return inner.CreateElementStreamTransform();
     }

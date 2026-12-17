@@ -47,7 +47,9 @@ public sealed class ArrayOutputStreamTests
             .Select(value => StreamFor("{\"elements\":[" + value + "]}", output))
             .ToArray();
 
-        var elements = await Task.WhenAll(results.Select(result => Collect(result.ElementStream())));
+        var elements = await Task.WhenAll(
+            results.Select(result => Collect(result.ElementStream()))
+        );
 
         Assert.Equal(new[] { "1" }, elements[0]);
         Assert.Equal(new[] { "2" }, elements[1]);
@@ -112,7 +114,8 @@ public sealed class ArrayOutputStreamTests
 
         await result.ConsumeStreamAsync();
         var failure = await Assert.ThrowsAsync<Vercel.AI.ProviderUtils.TypeValidationException>(
-            async () => await Collect(result.ElementStream())
+            async () =>
+                await Collect(result.ElementStream())
         );
 
         Assert.Equal("[1,2,3]", failure.Value!.Value.GetRawText());
