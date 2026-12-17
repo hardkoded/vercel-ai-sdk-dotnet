@@ -610,8 +610,11 @@ public sealed class CreateRestrictedTelemetryDispatcherTests
     }
 
     [Fact]
-    [UpstreamTest(Id + "passes through executeTool without filtering")]
-    public async Task Passes_through_executeTool_without_filtering()
+    [UpstreamTest(
+        Id + "passes through the executeTool result",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Passes_through_the_executeTool_result()
     {
         var wrapper = new PassThroughExecuteTool();
         var telemetryDispatcher =
