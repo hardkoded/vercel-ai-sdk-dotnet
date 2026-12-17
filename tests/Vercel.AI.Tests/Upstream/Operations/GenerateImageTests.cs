@@ -186,6 +186,38 @@ public sealed class GenerateImageTests
     [Fact]
     [UpstreamTest(
         Prefix
+            + "generateImage > base64 image data::should prefer explicit mediaTypes over byte detection and fall back when missing or generic",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Prefers_explicit_mediaTypes_over_byte_detection_and_falls_back_when_missing_or_generic()
+    {
+        var svgBase64 = Convert.ToBase64String(
+            System.Text.Encoding.UTF8.GetBytes("<svg xmlns=\"http://www.w3.org/2000/svg\"/>")
+        );
+        var model = new ImageFake
+        {
+            Next = () =>
+                new ImageModelResult(
+                    new object?[] { svgBase64, Jpeg, Gif, Png },
+                    mediaTypes: new string?[]
+                    {
+                        "image/svg+xml",
+                        null,
+                        "application/octet-stream",
+                        "",
+                    }
+                ),
+        };
+        var result = await Generate(model);
+        Assert.Equal(
+            new[] { "image/svg+xml", "image/jpeg", "image/gif", "image/png" },
+            result.Images.Select(item => item.MediaType)
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
             + "generateImage > base64 image data::should return the first image with correct mime type",
         Coverage = UpstreamCoverage.Covered
     )]

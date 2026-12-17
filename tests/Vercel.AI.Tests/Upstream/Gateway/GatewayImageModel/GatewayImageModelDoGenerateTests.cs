@@ -628,4 +628,25 @@ public sealed class GatewayImageModelDoGenerateTests
             )
         );
     }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should forward mediaTypes when present and normalize nulls to undefined",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_forward_mediaTypes_when_present_and_normalize_nulls_to_undefined()
+    {
+        var handler = GatewayImageModelSupport.PrepareJsonResponse(
+            "[\"base64-1\",\"base64-2\"]",
+            "\"mediaTypes\":[\"image/svg+xml\",null]"
+        );
+
+        var result = await GatewayImageModelSupport.DoGenerate(
+            GatewayImageModelSupport.CreateTestModel(handler),
+            prompt: "A vector logo",
+            n: 2
+        );
+
+        Assert.Equal(new string?[] { "image/svg+xml", null }, result.MediaTypes);
+    }
 }
