@@ -60,6 +60,9 @@ internal static class KlingAIV4VideoSupport
                     "/image-to-video/kling-4.0-flash",
                     "/omni-video/kling-4.0-flash",
                     "/text-to-video/kling-4.5",
+                    "/text-to-video/kling-4.5-preview",
+                    "/image-to-video/kling-4.5-preview",
+                    "/draft-to-video/kling-4.5-preview",
                 }
             )
             {
@@ -76,6 +79,8 @@ internal static class KlingAIV4VideoSupport
         }
 
         internal ParityHandler Handler { get; }
+
+        internal void AddPost(string path) => _post[path] = CreateV4TaskResponse;
 
         internal List<ParityCall> Calls => Handler.Calls;
 

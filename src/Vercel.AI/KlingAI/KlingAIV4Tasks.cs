@@ -26,6 +26,8 @@ internal sealed class KlingAIV4TaskOutput
     public string? Duration { get; init; }
 
     public string? GroupId { get; init; }
+
+    public double? ExpiresAt { get; init; }
 }
 
 /// <summary>Usage of a Kling 4.0+ task. Maps to <c>usage</c> in <c>klingaiV4TaskQuerySchema</c>.</summary>
@@ -50,6 +52,8 @@ internal sealed class KlingAIV4TaskBilling
     public string? PackageType { get; init; }
 
     public string? ListPrice { get; init; }
+
+    public string? ListPriceOriginal { get; init; }
 }
 
 /// <summary>A task of the <c>GET /tasks</c> response. Maps to <c>KlingAIV4TaskItem</c>.</summary>
@@ -242,6 +246,7 @@ internal static class KlingAIV4Tasks
             Set(entry, "currency", item.Currency);
             Set(entry, "packageType", item.PackageType);
             Set(entry, "listPrice", item.ListPrice);
+            Set(entry, "listPriceOriginal", item.ListPriceOriginal);
             result.Add(entry);
         }
 
@@ -397,6 +402,7 @@ internal static class KlingAIV4Tasks
                         WatermarkUrl = OptionalString(output, "watermark_url", body),
                         Duration = OptionalString(output, "duration", body),
                         GroupId = OptionalString(output, "group_id", body),
+                        ExpiresAt = OptionalNumber(output, "expires_at", body),
                     }
                 );
             }
@@ -432,6 +438,7 @@ internal static class KlingAIV4Tasks
                         Currency = OptionalString(entry, "currency", body),
                         PackageType = OptionalString(entry, "package_type", body),
                         ListPrice = OptionalString(entry, "list_price", body),
+                        ListPriceOriginal = OptionalString(entry, "list_price_original", body),
                     }
                 );
             }
@@ -515,6 +522,16 @@ internal static class KlingAIV4Tasks
         }
 
         return value.ValueKind == JsonValueKind.String ? value.GetString() : throw Invalid(body);
+    }
+
+    private static double? OptionalNumber(JsonElement element, string name, string body)
+    {
+        if (!element.TryGetProperty(name, out var value) || value.ValueKind == JsonValueKind.Null)
+        {
+            return null;
+        }
+
+        return value.ValueKind == JsonValueKind.Number ? value.GetDouble() : throw Invalid(body);
     }
 
     private static JsonElement? NullableArray(JsonElement element, string name, string body)

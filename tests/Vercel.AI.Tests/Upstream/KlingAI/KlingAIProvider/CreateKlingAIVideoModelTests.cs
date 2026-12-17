@@ -60,6 +60,15 @@ public sealed class CreateKlingAIVideoModelTests : IDisposable
             .ConfigureAwait(false);
         Assert.Contains("require an API key", videoError.Message);
 
+        var v45PreviewVideo = (Vercel.AI.KlingAI.KlingAIVideoModel)
+            provider.Video("kling-4.5-preview");
+        var v45PreviewError = await Assert
+            .ThrowsAsync<AiSdkException>(() =>
+                v45PreviewVideo.DoStartAsync(KlingAIV4VideoSupport.Start(), CancellationToken.None)
+            )
+            .ConfigureAwait(false);
+        Assert.Contains("require an API key", v45PreviewError.Message);
+
         var image = provider.Image("kling-image-4.0");
         var imageError = await Assert
             .ThrowsAsync<AiSdkException>(() =>

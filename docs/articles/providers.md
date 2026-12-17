@@ -1406,7 +1406,7 @@ These settings are optional:
 Kling AI supports two authentication schemes:
 
 - **API key** (recommended): a single key sent as a bearer token. Set `KLINGAI_API_KEY` or pass `ApiKey`.
-- **Access key and secret key** (legacy): a key pair the provider uses to sign a short-lived JWT (HS256, valid for 30 minutes) for each request. Set `KLINGAI_ACCESS_KEY` and `KLINGAI_SECRET_KEY`, or pass `AccessKey` and `SecretKey`. Only the legacy Kling v1-v3 video models accept it. The Kling 4.0+ video models (`kling-4.0`, `kling-4.0-flash`) and Kling Image 4.0 (`kling-image-4.0`) require an API key (`ApiKey` or `KLINGAI_API_KEY`).
+- **Access key and secret key** (legacy): a key pair the provider uses to sign a short-lived JWT (HS256, valid for 30 minutes) for each request. Set `KLINGAI_ACCESS_KEY` and `KLINGAI_SECRET_KEY`, or pass `AccessKey` and `SecretKey`. Only the legacy Kling v1-v3 video models accept it. The Kling 4.0+ video models (`kling-4.0`, `kling-4.0-flash`, `kling-4.5-preview`) and Kling Image 4.0 (`kling-image-4.0`) require an API key (`ApiKey` or `KLINGAI_API_KEY`).
 
 Credentials are resolved in this order, and explicit settings win over environment variables:
 
@@ -1450,7 +1450,34 @@ var result = await GenerateVideo.GenerateVideoAsync(
 - `providerOptions.klingai.referenceVideoType` is `feature` (the default) or `base` for video files in `InputReferences`. A video reference needs a URL. At most one `base_video` is sent.
 - `providerOptions.klingai.elements` is an array of `{ elementId, id }`, used as `@id` in the prompt. `audio` is `native` or `original` (Omni only). `externalTaskId` and `watermarkEnabled` are sent in `options`.
 - Kling 4.0 always generates audio, so `GenerateAudio = false` adds a warning. `Fps`, `Seed`, `N` greater than 1, and the legacy-only options (`mode`, `negativePrompt`, `sound`, `cfgScale`, `cameraControl`, `staticMask`, `dynamicMasks`, `multiShot`, `shotType`, `multiPrompt`, `elementList`, `voiceList`, `videoUrl`, `characterOrientation`, `keepOriginalSound`) add warnings and are not sent. Unknown keys are not forwarded. `kling-4.0-flash` has no `last_frame`, `middle_frame`, or `imageTail`, so they are dropped with a warning.
-- A completed task has `providerMetadata.klingai` with the `taskId`, the `videos` (`id`, `url`, `watermarkUrl`, `duration`), `usage` (`inputDuration`, `outputDuration` in seconds), and `billing` (`chargeType`, `cashType`, `amount`, `currency`, `packageType`, `listPrice`) when the API reports them.
+- A completed task has `providerMetadata.klingai` with the `taskId`, the `videos` (`id`, `url`, `watermarkUrl`, `duration`, and `expiresAt` for a `kling-4.5-preview` draft), `usage` (`inputDuration`, `outputDuration` in seconds), and `billing` (`chargeType`, `cashType`, `amount`, `currency`, `packageType`, `listPrice`, `listPriceOriginal`) when the API reports them.
+
+#### Kling 4.5 Preview and Draft Mode
+
+`kling-4.5-preview` supports text-to-video, image-to-video, and two-stage Draft Mode (a `480p` draft, then a `1080p` final render through `/draft-to-video/kling-4.5-preview`). It has no Omni endpoint.
+
+- **Routing**: A prompt alone goes to text-to-video. Keyframes (`Image`, or `FrameImages`) always go to image-to-video, even with an aspect ratio, and need exactly one first frame and at most one last frame after it. A last frame alone, an explicit `endpoint: "image-to-video"` without a first frame, an invalid raw `contents` frame sequence, and an explicit `endpoint: "omni-video"` throw an `AiSdkException` before any request.
+- **Resolution**: `480p` or `1080p`. `providerOptions.klingai.resolution` wins and any other value throws. A top-level `Resolution` maps by its short side (`848x480` to `480p`, `1920x1080` to `1080p`).
+- **Duration**: 3 to 45 seconds. When `Duration` is omitted, Kling uses a duration stated in the prompt, otherwise 30 seconds.
+- **Prompt mode**: `providerOptions.klingai.promptMode` is `director` or `precision` (sent as `settings.prompt_mode`). `precision` needs Kling enterprise allowlisting.
+- **Aspect ratio**: Text-to-video only, and `adaptive` stays on text-to-video. Image-to-video ignores `AspectRatio` with a warning.
+- **Dropped inputs**: Omni-only inputs (`InputReferences`, `elements`, `referenceVideoType`, `audio`, and `refer_image`, `feature_video`, `base_video`, `element`, and `middle_frame` items of `contents`) are dropped with `Unsupported` warnings.
+- **Draft to final**: Set `providerOptions.klingai.draftId` to the output id (`providerMetadata.klingai.videos[0].id`) of a succeeded `480p` draft, within the conversion window of its `expiresAt`. The request sends only `draft_id`, `settings.resolution` (`1080p` only; any other resolution adds a warning and is omitted), and `options` (`callbackUrl`, `externalTaskId`, `watermarkEnabled`). The prompt, images, duration, aspect ratio, `promptMode`, and the other inputs reuse the draft, so passing them adds warnings. A missing or blank `draftId` throws.
+- **Other models**: `promptMode`, `draftId`, and a `480p` resolution are ignored with a warning on the other Kling 4.0+ models, and an explicit `endpoint: "draft-to-video"` throws. A `480p` provider resolution falls back to the top-level `Resolution`.
+
+```csharp
+var draft = await GenerateVideo.GenerateVideoAsync(
+    new GenerateVideoRequest
+    {
+        Model = (IVideoCaller)klingai.VideoModel("kling-4.5-preview"),
+        Prompt = new VideoPrompt("A ceramic teapot pouring steam in warm morning sunlight."),
+        Duration = 15,
+        ProviderOptions = OperationJson.Parse(
+            """{ "klingai": { "resolution": "480p", "promptMode": "director" } }"""
+        ),
+    }
+);
+```
 
 #### Text to video
 
@@ -1649,7 +1676,7 @@ Status polls send the credentials to the configured Kling AI origin only. A redi
 
 #### Video model ids
 
-Kling 4.0: `kling-4.0`, `kling-4.0-flash`.
+Kling 4.0+: `kling-4.0`, `kling-4.0-flash`, `kling-4.5-preview`.
 
 Text to video: `kling-v3.0-t2v`, `kling-v2.6-t2v`, `kling-v2.5-turbo-t2v`, `kling-v2.1-master-t2v`, `kling-v2-master-t2v`, `kling-v1.6-t2v`, `kling-v1-t2v`.
 
