@@ -500,6 +500,9 @@ public sealed class BatchImageGeneration
     /// <summary>Image payloads.</summary>
     public IReadOnlyList<object?> Images { get; set; } = Array.Empty<object?>();
 
+    /// <summary>Optional IANA media types corresponding positionally to <see cref="Images"/>. Maps to <c>ImageModelV4Result.mediaTypes</c>.</summary>
+    public IReadOnlyList<string?>? MediaTypes { get; set; }
+
     /// <summary>Warnings.</summary>
     public IReadOnlyList<OperationWarning> Warnings { get; set; } = Array.Empty<OperationWarning>();
 
@@ -1446,7 +1449,12 @@ public static class Batch
                 images.Add(
                     new GeneratedImage(
                         bytes,
-                        MediaTypeDetector.Detect(bytes, "image") ?? "image/png",
+                        GenerateImage.ResolveImageMediaType(
+                            bytes,
+                            item.Image.MediaTypes is { } mediaTypes && index < mediaTypes.Count
+                                ? mediaTypes[index]
+                                : null
+                        ),
                         ImageMetadata(item.Image.ProviderMetadata, index)
                     )
                 );

@@ -1590,6 +1590,20 @@ public sealed class GatewayImageModel : IImageModel
             }
         }
 
+        List<string?>? mediaTypes = null;
+        if (
+            root.TryGetProperty("mediaTypes", out var mediaTypesElement)
+            && mediaTypesElement.ValueKind == JsonValueKind.Array
+        )
+        {
+            // JSON null entries are normalized to null, like `mediaType ?? undefined`.
+            mediaTypes = [];
+            foreach (var item in mediaTypesElement.EnumerateArray())
+            {
+                mediaTypes.Add(item.ValueKind == JsonValueKind.String ? item.GetString() : null);
+            }
+        }
+
         var warnings = new List<OperationWarning>();
         if (
             root.TryGetProperty("warnings", out var warningArray)
@@ -1631,7 +1645,8 @@ public sealed class GatewayImageModel : IImageModel
             usage,
             providerMetadata,
             new ProviderResponse(responseHeaders, timestamp: DateTime.UtcNow, modelId: ModelId),
-            isRetryable
+            isRetryable,
+            mediaTypes
         );
     }
 
