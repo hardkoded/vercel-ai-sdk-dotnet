@@ -319,4 +319,83 @@ public sealed class GatewayBYOKTelemetryRedactionTests
 
         ExpectErrorBodyRedacted(error);
     }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "redacts Anthropic MCP authorization tokens on language model and batch errors",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "799c600fe9063a4c8afd6461c81724278eea41e9"
+    )]
+    public async Task Redacts_Anthropic_MCP_authorization_tokens_on_language_model_and_batch_errors()
+    {
+        const string mcpSecret = "mcp-gateway-telemetry-secret";
+        const string anthropicProviderOptions =
+            """{"anthropic":{"mcpServers":[{"type":"url","name":"my-mcp","url":"https://mcp.example.com/sse","authorizationToken":"mcp-gateway-telemetry-secret"}]}}""";
+
+        void ExpectRedacted(Exception? error)
+        {
+            var body = GetRequestBodyValues(error);
+            Assert.Contains(mcpSecret, body.Value.GetRawText());
+            var telemetryView = TelemetryRedaction
+                .RedactTelemetryValue(body.Value, body.Redact)!
+                .Value.GetRawText();
+            Assert.DoesNotContain(mcpSecret, telemetryView);
+            Assert.Contains("[redacted]", telemetryView);
+        }
+
+        var generateError = await CaptureError(() =>
+            GatewayLanguageModelSupport
+                .CreateTestModel(ErrorServer())
+                .DoGenerateAsync(
+                    new LanguageModelCallOptions
+                    {
+                        Prompt = new ModelMessage[] { new UserModelMessage("Hello") },
+                        ProviderOptions = new Dictionary<string, JsonElement>
+                        {
+                            ["anthropic"] = JsonDocument
+                                .Parse(anthropicProviderOptions)
+                                .RootElement.GetProperty("anthropic"),
+                        },
+                    },
+                    CancellationToken.None
+                )
+        );
+        ExpectRedacted(generateError);
+
+        var batch = GatewayProvider
+            .Create(
+                new GatewayOptions { ApiKey = "test-token", BaseUrl = "https://api.test.com" },
+                ErrorServer()
+            )
+            .ExperimentalBatch()!;
+        var options = JsonDocument
+            .Parse(
+                """{"prompt":[{"role":"user","content":[{"type":"text","text":"Hello"}]}],"providerOptions":"""
+                    + anthropicProviderOptions
+                    + "}"
+            )
+            .RootElement;
+
+        var batchError = await CaptureError(() =>
+            batch.DoStartAsync(
+                new BatchOperationCall(
+                    null,
+                    null,
+                    new Dictionary<string, string>(),
+                    CancellationToken.None,
+                    requests:
+                    [
+                        new NormalizedBatchRequest(
+                            "req-1",
+                            "text",
+                            "anthropic/claude-sonnet-4-6",
+                            options
+                        ),
+                    ]
+                ),
+                CancellationToken.None
+            )
+        );
+        ExpectRedacted(batchError);
+    }
 }

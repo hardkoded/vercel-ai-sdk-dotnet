@@ -727,15 +727,24 @@ public class AnthropicLanguageModel : ILanguageModel
         var body = prepared.Body.ToJsonString();
         var headers = await CreateHeadersAsync(prepared, options, body, cancellationToken)
             .ConfigureAwait(false);
-        var response = await _provider
-            .Http.SendJsonStringAsync(
-                HttpMethod.Post,
-                _provider.RequestUri(ModelId, false),
-                body,
-                headers,
-                cancellationToken
-            )
-            .ConfigureAwait(false);
+        ProviderTextResponse response;
+        try
+        {
+            response = await _provider
+                .Http.SendJsonStringAsync(
+                    HttpMethod.Post,
+                    _provider.RequestUri(ModelId, false),
+                    body,
+                    headers,
+                    cancellationToken
+                )
+                .ConfigureAwait(false);
+        }
+        catch (ApiException error) when (error.RequestBodyValues is null)
+        {
+            throw WithRequestBodyValues(error, prepared.Body);
+        }
+
         var context = new AnthropicParseContext(
             prepared.UsesJsonResponseTool,
             prepared.ProviderOptionsName,
@@ -758,8 +767,34 @@ public class AnthropicLanguageModel : ILanguageModel
             response.Body,
             context,
             response.Headers,
-            LanguageModelStreamRequest.FromJson(body)
+            RequestWithRedaction(body, prepared.Body)
         );
+    }
+
+    // Maps to the request body that postJsonToApi keeps in APICallError.requestBodyValues, annotated with the Anthropic telemetry view.
+    private static ApiException WithRequestBodyValues(ApiException error, JsonObject body) =>
+        ProviderHttp.MapStatusWithHeaders(
+            error.StatusCode,
+            error.Message,
+            error.ResponseBody,
+            error.ResponseHeaders,
+            error.Url,
+            RedactAnthropicRequestCredentials.WithAnthropicRequestTelemetryRedaction(body),
+            error.IsRetryable
+        );
+
+    private static LanguageModelStreamRequest RequestWithRedaction(
+        string json,
+        JsonObject preparedBody
+    )
+    {
+        var request = LanguageModelStreamRequest.FromJson(json);
+        return new LanguageModelStreamRequest(request.Body)
+        {
+            RedactBody = RedactAnthropicRequestCredentials
+                .WithAnthropicRequestTelemetryRedaction(preparedBody)
+                .Redact,
+        };
     }
 
     /// <inheritdoc />
@@ -772,14 +807,23 @@ public class AnthropicLanguageModel : ILanguageModel
         var body = prepared.Body.ToJsonString();
         var headers = await CreateHeadersAsync(prepared, options, body, cancellationToken)
             .ConfigureAwait(false);
-        var sse = await _provider
-            .Http.OpenSseResponseAsync(
-                _provider.RequestUri(ModelId, true),
-                body,
-                headers,
-                cancellationToken
-            )
-            .ConfigureAwait(false);
+        ProviderSseResponse sse;
+        try
+        {
+            sse = await _provider
+                .Http.OpenSseResponseAsync(
+                    _provider.RequestUri(ModelId, true),
+                    body,
+                    headers,
+                    cancellationToken
+                )
+                .ConfigureAwait(false);
+        }
+        catch (ApiException error) when (error.RequestBodyValues is null)
+        {
+            throw WithRequestBodyValues(error, prepared.Body);
+        }
+
         try
         {
             // The first chunk needs to be pulled immediately to check if it is an error.
@@ -798,7 +842,10 @@ public class AnthropicLanguageModel : ILanguageModel
                     _provider.Options.GenerateId,
                     cancellationToken
                 ),
-                body
+                body,
+                RedactAnthropicRequestCredentials
+                    .WithAnthropicRequestTelemetryRedaction(prepared.Body)
+                    .Redact
             );
         }
         catch
@@ -872,7 +919,9 @@ public class AnthropicLanguageModel : ILanguageModel
                         }.ToJsonString(),
                         sse.Headers,
                         url.ToString(),
-                        requestBodyValues
+                        RedactAnthropicRequestCredentials.WithAnthropicRequestTelemetryRedaction(
+                            requestBodyValues
+                        )
                     );
                 }
 

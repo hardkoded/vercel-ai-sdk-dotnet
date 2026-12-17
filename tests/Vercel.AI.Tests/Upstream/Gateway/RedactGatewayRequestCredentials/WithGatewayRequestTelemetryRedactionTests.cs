@@ -92,6 +92,39 @@ public sealed class WithGatewayRequestTelemetryRedactionTests
 
     [Fact]
     [UpstreamTest(
+        "packages/gateway/src/redact-gateway-request-credentials.test.ts::withGatewayRequestTelemetryRedaction::redacts Anthropic MCP authorization tokens in top-level and batch providerOptions",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "799c600fe9063a4c8afd6461c81724278eea41e9"
+    )]
+    public void Redacts_Anthropic_MCP_authorization_tokens_in_top_level_and_batch_providerOptions()
+    {
+        var singleBody = Parse(
+            """{"prompt":[],"providerOptions":{"gateway":{"byok":{"anthropic":[{"apiKey":"sk-byok-anth"}]}},"anthropic":{"mcpServers":[{"type":"url","name":"authed-mcp","url":"https://mcp.example.com/sse","authorizationToken":"mcp-gateway-secret"},{"type":"url","name":"public-mcp","url":"https://public.example.com/sse"}]}}}"""
+        );
+
+        Assert.Equal(
+            Canonical(
+                """{"prompt":[],"providerOptions":{"gateway":{"byok":{"anthropic":[{"apiKey":"[redacted]"}]}},"anthropic":{"mcpServers":[{"type":"url","name":"authed-mcp","url":"https://mcp.example.com/sse","authorizationToken":"[redacted]"},{"type":"url","name":"public-mcp","url":"https://public.example.com/sse"}]}}}"""
+            ),
+            Telemetry(Redactor.WithGatewayRequestTelemetryRedaction(singleBody))
+        );
+        Assert.Contains("mcp-gateway-secret", singleBody.GetRawText());
+
+        var batchBody = Parse(
+            """{"requests":[{"id":"request-1","type":"text","modelId":"anthropic/claude-sonnet-4-6","options":{"prompt":[],"providerOptions":{"anthropic":{"mcpServers":[{"type":"url","name":"batch-mcp","url":"https://mcp.example.com/sse","authorizationToken":"mcp-batch-secret"}]}}}}]}"""
+        );
+
+        Assert.Equal(
+            Canonical(
+                """{"requests":[{"id":"request-1","type":"text","modelId":"anthropic/claude-sonnet-4-6","options":{"prompt":[],"providerOptions":{"anthropic":{"mcpServers":[{"type":"url","name":"batch-mcp","url":"https://mcp.example.com/sse","authorizationToken":"[redacted]"}]}}}}]}"""
+            ),
+            Telemetry(Redactor.WithGatewayRequestTelemetryRedaction(batchBody))
+        );
+        Assert.Contains("mcp-batch-secret", batchBody.GetRawText());
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/gateway/src/redact-gateway-request-credentials.test.ts::withGatewayRequestTelemetryRedaction::preserves bodies without BYOK credentials",
         Coverage = UpstreamCoverage.Partial,
         Commit = "83026e8e0f12930e1792aa9928bb4025d2cd8fd8"
@@ -102,6 +135,11 @@ public sealed class WithGatewayRequestTelemetryRedactionTests
             """{"prompt":[],"providerOptions":{"gateway":{"tags":["team-a"]}}}"""
         );
         Assert.Null(Redactor.WithGatewayRequestTelemetryRedaction(withoutByok).Redact);
+
+        var withoutMcpToken = Parse(
+            """{"prompt":[],"providerOptions":{"anthropic":{"mcpServers":[{"type":"url","name":"public-mcp","url":"https://public.example.com/sse"}]}}}"""
+        );
+        Assert.Null(Redactor.WithGatewayRequestTelemetryRedaction(withoutMcpToken).Redact);
 
         var withoutProviderOptions = Parse("""{"prompt":[]}""");
         Assert.Null(Redactor.WithGatewayRequestTelemetryRedaction(withoutProviderOptions).Redact);
