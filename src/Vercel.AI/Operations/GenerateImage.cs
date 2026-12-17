@@ -140,10 +140,12 @@ public sealed class ImageModelResult
         OperationUsage? usage = null,
         JsonElement? providerMetadata = null,
         ProviderResponse? response = null,
-        bool? isRetryable = null
+        bool? isRetryable = null,
+        IReadOnlyList<string?>? mediaTypes = null
     )
     {
         Images = images ?? Array.Empty<object?>();
+        MediaTypes = mediaTypes;
         Warnings = warnings ?? Array.Empty<OperationWarning>();
         Usage = usage;
         ProviderMetadata = providerMetadata;
@@ -153,6 +155,9 @@ public sealed class ImageModelResult
 
     /// <summary>Image payloads: base64 strings or byte arrays.</summary>
     public IReadOnlyList<object?> Images { get; }
+
+    /// <summary>Optional IANA media types corresponding positionally to <see cref="Images"/>. When an entry is set, <c>GenerateImage</c> uses it instead of sniffing magic bytes. Maps to <c>mediaTypes</c>.</summary>
+    public IReadOnlyList<string?>? MediaTypes { get; }
 
     /// <summary>Warnings from this call.</summary>
     public IReadOnlyList<OperationWarning> Warnings { get; }
@@ -435,7 +440,12 @@ public static class GenerateImage
                 callImages.Add(
                     new GeneratedImage(
                         bytes,
-                        MediaTypeDetector.Detect(bytes, "image") ?? "image/png",
+                        ResolveImageMediaType(
+                            bytes,
+                            result.MediaTypes is { } mediaTypes && index < mediaTypes.Count
+                                ? mediaTypes[index]
+                                : null
+                        ),
                         ImageMetadata(result.ProviderMetadata, index)
                     )
                 );
@@ -604,6 +614,20 @@ public static class GenerateImage
             payload,
             MediaTypeDetector.Detect(payload, "image") ?? "image/png"
         );
+    }
+
+    /// <summary>Prefers the provider-reported media type over magic-byte detection. Maps to <c>resolveImageMediaType</c>.</summary>
+    internal static string ResolveImageMediaType(byte[] image, string? explicitMediaType)
+    {
+        if (
+            !string.IsNullOrEmpty(explicitMediaType)
+            && explicitMediaType != "application/octet-stream"
+        )
+        {
+            return explicitMediaType!;
+        }
+
+        return MediaTypeDetector.Detect(image, "image") ?? "image/png";
     }
 
     private static (string? MediaType, string? Base64) SplitDataUrl(string dataUrl)

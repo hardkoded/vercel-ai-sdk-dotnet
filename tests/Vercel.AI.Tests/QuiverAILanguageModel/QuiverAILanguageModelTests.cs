@@ -27,6 +27,83 @@ public sealed class QuiverAILanguageModelTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "forwards sampling settings for Arrow 2.5",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8721c4e05df58eccad2805b30e4578815ccd4d26"
+    )]
+    public async Task Forwards_sampling_settings_for_Arrow_2_5()
+    {
+        var handler = Json(CreateResponse());
+
+        var result = await CreateQuiverAI(handler)
+            .LanguageModel("arrow-2.5")
+            .DoGenerateAsync(
+                new LanguageModelCallOptions
+                {
+                    Prompt = Call().Prompt,
+                    Temperature = 0.4,
+                    TopP = 0.9,
+                    PresencePenalty = 0,
+                },
+                CancellationToken.None
+            );
+
+        var body = Body(Assert.Single(handler.Calls));
+        Assert.Equal("arrow-2.5", body["model"]!.GetValue<string>());
+        Assert.Equal(0.4, body["temperature"]!.GetValue<double>());
+        Assert.Equal(0.9, body["top_p"]!.GetValue<double>());
+        Assert.Equal(0, body["presence_penalty"]!.GetValue<double>());
+        Assert.Empty(result.Warnings);
+    }
+
+    [Theory]
+    [InlineData("doGenerate")]
+    [InlineData("doStream")]
+    [UpstreamTest(
+        Prefix + "omits sampling settings and preserves the Arrow 2.5 Telos output budget in %s",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8721c4e05df58eccad2805b30e4578815ccd4d26"
+    )]
+    public async Task Omits_sampling_settings_and_preserves_the_Arrow_2_5_Telos_output_budget(
+        string method
+    )
+    {
+        var handler = method == "doGenerate" ? Json(CreateResponse()) : Sse();
+        var model = CreateQuiverAI(handler).LanguageModel("arrow-2.5-telos");
+        var options = new LanguageModelCallOptions
+        {
+            Prompt = Call().Prompt,
+            Temperature = 0.4,
+            TopP = 0.9,
+            PresencePenalty = 0,
+            MaxOutputTokens = 125000,
+        };
+
+        IReadOnlyList<CallWarning> warnings;
+        if (method == "doGenerate")
+        {
+            warnings = (await model.DoGenerateAsync(options, CancellationToken.None)).Warnings;
+        }
+        else
+        {
+            var parts = await ReadAll(await model.DoStreamAsync(options, CancellationToken.None));
+            warnings = parts.OfType<StreamStartStreamPart>().First().Warnings;
+        }
+
+        var body = Body(Assert.Single(handler.Calls));
+        Assert.Equal("arrow-2.5-telos", body["model"]!.GetValue<string>());
+        Assert.Equal(125000, body["max_output_tokens"]!.GetValue<int>());
+        Assert.False(body.AsObject().ContainsKey("temperature"));
+        Assert.False(body.AsObject().ContainsKey("top_p"));
+        Assert.False(body.AsObject().ContainsKey("presence_penalty"));
+        Assert.Equal(
+            ["unsupported:temperature", "unsupported:topP", "unsupported:presencePenalty"],
+            warnings.Select(w => w.Type + ":" + w.Feature)
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "preserves flat QuiverAI HTTP error details",
         Coverage = UpstreamCoverage.Covered
     )]

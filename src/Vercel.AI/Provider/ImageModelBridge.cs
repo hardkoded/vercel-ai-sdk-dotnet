@@ -46,10 +46,24 @@ internal static class ImageModelBridge
     internal static ImageGenerationResult ToGenerationResult(ImageModelResult result)
     {
         var images = new List<ProviderImage>();
-        foreach (var image in result.Images)
+        for (var index = 0; index < result.Images.Count; index++)
         {
+            var image = result.Images[index];
             var bytes = image is string text ? Convert.FromBase64String(text) : (byte[])image!;
-            images.Add(new ProviderImage(DetectImageMediaType(bytes), bytes, null));
+            var explicitMediaType =
+                result.MediaTypes is { } mediaTypes && index < mediaTypes.Count
+                    ? mediaTypes[index]
+                    : null;
+            images.Add(
+                new ProviderImage(
+                    string.IsNullOrEmpty(explicitMediaType)
+                    || explicitMediaType == "application/octet-stream"
+                        ? DetectImageMediaType(bytes)
+                        : explicitMediaType!,
+                    bytes,
+                    null
+                )
+            );
         }
 
         var usage = result.Usage is null

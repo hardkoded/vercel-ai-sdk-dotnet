@@ -3004,6 +3004,8 @@ internal static class GatewayModelCatalog
             ["perplexity/sonar"] = new() { Providers = ["perplexity"], Reasoning = true },
             ["quiverai/arrow-2"] = new() { Providers = ["quiverai"], Reasoning = true },
             ["quiverai/arrow-2-telos"] = new() { Providers = ["quiverai"], Reasoning = true },
+            ["quiverai/arrow-2.5"] = new() { Providers = ["quiverai"], Reasoning = true },
+            ["quiverai/arrow-2.5-telos"] = new() { Providers = ["quiverai"], Reasoning = true },
             ["recursive/flint-v1.1"] = new() { Providers = ["recursive"], Reasoning = true },
             ["reflection/beam"] = new()
             {

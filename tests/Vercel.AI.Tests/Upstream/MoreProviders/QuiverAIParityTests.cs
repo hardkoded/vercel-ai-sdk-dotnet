@@ -49,6 +49,8 @@ public sealed class QuiverAIParityTests
         "arrow-1.1-max",
         "arrow-2",
         "arrow-2-telos",
+        "arrow-2.5",
+        "arrow-2.5-telos",
     };
 
     [Fact]
@@ -192,6 +194,8 @@ public sealed class QuiverAIParityTests
     [InlineData("arrow-2", true)]
     [InlineData("arrow-2-telos", false)]
     [InlineData("arrow-2-telos", true)]
+    [InlineData("arrow-2.5", false)]
+    [InlineData("arrow-2.5-telos", false)]
     [UpstreamTest(
         Integration + "generates multiple edits with $modelId (middleware: $useMiddleware)",
         Coverage = UpstreamCoverage.Covered,
@@ -231,8 +235,10 @@ public sealed class QuiverAIParityTests
 
         Assert.Equal(2, result.Images.Count);
         Assert.All(result.Images, image =>
-            Assert.Equal(EditSvg, Encoding.UTF8.GetString(image.Data))
-        );
+        {
+            Assert.Equal("image/svg+xml", image.MediaType);
+            Assert.Equal(EditSvg, Encoding.UTF8.GetString(image.Data));
+        });
         Assert.Equal(2, handler.Calls.Count);
         Assert.Equal("https://api.quiver.ai/v1/svgs/edits", handler.Calls[0].Uri.AbsoluteUri);
         JsonAssert.Equal(
@@ -458,6 +464,100 @@ public sealed class QuiverAIParityTests
 #pragma warning disable CS0618 // TextEmbeddingModel is the deprecated alias under test.
         Assert.Throws<NoSuchModelError>(() => provider.TextEmbeddingModel("embed-model"));
 #pragma warning restore CS0618
+    }
+
+    [Theory]
+    [InlineData("arrow-2.5", true)]
+    [InlineData("arrow-2.5-telos", false)]
+    [UpstreamTest(
+        Provider + "exposes both endpoints for $modelId",
+        Coverage = UpstreamCoverage.Partial,
+        Commit = "8721c4e05df58eccad2805b30e4578815ccd4d26"
+    )]
+    public void ExposesBothEndpoints(string modelId, bool sampling)
+    {
+        var result = QuiverAIModelCapabilitiesLookup.Get(modelId)!;
+        var responses = result.Endpoints["responses"].Capabilities.Language!;
+        Assert.Equal(ModelCapability.Supported, responses.Inputs.Image);
+        Assert.Equal(ModelCapability.Unsupported, responses.Inputs.Audio);
+        Assert.Equal(ModelCapability.Supported, responses.Reasoning.Support);
+        Assert.Equal(ModelCapability.From(sampling), responses.Sampling.Temperature);
+        Assert.Equal(ModelCapability.From(sampling), responses.Sampling.TopP);
+
+        var image = result.Endpoints["image"];
+        Assert.Equal(ModelCapability.Supported, image.Capabilities.Image!.FileInput);
+        Assert.Equal(ModelCapability.Unsupported, image.Capabilities.Image.MaskInput);
+        // Partial: QuiverAIModelCapabilitiesLookup drops animation and editing from the endpoint, so they are read from the catalog entry.
+        var entry = QuiverAIModelCatalog.GetQuiverAIImageModelEntry(modelId);
+        Assert.Equal(ModelCapability.Supported, entry.Capabilities.Animation);
+        Assert.Contains("svg_edit", entry.Capabilities.Editing.Condition, StringComparison.Ordinal);
+        Assert.Equal(ModelCapability.From(sampling), image.ProviderOptions!["temperature"].Support);
+        if (sampling)
+        {
+            Assert.NotNull(image.ProviderOptions["topP"].Support.Condition);
+            Assert.NotNull(image.ProviderOptions["presencePenalty"].Support.Condition);
+        }
+        else
+        {
+            Assert.Equal(ModelCapability.Unsupported, image.ProviderOptions["topP"].Support);
+            Assert.Equal(
+                ModelCapability.Unsupported,
+                image.ProviderOptions["presencePenalty"].Support
+            );
+        }
+    }
+
+    [Theory]
+    [InlineData("generate", "temperature")]
+    [InlineData("generate", "topP")]
+    [InlineData("generate", "presencePenalty")]
+    [InlineData("vectorize", "topP")]
+    [InlineData("animate", "temperature")]
+    [InlineData("edit", "temperature")]
+    [UpstreamTest(
+        Provider + "rejects unsupported Arrow 2.5 Telos %s option %s before sending a request",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8721c4e05df58eccad2805b30e4578815ccd4d26"
+    )]
+    public async Task RejectsUnsupportedArrow25TelosOptions(string operation, string option)
+    {
+        var handler = Handler();
+        var error = await Assert
+            .ThrowsAsync<InvalidArgumentException>(() =>
+                Model(handler, "arrow-2.5-telos")
+                    .DoGenerateAsync(
+                        Call(options: "{\"operation\":\"" + operation + "\",\"" + option + "\":0}"),
+                        CancellationToken.None
+                    )
+            )
+            .ConfigureAwait(false);
+        Assert.Contains("does not support " + option, error.Message, StringComparison.Ordinal);
+        Assert.Empty(handler.Calls);
+    }
+
+    [Theory]
+    [InlineData("arrow-2.5")]
+    [InlineData("arrow-2.5-telos")]
+    [UpstreamTest(
+        Provider + "animates an SVG with %s",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8721c4e05df58eccad2805b30e4578815ccd4d26"
+    )]
+    public async Task AnimatesAnSvg(string modelId)
+    {
+        var handler = Handler();
+        await Model(handler, modelId)
+            .DoGenerateAsync(
+                Call(
+                    null,
+                    new[] { ImageModelFile.FromUrl(SourceUrl) },
+                    options: "{\"operation\":\"animate\"}"
+                ),
+                CancellationToken.None
+            )
+            .ConfigureAwait(false);
+        Assert.Equal("https://api.quiver.ai/v1/svgs/animations", handler.Calls[0].Uri.AbsoluteUri);
+        Assert.Equal(modelId, Body(handler, 0)["model"]!.GetValue<string>());
     }
 
     [Fact]
@@ -1202,6 +1302,8 @@ public sealed class QuiverAIParityTests
     )]
     [InlineData("arrow-2")]
     [InlineData("arrow-2-telos")]
+    [InlineData("arrow-2.5")]
+    [InlineData("arrow-2.5-telos")]
     public async Task ForwardsArrowTwoOptions(string modelId)
     {
         var handler = Handler();
@@ -1252,6 +1354,8 @@ public sealed class QuiverAIParityTests
     )]
     [InlineData("arrow-2")]
     [InlineData("arrow-2-telos")]
+    [InlineData("arrow-2.5")]
+    [InlineData("arrow-2.5-telos")]
     public async Task RejectsOutputBudgetsAboveLimit(string modelId)
     {
         var error = await AssertRejected(modelId, Call(options: "{\"maxOutputTokens\":65537}"))
