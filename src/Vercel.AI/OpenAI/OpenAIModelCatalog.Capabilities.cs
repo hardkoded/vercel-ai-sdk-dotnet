@@ -166,6 +166,8 @@ internal static partial class OpenAIModelCatalog
         ConfigurationUpdates = false,
         PromptCacheRetention = true,
         PromptCacheOptions = false,
+        // Custom deployments and models of other providers can support breakpoints, so they are sent as before.
+        PromptCacheBreakpoints = ModelCapability.Unknown,
         ChatTemperature = true,
         ChatFunctionToolsWithReasoning = true,
         ResponsesLogprobsRequireNonReasoning = false,
@@ -191,6 +193,7 @@ internal static partial class OpenAIModelCatalog
         ConfigurationUpdates = true,
         PromptCacheRetention = false,
         PromptCacheOptions = true,
+        PromptCacheBreakpoints = ModelCapability.Supported,
         ChatTemperature = true,
         ChatFunctionToolsWithReasoning = true,
         ResponsesLogprobsRequireNonReasoning = true,

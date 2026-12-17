@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.OpenAI;
 using Vercel.AI.Provider;
@@ -570,6 +571,86 @@ public sealed class DoGenerateTests
                 .Body["prompt_cache_options"],
             "{\"mode\":\"explicit\",\"ttl\":\"30m\"}"
         );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should omit prompt cache breakpoints for models without support",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8f41a5189c83a5eda00f3a7795dc5fce1c356513"
+    )]
+    public void Should_omit_prompt_cache_breakpoints_for_models_without_support()
+    {
+        var prepared = OpenAIChatLanguageModel.Prepare(
+            "gpt-5.5",
+            new LanguageModelCallOptions
+            {
+                Prompt = new ModelMessage[]
+                {
+                    new UserModelMessage([
+                        new TextContentPart("Hello")
+                        {
+                            ProviderOptions = new Dictionary<string, JsonElement>
+                            {
+                                ["openai"] = JsonDocument
+                                    .Parse("{\"promptCacheBreakpoint\":{\"mode\":\"explicit\"}}")
+                                    .RootElement.Clone(),
+                            },
+                        },
+                    ]),
+                },
+            }
+        );
+
+        OpenAITestSupport.Equal(
+            prepared.Body["messages"],
+            "[{\"role\":\"user\",\"content\":\"Hello\"}]"
+        );
+        var warning = Assert.Single(prepared.Warnings);
+        Assert.Equal("unsupported", warning.Type);
+        Assert.Equal("promptCacheBreakpoint", warning.Feature);
+        Assert.Equal(
+            "This model does not support prompt cache breakpoints, so they were not sent.",
+            warning.Details
+        );
+    }
+
+    [Theory]
+    [InlineData("gpt-5.6")]
+    [InlineData("custom-model")]
+    [UpstreamTest(
+        Prefix + "should send prompt cache breakpoints for %s",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8f41a5189c83a5eda00f3a7795dc5fce1c356513"
+    )]
+    public void Should_send_prompt_cache_breakpoints_for(string modelId)
+    {
+        var prepared = OpenAIChatLanguageModel.Prepare(
+            modelId,
+            new LanguageModelCallOptions
+            {
+                Prompt = new ModelMessage[]
+                {
+                    new UserModelMessage([
+                        new TextContentPart("Hello")
+                        {
+                            ProviderOptions = new Dictionary<string, JsonElement>
+                            {
+                                ["openai"] = JsonDocument
+                                    .Parse("{\"promptCacheBreakpoint\":{\"mode\":\"explicit\"}}")
+                                    .RootElement.Clone(),
+                            },
+                        },
+                    ]),
+                },
+            }
+        );
+
+        OpenAITestSupport.Equal(
+            prepared.Body["messages"],
+            "[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Hello\",\"prompt_cache_breakpoint\":{\"mode\":\"explicit\"}}]}]"
+        );
+        Assert.Empty(prepared.Warnings);
     }
 
     [Fact]
