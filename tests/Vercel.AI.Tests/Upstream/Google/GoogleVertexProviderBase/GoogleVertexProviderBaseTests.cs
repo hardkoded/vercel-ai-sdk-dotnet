@@ -5,8 +5,8 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Google;
-using Vercel.AI.Tests.Upstream.Google.GoogleDecision;
 using Vercel.AI.Provider;
+using Vercel.AI.Tests.Upstream.Google.GoogleDecision;
 
 namespace Vercel.AI.Tests.Upstream.Google.GoogleVertexProviderBase;
 
@@ -324,13 +324,26 @@ public sealed class GoogleVertexProviderBaseTests
     )]
     public async Task Should_create_a_decision_model_targeting_the_location_scoped_decisions_resource()
     {
-        var options = new VertexOptions { Project = "test-project", Region = "global", UpstreamRoutes = true };
+        var options = new VertexOptions
+        {
+            Project = "test-project",
+            Region = "global",
+            UpstreamRoutes = true,
+        };
         options.GenerateAuthToken = _ => Task.FromResult("test-token");
-        var capture = new GoogleDecisionCapture { ResponseJson = GoogleDecisionSupport.Fixture().ToJsonString() };
-        var model = GoogleVertexProvider.Create(options, capture).DecisionModel("gemini-decision-2");
+        var capture = new GoogleDecisionCapture
+        {
+            ResponseJson = GoogleDecisionSupport.Fixture().ToJsonString(),
+        };
+        var model = GoogleVertexProvider
+            .Create(options, capture)
+            .DecisionModel("gemini-decision-2");
         Assert.Equal("google.vertex.decision", model.Provider);
         await model.DoDecideAsync(GoogleDecisionSupport.Call());
-        Assert.Equal("https://aiplatform.googleapis.com/v1beta1/projects/test-project/locations/global/decisions", capture.Uri);
+        Assert.Equal(
+            "https://aiplatform.googleapis.com/v1beta1/projects/test-project/locations/global/decisions",
+            capture.Uri
+        );
     }
 
     [Fact]
@@ -341,12 +354,25 @@ public sealed class GoogleVertexProviderBaseTests
     )]
     public async Task Should_use_the_multi_region_host_for_decision_models()
     {
-        var options = new VertexOptions { Project = "test-project", Region = "eu", UpstreamRoutes = true };
+        var options = new VertexOptions
+        {
+            Project = "test-project",
+            Region = "eu",
+            UpstreamRoutes = true,
+        };
         options.GenerateAuthToken = _ => Task.FromResult("test-token");
-        var capture = new GoogleDecisionCapture { ResponseJson = GoogleDecisionSupport.Fixture().ToJsonString() };
-        var model = GoogleVertexProvider.Create(options, capture).DecisionModel("gemini-decision-2");
+        var capture = new GoogleDecisionCapture
+        {
+            ResponseJson = GoogleDecisionSupport.Fixture().ToJsonString(),
+        };
+        var model = GoogleVertexProvider
+            .Create(options, capture)
+            .DecisionModel("gemini-decision-2");
         await model.DoDecideAsync(GoogleDecisionSupport.Call());
-        Assert.Equal("https://aiplatform.eu.rep.googleapis.com/v1beta1/projects/test-project/locations/eu/decisions", capture.Uri);
+        Assert.Equal(
+            "https://aiplatform.eu.rep.googleapis.com/v1beta1/projects/test-project/locations/eu/decisions",
+            capture.Uri
+        );
     }
 
     [Fact]
