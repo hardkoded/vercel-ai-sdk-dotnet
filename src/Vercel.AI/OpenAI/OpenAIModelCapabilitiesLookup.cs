@@ -96,6 +96,18 @@ public sealed class OpenAILanguageCapabilities : LanguageCapabilities
     public bool? ConfigurationUpdates { get; init; }
 }
 
+/// <summary>
+/// Image capabilities of an OpenAI model. Maps to <c>OpenAIImageCapabilities</c> of <c>openai-model-catalog.ts</c>.
+/// </summary>
+public sealed class OpenAIImageCapabilities : ImageCapabilities
+{
+    /// <summary>Maps to <c>outputFormats</c>: formats available for generation. Edits exclude <c>gif</c>.</summary>
+    public IReadOnlyList<string>? OutputFormats { get; init; }
+
+    /// <summary>Maps to <c>complexity</c>.</summary>
+    public bool? Complexity { get; init; }
+}
+
 /// <summary>Public model capability lookup. Upstream <c>openaiModelCapabilities</c>.</summary>
 public static class OpenAIModelCapabilitiesLookup
 {

@@ -45,6 +45,7 @@ OpenAI Chat Completions, Responses, images, speech, and transcription.
 | [OpenAIFileSearchToolOptions](/api/Vercel.AI.OpenAI/OpenAIFileSearchToolOptions/) | Options of FileSearch(OpenAIFileSearchToolOptions). |
 | [OpenAIFileStore](/api/Vercel.AI.OpenAI/OpenAIFileStore/) | OpenAI file store. |
 | [OpenAIImageCall](/api/Vercel.AI.OpenAI/OpenAIImageCall/) | Image generation settings beyond the shared prompt and size. |
+| [OpenAIImageCapabilities](/api/Vercel.AI.OpenAI/OpenAIImageCapabilities/) | Image capabilities of an OpenAI model. Maps to OpenAIImageCapabilities of openai-model-catalog.ts. |
 | [OpenAIImageFile](/api/Vercel.AI.OpenAI/OpenAIImageFile/) | An image file sent to the edits endpoint. |
 | [OpenAIImageGeneration](/api/Vercel.AI.OpenAI/OpenAIImageGeneration/) | Image generation result, including usage and warnings. |
 | [OpenAIImageGenerationToolOptions](/api/Vercel.AI.OpenAI/OpenAIImageGenerationToolOptions/) | Options of ImageGeneration(OpenAIImageGenerationToolOptions). Maps to the upstream imageGeneration args. |
