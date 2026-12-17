@@ -89,7 +89,7 @@ function draw(elements) {
   context.lineWidth = overlay.width / 320;
   context.font = `${overlay.width / 45}px system-ui`;
   context.textBaseline = 'top';
-  for (const { label, box: [top, left, bottom, right] } of elements) {
+  for (const { label, box_2d: [top, left, bottom, right] } of elements) {
     const x = left / 1000 * overlay.width, y = top / 1000 * overlay.height;
     context.strokeStyle = '#3ee07f';
     context.strokeRect(x, y, (right - left) / 1000 * overlay.width, (bottom - top) / 1000 * overlay.height);

@@ -2,23 +2,19 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.ComponentModel;
 using System.Net.WebSockets;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Schema;
+using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using Vercel.AI.Gateway;
 using Vercel.AI.Provider;
 
 namespace LiveCamera;
-
-/// <summary>One thing the model found. The box is <c>[ymin, xmin, ymax, xmax]</c> on a 0-1000 scale.</summary>
-internal sealed record Element(string Label, double[] Box);
-
-internal sealed record ScanResult(IReadOnlyList<Element> Elements);
-
-/// <summary>A spoken answer. <c>Audio</c> is base64 PCM16, 24 kHz, mono.</summary>
-internal sealed record Answer(string Text, IReadOnlyList<string> Audio);
 
 /// <summary>
 /// Opens a short Gemini Live session per request. A long-lived session keeps calling the tool
@@ -29,30 +25,19 @@ internal sealed class CameraAssistant(GatewayRealtimeModel model)
     // The model misses the frame when the prompt arrives right behind it.
     private static readonly TimeSpan FrameSettleTime = TimeSpan.FromMilliseconds(600);
 
+    // Drives both the tool schema and the parsing of the model's arguments.
+    private static readonly JsonSerializerOptions ToolJson = new(JsonSerializerDefaults.Web)
+    {
+        NumberHandling = JsonNumberHandling.Strict,
+        RespectNullableAnnotations = true,
+        RespectRequiredConstructorParameters = true,
+        TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
+    };
+
     private static readonly RealtimeModelV4ToolDefinition ReportTool = new(
         "report_elements",
         "Report the elements visible in the camera frame.",
-        JsonElement.Parse(
-            """
-            {
-              "type": "object",
-              "properties": {
-                "elements": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "label": { "type": "string", "description": "Short name of the element." },
-                      "box_2d": { "type": "array", "items": { "type": "integer" }, "description": "[ymin, xmin, ymax, xmax] scaled 0-1000." }
-                    },
-                    "required": ["label", "box_2d"]
-                  }
-                }
-              },
-              "required": ["elements"]
-            }
-            """
-        )
+        SchemaOf<ScanResult>()
     );
 
     public async Task<ScanResult> ScanAsync(string frame, CancellationToken cancellationToken)
@@ -67,13 +52,12 @@ internal sealed class CameraAssistant(GatewayRealtimeModel model)
             )
         )
         {
-            var type = message.GetProperty("type").GetString();
-            if (type == "function-call-arguments-done")
+            if (message.Type == "function-call-arguments-done")
             {
-                return new ScanResult(ParseElements(message.GetProperty("arguments").GetString()!));
+                return ParseArguments(message.Arguments!);
             }
 
-            if (type == "response-done")
+            if (message.Type == "response-done")
             {
                 ThrowIfFailed(message);
                 throw new AiSdkException("The model answered without reporting any elements.");
@@ -101,13 +85,13 @@ internal sealed class CameraAssistant(GatewayRealtimeModel model)
             )
         )
         {
-            switch (message.GetProperty("type").GetString())
+            switch (message.Type)
             {
                 case "audio-transcript-delta":
-                    text.Append(message.GetProperty("delta").GetString());
+                    text.Append(message.Delta);
                     break;
                 case "audio-delta":
-                    audio.Add(message.GetProperty("delta").GetString()!);
+                    audio.Add(message.Delta!);
                     break;
                 case "response-done":
                     ThrowIfFailed(message);
@@ -118,55 +102,60 @@ internal sealed class CameraAssistant(GatewayRealtimeModel model)
         throw new AiSdkException("The model closed the session before finishing its answer.");
     }
 
-    private static void ThrowIfFailed(JsonElement responseDone)
+    private static void ThrowIfFailed(RealtimeModelV4ServerEvent responseDone)
     {
-        var status = responseDone.TryGetProperty("status", out var value)
-            ? value.GetString()
-            : null;
-        if (status != "completed")
+        if (responseDone.Status != "completed")
         {
-            throw new AiSdkException($"The model response ended with status '{status}'.");
+            throw new AiSdkException(
+                $"The model response ended with status '{responseDone.Status}'."
+            );
         }
     }
 
-    // Skips malformed items so one bad entry does not discard the rest of the scan.
-    private static List<Element> ParseElements(string arguments)
+    private static JsonElement SchemaOf<T>()
     {
-        var elements = new List<Element>();
-        using var document = JsonDocument.Parse(arguments);
-        if (
-            !document.RootElement.TryGetProperty("elements", out var items)
-            || items.ValueKind != JsonValueKind.Array
-        )
+        var exporter = new JsonSchemaExporterOptions
         {
-            return elements;
-        }
-
-        foreach (var item in items.EnumerateArray())
-        {
-            if (
-                item.ValueKind == JsonValueKind.Object
-                && item.TryGetProperty("label", out var label)
-                && label.ValueKind == JsonValueKind.String
-                && item.TryGetProperty("box_2d", out var box)
-                && box.ValueKind == JsonValueKind.Array
-                && box.GetArrayLength() == 4
-                && box.EnumerateArray().All(v => v.ValueKind == JsonValueKind.Number)
-            )
+            TreatNullObliviousAsNonNullable = true,
+            // The exporter ignores [Description], so copy it into the schema.
+            TransformSchemaNode = (context, schema) =>
             {
-                elements.Add(
-                    new Element(
-                        label.GetString()!,
-                        box.EnumerateArray().Select(v => v.GetDouble()).ToArray()
+                var description = context
+                    .PropertyInfo?.AttributeProvider?.GetCustomAttributes(
+                        typeof(DescriptionAttribute),
+                        inherit: false
                     )
-                );
-            }
-        }
+                    .OfType<DescriptionAttribute>()
+                    .FirstOrDefault();
+                if (description is not null && schema is JsonObject property)
+                {
+                    property["description"] = description.Description;
+                }
 
-        return elements;
+                return schema;
+            },
+        };
+        return JsonSerializer.SerializeToElement(ToolJson.GetJsonSchemaAsNode(typeof(T), exporter));
     }
 
-    private async IAsyncEnumerable<JsonElement> ExchangeAsync(
+    private static ScanResult ParseArguments(string arguments)
+    {
+        try
+        {
+            var result = JsonSerializer.Deserialize<ScanResult>(arguments, ToolJson)!;
+            // The serializer cannot express the box length or reject a null item.
+            return new ScanResult([.. result.Elements.Where(e => e is { Box.Length: 4 })]);
+        }
+        catch (JsonException exception)
+        {
+            throw new AiSdkException(
+                "The model sent arguments that do not match the tool schema.",
+                exception
+            );
+        }
+    }
+
+    private async IAsyncEnumerable<RealtimeModelV4ServerEvent> ExchangeAsync(
         string frame,
         string prompt,
         string instructions,
@@ -222,27 +211,19 @@ internal sealed class CameraAssistant(GatewayRealtimeModel model)
 
                 using var document = JsonDocument.Parse(received.ToArray());
                 received.SetLength(0);
-                var message = document.RootElement;
-                var type = message.GetProperty("type").GetString();
-                if (type == "error")
+                var serverEvent = ((IClientRealtimeModel)model).ParseServerEvent(
+                    document.RootElement
+                )[0];
+                if (serverEvent.Type == "error")
                 {
-                    throw new AiSdkException(
-                        message.TryGetProperty("message", out var error)
-                            ? error.GetString() ?? "Realtime error."
-                            : "Realtime error."
-                    );
+                    throw new AiSdkException(serverEvent.Message ?? "Realtime error.");
                 }
 
-                if (type == "session-created")
+                if (serverEvent.Type == "session-created")
                 {
-                    // RealtimeModelV4ClientEvent has no video frame yet, so this one is written by hand.
+                    // RealtimeModelV4ClientEvent has no video frame yet, so the example has its own.
                     await SendAsync(
-                        new JsonObject
-                        {
-                            ["type"] = "input-video-append",
-                            ["frame"] = frame,
-                            ["mediaType"] = "image/jpeg",
-                        }
+                        JsonSerializer.SerializeToNode(new VideoFrame(frame), ToolJson)!
                     );
                     await Task.Delay(FrameSettleTime, timeout.Token);
                     await SendEventAsync(
@@ -258,7 +239,7 @@ internal sealed class CameraAssistant(GatewayRealtimeModel model)
                     await SendEventAsync(new RealtimeModelV4ClientEvent("response-create"));
                 }
 
-                yield return message.Clone();
+                yield return serverEvent;
             }
         }
         finally

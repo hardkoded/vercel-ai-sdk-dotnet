@@ -59,7 +59,3 @@ async Task<IResult> Run<T>(Func<Task<T>> action, CancellationToken aborted)
         );
     }
 }
-
-internal sealed record ScanRequest(string Frame);
-
-internal sealed record AskRequest(string Frame, string Question);
