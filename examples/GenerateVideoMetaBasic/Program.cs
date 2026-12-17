@@ -31,6 +31,11 @@ var result = await GenerateVideo.GenerateVideoAsync(
 );
 
 Console.WriteLine("Meta video metadata: " + result.ProviderMetadata.GetProperty("meta"));
-var path = Path.Combine(Path.GetTempPath(), "generate-video-meta-basic.mp4");
-await File.WriteAllBytesAsync(path, result.Video.Data);
+var path = Path.Combine(
+    Path.GetTempPath(),
+    "generate-video-meta-basic-" + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff") + ".mp4"
+);
+var staging = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+await File.WriteAllBytesAsync(staging, result.Video.Data);
+File.Move(staging, path);
 Console.WriteLine("Saved " + path);

@@ -86,7 +86,7 @@ public sealed class MetaProvider : OpenAICompatibleProvider
     )
     {
         var client = handler is null
-            ? new HttpClient()
+            ? new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
             : new HttpClient(handler, disposeHandler: false);
         return new MetaProvider(client, options);
     }

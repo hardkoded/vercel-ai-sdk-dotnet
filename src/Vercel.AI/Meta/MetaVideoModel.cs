@@ -75,6 +75,8 @@ public sealed class MetaVideoModel : IVideoModel, IVideoCaller
         ["1680x720"] = "21:9",
     };
 
+    private static readonly TimeSpan BodyReadTimeout = TimeSpan.FromMinutes(5);
+
     private const long MaxSafeInteger = 9007199254740991;
 
     private readonly MetaVideoModelConfig _config;
@@ -396,22 +398,30 @@ public sealed class MetaVideoModel : IVideoModel, IVideoCaller
         );
     }
 
-    private Task<ProviderExchangeResult> GetAsync(
+    private async Task<ProviderExchangeResult> GetAsync(
         string url,
         IReadOnlyDictionary<string, string?> headers,
         CancellationToken cancellationToken
-    ) =>
-        ProviderExchange.GetResponseUrlAsync(
-            _config.HttpClient,
-            url,
-            _config.BaseUrl,
-            Download.ValidateDownloadUrl,
-            headers,
-            cancellationToken,
-            ProviderExchange.DownloadClient(_config.DownloadHttpClient),
-            ProviderExchange.UserAgentOnly(headers),
-            failedResponseHandler: MetaError.FailedResponseHandler
-        );
+    )
+    {
+        // Headers arrive under the request timeout; the body read gets its own bound so a stalled body ends.
+        using var bodyBound = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        bodyBound.CancelAfter(BodyReadTimeout);
+        return await ProviderExchange
+            .GetResponseUrlAsync(
+                _config.HttpClient,
+                url,
+                _config.BaseUrl,
+                Download.ValidateDownloadUrl,
+                headers,
+                cancellationToken,
+                ProviderExchange.DownloadClient(_config.DownloadHttpClient),
+                ProviderExchange.UserAgentOnly(headers),
+                failedResponseHandler: MetaError.FailedResponseHandler,
+                bodyCancellationToken: bodyBound.Token
+            )
+            .ConfigureAwait(false);
+    }
 
     private static JsonElement Operation(
         string videoId,

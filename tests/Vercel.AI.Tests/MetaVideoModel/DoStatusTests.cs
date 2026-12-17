@@ -356,7 +356,9 @@ public sealed class DoStatusTests
             )
         );
 
-        Assert.IsAssignableFrom<OperationCanceledException>(error);
+        var canceled = Assert.IsAssignableFrom<OperationCanceledException>(error);
+        Assert.True(callerSource.IsCancellationRequested);
+        Assert.True(canceled.CancellationToken.IsCancellationRequested);
         Assert.IsNotType<MetaVideoContentDeliveryError>(error);
         Assert.False(error is ApiException { StatusCode: > 0 });
         Assert.Equal(
