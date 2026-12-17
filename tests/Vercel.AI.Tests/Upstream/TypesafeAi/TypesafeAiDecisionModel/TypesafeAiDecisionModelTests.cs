@@ -37,9 +37,27 @@ public sealed class TypesafeAiDecisionModelTests
         Assert.Equal("application/json", call.Headers["content-type"]);
     }
 
+    [Fact]
+    [UpstreamTest(
+        Prefix + "exposes Jev 1.16 decision capabilities and long context support",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Exposes_Jev_1_16_decision_capabilities_and_long_context_support()
+    {
+        var decision = TypeSafeAiModelCapabilitiesLookup.Get("jev-1.16.0")!.Endpoints["decision"];
+        var capabilities = decision.Capabilities.Decision!;
+        Assert.True(capabilities.QuestionTypes!.Boolean.IsSupported);
+        Assert.True(capabilities.QuestionTypes.Choice.IsSupported);
+        Assert.True(capabilities.QuestionTypes.Score.IsSupported);
+        Assert.True(capabilities.QuestionTypes.Box.IsSupported);
+        Assert.True(capabilities.Inputs!.Image.IsSupported);
+        Assert.True(decision.ProviderOptions!["longContext"].Support.IsSupported);
+    }
+
     [Theory]
     [InlineData("jev-1.13.0")]
     [InlineData("jev-1.14.0")]
+    [InlineData("jev-1.16.0")]
     [InlineData("jev-latest")]
     [InlineData("jev-preview")]
     [UpstreamTest(

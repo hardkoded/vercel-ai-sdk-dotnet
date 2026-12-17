@@ -82,7 +82,7 @@ internal static class TypeSafeAiDocs
         var result = await Decide.DecideAsync(
             new DecideRequest
             {
-                Model = provider.DecisionModel("jev-latest"),
+                Model = provider.DecisionModel("jev-1.16.0"),
                 State = DecisionState.FromJson(
                     JsonSerializer.SerializeToElement(new { message = "I was charged twice." })
                 ),
