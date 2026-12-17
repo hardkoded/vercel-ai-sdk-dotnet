@@ -182,14 +182,33 @@ public sealed class AnthropicBatchApi : BatchResultsApiBase
             : await _provider
                 .CreateHeadersAsync(batchBetas, callHeaders, payload, cancellationToken)
                 .ConfigureAwait(false);
-        var batch = await SendBatchAsync(
-                HttpMethod.Post,
-                batchUri,
-                payload,
-                headers,
-                cancellationToken
-            )
-            .ConfigureAwait(false);
+        JsonElement batch;
+        try
+        {
+            batch = await SendBatchAsync(
+                    HttpMethod.Post,
+                    batchUri,
+                    payload,
+                    headers,
+                    cancellationToken
+                )
+                .ConfigureAwait(false);
+        }
+        catch (ApiException error) when (error.RequestBodyValues is null)
+        {
+            throw ProviderHttp.MapStatusWithHeaders(
+                error.StatusCode,
+                error.Message,
+                error.ResponseBody,
+                error.ResponseHeaders,
+                error.Url,
+                RedactAnthropicRequestCredentials.WithAnthropicRequestTelemetryRedaction(
+                    JsonSerializer.SerializeToElement(JsonNode.Parse(payload))
+                ),
+                error.IsRetryable
+            );
+        }
+
         var started = Fill(new BatchStartResult { Id = Str(batch, "id")! }, batch);
         started.Warnings = warnings;
         return started;
