@@ -115,7 +115,8 @@ public sealed class DoStartTests
     [Fact]
     [UpstreamTest(
         Id + "should warn and omit last_frame and keyframes for grok-imagine-video-1.5-lite",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "3dfe5a9476aa464d48b0f327b09caf9ebb0027c1"
     )]
     public async Task ShouldWarnAndOmitLastFrameAndKeyframesForGrokImagineVideo15Lite()
     {
@@ -417,7 +418,8 @@ public sealed class DoStartTests
     [Fact]
     [UpstreamTest(
         Id + "should not warn about 1080p with grok-imagine-video-1.5-lite",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "3dfe5a9476aa464d48b0f327b09caf9ebb0027c1"
     )]
     public async Task ShouldNotWarnAbout1080pWithGrokImagineVideo15Lite()
     {
