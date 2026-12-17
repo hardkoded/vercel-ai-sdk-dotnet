@@ -322,7 +322,7 @@ public sealed class GoogleVertexProviderBaseTests
         Commit = "2006f960a714f938e4292a801914d3f6cebf5af1",
         Coverage = UpstreamCoverage.Covered
     )]
-    public async Task Targets_the_location_scoped_decisions_resource()
+    public async Task Should_create_a_decision_model_targeting_the_location_scoped_decisions_resource()
     {
         var options = new VertexOptions { Project = "test-project", Region = "global", UpstreamRoutes = true };
         options.GenerateAuthToken = _ => Task.FromResult("test-token");
@@ -339,7 +339,7 @@ public sealed class GoogleVertexProviderBaseTests
         Commit = "2006f960a714f938e4292a801914d3f6cebf5af1",
         Coverage = UpstreamCoverage.Covered
     )]
-    public async Task Uses_the_multi_region_host_for_decision_models()
+    public async Task Should_use_the_multi_region_host_for_decision_models()
     {
         var options = new VertexOptions { Project = "test-project", Region = "eu", UpstreamRoutes = true };
         options.GenerateAuthToken = _ => Task.FromResult("test-token");
@@ -355,7 +355,7 @@ public sealed class GoogleVertexProviderBaseTests
         Commit = "2006f960a714f938e4292a801914d3f6cebf5af1",
         Coverage = UpstreamCoverage.Covered
     )]
-    public void Rejects_express_mode_for_decision_models()
+    public void Should_throw_for_decision_models_when_an_Express_Mode_API_key_is_set()
     {
         var provider = GoogleVertexProvider.Create(
             new VertexOptions
