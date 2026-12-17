@@ -2284,6 +2284,32 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         string name
     ) => providerOptions != null && providerOptions.TryGetValue(name, out var named) ? named : null;
 
+    // Azure also accepts OpenAI options under `openai`. `azure` wins for this option alone, so a breakpoint under `openai` is still
+    // read when the same message or part has other `azure` options.
+    private static JsonObject? GetPromptCacheBreakpoint(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
+        string providerOptionsName
+    ) =>
+        OpenAIJson.PromptCacheBreakpoint(
+            PartProviderOptionsFor(providerOptions, providerOptionsName)
+        )
+        ?? (
+            providerOptionsName == "azure"
+                ? OpenAIJson.PromptCacheBreakpoint(
+                    PartProviderOptionsFor(providerOptions, "openai")
+                )
+                : null
+        );
+
+    // Same rule as GetPromptCacheBreakpoint, for options that are already keyed by provider name.
+    private static JsonObject? NamespacedPromptCacheBreakpoint(
+        JsonElement? providerOptions,
+        string providerOptionsName
+    ) =>
+        providerOptionsName == "azure"
+            ? OpenAIJson.PromptCacheBreakpoint(providerOptions, new[] { "openai", "azure" })
+            : OpenAIJson.PromptCacheBreakpoint(providerOptions);
+
     private static JsonElement? ProviderOptionsFor(
         IReadOnlyDictionary<string, JsonElement>? providerOptions,
         string name
@@ -2434,8 +2460,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                         );
                     }
 
-                    var systemBreakpoint = OpenAIJson.PromptCacheBreakpoint(
-                        PartProviderOptionsFor(system.ProviderOptions, providerOptionsName)
+                    var systemBreakpoint = GetPromptCacheBreakpoint(
+                        system.ProviderOptions,
+                        providerOptionsName
                     );
                     JsonNode systemContent =
                         systemBreakpoint == null
@@ -2463,11 +2490,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                                 ["text"] = text.Text,
                             };
                             if (
-                                OpenAIJson.PromptCacheBreakpoint(
-                                    PartProviderOptionsFor(
-                                        text.ProviderOptions,
-                                        providerOptionsName
-                                    )
+                                GetPromptCacheBreakpoint(
+                                    text.ProviderOptions,
+                                    providerOptionsName
                                 ) is
                                 { } textBreakpoint
                             )
@@ -2506,11 +2531,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                                 supportsAudioUnderstanding
                             );
                             if (
-                                OpenAIJson.PromptCacheBreakpoint(
-                                    PartProviderOptionsFor(
-                                        file.ProviderOptions,
-                                        providerOptionsName
-                                    )
+                                GetPromptCacheBreakpoint(
+                                    file.ProviderOptions,
+                                    providerOptionsName
                                 ) is
                                 { } fileBreakpoint
                             )
@@ -3019,9 +3042,14 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     }
 
                     // The output's own breakpoint wins over the tool result's.
-                    var toolBreakpoint = OpenAIJson.PromptCacheBreakpoint(
-                        tool.OutputProviderOptions
-                    ) ?? OpenAIJson.PromptCacheBreakpoint(tool.ProviderMetadata);
+                    var toolBreakpoint = NamespacedPromptCacheBreakpoint(
+                        tool.OutputProviderOptions,
+                        providerOptionsName
+                    )
+                        ?? NamespacedPromptCacheBreakpoint(
+                            tool.ProviderMetadata,
+                            providerOptionsName
+                        );
                     var toolIsCustom = customToolNames?.Contains(tool.ToolName) == true;
                     var toolHasSchema =
                         !toolIsCustom && outputSchemaToolNames?.Contains(tool.ToolName) == true;
@@ -3329,8 +3357,8 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 )
             );
             breakpoints.Add(
-                OpenAIJson.PromptCacheBreakpoint(result.OutputProviderOptions)
-                    ?? OpenAIJson.PromptCacheBreakpoint(result.ProviderMetadata)
+                NamespacedPromptCacheBreakpoint(result.OutputProviderOptions, providerOptionsName)
+                    ?? NamespacedPromptCacheBreakpoint(result.ProviderMetadata, providerOptionsName)
             );
         }
 
@@ -5434,7 +5462,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 _ => null,
             };
             var providerOptions = PartProviderOptionsFor(options, providerOptionsName);
-            var promptCacheBreakpoint = OpenAIJson.PromptCacheBreakpoint(providerOptions);
+            var promptCacheBreakpoint = GetPromptCacheBreakpoint(options, providerOptionsName);
             JsonObject? converted;
             switch (item)
             {
@@ -5642,11 +5670,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         }
 
         var execution = requestedExecution ?? videoReadExecution ?? "server";
-        if (
-            OpenAIJson.PromptCacheBreakpoint(
-                PartProviderOptionsFor(file.ProviderOptions, providerOptionsName)
-            ) != null
-        )
+        if (GetPromptCacheBreakpoint(file.ProviderOptions, providerOptionsName) != null)
         {
             warnings.Add(
                 new OpenAICallWarning(
