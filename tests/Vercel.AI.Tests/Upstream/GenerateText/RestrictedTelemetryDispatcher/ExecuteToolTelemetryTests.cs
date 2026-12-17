@@ -4,8 +4,8 @@
 
 using System.Text.Json;
 using Vercel.AI.Provider;
-using Vercel.AI.Tests.Upstream.Telemetry;
 using Vercel.AI.Testing;
+using Vercel.AI.Tests.Upstream.Telemetry;
 using static Vercel.AI.Tests.Upstream.GenerateText.ToolExecutionCallbackSupport;
 
 namespace Vercel.AI.Tests.Upstream.GenerateText.RestrictedTelemetryDispatcher;
@@ -35,8 +35,7 @@ public sealed class ExecuteToolTelemetryTests
     [Theory]
     [MemberData(nameof(Cases))]
     [UpstreamTest(
-        Id
-            + "filters toolContext for the wrapper with includeToolsContext = $includeToolsContext",
+        Id + "filters toolContext for the wrapper with includeToolsContext = $includeToolsContext",
         Coverage = UpstreamCoverage.Covered
     )]
     public async Task Filters_toolContext_for_the_wrapper_with_includeToolsContext(
@@ -62,9 +61,14 @@ public sealed class ExecuteToolTelemetryTests
 
         var wrapperContexts = new List<string>();
         var toolContexts = new List<string>();
-        var integration = new TestTelemetry { ExecuteTool = new RecordingExecuteTool(wrapperContexts) };
+        var integration = new TestTelemetry
+        {
+            ExecuteTool = new RecordingExecuteTool(wrapperContexts),
+        };
 
-        var tool = Tool.Function("weather", null, WeatherSchema, (_, _) => Task.FromResult("sunny"));
+        var tool = Tool.Function("weather", null, WeatherSchema, (_, _) =>
+            Task.FromResult("sunny")
+        );
         tool.ExecuteWithOptions = (_, options) =>
         {
             toolContexts.Add(options.Context!.Value.GetRawText());
@@ -101,9 +105,11 @@ public sealed class ExecuteToolTelemetryTests
                 .StreamTextAsync(
                     new StreamTextOptions
                     {
-                        Model = new Vercel.AI.Tests.StreamText.StreamTextAbortSupport.ScriptedStreamModel(
-                            () => WeatherStream()
-                        ),
+                        Model =
+                            new Vercel.AI.Tests.StreamText.StreamTextAbortSupport.ScriptedStreamModel(
+                                () =>
+                                    WeatherStream()
+                            ),
                         Prompt = "What is the weather?",
                         Tools = [tool],
                         ToolsContext = toolsContext,

@@ -610,7 +610,10 @@ public sealed class CreateRestrictedTelemetryDispatcherTests
     }
 
     [Fact]
-    [UpstreamTest(Id + "passes through the executeTool result")]
+    [UpstreamTest(
+        Id + "passes through the executeTool result",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task Passes_through_the_executeTool_result()
     {
         var wrapper = new PassThroughExecuteTool();
