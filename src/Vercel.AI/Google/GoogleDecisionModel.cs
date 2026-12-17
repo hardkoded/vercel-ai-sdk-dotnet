@@ -24,6 +24,8 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
 
     private static readonly string[] MediaKinds = { "image", "audio", "video", "document" };
 
+    private static readonly string[] Resolutions = { "low", "medium", "high", "ultra_high" };
+
     private readonly GoogleProvider _provider;
 
     /// <summary>Creates a decision model. <paramref name="providerId"/> is the model provider id, such as <c>google.decision</c>.</summary>
@@ -183,6 +185,15 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
             );
         }
 
+        var mediaResolution = ParseResolution(
+            call.ProviderOptions.ValueKind == JsonValueKind.Object
+            && call.ProviderOptions.TryGetProperty("google", out var callOptions)
+                ? callOptions
+                : default,
+            "mediaResolution",
+            "providerOptions.google.mediaResolution"
+        );
+
         var questions = new JsonObject();
         foreach (var pair in call.Questions)
         {
@@ -192,7 +203,7 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
         var body = new JsonObject
         {
             ["model"] = ModelId,
-            ["input"] = BuildInput(call.State),
+            ["input"] = BuildInput(call.State, mediaResolution),
             ["questions"] = questions,
         };
 
@@ -312,6 +323,11 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
         {
             foreach (var option in google.EnumerateObject())
             {
+                if (option.Name == "mediaResolution")
+                {
+                    continue;
+                }
+
                 warnings.Add(
                     new OperationWarning(
                         "unsupported",
@@ -391,11 +407,35 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
             : JsonSerializer.Serialize(input.Value, Text);
     }
 
-    private static JsonArray BuildInput(IReadOnlyList<DecisionModelStatePart> state)
+    private static string? ParseResolution(JsonElement google, string name, string argument)
+    {
+        if (google.ValueKind != JsonValueKind.Object || !google.TryGetProperty(name, out var value))
+        {
+            return null;
+        }
+
+        var text = value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        if (text == null || !Resolutions.Contains(text))
+        {
+            throw new InvalidArgumentException(
+                argument,
+                value.ToString(),
+                "Invalid resolution: expected one of low, medium, high, ultra_high."
+            );
+        }
+
+        return text;
+    }
+
+    private static JsonArray BuildInput(
+        IReadOnlyList<DecisionModelStatePart> state,
+        string? mediaResolution
+    )
     {
         var input = new JsonArray();
-        foreach (var part in state)
+        for (var index = 0; index < state.Count; index++)
         {
+            var part = state[index];
             if (part is DecisionModelTextPart text)
             {
                 input.Add(new JsonObject { ["type"] = "text", ["text"] = text.Text });
@@ -436,7 +476,35 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
                 );
             }
 
+            string? fileResolution = null;
+            if (
+                file.ProviderOptions != null
+                && file.ProviderOptions.TryGetValue("google", out var fileOptions)
+            )
+            {
+                fileResolution = ParseResolution(
+                    fileOptions,
+                    "resolution",
+                    "state[" + index + "].providerOptions.google.resolution"
+                );
+            }
+
+            if (kind == "audio" && fileResolution != null)
+            {
+                throw new InvalidArgumentException(
+                    "state[" + index + "].providerOptions.google.resolution",
+                    fileResolution,
+                    "Google Decisions does not support resolution for audio."
+                );
+            }
+
+            var resolution = kind == "audio" ? null : fileResolution ?? mediaResolution;
             var item = new JsonObject { ["type"] = kind, ["mime_type"] = mediaType };
+            if (resolution != null)
+            {
+                item["resolution"] = resolution;
+            }
+
             if (dataType == "url")
             {
                 item["uri"] = file.Data.Url!.ToString();

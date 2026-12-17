@@ -41,6 +41,7 @@
         <Project Path="examples/ExtractScaleDownDocument/ExtractScaleDownDocument.csproj" />
         <Project Path="examples/DecidePerplexityWebGrounding/DecidePerplexityWebGrounding.csproj" />
         <Project Path="examples/DecideHeyGenBasic/DecideHeyGenBasic.csproj" />
+        <Project Path="examples/DecideGoogleResolution/DecideGoogleResolution.csproj" />
         <Project Path="examples/DecideHeyGenVideo/DecideHeyGenVideo.csproj" />
         <Project Path="examples/DecideLiquidBasic/DecideLiquidBasic.csproj" />
         <Project Path="examples/DecideLiquidImage/DecideLiquidImage.csproj" />
