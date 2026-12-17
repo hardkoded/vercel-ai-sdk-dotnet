@@ -76,7 +76,7 @@ internal static class GoogleDecisionSupport
         );
     }
 
-    internal static (GoogleDecisionModel Model, GoogleDecisionCapture Capture) Setup(
+    internal static (GoogleProvider Provider, GoogleDecisionCapture Capture) SetupProvider(
         JsonNode? body = null,
         int status = 200
     )
@@ -95,6 +95,15 @@ internal static class GoogleDecisionSupport
 
         options.Headers["x-provider"] = "configured";
         var provider = GoogleProvider.Create(options, capture);
+        return (provider, capture);
+    }
+
+    internal static (GoogleDecisionModel Model, GoogleDecisionCapture Capture) Setup(
+        JsonNode? body = null,
+        int status = 200
+    )
+    {
+        var (provider, capture) = SetupProvider(body, status);
         return (provider.DecisionModel("gemini-decision-1"), capture);
     }
 

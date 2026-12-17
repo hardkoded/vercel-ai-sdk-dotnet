@@ -730,6 +730,81 @@ public sealed class GoogleDecisionTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "reads Vertex option namespaces when created by the Vertex provider",
+        Commit = "2006f960a714f938e4292a801914d3f6cebf5af1",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Reads_Vertex_option_namespaces_when_created_by_the_Vertex_provider()
+    {
+        var capture = new GoogleDecisionCapture { ResponseJson = Fixture().ToJsonString() };
+        var vertexOptions = new VertexOptions
+        {
+            Project = "test-project",
+            Region = "global",
+            UpstreamRoutes = true,
+        };
+        vertexOptions.GenerateAuthToken = _ => Task.FromResult("test-token");
+        var provider = GoogleVertexProvider.Create(vertexOptions, capture);
+        var model = provider.DecisionModel("gemini-decision-2");
+        Assert.Equal("google.vertex.decision", model.Provider);
+        var result = await model.DoDecideAsync(
+            Call(
+                providerOptions: "{\"googleVertex\":{\"mediaResolution\":\"low\",\"cachedContent\":\"cache-id\"},\"google\":{\"mediaResolution\":\"high\"}}",
+                state: new List<object?>
+                {
+                    File("image/png", Data("AQID")),
+                    File(
+                        "image/png",
+                        Data("AQID"),
+                        new Dictionary<string, object?>
+                        {
+                            ["vertex"] = new Dictionary<string, object?>
+                            {
+                                ["resolution"] = "ultra_high",
+                            },
+                        }
+                    ),
+                    File("image/png", Data("AQID"), Google("resolution", "medium")),
+                }
+            )
+        );
+        Assert.Equal(
+            "https://aiplatform.googleapis.com/v1beta1/projects/test-project/locations/global/decisions",
+            capture.Uri
+        );
+        var warning = Assert.Single(result.Warnings);
+        Assert.Equal("unsupported", warning.Type);
+        Assert.Equal("providerOptions.googleVertex.cachedContent", warning.Feature);
+        var input = RequestBody(capture)["input"]!.AsArray();
+        Assert.Equal(
+            new[] { "low", "ultra_high", "medium" },
+            input.Select(part => (string?)part!["resolution"]).ToArray()
+        );
+        var error = await Assert.ThrowsAsync<InvalidArgumentException>(() =>
+            model.DoDecideAsync(
+                Call(
+                    state: new List<object?>
+                    {
+                        File(
+                            "audio/mp3",
+                            Data("BwgJ"),
+                            new Dictionary<string, object?>
+                            {
+                                ["googleVertex"] = new Dictionary<string, object?>
+                                {
+                                    ["resolution"] = "low",
+                                },
+                            }
+                        ),
+                    }
+                )
+            )
+        );
+        Assert.Equal("state[0].providerOptions.googleVertex.resolution", error.Parameter);
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "sends per-file resolution and the call-level default for visual files",
         Commit = "084b1f110e7b8f66c52cae91aa9e863ce3477262",
         Coverage = UpstreamCoverage.Covered
@@ -815,6 +890,23 @@ public sealed class GoogleDecisionTests
                 RequestBody(capture)["input"]
             )
         );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "sends the gemini-decision-2 model ID to the Decisions endpoint",
+        Commit = "71814587861baed607a4bd05c98fe663db12b4dd",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Sends_the_gemini_decision_2_model_ID_to_the_Decisions_endpoint()
+    {
+        var (provider, capture) = SetupProvider();
+        var model = provider.DecisionModel("gemini-decision-2");
+        var result = await model.DoDecideAsync(Call());
+        Assert.Equal("gemini-decision-2", model.ModelId);
+        Assert.Equal("gemini-decision-2", result.Response!.ModelId);
+        Assert.Equal("https://example.com/v1beta/decisions", capture.Uri);
+        Assert.Equal("gemini-decision-2", (string?)RequestBody(capture)["model"]);
     }
 
     [Fact]

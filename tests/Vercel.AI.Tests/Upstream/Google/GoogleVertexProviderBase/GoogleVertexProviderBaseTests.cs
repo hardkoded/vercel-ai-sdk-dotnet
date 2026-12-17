@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Google;
 using Vercel.AI.Provider;
+using Vercel.AI.Tests.Upstream.Google.GoogleDecision;
 
 namespace Vercel.AI.Tests.Upstream.Google.GoogleVertexProviderBase;
 
@@ -313,6 +314,91 @@ public sealed class GoogleVertexProviderBaseTests
         {
             Environment.SetEnvironmentVariable("GOOGLE_VERTEX_API_KEY", previous);
         }
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google-vertex/src/google-vertex-provider-base.test.ts::google-vertex-provider-base::should create a decision model targeting the location-scoped decisions resource",
+        Commit = "2006f960a714f938e4292a801914d3f6cebf5af1",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_create_a_decision_model_targeting_the_location_scoped_decisions_resource()
+    {
+        var options = new VertexOptions
+        {
+            Project = "test-project",
+            Region = "global",
+            UpstreamRoutes = true,
+        };
+        options.GenerateAuthToken = _ => Task.FromResult("test-token");
+        var capture = new GoogleDecisionCapture
+        {
+            ResponseJson = GoogleDecisionSupport.Fixture().ToJsonString(),
+        };
+        var model = GoogleVertexProvider
+            .Create(options, capture)
+            .DecisionModel("gemini-decision-2");
+        Assert.Equal("google.vertex.decision", model.Provider);
+        Assert.Equal("gemini-decision-2", model.ModelId);
+        await model.DoDecideAsync(GoogleDecisionSupport.Call());
+        Assert.Equal(
+            "https://aiplatform.googleapis.com/v1beta1/projects/test-project/locations/global/decisions",
+            capture.Uri
+        );
+        Assert.Equal("Bearer test-token", capture.Headers["Authorization"]);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google-vertex/src/google-vertex-provider-base.test.ts::google-vertex-provider-base::should use the multi-region host for decision models",
+        Commit = "2006f960a714f938e4292a801914d3f6cebf5af1",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_use_the_multi_region_host_for_decision_models()
+    {
+        var options = new VertexOptions
+        {
+            Project = "test-project",
+            Region = "eu",
+            UpstreamRoutes = true,
+        };
+        options.GenerateAuthToken = _ => Task.FromResult("test-token");
+        var capture = new GoogleDecisionCapture
+        {
+            ResponseJson = GoogleDecisionSupport.Fixture().ToJsonString(),
+        };
+        var model = GoogleVertexProvider
+            .Create(options, capture)
+            .DecisionModel("gemini-decision-2");
+        await model.DoDecideAsync(GoogleDecisionSupport.Call());
+        Assert.Equal(
+            "https://aiplatform.eu.rep.googleapis.com/v1beta1/projects/test-project/locations/eu/decisions",
+            capture.Uri
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google-vertex/src/google-vertex-provider-base.test.ts::google-vertex-provider-base::should throw for decision models when an Express Mode API key is set",
+        Commit = "2006f960a714f938e4292a801914d3f6cebf5af1",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Should_throw_for_decision_models_when_an_Express_Mode_API_key_is_set()
+    {
+        var provider = GoogleVertexProvider.Create(
+            new VertexOptions
+            {
+                Project = "test-project",
+                Region = "global",
+                ApiKey = "test-api-key",
+                UpstreamRoutes = true,
+            },
+            new RecordingHandler()
+        );
+        var error = Assert.Throws<InvalidOperationException>(() =>
+            provider.DecisionModel("gemini-decision-2")
+        );
+        Assert.Contains("do not support Express Mode API keys", error.Message);
     }
 
     [Fact]
