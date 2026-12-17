@@ -65,7 +65,7 @@ public sealed class QuiverAIImageModel : IImageModel
 
     /// <summary>True when the model takes input images, false when it does not, null when unknown. Maps to <c>supportsFileInputs</c>.</summary>
     public bool? SupportsFileInputs =>
-        ModelId is "arrow-1" or "arrow-1.1" or "arrow-1.1-max" or "arrow-2" or "arrow-2-telos"
+        QuiverAIModelCatalog.ImageModelIds.Contains(ModelId) && ModelId != "arrow-1.0"
             ? true
             : null;
 
@@ -144,6 +144,7 @@ public sealed class QuiverAIImageModel : IImageModel
         }
 
         var images = new List<object?>();
+        var mediaTypes = new List<string?>();
         var imageMetadata = new JsonArray();
         var index = 0;
         foreach (var item in data.EnumerateArray())
@@ -162,6 +163,12 @@ public sealed class QuiverAIImageModel : IImageModel
             }
 
             images.Add(Encoding.UTF8.GetBytes(svg));
+            mediaTypes.Add(
+                item.TryGetProperty("mime_type", out var itemMimeType)
+                && itemMimeType.ValueKind == JsonValueKind.String
+                    ? itemMimeType.GetString()
+                    : null
+            );
             var metadata = new JsonObject
             {
                 ["index"] = index++,
@@ -224,7 +231,8 @@ public sealed class QuiverAIImageModel : IImageModel
                 response.Headers,
                 timestamp: responseTimestamp.UtcDateTime,
                 modelId: ModelId
-            )
+            ),
+            mediaTypes: mediaTypes
         );
     }
 
@@ -291,12 +299,41 @@ public sealed class QuiverAIImageModel : IImageModel
 
     private JsonObject BuildRequestBody(ImageModelCall call, QuiverAIOptions options)
     {
-        if ((ModelId == "arrow-2" || ModelId == "arrow-2-telos") && options.MaxOutputTokens > 65536)
+        var entry = QuiverAIModelCatalog.GetQuiverAIImageModelEntry(ModelId);
+        foreach (
+            var (name, value) in new (string, bool)[]
+            {
+                ("temperature", options.Temperature != null),
+                ("topP", options.TopP != null),
+                ("presencePenalty", options.HasPresencePenalty),
+            }
+        )
+        {
+            if (value && entry.ProviderOptions[name] == ModelCapability.Unsupported)
+            {
+                throw new InvalidArgumentException(
+                    "providerOptions.quiverai." + name,
+                    null,
+                    "QuiverAI model \"" + ModelId + "\" does not support " + name + "."
+                );
+            }
+        }
+
+        var maxOutputTokens = entry.RequestConfig.MaxOutputTokens;
+        if (
+            options.MaxOutputTokens != null
+            && maxOutputTokens != null
+            && options.MaxOutputTokens > maxOutputTokens
+        )
         {
             throw new InvalidArgumentException(
                 "maxOutputTokens",
                 options.MaxOutputTokens,
-                "QuiverAI model \"" + ModelId + "\" supports at most 65536 output tokens."
+                "QuiverAI model \""
+                    + ModelId
+                    + "\" supports at most "
+                    + maxOutputTokens
+                    + " output tokens."
             );
         }
 
@@ -396,12 +433,12 @@ public sealed class QuiverAIImageModel : IImageModel
 
     private JsonObject BuildAnimationBody(ImageModelCall call, QuiverAIOptions options)
     {
-        if (ModelId != "arrow-2" && ModelId != "arrow-2-telos")
+        if (!QuiverAIModelCatalog.GetQuiverAIImageModelEntry(ModelId).RequestConfig.EditModel)
         {
             throw new InvalidArgumentException(
                 "modelId",
                 ModelId,
-                "QuiverAI animate is supported by the \"arrow-2\" and \"arrow-2-telos\" models."
+                "QuiverAI animate requires an Arrow 2 or 2.5 model, including Telos variants."
             );
         }
 
@@ -485,12 +522,12 @@ public sealed class QuiverAIImageModel : IImageModel
 
     private JsonObject BuildEditBody(ImageModelCall call, QuiverAIOptions options)
     {
-        if (ModelId != "arrow-2" && ModelId != "arrow-2-telos")
+        if (!QuiverAIModelCatalog.GetQuiverAIImageModelEntry(ModelId).RequestConfig.EditModel)
         {
             throw new InvalidArgumentException(
                 "modelId",
                 ModelId,
-                "QuiverAI SVG editing is supported by the \"arrow-2\" and \"arrow-2-telos\" models."
+                "QuiverAI SVG editing requires an Arrow 2 or 2.5 model, including Telos variants."
             );
         }
 

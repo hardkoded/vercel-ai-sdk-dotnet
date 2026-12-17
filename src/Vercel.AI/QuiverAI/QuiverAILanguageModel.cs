@@ -208,6 +208,28 @@ public sealed class QuiverAILanguageModel : ILanguageModel
 
         var warnings = new List<CallWarning>();
         var prepared = options.Copy();
+        if (QuiverAIModelCatalog.GetQuiverAILanguageModelEntry(modelId).RequestConfig.OmitSampling)
+        {
+            if (options.Temperature is not null)
+            {
+                warnings.Add(new CallWarning("unsupported", "temperature", null));
+            }
+
+            if (options.TopP is not null)
+            {
+                warnings.Add(new CallWarning("unsupported", "topP", null));
+            }
+
+            if (options.PresencePenalty is not null)
+            {
+                warnings.Add(new CallWarning("unsupported", "presencePenalty", null));
+            }
+
+            prepared.Temperature = null;
+            prepared.TopP = null;
+            prepared.PresencePenalty = null;
+        }
+
         if (reasoningEffort is null && ReasoningMap.IsCustomReasoning(options.Reasoning))
         {
             var mappingWarnings = new List<ModelWarning>();

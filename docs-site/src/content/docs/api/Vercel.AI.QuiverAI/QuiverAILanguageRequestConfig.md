@@ -27,6 +27,23 @@ Request defaults of the language models. Maps to `quiveraiRequestDefaults.langua
 
 ## Properties
 
+<a id="Vercel_AI_QuiverAI_QuiverAILanguageRequestConfig_OmitSampling_"></a>
+<a id="Vercel_AI_QuiverAI_QuiverAILanguageRequestConfig_OmitSampling"></a>
+
+### OmitSampling
+
+
+```csharp
+public bool OmitSampling { get; init; }
+```
+
+
+Maps to `omitSampling`.
+
+**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L63)
+
 <a id="Vercel_AI_QuiverAI_QuiverAILanguageRequestConfig_ReasoningEfforts_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAILanguageRequestConfig_ReasoningEfforts"></a>
 

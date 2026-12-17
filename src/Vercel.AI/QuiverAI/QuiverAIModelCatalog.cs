@@ -33,7 +33,7 @@ public static class QuiverAIProviderOptions
             ["topP"] = new("Nucleus sampling top-p (0-1)."),
             ["presencePenalty"] = new("Presence penalty (-2 to 2)."),
             ["maxOutputTokens"] = new(
-                "Maximum number of output tokens (1 - 65536 for Arrow 2 models). The legacy upper bound of 131072 is retained for other model IDs."
+                "Maximum number of output tokens (1 - 65536 for Arrow 2 and 2.5 SVG endpoints). The legacy upper bound of 131072 is retained for other model IDs."
             ),
             ["orchestratorMaxOutputTokens"] = new(
                 "Provider orchestrator token budget for SVG editing (1-65536)."
@@ -58,6 +58,9 @@ public sealed class QuiverAILanguageRequestConfig
 
     /// <summary>Maps to <c>reasoningEfforts</c>.</summary>
     public IReadOnlyList<string> ReasoningEfforts { get; init; } = [];
+
+    /// <summary>Maps to <c>omitSampling</c>.</summary>
+    public bool OmitSampling { get; init; }
 }
 
 /// <summary>Request configuration of an image model. Maps to <c>requestConfig.image</c> of <c>getQuiverAIImageModelEntry</c>.</summary>
@@ -130,25 +133,45 @@ public static class QuiverAIModelCatalog
 
     private static readonly string[] ReasoningEfforts = ["low", "medium", "high", "xhigh"];
 
-    private static readonly IReadOnlyDictionary<string, ImagePolicy> ImagePolicies = new Dictionary<
+    // The native SVG endpoints cap output at 65,536 even for models with
+    // a higher output limit on the Responses endpoint.
+    private static readonly ModelPolicy Arrow2ImagePolicy = new(16, 65536, true);
+
+    private static readonly ModelPolicy Arrow25Policy = Arrow2ImagePolicy with
+    {
+        LanguageInputsImage = true,
+    };
+
+    private static readonly IReadOnlyDictionary<string, ModelPolicy> ModelPolicies = new Dictionary<
         string,
-        ImagePolicy
+        ModelPolicy
     >(StringComparer.Ordinal)
     {
         ["arrow-1"] = new(4, null, false),
         ["arrow-1.0"] = new(4, null, false),
         ["arrow-1.1"] = new(4, null, false),
         ["arrow-1.1-max"] = new(16, null, false),
-        ["arrow-2"] = new(16, 65536, true),
-        ["arrow-2-telos"] = new(16, 65536, true),
+        ["arrow-2"] = Arrow2ImagePolicy,
+        ["arrow-2-telos"] = Arrow2ImagePolicy,
+        ["arrow-2.5"] = Arrow25Policy with { Sampling = true },
+        ["arrow-2.5-telos"] = Arrow25Policy with { Sampling = false },
     };
 
     /// <summary>Maps to <c>quiveraiLanguageModelIds</c>.</summary>
-    public static IReadOnlyList<string> LanguageModelIds { get; } = ["arrow-2", "arrow-2-telos"];
+    public static IReadOnlyList<string> LanguageModelIds { get; } =
+    ["arrow-2", "arrow-2-telos", "arrow-2.5", "arrow-2.5-telos"];
 
     /// <summary>Maps to <c>quiveraiImageModelIds</c>.</summary>
     public static IReadOnlyList<string> ImageModelIds { get; } =
-    ["arrow-1", "arrow-1.1", "arrow-1.1-max", "arrow-2", "arrow-2-telos"];
+    [
+        "arrow-1",
+        "arrow-1.1",
+        "arrow-1.1-max",
+        "arrow-2",
+        "arrow-2-telos",
+        "arrow-2.5",
+        "arrow-2.5-telos",
+    ];
 
     /// <summary>Maps to <c>quiveraiRequestDefaults.language</c>.</summary>
     public static QuiverAILanguageRequestConfig LanguageRequestDefaults { get; } =
@@ -169,14 +192,24 @@ public static class QuiverAIModelCatalog
     {
         var known = LanguageModelIds.Contains(modelId);
         var optionSupport = known ? ModelCapability.Supported : ModelCapability.Unknown;
+        var policy = ModelPolicies.TryGetValue(modelId, out var found) ? found : null;
+        var sampling = policy?.Sampling is { } flag
+            ? ModelCapability.From(flag)
+            : ModelCapability.Unknown;
         return new QuiverAILanguageModelEntry
         {
             Capabilities = new LanguageCapabilities
             {
                 Inputs = new LanguageInputCapabilities
                 {
-                    Image = ModelCapability.Unknown,
-                    Audio = ModelCapability.Unknown,
+                    Image =
+                        policy?.LanguageInputsImage == true
+                            ? ModelCapability.Supported
+                            : ModelCapability.Unknown,
+                    Audio =
+                        policy?.LanguageInputsImage == true
+                            ? ModelCapability.Unsupported
+                            : ModelCapability.Unknown,
                 },
                 ObjectGeneration = ModelCapability.Unsupported,
                 Tools = new LanguageToolCapabilities
@@ -191,8 +224,8 @@ public static class QuiverAIModelCatalog
                 },
                 Sampling = new LanguageSamplingCapabilities
                 {
-                    Temperature = ModelCapability.Unknown,
-                    TopP = ModelCapability.Unknown,
+                    Temperature = sampling,
+                    TopP = sampling,
                     Logprobs = ModelCapability.Unknown,
                 },
             },
@@ -201,7 +234,12 @@ public static class QuiverAIModelCatalog
                 ["reasoningEffort"] = optionSupport,
                 ["reasoningSummary"] = optionSupport,
             },
-            RequestConfig = LanguageRequestDefaults,
+            RequestConfig = new QuiverAILanguageRequestConfig
+            {
+                StructuredOutputs = LanguageRequestDefaults.StructuredOutputs,
+                ReasoningEfforts = LanguageRequestDefaults.ReasoningEfforts,
+                OmitSampling = policy?.Sampling == false,
+            },
         };
     }
 
@@ -209,7 +247,7 @@ public static class QuiverAIModelCatalog
     public static QuiverAIImageModelEntry GetQuiverAIImageModelEntry(string modelId)
     {
         var known = ImageModelIds.Contains(modelId);
-        var policy = ImagePolicies.TryGetValue(modelId, out var found) ? found : null;
+        var policy = ModelPolicies.TryGetValue(modelId, out var found) ? found : null;
         var arrow2 = policy?.Arrow2 ?? false;
         var support = known ? ModelCapability.Supported : ModelCapability.Unknown;
         var editOnly = arrow2
@@ -222,13 +260,22 @@ public static class QuiverAIModelCatalog
             options[key] = support;
         }
 
+        var generateOrVectorizeSampling =
+            policy?.Sampling == false
+                ? ModelCapability.Unsupported
+                : ModelCapability.When("Generate and vectorize only.");
+
         options["operation"] = ModelCapability.When(
-            "Generate and vectorize use image models; animate and edit require Arrow 2 or Arrow 2 Telos."
+            "Generate and vectorize use image models; animate and edit require an Arrow 2 or 2.5 model, including Telos variants."
         );
         options["instructions"] = ModelCapability.When("Generate only.");
         options["attributes"] = ModelCapability.When("Generate and vectorize only.");
-        options["topP"] = ModelCapability.When("Generate and vectorize only.");
-        options["presencePenalty"] = ModelCapability.When("Generate and vectorize only.");
+        options["temperature"] =
+            policy?.Sampling is { } temperature ? ModelCapability.From(temperature)
+            : known ? ModelCapability.Supported
+            : ModelCapability.Unknown;
+        options["topP"] = generateOrVectorizeSampling;
+        options["presencePenalty"] = generateOrVectorizeSampling;
         options["autoCrop"] = ModelCapability.When("Vectorize only.");
         options["targetSize"] = ModelCapability.When("Vectorize only.");
         options["referenceImages"] = editOnly;
@@ -268,9 +315,11 @@ public static class QuiverAIModelCatalog
         return GetQuiverAILanguageModelEntry(modelId).Capabilities.Reasoning.Efforts!;
     }
 
-    private sealed record ImagePolicy(
+    private sealed record ModelPolicy(
         int GenerateReferenceLimit,
         int? MaxOutputTokens,
-        bool Arrow2
+        bool Arrow2,
+        bool LanguageInputsImage = false,
+        bool? Sampling = null
     );
 }

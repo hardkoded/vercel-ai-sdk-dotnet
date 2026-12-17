@@ -1924,7 +1924,7 @@ These image models report `SupportsFileInputs` and `SupportsMaskInputs` (map to 
 - `DeepInfraImageModel`: both are `true` for `stabilityai/sd3.5`, `stabilityai/sd3.5-medium`, `stabilityai/sdxl-turbo`, the `black-forest-labs/FLUX-*` and `FLUX.1-Kontext-*` ids and `Qwen/Qwen-Image-Edit`, and `null` otherwise.
 - `FireworksImageModel`: `SupportsFileInputs` is `true` for `flux-kontext-pro` and `flux-kontext-max`, `false` for the other known `accounts/fireworks/models/*` image ids, and `null` otherwise. `SupportsMaskInputs` is `false` when `SupportsFileInputs` is known, and `null` otherwise.
 - `LumaImageModel`: `photon-1` and `photon-flash-1` take files (`true`) and no mask (`false`). Any other id is `null`.
-- `QuiverAIImageModel`: `arrow-1`, `arrow-1.1`, `arrow-1.1-max`, `arrow-2` and `arrow-2-telos` take files (`true`) and no mask (`false`). Any other id is `null`.
+- `QuiverAIImageModel`: `arrow-1`, `arrow-1.1`, `arrow-1.1-max`, `arrow-2`, `arrow-2-telos`, `arrow-2.5` and `arrow-2.5-telos` take files (`true`) and no mask (`false`). Any other id is `null`.
 - `ReplicateImageModel`: `black-forest-labs/flux-fill-pro` and `flux-fill-dev` take files and a mask (`true`, `true`). `black-forest-labs/flux-2-pro` and `flux-2-dev` take files and no mask (`true`, `false`). Any other id is `null`.
 
 ## Replicate image models
@@ -2460,7 +2460,11 @@ When Gladia reports a failed job, the call throws an `AiSdkError` named `Transcr
 
 ## QuiverAI language models
 
-`QuiverAIProvider.LanguageModel(modelId)` creates an Arrow language model (`arrow-2` or `arrow-2-telos`) for QuiverAI's stateless `POST /v1/responses` endpoint. The provider id is `quiverai.responses`. The model reuses the Open Responses transport and applies QuiverAI's request policy.
+`QuiverAIProvider.LanguageModel(modelId)` creates an Arrow language model (`arrow-2.5`, `arrow-2.5-telos`, `arrow-2` or `arrow-2-telos`) for QuiverAI's stateless `POST /v1/responses` endpoint. The provider id is `quiverai.responses`. The model reuses the Open Responses transport and applies QuiverAI's request policy.
+
+Arrow 2.5 can produce up to 65,536 output tokens. Arrow 2.5 Telos can produce up to 125,000 for detailed illustrations and diagrams. With `arrow-2.5-telos`, `DoGenerateAsync` and `DoStreamAsync` omit `Temperature`, `TopP`, and `PresencePenalty` from the request and return an `unsupported` warning for each one you set. The image provider rejects the same options on `arrow-2.5-telos` with an `InvalidArgumentException` before it sends a request. The native SVG endpoints accept at most 65,536 `maxOutputTokens` for Arrow 2 and 2.5, including Telos variants. Animation and editing need an Arrow 2 or 2.5 model.
+
+QuiverAI image results report the media type of each SVG the API returns (`image/svg+xml`) on `GeneratedImage.MediaType`. An image model reports it with `ImageModelResult.MediaTypes` (maps to `mediaTypes`), one entry per image. `GenerateImage` uses an entry instead of detecting the type from the bytes.
 
 Namespaces: `Vercel.AI.QuiverAI`.
 
