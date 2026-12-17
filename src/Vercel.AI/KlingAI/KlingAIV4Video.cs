@@ -26,6 +26,12 @@ internal static class KlingAIV4Video
     private static readonly IReadOnlyDictionary<int, string> s_klingV4FlashResolutionTiers =
         new Dictionary<int, string> { [720] = "720p" };
 
+    private static readonly IReadOnlyDictionary<int, string> s_klingV45PreviewResolutionTiers =
+        new Dictionary<int, string> { [480] = "480p", [1080] = "1080p" };
+
+    private static readonly IReadOnlyDictionary<int, string> s_klingDraftToVideoResolutionTiers =
+        new Dictionary<int, string> { [1080] = "1080p" };
+
     private static readonly HashSet<string> s_supportedVideoAspectRatios = new(
         StringComparer.Ordinal
     )
@@ -112,7 +118,7 @@ internal static class KlingAIV4Video
             warnings.Add(
                 OperationWarning.Unsupported(
                     "generateAudio",
-                    "KlingAI 4.0 video models always generate audio and do not support disabling audio."
+                    "KlingAI 4.0+ video models always generate audio and do not support disabling audio."
                 )
             );
         }
@@ -131,6 +137,40 @@ internal static class KlingAIV4Video
         }
 
         var isFlash = modelId.EndsWith("-flash", StringComparison.Ordinal);
+        var isKling45Preview = modelId == "kling-4.5-preview";
+        var explicitEndpoint = klingaiOptions.String("endpoint");
+
+        if (isKling45Preview && explicitEndpoint == "omni-video")
+        {
+            throw new AiSdkException("Kling 4.5 Preview does not support the omni-video endpoint.");
+        }
+
+        if (
+            explicitEndpoint == "draft-to-video"
+            || (isKling45Preview && klingaiOptions.Get("draftId") != null)
+        )
+        {
+            if (!isKling45Preview)
+            {
+                throw new AiSdkException(
+                    "The draft-to-video endpoint is only supported by kling-4.5-preview."
+                );
+            }
+
+            return BuildDraftToVideoRequest(modelId, options, klingaiOptions, warnings);
+        }
+
+        if (!isKling45Preview && klingaiOptions.Get("draftId") != null)
+        {
+            warnings.Add(
+                OperationWarning.Unsupported(
+                    "providerOptions.klingai.draftId",
+                    "providerOptions.klingai.draftId is only supported by kling-4.5-preview; it was ignored."
+                )
+            );
+        }
+
+        var dropOmniInputs = isKling45Preview;
         var contentItems = new List<JsonObject>();
         var frameImages = options.FrameImages;
         var inputReferences = options.InputReferences;
@@ -165,7 +205,13 @@ internal static class KlingAIV4Video
                         new JsonObject { ["type"] = "prompt", ["text"] = Str(item, "text") }
                     );
                 }
-                else if (isFlash && (type == "middle_frame" || type == "last_frame"))
+                else if (
+                    (isFlash && (type == "middle_frame" || type == "last_frame"))
+                    || (
+                        dropOmniInputs
+                        && (type == "middle_frame" || s_omniOnlyContentTypes.Contains(type))
+                    )
+                )
                 {
                     warnings.Add(
                         OperationWarning.Unsupported(
@@ -240,91 +286,126 @@ internal static class KlingAIV4Video
                 }
             }
 
-            var imageIndex = 1;
-            var videoIndex = 1;
-            var usedBaseVideo = false;
-            foreach (var reference in inputReferences ?? [])
+            if (dropOmniInputs)
             {
-                if (IsAudioFile(reference))
+                if (inputReferences is { Count: > 0 })
                 {
                     warnings.Add(
                         OperationWarning.Unsupported(
                             "inputReferences",
-                            "KlingAI 4.0 does not accept audio files in inputReferences."
+                            modelId + " does not support inputReferences; they were ignored."
                         )
                     );
-                    continue;
                 }
-
-                if (IsVideoFile(reference))
+            }
+            else
+            {
+                var imageIndex = 1;
+                var videoIndex = 1;
+                var usedBaseVideo = false;
+                foreach (var reference in inputReferences ?? [])
                 {
-                    if (reference.Type != "url")
+                    if (IsAudioFile(reference))
                     {
                         warnings.Add(
                             OperationWarning.Unsupported(
                                 "inputReferences",
-                                "KlingAI 4.0 video references require a URL; binary/base64 video input was ignored."
+                                "KlingAI 4.0 does not accept audio files in inputReferences."
                             )
                         );
                         continue;
                     }
 
-                    var videoType = "feature_video";
-                    if (klingaiOptions.String("referenceVideoType") == "base")
+                    if (IsVideoFile(reference))
                     {
-                        if (!usedBaseVideo)
-                        {
-                            videoType = "base_video";
-                            usedBaseVideo = true;
-                        }
-                        else
+                        if (reference.Type != "url")
                         {
                             warnings.Add(
-                                new OperationWarning(
-                                    "compatibility",
-                                    feature: "providerOptions.klingai.referenceVideoType",
-                                    details: "KlingAI 4.0 supports at most one base_video; additional reference videos were sent as feature_video."
+                                OperationWarning.Unsupported(
+                                    "inputReferences",
+                                    "KlingAI 4.0 video references require a URL; binary/base64 video input was ignored."
                                 )
                             );
+                            continue;
                         }
-                    }
 
-                    contentItems.Add(
-                        new JsonObject
+                        var videoType = "feature_video";
+                        if (klingaiOptions.String("referenceVideoType") == "base")
                         {
-                            ["type"] = videoType,
-                            ["url"] = reference.Url,
-                            ["id"] =
-                                "video_" + (videoIndex++).ToString(CultureInfo.InvariantCulture),
+                            if (!usedBaseVideo)
+                            {
+                                videoType = "base_video";
+                                usedBaseVideo = true;
+                            }
+                            else
+                            {
+                                warnings.Add(
+                                    new OperationWarning(
+                                        "compatibility",
+                                        feature: "providerOptions.klingai.referenceVideoType",
+                                        details: "KlingAI 4.0 supports at most one base_video; additional reference videos were sent as feature_video."
+                                    )
+                                );
+                            }
                         }
-                    );
-                }
-                else
-                {
-                    contentItems.Add(
-                        new JsonObject
-                        {
-                            ["type"] = "refer_image",
-                            ["url"] = KlingAIV4Tasks.FileToKlingBase64OrUrl(reference),
-                            ["id"] =
-                                "image_" + (imageIndex++).ToString(CultureInfo.InvariantCulture),
-                        }
-                    );
+
+                        contentItems.Add(
+                            new JsonObject
+                            {
+                                ["type"] = videoType,
+                                ["url"] = reference.Url,
+                                ["id"] =
+                                    "video_"
+                                    + (videoIndex++).ToString(CultureInfo.InvariantCulture),
+                            }
+                        );
+                    }
+                    else
+                    {
+                        contentItems.Add(
+                            new JsonObject
+                            {
+                                ["type"] = "refer_image",
+                                ["url"] = KlingAIV4Tasks.FileToKlingBase64OrUrl(reference),
+                                ["id"] =
+                                    "image_"
+                                    + (imageIndex++).ToString(CultureInfo.InvariantCulture),
+                            }
+                        );
+                    }
                 }
             }
 
-            if (elements is { ValueKind: JsonValueKind.Array } elementList)
+            if (dropOmniInputs)
             {
-                foreach (var element in elementList.EnumerateArray())
+                if (
+                    elements is { ValueKind: JsonValueKind.Array } droppedElements
+                    && droppedElements.GetArrayLength() > 0
+                )
                 {
-                    contentItems.Add(
-                        new JsonObject
-                        {
-                            ["type"] = "element",
-                            ["element_id"] = Str(element, "elementId"),
-                            ["id"] = Str(element, "id"),
-                        }
+                    warnings.Add(
+                        OperationWarning.Unsupported(
+                            "providerOptions.klingai.elements",
+                            modelId + " does not support elements; they were ignored."
+                        )
                     );
+                }
+            }
+            else
+            {
+                if (elements is { ValueKind: JsonValueKind.Array } elementList)
+                {
+                    foreach (var element in elementList.EnumerateArray())
+                    {
+                        contentItems.Add(
+                            new JsonObject
+                            {
+                                ["type"] = "element",
+                                ["element_id"] = Str(element, "elementId"),
+                                ["id"] = Str(element, "id"),
+                            }
+                        );
+                    }
                 }
             }
 
@@ -388,6 +469,17 @@ internal static class KlingAIV4Video
             }
         }
 
+        if (dropOmniInputs && klingaiOptions.Get("referenceVideoType") != null)
+        {
+            warnings.Add(
+                OperationWarning.Unsupported(
+                    "providerOptions.klingai.referenceVideoType",
+                    modelId
+                        + " does not support providerOptions.klingai.referenceVideoType; it was ignored."
+                )
+            );
+        }
+
         var nonPromptItems = contentItems.Where(item => Type(item) != "prompt").ToList();
         var hasOmniOnlyContent = nonPromptItems.Any(item =>
             s_omniOnlyContentTypes.Contains(Type(item) ?? string.Empty)
@@ -419,11 +511,16 @@ internal static class KlingAIV4Video
         }
 
         var audio = klingaiOptions.String("audio");
+        var promptMode = klingaiOptions.String("promptMode");
 
         string endpoint;
-        if (klingaiOptions.String("endpoint") is { } explicitEndpoint)
+        if (explicitEndpoint != null)
         {
             endpoint = explicitEndpoint;
+        }
+        else if (isKling45Preview)
+        {
+            endpoint = hasKeyframes ? "image-to-video" : "text-to-video";
         }
         else if (hasOmniOnlyContent || audio != null || aspectRatio == "adaptive")
         {
@@ -438,6 +535,54 @@ internal static class KlingAIV4Video
         else
         {
             endpoint = "text-to-video";
+        }
+
+        if (isKling45Preview && endpoint == "image-to-video")
+        {
+            var firstFrameCount = 0;
+            var lastFrameCount = 0;
+            var firstFrameIndex = -1;
+            var lastFrameIndex = -1;
+            for (var index = 0; index < contentItems.Count; index++)
+            {
+                var type = Type(contentItems[index]);
+                if (type == "first_frame")
+                {
+                    firstFrameCount++;
+                    if (firstFrameIndex == -1)
+                    {
+                        firstFrameIndex = index;
+                    }
+                }
+                else if (type == "last_frame")
+                {
+                    lastFrameCount++;
+                    if (lastFrameIndex == -1)
+                    {
+                        lastFrameIndex = index;
+                    }
+                }
+            }
+
+            if (firstFrameCount == 0)
+            {
+                throw new AiSdkException(
+                    lastFrameCount > 0
+                        ? "Kling 4.5 Preview image-to-video requires a first frame; a last frame alone is not supported."
+                        : "Kling 4.5 Preview image-to-video requires exactly one first frame."
+                );
+            }
+
+            if (
+                firstFrameCount > 1
+                || lastFrameCount > 1
+                || (lastFrameIndex != -1 && lastFrameIndex < firstFrameIndex)
+            )
+            {
+                throw new AiSdkException(
+                    "Kling 4.5 Preview image-to-video accepts one first_frame followed by at most one last_frame."
+                );
+            }
         }
 
         // Kling 4.0 Flash image-to-video defines first_frame as { type, url } only.
@@ -460,6 +605,23 @@ internal static class KlingAIV4Video
             settings["duration"] = options.Duration;
         }
 
+        if (promptMode != null)
+        {
+            if (isKling45Preview)
+            {
+                settings["prompt_mode"] = promptMode;
+            }
+            else
+            {
+                warnings.Add(
+                    OperationWarning.Unsupported(
+                        "providerOptions.klingai.promptMode",
+                        "providerOptions.klingai.promptMode is only supported by kling-4.5-preview; it was ignored."
+                    )
+                );
+            }
+        }
+
         if (endpoint == "omni-video")
         {
             if (audio != null)
@@ -479,12 +641,15 @@ internal static class KlingAIV4Video
                 warnings.Add(
                     OperationWarning.Unsupported(
                         "providerOptions.klingai.audio",
-                        "providerOptions.klingai.audio is only supported on the omni-video endpoint."
+                        isKling45Preview
+                            ? modelId
+                                + " does not support providerOptions.klingai.audio; it was ignored."
+                            : "providerOptions.klingai.audio is only supported on the omni-video endpoint."
                     )
                 );
             }
 
-            if (aspectRatio == "adaptive")
+            if (aspectRatio == "adaptive" && !isKling45Preview)
             {
                 warnings.Add(
                     OperationWarning.Unsupported(
@@ -516,7 +681,10 @@ internal static class KlingAIV4Video
                 warnings.Add(
                     OperationWarning.Unsupported(
                         "providerOptions.klingai.audio",
-                        "providerOptions.klingai.audio is only supported on the omni-video endpoint."
+                        isKling45Preview
+                            ? modelId
+                                + " does not support providerOptions.klingai.audio; it was ignored."
+                            : "providerOptions.klingai.audio is only supported on the omni-video endpoint."
                     )
                 );
             }
@@ -532,25 +700,7 @@ internal static class KlingAIV4Video
             }
         }
 
-        var requestOptions = new JsonObject();
-        var callbackUrl = klingaiOptions.String("callbackUrl") ?? options.WebhookUrl;
-        if (callbackUrl != null)
-        {
-            requestOptions["callback_url"] = callbackUrl;
-        }
-
-        if (klingaiOptions.String("externalTaskId") is { } externalTaskId)
-        {
-            requestOptions["external_task_id"] = externalTaskId;
-        }
-
-        if (klingaiOptions.Get("watermarkEnabled") is { } watermarkEnabled)
-        {
-            requestOptions["watermark_info"] = new JsonObject
-            {
-                ["enabled"] = JsonNode.Parse(watermarkEnabled.GetRawText()),
-            };
-        }
+        var requestOptions = BuildKlingV4RequestOptions(options, klingaiOptions);
 
         var body = new JsonObject();
         if (endpoint == "text-to-video")
@@ -588,6 +738,207 @@ internal static class KlingAIV4Video
         return ("/" + endpoint + "/" + PathSegments.Encode(modelId), body);
     }
 
+    private static (string EndpointPath, JsonObject Body) BuildDraftToVideoRequest(
+        string modelId,
+        VideoModelCall options,
+        KlingAIVideoModelOptions klingaiOptions,
+        List<OperationWarning> warnings
+    )
+    {
+        var draftId = klingaiOptions.String("draftId")?.Trim();
+        if (string.IsNullOrEmpty(draftId))
+        {
+            throw new AiSdkException(
+                "Kling 4.5 Preview draft-to-video requires a non-empty draftId."
+            );
+        }
+
+        void Ignored(string feature, string name) =>
+            warnings.Add(
+                OperationWarning.Unsupported(
+                    feature,
+                    "KlingAI draft-to-video reuses the original draft parameters and "
+                        + "does not accept "
+                        + name
+                        + "; "
+                        + (
+                            name is "frameImages" or "inputReferences" or "elements"
+                                ? "they were"
+                                : "it was"
+                        )
+                        + " ignored."
+                )
+            );
+
+        if (!string.IsNullOrWhiteSpace(options.Prompt))
+        {
+            Ignored("prompt", "prompt");
+        }
+
+        if (options.Image != null)
+        {
+            Ignored("image", "image");
+        }
+
+        if (options.FrameImages is { Count: > 0 })
+        {
+            Ignored("frameImages", "frameImages");
+        }
+
+        if (options.InputReferences is { Count: > 0 })
+        {
+            Ignored("inputReferences", "inputReferences");
+        }
+
+        if (klingaiOptions.Get("contents") != null)
+        {
+            Ignored("providerOptions.klingai.contents", "contents");
+        }
+
+        if (
+            klingaiOptions.Get("elements") is { ValueKind: JsonValueKind.Array } elements
+            && elements.GetArrayLength() > 0
+        )
+        {
+            Ignored("providerOptions.klingai.elements", "elements");
+        }
+
+        if (klingaiOptions.Get("imageTail") != null)
+        {
+            Ignored("providerOptions.klingai.imageTail", "imageTail");
+        }
+
+        if (options.Duration != null)
+        {
+            warnings.Add(
+                OperationWarning.Unsupported(
+                    "duration",
+                    "KlingAI draft-to-video reuses the original draft duration and does not accept duration; it was ignored."
+                )
+            );
+        }
+
+        if (options.AspectRatio != null || klingaiOptions.Get("aspectRatio") != null)
+        {
+            warnings.Add(
+                OperationWarning.Unsupported(
+                    "aspectRatio",
+                    "KlingAI draft-to-video reuses the original draft aspect ratio and does not accept aspectRatio; it was ignored."
+                )
+            );
+        }
+
+        if (klingaiOptions.Get("promptMode") != null)
+        {
+            Ignored("providerOptions.klingai.promptMode", "promptMode");
+        }
+
+        if (klingaiOptions.Get("audio") != null)
+        {
+            Ignored("providerOptions.klingai.audio", "audio");
+        }
+
+        if (klingaiOptions.Get("referenceVideoType") != null)
+        {
+            Ignored("providerOptions.klingai.referenceVideoType", "referenceVideoType");
+        }
+
+        var resolution = ResolveDraftToVideoResolution(options, klingaiOptions, warnings);
+        var settings = new JsonObject();
+        if (resolution != null)
+        {
+            settings["resolution"] = resolution;
+        }
+
+        var requestOptions = BuildKlingV4RequestOptions(options, klingaiOptions);
+        var body = new JsonObject { ["draft_id"] = draftId };
+        if (settings.Count > 0)
+        {
+            body["settings"] = settings;
+        }
+
+        if (requestOptions.Count > 0)
+        {
+            body["options"] = requestOptions;
+        }
+
+        return ("/draft-to-video/" + PathSegments.Encode(modelId), body);
+    }
+
+    private static string? ResolveDraftToVideoResolution(
+        VideoModelCall options,
+        KlingAIVideoModelOptions klingaiOptions,
+        List<OperationWarning> warnings
+    )
+    {
+        if (klingaiOptions.String("resolution") is { } explicitResolution)
+        {
+            if (explicitResolution == "1080p")
+            {
+                return "1080p";
+            }
+
+            warnings.Add(
+                OperationWarning.Unsupported(
+                    "resolution",
+                    "KlingAI draft-to-video only supports \"1080p\" resolution; \""
+                        + explicitResolution
+                        + "\" was ignored."
+                )
+            );
+            return null;
+        }
+
+        if (options.Resolution == null)
+        {
+            return null;
+        }
+
+        var tier = MapResolutionToTier(options.Resolution, s_klingDraftToVideoResolutionTiers);
+        if (tier == "1080p")
+        {
+            return "1080p";
+        }
+
+        warnings.Add(
+            OperationWarning.Unsupported(
+                "resolution",
+                "Resolution "
+                    + options.Resolution
+                    + " is not supported by KlingAI draft-to-video (only 1080p is supported); it was ignored."
+            )
+        );
+        return null;
+    }
+
+    private static JsonObject BuildKlingV4RequestOptions(
+        VideoModelCall options,
+        KlingAIVideoModelOptions klingaiOptions
+    )
+    {
+        var requestOptions = new JsonObject();
+        var callbackUrl = klingaiOptions.String("callbackUrl") ?? options.WebhookUrl;
+        if (callbackUrl != null)
+        {
+            requestOptions["callback_url"] = callbackUrl;
+        }
+
+        if (klingaiOptions.String("externalTaskId") is { } externalTaskId)
+        {
+            requestOptions["external_task_id"] = externalTaskId;
+        }
+
+        if (klingaiOptions.Get("watermarkEnabled") is { } watermarkEnabled)
+        {
+            requestOptions["watermark_info"] = new JsonObject
+            {
+                ["enabled"] = JsonNode.Parse(watermarkEnabled.GetRawText()),
+            };
+        }
+
+        return requestOptions;
+    }
+
     /// <summary>
     /// Builds the completed status of a Kling 4.0+ video task. Throws when the task has no video output.
     /// Maps to <c>buildKlingV4VideoCompletedResult</c>.
@@ -623,6 +974,11 @@ internal static class KlingAIV4Video
                 entry["duration"] = output.Duration;
             }
 
+            if (output.ExpiresAt != null)
+            {
+                entry["expiresAt"] = output.ExpiresAt;
+            }
+
             videoMetadata.Add(entry);
         }
 
@@ -654,9 +1010,34 @@ internal static class KlingAIV4Video
         List<OperationWarning> warnings
     )
     {
+        var isKling45Preview = modelId == "kling-4.5-preview";
         if (klingaiOptions.String("resolution") is { } explicitResolution)
         {
-            return explicitResolution;
+            if (isKling45Preview)
+            {
+                if (explicitResolution != "480p" && explicitResolution != "1080p")
+                {
+                    throw new AiSdkException(
+                        "Kling 4.5 Preview supports only 480p and 1080p resolutions."
+                    );
+                }
+
+                return explicitResolution;
+            }
+
+            if (explicitResolution == "480p")
+            {
+                warnings.Add(
+                    OperationWarning.Unsupported(
+                        "providerOptions.klingai.resolution",
+                        "providerOptions.klingai.resolution \"480p\" is only supported by kling-4.5-preview; it was ignored."
+                    )
+                );
+            }
+            else
+            {
+                return explicitResolution;
+            }
         }
 
         if (options.Resolution == null)
@@ -664,8 +1045,9 @@ internal static class KlingAIV4Video
             return null;
         }
 
-        var tiers = modelId.EndsWith("-flash", StringComparison.Ordinal)
-            ? s_klingV4FlashResolutionTiers
+        var tiers =
+            isKling45Preview ? s_klingV45PreviewResolutionTiers
+            : modelId.EndsWith("-flash", StringComparison.Ordinal) ? s_klingV4FlashResolutionTiers
             : s_klingV4ResolutionTiers;
         var tier = MapResolutionToTier(options.Resolution, tiers);
         if (tier == null)

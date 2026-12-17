@@ -117,7 +117,7 @@ internal static class KlingAIProviderOptions
                 "Whether to keep the original sound of the reference video for motion control (Kling v2.6-v3.0). Default: `'yes'`."
             ),
             ["resolution"] = new(
-                "Output video resolution tier for Kling 4.0+ models (`'720p'`, `'1080p'`, or `'4k'`). Overrides top-level `resolution`."
+                "Output video resolution tier for Kling 4.0+ models (`'720p'`, `'1080p'`, or `'4k'` on `kling-4.0`; `'720p'` on `kling-4.0-flash`; `'480p'` or `'1080p'` on `kling-4.5-preview`; `'1080p'` only on `/draft-to-video` — any other resolution emits an unsupported warning and omits `settings`). Overrides top-level `resolution`."
             ),
             ["aspectRatio"] = new(
                 "Aspect ratio of the generated video for Kling 4.0+ models (`'21:9'`, `'16:9'`, `'9:16'`, `'1:1'`, `'4:3'`, `'3:4'`, or `'adaptive'`). Overrides top-level `aspectRatio`."
@@ -126,7 +126,13 @@ internal static class KlingAIProviderOptions
                 "Audio handling mode for Kling 4.0+ Omni video generation (`'native'` or `'original'`). Defaults to `'native'`."
             ),
             ["endpoint"] = new(
-                "Explicit endpoint selection for Kling 4.0+ video models (`'text-to-video'`, `'image-to-video'`, or `'omni-video'`). Auto-selected from inputs when omitted."
+                "Explicit endpoint selection for Kling 4.0+ video models (`'text-to-video'`, `'image-to-video'`, `'omni-video'` on Kling 4.0, or `'draft-to-video'` on `kling-4.5-preview`). Auto-selected from inputs when omitted."
+            ),
+            ["promptMode"] = new(
+                "Prompt interpretation mode for `kling-4.5-preview` text-to-video and image-to-video (`'director'` or `'precision'`). `'precision'` requires Kling enterprise allowlisting and returns an error otherwise."
+            ),
+            ["draftId"] = new(
+                "Draft video output ID (`outputs[].id`) from a succeeded 480p draft task on `kling-4.5-preview`, used to render the final 1080p video via `/draft-to-video`. Only `'1080p'` resolution is accepted; any other resolution emits an unsupported warning and omits `settings`."
             ),
             ["referenceVideoType"] = new(
                 "Role for video files passed via `inputReferences` on Kling 4.0+ models (`'feature'` for `feature_video`, `'base'` for `base_video`). Defaults to `'feature'`."
@@ -153,6 +159,7 @@ internal static class KlingAIModelCatalog
     [
         "kling-4.0",
         "kling-4.0-flash",
+        "kling-4.5-preview",
         "kling-v1-t2v",
         "kling-v1.6-t2v",
         "kling-v2-master-t2v",
@@ -180,6 +187,8 @@ internal static class KlingAIModelCatalog
                 "Kling 4.0 unified T2V, multi-keyframe I2V, and Omni multi-reference video (720p/1080p/4K, 3-30s, native audio)",
             ["kling-4.0-flash"] =
                 "Kling 4.0 Flash fast T2V, first-frame I2V, and Omni multi-reference video (720p, 3-20s, native audio)",
+            ["kling-4.5-preview"] =
+                "Kling 4.5 Preview T2V, first/last-frame I2V, and 480p-to-1080p Draft Mode (480p/1080p, 3-45s or prompt duration/30s default, native audio)",
             ["kling-v3.0-t2v"] = "Latest v3.0, multi-shot, voice control, sound (3-15s)",
             ["kling-v2.6-t2v"] = "V2.6, sound in pro mode",
             ["kling-v2.5-turbo-t2v"] = "Optimized for speed, std and pro",
@@ -222,6 +231,26 @@ internal static class KlingAIModelCatalog
         "imageTail",
         "watermarkEnabled",
     };
+
+    private static readonly HashSet<string> s_v45PreviewVideoOptions = new(StringComparer.Ordinal)
+    {
+        "resolution",
+        "aspectRatio",
+        "endpoint",
+        "contents",
+        "promptMode",
+        "draftId",
+        "imageTail",
+        "callbackUrl",
+        "externalTaskId",
+        "watermarkEnabled",
+    };
+
+    private static readonly HashSet<string> s_v4OnlyVideoOptions =
+    [
+        .. s_v4VideoOptions,
+        .. s_v45PreviewVideoOptions,
+    ];
 
     /// <summary>Entries of every known model id. Maps to <c>klingAIModelCatalog</c>.</summary>
     internal static readonly IReadOnlyDictionary<string, ModelEntry<KlingAIRequestConfig>> Entries =
@@ -292,6 +321,7 @@ internal static class KlingAIModelCatalog
         var mode = ResolveMode(modelId);
         var isV4 = mode == "v4";
         var isFlash = isV4 && modelId.EndsWith("-flash", StringComparison.Ordinal);
+        var isKling45Preview = isV4 && modelId == "kling-4.5-preview";
         s_videoDescriptions.TryGetValue(modelId, out var description);
         return new ModelEntry<KlingAIRequestConfig>
         {
@@ -306,16 +336,27 @@ internal static class KlingAIModelCatalog
                             Text = ModelCapability.Supported,
                             Image = ModelCapability.Supported,
                             FirstFrame = ModelCapability.Supported,
-                            LastFrame = ModelCapability.From(!isFlash),
-                            ReferenceImage = ModelCapability.Supported,
-                            ReferenceVideo = ModelCapability.Supported,
+                            LastFrame =
+                                isFlash ? ModelCapability.Unsupported
+                                : isKling45Preview
+                                    ? ModelCapability.When(
+                                        "Requires a first frame; last frame alone is not supported."
+                                    )
+                                : ModelCapability.Supported,
+                            ReferenceImage = ModelCapability.From(!isKling45Preview),
+                            ReferenceVideo = ModelCapability.From(!isKling45Preview),
                         },
                         GenerateAudio = ModelCapability.When(
                             "Audio is always generated natively; disabling audio is not supported."
                         ),
-                        AspectRatio = ModelCapability.Supported,
-                        Resolution = isFlash
-                            ? ModelCapability.When("720p only.")
+                        AspectRatio = isKling45Preview
+                            ? ModelCapability.When(
+                                "Supported for text-to-video (including adaptive); image-to-video uses the first frame aspect ratio."
+                            )
+                            : ModelCapability.Supported,
+                        Resolution =
+                            isFlash ? ModelCapability.When("720p only.")
+                            : isKling45Preview ? ModelCapability.When("480p (draft) and 1080p.")
                             : ModelCapability.Supported,
                         Duration = ModelCapability.Supported,
                         Fps = ModelCapability.Unsupported,
@@ -377,10 +418,12 @@ internal static class KlingAIModelCatalog
                     key => key,
                     key =>
                         isV4
-                            ? key == "imageTail" && isFlash
-                                ? ModelCapability.Unsupported
-                                : ModelCapability.From(s_v4VideoOptions.Contains(key))
-                            : s_v4VideoOptions.Contains(key)
+                            ? isKling45Preview
+                                ? ModelCapability.From(s_v45PreviewVideoOptions.Contains(key))
+                                : key == "imageTail" && isFlash
+                                    ? ModelCapability.Unsupported
+                                    : ModelCapability.From(s_v4VideoOptions.Contains(key))
+                            : s_v4OnlyVideoOptions.Contains(key)
                             && key != "imageTail"
                             && key != "watermarkEnabled"
                                 ? ModelCapability.Unsupported

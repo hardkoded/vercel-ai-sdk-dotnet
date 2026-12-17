@@ -63,10 +63,18 @@ internal sealed class KlingAIVideoModelOptions
         options.Kind("watermarkEnabled", JsonValueKind.True, JsonValueKind.False);
         if (isV4)
         {
-            options.Enum("resolution", "720p", "1080p", "4k");
+            options.Enum("resolution", "480p", "720p", "1080p", "4k");
             options.Enum("aspectRatio", "21:9", "16:9", "9:16", "1:1", "4:3", "3:4", "adaptive");
             options.Enum("audio", "native", "original");
-            options.Enum("endpoint", "text-to-video", "image-to-video", "omni-video");
+            options.Enum(
+                "endpoint",
+                "text-to-video",
+                "image-to-video",
+                "omni-video",
+                "draft-to-video"
+            );
+            options.Enum("promptMode", "director", "precision");
+            options.Kind("draftId", JsonValueKind.String);
             options.Enum("referenceVideoType", "feature", "base");
             options.Kind("callbackUrl", JsonValueKind.String);
             options.Kind("externalTaskId", JsonValueKind.String);
