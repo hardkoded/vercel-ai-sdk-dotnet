@@ -8,7 +8,7 @@ Browse the upstream catalog of xAI models and their pricing on the [Vercel AI Ga
 
 | Kind | Factory method | Model ids in this port's tests and docs |
 | --- | --- | --- |
-| Language | `LanguageModel`, `ResponsesModel` | [`grok-4.3`](https://vercel.com/ai-gateway/models/grok-4.3), `grok-4-fast-non-reasoning` |
+| Language | `LanguageModel`, `ResponsesModel` | [`grok-4.3`](https://vercel.com/ai-gateway/models/grok-4.3), `grok-4.7` |
 | Transcription | `TranscriptionModel` | `grok-voice-transcribe-2.0` |
 
 A model id in the table is one that the tests or docs use. It is not the complete list of ids the provider accepts. Pass any id that the provider documents. An id that links to the Vercel AI Gateway catalog has a Gateway slug listed there.
@@ -50,4 +50,4 @@ foreach (var (endpoint, metadata) in model?.Endpoints ?? [])
 }
 ```
 
-Language models report their endpoint as `responses`. The two video models (`grok-imagine-video`, `grok-imagine-video-1.5`) report an empty `VideoCapabilities`. Details xAI declares beyond the shared capability types are on derived types you read with a cast: `XaiLanguageCapabilities` (`Reasoning.PortableEfforts`), `XaiImageCapabilities` (`Resolutions`, `AspectRatios`), `XaiSpeechCapabilities` (`Language`, `Speed`, `OutputFormats`) and `XaiTranscriptionCapabilities` (`WordTimestamps`, `Diarization`, `Multichannel`).
+Language models report their endpoint as `responses`. The three video models (`grok-imagine-video`, `grok-imagine-video-1.5`, `grok-imagine-video-1.5-lite`) report an empty `VideoCapabilities`. Details xAI declares beyond the shared capability types are on derived types you read with a cast: `XaiLanguageCapabilities` (`Reasoning.PortableEfforts`), `XaiImageCapabilities` (`Resolutions`, `AspectRatios`), `XaiSpeechCapabilities` (`Language`, `Speed`, `OutputFormats`) and `XaiTranscriptionCapabilities` (`WordTimestamps`, `Diarization`, `Multichannel`).

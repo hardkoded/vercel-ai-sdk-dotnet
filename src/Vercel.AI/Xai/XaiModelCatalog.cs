@@ -333,11 +333,6 @@ internal sealed record XaiImageDefinition(
 /// <summary>xAI model catalog. Maps to <c>xai-model-catalog.ts</c>.</summary>
 internal static class XaiModelCatalog
 {
-    // Reasoning is disabled by default and enabled by an explicit effort.
-    private static readonly ModelCapability ReasoningOptIn = ModelCapability.When(
-        "Requires an explicit low, medium, high, or xhigh reasoning effort; disabled by default."
-    );
-
     // Language model matrix: model IDs by capability. To add a model, add a row and fill in every column. Maps to
     // `languageModelDefinitions`.
     private static readonly IReadOnlyDictionary<
@@ -375,49 +370,13 @@ internal static class XaiModelCatalog
             ModelCapability.Unsupported,
             null
         ),
-        ["grok-4-1-fast-reasoning"] = new(
-            true,
-            ModelCapability.Supported,
-            ModelCapability.Supported,
-            ["none", "low", "medium", "high", "xhigh"]
-        ),
-        ["grok-4-1-fast-non-reasoning"] = new(
-            true,
-            ModelCapability.Supported,
-            ReasoningOptIn,
-            ["none", "low", "medium", "high", "xhigh"]
-        ),
         ["grok-4-1"] = new(
             true,
             ModelCapability.Unsupported,
             ModelCapability.Supported,
             ["none", "low", "medium", "high"]
         ),
-        ["grok-4-fast-reasoning"] = new(
-            true,
-            ModelCapability.Supported,
-            ModelCapability.Supported,
-            ["none", "low", "medium", "high", "xhigh"]
-        ),
-        ["grok-4-fast-non-reasoning"] = new(
-            true,
-            ModelCapability.Supported,
-            ReasoningOptIn,
-            ["none", "low", "medium", "high", "xhigh"]
-        ),
-        ["grok-code-fast-1"] = new(
-            true,
-            ModelCapability.Unsupported,
-            ModelCapability.Supported,
-            ["none", "low", "medium", "high"]
-        ),
         ["grok-4"] = new(
-            true,
-            ModelCapability.Supported,
-            ModelCapability.Supported,
-            ["none", "low", "medium", "high", "xhigh"]
-        ),
-        ["grok-3"] = new(
             true,
             ModelCapability.Supported,
             ModelCapability.Supported,
@@ -518,15 +477,6 @@ internal static class XaiModelCatalog
                     )
                 )
             ),
-            ["grok-imagine-image-pro"] = CreateImageModelEntry(
-                new XaiImageDefinition(
-                    ["1k", "1.5k", "2k"],
-                    CommonAspectRatios,
-                    ModelCapability.When(
-                        "Accepts low, medium, and high; auto is rejected. Quality differences were not verified."
-                    )
-                )
-            ),
             ["grok-imagine-image"] = CreateImageModelEntry(
                 new XaiImageDefinition(
                     ["1k", "2k"],
@@ -569,7 +519,7 @@ internal static class XaiModelCatalog
 
     /// <summary>Ids of the video models. Maps to <c>videoModelIds</c> (exported upstream as <c>xaiVideoModelIds</c>).</summary>
     public static IReadOnlyList<string> VideoModelIds { get; } =
-    ["grok-imagine-video", "grok-imagine-video-1.5"];
+    ["grok-imagine-video", "grok-imagine-video-1.5", "grok-imagine-video-1.5-lite"];
 
     /// <summary>
     /// Entries of every known model id. Maps to <c>xaiModelCatalog</c>; renamed because C# does not allow a member

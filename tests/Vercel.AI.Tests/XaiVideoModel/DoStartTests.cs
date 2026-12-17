@@ -13,6 +13,7 @@ public sealed class DoStartTests
 {
     private const string Id = "packages/xai/src/xai-video-model.test.ts::XaiVideoModel > doStart::";
     private const string Grok15 = "grok-imagine-video-1.5";
+    private const string Grok15Lite = "grok-imagine-video-1.5-lite";
     private const string SourceVideo = "https://example.com/source-video.mp4";
     private const string EditMode =
         "{\"mode\":\"edit-video\",\"videoUrl\":\"" + SourceVideo + "\"}";
@@ -107,6 +108,47 @@ public sealed class DoStartTests
                 "frameImages",
                 "xAI only supports last_frame with \"grok-imagine-video-1.5\". The last frame was ignored."
             ),
+            result.Warnings.Select(Warning)
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "should warn and omit last_frame and keyframes for grok-imagine-video-1.5-lite",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldWarnAndOmitLastFrameAndKeyframesForGrokImagineVideo15Lite()
+    {
+        var server = new XaiVideoServer();
+
+        var result = await Start(
+            server,
+            Call(
+                frameImages:
+                [
+                    Frame("last_frame", VideoModelFile.FromUrl("https://example.com/end.png")),
+                ],
+                xai: "{\"keyframes\":[{\"imageUrl\":\"https://example.com/middle.png\",\"timestampSeconds\":2.5}]}"
+            ),
+            Grok15Lite
+        );
+
+        AssertMatches("{\"model\":\"grok-imagine-video-1.5-lite\"}", RequestBody(server));
+        AssertNoProperty("last_frame", RequestBody(server));
+        AssertNoProperty("keyframes", RequestBody(server));
+        Assert.Equal(
+            [
+                (
+                    "unsupported",
+                    "keyframes",
+                    "xAI only supports keyframes with \"grok-imagine-video-1.5\"."
+                ),
+                (
+                    "unsupported",
+                    "frameImages",
+                    "xAI only supports last_frame with \"grok-imagine-video-1.5\". The last frame was ignored."
+                ),
+            ],
             result.Warnings.Select(Warning)
         );
     }
@@ -369,6 +411,21 @@ public sealed class DoStartTests
     {
         var result = await Start(new XaiVideoServer(), Call(resolution: "1920x1080"), Grok15);
 
+        Assert.Empty(result.Warnings);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "should not warn about 1080p with grok-imagine-video-1.5-lite",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldNotWarnAbout1080pWithGrokImagineVideo15Lite()
+    {
+        var server = new XaiVideoServer();
+
+        var result = await Start(server, Call(resolution: "1920x1080"), Grok15Lite);
+
+        AssertMatches("{\"resolution\":\"1080p\"}", RequestBody(server));
         Assert.Empty(result.Warnings);
     }
 
