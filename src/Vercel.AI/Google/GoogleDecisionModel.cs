@@ -205,10 +205,10 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
             foreach (var name in namespaces)
             {
                 if (
-                    call.ProviderOptions.TryGetProperty(name, out var options)
-                    && options.ValueKind == JsonValueKind.Object
+                    call.ProviderOptions.TryGetProperty(name, out var options) && IsPresent(options)
                 )
                 {
+                    RequireObject(options, "providerOptions." + name);
                     callOptions = options;
                     optionsNamespace = name;
                     break;
@@ -402,6 +402,24 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
         );
     }
 
+    private static bool IsPresent(JsonElement value)
+    {
+        return value.ValueKind != JsonValueKind.Null && value.ValueKind != JsonValueKind.Undefined;
+    }
+
+    // The first namespace that is present is validated as a whole, so a malformed value is an error and never falls through.
+    private static void RequireObject(JsonElement value, string argument)
+    {
+        if (value.ValueKind != JsonValueKind.Object)
+        {
+            throw new InvalidArgumentException(
+                argument,
+                value.ToString(),
+                "Google Decisions provider options must be an object."
+            );
+        }
+    }
+
     private static int? Count(JsonElement usage, string name)
     {
         return
@@ -509,9 +527,10 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
                 {
                     if (
                         file.ProviderOptions.TryGetValue(name, out var fileOptions)
-                        && fileOptions.ValueKind == JsonValueKind.Object
+                        && IsPresent(fileOptions)
                     )
                     {
+                        RequireObject(fileOptions, "state[" + index + "].providerOptions." + name);
                         fileNamespace = name;
                         fileResolution = ParseResolution(
                             fileOptions,
