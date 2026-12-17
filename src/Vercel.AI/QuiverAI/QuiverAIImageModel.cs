@@ -163,12 +163,20 @@ public sealed class QuiverAIImageModel : IImageModel
             }
 
             images.Add(Encoding.UTF8.GetBytes(svg));
-            mediaTypes.Add(
+            var itemMediaType =
                 item.TryGetProperty("mime_type", out var itemMimeType)
                 && itemMimeType.ValueKind == JsonValueKind.String
                     ? itemMimeType.GetString()
-                    : null
-            );
+                    : null;
+            if (itemMediaType is not null && itemMediaType != "image/svg+xml")
+            {
+                throw new InvalidResponseDataException(
+                    response.Body,
+                    "QuiverAI response contained an unexpected mime_type."
+                );
+            }
+
+            mediaTypes.Add(itemMediaType);
             var metadata = new JsonObject
             {
                 ["index"] = index++,
