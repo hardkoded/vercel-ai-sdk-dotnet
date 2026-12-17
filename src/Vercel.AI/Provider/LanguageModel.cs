@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -573,6 +574,12 @@ public class GeneratedFile : GeneratedContent
 
     /// <summary>IANA media type.</summary>
     public string MediaType { get; }
+
+    /// <summary>
+    /// File decoded as a UTF-8 string. Useful for text-based files such as SVGs. Decoded on first read and cached.
+    /// Maps to <c>DefaultGeneratedFile.text</c>.
+    /// </summary>
+    public string Text => field ??= Encoding.UTF8.GetString(Data);
 }
 
 /// <summary>A file the model produced as part of its reasoning. Maps to the <c>reasoning-file</c> content part.</summary>
