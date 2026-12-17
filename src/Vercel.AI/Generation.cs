@@ -5314,7 +5314,7 @@ internal sealed class OutputTransformStream
     private readonly StringBuilder _textChunk = new();
     private JsonElement? _textProviderMetadata;
     private Util.ArrayOutputStreamParser? _arrayStreamParser;
-    private JsonElement? _lastArrayPartial;
+    private Util.ArrayOutputSnapshot? _lastArraySnapshot;
     private string? _lastPublishedValue;
     private bool _hasPublishedValue;
 
@@ -5393,21 +5393,21 @@ internal sealed class OutputTransformStream
         if (_arrayStreamParser != null)
         {
             var parsed = _arrayStreamParser(textDelta.Text);
-            if (!ReferenceEquals(parsed, Util.ArrayOutputStreamParseResult.Fallback))
+            if (!ReferenceEquals(parsed, Util.ArrayOutputSnapshot.Fallback))
             {
                 if (parsed != null)
                 {
-                    _lastArrayPartial = JsonSerializer.SerializeToElement(parsed.Partial);
-                    yield return PublishTextChunk(_lastArrayPartial);
+                    _lastArraySnapshot = parsed;
+                    yield return PublishTextChunk(null, parsed);
                 }
 
                 yield break;
             }
 
             _arrayStreamParser = null;
-            if (_lastArrayPartial != null)
+            if (_lastArraySnapshot != null)
             {
-                _lastPublishedValue = _lastArrayPartial.Value.GetRawText();
+                _lastPublishedValue = _lastArraySnapshot.PartialElement.GetRawText();
                 _hasPublishedValue = true;
             }
         }
@@ -5429,7 +5429,10 @@ internal sealed class OutputTransformStream
         }
     }
 
-    private TextDeltaPart PublishTextChunk(JsonElement? partialOutput)
+    private TextDeltaPart PublishTextChunk(
+        JsonElement? partialOutput,
+        Util.ArrayOutputSnapshot? arraySnapshot = null
+    )
     {
         var part = new TextDeltaPart(
             _firstTextChunkId!,
@@ -5438,6 +5441,7 @@ internal sealed class OutputTransformStream
         )
         {
             PartialOutput = partialOutput,
+            ArraySnapshot = arraySnapshot,
         };
         _textChunk.Clear();
         return part;
@@ -5446,7 +5450,7 @@ internal sealed class OutputTransformStream
     private void ResetOutputState()
     {
         _arrayStreamParser = Util.ArrayOutputStream.CreateArrayStreamParser(_output);
-        _lastArrayPartial = null;
+        _lastArraySnapshot = null;
         _firstTextChunkId = null;
         _text.Clear();
         _textChunk.Clear();
@@ -6025,11 +6029,11 @@ public class StreamTextResult
         [EnumeratorCancellation] CancellationToken cancellationToken
     )
     {
-        await foreach (var (partial, isNewStep) in ReadPartialOutputs(cancellationToken))
+        await foreach (var (chunk, isNewStep) in ReadPartialOutputs(cancellationToken))
         {
             if (!isNewStep)
             {
-                yield return partial!.Value;
+                yield return chunk!.Value.PartialOutput!.Value;
             }
         }
     }
@@ -6059,14 +6063,14 @@ public class StreamTextResult
         // A failure of the element transform ends the element stream, but not the generation: the stream is read to its end
         // first, so the producer finishes and the output reports its own error, as in upstream's pipeline.
         Exception? failure = null;
-        await foreach (var (partial, isNewStep) in ReadPartialOutputs(cancellationToken))
+        await foreach (var (chunk, isNewStep) in ReadPartialOutputs(cancellationToken))
         {
             if (isNewStep || failure != null)
             {
                 continue;
             }
 
-            using var elements = transform(partial!.Value).GetEnumerator();
+            using var elements = transform(chunk!.Value).GetEnumerator();
             while (true)
             {
                 JsonElement element;
@@ -6097,7 +6101,7 @@ public class StreamTextResult
 
     // The partial output after each text delta of the first text block of a step that changes it. A step start is reported with isNewStep.
     // The partial outputs of a structured output are on the text deltas. Text output has none, so the text so far is the partial output.
-    private async IAsyncEnumerable<(JsonElement? Partial, bool IsNewStep)> ReadPartialOutputs(
+    private async IAsyncEnumerable<(EnrichedStreamPart? Chunk, bool IsNewStep)> ReadPartialOutputs(
         [EnumeratorCancellation] CancellationToken cancellationToken
     )
     {
@@ -6121,9 +6125,9 @@ public class StreamTextResult
 
             if (!isText)
             {
-                if (delta.PartialOutput is { } partial)
+                if (delta.ArraySnapshot is not null || delta.PartialOutput is not null)
                 {
-                    yield return (partial, false);
+                    yield return (new EnrichedStreamPart(delta), false);
                 }
 
                 continue;
@@ -6141,7 +6145,10 @@ public class StreamTextResult
             }
 
             text.Append(delta.Text);
-            yield return (JsonSerializer.SerializeToElement(text.ToString()), false);
+            yield return (
+                new EnrichedStreamPart(JsonSerializer.SerializeToElement(text.ToString())),
+                false
+            );
         }
     }
 

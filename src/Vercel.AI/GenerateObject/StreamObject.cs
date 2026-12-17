@@ -1053,7 +1053,7 @@ internal static class StreamObject
                             if (arrayStreamParser != null)
                             {
                                 var parsed = arrayStreamParser(delta.Text);
-                                if (!ReferenceEquals(parsed, ArrayOutputStreamParseResult.Fallback))
+                                if (!ReferenceEquals(parsed, ArrayOutputSnapshot.Fallback))
                                 {
                                     if (parsed != null)
                                     {

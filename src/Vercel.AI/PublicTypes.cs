@@ -940,7 +940,10 @@ public abstract class OutputSpec
     }
 
     // Maps to createElementStreamTransform. Returns a stateful function from a partial output to the elements that are new.
-    internal virtual Func<JsonElement, IEnumerable<JsonElement>>? CreateElementStreamTransform()
+    internal virtual Func<
+        EnrichedStreamPart,
+        IEnumerable<JsonElement>
+    >? CreateElementStreamTransform()
     {
         return null;
     }
@@ -1168,31 +1171,46 @@ public abstract class OutputSpec
         }
 
         internal override Func<
-            JsonElement,
+            EnrichedStreamPart,
             IEnumerable<JsonElement>
         >? CreateElementStreamTransform()
         {
             var publishedElements = 0;
-            return partial =>
-                PublishNewElements(partial, publishedElements, count => publishedElements = count);
+            return chunk =>
+                PublishNewElements(chunk, publishedElements, count => publishedElements = count);
         }
 
         private IEnumerable<JsonElement> PublishNewElements(
-            JsonElement partial,
+            EnrichedStreamPart chunk,
             int published,
             Action<int> setPublished
         )
         {
-            var length = partial.GetArrayLength();
+            var snapshot = chunk.ArraySnapshot;
+            var partial = snapshot == null ? chunk.PartialOutput : null;
+            if (snapshot == null && partial == null)
+            {
+                yield break;
+            }
+
+            // A replayed snapshot can share storage with later, longer prefixes.
+            var length = snapshot?.Length ?? partial!.Value.GetArrayLength();
             for (; published < length; published++)
             {
                 if (_maxItems != null && published >= _maxItems)
                 {
                     setPublished(published);
-                    throw GetArrayLengthValidationError(partial, length, null, _maxItems)!;
+                    throw GetArrayLengthValidationError(
+                        snapshot?.PartialElement ?? partial!.Value,
+                        length,
+                        null,
+                        _maxItems
+                    )!;
                 }
 
-                yield return partial[published];
+                yield return snapshot != null
+                    ? snapshot.Elements[published]
+                    : partial!.Value[published];
             }
 
             setPublished(published);
@@ -1411,7 +1429,10 @@ internal sealed class TypedOutput<TOutput>(OutputSpec inner) : OutputSpec<TOutpu
         return inner.ParsePartialOutput(text);
     }
 
-    internal override Func<JsonElement, IEnumerable<JsonElement>>? CreateElementStreamTransform()
+    internal override Func<
+        EnrichedStreamPart,
+        IEnumerable<JsonElement>
+    >? CreateElementStreamTransform()
     {
         return inner.CreateElementStreamTransform();
     }
@@ -3023,7 +3044,15 @@ public sealed class TextDeltaPart : TextStreamPart
     public JsonElement? ProviderMetadata { get; }
 
     // The partial output after this delta, for the first text block of a step with a structured output.
-    internal JsonElement? PartialOutput { get; init; }
+    // A built-in array output carries a snapshot instead, and the array is built only when it is read.
+    internal JsonElement? PartialOutput
+    {
+        get => field ?? ArraySnapshot?.PartialElement;
+        init;
+    }
+
+    // Maps to createArrayOutputChunk. The snapshot shares its storage with later, longer prefixes.
+    internal Util.ArrayOutputSnapshot? ArraySnapshot { get; init; }
 }
 
 /// <summary>A text block ended. Maps to <c>text-end</c>.</summary>
@@ -3594,4 +3623,27 @@ public sealed class FinishPart : TextStreamPart
 
     /// <summary>Why the stream stopped its tool loop. Maps to <c>stoppedBy</c>.</summary>
     public StoppedBy? StoppedBy { get; }
+}
+
+// Maps to EnrichedStreamPart. A text delta with the partial output that it produces, as the element transform reads it.
+internal readonly struct EnrichedStreamPart
+{
+    private readonly TextDeltaPart? _part;
+    private readonly JsonElement? _partialOutput;
+
+    public EnrichedStreamPart(TextDeltaPart part)
+    {
+        _part = part;
+        _partialOutput = null;
+    }
+
+    public EnrichedStreamPart(JsonElement partialOutput)
+    {
+        _part = null;
+        _partialOutput = partialOutput;
+    }
+
+    public Util.ArrayOutputSnapshot? ArraySnapshot => _part?.ArraySnapshot;
+
+    public JsonElement? PartialOutput => _partialOutput ?? _part?.PartialOutput;
 }

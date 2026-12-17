@@ -49,7 +49,7 @@ public sealed class CreateArrayOutputStreamParserTests
         for (var i = 0; i < text.Length; i += chunkSize)
         {
             var result = parser(text.Substring(i, Math.Min(chunkSize, text.Length - i)));
-            Assert.NotSame(ArrayOutputStreamParseResult.Fallback, result);
+            Assert.NotSame(ArrayOutputSnapshot.Fallback, result);
             if (result != null)
             {
                 snapshots.Add(result.Partial);
@@ -69,6 +69,32 @@ public sealed class CreateArrayOutputStreamParserTests
         // Earlier snapshots are immutable as the stream grows.
         var lengths = snapshots.Select(value => value.Count).ToArray();
         Assert.Equal(lengths.Distinct().OrderBy(length => length).ToArray(), lengths);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "shares storage while preserving the length of each published prefix",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "1a4307aa46a2ac8161fa71c3d337525d6fa2d3c4"
+    )]
+    public void Shares_storage_while_preserving_the_length_of_each_published_prefix()
+    {
+        var parser = StreamParsers.CreateArrayOutputStreamParser(NumberSchema, true);
+        var first = parser("{\"elements\":[1,2");
+        var last = parser(",3]}");
+        if (
+            first == null
+            || first == ArrayOutputSnapshot.Fallback
+            || last == null
+            || last == ArrayOutputSnapshot.Fallback
+        )
+        {
+            throw new InvalidOperationException("Expected two snapshots");
+        }
+
+        Assert.Same(first.Elements, last.Elements);
+        Assert.Equal(new[] { "1" }, first.Partial.Select(value => value.GetRawText()));
+        Assert.Equal(new[] { "1", "2", "3" }, last.Partial.Select(value => value.GetRawText()));
     }
 
     [Fact]
@@ -111,7 +137,7 @@ public sealed class CreateArrayOutputStreamParserTests
     public void Falls_back_for_unsupported_or_malformed_JSON(string text)
     {
         var parser = StreamParsers.CreateArrayOutputStreamParser(NumberSchema, true);
-        Assert.Same(ArrayOutputStreamParseResult.Fallback, parser(text));
+        Assert.Same(ArrayOutputSnapshot.Fallback, parser(text));
     }
 
     [Fact]
@@ -157,9 +183,6 @@ public sealed class CreateArrayOutputStreamParserTests
     public void Falls_back_on_schema_errors_for_legacy_array_output()
     {
         var parser = StreamParsers.CreateArrayOutputStreamParser(NumberSchema, false);
-        Assert.Same(
-            ArrayOutputStreamParseResult.Fallback,
-            parser("{\"elements\":[1,\"invalid\",2]}")
-        );
+        Assert.Same(ArrayOutputSnapshot.Fallback, parser("{\"elements\":[1,\"invalid\",2]}"));
     }
 }
