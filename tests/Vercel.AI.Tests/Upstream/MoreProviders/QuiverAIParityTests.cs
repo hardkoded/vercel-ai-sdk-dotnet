@@ -471,7 +471,8 @@ public sealed class QuiverAIParityTests
     [InlineData("arrow-2.5-telos", false)]
     [UpstreamTest(
         Provider + "exposes both endpoints for $modelId",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Partial,
+        Commit = "8721c4e05df58eccad2805b30e4578815ccd4d26"
     )]
     public void ExposesBothEndpoints(string modelId, bool sampling)
     {
@@ -486,6 +487,7 @@ public sealed class QuiverAIParityTests
         var image = result.Endpoints["image"];
         Assert.Equal(ModelCapability.Supported, image.Capabilities.Image!.FileInput);
         Assert.Equal(ModelCapability.Unsupported, image.Capabilities.Image.MaskInput);
+        // Partial: QuiverAIModelCapabilitiesLookup drops animation and editing from the endpoint, so they are read from the catalog entry.
         var entry = QuiverAIModelCatalog.GetQuiverAIImageModelEntry(modelId);
         Assert.Equal(ModelCapability.Supported, entry.Capabilities.Animation);
         Assert.Contains("svg_edit", entry.Capabilities.Editing.Condition, StringComparison.Ordinal);
@@ -514,7 +516,8 @@ public sealed class QuiverAIParityTests
     [InlineData("edit", "temperature")]
     [UpstreamTest(
         Provider + "rejects unsupported Arrow 2.5 Telos %s option %s before sending a request",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8721c4e05df58eccad2805b30e4578815ccd4d26"
     )]
     public async Task RejectsUnsupportedArrow25TelosOptions(string operation, string option)
     {
@@ -535,7 +538,11 @@ public sealed class QuiverAIParityTests
     [Theory]
     [InlineData("arrow-2.5")]
     [InlineData("arrow-2.5-telos")]
-    [UpstreamTest(Provider + "animates an SVG with %s", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Provider + "animates an SVG with %s",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8721c4e05df58eccad2805b30e4578815ccd4d26"
+    )]
     public async Task AnimatesAnSvg(string modelId)
     {
         var handler = Handler();

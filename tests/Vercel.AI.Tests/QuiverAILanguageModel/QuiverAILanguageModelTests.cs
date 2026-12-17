@@ -28,7 +28,8 @@ public sealed class QuiverAILanguageModelTests
     [Fact]
     [UpstreamTest(
         Prefix + "forwards sampling settings for Arrow 2.5",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8721c4e05df58eccad2805b30e4578815ccd4d26"
     )]
     public async Task Forwards_sampling_settings_for_Arrow_2_5()
     {
@@ -60,7 +61,8 @@ public sealed class QuiverAILanguageModelTests
     [InlineData("doStream")]
     [UpstreamTest(
         Prefix + "omits sampling settings and preserves the Arrow 2.5 Telos output budget in %s",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "8721c4e05df58eccad2805b30e4578815ccd4d26"
     )]
     public async Task Omits_sampling_settings_and_preserves_the_Arrow_2_5_Telos_output_budget(
         string method
@@ -95,8 +97,8 @@ public sealed class QuiverAILanguageModelTests
         Assert.False(body.AsObject().ContainsKey("top_p"));
         Assert.False(body.AsObject().ContainsKey("presence_penalty"));
         Assert.Equal(
-            ["temperature", "topP", "presencePenalty"],
-            warnings.Where(w => w.Type == "unsupported").Select(w => w.Feature)
+            ["unsupported:temperature", "unsupported:topP", "unsupported:presencePenalty"],
+            warnings.Select(w => w.Type + ":" + w.Feature)
         );
     }
 
