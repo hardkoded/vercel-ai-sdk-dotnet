@@ -2770,17 +2770,19 @@ public sealed class GenerateTextResult<TOutput> : GenerateTextResult
     private readonly Lazy<TOutput?> _output;
 
     internal GenerateTextResult(GenerateTextResult result, OutputSpec<TOutput> spec)
+        : this(result, spec.Deserialize) { }
+
+    internal GenerateTextResult(GenerateTextResult result, Func<JsonElement, TOutput?> read)
         : base(result)
     {
-        // Deserialized once, so every read gives the same instance.
-        _output = new Lazy<TOutput?>(() =>
-            base.Output is { } json ? spec.Deserialize(json) : default
-        );
+        // Read once, so every access gives the same instance.
+        _output = new Lazy<TOutput?>(() => base.Output is { } json ? read(json) : default);
     }
 
     /// <summary>
     /// The parsed output, or <see langword="default"/> when the call generated none, as <see cref="GenerateTextResult.Output"/>.
-    /// A mismatch with <typeparamref name="TOutput"/> throws <see cref="JsonException"/>. Maps to <c>output</c>.
+    /// A mismatch with <typeparamref name="TOutput"/> throws <see cref="JsonException"/>, except from
+    /// <c>GenerateTextAsync(options)</c>, which returns JSON output as its text. Maps to <c>output</c>.
     /// </summary>
     public new TOutput? Output => _output.Value;
 }

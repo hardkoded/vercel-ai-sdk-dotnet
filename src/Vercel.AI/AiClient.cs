@@ -153,10 +153,8 @@ public sealed class AiClient : IAiClient
             throw new ArgumentNullException(nameof(options));
         }
 
-        // Upstream defaults output to Output.text(), so the default output is the text.
-        var textOutput = OutputSpec.Text();
         var call = options.ShallowCopy();
-        call.ResultFactory = result => new GenerateTextResult<string>(result, textOutput);
+        call.ResultFactory = result => new GenerateTextResult<string>(result, ReadOutputAsText);
         var result = await Generation
             .GenerateAsync(
                 ResolveLanguage(call.Model, call.ModelId),
@@ -166,6 +164,18 @@ public sealed class AiClient : IAiClient
             )
             .ConfigureAwait(false);
         return (GenerateTextResult<string>)result;
+    }
+
+    // Upstream defaults output to Output.text(), so the output is typed as a string. Options.Output can still ask
+    // for JSON, which this overload cannot type: give it back as JSON text.
+    private static string? ReadOutputAsText(JsonElement output)
+    {
+        return output.ValueKind switch
+        {
+            JsonValueKind.String => output.GetString(),
+            JsonValueKind.Null or JsonValueKind.Undefined => null,
+            _ => output.GetRawText(),
+        };
     }
 
     private static JsonElement? ParseSchema(string? schema)
