@@ -40,7 +40,8 @@ public sealed class TypesafeAiDecisionModelTests
     [Fact]
     [UpstreamTest(
         Prefix + "exposes Jev 1.16 decision capabilities and long context support",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "a4d3a8c230d52628bf0cf959ef6eaf1001b8e26b"
     )]
     public void Exposes_Jev_1_16_decision_capabilities_and_long_context_support()
     {
