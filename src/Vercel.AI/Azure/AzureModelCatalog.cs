@@ -61,6 +61,13 @@ public static class AzureModelCatalog
         ["mai-voice-2.1"] = Speech("MAI-Voice-2.1"),
         ["mai-voice-2-flash"] = Speech("MAI-Voice-2-Flash"),
         ["mai-voice-2"] = Speech("MAI-Voice-2"),
+        ["mai-transcribe-2.5"] = new AzureModelRequestConfig(
+            false,
+            null,
+            "MAI-Transcribe-2.5",
+            true,
+            false
+        ),
         ["mai-transcribe-2"] = new AzureModelRequestConfig(
             false,
             null,
