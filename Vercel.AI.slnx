@@ -169,6 +169,7 @@
         <Project Path="examples/TranscribeAssemblyAIUrl/TranscribeAssemblyAIUrl.csproj" />
         <Project Path="examples/TranscribeGladiaV2Options/TranscribeGladiaV2Options.csproj" />
         <Project Path="examples/GenerateImageMetaBasic/GenerateImageMetaBasic.csproj" />
+        <Project Path="examples/GenerateVideoMetaBasic/GenerateVideoMetaBasic.csproj" />
         <Project Path="examples/GenerateImageMetaEdit/GenerateImageMetaEdit.csproj" />
         <Project Path="examples/GenerateTextMetaBasic/GenerateTextMetaBasic.csproj" />
         <Project Path="examples/GenerateTextMetaReasoningEffort/GenerateTextMetaReasoningEffort.csproj" />

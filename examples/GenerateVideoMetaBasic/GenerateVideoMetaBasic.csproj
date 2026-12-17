@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Generates a video with Meta muse-video-2.0 and saves it to a file.</Description>
+    </PropertyGroup>
+</Project>

@@ -1,6 +1,6 @@
 # Meta
 
-`MetaProvider` in the `Vercel.AI.Meta` namespace creates the [Meta Model API](https://dev.meta.ai) models that this port implements: the Muse language models, through the [Responses API](https://dev.meta.ai/docs/protocols/responses), and Muse Image, through the [images API](https://dev.meta.ai/docs/image-generation). The API reference lists every option: [MetaProvider](/api/Vercel.AI.Meta/MetaProvider/).
+`MetaProvider` in the `Vercel.AI.Meta` namespace creates the [Meta Model API](https://dev.meta.ai) models that this port implements: the Muse language models, through the [Responses API](https://dev.meta.ai/docs/protocols/responses), Muse Image, through the [images API](https://dev.meta.ai/docs/image-generation), and Muse Video, through the [videos API](https://dev.meta.ai/docs/muse-video). The API reference lists every option: [MetaProvider](/api/Vercel.AI.Meta/MetaProvider/).
 
 ## Models
 
@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | Language | `LanguageModel`, `Responses` | `muse-spark-1.3`, `muse-spark-1.2`, `muse-wonder-1.0`, `muse-ember-1.1` |
 | Image | `Image`, `ImageModel` | `muse-image-1.0` |
+| Video | `Video`, `VideoModel` | `muse-video-2.0` |
 
 A model id in the table is one that the tests or docs use. Pass any id that the provider documents. The provider has no embedding models, so `EmbeddingModel` throws `NoSuchModelError`.
 
@@ -180,7 +181,7 @@ Console.WriteLine(result.Text);
 
 ### Safety identifiers
 
-Meta recommends a stable identifier for the end user behind a request, and requires one for some accounts. Requests without an identifier then fail with the message `This request requires an end-user identifier`. Set `SafetyIdentifier` for language models, and `user` for [image models](#image-model-options).
+Meta recommends a stable identifier for the end user behind a request, and requires one for some accounts. Requests without an identifier then fail with the message `This request requires an end-user identifier`. Set `SafetyIdentifier` for language models, `safetyIdentifier` for [video models](#video-model-options), and `user` for [image models](#image-model-options).
 
 ### Restrictions
 
@@ -258,6 +259,78 @@ The following options are available under `providerOptions.meta`:
 | --- | --- | --- | --- | --- |
 | `muse-image-1.0` | A `WxH` string that sets the aspect ratio. The output resolution is fixed. | Yes | No | 10 |
 
+## Video models
+
+Create a Muse Video model with `Video` or `VideoModel`:
+
+```cs
+var result = await GenerateVideo.GenerateVideoAsync(
+    new GenerateVideoRequest
+    {
+        Model = MetaProvider.Create().Video("muse-video-2.0"),
+        Prompt = new VideoPrompt(
+            "A paper boat floats down a calm forest stream at sunrise. Static camera, soft water sounds."
+        ),
+        Duration = 4,
+        AspectRatio = "16:9",
+        PollIntervalMs = 10_000,
+        PollTimeoutMs = 600_000,
+    }
+);
+
+Console.WriteLine(result.ProviderMetadata.GetProperty("meta"));
+```
+
+Muse Video 2 generates MP4 clips with audio at a fixed 24 fps, 4 to 30 seconds long (default 10 seconds), at 720p in `16:9` (default), `9:16`, `4:3`, `3:4`, `1:1`, or `21:9`. Every request needs a prompt. Standard `Resolution` values that match Meta's 720p frame sizes (`1280x720`, `720x1280`, `960x720`, `720x960`, `720x720`, `1680x720`) map to `720p` and the matching ratio. `Seed`, `N > 1` per call, `last_frame` frame images, `Fps` other than `24`, and `GenerateAudio = false` are unsupported and add warnings.
+
+Generation is asynchronous. The model implements `DoStartAsync` and `DoStatusAsync` only. `GenerateVideo` creates a job, polls it until it finishes (Meta recommends polling every 10 to 20 seconds), and downloads the MP4 from `/videos/{video_id}/content` with the credential. Redirects off the API origin are validated and carry no credential or custom header. A `429` or `5xx` on the status poll or the download retries the status check only, so the job is never created twice. Use `StartVideo` and `GetVideoStatus` to poll on your own. Meta keeps completed videos for 30 days.
+
+### References and continuation
+
+Name reference media in the prompt as `@Image1`, `@Video1`, `@Audio1`, and so on. `Image` and a `first_frame` frame image are sent as ordinary reference images ahead of `referenceImages`, so describe their role in the prompt. Pass video or audio input references with a media type. A reference without a media type is sent as an image with a warning. Use `previousVideo` to continue from the final frame of an earlier clip, and refer to it as "the previous video":
+
+```cs
+var nextShot = await GenerateVideo.GenerateVideoAsync(
+    new GenerateVideoRequest
+    {
+        Model = MetaProvider.Create().Video("muse-video-2.0"),
+        Prompt = new VideoPrompt(
+            "Continue from the previous video. The paper boat drifts past a mossy stone as a golden leaf lands on the water."
+        ),
+        Duration = 4,
+        ProviderOptions = JsonDocument
+            .Parse("""{ "meta": { "previousVideo": { "videoId": "video_abc123" } } }""")
+            .RootElement,
+    }
+);
+```
+
+Input videos (`referenceVideos` and `previousVideo`) must be MP4 or MOV at 24 fps, use one of the 720p frame sizes above with no rotation metadata, and be at least 4 seconds long. A request can include at most 30 seconds of input video in total.
+
+### Video model options
+
+The following options are available under `providerOptions.meta`:
+
+- **referenceImages** _array_: Up to 20 reference images, each `{ "fileId": ... }` or `{ "imageUrl": ... }`.
+- **referenceVideos** _array_: Up to 5 reference videos, each `{ "videoUrl": ... }`, `{ "fileId": ... }` or `{ "videoId": ... }`.
+- **referenceAudios** _array_: Up to 5 reference voice or music clips, each `{ "audioUrl": ... }` or `{ "fileId": ... }`.
+- **previousVideo** _object_: A clip to continue from its final frame: `{ "videoUrl": ... }`, `{ "fileId": ... }` or `{ "videoId": ... }`.
+- **ratio** _`16:9` | `9:16` | `4:3` | `3:4` | `1:1` | `21:9`_: The output aspect ratio. Takes precedence over `AspectRatio`. Defaults to `16:9`.
+- **resolution** _`720p`_: The output resolution tier. Takes precedence over `Resolution`. Defaults to `720p`.
+- **safetyIdentifier** _string_: A stable identifier for the end user, up to 64 characters.
+
+### Video provider metadata and errors
+
+`providerMetadata.meta` (`MetaVideoProviderMetadata`) contains the job `id` (usable as `{ "videoId" }` in `previousVideo` or `referenceVideos`), `seconds`, `size`, `createdAt`, `completedAt`, `referenceVideoCount`, `hasPreviousVideo`, `usage` when Meta returns a valid one, and a `videos` array with one entry per job. `seconds` must be a positive whole number. Anything else throws `InvalidResponseDataException` before the download.
+
+A create request that Meta rejects permanently (for example `400` `content_policy_violation`) throws a non-retryable `ApiException` with Meta's error in `ErrorData`. Like every `ApiException`, a `408`, `409`, `429` or `5xx` stays retryable. A job that ends with `status: failed` throws an error with Meta's `code`, `message`, `retryable` flag, and block reasons. If a job completes but its MP4 cannot be downloaded, `MetaVideoContentDeliveryError` (`Code` is `content_unavailable`) carries the `VideoId` and the job metadata (`VideoMetadata` and `ProviderMetadata`), so a rendered clip is not mistaken for a failed render. It keeps `IsRetryable` of the download failure, so a `429` or `5xx` is still retried as a status check.
+
+### Video model capabilities
+
+| Model | Image Input | First Frame | Last Frame | Reference Images | Reference Video | Audio | Aspect Ratio | Resolution | Duration | FPS | Seed |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `muse-video-2.0` | Yes | Conditional: sent as an ordinary reference image; steer its role in the prompt. | No | Yes | Yes | Conditional: audio is always generated; disabling it is unsupported. | Yes | Yes | Yes | Conditional: fixed at 24 fps. | No |
+
 ## Workflow serialization
 
-`MetaResponsesLanguageModel` and `MetaImageModel` have `Serialize()` and a static `Deserialize(serialized, apiKey, handler)`, mapping upstream's `[WORKFLOW_SERIALIZE]` and `[WORKFLOW_DESERIALIZE]`. The serialized config holds the provider name and the base URL. It never holds the API key or headers, so a serialized model is safe to store. Pass the key to `Deserialize`, or set `META_API_KEY`.
+`MetaResponsesLanguageModel`, `MetaImageModel` and `MetaVideoModel` have `Serialize()` and a static `Deserialize(serialized, apiKey, handler)`, mapping upstream's `[WORKFLOW_SERIALIZE]` and `[WORKFLOW_DESERIALIZE]`. The serialized config holds the provider name and the base URL. It never holds the API key or headers, so a serialized model is safe to store. Pass the key to `Deserialize`, or set `META_API_KEY`.

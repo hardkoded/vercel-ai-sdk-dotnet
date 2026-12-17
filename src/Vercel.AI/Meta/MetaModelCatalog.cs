@@ -44,6 +44,31 @@ internal static class MetaProviderOptions
             ["user"] = new("End-user identifier for abuse detection."),
             ["toolEnablement"] = new("Tools the image generator may use before it renders."),
         };
+
+    /// <summary>Maps to <c>metaProviderOptions.video</c>, keyed by option name.</summary>
+    public static readonly IReadOnlyDictionary<string, ProviderOptionDefinition> Video =
+        new Dictionary<string, ProviderOptionDefinition>(StringComparer.Ordinal)
+        {
+            ["referenceImages"] = new(
+                "Up to 20 reference images (`fileId` or `imageUrl`), named `@Image1`, `@Image2`, ... in the prompt."
+            ),
+            ["referenceVideos"] = new(
+                "Up to 5 reference videos (`videoUrl`, `fileId`, or `videoId`), named `@Video1`, `@Video2`, ... in the prompt."
+            ),
+            ["referenceAudios"] = new(
+                "Up to 5 reference voice or music clips (`audioUrl` or `fileId`), named `@Audio1`, `@Audio2`, ... in the prompt."
+            ),
+            ["previousVideo"] = new(
+                "A clip to continue from its final frame (`videoUrl`, `fileId`, or `videoId`)."
+            ),
+            ["ratio"] = new(
+                "Output aspect ratio (`16:9`, `9:16`, `4:3`, `3:4`, `1:1`, or `21:9`). Overrides `aspectRatio`."
+            ),
+            ["resolution"] = new("Output resolution tier (`720p`). Overrides `resolution`."),
+            ["safetyIdentifier"] = new(
+                "Stable end-user identifier, up to 64 characters, for abuse detection."
+            ),
+        };
 }
 
 /// <summary>A catalog entry of a Meta language model. Maps to the result of <c>getMetaLanguageModelEntry</c>.</summary>
@@ -81,6 +106,25 @@ internal sealed class MetaImageModelEntry
     public ImageCapabilities Capabilities { get; }
 
     /// <summary>Maps to <c>providerOptions.image</c>.</summary>
+    public IReadOnlyDictionary<string, ModelCapability> ProviderOptions { get; }
+}
+
+/// <summary>A catalog entry of a Meta video model. Maps to the result of <c>getMetaVideoModelEntry</c>.</summary>
+internal sealed class MetaVideoModelEntry
+{
+    internal MetaVideoModelEntry(
+        VideoCapabilities capabilities,
+        IReadOnlyDictionary<string, ModelCapability> providerOptions
+    )
+    {
+        Capabilities = capabilities;
+        ProviderOptions = providerOptions;
+    }
+
+    /// <summary>Maps to <c>capabilities.video</c>.</summary>
+    public VideoCapabilities Capabilities { get; }
+
+    /// <summary>Maps to <c>providerOptions.video</c>.</summary>
     public IReadOnlyDictionary<string, ModelCapability> ProviderOptions { get; }
 }
 
@@ -123,6 +167,8 @@ internal static class MetaModelCatalog
 
     private static readonly string[] ImageModelIds = ["muse-image-1.0"];
 
+    private static readonly string[] VideoModelIds = ["muse-video-2.0"];
+
     private static readonly IReadOnlyDictionary<
         string,
         MetaLanguageModelEntry
@@ -157,6 +203,42 @@ internal static class MetaModelCatalog
         }
     );
 
+    private static readonly MetaVideoModelEntry VideoModelEntry = new(
+        new VideoCapabilities
+        {
+            Inputs = new VideoInputCapabilities
+            {
+                Text = ModelCapability.Supported,
+                Image = ModelCapability.Supported,
+                FirstFrame = ModelCapability.When(
+                    "Sent as an ordinary reference image; steer its role in the prompt."
+                ),
+                LastFrame = ModelCapability.Unsupported,
+                ReferenceImage = ModelCapability.Supported,
+                ReferenceVideo = ModelCapability.Supported,
+            },
+            GenerateAudio = ModelCapability.When(
+                "Audio is always generated; disabling it is unsupported."
+            ),
+            AspectRatio = ModelCapability.Supported,
+            Resolution = ModelCapability.Supported,
+            Duration = ModelCapability.Supported,
+            Fps = ModelCapability.When("Fixed at 24 fps."),
+            Seed = ModelCapability.Unsupported,
+            MaxVideosPerCall = 1,
+        },
+        new Dictionary<string, ModelCapability>(StringComparer.Ordinal)
+        {
+            ["referenceImages"] = ModelCapability.Supported,
+            ["referenceVideos"] = ModelCapability.Supported,
+            ["referenceAudios"] = ModelCapability.Supported,
+            ["previousVideo"] = ModelCapability.Supported,
+            ["ratio"] = ModelCapability.Supported,
+            ["resolution"] = ModelCapability.Supported,
+            ["safetyIdentifier"] = ModelCapability.Supported,
+        }
+    );
+
     /// <summary>
     /// Entries of every known model id. Maps to <c>metaModelCatalog</c>; renamed because C# does not allow a member
     /// named like its class.
@@ -172,6 +254,9 @@ internal static class MetaModelCatalog
 
     /// <summary>Returns the entry of an image model. Maps to <c>getMetaImageModelEntry</c>.</summary>
     internal static MetaImageModelEntry GetMetaImageModelEntry(string modelId) => ImageModelEntry;
+
+    /// <summary>Returns the entry of a video model. Maps to <c>getMetaVideoModelEntry</c>.</summary>
+    internal static MetaVideoModelEntry GetMetaVideoModelEntry(string modelId) => VideoModelEntry;
 
     private static MetaLanguageModelEntry CreateLanguageModelEntry(IReadOnlyList<string> efforts)
     {
@@ -236,6 +321,18 @@ internal static class MetaModelCatalog
                 ProviderOptions = new ModelProviderOptions
                 {
                     Image = ImageModelEntry.ProviderOptions,
+                },
+            };
+        }
+
+        foreach (var id in VideoModelIds)
+        {
+            entries[id] = new ModelEntry<object>
+            {
+                Capabilities = new ModelCapabilities { Video = VideoModelEntry.Capabilities },
+                ProviderOptions = new ModelProviderOptions
+                {
+                    Video = VideoModelEntry.ProviderOptions,
                 },
             };
         }
