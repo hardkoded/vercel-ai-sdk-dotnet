@@ -60,6 +60,17 @@ public sealed class ProviderHttp
     internal ProviderHttp WithoutRetries() =>
         new(_httpClient, new RetryPolicy { MaxRetries = 0 }, _timeout) { Fetch = Fetch };
 
+    /// <summary>The same client, with its retries and hooks, and a different <see cref="ParseErrorData"/>. Maps to a model passing its own <c>failedResponseHandler</c> to <c>postJsonToApi</c>.</summary>
+    internal ProviderHttp WithErrorDataParser(Func<string, object?> parseErrorData) =>
+        new(_httpClient, _retry, _timeout)
+        {
+            Fetch = Fetch,
+            ParseErrorData = parseErrorData,
+            ErrorToMessage = ErrorToMessage,
+            IsRetryableStatus = IsRetryableStatus,
+            OnRequest = OnRequest,
+        };
+
     /// <summary>
     /// The same client without retries and with this client's hooks. Maps to a provider calling its configured <c>fetch</c>
     /// directly, as <c>GoogleFiles</c> does for its resumable upload: one attempt, no status mapping.

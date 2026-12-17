@@ -60,4 +60,45 @@ internal static class GoogleError
 
         return null;
     }
+
+    /// <summary>
+    /// Parses a Decisions API error body against <c>googleDecisionErrorSchema</c>: a string <c>message</c>, a string or numeric
+    /// <c>code</c>, an optional <c>status</c> and optional <c>details</c>. Maps to <c>googleDecisionFailedResponseHandler</c>.
+    /// </summary>
+    internal static object? ParseDecisionErrorData(string body)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            var root = document.RootElement;
+            if (
+                root.ValueKind == JsonValueKind.Object
+                && root.TryGetProperty("error", out var error)
+                && error.ValueKind == JsonValueKind.Object
+                && error.TryGetProperty("message", out var message)
+                && message.ValueKind == JsonValueKind.String
+                && (
+                    !error.TryGetProperty("code", out var code)
+                    || code.ValueKind
+                        is JsonValueKind.String
+                            or JsonValueKind.Number
+                            or JsonValueKind.Null
+                )
+                && (
+                    !error.TryGetProperty("status", out var status)
+                    || status.ValueKind is JsonValueKind.String or JsonValueKind.Null
+                )
+                && (
+                    !error.TryGetProperty("details", out var details)
+                    || details.ValueKind is JsonValueKind.Array or JsonValueKind.Null
+                )
+            )
+            {
+                return root.Clone();
+            }
+        }
+        catch (JsonException) { }
+
+        return null;
+    }
 }
