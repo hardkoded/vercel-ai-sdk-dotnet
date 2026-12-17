@@ -149,7 +149,9 @@ public sealed class ChatDoGenerateTests
                             "Instructions",
                             new Dictionary<string, JsonElement>
                             {
-                                ["azure"] = Parse("{\"promptCacheBreakpoint\":{\"mode\":\"explicit\"}}"),
+                                ["azure"] = Parse(
+                                    "{\"promptCacheBreakpoint\":{\"mode\":\"explicit\"}}"
+                                ),
                             }
                         ),
                         new UserModelMessage("Hello"),

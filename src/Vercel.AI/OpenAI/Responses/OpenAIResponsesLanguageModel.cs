@@ -2290,10 +2290,14 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         IReadOnlyDictionary<string, JsonElement>? providerOptions,
         string providerOptionsName
     ) =>
-        OpenAIJson.PromptCacheBreakpoint(PartProviderOptionsFor(providerOptions, providerOptionsName))
+        OpenAIJson.PromptCacheBreakpoint(
+            PartProviderOptionsFor(providerOptions, providerOptionsName)
+        )
         ?? (
             providerOptionsName == "azure"
-                ? OpenAIJson.PromptCacheBreakpoint(PartProviderOptionsFor(providerOptions, "openai"))
+                ? OpenAIJson.PromptCacheBreakpoint(
+                    PartProviderOptionsFor(providerOptions, "openai")
+                )
                 : null
         );
 
@@ -2456,7 +2460,10 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                         );
                     }
 
-                    var systemBreakpoint = GetPromptCacheBreakpoint(system.ProviderOptions, providerOptionsName);
+                    var systemBreakpoint = GetPromptCacheBreakpoint(
+                        system.ProviderOptions,
+                        providerOptionsName
+                    );
                     JsonNode systemContent =
                         systemBreakpoint == null
                             ? JsonValue.Create(system.Content)!
@@ -2483,7 +2490,10 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                                 ["text"] = text.Text,
                             };
                             if (
-                                GetPromptCacheBreakpoint(text.ProviderOptions, providerOptionsName) is
+                                GetPromptCacheBreakpoint(
+                                    text.ProviderOptions,
+                                    providerOptionsName
+                                ) is
                                 { } textBreakpoint
                             )
                             {
@@ -2521,7 +2531,10 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                                 supportsAudioUnderstanding
                             );
                             if (
-                                GetPromptCacheBreakpoint(file.ProviderOptions, providerOptionsName) is
+                                GetPromptCacheBreakpoint(
+                                    file.ProviderOptions,
+                                    providerOptionsName
+                                ) is
                                 { } fileBreakpoint
                             )
                             {
@@ -3032,7 +3045,11 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     var toolBreakpoint = NamespacedPromptCacheBreakpoint(
                         tool.OutputProviderOptions,
                         providerOptionsName
-                    ) ?? NamespacedPromptCacheBreakpoint(tool.ProviderMetadata, providerOptionsName);
+                    )
+                        ?? NamespacedPromptCacheBreakpoint(
+                            tool.ProviderMetadata,
+                            providerOptionsName
+                        );
                     var toolIsCustom = customToolNames?.Contains(tool.ToolName) == true;
                     var toolHasSchema =
                         !toolIsCustom && outputSchemaToolNames?.Contains(tool.ToolName) == true;
@@ -5653,9 +5670,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         }
 
         var execution = requestedExecution ?? videoReadExecution ?? "server";
-        if (
-            GetPromptCacheBreakpoint(file.ProviderOptions, providerOptionsName) != null
-        )
+        if (GetPromptCacheBreakpoint(file.ProviderOptions, providerOptionsName) != null)
         {
             warnings.Add(
                 new OpenAICallWarning(

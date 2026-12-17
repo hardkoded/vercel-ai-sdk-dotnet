@@ -37,7 +37,12 @@ public sealed class PromptCacheBreakpointProviderOptionsKeysTests
                     new UserContentPart[]
                     {
                         new TextContentPart("Hello") { ProviderOptions = providerOptions },
-                        new FileContentPart("image/png", "https://example.com/image.png", null, null)
+                        new FileContentPart(
+                            "image/png",
+                            "https://example.com/image.png",
+                            null,
+                            null
+                        )
                         {
                             ProviderOptions = providerOptions,
                         },
@@ -56,7 +61,10 @@ public sealed class PromptCacheBreakpointProviderOptionsKeysTests
                     "lookup",
                     new UserContentPart[]
                     {
-                        new TextContentPart("stable tool content") { ProviderOptions = providerOptions },
+                        new TextContentPart("stable tool content")
+                        {
+                            ProviderOptions = providerOptions,
+                        },
                     }
                 ),
             },
@@ -101,7 +109,9 @@ public sealed class PromptCacheBreakpointProviderOptionsKeysTests
                             ProviderOptions = new Dictionary<string, JsonElement>
                             {
                                 ["azure"] = JsonDocument
-                                    .Parse("""{"promptCacheBreakpoint":{"mode":"explicit","ttl":"12h"}}""")
+                                    .Parse(
+                                        """{"promptCacheBreakpoint":{"mode":"explicit","ttl":"12h"}}"""
+                                    )
                                     .RootElement.Clone(),
                                 ["openai"] = JsonDocument.Parse(Breakpoint).RootElement.Clone(),
                             },
@@ -133,11 +143,18 @@ public sealed class PromptCacheBreakpointProviderOptionsKeysTests
                 new UserModelMessage(
                     new UserContentPart[]
                     {
-                        new FileContentPart("image/png", "https://example.com/image.png", null, null)
+                        new FileContentPart(
+                            "image/png",
+                            "https://example.com/image.png",
+                            null,
+                            null
+                        )
                         {
                             ProviderOptions = new Dictionary<string, JsonElement>
                             {
-                                ["azure"] = JsonDocument.Parse("""{"imageDetail":"low"}""").RootElement.Clone(),
+                                ["azure"] = JsonDocument
+                                    .Parse("""{"imageDetail":"low"}""")
+                                    .RootElement.Clone(),
                                 ["openai"] = JsonDocument.Parse(Breakpoint).RootElement.Clone(),
                             },
                         },
@@ -168,7 +185,10 @@ public sealed class PromptCacheBreakpointProviderOptionsKeysTests
                 new UserModelMessage(
                     new UserContentPart[]
                     {
-                        new TextContentPart("Hello") { ProviderOptions = Options("openai", Breakpoint) },
+                        new TextContentPart("Hello")
+                        {
+                            ProviderOptions = Options("openai", Breakpoint),
+                        },
                     }
                 ),
             },

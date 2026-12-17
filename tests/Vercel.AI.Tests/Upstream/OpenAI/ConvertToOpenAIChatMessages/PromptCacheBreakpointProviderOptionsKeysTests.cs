@@ -17,10 +17,11 @@ public sealed class PromptCacheBreakpointProviderOptionsKeysTests
 
     private static IReadOnlyDictionary<string, System.Text.Json.JsonElement> Azure(
         string optionsJson
-    ) => new Dictionary<string, System.Text.Json.JsonElement>
-    {
-        ["azure"] = OpenAITestSupport.Json(optionsJson),
-    };
+    ) =>
+        new Dictionary<string, System.Text.Json.JsonElement>
+        {
+            ["azure"] = OpenAITestSupport.Json(optionsJson),
+        };
 
     [Fact]
     [UpstreamTest(
@@ -81,12 +82,19 @@ public sealed class PromptCacheBreakpointProviderOptionsKeysTests
     {
         var providerOptions = new Dictionary<string, System.Text.Json.JsonElement>
         {
-            ["azure"] = OpenAITestSupport.Json("""{"promptCacheBreakpoint":{"mode":"explicit","ttl":"12h"}}"""),
-            ["openai"] = OpenAITestSupport.Json("""{"promptCacheBreakpoint":{"mode":"explicit"}}"""),
+            ["azure"] = OpenAITestSupport.Json(
+                """{"promptCacheBreakpoint":{"mode":"explicit","ttl":"12h"}}"""
+            ),
+            ["openai"] = OpenAITestSupport.Json(
+                """{"promptCacheBreakpoint":{"mode":"explicit"}}"""
+            ),
         };
 
         var result = OpenAIChatMessages.Convert(
-            new ModelMessage[] { new SystemModelMessage("You are a helpful assistant.", providerOptions) },
+            new ModelMessage[]
+            {
+                new SystemModelMessage("You are a helpful assistant.", providerOptions),
+            },
             "system",
             new[] { "openai", "azure" }
         );

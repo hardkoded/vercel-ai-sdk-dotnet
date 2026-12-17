@@ -205,11 +205,16 @@ public static class OpenAIChatMessages
                     ConvertSystem(messages, warnings, message, systemMessageMode, namespaces);
                     break;
                 case "user":
-                    messages.Add(WithName(ConvertUser(message, namespaces), Name(message.ProviderOptions)));
+                    messages.Add(
+                        WithName(ConvertUser(message, namespaces), Name(message.ProviderOptions))
+                    );
                     break;
                 case "assistant":
                     messages.Add(
-                        WithName(ConvertAssistant(message, namespaces), Name(message.ProviderOptions))
+                        WithName(
+                            ConvertAssistant(message, namespaces),
+                            Name(message.ProviderOptions)
+                        )
                     );
                     break;
                 case "tool":
@@ -258,7 +263,10 @@ public static class OpenAIChatMessages
                 return;
             case "system":
             case "developer":
-                var breakpoint = OpenAIJson.PromptCacheBreakpoint(message.ProviderOptions, namespaces);
+                var breakpoint = OpenAIJson.PromptCacheBreakpoint(
+                    message.ProviderOptions,
+                    namespaces
+                );
                 JsonNode content =
                     breakpoint == null
                         ? JsonValue.Create(message.Text ?? string.Empty)!
@@ -275,7 +283,10 @@ public static class OpenAIChatMessages
         }
     }
 
-    private static JsonObject ConvertUser(OpenAIChatPromptMessage message, IReadOnlyList<string> namespaces)
+    private static JsonObject ConvertUser(
+        OpenAIChatPromptMessage message,
+        IReadOnlyList<string> namespaces
+    )
     {
         var parts = message.Parts ?? Array.Empty<OpenAIChatPromptPart>();
         if (
@@ -300,7 +311,11 @@ public static class OpenAIChatMessages
         return new JsonObject { ["role"] = "user", ["content"] = content };
     }
 
-    private static JsonObject ConvertUserPart(OpenAIChatPromptPart part, int index, IReadOnlyList<string> namespaces)
+    private static JsonObject ConvertUserPart(
+        OpenAIChatPromptPart part,
+        int index,
+        IReadOnlyList<string> namespaces
+    )
     {
         var breakpoint = OpenAIJson.PromptCacheBreakpoint(part.ProviderOptions, namespaces);
         if (part.Type == "text")
@@ -432,7 +447,10 @@ public static class OpenAIChatMessages
         return pdf;
     }
 
-    private static JsonObject ConvertAssistant(OpenAIChatPromptMessage message, IReadOnlyList<string> namespaces)
+    private static JsonObject ConvertAssistant(
+        OpenAIChatPromptMessage message,
+        IReadOnlyList<string> namespaces
+    )
     {
         var toolCalls = message.ToolCalls ?? Array.Empty<GeneratedToolCall>();
         var text = message.Text ?? string.Empty;
@@ -521,7 +539,10 @@ public static class OpenAIChatMessages
         return "{}";
     }
 
-    private static JsonObject ConvertTool(OpenAIChatPromptMessage message, IReadOnlyList<string> namespaces)
+    private static JsonObject ConvertTool(
+        OpenAIChatPromptMessage message,
+        IReadOnlyList<string> namespaces
+    )
     {
         var breakpoint = OpenAIJson.PromptCacheBreakpoint(message.ProviderOptions, namespaces);
         var text = OpenAIJson.ToolOutputText(message.ToolOutputType, message.ToolOutput);
@@ -698,7 +719,10 @@ public static class OpenAIChatMessages
     }
 
     /// <summary>Upstream reads the breakpoint from the output provider options first, then from the tool result's own.</summary>
-    private static JsonElement? ToolOptions(ToolModelMessage result, IReadOnlyList<string> namespaces)
+    private static JsonElement? ToolOptions(
+        ToolModelMessage result,
+        IReadOnlyList<string> namespaces
+    )
     {
         if (OpenAIJson.PromptCacheBreakpoint(result.OutputProviderOptions, namespaces) != null)
         {
