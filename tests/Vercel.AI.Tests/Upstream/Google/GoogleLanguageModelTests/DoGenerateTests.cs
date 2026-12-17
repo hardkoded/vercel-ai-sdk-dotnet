@@ -216,7 +216,8 @@ public sealed class DoGenerateTests
     [Fact]
     [UpstreamTest(
         "packages/google/src/google-language-model.test.ts::doGenerate::should send mediaProcessing on video file parts",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "688b0f50a1a1de7a980adfb18247fff98949f0a2"
     )]
     public async Task Should_send_mediaProcessing_on_video_file_parts()
     {

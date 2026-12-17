@@ -45,7 +45,8 @@ public sealed class MediaProcessingTests
     [MemberData(nameof(FileParts))]
     [UpstreamTest(
         "packages/google/src/convert-to-google-messages.test.ts::user messages > mediaProcessing::should include mediaProcessing for $name",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "688b0f50a1a1de7a980adfb18247fff98949f0a2"
     )]
     public void Should_include_mediaProcessing_for_name(
         string name,
@@ -73,7 +74,8 @@ public sealed class MediaProcessingTests
     [InlineData("googleVertex,vertex", "google")]
     [UpstreamTest(
         "packages/google/src/convert-to-google-messages.test.ts::user messages > mediaProcessing::should resolve $namespace mediaProcessing with $providerOptionsNames",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "688b0f50a1a1de7a980adfb18247fff98949f0a2"
     )]
     public void Should_resolve_namespace_mediaProcessing_with_providerOptionsNames(
         string providerOptionNames,
@@ -96,7 +98,8 @@ public sealed class MediaProcessingTests
     [Fact]
     [UpstreamTest(
         "packages/google/src/convert-to-google-messages.test.ts::user messages > mediaProcessing::should include mediaProcessing on tool-result file parts",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "688b0f50a1a1de7a980adfb18247fff98949f0a2"
     )]
     public void Should_include_mediaProcessing_on_tool_result_file_parts()
     {
@@ -120,7 +123,8 @@ public sealed class MediaProcessingTests
     [Fact]
     [UpstreamTest(
         "packages/google/src/convert-to-google-messages.test.ts::user messages > mediaProcessing::should reject invalid mediaProcessing values",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "688b0f50a1a1de7a980adfb18247fff98949f0a2"
     )]
     public void Should_reject_invalid_mediaProcessing_values()
     {
