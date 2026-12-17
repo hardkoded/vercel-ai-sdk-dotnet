@@ -144,16 +144,11 @@ internal sealed class StreamContentAccumulator
     private readonly BlockAccumulator _blocks;
     private List<object> _content = [];
 
-    public StreamContentAccumulator(
-        bool collectContent,
-        bool strictPartLifecycle = false
-    )
+    public StreamContentAccumulator(bool collectContent, bool strictPartLifecycle = false)
     {
         _collectContent = collectContent;
-        _blocks = new BlockAccumulator(
-            collectContent,
-            strictPartLifecycle,
-            block => _content.Add(block)
+        _blocks = new BlockAccumulator(collectContent, strictPartLifecycle, block =>
+            _content.Add(block)
         );
     }
 

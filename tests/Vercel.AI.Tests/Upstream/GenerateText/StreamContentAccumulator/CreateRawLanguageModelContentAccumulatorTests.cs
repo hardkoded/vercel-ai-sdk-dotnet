@@ -20,7 +20,11 @@ public sealed class CreateRawLanguageModelContentAccumulatorTests
     ];
 
     [Fact]
-    [UpstreamTest("packages/ai/src/generate-text/stream-content-accumulator.test.ts::createRawLanguageModelContentAccumulator::accumulates raw text citations, reasoning, and raw provider chunks", Coverage = UpstreamCoverage.Covered, Commit = "105c6d3453699a4648f75a21cc7d8f65d1fc09d0")]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/stream-content-accumulator.test.ts::createRawLanguageModelContentAccumulator::accumulates raw text citations, reasoning, and raw provider chunks",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "105c6d3453699a4648f75a21cc7d8f65d1fc09d0"
+    )]
     public void Accumulates_raw_text_citations_reasoning_and_raw_provider_chunks()
     {
         var accumulator = new RawLanguageModelContentAccumulator(collectContent: true);
@@ -52,7 +56,11 @@ public sealed class CreateRawLanguageModelContentAccumulatorTests
     }
 
     [Fact]
-    [UpstreamTest("packages/ai/src/generate-text/stream-content-accumulator.test.ts::createRawLanguageModelContentAccumulator::uses chunk.delta even if a raw provider delta carries an extraneous text field", Coverage = UpstreamCoverage.Partial, Commit = "105c6d3453699a4648f75a21cc7d8f65d1fc09d0")]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/stream-content-accumulator.test.ts::createRawLanguageModelContentAccumulator::uses chunk.delta even if a raw provider delta carries an extraneous text field",
+        Coverage = UpstreamCoverage.Partial,
+        Commit = "105c6d3453699a4648f75a21cc7d8f65d1fc09d0"
+    )]
     public void Uses_chunk_delta_even_if_a_raw_provider_delta_carries_an_extraneous_text_field()
     {
         var accumulator = new RawLanguageModelContentAccumulator(collectContent: true);
@@ -61,6 +69,9 @@ public sealed class CreateRawLanguageModelContentAccumulatorTests
         accumulator.AddPart(new TextDeltaStreamPart("text-1", "expected"));
         accumulator.AddPart(new TextEndStreamPart("text-1"));
 
-        Assert.Equal("expected", Assert.IsType<GeneratedText>(Assert.Single(accumulator.Content)).Text);
+        Assert.Equal(
+            "expected",
+            Assert.IsType<GeneratedText>(Assert.Single(accumulator.Content)).Text
+        );
     }
 }

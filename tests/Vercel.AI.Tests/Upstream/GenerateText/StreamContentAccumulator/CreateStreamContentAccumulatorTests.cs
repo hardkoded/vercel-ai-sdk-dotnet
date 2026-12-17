@@ -20,10 +20,15 @@ public sealed class CreateStreamContentAccumulatorTests
         ),
     ];
 
-    private static JsonElement Metadata(string json) => JsonDocument.Parse(json).RootElement.Clone();
+    private static JsonElement Metadata(string json) =>
+        JsonDocument.Parse(json).RootElement.Clone();
 
     [Fact]
-    [UpstreamTest("packages/ai/src/generate-text/stream-content-accumulator.test.ts::createStreamContentAccumulator::accumulates text with citations and providerMetadata", Coverage = UpstreamCoverage.Covered, Commit = "105c6d3453699a4648f75a21cc7d8f65d1fc09d0")]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/stream-content-accumulator.test.ts::createStreamContentAccumulator::accumulates text with citations and providerMetadata",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "105c6d3453699a4648f75a21cc7d8f65d1fc09d0"
+    )]
     public void Accumulates_text_with_citations_and_providerMetadata()
     {
         var accumulator = new Accumulator(collectContent: true);
@@ -48,7 +53,11 @@ public sealed class CreateStreamContentAccumulatorTests
     }
 
     [Fact]
-    [UpstreamTest("packages/ai/src/generate-text/stream-content-accumulator.test.ts::createStreamContentAccumulator::upserts orphan text-end with citations when strictPartLifecycle is false", Coverage = UpstreamCoverage.Covered, Commit = "105c6d3453699a4648f75a21cc7d8f65d1fc09d0")]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/stream-content-accumulator.test.ts::createStreamContentAccumulator::upserts orphan text-end with citations when strictPartLifecycle is false",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "105c6d3453699a4648f75a21cc7d8f65d1fc09d0"
+    )]
     public void Upserts_orphan_text_end_with_citations_when_strictPartLifecycle_is_false()
     {
         var accumulator = new Accumulator(collectContent: true, strictPartLifecycle: false);
@@ -62,7 +71,11 @@ public sealed class CreateStreamContentAccumulatorTests
     }
 
     [Fact]
-    [UpstreamTest("packages/ai/src/generate-text/stream-content-accumulator.test.ts::createStreamContentAccumulator::returns lifecycle errors when strictPartLifecycle is true", Coverage = UpstreamCoverage.Covered, Commit = "105c6d3453699a4648f75a21cc7d8f65d1fc09d0")]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/stream-content-accumulator.test.ts::createStreamContentAccumulator::returns lifecycle errors when strictPartLifecycle is true",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "105c6d3453699a4648f75a21cc7d8f65d1fc09d0"
+    )]
     public void Returns_lifecycle_errors_when_strictPartLifecycle_is_true()
     {
         var accumulator = new Accumulator(collectContent: true, strictPartLifecycle: true);
@@ -86,7 +99,11 @@ public sealed class CreateStreamContentAccumulatorTests
     }
 
     [Fact]
-    [UpstreamTest("packages/ai/src/generate-text/stream-content-accumulator.test.ts::createStreamContentAccumulator::still validates strict lifecycle without retaining content when collectContent is false", Coverage = UpstreamCoverage.Covered, Commit = "105c6d3453699a4648f75a21cc7d8f65d1fc09d0")]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/stream-content-accumulator.test.ts::createStreamContentAccumulator::still validates strict lifecycle without retaining content when collectContent is false",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "105c6d3453699a4648f75a21cc7d8f65d1fc09d0"
+    )]
     public void Still_validates_strict_lifecycle_without_retaining_content_when_collectContent_is_false()
     {
         var accumulator = new Accumulator(collectContent: false, strictPartLifecycle: true);
@@ -103,7 +120,11 @@ public sealed class CreateStreamContentAccumulatorTests
     }
 
     [Fact]
-    [UpstreamTest("packages/ai/src/generate-text/stream-content-accumulator.test.ts::createStreamContentAccumulator::replaces the content array on reset without mutating previous snapshots", Coverage = UpstreamCoverage.Covered, Commit = "105c6d3453699a4648f75a21cc7d8f65d1fc09d0")]
+    [UpstreamTest(
+        "packages/ai/src/generate-text/stream-content-accumulator.test.ts::createStreamContentAccumulator::replaces the content array on reset without mutating previous snapshots",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "105c6d3453699a4648f75a21cc7d8f65d1fc09d0"
+    )]
     public void Replaces_the_content_array_on_reset_without_mutating_previous_snapshots()
     {
         var accumulator = new Accumulator(collectContent: true);

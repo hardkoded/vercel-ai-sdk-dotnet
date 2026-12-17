@@ -227,7 +227,11 @@ public sealed class ModelCallCallbacksTests
                 Model = Model(
                     new TextStartStreamPart("text-1"),
                     new TextDeltaStreamPart("text-1", "Hello"),
-                    new TextEndStreamPart("text-1", citations, Json("{\"testProvider\":{\"key\":\"value\"}}")),
+                    new TextEndStreamPart(
+                        "text-1",
+                        citations,
+                        Json("{\"testProvider\":{\"key\":\"value\"}}")
+                    ),
                     Finish()
                 ),
                 Prompt = "test prompt",
