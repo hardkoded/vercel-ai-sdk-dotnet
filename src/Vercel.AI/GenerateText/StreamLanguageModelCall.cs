@@ -162,9 +162,6 @@ internal sealed class StreamLanguageModelCallOptions : GenerateTextOptions
         Task
     >? OnStart { get; set; }
 
-    /// <summary>Whether to collect the content of the call for <see cref="GenerateTextOptions.OnLanguageModelCallEnd"/>. Maps to <c>_internal.collectContent</c>.</summary>
-    public bool CollectContent { get; set; } = true;
-
     /// <summary>The prompt of the step, with its leading instructions. A step loop sets it, after <c>prepareStep</c>.</summary>
     internal IReadOnlyList<ModelMessage>? PromptMessages { get; set; }
 
@@ -422,11 +419,18 @@ internal static class LanguageModelCallStreaming
         private readonly Dictionary<string, GeneratedToolCall> _toolCallsByToolCallId = new(
             StringComparer.Ordinal
         );
-        private readonly List<object> _modelCallContent = [];
-        private readonly Dictionary<string, ContentBlock> _textParts = new(StringComparer.Ordinal);
-        private readonly Dictionary<string, ContentBlock> _reasoningParts = new(
-            StringComparer.Ordinal
-        );
+        private readonly GenerateTextRestrictedTelemetryDispatcher _telemetryDispatcher =
+            GenerateTextRestrictedTelemetryDispatcher.CreateRestrictedTelemetryDispatcher(options);
+
+        // The content is only needed for onLanguageModelCallEnd and for a tool choice violation, which cannot
+        // happen when the tool choice is auto.
+        private bool CollectContent =>
+            options.OnLanguageModelCallEnd != null
+            || _telemetryDispatcher.OnLanguageModelCallEnd != null
+            || (toolChoice != null && toolChoice.Type != "auto");
+        private RawLanguageModelContentAccumulator? _modelCallContentAccumulator;
+        private RawLanguageModelContentAccumulator _modelCallContent =>
+            _modelCallContentAccumulator ??= new(CollectContent);
         private string _responseId = (options.GenerateId ?? DefaultGenerateId)();
         private string _responseModelId = model.ModelId;
         private double? _timeToFirstOutputMs;
@@ -517,69 +521,33 @@ internal static class LanguageModelCallStreaming
                     break;
 
                 case TextStartStreamPart textStart:
-                    UpsertTextContentPart(
-                        _textParts,
-                        textStart.Id,
-                        reasoning: false,
-                        null,
-                        textStart.ProviderMetadata
-                    );
+                    _modelCallContent.AddPart(textStart);
                     controller.Add(new TextStartPart(textStart.Id, textStart.ProviderMetadata));
                     break;
 
                 case TextDeltaStreamPart textDelta:
-                    UpsertTextContentPart(
-                        _textParts,
-                        textDelta.Id,
-                        reasoning: false,
-                        textDelta.Delta,
-                        textDelta.ProviderMetadata
-                    );
+                    _modelCallContent.AddPart(textDelta);
                     controller.Add(
                         new TextDeltaPart(textDelta.Id, textDelta.Delta, textDelta.ProviderMetadata)
                     );
                     break;
 
                 case TextEndStreamPart textEnd:
-                    var endedText = UpsertTextContentPart(
-                        _textParts,
-                        textEnd.Id,
-                        reasoning: false,
-                        null,
-                        textEnd.ProviderMetadata
-                    );
-                    if (options.CollectContent && endedText != null)
-                    {
-                        endedText.Citations = textEnd.Citations;
-                    }
-
-                    _textParts.Remove(textEnd.Id);
+                    _modelCallContent.AddPart(textEnd);
                     controller.Add(
                         new TextEndPart(textEnd.Id, textEnd.Citations, textEnd.ProviderMetadata)
                     );
                     break;
 
                 case ReasoningStartStreamPart reasoningStart:
-                    UpsertTextContentPart(
-                        _reasoningParts,
-                        reasoningStart.Id,
-                        reasoning: true,
-                        null,
-                        reasoningStart.ProviderMetadata
-                    );
+                    _modelCallContent.AddPart(reasoningStart);
                     controller.Add(
                         new ReasoningStartPart(reasoningStart.Id, reasoningStart.ProviderMetadata)
                     );
                     break;
 
                 case ReasoningDeltaStreamPart reasoningDelta:
-                    UpsertTextContentPart(
-                        _reasoningParts,
-                        reasoningDelta.Id,
-                        reasoning: true,
-                        reasoningDelta.Delta,
-                        reasoningDelta.ProviderMetadata
-                    );
+                    _modelCallContent.AddPart(reasoningDelta);
                     controller.Add(
                         new ReasoningDeltaPart(
                             reasoningDelta.Id,
@@ -590,14 +558,7 @@ internal static class LanguageModelCallStreaming
                     break;
 
                 case ReasoningEndStreamPart reasoningEnd:
-                    UpsertTextContentPart(
-                        _reasoningParts,
-                        reasoningEnd.Id,
-                        reasoning: true,
-                        null,
-                        reasoningEnd.ProviderMetadata
-                    );
-                    _reasoningParts.Remove(reasoningEnd.Id);
+                    _modelCallContent.AddPart(reasoningEnd);
                     controller.Add(
                         new ReasoningEndPart(reasoningEnd.Id, reasoningEnd.ProviderMetadata)
                     );
@@ -613,9 +574,9 @@ internal static class LanguageModelCallStreaming
                                 cancellationToken
                             )
                             .ConfigureAwait(false);
-                    if (options.CollectContent)
+                    if (CollectContent)
                     {
-                        _modelCallContent.Add(file);
+                        _modelCallContent.AddContent(file);
                     }
 
                     controller.Add(new FilePart(file, filePart.ProviderMetadata));
@@ -634,9 +595,9 @@ internal static class LanguageModelCallStreaming
                                 cancellationToken
                             )
                             .ConfigureAwait(false);
-                    if (options.CollectContent)
+                    if (CollectContent)
                     {
-                        _modelCallContent.Add(
+                        _modelCallContent.AddContent(
                             new GeneratedReasoningFile(
                                 reasoningFile.Data,
                                 reasoningFile.MediaType,
@@ -697,9 +658,9 @@ internal static class LanguageModelCallStreaming
                         ToolCall = approvedCall,
                     };
                     controller.Add(new ToolApprovalRequestPart(toolApprovalRequest));
-                    if (options.CollectContent)
+                    if (CollectContent)
                     {
-                        _modelCallContent.Add(toolApprovalRequest);
+                        _modelCallContent.AddContent(toolApprovalRequest);
                     }
 
                     break;
@@ -728,9 +689,9 @@ internal static class LanguageModelCallStreaming
                         );
                     }
 
-                    if (options.CollectContent && toolResult.Preliminary != true)
+                    if (CollectContent && toolResult.Preliminary != true)
                     {
-                        _modelCallContent.Add(
+                        _modelCallContent.AddContent(
                             Generation.WithCallInput(
                                 providerResult,
                                 _toolCallsByToolCallId.Values.ToArray()
@@ -795,9 +756,9 @@ internal static class LanguageModelCallStreaming
                         source.Title,
                         source.ProviderMetadata
                     );
-                    if (options.CollectContent)
+                    if (CollectContent)
                     {
-                        _modelCallContent.Add(generatedSource);
+                        _modelCallContent.AddContent(generatedSource);
                     }
 
                     controller.Add(new SourcePart(generatedSource));
@@ -811,18 +772,18 @@ internal static class LanguageModelCallStreaming
                         documentSource.Filename,
                         documentSource.ProviderMetadata
                     );
-                    if (options.CollectContent)
+                    if (CollectContent)
                     {
-                        _modelCallContent.Add(generatedDocumentSource);
+                        _modelCallContent.AddContent(generatedDocumentSource);
                     }
 
                     controller.Add(new DocumentSourcePart(generatedDocumentSource));
                     break;
 
                 case CustomStreamPart custom:
-                    if (options.CollectContent)
+                    if (CollectContent)
                     {
-                        _modelCallContent.Add(
+                        _modelCallContent.AddContent(
                             new GeneratedCustom(custom.Kind, custom.ProviderMetadata)
                         );
                     }
@@ -887,10 +848,7 @@ internal static class LanguageModelCallStreaming
             };
 
             var content = BuildContent();
-            var telemetryDispatcher =
-                GenerateTextRestrictedTelemetryDispatcher.CreateRestrictedTelemetryDispatcher(
-                    options
-                );
+            var telemetryDispatcher = _telemetryDispatcher;
             if (
                 options.OnLanguageModelCallEnd != null
                 || telemetryDispatcher.OnLanguageModelCallEnd != null
@@ -993,9 +951,9 @@ internal static class LanguageModelCallStreaming
                 );
 
                 _toolCallsByToolCallId[toolCall.ToolCallId] = toolCall;
-                if (options.CollectContent)
+                if (CollectContent)
                 {
-                    _modelCallContent.Add(toolCall);
+                    _modelCallContent.AddContent(toolCall);
                 }
 
                 if (_withholdToolParts)
@@ -1016,79 +974,6 @@ internal static class LanguageModelCallStreaming
             }
         }
 
-        // Appends a text or reasoning content part into the content and updates the part indexes.
-        private ContentBlock? UpsertTextContentPart(
-            Dictionary<string, ContentBlock> partIndexes,
-            string id,
-            bool reasoning,
-            string? textDelta,
-            JsonElement? providerMetadata
-        )
-        {
-            if (!options.CollectContent)
-            {
-                return null;
-            }
-
-            if (!partIndexes.TryGetValue(id, out var part))
-            {
-                part = new ContentBlock(reasoning) { ProviderMetadata = providerMetadata };
-                partIndexes[id] = part;
-                _modelCallContent.Add(part);
-            }
-
-            if (textDelta != null)
-            {
-                part.Text.Append(textDelta);
-            }
-
-            if (providerMetadata != null)
-            {
-                part.ProviderMetadata = providerMetadata;
-            }
-
-            return part;
-        }
-
-        private List<GeneratedContent> BuildContent()
-        {
-            var content = new List<GeneratedContent>();
-            foreach (var entry in _modelCallContent)
-            {
-                switch (entry)
-                {
-                    case ContentBlock { Reasoning: true } block:
-                        content.Add(
-                            new GeneratedReasoning(block.Text.ToString(), block.ProviderMetadata)
-                        );
-                        break;
-                    case ContentBlock block:
-                        content.Add(
-                            new GeneratedText(
-                                block.Text.ToString(),
-                                block.Citations,
-                                block.ProviderMetadata
-                            )
-                        );
-                        break;
-                    case GeneratedContent generated:
-                        content.Add(generated);
-                        break;
-                }
-            }
-
-            return content;
-        }
-    }
-
-    private sealed class ContentBlock(bool reasoning)
-    {
-        public bool Reasoning { get; } = reasoning;
-
-        public StringBuilder Text { get; } = new();
-
-        public IReadOnlyList<Citation>? Citations { get; set; }
-
-        public JsonElement? ProviderMetadata { get; set; }
+        private IReadOnlyList<GeneratedContent> BuildContent() => _modelCallContent.Content;
     }
 }

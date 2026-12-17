@@ -64,12 +64,18 @@ public sealed class CitationsTests
             ),
         };
 
+        IReadOnlyList<GeneratedContent>? callEndContent = null;
         var result = Client()
             .StreamTextAsync(
                 new StreamTextOptions
                 {
                     Model = model.WrapLanguageModel(new SimulateStreamingMiddleware()),
                     Prompt = "Question",
+                    OnLanguageModelCallEnd = (@event, _) =>
+                    {
+                        callEndContent = @event.Content;
+                        return Task.CompletedTask;
+                    },
                 }
             );
         await result.Text;
@@ -80,6 +86,11 @@ public sealed class CitationsTests
         );
         Assert.Equal(text, part.Text);
         Assert.Equal(Cited, part.Citations);
+        var callEndPart = Assert.IsAssignableFrom<GeneratedText>(
+            Assert.Single(callEndContent!, content => content is GeneratedText)
+        );
+        Assert.Equal(text, callEndPart.Text);
+        Assert.Equal(Cited, callEndPart.Citations);
     }
 
     [Fact]
@@ -99,23 +110,37 @@ public sealed class CitationsTests
             ),
         };
 
+        IReadOnlyList<GeneratedContent>? callEndContent = null;
         var result = await Client()
-            .GenerateTextAsync(new GenerateTextOptions { Model = model, Prompt = "Question" });
+            .GenerateTextAsync(
+                new GenerateTextOptions
+                {
+                    Model = model,
+                    Prompt = "Question",
+                    OnLanguageModelCallEnd = (@event, _) =>
+                    {
+                        callEndContent = @event.Content;
+                        return Task.CompletedTask;
+                    },
+                }
+            );
 
         var text = Assert.IsAssignableFrom<GeneratedText>(
             Assert.Single(result.Content, part => part is GeneratedText)
         );
         Assert.Equal("Answer", text.Text);
         Assert.Equal(Cited, text.Citations);
+        Assert.Equal(result.Content, callEndContent);
         Assert.Equal(new[] { RetrievedSource }, result.Sources);
     }
 
     [Fact]
     [UpstreamTest(
-        "packages/ai/src/generate-text/citations.test.ts::citations::preserves text-end citations in core results and validated UI messages",
-        Coverage = UpstreamCoverage.Covered
+        "packages/ai/src/generate-text/citations.test.ts::citations::preserves text-end citations in core results, onLanguageModelCallEnd, and validated UI messages",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "105c6d3453699a4648f75a21cc7d8f65d1fc09d0"
     )]
-    public async Task Preserves_text_end_citations_in_core_results_and_validated_UI_messages()
+    public async Task Preserves_text_end_citations_in_core_results_onLanguageModelCallEnd_and_validated_UI_messages()
     {
         var model = new TestLanguageModel
         {
@@ -130,8 +155,20 @@ public sealed class CitationsTests
             },
         };
 
+        IReadOnlyList<GeneratedContent>? callEndContent = null;
         var result = Client()
-            .StreamTextAsync(new StreamTextOptions { Model = model, Prompt = "Question" });
+            .StreamTextAsync(
+                new StreamTextOptions
+                {
+                    Model = model,
+                    Prompt = "Question",
+                    OnLanguageModelCallEnd = (@event, _) =>
+                    {
+                        callEndContent = @event.Content;
+                        return Task.CompletedTask;
+                    },
+                }
+            );
         var messages = await ReadMessagesAsync(result);
         var finalMessage = messages[^1];
 
@@ -147,6 +184,11 @@ public sealed class CitationsTests
         );
         Assert.Equal("Answer", text.Text);
         AssertCitationsEqual(Cited, text.Citations);
+        Assert.Equal(2, callEndContent!.Count);
+        Assert.Equal(RetrievedSource.Id, Assert.IsType<GeneratedSource>(callEndContent[0]).Id);
+        var callEndText = Assert.IsAssignableFrom<GeneratedText>(callEndContent[1]);
+        Assert.Equal("Answer", callEndText.Text);
+        AssertCitationsEqual(Cited, callEndText.Citations);
         var sources = Assert.Single(await result.Sources);
         Assert.Equal(RetrievedSource.Id, sources.Id);
         Assert.Equal(RetrievedSource.Url, sources.Url);
@@ -227,8 +269,20 @@ public sealed class CitationsTests
             },
         };
 
+        IReadOnlyList<GeneratedContent>? callEndContent = null;
         var result = Client()
-            .StreamTextAsync(new StreamTextOptions { Model = model, Prompt = "Question" });
+            .StreamTextAsync(
+                new StreamTextOptions
+                {
+                    Model = model,
+                    Prompt = "Question",
+                    OnLanguageModelCallEnd = (@event, _) =>
+                    {
+                        callEndContent = @event.Content;
+                        return Task.CompletedTask;
+                    },
+                }
+            );
         var messages = await ReadMessagesAsync(result);
 
         var content = await result.Content;
