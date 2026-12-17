@@ -1708,7 +1708,12 @@ public sealed partial class DoStreamTests
 
         Assert.Equal("Overloaded", exception.Message);
         Assert.Equal("https://api.anthropic.com/v1/messages", exception.Url);
-        var requestBody = Assert.IsAssignableFrom<JsonNode>(exception.RequestBodyValues);
+        // The body is annotated with the telemetry view; the value itself is the request body.
+        var requestBody = JsonNode.Parse(
+            Assert
+                .IsType<Vercel.AI.ProviderUtils.TelemetryRedactedValue>(exception.RequestBodyValues)
+                .Value.GetRawText()
+        )!;
         Assert.Equal("claude-3-haiku-20240307", (string?)requestBody["model"]);
         Assert.Equal(4096, (int?)requestBody["max_tokens"]);
         Assert.True((bool?)requestBody["stream"]);
