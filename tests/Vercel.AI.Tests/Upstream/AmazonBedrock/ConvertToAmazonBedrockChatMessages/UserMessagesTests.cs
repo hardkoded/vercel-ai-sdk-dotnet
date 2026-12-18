@@ -553,6 +553,51 @@ public sealed class UserMessagesTests
 
     [Fact]
     [UpstreamTest(
+        Suite + "keeps both tool results before a text attachment in the merged Converse message",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Keeps_both_tool_results_before_a_text_attachment_in_the_merged_Converse_message()
+    {
+        var ids = new[] { "tooluse_A", "tooluse_B" };
+        AmazonBedrockMessages.Convert(
+            ModelId,
+            new ModelMessage[]
+            {
+                new AssistantModelMessage(
+                    ids.Select(id =>
+                            (AssistantContentPart)
+                                new AssistantToolCallPart(new GeneratedToolCall(id, "lookup", "{}"))
+                        )
+                        .ToArray()
+                ),
+                new ToolModelMessage("tooluse_A", "lookup", "{\"ok\":true}", false, "json"),
+                new ToolModelMessage("tooluse_B", "lookup", "{\"ok\":true}", false, "json"),
+                new UserModelMessage(
+                    new UserContentPart[]
+                    {
+                        new TextContentPart("Add a quote step"),
+                        FileContentPart.FromText("text/plain", "Quote", "template.html"),
+                    }
+                ),
+            },
+            out _,
+            out var messages
+        );
+
+        Assert.Equal(2, messages.Count);
+        Assert.Equal("assistant", (string?)messages[0]!["role"]);
+        var content = messages[1]!["content"]!.AsArray();
+        Assert.Equal("user", (string?)messages[1]!["role"]);
+        Assert.Equal("tooluse_A", (string?)content[0]!["toolResult"]!["toolUseId"]);
+        Assert.Equal("tooluse_B", (string?)content[1]!["toolResult"]!["toolUseId"]);
+        Assert.Equal("Add a quote step", (string?)content[2]!["text"]);
+        Assert.Equal("txt", (string?)content[3]!["document"]!["format"]);
+        Assert.Equal("template", (string?)content[3]!["document"]!["name"]);
+        Assert.Equal("UXVvdGU=", (string?)content[3]!["document"]!["source"]!["bytes"]);
+    }
+
+    [Fact]
+    [UpstreamTest(
         Suite + "should sanitize filenames for text document data",
         Coverage = UpstreamCoverage.Covered
     )]
