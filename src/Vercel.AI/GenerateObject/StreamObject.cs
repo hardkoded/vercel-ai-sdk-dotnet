@@ -78,6 +78,12 @@ public sealed class StreamObjectOptions<T>
     /// </summary>
     public string? Schema { get; set; }
 
+    /// <summary>
+    /// Transforms the value after schema validation, like a zod schema with <c>.transform()</c>. It runs after
+    /// validation only. For <see cref="StreamObjectOutput.Array"/> it runs once per element. The schema sent to the model is unchanged.
+    /// </summary>
+    public Func<JsonElement, JsonElement>? Transform { get; set; }
+
     /// <summary>Optional schema name forwarded to the provider.</summary>
     public string? SchemaName { get; set; }
 
@@ -733,7 +739,8 @@ internal static class StreamObject
         var outputStrategy = ObjectOutputStrategy.Create(
             options.Output,
             schema,
-            options.EnumValues
+            options.EnumValues,
+            options.Transform
         );
         var buffer = new ObjectPartBuffer();
         var result = new StreamObjectResult<T>(outputStrategy, buffer);
