@@ -155,6 +155,9 @@ internal sealed class StreamContentAccumulator
     /// <summary>The content accumulated so far.</summary>
     public IReadOnlyList<GeneratedContent> Content => Build(_content);
 
+    /// <summary>The raw entries, where a text or reasoning block is still a <see cref="Block"/>.</summary>
+    internal IReadOnlyList<object> Entries => _content;
+
     /// <summary>Adds a part. Returns a lifecycle error message, or null.</summary>
     public string? AddPart(TextStreamPart part) =>
         part switch
