@@ -16,7 +16,7 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PERPLEXITY_API_KEY"
 var result = await Decide.DecideAsync(
     new DecideRequest
     {
-        Model = PerplexityProvider.Create().DecisionModel("pplx-decider-latest"),
+        Model = PerplexityProvider.Create().DecisionModel("pplx-decider-v1.3"),
         State = DecisionState.FromJson(
             JsonDocument
                 .Parse("""{ "review": "Great sound, but the battery stopped charging." }""")
