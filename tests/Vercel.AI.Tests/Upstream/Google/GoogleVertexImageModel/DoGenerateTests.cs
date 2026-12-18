@@ -43,7 +43,7 @@ public sealed class DoGenerateTests
     )]
     public async Task Should_use_the_language_model_endpoint_and_extract_generated_images()
     {
-        var handler = Response();
+        var handler = Response(usage: null);
 
         var result = await Model(handler)
             .DoGenerateAsync(Call("A beautiful sunset"), CancellationToken.None);
@@ -172,7 +172,7 @@ public sealed class DoGenerateTests
     public async Task Should_include_usage_and_response_metadata()
     {
         var handler = Response(
-            usage: """{ "promptTokenCount": 20, "candidatesTokenCount": 200, "totalTokenCount": 220 }"""
+            usage: """{ "promptTokenCount": 20, "candidatesTokenCount": 200, "candidatesTokensDetails": [{ "modality": "IMAGE", "tokenCount": 180 }, { "modality": "TEXT", "tokenCount": 20 }], "totalTokenCount": 220 }"""
         );
         handler.ResponseHeaders["request-id"] = "test-request-id";
         var testDate = new DateTimeOffset(2024, 3, 15, 12, 0, 0, TimeSpan.Zero);
@@ -191,6 +191,12 @@ public sealed class DoGenerateTests
         Assert.Equal(20, result.Usage!.InputTokens);
         Assert.Equal(200, result.Usage.OutputTokens);
         Assert.Equal(220, result.Usage.TotalTokens);
+        var usageJson =
+            """{ "promptTokenCount": 20, "candidatesTokenCount": 200, "candidatesTokensDetails": [{ "modality": "IMAGE", "tokenCount": 180 }, { "modality": "TEXT", "tokenCount": 20 }], "totalTokenCount": 220 }""";
+        GoogleTestSupport.JsonEqual(
+            result.ProviderMetadata!.Value,
+            "{\"googleVertex\":{\"images\":[{}],\"usageMetadata\":" + usageJson + "},\"vertex\":{\"images\":[{}],\"usageMetadata\":" + usageJson + "}}"
+        );
         Assert.Equal(testDate.UtcDateTime, result.Response.Timestamp);
         Assert.Equal("gemini-2.5-flash-image", result.Response.ModelId);
         Assert.Equal("test-request-id", result.Response.Headers!["request-id"]);

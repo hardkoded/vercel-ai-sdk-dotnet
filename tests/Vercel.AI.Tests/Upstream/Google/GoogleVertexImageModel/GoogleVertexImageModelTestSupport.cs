@@ -68,7 +68,7 @@ internal static class GoogleVertexImageModelTestSupport
 
     public static RecordingHandler Response(
         string images = "[{\"mimeType\":\"image/png\",\"data\":\"AQID\"}]",
-        string usage =
+        string? usage =
             "{\"promptTokenCount\":10,\"candidatesTokenCount\":100,\"totalTokenCount\":110}",
         string finishReason = "STOP",
         string? groundingMetadata = null
@@ -102,8 +102,12 @@ internal static class GoogleVertexImageModelTestSupport
         var body = new JsonObject
         {
             ["candidates"] = new JsonArray(candidate),
-            ["usageMetadata"] = JsonNode.Parse(usage),
         };
+        if (usage != null)
+        {
+            body["usageMetadata"] = JsonNode.Parse(usage);
+        }
+
         return new RecordingHandler { ResponseText = body.ToJsonString() };
     }
 }
