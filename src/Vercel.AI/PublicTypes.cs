@@ -913,11 +913,11 @@ public abstract class OutputSpec
 
     internal virtual string? SchemaDescription => null;
 
-    // Whether the model is asked for JSON. Text output is not.
-    internal virtual bool IsJson => Schema != null;
+    /// <summary>Whether the model is asked for JSON. Text output is not. An output that derives from <see cref="OutputSpec"/> overrides it to get partial outputs and element streams.</summary>
+    public virtual bool IsJson => Schema != null;
 
-    // Maps to parseCompleteOutput. Invalid JSON throws JsonParseException, a mismatch throws TypeValidationException.
-    internal virtual JsonElement ParseCompleteOutput(string? text)
+    /// <summary>Parses the complete text into the output. Invalid JSON throws <see cref="ProviderUtils.JsonParseException"/>, a mismatch throws <see cref="ProviderUtils.TypeValidationException"/>. Maps to <c>parseCompleteOutput</c>.</summary>
+    public virtual JsonElement ParseCompleteOutput(string? text)
     {
         return ProviderUtils.JsonParsing.Parse(
             text ?? "undefined",
@@ -959,7 +959,7 @@ public abstract class OutputSpec
         public static readonly TextOutput Instance = new();
 
         // Maps to Output.text parseCompleteOutput: the text as is, without a schema.
-        internal override JsonElement ParseCompleteOutput(string? text)
+        public override JsonElement ParseCompleteOutput(string? text)
         {
             // An undefined text stays undefined, like the upstream cast test expects.
             return text is null ? default : JsonSerializer.SerializeToElement(text);
@@ -995,7 +995,7 @@ public abstract class OutputSpec
 
         internal override string? SchemaDescription => Description;
 
-        internal override JsonElement ParseCompleteOutput(string? text)
+        public override JsonElement ParseCompleteOutput(string? text)
         {
             var value = base.ParseCompleteOutput(text);
             if (_transform is null)
@@ -1065,7 +1065,7 @@ public abstract class OutputSpec
 
         internal override string? SchemaDescription => Description;
 
-        internal override JsonElement ParseCompleteOutput(string? text)
+        public override JsonElement ParseCompleteOutput(string? text)
         {
             var outer = ProviderUtils.JsonParsing.Parse(text ?? "undefined");
             if (
@@ -1208,6 +1208,8 @@ public abstract class OutputSpec
                     )!;
                 }
 
+                // Commit the count first, so a caller that stops early does not get the element again.
+                setPublished(published + 1);
                 yield return snapshot != null
                     ? snapshot.Elements[published]
                     : partial!.Value[published];
@@ -1303,7 +1305,7 @@ public abstract class OutputSpec
 
         internal override string? SchemaDescription => Description;
 
-        internal override JsonElement ParseCompleteOutput(string? text)
+        public override JsonElement ParseCompleteOutput(string? text)
         {
             var outer = ProviderUtils.JsonParsing.Parse(text ?? "undefined");
             if (
@@ -1375,9 +1377,9 @@ public abstract class OutputSpec
 
         internal override string? SchemaDescription => Description;
 
-        internal override bool IsJson => true;
+        public override bool IsJson => true;
 
-        internal override JsonElement ParseCompleteOutput(string? text)
+        public override JsonElement ParseCompleteOutput(string? text)
         {
             return ProviderUtils.JsonParsing.Parse(text ?? "undefined");
         }
@@ -1417,9 +1419,9 @@ internal sealed class TypedOutput<TOutput>(OutputSpec inner) : OutputSpec<TOutpu
 
     internal override string? SchemaDescription => inner.SchemaDescription;
 
-    internal override bool IsJson => inner.IsJson;
+    public override bool IsJson => inner.IsJson;
 
-    internal override JsonElement ParseCompleteOutput(string? text)
+    public override JsonElement ParseCompleteOutput(string? text)
     {
         return inner.ParseCompleteOutput(text);
     }

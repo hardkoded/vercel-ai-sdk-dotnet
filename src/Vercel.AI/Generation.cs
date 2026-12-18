@@ -6071,18 +6071,29 @@ public class StreamTextResult
                 continue;
             }
 
-            using var elements = transform(chunk!.Value).GetEnumerator();
+            IEnumerator<JsonElement> elements;
+            try
+            {
+                elements = transform(chunk!.Value).GetEnumerator();
+            }
+            catch (Exception error) when (error is not OperationCanceledException)
+            {
+                failure = error;
+                continue;
+            }
+
+            using var enumerator = elements;
             while (true)
             {
                 JsonElement element;
                 try
                 {
-                    if (!elements.MoveNext())
+                    if (!enumerator.MoveNext())
                     {
                         break;
                     }
 
-                    element = elements.Current;
+                    element = enumerator.Current;
                 }
                 catch (Exception error) when (error is not OperationCanceledException)
                 {

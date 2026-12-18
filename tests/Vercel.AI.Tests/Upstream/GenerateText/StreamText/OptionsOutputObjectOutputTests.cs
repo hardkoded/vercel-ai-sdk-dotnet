@@ -423,7 +423,7 @@ public sealed class OptionsOutputObjectOutputTests
 
         internal override string? SchemaDescription => inner.SchemaDescription;
 
-        internal override JsonElement ParseCompleteOutput(string? text)
+        public override JsonElement ParseCompleteOutput(string? text)
         {
             Interlocked.Increment(ref _parseCompleteOutputCalls);
             return inner.ParseCompleteOutput(text);

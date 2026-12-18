@@ -129,13 +129,15 @@ public sealed class ArrayOutputStreamTests
             null
     ) : OutputSpec
     {
+        public override bool IsJson => inner.IsJson;
+
         internal override JsonElement? Schema => inner.Schema;
 
         internal override string? SchemaName => inner.SchemaName;
 
         internal override string? SchemaDescription => inner.SchemaDescription;
 
-        internal override JsonElement ParseCompleteOutput(string? text) =>
+        public override JsonElement ParseCompleteOutput(string? text) =>
             inner.ParseCompleteOutput(text);
 
         // An output with its own partial parser has no array stream parser, so the existing parser runs.
