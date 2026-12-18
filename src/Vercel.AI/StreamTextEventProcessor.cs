@@ -313,25 +313,15 @@ internal sealed class StreamTextEventProcessor
                     )
                 );
                 break;
-            case ToolResultPart { Result.Preliminary: true }:
-                break;
-            case ToolResultPart { Result.ProviderExecuted: true } providerResult:
-                _stepContentAccumulator.AddContent(ProviderResultContent(providerResult.Result));
-                break;
-            case ToolErrorPart { Result.ProviderExecuted: true } providerError:
-                _stepContentAccumulator.AddContent(ProviderResultContent(providerError.Result));
-                break;
-            case ToolResultPart clientResult:
+            // The accumulator adds the tool results and errors as content; the processor keeps the client ones for the step.
+            case ToolResultPart
+            {
+                Result: { Preliminary: not true, ProviderExecuted: false }
+            } clientResult:
                 _executedResults.Add(clientResult.Result);
-                _stepContentAccumulator.AddContent(
-                    Generation.ToGeneratedToolResult(clientResult.Result)
-                );
                 break;
-            case ToolErrorPart clientError:
+            case ToolErrorPart { Result.ProviderExecuted: false } clientError:
                 _executedResults.Add(clientError.Result);
-                _stepContentAccumulator.AddContent(
-                    Generation.ToGeneratedToolResult(clientError.Result)
-                );
                 break;
             case StepFinishPart stepFinish:
                 await FinishStepAsync(stepFinish).ConfigureAwait(false);
@@ -356,13 +346,6 @@ internal sealed class StreamTextEventProcessor
             )
             .ConfigureAwait(false);
     }
-
-    private static GeneratedToolResult ProviderResultContent(ExecutedTool result) =>
-        new(result.ToolCallId, result.ToolName, result.OutputJson, result.IsError)
-        {
-            ProviderMetadata = result.ProviderMetadata,
-            InputJson = result.InputJson,
-        };
 
     // Maps to the finish-step branch of the event processor.
     private async Task FinishStepAsync(StepFinishPart part)

@@ -3691,6 +3691,7 @@ internal static class Generation
             ToolMetadata = executed.ToolMetadata,
             ProviderExecuted = false,
             InputJson = executed.InputJson,
+            Preliminary = executed.Preliminary,
         };
 
     // The tool result of a call that failed to parse. The model reads the error the way upstream sends it: "Name: message".
