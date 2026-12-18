@@ -168,11 +168,21 @@ internal sealed class StreamTextEventProcessor
 
                 // A slow consumer pauses the processor, like upstream's pull model.
                 await target.WaitForRoomAsync(cancellationToken).ConfigureAwait(false);
-                // Maps to stepContentAccumulator.addPart: a part that breaks the lifecycle becomes an error part.
+                // Maps to stepContentAccumulator.addPart: the part was forwarded and reported to OnChunk already. A part
+                // that breaks the lifecycle is followed by an error part and is not processed any further.
                 var contentError = _stepContent.AddPart(part);
-                var forwarded = contentError == null ? part : new ErrorPart(contentError);
-                target.Add(forwarded);
-                await ProcessAsync(forwarded, target).ConfigureAwait(false);
+                if (contentError != null)
+                {
+                    target.Add(part);
+                    await StreamTextErrorHandling
+                        .NotifyChunkAsync(_options, part, cancellationToken)
+                        .ConfigureAwait(false);
+                    target.Add(new ErrorPart(contentError));
+                    continue;
+                }
+
+                target.Add(part);
+                await ProcessAsync(part, target).ConfigureAwait(false);
             }
 
             await FlushAsync(target).ConfigureAwait(false);
