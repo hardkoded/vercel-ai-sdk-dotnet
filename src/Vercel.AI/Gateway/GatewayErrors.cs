@@ -406,6 +406,9 @@ public static class GatewayErrors
     /// <summary>Header that carries the Vercel AI Gateway team.</summary>
     public const string TeamHeader = "x-vercel-ai-gateway-team";
 
+    /// <summary>Header that carries the Vercel OIDC token. Maps to <c>VERCEL_OIDC_TOKEN_HEADER</c>.</summary>
+    public const string VercelOidcTokenHeader = "x-vercel-oidc-token";
+
     /// <summary>Reads <see cref="AuthMethodHeader"/>. Any other value, including a different case, is ignored.</summary>
     public static string? ParseAuthMethod(IReadOnlyDictionary<string, string?>? headers)
     {

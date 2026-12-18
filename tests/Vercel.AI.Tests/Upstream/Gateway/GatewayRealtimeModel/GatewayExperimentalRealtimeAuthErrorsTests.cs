@@ -58,6 +58,7 @@ public sealed class GatewayExperimentalRealtimeAuthErrorsTests : IDisposable
         Assert.Equal("Bearer oidc-test-token", descriptor.Headers["authorization"]);
         Assert.Equal("oidc", descriptor.Headers["ai-gateway-auth-method"]);
         Assert.Equal("0.0.1", descriptor.Headers["ai-gateway-protocol-version"]);
+        Assert.Equal("oidc-test-token", descriptor.Headers["x-vercel-oidc-token"]);
         Assert.Equal("team-example", descriptor.Headers["x-vercel-ai-gateway-team"]);
         Assert.Equal("example", descriptor.Headers["x-custom"]);
         Assert.Contains(

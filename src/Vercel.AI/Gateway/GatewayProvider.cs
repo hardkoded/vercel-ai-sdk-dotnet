@@ -550,6 +550,15 @@ public sealed class GatewayProvider
         }
     }
 
+    /// <summary>True when the base URL has the exact origin of the default Gateway. Maps to <c>isDefaultGatewayOrigin</c>.</summary>
+    private static bool IsDefaultGatewayOrigin(string baseUrl)
+    {
+        return Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri)
+            && uri.Scheme == Uri.UriSchemeHttps
+            && uri.Host == "ai-gateway.vercel.sh"
+            && uri.IsDefaultPort;
+    }
+
     /// <summary>Builds the auth headers for a resolved credential. Maps to <c>createAuthHeaders</c>.</summary>
     internal Dictionary<string, string> CreateAuthHeaders((string Token, string AuthMethod) auth)
     {
@@ -559,6 +568,18 @@ public sealed class GatewayProvider
             ["ai-gateway-protocol-version"] = "0.0.1",
             [GatewayErrors.AuthMethodHeader] = auth.AuthMethod,
         };
+        var oidcToken = IsDefaultGatewayOrigin(Options.BaseUrl)
+            ? (
+                auth.AuthMethod == "oidc"
+                    ? auth.Token
+                    : VercelEnvironment.GetVercelRuntimeOidcToken()
+            )
+            : null;
+        if (oidcToken is not null)
+        {
+            headers[GatewayErrors.VercelOidcTokenHeader] = oidcToken;
+        }
+
         if (Options.TeamIdOrSlug is not null)
         {
             headers[GatewayErrors.TeamHeader] = Options.TeamIdOrSlug;
