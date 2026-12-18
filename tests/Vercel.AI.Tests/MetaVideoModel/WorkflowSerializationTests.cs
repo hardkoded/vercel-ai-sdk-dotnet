@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Meta;
+using Vercel.AI.ProviderUtils;
 using static Vercel.AI.Tests.MetaVideoModel.MetaVideoModelTestSupport;
 
 namespace Vercel.AI.Tests.MetaVideoModel;
@@ -15,8 +16,6 @@ public sealed class WorkflowSerializationTests
     [UpstreamTest(
         Prefix
             + " > workflow serialization::restores a model that preserves the operation across doStart and doStatus",
-        Coverage = UpstreamCoverage.Partial,
-        Note = "The port does not serialize headers: the API key stays out of the serialized config and is passed to Deserialize.",
         Commit = Commit
     )]
     public async Task Restores_a_model_that_preserves_the_operation_across_doStart_and_doStatus()
@@ -34,16 +33,22 @@ public sealed class WorkflowSerializationTests
         var serialized = model.Serialize();
         Assert.Equal("muse-video-2.0", serialized.ModelId);
         Assert.Equal(
-            ["baseURL", "provider"],
+            ["baseURL", "headers", "provider"],
             serialized.Config.Keys.OrderBy(key => key, StringComparer.Ordinal)
         );
         Assert.Equal("meta.video", serialized.Config["provider"]);
         Assert.Equal("https://api.meta.ai/v1", serialized.Config["baseURL"]);
+        var headers = Assert.IsAssignableFrom<IDictionary<string, object?>>(
+            serialized.Config["headers"]
+        );
+        Assert.Equal("Bearer test-api-key", headers["Authorization"]);
+        Assert.StartsWith("ai-sdk/meta/", (string)headers["User-Agent"]!);
 
         var restored = Vercel.AI.Meta.MetaVideoModel.Deserialize(
-            serialized,
-            "test-api-key",
-            server.Handler
+            JsonSerializer.Deserialize<SerializedModelOptions>(
+                JsonSerializer.Serialize(serialized)
+            )!,
+            handler: server.Handler
         );
         var operation = JsonSerializer.Serialize(started.Operation);
         var status = await restored.DoStatusAsync(StatusCall(operation), CancellationToken.None);
