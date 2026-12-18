@@ -331,6 +331,56 @@ A create request that Meta rejects permanently (for example `400` `content_polic
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `muse-video-2.0` | Yes | Conditional: sent as an ordinary reference image; steer its role in the prompt. | No | Yes | Yes | Conditional: audio is always generated; disabling it is unsupported. | Yes | Yes | Yes | Conditional: fixed at 24 fps. | No |
 
+## Realtime models
+
+`MetaProvider.ExperimentalRealtime(modelId)` creates a `MetaRealtimeModel` for [Muse Realtime Voice](https://dev.meta.ai/docs/muse-realtime-voice). It maps `meta.experimental_realtime()`. Realtime is an experimental feature.
+
+```csharp
+var model = MetaProvider.Create().ExperimentalRealtime("muse-realtime-voice-1.0");
+```
+
+Meta authenticates a session with your API key inside its first message, and has no short-lived browser tokens. Use a trusted server-owned connection and relay audio to your users' devices from your server. `GetServerWebSocketConfigAsync` returns `wss://api.meta.ai/v1/voice/realtime` with the custom and user-agent headers, never the key. `SerializeClientEventAsync` turns the first `session-update` into the handshake `{ model, authorization: { access_token }, session }`. It throws when `MetaRealtimeModelConfig.RuntimeProbe` reports a browser, so the key cannot reach client code. The `RealtimeMetaBasic` example drives a session.
+
+The session settings are fixed once the session starts. After `session-created`, stream microphone audio with `input-audio-append` (16-bit PCM at 24 kHz). Keep streaming audio for the whole session, including silence between turns: Meta drops a connection that receives nothing for about two minutes. Meta bills a session for as long as the socket is connected, so close it as soon as the conversation ends.
+
+### Session settings
+
+- `Instructions` and `Voice` are sent as given.
+- `TurnDetection` with `Type = "server-vad"` and a `SilenceDurationMs` of 200, 400, 600, 800 or 1000 maps to `native_vad`. `Type = "disabled"` or `TurnDetectionDisabled` maps to push-to-talk (`manual_endpointing`): end each turn with `input-audio-commit`.
+- Audio is 24 kHz PCM in both directions. Session `Tools`, text-only output, other audio formats, semantic VAD, a threshold, prefix padding and a custom transcription setup throw `UnsupportedFunctionalityException` or `InvalidArgumentException` before the connection opens.
+
+### Turn taking
+
+To hold a reply until you send `response-create`, set `createResponse` to `false`. Send `response-cancel` to stop a reply. When the user talks over a reply, the server stops it and trims it itself, so `input-audio-clear` and `conversation-item-truncate` are not supported. `session-start`, `conversation-item-create` and `response-create` options throw `UnsupportedFunctionalityException`.
+
+### Delegation
+
+The voice model does not call tools. When a request needs a lookup, reasoning or an action, it delegates the work while the conversation continues:
+
+- `delegation: { type: "client" }`: your own agent does the work. On `delegation-created`, send the result with `context-append` and the `DelegationId`, then `response-create`.
+- `delegation: { type: "responses" }`: a Muse model does the work through the Responses API. Meta rejects this mode without `safetyIdentifier`. `delegation-created` still arrives, for information only: do not answer it with `context-append`, which Meta rejects in this mode. Each step's result and token usage arrive in the `Raw` payload of a `custom` event with `RawType` `delegation.response.done`. `web_search` is the only supported tool of the delegated model. Use client delegation for your own tools.
+
+Without delegation, the model answers from its own knowledge alone. Use `context-append` without a `DelegationId` to add a developer instruction at any time, for example to have the model speak first.
+
+### Realtime provider options
+
+Set these under `ProviderOptions["meta"]` of the session config.
+
+| Option | Description |
+| --- | --- |
+| `createResponse` | Reply as soon as a user turn ends. Set to `false` to wait for `response-create`. |
+| `delegation` | Who handles delegated work: `client` (your agent) or `responses` (a Muse model, with `web_search`). |
+| `delegationInstructions` | What the delegated backend can do. |
+| `maxOutputTokens` | Maximum tokens in each reply. |
+| `preseededHistory` | Earlier turns to start the conversation from. |
+| `safetyIdentifier` | Stable end-user identifier for abuse detection. Meta rejects `responses` delegation without it. |
+
+### Realtime model capabilities
+
+| Model | Conversation | Transports | Connections |
+| --- | --- | --- | --- |
+| `muse-realtime-voice-1.0` | turn-based | websocket | server-websocket |
+
 ## Workflow serialization
 
 `MetaResponsesLanguageModel`, `MetaImageModel` and `MetaVideoModel` have `Serialize()` and a static `Deserialize(serialized, apiKey, handler)`, mapping upstream's `[WORKFLOW_SERIALIZE]` and `[WORKFLOW_DESERIALIZE]`.

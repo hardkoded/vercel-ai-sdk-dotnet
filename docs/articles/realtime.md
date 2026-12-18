@@ -18,11 +18,44 @@ By default the transport opens a `ClientRealtimeWebSocket`, a `ClientWebSocket` 
 
 `OpenAIRealtimeModel`, `GatewayRealtimeModel`, `GoogleRealtimeModel`, `XaiRealtimeModel`, `CartesiaRealtimeModel`, `MistralRealtimeModel`, `OpenAIRealtimeModelLive` and `GatewayRealtimeModelLive` implement `IClientRealtimeModel`, so they work with `BrowserRealtimeTransport` directly. `OpenAIRealtimeModelLive` and `GatewayRealtimeModelLive` also implement `ICapableRealtimeModel` with continuous (`session-start` / `session-close`) capabilities, `MistralRealtimeModel` also implements `ICapableRealtimeModel`, and `CartesiaRealtimeModel` and `GatewayRealtimeModelLive` implement `IWebSocketConfigRealtimeModel`. `OpenAIRealtimeModelLive` returns the `oai-events` data channel from `GetWebRTCConfig()`, so it also works with the WebRTC transports below; `GatewayRealtimeModelLive` has no WebRTC event channel and returns `null`.
 
+`MetaRealtimeModel` implements `IClientRealtimeModel` for its codec but is server-only: it connects through `GetServerWebSocketConfigAsync` because Meta has no short-lived client secrets, so `BrowserRealtimeTransport` cannot open it. Its first `session-update` becomes the handshake that carries the API key, so it throws in a browser runtime. See [Meta](models/meta.md#realtime-models).
+
 A model that mints client secrets implements `IClientSecretRealtimeModel` (`RealtimeModelV4.doCreateClientSecret`): `DoCreateClientSecretAsync(RealtimeModelV4ClientSecretOptions?, cancellationToken)` returns a `RealtimeModelV4ClientSecretResult` (`Token`, `Url`, `ExpiresAt`). `OpenAIRealtimeModel`, `GatewayRealtimeModel`, `GatewayRealtimeModelLive`, `GoogleRealtimeModel`, `XaiRealtimeModel` and `CartesiaRealtimeModel` implement it, and their provider-specific secret types derive from the result type.
 
 The final URL, from the model or the relay, must be an absolute `ws://` or `wss://` URL with a host and no fragment. Otherwise `Connect` throws before it opens a socket.
 
 `RealtimeToolDefinitions.GetRealtimeToolDefinitions(tools, toolsContext?)` converts a tool set into the `RealtimeModelV4ToolDefinition` list a session configuration takes. It maps `experimental_getRealtimeToolDefinitions` in `ai`: function and dynamic tools become definitions with their name, resolved description, and input schema as `Parameters`, and provider-defined tools are skipped. A tool's `DescriptionFactory` is resolved with its entry in `toolsContext`, when one is given.
+
+## Server-owned connections
+
+`ConnectRealtime.ConnectAsync(options)` maps `experimental_connectRealtime` in `ai`. It opens a server-owned WebSocket to a realtime model, so you don't wire the socket, the serializer and the event parser yourself. The provider credentials stay on your server. The model must implement `IServerWebSocketRealtimeModel` and `IClientRealtimeModel`, and its capabilities must not exclude `server-websocket` from `Connections`. Otherwise `ConnectAsync` throws `UnsupportedFunctionalityException`. `OpenAIRealtimeModel`, `OpenAIRealtimeModelLive`, `GatewayRealtimeModel`, `GatewayRealtimeModelLive` and `XaiRealtimeModel` qualify.
+
+```csharp
+await using var session = await ConnectRealtime.ConnectAsync(
+    new ConnectRealtimeOptions(model)
+    {
+        SessionConfig = new RealtimeModelV4SessionConfig { Instructions = "Be concise." },
+    }
+);
+
+await session.SendAsync(
+    new RealtimeModelV4ClientEvent("response-create")
+);
+
+await foreach (var serverEvent in session.Events)
+{
+    if (serverEvent.Type == "text-delta") Console.Write(serverEvent.Delta);
+    if (serverEvent.Type == "response-done") await session.CloseAsync();
+}
+```
+
+- `SessionConfig` is sent as the model's startup event (`session-update` or `session-start`) as soon as the socket opens. It defaults to an empty config, so the session starts with provider defaults. Set `SendStartupEvent = false` (`sessionConfig: false` upstream) to send the startup event yourself.
+- `Intent`, `WebSocket` (a `WebSocketFactory`, `ClientWebSocket` by default) and `AbortSignal` (a `CancellationToken`) map `intent`, `webSocket` and `abortSignal`. The abort signal fails the returned task while connecting. After opening, it closes the socket and `Events` throws `OperationCanceledException`.
+- `SendAsync` serializes with the model and sends in call order. An event the model serializes to `null` is skipped. A string or binary (`byte[]`) payload is sent unchanged.
+- `Events` is a single-consumer `IAsyncEnumerable` of normalized events. It ends when the socket closes normally and throws on an abnormal close or invalid JSON. A second `GetAsyncEnumerator` call throws. Leaving the loop early closes the connection. The buffer has no size limit, so start reading as soon as you connect.
+- `CloseAsync(new RealtimeConnectionCloseOptions { TimeoutMs = 15_000 })` sends `session-close` first for models that finalize with it, and waits up to the timeout, including queued sends. The first call sets the deadline, and later calls return the same task. On timeout or a failed finalization it requests socket closure and reports the error through `Events`. `DisposeAsync` calls `CloseAsync`.
+- Provider health checks (ping and pong) are answered automatically. Reconnects are not automatic.
+- Use it on a trusted server only: the connection uses the long-lived credential of the provider.
 
 ## Wire-byte limits
 

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Holds a spoken conversation with Meta muse-realtime-voice-1.0 over a server WebSocket.</Description>
+    </PropertyGroup>
+</Project>

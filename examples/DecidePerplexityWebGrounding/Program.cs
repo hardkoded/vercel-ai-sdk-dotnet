@@ -16,7 +16,7 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PERPLEXITY_API_KEY"
 var result = await Decide.DecideAsync(
     new DecideRequest
     {
-        Model = PerplexityProvider.Create().DecisionModel("pplx-decider-latest"),
+        Model = PerplexityProvider.Create().DecisionModel("pplx-decider-v1.3"),
         State = DecisionState.FromJson(
             JsonDocument
                 .Parse("\"https://en.wikipedia.org/wiki/James_Webb_Space_Telescope\"")

@@ -69,6 +69,24 @@ internal static class MetaProviderOptions
                 "Stable end-user identifier, up to 64 characters, for abuse detection."
             ),
         };
+
+    /// <summary>Maps to <c>metaProviderOptions.realtime</c>, keyed by option name.</summary>
+    public static readonly IReadOnlyDictionary<string, ProviderOptionDefinition> Realtime =
+        new Dictionary<string, ProviderOptionDefinition>(StringComparer.Ordinal)
+        {
+            ["createResponse"] = new(
+                "Reply as soon as a user turn ends. Set to `false` to wait for `response-create`."
+            ),
+            ["delegation"] = new(
+                "Who handles delegated work: `client` (your agent) or `responses` (a Muse model, with `web_search`)."
+            ),
+            ["delegationInstructions"] = new("What the delegated backend can do."),
+            ["maxOutputTokens"] = new("Maximum tokens in each reply."),
+            ["preseededHistory"] = new("Earlier turns to start the conversation from."),
+            ["safetyIdentifier"] = new(
+                "Stable end-user identifier for abuse detection. Meta rejects `responses` delegation without it."
+            ),
+        };
 }
 
 /// <summary>A catalog entry of a Meta language model. Maps to the result of <c>getMetaLanguageModelEntry</c>.</summary>
@@ -125,6 +143,25 @@ internal sealed class MetaVideoModelEntry
     public VideoCapabilities Capabilities { get; }
 
     /// <summary>Maps to <c>providerOptions.video</c>.</summary>
+    public IReadOnlyDictionary<string, ModelCapability> ProviderOptions { get; }
+}
+
+/// <summary>A catalog entry of a Meta realtime model. Maps to an entry of <c>realtimeModelEntries</c>.</summary>
+internal sealed class MetaRealtimeModelEntry
+{
+    internal MetaRealtimeModelEntry(
+        RealtimeCapabilities capabilities,
+        IReadOnlyDictionary<string, ModelCapability> providerOptions
+    )
+    {
+        Capabilities = capabilities;
+        ProviderOptions = providerOptions;
+    }
+
+    /// <summary>Maps to <c>capabilities.realtime</c>.</summary>
+    public RealtimeCapabilities Capabilities { get; }
+
+    /// <summary>Maps to <c>providerOptions.realtime</c>.</summary>
     public IReadOnlyDictionary<string, ModelCapability> ProviderOptions { get; }
 }
 
@@ -239,6 +276,27 @@ internal static class MetaModelCatalog
         }
     );
 
+    /// <summary>Maps to <c>realtimeModelEntries</c>.</summary>
+    private static readonly IReadOnlyDictionary<
+        string,
+        MetaRealtimeModelEntry
+    > RealtimeModelEntries = new Dictionary<string, MetaRealtimeModelEntry>(StringComparer.Ordinal)
+    {
+        ["muse-realtime-voice-1.0"] = new(
+            new RealtimeCapabilities
+            {
+                Conversation = "turn-based",
+                Transports = ["websocket"],
+                Connections = ["server-websocket"],
+            },
+            MetaProviderOptions.Realtime.Keys.ToDictionary(
+                name => name,
+                _ => ModelCapability.Supported,
+                StringComparer.Ordinal
+            )
+        ),
+    };
+
     /// <summary>
     /// Entries of every known model id. Maps to <c>metaModelCatalog</c>; renamed because C# does not allow a member
     /// named like its class.
@@ -333,6 +391,18 @@ internal static class MetaModelCatalog
                 ProviderOptions = new ModelProviderOptions
                 {
                     Video = VideoModelEntry.ProviderOptions,
+                },
+            };
+        }
+
+        foreach (var pair in RealtimeModelEntries)
+        {
+            entries[pair.Key] = new ModelEntry<object>
+            {
+                Capabilities = new ModelCapabilities { Realtime = pair.Value.Capabilities },
+                ProviderOptions = new ModelProviderOptions
+                {
+                    Realtime = pair.Value.ProviderOptions,
                 },
             };
         }

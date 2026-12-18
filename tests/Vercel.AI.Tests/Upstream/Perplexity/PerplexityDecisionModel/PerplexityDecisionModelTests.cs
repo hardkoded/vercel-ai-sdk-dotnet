@@ -22,6 +22,8 @@ public sealed class PerplexityDecisionModelTests
     public static TheoryData<string> ModelIds =>
         new()
         {
+            "pplx-decider-v1.3",
+            "pplx-decider-flash-v1.3",
             "pplx-decider-v1.2",
             "pplx-decider-flash-v1.2",
             "pplx-decider-latest",
