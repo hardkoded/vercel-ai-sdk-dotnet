@@ -2,6 +2,8 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 using static Vercel.AI.Tests.MetaImageModel.MetaImageModelTestSupport;
 
 namespace Vercel.AI.Tests.MetaImageModel;
@@ -23,16 +25,23 @@ public sealed class WorkflowSerializationTests
 
         Assert.Equal("muse-image-1.0", serialized.ModelId);
         Assert.Equal(
-            ["baseURL", "provider"],
+            ["baseURL", "headers", "provider"],
             serialized.Config.Keys.OrderBy(key => key, StringComparer.Ordinal)
         );
         Assert.Equal("meta.image", serialized.Config["provider"]);
         Assert.Equal("https://api.meta.ai/v1", serialized.Config["baseURL"]);
 
+        var headers = Assert.IsAssignableFrom<IDictionary<string, object?>>(
+            serialized.Config["headers"]
+        );
+        Assert.Equal("Bearer test-api-key", headers["Authorization"]);
+        Assert.StartsWith("ai-sdk/meta/", (string)headers["User-Agent"]!);
+
         var restored = Vercel.AI.Meta.MetaImageModel.Deserialize(
-            serialized,
-            "test-api-key",
-            handler
+            JsonSerializer.Deserialize<SerializedModelOptions>(
+                JsonSerializer.Serialize(serialized)
+            )!,
+            handler: handler
         );
         var result = await restored.DoGenerateAsync(Call(), CancellationToken.None);
 
