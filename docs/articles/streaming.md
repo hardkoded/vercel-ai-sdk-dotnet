@@ -36,6 +36,8 @@ For `OutputSpec.Array`, enumerate `ElementStream()` to get each element once, as
 
 `StreamTextResult.Output` resolves to the parsed output: the object, the array of elements, the choice option, the JSON value, or the text as a JSON string for text output. An answer that does not parse fails `Output` with a `NoObjectGeneratedException` and leaves the stream and the other results alone.
 
+`OutputSpec.IsJson`, `ParseCompleteOutput(text)`, `ParsePartialOutput(text)` and `CreateElementStreamTransform()` are public virtual members. An output that overrides `IsJson` to return true is read as a structured output. An output that derives from `OutputSpec` can replace how the text so far becomes a partial output, and how a partial output becomes elements: `CreateElementStreamTransform()` returns a function from an `EnrichedStreamPart` (its `PartialOutput` is the partial array) to the new elements. An output that replaces `ParsePartialOutput` is read by the existing partial parser, not by the incremental array parser. Map to `parsePartialOutput` and `createElementStreamTransform`.
+
 `OutputSpec.Array(elementSchema, minItems, maxItems)` asks the model for `{ "elements": [...] }`, `OutputSpec.Choice(options)` for `{ "result": option }`, and `OutputSpec.Json()` for any JSON value. They map to `Output.array`, `Output.choice`, and `Output.json`.
 
 <!-- snippet: articles-streaming-2 -->
