@@ -826,7 +826,17 @@ public class SystemModelMessage : ModelMessage
     public string Content { get; }
 
     /// <summary>Provider-specific options for this message.</summary>
-    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; private set; }
+
+    // A copy of this message with other provider options. The copy keeps the runtime type and every field of a subclass.
+    internal SystemModelMessage CopyWithProviderOptions(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+    {
+        var copy = (SystemModelMessage)MemberwiseClone();
+        copy.ProviderOptions = providerOptions;
+        return copy;
+    }
 }
 
 /// <summary>A user content part.</summary>
@@ -840,6 +850,13 @@ public abstract class UserContentPart
 
     /// <summary>Part type.</summary>
     public string Type { get; }
+
+    // A copy of this part with other provider options. A subclass from outside the assembly keeps its own options.
+    internal virtual IReadOnlyDictionary<string, JsonElement>? ProviderOptionsOfPart => null;
+
+    internal virtual UserContentPart WithProviderOptions(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    ) => this;
 }
 
 /// <summary>Text in a user message.</summary>
@@ -856,7 +873,25 @@ public sealed class TextContentPart : UserContentPart
     public string Text { get; }
 
     /// <summary>Provider-specific options for this part, such as the Amazon Bedrock <c>guardContent</c> or <c>cachePoint</c>.</summary>
-    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions
+    {
+        get => _providerOptions;
+        init => _providerOptions = value;
+    }
+
+    private IReadOnlyDictionary<string, JsonElement>? _providerOptions;
+
+    internal override IReadOnlyDictionary<string, JsonElement>? ProviderOptionsOfPart =>
+        _providerOptions;
+
+    internal override UserContentPart WithProviderOptions(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+    {
+        var copy = (TextContentPart)MemberwiseClone();
+        copy._providerOptions = providerOptions;
+        return copy;
+    }
 }
 
 /// <summary>A file or image in a user message.</summary>
@@ -965,7 +1000,25 @@ public sealed class FileContentPart : UserContentPart
     public string? Text { get; private init; }
 
     /// <summary>Provider-specific options for this part, such as the xAI <c>imageDetail</c>.</summary>
-    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions
+    {
+        get => _providerOptions;
+        init => _providerOptions = value;
+    }
+
+    private IReadOnlyDictionary<string, JsonElement>? _providerOptions;
+
+    internal override IReadOnlyDictionary<string, JsonElement>? ProviderOptionsOfPart =>
+        _providerOptions;
+
+    internal override UserContentPart WithProviderOptions(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+    {
+        var copy = (FileContentPart)MemberwiseClone();
+        copy._providerOptions = providerOptions;
+        return copy;
+    }
 
     /// <summary>IANA media type.</summary>
     public string MediaType { get; }
@@ -1001,7 +1054,25 @@ public sealed class FileUrlContentPart : UserContentPart
     public string? MediaType { get; }
 
     /// <summary>Provider-specific options for this part.</summary>
-    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions
+    {
+        get => _providerOptions;
+        init => _providerOptions = value;
+    }
+
+    private IReadOnlyDictionary<string, JsonElement>? _providerOptions;
+
+    internal override IReadOnlyDictionary<string, JsonElement>? ProviderOptionsOfPart =>
+        _providerOptions;
+
+    internal override UserContentPart WithProviderOptions(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+    {
+        var copy = (FileUrlContentPart)MemberwiseClone();
+        copy._providerOptions = providerOptions;
+        return copy;
+    }
 }
 
 /// <summary>
@@ -1021,7 +1092,25 @@ public sealed class ImageUrlContentPart : UserContentPart
     public string Url { get; }
 
     /// <summary>Provider-specific options for this part.</summary>
-    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions
+    {
+        get => _providerOptions;
+        init => _providerOptions = value;
+    }
+
+    private IReadOnlyDictionary<string, JsonElement>? _providerOptions;
+
+    internal override IReadOnlyDictionary<string, JsonElement>? ProviderOptionsOfPart =>
+        _providerOptions;
+
+    internal override UserContentPart WithProviderOptions(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+    {
+        var copy = (ImageUrlContentPart)MemberwiseClone();
+        copy._providerOptions = providerOptions;
+        return copy;
+    }
 }
 
 /// <summary>
@@ -1049,7 +1138,25 @@ public sealed class FileDataContentPart : UserContentPart
     public string? FileName { get; }
 
     /// <summary>Provider-specific options for this part.</summary>
-    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions
+    {
+        get => _providerOptions;
+        init => _providerOptions = value;
+    }
+
+    private IReadOnlyDictionary<string, JsonElement>? _providerOptions;
+
+    internal override IReadOnlyDictionary<string, JsonElement>? ProviderOptionsOfPart =>
+        _providerOptions;
+
+    internal override UserContentPart WithProviderOptions(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+    {
+        var copy = (FileDataContentPart)MemberwiseClone();
+        copy._providerOptions = providerOptions;
+        return copy;
+    }
 }
 
 /// <summary>
@@ -1079,7 +1186,25 @@ public sealed class FileIdContentPart : UserContentPart
     public IReadOnlyDictionary<string, string>? FileIds { get; }
 
     /// <summary>Provider-specific options for this part.</summary>
-    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions
+    {
+        get => _providerOptions;
+        init => _providerOptions = value;
+    }
+
+    private IReadOnlyDictionary<string, JsonElement>? _providerOptions;
+
+    internal override IReadOnlyDictionary<string, JsonElement>? ProviderOptionsOfPart =>
+        _providerOptions;
+
+    internal override UserContentPart WithProviderOptions(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+    {
+        var copy = (FileIdContentPart)MemberwiseClone();
+        copy._providerOptions = providerOptions;
+        return copy;
+    }
 }
 
 /// <summary>
@@ -1100,7 +1225,25 @@ public sealed class FileReferenceContentPart : UserContentPart
     public IReadOnlyDictionary<string, string> ProviderReference { get; }
 
     /// <summary>Provider-specific options for this part.</summary>
-    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions
+    {
+        get => _providerOptions;
+        init => _providerOptions = value;
+    }
+
+    private IReadOnlyDictionary<string, JsonElement>? _providerOptions;
+
+    internal override IReadOnlyDictionary<string, JsonElement>? ProviderOptionsOfPart =>
+        _providerOptions;
+
+    internal override UserContentPart WithProviderOptions(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+    {
+        var copy = (FileReferenceContentPart)MemberwiseClone();
+        copy._providerOptions = providerOptions;
+        return copy;
+    }
 }
 
 /// <summary>
@@ -1124,7 +1267,25 @@ public sealed class ImageDataContentPart : UserContentPart
     public string MediaType { get; }
 
     /// <summary>Provider-specific options for this part.</summary>
-    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions
+    {
+        get => _providerOptions;
+        init => _providerOptions = value;
+    }
+
+    private IReadOnlyDictionary<string, JsonElement>? _providerOptions;
+
+    internal override IReadOnlyDictionary<string, JsonElement>? ProviderOptionsOfPart =>
+        _providerOptions;
+
+    internal override UserContentPart WithProviderOptions(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+    {
+        var copy = (ImageDataContentPart)MemberwiseClone();
+        copy._providerOptions = providerOptions;
+        return copy;
+    }
 }
 
 /// <summary>
@@ -1154,7 +1315,25 @@ public sealed class ImageFileIdContentPart : UserContentPart
     public IReadOnlyDictionary<string, string>? FileIds { get; }
 
     /// <summary>Provider-specific options for this part.</summary>
-    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions
+    {
+        get => _providerOptions;
+        init => _providerOptions = value;
+    }
+
+    private IReadOnlyDictionary<string, JsonElement>? _providerOptions;
+
+    internal override IReadOnlyDictionary<string, JsonElement>? ProviderOptionsOfPart =>
+        _providerOptions;
+
+    internal override UserContentPart WithProviderOptions(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+    {
+        var copy = (ImageFileIdContentPart)MemberwiseClone();
+        copy._providerOptions = providerOptions;
+        return copy;
+    }
 }
 
 /// <summary>
@@ -1175,7 +1354,25 @@ public sealed class ImageFileReferenceContentPart : UserContentPart
     public IReadOnlyDictionary<string, string> ProviderReference { get; }
 
     /// <summary>Provider-specific options for this part.</summary>
-    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions
+    {
+        get => _providerOptions;
+        init => _providerOptions = value;
+    }
+
+    private IReadOnlyDictionary<string, JsonElement>? _providerOptions;
+
+    internal override IReadOnlyDictionary<string, JsonElement>? ProviderOptionsOfPart =>
+        _providerOptions;
+
+    internal override UserContentPart WithProviderOptions(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+    {
+        var copy = (ImageFileReferenceContentPart)MemberwiseClone();
+        copy._providerOptions = providerOptions;
+        return copy;
+    }
 }
 
 /// <summary>
@@ -1189,7 +1386,25 @@ public sealed class CustomContentPart : UserContentPart
         : base("custom") { }
 
     /// <summary>Provider-specific options for this part.</summary>
-    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions
+    {
+        get => _providerOptions;
+        init => _providerOptions = value;
+    }
+
+    private IReadOnlyDictionary<string, JsonElement>? _providerOptions;
+
+    internal override IReadOnlyDictionary<string, JsonElement>? ProviderOptionsOfPart =>
+        _providerOptions;
+
+    internal override UserContentPart WithProviderOptions(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+    {
+        var copy = (CustomContentPart)MemberwiseClone();
+        copy._providerOptions = providerOptions;
+        return copy;
+    }
 }
 
 /// <summary>A user message. Subclass it to carry caller fields; they survive <c>MarkSummaryMessage</c>, which copies the message.</summary>
@@ -1210,12 +1425,30 @@ public class UserModelMessage : ModelMessage
     public IReadOnlyList<UserContentPart> Content { get; private set; }
 
     /// <summary>Provider-specific options for this message, such as an Amazon Bedrock <c>cachePoint</c>.</summary>
-    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions
+    {
+        get => _providerOptions;
+        init => _providerOptions = value;
+    }
+
+    private IReadOnlyDictionary<string, JsonElement>? _providerOptions;
 
     // A copy of this message with other content. The copy keeps the runtime type and every field of a subclass.
     internal UserModelMessage CopyWithContent(IReadOnlyList<UserContentPart> content)
     {
         var copy = (UserModelMessage)MemberwiseClone();
+        copy.Content = content;
+        return copy;
+    }
+
+    // A copy of this message with other provider options and content. The copy keeps the runtime type and every field of a subclass.
+    internal UserModelMessage CopyWithProviderOptions(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
+        IReadOnlyList<UserContentPart> content
+    )
+    {
+        var copy = (UserModelMessage)MemberwiseClone();
+        copy._providerOptions = providerOptions;
         copy.Content = content;
         return copy;
     }
@@ -1238,7 +1471,17 @@ public abstract class AssistantContentPart
     public string Type { get; }
 
     /// <summary>Provider-specific options for this part, such as an <c>itemId</c>.</summary>
-    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; private set; }
+
+    // A copy of this part with other provider options. The copy keeps the runtime type.
+    internal AssistantContentPart CopyWithProviderOptions(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions
+    )
+    {
+        var copy = (AssistantContentPart)MemberwiseClone();
+        copy.ProviderOptions = providerOptions;
+        return copy;
+    }
 }
 
 /// <summary>Text in an assistant message.</summary>
@@ -1628,7 +1871,13 @@ public class AssistantModelMessage : ModelMessage
     }
 
     /// <summary>Provider-specific options for this message, such as an Amazon Bedrock <c>cachePoint</c>.</summary>
-    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions
+    {
+        get => _providerOptions;
+        init => _providerOptions = value;
+    }
+
+    private IReadOnlyDictionary<string, JsonElement>? _providerOptions;
 
     /// <summary>Assistant text.</summary>
     public string? Text { get; private set; }
@@ -1644,6 +1893,17 @@ public class AssistantModelMessage : ModelMessage
 
     /// <summary>The content parts in the order the model produced them, each with its own provider options.</summary>
     public IReadOnlyList<AssistantContentPart> Parts { get; private set; }
+
+    // A copy of this message with other provider options and parts. The text, reasoning, and tool calls stay as they are.
+    internal AssistantModelMessage CopyWithProviderOptions(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
+        IReadOnlyList<AssistantContentPart> parts
+    )
+    {
+        var copy = CopyWithParts(parts, false);
+        copy._providerOptions = providerOptions;
+        return copy;
+    }
 
     // A copy of this message with other parts. The copy keeps the runtime type and every field of a subclass.
     // With deriveFields, the text, reasoning, and tool calls come from the new parts. Otherwise they stay as they are.
@@ -1770,7 +2030,18 @@ public sealed class AssistantToolResultPart : AssistantContentPart
     public string ToolName { get; }
 
     /// <summary>The output, as a tool message with the same call id and name. Use its <see cref="ToolModelMessage.OutputType"/> and <see cref="ToolModelMessage.OutputJson"/>.</summary>
-    public ToolModelMessage Output { get; }
+    public ToolModelMessage Output { get; private set; }
+
+    // A copy of this part with other provider options and output.
+    internal AssistantToolResultPart CopyWithProviderOptions(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
+        ToolModelMessage output
+    )
+    {
+        var copy = (AssistantToolResultPart)CopyWithProviderOptions(providerOptions);
+        copy.Output = output;
+        return copy;
+    }
 }
 
 /// <summary>A transient provider heartbeat that keeps the stream connection alive. It carries no generated content or usage. Maps to <c>ping</c>.</summary>
@@ -1838,7 +2109,13 @@ public sealed class ToolApprovalResponseModelMessage : ModelMessage
     public ToolModelMessage? DeniedToolResult { get; init; }
 
     /// <summary>Provider options of the tool message that carried this response and no results. They are combined with the next tool message.</summary>
-    internal IReadOnlyDictionary<string, JsonElement>? MessageProviderOptions { get; init; }
+    internal IReadOnlyDictionary<string, JsonElement>? MessageProviderOptions
+    {
+        get => _messageProviderOptions;
+        init => _messageProviderOptions = value;
+    }
+
+    private IReadOnlyDictionary<string, JsonElement>? _messageProviderOptions;
 }
 
 /// <summary>A tool result fed back to the model. Subclass it to carry caller fields; they survive <c>MarkSummaryMessage</c>, which copies the message.</summary>
@@ -2040,6 +2317,23 @@ public class ToolModelMessage : ModelMessage
     }
 
     /// <summary>Splits the approval responses out of tool messages, each as a message of its own before the tool message that carried it. Other messages pass through.</summary>
+    // A copy of this message with other provider options of the message, of the tool output, and of the results.
+    internal ToolModelMessage CopyWithProviderOptions(
+        JsonElement? providerMetadata,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
+        JsonElement? outputProviderOptions,
+        IReadOnlyDictionary<string, JsonElement>? messageProviderOptions
+    )
+    {
+        var copy = (ToolModelMessage)MemberwiseClone();
+        copy.OnCopied(this);
+        copy.ProviderMetadata = providerMetadata;
+        copy._providerOptions = providerOptions;
+        copy._outputProviderOptions = outputProviderOptions;
+        copy._messageProviderOptions = messageProviderOptions;
+        return copy;
+    }
+
     internal static IReadOnlyList<ModelMessage> ExpandApprovalResponses(
         IReadOnlyList<ModelMessage> messages
     )
@@ -2171,16 +2465,34 @@ public class ToolModelMessage : ModelMessage
     public string OutputType { get; }
 
     /// <summary>Provider metadata carried on this tool result, such as a thought signature.</summary>
-    public JsonElement? ProviderMetadata { get; }
+    public JsonElement? ProviderMetadata { get; private set; }
 
     /// <summary>Provider options set on this tool result, such as an Amazon Bedrock <c>cachePoint</c>.</summary>
-    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions
+    {
+        get => _providerOptions;
+        init => _providerOptions = value;
+    }
+
+    private IReadOnlyDictionary<string, JsonElement>? _providerOptions;
 
     /// <summary>Provider options set on the tool output itself rather than on the tool result, such as an OpenAI <c>promptCacheBreakpoint</c>.</summary>
-    public JsonElement? OutputProviderOptions { get; init; }
+    public JsonElement? OutputProviderOptions
+    {
+        get => _outputProviderOptions;
+        init => _outputProviderOptions = value;
+    }
+
+    private JsonElement? _outputProviderOptions;
 
     /// <summary>Provider options of the whole tool message, such as an Amazon Bedrock <c>cachePoint</c> added after all its results.</summary>
-    public IReadOnlyDictionary<string, JsonElement>? MessageProviderOptions { get; init; }
+    public IReadOnlyDictionary<string, JsonElement>? MessageProviderOptions
+    {
+        get => _messageProviderOptions;
+        init => _messageProviderOptions = value;
+    }
+
+    private IReadOnlyDictionary<string, JsonElement>? _messageProviderOptions;
 
     private static readonly JsonSerializerOptions ContentJsonOptions = new JsonSerializerOptions
     {
