@@ -47,6 +47,26 @@ public sealed class MetaModelCapabilitiesTests
 
     [Fact]
     [UpstreamTest(
+        Id + "returns the capabilities of a realtime model",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "87af30578db37c7168716b8de275f7eaf0c1cf02"
+    )]
+    public void Returns_the_capabilities_of_a_realtime_model()
+    {
+        var realtime = MetaModelCapabilitiesLookup.Get("muse-realtime-voice-1.0")!.Endpoints[
+            "realtime"
+        ];
+
+        Assert.Equal("realtime", realtime.Operation);
+        var capabilities = realtime.Capabilities.Realtime!;
+        Assert.Equal("turn-based", capabilities.Conversation);
+        Assert.Equal(["websocket"], capabilities.Transports);
+        Assert.Equal(["server-websocket"], capabilities.Connections);
+        Assert.True(realtime.ProviderOptions!["delegation"].Support.IsSupported);
+    }
+
+    [Fact]
+    [UpstreamTest(
         Id + "returns the capabilities of a video model",
         Coverage = UpstreamCoverage.Covered,
         Commit = "78da9a2fb30eea0e4d3c01e783bc3500c6faca54"

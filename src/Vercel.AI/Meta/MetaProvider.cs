@@ -74,6 +74,25 @@ public sealed class MetaProvider : OpenAICompatibleProvider
             }
         );
 
+    /// <summary>
+    /// Creates a Meta speech-to-speech model for realtime voice conversations over a server-owned WebSocket. Maps to
+    /// <c>experimental_realtime</c>. The provider id is <c>meta.realtime</c>.
+    /// </summary>
+    public MetaRealtimeModel ExperimentalRealtime(string modelId) =>
+        new(
+            modelId,
+            // Muse Realtime Voice authenticates in the session handshake, not a header.
+            new MetaRealtimeModelConfig(
+                ProviderId + ".realtime",
+                Options.BaseUrl,
+                async ct => await ResolveApiKeyAsync(ct).ConfigureAwait(false) ?? string.Empty,
+                _ => Task.FromResult(CreateRealtimeHeaders())
+            )
+        );
+
+    /// <inheritdoc />
+    public override IRealtimeModel RealtimeModel(string modelId) => ExperimentalRealtime(modelId);
+
     /// <summary>Meta does not provide embedding models.</summary>
     /// <exception cref="NoSuchModelError">Always.</exception>
     public override IEmbeddingModel EmbeddingModel(string modelId) =>
@@ -91,6 +110,21 @@ public sealed class MetaProvider : OpenAICompatibleProvider
             ? new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
             : new HttpClient(handler, disposeHandler: false);
         return new MetaProvider(client, options);
+    }
+
+    // The realtime headers never carry the key: custom headers plus the user-agent suffix.
+    private IReadOnlyDictionary<string, string?> CreateRealtimeHeaders()
+    {
+        var headers = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        foreach (var pair in Options.Headers)
+        {
+            headers[pair.Key] = pair.Value;
+        }
+
+        var suffix = Options.UserAgent ?? ProviderExchange.UserAgent(ProviderId);
+        headers.TryGetValue("user-agent", out var current);
+        headers["user-agent"] = string.IsNullOrEmpty(current) ? suffix : current + " " + suffix;
+        return headers;
     }
 
     private static OpenAICompatibleOptions Prepare(OpenAICompatibleOptions? options)

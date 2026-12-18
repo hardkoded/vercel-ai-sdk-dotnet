@@ -15,6 +15,7 @@ public static class MetaModelCapabilitiesLookup
         Language = MetaProviderOptions.Language,
         Image = MetaProviderOptions.Image,
         Video = MetaProviderOptions.Video,
+        Realtime = MetaProviderOptions.Realtime,
     };
 
     private static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> s_endpoints =
