@@ -19,6 +19,8 @@ internal sealed class GatewayProviderTestScope : IDisposable
     public GatewayProviderTestScope()
     {
         SetEnvironment(GatewayProvider.ApiKeyEnvironmentVariable, null);
+        SetEnvironment("VERCEL", null);
+        SetEnvironment(VercelEnvironment.OidcTokenEnvironmentVariable, null);
         MockOidc("mock-oidc-token");
         _requestContext = VercelRequestContext.Use(
             new Dictionary<string, string?> { ["x-vercel-id"] = "mock-request-id" }

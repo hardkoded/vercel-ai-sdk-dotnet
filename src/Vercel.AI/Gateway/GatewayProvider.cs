@@ -76,11 +76,16 @@ public sealed class GatewayProvider
     private GatewayFetchMetadataResponse? _metadataCache;
     private long _lastFetchTime;
 
+    // Upstream decides this once in createGateway. The port also checks the current base URL, so a provider
+    // whose BaseUrl changes later never pairs a captured custom URL with the deployment token.
+    private readonly bool _attachVercelOidcHeader;
+
     /// <summary>Creates a Gateway provider.</summary>
     public GatewayProvider(GatewayOptions? options, HttpClient httpClient)
         : base(ProviderId)
     {
         Options = options ?? new GatewayOptions();
+        _attachVercelOidcHeader = IsDefaultGatewayOrigin(Options.BaseUrl);
         Http = new ProviderHttp(httpClient ?? throw new ArgumentNullException(nameof(httpClient)));
     }
 
@@ -568,13 +573,14 @@ public sealed class GatewayProvider
             ["ai-gateway-protocol-version"] = "0.0.1",
             [GatewayErrors.AuthMethodHeader] = auth.AuthMethod,
         };
-        var oidcToken = IsDefaultGatewayOrigin(Options.BaseUrl)
-            ? (
-                auth.AuthMethod == "oidc"
-                    ? auth.Token
-                    : VercelEnvironment.GetVercelRuntimeOidcToken()
-            )
-            : null;
+        var oidcToken =
+            _attachVercelOidcHeader && IsDefaultGatewayOrigin(Options.BaseUrl)
+                ? (
+                    auth.AuthMethod == "oidc"
+                        ? auth.Token
+                        : VercelEnvironment.GetVercelRuntimeOidcToken()
+                )
+                : null;
         if (oidcToken is not null)
         {
             headers[GatewayErrors.VercelOidcTokenHeader] = oidcToken;
