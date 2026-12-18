@@ -2475,6 +2475,38 @@ public const string MistralMinistral8b = "mistral/ministral-8b"
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L469)
 
+<a id="Vercel_AI_Gateway_GatewayModelId_MistralMistral5Flash"></a>
+
+### MistralMistral5Flash
+
+
+```csharp
+public const string MistralMistral5Flash = "mistral/mistral-5-flash"
+```
+
+
+`mistral/mistral-5-flash`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L472)
+
+<a id="Vercel_AI_Gateway_GatewayModelId_MistralMistral5Nano"></a>
+
+### MistralMistral5Nano
+
+
+```csharp
+public const string MistralMistral5Nano = "mistral/mistral-5-nano"
+```
+
+
+`mistral/mistral-5-nano`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayLanguageModelSettings.cs#L475)
+
 <a id="Vercel_AI_Gateway_GatewayModelId_MistralMistralLarge3"></a>
 
 ### MistralMistralLarge3

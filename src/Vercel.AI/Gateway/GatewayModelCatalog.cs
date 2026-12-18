@@ -1510,6 +1510,8 @@ internal static class GatewayModelCatalog
             ["mistral/ministral-14b"] = new() { Providers = ["mistral"], Reasoning = false },
             ["mistral/ministral-3b"] = new() { Providers = ["mistral"], Reasoning = false },
             ["mistral/ministral-8b"] = new() { Providers = ["mistral"], Reasoning = false },
+            ["mistral/mistral-5-flash"] = new() { Providers = ["mistral"], Reasoning = true },
+            ["mistral/mistral-5-nano"] = new() { Providers = ["mistral"], Reasoning = true },
             ["mistral/mistral-large-3"] = new() { Providers = ["mistral"], Reasoning = false },
             ["mistral/mistral-large-4"] = new() { Providers = ["mistral"], Reasoning = true },
             ["mistral/mistral-medium-3.5"] = new() { Providers = ["mistral"], Reasoning = true },

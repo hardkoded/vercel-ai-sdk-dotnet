@@ -16,6 +16,9 @@ public sealed class DoGenerateReasoningEffortTests
     private const string LowMediumHighPrefix =
         "packages/mistral/src/mistral-chat-language-model.test.ts::doGenerate > reasoning_effort > low, medium and high reasoning effort model %s::";
 
+    private const string LowHighMaxPrefix =
+        "packages/mistral/src/mistral-chat-language-model.test.ts::doGenerate > reasoning_effort > low, high, and max reasoning effort model %s::";
+
     [Fact]
     [UpstreamTest(
         Prefix + "should send reasoning_effort high for reasoning high",
@@ -243,6 +246,93 @@ public sealed class DoGenerateReasoningEffortTests
         await Model(capture, modelId).DoGenerateAsync(options, CancellationToken.None);
 
         Assert.Equal(effort, ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
+    }
+
+    [Theory]
+    [InlineData("mistral-5-flash", "minimal", "low")]
+    [InlineData("mistral-5-flash", "low", "low")]
+    [InlineData("mistral-5-flash", "medium", "low")]
+    [InlineData("mistral-5-flash", "high", "high")]
+    [InlineData("mistral-5-flash", "xhigh", "high")]
+    [InlineData("mistral-5-flash", "max", "max")]
+    [InlineData("mistral-5-nano", "minimal", "low")]
+    [InlineData("mistral-5-nano", "low", "low")]
+    [InlineData("mistral-5-nano", "medium", "low")]
+    [InlineData("mistral-5-nano", "high", "high")]
+    [InlineData("mistral-5-nano", "xhigh", "high")]
+    [InlineData("mistral-5-nano", "max", "max")]
+    [InlineData("zai-glm-5-3", "minimal", "low")]
+    [InlineData("zai-glm-5-3", "low", "low")]
+    [InlineData("zai-glm-5-3", "medium", "low")]
+    [InlineData("zai-glm-5-3", "high", "high")]
+    [InlineData("zai-glm-5-3", "xhigh", "high")]
+    [InlineData("zai-glm-5-3", "max", "max")]
+    [InlineData("zai-glm-5", "minimal", "low")]
+    [InlineData("zai-glm-5", "low", "low")]
+    [InlineData("zai-glm-5", "medium", "low")]
+    [InlineData("zai-glm-5", "high", "high")]
+    [InlineData("zai-glm-5", "xhigh", "high")]
+    [InlineData("zai-glm-5", "max", "max")]
+    [InlineData("zai-glm-latest", "minimal", "low")]
+    [InlineData("zai-glm-latest", "low", "low")]
+    [InlineData("zai-glm-latest", "medium", "low")]
+    [InlineData("zai-glm-latest", "high", "high")]
+    [InlineData("zai-glm-latest", "xhigh", "high")]
+    [InlineData("zai-glm-latest", "max", "max")]
+    [InlineData("zai-glm-5-3-flash", "minimal", "low")]
+    [InlineData("zai-glm-5-3-flash", "low", "low")]
+    [InlineData("zai-glm-5-3-flash", "medium", "low")]
+    [InlineData("zai-glm-5-3-flash", "high", "high")]
+    [InlineData("zai-glm-5-3-flash", "xhigh", "high")]
+    [InlineData("zai-glm-5-3-flash", "max", "max")]
+    [UpstreamTest(
+        LowHighMaxPrefix + "should map reasoning %s to reasoning_effort %s",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_map_reasoning_to_reasoning_effort_for_low_high_max_model(
+        string modelId,
+        string reasoning,
+        string effort
+    )
+    {
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
+        options.Reasoning = reasoning;
+
+        await Model(capture, modelId).DoGenerateAsync(options, CancellationToken.None);
+
+        Assert.Equal(effort, ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
+    }
+
+    [Theory]
+    [InlineData("mistral-5-flash")]
+    [InlineData("mistral-5-nano")]
+    [InlineData("zai-glm-5-3")]
+    [InlineData("zai-glm-5")]
+    [InlineData("zai-glm-latest")]
+    [InlineData("zai-glm-5-3-flash")]
+    [UpstreamTest(
+        LowHighMaxPrefix + "should map reasoning none to reasoning_effort low with a warning",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_map_reasoning_none_to_reasoning_effort_low_with_a_warning_for_low_high_max_model(
+        string modelId
+    )
+    {
+        var capture = new RequestCaptureHandler();
+        var options = ChatTestSupport.Prompt();
+        options.Reasoning = "none";
+
+        var result = await Model(capture, modelId).DoGenerateAsync(options, CancellationToken.None);
+
+        Assert.Equal("low", ChatTestSupport.Body(capture)["reasoning_effort"]!.GetValue<string>());
+        var warning = Assert.Single(result.Warnings);
+        Assert.Equal("compatibility", warning.Type);
+        Assert.Equal("reasoning", warning.Feature);
+        Assert.Equal(
+            "reasoning \"none\" is not directly supported by this model. mapped to effort \"low\".",
+            warning.Message
+        );
     }
 
     [Theory]
