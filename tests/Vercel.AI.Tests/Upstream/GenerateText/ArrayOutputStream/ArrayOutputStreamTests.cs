@@ -120,11 +120,13 @@ public sealed class ArrayOutputStreamTests
 
         Assert.Equal("[1,2,3]", failure.Value!.Value.GetRawText());
     }
+
     // A built-in array output whose partial parser or element transform is replaced. Everything else is the one of the inner output.
     private sealed class OverriddenOutput(
         OutputSpec inner,
         Func<string, JsonElement?>? parsePartialOutput = null,
-        Func<Func<EnrichedStreamPart, IEnumerable<JsonElement>>>? createElementStreamTransform = null
+        Func<Func<EnrichedStreamPart, IEnumerable<JsonElement>>>? createElementStreamTransform =
+            null
     ) : OutputSpec
     {
         internal override JsonElement? Schema => inner.Schema;
@@ -140,7 +142,10 @@ public sealed class ArrayOutputStreamTests
         public override JsonElement? ParsePartialOutput(string text) =>
             parsePartialOutput != null ? parsePartialOutput(text) : inner.ParsePartialOutput(text);
 
-        public override Func<EnrichedStreamPart, IEnumerable<JsonElement>>? CreateElementStreamTransform() =>
+        public override Func<
+            EnrichedStreamPart,
+            IEnumerable<JsonElement>
+        >? CreateElementStreamTransform() =>
             createElementStreamTransform != null
                 ? createElementStreamTransform()
                 : inner.CreateElementStreamTransform();
@@ -154,7 +159,9 @@ public sealed class ArrayOutputStreamTests
     )]
     public async Task Resets_incremental_parsing_after_a_failed_stream_attempt()
     {
-        var successful = OptionsOutputSupport.Text("{\"elements\":[2]}".Select(c => c.ToString()).ToArray());
+        var successful = OptionsOutputSupport.Text(
+            "{\"elements\":[2]}".Select(c => c.ToString()).ToArray()
+        );
         var calls = 0;
         var model = new Vercel.AI.Tests.Upstream.GenerateObject.StreamObject.StreamObjectTestModel
         {
@@ -201,14 +208,11 @@ public sealed class ArrayOutputStreamTests
     public async Task Honors_an_overridden_partial_parser_on_a_built_in_array_output()
     {
         var parsed = 0;
-        var output = new OverriddenOutput(
-            OutputSpec.Array(NumberSchema),
-            parsePartialOutput: _ =>
-            {
-                Interlocked.Increment(ref parsed);
-                return JsonDocument.Parse("[99]").RootElement.Clone();
-            }
-        );
+        var output = new OverriddenOutput(OutputSpec.Array(NumberSchema), parsePartialOutput: _ =>
+        {
+            Interlocked.Increment(ref parsed);
+            return JsonDocument.Parse("[99]").RootElement.Clone();
+        });
         var result = StreamFor("{\"elements\":[1]}", output);
 
         Assert.Equal(new[] { "99" }, await Collect(result.ElementStream()));
@@ -228,7 +232,12 @@ public sealed class ArrayOutputStreamTests
             createElementStreamTransform: () =>
                 chunk =>
                     chunk.PartialOutput is { } partial
-                        ? [JsonDocument.Parse(partial.GetArrayLength().ToString()).RootElement.Clone()]
+                        ?
+                        [
+                            JsonDocument
+                                .Parse(partial.GetArrayLength().ToString())
+                                .RootElement.Clone(),
+                        ]
                         : []
         );
         var result = StreamFor("{\"elements\":[1,2]}", output);

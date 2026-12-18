@@ -46,33 +46,32 @@ public sealed class ArrayStreamingTests
     // The result of either API for the same model and element schema. Legacy streamObject exposes a single-consumer stream.
     private sealed class ArrayRun(string api, string text, string schema, Action? onValidate = null)
     {
-        private readonly StreamTextResult? _text = api == "streamText"
-            ? OptionsOutputSupport.Stream(
-                ModelFor(text),
-                OutputSpec.Array(
-                    schema,
-                    transform: element =>
+        private readonly StreamTextResult? _text =
+            api == "streamText"
+                ? OptionsOutputSupport.Stream(
+                    ModelFor(text),
+                    OutputSpec.Array(schema, transform: element =>
                     {
                         onValidate?.Invoke();
                         return element;
-                    }
+                    })
                 )
-            )
-            : null;
+                : null;
 
-        private readonly StreamObjectResult<List<JsonElement>>? _object = api == "streamObject"
-            ? StreamObjectTestSupport
-                .Client()
-                .StreamObjectAsync(
-                    new StreamObjectOptions<List<JsonElement>>
-                    {
-                        Model = ModelFor(text),
-                        Prompt = "Return elements",
-                        Output = StreamObjectOutput.Array,
-                        Schema = schema,
-                    }
-                )
-            : null;
+        private readonly StreamObjectResult<List<JsonElement>>? _object =
+            api == "streamObject"
+                ? StreamObjectTestSupport
+                    .Client()
+                    .StreamObjectAsync(
+                        new StreamObjectOptions<List<JsonElement>>
+                        {
+                            Model = ModelFor(text),
+                            Prompt = "Return elements",
+                            Output = StreamObjectOutput.Array,
+                            Schema = schema,
+                        }
+                    )
+                : null;
 
         public IAsyncEnumerable<JsonElement> ElementStream() =>
             _text?.ElementStream() ?? _object!.ElementStream();
@@ -88,9 +87,7 @@ public sealed class ArrayStreamingTests
         public async Task<string> Text()
         {
             var values = new List<string>();
-            await foreach (
-                var delta in _text?.TextStream() ?? _object!.TextStream()
-            )
+            await foreach (var delta in _text?.TextStream() ?? _object!.TextStream())
             {
                 values.Add(delta);
             }
@@ -114,7 +111,10 @@ public sealed class ArrayStreamingTests
     )
     {
         var validations = 0;
-        var values = Enumerable.Range(0, 20).Select(i => "{\"value\":\"value " + i + "\"}").ToList();
+        var values = Enumerable
+            .Range(0, 20)
+            .Select(i => "{\"value\":\"value " + i + "\"}")
+            .ToList();
         var run = new ArrayRun(
             api,
             "{\"elements\":[" + string.Join(",", values) + "]}",
