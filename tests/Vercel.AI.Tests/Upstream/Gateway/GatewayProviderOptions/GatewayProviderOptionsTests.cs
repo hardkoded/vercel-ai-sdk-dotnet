@@ -16,6 +16,7 @@ namespace Vercel.AI.Tests.Upstream.Gateway.GatewayProviderOptionsTests;
 /// </summary>
 public sealed class GatewayProviderOptionsTests
 {
+    private const string Commit = "ec3590a26ffada1432066e76f19d2108ad09df5e";
     private const string Prefix = "packages/gateway/src/gateway-provider-options.test-d.ts::";
 
     private static JsonElement Gateway(GatewayProviderOptions options) =>
@@ -24,7 +25,8 @@ public sealed class GatewayProviderOptionsTests
     [Fact]
     [UpstreamTest(
         Prefix + "types conditional decision model fallbacks",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
     )]
     public void Types_conditional_decision_model_fallbacks()
     {
@@ -92,7 +94,8 @@ public sealed class GatewayProviderOptionsTests
     [Fact]
     [UpstreamTest(
         Prefix + "types the headquarters country list",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
     )]
     public void Types_the_headquarters_country_list()
     {
@@ -113,7 +116,8 @@ public sealed class GatewayProviderOptionsTests
     [Fact]
     [UpstreamTest(
         Prefix + "types the session affinity options",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
     )]
     public void Types_the_session_affinity_options()
     {
@@ -129,7 +133,8 @@ public sealed class GatewayProviderOptionsTests
     [Fact]
     [UpstreamTest(
         Prefix + "types the speed and service tier options",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
     )]
     public void Types_the_speed_and_service_tier_options()
     {
