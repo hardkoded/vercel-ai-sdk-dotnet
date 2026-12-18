@@ -16,6 +16,7 @@ public sealed class DefaultGeneratedFileTests
     [Fact]
     [UpstreamTest(
         Id + "handles standard Uint8Array data",
+        Coverage = UpstreamCoverage.Covered,
         Commit = "96916f57c4a17e375a883420fcce49e360eb8899"
     )]
     public void Handles_standard_Uint8Array_data()
@@ -30,6 +31,7 @@ public sealed class DefaultGeneratedFileTests
     [Fact]
     [UpstreamTest(
         Id + "handles base64 string data",
+        Coverage = UpstreamCoverage.Covered,
         Commit = "96916f57c4a17e375a883420fcce49e360eb8899"
     )]
     public void Handles_base64_string_data()
@@ -44,6 +46,7 @@ public sealed class DefaultGeneratedFileTests
     [Fact]
     [UpstreamTest(
         Id + "decodes multi-byte UTF-8 text from base64 and Uint8Array",
+        Coverage = UpstreamCoverage.Covered,
         Commit = "96916f57c4a17e375a883420fcce49e360eb8899"
     )]
     public void Decodes_multi_byte_UTF_8_text_from_base64_and_Uint8Array()
