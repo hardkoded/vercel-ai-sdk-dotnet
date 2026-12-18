@@ -28,9 +28,14 @@ public sealed class GoogleProviderTypesTests
     {
         var (provider, _) = Create();
 
-        Assert.IsType<global::Vercel.AI.Google.GoogleRealtimeModel>(provider.RealtimeModel("model"));
         Assert.IsType<global::Vercel.AI.Google.GoogleRealtimeModel>(
-            provider.RealtimeModel("model", new GoogleRealtimeOptions { Api = GoogleRealtimeApi.Live })
+            provider.RealtimeModel("model")
+        );
+        Assert.IsType<global::Vercel.AI.Google.GoogleRealtimeModel>(
+            provider.RealtimeModel(
+                "model",
+                new GoogleRealtimeOptions { Api = GoogleRealtimeApi.Live }
+            )
         );
         Assert.IsType<global::Vercel.AI.Google.GoogleInteractionsRealtimeModel>(
             provider.RealtimeModel(
@@ -50,7 +55,8 @@ public sealed class GoogleProviderTypesTests
         );
 
         // Compile-time: the typed entry point returns the Interactions model, which is a realtime model.
-        global::Vercel.AI.Google.GoogleInteractionsRealtimeModel typed = provider.InteractionsRealtimeModel("model");
+        global::Vercel.AI.Google.GoogleInteractionsRealtimeModel typed =
+            provider.InteractionsRealtimeModel("model");
         IRealtimeModel _ = typed;
 
         // @ts-expect-error conversation requires the Interactions API
@@ -76,7 +82,10 @@ public sealed class GoogleProviderTypesTests
         );
         // @ts-expect-error unknown api
         Assert.Throws<InvalidArgumentException>(() =>
-            provider.RealtimeModel("model", new GoogleRealtimeOptions { Api = (GoogleRealtimeApi)99 })
+            provider.RealtimeModel(
+                "model",
+                new GoogleRealtimeOptions { Api = (GoogleRealtimeApi)99 }
+            )
         );
     }
 }
