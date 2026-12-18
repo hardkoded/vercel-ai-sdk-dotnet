@@ -39,6 +39,13 @@ Google Gemini and Vertex provider.
 | [GoogleInteractionsInput](/api/Vercel.AI.Google/GoogleInteractionsInput/) | Converts a prompt into an Interactions input array. Maps to convertToGoogleInteractionsInput. |
 | [GoogleInteractionsModel](/api/Vercel.AI.Google/GoogleInteractionsModel/) | Language model that posts to the Gemini Interactions API. |
 | [GoogleInteractionsOutput](/api/Vercel.AI.Google/GoogleInteractionsOutput/) | Reads the steps of an Interactions response into generated content. Maps to parseGoogleInteractionsOutputs. |
+| [GoogleInteractionsRealtimeEventMapper](/api/Vercel.AI.Google/GoogleInteractionsRealtimeEventMapper/) | Builds the interaction.create payload and holds the helpers shared by the Gemini Live Interactions API serializer and parser. Maps to the free functions of google-interactions-realtime-event-mapper.ts. |
+| [GoogleInteractionsRealtimeModel](/api/Vercel.AI.Google/GoogleInteractionsRealtimeModel/) | Realtime model for the Gemini Live Interactions API (/interactions/live). Server-side WebSocket connections only. Holds per-connection serializer state (the first session-update creates the interaction, and session-close completes it), so use one instance per connection. Maps to GoogleInteractionsRealtimeModel. |
+| [GoogleInteractionsRealtimeModelConfig](/api/Vercel.AI.Google/GoogleInteractionsRealtimeModelConfig/) | Settings of GoogleInteractionsRealtimeModel. Maps to GoogleInteractionsRealtimeModelConfig, which is GoogleRealtimeModelConfig plus conversation. |
+| [GoogleInteractionsRealtimeModelOptions](/api/Vercel.AI.Google/GoogleInteractionsRealtimeModelOptions/) | Provider options (providerOptions.google) for Gemini Live Interactions API sessions. Maps to GoogleInteractionsRealtimeModelOptions. Put ToJsonObject() under the google key of ProviderOptions. |
+| [GoogleInteractionsRealtimeParser](/api/Vercel.AI.Google/GoogleInteractionsRealtimeParser/) | Stateful server event parser for one live interaction. Interactions events carry no response or item ids, so synthetic ids are derived from interaction.statusupdate turns and transcript ids. Maps to GoogleInteractionsRealtimeParser. |
+| [GoogleInteractionsRealtimeSerializer](/api/Vercel.AI.Google/GoogleInteractionsRealtimeSerializer/) | Serializes normalized client events for one live interaction. The first session-update creates the interaction; later ones update it. Maps to GoogleInteractionsRealtimeSerializer. |
+| [GoogleInteractionsRealtimeThinkingConfig](/api/Vercel.AI.Google/GoogleInteractionsRealtimeThinkingConfig/) | Reasoning depth of a Gemini Live Interactions session. Maps to thinkingConfig of GoogleInteractionsRealtimeModelOptions. |
 | [GoogleInteractionsTools](/api/Vercel.AI.Google/GoogleInteractionsTools/) | Maps tool definitions and toolChoice onto the Gemini Interactions tools[] and toolchoice request fields. Port of prepare-google-interactions-tools.ts. |
 | [GoogleJson](/api/Vercel.AI.Google/GoogleJson/) | JSON settings shared by Gemini request builders. |
 | [GoogleJsonAccumulator](/api/Vercel.AI.Google/GoogleJsonAccumulator/) | Builds a JSON object from Gemini streaming partialArgs chunks. Concatenated text deltas plus Finalize() match the serialized object. Keys such as proto are stored as ordinary properties. |
@@ -66,6 +73,7 @@ Google Gemini and Vertex provider.
 | [GoogleRealtimeModel](/api/Vercel.AI.Google/GoogleRealtimeModel/) | Realtime model for Gemini Live. Maps to GoogleRealtimeModel. Event mapping is local; opening the Live socket is left to the caller, which uses CancellationToken) or a client secret. |
 | [GoogleRealtimeModelConfig](/api/Vercel.AI.Google/GoogleRealtimeModelConfig/) | Settings of GoogleRealtimeModel. Maps to GoogleRealtimeModelConfig. Headers maps the upstream Resolvable: an object, a promise, a callback or an async callback all fit a function that returns a task. |
 | [GoogleRealtimeModelOptions](/api/Vercel.AI.Google/GoogleRealtimeModelOptions/) | Google realtime provider options, read from providerOptions.google. Maps to GoogleRealtimeModelOptions of google-realtime-model-options.ts. Put ToJsonObject() under the google key of ProviderOptions. |
+| [GoogleRealtimeOptions](/api/Vercel.AI.Google/GoogleRealtimeOptions/) | Second argument of google.experimentalrealtime(modelId, options). Maps to GoogleRealtimeOptions of google-realtime-model-options.ts. |
 | [GoogleRealtimeThinkingConfig](/api/Vercel.AI.Google/GoogleRealtimeThinkingConfig/) | Gemini Live thinking configuration. Maps to thinkingConfig of GoogleRealtimeModelOptions. |
 | [GoogleRealtimeTranslationConfig](/api/Vercel.AI.Google/GoogleRealtimeTranslationConfig/) | Gemini Live Translation configuration. Maps to translationConfig of GoogleRealtimeModelOptions. |
 | [GoogleReasoning](/api/Vercel.AI.Google/GoogleReasoning/) | Reasoning text that can carry a thought signature. |
@@ -130,3 +138,9 @@ Google Gemini and Vertex provider.
 | [PrepareGoogleInteractionsToolsResult](/api/Vercel.AI.Google/PrepareGoogleInteractionsToolsResult/) | Result of ToolChoice): the tools and toolchoice request fields and the warnings. |
 | [ToolResultDownloads](/api/Vercel.AI.Google/ToolResultDownloads/) | Settings for downloading remote files that a tool result returns. Maps to toolResultDownloads. |
 | [VertexOptions](/api/Vercel.AI.Google/VertexOptions/) | Vertex settings. The default route stays compatible with the regional v1 publisher URL. |
+
+## Enums
+| Type | Summary |
+| --- | --- |
+| [GoogleInteractionsRealtimeConversation](/api/Vercel.AI.Google/GoogleInteractionsRealtimeConversation/) | Conversation semantics of a Gemini Live Interactions API model. Maps to GoogleInteractionsRealtimeConversation of google-interactions-realtime-model-options.ts. |
+| [GoogleRealtimeApi](/api/Vercel.AI.Google/GoogleRealtimeApi/) | Realtime API selected by Api. Maps to the api option of GoogleRealtimeOptions. |

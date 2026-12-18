@@ -219,6 +219,10 @@ public static class XaiRealtimeEventMapper
             case "input-audio-clear":
                 return new JsonObject { ["type"] = "input_audio_buffer.clear" };
 
+            case "input-video-append":
+                // xAI realtime has no streaming video input; frames are dropped.
+                return null;
+
             case "conversation-item-create":
             {
                 var item = clientEvent.Item;

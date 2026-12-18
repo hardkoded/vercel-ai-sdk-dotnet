@@ -27,7 +27,7 @@ Google Gemini provider.
 
 **Derived:** [GoogleVertexProvider](/api/Vercel.AI.Google/GoogleVertexProvider/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L56)
 
 ## Constructors
 
@@ -51,7 +51,7 @@ Creates a provider.
 | `httpClient` | [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient) |  |
 | `options` | [GoogleOptions](/api/Vercel.AI.Google/GoogleOptions/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L65)
 
 <a id="Vercel_AI_Google_GoogleProvider__ctor_System_Net_Http_HttpClient_Vercel_AI_Google_GoogleOptions_System_String_"></a>
 
@@ -73,7 +73,7 @@ Creates a provider with an explicit model provider id.
 | `options` | [GoogleOptions](/api/Vercel.AI.Google/GoogleOptions/) |  |
 | `modelProvider` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L69)
 
 ## Fields
 
@@ -91,7 +91,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L62)
 
 ## Properties
 
@@ -161,7 +161,7 @@ Options.
 
 **Value:** [GoogleOptions](/api/Vercel.AI.Google/GoogleOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L81)
 
 ## Methods
 
@@ -219,7 +219,7 @@ Creates a provider.
 
 
 ```csharp
-public GoogleDecisionModel DecisionModel(string modelId)
+public virtual GoogleDecisionModel DecisionModel(string modelId)
 ```
 
 
@@ -280,7 +280,7 @@ Returns an embedding model.
 
 **Returns:** [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L293)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L286)
 
 <a id="Vercel_AI_Google_GoogleProvider_EvaluationModel_"></a>
 <a id="Vercel_AI_Google_GoogleProvider_EvaluationModel_System_String_"></a>
@@ -434,7 +434,7 @@ Creates an image model. Maps to `image`.
 
 **Returns:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L281)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L274)
 
 <a id="Vercel_AI_Google_GoogleProvider_ImageModel_"></a>
 <a id="Vercel_AI_Google_GoogleProvider_ImageModel_System_String_"></a>
@@ -457,7 +457,7 @@ Returns an image model.
 
 **Returns:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L299)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L292)
 
 <a id="Vercel_AI_Google_GoogleProvider_Interactions_"></a>
 <a id="Vercel_AI_Google_GoogleProvider_Interactions_System_String_"></a>
@@ -504,6 +504,32 @@ Language model that calls an agent through the Interactions API. The request sen
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L242)
 
+<a id="Vercel_AI_Google_GoogleProvider_InteractionsRealtimeModel_"></a>
+<a id="Vercel_AI_Google_GoogleProvider_InteractionsRealtimeModel_System_String_System_Nullable_Vercel_AI_Google_GoogleInteractionsRealtimeConversation__"></a>
+
+### InteractionsRealtimeModel(string, GoogleInteractionsRealtimeConversation?)
+
+
+```csharp
+public GoogleInteractionsRealtimeModel InteractionsRealtimeModel(string modelId, GoogleInteractionsRealtimeConversation? conversation = null)
+```
+
+
+Creates a Gemini Live Interactions API realtime model with its own type, so its server connection and
+serializer are reachable without a cast. Same as `GoogleRealtimeOptions)`
+with [Interactions](/api/Vercel.AI.Google/GoogleRealtimeApi/#Vercel_AI_Google_GoogleRealtimeApi_Interactions).
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `conversation` | `GoogleInteractionsRealtimeConversation?` |  |
+
+**Returns:** [GoogleInteractionsRealtimeModel](/api/Vercel.AI.Google/GoogleInteractionsRealtimeModel/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L373)
+
 <a id="Vercel_AI_Google_GoogleProvider_LanguageModel_"></a>
 <a id="Vercel_AI_Google_GoogleProvider_LanguageModel_System_String_"></a>
 
@@ -548,7 +574,32 @@ Returns a realtime model.
 
 **Returns:** [IRealtimeModel](/api/Vercel.AI.Provider/IRealtimeModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L329)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L322)
+
+<a id="Vercel_AI_Google_GoogleProvider_RealtimeModel_System_String_Vercel_AI_Google_GoogleRealtimeOptions_"></a>
+
+### RealtimeModel(string, GoogleRealtimeOptions?)
+
+
+```csharp
+public IRealtimeModel RealtimeModel(string modelId, GoogleRealtimeOptions? options)
+```
+
+
+Creates a realtime model: the Gemini Live API (BidiGenerateContent) model by default, or the Gemini Live
+Interactions API model for [Interactions](/api/Vercel.AI.Google/GoogleRealtimeApi/#Vercel_AI_Google_GoogleRealtimeApi_Interactions). Maps to the
+`experimental_realtime(modelId, options)` factory.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `options` | [GoogleRealtimeOptions](/api/Vercel.AI.Google/GoogleRealtimeOptions/) |  |
+
+**Returns:** [IRealtimeModel](/api/Vercel.AI.Provider/IRealtimeModel/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L332)
 
 <a id="Vercel_AI_Google_GoogleProvider_Speech_"></a>
 <a id="Vercel_AI_Google_GoogleProvider_Speech_System_String_"></a>
@@ -571,7 +622,7 @@ Creates a speech model. Same as [SpeechModel(string)](#Vercel_AI_Google_GooglePr
 
 **Returns:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L287)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L280)
 
 <a id="Vercel_AI_Google_GoogleProvider_SpeechModel_"></a>
 <a id="Vercel_AI_Google_GoogleProvider_SpeechModel_System_String_"></a>
@@ -594,7 +645,7 @@ Returns a speech model.
 
 **Returns:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L317)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L310)
 
 <a id="Vercel_AI_Google_GoogleProvider_SpeechTranslationModel_"></a>
 <a id="Vercel_AI_Google_GoogleProvider_SpeechTranslationModel_System_String_"></a>
@@ -617,7 +668,7 @@ Returns a speech translation model.
 
 **Returns:** [ISpeechTranslationModel](/api/Vercel.AI.Provider/ISpeechTranslationModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L335)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L382)
 
 <a id="Vercel_AI_Google_GoogleProvider_TextEmbedding_"></a>
 <a id="Vercel_AI_Google_GoogleProvider_TextEmbedding_System_String_"></a>
@@ -647,34 +698,6 @@ This API is obsolete.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L267)
 
-<a id="Vercel_AI_Google_GoogleProvider_TextEmbeddingModel_"></a>
-<a id="Vercel_AI_Google_GoogleProvider_TextEmbeddingModel_System_String_"></a>
-
-### TextEmbeddingModel(string)
-
-
-```csharp
-[Obsolete("Use EmbeddingModel instead.")]
-public IEmbeddingModel TextEmbeddingModel(string modelId)
-```
-
-
-Deprecated alias of [EmbeddingModel(string)](#Vercel_AI_Google_GoogleProvider_EmbeddingModel_System_String_). Maps to `textEmbeddingModel`.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-
-**Returns:** [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/)
-
-:::caution[Obsolete]
-This API is obsolete.
-:::
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L274)
-
 <a id="Vercel_AI_Google_GoogleProvider_TranscriptionModel_"></a>
 <a id="Vercel_AI_Google_GoogleProvider_TranscriptionModel_System_String_"></a>
 
@@ -696,7 +719,7 @@ Returns a transcription model.
 
 **Returns:** [ITranscriptionModel](/api/Vercel.AI.Provider/ITranscriptionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L323)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L316)
 
 <a id="Vercel_AI_Google_GoogleProvider_Video_"></a>
 <a id="Vercel_AI_Google_GoogleProvider_Video_System_String_"></a>
@@ -719,7 +742,7 @@ Creates a video model. Same as [VideoModel(string)](#Vercel_AI_Google_GoogleProv
 
 **Returns:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L311)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L304)
 
 <a id="Vercel_AI_Google_GoogleProvider_VideoModel_"></a>
 <a id="Vercel_AI_Google_GoogleProvider_VideoModel_System_String_"></a>
@@ -742,4 +765,4 @@ Returns a video model.
 
 **Returns:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L305)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L298)

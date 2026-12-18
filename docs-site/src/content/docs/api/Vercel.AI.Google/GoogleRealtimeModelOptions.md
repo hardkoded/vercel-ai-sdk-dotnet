@@ -25,7 +25,7 @@ Google realtime provider options, read from `providerOptions.google`. Maps to
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L67)
 
 ## Properties
 
@@ -45,7 +45,7 @@ Default `behavior` stamped onto every function declaration in the session setup:
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L85)
 
 <a id="Vercel_AI_Google_GoogleRealtimeModelOptions_ThinkingConfig_"></a>
 <a id="Vercel_AI_Google_GoogleRealtimeModelOptions_ThinkingConfig"></a>
@@ -63,7 +63,7 @@ Gemini Live thinking configuration. Supported by Live models with background rea
 
 **Value:** [GoogleRealtimeThinkingConfig](/api/Vercel.AI.Google/GoogleRealtimeThinkingConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L79)
 
 <a id="Vercel_AI_Google_GoogleRealtimeModelOptions_TranslationConfig_"></a>
 <a id="Vercel_AI_Google_GoogleRealtimeModelOptions_TranslationConfig"></a>
@@ -81,7 +81,7 @@ speech to a target language.
 
 **Value:** [GoogleRealtimeTranslationConfig](/api/Vercel.AI.Google/GoogleRealtimeTranslationConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L73)
 
 ## Methods
 
@@ -100,4 +100,4 @@ Converts the options to the JSON shape the session builder reads from `providerO
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRealtimeModelOptions.cs#L88)

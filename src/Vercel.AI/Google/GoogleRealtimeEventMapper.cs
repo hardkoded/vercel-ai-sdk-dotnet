@@ -282,6 +282,19 @@ public sealed class GoogleRealtimeEventMapper
                     },
                 };
 
+            case "input-video-append":
+                return new JsonObject
+                {
+                    ["realtimeInput"] = new JsonObject
+                    {
+                        ["video"] = new JsonObject
+                        {
+                            ["data"] = clientEvent.Frame,
+                            ["mimeType"] = clientEvent.MediaType,
+                        },
+                    },
+                };
+
             case "input-audio-commit":
                 return new JsonObject
                 {

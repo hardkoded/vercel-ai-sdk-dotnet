@@ -91,4 +91,24 @@ public sealed class SerializeOpenAIRealtimeClientEventTests
             "{\"type\":\"session.update\",\"session\":{\"type\":\"transcription\",\"audio\":{\"input\":{\"transcription\":{\"model\":\"gpt-realtime-whisper\"}}}}}"
         );
     }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "drops input-video-append",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "afb8e010f4a417a0f864056c5d6bb2b99cdbdd20"
+    )]
+    public void Drops_input_video_append()
+    {
+        Assert.Null(
+            Mapper.SerializeOpenAIRealtimeClientEvent(
+                new RealtimeModelV4ClientEvent("input-video-append")
+                {
+                    Frame = "AA==",
+                    MediaType = "image/jpeg",
+                },
+                "gpt-realtime"
+            )
+        );
+    }
 }

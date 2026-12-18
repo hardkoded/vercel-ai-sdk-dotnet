@@ -43,6 +43,23 @@ public sealed class NormalizedIdentityCodecTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "passes input-video-append through unchanged",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "afb8e010f4a417a0f864056c5d6bb2b99cdbdd20"
+    )]
+    public void Passes_input_video_append_through_unchanged()
+    {
+        var @event = new RealtimeModelV4ClientEvent("input-video-append")
+        {
+            Frame = "AA==",
+            MediaType = "image/jpeg",
+            EventId = "frame-1",
+        };
+        Assert.Same(@event, CreateTestModel().SerializeClientEvent(@event));
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "passes session config through unchanged",
         Coverage = UpstreamCoverage.Covered
     )]
