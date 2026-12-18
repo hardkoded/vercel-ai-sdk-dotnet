@@ -16,6 +16,7 @@
         <Project Path="examples/GenerateTextCohereNorthMiniCode10/GenerateTextCohereNorthMiniCode10.csproj" />
         <Project Path="examples/GenerateTextCohereSafetyMode/GenerateTextCohereSafetyMode.csproj" />
         <Project Path="examples/GenerateTextCohereStrictTools/GenerateTextCohereStrictTools.csproj" />
+        <Project Path="examples/GenerateTextGoogleCacheControl/GenerateTextGoogleCacheControl.csproj" />
         <Project Path="examples/GenerateTextGoogleImageBackground/GenerateTextGoogleImageBackground.csproj" />
         <Project Path="examples/GenerateTextGoogleImageMaskEdit/GenerateTextGoogleImageMaskEdit.csproj" />
         <Project Path="examples/GenerateTextGoogleInteractionsImageBackground/GenerateTextGoogleInteractionsImageBackground.csproj" />
