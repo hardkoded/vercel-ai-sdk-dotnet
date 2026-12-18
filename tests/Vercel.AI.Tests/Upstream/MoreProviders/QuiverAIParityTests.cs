@@ -489,11 +489,7 @@ public sealed class QuiverAIParityTests
         Assert.Equal(ModelCapability.Unsupported, image.Capabilities.Image.MaskInput);
         var imageCapabilities = Assert.IsType<QuiverAIImageCapabilities>(image.Capabilities.Image);
         Assert.Equal(ModelCapability.Supported, imageCapabilities.Animation);
-        Assert.Contains(
-            "svg_edit",
-            imageCapabilities.Editing.Condition,
-            StringComparison.Ordinal
-        );
+        Assert.Contains("svg_edit", imageCapabilities.Editing.Condition, StringComparison.Ordinal);
         Assert.Equal(ModelCapability.From(sampling), image.ProviderOptions!["temperature"].Support);
         if (sampling)
         {
