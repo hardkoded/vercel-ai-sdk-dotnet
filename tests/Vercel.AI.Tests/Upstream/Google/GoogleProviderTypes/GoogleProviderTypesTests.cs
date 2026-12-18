@@ -35,7 +35,10 @@ public sealed class GoogleProviderTypesTests
     {
         Assert.IsType<GoogleLiveModel>(_google.RealtimeModel("model"));
         Assert.IsType<GoogleLiveModel>(
-            _google.RealtimeModel("model", new GoogleRealtimeOptions { Api = GoogleRealtimeApi.Live })
+            _google.RealtimeModel(
+                "model",
+                new GoogleRealtimeOptions { Api = GoogleRealtimeApi.Live }
+            )
         );
         Assert.IsType<InteractionsModel>(
             _google.RealtimeModel(
@@ -82,7 +85,10 @@ public sealed class GoogleProviderTypesTests
         );
         // @ts-expect-error unknown api
         Assert.Throws<InvalidArgumentException>(() =>
-            _google.RealtimeModel("model", new GoogleRealtimeOptions { Api = (GoogleRealtimeApi)99 })
+            _google.RealtimeModel(
+                "model",
+                new GoogleRealtimeOptions { Api = (GoogleRealtimeApi)99 }
+            )
         );
     }
 }
