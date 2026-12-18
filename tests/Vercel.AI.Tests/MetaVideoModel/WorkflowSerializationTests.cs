@@ -45,7 +45,9 @@ public sealed class WorkflowSerializationTests
         Assert.StartsWith("ai-sdk/meta/", (string)headers["User-Agent"]!);
 
         var restored = Vercel.AI.Meta.MetaVideoModel.Deserialize(
-            JsonSerializer.Deserialize<SerializedModelOptions>(JsonSerializer.Serialize(serialized))!,
+            JsonSerializer.Deserialize<SerializedModelOptions>(
+                JsonSerializer.Serialize(serialized)
+            )!,
             handler: server.Handler
         );
         var operation = JsonSerializer.Serialize(started.Operation);

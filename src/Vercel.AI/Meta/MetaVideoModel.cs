@@ -144,10 +144,7 @@ public sealed class MetaVideoModel : IVideoModel, IVideoCaller
             if (name.Equals("authorization", StringComparison.OrdinalIgnoreCase))
             {
                 const string bearer = "Bearer ";
-                if (
-                    apiKey is null
-                    && value.StartsWith(bearer, StringComparison.OrdinalIgnoreCase)
-                )
+                if (apiKey is null && value.StartsWith(bearer, StringComparison.OrdinalIgnoreCase))
                 {
                     options.ApiKey = value.Substring(bearer.Length);
                 }
