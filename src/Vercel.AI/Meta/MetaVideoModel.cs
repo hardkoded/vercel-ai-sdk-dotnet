@@ -139,8 +139,10 @@ public sealed class MetaVideoModel : IVideoModel, IVideoCaller
             ApiKey = apiKey,
             BaseUrl = MetaImageModel.BaseUrlOf(serialized) ?? MetaProvider.DefaultBaseUrl,
         };
-        foreach (var (name, value) in MetaImageModel.HeadersOf(serialized))
+        foreach (var header in MetaImageModel.HeadersOf(serialized))
         {
+            var name = header.Key;
+            var value = header.Value;
             if (name.Equals("authorization", StringComparison.OrdinalIgnoreCase))
             {
                 const string bearer = "Bearer ";
