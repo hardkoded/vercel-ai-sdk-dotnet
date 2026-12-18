@@ -561,16 +561,30 @@ public sealed class GeneratedCustom : GeneratedContent
 /// <summary>A generated file.</summary>
 public class GeneratedFile : GeneratedContent
 {
-    /// <summary>Creates file content.</summary>
+    /// <summary>Creates file content from bytes. Maps to <c>new DefaultGeneratedFile({ data: Uint8Array })</c>.</summary>
     public GeneratedFile(byte[] data, string mediaType)
         : base("file")
     {
-        Data = data ?? throw new ArgumentNullException(nameof(data));
+        _data = data ?? throw new ArgumentNullException(nameof(data));
         MediaType = mediaType;
     }
 
-    /// <summary>File bytes.</summary>
-    public byte[] Data { get; }
+    /// <summary>Creates file content from a base64 string. Maps to <c>new DefaultGeneratedFile({ data: string })</c>.</summary>
+    public GeneratedFile(string base64, string mediaType)
+        : base("file")
+    {
+        _base64 = base64 ?? throw new ArgumentNullException(nameof(base64));
+        MediaType = mediaType;
+    }
+
+    private byte[]? _data;
+    private string? _base64;
+
+    /// <summary>File bytes. Decoded from base64 on first read and cached. Maps to <c>DefaultGeneratedFile.uint8Array</c>.</summary>
+    public byte[] Data => _data ??= Convert.FromBase64String(_base64!);
+
+    /// <summary>File as a base64 string. Encoded on first read and cached. Maps to <c>DefaultGeneratedFile.base64</c>.</summary>
+    public string Base64 => _base64 ??= Convert.ToBase64String(_data!);
 
     /// <summary>IANA media type.</summary>
     public string MediaType { get; }

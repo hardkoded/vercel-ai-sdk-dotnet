@@ -594,6 +594,8 @@ TESTS_REJECTED_BY_TYPES = {
     "packages/provider-utils/src/convert-async-iterator-to-readable-stream.test.ts::convertAsyncIteratorToReadableStream::does not enqueue further values after cancel",
     "packages/provider-utils/src/convert-async-iterator-to-readable-stream.test.ts::convertAsyncIteratorToReadableStream::works with iterator without return() method",
     "packages/provider-utils/src/convert-async-iterator-to-readable-stream.test.ts::convertAsyncIteratorToReadableStream::ignores errors from iterator.return()",
+    "packages/ai/src/generate-text/generated-file.test.ts::DefaultGeneratedFile::handles cross-realm Uint8Array data",
+    "packages/ai/src/generate-text/generated-file.test.ts::DefaultGeneratedFile::handles cross-realm ArrayBuffer data",
     "packages/provider-utils/src/convert-inline-file-data-to-uint8-array.test.ts::convertInlineFileDataToUint8Array::converts cross-realm Uint8Array data",
     "packages/provider-utils/src/convert-inline-file-data-to-uint8-array.test.ts::convertInlineFileDataToUint8Array::converts ArrayBuffer data",
     "packages/provider-utils/src/convert-inline-file-data-to-uint8-array.test.ts::convertInlineFileDataToUint8Array::converts cross-realm ArrayBuffer data",
