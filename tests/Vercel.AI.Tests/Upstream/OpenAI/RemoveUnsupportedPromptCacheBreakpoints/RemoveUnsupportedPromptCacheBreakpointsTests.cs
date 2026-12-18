@@ -12,7 +12,7 @@ namespace Vercel.AI.Tests.RemoveUnsupportedPromptCacheBreakpoints;
 public sealed class RemoveUnsupportedPromptCacheBreakpointsTests
 {
     private const string P =
-        "packages/openai/src/remove-unsupported-prompt-cache-breakpoints.test.ts::removeUnsupportedPromptCacheBreakpoints > ";
+        "packages/openai/src/remove-unsupported-prompt-cache-breakpoints.test.ts::removeUnsupportedPromptCacheBreakpoints::";
 
     private const string Commit = "8f41a5189c83a5eda00f3a7795dc5fce1c356513";
 
