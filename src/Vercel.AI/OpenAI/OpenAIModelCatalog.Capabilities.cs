@@ -218,6 +218,12 @@ internal static partial class OpenAIModelCatalog
         CreateOpenAILanguageModelEntry(s_unknownModel)
     );
 
+    private static readonly Regex s_bedrockPrefix = new(
+        "^(?:(?:global|us|eu|apac|us-gov|jp|au|ca)\\.)?openai\\.",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromMilliseconds(100)
+    );
+
     private static readonly Regex s_datedSnapshotSuffix = new(
         "-[0-9]{4}-[0-9]{2}-[0-9]{2}\\z",
         RegexOptions.CultureInvariant,
@@ -240,8 +246,11 @@ internal static partial class OpenAIModelCatalog
     /// Finds the language model entry of a model id: the listed row, the row of the base model for a dated snapshot, or
     /// one of the generic rows. Maps to <c>getOpenAILanguageModelEntry</c>.
     /// </summary>
-    public static OpenAILanguageModelEntry GetOpenAILanguageModelEntry(string modelId)
+    public static OpenAILanguageModelEntry GetOpenAILanguageModelEntry(string requestedModelId)
     {
+        // Bedrock prefixes OpenAI model IDs with the provider and optionally a region.
+        var modelId = s_bedrockPrefix.Replace(requestedModelId, "");
+
         if (s_listedLanguageModelEntries.Value.TryGetValue(modelId, out var listed))
         {
             return listed;
