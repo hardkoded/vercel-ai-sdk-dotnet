@@ -2498,6 +2498,8 @@ Arrow 2.5 can produce up to 65,536 output tokens. Arrow 2.5 Telos can produce up
 
 QuiverAI image results report the media type of each SVG the API returns (`image/svg+xml`) on `GeneratedImage.MediaType`. An image model reports it with `ImageModelResult.MediaTypes` (maps to `mediaTypes`), one entry per image. `GenerateImage` uses an entry instead of detecting the type from the bytes. `GeneratedImage.Text` (and `GeneratedFile.Text`) decodes the bytes as UTF-8, so an SVG image reads as `image.Text` without manual decoding. It is decoded on first read and cached.
 
+`GeneratedFile` takes bytes or a base64 string: `new GeneratedFile(bytes, mediaType)` or `new GeneratedFile(base64, mediaType)`. `Data` and `Base64` convert from the other form on first read and cache the result. This maps to `DefaultGeneratedFile`, whose `data` is a base64 string or bytes.
+
 Namespaces: `Vercel.AI.QuiverAI`.
 
 <!-- snippet: articles-providers-44 -->
