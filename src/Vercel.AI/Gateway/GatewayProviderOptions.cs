@@ -6,8 +6,351 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Util;
 
 namespace Vercel.AI.Gateway;
+
+/// <summary>
+/// The <c>gateway</c> provider options of a call. Maps to <c>GatewayProviderOptions</c>. Service-owned options the Gateway
+/// adds without an SDK release go in <see cref="AdditionalProperties"/>.
+/// </summary>
+public sealed class GatewayProviderOptions
+{
+    private static readonly string[] SortValues = ["cost", "tps", "ttft"];
+    private static readonly string[] ServiceTiers = ["flex", "priority", "fast"];
+
+    /// <summary>
+    /// When <c>speed: "fast"</c> (or a <c>-fast</c> model ID) is requested and no fast provider is available, fall back to
+    /// the standard model. Set to <see langword="false"/> to skip the automatic attempt at the standard version.
+    /// Defaults to <see langword="true"/>.
+    /// </summary>
+    public bool? AllowFallbackFromFast { get; set; }
+
+    /// <summary>Request-scoped BYOK credentials to use instead of cached credentials.</summary>
+    public IDictionary<string, IList<IDictionary<string, JsonNode?>>>? Byok { get; set; }
+
+    /// <summary>Enables automatic caching behavior when supported by the Gateway. The only value is <c>auto</c>.</summary>
+    public string? Caching { get; set; }
+
+    /// <summary>
+    /// Experimental, image models only: decode large base64 images while reading the response to reduce peak memory.
+    /// Defaults to <see langword="false"/>. Maps to <c>experimental_streamingImageDecoding</c>.
+    /// </summary>
+    public bool? ExperimentalStreamingImageDecoding { get; set; }
+
+    /// <summary>Filter to providers that do not train on prompt data.</summary>
+    public bool? DisallowPromptTraining { get; set; }
+
+    /// <summary>
+    /// Route only to providers headquartered in these countries (ISO 3166-1 alpha-2 codes, such as <c>US</c> and <c>DE</c>),
+    /// or prefix every code with <c>!</c> to exclude countries instead. A list can't mix the two.
+    /// </summary>
+    public IList<string>? Headquarters { get; set; }
+
+    /// <summary>
+    /// Restrict routing to provider models that satisfy every given entry: capability tags (<c>implicit-caching</c>,
+    /// <c>reasoning</c>, <c>tool-use</c>, <c>vision</c>, <c>structured-output</c>) or weight-format conditions such as
+    /// <c>quantization:fp8</c> and <c>!quantization:fp8</c>.
+    /// </summary>
+    public IList<string>? Has { get; set; }
+
+    /// <summary>
+    /// Idempotency key for <c>experimental_startBatch</c>: retries with the same key replay the original batch instead of
+    /// creating a duplicate.
+    /// </summary>
+    public string? IdempotencyKey { get; set; }
+
+    /// <summary>
+    /// Fallback models to try in order. On decision requests, the first entry can be a conditional fallback that reruns the
+    /// decision when <see cref="GatewayModelFallback.When"/> matches the primary answers.
+    /// </summary>
+    public IList<GatewayModelFallback>? Models { get; set; }
+
+    /// <summary>Provider slugs that are the only ones allowed to be used.</summary>
+    public IList<string>? Only { get; set; }
+
+    /// <summary>Provider slugs specifying the provider attempt order.</summary>
+    public IList<string>? Order { get; set; }
+
+    /// <summary>Per-provider timeouts for BYOK credentials in milliseconds.</summary>
+    public IDictionary<string, double>? ProviderTimeoutsByok { get; set; }
+
+    /// <summary>Entity identifier against which quota is tracked.</summary>
+    public string? QuotaEntityId { get; set; }
+
+    /// <summary>
+    /// Unified service tier intent: <c>flex</c>, <c>priority</c> or <c>fast</c> (an alias for <c>priority</c>). AI Gateway
+    /// translates it into the tier option of the provider that serves the request.
+    /// </summary>
+    public string? ServiceTier { get; set; }
+
+    /// <summary>
+    /// Set to <see langword="false"/> to stop AI Gateway from pinning and promoting providers for this request. Session
+    /// affinity is on by default for language models.
+    /// </summary>
+    public bool? SessionAffinity { get; set; }
+
+    /// <summary>
+    /// Stable, opaque identifier for the conversation, agent run, or workflow that this request belongs to. AI Gateway
+    /// groups requests with the same ID into a session and tries the provider that served the session's last request first,
+    /// so that provider's prompt cache stays warm.
+    /// </summary>
+    public string? SessionId { get; set; }
+
+    /// <summary>Sort providers by a performance or cost metric before routing: <c>cost</c>, <c>tps</c> or <c>ttft</c>.</summary>
+    public string? Sort { get; set; }
+
+    /// <summary>Request the faster serving path (<c>fast</c>) for models that offer one.</summary>
+    public string? Speed { get; set; }
+
+    /// <summary>User-specified tags for reporting and filtering usage.</summary>
+    public IList<string>? Tags { get; set; }
+
+    /// <summary>End-user identifier for spend tracking and attribution.</summary>
+    public string? User { get; set; }
+
+    /// <summary>Filter to providers with zero data retention agreements.</summary>
+    public bool? ZeroDataRetention { get; set; }
+
+    /// <summary>
+    /// Service-owned options the Gateway validates and applies at runtime. They are written after the typed options and
+    /// can not replace them.
+    /// </summary>
+    public IDictionary<string, JsonNode?>? AdditionalProperties { get; set; }
+
+    /// <summary>
+    /// Validates the options and returns them as call provider options under <c>gateway</c>, ready for
+    /// <c>LanguageModelCallOptions.ProviderOptions</c>.
+    /// </summary>
+    /// <exception cref="InvalidArgumentError">An option has the wrong value.</exception>
+    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    {
+        Check(Sort, SortValues, nameof(Sort));
+        Check(ServiceTier, ServiceTiers, nameof(ServiceTier));
+        Check(Speed, ["fast"], nameof(Speed));
+        Check(Caching, ["auto"], nameof(Caching));
+
+        var json = new JsonObject();
+        Set(json, "allowFallbackFromFast", AllowFallbackFromFast);
+        if (Byok != null)
+        {
+            var byok = new JsonObject();
+            foreach (var pair in Byok)
+            {
+                var entries = new JsonArray();
+                foreach (var entry in pair.Value)
+                {
+                    var credentials = new JsonObject();
+                    foreach (var credential in entry)
+                    {
+                        credentials[credential.Key] = credential.Value?.DeepClone();
+                    }
+
+                    entries.Add(credentials);
+                }
+
+                byok[pair.Key] = entries;
+            }
+
+            json["byok"] = byok;
+        }
+
+        Set(json, "caching", Caching);
+        Set(json, "experimental_streamingImageDecoding", ExperimentalStreamingImageDecoding);
+        Set(json, "disallowPromptTraining", DisallowPromptTraining);
+        Set(json, "headquarters", Headquarters);
+        Set(json, "has", Has);
+        Set(json, "idempotencyKey", IdempotencyKey);
+        if (Models != null)
+        {
+            var models = new JsonArray();
+            foreach (var model in Models)
+            {
+                models.Add(model.ToJson());
+            }
+
+            json["models"] = models;
+        }
+
+        Set(json, "only", Only);
+        Set(json, "order", Order);
+        if (ProviderTimeoutsByok != null)
+        {
+            var byok = new JsonObject();
+            foreach (var pair in ProviderTimeoutsByok)
+            {
+                byok[pair.Key] = pair.Value;
+            }
+
+            json["providerTimeouts"] = new JsonObject { ["byok"] = byok };
+        }
+
+        Set(json, "quotaEntityId", QuotaEntityId);
+        Set(json, "serviceTier", ServiceTier);
+        Set(json, "sessionAffinity", SessionAffinity);
+        Set(json, "sessionId", SessionId);
+        Set(json, "sort", Sort);
+        Set(json, "speed", Speed);
+        Set(json, "tags", Tags);
+        Set(json, "user", User);
+        Set(json, "zeroDataRetention", ZeroDataRetention);
+        if (AdditionalProperties != null)
+        {
+            foreach (var pair in AdditionalProperties)
+            {
+                if (!json.ContainsKey(pair.Key))
+                {
+                    json[pair.Key] = pair.Value?.DeepClone();
+                }
+            }
+        }
+
+        var element = JsonSerializer.SerializeToElement(json);
+        var problem = GatewayDecisionProviderOptions.SafeValidateTypes(element).Error;
+        if (problem != null)
+        {
+            throw new InvalidArgumentError(
+                "providerOptions",
+                element.GetRawText(),
+                "invalid gateway provider options: " + problem
+            );
+        }
+
+        return new Dictionary<string, JsonElement> { ["gateway"] = element };
+    }
+
+    private static void Check(string? value, string[] allowed, string name)
+    {
+        if (value != null && Array.IndexOf(allowed, value) < 0)
+        {
+            throw new InvalidArgumentError(
+                "providerOptions",
+                value,
+                name + " must be one of: " + string.Join(", ", allowed)
+            );
+        }
+    }
+
+    private static void Set(JsonObject json, string key, bool? value)
+    {
+        if (value is { } flag)
+        {
+            json[key] = flag;
+        }
+    }
+
+    private static void Set(JsonObject json, string key, string? value)
+    {
+        if (value != null)
+        {
+            json[key] = value;
+        }
+    }
+
+    private static void Set(JsonObject json, string key, IList<string>? values)
+    {
+        if (values != null)
+        {
+            json[key] = new JsonArray(
+                values.Select(value => (JsonNode?)JsonValue.Create(value)).ToArray()
+            );
+        }
+    }
+}
+
+/// <summary>
+/// A <c>models</c> fallback: a model ID, or a model with a <see cref="When"/> condition on the primary model's answers.
+/// Maps to <c>GatewayModelFallback</c>.
+/// </summary>
+public sealed class GatewayModelFallback
+{
+    /// <summary>The fallback model ID.</summary>
+    public string Model { get; set; } = "";
+
+    /// <summary>When set, the decision reruns on <see cref="Model"/> when the condition matches the primary answers.</summary>
+    public DecisionFallbackCondition? When { get; set; }
+
+    /// <summary>A fallback that is only a model ID.</summary>
+    public static implicit operator GatewayModelFallback(string model) => new() { Model = model };
+
+    internal JsonNode ToJson()
+    {
+        return When == null
+            ? JsonValue.Create(Model)!
+            : new JsonObject { ["model"] = Model, ["when"] = When.ToJson() };
+    }
+}
+
+/// <summary>
+/// A condition on the primary model's answers. Set the properties of one shape: <see cref="ConfidenceBelow"/>,
+/// <see cref="ProbabilityBetween"/>, <see cref="Any"/>, <see cref="All"/> or <see cref="AtLeast"/>. Groups nest at most
+/// five levels deep, which the SDK checks at runtime. Maps to <c>DecisionFallbackCondition</c>.
+/// </summary>
+public sealed class DecisionFallbackCondition
+{
+    /// <summary>The question ID the condition checks. Without it, the check applies to every matching question.</summary>
+    public string? Question { get; set; }
+
+    /// <summary>Matches when the confidence is below this number (0 to 1).</summary>
+    public double? ConfidenceBelow { get; set; }
+
+    /// <summary>Matches when the probability is between these two numbers (0 to 1).</summary>
+    public (double Minimum, double Maximum)? ProbabilityBetween { get; set; }
+
+    /// <summary>Matches when any of the conditions matches.</summary>
+    public IList<DecisionFallbackCondition>? Any { get; set; }
+
+    /// <summary>Matches when all of the conditions match.</summary>
+    public IList<DecisionFallbackCondition>? All { get; set; }
+
+    /// <summary>Matches when at least <c>Count</c> of the conditions match.</summary>
+    public (int Count, IList<DecisionFallbackCondition> Conditions)? AtLeast { get; set; }
+
+    internal JsonNode ToJson()
+    {
+        var json = new JsonObject();
+        if (Question != null)
+        {
+            json["question"] = Question;
+        }
+
+        if (ConfidenceBelow is { } confidence)
+        {
+            json["confidenceBelow"] = confidence;
+        }
+
+        if (ProbabilityBetween is { } range)
+        {
+            json["probabilityBetween"] = new JsonArray(range.Minimum, range.Maximum);
+        }
+
+        if (Any != null)
+        {
+            json["any"] = List(Any);
+        }
+
+        if (All != null)
+        {
+            json["all"] = List(All);
+        }
+
+        if (AtLeast is { } atLeast)
+        {
+            json["atLeast"] = new JsonObject
+            {
+                ["count"] = atLeast.Count,
+                ["conditions"] = List(atLeast.Conditions),
+            };
+        }
+
+        return json;
+    }
+
+    private static JsonArray List(IList<DecisionFallbackCondition> conditions)
+    {
+        return new JsonArray(conditions.Select(condition => condition.ToJson()).ToArray());
+    }
+}
 
 /// <summary>Validates <c>providerOptions.gateway</c> for decision requests.</summary>
 internal static class GatewayDecisionProviderOptions
