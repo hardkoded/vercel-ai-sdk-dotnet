@@ -66,6 +66,18 @@ public sealed class GoogleInteractionsRealtimeModel
         ModelId = modelId ?? throw new ArgumentNullException(nameof(modelId));
         _config = config ?? throw new ArgumentNullException(nameof(config));
         _conversation = config.Conversation ?? GoogleInteractionsRealtimeConversation.TurnBased;
+        if (
+            _conversation != GoogleInteractionsRealtimeConversation.TurnBased
+            && _conversation != GoogleInteractionsRealtimeConversation.Continuous
+        )
+        {
+            throw new InvalidArgumentException(
+                "conversation",
+                _conversation,
+                "Google realtime conversation must be \"continuous\" or \"turn-based\"."
+            );
+        }
+
         Capabilities = new RealtimeModelV4Capabilities
         {
             Conversation =
@@ -120,7 +132,10 @@ public sealed class GoogleInteractionsRealtimeModel
         return new Uri(GetInteractionsWebSocketUrl(_config.BaseUrl));
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// Always throws <see cref="AiSdkException"/>: this model does not open a session. Use
+    /// <see cref="GetServerWebSocketConfigAsync"/> and the server-owned event mapping instead.
+    /// </summary>
     public Task<IRealtimeSession> ConnectAsync(CancellationToken cancellationToken)
     {
         throw new AiSdkException(

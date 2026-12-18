@@ -183,7 +183,8 @@ public Task<IRealtimeSession> ConnectAsync(CancellationToken cancellationToken)
 ```
 
 
-Opens a realtime session.
+Always throws `AiSdkException`: this model does not open a session. Use
+`GetServerWebSocketConfigAsync` and the server-owned event mapping instead.
 
 **Parameters**
 

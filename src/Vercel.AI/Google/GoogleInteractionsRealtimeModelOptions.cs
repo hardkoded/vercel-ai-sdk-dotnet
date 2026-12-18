@@ -18,8 +18,8 @@ public enum GoogleInteractionsRealtimeConversation
     TurnBased,
 
     /// <summary>
-    /// <c>continuous</c>: simultaneous audio in both directions with automatic turn-taking, no text input and no
-    /// mid-session updates.
+    /// <c>continuous</c>: simultaneous audio in both directions with automatic turn-taking, no text input and
+    /// only custom function tool updates mid-session.
     /// </summary>
     Continuous,
 }

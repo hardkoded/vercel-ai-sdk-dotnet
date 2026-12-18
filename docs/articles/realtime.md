@@ -56,7 +56,7 @@ await session.SendEvent(
 );
 ```
 
-The provider decides the frame rate and image formats it accepts. Google Live models take about one JPEG frame per second. Providers without video input either drop frames (`OpenAIRealtimeModel` and `XaiRealtimeModel`, whose serializers return `null`) or reject them with an `UnsupportedFunctionalityException` (`OpenAIRealtimeModelLive`, `GatewayRealtimeModelLive`, `CartesiaRealtimeModel` and `MistralRealtimeModel`). `GatewayRealtimeModel` passes the event through unchanged.
+The provider decides the frame rate and image formats it accepts. Google Live models take about one JPEG frame per second. Providers without video input either drop frames (`OpenAIRealtimeModel` and `XaiRealtimeModel`, whose serializers return `null`) or reject them with an `UnsupportedFunctionalityException` (`OpenAIRealtimeModelLive`, `GatewayRealtimeModelLive` and `MistralRealtimeModel`), or throw an `AiSdkException` (`CartesiaRealtimeModel`). `GatewayRealtimeModel` passes the event through unchanged.
 
 ## Gemini Live Interactions API
 
@@ -108,7 +108,7 @@ var config = new RealtimeModelV4SessionConfig
 | ---------------------------- | ----------------------------------------- | ------------------------------------- |
 | Model audio events           | `audio-delta` / `audio-done` per response | `audio-chunk`                         |
 | Text input                   | Supported                                 | Not supported                         |
-| Manual turn detection        | `TurnDetection = { Type = "disabled" }`   | Not supported                         |
+| Manual turn detection        | `TurnDetection = new RealtimeModelV4TurnDetection { Type = "disabled" }`   | Not supported                         |
 | Mid-session `session-update` | `Instructions` and `Tools`                | Custom function `Tools` only          |
 | Session time (`session-usage`) | Not reported                            | Cumulative seconds                    |
 
