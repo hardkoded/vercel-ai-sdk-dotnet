@@ -576,14 +576,16 @@ public sealed class GatewayProvider
             ["ai-gateway-protocol-version"] = "0.0.1",
             [GatewayErrors.AuthMethodHeader] = auth.AuthMethod,
         };
-        var oidcToken =
-            _attachVercelOidcHeader && IsDefaultGatewayOrigin(Options.BaseUrl)
-                ? (
-                    auth.AuthMethod == "oidc"
-                        ? auth.Token
-                        : VercelEnvironment.GetVercelRuntimeOidcToken()
-                )
-                : null;
+        var attachVercelOidcHeader = destinationBaseUrl is null
+            ? _attachVercelOidcHeader && IsDefaultGatewayOrigin(Options.BaseUrl)
+            : IsDefaultGatewayOrigin(destinationBaseUrl);
+        var oidcToken = attachVercelOidcHeader
+            ? (
+                auth.AuthMethod == "oidc"
+                    ? auth.Token
+                    : VercelEnvironment.GetVercelRuntimeOidcToken()
+            )
+            : null;
         if (oidcToken is not null)
         {
             headers[GatewayErrors.VercelOidcTokenHeader] = oidcToken;
