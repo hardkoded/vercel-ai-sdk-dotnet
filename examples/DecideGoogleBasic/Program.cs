@@ -52,5 +52,7 @@ var result = await Decide.DecideAsync(
 
 Console.WriteLine("Answers: " + JsonSerializer.Serialize(result.Answers));
 Console.WriteLine("Provider metadata: " + result.ProviderMetadata);
-Console.WriteLine("Usage: " + result.Usage);
+Console.WriteLine(
+    $"Usage: input={result.Usage?.InputTokens}, output={result.Usage?.OutputTokens}, total={result.Usage?.TotalTokens}"
+);
 Console.WriteLine("Model: " + result.Response?.ModelId);

@@ -25,6 +25,7 @@ var googleVertex = GoogleVertexProvider.Create(
     {
         Project = Environment.GetEnvironmentVariable("GOOGLE_VERTEX_PROJECT")!,
         Region = "global",
+        UpstreamRoutes = true,
         GenerateAuthToken = _ =>
             Task.FromResult(Environment.GetEnvironmentVariable("GOOGLE_VERTEX_ACCESS_TOKEN")!),
     }
@@ -37,7 +38,11 @@ var result = await Decide.DecideAsync(
         State = DecisionState.From([
             new DecisionFilePart(
                 "image/png",
-                FilePartInput.FromBytes(File.ReadAllBytes("data/comic-cat.png"))
+                FilePartInput.FromBytes(
+                    File.ReadAllBytes(
+                        Path.Combine(AppContext.BaseDirectory, "data", "comic-cat.png")
+                    )
+                )
             )
             {
                 ProviderOptions = new Dictionary<string, JsonElement>

@@ -24,6 +24,7 @@ var googleVertex = GoogleVertexProvider.Create(
     {
         Project = Environment.GetEnvironmentVariable("GOOGLE_VERTEX_PROJECT")!,
         Region = "global",
+        UpstreamRoutes = true,
         GenerateAuthToken = _ =>
             Task.FromResult(Environment.GetEnvironmentVariable("GOOGLE_VERTEX_ACCESS_TOKEN")!),
     }
@@ -63,4 +64,6 @@ var result = await Decide.DecideAsync(
 
 Console.WriteLine("Answers: " + JsonSerializer.Serialize(result.Answers));
 Console.WriteLine("Provider metadata: " + result.ProviderMetadata);
-Console.WriteLine("Usage: " + result.Usage);
+Console.WriteLine(
+    $"Usage: input={result.Usage?.InputTokens}, output={result.Usage?.OutputTokens}, total={result.Usage?.TotalTokens}"
+);

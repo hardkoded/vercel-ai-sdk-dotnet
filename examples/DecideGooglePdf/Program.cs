@@ -21,7 +21,9 @@ var result = await Decide.DecideAsync(
         State = DecisionState.From([
             new DecisionFilePart(
                 "application/pdf",
-                FilePartInput.FromBytes(File.ReadAllBytes("data/ai.pdf"))
+                FilePartInput.FromBytes(
+                    File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "data", "ai.pdf"))
+                )
             ),
         ]),
         Questions = new Dictionary<string, DecisionQuestion>
@@ -45,4 +47,6 @@ var result = await Decide.DecideAsync(
 
 Console.WriteLine("Answers: " + JsonSerializer.Serialize(result.Answers));
 Console.WriteLine("Provider metadata: " + result.ProviderMetadata);
-Console.WriteLine("Usage: " + result.Usage);
+Console.WriteLine(
+    $"Usage: input={result.Usage?.InputTokens}, output={result.Usage?.OutputTokens}, total={result.Usage?.TotalTokens}"
+);

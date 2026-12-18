@@ -22,7 +22,11 @@ var result = await Decide.DecideAsync(
             new DecisionTextPart("Inspect the animal in this picture."),
             new DecisionFilePart(
                 "image/png",
-                FilePartInput.FromBytes(File.ReadAllBytes("data/comic-cat.png"))
+                FilePartInput.FromBytes(
+                    File.ReadAllBytes(
+                        Path.Combine(AppContext.BaseDirectory, "data", "comic-cat.png")
+                    )
+                )
             ),
         ]),
         Questions = new Dictionary<string, DecisionQuestion>
@@ -35,4 +39,6 @@ var result = await Decide.DecideAsync(
 
 Console.WriteLine("Answers: " + JsonSerializer.Serialize(result.Answers));
 Console.WriteLine("Provider metadata: " + result.ProviderMetadata);
-Console.WriteLine("Usage: " + result.Usage);
+Console.WriteLine(
+    $"Usage: input={result.Usage?.InputTokens}, output={result.Usage?.OutputTokens}, total={result.Usage?.TotalTokens}"
+);
