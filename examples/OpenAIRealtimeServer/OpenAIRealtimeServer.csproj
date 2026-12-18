@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Sends one text turn to an OpenAI Realtime model over a server-owned WebSocket with ConnectRealtime.</Description>
+    </PropertyGroup>
+</Project>
