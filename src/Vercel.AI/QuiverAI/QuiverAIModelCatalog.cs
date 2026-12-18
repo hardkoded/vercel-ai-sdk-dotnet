@@ -77,20 +77,8 @@ public sealed class QuiverAIImageRequestConfig
 }
 
 /// <summary>The image capabilities of a QuiverAI model: the shared <see cref="ImageCapabilities"/> plus animation and editing. Maps to <c>capabilities.image</c> of <c>getQuiverAIImageModelEntry</c>.</summary>
-public sealed class QuiverAIImageCapabilities
+public sealed class QuiverAIImageCapabilities : ImageCapabilities
 {
-    /// <summary>Maps to <c>sizes.description</c>.</summary>
-    public string SizesDescription { get; init; } = "";
-
-    /// <summary>Maps to <c>fileInput</c>.</summary>
-    public ModelCapability FileInput { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Maps to <c>maskInput</c>.</summary>
-    public ModelCapability MaskInput { get; init; } = ModelCapability.Unknown;
-
-    /// <summary>Maps to <c>maxImagesPerCall</c>.</summary>
-    public int MaxImagesPerCall { get; init; }
-
     /// <summary>Maps to <c>animation</c>.</summary>
     public ModelCapability Animation { get; init; } = ModelCapability.Unknown;
 
