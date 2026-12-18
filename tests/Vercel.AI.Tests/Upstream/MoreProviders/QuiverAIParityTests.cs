@@ -471,7 +471,7 @@ public sealed class QuiverAIParityTests
     [InlineData("arrow-2.5-telos", false)]
     [UpstreamTest(
         Provider + "exposes both endpoints for $modelId",
-        Coverage = UpstreamCoverage.Partial,
+        Coverage = UpstreamCoverage.Covered,
         Commit = "8721c4e05df58eccad2805b30e4578815ccd4d26"
     )]
     public void ExposesBothEndpoints(string modelId, bool sampling)
@@ -487,10 +487,9 @@ public sealed class QuiverAIParityTests
         var image = result.Endpoints["image"];
         Assert.Equal(ModelCapability.Supported, image.Capabilities.Image!.FileInput);
         Assert.Equal(ModelCapability.Unsupported, image.Capabilities.Image.MaskInput);
-        // Partial: QuiverAIModelCapabilitiesLookup drops animation and editing from the endpoint, so they are read from the catalog entry.
-        var entry = QuiverAIModelCatalog.GetQuiverAIImageModelEntry(modelId);
-        Assert.Equal(ModelCapability.Supported, entry.Capabilities.Animation);
-        Assert.Contains("svg_edit", entry.Capabilities.Editing.Condition, StringComparison.Ordinal);
+        var imageCapabilities = Assert.IsType<QuiverAIImageCapabilities>(image.Capabilities.Image);
+        Assert.Equal(ModelCapability.Supported, imageCapabilities.Animation);
+        Assert.Contains("svg_edit", imageCapabilities.Editing.Condition, StringComparison.Ordinal);
         Assert.Equal(ModelCapability.From(sampling), image.ProviderOptions!["temperature"].Support);
         if (sampling)
         {

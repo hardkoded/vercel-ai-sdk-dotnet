@@ -45,13 +45,7 @@ public static class QuiverAIModelCapabilitiesLookup
         if (isImage)
         {
             var image = QuiverAIModelCatalog.GetQuiverAIImageModelEntry(modelId);
-            imageCapabilities = new ImageCapabilities
-            {
-                SizesDescription = image.Capabilities.SizesDescription,
-                FileInput = image.Capabilities.FileInput,
-                MaskInput = image.Capabilities.MaskInput,
-                MaxImagesPerCall = image.Capabilities.MaxImagesPerCall,
-            };
+            imageCapabilities = image.Capabilities;
             imageOptions = image.ProviderOptions;
         }
 
