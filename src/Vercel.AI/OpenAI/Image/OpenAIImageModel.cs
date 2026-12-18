@@ -807,9 +807,8 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
             root.TryGetProperty("output_format", out var format)
             && format.ValueKind == JsonValueKind.String
                 ? format.GetString()
-                : requestedOutputFormat == "svg"
-                    ? "svg"
-                    : null
+            : requestedOutputFormat == "svg" ? "svg"
+            : null
         );
         var metadataImages = new JsonArray();
         var count =
