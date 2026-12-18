@@ -21,7 +21,7 @@ public sealed class GoogleProviderTypesTests
     [UpstreamTest(
         Prefix + "types realtime models by API",
         Coverage = UpstreamCoverage.Partial,
-        Commit = "afb8e010",
+        Commit = "afb8e010f4a417a0f864056c5d6bb2b99cdbdd20",
         Note = "C# overloads cannot select the return type by the api option, so RealtimeModel(modelId, options) returns IRealtimeModel and the exact result type is checked at runtime; InteractionsRealtimeModel is the compile-time typed entry point. The @ts-expect-error cases (conversation without interactions, unknown conversation, unknown api) are checked as InvalidArgumentException at runtime, since enums with an out-of-range cast are the only way to reach them in C#."
     )]
     public void Types_realtime_models_by_API()
