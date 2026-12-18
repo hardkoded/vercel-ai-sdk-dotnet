@@ -121,6 +121,38 @@ public sealed class CreateStreamContentAccumulatorTests
 
     [Fact]
     [UpstreamTest(
+        "packages/ai/src/generate-text/stream-content-accumulator.test.ts::createStreamContentAccumulator::respects includePreliminaryToolResults",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "105c6d3453699a4648f75a21cc7d8f65d1fc09d0"
+    )]
+    public void Respects_includePreliminaryToolResults()
+    {
+        var toolResult = new ToolResultPart(
+            new ExecutedTool("call-1", "search", "{\"status\":\"loading\"}", false)
+            {
+                InputJson = "{\"q\":\"ai\"}",
+                Preliminary = true,
+                Dynamic = true,
+            }
+        );
+
+        var excluded = new Accumulator(collectContent: true, includePreliminaryToolResults: false);
+        excluded.AddPart(toolResult);
+        Assert.Empty(excluded.Content);
+
+        var included = new Accumulator(collectContent: true, includePreliminaryToolResults: true);
+        included.AddPart(toolResult);
+        var content = Assert.IsType<GeneratedToolResult>(Assert.Single(included.Content));
+        Assert.Equal("call-1", content.ToolCallId);
+        Assert.Equal("search", content.ToolName);
+        Assert.Equal("{\"status\":\"loading\"}", content.ResultJson);
+        Assert.Equal("{\"q\":\"ai\"}", content.InputJson);
+        Assert.True(content.Preliminary);
+        Assert.True(content.Dynamic);
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/ai/src/generate-text/stream-content-accumulator.test.ts::createStreamContentAccumulator::replaces the content array on reset without mutating previous snapshots",
         Coverage = UpstreamCoverage.Covered,
         Commit = "105c6d3453699a4648f75a21cc7d8f65d1fc09d0"

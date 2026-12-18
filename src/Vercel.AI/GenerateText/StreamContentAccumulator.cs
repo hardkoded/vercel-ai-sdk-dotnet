@@ -136,17 +136,24 @@ internal sealed class Block(bool reasoning)
 /// <summary>
 /// Accumulates normalized content from stream parts. Maps to <c>createStreamContentAccumulator</c> in
 /// <c>stream-content-accumulator.ts</c>. Only the text and reasoning blocks are handled here, as the other parts
-/// are already built content in this port, and a preliminary tool result is not a content part here.
+/// are already built content in this port. <c>includeUndefinedProviderMetadata</c> has no equivalent: a C# part always has a
+/// <c>ProviderMetadata</c> property, so there is no omitted-versus-undefined difference to keep.
 /// </summary>
 internal sealed class StreamContentAccumulator
 {
     private readonly bool _collectContent;
+    private readonly bool _includePreliminaryToolResults;
     private readonly BlockAccumulator _blocks;
     private List<object> _content = [];
 
-    public StreamContentAccumulator(bool collectContent, bool strictPartLifecycle = false)
+    public StreamContentAccumulator(
+        bool collectContent,
+        bool strictPartLifecycle = false,
+        bool includePreliminaryToolResults = false
+    )
     {
         _collectContent = collectContent;
+        _includePreliminaryToolResults = includePreliminaryToolResults;
         _blocks = new BlockAccumulator(collectContent, strictPartLifecycle, block =>
             _content.Add(block)
         );
@@ -198,8 +205,36 @@ internal sealed class StreamContentAccumulator
             FilePart p => Add(p.File),
             SourcePart p => Add(p.Source),
             DocumentSourcePart p => Add(p.Source),
+            ToolResultPart p => AddToolResult(p.Result),
+            ToolErrorPart p => AddToolResult(p.Result),
             _ => null,
         };
+
+    // A preliminary result is content only when includePreliminaryToolResults is set.
+    private string? AddToolResult(ExecutedTool result)
+    {
+        if (result.Preliminary == true && !_includePreliminaryToolResults)
+        {
+            return null;
+        }
+
+        AddContent(
+            result.ProviderExecuted
+                ? new GeneratedToolResult(
+                    result.ToolCallId,
+                    result.ToolName,
+                    result.OutputJson,
+                    result.IsError
+                )
+                {
+                    ProviderMetadata = result.ProviderMetadata,
+                    InputJson = result.InputJson,
+                    Preliminary = result.Preliminary,
+                }
+                : Generation.ToGeneratedToolResult(result)
+        );
+        return null;
+    }
 
     private string? Add(GeneratedContent content)
     {
