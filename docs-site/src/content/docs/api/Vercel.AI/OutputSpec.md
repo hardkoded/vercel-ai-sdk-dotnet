@@ -27,6 +27,25 @@ Structured output selector. Maps to `Output`.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L767)
 
+## Properties
+
+<a id="Vercel_AI_OutputSpec_IsJson_"></a>
+<a id="Vercel_AI_OutputSpec_IsJson"></a>
+
+### IsJson
+
+
+```csharp
+public virtual bool IsJson { get; }
+```
+
+
+Whether the model is asked for JSON. Text output is not. An output that derives from [OutputSpec](./) overrides it to get partial outputs and element streams.
+
+**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L917)
+
 ## Methods
 
 <a id="Vercel_AI_OutputSpec_Array_"></a>
@@ -340,6 +359,29 @@ inferred output type.
 **Returns:** `OutputSpec&lt;TOutput&gt;`
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L860)
+
+<a id="Vercel_AI_OutputSpec_ParseCompleteOutput_"></a>
+<a id="Vercel_AI_OutputSpec_ParseCompleteOutput_System_String_"></a>
+
+### ParseCompleteOutput(string?)
+
+
+```csharp
+public virtual JsonElement ParseCompleteOutput(string? text)
+```
+
+
+Parses the complete text into the output. Invalid JSON throws [JsonParseException](/api/Vercel.AI.ProviderUtils/JsonParseException/), a mismatch throws [TypeValidationException](/api/Vercel.AI.ProviderUtils/TypeValidationException/). Maps to `parseCompleteOutput`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `text` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L920)
 
 <a id="Vercel_AI_OutputSpec_ParsePartialOutput_"></a>
 <a id="Vercel_AI_OutputSpec_ParsePartialOutput_System_String_"></a>
