@@ -184,11 +184,7 @@ public static class OpenAIChatMessages
             }
         }
 
-        return Convert(
-            messages,
-            systemMessageMode,
-            promptCacheBreakpointNamespaces
-        );
+        return Convert(messages, systemMessageMode, promptCacheBreakpointNamespaces);
     }
 
     /// <summary>Converts prepared messages. <paramref name="systemMessageMode"/> is <c>system</c>, <c>developer</c>, or <c>remove</c>.</summary>
@@ -206,20 +202,11 @@ public static class OpenAIChatMessages
             switch (message.Role)
             {
                 case "system":
-                    ConvertSystem(
-                        messages,
-                        warnings,
-                        message,
-                        systemMessageMode,
-                        namespaces
-                    );
+                    ConvertSystem(messages, warnings, message, systemMessageMode, namespaces);
                     break;
                 case "user":
                     messages.Add(
-                        WithName(
-                            ConvertUser(message, namespaces),
-                            Name(message.ProviderOptions)
-                        )
+                        WithName(ConvertUser(message, namespaces), Name(message.ProviderOptions))
                     );
                     break;
                 case "assistant":
@@ -276,7 +263,10 @@ public static class OpenAIChatMessages
                 return;
             case "system":
             case "developer":
-                var breakpoint = OpenAIJson.PromptCacheBreakpoint(message.ProviderOptions, namespaces);
+                var breakpoint = OpenAIJson.PromptCacheBreakpoint(
+                    message.ProviderOptions,
+                    namespaces
+                );
                 JsonNode content =
                     breakpoint == null
                         ? JsonValue.Create(message.Text ?? string.Empty)!

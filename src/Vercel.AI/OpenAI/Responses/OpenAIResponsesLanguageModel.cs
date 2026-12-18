@@ -3362,14 +3362,8 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 )
             );
             breakpoints.Add(
-                NamespacedPromptCacheBreakpoint(
-                    result.OutputProviderOptions,
-                    providerOptionsName
-                )
-                    ?? NamespacedPromptCacheBreakpoint(
-                        result.ProviderMetadata,
-                        providerOptionsName
-                    )
+                NamespacedPromptCacheBreakpoint(result.OutputProviderOptions, providerOptionsName)
+                    ?? NamespacedPromptCacheBreakpoint(result.ProviderMetadata, providerOptionsName)
             );
         }
 
@@ -5473,10 +5467,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 _ => null,
             };
             var providerOptions = PartProviderOptionsFor(options, providerOptionsName);
-            var promptCacheBreakpoint = GetPromptCacheBreakpoint(
-                options,
-                providerOptionsName
-            );
+            var promptCacheBreakpoint = GetPromptCacheBreakpoint(options, providerOptionsName);
             JsonObject? converted;
             switch (item)
             {

@@ -37,44 +37,38 @@ public sealed class RemoveUnsupportedPromptCacheBreakpointsTests
         return
         [
             new SystemModelMessage("Instructions", providerOptions),
-            new UserModelMessage(
-                [
-                    new TextContentPart("Hello") { ProviderOptions = providerOptions },
-                    FileContentPart.FromBase64(
-                        "image/png",
-                        "AAECAw==",
-                        providerOptions: Options(
-                            $$$"""{"{{{providerOptionsName}}}":{"imageDetail":"low","promptCacheBreakpoint":{{{Breakpoint}}}}}"""
-                        )
-                    ),
-                ]
-            ),
-            new AssistantModelMessage(
-                [
-                    new AssistantTextPart("Hi", providerOptions),
-                    new AssistantToolCallPart(new GeneratedToolCall("call_1", "lookup", "{}")),
-                ]
-            ),
-            new ToolModelMessage(
-                [
-                    new ToolModelMessage(
-                        "call_1",
-                        "lookup",
-                        "result",
-                        isError: false,
-                        outputType: "text"
+            new UserModelMessage([
+                new TextContentPart("Hello") { ProviderOptions = providerOptions },
+                FileContentPart.FromBase64(
+                    "image/png",
+                    "AAECAw==",
+                    providerOptions: Options(
+                        $$$"""{"{{{providerOptionsName}}}":{"imageDetail":"low","promptCacheBreakpoint":{{{Breakpoint}}}}}"""
                     )
-                    {
-                        ProviderOptions = providerOptions,
-                        OutputProviderOptions = JsonSerializer.SerializeToElement(providerOptions),
-                    },
-                    new ToolModelMessage(
-                        "call_2",
-                        "lookup",
-                        [new TextContentPart("result") { ProviderOptions = providerOptions }]
-                    ),
-                ]
-            ),
+                ),
+            ]),
+            new AssistantModelMessage([
+                new AssistantTextPart("Hi", providerOptions),
+                new AssistantToolCallPart(new GeneratedToolCall("call_1", "lookup", "{}")),
+            ]),
+            new ToolModelMessage([
+                new ToolModelMessage(
+                    "call_1",
+                    "lookup",
+                    "result",
+                    isError: false,
+                    outputType: "text"
+                )
+                {
+                    ProviderOptions = providerOptions,
+                    OutputProviderOptions = JsonSerializer.SerializeToElement(providerOptions),
+                },
+                new ToolModelMessage(
+                    "call_2",
+                    "lookup",
+                    [new TextContentPart("result") { ProviderOptions = providerOptions }]
+                ),
+            ]),
         ];
     }
 
@@ -187,42 +181,36 @@ public sealed class RemoveUnsupportedPromptCacheBreakpointsTests
         var expected = new ModelMessage[]
         {
             new SystemModelMessage("Instructions", providerOptions),
-            new UserModelMessage(
-                [
-                    new TextContentPart("Hello") { ProviderOptions = providerOptions },
-                    FileContentPart.FromBase64(
-                        "image/png",
-                        "AAECAw==",
-                        providerOptions: Options("""{"openai":{"imageDetail":"low"}}""")
-                    ),
-                ]
-            ),
-            new AssistantModelMessage(
-                [
-                    new AssistantTextPart("Hi", providerOptions),
-                    new AssistantToolCallPart(new GeneratedToolCall("call_1", "lookup", "{}")),
-                ]
-            ),
-            new ToolModelMessage(
-                [
-                    new ToolModelMessage(
-                        "call_1",
-                        "lookup",
-                        "result",
-                        isError: false,
-                        outputType: "text"
-                    )
-                    {
-                        ProviderOptions = providerOptions,
-                        OutputProviderOptions = JsonSerializer.SerializeToElement(providerOptions),
-                    },
-                    new ToolModelMessage(
-                        "call_2",
-                        "lookup",
-                        [new TextContentPart("result") { ProviderOptions = providerOptions }]
-                    ),
-                ]
-            ),
+            new UserModelMessage([
+                new TextContentPart("Hello") { ProviderOptions = providerOptions },
+                FileContentPart.FromBase64(
+                    "image/png",
+                    "AAECAw==",
+                    providerOptions: Options("""{"openai":{"imageDetail":"low"}}""")
+                ),
+            ]),
+            new AssistantModelMessage([
+                new AssistantTextPart("Hi", providerOptions),
+                new AssistantToolCallPart(new GeneratedToolCall("call_1", "lookup", "{}")),
+            ]),
+            new ToolModelMessage([
+                new ToolModelMessage(
+                    "call_1",
+                    "lookup",
+                    "result",
+                    isError: false,
+                    outputType: "text"
+                )
+                {
+                    ProviderOptions = providerOptions,
+                    OutputProviderOptions = JsonSerializer.SerializeToElement(providerOptions),
+                },
+                new ToolModelMessage(
+                    "call_2",
+                    "lookup",
+                    [new TextContentPart("result") { ProviderOptions = providerOptions }]
+                ),
+            ]),
         };
         Assert.Equal(Dump(expected), Dump(result));
         var warning = Assert.Single(warnings);
@@ -298,14 +286,12 @@ public sealed class RemoveUnsupportedPromptCacheBreakpointsTests
     {
         IReadOnlyList<ModelMessage> prompt =
         [
-            new UserModelMessage(
-                [
-                    new TextContentPart("Hello")
-                    {
-                        ProviderOptions = Options("""{"openai":{"imageDetail":"low"}}"""),
-                    },
-                ]
-            ),
+            new UserModelMessage([
+                new TextContentPart("Hello")
+                {
+                    ProviderOptions = Options("""{"openai":{"imageDetail":"low"}}"""),
+                },
+            ]),
         ];
         var warnings = new List<OpenAICallWarning>();
 

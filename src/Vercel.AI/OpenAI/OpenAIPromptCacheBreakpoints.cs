@@ -56,10 +56,7 @@ internal static class OpenAIPromptCacheBreakpoints
         return promptWithoutBreakpoints;
     }
 
-    private static ModelMessage WithoutBreakpoints(
-        ModelMessage message,
-        Rewriter rewriter
-    )
+    private static ModelMessage WithoutBreakpoints(ModelMessage message, Rewriter rewriter)
     {
         switch (message)
         {
@@ -70,14 +67,24 @@ internal static class OpenAIPromptCacheBreakpoints
                     : system.CopyWithProviderOptions(systemOptions);
             case UserModelMessage user:
                 var userOptions = WithoutBreakpoint(user.ProviderOptions, rewriter);
-                var userContent = Map(user.Content, part => WithoutBreakpoint(part, rewriter), out var userChanged);
+                var userContent = Map(
+                    user.Content,
+                    part => WithoutBreakpoint(part, rewriter),
+                    out var userChanged
+                );
                 return userChanged || !ReferenceEquals(userOptions, user.ProviderOptions)
                     ? user.CopyWithProviderOptions(userOptions, userContent)
                     : user;
             case AssistantModelMessage assistant:
                 var assistantOptions = WithoutBreakpoint(assistant.ProviderOptions, rewriter);
-                var assistantParts = Map(assistant.Parts, part => WithoutBreakpoint(part, rewriter), out var assistantChanged);
-                return assistantChanged || !ReferenceEquals(assistantOptions, assistant.ProviderOptions)
+                var assistantParts = Map(
+                    assistant.Parts,
+                    part => WithoutBreakpoint(part, rewriter),
+                    out var assistantChanged
+                );
+                return
+                    assistantChanged
+                    || !ReferenceEquals(assistantOptions, assistant.ProviderOptions)
                     ? assistant.CopyWithProviderOptions(assistantOptions, assistantParts)
                     : assistant;
             case ToolModelMessage tool:
@@ -87,10 +94,7 @@ internal static class OpenAIPromptCacheBreakpoints
         }
     }
 
-    private static ToolModelMessage WithoutBreakpoints(
-        ToolModelMessage tool,
-        Rewriter rewriter
-    )
+    private static ToolModelMessage WithoutBreakpoints(ToolModelMessage tool, Rewriter rewriter)
     {
         var results = tool.Results;
         var changed = false;
@@ -110,9 +114,10 @@ internal static class OpenAIPromptCacheBreakpoints
         }
 
         // A single result is the message itself. A group mirrors the options of its first result.
-        var copy = results.Count == 1 && ReferenceEquals(results[0], tool)
-            ? resultsWithout[0]
-            : tool.CopyWithResults(resultsWithout);
+        var copy =
+            results.Count == 1 && ReferenceEquals(results[0], tool)
+                ? resultsWithout[0]
+                : tool.CopyWithResults(resultsWithout);
         var first = resultsWithout[0];
         return copy.CopyWithProviderOptions(
             first.ProviderMetadata,
@@ -153,10 +158,7 @@ internal static class OpenAIPromptCacheBreakpoints
         );
     }
 
-    private static UserContentPart WithoutBreakpoint(
-        UserContentPart part,
-        Rewriter rewriter
-    )
+    private static UserContentPart WithoutBreakpoint(UserContentPart part, Rewriter rewriter)
     {
         var options = part.ProviderOptionsOfPart;
         var without = WithoutBreakpoint(options, rewriter);
@@ -172,7 +174,8 @@ internal static class OpenAIPromptCacheBreakpoints
         if (part is AssistantToolResultPart toolResult)
         {
             var output = WithoutResultBreakpoints(toolResult.Output, rewriter);
-            return ReferenceEquals(options, part.ProviderOptions)
+            return
+                ReferenceEquals(options, part.ProviderOptions)
                 && ReferenceEquals(output, toolResult.Output)
                 ? part
                 : toolResult.CopyWithProviderOptions(options, output);
@@ -184,11 +187,7 @@ internal static class OpenAIPromptCacheBreakpoints
     }
 
     // The list itself when no item changed, so a caller can tell that nothing was removed.
-    private static IReadOnlyList<T> Map<T>(
-        IReadOnlyList<T> items,
-        Func<T, T> map,
-        out bool changed
-    )
+    private static IReadOnlyList<T> Map<T>(IReadOnlyList<T> items, Func<T, T> map, out bool changed)
         where T : class
     {
         List<T>? mapped = null;
@@ -243,10 +242,7 @@ internal static class OpenAIPromptCacheBreakpoints
     }
 
     // The same object form, keyed by provider name, when none of the names holds a breakpoint.
-    private static JsonElement? WithoutBreakpoint(
-        JsonElement? providerOptions,
-        Rewriter rewriter
-    )
+    private static JsonElement? WithoutBreakpoint(JsonElement? providerOptions, Rewriter rewriter)
     {
         if (providerOptions is not { ValueKind: JsonValueKind.Object } value)
         {
