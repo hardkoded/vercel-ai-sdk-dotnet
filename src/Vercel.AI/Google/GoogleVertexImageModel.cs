@@ -208,7 +208,7 @@ public sealed class GoogleVertexImageModel : IImageModel
             images,
             warnings,
             usage,
-            ProviderMetadata(images.Count),
+            ProviderMetadata(images.Count, result.Usage.Raw),
             new ProviderResponse(
                 result.ResponseHeaders,
                 timestamp: timestamp.UtcDateTime,
@@ -233,7 +233,7 @@ public sealed class GoogleVertexImageModel : IImageModel
         return options.TryGetProperty("vertex", out var legacy) ? legacy : null;
     }
 
-    private static JsonElement? ProviderMetadata(int imageCount)
+    private static JsonElement? ProviderMetadata(int imageCount, JsonElement? rawUsage)
     {
         var images = new JsonArray();
         for (var i = 0; i < imageCount; i++)
@@ -241,11 +241,18 @@ public sealed class GoogleVertexImageModel : IImageModel
             images.Add(new JsonObject());
         }
 
+        var geminiPayload = new JsonObject();
+        if (rawUsage is { ValueKind: not (JsonValueKind.Null or JsonValueKind.Undefined) } usage)
+        {
+            geminiPayload["usageMetadata"] = JsonNode.Parse(usage.GetRawText());
+        }
+
+        geminiPayload["images"] = images;
         return JsonSerializer.SerializeToElement(
             new JsonObject
             {
-                ["googleVertex"] = new JsonObject { ["images"] = images },
-                ["vertex"] = new JsonObject { ["images"] = images.DeepClone() },
+                ["googleVertex"] = geminiPayload,
+                ["vertex"] = geminiPayload.DeepClone(),
             }
         );
     }
