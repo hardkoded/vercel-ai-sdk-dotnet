@@ -111,15 +111,15 @@ public interface IEmbeddingModel
 public sealed class GeneratedImage
 {
     /// <summary>Creates an image.</summary>
-    public GeneratedImage(string mediaType, byte[]? data, string? url)
+    public GeneratedImage(string? mediaType, byte[]? data, string? url)
     {
         MediaType = mediaType;
         Data = data;
         Url = url;
     }
 
-    /// <summary>IANA media type.</summary>
-    public string MediaType { get; }
+    /// <summary>IANA media type. Null when the provider did not report one, like an absent <c>mediaTypes</c> entry.</summary>
+    public string? MediaType { get; }
 
     /// <summary>Inline image bytes.</summary>
     public byte[]? Data { get; }
