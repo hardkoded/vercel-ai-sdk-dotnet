@@ -69,6 +69,13 @@ public sealed class ArrayStreamingTests
                             Prompt = "Return elements",
                             Output = StreamObjectOutput.Array,
                             Schema = schema,
+                            Transform = onValidate is null
+                                ? null
+                                : element =>
+                                {
+                                    onValidate();
+                                    return element;
+                                },
                         }
                     )
                 : null;
@@ -103,7 +110,7 @@ public sealed class ArrayStreamingTests
         Prefix
             + "validates each completed element once, then validates the final output with Zod %s",
         Coverage = UpstreamCoverage.Partial,
-        Note = "There is no Zod: the element schema is a JSON schema, run once. streamObject has no hook that counts validations, so only the elements and the output are checked for it.",
+        Note = "There is no Zod v3/v4 split: the element schema is a JSON schema, run once. A transform on the element schema counts the validations in place of superRefine.",
         Commit = Commit
     )]
     public async Task Validates_each_completed_element_once_then_validates_the_final_output(
@@ -124,10 +131,7 @@ public sealed class ArrayStreamingTests
 
         Assert.Equal(values, await Collect(run.ElementStream()));
         Assert.Equal("[" + string.Join(",", values) + "]", await run.Output());
-        if (api == "streamText")
-        {
-            Assert.Equal(values.Count * 2, validations);
-        }
+        Assert.Equal(values.Count * 2, validations);
     }
 
     [Theory]

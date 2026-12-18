@@ -75,13 +75,14 @@ internal abstract class ObjectOutputStrategy
     public static ObjectOutputStrategy Create(
         StreamObjectOutput output,
         JsonElement? schema,
-        IReadOnlyList<string>? enumValues
+        IReadOnlyList<string>? enumValues,
+        Func<JsonElement, JsonElement>? transform = null
     )
     {
         return output switch
         {
-            StreamObjectOutput.Object => new ObjectOutputStrategyImpl(schema!.Value),
-            StreamObjectOutput.Array => new ArrayOutputStrategyImpl(schema!.Value),
+            StreamObjectOutput.Object => new ObjectOutputStrategyImpl(schema!.Value, transform),
+            StreamObjectOutput.Array => new ArrayOutputStrategyImpl(schema!.Value, transform),
             StreamObjectOutput.Enum => new EnumOutputStrategyImpl(enumValues!),
             StreamObjectOutput.NoSchema => NoSchemaOutputStrategyImpl.Instance,
             _ => throw new ArgumentOutOfRangeException(nameof(output)),
@@ -94,6 +95,41 @@ internal abstract class ObjectOutputStrategy
 
     protected static JsonNode SchemaNode(JsonElement schema) =>
         JsonNode.Parse(schema.GetRawText())!;
+
+    // Validates against the schema, then applies the transform, like a schema with a transform. A throwing transform is a validation failure.
+    protected static ProviderUtils.JsonParseResult ValidateWithTransform(
+        JsonElement value,
+        JsonNode schema,
+        Func<JsonElement, JsonElement>? transform
+    )
+    {
+        var result = JsonParsing.SafeValidateTypes(value, schema);
+        if (!result.Success || transform is null)
+        {
+            return result;
+        }
+
+        try
+        {
+            var transformed = transform(result.Value!.Value);
+            return transformed.ValueKind == JsonValueKind.Undefined
+                ? ProviderUtils.JsonParseResult.Fail(
+                    new ProviderUtils.TypeValidationException(
+                        "The transform returned no value.",
+                        value
+                    ),
+                    value
+                )
+                : ProviderUtils.JsonParseResult.Ok(transformed, value);
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            return ProviderUtils.JsonParseResult.Fail(
+                new ProviderUtils.TypeValidationException(value, error, null),
+                value
+            );
+        }
+    }
 
     private sealed class NoSchemaOutputStrategyImpl : ObjectOutputStrategy
     {
@@ -141,7 +177,10 @@ internal abstract class ObjectOutputStrategy
             );
     }
 
-    private sealed class ObjectOutputStrategyImpl(JsonElement schema) : ObjectOutputStrategy
+    private sealed class ObjectOutputStrategyImpl(
+        JsonElement schema,
+        Func<JsonElement, JsonElement>? transform
+    ) : ObjectOutputStrategy
     {
         public override StreamObjectOutput Type => StreamObjectOutput.Object;
 
@@ -172,7 +211,7 @@ internal abstract class ObjectOutputStrategy
                 );
             }
 
-            var result = JsonParsing.SafeValidateTypes(value.Value, SchemaNode(schema));
+            var result = ValidateWithTransform(value.Value, SchemaNode(schema), transform);
             return result.Success
                 ? ObjectValidationResult<JsonElement>.Ok(result.Value!.Value)
                 : ObjectValidationResult<JsonElement>.Fail(result.Error!);
@@ -188,14 +227,20 @@ internal abstract class ObjectOutputStrategy
             );
     }
 
-    private sealed class ArrayOutputStrategyImpl(JsonElement schema) : ObjectOutputStrategy
+    private sealed class ArrayOutputStrategyImpl(
+        JsonElement schema,
+        Func<JsonElement, JsonElement>? transform
+    ) : ObjectOutputStrategy
     {
         private readonly JsonNode _schemaNode = SchemaNode(schema);
 
         public override StreamObjectOutput Type => StreamObjectOutput.Array;
 
         public override ArrayOutputStreamParser CreateArrayStreamParser() =>
-            ArrayOutputStream.CreateArrayOutputStreamParser(_schemaNode, false);
+            ArrayOutputStream.CreateArrayOutputStreamParser(
+                element => ValidateWithTransform(element, _schemaNode, transform),
+                false
+            );
 
         // wrap in object that contains array of elements, since most LLMs will not
         // be able to generate an array directly:
@@ -228,7 +273,7 @@ internal abstract class ObjectOutputStrategy
             var result = new List<JsonElement>();
             for (var i = 0; i < input.Length; i++)
             {
-                var validated = JsonParsing.SafeValidateTypes(input[i], _schemaNode);
+                var validated = ValidateWithTransform(input[i], _schemaNode, transform);
 
                 // special treatment for last processed element:
                 // ignore parse or validation failures, since they indicate that the
@@ -302,7 +347,7 @@ internal abstract class ObjectOutputStrategy
             // check that each element in the array is of the correct type:
             foreach (var element in elements.EnumerateArray())
             {
-                var validated = JsonParsing.SafeValidateTypes(element, _schemaNode);
+                var validated = ValidateWithTransform(element, _schemaNode, transform);
                 if (!validated.Success)
                 {
                     return ObjectValidationResult<JsonElement>.Fail(validated.Error!);
