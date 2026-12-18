@@ -144,8 +144,11 @@ internal static class GoogleInteractionsRealtimeTestSupport
                 continue;
             }
 
+            var expectedValue = property.GetValue(expected);
+            var actualValue = property.GetValue(actual);
             Assert.True(
-                Describe(property.GetValue(expected)) == Describe(property.GetValue(actual)),
+                (expectedValue is null) == (actualValue is null)
+                    && Describe(expectedValue) == Describe(actualValue),
                 $"event {index} ({expected.Type}) field {property.Name}: expected {Describe(property.GetValue(expected))} but was {Describe(property.GetValue(actual))}"
             );
         }

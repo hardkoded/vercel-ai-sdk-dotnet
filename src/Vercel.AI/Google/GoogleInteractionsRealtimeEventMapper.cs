@@ -57,9 +57,11 @@ public static class GoogleInteractionsRealtimeEventMapper
 
         if (
             google?["thinkingConfig"] is JsonObject thinkingConfig
-            && GetString(thinkingConfig, "thinkingLevel") is { } thinkingLevel
+            && thinkingConfig["thinkingLevel"] is { } thinkingLevelNode
         )
         {
+            var thinkingLevel = GetString(thinkingConfig, "thinkingLevel")
+                ?? thinkingLevelNode.ToJsonString();
             if (!ThinkingLevels.Contains(thinkingLevel))
             {
                 throw new InvalidArgumentException(
