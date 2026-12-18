@@ -32,6 +32,7 @@ public sealed class AlibabaChatLanguageModel : ILanguageModel
         new System.Collections.ObjectModel.ReadOnlyDictionary<string, string>(
             new Dictionary<string, string>
             {
+                ["audio/*"] = "^https?://.*\\z",
                 ["image/*"] = "^https?://.*\\z",
                 ["video/*"] = "^https?://.*\\z",
             }

@@ -64,10 +64,10 @@ public sealed class VideoFilePartsTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should throw for file types other than image and video",
+        Prefix + "should throw for file types other than image, audio, and video",
         Coverage = UpstreamCoverage.Covered
     )]
-    public void Should_throw_for_file_types_other_than_image_and_video()
+    public void Should_throw_for_file_types_other_than_image_audio_and_video()
     {
         var exception = Assert.ThrowsAny<AiSdkException>(() =>
             AlibabaChatMessages.Convert(
@@ -86,7 +86,7 @@ public sealed class VideoFilePartsTests
         );
 
         Assert.Contains(
-            "'Only image and video file parts are supported' functionality not supported",
+            "'Only image, audio, and video file parts are supported' functionality not supported",
             exception.Message,
             StringComparison.Ordinal
         );
