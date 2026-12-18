@@ -38,7 +38,7 @@ internal sealed class StreamTextEventProcessor
     );
 
     // the data of the step that is being recorded:
-    private readonly StreamContentAccumulator _stepContent;
+    private readonly StreamContentAccumulator _stepContentAccumulator;
     private List<ExecutedTool> _executedResults = [];
     private LanguageModelRequestMetadata _recordedRequest = LanguageModelRequestMetadata.Empty;
     private IReadOnlyList<CallWarning> _recordedWarnings = [];
@@ -79,7 +79,10 @@ internal sealed class StreamTextEventProcessor
         _outputSource = outputSource;
         _errors = errors;
         _collectContent = collectContent;
-        _stepContent = new StreamContentAccumulator(collectContent, strictPartLifecycle: true);
+        _stepContentAccumulator = new StreamContentAccumulator(
+            collectContent,
+            strictPartLifecycle: true
+        );
     }
 
     // A transform that stopped the stream cancelled the abort token, but the results still settle, so the callbacks get no token then.
@@ -159,7 +162,7 @@ internal sealed class StreamTextEventProcessor
                 if (part is StreamRetryBoundaryPart boundary)
                 {
                     // The boundary replaces what the step recorded for the cancelled model call. It is not sent on.
-                    _stepContent.Reset();
+                    _stepContentAccumulator.Reset();
                     _executedResults = [];
                     _recordedRequest = boundary.Request;
                     _recordedWarnings = boundary.Warnings;
@@ -170,7 +173,7 @@ internal sealed class StreamTextEventProcessor
                 await target.WaitForRoomAsync(cancellationToken).ConfigureAwait(false);
                 // Maps to stepContentAccumulator.addPart: the part was forwarded and reported to OnChunk already. A part
                 // that breaks the lifecycle is followed by an error part and is not processed any further.
-                var contentError = _stepContent.AddPart(part);
+                var contentError = _stepContentAccumulator.AddPart(part);
                 if (contentError != null)
                 {
                     target.Add(part);
@@ -268,13 +271,13 @@ internal sealed class StreamTextEventProcessor
             case StartStepPart start:
                 // reset the recorded data when a new step starts:
                 _openStepError = null;
-                _stepContent.Reset();
+                _stepContentAccumulator.Reset();
                 _executedResults = [];
                 _recordedRequest = start.Request;
                 _recordedWarnings = start.Warnings;
                 break;
             case ReasoningFilePart reasoningFilePart:
-                _stepContent.AddContent(
+                _stepContentAccumulator.AddContent(
                     new GeneratedReasoningFile(
                         reasoningFilePart.File.Data,
                         reasoningFilePart.File.MediaType,
@@ -283,10 +286,10 @@ internal sealed class StreamTextEventProcessor
                 );
                 break;
             case ToolCallPart toolCallPart:
-                _stepContent.AddContent(toolCallPart.ToolCall);
+                _stepContentAccumulator.AddContent(toolCallPart.ToolCall);
                 break;
             case ToolApprovalRequestPart approvalRequest:
-                _stepContent.AddContent(
+                _stepContentAccumulator.AddContent(
                     new GeneratedToolApprovalRequest(
                         approvalRequest.ApprovalId,
                         approvalRequest.ToolCall.ToolCallId
@@ -300,7 +303,7 @@ internal sealed class StreamTextEventProcessor
                 );
                 break;
             case ToolApprovalResponsePart approvalResponse:
-                _stepContent.AddContent(
+                _stepContentAccumulator.AddContent(
                     new GeneratedToolApprovalResponse(
                         approvalResponse.ApprovalId,
                         approvalResponse.ToolCall,
@@ -313,18 +316,22 @@ internal sealed class StreamTextEventProcessor
             case ToolResultPart { Result.Preliminary: true }:
                 break;
             case ToolResultPart { Result.ProviderExecuted: true } providerResult:
-                _stepContent.AddContent(ProviderResultContent(providerResult.Result));
+                _stepContentAccumulator.AddContent(ProviderResultContent(providerResult.Result));
                 break;
             case ToolErrorPart { Result.ProviderExecuted: true } providerError:
-                _stepContent.AddContent(ProviderResultContent(providerError.Result));
+                _stepContentAccumulator.AddContent(ProviderResultContent(providerError.Result));
                 break;
             case ToolResultPart clientResult:
                 _executedResults.Add(clientResult.Result);
-                _stepContent.AddContent(Generation.ToGeneratedToolResult(clientResult.Result));
+                _stepContentAccumulator.AddContent(
+                    Generation.ToGeneratedToolResult(clientResult.Result)
+                );
                 break;
             case ToolErrorPart clientError:
                 _executedResults.Add(clientError.Result);
-                _stepContent.AddContent(Generation.ToGeneratedToolResult(clientError.Result));
+                _stepContentAccumulator.AddContent(
+                    Generation.ToGeneratedToolResult(clientError.Result)
+                );
                 break;
             case StepFinishPart stepFinish:
                 await FinishStepAsync(stepFinish).ConfigureAwait(false);
@@ -362,7 +369,7 @@ internal sealed class StreamTextEventProcessor
     {
         var baseStep = part.Step;
         var content = new List<GeneratedContent>();
-        foreach (var entry in _stepContent.Entries)
+        foreach (var entry in _stepContentAccumulator.Entries)
         {
             switch (entry)
             {
