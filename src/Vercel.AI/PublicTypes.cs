@@ -925,8 +925,8 @@ public abstract class OutputSpec
         );
     }
 
-    // Maps to parsePartialOutput. Null means undefined: there is no partial output yet.
-    internal virtual JsonElement? ParsePartialOutput(string text)
+    /// <summary>Parses the text so far into a partial output. Null means undefined: there is no partial output yet. Maps to <c>parsePartialOutput</c>.</summary>
+    public virtual JsonElement? ParsePartialOutput(string text)
     {
         if (!IsJson)
         {
@@ -939,8 +939,8 @@ public abstract class OutputSpec
             : JsonSerializer.SerializeToElement(result.Value);
     }
 
-    // Maps to createElementStreamTransform. Returns a stateful function from a partial output to the elements that are new.
-    internal virtual Func<
+    /// <summary>Creates a stateful function from a chunk to the elements that are new, or null for an output without elements. Maps to <c>createElementStreamTransform</c>.</summary>
+    public virtual Func<
         EnrichedStreamPart,
         IEnumerable<JsonElement>
     >? CreateElementStreamTransform()
@@ -1128,7 +1128,7 @@ public abstract class OutputSpec
             }
         }
 
-        internal override JsonElement? ParsePartialOutput(string text)
+        public override JsonElement? ParsePartialOutput(string text)
         {
             var result = Util.PartialJson.Parse(text);
             if (result.State is Util.PartialJson.FailedParse or Util.PartialJson.UndefinedInput)
@@ -1170,7 +1170,7 @@ public abstract class OutputSpec
             return Util.ArrayOutputStream.CreateArrayOutputStreamParser(ValidateElement, true);
         }
 
-        internal override Func<
+        public override Func<
             EnrichedStreamPart,
             IEnumerable<JsonElement>
         >? CreateElementStreamTransform()
@@ -1322,7 +1322,7 @@ public abstract class OutputSpec
             return result.Clone();
         }
 
-        internal override JsonElement? ParsePartialOutput(string text)
+        public override JsonElement? ParsePartialOutput(string text)
         {
             var parsed = Util.PartialJson.Parse(text);
             if (parsed.State is Util.PartialJson.FailedParse or Util.PartialJson.UndefinedInput)
@@ -1424,12 +1424,12 @@ internal sealed class TypedOutput<TOutput>(OutputSpec inner) : OutputSpec<TOutpu
         return inner.ParseCompleteOutput(text);
     }
 
-    internal override JsonElement? ParsePartialOutput(string text)
+    public override JsonElement? ParsePartialOutput(string text)
     {
         return inner.ParsePartialOutput(text);
     }
 
-    internal override Func<
+    public override Func<
         EnrichedStreamPart,
         IEnumerable<JsonElement>
     >? CreateElementStreamTransform()
@@ -3625,25 +3625,27 @@ public sealed class FinishPart : TextStreamPart
     public StoppedBy? StoppedBy { get; }
 }
 
-// Maps to EnrichedStreamPart. A text delta with the partial output that it produces, as the element transform reads it.
-internal readonly struct EnrichedStreamPart
+/// <summary>A text delta with the partial output that it produces, as the element transform reads it. Maps to <c>EnrichedStreamPart</c>.</summary>
+public readonly struct EnrichedStreamPart
 {
     private readonly TextDeltaPart? _part;
     private readonly JsonElement? _partialOutput;
 
-    public EnrichedStreamPart(TextDeltaPart part)
+    internal EnrichedStreamPart(TextDeltaPart part)
     {
         _part = part;
         _partialOutput = null;
     }
 
+    /// <summary>Creates a chunk that carries <paramref name="partialOutput"/>.</summary>
     public EnrichedStreamPart(JsonElement partialOutput)
     {
         _part = null;
         _partialOutput = partialOutput;
     }
 
-    public Util.ArrayOutputSnapshot? ArraySnapshot => _part?.ArraySnapshot;
+    internal Util.ArrayOutputSnapshot? ArraySnapshot => _part?.ArraySnapshot;
 
+    /// <summary>The partial output of the chunk, if any. Maps to <c>partialOutput</c>.</summary>
     public JsonElement? PartialOutput => _partialOutput ?? _part?.PartialOutput;
 }

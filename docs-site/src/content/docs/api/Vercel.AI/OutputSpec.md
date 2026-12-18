@@ -187,6 +187,23 @@ Choice output. The model answers with `{ "result": option }` and the output is t
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L841)
 
+<a id="Vercel_AI_OutputSpec_CreateElementStreamTransform_"></a>
+<a id="Vercel_AI_OutputSpec_CreateElementStreamTransform"></a>
+
+### CreateElementStreamTransform()
+
+
+```csharp
+public virtual Func<EnrichedStreamPart, IEnumerable<JsonElement>>? CreateElementStreamTransform()
+```
+
+
+Creates a stateful function from a chunk to the elements that are new, or null for an output without elements. Maps to `createElementStreamTransform`.
+
+**Returns:** [Func&lt;EnrichedStreamPart, IEnumerable&lt;JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L943)
+
 <a id="Vercel_AI_OutputSpec_Json_"></a>
 <a id="Vercel_AI_OutputSpec_Json_System_String_System_String_"></a>
 
@@ -323,6 +340,29 @@ inferred output type.
 **Returns:** `OutputSpec&lt;TOutput&gt;`
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L860)
+
+<a id="Vercel_AI_OutputSpec_ParsePartialOutput_"></a>
+<a id="Vercel_AI_OutputSpec_ParsePartialOutput_System_String_"></a>
+
+### ParsePartialOutput(string)
+
+
+```csharp
+public virtual JsonElement? ParsePartialOutput(string text)
+```
+
+
+Parses the text so far into a partial output. Null means undefined: there is no partial output yet. Maps to `parsePartialOutput`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `text` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L929)
 
 <a id="Vercel_AI_OutputSpec_Text_"></a>
 <a id="Vercel_AI_OutputSpec_Text"></a>

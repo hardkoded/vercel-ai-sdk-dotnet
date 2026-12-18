@@ -120,4 +120,119 @@ public sealed class ArrayOutputStreamTests
 
         Assert.Equal("[1,2,3]", failure.Value!.Value.GetRawText());
     }
+    // A built-in array output whose partial parser or element transform is replaced. Everything else is the one of the inner output.
+    private sealed class OverriddenOutput(
+        OutputSpec inner,
+        Func<string, JsonElement?>? parsePartialOutput = null,
+        Func<Func<EnrichedStreamPart, IEnumerable<JsonElement>>>? createElementStreamTransform = null
+    ) : OutputSpec
+    {
+        internal override JsonElement? Schema => inner.Schema;
+
+        internal override string? SchemaName => inner.SchemaName;
+
+        internal override string? SchemaDescription => inner.SchemaDescription;
+
+        internal override JsonElement ParseCompleteOutput(string? text) =>
+            inner.ParseCompleteOutput(text);
+
+        // An output with its own partial parser has no array stream parser, so the existing parser runs.
+        public override JsonElement? ParsePartialOutput(string text) =>
+            parsePartialOutput != null ? parsePartialOutput(text) : inner.ParsePartialOutput(text);
+
+        public override Func<EnrichedStreamPart, IEnumerable<JsonElement>>? CreateElementStreamTransform() =>
+            createElementStreamTransform != null
+                ? createElementStreamTransform()
+                : inner.CreateElementStreamTransform();
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "resets incremental parsing after a failed stream attempt",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
+    )]
+    public async Task Resets_incremental_parsing_after_a_failed_stream_attempt()
+    {
+        var successful = OptionsOutputSupport.Text("{\"elements\":[2]}".Select(c => c.ToString()).ToArray());
+        var calls = 0;
+        var model = new Vercel.AI.Tests.Upstream.GenerateObject.StreamObject.StreamObjectTestModel
+        {
+            OnStream = _ =>
+                Task.FromResult(
+                    Vercel.AI.Tests.Upstream.GenerateObject.StreamObject.StreamObjectTestSupport.Result(
+                        calls++ == 0
+                            ?
+                            [
+                                new TextStartStreamPart("1"),
+                                new TextDeltaStreamPart("1", "{\"elements\":[1,"),
+                                new ErrorStreamPart("retry"),
+                            ]
+                            : successful
+                    )
+                ),
+        };
+        var result = new AiClient(
+            Vercel.AI.Gateway.GatewayProvider.Create(
+                new Vercel.AI.Gateway.GatewayOptions { ApiKey = "test" }
+            )
+        ).StreamTextAsync(
+            new StreamTextOptions
+            {
+                Model = model,
+                Prompt = "Return elements",
+                Output = OutputSpec.Array(NumberSchema),
+                StreamRetries = 1,
+                OnError = (_, _) => Task.CompletedTask,
+                ScheduleTimeout = (fire, _) => fire(),
+            }
+        );
+
+        Assert.Equal(new[] { "2" }, await Collect(result.ElementStream()));
+        Assert.Equal("[2]", (await result.Output)!.Value.GetRawText());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "honors an overridden partial parser on a built-in array output",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
+    )]
+    public async Task Honors_an_overridden_partial_parser_on_a_built_in_array_output()
+    {
+        var parsed = 0;
+        var output = new OverriddenOutput(
+            OutputSpec.Array(NumberSchema),
+            parsePartialOutput: _ =>
+            {
+                Interlocked.Increment(ref parsed);
+                return JsonDocument.Parse("[99]").RootElement.Clone();
+            }
+        );
+        var result = StreamFor("{\"elements\":[1]}", output);
+
+        Assert.Equal(new[] { "99" }, await Collect(result.ElementStream()));
+        Assert.True(parsed > 0);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "exposes ordinary partial arrays to custom element transforms",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = Commit
+    )]
+    public async Task Exposes_ordinary_partial_arrays_to_custom_element_transforms()
+    {
+        var output = new OverriddenOutput(
+            OutputSpec.Array(NumberSchema),
+            createElementStreamTransform: () =>
+                chunk =>
+                    chunk.PartialOutput is { } partial
+                        ? [JsonDocument.Parse(partial.GetArrayLength().ToString()).RootElement.Clone()]
+                        : []
+        );
+        var result = StreamFor("{\"elements\":[1,2]}", output);
+
+        Assert.Equal(new[] { "0", "1", "2" }, await Collect(result.ElementStream()));
+    }
 }

@@ -429,7 +429,7 @@ public sealed class OptionsOutputObjectOutputTests
             return inner.ParseCompleteOutput(text);
         }
 
-        internal override JsonElement? ParsePartialOutput(string text)
+        public override JsonElement? ParsePartialOutput(string text)
         {
             return inner.ParsePartialOutput(text);
         }
