@@ -579,7 +579,8 @@ public sealed class DoGenerateBasicTextResponseTests
         "gpt-5-chat-latest",
     ];
 
-    public static TheoryData<string> ReasoningModels => [.. ReasoningModelIds];
+    public static TheoryData<string> ReasoningModels =>
+        [.. ReasoningModelIds, "global.openai.gpt-5.6-sol"];
 
     public static TheoryData<string> NonReasoningModels => [.. NonReasoningModelIds];
 

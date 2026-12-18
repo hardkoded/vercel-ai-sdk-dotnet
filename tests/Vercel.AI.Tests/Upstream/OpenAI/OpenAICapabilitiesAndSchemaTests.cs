@@ -41,6 +41,9 @@ public sealed class OpenAICapabilitiesAndSchemaTests
             "gpt-3.5-turbo-0125",
             "gpt-3.5-turbo",
             "gpt-3.5-turbo-1106",
+            "global.openai.gpt-4o",
+            "eu.openai.gpt-5-chat-latest",
+            "custom.openai.gpt-5.6-sol",
             "gpt-5-chat-latest",
             "new-unknown-model",
             "ft:gpt-4o-2024-08-06:org:custom:abc123",
@@ -50,6 +53,9 @@ public sealed class OpenAICapabilitiesAndSchemaTests
         );
         AssertPair(
             true,
+            "global.openai.gpt-5.6-sol",
+            "us.openai.gpt-6.1-sol",
+            "openai.gpt-5.6-sol",
             "gpt-5.99-chat-latest",
             "o1",
             "o1-2024-12-17",

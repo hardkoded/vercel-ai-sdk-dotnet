@@ -96,6 +96,8 @@ Azure transcription (`AzureOpenAIProvider.Transcription(id)`) picks the OpenAI, 
 
 Azure-hosted DeepSeek chat models (`AzureOpenAIProvider.DeepSeek(deploymentName)`, provider id `azure.deepseek`) map top-level `Reasoning` to `reasoning_effort` and stream `reasoning_content` as reasoning parts. Provider options and metadata use the `azure` key; see `docs/articles/providers.md`.
 
+Meta realtime (`MetaProvider.Create().ExperimentalRealtime("muse-realtime-voice-1.0")`, provider id `meta.realtime`) is a `MetaRealtimeModel` for Muse Realtime Voice over a server-owned WebSocket (`GetServerWebSocketConfigAsync` returns the URL and headers, never the key). The first `session-update` serializes to the handshake `{ model, authorization: { access_token }, session }` and throws in a browser runtime. `providerOptions.meta` takes `createResponse`, `delegation` (`client`, or `responses` with `web_search`), `delegationInstructions`, `maxOutputTokens`, `preseededHistory` and `safetyIdentifier`. Session tools, text-only output, other audio formats and semantic VAD throw before connecting. See `docs/articles/models/meta.md`.
+
 Google Vertex (`GoogleVertexProvider`) downloads HTTP(S) file URLs in tool results as inline data: `VertexOptions.ToolResultDownloads.MaxBytes` (default 7 MiB) limits each file, and `VertexOptions.DownloadFetch` is the transport, which never carries the Vertex credentials. `GoogleVertexMaasProvider.ImageModel(id)` downloads image URLs on another origin without credentials; `GoogleVertexPartnerOptions.DownloadHttpClient` sets that client.
 
 Register the client with `services.AddAiSdk()`. Add `services.AddAiSdkOpenTelemetry()` to record spans on the `Vercel.AI` activity source.

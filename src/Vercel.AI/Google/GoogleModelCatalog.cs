@@ -24,6 +24,7 @@ internal static class GoogleProviderOptions
             ["responseModalities"] = new("Response modalities to generate."),
             ["thinkingConfig"] = new("Thinking budget, level, and thought output."),
             ["cachedContent"] = new("Cached content to use as request context."),
+            ["cacheControl"] = new("Request-level context caching control."),
             ["structuredOutputs"] = new("Whether to send the JSON response schema."),
             ["safetySettings"] = new("Safety settings for the request."),
             ["threshold"] = new("Default threshold for configurable safety categories."),

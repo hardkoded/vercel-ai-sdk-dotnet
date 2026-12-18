@@ -11,14 +11,15 @@ public sealed class SupportedUrlsTests
 {
     [Fact]
     [UpstreamTest(
-        "packages/alibaba/src/alibaba-chat-language-model.test.ts::supportedUrls::should pass http(s) URLs for image and video parts to Alibaba",
+        "packages/alibaba/src/alibaba-chat-language-model.test.ts::supportedUrls::should pass http(s) URLs for audio, image, and video parts to Alibaba",
         Coverage = UpstreamCoverage.Covered
     )]
-    public void Should_pass_http_s_URLs_for_image_and_video_parts_to_Alibaba()
+    public void Should_pass_http_s_URLs_for_audio_image_and_video_parts_to_Alibaba()
     {
         var model = Model(new RequestCaptureHandler());
 
-        Assert.Equal(2, model.SupportedUrls.Count);
+        Assert.Equal(3, model.SupportedUrls.Count);
+        Assert.Equal("^https?://.*\\z", model.SupportedUrls["audio/*"]);
         Assert.Equal("^https?://.*\\z", model.SupportedUrls["image/*"]);
         Assert.Equal("^https?://.*\\z", model.SupportedUrls["video/*"]);
     }

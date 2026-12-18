@@ -16,6 +16,7 @@
         <Project Path="examples/GenerateTextCohereNorthMiniCode10/GenerateTextCohereNorthMiniCode10.csproj" />
         <Project Path="examples/GenerateTextCohereSafetyMode/GenerateTextCohereSafetyMode.csproj" />
         <Project Path="examples/GenerateTextCohereStrictTools/GenerateTextCohereStrictTools.csproj" />
+        <Project Path="examples/GenerateTextGoogleCacheControl/GenerateTextGoogleCacheControl.csproj" />
         <Project Path="examples/GenerateTextGoogleImageBackground/GenerateTextGoogleImageBackground.csproj" />
         <Project Path="examples/GenerateTextGoogleImageMaskEdit/GenerateTextGoogleImageMaskEdit.csproj" />
         <Project Path="examples/GenerateTextGoogleInteractionsImageBackground/GenerateTextGoogleInteractionsImageBackground.csproj" />
@@ -109,6 +110,7 @@
         <Project Path="examples/GenerateTextGoogleInteractionsMidConversationInstructions/GenerateTextGoogleInteractionsMidConversationInstructions.csproj" />
         <Project Path="examples/GenerateTextCerebrasServiceTier/GenerateTextCerebrasServiceTier.csproj" />
         <Project Path="examples/GenerateTextMiniMaxVideo/GenerateTextMiniMaxVideo.csproj" />
+        <Project Path="examples/GenerateTextAlibabaAudioInput/GenerateTextAlibabaAudioInput.csproj" />
         <Project Path="examples/GenerateTextMiniMaxThinking/GenerateTextMiniMaxThinking.csproj" />
         <Project Path="examples/GenerateTextMiniMaxSampling/GenerateTextMiniMaxSampling.csproj" />
         <Project Path="examples/GenerateTextMiniMaxReasoning/GenerateTextMiniMaxReasoning.csproj" />
@@ -151,6 +153,7 @@
         <Project Path="examples/McpNotificationsAndCancellation/McpNotificationsAndCancellation.csproj" />
         <Project Path="examples/McpSubscriptions/McpSubscriptions.csproj" />
         <Project Path="examples/OpenResponsesBareExtension/OpenResponsesBareExtension.csproj" />
+        <Project Path="examples/RealtimeMetaBasic/RealtimeMetaBasic.csproj" />
         <Project Path="examples/Providers/Providers.csproj" />
         <Project Path="examples/ProviderDocs/ProviderDocs.csproj" />
         <Project Path="examples/ArticleDocs/ArticleDocs.csproj" />
