@@ -15,7 +15,7 @@ public sealed class VercelEnvironmentTests
         "packages/gateway/src/vercel-environment.test.ts::loads OIDC only for token lookups and resolves the token per request",
         Coverage = UpstreamCoverage.Partial,
         Note = "Upstream asserts that @vercel/oidc is imported lazily. .NET has no dynamic module import, so this checks that only the token lookup reaches the token source and that it resolves per call.",
-        Commit = "111ac8a4"
+        Commit = "111ac8a42c22b5437ba3ce17288d20b060c4c9b6"
     )]
     public async Task ResolvesTheOidcTokenPerRequestAndOnlyForTokenLookups()
     {
