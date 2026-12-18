@@ -468,6 +468,12 @@ public static class GatewayModelId
     /// <summary><c>mistral/ministral-8b</c>.</summary>
     public const string MistralMinistral8b = "mistral/ministral-8b";
 
+    /// <summary><c>mistral/mistral-5-flash</c>.</summary>
+    public const string MistralMistral5Flash = "mistral/mistral-5-flash";
+
+    /// <summary><c>mistral/mistral-5-nano</c>.</summary>
+    public const string MistralMistral5Nano = "mistral/mistral-5-nano";
+
     /// <summary><c>mistral/mistral-large-3</c>.</summary>
     public const string MistralMistralLarge3 = "mistral/mistral-large-3";
 

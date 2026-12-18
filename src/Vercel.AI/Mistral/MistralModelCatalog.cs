@@ -246,6 +246,8 @@ public static class MistralModelCatalog
         ("magistral-small-latest", UnverifiedImage),
         ("ministral-14b-latest", ModelCapability.Supported),
         ("ministral-8b-latest", ModelCapability.Supported),
+        ("mistral-5-flash", ModelCapability.Supported),
+        ("mistral-5-nano", ModelCapability.Supported),
         ("mistral-large-latest", ModelCapability.Supported),
         ("mistral-medium-latest", ModelCapability.Supported),
         ("mistral-small-latest", UnverifiedImage),
@@ -375,6 +377,8 @@ public static class MistralModelCatalog
         StringComparer.Ordinal
     )
     {
+        "mistral-5-flash",
+        "mistral-5-nano",
         "zai-glm-5",
         "zai-glm-5-3",
         "zai-glm-5-3-flash",
