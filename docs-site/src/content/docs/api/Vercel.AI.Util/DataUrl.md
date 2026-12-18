@@ -34,11 +34,12 @@ Reads text from `text/*` data URLs.
 
 
 ```csharp
+[Obsolete("Decode the base64 payload directly, for example with Convert.FromBase64String. Will be removed in the next major version.")]
 public static string GetTextFromDataUrl(string? dataUrl)
 ```
 
 
-Decodes a `text/*` data URL. Without a charset the decoded bytes are returned as Latin-1 text.
+Decodes a base64-encoded `text/*` data URL. Without a charset the decoded bytes are returned as Latin-1 text.
 
 **Parameters**
 

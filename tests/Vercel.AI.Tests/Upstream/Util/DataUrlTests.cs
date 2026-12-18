@@ -2,6 +2,8 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+#pragma warning disable CS0618
+
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Tests;

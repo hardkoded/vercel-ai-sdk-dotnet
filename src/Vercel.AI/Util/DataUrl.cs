@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -16,8 +17,14 @@ public static class DataUrl
     );
 
     /// <summary>
-    /// Decodes a <c>text/*</c> data URL. Without a charset the decoded bytes are returned as Latin-1 text.
+    /// Decodes a base64-encoded <c>text/*</c> data URL. Without a charset the decoded bytes are returned as Latin-1 text.
     /// </summary>
+    /// <remarks>
+    /// Will be removed in the next major version (upstream: TODO AI SDK 8: remove getTextFromDataUrl).
+    /// </remarks>
+    [Obsolete(
+        "Decode the base64 payload directly, for example with Convert.FromBase64String. Will be removed in the next major version."
+    )]
     public static string GetTextFromDataUrl(string? dataUrl)
     {
         if (dataUrl == null)
