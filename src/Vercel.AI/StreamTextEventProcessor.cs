@@ -38,9 +38,7 @@ internal sealed class StreamTextEventProcessor
     );
 
     // the data of the step that is being recorded:
-    private List<object> _contentOrder = [];
-    private Dictionary<string, TextRecord> _activeText = [];
-    private Dictionary<string, ReasoningRecord> _activeReasoning = [];
+    private readonly StreamContentAccumulator _stepContentAccumulator;
     private List<ExecutedTool> _executedResults = [];
     private LanguageModelRequestMetadata _recordedRequest = LanguageModelRequestMetadata.Empty;
     private IReadOnlyList<CallWarning> _recordedWarnings = [];
@@ -81,6 +79,10 @@ internal sealed class StreamTextEventProcessor
         _outputSource = outputSource;
         _errors = errors;
         _collectContent = collectContent;
+        _stepContentAccumulator = new StreamContentAccumulator(
+            collectContent,
+            strictPartLifecycle: true
+        );
     }
 
     // A transform that stopped the stream cancelled the abort token, but the results still settle, so the callbacks get no token then.
@@ -160,9 +162,7 @@ internal sealed class StreamTextEventProcessor
                 if (part is StreamRetryBoundaryPart boundary)
                 {
                     // The boundary replaces what the step recorded for the cancelled model call. It is not sent on.
-                    _contentOrder = [];
-                    _activeText = [];
-                    _activeReasoning = [];
+                    _stepContentAccumulator.Reset();
                     _executedResults = [];
                     _recordedRequest = boundary.Request;
                     _recordedWarnings = boundary.Warnings;
@@ -171,6 +171,19 @@ internal sealed class StreamTextEventProcessor
 
                 // A slow consumer pauses the processor, like upstream's pull model.
                 await target.WaitForRoomAsync(cancellationToken).ConfigureAwait(false);
+                // Maps to stepContentAccumulator.addPart: the part was forwarded and reported to OnChunk already. A part
+                // that breaks the lifecycle is followed by an error part and is not processed any further.
+                var contentError = _stepContentAccumulator.AddPart(part);
+                if (contentError != null)
+                {
+                    target.Add(part);
+                    await StreamTextErrorHandling
+                        .NotifyChunkAsync(_options, part, cancellationToken)
+                        .ConfigureAwait(false);
+                    target.Add(new ErrorPart(contentError));
+                    continue;
+                }
+
                 target.Add(part);
                 await ProcessAsync(part, target).ConfigureAwait(false);
             }
@@ -258,69 +271,13 @@ internal sealed class StreamTextEventProcessor
             case StartStepPart start:
                 // reset the recorded data when a new step starts:
                 _openStepError = null;
-                _contentOrder = [];
-                _activeText = [];
-                _activeReasoning = [];
+                _stepContentAccumulator.Reset();
                 _executedResults = [];
                 _recordedRequest = start.Request;
                 _recordedWarnings = start.Warnings;
                 break;
-            case TextStartPart textStart:
-                var text = new TextRecord { ProviderMetadata = textStart.ProviderMetadata };
-                _activeText[textStart.Id] = text;
-                Record(_contentOrder, text);
-                break;
-            case TextDeltaPart delta:
-                var activeText = FindText(delta.Id);
-                if (_collectContent)
-                {
-                    activeText.Text.Append(delta.Text);
-                }
-
-                activeText.ProviderMetadata = delta.ProviderMetadata ?? activeText.ProviderMetadata;
-                break;
-            case TextEndPart textEnd:
-                var ended = FindText(textEnd.Id);
-                ended.ProviderMetadata = textEnd.ProviderMetadata ?? ended.ProviderMetadata;
-                ended.Citations = textEnd.Citations;
-                _activeText.Remove(textEnd.Id);
-                break;
-            case ReasoningStartPart reasoningStart:
-                var reasoning = new ReasoningRecord
-                {
-                    ProviderMetadata = reasoningStart.ProviderMetadata,
-                };
-                _activeReasoning[reasoningStart.Id] = reasoning;
-                Record(_contentOrder, reasoning);
-                break;
-            case ReasoningDeltaPart reasoningDelta:
-                var activeReasoning = FindReasoning(reasoningDelta.Id);
-                if (_collectContent)
-                {
-                    activeReasoning.Text.Append(reasoningDelta.Text);
-                }
-
-                activeReasoning.ProviderMetadata = reasoningDelta.ProviderMetadata
-                    ?? activeReasoning.ProviderMetadata;
-                break;
-            case ReasoningEndPart reasoningEnd:
-                var endedReasoning = FindReasoning(reasoningEnd.Id);
-                endedReasoning.ProviderMetadata = reasoningEnd.ProviderMetadata
-                    ?? endedReasoning.ProviderMetadata;
-                _activeReasoning.Remove(reasoningEnd.Id);
-                break;
-            case DocumentSourcePart documentSource:
-                Record(_contentOrder, documentSource.Source);
-                break;
-            case SourcePart sourcePart:
-                Record(_contentOrder, sourcePart.Source);
-                break;
-            case FilePart filePart:
-                Record(_contentOrder, filePart.File);
-                break;
             case ReasoningFilePart reasoningFilePart:
-                Record(
-                    _contentOrder,
+                _stepContentAccumulator.AddContent(
                     new GeneratedReasoningFile(
                         reasoningFilePart.File.Data,
                         reasoningFilePart.File.MediaType,
@@ -329,11 +286,10 @@ internal sealed class StreamTextEventProcessor
                 );
                 break;
             case ToolCallPart toolCallPart:
-                Record(_contentOrder, toolCallPart.ToolCall);
+                _stepContentAccumulator.AddContent(toolCallPart.ToolCall);
                 break;
             case ToolApprovalRequestPart approvalRequest:
-                Record(
-                    _contentOrder,
+                _stepContentAccumulator.AddContent(
                     new GeneratedToolApprovalRequest(
                         approvalRequest.ApprovalId,
                         approvalRequest.ToolCall.ToolCallId
@@ -347,8 +303,7 @@ internal sealed class StreamTextEventProcessor
                 );
                 break;
             case ToolApprovalResponsePart approvalResponse:
-                Record(
-                    _contentOrder,
+                _stepContentAccumulator.AddContent(
                     new GeneratedToolApprovalResponse(
                         approvalResponse.ApprovalId,
                         approvalResponse.ToolCall,
@@ -361,18 +316,22 @@ internal sealed class StreamTextEventProcessor
             case ToolResultPart { Result.Preliminary: true }:
                 break;
             case ToolResultPart { Result.ProviderExecuted: true } providerResult:
-                Record(_contentOrder, ProviderResultContent(providerResult.Result));
+                _stepContentAccumulator.AddContent(ProviderResultContent(providerResult.Result));
                 break;
             case ToolErrorPart { Result.ProviderExecuted: true } providerError:
-                Record(_contentOrder, ProviderResultContent(providerError.Result));
+                _stepContentAccumulator.AddContent(ProviderResultContent(providerError.Result));
                 break;
             case ToolResultPart clientResult:
                 _executedResults.Add(clientResult.Result);
-                Record(_contentOrder, Generation.ToGeneratedToolResult(clientResult.Result));
+                _stepContentAccumulator.AddContent(
+                    Generation.ToGeneratedToolResult(clientResult.Result)
+                );
                 break;
             case ToolErrorPart clientError:
                 _executedResults.Add(clientError.Result);
-                Record(_contentOrder, Generation.ToGeneratedToolResult(clientError.Result));
+                _stepContentAccumulator.AddContent(
+                    Generation.ToGeneratedToolResult(clientError.Result)
+                );
                 break;
             case StepFinishPart stepFinish:
                 await FinishStepAsync(stepFinish).ConfigureAwait(false);
@@ -382,15 +341,6 @@ internal sealed class StreamTextEventProcessor
                 _recordedFinishReason = finish.FinishReason;
                 _recordedStoppedBy = finish.StoppedBy;
                 break;
-        }
-    }
-
-    // Maps to retention.collectContent: a low-memory stream keeps no content.
-    private void Record(List<object> content, object item)
-    {
-        if (_collectContent)
-        {
-            content.Add(item);
         }
     }
 
@@ -407,31 +357,6 @@ internal sealed class StreamTextEventProcessor
             .ConfigureAwait(false);
     }
 
-    private TextRecord FindText(string id)
-    {
-        if (!_activeText.TryGetValue(id, out var record))
-        {
-            // A transform dropped the text-start part. The text still belongs to the step.
-            record = new TextRecord();
-            _activeText[id] = record;
-            Record(_contentOrder, record);
-        }
-
-        return record;
-    }
-
-    private ReasoningRecord FindReasoning(string id)
-    {
-        if (!_activeReasoning.TryGetValue(id, out var record))
-        {
-            record = new ReasoningRecord();
-            _activeReasoning[id] = record;
-            Record(_contentOrder, record);
-        }
-
-        return record;
-    }
-
     private static GeneratedToolResult ProviderResultContent(ExecutedTool result) =>
         new(result.ToolCallId, result.ToolName, result.OutputJson, result.IsError)
         {
@@ -444,23 +369,12 @@ internal sealed class StreamTextEventProcessor
     {
         var baseStep = part.Step;
         var content = new List<GeneratedContent>();
-        foreach (var entry in _contentOrder)
+        foreach (var entry in _stepContentAccumulator.Entries)
         {
             switch (entry)
             {
-                case ReasoningRecord block:
-                    content.Add(
-                        new GeneratedReasoning(block.Text.ToString(), block.ProviderMetadata)
-                    );
-                    break;
-                case TextRecord block:
-                    content.Add(
-                        new GeneratedText(
-                            block.Text.ToString(),
-                            block.Citations,
-                            block.ProviderMetadata
-                        )
-                    );
+                case Block block:
+                    content.Add(block.ToContent());
                     break;
                 case GeneratedToolCall call:
                     content.Add(Generation.ParseProviderExecutedInput(_options, call));
@@ -805,22 +719,6 @@ internal sealed class StreamTextEventProcessor
         }
 
         target.Complete();
-    }
-
-    private sealed class TextRecord
-    {
-        public StringBuilder Text { get; } = new();
-
-        public IReadOnlyList<Citation>? Citations { get; set; }
-
-        public JsonElement? ProviderMetadata { get; set; }
-    }
-
-    private sealed class ReasoningRecord
-    {
-        public StringBuilder Text { get; } = new();
-
-        public JsonElement? ProviderMetadata { get; set; }
     }
 }
 

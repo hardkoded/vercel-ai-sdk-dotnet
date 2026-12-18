@@ -155,6 +155,13 @@ internal sealed class StreamContentAccumulator
     /// <summary>The content accumulated so far.</summary>
     public IReadOnlyList<GeneratedContent> Content => Build(_content);
 
+    /// <summary>
+    /// The raw entries, where a text or reasoning block is still a <see cref="Block"/>. .NET-only: upstream's
+    /// <c>content</c> getter in <c>createStreamContentAccumulator</c> returns built content, but this port finishes
+    /// tool calls and file URLs in <c>StreamTextEventProcessor</c> while it builds the step, so it needs the entries.
+    /// </summary>
+    internal IReadOnlyList<object> Entries => _content;
+
     /// <summary>Adds a part. Returns a lifecycle error message, or null.</summary>
     public string? AddPart(TextStreamPart part) =>
         part switch
