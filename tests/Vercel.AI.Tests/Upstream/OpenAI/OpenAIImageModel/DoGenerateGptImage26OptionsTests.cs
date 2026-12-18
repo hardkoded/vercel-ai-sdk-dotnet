@@ -157,11 +157,10 @@ public sealed class DoGenerateGptImage26OptionsTests
     [UpstreamTest(
         Id
             + "should omit mediaTypes for raster formats when response omits output_format, but still return image/svg+xml for svg",
-        Coverage = UpstreamCoverage.Partial,
-        Commit = SvgCommit,
-        Note = "A generated image always has a media type, so the raster case checks the media type of the requested format (image/webp) instead of an absent mediaTypes."
+        Coverage = UpstreamCoverage.Covered,
+        Commit = SvgCommit
     )]
-    public async Task Should_default_raster_media_type_when_response_omits_output_format_but_still_return_svg_for_svg()
+    public async Task Should_omit_mediaTypes_for_raster_formats_when_response_omits_output_format_but_still_return_image_svg_xml_for_svg()
     {
         var capture = new OpenAICapture
         {
@@ -183,7 +182,7 @@ public sealed class DoGenerateGptImage26OptionsTests
             },
             CancellationToken.None
         );
-        Assert.All(rasterResult.Images, image => Assert.Equal("image/webp", image.MediaType));
+        Assert.All(rasterResult.Images, image => Assert.Null(image.MediaType));
 
         var svgResult = await model.GenerateAsync(
             new OpenAIImageCall("A cute baby sea otter")
@@ -204,11 +203,10 @@ public sealed class DoGenerateGptImage26OptionsTests
     [UpstreamTest(
         Id
             + "should omit mediaTypes for raster edits when response omits output_format, but still return image/svg+xml for svg edits",
-        Coverage = UpstreamCoverage.Partial,
-        Commit = SvgCommit,
-        Note = "A generated image always has a media type, so the raster case checks the media type of the requested format (image/webp) instead of an absent mediaTypes."
+        Coverage = UpstreamCoverage.Covered,
+        Commit = SvgCommit
     )]
-    public async Task Should_default_raster_media_type_for_edits_when_response_omits_output_format_but_still_return_svg_for_svg_edits()
+    public async Task Should_omit_mediaTypes_for_raster_edits_when_response_omits_output_format_but_still_return_image_svg_xml_for_svg_edits()
     {
         var capture = new OpenAICapture
         {
@@ -231,7 +229,7 @@ public sealed class DoGenerateGptImage26OptionsTests
             },
             CancellationToken.None
         );
-        Assert.Equal("image/webp", Assert.Single(rasterResult.Images).MediaType);
+        Assert.Null(Assert.Single(rasterResult.Images).MediaType);
 
         var svgResult = await model.GenerateAsync(
             new OpenAIImageCall("edit")
