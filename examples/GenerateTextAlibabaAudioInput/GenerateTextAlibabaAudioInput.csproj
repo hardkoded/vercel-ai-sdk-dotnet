@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Asks an Alibaba omni model about an audio file passed as an input_audio part.</Description>
+    </PropertyGroup>
+</Project>

@@ -109,6 +109,7 @@
         <Project Path="examples/GenerateTextGoogleInteractionsMidConversationInstructions/GenerateTextGoogleInteractionsMidConversationInstructions.csproj" />
         <Project Path="examples/GenerateTextCerebrasServiceTier/GenerateTextCerebrasServiceTier.csproj" />
         <Project Path="examples/GenerateTextMiniMaxVideo/GenerateTextMiniMaxVideo.csproj" />
+        <Project Path="examples/GenerateTextAlibabaAudioInput/GenerateTextAlibabaAudioInput.csproj" />
         <Project Path="examples/GenerateTextMiniMaxThinking/GenerateTextMiniMaxThinking.csproj" />
         <Project Path="examples/GenerateTextMiniMaxSampling/GenerateTextMiniMaxSampling.csproj" />
         <Project Path="examples/GenerateTextMiniMaxReasoning/GenerateTextMiniMaxReasoning.csproj" />

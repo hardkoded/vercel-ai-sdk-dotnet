@@ -166,6 +166,23 @@ internal static class AlibabaChatMessages
         return parts;
     }
 
+    // Maps to getAlibabaAudioFormat.
+    private static string GetAlibabaAudioFormat(string mediaType)
+    {
+        switch (mediaType)
+        {
+            case "audio/mp3":
+            case "audio/mpeg":
+                return "mp3";
+            case "audio/vnd.wave":
+            case "audio/wave":
+            case "audio/x-wav":
+                return "wav";
+            default:
+                return mediaType.Substring("audio/".Length);
+        }
+    }
+
     private static JsonObject MapFile(FileContentPart file)
     {
         if (file.Text != null)
@@ -180,9 +197,32 @@ internal static class AlibabaChatMessages
 
         var mediaType = file.MediaType ?? string.Empty;
         var topLevelMediaType = MediaTypes.GetTopLevelMediaType(mediaType);
+        if (topLevelMediaType == "audio")
+        {
+            return new JsonObject
+            {
+                ["type"] = "input_audio",
+                ["input_audio"] = new JsonObject
+                {
+                    // Model Studio expects inline audio as a data URL with an empty media type;
+                    // "format" carries it.
+                    ["data"] =
+                        file.Url != null && file.Data == null
+                            ? file.Url
+                            : "data:;base64,"
+                                + System.Convert.ToBase64String(file.Data ?? Array.Empty<byte>()),
+                    ["format"] = GetAlibabaAudioFormat(
+                        MediaTypes.ResolveFullMediaType(mediaType, file.Data)
+                    ),
+                },
+            };
+        }
+
         if (topLevelMediaType != "image" && topLevelMediaType != "video")
         {
-            throw OpenAICompatibleChat.Unsupported("Only image and video file parts are supported");
+            throw OpenAICompatibleChat.Unsupported(
+                "Only image, audio, and video file parts are supported"
+            );
         }
 
         // Maps to formatFileUrl: a URL passes through, inline data gets its full media type.
