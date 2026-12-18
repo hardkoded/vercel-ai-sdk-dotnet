@@ -18,7 +18,11 @@ public sealed class GoogleInteractionsRealtimeModelTests
     [InlineData(null, "turn-based")]
     [InlineData("turn-based", "turn-based")]
     [InlineData("continuous", "continuous")]
-    [UpstreamTest(Id + "declares capabilities for %s", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Id + "declares capabilities for %s",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "afb8e010f4a417a0f864056c5d6bb2b99cdbdd20"
+    )]
     public void Declares_capabilities_for(string? conversation, string expected)
     {
         var capabilities = CreateModel(
@@ -68,7 +72,11 @@ public sealed class GoogleInteractionsRealtimeModelTests
     }
 
     [Fact]
-    [UpstreamTest(Id + "rejects unsupported intents", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Id + "rejects unsupported intents",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "afb8e010f4a417a0f864056c5d6bb2b99cdbdd20"
+    )]
     public async Task Rejects_unsupported_intents()
     {
         var model = CreateModel();

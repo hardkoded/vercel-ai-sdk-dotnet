@@ -46,7 +46,11 @@ public sealed class GoogleExperimentalRealtimeTests
         };
 
     [Fact]
-    [UpstreamTest(Id + "defaults to the Live API model", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Id + "defaults to the Live API model",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "afb8e010f4a417a0f864056c5d6bb2b99cdbdd20"
+    )]
     public void Defaults_to_the_Live_API_model()
     {
         Assert.IsType<GoogleLiveModel>(_google.RealtimeModel("test-model"));
@@ -96,7 +100,11 @@ public sealed class GoogleExperimentalRealtimeTests
 
     [Theory]
     [MemberData(nameof(InvalidOptions))]
-    [UpstreamTest(Id + "rejects invalid options %#", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Id + "rejects invalid options %#",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "afb8e010f4a417a0f864056c5d6bb2b99cdbdd20"
+    )]
     public void Rejects_invalid_options(GoogleRealtimeOptions options, string message)
     {
         var error = Assert.Throws<InvalidArgumentException>(() =>

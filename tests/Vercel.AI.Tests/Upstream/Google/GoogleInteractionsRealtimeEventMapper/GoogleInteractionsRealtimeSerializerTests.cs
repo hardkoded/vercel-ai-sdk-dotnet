@@ -47,7 +47,11 @@ public sealed class GoogleInteractionsRealtimeSerializerTests
 
     [Theory]
     [MemberData(nameof(Conversations))]
-    [UpstreamTest(Id + "maps audio and video input (%s)", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Id + "maps audio and video input (%s)",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "afb8e010f4a417a0f864056c5d6bb2b99cdbdd20"
+    )]
     public void Maps_audio_and_video_input(string conversation)
     {
         var serializer = Started(Conversation(conversation));
@@ -167,7 +171,11 @@ public sealed class GoogleInteractionsRealtimeSerializerTests
 
     [Theory]
     [MemberData(nameof(Conversations))]
-    [UpstreamTest(Id + "rejects audio message items (%s)", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Id + "rejects audio message items (%s)",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "afb8e010f4a417a0f864056c5d6bb2b99cdbdd20"
+    )]
     public void Rejects_audio_message_items(string conversation)
     {
         var error = Assert.Throws<UnsupportedFunctionalityException>(() =>
@@ -262,7 +270,11 @@ public sealed class GoogleInteractionsRealtimeSerializerTests
 
     [Theory]
     [MemberData(nameof(RejectedEvents))]
-    [UpstreamTest(Id + "rejects $type", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Id + "rejects $type",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "afb8e010f4a417a0f864056c5d6bb2b99cdbdd20"
+    )]
     public void Rejects_type(string type)
     {
         var clientEvent = new RealtimeModelV4ClientEvent(type)

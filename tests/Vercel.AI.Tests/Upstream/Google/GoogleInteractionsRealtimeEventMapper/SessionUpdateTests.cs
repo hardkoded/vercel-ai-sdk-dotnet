@@ -259,7 +259,11 @@ public sealed class SessionUpdateTests
 
     [Theory]
     [MemberData(nameof(UnsupportedAudioFormats))]
-    [UpstreamTest(Id + "rejects unsupported audio formats %#", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Id + "rejects unsupported audio formats %#",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "afb8e010f4a417a0f864056c5d6bb2b99cdbdd20"
+    )]
     public void Rejects_unsupported_audio_formats(
         RealtimeModelV4SessionConfig config,
         string message
@@ -273,7 +277,11 @@ public sealed class SessionUpdateTests
     }
 
     [Fact]
-    [UpstreamTest(Id + "rejects unknown thinking levels", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Id + "rejects unknown thinking levels",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "afb8e010f4a417a0f864056c5d6bb2b99cdbdd20"
+    )]
     public void Rejects_unknown_thinking_levels()
     {
         var error = Assert.Throws<InvalidArgumentException>(() =>
@@ -384,7 +392,11 @@ public sealed class SessionUpdateTests
 
     [Theory]
     [MemberData(nameof(OtherMidSessionChanges))]
-    [UpstreamTest(Id + "rejects other mid-session changes %#", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Id + "rejects other mid-session changes %#",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "afb8e010f4a417a0f864056c5d6bb2b99cdbdd20"
+    )]
     public void Rejects_other_mid_session_changes(
         RealtimeModelV4SessionConfig config,
         string message

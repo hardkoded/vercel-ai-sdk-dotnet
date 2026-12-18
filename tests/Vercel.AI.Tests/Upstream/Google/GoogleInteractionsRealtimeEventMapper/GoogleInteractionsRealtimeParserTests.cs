@@ -82,7 +82,11 @@ public sealed class GoogleInteractionsRealtimeParserTests
     [Theory]
     [InlineData("queued")]
     [InlineData("requires_continuation")]
-    [UpstreamTest(Id + "keeps the response open on status %s", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Id + "keeps the response open on status %s",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "afb8e010f4a417a0f864056c5d6bb2b99cdbdd20"
+    )]
     public void Keeps_the_response_open_on_status(string status)
     {
         var parser = Parser();
@@ -226,7 +230,11 @@ public sealed class GoogleInteractionsRealtimeParserTests
         "invalid_request"
     )]
     [InlineData("""{"event_type":"error"}""", "Gemini Live Interactions error", null)]
-    [UpstreamTest(Id + "maps error frames %#", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Id + "maps error frames %#",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "afb8e010f4a417a0f864056c5d6bb2b99cdbdd20"
+    )]
     public void Maps_error_frames(string json, string message, string? code)
     {
         var raw = El(json);
