@@ -565,7 +565,10 @@ public sealed class GatewayProvider
     }
 
     /// <summary>Builds the auth headers for a resolved credential. Maps to <c>createAuthHeaders</c>.</summary>
-    internal Dictionary<string, string> CreateAuthHeaders((string Token, string AuthMethod) auth)
+    internal Dictionary<string, string> CreateAuthHeaders(
+        (string Token, string AuthMethod) auth,
+        string? destinationBaseUrl = null
+    )
     {
         var headers = new Dictionary<string, string?>(StringComparer.Ordinal)
         {
@@ -606,13 +609,25 @@ public sealed class GatewayProvider
     }
 
     /// <summary>Resolves the credential and builds the auth headers. Maps to <c>getHeaders</c>.</summary>
+    internal Task<IReadOnlyDictionary<string, string?>> GetHeadersAsync(
+        CancellationToken cancellationToken
+    )
+    {
+        return GetHeadersAsync(null, cancellationToken);
+    }
+
+    /// <summary>
+    /// Same as <c>getHeaders</c>, with the deployment token bound to the base URL a model captured when it was
+    /// created, so a later change of <see cref="GatewayOptions.BaseUrl"/> cannot pair it with another endpoint.
+    /// </summary>
     internal async Task<IReadOnlyDictionary<string, string?>> GetHeadersAsync(
+        string? destinationBaseUrl,
         CancellationToken cancellationToken
     )
     {
         var auth = await GetRealtimeAuthTokenAsync(cancellationToken).ConfigureAwait(false);
         var headers = new Dictionary<string, string?>(StringComparer.Ordinal);
-        foreach (var pair in CreateAuthHeaders(auth))
+        foreach (var pair in CreateAuthHeaders(auth, destinationBaseUrl))
         {
             headers[pair.Key] = pair.Value;
         }
@@ -890,7 +905,7 @@ public sealed class GatewayProvider
                 new GatewayRealtimeModelLiveConfig(
                     "gateway.live",
                     baseUrl,
-                    GetHeadersAsync,
+                    cancellationToken => GetHeadersAsync(baseUrl, cancellationToken),
                     (id, expiresAfterSeconds, routeKind, cancellationToken) =>
                         MintClientSecretAsync(
                             id,
@@ -906,7 +921,7 @@ public sealed class GatewayProvider
                 new GatewayRealtimeModelConfig(
                     "gateway.realtime",
                     baseUrl,
-                    GetHeadersAsync,
+                    cancellationToken => GetHeadersAsync(baseUrl, cancellationToken),
                     MintClientSecretAsync,
                     Options.TeamIdOrSlug
                 )
