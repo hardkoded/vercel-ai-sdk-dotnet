@@ -74,7 +74,7 @@ public static class GatewayCatalogProviderOptions
             s_commonHttp,
             ("safetyIdentifier", "End-user safety identifier forwarded as an opaque HMAC."),
             ("caching", "Automatic prompt cache breakpoint placement (`auto`)."),
-            ("serviceTier", "Unified service tier (`flex` or `priority`)."),
+            ("serviceTier", "Unified service tier (`flex`, `priority`, or its alias `fast`)."),
             ("speed", "Request fast-mode routing (`fast`) when supported."),
             ("allowFallbackFromFast", "Allow a fast-mode request to fall back to standard speed."),
             ("sessionAffinity", "Enable or disable sticky provider session affinity."),
