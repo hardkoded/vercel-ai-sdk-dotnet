@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Sets the visual resolution of an image for a Gemini decision model on Vertex AI.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="data/comic-cat.png" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+</Project>
