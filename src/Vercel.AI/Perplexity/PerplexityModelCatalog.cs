@@ -162,6 +162,8 @@ internal static class PerplexityModelCatalog
     // Maps to perplexityDecisionModelEntries.
     private static readonly string[] s_decisionModelIds =
     [
+        "pplx-decider-v1.3",
+        "pplx-decider-flash-v1.3",
         "pplx-decider-v1.2",
         "pplx-decider-flash-v1.2",
         "pplx-decider-latest",

@@ -16,7 +16,7 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PERPLEXITY_API_KEY"
 var result = await Decide.DecideAsync(
     new DecideRequest
     {
-        Model = PerplexityProvider.Create().DecisionModel("pplx-decider-latest"),
+        Model = PerplexityProvider.Create().DecisionModel("pplx-decider-v1.3"),
         State = "The product stopped working.",
         Questions = new Dictionary<string, DecisionQuestion>
         {
