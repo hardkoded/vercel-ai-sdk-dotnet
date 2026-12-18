@@ -2943,7 +2943,7 @@ var image = registry.ImageModel("openai:gpt-image-2");
 
 ## Gateway session affinity and prompt caching
 
-The Gateway reads these language model options from `providerOptions.gateway`. The port sends the object as given, so they need no typed class: pass a `Dictionary<string, JsonElement>` with a `gateway` entry.
+The Gateway reads these language model options from `providerOptions.gateway`. Set them on `GatewayProviderOptions` (`SessionId`, `SessionAffinity`, `Caching`, and the routing options `Order`, `Only`, `Models`, `Sort`, `Speed`, `ServiceTier`, `Headquarters` and the rest) and call `ToProviderOptions()` to get the `gateway` entry for `ProviderOptions`. Options the Gateway adds without an SDK release go in `AdditionalProperties`. A raw `Dictionary<string, JsonElement>` with a `gateway` entry still works.
 
 - `sessionId` (string): a stable, opaque identifier for the conversation, agent run, or workflow that the request belongs to. The Gateway groups requests with the same ID into a session and tries the provider that served the session's last request first, which keeps that provider's prompt cache warm. Without a session ID, the Gateway derives the session from the start of the conversation. See `examples/GenerateTextGatewayProviderOptionsSessionId`.
 - `sessionAffinity` (boolean): set it to `false` to stop the Gateway from pinning and promoting providers for the request, for example to keep the exact provider sequence from `order`. It defaults to `true` and applies to language models.
