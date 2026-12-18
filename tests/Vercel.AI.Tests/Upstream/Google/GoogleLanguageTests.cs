@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Google;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 
 namespace Vercel.AI.Tests;
@@ -56,6 +57,86 @@ public sealed class GoogleLanguageTests
     public void Omits_serviceTier_when_it_is_unset()
     {
         Assert.False(Prep("gemini-2.5-flash", Hello()).Body.ContainsKey("serviceTier"));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-language-model.test.ts::doGenerate::should send cacheControl in request body when specified",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Sends_cacheControl_when_it_is_set()
+    {
+        var options = Hello();
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
+            "{\"google\":{\"cacheControl\":{\"mode\":\"OFF\"}}}"
+        );
+        GoogleTestSupport.JsonEqual(
+            Prep("gemini-pro", options).Body["cacheControl"]!,
+            "{\"mode\":\"OFF\"}"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-language-model.test.ts::doGenerate::should not send cacheControl in request body when not specified",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Omits_cacheControl_when_it_is_unset()
+    {
+        Assert.False(Prep("gemini-pro", Hello()).Body.ContainsKey("cacheControl"));
+    }
+
+    [Theory]
+    [InlineData("googleVertex")]
+    [InlineData("vertex")]
+    [InlineData("google")]
+    [UpstreamTest(
+        "packages/google/src/google-language-model.test.ts::doGenerate::should send cacheControl in request body on Vertex using %s providerOptions",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Sends_cacheControl_on_Vertex_using_namespace_providerOptions(string ns)
+    {
+        var options = Hello();
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
+            "{\"" + ns + "\":{\"cacheControl\":{\"mode\":\"OFF\"}}}"
+        );
+        GoogleTestSupport.JsonEqual(
+            Prep("gemini-pro", options, "google.vertex.chat").Body["cacheControl"]!,
+            "{\"mode\":\"OFF\"}"
+        );
+    }
+
+    [Theory]
+    [InlineData("off")]
+    [InlineData("invalid")]
+    [UpstreamTest(
+        "packages/google/src/google-language-model.test.ts::doGenerate::should reject invalid cacheControl mode %s",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Rejects_invalid_cacheControl_mode(string mode)
+    {
+        var options = Hello();
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
+            "{\"google\":{\"cacheControl\":{\"mode\":\"" + mode + "\"}}}"
+        );
+        Assert.Throws<InvalidArgumentException>(() => Prep("gemini-pro", options));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/google/src/google-language-model.test.ts::doStream::should send cacheControl in stream request body when specified",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public void Sends_cacheControl_in_the_stream_request_body_when_it_is_set()
+    {
+        var options = Hello();
+        options.ProviderOptions = GoogleTestSupport.ProviderOptions(
+            "{\"google\":{\"cacheControl\":{\"mode\":\"OFF\"}}}"
+        );
+        GoogleTestSupport.JsonEqual(
+            Prep("gemini-pro", options, streaming: true).Body["cacheControl"]!,
+            "{\"mode\":\"OFF\"}"
+        );
     }
 
     [Fact]

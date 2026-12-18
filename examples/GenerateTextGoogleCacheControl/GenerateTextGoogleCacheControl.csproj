@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Opts out of implicit context cache writes for one Gemini request.</Description>
+    </PropertyGroup>
+</Project>

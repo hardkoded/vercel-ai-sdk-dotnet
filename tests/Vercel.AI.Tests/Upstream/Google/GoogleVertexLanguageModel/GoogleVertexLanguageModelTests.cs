@@ -110,6 +110,47 @@ public sealed class GoogleVertexLanguageModelTests
     }
 
     [Theory]
+    [InlineData("googleVertex")]
+    [InlineData("vertex")]
+    [InlineData("google")]
+    [UpstreamTest(
+        "packages/google-vertex/src/google-vertex-language-model.test.ts::should send cacheControl through Vertex using %s providerOptions",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_send_cacheControl_through_Vertex_using_namespace_providerOptions(
+        string ns
+    )
+    {
+        var handler = new RecordingHandler
+        {
+            ResponseText =
+                "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"Done\"}],\"role\":\"model\"},\"finishReason\":\"STOP\",\"index\":0}]}",
+        };
+        var provider = GoogleVertexProvider.Create(
+            new VertexOptions { ApiKey = "test-api-key" },
+            handler
+        );
+
+        await provider
+            .LanguageModel("gemini-2.5-flash")
+            .DoGenerateAsync(
+                new LanguageModelCallOptions
+                {
+                    Prompt = new ModelMessage[] { new UserModelMessage("Hello") },
+                    ProviderOptions = GoogleTestSupport.ProviderOptions(
+                        "{\"" + ns + "\":{\"cacheControl\":{\"mode\":\"OFF\"}}}"
+                    ),
+                },
+                CancellationToken.None
+            );
+
+        GoogleTestSupport.JsonEqual(
+            System.Text.Json.Nodes.JsonNode.Parse(handler.Body)!["cacheControl"],
+            "{\"mode\":\"OFF\"}"
+        );
+    }
+
+    [Theory]
     [InlineData("HARM_CATEGORY_IMAGE_HATE")]
     [InlineData("HARM_CATEGORY_IMAGE_DANGEROUS_CONTENT")]
     [InlineData("HARM_CATEGORY_IMAGE_HARASSMENT")]

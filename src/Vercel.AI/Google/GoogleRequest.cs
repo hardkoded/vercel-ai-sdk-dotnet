@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
@@ -313,6 +314,12 @@ public static class GoogleRequest
         }
 
         GoogleJson.Set(body, "cachedContent", GoogleJson.String(google, "cachedContent"));
+        var cacheControl = CacheControl(google);
+        if (cacheControl != null)
+        {
+            body["cacheControl"] = cacheControl;
+        }
+
         if (GoogleJson.TryObject(google, "labels", out var labels))
         {
             body["labels"] = JsonNode.Parse(labels.GetRawText());
@@ -437,6 +444,33 @@ public static class GoogleRequest
         }
 
         return result;
+    }
+
+    // Maps to the `cacheControl` schema of googleLanguageModelOptions: an object whose `mode` is 'OFF'.
+    private static JsonNode? CacheControl(JsonElement google)
+    {
+        if (
+            google.ValueKind != JsonValueKind.Object
+            || !google.TryGetProperty("cacheControl", out var value)
+            || value.ValueKind == JsonValueKind.Null
+        )
+        {
+            return null;
+        }
+
+        if (
+            value.ValueKind != JsonValueKind.Object
+            || GoogleJson.String(value, "mode") is not "OFF"
+        )
+        {
+            throw new InvalidArgumentException(
+                "providerOptions",
+                value.GetRawText(),
+                "Invalid 'cacheControl' provider option: 'mode' must be 'OFF'."
+            );
+        }
+
+        return JsonNode.Parse(value.GetRawText());
     }
 
     private static JsonElement ReadOptions(
