@@ -41,6 +41,8 @@ Client, text generation, streaming, tools, and agents.
 | [BrowserRealtimeWebRTCConnectOptions](/api/Vercel.AI/BrowserRealtimeWebRTCConnectOptions/) | The options of ConnectAsync(BrowserRealtimeWebRTCConnectOptions). Maps to the parameter of connect. |
 | [BrowserRealtimeWebRTCOptions](/api/Vercel.AI/BrowserRealtimeWebRTCOptions/) | The options of a BrowserRealtimeWebRTC. Maps to the constructor options of BrowserRealtimeWebRTC. |
 | [ClientRealtimeWebSocket](/api/Vercel.AI/ClientRealtimeWebSocket/) | An IRealtimeWebSocket over ClientWebSocket. Stands in for the browser WebSocket that BrowserRealtimeTransport opens upstream. |
+| [ConnectRealtime](/api/Vercel.AI/ConnectRealtime/) | Opens a server-owned realtime connection. Maps to connectRealtime in connect-realtime.ts. |
+| [ConnectRealtimeOptions](/api/Vercel.AI/ConnectRealtimeOptions/) | The options of ConnectAsync(ConnectRealtimeOptions). Maps to the parameter of connectRealtime. |
 | [CustomPart](/api/Vercel.AI/CustomPart/) | Content that only the provider understands, such as a compaction. Maps to the custom stream part. |
 | [CustomProvider](/api/Vercel.AI/CustomProvider/) | A provider backed by caller-supplied models. Maps to customProvider. A model id that is not registered goes to FallbackProvider, or throws NoSuchModelError when there is none. |
 | [DecisionCapabilities](/api/Vercel.AI/DecisionCapabilities/) | Upstream ModelCapabilities.decision. |
@@ -116,6 +118,8 @@ Client, text generation, streaming, tools, and agents.
 | [RealtimeCommand](/api/Vercel.AI/RealtimeCommand/) | The command a RealtimeCommandTracker completed. |
 | [RealtimeCommandTracker](/api/Vercel.AI/RealtimeCommandTracker/) | Attempt-local ACK correlation; unresolved commands are never evicted. Maps to RealtimeCommandTracker. |
 | [RealtimeConnectOptions](/api/Vercel.AI/RealtimeConnectOptions/) | Arguments of Connect(RealtimeConnectOptions). Maps to connect options. |
+| [RealtimeConnection](/api/Vercel.AI/RealtimeConnection/) | A server-owned realtime connection opened by ConnectAsync(ConnectRealtimeOptions). Maps to RealtimeConnection. |
+| [RealtimeConnectionCloseOptions](/api/Vercel.AI/RealtimeConnectionCloseOptions/) | The options of CloseAsync(RealtimeConnectionCloseOptions). Maps to close({ timeoutMs }). |
 | [RealtimeDataChannelMessage](/api/Vercel.AI/RealtimeDataChannelMessage/) | A message received on a data channel: text, bytes or a RealtimeBlob. Stands in for the data of a MessageEvent. |
 | [RealtimeEventChannel](/api/Vercel.AI/RealtimeEventChannel/) | One codec queue per connection; retired connections cannot deliver late work. Maps to RealtimeEventChannel. |
 | [RealtimeEventChannelOptions](/api/Vercel.AI/RealtimeEventChannelOptions/) | The options of a RealtimeEventChannel. Maps to the constructor options of RealtimeEventChannel. |

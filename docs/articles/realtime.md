@@ -24,6 +24,37 @@ The final URL, from the model or the relay, must be an absolute `ws://` or `wss:
 
 `RealtimeToolDefinitions.GetRealtimeToolDefinitions(tools, toolsContext?)` converts a tool set into the `RealtimeModelV4ToolDefinition` list a session configuration takes. It maps `experimental_getRealtimeToolDefinitions` in `ai`: function and dynamic tools become definitions with their name, resolved description, and input schema as `Parameters`, and provider-defined tools are skipped. A tool's `DescriptionFactory` is resolved with its entry in `toolsContext`, when one is given.
 
+## Server-owned connections
+
+`ConnectRealtime.ConnectAsync(options)` maps `experimental_connectRealtime` in `ai`. It opens a server-owned WebSocket to a realtime model, so you don't wire the socket, the serializer and the event parser yourself. The provider credentials stay on your server. The model must implement `IServerWebSocketRealtimeModel` and `IClientRealtimeModel`, and its capabilities must not exclude `server-websocket` from `Connections`. Otherwise `ConnectAsync` throws `UnsupportedFunctionalityException`. `OpenAIRealtimeModel`, `OpenAIRealtimeModelLive`, `GatewayRealtimeModel`, `GatewayRealtimeModelLive` and `XaiRealtimeModel` qualify.
+
+```csharp
+await using var session = await ConnectRealtime.ConnectAsync(
+    new ConnectRealtimeOptions(model)
+    {
+        SessionConfig = new RealtimeModelV4SessionConfig { Instructions = "Be concise." },
+    }
+);
+
+await session.SendAsync(
+    new RealtimeModelV4ClientEvent("response-create")
+);
+
+await foreach (var serverEvent in session.Events)
+{
+    if (serverEvent.Type == "text-delta") Console.Write(serverEvent.Delta);
+    if (serverEvent.Type == "response-done") await session.CloseAsync();
+}
+```
+
+- `SessionConfig` is sent as the model's startup event (`session-update` or `session-start`) as soon as the socket opens. It defaults to an empty config, so the session starts with provider defaults. Set `SendStartupEvent = false` (`sessionConfig: false` upstream) to send the startup event yourself.
+- `Intent`, `WebSocket` (a `WebSocketFactory`, `ClientWebSocket` by default) and `AbortSignal` (a `CancellationToken`) map `intent`, `webSocket` and `abortSignal`. The abort signal fails the returned task while connecting. After opening, it closes the socket and `Events` throws `OperationCanceledException`.
+- `SendAsync` serializes with the model and sends in call order. An event the model serializes to `null` is skipped. A string or binary (`byte[]`) payload is sent unchanged.
+- `Events` is a single-consumer `IAsyncEnumerable` of normalized events. It ends when the socket closes normally and throws on an abnormal close or invalid JSON. A second `GetAsyncEnumerator` call throws. Leaving the loop early closes the connection. The buffer has no size limit, so start reading as soon as you connect.
+- `CloseAsync(new RealtimeConnectionCloseOptions { TimeoutMs = 15_000 })` sends `session-close` first for models that finalize with it, and waits up to the timeout, including queued sends. The first call sets the deadline, and later calls return the same task. On timeout or a failed finalization it requests socket closure and reports the error through `Events`. `DisposeAsync` calls `CloseAsync`.
+- Provider health checks (ping and pong) are answered automatically. Reconnects are not automatic.
+- Use it on a trusted server only: the connection uses the long-lived credential of the provider.
+
 ## Wire-byte limits
 
 Continuous Live WebSocket sessions have a 128 KiB outgoing wire-frame limit (`EncodeRealtimeFrame.MaxFrameBytes`) and a 128 KiB combined buffered-send budget (`EncodeRealtimeFrame.MaxBufferedBytes`), including the next frame and the JSON or base64 encoding overhead. The transport measures the exact bytes it hands to the socket. Oversized control messages are rejected, not split into several commands. The rejected `SendEvent` task fails and `onError` is called. The connection stays open.
