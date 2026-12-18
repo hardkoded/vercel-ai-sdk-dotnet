@@ -2,6 +2,8 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
+using Vercel.AI.ProviderUtils;
 using static Vercel.AI.Tests.MetaResponsesLanguageModel.Support;
 
 namespace Vercel.AI.Tests.MetaResponsesLanguageModel;
@@ -24,16 +26,23 @@ public sealed class WorkflowSerializationTests
 
         Assert.Equal("muse-spark-1.3", serialized.ModelId);
         Assert.Equal(
-            ["baseURL", "provider"],
+            ["baseURL", "headers", "provider"],
             serialized.Config.Keys.OrderBy(key => key, StringComparer.Ordinal)
         );
         Assert.Equal("meta.responses", serialized.Config["provider"]);
         Assert.Equal("https://api.meta.ai/v1", serialized.Config["baseURL"]);
 
+        var headers = Assert.IsAssignableFrom<IDictionary<string, object?>>(
+            serialized.Config["headers"]
+        );
+        Assert.Equal("Bearer test-api-key", headers["Authorization"]);
+        Assert.StartsWith("ai-sdk/meta/", (string)headers["User-Agent"]!);
+
         var restored = Vercel.AI.Meta.MetaResponsesLanguageModel.Deserialize(
-            serialized,
-            "test-api-key",
-            capture
+            JsonSerializer.Deserialize<SerializedModelOptions>(
+                JsonSerializer.Serialize(serialized)
+            )!,
+            handler: capture
         );
 
         Assert.Equal("meta.responses", restored.Provider);

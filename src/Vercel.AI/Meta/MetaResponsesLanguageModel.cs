@@ -19,11 +19,13 @@ public sealed class MetaResponsesLanguageModel : ILanguageModel
 {
     private readonly OpenAIResponsesLanguageModel _model;
     private readonly string _baseUrl;
+    private readonly MetaProvider _provider;
 
     internal MetaResponsesLanguageModel(MetaProvider provider, string modelId)
     {
         ModelId = modelId ?? throw new ArgumentNullException(nameof(modelId));
         _baseUrl = provider.Options.BaseUrl;
+        _provider = provider;
         _model = new OpenAIResponsesLanguageModel(provider, modelId, MetaProvider.ProviderId)
         {
             // Meta rejects requests that ask for encrypted reasoning and continue from a previous response.
@@ -33,17 +35,27 @@ public sealed class MetaResponsesLanguageModel : ILanguageModel
 
     /// <summary>
     /// Serializes the model id and config for a workflow boundary. Maps to <c>[WORKFLOW_SERIALIZE]</c>. The API key and
-    /// headers are not part of the serialized config. Pass the key to <see cref="Deserialize"/>.
+    /// headers are part of the serialized config, including the <c>Authorization</c> header with the API key, as
+    /// upstream does. Store the result as a secret. A credential that resolves asynchronously cannot cross the
+    /// boundary, so this throws.
     /// </summary>
     public SerializedModelOptions Serialize() =>
         ModelOptionsSerialization.SerializeModelOptions(
             ModelId,
-            new Dictionary<string, object?> { ["provider"] = Provider, ["baseURL"] = _baseUrl }
+            new Dictionary<string, object?>
+            {
+                ["provider"] = Provider,
+                ["baseURL"] = _baseUrl,
+                ["headers"] = MetaImageModel.ResolvedHeadersOf(async ct =>
+                    (IReadOnlyDictionary<string, string?>)
+                        await _provider.CreateHeadersAsync(ct).ConfigureAwait(false)
+                ),
+            }
         );
 
     /// <summary>Restores a model from <see cref="Serialize"/>. Maps to <c>[WORKFLOW_DESERIALIZE]</c>.</summary>
     /// <param name="serialized">The serialized model id and config.</param>
-    /// <param name="apiKey">API key. Defaults to the <c>META_API_KEY</c> environment variable.</param>
+    /// <param name="apiKey">API key. It replaces the serialized <c>Authorization</c> header. Without it, the serialized key is used, or the <c>META_API_KEY</c> environment variable when the config has none.</param>
     /// <param name="handler">HTTP handler. Pass one from tests.</param>
     public static MetaResponsesLanguageModel Deserialize(
         SerializedModelOptions serialized,
@@ -53,14 +65,7 @@ public sealed class MetaResponsesLanguageModel : ILanguageModel
     {
         serialized = serialized ?? throw new ArgumentNullException(nameof(serialized));
         return MetaProvider
-            .Create(
-                new OpenAICompatibleOptions
-                {
-                    ApiKey = apiKey,
-                    BaseUrl = MetaImageModel.BaseUrlOf(serialized) ?? MetaProvider.DefaultBaseUrl,
-                },
-                handler
-            )
+            .Create(MetaImageModel.RestoredOptions(serialized, apiKey), handler)
             .Responses(serialized.ModelId);
     }
 
