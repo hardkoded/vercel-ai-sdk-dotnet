@@ -314,7 +314,10 @@ internal sealed class StreamTextEventProcessor
                 );
                 break;
             // The accumulator adds the tool results and errors as content; the processor keeps the client ones for the step.
-            case ToolResultPart { Result: { Preliminary: not true, ProviderExecuted: false } } clientResult:
+            case ToolResultPart
+            {
+                Result: { Preliminary: not true, ProviderExecuted: false }
+            } clientResult:
                 _executedResults.Add(clientResult.Result);
                 break;
             case ToolErrorPart { Result.ProviderExecuted: false } clientError:
