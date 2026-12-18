@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
@@ -321,6 +322,60 @@ public class GoogleProvider
     public override IRealtimeModel RealtimeModel(string modelId)
     {
         return new GoogleRealtimeModel(this, modelId);
+    }
+
+    /// <summary>
+    /// Creates a realtime model: the Gemini Live API (BidiGenerateContent) model by default, or the Gemini Live
+    /// Interactions API model for <see cref="GoogleRealtimeApi.Interactions"/>. Maps to the
+    /// <c>experimental_realtime(modelId, options)</c> factory.
+    /// </summary>
+    public IRealtimeModel RealtimeModel(string modelId, GoogleRealtimeOptions? options)
+    {
+        var api = options?.Api ?? GoogleRealtimeApi.Live;
+        if (api != GoogleRealtimeApi.Live && api != GoogleRealtimeApi.Interactions)
+        {
+            throw new InvalidArgumentException(
+                "api",
+                api,
+                "Google realtime api must be \"live\" or \"interactions\"."
+            );
+        }
+
+        var conversation = options?.Conversation;
+        if (
+            conversation != null
+            && (
+                api != GoogleRealtimeApi.Interactions
+                || (
+                    conversation != GoogleInteractionsRealtimeConversation.Continuous
+                    && conversation != GoogleInteractionsRealtimeConversation.TurnBased
+                )
+            )
+        )
+        {
+            throw new InvalidArgumentException(
+                "conversation",
+                conversation,
+                "Google realtime conversation must be \"continuous\" or \"turn-based\" and requires api \"interactions\"."
+            );
+        }
+
+        return api == GoogleRealtimeApi.Interactions
+            ? InteractionsRealtimeModel(modelId, conversation)
+            : RealtimeModel(modelId);
+    }
+
+    /// <summary>
+    /// Creates a Gemini Live Interactions API realtime model with its own type, so its server connection and
+    /// serializer are reachable without a cast. Same as <see cref="RealtimeModel(string, GoogleRealtimeOptions?)"/>
+    /// with <see cref="GoogleRealtimeApi.Interactions"/>.
+    /// </summary>
+    public GoogleInteractionsRealtimeModel InteractionsRealtimeModel(
+        string modelId,
+        GoogleInteractionsRealtimeConversation? conversation = null
+    )
+    {
+        return new GoogleInteractionsRealtimeModel(this, modelId, conversation);
     }
 
     /// <inheritdoc />

@@ -252,7 +252,7 @@ public sealed class RealtimeModelV4ResponseOptions
 /// A normalized event sent by the client. Maps to the <c>RealtimeModelV4ClientEvent</c> union: <see cref="Type"/> is
 /// the tag (<c>session-update</c>, <c>session-start</c>, <c>session-close</c>, <c>input-audio-mute</c>,
 /// <c>input-audio-unmute</c>, <c>context-append</c>, <c>input-audio-append</c>, <c>input-audio-commit</c>,
-/// <c>input-audio-clear</c>, <c>conversation-item-create</c>, <c>conversation-item-truncate</c>,
+/// <c>input-audio-clear</c>, <c>input-video-append</c>, <c>conversation-item-create</c>, <c>conversation-item-truncate</c>,
 /// <c>response-create</c>, <c>response-cancel</c>).
 /// </summary>
 public sealed class RealtimeModelV4ClientEvent
@@ -283,6 +283,12 @@ public sealed class RealtimeModelV4ClientEvent
 
     /// <summary>Base64 audio for <c>input-audio-append</c>.</summary>
     public string? Audio { get; set; }
+
+    /// <summary>Base64-encoded still frame (one image, without a <c>data:</c> URL prefix) for <c>input-video-append</c>.</summary>
+    public string? Frame { get; set; }
+
+    /// <summary>IANA media type of the frame for <c>input-video-append</c>, for example <c>image/jpeg</c> or <c>image/png</c>.</summary>
+    public string? MediaType { get; set; }
 
     /// <summary>Item for <c>conversation-item-create</c>.</summary>
     public RealtimeModelV4ConversationItem? Item { get; set; }

@@ -312,6 +312,9 @@ public sealed class GatewayRealtimeModel
             json["audio"] = clientEvent.Audio;
         }
 
+        SetIfNotNull(json, "frame", clientEvent.Frame);
+        SetIfNotNull(json, "mediaType", clientEvent.MediaType);
+
         if (clientEvent.Item is { } item)
         {
             var itemJson = new JsonObject { ["type"] = item.Type };

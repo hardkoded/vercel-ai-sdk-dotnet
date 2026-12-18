@@ -42,6 +42,78 @@ A model's `SerializeClientEventAsync` result is sent as follows:
 
 The transport stops accepting writes before it calls `OnClosing`. It then drains the events it already accepted, for at most one second, and calls `OnClose` once, with the error that ended the connection, if any. An abnormal close, such as code 1011 or an unclean 1006, is an error.
 
+## Video input
+
+A model that accepts realtime video takes still frames from a camera or screen share alongside audio. Send each frame as a base64-encoded image with the `input-video-append` client event (`RealtimeModelV4ClientEvent.Frame` and `MediaType`):
+
+```csharp
+await session.SendEvent(
+    new RealtimeModelV4ClientEvent("input-video-append")
+    {
+        Frame = jpegBase64, // one still frame, without a data: URL prefix
+        MediaType = "image/jpeg",
+    }
+);
+```
+
+The provider decides the frame rate and image formats it accepts. Google Live models take about one JPEG frame per second. Providers without video input either drop frames (`OpenAIRealtimeModel` and `XaiRealtimeModel`, whose serializers return `null`) or reject them with an `UnsupportedFunctionalityException` (`OpenAIRealtimeModelLive`, `GatewayRealtimeModelLive`, `CartesiaRealtimeModel` and `MistralRealtimeModel`). `GatewayRealtimeModel` passes the event through unchanged.
+
+## Gemini Live Interactions API
+
+`gemini-live-1` (turn-based, with barge-in) and `gemini-live-duplex-1` (full duplex) run on the [Live Interactions API](https://aistudio.google.com/docs/live-api/live-interactions) (`/v1beta/interactions/live`). Select it with `GoogleProvider.RealtimeModel(id, GoogleRealtimeOptions)`, the port of `google.experimental_realtime(modelId, options)`:
+
+```csharp
+// Turn-based conversation with barge-in (default)
+var live = google.RealtimeModel("gemini-live-1", new GoogleRealtimeOptions { Api = GoogleRealtimeApi.Interactions });
+
+// Full-duplex conversation: overlapping audio, no turn boundaries
+var duplex = google.RealtimeModel(
+    "gemini-live-duplex-1",
+    new GoogleRealtimeOptions
+    {
+        Api = GoogleRealtimeApi.Interactions,
+        Conversation = GoogleInteractionsRealtimeConversation.Continuous,
+    }
+);
+```
+
+Without `Api = GoogleRealtimeApi.Interactions`, the factory returns the Gemini Live API `GoogleRealtimeModel`. `Conversation` requires the Interactions API; any other combination throws `InvalidArgumentException`. `GoogleProvider.InteractionsRealtimeModel(id, conversation)` returns the same model typed as `GoogleInteractionsRealtimeModel`, so you do not need a cast (a .NET-only convenience, because C# cannot overload on the option value).
+
+`GoogleInteractionsRealtimeModel` supports server-owned connections over WebSocket only: `GetServerWebSocketConfigAsync` returns the `/v1beta/interactions/live` URL with your API key header. Its capabilities are `websocket`, `server-websocket`, `session-update` startup and `session-close` finalization. Use one model instance per connection, because the first `session-update` creates the interaction (`interaction.create`, always with `store: false`) and later ones update it (`interaction.update`). `session-close` sends `interaction.complete`, and the server confirms with `session-closed`. WebRTC and browser client secrets are not supported.
+
+Configure the session with the normalized session config and `providerOptions.google`, built with `GoogleInteractionsRealtimeModelOptions.ToJsonObject()`:
+
+```csharp
+var config = new RealtimeModelV4SessionConfig
+{
+    Instructions = "You are a concise voice assistant.",
+    Voice = "Kore",
+    ProviderOptions = new JsonObject
+    {
+        ["google"] = new GoogleInteractionsRealtimeModelOptions
+        {
+            Language = "en-US",
+            GoogleSearch = true,
+            ThinkingConfig = new GoogleInteractionsRealtimeThinkingConfig { ThinkingLevel = "low" },
+        }.ToJsonObject(),
+    },
+};
+```
+
+- `Language` is the speech language sent with the voice, for example `en-US`.
+- `GoogleSearch` adds the built-in Google Search tool to the session.
+- `ThinkingConfig.ThinkingLevel` is the background reasoning depth (`minimal`, `low`, `medium` or `high`; another value throws `InvalidArgumentException`). `gemini-live-1` defaults to `minimal`. `gemini-live-duplex-1` defaults to `medium` and rejects `minimal`.
+
+| Capability                   | `TurnBased` (`gemini-live-1`)             | `Continuous` (`gemini-live-duplex-1`) |
+| ---------------------------- | ----------------------------------------- | ------------------------------------- |
+| Model audio events           | `audio-delta` / `audio-done` per response | `audio-chunk`                         |
+| Text input                   | Supported                                 | Not supported                         |
+| Manual turn detection        | `TurnDetection = { Type = "disabled" }`   | Not supported                         |
+| Mid-session `session-update` | `Instructions` and `Tools`                | Custom function `Tools` only          |
+| Session time (`session-usage`) | Not reported                            | Cumulative seconds                    |
+
+With manual turn detection, `input-audio-clear` starts a user turn and `input-audio-commit` ends it. Turns are delimited by `interaction.status_update`: `in_progress` emits `response-created`, and `idle` (or another final status) emits `response-done`. Token usage in `usage_update` events is summed onto that turn's `response-done`. Continuous conversations report cumulative session seconds as `session-usage` events and on `session-closed`. Other provider events, such as `interaction.requires_reconnection` and `step.*`, are emitted as `custom` events with the original payload in `Raw`. `input-video-append` frames are sent as `input.video.append`. Over WebSocket, `gemini-live-duplex-1` needs a continuous audio stream: keep sending audio (silence when the user is quiet) until you close the session.
+
 ## Continuous Live sessions over a WebSocket
 
 `BrowserRealtimeLiveWebSocket` ports the continuous PCM16 runtime of `ai`. `AbstractRealtimeSession` uses it for a model whose capabilities declare `Conversation = "continuous"`, over an application relay (`Api.Websocket` with `Api.Protocols`) or with a client secret (`Api.Token`, which needs an explicit `client-secret-websocket` connection). The browser's audio APIs have no .NET counterpart, so the host supplies them in `RealtimeSessionOptions.AudioEnvironment`: a factory for `IRealtimeAudioContext` (the `AudioContext`) and, optionally, `GetUserMediaAsync` for a microphone the session opens itself. A stream you pass in `RealtimeConnectOptions.Stream` must implement `IRealtimeMediaStream`, and a continuous session never stops its tracks. A legacy (token-based, turn-based) session takes ownership of a stream you pass and stops its tracks when capture stops, as `ai` does. A session over a token-based legacy WebSocket also uses `GetUserMediaAsync` when `ResumeAudioCapture` has no supplied stream. It owns that stream and stops its tracks when capture stops, the session disconnects, or a late microphone arrives after either.

@@ -114,6 +114,53 @@ public sealed class AbstractRealtimeSessionTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "forwards input-video-append events to the transport unchanged",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "afb8e010f4a417a0f864056c5d6bb2b99cdbdd20"
+    )]
+    public async Task Forwards_input_video_append_events_to_the_transport_unchanged()
+    {
+        var fixture = new SessionFixture();
+        var errors = new List<Exception>();
+        var session = fixture.CreateSession(
+            new SessionModel(
+                new RealtimeModelV4Capabilities
+                {
+                    Conversation = "turn-based",
+                    Transports = ["websocket"],
+                }
+            ),
+            new RealtimeSessionApi { Token = "/api/token" },
+            errors
+        );
+
+        await session.Connect();
+        var connect = Assert.Single(fixture.Transports[0].ConnectCalls);
+        await connect.OnOpen!()!;
+        var frame = new RealtimeModelV4ClientEvent("input-video-append")
+        {
+            Frame = "AA==",
+            MediaType = "image/jpeg",
+            EventId = "frame-1",
+        };
+        await session.SendEvent(frame);
+        var second = new RealtimeModelV4ClientEvent("input-video-append")
+        {
+            Frame = "AA==",
+            MediaType = "image/jpeg",
+            EventId = "frame-2",
+        };
+        await session.SendEvent(second);
+        await fixture.Flush();
+
+        Assert.Empty(errors);
+        var sent = fixture.SentEvents.Skip(fixture.SentEvents.Count - 2).ToList();
+        Assert.Same(frame, sent[0]);
+        Assert.Same(second, sent[1]);
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "reports an abnormal close after a legacy session becomes ready",
         Coverage = UpstreamCoverage.Covered
     )]

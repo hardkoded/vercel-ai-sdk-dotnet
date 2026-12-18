@@ -226,6 +226,10 @@ internal static class OpenAIRealtimeEventMapper
             case "input-audio-clear":
                 return new JsonObject { ["type"] = "input_audio_buffer.clear" };
 
+            case "input-video-append":
+                // OpenAI Realtime has no streaming video input; frames are dropped.
+                return null;
+
             case "conversation-item-create":
                 return SerializeConversationItem(@event.Item);
 

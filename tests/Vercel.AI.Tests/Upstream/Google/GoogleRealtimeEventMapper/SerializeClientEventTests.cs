@@ -147,6 +147,79 @@ public sealed class SerializeClientEventTests
 
     [Fact]
     [UpstreamTest(
+        Id + "serializes input-video-append as a realtimeInput video blob",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "afb8e010f4a417a0f864056c5d6bb2b99cdbdd20"
+    )]
+    public void Serializes_input_video_append_as_a_realtimeInput_video_blob()
+    {
+        var result = _mapper.SerializeClientEvent(
+            new RealtimeModelV4ClientEvent("input-video-append")
+            {
+                Frame = "base64jpeg",
+                MediaType = "image/jpeg",
+            },
+            "model"
+        );
+
+        GoogleTestSupport.JsonEqual(
+            result,
+            """{"realtimeInput":{"video":{"data":"base64jpeg","mimeType":"image/jpeg"}}}"""
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "preserves the frame media type and omits eventId for input-video-append",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "afb8e010f4a417a0f864056c5d6bb2b99cdbdd20"
+    )]
+    public void Preserves_the_frame_media_type_and_omits_eventId_for_input_video_append()
+    {
+        var result = _mapper.SerializeClientEvent(
+            new RealtimeModelV4ClientEvent("input-video-append")
+            {
+                Frame = "base64png",
+                MediaType = "image/png",
+                EventId = "frame-1",
+            },
+            "model"
+        );
+
+        GoogleTestSupport.JsonEqual(
+            result,
+            """{"realtimeInput":{"video":{"data":"base64png","mimeType":"image/png"}}}"""
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "does not let input-video-append change the audio blob rate",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "afb8e010f4a417a0f864056c5d6bb2b99cdbdd20"
+    )]
+    public void Does_not_let_input_video_append_change_the_audio_blob_rate()
+    {
+        _mapper.SerializeClientEvent(
+            new RealtimeModelV4ClientEvent("input-video-append")
+            {
+                Frame = "f",
+                MediaType = "image/jpeg",
+            },
+            "model"
+        );
+
+        GoogleTestSupport.JsonEqual(
+            _mapper.SerializeClientEvent(
+                new RealtimeModelV4ClientEvent("input-audio-append") { Audio = "a" },
+                "model"
+            ),
+            """{"realtimeInput":{"audio":{"data":"a","mimeType":"audio/pcm;rate=16000"}}}"""
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
         Id + "serializes input-audio-commit as audioStreamEnd",
         Coverage = UpstreamCoverage.Covered
     )]

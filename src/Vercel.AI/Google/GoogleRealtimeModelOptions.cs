@@ -6,6 +6,32 @@ using System.Text.Json.Nodes;
 
 namespace Vercel.AI.Google;
 
+/// <summary>Realtime API selected by <see cref="GoogleRealtimeOptions.Api"/>. Maps to the <c>api</c> option of <c>GoogleRealtimeOptions</c>.</summary>
+public enum GoogleRealtimeApi
+{
+    /// <summary><c>live</c>: the Gemini Live API (BidiGenerateContent). This is the default.</summary>
+    Live,
+
+    /// <summary><c>interactions</c>: the Gemini Live Interactions API.</summary>
+    Interactions,
+}
+
+/// <summary>
+/// Second argument of <c>google.experimental_realtime(modelId, options)</c>. Maps to <c>GoogleRealtimeOptions</c> of
+/// <c>google-realtime-model-options.ts</c>.
+/// </summary>
+public sealed class GoogleRealtimeOptions
+{
+    /// <summary>Selects the realtime API. Defaults to <see cref="GoogleRealtimeApi.Live"/>.</summary>
+    public GoogleRealtimeApi? Api { get; set; }
+
+    /// <summary>
+    /// Conversation semantics for the Gemini Live Interactions API. Defaults to
+    /// <see cref="GoogleInteractionsRealtimeConversation.TurnBased"/>. Requires <see cref="GoogleRealtimeApi.Interactions"/>.
+    /// </summary>
+    public GoogleInteractionsRealtimeConversation? Conversation { get; set; }
+}
+
 /// <summary>Gemini Live Translation configuration. Maps to <c>translationConfig</c> of <c>GoogleRealtimeModelOptions</c>.</summary>
 public sealed class GoogleRealtimeTranslationConfig
 {
