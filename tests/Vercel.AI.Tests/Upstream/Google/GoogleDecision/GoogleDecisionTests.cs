@@ -688,13 +688,44 @@ public sealed class GoogleDecisionTests
                 ["code"] = 403,
                 ["message"] = "EAP access required",
                 ["status"] = "PERMISSION_DENIED",
+                ["details"] = new JsonArray(new JsonObject { ["reason"] = "ACCESS_DENIED" }),
             },
         };
         var (model, capture) = Setup(body, 403);
-        var error = await Assert.ThrowsAnyAsync<AiSdkException>(() => model.DoDecideAsync(Call()));
+        var error = await Assert.ThrowsAnyAsync<ApiException>(() => model.DoDecideAsync(Call()));
         Assert.Contains("EAP access required", error.Message);
+        Assert.Equal(403, error.StatusCode);
+        var data = Assert.IsType<JsonElement>(error.ErrorData).GetProperty("error");
+        Assert.Equal(403, data.GetProperty("code").GetInt32());
+        Assert.Equal("PERMISSION_DENIED", data.GetProperty("status").GetString());
+        Assert.Equal(
+            "ACCESS_DENIED",
+            data.GetProperty("details")[0].GetProperty("reason").GetString()
+        );
         Assert.Equal(1, capture.Calls);
         Assert.EndsWith("/decisions", capture.Uri);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "uses the message of Decisions errors that have a string code",
+        Commit = "7ea020bdf9109a2fb0d1450f4ee3c195a00dc040",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Uses_the_message_of_Decisions_errors_that_have_a_string_code()
+    {
+        const string message =
+            "* CreateDecisionRequest.questions: must have between 1 and 1000 questions\n";
+        var body = new JsonObject
+        {
+            ["error"] = new JsonObject { ["message"] = message, ["code"] = "invalid_request" },
+        };
+        var (model, _) = Setup(body, 400);
+        var error = await Assert.ThrowsAnyAsync<ApiException>(() => model.DoDecideAsync(Call()));
+        Assert.Equal(message, error.Message);
+        Assert.Equal(400, error.StatusCode);
+        var data = Assert.IsType<JsonElement>(error.ErrorData).GetProperty("error");
+        Assert.Equal("invalid_request", data.GetProperty("code").GetString());
     }
 
     [Fact]

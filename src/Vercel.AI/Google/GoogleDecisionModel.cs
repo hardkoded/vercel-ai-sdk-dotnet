@@ -242,7 +242,8 @@ public sealed class GoogleDecisionModel : IEvaluationDecisionCaller
         }
 
         var response = await _provider
-            .Http.SendJsonStringAsync(
+            .Http.WithErrorDataParser(GoogleError.ParseDecisionErrorData)
+            .SendJsonStringAsync(
                 HttpMethod.Post,
                 ApiKeys.Combine(_baseUrl ?? _provider.Options.BaseUrl, "decisions"),
                 body.ToJsonString(Text),
