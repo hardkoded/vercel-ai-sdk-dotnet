@@ -62,7 +62,8 @@ public sealed class GoogleLanguageTests
     [Fact]
     [UpstreamTest(
         "packages/google/src/google-language-model.test.ts::doGenerate::should send cacheControl in request body when specified",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "ac1553b1505c4c6aa160f855adb5030cb6cd29f3"
     )]
     public void Sends_cacheControl_when_it_is_set()
     {
@@ -79,7 +80,8 @@ public sealed class GoogleLanguageTests
     [Fact]
     [UpstreamTest(
         "packages/google/src/google-language-model.test.ts::doGenerate::should not send cacheControl in request body when not specified",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "ac1553b1505c4c6aa160f855adb5030cb6cd29f3"
     )]
     public void Omits_cacheControl_when_it_is_unset()
     {
@@ -92,7 +94,8 @@ public sealed class GoogleLanguageTests
     [InlineData("google")]
     [UpstreamTest(
         "packages/google/src/google-language-model.test.ts::doGenerate::should send cacheControl in request body on Vertex using %s providerOptions",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "ac1553b1505c4c6aa160f855adb5030cb6cd29f3"
     )]
     public void Sends_cacheControl_on_Vertex_using_namespace_providerOptions(string ns)
     {
@@ -111,7 +114,8 @@ public sealed class GoogleLanguageTests
     [InlineData("invalid")]
     [UpstreamTest(
         "packages/google/src/google-language-model.test.ts::doGenerate::should reject invalid cacheControl mode %s",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "ac1553b1505c4c6aa160f855adb5030cb6cd29f3"
     )]
     public void Rejects_invalid_cacheControl_mode(string mode)
     {
@@ -125,7 +129,8 @@ public sealed class GoogleLanguageTests
     [Fact]
     [UpstreamTest(
         "packages/google/src/google-language-model.test.ts::doStream::should send cacheControl in stream request body when specified",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "ac1553b1505c4c6aa160f855adb5030cb6cd29f3"
     )]
     public void Sends_cacheControl_in_the_stream_request_body_when_it_is_set()
     {

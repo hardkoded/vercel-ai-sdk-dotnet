@@ -115,7 +115,8 @@ public sealed class GoogleVertexLanguageModelTests
     [InlineData("google")]
     [UpstreamTest(
         "packages/google-vertex/src/google-vertex-language-model.test.ts::should send cacheControl through Vertex using %s providerOptions",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "ac1553b1505c4c6aa160f855adb5030cb6cd29f3"
     )]
     public async Task Should_send_cacheControl_through_Vertex_using_namespace_providerOptions(
         string ns
