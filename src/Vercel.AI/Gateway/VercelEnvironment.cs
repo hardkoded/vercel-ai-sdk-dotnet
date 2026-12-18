@@ -133,6 +133,30 @@ internal static class VercelEnvironment
         return GetContextHeader("x-vercel-id");
     }
 
+    /// <summary>
+    /// Returns the OIDC token that the Vercel runtime supplies, without refreshing it: the trimmed
+    /// <c>x-vercel-oidc-token</c> header of the request context, else <c>VERCEL_OIDC_TOKEN</c> when <c>VERCEL</c> is set,
+    /// else null. Maps to <c>getVercelRuntimeOidcToken</c>.
+    /// </summary>
+    public static string? GetVercelRuntimeOidcToken()
+    {
+        var requestToken = GetContextHeader(GatewayErrors.VercelOidcTokenHeader)?.Trim();
+        if (!string.IsNullOrEmpty(requestToken))
+        {
+            return requestToken;
+        }
+
+        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("VERCEL")))
+        {
+            var environmentToken = Environment
+                .GetEnvironmentVariable(OidcTokenEnvironmentVariable)
+                ?.Trim();
+            return string.IsNullOrEmpty(environmentToken) ? null : environmentToken;
+        }
+
+        return null;
+    }
+
     /// <summary>Returns a header of the Vercel request context, or null. Maps to <c>getContext().headers?.[name]</c>.</summary>
     internal static string? GetContextHeader(string name)
     {

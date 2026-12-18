@@ -213,6 +213,128 @@ public sealed class GatewayProviderTests
         Assert.Equal("Bearer mock-oidc-token", headers["authorization"]);
         Assert.Equal("vercel", headers["x-vercel-ai-gateway-team"]);
         Assert.Equal("oidc", headers["ai-gateway-auth-method"]);
+        Assert.Equal("mock-oidc-token", headers["x-vercel-oidc-token"]);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "::should send x-vercel-oidc-token on default gateway origin for OIDC auth",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "111ac8a42c22b5437ba3ce17288d20b060c4c9b6",
+        Note = "Upstream reads config.headers of the GatewayLanguageModel constructor call. The port reads the provider's headers (getHeaders)."
+    )]
+    public async Task Should_send_x_vercel_oidc_token_on_default_gateway_origin_for_OIDC_auth()
+    {
+        using var scope = new GatewayProviderTestScope();
+        var provider = GatewayProvider.Create(new GatewayOptions());
+        provider.LanguageModel("test-model");
+
+        AssertGatewayHeaders(
+            await provider.GetHeadersAsync(CancellationToken.None),
+            "Bearer mock-oidc-token",
+            "oidc",
+            oidcToken: "mock-oidc-token"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "::should send x-vercel-oidc-token alongside an API key when a Vercel runtime OIDC token is available",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "111ac8a42c22b5437ba3ce17288d20b060c4c9b6",
+        Note = "Upstream mocks getVercelRuntimeOidcToken. The port supplies the runtime token through the Vercel request context. Upstream also checks that getVercelOidcToken is not called: the port checks OidcCalls is 0."
+    )]
+    public async Task Should_send_x_vercel_oidc_token_alongside_an_API_key_when_a_Vercel_runtime_OIDC_token_is_available()
+    {
+        using var scope = new GatewayProviderTestScope();
+        using var context = VercelRequestContext.Use(
+            new Dictionary<string, string?> { ["x-vercel-oidc-token"] = "runtime-oidc-token" }
+        );
+        var provider = GatewayProvider.Create(new GatewayOptions { ApiKey = "test-api-key" });
+        provider.LanguageModel("test-model");
+
+        AssertGatewayHeaders(
+            await provider.GetHeadersAsync(CancellationToken.None),
+            "Bearer test-api-key",
+            "api-key",
+            oidcToken: "runtime-oidc-token"
+        );
+        Assert.Equal(0, scope.OidcCalls);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "::should omit x-vercel-oidc-token for API key auth when no runtime OIDC token is available",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "111ac8a42c22b5437ba3ce17288d20b060c4c9b6"
+    )]
+    public async Task Should_omit_x_vercel_oidc_token_for_API_key_auth_when_no_runtime_OIDC_token_is_available()
+    {
+        using var scope = new GatewayProviderTestScope();
+        var provider = GatewayProvider.Create(new GatewayOptions { ApiKey = "test-api-key" });
+        provider.LanguageModel("test-model");
+
+        var headers = await provider.GetHeadersAsync(CancellationToken.None);
+
+        Assert.DoesNotContain("x-vercel-oidc-token", headers.Keys);
+    }
+
+    [Theory]
+    [InlineData("https://api.example.com/v4/ai")]
+    [InlineData("http://ai-gateway.vercel.sh/v4/ai")]
+    [InlineData("https://ai-gateway.vercel.sh.example.com/v4/ai")]
+    [UpstreamTest(
+        Prefix + "::should not send x-vercel-oidc-token to non-default baseURL %s",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "111ac8a42c22b5437ba3ce17288d20b060c4c9b6",
+        Note = "Upstream it.each over three base URLs. The port uses a Theory with the same URLs."
+    )]
+    public async Task Should_not_send_x_vercel_oidc_token_to_non_default_baseURL(string baseUrl)
+    {
+        using var scope = new GatewayProviderTestScope();
+        using var context = VercelRequestContext.Use(
+            new Dictionary<string, string?> { ["x-vercel-oidc-token"] = "runtime-oidc-token" }
+        );
+
+        var apiKeyProvider = GatewayProvider.Create(
+            new GatewayOptions { BaseUrl = baseUrl, ApiKey = "test-api-key" }
+        );
+        apiKeyProvider.LanguageModel("test-model");
+        var apiKeyHeaders = await apiKeyProvider.GetHeadersAsync(CancellationToken.None);
+        Assert.DoesNotContain("x-vercel-oidc-token", apiKeyHeaders.Keys);
+
+        var oidcProvider = GatewayProvider.Create(new GatewayOptions { BaseUrl = baseUrl });
+        oidcProvider.LanguageModel("test-model");
+        var oidcHeaders = await oidcProvider.GetHeadersAsync(CancellationToken.None);
+        Assert.DoesNotContain("x-vercel-oidc-token", oidcHeaders.Keys);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "::should allow explicit x-vercel-oidc-token header overrides",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "111ac8a42c22b5437ba3ce17288d20b060c4c9b6",
+        Note = "Upstream reads config.headers of the GatewayLanguageModel constructor call. The port reads the provider's headers (getHeaders)."
+    )]
+    public async Task Should_allow_explicit_x_vercel_oidc_token_header_overrides()
+    {
+        using var scope = new GatewayProviderTestScope();
+        var provider = GatewayProvider.Create(
+            new GatewayOptions
+            {
+                Headers = new Dictionary<string, string>
+                {
+                    ["X-Vercel-Oidc-Token"] = "custom-oidc-token",
+                },
+            }
+        );
+        provider.LanguageModel("test-model");
+
+        var headers = await provider.GetHeadersAsync(CancellationToken.None);
+
+        Assert.Equal("custom-oidc-token", headers["x-vercel-oidc-token"]);
     }
 
     [Fact]
@@ -787,7 +909,8 @@ public sealed class GatewayProviderTests
         string authorization,
         string authMethod,
         string? custom = null,
-        string? team = null
+        string? team = null,
+        string? oidcToken = null
     )
     {
         var lowered = actual.ToDictionary(pair => pair.Key.ToLowerInvariant(), pair => pair.Value);
@@ -807,6 +930,11 @@ public sealed class GatewayProviderTests
         if (team is not null)
         {
             expected["x-vercel-ai-gateway-team"] = team;
+        }
+
+        if (oidcToken is not null)
+        {
+            expected["x-vercel-oidc-token"] = oidcToken;
         }
 
         Assert.Equal(

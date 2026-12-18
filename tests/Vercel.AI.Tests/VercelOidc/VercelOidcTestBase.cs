@@ -11,7 +11,7 @@ using Vercel.AI.Gateway.VercelOidc;
 namespace Vercel.AI.Tests.VercelOidc;
 
 /// <summary>Shared setup for the <c>@vercel/oidc</c> tests: a temp project root, a temp user data directory and a scripted HTTP handler.</summary>
-[Collection("VercelOidcEnvironment")]
+[Collection("GatewayAuthEnvironment")]
 public abstract class VercelOidcTestBase : IDisposable
 {
     protected const string ProjectId = "prj_test123";

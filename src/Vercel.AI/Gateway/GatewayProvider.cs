@@ -76,11 +76,16 @@ public sealed class GatewayProvider
     private GatewayFetchMetadataResponse? _metadataCache;
     private long _lastFetchTime;
 
+    // Upstream decides this once in createGateway. The port also checks the current base URL, so a provider
+    // whose BaseUrl changes later never pairs a captured custom URL with the deployment token.
+    private readonly bool _attachVercelOidcHeader;
+
     /// <summary>Creates a Gateway provider.</summary>
     public GatewayProvider(GatewayOptions? options, HttpClient httpClient)
         : base(ProviderId)
     {
         Options = options ?? new GatewayOptions();
+        _attachVercelOidcHeader = IsDefaultGatewayOrigin(Options.BaseUrl);
         Http = new ProviderHttp(httpClient ?? throw new ArgumentNullException(nameof(httpClient)));
     }
 
@@ -550,8 +555,20 @@ public sealed class GatewayProvider
         }
     }
 
+    /// <summary>True when the base URL has the exact origin of the default Gateway. Maps to <c>isDefaultGatewayOrigin</c>.</summary>
+    private static bool IsDefaultGatewayOrigin(string baseUrl)
+    {
+        return Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri)
+            && uri.Scheme == Uri.UriSchemeHttps
+            && uri.Host == "ai-gateway.vercel.sh"
+            && uri.IsDefaultPort;
+    }
+
     /// <summary>Builds the auth headers for a resolved credential. Maps to <c>createAuthHeaders</c>.</summary>
-    internal Dictionary<string, string> CreateAuthHeaders((string Token, string AuthMethod) auth)
+    internal Dictionary<string, string> CreateAuthHeaders(
+        (string Token, string AuthMethod) auth,
+        string? destinationBaseUrl = null
+    )
     {
         var headers = new Dictionary<string, string?>(StringComparer.Ordinal)
         {
@@ -559,6 +576,21 @@ public sealed class GatewayProvider
             ["ai-gateway-protocol-version"] = "0.0.1",
             [GatewayErrors.AuthMethodHeader] = auth.AuthMethod,
         };
+        var attachVercelOidcHeader = destinationBaseUrl is null
+            ? _attachVercelOidcHeader && IsDefaultGatewayOrigin(Options.BaseUrl)
+            : IsDefaultGatewayOrigin(destinationBaseUrl);
+        var oidcToken = attachVercelOidcHeader
+            ? (
+                auth.AuthMethod == "oidc"
+                    ? auth.Token
+                    : VercelEnvironment.GetVercelRuntimeOidcToken()
+            )
+            : null;
+        if (oidcToken is not null)
+        {
+            headers[GatewayErrors.VercelOidcTokenHeader] = oidcToken;
+        }
+
         if (Options.TeamIdOrSlug is not null)
         {
             headers[GatewayErrors.TeamHeader] = Options.TeamIdOrSlug;
@@ -579,13 +611,25 @@ public sealed class GatewayProvider
     }
 
     /// <summary>Resolves the credential and builds the auth headers. Maps to <c>getHeaders</c>.</summary>
+    internal Task<IReadOnlyDictionary<string, string?>> GetHeadersAsync(
+        CancellationToken cancellationToken
+    )
+    {
+        return GetHeadersAsync(null, cancellationToken);
+    }
+
+    /// <summary>
+    /// Same as <c>getHeaders</c>, with the deployment token bound to the base URL a model captured when it was
+    /// created, so a later change of <see cref="GatewayOptions.BaseUrl"/> cannot pair it with another endpoint.
+    /// </summary>
     internal async Task<IReadOnlyDictionary<string, string?>> GetHeadersAsync(
+        string? destinationBaseUrl,
         CancellationToken cancellationToken
     )
     {
         var auth = await GetRealtimeAuthTokenAsync(cancellationToken).ConfigureAwait(false);
         var headers = new Dictionary<string, string?>(StringComparer.Ordinal);
-        foreach (var pair in CreateAuthHeaders(auth))
+        foreach (var pair in CreateAuthHeaders(auth, destinationBaseUrl))
         {
             headers[pair.Key] = pair.Value;
         }
@@ -863,7 +907,7 @@ public sealed class GatewayProvider
                 new GatewayRealtimeModelLiveConfig(
                     "gateway.live",
                     baseUrl,
-                    GetHeadersAsync,
+                    cancellationToken => GetHeadersAsync(baseUrl, cancellationToken),
                     (id, expiresAfterSeconds, routeKind, cancellationToken) =>
                         MintClientSecretAsync(
                             id,
@@ -879,7 +923,7 @@ public sealed class GatewayProvider
                 new GatewayRealtimeModelConfig(
                     "gateway.realtime",
                     baseUrl,
-                    GetHeadersAsync,
+                    cancellationToken => GetHeadersAsync(baseUrl, cancellationToken),
                     MintClientSecretAsync,
                     Options.TeamIdOrSlug
                 )
