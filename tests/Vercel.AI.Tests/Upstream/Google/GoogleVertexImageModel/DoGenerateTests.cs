@@ -195,7 +195,11 @@ public sealed class DoGenerateTests
             """{ "promptTokenCount": 20, "candidatesTokenCount": 200, "candidatesTokensDetails": [{ "modality": "IMAGE", "tokenCount": 180 }, { "modality": "TEXT", "tokenCount": 20 }], "totalTokenCount": 220 }""";
         GoogleTestSupport.JsonEqual(
             result.ProviderMetadata!.Value,
-            "{\"googleVertex\":{\"images\":[{}],\"usageMetadata\":" + usageJson + "},\"vertex\":{\"images\":[{}],\"usageMetadata\":" + usageJson + "}}"
+            "{\"googleVertex\":{\"images\":[{}],\"usageMetadata\":"
+                + usageJson
+                + "},\"vertex\":{\"images\":[{}],\"usageMetadata\":"
+                + usageJson
+                + "}}"
         );
         Assert.Equal(testDate.UtcDateTime, result.Response.Timestamp);
         Assert.Equal("gemini-2.5-flash-image", result.Response.ModelId);

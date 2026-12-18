@@ -99,10 +99,7 @@ internal static class GoogleVertexImageModelTestSupport
             candidate["groundingMetadata"] = JsonNode.Parse(groundingMetadata);
         }
 
-        var body = new JsonObject
-        {
-            ["candidates"] = new JsonArray(candidate),
-        };
+        var body = new JsonObject { ["candidates"] = new JsonArray(candidate) };
         if (usage != null)
         {
             body["usageMetadata"] = JsonNode.Parse(usage);
