@@ -27,7 +27,6 @@ Errors, downloads, warnings, and helpers.
 | [ConsumeStream](/api/Vercel.AI.Util/ConsumeStream/) | Reads a stream to the end. Maps to consumeStream. |
 | [CreatedDownload](/api/Vercel.AI.Util/CreatedDownload/) | Download function created by DownloadFetch). C# has no callable overloads, so the two upstream call signatures are DownloadRequestItem%7d) and InvokeAsync(DownloadRequestItem). |
 | [DataObject](/api/Vercel.AI.Util/DataObject/) | Object with an explicit constructor token and own properties. Used where JavaScript distinguishes prototypes and inherited names. |
-| [DataUrl](/api/Vercel.AI.Util/DataUrl/) | Reads text from text/ data URLs. |
 | [DecisionRefusalError](/api/Vercel.AI.Util/DecisionRefusalError/) | A decision model refused one or more questions. |
 | [DecisionUnsupportedQuestionTypeError](/api/Vercel.AI.Util/DecisionUnsupportedQuestionTypeError/) | A decision model does not support the type of a requested question. |
 | [DeepEqual](/api/Vercel.AI.Util/DeepEqual/) | Deep equality for JSON-like data, including dates and prototype identity. |
