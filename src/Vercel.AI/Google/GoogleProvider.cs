@@ -534,7 +534,8 @@ public sealed class GoogleRealtimeModel
         : this(
             modelId,
             new GoogleRealtimeModelConfig(
-                (provider ?? throw new ArgumentNullException(nameof(provider))).ModelProvider,
+                (provider ?? throw new ArgumentNullException(nameof(provider))).ModelProvider
+                    + ".realtime",
                 provider.Options.BaseUrl,
                 async cancellationToken =>
                     await provider.HeadersAsync(cancellationToken).ConfigureAwait(false)
