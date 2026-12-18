@@ -89,22 +89,43 @@ public sealed class MetaVideoModel : IVideoModel, IVideoCaller
     }
 
     /// <summary>
-    /// Serializes the model id and config for a workflow boundary. Maps to <c>[WORKFLOW_SERIALIZE]</c>. The API key and
-    /// headers are not part of the serialized config. Pass the key to <see cref="Deserialize"/>.
+    /// Serializes the model id and config for a workflow boundary: the provider id, the base URL, and the resolved
+    /// request headers, including the <c>Authorization</c> header with the API key. Maps to <c>[WORKFLOW_SERIALIZE]</c>.
+    /// Store the result as a secret. A credential that resolves asynchronously cannot cross the boundary, so this throws.
     /// </summary>
-    public SerializedModelOptions Serialize() =>
-        ModelOptionsSerialization.SerializeModelOptions(
+    public SerializedModelOptions Serialize()
+    {
+        var resolved = _config.Headers(CancellationToken.None);
+        if (!resolved.IsCompleted)
+        {
+            throw new AiSdkException(
+                "An asynchronous API key cannot be serialized. Use a value or a synchronous callback."
+            );
+        }
+
+        var headers = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+        foreach (var pair in resolved.GetAwaiter().GetResult())
+        {
+            if (pair.Value != null)
+            {
+                headers[pair.Key] = pair.Value;
+            }
+        }
+
+        return ModelOptionsSerialization.SerializeModelOptions(
             ModelId,
             new Dictionary<string, object?>
             {
                 ["provider"] = _config.Provider,
                 ["baseURL"] = _config.BaseUrl,
+                ["headers"] = headers,
             }
         );
+    }
 
     /// <summary>Restores a model from <see cref="Serialize"/>. Maps to <c>[WORKFLOW_DESERIALIZE]</c>.</summary>
     /// <param name="serialized">The serialized model id and config.</param>
-    /// <param name="apiKey">API key. Defaults to the <c>META_API_KEY</c> environment variable.</param>
+    /// <param name="apiKey">API key. It replaces the serialized <c>Authorization</c> header. Without it, the serialized key is used, or the <c>META_API_KEY</c> environment variable when the config has none.</param>
     /// <param name="handler">HTTP handler. Pass one from tests.</param>
     public static MetaVideoModel Deserialize(
         SerializedModelOptions serialized,
@@ -113,18 +134,31 @@ public sealed class MetaVideoModel : IVideoModel, IVideoCaller
     )
     {
         serialized = serialized ?? throw new ArgumentNullException(nameof(serialized));
-        return (MetaVideoModel)
-            MetaProvider
-                .Create(
-                    new OpenAICompatibleOptions
-                    {
-                        ApiKey = apiKey,
-                        BaseUrl = MetaImageModel.BaseUrlOf(serialized)
-                            ?? MetaProvider.DefaultBaseUrl,
-                    },
-                    handler
+        var options = new OpenAICompatibleOptions
+        {
+            ApiKey = apiKey,
+            BaseUrl = MetaImageModel.BaseUrlOf(serialized) ?? MetaProvider.DefaultBaseUrl,
+        };
+        foreach (var (name, value) in MetaImageModel.HeadersOf(serialized))
+        {
+            if (name.Equals("authorization", StringComparison.OrdinalIgnoreCase))
+            {
+                const string bearer = "Bearer ";
+                if (
+                    apiKey is null
+                    && value.StartsWith(bearer, StringComparison.OrdinalIgnoreCase)
                 )
-                .VideoModel(serialized.ModelId);
+                {
+                    options.ApiKey = value.Substring(bearer.Length);
+                }
+            }
+            else if (!name.Equals("user-agent", StringComparison.OrdinalIgnoreCase))
+            {
+                options.Headers[name] = value;
+            }
+        }
+
+        return (MetaVideoModel)MetaProvider.Create(options, handler).VideoModel(serialized.ModelId);
     }
 
     /// <inheritdoc />

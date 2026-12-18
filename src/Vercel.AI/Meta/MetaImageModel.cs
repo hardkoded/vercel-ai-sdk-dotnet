@@ -108,6 +108,40 @@ public sealed class MetaImageModel : IImageModel
         };
     }
 
+    internal static IEnumerable<KeyValuePair<string, string>> HeadersOf(
+        SerializedModelOptions serialized
+    )
+    {
+        if (!serialized.Config.TryGetValue("headers", out var value))
+        {
+            yield break;
+        }
+
+        switch (value)
+        {
+            case JsonElement { ValueKind: JsonValueKind.Object } json:
+                foreach (var property in json.EnumerateObject())
+                {
+                    if (property.Value.ValueKind == JsonValueKind.String)
+                    {
+                        yield return new(property.Name, property.Value.GetString()!);
+                    }
+                }
+
+                break;
+            case IEnumerable<KeyValuePair<string, object?>> values:
+                foreach (var pair in values)
+                {
+                    if (pair.Value is string text)
+                    {
+                        yield return new(pair.Key, text);
+                    }
+                }
+
+                break;
+        }
+    }
+
     /// <summary>Specification version.</summary>
     public string SpecificationVersion => "v4";
 
