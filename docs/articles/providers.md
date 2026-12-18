@@ -2109,7 +2109,7 @@ The model supports text, image, and file input, streaming, function tools, xAI p
 
 Pass these under the `xai` key of `ProviderOptions`.
 
-- **reasoningEffort** _string_: `none`, `low`, `medium`, `high`, or `xhigh`. `grok-4.5`, `grok-4.6`, and `grok-4.7` accept `low`, `medium`, `high`, and `xhigh`, and reject `none`. The fast non-reasoning models (`grok-4-fast-non-reasoning` and `grok-4-1-fast-non-reasoning`) return reasoning only when an explicit `low`, `medium`, `high`, or `xhigh` effort enables it. `grok-4.20-reasoning` and `grok-4.20-non-reasoning` do not accept the option. Overrides the portable `Reasoning` option.
+- **reasoningEffort** _string_: `none`, `low`, `medium`, `high`, or `xhigh`. `grok-4.5`, `grok-4.6`, and `grok-4.7` accept `low`, `medium`, `high`, and `xhigh`, and reject `none`. `grok-4.20-reasoning` and `grok-4.20-non-reasoning` do not accept the option. Overrides the portable `Reasoning` option.
 - **reasoningSummary** _string_: Deprecated. xAI ignores it, so the model accepts it and does not send it.
 - **logprobs** _bool_ and **topLogprobs** _int_ (0 to 8): `topLogprobs` also turns on `logprobs`. The capability audit observed no token probabilities in Responses API output, so the catalog reports their support as unknown.
 - **minP** _number_ (0 to 1), **maxTurns** _int_, **parallelToolCalls** _bool_, **promptCacheKey** _string_, **safetyIdentifier** _string_, and **user** _string_.
@@ -2242,7 +2242,7 @@ Reference images guide the style and content of the video, and are not used as t
 Pass these under the `xai` key of `ProviderOptions`. `XaiVideoModelOptions.Parse` reads them. An option of the wrong type throws `InvalidArgumentException` before any request. Options that the model does not know are sent to the API unchanged.
 
 - **pollIntervalMs** _number_ and **pollTimeoutMs** _number_: positive numbers. The poll settings of the `GenerateVideoRequest` control polling, as upstream.
-- **resolution** _string_: `480p`, `720p`, or `1080p`. The standard `Resolution` option maps `1920x1080` to `1080p`, `1280x720` to `720p`, and `854x480` and `640x480` to `480p`. Any other value is ignored with a warning. `1080p` needs `grok-imagine-video-1.5`. With `grok-imagine-video` the request is sent with `1080p` and a warning. The provider option wins over the standard option.
+- **resolution** _string_: `480p`, `720p`, or `1080p`. The standard `Resolution` option maps `1920x1080` to `1080p`, `1280x720` to `720p`, and `854x480` and `640x480` to `480p`. Any other value is ignored with a warning. `1080p` needs `grok-imagine-video-1.5` (native) or `grok-imagine-video-1.5-lite` (upscaled from `720p`). With `grok-imagine-video` the request is sent with `1080p` and a warning. The provider option wins over the standard option.
 - **output** _object_: delivers the completed video to storage you manage. Set **output.uploadUrl** to a signed HTTPS PUT URL, for example an S3 or GCS presigned URL or an Azure Blob SAS URL. It works for generation, editing, and extension. The URL must allow `Content-Type: video/mp4`, and Azure Blob hosts also receive `x-ms-blob-type: BlockBlob`. Allow enough time for generation and upload before the signature expires. A URL with user info or a fragment, a URL that is not HTTPS, and any other `output` shape are rejected before the request starts. xAI performs the upload and the SDK keeps polling. It does not download the destination, even when xAI also returns a video URL. The result has `UploadedVideos` set to 1 and no `Videos`, so use `UploadedVideos` and do not read `Video`. Without `output`, the video is downloaded as usual. Completion means xAI reported the operation as done, not that the storage object exists, so confirm the object before relying on it.
 - **storageOptions** _object_: persists a copy in the xAI Files API. Set `filename` and optionally `expiresAfter` (a positive integer up to 30 days, in seconds) and `publicUrl` (`true`, or `{ "expiresAfter": 3600 }` with a lifetime from 3,600 to 2,592,000 seconds). It is independent of `output`, and both are sent when set together. Files details and errors are in `ProviderMetadata` at `xai.fileOutput` and `xai.storageError`. Files URLs are not downloaded in upload mode.
 - **user** _string_: an opaque end-user identifier for abuse monitoring. It is sent for generation, reference-to-video, and editing, and omitted for extension.
@@ -2294,9 +2294,14 @@ A status of `done` with a video URL completes the call. Other outcomes:
 | Model | Duration | Resolution | Image-to-video | Editing | Extension | R2V |
 | --- | --- | --- | --- | --- | --- | --- |
 | `grok-imagine-video` | 1-15s | `480p`, `720p` | yes | yes | yes | yes |
-| `grok-imagine-video-1.5` | 1-15s | `480p`, `720p`, `1080p` | yes | yes | yes | yes |
+| `grok-imagine-video-1.5` | 1-15s | `480p`, `720p`, `1080p`* | yes | yes | yes | yes |
+| `grok-imagine-video-1.5-lite` | 1-15s | `480p`, `720p`, `1080p`** | yes | no | no | no |
 
-Aspect ratios are `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, and `2:3`. The default aspect ratio is `16:9` and the default resolution is `480p`. Native `1080p` applies to text-to-video and image-to-video. Image-to-video keeps the aspect ratio of the input image unless you set `AspectRatio`, which stretches it. Generated video URLs are ephemeral, so download them promptly. Video generation can take several minutes.
+Aspect ratios are `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, and `2:3`. The default aspect ratio is `16:9` and the default resolution is `480p`. \* Native `1080p` applies to text-to-video and image-to-video. Reference-to-video is capped at `720p`; a `1080p` request is downgraded with a warning.
+
+\*\* `grok-imagine-video-1.5-lite` reaches `1080p` for text-to-video and image-to-video by upscaling `720p`.
+
+Image-to-video keeps the aspect ratio of the input image unless you set `AspectRatio`, which stretches it. Generated video URLs are ephemeral, so download them promptly. Video generation can take several minutes.
 
 ## DeepSeek Responses API
 
@@ -3763,12 +3768,12 @@ var result = await GenerateImage.GenerateImageAsync(
 
 To build the model without a provider, pass an `XaiImageModelConfig` (provider id, base URL, a `Headers` function, and an `HttpClient`) to the `XaiImageModel` constructor. Like upstream, the model adds no headers of its own: it sends the config headers and the call headers.
 
-The catalog decides `MaxImagesPerCall` (3), `SupportsFileInputs`, and `SupportsMaskInputs`. For `grok-imagine-image`, `grok-imagine-image-pro`, and `grok-imagine-image-2.0` they are `true` and `false`. For another model id both are `null`. xAI does not support `Size`, so use `AspectRatio` (`1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, `2:1`, `1:2`, `19.5:9`, `9:19.5`, `20:9`, `9:20`, `21:9`, `5:2`, and `auto`). `Size`, `Seed`, and a mask each add an `unsupported` warning. A response with `respect_moderation: false` throws an `AiSdkException`, because xAI replaced the image with a placeholder.
+The catalog decides `MaxImagesPerCall` (3), `SupportsFileInputs`, and `SupportsMaskInputs`. For `grok-imagine-image` and `grok-imagine-image-2.0` they are `true` and `false`. For another model id both are `null`. xAI does not support `Size`, so use `AspectRatio` (`1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, `2:1`, `1:2`, `19.5:9`, `9:19.5`, `20:9`, `9:20`, `21:9`, `5:2`, and `auto`). `Size`, `Seed`, and a mask each add an `unsupported` warning. A response with `respect_moderation: false` throws an `AiSdkException`, because xAI replaced the image with a placeholder.
 
 Pass xAI controls under the `xai` key of `ProviderOptions`. An invalid value throws `InvalidArgumentException` before any request.
 
 - **resolution** _string_: `1k`, `1.5k`, or `2k`. `grok-imagine-image` does not support `1.5k`.
-- **quality** _string_: `low`, `medium`, `high`, or `auto`. `grok-imagine-image-2.0` accepts `low`, `medium`, and `auto`, and rejects `high`. `auto` is the default when omitted: it serves `low` for generation and `medium` for editing, billed at the quality served. `grok-imagine-image` and `grok-imagine-image-pro` accept `low`, `medium`, and `high`, and reject `auto`. The audit verified parameter acceptance, not visual quality differences.
+- **quality** _string_: `low`, `medium`, `high`, or `auto`. `grok-imagine-image-2.0` accepts `low`, `medium`, and `auto`, and rejects `high`. `auto` is the default when omitted: it serves `low` for generation and `medium` for editing, billed at the quality served. `grok-imagine-image` accepts `low`, `medium`, and `high`, and rejects `auto`. The audit verified parameter acceptance, not visual quality differences.
 - **aspect_ratio** _string_: used when the call sets no `AspectRatio`.
 - **output_format** _string_: requests an image encoding. At the default resolution, the audit verified JPEG output for `jpeg`, but `png` also returned JPEG on all three image models. The `2k` resolution probes returned PNG. Do not rely on this option alone to guarantee PNG output.
 - **sync_mode** _bool_ and **user** _string_ (a unique end-user identifier).

@@ -115,7 +115,7 @@ public sealed class XaiResponsesRawUsageTests
     {
         return "{\"id\":\"resp_123\",\"object\":\"response\",\"status\":\""
             + status
-            + "\",\"model\":\"grok-4-fast-non-reasoning\",\"output\":[],\"usage\":"
+            + "\",\"model\":\"grok-4.7\",\"output\":[],\"usage\":"
             + usage
             + "}";
     }
@@ -130,6 +130,6 @@ public sealed class XaiResponsesRawUsageTests
             },
             capture
         );
-        return provider.ResponsesModel("grok-4-fast-non-reasoning");
+        return provider.ResponsesModel("grok-4.7");
     }
 }
