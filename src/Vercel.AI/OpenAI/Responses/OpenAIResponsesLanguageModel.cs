@@ -444,9 +444,6 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             ?? (reasoning ? "developer" : capabilities.SystemMessageMode);
         var explicitItem =
             explicitMessageItemType || OpenAIJson.Bool(openai, "explicitMessageItemType") == true;
-        var promptCacheBreakpoints = new RemoveUnsupportedPromptCacheBreakpoints(
-            OpenAIModelCatalog.GetOpenAILanguageModelEntry(modelId).Row.PromptCacheBreakpoints
-        );
         var configurationUpdateUnsupportedReason = GetConfigurationUpdateUnsupportedReason(
             capabilities,
             openai
@@ -523,7 +520,12 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         }
 
         var converted = ConvertInput(
-            options.Prompt,
+            OpenAIPromptCacheBreakpoints.RemoveUnsupportedPromptCacheBreakpoints(
+                options.Prompt,
+                new[] { providerOptionsName, "openai" },
+                OpenAIModelCatalog.GetOpenAILanguageModelEntry(modelId).Row.PromptCacheBreakpoints,
+                warnings
+            ),
             systemMode,
             explicitItem,
             configurationUpdateUnsupportedReason,
@@ -561,11 +563,9 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
             fileIdPrefixes: FileIdPrefixesFor(providerOptionsName),
             passThroughUnsupportedFiles: OpenAIJson.Bool(openai, "passThroughUnsupportedFiles")
                 ?? false,
-            supportsAudioUnderstanding: capabilities.SupportsAudioUnderstanding,
-            promptCacheBreakpoints: promptCacheBreakpoints
+            supportsAudioUnderstanding: capabilities.SupportsAudioUnderstanding
         );
         warnings.AddRange(converted.Warnings);
-        promptCacheBreakpoints.AddWarning(warnings);
 
         // The schema accepts update efforts supported by any model. Check this model's list.
         string? UpdateEffortUnsupportedReason(string? updateEffort) =>
@@ -2293,41 +2293,27 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
     // read when the same message or part has other `azure` options.
     private static JsonObject? GetPromptCacheBreakpoint(
         IReadOnlyDictionary<string, JsonElement>? providerOptions,
-        string providerOptionsName,
-        RemoveUnsupportedPromptCacheBreakpoints? promptCacheBreakpoints
+        string providerOptionsName
     ) =>
-        RemoveBreakpoint(
-            promptCacheBreakpoints,
-            OpenAIJson.PromptCacheBreakpoint(
-                PartProviderOptionsFor(providerOptions, providerOptionsName)
-            )
-                ?? (
-                    providerOptionsName == "azure"
-                        ? OpenAIJson.PromptCacheBreakpoint(
-                            PartProviderOptionsFor(providerOptions, "openai")
-                        )
-                        : null
+        OpenAIJson.PromptCacheBreakpoint(
+            PartProviderOptionsFor(providerOptions, providerOptionsName)
+        )
+        ?? (
+            providerOptionsName == "azure"
+                ? OpenAIJson.PromptCacheBreakpoint(
+                    PartProviderOptionsFor(providerOptions, "openai")
                 )
+                : null
         );
-
-    // A model without breakpoint support gets none. Maps to removeUnsupportedPromptCacheBreakpoints.
-    private static JsonObject? RemoveBreakpoint(
-        RemoveUnsupportedPromptCacheBreakpoints? remover,
-        JsonObject? breakpoint
-    ) => remover is null ? breakpoint : remover.Filter(breakpoint);
 
     // Same rule as GetPromptCacheBreakpoint, for options that are already keyed by provider name.
     private static JsonObject? NamespacedPromptCacheBreakpoint(
         JsonElement? providerOptions,
-        string providerOptionsName,
-        RemoveUnsupportedPromptCacheBreakpoints? promptCacheBreakpoints
+        string providerOptionsName
     ) =>
-        RemoveBreakpoint(
-            promptCacheBreakpoints,
-            providerOptionsName == "azure"
-                ? OpenAIJson.PromptCacheBreakpoint(providerOptions, new[] { "openai", "azure" })
-                : OpenAIJson.PromptCacheBreakpoint(providerOptions)
-        );
+        providerOptionsName == "azure"
+            ? OpenAIJson.PromptCacheBreakpoint(providerOptions, new[] { "openai", "azure" })
+            : OpenAIJson.PromptCacheBreakpoint(providerOptions);
 
     private static JsonElement? ProviderOptionsFor(
         IReadOnlyDictionary<string, JsonElement>? providerOptions,
@@ -2374,8 +2360,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         string? videoReadToolName = null,
         string? videoReadExecution = null,
         bool supportsVideoUnderstanding = false,
-        bool supportsAudioUnderstanding = false,
-        RemoveUnsupportedPromptCacheBreakpoints? promptCacheBreakpoints = null
+        bool supportsAudioUnderstanding = false
     )
     {
         var input = new JsonArray();
@@ -2482,8 +2467,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
 
                     var systemBreakpoint = GetPromptCacheBreakpoint(
                         system.ProviderOptions,
-                        providerOptionsName,
-                        promptCacheBreakpoints
+                        providerOptionsName
                     );
                     JsonNode systemContent =
                         systemBreakpoint == null
@@ -2513,8 +2497,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                             if (
                                 GetPromptCacheBreakpoint(
                                     text.ProviderOptions,
-                                    providerOptionsName,
-                                    promptCacheBreakpoints
+                                    providerOptionsName
                                 ) is
                                 { } textBreakpoint
                             )
@@ -2555,8 +2538,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                             if (
                                 GetPromptCacheBreakpoint(
                                     file.ProviderOptions,
-                                    providerOptionsName,
-                                    promptCacheBreakpoints
+                                    providerOptionsName
                                 ) is
                                 { } fileBreakpoint
                             )
@@ -3016,8 +2998,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                                 findAdditionalToolDefinition,
                                 seenAdditionalToolWarnings,
                                 droppedAdditionalToolNames,
-                                warnings,
-                                promptCacheBreakpoints
+                                warnings
                             );
                         }
 
@@ -3068,13 +3049,11 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     // The output's own breakpoint wins over the tool result's.
                     var toolBreakpoint = NamespacedPromptCacheBreakpoint(
                         tool.OutputProviderOptions,
-                        providerOptionsName,
-                        promptCacheBreakpoints
+                        providerOptionsName
                     )
                         ?? NamespacedPromptCacheBreakpoint(
                             tool.ProviderMetadata,
-                            providerOptionsName,
-                            promptCacheBreakpoints
+                            providerOptionsName
                         );
                     var toolIsCustom = customToolNames?.Contains(tool.ToolName) == true;
                     var toolHasSchema =
@@ -3086,8 +3065,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                             tool.OutputContent,
                             providerOptionsName,
                             toolIsCustom,
-                            warnings,
-                            promptCacheBreakpoints
+                            warnings
                         );
                     }
                     else
@@ -3366,8 +3344,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         Func<string, string, AdditionalToolResolution?>? findAdditionalToolDefinition,
         ISet<string> seenAdditionalToolWarnings,
         List<string> droppedAdditionalToolNames,
-        List<OpenAICallWarning> warnings,
-        RemoveUnsupportedPromptCacheBreakpoints? promptCacheBreakpoints
+        List<OpenAICallWarning> warnings
     )
     {
         var texts = new List<string>();
@@ -3385,16 +3362,8 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 )
             );
             breakpoints.Add(
-                NamespacedPromptCacheBreakpoint(
-                    result.OutputProviderOptions,
-                    providerOptionsName,
-                    promptCacheBreakpoints
-                )
-                    ?? NamespacedPromptCacheBreakpoint(
-                        result.ProviderMetadata,
-                        providerOptionsName,
-                        promptCacheBreakpoints
-                    )
+                NamespacedPromptCacheBreakpoint(result.OutputProviderOptions, providerOptionsName)
+                    ?? NamespacedPromptCacheBreakpoint(result.ProviderMetadata, providerOptionsName)
             );
         }
 
@@ -5484,8 +5453,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         IReadOnlyList<UserContentPart> content,
         string providerOptionsName,
         bool isCustom,
-        List<OpenAICallWarning> warnings,
-        RemoveUnsupportedPromptCacheBreakpoints? promptCacheBreakpoints
+        List<OpenAICallWarning> warnings
     )
     {
         var kind = isCustom ? "custom tool" : "tool";
@@ -5499,11 +5467,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                 _ => null,
             };
             var providerOptions = PartProviderOptionsFor(options, providerOptionsName);
-            var promptCacheBreakpoint = GetPromptCacheBreakpoint(
-                options,
-                providerOptionsName,
-                promptCacheBreakpoints
-            );
+            var promptCacheBreakpoint = GetPromptCacheBreakpoint(options, providerOptionsName);
             JsonObject? converted;
             switch (item)
             {
@@ -5711,7 +5675,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         }
 
         var execution = requestedExecution ?? videoReadExecution ?? "server";
-        if (GetPromptCacheBreakpoint(file.ProviderOptions, providerOptionsName, null) != null)
+        if (GetPromptCacheBreakpoint(file.ProviderOptions, providerOptionsName) != null)
         {
             warnings.Add(
                 new OpenAICallWarning(

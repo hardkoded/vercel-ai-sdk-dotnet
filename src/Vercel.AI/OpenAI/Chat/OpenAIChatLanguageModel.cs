@@ -202,10 +202,14 @@ public sealed class OpenAIChatLanguageModel : ILanguageModel
         var systemMode = OpenAIJson.String(openai, "systemMessageMode")
             ?? (reasoning ? "developer" : capabilities.SystemMessageMode);
         var converted = OpenAIChatMessages.Convert(
-            options.Prompt,
+            OpenAIPromptCacheBreakpoints.RemoveUnsupportedPromptCacheBreakpoints(
+                options.Prompt,
+                providerOptionsNames,
+                OpenAIModelCatalog.GetOpenAILanguageModelEntry(modelId).Row.PromptCacheBreakpoints,
+                warnings
+            ),
             systemMode,
-            providerOptionsNames,
-            OpenAIModelCatalog.GetOpenAILanguageModelEntry(modelId).Row.PromptCacheBreakpoints
+            providerOptionsNames
         );
         warnings.AddRange(converted.Warnings);
 
