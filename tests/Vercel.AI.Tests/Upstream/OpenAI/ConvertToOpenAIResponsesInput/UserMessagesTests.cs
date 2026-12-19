@@ -305,15 +305,9 @@ public sealed class UserMessagesTests
                 User(
                     new FileContentPart("image/png", "https://example.com/a.png", null, null)
                     {
-                        ProviderOptions = new Dictionary<string, JsonElement>
-                        {
-                            ["openai"] = JsonDocument
-                                .Parse("""{"imageDetail":"low"}""")
-                                .RootElement.Clone(),
-                            ["azure"] = JsonDocument
-                                .Parse("""{"promptCacheBreakpoint":{"mode":"explicit"}}""")
-                                .RootElement.Clone(),
-                        },
+                        ProviderOptions = Options(
+                            """{"openai":{"imageDetail":"low"},"azure":{"promptCacheBreakpoint":{"mode":"explicit"}}}"""
+                        ),
                     },
                     FileContentPart.FromProviderReference(
                         "image/png",
@@ -366,15 +360,9 @@ public sealed class UserMessagesTests
                 User(
                     new FileContentPart("image/png", "https://example.com/a.png", null, null)
                     {
-                        ProviderOptions = new Dictionary<string, JsonElement>
-                        {
-                            ["openai"] = JsonDocument
-                                .Parse("""{"imageDetail":"high"}""")
-                                .RootElement.Clone(),
-                            ["azure"] = JsonDocument
-                                .Parse("""{"imageDetail":"low"}""")
-                                .RootElement.Clone(),
-                        },
+                        ProviderOptions = Options(
+                            """{"openai":{"imageDetail":"high"},"azure":{"imageDetail":"low"}}"""
+                        ),
                     }
                 ),
             },

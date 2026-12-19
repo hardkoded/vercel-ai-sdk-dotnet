@@ -314,11 +314,12 @@ internal static class OpenAIJson
     }
 
     /// <summary>
-    /// Reads <c>imageDetail</c> under each of <paramref name="namespaces"/>. Later namespaces win. Maps to <c>getProviderOption</c>.
+    /// Reads the string option <paramref name="key"/> under each of <paramref name="namespaces"/>. Later namespaces win. Maps to <c>getProviderOption</c>.
     /// </summary>
-    public static string? ImageDetail(
+    public static string? GetProviderOption(
         JsonElement? providerOptions,
-        IReadOnlyList<string> namespaces
+        IReadOnlyList<string> namespaces,
+        string key
     )
     {
         string? found = null;
@@ -329,7 +330,7 @@ internal static class OpenAIJson
                 if (
                     options.TryGetProperty(name, out var named)
                     && named.ValueKind == JsonValueKind.Object
-                    && named.TryGetProperty("imageDetail", out var detail)
+                    && named.TryGetProperty(key, out var detail)
                     && detail.ValueKind == JsonValueKind.String
                 )
                 {

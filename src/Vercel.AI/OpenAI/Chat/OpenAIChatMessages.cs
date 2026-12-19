@@ -370,7 +370,11 @@ public static class OpenAIChatMessages
                 ["type"] = "image_url",
                 ["image_url"] = new JsonObject { ["url"] = url },
             };
-            var detail = OpenAIJson.ImageDetail(part.ProviderOptions, namespaces);
+            var detail = OpenAIJson.GetProviderOption(
+                part.ProviderOptions,
+                namespaces,
+                "imageDetail"
+            );
             if (!string.IsNullOrEmpty(detail))
             {
                 ((JsonObject)image["image_url"]!)["detail"] = detail;
