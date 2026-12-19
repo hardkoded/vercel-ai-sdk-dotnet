@@ -82,7 +82,7 @@ public sealed class SubquadraticDecisionModelTests
     [UpstreamTest(
         Prefix + "maps answers and preserves confidence, legends, usage and response metadata",
         Coverage = UpstreamCoverage.Covered,
-        Commit = Commit
+        Commit = "36252ae0d0168af0e359d67d53a3403a2f1305f2"
     )]
     public async Task Maps_answers_and_preserves_confidence_legends_usage_and_response_metadata()
     {
@@ -122,6 +122,7 @@ public sealed class SubquadraticDecisionModelTests
             {
                 ["subquadratic"] = new JsonObject
                 {
+                    ["usage"] = new JsonObject { ["input_tokens"] = 177, ["output_tokens"] = 0 },
                     ["confidence"] = new JsonObject
                     {
                         ["department"] = fixture["answers"]!["department"]![
@@ -149,7 +150,7 @@ public sealed class SubquadraticDecisionModelTests
     [UpstreamTest(
         Prefix + "sends images as top-level plain base64 and joins the remaining state",
         Coverage = UpstreamCoverage.Covered,
-        Commit = Commit
+        Commit = "36252ae0d0168af0e359d67d53a3403a2f1305f2"
     )]
     public async Task Sends_images_as_top_level_plain_base64_and_joins_the_remaining_state()
     {
@@ -195,6 +196,35 @@ public sealed class SubquadraticDecisionModelTests
         );
         Assert.Equal(345, result.Usage!.InputTokens);
         Assert.Equal(0, result.Usage.OutputTokens);
+        JsonAssert.Equal(
+            result.ProviderMetadata!.Value.GetProperty("subquadratic").GetProperty("usage"),
+            """
+            {
+              "input_tokens": 345,
+              "output_tokens": 0,
+              "input_tokens_details": { "multimodal_tokens": { "image": 64 } }
+            }
+            """
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "omits usage from provider metadata when the response has none",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "36252ae0d0168af0e359d67d53a3403a2f1305f2"
+    )]
+    public async Task Omits_usage_from_provider_metadata_when_the_response_has_none()
+    {
+        var withoutUsage = Fixture();
+        withoutUsage.Remove("usage");
+        var result = await Setup(withoutUsage).Model.DoDecideAsync(Call());
+        Assert.Null(result.Usage);
+        Assert.False(
+            result
+                .ProviderMetadata!.Value.GetProperty("subquadratic")
+                .TryGetProperty("usage", out _)
+        );
     }
 
     [Theory]

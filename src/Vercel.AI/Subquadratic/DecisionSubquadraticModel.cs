@@ -203,7 +203,14 @@ public sealed class DecisionSubquadraticModel : IDecisionCaller
             }
         }
 
-        var subquadratic = new JsonObject { ["confidence"] = confidence, ["legend"] = legend };
+        var subquadratic = new JsonObject();
+        if (data.RawUsage != null)
+        {
+            subquadratic["usage"] = data.RawUsage;
+        }
+
+        subquadratic["confidence"] = confidence;
+        subquadratic["legend"] = legend;
         var metadata = JsonSerializer.SerializeToElement(
             new JsonObject { [SubquadraticProvider.ProviderId] = subquadratic }
         );
@@ -483,6 +490,78 @@ public sealed class DecisionSubquadraticModel : IDecisionCaller
                 : throw Malformed(property + " must be a number.");
         }
 
+        // Maps to the usage object of subquadraticDecisionResponseSchema: only the schema's keys are kept,
+        // and an explicit null stays present (zod nullish()).
+        JsonObject ParseRawUsage(JsonElement usage)
+        {
+            double FiniteCount(JsonElement value, string name)
+            {
+                return
+                    value.ValueKind == JsonValueKind.Number
+                    && value.TryGetDouble(out var number)
+                    && !double.IsNaN(number)
+                    && !double.IsInfinity(number)
+                    ? number
+                    : throw Malformed(name + " must be a finite number.");
+            }
+
+            var raw = new JsonObject();
+            foreach (var key in new[] { "input_tokens", "output_tokens" })
+            {
+                if (usage.TryGetProperty(key, out var value))
+                {
+                    raw[key] =
+                        value.ValueKind == JsonValueKind.Null ? null : FiniteCount(value, key);
+                }
+            }
+
+            if (usage.TryGetProperty("input_tokens_details", out var details))
+            {
+                if (details.ValueKind == JsonValueKind.Null)
+                {
+                    raw["input_tokens_details"] = null;
+                    return raw;
+                }
+
+                if (details.ValueKind != JsonValueKind.Object)
+                {
+                    throw Malformed("usage.input_tokens_details must be an object.");
+                }
+
+                var rawDetails = new JsonObject();
+                if (details.TryGetProperty("multimodal_tokens", out var multimodal))
+                {
+                    if (multimodal.ValueKind == JsonValueKind.Null)
+                    {
+                        rawDetails["multimodal_tokens"] = null;
+                    }
+                    else if (multimodal.ValueKind != JsonValueKind.Object)
+                    {
+                        throw Malformed(
+                            "usage.input_tokens_details.multimodal_tokens must be an object."
+                        );
+                    }
+                    else
+                    {
+                        var rawMultimodal = new JsonObject();
+                        foreach (var entry in multimodal.EnumerateObject())
+                        {
+                            rawMultimodal[entry.Name] = FiniteCount(
+                                entry.Value,
+                                "multimodal token count"
+                            );
+                        }
+
+                        rawDetails["multimodal_tokens"] = rawMultimodal;
+                    }
+                }
+
+                raw["input_tokens_details"] = rawDetails;
+            }
+
+            return raw;
+        }
+
         if (
             root.ValueKind != JsonValueKind.Object
             || !root.TryGetProperty("answers", out var list)
@@ -569,6 +648,7 @@ public sealed class DecisionSubquadraticModel : IDecisionCaller
                 (int?)NullableNumber(usage, "input_tokens"),
                 (int?)NullableNumber(usage, "output_tokens")
             );
+            parsed.RawUsage = ParseRawUsage(usage);
         }
 
         return parsed;
@@ -581,6 +661,8 @@ public sealed class DecisionSubquadraticModel : IDecisionCaller
         public List<ParsedAnswer> Answers { get; } = [];
 
         public OperationUsage? Usage { get; set; }
+
+        public JsonObject? RawUsage { get; set; }
     }
 
     private sealed class ParsedAnswer
