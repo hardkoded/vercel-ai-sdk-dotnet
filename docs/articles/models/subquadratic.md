@@ -71,6 +71,8 @@ foreach (var answer in result.Answers)
 <sup><a href='/examples/ProviderDocs/SubquadraticDocs.cs#L37-L65' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-subquadratic-2' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
+SubQ's confidence values and Score legends are available in `ProviderMetadata["subquadratic"]`, keyed by question ID. `ProviderMetadata["subquadratic"]["usage"]` holds SubQ's raw usage object. When the state includes images, its `input_tokens_details.multimodal_tokens.image` is the number of image tokens included in `input_tokens`. `result.Usage` is unchanged.
+
 See the [Providers](providers.md) guide for authentication and provider options.
 
 ## Model capabilities

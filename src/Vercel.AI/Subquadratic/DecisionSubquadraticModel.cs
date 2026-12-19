@@ -203,7 +203,14 @@ public sealed class DecisionSubquadraticModel : IDecisionCaller
             }
         }
 
-        var subquadratic = new JsonObject { ["confidence"] = confidence, ["legend"] = legend };
+        var subquadratic = new JsonObject();
+        if (data.RawUsage != null)
+        {
+            subquadratic["usage"] = data.RawUsage;
+        }
+
+        subquadratic["confidence"] = confidence;
+        subquadratic["legend"] = legend;
         var metadata = JsonSerializer.SerializeToElement(
             new JsonObject { [SubquadraticProvider.ProviderId] = subquadratic }
         );
@@ -483,6 +490,64 @@ public sealed class DecisionSubquadraticModel : IDecisionCaller
                 : throw Malformed(property + " must be a number.");
         }
 
+        // Maps to the usage object of subquadraticDecisionResponseSchema: only the schema's keys are kept.
+        JsonObject ParseRawUsage(JsonElement usage)
+        {
+            var raw = new JsonObject();
+            foreach (var key in new[] { "input_tokens", "output_tokens" })
+            {
+                if (
+                    usage.TryGetProperty(key, out var value)
+                    && value.ValueKind != JsonValueKind.Null
+                )
+                {
+                    raw[key] = NullableNumber(usage, key);
+                }
+            }
+
+            if (
+                usage.TryGetProperty("input_tokens_details", out var details)
+                && details.ValueKind != JsonValueKind.Null
+            )
+            {
+                if (details.ValueKind != JsonValueKind.Object)
+                {
+                    throw Malformed("usage.input_tokens_details must be an object.");
+                }
+
+                var rawDetails = new JsonObject();
+                if (
+                    details.TryGetProperty("multimodal_tokens", out var multimodal)
+                    && multimodal.ValueKind != JsonValueKind.Null
+                )
+                {
+                    if (multimodal.ValueKind != JsonValueKind.Object)
+                    {
+                        throw Malformed(
+                            "usage.input_tokens_details.multimodal_tokens must be an object."
+                        );
+                    }
+
+                    var rawMultimodal = new JsonObject();
+                    foreach (var entry in multimodal.EnumerateObject())
+                    {
+                        if (entry.Value.ValueKind != JsonValueKind.Number)
+                        {
+                            throw Malformed("multimodal token counts must be numbers.");
+                        }
+
+                        rawMultimodal[entry.Name] = entry.Value.GetDouble();
+                    }
+
+                    rawDetails["multimodal_tokens"] = rawMultimodal;
+                }
+
+                raw["input_tokens_details"] = rawDetails;
+            }
+
+            return raw;
+        }
+
         if (
             root.ValueKind != JsonValueKind.Object
             || !root.TryGetProperty("answers", out var list)
@@ -569,6 +634,7 @@ public sealed class DecisionSubquadraticModel : IDecisionCaller
                 (int?)NullableNumber(usage, "input_tokens"),
                 (int?)NullableNumber(usage, "output_tokens")
             );
+            parsed.RawUsage = ParseRawUsage(usage);
         }
 
         return parsed;
@@ -581,6 +647,8 @@ public sealed class DecisionSubquadraticModel : IDecisionCaller
         public List<ParsedAnswer> Answers { get; } = [];
 
         public OperationUsage? Usage { get; set; }
+
+        public JsonObject? RawUsage { get; set; }
     }
 
     private sealed class ParsedAnswer
