@@ -144,7 +144,9 @@ public sealed class ConvertToGoogleInteractionsInputVideoFilePartsTests
 
         GoogleTestSupport.JsonEqual(
             result.Input,
-            "[{\"type\":\"user_input\",\"content\":[{\"type\":\"video\",\"uri\":\"https://www.youtube.com/watch?v=abc123\",\"processing\":\"" + processing + "\"}]}]"
+            "[{\"type\":\"user_input\",\"content\":[{\"type\":\"video\",\"uri\":\"https://www.youtube.com/watch?v=abc123\",\"processing\":\""
+                + processing
+                + "\"}]}]"
         );
     }
 
