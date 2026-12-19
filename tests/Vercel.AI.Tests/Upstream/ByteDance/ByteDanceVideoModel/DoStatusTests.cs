@@ -89,6 +89,26 @@ public sealed class DoStatusTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "should report video/quicktime for mov output",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_report_video_quicktime_for_mov_output()
+    {
+        var result = await VideoModel(
+                VideoHandler(
+                    status: "{\"id\":\"test-task-id-123\",\"status\":\"succeeded\",\"output_format\":\"mov\",\"content\":{\"video_url\":\"https://bytedance.cdn/files/video-output.mov\"}}"
+                )
+            )
+            .DoStatusAsync(ByteDanceVideoModelFixture.Status(), CancellationToken.None)
+            .ConfigureAwait(false);
+        var video = Assert.Single(result.Videos);
+        Assert.Equal("url", video.Type);
+        Assert.Equal("https://bytedance.cdn/files/video-output.mov", video.Url);
+        Assert.Equal("video/quicktime", video.MediaType);
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "should return pending when queued",
         Coverage = UpstreamCoverage.Covered
     )]

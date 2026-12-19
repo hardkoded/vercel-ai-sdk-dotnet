@@ -53,6 +53,12 @@ internal static class ByteDanceProviderOptions
             ["returnLastFrame"] = new("returnLastFrame"),
             ["serviceTier"] = new("serviceTier"),
             ["draft"] = new("draft"),
+            ["omniReferenceTaskType"] = new(
+                "Task type for an omni reference request (`auto`, `reference`, `edit`, or `extend`). Seedance 2.5 and later only."
+            ),
+            ["outputFormat"] = new(
+                "Container format of the generated video (`mp4` or `mov`). Seedance 2.5 and later only."
+            ),
             ["lastFrameImage"] = new("lastFrameImage"),
             ["referenceImages"] = new("referenceImages"),
             ["referenceVideos"] = new("referenceVideos"),
@@ -76,6 +82,10 @@ internal static class ByteDanceModelCatalog
 
     private static readonly IReadOnlyList<string> s_videoModelIds =
     [
+        "dreamina-seedance-2-6-261215",
+        "dreamina-seedance-2-5-260628",
+        "dreamina-seedance-2-5-flash-261115",
+        "dreamina-seedance-2-0-mini-260615",
         "dreamina-seedance-2-0-fast-260128",
         "dreamina-seedance-2-0-260128",
         "seedance-1-5-pro-251215",
@@ -117,13 +127,29 @@ internal static class ByteDanceModelCatalog
         (string Name, string Description)
     > s_videoDetails = new Dictionary<string, (string, string)>(StringComparer.Ordinal)
     {
+        ["dreamina-seedance-2-6-261215"] = (
+            "Seedance 2.6",
+            "T2V, I2V (first frame), I2V (first+last frame), reference images (up to 30), videos (up to 10), and audio (up to 10), video editing and extension, audio-video sync. Duration: 4-30s. Resolution: 720p, 1080p, 4k."
+        ),
+        ["dreamina-seedance-2-5-260628"] = (
+            "Seedance 2.5",
+            "T2V, I2V (first frame), I2V (first+last frame), reference images (up to 30), videos (up to 10), and audio (up to 10), video editing and extension, audio-video sync, draft mode. Duration: 4-30s. Resolution: 480p, 720p, 1080p, 4k."
+        ),
+        ["dreamina-seedance-2-5-flash-261115"] = (
+            "Seedance 2.5 Flash",
+            "T2V, I2V (first frame), I2V (first+last frame), reference images (up to 10), videos (up to 5), and audio (up to 5), video editing and extension, audio-video sync. Duration: 4-30s. Resolution: 480p, 720p."
+        ),
+        ["dreamina-seedance-2-0-mini-260615"] = (
+            "Seedance 2.0 Mini",
+            "T2V, I2V, reference videos (up to 3), reference audio (up to 3), audio-video sync. Duration: 4-15s. Resolution: 480p, 720p."
+        ),
         ["dreamina-seedance-2-0-fast-260128"] = (
             "Seedance 2.0 Fast",
             "T2V, I2V, reference videos (up to 3), reference audio (up to 3), audio-video sync. Optimized for speed. Duration: 4-15s. Resolution: 480p, 720p."
         ),
         ["dreamina-seedance-2-0-260128"] = (
             "Seedance 2.0",
-            "T2V, I2V, reference videos (up to 3), reference audio (up to 3), audio-video sync. Duration: 4-15s. Resolution: 480p, 720p."
+            "T2V, I2V, reference videos (up to 3), reference audio (up to 3), audio-video sync. Duration: 4-15s. Resolution: 480p, 720p, 1080p, 4k."
         ),
         ["seedance-1-5-pro-251215"] = (
             "Seedance 1.5 Pro",
@@ -146,6 +172,15 @@ internal static class ByteDanceModelCatalog
             "I2V (first frame), I2V (first+last frame), multi-reference images (1-4). Duration: 2-12s. Resolution: 480p, 720p."
         ),
     };
+
+    // BytePlus lists only Seedance 2.6 and the 2.5 series as supporting
+    // `omni_reference_task_type` and `output_format`.
+    private static readonly IReadOnlyList<string> s_omniReferenceVideoModelIds =
+    [
+        "dreamina-seedance-2-6-261215",
+        "dreamina-seedance-2-5-260628",
+        "dreamina-seedance-2-5-flash-261115",
+    ];
 
     /// <summary>Entries of every known model id. Maps to <c>byteDanceModelCatalog</c>.</summary>
     internal static readonly IReadOnlyDictionary<
@@ -189,6 +224,16 @@ internal static class ByteDanceModelCatalog
     internal static ModelEntry<ByteDanceRequestConfig> GetByteDanceVideoModelEntry(string modelId)
     {
         var hasDetails = s_videoDetails.TryGetValue(modelId, out var details);
+        var omniReferenceSupport = s_videoModelIds.Contains(modelId)
+            ? (
+                s_omniReferenceVideoModelIds.Contains(modelId)
+                    ? ModelCapability.Supported
+                    : ModelCapability.Unsupported
+            )
+            : ModelCapability.Unknown;
+        var videoOptions = Unknown(ByteDanceProviderOptions.Video);
+        videoOptions["omniReferenceTaskType"] = omniReferenceSupport;
+        videoOptions["outputFormat"] = omniReferenceSupport;
         return new ModelEntry<ByteDanceRequestConfig>
         {
             Capabilities = new ModelCapabilities
@@ -210,7 +255,7 @@ internal static class ByteDanceModelCatalog
                         ReferenceImage = ModelCapability.When(
                             "Requires a model supporting reference images."
                         ),
-                        ReferenceVideo = ModelCapability.When("Requires Seedance 2.0."),
+                        ReferenceVideo = ModelCapability.When("Requires Seedance 2.0 or later."),
                     },
                     GenerateAudio = ModelCapability.When(
                         "Requires an audio-capable Seedance model."
@@ -223,10 +268,7 @@ internal static class ByteDanceModelCatalog
                     MaxVideosPerCall = 1,
                 },
             },
-            ProviderOptions = new ModelProviderOptions
-            {
-                Video = Unknown(ByteDanceProviderOptions.Video),
-            },
+            ProviderOptions = new ModelProviderOptions { Video = videoOptions },
         };
     }
 

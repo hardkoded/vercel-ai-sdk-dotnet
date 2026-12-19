@@ -25,6 +25,8 @@ public sealed class ByteDanceVideoModel : IVideoModel, IVideoCaller
         "returnLastFrame",
         "serviceTier",
         "draft",
+        "omniReferenceTaskType",
+        "outputFormat",
         "lastFrameImage",
         "referenceImages",
         "referenceVideos",
@@ -35,6 +37,8 @@ public sealed class ByteDanceVideoModel : IVideoModel, IVideoCaller
 
     private static readonly Dictionary<string, string> Resolutions = new(StringComparer.Ordinal)
     {
+        ["854x480"] = "480p",
+        ["480x854"] = "480p",
         ["864x496"] = "480p",
         ["496x864"] = "480p",
         ["752x560"] = "480p",
@@ -75,6 +79,12 @@ public sealed class ByteDanceVideoModel : IVideoModel, IVideoCaller
         ["1088x1920"] = "1080p",
         ["2176x928"] = "1080p",
         ["928x2176"] = "1080p",
+        ["3840x2160"] = "4k",
+        ["2160x3840"] = "4k",
+        ["3326x2494"] = "4k",
+        ["2494x3326"] = "4k",
+        ["2880x2880"] = "4k",
+        ["4398x1886"] = "4k",
     };
 
     private static readonly string[] StatusFields =
@@ -272,7 +282,16 @@ public sealed class ByteDanceVideoModel : IVideoModel, IVideoCaller
 
             return new VideoStatusResult(
                 "completed",
-                new[] { new VideoOutput("url", videoUrl, mediaType: "video/mp4") },
+                new[]
+                {
+                    new VideoOutput(
+                        "url",
+                        videoUrl,
+                        mediaType: String(root, "output_format") == "mov"
+                            ? "video/quicktime"
+                            : "video/mp4"
+                    ),
+                },
                 providerMetadata: OperationJson.Parse(
                     new JsonObject { ["bytedance"] = metadata }.ToJsonString()
                 ),
@@ -435,6 +454,8 @@ public sealed class ByteDanceVideoModel : IVideoModel, IVideoCaller
             Copy(options, "returnLastFrame", body, "return_last_frame");
             Copy(options, "serviceTier", body, "service_tier");
             Copy(options, "draft", body, "draft");
+            Copy(options, "omniReferenceTaskType", body, "omni_reference_task_type");
+            Copy(options, "outputFormat", body, "output_format");
             foreach (
                 var option in options
                     .EnumerateObject()
@@ -470,16 +491,22 @@ public sealed class ByteDanceVideoModel : IVideoModel, IVideoCaller
                     warnings.Add(
                         OperationWarning.Unsupported(
                             "inputReferences",
-                            "ByteDance requires an explicit mediaType to route URL references as video or image. Pass { data: url, mediaType: \"video/mp4\" } for video references. The reference was treated as an image."
+                            "ByteDance requires an explicit mediaType to route URL references as video, audio or image. Pass { data: url, mediaType: \"video/mp4\" } for video references. The reference was treated as an image."
                         )
                     );
                 }
 
-                references.Add(
+                var topLevel =
                     input.MediaType != null
-                    && MediaTypes.GetTopLevelMediaType(input.MediaType) == "video"
-                        ? Part("video_url", DataUri(input), "reference_video")
-                        : Part("image_url", DataUri(input), "reference_image")
+                        ? MediaTypes.GetTopLevelMediaType(input.MediaType)
+                        : null;
+                references.Add(
+                    topLevel switch
+                    {
+                        "video" => Part("video_url", DataUri(input), "reference_video"),
+                        "audio" => Part("audio_url", DataUri(input), "reference_audio"),
+                        _ => Part("image_url", DataUri(input), "reference_image"),
+                    }
                 );
             }
 
