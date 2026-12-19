@@ -119,7 +119,8 @@ public sealed class ConvertToGoogleInteractionsInputVideoFilePartsTests
     [InlineData("auto")]
     [UpstreamTest(
         Prefix + "maps per-file %s processing onto a video block",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "86e305493605918863b8ed320682d3e112475635"
     )]
     public void maps_per_file_processing_onto_a_video_block(string processing)
     {
