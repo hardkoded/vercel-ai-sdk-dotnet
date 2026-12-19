@@ -490,56 +490,69 @@ public sealed class DecisionSubquadraticModel : IDecisionCaller
                 : throw Malformed(property + " must be a number.");
         }
 
-        // Maps to the usage object of subquadraticDecisionResponseSchema: only the schema's keys are kept.
+        // Maps to the usage object of subquadraticDecisionResponseSchema: only the schema's keys are kept,
+        // and an explicit null stays present (zod nullish()).
         JsonObject ParseRawUsage(JsonElement usage)
         {
+            double FiniteCount(JsonElement value, string name)
+            {
+                return
+                    value.ValueKind == JsonValueKind.Number
+                    && value.TryGetDouble(out var number)
+                    && double.IsFinite(number)
+                    ? number
+                    : throw Malformed(name + " must be a finite number.");
+            }
+
             var raw = new JsonObject();
             foreach (var key in new[] { "input_tokens", "output_tokens" })
             {
-                if (
-                    usage.TryGetProperty(key, out var value)
-                    && value.ValueKind != JsonValueKind.Null
-                )
+                if (usage.TryGetProperty(key, out var value))
                 {
-                    raw[key] = NullableNumber(usage, key);
+                    raw[key] =
+                        value.ValueKind == JsonValueKind.Null ? null : FiniteCount(value, key);
                 }
             }
 
-            if (
-                usage.TryGetProperty("input_tokens_details", out var details)
-                && details.ValueKind != JsonValueKind.Null
-            )
+            if (usage.TryGetProperty("input_tokens_details", out var details))
             {
+                if (details.ValueKind == JsonValueKind.Null)
+                {
+                    raw["input_tokens_details"] = null;
+                    return raw;
+                }
+
                 if (details.ValueKind != JsonValueKind.Object)
                 {
                     throw Malformed("usage.input_tokens_details must be an object.");
                 }
 
                 var rawDetails = new JsonObject();
-                if (
-                    details.TryGetProperty("multimodal_tokens", out var multimodal)
-                    && multimodal.ValueKind != JsonValueKind.Null
-                )
+                if (details.TryGetProperty("multimodal_tokens", out var multimodal))
                 {
-                    if (multimodal.ValueKind != JsonValueKind.Object)
+                    if (multimodal.ValueKind == JsonValueKind.Null)
+                    {
+                        rawDetails["multimodal_tokens"] = null;
+                    }
+                    else if (multimodal.ValueKind != JsonValueKind.Object)
                     {
                         throw Malformed(
                             "usage.input_tokens_details.multimodal_tokens must be an object."
                         );
                     }
-
-                    var rawMultimodal = new JsonObject();
-                    foreach (var entry in multimodal.EnumerateObject())
+                    else
                     {
-                        if (entry.Value.ValueKind != JsonValueKind.Number)
+                        var rawMultimodal = new JsonObject();
+                        foreach (var entry in multimodal.EnumerateObject())
                         {
-                            throw Malformed("multimodal token counts must be numbers.");
+                            rawMultimodal[entry.Name] = FiniteCount(
+                                entry.Value,
+                                "multimodal token count"
+                            );
                         }
 
-                        rawMultimodal[entry.Name] = entry.Value.GetDouble();
+                        rawDetails["multimodal_tokens"] = rawMultimodal;
                     }
-
-                    rawDetails["multimodal_tokens"] = rawMultimodal;
                 }
 
                 raw["input_tokens_details"] = rawDetails;
