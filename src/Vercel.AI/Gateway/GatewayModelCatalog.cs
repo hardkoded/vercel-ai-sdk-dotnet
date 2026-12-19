@@ -1338,6 +1338,20 @@ internal static class GatewayModelCatalog
                     },
                 },
             },
+            ["google/gemini-helium"] = new()
+            {
+                Providers = ["google", "vertex"],
+                Reasoning = true,
+                Overrides = new Dictionary<string, IReadOnlyDictionary<string, ModelCapability>>
+                {
+                    ["google"] = new Dictionary<string, ModelCapability>
+                    {
+                        ["imageConfig"] = ModelCapability.When(
+                            "The Gemini API accepts imageSize, but does not support aspectRatio for this model. Image generation was not verified. 8K imageSize is rejected by Gateway."
+                        ),
+                    },
+                },
+            },
             ["google/gemini-4-neon"] = new()
             {
                 Providers = ["google", "vertex"],

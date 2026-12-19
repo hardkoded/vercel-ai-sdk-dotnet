@@ -114,12 +114,15 @@ public sealed class ConvertToGoogleInteractionsInputVideoFilePartsTests
         );
     }
 
-    [Fact]
+    [Theory]
+    [InlineData("agentic")]
+    [InlineData("auto")]
     [UpstreamTest(
-        Prefix + "maps per-file agentic processing onto a video block",
-        Coverage = UpstreamCoverage.Covered
+        Prefix + "maps per-file %s processing onto a video block",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "86e305493605918863b8ed320682d3e112475635"
     )]
-    public void maps_per_file_agentic_processing_onto_a_video_block()
+    public void maps_per_file_processing_onto_a_video_block(string processing)
     {
         var result = ConvertToGoogleInteractionsInputSupport.Convert(
             new UserModelMessage(
@@ -133,7 +136,7 @@ public sealed class ConvertToGoogleInteractionsInputVideoFilePartsTests
                     )
                     {
                         ProviderOptions = GoogleTestSupport.ProviderOptions(
-                            "{\"google\":{\"processing\":\"agentic\"}}"
+                            "{\"google\":{\"processing\":\"" + processing + "\"}}"
                         ),
                     },
                 }
@@ -142,7 +145,9 @@ public sealed class ConvertToGoogleInteractionsInputVideoFilePartsTests
 
         GoogleTestSupport.JsonEqual(
             result.Input,
-            "[{\"type\":\"user_input\",\"content\":[{\"type\":\"video\",\"uri\":\"https://www.youtube.com/watch?v=abc123\",\"processing\":\"agentic\"}]}]"
+            "[{\"type\":\"user_input\",\"content\":[{\"type\":\"video\",\"uri\":\"https://www.youtube.com/watch?v=abc123\",\"processing\":\""
+                + processing
+                + "\"}]}]"
         );
     }
 

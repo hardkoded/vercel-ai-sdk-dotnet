@@ -15,6 +15,21 @@ public sealed class GatewayModelCapabilitiesTests
 
     [Fact]
     [UpstreamTest(
+        Id + "preserves the Gemini Helium aspect ratio restriction on Google",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "86e305493605918863b8ed320682d3e112475635"
+    )]
+    public void Preserves_the_Gemini_Helium_aspect_ratio_restriction_on_Google()
+    {
+        var model = GatewayModelCapabilitiesLookup.Get("google/gemini-helium");
+
+        var language = model!.Endpoints["language"];
+        var condition = language.ProviderOptions["google"]["imageConfig"].Condition;
+        Assert.Contains("does not support aspectRatio", condition);
+    }
+
+    [Fact]
+    [UpstreamTest(
         Id
             + "exposes each model through its operation with public capabilities and resolved options",
         Coverage = UpstreamCoverage.Covered,
