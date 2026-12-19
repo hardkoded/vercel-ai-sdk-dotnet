@@ -269,10 +269,34 @@ public sealed class DoGenerateStatefulChainingTests
         );
     }
 
+    [Fact]
+    [UpstreamTest(
+        Prefix + "preserves minimal reasoning for Helium",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "86e305493605918863b8ed320682d3e112475635"
+    )]
+    public async Task Preserves_minimal_reasoning_for_Helium()
+    {
+        var handler = Basic();
+        var options = Options();
+        options.Reasoning = "minimal";
+
+        var result = await GoogleInteractionsStreamSupport
+            .Model(handler, "gemini-helium")
+            .DoGenerateAsync(options, CancellationToken.None);
+
+        Assert.Equal(
+            "minimal",
+            (string?)JsonNode.Parse(handler.Bodies[0])!["generation_config"]!["thinking_level"]
+        );
+        Assert.Empty(result.Warnings);
+    }
+
     [Theory]
     [InlineData("gemini-4-hydrogen")]
     [InlineData("gemini-4-hydrogen-eap")]
     [InlineData("gemini-4-neon")]
+    [InlineData("gemini-helium")]
     [UpstreamTest(
         Prefix + "passes the xhigh thinking level for %s",
         Coverage = UpstreamCoverage.Covered,
