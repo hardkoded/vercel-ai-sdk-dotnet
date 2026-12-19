@@ -499,7 +499,8 @@ public sealed class DecisionSubquadraticModel : IDecisionCaller
                 return
                     value.ValueKind == JsonValueKind.Number
                     && value.TryGetDouble(out var number)
-                    && double.IsFinite(number)
+                    && !double.IsNaN(number)
+                    && !double.IsInfinity(number)
                     ? number
                     : throw Malformed(name + " must be a finite number.");
             }
