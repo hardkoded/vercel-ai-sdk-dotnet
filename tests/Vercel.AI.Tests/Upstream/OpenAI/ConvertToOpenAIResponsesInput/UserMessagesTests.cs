@@ -307,10 +307,12 @@ public sealed class UserMessagesTests
                     {
                         ProviderOptions = new Dictionary<string, JsonElement>
                         {
-                            ["openai"] = JsonDocument.Parse("""{"imageDetail":"low"}""").RootElement.Clone(),
-                            ["azure"] = JsonDocument.Parse(
-                                """{"promptCacheBreakpoint":{"mode":"explicit"}}"""
-                            ).RootElement.Clone(),
+                            ["openai"] = JsonDocument
+                                .Parse("""{"imageDetail":"low"}""")
+                                .RootElement.Clone(),
+                            ["azure"] = JsonDocument
+                                .Parse("""{"promptCacheBreakpoint":{"mode":"explicit"}}""")
+                                .RootElement.Clone(),
                         },
                     },
                     FileContentPart.FromProviderReference(
@@ -366,8 +368,12 @@ public sealed class UserMessagesTests
                     {
                         ProviderOptions = new Dictionary<string, JsonElement>
                         {
-                            ["openai"] = JsonDocument.Parse("""{"imageDetail":"high"}""").RootElement.Clone(),
-                            ["azure"] = JsonDocument.Parse("""{"imageDetail":"low"}""").RootElement.Clone(),
+                            ["openai"] = JsonDocument
+                                .Parse("""{"imageDetail":"high"}""")
+                                .RootElement.Clone(),
+                            ["azure"] = JsonDocument
+                                .Parse("""{"imageDetail":"low"}""")
+                                .RootElement.Clone(),
                         },
                     }
                 ),

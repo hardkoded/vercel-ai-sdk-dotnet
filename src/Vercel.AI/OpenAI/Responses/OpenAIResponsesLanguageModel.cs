@@ -5623,10 +5623,16 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         IReadOnlyDictionary<string, JsonElement>? providerOptions,
         string providerOptionsName
     ) =>
-        OpenAIJson.String(PartProviderOptionsFor(providerOptions, providerOptionsName), "imageDetail")
+        OpenAIJson.String(
+            PartProviderOptionsFor(providerOptions, providerOptionsName),
+            "imageDetail"
+        )
         ?? (
             providerOptionsName == "azure"
-                ? OpenAIJson.String(PartProviderOptionsFor(providerOptions, "openai"), "imageDetail")
+                ? OpenAIJson.String(
+                    PartProviderOptionsFor(providerOptions, "openai"),
+                    "imageDetail"
+                )
                 : null
         );
 

@@ -316,7 +316,10 @@ internal static class OpenAIJson
     /// <summary>
     /// Reads <c>imageDetail</c> under each of <paramref name="namespaces"/>. Later namespaces win. Maps to <c>getProviderOption</c>.
     /// </summary>
-    public static string? ImageDetail(JsonElement? providerOptions, IReadOnlyList<string> namespaces)
+    public static string? ImageDetail(
+        JsonElement? providerOptions,
+        IReadOnlyList<string> namespaces
+    )
     {
         string? found = null;
         if (providerOptions is { ValueKind: JsonValueKind.Object } options)
