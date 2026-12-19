@@ -573,6 +573,45 @@ public static class GoogleModelCatalog
                 },
             },
         },
+        ["gemini-helium"] = new()
+        {
+            Types = ["language", "interactions"],
+            InteractionsSystemInput = true,
+            Language = new()
+            {
+                Documented = true,
+                Image = GoogleCap.Yes,
+                Audio = GoogleCap.Yes,
+                ExternalFileUrls = true,
+                ObjectGeneration = GoogleCap.Yes,
+                GoogleSearch = GoogleCap.Yes,
+                UrlContext = GoogleCap.Yes,
+                FunctionTools =
+                [
+                    GoogleFunctionToolFeature.Streaming,
+                    GoogleFunctionToolFeature.WithProviderTools,
+                    GoogleFunctionToolFeature.MultimodalResponses,
+                    GoogleFunctionToolFeature.ThoughtSignatures,
+                    GoogleFunctionToolFeature.WithResponseSchema,
+                    GoogleFunctionToolFeature.JsonResponseTool,
+                ],
+                ProviderTools = GoogleProviderTools.WithFileSearch,
+                CodeExecution = GoogleCap.Yes,
+                Reasoning = GoogleCap.Yes,
+                ThinkingLevels = ["minimal", "low", "medium", "high", "xhigh"],
+                ThinkingFormat = GoogleThinkingFormat.Level,
+                MinThinkingBudget = 0,
+                MaxThinkingBudget = 24576,
+                Sampling = GoogleCap.Yes,
+                Penalties = GoogleCap.VertexOnly,
+                SystemInstruction = GoogleSystemInstruction.System,
+                ProviderOptions = new Dictionary<string, ModelCapability>(StringComparer.Ordinal)
+                {
+                    ["audioTimestamp"] = GoogleCap.VertexOnly,
+                    ["imageConfig"] = GoogleCap.ImageSizeOnly,
+                },
+            },
+        },
         ["gemini-4-neon"] = new()
         {
             Types = ["language", "interactions"],

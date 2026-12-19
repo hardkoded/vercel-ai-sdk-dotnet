@@ -327,6 +327,9 @@ public static class GatewayModelId
     /// <summary><c>google/gemini-4-hydrogen</c>.</summary>
     public const string GoogleGemini4Hydrogen = "google/gemini-4-hydrogen";
 
+    /// <summary><c>google/gemini-helium</c>.</summary>
+    public const string GoogleGeminiHelium = "google/gemini-helium";
+
     /// <summary><c>google/gemini-4-neon</c>.</summary>
     public const string GoogleGemini4Neon = "google/gemini-4-neon";
 

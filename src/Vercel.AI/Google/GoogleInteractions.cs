@@ -909,10 +909,10 @@ public static class GoogleInteractionsInput
         if (processing.ValueKind == JsonValueKind.String)
         {
             var mode = processing.GetString();
-            return mode is "agentic" or "static"
+            return mode is "auto" or "agentic" or "static"
                 ? (resolution, JsonValue.Create(mode), referenceType)
                 : throw new AiSdkException(
-                    "providerOptions.google.processing must be one of: agentic, static."
+                    "providerOptions.google.processing must be one of: auto, agentic, static."
                 );
         }
 
@@ -924,7 +924,7 @@ public static class GoogleInteractionsInput
         )
         {
             throw InvalidFileOptions(
-                "providerOptions.google.processing must be agentic, static, or an object with type \"static\"."
+                "providerOptions.google.processing must be auto, agentic, static, or an object with type \"static\"."
             );
         }
 

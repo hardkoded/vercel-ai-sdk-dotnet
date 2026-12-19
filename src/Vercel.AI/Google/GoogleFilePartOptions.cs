@@ -87,7 +87,7 @@ public sealed class GoogleFilePartOptions
     public GoogleMediaResolution? MediaResolution { get; set; }
 
     /// <summary>
-    /// How Gemini processes a video file part: <c>AGENTIC</c> lets the model navigate the video timeline on demand,
+    /// How Gemini processes a video file part: <c>AUTO</c> uses static processing for short videos and agentic processing for long ones, <c>AGENTIC</c> lets the model navigate the video timeline on demand,
     /// <c>STATIC</c> samples frames at a fixed rate.
     /// </summary>
     [JsonPropertyName("mediaProcessing")]
@@ -160,14 +160,14 @@ public sealed class GoogleFilePartOptions
                 case "mediaProcessing":
                     try
                     {
-                        result[property.Name] = Enum("AGENTIC", "STATIC")(property.Value);
+                        result[property.Name] = Enum("AUTO", "AGENTIC", "STATIC")(property.Value);
                     }
                     catch (FormatException)
                     {
                         throw new InvalidArgumentException(
                             "providerOptions",
                             property.Value.GetRawText(),
-                            "mediaProcessing must be AGENTIC or STATIC."
+                            "mediaProcessing must be AUTO, AGENTIC or STATIC."
                         );
                     }
 
