@@ -5476,7 +5476,7 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     break;
                 case FileContentPart file:
                     var isImage = OpenAIJson.TopLevel(file.MediaType ?? string.Empty) == "image";
-                    var imageDetail = OpenAIJson.String(providerOptions, "imageDetail");
+                    var imageDetail = GetImageDetail(options, providerOptionsName);
                     if (file.ProviderReference != null && !isCustom)
                     {
                         var fileId = ProviderReferences.ResolveProviderReference(
@@ -5614,18 +5614,27 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
         string functionality
     ) => new(functionality, "'" + functionality + "' functionality not supported.");
 
-    private static string? ImageDetailFor(FileContentPart file, string providerOptionsName)
-    {
-        if (
-            file.ProviderOptions != null
-            && file.ProviderOptions.TryGetValue(providerOptionsName, out var named)
-        )
-        {
-            return OpenAIJson.String(named, "imageDetail");
-        }
+    private static string? ImageDetailFor(FileContentPart file, string providerOptionsName) =>
+        GetImageDetail(file.ProviderOptions, providerOptionsName);
 
-        return null;
-    }
+    // Azure also accepts OpenAI options under `openai`. `azure` wins for this option alone, so an `imageDetail` under `openai` is still
+    // read when the same part has other `azure` options. Maps to `getImageDetail`.
+    private static string? GetImageDetail(
+        IReadOnlyDictionary<string, JsonElement>? providerOptions,
+        string providerOptionsName
+    ) =>
+        OpenAIJson.String(
+            PartProviderOptionsFor(providerOptions, providerOptionsName),
+            "imageDetail"
+        )
+        ?? (
+            providerOptionsName == "azure"
+                ? OpenAIJson.String(
+                    PartProviderOptionsFor(providerOptions, "openai"),
+                    "imageDetail"
+                )
+                : null
+        );
 
     // A video file part becomes an input_video_reference item. Maps to the video branch of the file part conversion.
     private static JsonObject ConvertVideoFile(

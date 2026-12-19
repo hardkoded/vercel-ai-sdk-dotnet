@@ -322,6 +322,57 @@ public sealed class ResponsesDoGenerateTests
 
     [Fact]
     [UpstreamTest(
+        Id + "should accept imageDetail under the openai key",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "293c9208ba0681fe017cd6cd22b2469b6dc8fa6a"
+    )]
+    public async Task Should_accept_imageDetail_under_the_openai_key()
+    {
+        var capture = JsonFixture("azure-text.1");
+
+        await Generate(
+            capture,
+            new LanguageModelCallOptions
+            {
+                Prompt = new ModelMessage[]
+                {
+                    new UserModelMessage(
+                        new UserContentPart[]
+                        {
+                            new FileContentPart(
+                                "image/png",
+                                "https://example.com/a.png",
+                                null,
+                                null
+                            )
+                            {
+                                ProviderOptions = new Dictionary<string, JsonElement>
+                                {
+                                    ["openai"] = JsonDocument
+                                        .Parse("{\"imageDetail\":\"low\"}")
+                                        .RootElement.Clone(),
+                                },
+                            },
+                        }
+                    ),
+                },
+            }
+        );
+
+        var input = RequestBody(capture)["input"]!;
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse(
+                    "[{\"role\":\"user\",\"content\":[{\"type\":\"input_image\",\"image_url\":\"https://example.com/a.png\",\"detail\":\"low\"}]}]"
+                ),
+                input
+            ),
+            input.ToJsonString()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
         Id + "should forward include provider options to request body",
         Coverage = UpstreamCoverage.Covered
     )]

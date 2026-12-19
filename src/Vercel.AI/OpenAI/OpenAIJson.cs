@@ -313,6 +313,35 @@ internal static class OpenAIJson
         return String(OpenAIObject(providerOptions), "imageDetail");
     }
 
+    /// <summary>
+    /// Reads the string option <paramref name="key"/> under each of <paramref name="namespaces"/>. Later namespaces win. Maps to <c>getProviderOption</c>.
+    /// </summary>
+    public static string? GetProviderOption(
+        JsonElement? providerOptions,
+        IReadOnlyList<string> namespaces,
+        string key
+    )
+    {
+        string? found = null;
+        if (providerOptions is { ValueKind: JsonValueKind.Object } options)
+        {
+            foreach (var name in namespaces)
+            {
+                if (
+                    options.TryGetProperty(name, out var named)
+                    && named.ValueKind == JsonValueKind.Object
+                    && named.TryGetProperty(key, out var detail)
+                    && detail.ValueKind == JsonValueKind.String
+                )
+                {
+                    found = detail.GetString();
+                }
+            }
+        }
+
+        return found;
+    }
+
     public static LanguageModelUsage ChatUsage(JsonElement? usage)
     {
         return ConvertOpenAIChatUsage.Convert(usage);
