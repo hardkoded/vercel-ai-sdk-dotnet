@@ -120,6 +120,26 @@ public sealed class ProviderOptionsTests
     }
 
     [Fact]
+    [UpstreamTest(
+        Prefix + "should pass omniReferenceTaskType and outputFormat in snake_case",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_pass_omniReferenceTaskType_and_outputFormat_in_snake_case()
+    {
+        var handler = VideoHandler();
+        await VideoModel(handler)
+            .DoStartAsync(
+                Start(options: "{\"omniReferenceTaskType\":\"edit\",\"outputFormat\":\"mov\"}"),
+                CancellationToken.None
+            )
+            .ConfigureAwait(false);
+        JsonAssert.Equal(
+            Body(handler),
+            StartBody(",\"omni_reference_task_type\":\"edit\",\"output_format\":\"mov\"")
+        );
+    }
+
+    [Fact]
     [UpstreamTest(Prefix + "should pass draft option", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_pass_draft_option()
     {
@@ -367,6 +387,33 @@ public sealed class ProviderOptionsTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "should add a reference audio from inputReferences with audio media type",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task Should_add_a_reference_audio_from_inputReferences_with_audio_media_type()
+    {
+        var content = await StartContent(
+                Start(
+                    references: new[]
+                    {
+                        VideoModelFile.FromUrl("https://example.com/a.mp3", "audio/mpeg"),
+                    }
+                ),
+                "dreamina-seedance-2-6-261215"
+            )
+            .ConfigureAwait(false);
+        JsonAssert.Equal(
+            content,
+            "["
+                + TextPart
+                + ","
+                + Part("audio_url", "https://example.com/a.mp3", "reference_audio")
+                + "]"
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "should add a reference image from inputReferences with image media type",
         Coverage = UpstreamCoverage.Covered
     )]
@@ -439,7 +486,7 @@ public sealed class ProviderOptionsTests
             warning.Type == "unsupported"
             && warning.Feature == "inputReferences"
             && warning.Details
-                == "ByteDance requires an explicit mediaType to route URL references as video or image. Pass { data: url, mediaType: \"video/mp4\" } for video references. The reference was treated as an image."
+                == "ByteDance requires an explicit mediaType to route URL references as video, audio or image. Pass { data: url, mediaType: \"video/mp4\" } for video references. The reference was treated as an image."
         );
         JsonAssert.Equal(
             Body(handler)["content"],

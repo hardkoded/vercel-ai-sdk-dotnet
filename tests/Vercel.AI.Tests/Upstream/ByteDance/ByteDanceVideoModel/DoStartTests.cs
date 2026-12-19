@@ -145,6 +145,25 @@ public sealed class DoStartTests
         JsonAssert.Equal(Body(handler), StartBody(",\"resolution\":\"480p\""));
     }
 
+    [Theory]
+    [InlineData("3840x2160", "4k")]
+    [InlineData("2160x3840", "4k")]
+    [InlineData("3326x2494", "4k")]
+    [InlineData("2494x3326", "4k")]
+    [InlineData("2880x2880", "4k")]
+    [InlineData("4398x1886", "4k")]
+    [InlineData("854x480", "480p")]
+    [InlineData("480x854", "480p")]
+    [UpstreamTest(Prefix + "should map %s resolution to %s", Coverage = UpstreamCoverage.Covered)]
+    public async Task Should_map_resolution_to_level(string resolution, string level)
+    {
+        var handler = VideoHandler();
+        await VideoModel(handler)
+            .DoStartAsync(Start(resolution: resolution), CancellationToken.None)
+            .ConfigureAwait(false);
+        JsonAssert.Equal(Body(handler), StartBody(",\"resolution\":\"" + level + "\""));
+    }
+
     [Fact]
     [UpstreamTest(
         Prefix + "should pass through unmapped resolution values",
