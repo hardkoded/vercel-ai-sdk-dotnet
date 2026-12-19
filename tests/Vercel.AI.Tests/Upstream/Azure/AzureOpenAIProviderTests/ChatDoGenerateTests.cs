@@ -174,6 +174,61 @@ public sealed class ChatDoGenerateTests
 
     [Fact]
     [UpstreamTest(
+        "packages/azure/src/azure-openai-provider.test.ts::chat > doGenerate::should accept imageDetail under the azure key",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "293c9208ba0681fe017cd6cd22b2469b6dc8fa6a"
+    )]
+    public async Task Should_accept_imageDetail_under_the_azure_key()
+    {
+        var handler = new BedrockRecordingHandler(ChatResponse);
+        var provider = AzureProvider.Create(
+            new AzureOpenAIOptions { ApiKey = "test-api-key", ResourceName = "test-resource" },
+            handler
+        );
+
+        await provider
+            .ChatModel("test-deployment", null)
+            .DoGenerateAsync(
+                new LanguageModelCallOptions
+                {
+                    Prompt = new ModelMessage[]
+                    {
+                        new UserModelMessage(
+                            new UserContentPart[]
+                            {
+                                new FileContentPart(
+                                    "image/png",
+                                    "https://example.com/a.png",
+                                    null,
+                                    null
+                                )
+                                {
+                                    ProviderOptions = new Dictionary<string, JsonElement>
+                                    {
+                                        ["azure"] = Parse("{\"imageDetail\":\"low\"}"),
+                                    },
+                                },
+                            }
+                        ),
+                    },
+                },
+                CancellationToken.None
+            );
+
+        var messages = JsonNode.Parse(handler.Body)!["messages"]!;
+        Assert.True(
+            JsonNode.DeepEquals(
+                JsonNode.Parse(
+                    "[{\"role\":\"user\",\"content\":[{\"type\":\"image_url\",\"image_url\":{\"url\":\"https://example.com/a.png\",\"detail\":\"low\"}}]}]"
+                ),
+                messages
+            ),
+            messages.ToJsonString()
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/azure/src/azure-openai-provider.test.ts::chat > doGenerate::should merge openai and azure options, preferring azure",
         Coverage = UpstreamCoverage.Covered,
         Commit = "6400cf8b881c1167e97d09be7f1bc74c97781d9d"

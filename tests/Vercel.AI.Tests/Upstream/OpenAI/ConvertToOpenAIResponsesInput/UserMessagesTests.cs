@@ -293,6 +293,124 @@ public sealed class UserMessagesTests
 
     [Fact]
     [UpstreamTest(
+        "packages/openai/src/responses/convert-to-openai-responses-input.test.ts::convertToOpenAIResponsesInput > user messages::should fall back to openai.imageDetail when providerOptionsName is azure",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "293c9208ba0681fe017cd6cd22b2469b6dc8fa6a"
+    )]
+    public void Should_fall_back_to_openai_imageDetail_when_providerOptionsName_is_azure()
+    {
+        var result = ConvertPrompt(
+            new ModelMessage[]
+            {
+                User(
+                    new FileContentPart("image/png", "https://example.com/a.png", null, null)
+                    {
+                        ProviderOptions = new Dictionary<string, JsonElement>
+                        {
+                            ["openai"] = JsonDocument.Parse("""{"imageDetail":"low"}""").RootElement.Clone(),
+                            ["azure"] = JsonDocument.Parse(
+                                """{"promptCacheBreakpoint":{"mode":"explicit"}}"""
+                            ).RootElement.Clone(),
+                        },
+                    },
+                    FileContentPart.FromProviderReference(
+                        "image/png",
+                        new Dictionary<string, string> { ["azure"] = "assistant-img-1" },
+                        providerOptions: Options("""{"openai":{"imageDetail":"high"}}""")
+                    )
+                ),
+                new ToolModelMessage(
+                    "call_1",
+                    "screenshot",
+                    new UserContentPart[]
+                    {
+                        new FileContentPart("image/png", "https://example.com/tool.png", null, null)
+                        {
+                            ProviderOptions = Options("""{"openai":{"imageDetail":"low"}}"""),
+                        },
+                    }
+                ),
+            },
+            providerOptionsName: "azure"
+        );
+
+        AssertInput(
+            """
+            [
+              {"role":"user","content":[
+                {"type":"input_image","image_url":"https://example.com/a.png","detail":"low","prompt_cache_breakpoint":{"mode":"explicit"}},
+                {"type":"input_image","file_id":"assistant-img-1","detail":"high"}
+              ]},
+              {"type":"function_call_output","call_id":"call_1","output":[
+                {"type":"input_image","image_url":"https://example.com/tool.png","detail":"low"}
+              ]}
+            ]
+            """,
+            result
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/openai/src/responses/convert-to-openai-responses-input.test.ts::convertToOpenAIResponsesInput > user messages::should prefer azure.imageDetail over openai.imageDetail when providerOptionsName is azure",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "293c9208ba0681fe017cd6cd22b2469b6dc8fa6a"
+    )]
+    public void Should_prefer_azure_imageDetail_over_openai_imageDetail_when_providerOptionsName_is_azure()
+    {
+        var result = ConvertPrompt(
+            new ModelMessage[]
+            {
+                User(
+                    new FileContentPart("image/png", "https://example.com/a.png", null, null)
+                    {
+                        ProviderOptions = new Dictionary<string, JsonElement>
+                        {
+                            ["openai"] = JsonDocument.Parse("""{"imageDetail":"high"}""").RootElement.Clone(),
+                            ["azure"] = JsonDocument.Parse("""{"imageDetail":"low"}""").RootElement.Clone(),
+                        },
+                    }
+                ),
+            },
+            providerOptionsName: "azure"
+        );
+
+        AssertInput(
+            """[{"role":"user","content":[{"type":"input_image","image_url":"https://example.com/a.png","detail":"low"}]}]""",
+            result
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/openai/src/responses/convert-to-openai-responses-input.test.ts::convertToOpenAIResponsesInput > user messages::should not fall back to openai.imageDetail for non-azure custom providerOptionsName",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "293c9208ba0681fe017cd6cd22b2469b6dc8fa6a",
+        Note = "The undefined detail is an absent property."
+    )]
+    public void Should_not_fall_back_to_openai_imageDetail_for_non_azure_custom_providerOptionsName()
+    {
+        var result = ConvertPrompt(
+            new ModelMessage[]
+            {
+                User(
+                    new FileContentPart("image/png", "https://example.com/a.png", null, null)
+                    {
+                        ProviderOptions = Options("""{"openai":{"imageDetail":"low"}}"""),
+                    }
+                ),
+            },
+            providerOptionsName: "meta"
+        );
+
+        AssertInput(
+            """[{"role":"user","content":[{"type":"input_image","image_url":"https://example.com/a.png"}]}]""",
+            result
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/openai/src/responses/convert-to-openai-responses-input.test.ts::convertToOpenAIResponsesInput > user messages::should convert messages with PDF file parts",
         Coverage = UpstreamCoverage.Covered
     )]

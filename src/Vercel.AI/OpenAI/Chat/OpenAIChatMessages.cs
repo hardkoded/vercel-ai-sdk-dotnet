@@ -119,10 +119,10 @@ public static class OpenAIChatMessages
     public static OpenAIChatMessageResult Convert(
         IReadOnlyList<ModelMessage> prompt,
         string systemMessageMode = "system",
-        IReadOnlyList<string>? promptCacheBreakpointNamespaces = null
+        IReadOnlyList<string>? providerOptionsNames = null
     )
     {
-        var namespaces = promptCacheBreakpointNamespaces ?? DefaultBreakpointNamespaces;
+        var namespaces = providerOptionsNames ?? DefaultBreakpointNamespaces;
         var messages = new List<OpenAIChatPromptMessage>();
         foreach (var message in prompt)
         {
@@ -184,17 +184,17 @@ public static class OpenAIChatMessages
             }
         }
 
-        return Convert(messages, systemMessageMode, promptCacheBreakpointNamespaces);
+        return Convert(messages, systemMessageMode, providerOptionsNames);
     }
 
     /// <summary>Converts prepared messages. <paramref name="systemMessageMode"/> is <c>system</c>, <c>developer</c>, or <c>remove</c>.</summary>
     public static OpenAIChatMessageResult Convert(
         IReadOnlyList<OpenAIChatPromptMessage> prompt,
         string systemMessageMode = "system",
-        IReadOnlyList<string>? promptCacheBreakpointNamespaces = null
+        IReadOnlyList<string>? providerOptionsNames = null
     )
     {
-        var namespaces = promptCacheBreakpointNamespaces ?? DefaultBreakpointNamespaces;
+        var namespaces = providerOptionsNames ?? DefaultBreakpointNamespaces;
         var messages = new JsonArray();
         var warnings = new List<OpenAICallWarning>();
         foreach (var message in prompt)
@@ -370,7 +370,7 @@ public static class OpenAIChatMessages
                 ["type"] = "image_url",
                 ["image_url"] = new JsonObject { ["url"] = url },
             };
-            var detail = OpenAIJson.ImageDetail(part.ProviderOptions);
+            var detail = OpenAIJson.ImageDetail(part.ProviderOptions, namespaces);
             if (!string.IsNullOrEmpty(detail))
             {
                 ((JsonObject)image["image_url"]!)["detail"] = detail;
