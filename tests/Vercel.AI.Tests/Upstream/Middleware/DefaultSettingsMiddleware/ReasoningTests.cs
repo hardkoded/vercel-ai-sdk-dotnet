@@ -12,7 +12,10 @@ public sealed class ReasoningTests
     private const string Id = FileId + "reasoning::";
 
     [Fact]
-    [UpstreamTest(Id + "should apply default reasoning when omitted from params", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Id + "should apply default reasoning when omitted from params",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task Should_apply_default_reasoning_when_omitted_from_params()
     {
         var parameters = Params();
@@ -24,7 +27,10 @@ public sealed class ReasoningTests
     }
 
     [Fact]
-    [UpstreamTest(Id + "should use default reasoning when param reasoning is undefined", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Id + "should use default reasoning when param reasoning is undefined",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task Should_use_default_reasoning_when_param_reasoning_is_undefined()
     {
         var parameters = Params();
@@ -36,7 +42,10 @@ public sealed class ReasoningTests
     }
 
     [Fact]
-    [UpstreamTest(Id + "should prioritize param reasoning over default", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Id + "should prioritize param reasoning over default",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task Should_prioritize_param_reasoning_over_default()
     {
         var parameters = Params();
@@ -48,7 +57,10 @@ public sealed class ReasoningTests
     }
 
     [Fact]
-    [UpstreamTest(Id + "should prioritize provider-default param reasoning over default", Coverage = UpstreamCoverage.Covered)]
+    [UpstreamTest(
+        Id + "should prioritize provider-default param reasoning over default",
+        Coverage = UpstreamCoverage.Covered
+    )]
     public async Task Should_prioritize_provider_default_param_reasoning_over_default()
     {
         var parameters = Params();
