@@ -14,7 +14,8 @@ public sealed class ReasoningTests
     [Fact]
     [UpstreamTest(
         Id + "should apply default reasoning when omitted from params",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "94bffe07b2a3de442ad262d1e245940f1172fe86"
     )]
     public async Task Should_apply_default_reasoning_when_omitted_from_params()
     {
@@ -29,7 +30,8 @@ public sealed class ReasoningTests
     [Fact]
     [UpstreamTest(
         Id + "should use default reasoning when param reasoning is undefined",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "94bffe07b2a3de442ad262d1e245940f1172fe86"
     )]
     public async Task Should_use_default_reasoning_when_param_reasoning_is_undefined()
     {
@@ -44,7 +46,8 @@ public sealed class ReasoningTests
     [Fact]
     [UpstreamTest(
         Id + "should prioritize param reasoning over default",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "94bffe07b2a3de442ad262d1e245940f1172fe86"
     )]
     public async Task Should_prioritize_param_reasoning_over_default()
     {
@@ -59,7 +62,8 @@ public sealed class ReasoningTests
     [Fact]
     [UpstreamTest(
         Id + "should prioritize provider-default param reasoning over default",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "94bffe07b2a3de442ad262d1e245940f1172fe86"
     )]
     public async Task Should_prioritize_provider_default_param_reasoning_over_default()
     {
