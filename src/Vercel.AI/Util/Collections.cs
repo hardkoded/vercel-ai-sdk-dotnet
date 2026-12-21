@@ -89,7 +89,8 @@ public static class Collections
             return direct;
         }
 
-        for (var i = text.Length - 1; i >= 0; i--)
+        // A complete match was already ruled out. Try the longest partial prefix first.
+        for (var i = Math.Max(0, text.Length - searchedText!.Length + 1); i < text.Length; i++)
         {
             var suffix = text.Substring(i);
             if (searchedText.StartsWith(suffix, StringComparison.Ordinal))

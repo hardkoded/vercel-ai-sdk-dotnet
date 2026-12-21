@@ -945,6 +945,28 @@ public sealed class EmbedTests
         }
     }
 
+    [Theory]
+    [InlineData(2)]
+    [InlineData(int.MaxValue)]
+    [InlineData(null)]
+    [UpstreamTest(
+        Many + "::result.embedding::skips empty input with a count limit of %s",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "9224ff833cd5ad3cdff3f54bdc84cfe4a881d604"
+    )]
+    public async Task Skips_empty_input_with_a_count_limit_of(int? maxEmbeddingsPerCall)
+    {
+        var model = new EmbedFake { MaxEmbeddingsPerCall = maxEmbeddingsPerCall };
+        var result = await EmbedMany.EmbedManyAsync(
+            new EmbedManyRequest { Model = model, Values = Array.Empty<string>() }
+        );
+
+        Assert.Empty(model.Calls);
+        Assert.Empty(result.Embeddings);
+        Assert.Equal(0, result.Usage.Tokens);
+        Assert.Empty(result.Responses);
+    }
+
     [Fact]
     [UpstreamTest(
         Many + "::result.embedding::should generate embeddings",

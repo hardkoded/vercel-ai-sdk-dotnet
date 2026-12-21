@@ -763,7 +763,7 @@ public static class EmbedMany
                         byteLimit is double bytes
                         && !double.IsPositiveInfinity(bytes)
                         && !double.IsNaN(bytes);
-                    if (!hasCountLimit && !hasByteLimit)
+                    if (values.Count > 0 && !hasCountLimit && !hasByteLimit)
                     {
                         var single = await CallAsync(
                                 model,

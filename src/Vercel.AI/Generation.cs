@@ -4164,6 +4164,13 @@ internal static class Generation
         var approvedToolApprovals = collected
             .ApprovedToolApprovals.Where(approval => !approval.ToolCall.ProviderExecuted)
             .ToList();
+        var hasPreStepApprovals =
+            collected.DeniedToolApprovals.Count > 0 || collected.ApprovedToolApprovals.Count > 0;
+        if (hasPreStepApprovals)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+
         var validated = await ToolApprovalValidation
             .ValidateApprovedToolApprovalsAsync(
                 new ValidateApprovedToolApprovalsOptions(approvedToolApprovals)
@@ -4180,6 +4187,11 @@ internal static class Generation
                 cancellationToken
             )
             .ConfigureAwait(false);
+
+        if (hasPreStepApprovals)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+        }
 
         // streamText reports every denied call, local or provider-executed, including one that already has its result.
         if (emit != null)
@@ -4326,6 +4338,7 @@ internal static class Generation
             toolMessages.Count == 1 ? toolMessages[0] : new ToolModelMessage(toolMessages);
         messages.Add(toolMessage);
         responseMessages.Add(toolMessage);
+        cancellationToken.ThrowIfCancellationRequested();
     }
 
     // The history in the shape that collectToolApprovals reads. Only the trailing tool messages count as the last tool message.
@@ -6030,7 +6043,7 @@ public class StreamTextResult
         [EnumeratorCancellation] CancellationToken cancellationToken
     )
     {
-        await foreach (var (chunk, isNewStep) in ReadPartialOutputs(cancellationToken))
+        await foreach (var (chunk, isNewStep, _) in ReadPartialOutputs(cancellationToken))
         {
             if (!isNewStep)
             {
@@ -6064,9 +6077,15 @@ public class StreamTextResult
         // A failure of the element transform ends the element stream, but not the generation: the stream is read to its end
         // first, so the producer finishes and the output reports its own error, as in upstream's pipeline.
         Exception? failure = null;
-        await foreach (var (chunk, isNewStep) in ReadPartialOutputs(cancellationToken))
+        await foreach (var (chunk, isNewStep, startsRetry) in ReadPartialOutputs(cancellationToken))
         {
-            if (isNewStep || failure != null)
+            if (isNewStep || startsRetry)
+            {
+                // A new step or a retried model call restarts the element delivery of its own counter.
+                transform = OutputSpecification!.CreateElementStreamTransform()!;
+            }
+
+            if (isNewStep || failure != null || chunk == null)
             {
                 continue;
             }
@@ -6113,9 +6132,11 @@ public class StreamTextResult
 
     // The partial output after each text delta of the first text block of a step that changes it. A step start is reported with isNewStep.
     // The partial outputs of a structured output are on the text deltas. Text output has none, so the text so far is the partial output.
-    private async IAsyncEnumerable<(EnrichedStreamPart? Chunk, bool IsNewStep)> ReadPartialOutputs(
-        [EnumeratorCancellation] CancellationToken cancellationToken
-    )
+    private async IAsyncEnumerable<(
+        EnrichedStreamPart? Chunk,
+        bool IsNewStep,
+        bool StartsRetry
+    )> ReadPartialOutputs([EnumeratorCancellation] CancellationToken cancellationToken)
     {
         var isText = OutputSpecification is not { IsJson: true };
         string? firstTextChunkId = null;
@@ -6126,7 +6147,15 @@ public class StreamTextResult
             {
                 firstTextChunkId = null;
                 text.Clear();
-                yield return (null, true);
+                yield return (null, true, false);
+                continue;
+            }
+
+            // Retry boundaries are internal. The part after one is marked, so each reader restarts its own counter.
+            var startsRetry = Util.ArrayOutputStream.ArrayRetryStarts.TryGetValue(part, out _);
+            if (startsRetry && part is not TextDeltaPart)
+            {
+                yield return (null, false, true);
                 continue;
             }
 
@@ -6139,7 +6168,7 @@ public class StreamTextResult
             {
                 if (delta.ArraySnapshot is not null || delta.PartialOutput is not null)
                 {
-                    yield return (new EnrichedStreamPart(delta), false);
+                    yield return (new EnrichedStreamPart(delta), false, startsRetry);
                 }
 
                 continue;
@@ -6159,7 +6188,8 @@ public class StreamTextResult
             text.Append(delta.Text);
             yield return (
                 new EnrichedStreamPart(JsonSerializer.SerializeToElement(text.ToString())),
-                false
+                false,
+                startsRetry
             );
         }
     }
