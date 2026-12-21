@@ -1363,8 +1363,9 @@ public sealed class AnthropicStream
         // Preserve partial client inputs for validation and reporting.
         if (stop == "max_tokens" && !_invalid)
         {
-            foreach (var (index, block) in _blocks.OrderBy(entry => entry.Key).ToArray())
+            foreach (var entry in _blocks.OrderBy(pair => pair.Key).ToArray())
             {
+                var block = entry.Value;
                 if (
                     block.Kind == "tool"
                     && !block.ProviderExecuted
@@ -1372,7 +1373,7 @@ public sealed class AnthropicStream
                     && !(_usesJsonTool && block.ToolName == "json")
                 )
                 {
-                    _blocks.Remove(index);
+                    _blocks.Remove(entry.Key);
                     var arguments = block.Input.Length == 0 ? "{}" : block.Input.ToString();
                     foreach (var part in FinishToolCall(block, arguments))
                     {
