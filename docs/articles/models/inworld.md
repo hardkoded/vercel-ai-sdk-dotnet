@@ -71,7 +71,7 @@ Any other `OutputFormat` adds an `unsupported` warning and falls back to `MP3`.
 
 ### Provider options
 
-Set these under `ProviderOptions["inworld"]`, as a JSON object with camelCase keys.
+Assign an `InworldSpeechModelOptions` to `ProviderOptions` as it is. Its properties are the options below in PascalCase (`SampleRate`, `DeliveryMode`, `TimestampType`, `LipsyncConfig` and so on); the enums are `InworldDeliveryMode`, `InworldTimestampType`, `InworldTextNormalization`, `InworldReasoning` and `InworldVisemeSet`. The table names the options by their wire keys.
 
 | Option | Description |
 | --- | --- |
@@ -122,7 +122,7 @@ The synchronous endpoint needs a container format (WAV, MP3, OGG, FLAC, M4A or W
 
 ### Provider options
 
-Set these under `ProviderOptions["inworld"]`.
+Assign an `InworldTranscriptionModelOptions` to `ProviderOptions` as it is. Its properties are the options below in PascalCase (`AudioEncoding` is an `InworldAudioEncoding`, `VoiceProfile` an `InworldVoiceProfileOptions`). The table names the options by their wire keys.
 
 | Option | Description |
 | --- | --- |

@@ -2,12 +2,10 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using Vercel.AI;
 using Vercel.AI.Deepgram;
 using Vercel.AI.OpenAI;
 using Vercel.AI.Operations;
-using Vercel.AI.Provider;
 
 if (
     string.IsNullOrEmpty(Environment.GetEnvironmentVariable("OPENAI_API_KEY"))
@@ -55,9 +53,10 @@ var result = StreamTranscribe.Start(
             DeepgramProvider.Create().TranscriptionModel("nova-3"),
         Audio = audio,
         InputAudioFormat = new AudioFormat("audio/pcm", 24000),
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new DeepgramTranscriptionModelOptions
         {
-            { "deepgram", new { language = "en", streaming = new { interimResults = true } } },
+            Language = "en",
+            Streaming = new DeepgramStreamingOptions { InterimResults = true },
         },
         CancellationToken = timeout.Token,
     }

@@ -141,3 +141,7 @@ The catalog keeps discontinued model ids for compatibility: GPT-4.1 nano, GPT-5 
 ## Typed image options
 
 `OpenAIImageModelOptions` builds the `openai` image options with validation (`Quality`, `Background`, `OutputFormat`, `Svg`, `Complexity`, `OutputCompression`, `User`, `SafetyIdentifier`). `OpenAIImageModelGenerationOptions` adds `Style`, `FrameCount`, `FrameDurationMs` and `Moderation`, and `OpenAIImageModelEditOptions` adds `InputFidelity`, `Markup` and `Moderation`. Pass `options.ToProviderOptions()` as the request provider options. It throws `InvalidArgumentException` for a value OpenAI does not accept.
+
+## Typed transcription and speech options
+
+Assign an `OpenAITranscriptionModelOptions` to the `ProviderOptions` of a transcription call as it is: `Include`, `Language`, `Languages`, `Keywords`, `Prompt`, `Temperature`, `TimestampGranularities`, `ResponseFormat`, `ChunkingStrategy` (an `OpenAIChunkingStrategy`, `Auto` or `ServerVad`) and `Streaming` (an `OpenAIStreamingTranscriptionOptions` with `Delay` and `Include`, for `gpt-live-transcribe`). An `OpenAISpeechModelOptions` carries the speech `Instructions` and `Speed`. Both throw `InvalidArgumentException` for a value OpenAI does not accept.

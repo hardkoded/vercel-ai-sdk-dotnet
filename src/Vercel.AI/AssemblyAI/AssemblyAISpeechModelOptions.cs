@@ -3,16 +3,21 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.AssemblyAI;
 
 /// <summary>
-/// Provider options for AssemblyAI speech generation, read from <c>providerOptions.assemblyai</c>.
+/// Provider options for AssemblyAI speech generation. Assign it to <c>ProviderOptions</c> as it is.
 /// Maps to <c>AssemblyAISpeechModelOptions</c> of <c>assemblyai-speech-model-options.ts</c>.
 /// </summary>
-public sealed class AssemblyAISpeechModelOptions
+public sealed class AssemblyAISpeechModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     private static readonly string[] Encodings = ["pcm_s16le", "pcm_mulaw", "pcm_alaw", "mp3"];
 
     private static readonly string[] Containers = ["raw", "wav"];
@@ -32,6 +37,20 @@ public sealed class AssemblyAISpeechModelOptions
 
     /// <summary>MP3 bit rate in bits per second (32000, 48000, 64000, 96000, 128000). MP3 output only. Maps to <c>bitRate</c>.</summary>
     public int? BitRate { get; set; }
+
+    /// <summary>Validates the options and returns them under <c>assemblyai</c>. Options that are not set are omitted.</summary>
+    /// <exception cref="InvalidArgumentException">An option has an unsupported value.</exception>
+    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    {
+        var json = new JsonObject();
+        json.Set("encoding", Encoding);
+        json.Set("container", Container);
+        json.Set("sampleRate", SampleRate);
+        json.Set("bitRate", BitRate);
+        var options = AudioProviderOptionsJson.Under(AssemblyAIProvider.ProviderId, json);
+        _ = Parse(options);
+        return options;
+    }
 
     /// <summary>Reads <c>providerOptions.assemblyai</c>. Maps to <c>parseProviderOptions</c> with <c>assemblyaiSpeechModelOptionsSchema</c>.</summary>
     /// <exception cref="InvalidArgumentException">An option has the wrong shape or an unsupported value.</exception>

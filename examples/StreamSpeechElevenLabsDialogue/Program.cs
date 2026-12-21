@@ -3,10 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Runtime.CompilerServices;
-using System.Text.Json;
 using Vercel.AI.ElevenLabs;
 using Vercel.AI.Operations;
-using Vercel.AI.Provider;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ELEVENLABS_API_KEY")))
 {
@@ -24,9 +22,9 @@ var result = StreamSpeech.Start(
     {
         Model = (IStreamingSpeechCaller)ElevenLabsProvider.Create().SpeechModel(modelId),
         TextStream = Script(),
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new ElevenLabsSpeechModelOptions
         {
-            { "elevenlabs", new { dialogue = new { voices = new[] { alice, bob } } } },
+            Dialogue = new ElevenLabsDialogueOptions { Voices = [alice, bob] },
         },
     }
 );
