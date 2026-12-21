@@ -66,6 +66,8 @@ public sealed class DecisionFilePart : DecisionStatePart
 /// <summary>A JSON part of decision state.</summary>
 public sealed class DecisionJsonPart : DecisionStatePart
 {
+    private static readonly JsonSerializerOptions s_webOptions = new(JsonSerializerDefaults.Web);
+
     /// <summary>Creates a JSON part. Any JSON value is valid.</summary>
     public DecisionJsonPart(JsonElement value)
         : base("json")
@@ -93,7 +95,7 @@ public sealed class DecisionJsonPart : DecisionStatePart
         }
 
         return new DecisionJsonPart(
-            JsonSerializer.SerializeToElement(value, options ?? DecisionState.ObjectOptions)
+            JsonSerializer.SerializeToElement(value, options ?? s_webOptions)
         );
     }
 }
@@ -172,6 +174,8 @@ public sealed class DecisionModelJsonPart : DecisionModelStatePart
 /// </summary>
 public sealed class DecisionState
 {
+    private static readonly JsonSerializerOptions s_webOptions = new(JsonSerializerDefaults.Web);
+
     private DecisionState(string? text, JsonElement? json, IReadOnlyList<DecisionStatePart>? parts)
     {
         Text = text;
@@ -210,18 +214,13 @@ public sealed class DecisionState
     }
 
     /// <summary>
-    /// Creates state from an object, such as an anonymous object or a record, serialized with
-    /// <paramref name="options"/>. Without options, property names are camelCase (<c>JsonSerializerDefaults.Web</c>). A value
-    /// that does not serialize to a JSON object throws <see cref="InvalidArgumentException"/>.
+    /// Creates state from a value that serializes to a JSON object. The value is serialized with web defaults
+    /// (a C# property <c>Message</c> becomes <c>message</c>) unless <paramref name="options"/> is given.
+    /// A value that serializes to anything but an object throws <see cref="InvalidArgumentException"/>, as in <see cref="FromJson"/>.
     /// </summary>
     public static DecisionState FromObject<T>(T value, JsonSerializerOptions? options = null)
     {
-        if (value is null)
-        {
-            throw new ArgumentNullException(nameof(value));
-        }
-
-        return FromJson(JsonSerializer.SerializeToElement(value, options ?? ObjectOptions));
+        return FromJson(JsonSerializer.SerializeToElement(value, options ?? s_webOptions));
     }
 
     /// <summary>Creates state from ordered parts.</summary>
@@ -245,8 +244,6 @@ public sealed class DecisionState
     {
         return From(parts);
     }
-
-    internal static readonly JsonSerializerOptions ObjectOptions = new(JsonSerializerDefaults.Web);
 
     internal const string InvalidMessage =
         "must be a string, JSON object, or array of text, file, or json parts";
