@@ -107,9 +107,10 @@ internal static class ProvidersDocs
             new AudioInput(Array.Empty<byte>(), "audio/mpeg", null),
             new ElevenLabsTranscriptionRequest
             {
-                ProviderOptions = JsonDocument
-                    .Parse("{\"elevenlabs\":{\"sourceUrl\":\"https://example.com/meeting.mp3\"}}")
-                    .RootElement.Clone(),
+                ProviderOptions = new ElevenLabsTranscriptionModelOptions
+                {
+                    SourceUrl = "https://example.com/meeting.mp3",
+                },
             },
             CancellationToken.None
         );
@@ -126,19 +127,13 @@ internal static class ProvidersDocs
             fileName: null
         )
         {
-            ProviderOptions = new SharedProviderOptions
+            ProviderOptions = new GoogleFilePartOptions
             {
+                VideoMetadata = new GoogleVideoMetadata
                 {
-                    "google",
-                    new
-                    {
-                        videoMetadata = new GoogleVideoMetadata
-                        {
-                            StartOffset = "60s",
-                            EndOffset = "600s",
-                            Fps = 1,
-                        },
-                    }
+                    StartOffset = "60s",
+                    EndOffset = "600s",
+                    Fps = 1,
                 },
             },
         };
@@ -229,12 +224,7 @@ internal static class ProvidersDocs
         #region articles-providers-6
         var system = new SystemModelMessage(
             "You are a helpful assistant. [... long system prompt ...]",
-            new Dictionary<string, JsonElement>
-            {
-                ["alibaba"] = JsonDocument
-                    .Parse("{\"cacheControl\":{\"type\":\"ephemeral\"}}")
-                    .RootElement.Clone(),
-            }
+            new AlibabaCacheControlOptions { CacheControl = new AlibabaCacheControl() }
         );
         #endregion
     }
@@ -248,11 +238,9 @@ internal static class ProvidersDocs
                 new TextContentPart("Context: Please analyze this document."),
                 new TextContentPart(longDocument)
                 {
-                    ProviderOptions = new Dictionary<string, JsonElement>
+                    ProviderOptions = new AlibabaCacheControlOptions
                     {
-                        ["alibaba"] = JsonDocument
-                            .Parse("{\"cacheControl\":{\"type\":\"ephemeral\"}}")
-                            .RootElement.Clone(),
+                        CacheControl = new AlibabaCacheControl(),
                     },
                 },
             }
@@ -777,12 +765,7 @@ internal static class ProvidersDocs
         #region articles-providers-34
         var part = new TextContentPart("Long reference material reused across requests...")
         {
-            ProviderOptions = new Dictionary<string, JsonElement>
-            {
-                ["minimax"] = JsonDocument
-                    .Parse("{\"cacheControl\":{\"type\":\"ephemeral\"}}")
-                    .RootElement.Clone(),
-            },
+            ProviderOptions = new MiniMaxCacheControlOptions { CacheControl = true },
         };
         #endregion
     }
@@ -912,25 +895,25 @@ internal static class ProvidersDocs
     )
     {
         #region articles-providers-42
-        var options = JsonDocument
-            .Parse(
-                """
-                {
-                  "languageConfig": { "languages": ["en"], "codeSwitching": false },
-                  "piiRedaction": true,
-                  "piiRedactionConfig": { "processedTextType": "MARKER" }
-                }
-                """
-            )
-            .RootElement;
-
         var model = (GladiaProvider.GladiaTranscriptionModel)
             provider.TranscriptionModel("solaria-3");
         var result = await model.TranscribeAsync(
             new AudioInput(audio, "audio/wav", null),
             new GladiaTranscriptionRequest
             {
-                ProviderOptions = new Dictionary<string, JsonElement> { ["gladia"] = options },
+                ProviderOptions = new GladiaTranscriptionModelOptions
+                {
+                    LanguageConfig = new GladiaLanguageConfig
+                    {
+                        Languages = ["en"],
+                        CodeSwitching = false,
+                    },
+                    PiiRedaction = true,
+                    PiiRedactionConfig = new GladiaPiiRedactionConfig
+                    {
+                        ProcessedTextType = GladiaPiiProcessedTextType.Marker,
+                    },
+                },
             },
             cancellationToken
         );
@@ -1061,9 +1044,9 @@ internal static class ProvidersDocs
                 Model = model,
                 System = "Keep replies brief.",
                 Prompt = "Remember that my favorite color is cobalt blue.",
-                ProviderOptions = new SharedProviderOptions
+                ProviderOptions = new AnthropicLanguageModelOptions
                 {
-                    { "anthropic", new { thread = new { type = "create" } } },
+                    Thread = new AnthropicThread { Type = AnthropicThreadType.Create },
                 },
             }
         );
@@ -1073,18 +1056,12 @@ internal static class ProvidersDocs
             {
                 Model = model,
                 Prompt = "What is my favorite color?",
-                ProviderOptions = new SharedProviderOptions
+                ProviderOptions = new AnthropicLanguageModelOptions
                 {
+                    Thread = new AnthropicThread
                     {
-                        "anthropic",
-                        new
-                        {
-                            thread = new
-                            {
-                                type = "continue",
-                                previousMessageId = first.Response.Id,
-                            },
-                        }
+                        Type = AnthropicThreadType.Continue,
+                        PreviousMessageId = first.Response.Id,
                     },
                 },
             }
@@ -1110,16 +1087,10 @@ internal static class ProvidersDocs
         var options = new GenerateTextOptions
         {
             #region articles-providers-51
-            ProviderOptions = new Dictionary<string, JsonElement>
+            ProviderOptions = new OpenAILanguageModelChatOptions
             {
-                ["openai"] = OperationJson.Parse(
-                    """
-                    {
-                      "safetyIdentifier": "user-123",
-                      "promptCacheKey": "tenant-42"
-                    }
-                    """
-                ),
+                SafetyIdentifier = "user-123",
+                PromptCacheKey = "tenant-42",
             },
             #endregion
         };
@@ -1226,13 +1197,14 @@ internal static class ProvidersDocs
         var options = new LanguageModelCallOptions
         {
             Prompt = [new UserModelMessage(prompt)],
-            ProviderOptions = new Dictionary<string, JsonElement>
+            ProviderOptions = new OpenAILanguageModelResponsesOptions
             {
-                ["openai"] = JsonDocument
-                    .Parse(
-                        "{\"promptCacheOptions\":{\"mode\":\"implicit\",\"ttl\":\"12h\",\"prewarm\":true}}"
-                    )
-                    .RootElement.Clone(),
+                PromptCacheOptions = new OpenAIPromptCacheOptions
+                {
+                    Mode = OpenAIPromptCacheMode.Implicit,
+                    Ttl = OpenAIPromptCacheTtl.Hours12,
+                    Prewarm = true,
+                },
             },
         };
         #endregion
@@ -1243,10 +1215,7 @@ internal static class ProvidersDocs
         #region articles-providers-58
         var alice = new UserModelMessage("My favorite color is blue.")
         {
-            ProviderOptions = new Dictionary<string, JsonElement>
-            {
-                ["openai"] = JsonDocument.Parse("{\"name\":\"alice\"}").RootElement.Clone(),
-            },
+            ProviderOptions = new OpenAIChatMessageOptions { Name = "alice" },
         };
         #endregion
     }

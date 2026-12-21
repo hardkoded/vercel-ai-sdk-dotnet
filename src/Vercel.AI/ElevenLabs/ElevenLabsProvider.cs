@@ -646,7 +646,7 @@ public sealed class ElevenLabsSpeechResult
 public sealed class ElevenLabsTranscriptionRequest
 {
     /// <summary>Provider options. The <c>elevenlabs</c> object is read.</summary>
-    public JsonElement? ProviderOptions { get; set; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
 
     /// <summary>Headers merged over the provider headers.</summary>
     public IDictionary<string, string>? Headers { get; set; }
@@ -2521,7 +2521,15 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
                     new AudioInput(call.Audio, call.MediaType, null),
                     new ElevenLabsTranscriptionRequest
                     {
-                        ProviderOptions = call.ProviderOptions,
+                        ProviderOptions =
+                            call.ProviderOptions.ValueKind == JsonValueKind.Object
+                                ? call
+                                    .ProviderOptions.EnumerateObject()
+                                    .ToDictionary(
+                                        property => property.Name,
+                                        property => property.Value.Clone()
+                                    )
+                                : null,
                         Headers = call.Headers.ToDictionary(pair => pair.Key, pair => pair.Value),
                     },
                     cancellationToken
@@ -2690,8 +2698,9 @@ public sealed class ElevenLabsProvider : OpenAICompatibleProvider
 
             var timestamp = _provider.Now();
             var warnings = new List<ModelWarning>();
-            ElevenLabsTranscriptionModelOptions.Validate(request?.ProviderOptions);
-            var elevenlabs = ElevenLabsObject(request?.ProviderOptions);
+            var providerOptions = OperationJson.ToElement(request?.ProviderOptions);
+            ElevenLabsTranscriptionModelOptions.Validate(providerOptions);
+            var elevenlabs = ElevenLabsObject(providerOptions);
             if (Child(elevenlabs, "streaming") != null)
             {
                 warnings.Add(

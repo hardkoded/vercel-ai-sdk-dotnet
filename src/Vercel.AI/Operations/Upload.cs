@@ -236,7 +236,7 @@ public sealed class UploadFileRequest
     public IReadOnlyDictionary<string, string>? Headers { get; set; }
 
     /// <summary>Provider options. Null when omitted.</summary>
-    public JsonElement? ProviderOptions { get; set; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
 
     /// <summary>True when the caller set <see cref="ProviderOptions"/>, including an explicit null.</summary>
     public bool ProviderOptionsSpecified { get; set; }
@@ -272,7 +272,9 @@ public static class UploadFile
                         request.Filename,
                         token,
                         request.Headers,
-                        request.ProviderOptionsSpecified ? request.ProviderOptions : null
+                        request.ProviderOptionsSpecified
+                            ? OperationJson.ToElement(request.ProviderOptions)
+                            : null
                     ),
                     token
                 )
@@ -517,7 +519,7 @@ public sealed class UploadSkillRequest
     public string? DisplayTitle { get; set; }
 
     /// <summary>Provider options.</summary>
-    public JsonElement? ProviderOptions { get; set; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
 }
 
 /// <summary>Uploads a skill. Maps to <c>uploadSkill</c>.</summary>
@@ -544,7 +546,11 @@ public static class UploadSkill
 
         return await store
             .UploadSkillAsync(
-                new UploadSkillCall(files, request.DisplayTitle, request.ProviderOptions),
+                new UploadSkillCall(
+                    files,
+                    request.DisplayTitle,
+                    OperationJson.ToElement(request.ProviderOptions)
+                ),
                 cancellationToken
             )
             .ConfigureAwait(false);

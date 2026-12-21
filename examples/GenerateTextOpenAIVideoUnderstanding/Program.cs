@@ -33,9 +33,7 @@ var uploaded = await UploadFile.UploadFileAsync(
         Data = await File.ReadAllBytesAsync(videoPath),
         Filename = "prudence.mp4",
         MediaType = "video/mp4",
-        ProviderOptions = JsonSerializer.SerializeToElement(
-            new OpenAIFilesOptions { Purpose = "user_data" }
-        ),
+        ProviderOptions = new OpenAIFilesOptions { Purpose = "user_data" },
         ProviderOptionsSpecified = true,
     }
 );

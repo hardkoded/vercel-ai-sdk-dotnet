@@ -195,7 +195,10 @@ public sealed class UploadAndSpeechTests
     public async Task Forwards_provider_options()
     {
         var store = new RecordingFiles();
-        var options = OperationJson.Parse("{\"openai\":{\"purpose\":\"assistants\"}}");
+        var options = new Dictionary<string, JsonElement>
+        {
+            ["openai"] = JsonSerializer.SerializeToElement(new { purpose = "assistants" }),
+        };
         await UploadFile.UploadFileAsync(
             new UploadFileRequest
             {
@@ -439,7 +442,10 @@ public sealed class UploadAndSpeechTests
     public async Task Passes_skill_provider_options()
     {
         var store = new RecordingSkills();
-        var options = OperationJson.Parse("{\"anthropic\":{\"display\":true}}");
+        var options = new Dictionary<string, JsonElement>
+        {
+            ["anthropic"] = JsonSerializer.SerializeToElement(new { display = true }),
+        };
         await UploadSkill.UploadSkillAsync(
             new UploadSkillRequest
             {

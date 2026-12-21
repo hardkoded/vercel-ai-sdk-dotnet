@@ -87,14 +87,11 @@ var result = await Decide.DecideAsync(
         Model = provider.DecisionModel("jev-latest"),
         State = state,
         Questions = questions,
-        ProviderOptions = new SharedProviderOptions
-        {
-            { "typesafe", new { longContext = true } },
-        },
+        ProviderOptions = new TypeSafeAiDecisionModelOptions { LongContext = true },
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/TypeSafeAiDocs.cs#L115-L128' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-typesafe-ai-3' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/TypeSafeAiDocs.cs#L115-L125' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-typesafe-ai-3' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Images
@@ -119,38 +116,30 @@ Set `InsertReference` of `TypeSafeAiFilePartProviderOptions` to `false` to send 
 <!-- snippet: articles-typesafe-ai-4 -->
 <a id='snippet-articles-typesafe-ai-4'></a>
 ```cs
-static Dictionary<string, object?> Image(
-    string path,
-    Dictionary<string, object?> typesafe
-) =>
-    new()
+static DecisionFilePart Image(string path, TypeSafeAiFilePartProviderOptions typesafe) =>
+    new("image/jpeg", FilePartInput.FromBytes(File.ReadAllBytes(path)))
     {
-        ["type"] = "file",
-        ["mediaType"] = "image/jpeg",
-        ["data"] = new Dictionary<string, object?>
-        {
-            ["type"] = "data",
-            ["data"] = File.ReadAllBytes(path),
-        },
-        ["providerOptions"] = new Dictionary<string, object?> { ["typesafe"] = typesafe },
+        ProviderOptions = typesafe,
     };
 
-var state = new List<object?>
-{
-    new Dictionary<string, object?>
-    {
-        ["type"] = "json",
-        ["value"] = new Dictionary<string, object?> { ["photo"] = "[found-dog]" },
-    },
-    Image("found-dog.jpg", new() { ["reference"] = "[found-dog]" }),
+var state = DecisionState.From([
+    DecisionJsonPart.FromObject(new { photo = "[found-dog]" }),
+    Image(
+        "found-dog.jpg",
+        new TypeSafeAiFilePartProviderOptions { Reference = "[found-dog]" }
+    ),
     Image(
         "lost-dog-poster.jpg",
-        new() { ["reference"] = "[poster]", ["insertReference"] = false }
+        new TypeSafeAiFilePartProviderOptions
+        {
+            Reference = "[poster]",
+            InsertReference = false,
+        }
     ),
-};
+]);
 // Question: "Is the dog in `photo` the same dog as in [poster]?"
 ```
-<sup><a href='/examples/ArticleDocs/TypeSafeAiDocs.cs#L133-L164' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-typesafe-ai-4' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/TypeSafeAiDocs.cs#L130-L153' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-typesafe-ai-4' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Errors

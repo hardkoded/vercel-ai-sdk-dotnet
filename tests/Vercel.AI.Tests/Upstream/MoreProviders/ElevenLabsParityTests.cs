@@ -230,7 +230,7 @@ public sealed class ElevenLabsParityTests
     {
         var request = new ElevenLabsTranscriptionRequest
         {
-            ProviderOptions = Options("{\"streaming\":{\"includeTimestamps\":true}}"),
+            ProviderOptions = OptionsMap("{\"streaming\":{\"includeTimestamps\":true}}"),
         };
         var result = await TranscriptionModel(TranscriptHandler())
             .TranscribeAsync(Audio(), request, CancellationToken.None);
@@ -312,7 +312,7 @@ public sealed class ElevenLabsParityTests
         var handler = TranscriptHandler();
         var request = new ElevenLabsTranscriptionRequest
         {
-            ProviderOptions = Options(
+            ProviderOptions = OptionsMap(
                 "{\"languageCode\":\"en\",\"fileFormat\":\"pcm_s16le_16\",\"tagAudioEvents\":false,\"numSpeakers\":2,\"timestampsGranularity\":\"character\",\"diarize\":true}"
             ),
         };
@@ -351,7 +351,7 @@ public sealed class ElevenLabsParityTests
         var handler = TranscriptHandler();
         var request = new ElevenLabsTranscriptionRequest
         {
-            ProviderOptions = Options("{\"sourceUrl\":\"https://example.com/audio.mp3\"}"),
+            ProviderOptions = OptionsMap("{\"sourceUrl\":\"https://example.com/audio.mp3\"}"),
         };
         var result = await TranscriptionModel(handler)
             .TranscribeAsync(
@@ -389,7 +389,7 @@ public sealed class ElevenLabsParityTests
         var handler = TranscriptHandler();
         var request = new ElevenLabsTranscriptionRequest
         {
-            ProviderOptions = Options("{\"sourceUrl\":\"https://example.com/audio.mp3\"}"),
+            ProviderOptions = OptionsMap("{\"sourceUrl\":\"https://example.com/audio.mp3\"}"),
         };
         var result = await TranscriptionModel(handler)
             .TranscribeAsync(Audio(), request, CancellationToken.None);
@@ -418,7 +418,10 @@ public sealed class ElevenLabsParityTests
         var handler = TranscriptHandler();
         var request = elevenlabsOptions is null
             ? null
-            : new ElevenLabsTranscriptionRequest { ProviderOptions = Options(elevenlabsOptions) };
+            : new ElevenLabsTranscriptionRequest
+            {
+                ProviderOptions = OptionsMap(elevenlabsOptions),
+            };
         await TranscriptionModel(handler).TranscribeAsync(Audio(), request, CancellationToken.None);
 
         var diarize = Fields(handler.Calls[0].Text)
@@ -544,6 +547,14 @@ public sealed class ElevenLabsParityTests
     private static AudioInput Audio()
     {
         return new AudioInput(new byte[] { 1, 2, 3 }, "audio/wav", null);
+    }
+
+    private static IReadOnlyDictionary<string, JsonElement> OptionsMap(string elevenlabs)
+    {
+        return JsonDocument
+            .Parse("{\"elevenlabs\":" + elevenlabs + "}")
+            .RootElement.EnumerateObject()
+            .ToDictionary(property => property.Name, property => property.Value.Clone());
     }
 
     private static JsonElement Options(string elevenlabs)
