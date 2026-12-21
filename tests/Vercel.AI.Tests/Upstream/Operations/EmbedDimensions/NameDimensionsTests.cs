@@ -28,9 +28,10 @@ public sealed class NameDimensionsTests
     public async Task Forwards_dimensions_and_leaves_provider_options_unchanged(string name)
     {
         var model = CreateModel(name);
-        var providerOptions = JsonSerializer.Deserialize<JsonElement>(
-            "{\"test\":{\"dimensions\":2}}"
-        );
+        var providerOptions = new Dictionary<string, JsonElement>
+        {
+            ["test"] = JsonSerializer.SerializeToElement(new { dimensions = 2 }),
+        };
         var starts = new List<EmbedStartEvent>();
         var telemetryStarts = new List<EmbedStartEvent>();
         var embedStarts = new List<EmbeddingModelCallStartEvent>();
@@ -78,7 +79,10 @@ public sealed class NameDimensionsTests
         foreach (var call in model.Calls)
         {
             Assert.Equal(3, call.Dimensions);
-            Assert.Equal(providerOptions.GetRawText(), call.ProviderOptions!.Value.GetRawText());
+            Assert.Equal(
+                OperationJson.Serialize(providerOptions).GetRawText(),
+                call.ProviderOptions!.Value.GetRawText()
+            );
         }
 
         Assert.Equal(3, Assert.Single(starts).Dimensions);

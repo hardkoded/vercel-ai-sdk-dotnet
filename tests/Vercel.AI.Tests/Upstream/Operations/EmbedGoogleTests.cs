@@ -40,11 +40,9 @@ public sealed class EmbedGoogleTests
                 {
                     Model = model,
                     Values = values,
-                    ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
-                        ContentJson(201, index =>
+                    ProviderOptions = ContentOptions(201, index =>
                             index % 3 == 0 ? "null" : "[{\"text\":\"context " + index + "\"}]"
-                        )
-                    )),
+                        ),
                     MaxParallelCalls = parallel,
                     MaxRetries = 0,
                 }
@@ -93,11 +91,7 @@ public sealed class EmbedGoogleTests
                 {
                     Model = model,
                     Values = Enumerable.Repeat("document", count).ToArray(),
-                    ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
-                        "{\"google\":{\"outputDimensionality\":\"128\",\"content\":"
-                            + ContentArray(count, _ => "[{\"text\":\"context\"}]")
-                            + "}}"
-                    )),
+                    ProviderOptions = ContentOptions(count, _ => "[{\"text\":\"context\"}]", "128"),
                     MaxRetries = 0,
                 }
             );
@@ -127,9 +121,7 @@ public sealed class EmbedGoogleTests
             {
                 Model = model,
                 Values = Enumerable.Repeat(string.Empty, 201).ToArray(),
-                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
-                    ContentJson(201, index => "[{\"text\":\"context " + index + "\"}]")
-                )),
+                ProviderOptions = ContentOptions(201, index => "[{\"text\":\"context " + index + "\"}]"),
                 MaxParallelCalls = 1,
                 MaxRetries = 1,
             }
@@ -162,7 +154,7 @@ public sealed class EmbedGoogleTests
                 {
                     Model = model,
                     Values = Enumerable.Repeat("document", 101).ToArray(),
-                    ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(ContentJson(100, _ => "null"))),
+                    ProviderOptions = ContentOptions(100, _ => "null"),
                     MaxRetries = 0,
                 }
             )
@@ -193,9 +185,7 @@ public sealed class EmbedGoogleTests
                 {
                     Model = model,
                     Values = Enumerable.Repeat("document", 101).ToArray(),
-                    ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
-                        ContentJson(101, index => index == 100 ? "[{\"text\":123}]" : "null")
-                    )),
+                    ProviderOptions = ContentOptions(101, index => index == 100 ? "[{\"text\":123}]" : "null"),
                     MaxParallelCalls = 1,
                     MaxRetries = 0,
                 }
@@ -205,9 +195,21 @@ public sealed class EmbedGoogleTests
         Assert.Equal(new[] { 100 }, handler.Bodies.Select(BatchLength));
     }
 
-    private static string ContentJson(int count, Func<int, string> entry)
+    private static Dictionary<string, JsonElement> ContentOptions(
+        int count,
+        Func<int, string> entry,
+        string? outputDimensionality = null
+    )
     {
-        return "{\"google\":{\"content\":" + ContentArray(count, entry) + "}}";
+        var prefix = outputDimensionality is null
+            ? string.Empty
+            : "\"outputDimensionality\":\"" + outputDimensionality + "\",";
+        return new Dictionary<string, JsonElement>
+        {
+            ["google"] = OperationJson.Parse(
+                "{" + prefix + "\"content\":" + ContentArray(count, entry) + "}"
+            ),
+        };
     }
 
     private static string ContentArray(int count, Func<int, string> entry)

@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI.Operations;
 using Vercel.AI.Xai;
 
@@ -21,11 +22,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
         Prompt = "A glowing crystal-powered rocket launching from the red dunes of Mars.",
         AspectRatio = "16:9",
         Duration = 8,
-        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
-            """
-            { "xai": { "resolution": "1080p", "pollTimeoutMs": 600000 } }
-            """
-        )),
+        ProviderOptions = new Dictionary<string, JsonElement> { ["xai"] = JsonSerializer.SerializeToElement(new { resolution = "1080p", pollTimeoutMs = 600000 }) },
     }
 );
 #endregion

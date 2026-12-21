@@ -2,8 +2,8 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text;
 using System.Text.Json;
+using System.Text;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;
 using Vercel.AI;
@@ -83,9 +83,7 @@ internal static class TypeSafeAiDocs
             new DecideRequest
             {
                 Model = provider.DecisionModel("jev-1.16.0"),
-                State = DecisionState.FromJson(
-                    JsonSerializer.SerializeToElement(new { message = "I was charged twice." })
-                ),
+                State = DecisionState.FromObject(new { message = "I was charged twice." }),
                 Questions = new Dictionary<string, DecisionQuestion>
                 {
                     ["requestsRefund"] = new DecisionQuestion(
@@ -121,7 +119,7 @@ internal static class TypeSafeAiDocs
                 Model = provider.DecisionModel("jev-latest"),
                 State = state,
                 Questions = questions,
-                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("""{"typesafe":{"longContext":true}}""")),
+                ProviderOptions = new Dictionary<string, JsonElement> { ["typesafe"] = JsonSerializer.SerializeToElement(new { longContext = true }) },
             }
         );
         #endregion

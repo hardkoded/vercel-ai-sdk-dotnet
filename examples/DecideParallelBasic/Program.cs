@@ -2,7 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using Vercel.AI.Operations;
 using Vercel.AI.Parallel;
 
@@ -17,10 +16,8 @@ var result = await Decide.DecideAsync(
     new DecideRequest
     {
         Model = ParallelProvider.Default.DecisionModel("fast"),
-        State = DecisionState.FromJson(
-            JsonDocument
-                .Parse("""{"company":"Parallel","website":"https://parallel.ai"}""")
-                .RootElement
+        State = DecisionState.FromObject(
+            new { company = "Parallel", website = "https://parallel.ai" }
         ),
         Questions = new Dictionary<string, DecisionQuestion>
         {

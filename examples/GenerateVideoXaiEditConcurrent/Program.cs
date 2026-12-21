@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Xai;
@@ -23,11 +24,7 @@ var step1 = await GenerateVideo.GenerateVideoAsync(
     {
         Model = model,
         Prompt = "Make the cat look like a princess with a small tiara",
-        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
-            """
-            { "xai": { "mode": "edit-video", "videoUrl": "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/prudence.mp4", "pollTimeoutMs": 600000 } }
-            """
-        )),
+        ProviderOptions = new Dictionary<string, JsonElement> { ["xai"] = JsonSerializer.SerializeToElement(new { mode = "edit-video", videoUrl = "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/prudence.mp4", pollTimeoutMs = 600000 }) },
     }
 );
 
@@ -51,17 +48,12 @@ var step2 = await Task.WhenAll(
             {
                 Model = model,
                 Prompt = prompt,
-                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
-                    new JsonObject
-                    {
-                        ["xai"] = new JsonObject
+                ProviderOptions = new Dictionary<string, JsonElement> { ["xai"] = JsonSerializer.SerializeToElement(new JsonObject
                         {
                             ["mode"] = "edit-video",
                             ["videoUrl"] = step1VideoUrl,
                             ["pollTimeoutMs"] = 600000,
-                        },
-                    }.ToJsonString()
-                )),
+                        }) },
             }
         )
     )

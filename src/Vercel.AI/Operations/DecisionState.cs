@@ -193,6 +193,21 @@ public sealed class DecisionState
         return new DecisionState(null, value.Clone(), null);
     }
 
+    /// <summary>
+    /// Creates state from an object, such as an anonymous object or a record, serialized with
+    /// <paramref name="options"/>. Without options, property names are camelCase (<c>JsonSerializerDefaults.Web</c>). A value
+    /// that does not serialize to a JSON object throws <see cref="InvalidArgumentException"/>.
+    /// </summary>
+    public static DecisionState FromObject<T>(T value, JsonSerializerOptions? options = null)
+    {
+        if (value is null)
+        {
+            throw new ArgumentNullException(nameof(value));
+        }
+
+        return FromJson(JsonSerializer.SerializeToElement(value, options ?? s_objectOptions));
+    }
+
     /// <summary>Creates state from ordered parts.</summary>
     public static DecisionState From(IReadOnlyList<DecisionStatePart> parts)
     {
@@ -214,6 +229,8 @@ public sealed class DecisionState
     {
         return From(parts);
     }
+
+    private static readonly JsonSerializerOptions s_objectOptions = new(JsonSerializerDefaults.Web);
 
     internal const string InvalidMessage =
         "must be a string, JSON object, or array of text, file, or json parts";

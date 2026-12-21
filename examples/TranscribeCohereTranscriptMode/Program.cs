@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI.Cohere;
 using Vercel.AI.Operations;
 using Vercel.AI.Provider;
@@ -28,9 +29,7 @@ var result = await Transcribe.TranscribeAsync(
         Audio = await File.ReadAllBytesAsync(audioPath),
         // transcriptMode "clean" removes filler words and repetitions from the transcript.
         // language "en" skips automatic language detection.
-        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
-            """{"cohere":{"transcriptMode":"clean","language":"en"}}"""
-        )),
+        ProviderOptions = new Dictionary<string, JsonElement> { ["cohere"] = JsonSerializer.SerializeToElement(new { transcriptMode = "clean", language = "en" }) },
     }
 );
 

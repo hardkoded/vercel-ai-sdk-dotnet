@@ -163,9 +163,7 @@ public sealed class TelemetryTracingChannelPublisherTests
         {
             ["authorization"] = "Bearer secret-token",
         };
-        request.ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
-            "{\"gateway\":{\"byok\":{\"openai\":[{\"apiKey\":\"secret-key\"}]}}}"
-        ));
+        request.ProviderOptions = new Dictionary<string, JsonElement> { ["gateway"] = JsonSerializer.SerializeToElement(new { byok = new { openai = new[] { new { apiKey = "secret-key" } } } }) };
 
         var messages = await CollectStartMessages("trace-extract-headers", () =>
             ExtractOperation.ExtractAsync(request)

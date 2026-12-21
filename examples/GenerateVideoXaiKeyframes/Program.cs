@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI.Operations;
 using Vercel.AI.Xai;
 
@@ -23,20 +24,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
             + "all in the same sunlit room.",
         Duration = 6,
         AspectRatio = "16:9",
-        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
-            """
-            {
-              "xai": {
-                "keyframes": [
-                  { "imageUrl": "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-cat.png", "timestampSeconds": 1.5 },
-                  { "imageUrl": "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-dog.png", "timestampSeconds": 3 },
-                  { "imageUrl": "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-owl.png", "timestampSeconds": 4.5 }
-                ],
-                "pollTimeoutMs": 600000
-              }
-            }
-            """
-        )),
+        ProviderOptions = new Dictionary<string, JsonElement> { ["xai"] = JsonSerializer.SerializeToElement(new { keyframes = new[] { new { imageUrl = "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-cat.png", timestampSeconds = 1.5 }, new { imageUrl = "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-dog.png", timestampSeconds = 3.0 }, new { imageUrl = "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-owl.png", timestampSeconds = 4.5 } }, pollTimeoutMs = 600000 }) },
     }
 );
 #endregion

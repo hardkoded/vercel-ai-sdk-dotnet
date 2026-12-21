@@ -181,13 +181,16 @@ public sealed class EmbedTests
     public async Task Passes_provider_options()
     {
         var model = new EmbedFake();
-        var options = OperationJson.Parse("{\"aProvider\":{\"someKey\":\"someValue\"}}");
+        var options = new Dictionary<string, JsonElement>
+        {
+            ["aProvider"] = JsonSerializer.SerializeToElement(new { someKey = "someValue" }),
+        };
         await Embed.EmbedAsync(
             new EmbedRequest
             {
                 Model = model,
                 Value = "value",
-                ProviderOptions = OperationJson.ToProviderOptions(options),
+                ProviderOptions = options,
             }
         );
         Assert.Equal(
@@ -461,13 +464,16 @@ public sealed class EmbedTests
     public async Task Includes_options_and_headers_on_start()
     {
         EmbedStartEvent? seen = null;
-        var options = OperationJson.Parse("{\"p\":{\"k\":1}}");
+        var options = new Dictionary<string, JsonElement>
+        {
+            ["p"] = JsonSerializer.SerializeToElement(new { k = 1 }),
+        };
         await Embed.EmbedAsync(
             new EmbedRequest
             {
                 Model = new EmbedFake(),
                 Value = "value",
-                ProviderOptions = OperationJson.ToProviderOptions(options),
+                ProviderOptions = options,
                 Headers = new Dictionary<string, string> { ["X-Test"] = "1" },
                 OnStart = item =>
                 {
@@ -1193,7 +1199,7 @@ public sealed class EmbedTests
             {
                 Model = model,
                 Values = new[] { "a" },
-                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("{\"p\":{\"k\":true}}")),
+                ProviderOptions = new Dictionary<string, JsonElement> { ["p"] = JsonSerializer.SerializeToElement(new { k = true }) },
             }
         );
         Assert.True(
@@ -1236,7 +1242,7 @@ public sealed class EmbedTests
                     Model = model,
                     Values = values,
                     MaxParallelCalls = item.Parallel,
-                    ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("{}")),
+                    ProviderOptions = new Dictionary<string, JsonElement>(),
                     MaxRetries = 0,
                 }
             );
@@ -1616,7 +1622,7 @@ public sealed class EmbedTests
                 Model = new EmbedFake(),
                 Values = new[] { "a" },
                 Headers = new Dictionary<string, string> { ["X"] = "1" },
-                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("{\"k\":true}")),
+                ProviderOptions = new Dictionary<string, JsonElement> { ["k"] = JsonSerializer.SerializeToElement(true) },
                 OnStart = item =>
                 {
                     seen = item;

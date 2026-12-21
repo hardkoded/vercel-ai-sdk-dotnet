@@ -29,7 +29,7 @@ public sealed class ExperimentalStreamTranscribeTests
     {
         var audio = new AudioChunkStream();
         var model = new TranscriptFake { Parts = Finish("hello") };
-        var options = OperationJson.Parse("{\"p\":true}");
+        var options = new Dictionary<string, JsonElement> { ["p"] = JsonSerializer.SerializeToElement(true) };
         var result = StreamTranscribeOperation.Start(
             new StreamTranscribeRequest
             {
@@ -37,7 +37,7 @@ public sealed class ExperimentalStreamTranscribeTests
                 Audio = audio,
                 InputAudioFormat = "pcm16",
                 IncludeRawChunks = true,
-                ProviderOptions = OperationJson.ToProviderOptions(options),
+                ProviderOptions = options,
                 Headers = new Dictionary<string, string> { ["X-Test"] = "1" },
             }
         );

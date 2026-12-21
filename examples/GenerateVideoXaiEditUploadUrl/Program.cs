@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
 using Vercel.AI.Xai;
@@ -30,17 +31,12 @@ try
         {
             Model = xai.Video("grok-imagine-video-1.5"),
             Prompt = "Make the scene look like a watercolor painting.",
-            ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
-                new JsonObject
-                {
-                    ["xai"] = new JsonObject
+            ProviderOptions = new Dictionary<string, JsonElement> { ["xai"] = JsonSerializer.SerializeToElement(new JsonObject
                     {
                         ["mode"] = "edit-video",
                         ["videoUrl"] = videoUrl,
                         ["output"] = new JsonObject { ["uploadUrl"] = uploadUrl },
-                    },
-                }.ToJsonString()
-            )),
+                    }) },
         }
     );
     #endregion

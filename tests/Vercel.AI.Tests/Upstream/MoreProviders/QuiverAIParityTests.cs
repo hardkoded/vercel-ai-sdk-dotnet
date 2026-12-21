@@ -149,7 +149,7 @@ public sealed class QuiverAIParityTests
                             "Make the icon blue.",
                             new object?[] { Encoding.UTF8.GetBytes("<svg><g></svg>") }
                         ),
-                        ProviderOptions = OperationJson.ToProviderOptions(Json("{\"quiverai\":{\"operation\":\"edit\"}}")),
+                        ProviderOptions = new Dictionary<string, JsonElement> { ["quiverai"] = JsonSerializer.SerializeToElement(new { operation = "edit" }) },
                     }
                 )
             )
@@ -181,7 +181,7 @@ public sealed class QuiverAIParityTests
                             }
                         ),
                         N = 2,
-                        ProviderOptions = OperationJson.ToProviderOptions(Json("{\"quiverai\":{\"operation\":\"edit\"}}")),
+                        ProviderOptions = new Dictionary<string, JsonElement> { ["quiverai"] = JsonSerializer.SerializeToElement(new { operation = "edit" }) },
                     }
                 )
             )
@@ -208,10 +208,13 @@ public sealed class QuiverAIParityTests
     {
         const string source = "<svg><rect width=\"10\" height=\"10\"/></svg>";
         var handler = Handler();
-        var providerOptions = Json("{\"quiverai\":{\"operation\":\"edit\"}}");
+        var providerOptions = new Dictionary<string, JsonElement>
+        {
+            ["quiverai"] = JsonSerializer.SerializeToElement(new { operation = "edit" }),
+        };
         IImageModel model = Model(handler, modelId);
         var editingModel = useMiddleware
-            ? model.WrapImageModel(new SetProviderOptionsMiddleware(providerOptions))
+            ? model.WrapImageModel(new SetProviderOptionsMiddleware(OperationJson.Serialize(providerOptions)))
             : model;
 
         Assert.True(await editingModel.ResolveSupportsFileInputsAsync(CancellationToken.None));
@@ -228,7 +231,7 @@ public sealed class QuiverAIParityTests
                     ),
                     N = 2,
                     MaxImagesPerCall = 1,
-                    ProviderOptions = OperationJson.ToProviderOptions(useMiddleware ? null : providerOptions),
+                    ProviderOptions = useMiddleware ? null : providerOptions,
                 }
             )
             .ConfigureAwait(false);
@@ -694,7 +697,7 @@ public sealed class QuiverAIParityTests
                         null,
                         new object?[] { dataUrl ? "data:image/svg+xml;base64," + base64 : base64 }
                     ),
-                    ProviderOptions = OperationJson.ToProviderOptions(Json("{\"quiverai\":{\"operation\":\"animate\"}}")),
+                    ProviderOptions = new Dictionary<string, JsonElement> { ["quiverai"] = JsonSerializer.SerializeToElement(new { operation = "animate" }) },
                 }
             )
             .ConfigureAwait(false);
@@ -953,7 +956,7 @@ public sealed class QuiverAIParityTests
                 {
                     Model = Model(handler, "arrow-2"),
                     Prompt = new ImagePrompt("Add a blue background.", new object?[] { base64 }),
-                    ProviderOptions = OperationJson.ToProviderOptions(Json("{\"quiverai\":{\"operation\":\"edit\"}}")),
+                    ProviderOptions = new Dictionary<string, JsonElement> { ["quiverai"] = JsonSerializer.SerializeToElement(new { operation = "edit" }) },
                 }
             )
             .ConfigureAwait(false);

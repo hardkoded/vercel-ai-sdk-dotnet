@@ -36,9 +36,7 @@ var result = await Extract.ExtractAsync(
             ["title"] = new("text", DecisionInput.From("The document title")),
             ["topics"] = new("list", DecisionInput.From("Named AI techniques")) { Items = "text" },
         },
-        ProviderOptions = OperationJson.ToProviderOptions(JsonDocument
-            .Parse("""{"scaledown":{"threshold":0.5}}""")
-            .RootElement.Clone()),
+        ProviderOptions = new Dictionary<string, JsonElement> { ["scaledown"] = JsonSerializer.SerializeToElement(new { threshold = 0.5 }) },
     }
 );
 #endregion

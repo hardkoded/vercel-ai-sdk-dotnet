@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI.Operations;
 using Vercel.AI.Xai;
 
@@ -24,19 +25,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
             + "Handheld vertical shot, warm afternoon light.",
         AspectRatio = "9:16",
         Duration = 10,
-        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
-            """
-            {
-              "xai": {
-                "mode": "reference-to-video",
-                "referenceImageUrls": ["https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-cat.png", "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-dog.png"],
-                "referenceVoiceIds": ["luna", "zagan"],
-                "resolution": "720p",
-                "pollTimeoutMs": 600000
-              }
-            }
-            """
-        )),
+        ProviderOptions = new Dictionary<string, JsonElement> { ["xai"] = JsonSerializer.SerializeToElement(new { mode = "reference-to-video", referenceImageUrls = new[] { "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-cat.png", "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-dog.png" }, referenceVoiceIds = new[] { "luna", "zagan" }, resolution = "720p", pollTimeoutMs = 600000 }) },
     }
 );
 #endregion

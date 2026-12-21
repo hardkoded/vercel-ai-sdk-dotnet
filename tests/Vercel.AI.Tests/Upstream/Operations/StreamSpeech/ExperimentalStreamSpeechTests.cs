@@ -74,7 +74,7 @@ public sealed class ExperimentalStreamSpeechTests
                 Instructions = "calm",
                 Speed = 1.1,
                 Language = "en",
-                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("{\"mock\":{\"foo\":\"bar\"}}")),
+                ProviderOptions = new Dictionary<string, JsonElement> { ["mock"] = JsonSerializer.SerializeToElement(new { foo = "bar" }) },
                 CancellationToken = abort.Token,
                 Headers = new Dictionary<string, string> { ["custom-header"] = "value" },
                 IncludeRawChunks = true,

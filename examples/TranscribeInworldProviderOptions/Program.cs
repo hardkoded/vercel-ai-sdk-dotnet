@@ -20,25 +20,24 @@ if (
 }
 
 #region transcribe-inworld-provider-options
-using var providerOptions = JsonDocument.Parse(
-    """
-    {
-      "inworld": {
-        "language": "en",
-        "prompts": ["Galileo", "Jupiter"],
-        "includeWordTimestamps": true,
-        "voiceProfile": { "enableVoiceProfile": true, "topN": 5 }
-      }
-    }
-    """
-);
 var model = (ITranscriptionCaller)InworldProvider.Create().Transcription("inworld/inworld-stt-1");
 var result = await Transcribe.TranscribeAsync(
     new TranscribeRequest
     {
         Model = model,
         Audio = await File.ReadAllBytesAsync(audioPath),
-        ProviderOptions = OperationJson.ToProviderOptions(providerOptions.RootElement.Clone()),
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["inworld"] = JsonSerializer.SerializeToElement(
+                new
+                {
+                    language = "en",
+                    prompts = new[] { "Galileo", "Jupiter" },
+                    includeWordTimestamps = true,
+                    voiceProfile = new { enableVoiceProfile = true, topN = 5 },
+                }
+            ),
+        },
     }
 );
 

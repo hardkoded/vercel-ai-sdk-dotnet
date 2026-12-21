@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI;
 using Vercel.AI.Deepgram;
 using Vercel.AI.OpenAICompatible;
@@ -26,7 +27,7 @@ var speech = await GenerateSpeech.GenerateSpeechAsync(
         Language = "es",
         Text = "¡Hola! Esta es una prueba de transcripción multilingüe con Flux.",
         OutputFormat = "pcm",
-        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("""{"deepgram":{"sampleRate":16000}}""")),
+        ProviderOptions = new Dictionary<string, JsonElement> { ["deepgram"] = JsonSerializer.SerializeToElement(new { sampleRate = 16000 }) },
     },
     CancellationToken.None
 );
@@ -56,9 +57,7 @@ var result = StreamTranscribe.Start(
         Model = (ITranscriptionCaller)provider.TranscriptionModel("flux-general-multi"),
         Audio = audio,
         InputAudioFormat = new AudioFormat("audio/pcm", 16000),
-        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
-            """{"deepgram":{"streaming":{"languageHints":["en","es"]}}}"""
-        )),
+        ProviderOptions = new Dictionary<string, JsonElement> { ["deepgram"] = JsonSerializer.SerializeToElement(new { streaming = new { languageHints = new[] { "en", "es" } } }) },
         CancellationToken = timeout.Token,
     }
 );

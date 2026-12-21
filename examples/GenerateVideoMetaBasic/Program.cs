@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI.Meta;
 using Vercel.AI.Operations;
 
@@ -21,11 +22,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
         Duration = 4,
         AspectRatio = "16:9",
         // Meta recommends an end-user identifier and requires one for some accounts.
-        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
-            """
-            { "meta": { "safetyIdentifier": "ai-sdk-example" } }
-            """
-        )),
+        ProviderOptions = new Dictionary<string, JsonElement> { ["meta"] = JsonSerializer.SerializeToElement(new { safetyIdentifier = "ai-sdk-example" }) },
     }
 );
 

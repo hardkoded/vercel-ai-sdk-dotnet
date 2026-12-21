@@ -228,9 +228,12 @@ public sealed class TelemetryTests
     {
         var seen = new List<ExtractStartEvent>();
         var headers = new Dictionary<string, string> { ["authorization"] = "Bearer secret-token" };
-        var providerOptions = OperationJson.Parse(
-            "{\"gateway\":{\"byok\":{\"openai\":[{\"apiKey\":\"secret-key\"}]}}}"
-        );
+        var providerOptions = new Dictionary<string, JsonElement>
+        {
+            ["gateway"] = JsonSerializer.SerializeToElement(
+                new { byok = new { openai = new[] { new { apiKey = "secret-key" } } } }
+            ),
+        };
         ExtractStartEvent? userStart = null;
         Task Collect(ExtractStartEvent item, CancellationToken _)
         {
@@ -245,7 +248,7 @@ public sealed class TelemetryTests
                 State = State,
                 Fields = Fields(),
                 Headers = headers,
-                ProviderOptions = OperationJson.ToProviderOptions(providerOptions),
+                ProviderOptions = providerOptions,
                 OnStart = item =>
                 {
                     userStart = item;
@@ -275,7 +278,10 @@ public sealed class TelemetryTests
         }
 
         Assert.Same(headers, userStart!.Headers);
-        Assert.Equal(providerOptions.GetRawText(), userStart.ProviderOptions.GetRawText());
+        Assert.Equal(
+            OperationJson.Serialize(providerOptions).GetRawText(),
+            userStart.ProviderOptions.GetRawText()
+        );
     }
 
     [Fact]

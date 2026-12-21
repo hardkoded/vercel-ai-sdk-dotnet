@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI.BlackForestLabs;
 using Vercel.AI.Operations;
 using Vercel.AI.Util;
@@ -24,11 +25,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
         AspectRatio = "16:9",
         Duration = 5,
         Download = Download.CreateDownload(),
-        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
-            """
-            { "blackForestLabs": { "mode": "fast", "resolution": "hd", "pollTimeoutMillis": 600000 } }
-            """
-        )),
+        ProviderOptions = new Dictionary<string, JsonElement> { ["blackForestLabs"] = JsonSerializer.SerializeToElement(new { mode = "fast", resolution = "hd", pollTimeoutMillis = 600000 }) },
     }
 );
 #endregion

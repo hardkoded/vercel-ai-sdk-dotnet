@@ -17,18 +17,12 @@ var result = await Decide.DecideAsync(
     new DecideRequest
     {
         Model = PerplexityProvider.Create().DecisionModel("pplx-decider-v1.3"),
-        State = DecisionState.FromJson(
-            JsonDocument
-                .Parse("\"https://en.wikipedia.org/wiki/James_Webb_Space_Telescope\"")
-                .RootElement
-        ),
+        State = "https://en.wikipedia.org/wiki/James_Webb_Space_Telescope",
         Questions = new Dictionary<string, DecisionQuestion>
         {
             ["launched"] = new("boolean", "Did Webb launch in December 2021?"),
         },
-        ProviderOptions = OperationJson.ToProviderOptions(JsonDocument
-            .Parse("""{ "perplexity": { "mode": "web_grounding", "maxStaleness": 86400 } }""")
-            .RootElement.Clone()),
+        ProviderOptions = new Dictionary<string, JsonElement> { ["perplexity"] = JsonSerializer.SerializeToElement(new { mode = "web_grounding", maxStaleness = 86400 }) },
     }
 );
 #endregion

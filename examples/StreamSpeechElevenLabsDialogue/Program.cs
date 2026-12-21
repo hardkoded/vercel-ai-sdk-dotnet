@@ -23,11 +23,7 @@ var result = StreamSpeech.Start(
     {
         Model = (IStreamingSpeechCaller)ElevenLabsProvider.Create().SpeechModel(modelId),
         TextStream = Script(),
-        ProviderOptions = OperationJson.ToProviderOptions(JsonDocument
-            .Parse(
-                "{\"elevenlabs\":{\"dialogue\":{\"voices\":[\"" + alice + "\",\"" + bob + "\"]}}}"
-            )
-            .RootElement.Clone()),
+        ProviderOptions = new Dictionary<string, JsonElement> { ["elevenlabs"] = JsonSerializer.SerializeToElement(new { dialogue = new { voices = new[] { alice, bob } } }) },
     }
 );
 

@@ -913,26 +913,6 @@ public static class OperationJson
         }
     }
 
-    /// <summary>
-    /// Converts a JSON object keyed by provider name to a provider options dictionary. Use it to pass a raw JSON
-    /// document as <c>ProviderOptions</c>.
-    /// </summary>
-    public static IReadOnlyDictionary<string, JsonElement>? ToProviderOptions(JsonElement? element)
-    {
-        if (element is not { ValueKind: JsonValueKind.Object } value)
-        {
-            return null;
-        }
-
-        var result = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
-        foreach (var property in value.EnumerateObject())
-        {
-            result[property.Name] = property.Value.Clone();
-        }
-
-        return result;
-    }
-
     /// <summary>Converts a provider options dictionary to a JSON object, or null when there are none.</summary>
     internal static JsonElement? ToElement(IReadOnlyDictionary<string, JsonElement>? options)
     {

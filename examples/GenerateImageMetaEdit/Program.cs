@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI.Meta;
 using Vercel.AI.Operations;
 
@@ -26,11 +27,7 @@ var result = await GenerateImage.GenerateImageAsync(
     {
         Model = MetaProvider.Create().Image("muse-image-1.0"),
         Prompt = new ImagePrompt(prompt, [await File.ReadAllBytesAsync(args[0])]),
-        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
-            """
-            { "meta": { "outputFormat": "png", "reasoningStrength": "low", "user": "ai-sdk-example" } }
-            """
-        )),
+        ProviderOptions = new Dictionary<string, JsonElement> { ["meta"] = JsonSerializer.SerializeToElement(new { outputFormat = "png", reasoningStrength = "low", user = "ai-sdk-example" }) },
     }
 );
 

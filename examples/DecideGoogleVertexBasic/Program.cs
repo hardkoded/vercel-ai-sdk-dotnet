@@ -34,10 +34,8 @@ var result = await Decide.DecideAsync(
     new DecideRequest
     {
         Model = googleVertex.DecisionModel("gemini-decision-2"),
-        State = DecisionState.FromJson(
-            JsonSerializer.SerializeToElement(
-                new { message = "I was charged twice. A refund is pending, so I can keep working." }
-            )
+        State = DecisionState.FromObject(
+            new { message = "I was charged twice. A refund is pending, so I can keep working." }
         ),
         Questions = new Dictionary<string, DecisionQuestion>
         {

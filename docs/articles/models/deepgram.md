@@ -56,9 +56,7 @@ var result = await Transcribe.TranscribeAsync(
     {
         Model = (ITranscriptionCaller)DeepgramProvider.Create().TranscriptionModel("nova-3"),
         Audio = await File.ReadAllBytesAsync("audio.mp3"),
-        ProviderOptions = OperationJson.ToProviderOptions(JsonSerializer.SerializeToElement(
-            new { deepgram = new { summarize = "v2", topics = true, diarize = true } }
-        )),
+        ProviderOptions = new Dictionary<string, JsonElement> { ["deepgram"] = JsonSerializer.SerializeToElement(new { summarize = "v2", topics = true, diarize = true }) },
     }
 );
 

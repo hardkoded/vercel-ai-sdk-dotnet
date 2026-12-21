@@ -243,7 +243,7 @@ public sealed class DecisionModelResolutionTests : DecisionDefaultProviderFixtur
                 State = S(new Dictionary<string, object?> { ["message"] = "Charged twice" }),
                 Questions = questions,
                 Headers = new Dictionary<string, string> { ["x-test"] = "header" },
-                ProviderOptions = OperationJson.ToProviderOptions(Json("""{"test":{"flag":true}}""")),
+                ProviderOptions = new Dictionary<string, JsonElement> { ["test"] = JsonSerializer.SerializeToElement(new { flag = true }) },
                 CancellationToken = source.Token,
             }
         );

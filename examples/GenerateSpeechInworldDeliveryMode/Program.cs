@@ -13,18 +13,6 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("INWORLD_API_KEY")))
 }
 
 #region generate-speech-inworld-delivery-mode
-using var providerOptions = JsonDocument.Parse(
-    """
-    {
-      "inworld": {
-        "deliveryMode": "CREATIVE",
-        "timestampType": "WORD",
-        "applyTextNormalization": "ON",
-        "lipsyncConfig": { "visemeSet": "OPENXR" }
-      }
-    }
-    """
-);
 var result = await GenerateSpeech.GenerateSpeechAsync(
     new GenerateSpeechRequest
     {
@@ -35,7 +23,18 @@ var result = await GenerateSpeech.GenerateSpeechAsync(
         Language = "en-US",
         OutputFormat = "opus",
         Speed = 1.05,
-        ProviderOptions = OperationJson.ToProviderOptions(providerOptions.RootElement.Clone()),
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["inworld"] = JsonSerializer.SerializeToElement(
+                new
+                {
+                    deliveryMode = "CREATIVE",
+                    timestampType = "WORD",
+                    applyTextNormalization = "ON",
+                    lipsyncConfig = new { visemeSet = "OPENXR" },
+                }
+            ),
+        },
     }
 );
 
