@@ -727,9 +727,9 @@ public sealed class MetaVideoModel : IVideoModel
             body["resolution"] = resolution;
         }
 
-        if (metaOptions?.SafetyIdentifierValue != null)
+        if (metaOptions?.SafetyIdentifier != null)
         {
-            body["safety_identifier"] = metaOptions.SafetyIdentifierValue;
+            body["safety_identifier"] = metaOptions.SafetyIdentifier;
         }
 
         return (body, warnings, referenceVideos.Count, previousVideo != null);

@@ -137,3 +137,7 @@ A model can accept only some values of a `providerOptions.openai` option. The su
 The catalog keeps discontinued model ids for compatibility: GPT-4.1 nano, GPT-5 chat-latest and Codex, GPT-5.1 chat-latest, Codex and Codex mini, GPT-5.2 and GPT-5.3 chat-latest, `gpt-image-1`, `gpt-image-1-mini`, `gpt-image-1.5`, and DALL-E 2 and 3. Their historical capability entries do not say the API still serves them.
 
 `gpt-image-2` accepts the standard size presets and custom dimensions. `gpt-transcribe` reports the audio duration. `gpt-4o-mini-tts` supports speech `instructions`; `tts-1` and `tts-1-hd` do not.
+
+## Typed image options
+
+`OpenAIImageModelOptions` builds the `openai` image options with validation (`Quality`, `Background`, `OutputFormat`, `Svg`, `Complexity`, `OutputCompression`, `User`, `SafetyIdentifier`). `OpenAIImageModelGenerationOptions` adds `Style`, `FrameCount`, `FrameDurationMs` and `Moderation`, and `OpenAIImageModelEditOptions` adds `InputFidelity`, `Markup` and `Moderation`. Pass `options.ToProviderOptions()` (serialized with `JsonSerializer.SerializeToElement`) as the request provider options. It throws `InvalidArgumentException` for a value OpenAI does not accept.

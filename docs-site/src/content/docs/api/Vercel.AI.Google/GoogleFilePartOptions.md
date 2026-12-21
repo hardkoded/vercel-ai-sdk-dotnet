@@ -44,7 +44,7 @@ Clip selection for audio.
 
 **Value:** [GoogleAudioMetadata](/api/Vercel.AI.Google/GoogleAudioMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L108)
 
 <a id="Vercel_AI_Google_GoogleFilePartOptions_DocumentMetadata_"></a>
 <a id="Vercel_AI_Google_GoogleFilePartOptions_DocumentMetadata"></a>
@@ -63,7 +63,7 @@ Page selection for documents.
 
 **Value:** [GoogleDocumentMetadata](/api/Vercel.AI.Google/GoogleDocumentMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L98)
 
 <a id="Vercel_AI_Google_GoogleFilePartOptions_ImageMetadata_"></a>
 <a id="Vercel_AI_Google_GoogleFilePartOptions_ImageMetadata"></a>
@@ -83,7 +83,27 @@ whose white pixels may change. Image parts only.
 
 **Value:** [GoogleImageMetadata](/api/Vercel.AI.Google/GoogleImageMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L113)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L121)
+
+<a id="Vercel_AI_Google_GoogleFilePartOptions_MediaProcessing_"></a>
+<a id="Vercel_AI_Google_GoogleFilePartOptions_MediaProcessing"></a>
+
+### MediaProcessing
+
+
+```csharp
+[JsonPropertyName("mediaProcessing")]
+[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+public string? MediaProcessing { get; set; }
+```
+
+
+How Gemini processes a video file part: `AUTO` uses static processing for short videos and agentic processing for long ones, `AGENTIC` lets the model navigate the video timeline on demand,
+`STATIC` samples frames at a fixed rate.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L93)
 
 <a id="Vercel_AI_Google_GoogleFilePartOptions_MediaResolution_"></a>
 <a id="Vercel_AI_Google_GoogleFilePartOptions_MediaResolution"></a>
@@ -121,7 +141,7 @@ Sheet selection for spreadsheets.
 
 **Value:** [GoogleSpreadsheetMetadata](/api/Vercel.AI.Google/GoogleSpreadsheetMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L95)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L103)
 
 <a id="Vercel_AI_Google_GoogleFilePartOptions_VideoMetadata_"></a>
 <a id="Vercel_AI_Google_GoogleFilePartOptions_VideoMetadata"></a>
@@ -140,4 +160,29 @@ Clip selection for video.
 
 **Value:** [GoogleVideoMetadata](/api/Vercel.AI.Google/GoogleVideoMetadata/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L105)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L113)
+
+## Methods
+
+<a id="Vercel_AI_Google_GoogleFilePartOptions_ToProviderOptions_"></a>
+<a id="Vercel_AI_Google_GoogleFilePartOptions_ToProviderOptions"></a>
+
+### ToProviderOptions()
+
+
+```csharp
+public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+```
+
+
+Validates the options and builds the `google` provider options entry of a file part. Options that are not set are omitted.
+
+**Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+**Exceptions**
+
+| Type | Condition |
+| --- | --- |
+| [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option does not match the Google file part options schema. |
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFilePartOptions.cs#L129)
