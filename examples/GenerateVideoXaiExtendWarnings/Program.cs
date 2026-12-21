@@ -23,7 +23,7 @@ var source = await GenerateVideo.GenerateVideoAsync(
         Model = xai.Video("grok-imagine-video"),
         Prompt = "A cat sitting on a windowsill.",
         Duration = 3,
-        ProviderOptions = new SharedProviderOptions { { "xai", new { pollTimeoutMs = 600000 } } },
+        ProviderOptions = new XaiVideoModelOptions { PollTimeoutMs = 600000 },
     }
 );
 
@@ -43,17 +43,11 @@ var result = await GenerateVideo.GenerateVideoAsync(
         Duration = 5,
         AspectRatio = "16:9",
         Resolution = "1280x720",
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new XaiVideoModelOptions
         {
-            {
-                "xai",
-                new JsonObject
-                {
-                    ["mode"] = "extend-video",
-                    ["videoUrl"] = sourceUrl,
-                    ["pollTimeoutMs"] = 600000,
-                }
-            },
+            Mode = XaiVideoMode.ExtendVideo,
+            VideoUrl = sourceUrl,
+            PollTimeoutMs = 600000,
         },
     }
 );

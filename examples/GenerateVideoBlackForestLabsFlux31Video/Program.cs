@@ -26,17 +26,10 @@ var result = await GenerateVideo.GenerateVideoAsync(
         AspectRatio = "16:9",
         Duration = 5,
         Download = Download.CreateDownload(),
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new BlackForestLabsVideoModelOptions
         {
-            {
-                "blackForestLabs",
-                new
-                {
-                    mode = "fast",
-                    resolution = "hd",
-                    pollTimeoutMillis = 600000,
-                }
-            },
+            Mode = BlackForestLabsVideoMode.Fast,
+            Resolution = BlackForestLabsVideoResolution.Hd,
         },
     }
 );

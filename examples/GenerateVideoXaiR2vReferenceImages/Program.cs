@@ -44,7 +44,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
         ],
         Duration = 8,
         AspectRatio = "16:9",
-        ProviderOptions = new SharedProviderOptions { { "xai", new { pollTimeoutMs = 600000 } } },
+        ProviderOptions = new XaiVideoModelOptions { PollTimeoutMs = 600000 },
     }
 );
 #endregion

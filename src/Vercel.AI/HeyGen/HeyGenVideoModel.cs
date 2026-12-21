@@ -742,6 +742,9 @@ public sealed class HeyGenVideoModel : IVideoModel
         }
     }
 
+    internal static void ValidateOptions(JsonElement providerOptions) =>
+        _ = ReadOptions(providerOptions);
+
     private static Options ReadOptions(JsonElement providerOptions)
     {
         var options = new Options();

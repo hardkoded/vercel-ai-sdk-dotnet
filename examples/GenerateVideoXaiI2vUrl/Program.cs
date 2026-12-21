@@ -25,7 +25,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
             "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-cat.png"
         ),
         Duration = 5,
-        ProviderOptions = new SharedProviderOptions { { "xai", new { pollTimeoutMs = 600000 } } },
+        ProviderOptions = new XaiVideoModelOptions { PollTimeoutMs = 600000 },
     }
 );
 #endregion

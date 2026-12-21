@@ -32,7 +32,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
             File.ReadAllBytes(path)
         ),
         Duration = 5,
-        ProviderOptions = new SharedProviderOptions { { "xai", new { pollTimeoutMs = 600000 } } },
+        ProviderOptions = new XaiVideoModelOptions { PollTimeoutMs = 600000 },
     }
 );
 #endregion

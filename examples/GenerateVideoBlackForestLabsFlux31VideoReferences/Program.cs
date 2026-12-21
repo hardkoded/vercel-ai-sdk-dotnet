@@ -32,10 +32,6 @@ var result = await GenerateVideo.GenerateVideoAsync(
         ],
         Duration = 8,
         Download = Download.CreateDownload(),
-        ProviderOptions = new SharedProviderOptions
-        {
-            { "blackForestLabs", new { pollTimeoutMillis = 600000 } },
-        },
     }
 );
 #endregion

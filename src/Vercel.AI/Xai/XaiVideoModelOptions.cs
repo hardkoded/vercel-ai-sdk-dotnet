@@ -3,9 +3,37 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Xai;
+
+/// <summary>The operation of an xAI video call. Maps to the <c>mode</c> enum of <c>xaiVideoModelOptions</c>.</summary>
+public enum XaiVideoMode
+{
+    /// <summary><c>edit-video</c>: video editing (<c>POST /v1/videos/edits</c>).</summary>
+    EditVideo,
+
+    /// <summary><c>extend-video</c>: video extension (<c>POST /v1/videos/extensions</c>).</summary>
+    ExtendVideo,
+
+    /// <summary><c>reference-to-video</c>: R2V generation (<c>POST /v1/videos/generations</c>).</summary>
+    ReferenceToVideo,
+}
+
+/// <summary>The output resolution of an xAI video. Maps to the <c>resolution</c> enum of <c>xaiVideoModelOptions</c>.</summary>
+public enum XaiVideoResolution
+{
+    /// <summary><c>480p</c>.</summary>
+    P480,
+
+    /// <summary><c>720p</c>.</summary>
+    P720,
+
+    /// <summary><c>1080p</c>.</summary>
+    P1080,
+}
 
 /// <summary>A mid-video image anchor. Upstream <c>XaiVideoKeyframe</c>.</summary>
 public sealed class XaiVideoKeyframe
@@ -47,23 +75,17 @@ public sealed class XaiVideoStorageOptions
 /// </list>
 /// Omitting the mode while providing <see cref="VideoUrl"/> behaves like <c>edit-video</c>. Omitting it while providing <see cref="ReferenceImageUrls"/> behaves like <c>reference-to-video</c>.
 /// </remarks>
-public sealed class XaiVideoModelOptions
+public sealed class XaiVideoModelOptions : SharedProviderOptions
 {
-    /// <summary>The <c>edit-video</c> mode.</summary>
-    public const string EditVideo = "edit-video";
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
 
-    /// <summary>The <c>extend-video</c> mode.</summary>
-    public const string ExtendVideo = "extend-video";
-
-    /// <summary>The <c>reference-to-video</c> mode.</summary>
-    public const string ReferenceToVideo = "reference-to-video";
-
-    private static readonly string[] Modes = [EditVideo, ExtendVideo, ReferenceToVideo];
+    private static readonly string[] Modes = ["edit-video", "extend-video", "reference-to-video"];
 
     private static readonly string[] Resolutions = ["480p", "720p", "1080p"];
 
-    /// <summary><c>edit-video</c>, <c>extend-video</c>, <c>reference-to-video</c>, or null.</summary>
-    public string? Mode { get; set; }
+    /// <summary>The operation. Null selects it from the other options.</summary>
+    public XaiVideoMode? Mode { get; set; }
 
     /// <summary>Source video URL to edit or extend.</summary>
     public string? VideoUrl { get; set; }
@@ -92,12 +114,130 @@ public sealed class XaiVideoModelOptions
     /// <summary>Poll timeout in milliseconds. Must be positive.</summary>
     public double? PollTimeoutMs { get; set; }
 
-    /// <summary><c>480p</c>, <c>720p</c>, or <c>1080p</c>.</summary>
-    public string? Resolution { get; set; }
+    /// <summary>The output resolution.</summary>
+    public XaiVideoResolution? Resolution { get; set; }
 
     /// <summary>Options this class does not model. They are sent to the API as they are. Upstream <c>z.looseObject</c>.</summary>
     public IReadOnlyDictionary<string, JsonElement> AdditionalProperties { get; set; } =
         new Dictionary<string, JsonElement>();
+
+    /// <summary>The wire value of <paramref name="mode"/>.</summary>
+    internal static string ToWire(XaiVideoMode mode) => Modes[(int)mode];
+
+    /// <summary>The wire value of <paramref name="resolution"/>.</summary>
+    internal static string ToWire(XaiVideoResolution resolution) => Resolutions[(int)resolution];
+
+    /// <summary>
+    /// Validates the options and builds the <c>xai</c> provider options entry. Options that are not set are omitted.
+    /// </summary>
+    /// <exception cref="InvalidArgumentException">An option has a value that xAI does not accept.</exception>
+    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    {
+        var json = new JsonObject();
+        foreach (var pair in AdditionalProperties)
+        {
+            json[pair.Key] = JsonNode.Parse(pair.Value.GetRawText());
+        }
+
+        if (Mode is { } mode)
+        {
+            json["mode"] = ToWire(mode);
+        }
+
+        if (VideoUrl is not null)
+        {
+            json["videoUrl"] = VideoUrl;
+        }
+
+        if (ReferenceImageUrls is not null)
+        {
+            json["referenceImageUrls"] = new JsonArray([
+                .. ReferenceImageUrls.Select(url => (JsonNode?)JsonValue.Create(url)),
+            ]);
+        }
+
+        if (ReferenceVoiceIds is not null)
+        {
+            json["referenceVoiceIds"] = new JsonArray([
+                .. ReferenceVoiceIds.Select(id => (JsonNode?)JsonValue.Create(id)),
+            ]);
+        }
+
+        if (Keyframes is not null)
+        {
+            var keyframes = new JsonArray();
+            foreach (var keyframe in Keyframes)
+            {
+                keyframes.Add(
+                    new JsonObject
+                    {
+                        ["imageUrl"] = keyframe.ImageUrl,
+                        ["timestampSeconds"] = keyframe.TimestampSeconds,
+                    }
+                );
+            }
+
+            json["keyframes"] = keyframes;
+        }
+
+        if (StorageOptions is { } storage)
+        {
+            var storageJson = new JsonObject { ["filename"] = storage.Filename };
+            if (storage.ExpiresAfter is { } expiresAfter)
+            {
+                storageJson["expiresAfter"] = expiresAfter;
+            }
+
+            if (storage.PublicUrlExpiresAfter is { } publicExpiresAfter)
+            {
+                storageJson["publicUrl"] = new JsonObject { ["expiresAfter"] = publicExpiresAfter };
+            }
+            else if (storage.PublicUrl is { } publicUrl)
+            {
+                storageJson["publicUrl"] = publicUrl;
+            }
+            else if (storage.PublicUrlIsObject)
+            {
+                storageJson["publicUrl"] = new JsonObject();
+            }
+
+            json["storageOptions"] = storageJson;
+        }
+
+        if (User is not null)
+        {
+            json["user"] = User;
+        }
+
+        if (OutputUploadUrl is not null)
+        {
+            json["output"] = new JsonObject { ["uploadUrl"] = OutputUploadUrl };
+        }
+
+        if (PollIntervalMs is { } pollIntervalMs)
+        {
+            json["pollIntervalMs"] = pollIntervalMs;
+        }
+
+        if (PollTimeoutMs is { } pollTimeoutMs)
+        {
+            json["pollTimeoutMs"] = pollTimeoutMs;
+        }
+
+        if (Resolution is { } resolution)
+        {
+            json["resolution"] = ToWire(resolution);
+        }
+
+        var result = new Dictionary<string, JsonElement>
+        {
+            [XaiProvider.ProviderId] = JsonSerializer.SerializeToElement(json),
+        };
+
+        // The parse path is the one validator of the option shape, so the options that are built here are the ones the model reads.
+        Parse(JsonSerializer.SerializeToElement(result));
+        return result;
+    }
 
     /// <summary>
     /// Reads <c>providerOptions.xai</c>. Returns null when absent. An invalid value throws <see cref="InvalidArgumentException"/>.
@@ -154,7 +294,7 @@ public sealed class XaiVideoModelOptions
             switch (property.Name)
             {
                 case "mode":
-                    options.Mode = Enum(property, Modes);
+                    options.Mode = (XaiVideoMode)Array.IndexOf(Modes, Enum(property, Modes));
                     break;
                 case "videoUrl":
                     options.VideoUrl = NonEmptyString(property);
@@ -188,7 +328,10 @@ public sealed class XaiVideoModelOptions
                     break;
                 case "resolution":
                     options.Resolution =
-                        value.ValueKind == JsonValueKind.Null ? null : Enum(property, Resolutions);
+                        value.ValueKind == JsonValueKind.Null
+                            ? null
+                            : (XaiVideoResolution)
+                                Array.IndexOf(Resolutions, Enum(property, Resolutions));
                     break;
                 default:
                     additional[property.Name] = value.Clone();

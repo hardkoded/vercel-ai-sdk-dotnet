@@ -4,24 +4,98 @@
 
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.KlingAI;
 
-/// <summary>A reference element of an image request. Maps to an item of <c>elements</c>.</summary>
-internal sealed class KlingAIImageElement
+/// <summary>Output image resolution tier of a Kling AI image. Maps to the <c>resolution</c> enum.</summary>
+public enum KlingAIImageResolution
 {
-    public string ElementId { get; init; } = string.Empty;
+    /// <summary><c>2k</c>. The default.</summary>
+    K2,
 
-    public string Id { get; init; } = string.Empty;
+    /// <summary><c>4k</c>.</summary>
+    K4,
+
+    /// <summary><c>8k</c>.</summary>
+    K8,
+}
+
+/// <summary>Aspect ratio of a Kling AI image. Maps to the <c>aspectRatio</c> enum.</summary>
+public enum KlingAIImageAspectRatio
+{
+    /// <summary><c>16:9</c>.</summary>
+    Ratio16x9,
+
+    /// <summary><c>9:16</c>.</summary>
+    Ratio9x16,
+
+    /// <summary><c>1:1</c>.</summary>
+    Ratio1x1,
+
+    /// <summary><c>4:3</c>.</summary>
+    Ratio4x3,
+
+    /// <summary><c>3:4</c>.</summary>
+    Ratio3x4,
+
+    /// <summary><c>3:2</c>.</summary>
+    Ratio3x2,
+
+    /// <summary><c>2:3</c>.</summary>
+    Ratio2x3,
+
+    /// <summary><c>21:9</c>.</summary>
+    Ratio21x9,
+
+    /// <summary><c>auto</c>.</summary>
+    Auto,
+}
+
+/// <summary>Output generation mode of a Kling AI image. Maps to the <c>resultType</c> enum.</summary>
+public enum KlingAIImageResultType
+{
+    /// <summary><c>single</c>: independent images, controlled by <c>n</c> (1-9). The default.</summary>
+    Single,
+
+    /// <summary><c>series</c>: a coordinated series, controlled by <see cref="KlingAIImageModelOptions.SeriesAmount"/>.</summary>
+    Series,
+}
+
+/// <summary>The size of an image series. Maps to <c>seriesAmount</c>: an integer from 2 to 10, or <c>auto</c>.</summary>
+public sealed class KlingAISeriesAmount
+{
+    private KlingAISeriesAmount(int? count)
+    {
+        Count = count;
+    }
+
+    /// <summary>Lets the model choose the number of images.</summary>
+    public static KlingAISeriesAmount Auto { get; } = new(null);
+
+    /// <summary>The number of images, from 2 to 10. Null for <see cref="Auto"/>.</summary>
+    public int? Count { get; }
+
+    /// <summary>A series of <paramref name="count"/> images, from 2 to 10.</summary>
+    public static KlingAISeriesAmount Of(int count) => new(count);
+
+    /// <summary>A series of <paramref name="count"/> images.</summary>
+    public static implicit operator KlingAISeriesAmount(int count) => Of(count);
+
+    internal JsonNode ToNode() =>
+        Count is { } count ? JsonValue.Create(count) : JsonValue.Create("auto");
 }
 
 /// <summary>
-/// The <c>klingai</c> provider options of an image call. Maps to <c>KlingAIImageModelOptions</c> and
-/// <c>klingaiImageModelOptionsSchema</c> in <c>klingai-image-model-options.ts</c>.
+/// The <c>klingai</c> provider options of an image call. Assign it to <c>ProviderOptions</c> as it is.
+/// Maps to <c>KlingAIImageModelOptions</c> and <c>klingaiImageModelOptionsSchema</c> in <c>klingai-image-model-options.ts</c>.
 /// </summary>
-internal sealed class KlingAIImageModelOptions
+public sealed class KlingAIImageModelOptions : SharedProviderOptions
 {
+    private static readonly string[] s_resolutions = ["2k", "4k", "8k"];
+
     private static readonly string[] s_aspectRatios =
     [
         "16:9",
@@ -35,44 +109,138 @@ internal sealed class KlingAIImageModelOptions
         "auto",
     ];
 
-    /// <summary>Output image resolution tier: <c>2k</c>, <c>4k</c> or <c>8k</c>.</summary>
-    public string? Resolution { get; private init; }
+    private static readonly string[] s_resultTypes = ["single", "series"];
+
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
+    /// <summary>Output image resolution tier.</summary>
+    public KlingAIImageResolution? Resolution { get; set; }
 
     /// <summary>Aspect ratio. Overrides the top-level aspect ratio and additionally supports <c>auto</c>.</summary>
-    public string? AspectRatio { get; private init; }
+    public KlingAIImageAspectRatio? AspectRatio { get; set; }
 
-    /// <summary><c>single</c> or <c>series</c>.</summary>
-    public string? ResultType { get; private init; }
+    /// <summary>Single images or a coordinated series.</summary>
+    public KlingAIImageResultType? ResultType { get; set; }
 
-    /// <summary>Series size: an integer from 2 to 10 or <c>auto</c>. Kept as the JSON value.</summary>
-    public JsonElement? SeriesAmount { get; private init; }
+    /// <summary>Series size, for <see cref="KlingAIImageResultType.Series"/>.</summary>
+    public KlingAISeriesAmount? SeriesAmount { get; set; }
 
-    /// <summary>Multi-image reference elements.</summary>
-    public IReadOnlyList<KlingAIImageElement>? Elements { get; private init; }
+    /// <summary>Multi-image reference elements. Reference images and elements together must not exceed 10.</summary>
+    public IReadOnlyList<KlingAIElement>? Elements { get; set; }
 
-    /// <summary>Custom reference ids, by index of the input files.</summary>
-    public IReadOnlyList<string>? FileIds { get; private init; }
+    /// <summary>Custom reference ids, by index of the input files, for citing images as <c>@id</c> in the prompt.</summary>
+    public IReadOnlyList<string>? FileIds { get; set; }
 
     /// <summary>Whether to generate watermarked results simultaneously.</summary>
-    public bool? WatermarkEnabled { get; private init; }
+    public bool? WatermarkEnabled { get; set; }
 
     /// <summary>User-defined external task id.</summary>
-    public string? ExternalTaskId { get; private init; }
+    public string? ExternalTaskId { get; set; }
 
     /// <summary>Callback URL for asynchronous task status notifications.</summary>
-    public string? CallbackUrl { get; private init; }
+    public string? CallbackUrl { get; set; }
 
-    /// <summary>Polling interval in milliseconds.</summary>
-    public double? PollIntervalMs { get; private init; }
+    /// <summary>Polling interval in milliseconds. Must be positive.</summary>
+    public double? PollIntervalMs { get; set; }
 
-    /// <summary>Maximum time in milliseconds to wait for image generation.</summary>
-    public double? PollTimeoutMs { get; private init; }
+    /// <summary>Maximum time in milliseconds to wait for image generation. Must be positive.</summary>
+    public double? PollTimeoutMs { get; set; }
+
+    internal string? ResolutionWire => Resolution is { } value ? s_resolutions[(int)value] : null;
+
+    internal string? AspectRatioWire =>
+        AspectRatio is { } value ? s_aspectRatios[(int)value] : null;
+
+    internal string? ResultTypeWire => ResultType is { } value ? s_resultTypes[(int)value] : null;
+
+    /// <summary>
+    /// Validates the options and builds the <c>klingai</c> provider options entry. Options that are not set are omitted.
+    /// </summary>
+    /// <exception cref="InvalidArgumentException">An option has a value that Kling AI does not accept.</exception>
+    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    {
+        var json = new JsonObject();
+        if (ResolutionWire is { } resolution)
+        {
+            json["resolution"] = resolution;
+        }
+
+        if (AspectRatioWire is { } aspectRatio)
+        {
+            json["aspectRatio"] = aspectRatio;
+        }
+
+        if (ResultTypeWire is { } resultType)
+        {
+            json["resultType"] = resultType;
+        }
+
+        if (SeriesAmount is { } seriesAmount)
+        {
+            json["seriesAmount"] = seriesAmount.ToNode();
+        }
+
+        if (Elements is not null)
+        {
+            var elements = new JsonArray();
+            foreach (var element in Elements)
+            {
+                elements.Add(
+                    new JsonObject { ["elementId"] = element.ElementId, ["id"] = element.Id }
+                );
+            }
+
+            json["elements"] = elements;
+        }
+
+        if (FileIds is not null)
+        {
+            json["fileIds"] = new JsonArray([
+                .. FileIds.Select(id => (JsonNode?)JsonValue.Create(id)),
+            ]);
+        }
+
+        if (WatermarkEnabled is { } watermarkEnabled)
+        {
+            json["watermarkEnabled"] = watermarkEnabled;
+        }
+
+        if (ExternalTaskId is not null)
+        {
+            json["externalTaskId"] = ExternalTaskId;
+        }
+
+        if (CallbackUrl is not null)
+        {
+            json["callbackUrl"] = CallbackUrl;
+        }
+
+        if (PollIntervalMs is { } pollIntervalMs)
+        {
+            json["pollIntervalMs"] = pollIntervalMs;
+        }
+
+        if (PollTimeoutMs is { } pollTimeoutMs)
+        {
+            json["pollTimeoutMs"] = pollTimeoutMs;
+        }
+
+        var result = new Dictionary<string, JsonElement>
+        {
+            [KlingAIProvider.ProviderId] = JsonSerializer.SerializeToElement(json),
+        };
+
+        // The read path is the one validator of the option shape, so the options that are built here are the ones the model reads.
+        Read(JsonSerializer.SerializeToElement(result));
+        return result;
+    }
 
     /// <summary>
     /// Reads and validates the <c>klingai</c> object of the provider options. Returns null when there is none.
     /// Maps to <c>parseProviderOptions</c> with <c>klingaiImageModelOptionsSchema</c>.
     /// </summary>
-    public static KlingAIImageModelOptions? Read(JsonElement? providerOptions)
+    internal static KlingAIImageModelOptions? Read(JsonElement? providerOptions)
     {
         if (
             providerOptions is not { ValueKind: JsonValueKind.Object } bag
@@ -88,7 +256,7 @@ internal sealed class KlingAIImageModelOptions
             throw Invalid("klingai", "expected an object.");
         }
 
-        JsonElement? seriesAmount = null;
+        KlingAISeriesAmount? seriesAmount = null;
         if (Get(klingai, "seriesAmount") is { } series)
         {
             if (
@@ -103,10 +271,13 @@ internal sealed class KlingAIImageModelOptions
                 throw Invalid("seriesAmount", "expected an integer from 2 to 10 or 'auto'.");
             }
 
-            seriesAmount = series.Clone();
+            seriesAmount =
+                series.ValueKind == JsonValueKind.String
+                    ? KlingAISeriesAmount.Auto
+                    : KlingAISeriesAmount.Of(series.GetInt32());
         }
 
-        List<KlingAIImageElement>? elements = null;
+        List<KlingAIElement>? elements = null;
         if (Get(klingai, "elements") is { } elementArray)
         {
             if (elementArray.ValueKind != JsonValueKind.Array)
@@ -118,7 +289,7 @@ internal sealed class KlingAIImageModelOptions
             foreach (var item in elementArray.EnumerateArray())
             {
                 elements.Add(
-                    new KlingAIImageElement
+                    new KlingAIElement
                     {
                         ElementId = RequiredString(item, "elementId", "elements"),
                         Id = RequiredString(item, "id", "elements"),
@@ -148,9 +319,15 @@ internal sealed class KlingAIImageModelOptions
 
         return new KlingAIImageModelOptions
         {
-            Resolution = EnumValue(klingai, "resolution", "2k", "4k", "8k"),
-            AspectRatio = EnumValue(klingai, "aspectRatio", s_aspectRatios),
-            ResultType = EnumValue(klingai, "resultType", "single", "series"),
+            Resolution = EnumValue(klingai, "resolution", s_resolutions) is { } resolution
+                ? (KlingAIImageResolution)Array.IndexOf(s_resolutions, resolution)
+                : null,
+            AspectRatio = EnumValue(klingai, "aspectRatio", s_aspectRatios) is { } aspectRatio
+                ? (KlingAIImageAspectRatio)Array.IndexOf(s_aspectRatios, aspectRatio)
+                : null,
+            ResultType = EnumValue(klingai, "resultType", s_resultTypes) is { } resultType
+                ? (KlingAIImageResultType)Array.IndexOf(s_resultTypes, resultType)
+                : null,
             SeriesAmount = seriesAmount,
             Elements = elements,
             FileIds = fileIds,

@@ -28,7 +28,7 @@ var source = await GenerateVideo.GenerateVideoAsync(
         Prompt = "A cat sitting on a sunlit windowsill, tail gently swishing.",
         Duration = 5,
         AspectRatio = "16:9",
-        ProviderOptions = new SharedProviderOptions { { "xai", new { pollTimeoutMs = 600000 } } },
+        ProviderOptions = new XaiVideoModelOptions { PollTimeoutMs = 600000 },
     }
 );
 
@@ -47,17 +47,11 @@ var result = await GenerateVideo.GenerateVideoAsync(
         Prompt =
             "The cat slowly turns its head, notices a butterfly, and leaps off the windowsill.",
         Duration = 6,
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new XaiVideoModelOptions
         {
-            {
-                "xai",
-                new JsonObject
-                {
-                    ["mode"] = "extend-video",
-                    ["videoUrl"] = sourceUrl,
-                    ["pollTimeoutMs"] = 600000,
-                }
-            },
+            Mode = XaiVideoMode.ExtendVideo,
+            VideoUrl = sourceUrl,
+            PollTimeoutMs = 600000,
         },
     }
 );

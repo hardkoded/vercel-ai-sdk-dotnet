@@ -25,7 +25,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
         Prompt = "A yorkie among dandelions at Crissy Field in San Francisco.",
         AspectRatio = "16:9",
         Duration = 5,
-        ProviderOptions = new SharedProviderOptions { { "xai", new { pollTimeoutMs = 600000 } } },
+        ProviderOptions = new XaiVideoModelOptions { PollTimeoutMs = 600000 },
         Poll = true,
         PollIntervalMs = 1000,
         PollTimeoutMs = 60_000,

@@ -28,17 +28,11 @@ var result = await GenerateImage.GenerateImageAsync(
     {
         Model = MetaProvider.Create().Image("muse-image-1.0"),
         Prompt = new ImagePrompt(prompt, [await File.ReadAllBytesAsync(args[0])]),
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new MetaImageModelOptions
         {
-            {
-                "meta",
-                new
-                {
-                    outputFormat = "png",
-                    reasoningStrength = "low",
-                    user = "ai-sdk-example",
-                }
-            },
+            OutputFormat = MetaImageOutputFormat.Png,
+            ReasoningStrength = MetaImageReasoningStrength.Low,
+            User = "ai-sdk-example",
         },
     }
 );

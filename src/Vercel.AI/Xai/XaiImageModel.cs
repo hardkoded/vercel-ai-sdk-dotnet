@@ -142,7 +142,9 @@ public sealed class XaiImageModel : IImageModel
             ["model"] = ModelId,
             ["prompt"] = call.Prompt,
             ["n"] = call.N,
-            ["response_format"] = xaiOptions?.ResponseFormat ?? "b64_json",
+            ["response_format"] = xaiOptions?.ResponseFormat is { } responseFormat
+                ? XaiImageModelOptions.ToWire(responseFormat)
+                : "b64_json",
         };
 
         if (call.AspectRatio != null)
@@ -167,12 +169,12 @@ public sealed class XaiImageModel : IImageModel
 
         if (xaiOptions?.Resolution != null)
         {
-            body["resolution"] = xaiOptions.Resolution;
+            body["resolution"] = XaiImageModelOptions.ToWire(xaiOptions.Resolution.Value);
         }
 
         if (xaiOptions?.Quality != null)
         {
-            body["quality"] = xaiOptions.Quality;
+            body["quality"] = XaiImageModelOptions.ToWire(xaiOptions.Quality.Value);
         }
 
         if (xaiOptions?.User != null)

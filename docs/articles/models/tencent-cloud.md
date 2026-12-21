@@ -36,6 +36,14 @@ Console.WriteLine(result.Text);
 
 See the [Providers](providers.md) guide for authentication and provider options.
 
+## Provider options
+
+Assign `TencentVideoModelOptions` to `ProviderOptions` as it is. It throws `InvalidArgumentException` for a value Tencent does not accept. It has `Resolution`, `Audio` (`TencentVideoAudio`), `MultiShot`, `CharacterOrientation`, `Elements`, `Voices`, `ReferenceVideoType`, `Watermark`, `ExternalTaskId` for TokenHub Kling models, and `NegativePrompt`, `EnhancePrompt`, `InputRegion`, `SceneType`, `PersonGeneration`, `InputComplianceCheck`, `OutputComplianceCheck`, `EnhanceSwitch`, `OffPeak`, `SessionId`, `SessionContext`, `TasksPriority`, `ExtInfo` and `Assets` for VOD models:
+
+```cs
+ProviderOptions = new TencentVideoModelOptions { MultiShot = true, Audio = TencentVideoAudio.Native },
+```
+
 ## Model capabilities
 
 Use `TencentModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Tencent` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.

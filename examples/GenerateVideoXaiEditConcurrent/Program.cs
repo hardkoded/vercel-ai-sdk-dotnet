@@ -25,17 +25,12 @@ var step1 = await GenerateVideo.GenerateVideoAsync(
     {
         Model = model,
         Prompt = "Make the cat look like a princess with a small tiara",
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new XaiVideoModelOptions
         {
-            {
-                "xai",
-                new
-                {
-                    mode = "edit-video",
-                    videoUrl = "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/prudence.mp4",
-                    pollTimeoutMs = 600000,
-                }
-            },
+            Mode = XaiVideoMode.EditVideo,
+            VideoUrl =
+                "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/prudence.mp4",
+            PollTimeoutMs = 600000,
         },
     }
 );
@@ -60,17 +55,11 @@ var step2 = await Task.WhenAll(
             {
                 Model = model,
                 Prompt = prompt,
-                ProviderOptions = new SharedProviderOptions
+                ProviderOptions = new XaiVideoModelOptions
                 {
-                    {
-                        "xai",
-                        new JsonObject
-                        {
-                            ["mode"] = "edit-video",
-                            ["videoUrl"] = step1VideoUrl,
-                            ["pollTimeoutMs"] = 600000,
-                        }
-                    },
+                    Mode = XaiVideoMode.EditVideo,
+                    VideoUrl = step1VideoUrl,
+                    PollTimeoutMs = 600000,
                 },
             }
         )

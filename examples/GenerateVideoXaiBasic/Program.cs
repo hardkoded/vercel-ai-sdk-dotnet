@@ -23,9 +23,10 @@ var result = await GenerateVideo.GenerateVideoAsync(
         Prompt = "A yorkie among dandelions at Crissy Field in San Francisco.",
         AspectRatio = "16:9",
         Duration = 5,
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new XaiVideoModelOptions
         {
-            { "xai", new { user = "example-user-123", pollTimeoutMs = 600000 } },
+            User = "example-user-123",
+            PollTimeoutMs = 600000,
         },
     }
 );
