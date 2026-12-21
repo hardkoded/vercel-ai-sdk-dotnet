@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.Operations;
 using Vercel.AI.Prompt;
+using Vercel.AI.Provider;
 using Vercel.AI.Tests.Upstream.Telemetry;
 using Vercel.AI.Util;
 using static Vercel.AI.Tests.DecisionFixtures;
@@ -228,9 +229,10 @@ public sealed class TelemetryTests
     {
         var seen = new List<ExtractStartEvent>();
         var headers = new Dictionary<string, string> { ["authorization"] = "Bearer secret-token" };
-        var providerOptions = OperationJson.Parse(
-            "{\"gateway\":{\"byok\":{\"openai\":[{\"apiKey\":\"secret-key\"}]}}}"
-        );
+        var providerOptions = new SharedProviderOptions
+        {
+            { "gateway", new { byok = new { openai = new[] { new { apiKey = "secret-key" } } } } },
+        };
         ExtractStartEvent? userStart = null;
         Task Collect(ExtractStartEvent item, CancellationToken _)
         {
@@ -275,7 +277,10 @@ public sealed class TelemetryTests
         }
 
         Assert.Same(headers, userStart!.Headers);
-        Assert.Equal(providerOptions.GetRawText(), userStart.ProviderOptions.GetRawText());
+        Assert.Equal(
+            OperationJson.Serialize(providerOptions).GetRawText(),
+            userStart.ProviderOptions.GetRawText()
+        );
     }
 
     [Fact]

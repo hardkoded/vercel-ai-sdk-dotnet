@@ -59,7 +59,7 @@ public sealed class DoStreamReasoningTests
         options.Reasoning = "medium";
         options.ProviderOptions = new DeepSeekLanguageModelChatOptions
         {
-            Thinking = new DeepSeekThinkingOptions { Type = "adaptive" },
+            Thinking = new DeepSeekThinkingOptions { Type = DeepSeekThinkingType.Adaptive },
         }.ToProviderOptions();
 
         var streamParts = await Stream(CreateChatModel(handler, "deepseek-reasoner"), options);

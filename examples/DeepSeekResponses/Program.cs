@@ -24,9 +24,9 @@ var result = await Ai.GenerateTextAsync(
         Prompt = "Why is the sky blue? Answer in one sentence.",
         ProviderOptions = new DeepSeekLanguageModelResponsesOptions
         {
-            ReasoningEffort = "low",
+            ReasoningEffort = DeepSeekReasoningEffort.Low,
             UserId = "example_user",
-        }.ToProviderOptions(),
+        },
     }
 );
 

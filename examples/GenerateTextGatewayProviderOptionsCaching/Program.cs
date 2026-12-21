@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI;
 using Vercel.AI.Gateway;
+using Vercel.AI.Provider;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AI_GATEWAY_API_KEY")))
 {
@@ -29,10 +30,7 @@ async Task<GenerateTextResult> GenerateWithCachedPrefix(string question) =>
             MaxOutputTokens = 80,
             System = stablePrefix,
             Prompt = question,
-            ProviderOptions = new Dictionary<string, JsonElement>
-            {
-                ["gateway"] = JsonSerializer.SerializeToElement(new { caching = "auto" }),
-            },
+            ProviderOptions = new GatewayProviderOptions { Caching = "auto" },
         }
     );
 

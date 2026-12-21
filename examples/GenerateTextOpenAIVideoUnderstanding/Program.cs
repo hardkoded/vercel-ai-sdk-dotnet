@@ -33,9 +33,7 @@ var uploaded = await UploadFile.UploadFileAsync(
         Data = await File.ReadAllBytesAsync(videoPath),
         Filename = "prudence.mp4",
         MediaType = "video/mp4",
-        ProviderOptions = JsonSerializer.SerializeToElement(
-            new { openai = new { purpose = "user_data" } }
-        ),
+        ProviderOptions = new OpenAIFilesOptions { Purpose = "user_data" },
         ProviderOptionsSpecified = true,
     }
 );
@@ -82,11 +80,9 @@ try
             Model = model,
             Tools = tools,
             Prompt = "Referring back to the same video, what stands out most near the end?",
-            ProviderOptions = new Dictionary<string, JsonElement>
+            ProviderOptions = new OpenAILanguageModelResponsesOptions
             {
-                ["openai"] = JsonSerializer.SerializeToElement(
-                    new { previousResponseId = firstTurn.FinalStep.Response.Id }
-                ),
+                PreviousResponseId = firstTurn.FinalStep.Response.Id,
             },
         }
     );

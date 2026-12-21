@@ -36,6 +36,18 @@ await File.WriteAllBytesAsync("video.mp4", result.Video.Data);
 
 See the [Providers](providers.md) guide for authentication and provider options.
 
+## Provider options
+
+Assign `HeyGenVideoModelOptions` to `ProviderOptions` as it is. It throws `InvalidArgumentException` for a value HeyGen does not accept. It has `Mode` (`HeyGenVideoMode`), `Resolution` (`HeyGenVideoResolution`), `PromptEnhancement` (`HeyGenPromptEnhancement`), `Image`, `ReferenceImages` (up to 9), `ReferenceVideos` (up to 3) and `ReferenceAudio` (up to 3). Create an asset with `HeyGenVideoAsset.FromUrl`, `FromAssetId` or `FromBase64`:
+
+```cs
+ProviderOptions = new HeyGenVideoModelOptions
+{
+    Resolution = HeyGenVideoResolution.P768,
+    PromptEnhancement = HeyGenPromptEnhancement.Quality,
+},
+```
+
 ## Model capabilities
 
 Use `HeyGenModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.HeyGen` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.

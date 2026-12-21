@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Google;
 
@@ -11,8 +12,11 @@ namespace Vercel.AI.Google;
 /// The <c>google</c> options of a system message sent to the Gemini Interactions API. Maps to
 /// <c>GoogleInteractionsSystemMessageOptions</c> in <c>google-interactions-system-message-options.ts</c>.
 /// </summary>
-public sealed class GoogleInteractionsSystemMessageOptions
+public sealed class GoogleInteractionsSystemMessageOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>Sends this message as a <c>system_input</c>, even before the first local user turn.</summary>
     public bool? SystemInput { get; set; }
 

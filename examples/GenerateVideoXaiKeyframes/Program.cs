@@ -2,7 +2,9 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Xai;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("XAI_API_KEY")))
@@ -23,20 +25,31 @@ var result = await GenerateVideo.GenerateVideoAsync(
             + "all in the same sunlit room.",
         Duration = 6,
         AspectRatio = "16:9",
-        ProviderOptions = OperationJson.Parse(
-            """
-            {
-              "xai": {
-                "keyframes": [
-                  { "imageUrl": "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-cat.png", "timestampSeconds": 1.5 },
-                  { "imageUrl": "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-dog.png", "timestampSeconds": 3 },
-                  { "imageUrl": "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-owl.png", "timestampSeconds": 4.5 }
-                ],
-                "pollTimeoutMs": 600000
-              }
-            }
-            """
-        ),
+        ProviderOptions = new XaiVideoModelOptions
+        {
+            Keyframes =
+            [
+                new XaiVideoKeyframe
+                {
+                    ImageUrl =
+                        "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-cat.png",
+                    TimestampSeconds = 1.5,
+                },
+                new XaiVideoKeyframe
+                {
+                    ImageUrl =
+                        "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-dog.png",
+                    TimestampSeconds = 3.0,
+                },
+                new XaiVideoKeyframe
+                {
+                    ImageUrl =
+                        "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-owl.png",
+                    TimestampSeconds = 4.5,
+                },
+            ],
+            PollTimeoutMs = 600000,
+        },
     }
 );
 #endregion

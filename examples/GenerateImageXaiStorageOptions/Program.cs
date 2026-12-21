@@ -2,7 +2,9 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Xai;
 
 // generate-image/xai/storage-options.ts
@@ -20,11 +22,15 @@ var result = await GenerateImage.GenerateImageAsync(
     {
         Model = xai.ImageModel("grok-imagine-image"),
         Text = "A salamander at dusk in a forest pond surrounded by fireflies.",
-        ProviderOptions = OperationJson.Parse(
-            """
-            { "xai": { "storageOptions": { "filename": "salamander.jpg", "expiresAfter": 86400, "publicUrl": { "expiresAfter": 3600 } } } }
-            """
-        ),
+        ProviderOptions = new XaiImageModelOptions
+        {
+            StorageOptions = new XaiImageStorageOptions
+            {
+                Filename = "salamander.jpg",
+                ExpiresAfter = 86400,
+                PublicUrlExpiresAfter = 3600,
+            },
+        },
     }
 );
 #endregion

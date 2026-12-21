@@ -26,8 +26,8 @@ var result = await Decide.DecideAsync(
             {
                 ProviderOptions = new GoogleDecisionFileOptions
                 {
-                    Resolution = "ultra_high",
-                }.ToProviderOptions(),
+                    Resolution = GoogleDecisionResolution.UltraHigh,
+                },
             },
             new DecisionFilePart(
                 "application/pdf",
@@ -39,9 +39,10 @@ var result = await Decide.DecideAsync(
             ["cat"] = new("boolean", "Does the image show a cat?"),
             ["aboutAi"] = new("boolean", "Is the document about artificial intelligence?"),
         },
-        ProviderOptions = JsonSerializer.SerializeToElement(
-            new GoogleDecisionModelOptions { MediaResolution = "low" }.ToProviderOptions()
-        ),
+        ProviderOptions = new GoogleDecisionModelOptions
+        {
+            MediaResolution = GoogleDecisionResolution.Low,
+        },
     }
 );
 

@@ -69,3 +69,22 @@ For Claude Platform on AWS, use `AnthropicAwsModelCapabilitiesLookup.Get(modelId
 var model = AnthropicAwsModelCapabilitiesLookup.Get("claude-opus-4-8");
 Console.WriteLine(model?.Provider);
 ```
+
+## Typed provider options
+
+`AnthropicLanguageModelOptions` sets the Anthropic options as typed members. Assign it to the `ProviderOptions` of a call, a message or a message part as it is, and it throws `InvalidArgumentException` for a value Anthropic does not accept. It covers `Thread` (`AnthropicThread`: create, or continue from a `PreviousMessageId`), `SendReasoning`, `StructuredOutputMode`, `IncludePings`, `MidConversationSystemMessages`, `Thinking` (`AnthropicAdaptiveThinking`, `AnthropicEnabledThinking`, `AnthropicDisabledThinking`, `AnthropicBetweenToolsThinking` or `AnthropicBlockBindingThinking`), `DisableParallelToolUse`, `CacheControl`, `MetadataUserId`, `McpServers`, `Container`, `ToolStreaming`, `Effort`, `TaskBudget`, `Speed`, `ServiceTier`, `InferenceGeo`, `Fallbacks`, `AnthropicBeta`, `Safeguards`, `Compaction` and `ContextManagement` (`AnthropicClearToolUsesEdit`, `AnthropicClearThinkingEdit` and `AnthropicCompactEdit`).
+
+```cs
+var agent = new Agent(
+    new AgentOptions
+    {
+        Model = anthropic.LanguageModel("claude-sonnet-5-5"),
+        ProviderOptions = new AnthropicLanguageModelOptions { DisableParallelToolUse = true },
+    }
+);
+
+var instructions = new SystemModelMessage(
+    "Long, stable instructions.",
+    new AnthropicLanguageModelOptions { CacheControl = new AnthropicCacheControl() }
+);
+```

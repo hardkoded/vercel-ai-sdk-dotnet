@@ -271,11 +271,9 @@ public sealed class StreamTextExperimentalSteeringSteeringMessageStreamPartTests
     public async Task Should_keep_provider_options_of_delivered_messages_in_converted_model_messages()
     {
         var steering = CreateSteering();
-        var providerOptions = new Dictionary<string, JsonElement>
+        var providerOptions = new SharedProviderOptions
         {
-            ["anthropic"] = JsonSerializer.SerializeToElement(
-                new { cacheControl = new { type = "ephemeral" } }
-            ),
+            { "anthropic", new { cacheControl = new { type = "ephemeral" } } },
         };
         Ignore(
             steering.SteerAsync(

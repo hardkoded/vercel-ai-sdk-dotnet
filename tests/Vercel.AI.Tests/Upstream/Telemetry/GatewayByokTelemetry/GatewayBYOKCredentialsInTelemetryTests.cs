@@ -27,9 +27,12 @@ public sealed class GatewayBYOKCredentialsInTelemetryTests
         .Parse("""{"byok":{"openai":[{"apiKey":"sk-byok-telemetry-secret"}]}}""")
         .RootElement;
 
-    private static readonly JsonElement GatewayOptionsJson = JsonDocument
-        .Parse("""{"gateway":{"byok":{"openai":[{"apiKey":"sk-byok-telemetry-secret"}]}}}""")
-        .RootElement;
+    private static readonly Dictionary<string, JsonElement> GatewayOptionsJson = new()
+    {
+        ["gateway"] = JsonSerializer.SerializeToElement(
+            new { byok = new { openai = new[] { new { apiKey = "sk-byok-telemetry-secret" } } } }
+        ),
+    };
 
     /// <summary>A Gateway whose requests all fail with an HTTP 400 error response.</summary>
     private static GatewayProvider CreateFailingGateway() =>

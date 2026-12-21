@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.OpenAI;
 
@@ -32,8 +33,11 @@ public sealed class OpenAIResponsesAudioFormat
 /// <summary>
 /// The <c>openai</c> options of a file part in Responses history. Maps to <c>OpenAIResponsesFilePartOptions</c>.
 /// </summary>
-public sealed class OpenAIResponsesFilePartOptions
+public sealed class OpenAIResponsesFilePartOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>
     /// Video read execution mode of a <c>video/*</c> file reference: <c>server</c> or <c>client</c>. It must match the
     /// <c>Execution</c> of <see cref="OpenAITools.VideoRead"/>. Defaults to the tool's mode, or <c>server</c>.

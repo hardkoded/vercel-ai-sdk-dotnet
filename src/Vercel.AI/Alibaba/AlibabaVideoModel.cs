@@ -437,7 +437,7 @@ public sealed class AlibabaVideoModel : IVideoModel
             var items = new JsonArray();
             foreach (var item in explicitMedia)
             {
-                var node = new JsonObject { ["type"] = item.Type, ["url"] = item.Url };
+                var node = new JsonObject { ["type"] = item.Type.ToWire(), ["url"] = item.Url };
                 if (item.ReferenceVoice != null)
                 {
                     node["reference_voice"] = item.ReferenceVoice;
@@ -822,7 +822,7 @@ public sealed class AlibabaVideoModel : IVideoModel
         // wan2.7 T2V and R2V support an explicit aspect ratio parameter
         if (supportsRatio)
         {
-            var ratio = alibabaOptions?.Ratio
+            var ratio = alibabaOptions?.Ratio?.ToWire()
                 ?? options.AspectRatio
                 ?? (
                     options.Resolution != null
@@ -857,7 +857,7 @@ public sealed class AlibabaVideoModel : IVideoModel
             }
             else
             {
-                parameters["shot_type"] = alibabaOptions.ShotType;
+                parameters["shot_type"] = alibabaOptions.ShotType.Value.ToWire();
             }
         }
 
@@ -893,7 +893,7 @@ public sealed class AlibabaVideoModel : IVideoModel
                     "referenceTaskType",
                     "reference_task_type",
                     alibabaOptions?.ReferenceTaskType is { } taskType
-                        ? JsonValue.Create(taskType)
+                        ? JsonValue.Create(taskType.ToWire())
                         : null
                 ),
                 (
@@ -907,7 +907,7 @@ public sealed class AlibabaVideoModel : IVideoModel
                     "outputFormat",
                     "output_format",
                     alibabaOptions?.OutputFormat is { } outputFormat
-                        ? JsonValue.Create(outputFormat)
+                        ? JsonValue.Create(outputFormat.ToWire())
                         : null
                 ),
             }

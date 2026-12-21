@@ -2,9 +2,9 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using Vercel.AI.Operations;
 using Vercel.AI.Prompt;
+using Vercel.AI.Provider;
 using Vercel.AI.ScaleDown;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("SCALEDOWN_API_KEY")))
@@ -36,9 +36,7 @@ var result = await Extract.ExtractAsync(
             ["title"] = new("text", DecisionInput.From("The document title")),
             ["topics"] = new("list", DecisionInput.From("Named AI techniques")) { Items = "text" },
         },
-        ProviderOptions = JsonDocument
-            .Parse("""{"scaledown":{"threshold":0.5}}""")
-            .RootElement.Clone(),
+        ProviderOptions = new ScaleDownExtractionModelOptions { Threshold = 0.5 },
     }
 );
 #endregion

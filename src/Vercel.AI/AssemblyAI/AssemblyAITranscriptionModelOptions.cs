@@ -4,7 +4,9 @@
 
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.AssemblyAI;
 
@@ -128,11 +130,14 @@ public sealed class AssemblyAIStreamingOptions
 }
 
 /// <summary>
-/// Provider options for AssemblyAI transcription, read from <c>providerOptions.assemblyai</c>.
+/// Provider options for AssemblyAI transcription. Assign it to <c>ProviderOptions</c> as it is.
 /// Maps to <c>AssemblyAITranscriptionModelOptions</c> of <c>assemblyai-transcription-model-options.ts</c>.
 /// </summary>
-public sealed class AssemblyAITranscriptionModelOptions
+public sealed class AssemblyAITranscriptionModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>End time of the audio in milliseconds. Maps to <c>audioEndAt</c>.</summary>
     public int? AudioEndAt { get; init; }
 
@@ -270,6 +275,137 @@ public sealed class AssemblyAITranscriptionModelOptions
 
     /// <summary>List of words to boost recognition for. Deprecated, use <see cref="KeytermsPrompt"/>. Maps to <c>wordBoost</c>.</summary>
     public IReadOnlyList<string>? WordBoost { get; init; }
+
+    /// <summary>Validates the options and returns them under <c>assemblyai</c>. Options that are not set are omitted.</summary>
+    /// <exception cref="InvalidArgumentException">An option has a value AssemblyAI does not accept.</exception>
+    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    {
+        var json = new JsonObject();
+        json.Set("audioEndAt", AudioEndAt);
+        json.Set("audioStartFrom", AudioStartFrom);
+        json.Set("autoChapters", AutoChapters);
+        json.Set("autoHighlights", AutoHighlights);
+        json.Set("boostParam", BoostParam);
+        json.Set("contentSafety", ContentSafety);
+        json.Set("contentSafetyConfidence", ContentSafetyConfidence);
+        if (CustomSpelling is not null)
+        {
+            var spelling = new JsonArray();
+            foreach (var rule in CustomSpelling)
+            {
+                var entry = new JsonObject { ["to"] = rule.To };
+                entry.Set("from", rule.From);
+                spelling.Add(entry);
+            }
+
+            json["customSpelling"] = spelling;
+        }
+
+        json.Set("disfluencies", Disfluencies);
+        json.Set("domain", Domain);
+        json.Set("entityDetection", EntityDetection);
+        json.Set("filterProfanity", FilterProfanity);
+        json.Set("formatText", FormatText);
+        json.Set("iabCategories", IabCategories);
+        json.Set("keytermsPrompt", KeytermsPrompt);
+        json.Set("languageCode", LanguageCode);
+        json.Set("languageConfidenceThreshold", LanguageConfidenceThreshold);
+        json.Set("languageDetection", LanguageDetection);
+        if (LanguageDetectionOptions is { } detection)
+        {
+            var detectionJson = new JsonObject();
+            detectionJson.Set("expectedLanguages", detection.ExpectedLanguages);
+            detectionJson.Set("fallbackLanguage", detection.FallbackLanguage);
+            detectionJson.Set("codeSwitching", detection.CodeSwitching);
+            detectionJson.Set(
+                "codeSwitchingConfidenceThreshold",
+                detection.CodeSwitchingConfidenceThreshold
+            );
+            json["languageDetectionOptions"] = detectionJson;
+        }
+
+        json.Set("multichannel", Multichannel);
+        json.Set("prompt", Prompt);
+        json.Set("punctuate", Punctuate);
+        json.Set("redactPii", RedactPii);
+        json.Set("redactPiiAudio", RedactPiiAudio);
+        if (RedactPiiAudioOptions is { } audio)
+        {
+            var audioJson = new JsonObject();
+            audioJson.Set("returnRedactedNoSpeechAudio", audio.ReturnRedactedNoSpeechAudio);
+            audioJson.Set("overrideAudioRedactionMethod", audio.OverrideAudioRedactionMethod);
+            json["redactPiiAudioOptions"] = audioJson;
+        }
+
+        json.Set("redactPiiAudioQuality", RedactPiiAudioQuality);
+        json.Set("redactPiiPolicies", RedactPiiPolicies);
+        json.Set("redactPiiReturnUnredacted", RedactPiiReturnUnredacted);
+        json.Set("redactPiiSub", RedactPiiSub);
+        if (RedactStaticEntities is not null)
+        {
+            var entities = new JsonObject();
+            foreach (var entity in RedactStaticEntities)
+            {
+                entities[entity.Key] = AudioProviderOptionsJson.Strings(entity.Value);
+            }
+
+            json["redactStaticEntities"] = entities;
+        }
+
+        json.Set("removeAudioTags", RemoveAudioTags);
+        json.Set("sentimentAnalysis", SentimentAnalysis);
+        json.Set("speakerLabels", SpeakerLabels);
+        if (SpeakerOptions is { } speakers)
+        {
+            var speakersJson = new JsonObject();
+            speakersJson.Set("minSpeakersExpected", speakers.MinSpeakersExpected);
+            speakersJson.Set("maxSpeakersExpected", speakers.MaxSpeakersExpected);
+            json["speakerOptions"] = speakersJson;
+        }
+
+        json.Set("speakersExpected", SpeakersExpected);
+        json.Set("speechThreshold", SpeechThreshold);
+        if (Streaming is { } streaming)
+        {
+            var streamingJson = new JsonObject();
+            streamingJson.Set("agentContext", streaming.AgentContext);
+            streamingJson.Set("domain", streaming.Domain);
+            streamingJson.Set("filterProfanity", streaming.FilterProfanity);
+            streamingJson.Set("inactivityTimeout", streaming.InactivityTimeout);
+            streamingJson.Set("includePartialTurns", streaming.IncludePartialTurns);
+            streamingJson.Set("interruptionDelay", streaming.InterruptionDelay);
+            streamingJson.Set("keytermsPrompt", streaming.KeytermsPrompt);
+            streamingJson.Set("languageCodes", streaming.LanguageCodes);
+            streamingJson.Set("languageDetection", streaming.LanguageDetection);
+            streamingJson.Set("maxSpeakers", streaming.MaxSpeakers);
+            streamingJson.Set("maxTurnSilence", streaming.MaxTurnSilence);
+            streamingJson.Set("minTurnSilence", streaming.MinTurnSilence);
+            streamingJson.Set("mode", streaming.Mode);
+            streamingJson.Set("previousContextNTurns", streaming.PreviousContextNTurns);
+            streamingJson.Set("prompt", streaming.Prompt);
+            streamingJson.Set("redactPii", streaming.RedactPii);
+            streamingJson.Set("redactPiiPolicies", streaming.RedactPiiPolicies);
+            streamingJson.Set("redactPiiSub", streaming.RedactPiiSub);
+            streamingJson.Set("speakerLabels", streaming.SpeakerLabels);
+            streamingJson.Set("vadThreshold", streaming.VadThreshold);
+            streamingJson.Set("voiceFocus", streaming.VoiceFocus);
+            streamingJson.Set("voiceFocusThreshold", streaming.VoiceFocusThreshold);
+            json["streaming"] = streamingJson;
+        }
+
+        json.Set("summarization", Summarization);
+        json.Set("summaryModel", SummaryModel);
+        json.Set("summaryType", SummaryType);
+        json.Set("temperature", Temperature);
+        json.Set("webhookAuthHeaderName", WebhookAuthHeaderName);
+        json.Set("webhookAuthHeaderValue", WebhookAuthHeaderValue);
+        json.Set("webhookUrl", WebhookUrl);
+        json.Set("wordBoost", WordBoost);
+
+        var options = AudioProviderOptionsJson.Under(AssemblyAIProvider.ProviderId, json);
+        _ = Parse(options);
+        return options;
+    }
 
     /// <summary>Reads <c>providerOptions.assemblyai</c>. Maps to <c>parseProviderOptions</c> with <c>assemblyaiTranscriptionModelOptionsSchema</c>.</summary>
     /// <exception cref="InvalidArgumentException">An option has the wrong shape or is out of range.</exception>

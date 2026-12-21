@@ -32,11 +32,9 @@ var result = await Ai.GenerateTextAsync(
                     null
                 )
                 {
-                    ProviderOptions = new Dictionary<string, JsonElement>
+                    ProviderOptions = new GoogleFilePartOptions
                     {
-                        ["google"] = JsonSerializer.SerializeToElement(
-                            new { imageMetadata = new { referenceType = "BASE_IMAGE" } }
-                        ),
+                        ImageMetadata = new GoogleImageMetadata { ReferenceType = "BASE_IMAGE" },
                     },
                 },
                 new FileContentPart(
@@ -46,11 +44,9 @@ var result = await Ai.GenerateTextAsync(
                     null
                 )
                 {
-                    ProviderOptions = new Dictionary<string, JsonElement>
+                    ProviderOptions = new GoogleFilePartOptions
                     {
-                        ["google"] = JsonSerializer.SerializeToElement(
-                            new { imageMetadata = new { referenceType = "MASK" } }
-                        ),
+                        ImageMetadata = new GoogleImageMetadata { ReferenceType = "MASK" },
                     },
                 },
                 new TextContentPart(
@@ -58,15 +54,10 @@ var result = await Ai.GenerateTextAsync(
                 ),
             ]),
         ],
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new GoogleLanguageModelOptions
         {
-            ["google"] = JsonSerializer.SerializeToElement(
-                new
-                {
-                    responseModalities = new[] { "TEXT", "IMAGE" },
-                    imageConfig = new { imageSize = "1K" },
-                }
-            ),
+            ResponseModalities = [GoogleResponseModality.Text, GoogleResponseModality.Image],
+            ImageConfig = new GoogleImageConfig { ImageSize = GoogleImageSize.Size1K },
         },
     }
 );

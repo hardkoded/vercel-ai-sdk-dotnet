@@ -66,7 +66,7 @@ internal static class TencentVodVideo
             var info = FileInfo(reference, category, "Reference");
             if (category == "Video" && tencentOptions?.ReferenceVideoType != null)
             {
-                info["ReferenceType"] = tencentOptions.ReferenceVideoType;
+                info["ReferenceType"] = tencentOptions.ReferenceVideoTypeWire;
             }
 
             fileInfos.Add(info);
@@ -75,7 +75,7 @@ internal static class TencentVodVideo
         // `asset://` URLs cannot come through `inputReferences`, which only passes http(s) strings through as URLs.
         foreach (var asset in tencentOptions?.Assets ?? [])
         {
-            var usage = asset.Usage ?? "Reference";
+            var usage = asset.UsageWire ?? "Reference";
             // VOD takes one first frame and one last frame; keep the first one given.
             if (usage != "Reference" && fileInfos.Any(file => (string?)file["Usage"] == usage))
             {
@@ -97,7 +97,7 @@ internal static class TencentVodVideo
                 {
                     ["Type"] = "Url",
                     ["Url"] = asset.Url,
-                    ["Category"] = asset.Category ?? "Image",
+                    ["Category"] = asset.CategoryWire ?? "Image",
                     ["Usage"] = usage,
                 }
             );
@@ -116,7 +116,7 @@ internal static class TencentVodVideo
         }
 
         Set(outputConfig, "AudioGeneration", EnabledDisabled(options.GenerateAudio));
-        Set(outputConfig, "PersonGeneration", tencentOptions?.PersonGeneration);
+        Set(outputConfig, "PersonGeneration", tencentOptions?.PersonGenerationWire);
         Set(
             outputConfig,
             "InputComplianceCheck",
@@ -146,7 +146,7 @@ internal static class TencentVodVideo
         }
 
         body["OutputConfig"] = outputConfig;
-        Set(body, "InputRegion", tencentOptions?.InputRegion);
+        Set(body, "InputRegion", tencentOptions?.InputRegionWire);
         Set(body, "SceneType", tencentOptions?.SceneType);
         if (options.Seed != null)
         {

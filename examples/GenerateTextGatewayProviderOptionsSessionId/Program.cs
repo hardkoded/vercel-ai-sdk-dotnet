@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI;
 using Vercel.AI.Gateway;
+using Vercel.AI.Provider;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AI_GATEWAY_API_KEY")))
 {
@@ -25,10 +26,7 @@ async Task<GenerateTextResult> GenerateInSession(string prompt) =>
         {
             ModelId = "anthropic/claude-haiku-4.5",
             Prompt = prompt,
-            ProviderOptions = new Dictionary<string, JsonElement>
-            {
-                ["gateway"] = JsonSerializer.SerializeToElement(new { sessionId }),
-            },
+            ProviderOptions = new GatewayProviderOptions { SessionId = sessionId },
         }
     );
 

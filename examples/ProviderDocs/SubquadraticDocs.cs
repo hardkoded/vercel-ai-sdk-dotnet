@@ -2,7 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using Vercel.AI;
 using Vercel.AI.GenerateText;
 using Vercel.AI.OpenAICompatible;
@@ -86,11 +85,9 @@ internal static class SubquadraticDocs
             {
                 Model = subquadratic.LanguageModel("subq-savant-1.4"),
                 Prompt = "Summarize the open questions in this contract.",
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new SubquadraticLanguageModelChatOptions
                 {
-                    ["subquadratic"] = JsonDocument
-                        .Parse("""{"reasoningEffort":"max"}""")
-                        .RootElement.Clone(),
+                    ReasoningEffort = "max",
                 },
             }
         );

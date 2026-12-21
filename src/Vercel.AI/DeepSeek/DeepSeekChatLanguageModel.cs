@@ -440,7 +440,7 @@ public sealed class DeepSeekChatLanguageModel : ILanguageModel
         );
 
         var thinkingType = deepseekOptions.Thinking?.Type;
-        if (thinkingType == "adaptive")
+        if (thinkingType == DeepSeekThinkingType.Adaptive)
         {
             warnings.Add(
                 new CallWarning(
@@ -456,7 +456,10 @@ public sealed class DeepSeekChatLanguageModel : ILanguageModel
         {
             if (thinkingType != null)
             {
-                thinking = thinkingType == "adaptive" ? "enabled" : thinkingType;
+                thinking =
+                    thinkingType == DeepSeekThinkingType.Adaptive
+                        ? "enabled"
+                        : DeepSeekEnums.Wire(thinkingType.Value);
             }
             else if (ReasoningMap.IsCustomReasoning(options.Reasoning))
             {
@@ -495,7 +498,7 @@ public sealed class DeepSeekChatLanguageModel : ILanguageModel
         if (deepseekOptions.ReasoningEffort != null)
         {
             reasoningEffort = MapDeepSeekProviderReasoningEffort(
-                deepseekOptions.ReasoningEffort,
+                DeepSeekEnums.Wire(deepseekOptions.ReasoningEffort.Value),
                 warnings
             );
         }

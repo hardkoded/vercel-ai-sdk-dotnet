@@ -3,7 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Alibaba;
 
@@ -11,10 +13,10 @@ namespace Vercel.AI.Alibaba;
 public sealed class AlibabaVideoModelOptionsMedia
 {
     /// <summary>
-    /// <c>reference_image</c>, <c>reference_video</c>, <c>reference_audio</c>, <c>first_frame</c>,
-    /// <c>last_frame</c>, <c>file</c>, or <c>link</c>.
+    /// The media type: reference image, video or audio, first or last frame, file, or link. Reference audio, file and
+    /// link are wan3-only.
     /// </summary>
-    public string Type { get; set; } = string.Empty;
+    public AlibabaVideoMediaType Type { get; set; }
 
     /// <summary>Public URL, or a <c>data:{mime};base64,{data}</c> URI for images.</summary>
     public string Url { get; set; } = string.Empty;
@@ -24,38 +26,13 @@ public sealed class AlibabaVideoModelOptionsMedia
 }
 
 /// <summary>
-/// Provider options for Alibaba video generation, read from <c>providerOptions.alibaba</c>.
-/// Maps to <c>AlibabaVideoModelOptions</c> and <c>alibabaVideoModelOptionsSchema</c>.
+/// Provider options for Alibaba video generation, sent under <c>providerOptions.alibaba</c>. Assign it to
+/// <c>ProviderOptions</c> as it is. Maps to <c>AlibabaVideoModelOptions</c> and <c>alibabaVideoModelOptionsSchema</c>.
 /// </summary>
-public sealed class AlibabaVideoModelOptions
+public sealed class AlibabaVideoModelOptions : SharedProviderOptions
 {
-    private static readonly string[] ShotTypes = ["single", "multi"];
-
-    private static readonly string[] MediaTypes =
-    [
-        "reference_image",
-        "reference_video",
-        "reference_audio",
-        "first_frame",
-        "last_frame",
-        "file",
-        "link",
-    ];
-
-    private static readonly string[] Ratios =
-    [
-        "adaptive",
-        "21:9",
-        "16:9",
-        "9:16",
-        "1:1",
-        "4:3",
-        "3:4",
-    ];
-
-    private static readonly string[] ReferenceTaskTypes = ["auto", "reference", "edit", "extend"];
-
-    private static readonly string[] OutputFormats = ["mp4", "mov"];
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
 
     /// <summary>Negative prompt to specify what to avoid (max 500 chars).</summary>
     public string? NegativePrompt { get; set; }
@@ -67,10 +44,10 @@ public sealed class AlibabaVideoModelOptions
     public bool? PromptExtend { get; set; }
 
     /// <summary>
-    /// Shot type: <c>single</c> for single-shot or <c>multi</c> for multi-shot narrative
+    /// Shot type: single-shot or multi-shot narrative
     /// (wan2.6 and earlier; wan2.7 models describe shot structure in the prompt).
     /// </summary>
-    public string? ShotType { get; set; }
+    public AlibabaVideoShotType? ShotType { get; set; }
 
     /// <summary>Whether to add watermark to generated video. Defaults to false.</summary>
     public bool? Watermark { get; set; }
@@ -100,9 +77,9 @@ public sealed class AlibabaVideoModelOptions
 
     /// <summary>
     /// Aspect ratio (wan2.7 text-to-video and reference-to-video models, and every wan3 generation).
-    /// <c>adaptive</c> and <c>21:9</c> are wan3-only, and <c>adaptive</c> is its default.
+    /// <see cref="AlibabaVideoRatio.Adaptive"/> and <see cref="AlibabaVideoRatio.Ratio21x9"/> are wan3-only, and adaptive is its default.
     /// </summary>
-    public string? Ratio { get; set; }
+    public AlibabaVideoRatio? Ratio { get; set; }
 
     /// <summary>
     /// Task type for wan3 models such as HappyWan. <c>auto</c> (the default) infers the task from the media.
@@ -111,7 +88,7 @@ public sealed class AlibabaVideoModelOptions
     /// image-to-video requests must use <c>auto</c>. One of <c>auto</c>, <c>reference</c>, <c>edit</c>,
     /// <c>extend</c>.
     /// </summary>
-    public string? ReferenceTaskType { get; set; }
+    public AlibabaVideoReferenceTaskType? ReferenceTaskType { get; set; }
 
     /// <summary>
     /// Return the last frame of the generated video as a JPEG (wan3 models such as HappyWan). Its URL is
@@ -119,14 +96,140 @@ public sealed class AlibabaVideoModelOptions
     /// </summary>
     public bool? ReturnLastFrame { get; set; }
 
-    /// <summary>Output container for wan3 models such as HappyWan: <c>mp4</c> (the default) or <c>mov</c>.</summary>
-    public string? OutputFormat { get; set; }
+    /// <summary>Output container for wan3 models such as HappyWan: mp4 (the default) or mov.</summary>
+    public AlibabaVideoOutputFormat? OutputFormat { get; set; }
 
     /// <summary>Polling interval in milliseconds. Defaults to 5000 (5 seconds).</summary>
     public double? PollIntervalMs { get; set; }
 
     /// <summary>Maximum wait time in milliseconds for video generation. Defaults to 600000 (10 minutes).</summary>
     public double? PollTimeoutMs { get; set; }
+
+    /// <summary>Validates the options and returns them under <c>alibaba</c>. Options that are not set are omitted.</summary>
+    /// <exception cref="InvalidArgumentException">An option has the wrong value.</exception>
+    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    {
+        if (NegativePrompt is { Length: > 500 })
+        {
+            throw new InvalidArgumentException(
+                "providerOptions",
+                "negativePrompt",
+                "negativePrompt must be at most 500 characters."
+            );
+        }
+
+        if (PollIntervalMs is { } interval && !(interval > 0))
+        {
+            throw new InvalidArgumentException(
+                "providerOptions",
+                "pollIntervalMs",
+                "pollIntervalMs must be a positive number."
+            );
+        }
+
+        if (PollTimeoutMs is { } timeout && !(timeout > 0))
+        {
+            throw new InvalidArgumentException(
+                "providerOptions",
+                "pollTimeoutMs",
+                "pollTimeoutMs must be a positive number."
+            );
+        }
+
+        var json = new JsonObject();
+        if (NegativePrompt is not null)
+        {
+            json["negativePrompt"] = NegativePrompt;
+        }
+
+        if (AudioUrl is not null)
+        {
+            json["audioUrl"] = AudioUrl;
+        }
+
+        if (PromptExtend is { } promptExtend)
+        {
+            json["promptExtend"] = promptExtend;
+        }
+
+        if (ShotType is { } shotType)
+        {
+            json["shotType"] = shotType.ToWire();
+        }
+
+        if (Watermark is { } watermark)
+        {
+            json["watermark"] = watermark;
+        }
+
+        if (Audio is { } audio)
+        {
+            json["audio"] = audio;
+        }
+
+        if (ReferenceUrls is not null)
+        {
+            var urls = new JsonArray();
+            foreach (var url in ReferenceUrls)
+            {
+                urls.Add(url);
+            }
+
+            json["referenceUrls"] = urls;
+        }
+
+        if (Media is not null)
+        {
+            var items = new JsonArray();
+            foreach (var item in Media)
+            {
+                var node = new JsonObject { ["type"] = item.Type.ToWire(), ["url"] = item.Url };
+                if (item.ReferenceVoice is not null)
+                {
+                    node["referenceVoice"] = item.ReferenceVoice;
+                }
+
+                items.Add(node);
+            }
+
+            json["media"] = items;
+        }
+
+        if (Ratio is { } ratio)
+        {
+            json["ratio"] = ratio.ToWire();
+        }
+
+        if (ReferenceTaskType is { } referenceTaskType)
+        {
+            json["referenceTaskType"] = referenceTaskType.ToWire();
+        }
+
+        if (ReturnLastFrame is { } returnLastFrame)
+        {
+            json["returnLastFrame"] = returnLastFrame;
+        }
+
+        if (OutputFormat is { } outputFormat)
+        {
+            json["outputFormat"] = outputFormat.ToWire();
+        }
+
+        if (PollIntervalMs is { } pollIntervalMs)
+        {
+            json["pollIntervalMs"] = pollIntervalMs;
+        }
+
+        if (PollTimeoutMs is { } pollTimeoutMs)
+        {
+            json["pollTimeoutMs"] = pollTimeoutMs;
+        }
+
+        return new Dictionary<string, JsonElement>
+        {
+            [AlibabaProvider.ProviderId] = JsonSerializer.SerializeToElement(json),
+        };
+    }
 
     /// <summary>
     /// Reads <c>providerOptions.alibaba</c>. Returns null when absent. An invalid value throws
@@ -179,7 +282,10 @@ public sealed class AlibabaVideoModelOptions
                     options.PromptExtend = Boolean(property);
                     break;
                 case "shotType":
-                    options.ShotType = Enum(property, ShotTypes);
+                    options.ShotType = Enum<AlibabaVideoShotType>(
+                        property,
+                        AlibabaOptionWire.ToWire
+                    );
                     break;
                 case "watermark":
                     options.Watermark = Boolean(property);
@@ -194,16 +300,22 @@ public sealed class AlibabaVideoModelOptions
                     options.Media = ReadMedia(property);
                     break;
                 case "ratio":
-                    options.Ratio = Enum(property, Ratios);
+                    options.Ratio = Enum<AlibabaVideoRatio>(property, AlibabaOptionWire.ToWire);
                     break;
                 case "referenceTaskType":
-                    options.ReferenceTaskType = Enum(property, ReferenceTaskTypes);
+                    options.ReferenceTaskType = Enum<AlibabaVideoReferenceTaskType>(
+                        property,
+                        AlibabaOptionWire.ToWire
+                    );
                     break;
                 case "returnLastFrame":
                     options.ReturnLastFrame = Boolean(property);
                     break;
                 case "outputFormat":
-                    options.OutputFormat = Enum(property, OutputFormats);
+                    options.OutputFormat = Enum<AlibabaVideoOutputFormat>(
+                        property,
+                        AlibabaOptionWire.ToWire
+                    );
                     break;
                 case "pollIntervalMs":
                     options.PollIntervalMs = Positive(property);
@@ -248,17 +360,19 @@ public sealed class AlibabaVideoModelOptions
         };
     }
 
-    private static string? Enum(JsonProperty property, string[] allowed)
+    private static T? Enum<T>(JsonProperty property, Func<T, string> toWire)
+        where T : struct, Enum
     {
         if (property.Value.ValueKind == JsonValueKind.Null)
         {
             return null;
         }
 
+        var allowed = System.Enum.GetValues(typeof(T)).Cast<T>().Select(toWire).ToArray();
         return
             property.Value.ValueKind == JsonValueKind.String
-            && Array.IndexOf(allowed, property.Value.GetString()) >= 0
-            ? property.Value.GetString()
+            && AlibabaOptionWire.FromWire(property.Value.GetString(), toWire) is { } value
+            ? value
             : throw new FormatException(
                 property.Name + " must be one of " + string.Join(", ", allowed) + "."
             );
@@ -308,16 +422,16 @@ public sealed class AlibabaVideoModelOptions
                 item.ValueKind != JsonValueKind.Object
                 || !item.TryGetProperty("type", out var type)
                 || type.ValueKind != JsonValueKind.String
-                || Array.IndexOf(MediaTypes, type.GetString()) < 0
+                || AlibabaOptionWire.FromWire<AlibabaVideoMediaType>(
+                    type.GetString(),
+                    AlibabaOptionWire.ToWire
+                )
+                    is not { } mediaType
                 || !item.TryGetProperty("url", out var url)
                 || url.ValueKind != JsonValueKind.String
             )
             {
-                throw new FormatException(
-                    "media entries need a type ("
-                        + string.Join(", ", MediaTypes)
-                        + ") and a string url."
-                );
+                throw new FormatException("media entries need a valid type and a string url.");
             }
 
             string? referenceVoice = null;
@@ -334,7 +448,7 @@ public sealed class AlibabaVideoModelOptions
             media.Add(
                 new AlibabaVideoModelOptionsMedia
                 {
-                    Type = type.GetString()!,
+                    Type = mediaType,
                     Url = url.GetString()!,
                     ReferenceVoice = referenceVoice,
                 }

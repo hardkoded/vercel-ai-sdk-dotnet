@@ -407,7 +407,7 @@ public static class GenerateImage
             ? request.CancellationToken
             : cancellationToken;
         var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
-        var providerOptions = request.ProviderOptions ?? OperationJson.Parse("{}");
+        var providerOptions = request.ProviderOptionsElement ?? OperationJson.Parse("{}");
         var maxPerCall = request.MaxImagesPerCall
             ?? await model.ResolveMaxImagesPerCallAsync(token).ConfigureAwait(false)
             ?? 1;

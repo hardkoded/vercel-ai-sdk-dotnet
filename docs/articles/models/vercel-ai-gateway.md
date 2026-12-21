@@ -73,3 +73,13 @@ Streaming speech works only with models that the [AI Gateway model catalog](http
 To stream speech from browser code without exposing your Gateway credential, mint a short-lived client secret on your server with `ExperimentalSpeechGetTokenAsync` and pass the token to the browser. The token is bound to the streaming speech surface and the requested model. In the browser, create the gateway provider with the token as its API key and get the model with `SpeechModel` (or `Speech`).
 
 See the [Providers](providers.md) guide for authentication and provider options.
+
+## Typed provider options
+
+`GatewayProviderOptions` sets the `gateway` options as typed members: `AllowFallbackFromFast`, `Byok`, `Caching`, `ExperimentalStreamingImageDecoding`, `DisallowPromptTraining`, `Headquarters`, `Has`, `IdempotencyKey`, `Models`, `Only`, `Order`, `ProviderTimeoutsByok`, `QuotaEntityId`, `ServiceTier`, `SessionAffinity`, `SessionId`, `Sort`, `Speed`, `Tags`, `User` and `ZeroDataRetention`. Assign it to `ProviderOptions` as it is:
+
+```cs
+ProviderOptions = new GatewayProviderOptions { Caching = "auto", SessionId = sessionId },
+```
+
+Options for the provider that serves the request use that provider's typed options, such as `OpenAILanguageModelResponsesOptions` for `openai/...` models or `AnthropicLanguageModelOptions` for `anthropic/...` models.

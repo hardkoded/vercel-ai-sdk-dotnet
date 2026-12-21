@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI;
 using Vercel.AI.Gateway;
+using Vercel.AI.OpenAI;
 using Vercel.AI.Provider;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AI_GATEWAY_API_KEY")))
@@ -33,15 +34,14 @@ async Task<GenerateTextResult> GenerateWithCachedPrefix(string question) =>
             ModelId = "openai/gpt-6-sol",
             Reasoning = "none",
             MaxOutputTokens = 80,
-            ProviderOptions = new Dictionary<string, JsonElement>
+            ProviderOptions = new OpenAILanguageModelResponsesOptions
             {
-                ["openai"] = JsonSerializer.SerializeToElement(
-                    new
-                    {
-                        promptCacheKey,
-                        promptCacheOptions = new { mode = "explicit", ttl = "30m" },
-                    }
-                ),
+                PromptCacheKey = promptCacheKey,
+                PromptCacheOptions = new OpenAIPromptCacheOptions
+                {
+                    Mode = OpenAIPromptCacheMode.Explicit,
+                    Ttl = OpenAIPromptCacheTtl.Minutes30,
+                },
             },
             Messages =
             [
@@ -50,11 +50,9 @@ async Task<GenerateTextResult> GenerateWithCachedPrefix(string question) =>
                     {
                         new TextContentPart(stablePrefix)
                         {
-                            ProviderOptions = new Dictionary<string, JsonElement>
+                            ProviderOptions = new OpenAIPromptCacheBreakpointOptions
                             {
-                                ["openai"] = JsonSerializer.SerializeToElement(
-                                    new { promptCacheBreakpoint = new { mode = "explicit" } }
-                                ),
+                                PromptCacheBreakpoint = new OpenAIResponsesPromptCacheBreakpoint(),
                             },
                         },
                         new TextContentPart(question),

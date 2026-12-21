@@ -2,8 +2,10 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI.Operations;
 using Vercel.AI.Prompt;
+using Vercel.AI.Provider;
 using Vercel.AI.Tests.Upstream.Telemetry;
 using Vercel.AI.Util;
 using static Vercel.AI.Tests.DecisionFixtures;
@@ -65,7 +67,10 @@ public sealed class DecideTests
                     Questions = questions,
                     CancellationToken = source.Token,
                     Headers = new Dictionary<string, string> { ["custom"] = "value" },
-                    ProviderOptions = OperationJson.Parse("{\"test\":{\"option\":true}}"),
+                    ProviderOptions = new SharedProviderOptions
+                    {
+                        { "test", new { option = true } },
+                    },
                 }
             );
             Assert.Single(model.Calls);

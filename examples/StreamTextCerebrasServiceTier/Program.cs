@@ -2,7 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using Vercel.AI;
 using Vercel.AI.Cerebras;
 using Vercel.AI.OpenAICompatible;
@@ -32,11 +31,10 @@ var stream = Ai.StreamTextAsync(
         Prompt = "What color is the sky in one word?",
         // Start at standard priority and fall back to flex when needed.
         // Reject the request if the expected flex queue time exceeds 200ms.
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new CerebrasLanguageModelChatOptions
         {
-            ["cerebras"] = JsonDocument
-                .Parse("""{"serviceTier":"auto","queueThreshold":200}""")
-                .RootElement.Clone(),
+            ServiceTier = CerebrasServiceTier.Auto,
+            QueueThreshold = 200,
         },
     }
 );

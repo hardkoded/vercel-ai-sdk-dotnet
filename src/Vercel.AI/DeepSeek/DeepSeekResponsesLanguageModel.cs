@@ -224,9 +224,9 @@ public sealed class DeepSeekResponsesLanguageModel : ILanguageModel
         var webSearchToolName = WebSearchToolNameOf(options.Tools);
 
         var effort =
-            deepseek.Thinking?.Type == "disabled"
-                ? "none"
-                : deepseek.ReasoningEffort ?? MapReasoning(options.Reasoning, warnings);
+            deepseek.Thinking?.Type == DeepSeekThinkingType.Disabled ? "none"
+            : deepseek.ReasoningEffort is { } providerEffort ? DeepSeekEnums.Wire(providerEffort)
+            : MapReasoning(options.Reasoning, warnings);
 
         var body = new JsonObject { ["model"] = ModelId, ["input"] = input };
         OpenAIJson.Set(

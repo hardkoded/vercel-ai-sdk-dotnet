@@ -2,7 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using Vercel.AI;
 using Vercel.AI.Subquadratic;
 
@@ -18,12 +17,7 @@ var result = await Ai.GenerateTextAsync(
     {
         Model = SubquadraticProvider.Create().LanguageModel("subq-savant-1.4"),
         Prompt = "How many prime numbers are there between 100 and 200?",
-        ProviderOptions = new Dictionary<string, JsonElement>
-        {
-            ["subquadratic"] = JsonDocument
-                .Parse("""{"reasoningEffort":"max"}""")
-                .RootElement.Clone(),
-        },
+        ProviderOptions = new SubquadraticLanguageModelChatOptions { ReasoningEffort = "max" },
     }
 );
 

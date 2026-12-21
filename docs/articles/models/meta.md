@@ -92,7 +92,7 @@ var result = await Ai.GenerateTextAsync(
         {
             ReasoningEffort = "max",
             ReasoningSummary = "auto",
-        }.ToProviderOptions(),
+        },
     }
 );
 
@@ -241,19 +241,19 @@ Pass input images with the images of the prompt to edit an image or to combine s
 
 ### Image model options
 
-Build the options with `MetaVideoModelOptions` and pass `options.ToProviderOptions()` as the request provider options (serialize it with `JsonSerializer.SerializeToElement`). Create references with `MetaVideoReference.FromFileId`, `FromImageUrl`, `FromVideoUrl`, `FromVideoId` and `FromAudioUrl`. `ToProviderOptions()` throws `InvalidArgumentException` for a value Meta does not accept. Raw JSON under `providerOptions.meta` keeps working.
+Set the options on `MetaImageModelOptions` and assign it to `ProviderOptions` as it is: `ProviderOptions = new MetaImageModelOptions { OutputFormat = MetaImageOutputFormat.Png }`. It throws `InvalidArgumentException` for a value Meta does not accept.
 
-The following options are available under `providerOptions.meta`:
+The following options are available:
 
-- **outputFormat** _`png` | `jpeg` | `webp`_: The file type of the images. Defaults to `webp`.
-- **reasoningStrength** _`low` | `high`_: How much the model refines the image. `low` returns after a single pass. Defaults to `high`.
-- **toolEnablement** _object_: Muse Image can look up references and facts before it renders. All tools are available by default. Set a tool to `false` to turn it off:
-  - **enableImageSearch** _bool_: Search the web for visual references.
-  - **enableWebSearch** _bool_: Search the web for facts.
-  - **enableShell** _bool_: Run code to build layouts and charts.
-- **temperature** _number_: The sampling temperature of the planning step, between 0 and 2. It does not change how the image itself is sampled.
-- **moderation** _`auto` | `low`_: The moderation level. Only supported by models that enable it.
-- **user** _string_: A stable identifier for the end user, which helps Meta detect abuse.
+- **OutputFormat** _`MetaImageOutputFormat`_ (`Png`, `Jpeg`, `Webp`): The file type of the images. Defaults to `Webp`.
+- **ReasoningStrength** _`MetaImageReasoningStrength`_ (`Low`, `High`): How much the model refines the image. `Low` returns after a single pass. Defaults to `High`.
+- **ToolEnablement** _`MetaImageToolEnablement`_: Muse Image can look up references and facts before it renders. All tools are available by default. Set a tool to `false` to turn it off:
+  - **EnableImageSearch** _bool_: Search the web for visual references.
+  - **EnableWebSearch** _bool_: Search the web for facts.
+  - **EnableShell** _bool_: Run code to build layouts and charts.
+- **Temperature** _double_: The sampling temperature of the planning step, between 0 and 2. It does not change how the image itself is sampled.
+- **Moderation** _`MetaImageModeration`_ (`Auto`, `Low`): The moderation level. Only supported by models that enable it.
+- **User** _string_: A stable identifier for the end user, which helps Meta detect abuse.
 
 ### Image model capabilities
 
@@ -288,7 +288,7 @@ Generation is asynchronous. The model implements `DoStartAsync` and `DoStatusAsy
 
 ### References and continuation
 
-Name reference media in the prompt as `@Image1`, `@Video1`, `@Audio1`, and so on. `Image` and a `first_frame` frame image are sent as ordinary reference images ahead of `referenceImages`, so describe their role in the prompt. Pass video or audio input references with a media type. A reference without a media type is sent as an image with a warning. Use `previousVideo` to continue from the final frame of an earlier clip, and refer to it as "the previous video":
+Name reference media in the prompt as `@Image1`, `@Video1`, `@Audio1`, and so on. `Image` and a `first_frame` frame image are sent as ordinary reference images ahead of `referenceImages`, so describe their role in the prompt. Pass video or audio input references with a media type. A reference without a media type is sent as an image with a warning. Use `PreviousVideo` to continue from the final frame of an earlier clip, and refer to it as "the previous video":
 
 ```cs
 var nextShot = await GenerateVideo.GenerateVideoAsync(
@@ -298,9 +298,10 @@ var nextShot = await GenerateVideo.GenerateVideoAsync(
         Prompt =
             "Continue from the previous video. The paper boat drifts past a mossy stone as a golden leaf lands on the water.",
         Duration = 4,
-        ProviderOptions = JsonDocument
-            .Parse("""{ "meta": { "previousVideo": { "videoId": "video_abc123" } } }""")
-            .RootElement,
+        ProviderOptions = new MetaVideoModelOptions
+        {
+            PreviousVideo = MetaVideoReference.FromVideoId("video_abc123"),
+        },
     }
 );
 ```
@@ -309,15 +310,15 @@ Input videos (`referenceVideos` and `previousVideo`) must be MP4 or MOV at 24 fp
 
 ### Video model options
 
-The following options are available under `providerOptions.meta`:
+Set the options on `MetaVideoModelOptions` and assign it to `ProviderOptions` as it is. Create references with `MetaVideoReference.FromFileId`, `FromImageUrl`, `FromVideoUrl`, `FromVideoId` and `FromAudioUrl`. It throws `InvalidArgumentException` for a value Meta does not accept. The following options are available:
 
-- **referenceImages** _array_: Up to 20 reference images, each `{ "fileId": ... }` or `{ "imageUrl": ... }`.
-- **referenceVideos** _array_: Up to 5 reference videos, each `{ "videoUrl": ... }`, `{ "fileId": ... }` or `{ "videoId": ... }`.
-- **referenceAudios** _array_: Up to 5 reference voice or music clips, each `{ "audioUrl": ... }` or `{ "fileId": ... }`.
-- **previousVideo** _object_: A clip to continue from its final frame: `{ "videoUrl": ... }`, `{ "fileId": ... }` or `{ "videoId": ... }`.
-- **ratio** _`16:9` | `9:16` | `4:3` | `3:4` | `1:1` | `21:9`_: The output aspect ratio. Takes precedence over `AspectRatio`. Defaults to `16:9`.
-- **resolution** _`720p`_: The output resolution tier. Takes precedence over `Resolution`. Defaults to `720p`.
-- **safetyIdentifier** _string_: A stable identifier for the end user, up to 64 characters.
+- **ReferenceImages** _list of `MetaVideoReference`_: Up to 20 reference images, from a file id or an image URL.
+- **ReferenceVideos** _list of `MetaVideoReference`_: Up to 5 reference videos, from a video URL, a file id or a video id.
+- **ReferenceAudios** _list of `MetaVideoReference`_: Up to 5 reference voice or music clips, from an audio URL or a file id.
+- **PreviousVideo** _`MetaVideoReference`_: A clip to continue from its final frame, from a video URL, a file id or a video id.
+- **Ratio** _`16:9` | `9:16` | `4:3` | `3:4` | `1:1` | `21:9`_: The output aspect ratio. Takes precedence over `AspectRatio`. Defaults to `16:9`.
+- **Resolution** _`720p`_: The output resolution tier. Takes precedence over `Resolution`. Defaults to `720p`.
+- **SafetyIdentifier** _string_: A stable identifier for the end user, up to 64 characters.
 
 ### Video provider metadata and errors
 

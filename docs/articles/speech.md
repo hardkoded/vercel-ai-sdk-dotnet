@@ -103,15 +103,18 @@ var result = StreamSpeech.Start(
         TextStream = textDeltas, // an IAsyncEnumerable<SpeechTextPart>
         Voice = "21m00Tcm4TlvDq8ikWAM",
         OutputFormat = new SpeechAudioFormat("audio/pcm", 24000),
-        ProviderOptions = JsonDocument
-            .Parse(
-                """{"elevenlabs":{"streaming":{"chunkLengthSchedule":[50,120,160],"syncAlignment":true}}}"""
-            )
-            .RootElement.Clone(),
+        ProviderOptions = new ElevenLabsSpeechModelOptions
+        {
+            Streaming = new ElevenLabsSpeechStreamingOptions
+            {
+                ChunkLengthSchedule = [50, 120, 160],
+                SyncAlignment = true,
+            },
+        },
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/SpeechDocs.cs#L122-L138' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-speech-3' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/SpeechDocs.cs#L122-L141' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-speech-3' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 The API key is sent in the WebSocket's first message, not in a header. Run streaming speech on the server: in browser code the API key would be exposed to the client. Set `ElevenLabsOptions.WebSocket` to a `WebSocketFactory` to replace `ClientWebSocket`.
@@ -143,19 +146,18 @@ var result = StreamSpeech.Start(
             new SpeechTextPart("Did you hear we can stream dialogue now? ", voice: alice),
             new SpeechTextPart("Over one socket? That is neat.", voice: bob),
         },
-        ProviderOptions = JsonDocument
-            .Parse(
-                "{\"elevenlabs\":{\"dialogue\":{\"voices\":[\""
-                    + alice
-                    + "\",\""
-                    + bob
-                    + "\"],\"voiceSettings\":{\"stability\":0.5}}}}"
-            )
-            .RootElement.Clone(),
+        ProviderOptions = new ElevenLabsSpeechModelOptions
+        {
+            Dialogue = new ElevenLabsDialogueOptions
+            {
+                Voices = [alice, bob],
+                VoiceSettings = new ElevenLabsDialogueVoiceSettings { Stability = 0.5 },
+            },
+        },
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/SpeechDocs.cs#L143-L165' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-speech-4' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/SpeechDocs.cs#L146-L167' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-speech-4' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Text is held back to word boundaries within each speaker's text and flushed when the speaker changes. Text-to-Dialogue ignores `Speed`, top-level `voiceSettings` (use `dialogue.voiceSettings.stability`), and the `autoMode`, `chunkLengthSchedule`, `enableSsmlParsing`, and `inactivityTimeout` streaming options; each produces a warning. `eleven_v4` models receive the text incrementally. `eleven_v3` models accept a single message per dialogue session, so the provider reads the whole text stream before sending it. `eleven_v3_conversational` supports a single voice. Text-to-Dialogue has a fixed inactivity timeout, so keepalives are always sent while the text stream is idle. Audio parts carry `alignment` (camelCase) and `isFinalAudioForTurn` in `ProviderMetadata.elevenlabs` when the server returns them; a turn boundary without audio arrives as an empty audio part carrying only `isFinalAudioForTurn`.
@@ -173,7 +175,7 @@ var result = await model.GenerateAsync(
     CancellationToken.None
 );
 ```
-<sup><a href='/examples/ArticleDocs/SpeechDocs.cs#L170-L176' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-speech-5' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/SpeechDocs.cs#L172-L178' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-speech-5' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ### Gemini speech output
@@ -201,7 +203,7 @@ var result = await model.GenerateAsync(
 );
 Console.WriteLine(result.Usage?.Characters);
 ```
-<sup><a href='/examples/ArticleDocs/SpeechDocs.cs#L181-L193' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-speech-6' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/SpeechDocs.cs#L183-L195' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-speech-6' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Read the `assemblyai` provider options with `AssemblyAISpeechModelOptions.Parse(request.ProviderOptions)`. It validates `Encoding`, `Container`, `SampleRate` and `BitRate`.
@@ -230,7 +232,7 @@ var transcript = await Transcribe.TranscribeAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/SpeechDocs.cs#L198-L211' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-speech-7' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/SpeechDocs.cs#L200-L213' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-speech-7' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Raw audio is never part of an event. Set `TelemetryOptions.RecordInputs = false` or `RecordOutputs = false` to hide sensitive fields. With `RecordOutputs = false`, the end event sends `Text` as `""`, and `Segments` and `Words` as empty lists. `ProviderMetadata` is hidden when either flag is `false`. The result you get back keeps the full transcript.

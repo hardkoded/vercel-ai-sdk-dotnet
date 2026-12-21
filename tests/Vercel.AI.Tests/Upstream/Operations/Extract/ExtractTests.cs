@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text;
+using System.Text.Json;
 using Vercel.AI.Operations;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
@@ -62,7 +63,10 @@ public sealed class ExtractTests
                     Reasoning = "low",
                     CancellationToken = abort.Token,
                     Headers = new Dictionary<string, string> { ["custom"] = "value" },
-                    ProviderOptions = OperationJson.Parse("{\"test\":{\"option\":true}}"),
+                    ProviderOptions = new SharedProviderOptions
+                    {
+                        { "test", new { option = true } },
+                    },
                 }
             );
 

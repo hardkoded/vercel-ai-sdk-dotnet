@@ -2,7 +2,9 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Xai;
 
 // generate-image/xai/response-format-url.ts
@@ -20,11 +22,7 @@ var result = await GenerateImage.GenerateImageAsync(
     {
         Model = xai.ImageModel("grok-imagine-image"),
         Text = "A salamander at dusk in a forest pond surrounded by fireflies.",
-        ProviderOptions = OperationJson.Parse(
-            """
-            { "xai": { "responseFormat": "url" } }
-            """
-        ),
+        ProviderOptions = new XaiImageModelOptions { ResponseFormat = XaiImageResponseFormat.Url },
     }
 );
 #endregion

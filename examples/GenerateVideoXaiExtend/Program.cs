@@ -2,8 +2,10 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Xai;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("XAI_API_KEY")))
@@ -26,7 +28,7 @@ var source = await GenerateVideo.GenerateVideoAsync(
         Prompt = "A cat sitting on a sunlit windowsill, tail gently swishing.",
         Duration = 5,
         AspectRatio = "16:9",
-        ProviderOptions = OperationJson.Parse("""{ "xai": { "pollTimeoutMs": 600000 } }"""),
+        ProviderOptions = new XaiVideoModelOptions { PollTimeoutMs = 600000 },
     }
 );
 
@@ -45,17 +47,12 @@ var result = await GenerateVideo.GenerateVideoAsync(
         Prompt =
             "The cat slowly turns its head, notices a butterfly, and leaps off the windowsill.",
         Duration = 6,
-        ProviderOptions = OperationJson.Parse(
-            new JsonObject
-            {
-                ["xai"] = new JsonObject
-                {
-                    ["mode"] = "extend-video",
-                    ["videoUrl"] = sourceUrl,
-                    ["pollTimeoutMs"] = 600000,
-                },
-            }.ToJsonString()
-        ),
+        ProviderOptions = new XaiVideoModelOptions
+        {
+            Mode = XaiVideoMode.ExtendVideo,
+            VideoUrl = sourceUrl,
+            PollTimeoutMs = 600000,
+        },
     }
 );
 #endregion

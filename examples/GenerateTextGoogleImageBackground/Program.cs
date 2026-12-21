@@ -23,15 +23,14 @@ var result = await Ai.GenerateTextAsync(
         Model = google.LanguageModel("gemini-nano-banana-3"),
         Prompt =
             "A brass steampunk compass game icon with crisp silhouette edges, isolated on a transparent background.",
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new GoogleLanguageModelOptions
         {
-            ["google"] = JsonSerializer.SerializeToElement(
-                new
-                {
-                    responseModalities = new[] { "TEXT", "IMAGE" },
-                    imageConfig = new { background = "TRANSPARENT", imageSize = "1K" },
-                }
-            ),
+            ResponseModalities = [GoogleResponseModality.Text, GoogleResponseModality.Image],
+            ImageConfig = new GoogleImageConfig
+            {
+                Background = GoogleImageBackground.Transparent,
+                ImageSize = GoogleImageSize.Size1K,
+            },
         },
     }
 );

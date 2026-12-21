@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI;
 using Vercel.AI.Google;
+using Vercel.AI.Provider;
 
 if (
     string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GOOGLE_VERTEX_PROJECT"))
@@ -36,20 +37,12 @@ var result = await Ai.EmbedManyAsync(
     {
         Model = vertex.EmbeddingModel("gemini-embedding-2"),
         Values = new[] { "a comic cat" },
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new GoogleVertexEmbeddingModelOptions
         {
-            ["googleVertex"] = JsonSerializer.SerializeToElement(
-                new
-                {
-                    content = new[]
-                    {
-                        new[]
-                        {
-                            new { inlineData = new { mimeType = "image/png", data = imageData } },
-                        },
-                    },
-                }
-            ),
+            Content =
+            [
+                [new GoogleEmbeddingInlineDataPart { MimeType = "image/png", Data = imageData }],
+            ],
         },
     }
 );

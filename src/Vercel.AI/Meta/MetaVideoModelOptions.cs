@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Meta;
@@ -50,8 +51,11 @@ public sealed record MetaVideoReference(string Key, string Value)
 }
 
 /// <summary>The <c>meta</c> provider options of a video call. Maps to <c>metaVideoModelOptions</c>.</summary>
-public sealed class MetaVideoModelOptions
+public sealed class MetaVideoModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>Maps to <c>metaVideoRatios</c>.</summary>
     internal static readonly string[] Ratios = ["16:9", "9:16", "4:3", "3:4", "1:1", "21:9"];
 

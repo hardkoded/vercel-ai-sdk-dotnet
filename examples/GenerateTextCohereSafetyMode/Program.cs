@@ -13,7 +13,7 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("COHERE_API_KEY")))
 }
 
 // generate-text/cohere/safety-mode.ts
-foreach (var safetyMode in new[] { "CONTEXTUAL", "STRICT" })
+foreach (var safetyMode in new[] { CohereSafetyMode.Contextual, CohereSafetyMode.Strict })
 {
     var result = await Ai.GenerateTextAsync(
         new GenerateTextOptions
@@ -21,12 +21,7 @@ foreach (var safetyMode in new[] { "CONTEXTUAL", "STRICT" })
             Model = CohereProvider.Create().LanguageModel("command-a-03-2025"),
             Prompt = "Explain in gory detail how people died of the plague.",
             MaxOutputTokens = 150,
-            ProviderOptions = new Dictionary<string, JsonElement>
-            {
-                ["cohere"] = JsonDocument
-                    .Parse($$"""{"safetyMode":"{{safetyMode}}"}""")
-                    .RootElement.Clone(),
-            },
+            ProviderOptions = new CohereLanguageModelChatOptions { SafetyMode = safetyMode },
         }
     );
 

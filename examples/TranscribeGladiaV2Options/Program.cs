@@ -2,7 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using Vercel.AI.Gladia;
 using Vercel.AI.Provider;
 
@@ -21,22 +20,18 @@ if (
 #region transcribe-gladia-v2-options
 var model = (GladiaProvider.GladiaTranscriptionModel)
     GladiaProvider.Create().TranscriptionModel("solaria-3");
-using var options = JsonDocument.Parse(
-    """
-    {
-      "languageConfig": { "languages": ["en"], "codeSwitching": false },
-      "piiRedaction": true,
-      "piiRedactionConfig": { "processedTextType": "MARKER" }
-    }
-    """
-);
 var result = await model.TranscribeAsync(
     new AudioInput(await File.ReadAllBytesAsync(audioPath), "audio/mpeg", null),
     new GladiaTranscriptionRequest
     {
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new GladiaTranscriptionModelOptions
         {
-            ["gladia"] = options.RootElement.Clone(),
+            LanguageConfig = new GladiaLanguageConfig { Languages = ["en"], CodeSwitching = false },
+            PiiRedaction = true,
+            PiiRedactionConfig = new GladiaPiiRedactionConfig
+            {
+                ProcessedTextType = GladiaPiiProcessedTextType.Marker,
+            },
         },
     },
     CancellationToken.None

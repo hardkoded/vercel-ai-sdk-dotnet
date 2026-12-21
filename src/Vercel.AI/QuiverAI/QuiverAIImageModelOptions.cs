@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.QuiverAI;
 
@@ -47,8 +48,11 @@ public sealed class QuiverAIImageAttributes
 }
 
 /// <summary>The <c>quiverai</c> provider options of an image call. Maps to <c>QuiverAIImageModelOptions</c>.</summary>
-public sealed class QuiverAIImageModelOptions
+public sealed class QuiverAIImageModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>The operation to perform. Defaults to <c>generate</c>.</summary>
     public QuiverAIImageOperation? Operation { get; set; }
 

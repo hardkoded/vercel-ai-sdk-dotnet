@@ -100,15 +100,13 @@ var second = await Ai.GenerateTextAsync(
                     SystemInput = true,
                     RemovedTools = ["refund"],
                     AddedTools = ["escalate"],
-                }.ToProviderOptions()
+                }
             ),
             new UserModelMessage("Please refund order 12345."),
         },
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new GoogleLanguageModelInteractionsOptions
         {
-            ["google"] = JsonSerializer.SerializeToElement(
-                new { previousInteractionId = interactionId }
-            ),
+            PreviousInteractionId = interactionId,
         },
     }
 );

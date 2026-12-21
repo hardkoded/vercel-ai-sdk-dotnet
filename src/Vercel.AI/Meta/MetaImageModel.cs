@@ -291,19 +291,19 @@ public sealed class MetaImageModel : IImageModel
         }
 
         body["response_format"] = "b64_json";
-        if (metaOptions?.OutputFormat != null)
+        if (metaOptions?.OutputFormatWire != null)
         {
-            body["output_format"] = metaOptions.OutputFormat;
+            body["output_format"] = metaOptions.OutputFormatWire;
         }
 
-        if (metaOptions?.ReasoningStrength != null)
+        if (metaOptions?.ReasoningStrengthWire != null)
         {
-            body["reasoning_strength"] = metaOptions.ReasoningStrength;
+            body["reasoning_strength"] = metaOptions.ReasoningStrengthWire;
         }
 
-        if (metaOptions?.Moderation != null)
+        if (metaOptions?.ModerationWire != null)
         {
-            body["moderation"] = metaOptions.Moderation;
+            body["moderation"] = metaOptions.ModerationWire;
         }
 
         if (metaOptions?.Temperature != null)
@@ -316,22 +316,22 @@ public sealed class MetaImageModel : IImageModel
             body["user"] = metaOptions.User;
         }
 
-        if (metaOptions is { HasToolEnablement: true })
+        if (metaOptions?.ToolEnablement is { } tools)
         {
             var toolEnablement = new JsonObject();
-            if (metaOptions.EnableImageSearch != null)
+            if (tools.EnableImageSearch != null)
             {
-                toolEnablement["enable_image_search"] = metaOptions.EnableImageSearch;
+                toolEnablement["enable_image_search"] = tools.EnableImageSearch;
             }
 
-            if (metaOptions.EnableWebSearch != null)
+            if (tools.EnableWebSearch != null)
             {
-                toolEnablement["enable_web_search"] = metaOptions.EnableWebSearch;
+                toolEnablement["enable_web_search"] = tools.EnableWebSearch;
             }
 
-            if (metaOptions.EnableShell != null)
+            if (tools.EnableShell != null)
             {
-                toolEnablement["enable_shell"] = metaOptions.EnableShell;
+                toolEnablement["enable_shell"] = tools.EnableShell;
             }
 
             body["tool_enablement"] = toolEnablement;

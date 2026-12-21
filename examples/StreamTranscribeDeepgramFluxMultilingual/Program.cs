@@ -6,7 +6,6 @@ using Vercel.AI;
 using Vercel.AI.Deepgram;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Operations;
-using Vercel.AI.Provider;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DEEPGRAM_API_KEY")))
 {
@@ -26,7 +25,7 @@ var speech = await GenerateSpeech.GenerateSpeechAsync(
         Language = "es",
         Text = "¡Hola! Esta es una prueba de transcripción multilingüe con Flux.",
         OutputFormat = "pcm",
-        ProviderOptions = OperationJson.Parse("""{"deepgram":{"sampleRate":16000}}"""),
+        ProviderOptions = new DeepgramSpeechModelOptions { SampleRate = 16000 },
     },
     CancellationToken.None
 );
@@ -56,9 +55,10 @@ var result = StreamTranscribe.Start(
         Model = (ITranscriptionCaller)provider.TranscriptionModel("flux-general-multi"),
         Audio = audio,
         InputAudioFormat = new AudioFormat("audio/pcm", 16000),
-        ProviderOptions = OperationJson.Parse(
-            """{"deepgram":{"streaming":{"languageHints":["en","es"]}}}"""
-        ),
+        ProviderOptions = new DeepgramTranscriptionModelOptions
+        {
+            Streaming = new DeepgramStreamingOptions { LanguageHints = ["en", "es"] },
+        },
         CancellationToken = timeout.Token,
     }
 );

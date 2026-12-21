@@ -201,11 +201,9 @@ public sealed class FormatInputMessagesTests
                 ),
                 new AssistantTextPart(
                     "Ordinary reply",
-                    new Dictionary<string, JsonElement>
+                    new SharedProviderOptions
                     {
-                        ["anthropic"] = JsonSerializer.SerializeToElement(
-                            new { cacheControl = new { type = "ephemeral" } }
-                        ),
+                        { "anthropic", new { cacheControl = new { type = "ephemeral" } } },
                     }
                 ),
             ]),

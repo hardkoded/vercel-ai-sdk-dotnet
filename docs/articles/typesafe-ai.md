@@ -47,7 +47,7 @@ var result = await Decide.DecideAsync(
 - The state goes as a string, a JSON object, or a list, like the Gateway model. A single string, object, or array JSON state part is sent as its native value. A primitive JSON part (`null`, a boolean, or a number) is sent as JSON text. See [Images](#images) for file parts.
 - Instructions may be omitted or null for every question type. A `boolean` question without instructions still needs a non-null `true` or `false` description. Boolean criteria may be null: set `HasCriteria` on the question to send an explicit `null`.
 - A `choice` question needs 1 to 255 options and a `score` question 1 to 10 non-null levels. A single level returns score `0` with probability `1`. Any other question throws `InvalidArgumentError` before any request.
-- `providerOptions.typesafe.longContext` is the only `typesafe` provider option that is sent. Every other one is reported as an `unsupported` warning (`providerOptions.typesafe.<name>`) and is not sent.
+- `TypeSafeAiDecisionModelOptions` sends the `typesafe` provider options of a call. `LongContext` is the only `typesafe` provider option that is sent. Every other `typesafe` option set in a raw provider option is reported as an `unsupported` warning (`providerOptions.typesafe.<name>`) and is not sent.
 
 ## Box questions
 
@@ -76,7 +76,7 @@ Use `jev-1.16.0` to pin [TypeSafe's first long-term support release](https://typ
 
 ## Long context
 
-`providerOptions.typesafe.longContext` takes a boolean. `true` sends the `TypeSafe-Danger-Zone-Long-Context: true` header and raises the context window to 262k tokens. `false` or no value sends no header and no warning. Any other value (`"true"`, `1`, `null`) throws `InvalidArgumentError` before any request.
+`TypeSafeAiDecisionModelOptions.LongContext` takes a boolean (`longContext` under `providerOptions.typesafe`). `true` sends the `TypeSafe-Danger-Zone-Long-Context: true` header and raises the context window to 262k tokens. `false` or no value sends no header and no warning. A raw provider option with any other value (`"true"`, `1`, `null`) throws `InvalidArgumentError` before any request.
 
 <!-- snippet: articles-typesafe-ai-3 -->
 <a id='snippet-articles-typesafe-ai-3'></a>
@@ -87,7 +87,7 @@ var result = await Decide.DecideAsync(
         Model = provider.DecisionModel("jev-latest"),
         State = state,
         Questions = questions,
-        ProviderOptions = OperationJson.Parse("""{"typesafe":{"longContext":true}}"""),
+        ProviderOptions = new TypeSafeAiDecisionModelOptions { LongContext = true },
     }
 );
 ```
@@ -105,49 +105,41 @@ With at least one image the request is `multipart/form-data` and carries the `Ty
 - `assets` maps each image reference to `{ type: "image", part: "image-<index>" }`.
 - `state` is the parts joined with a newline, text as text, JSON as its JSON text, and each image as its reference, unless the state already contains the reference (see below). When the only remaining part is a JSON part, `state` stays that JSON value.
 
-The reference is the asset id. Set it with `providerOptions.typesafe.reference` on the file part, and use it in question instructions and criteria (`Does [photo] show a cat?`). Without one, a new id is generated for every call. A reference that is empty, whitespace, or not a string throws `InvalidArgumentError`, and so does a duplicate (parameter `providerOptions.typesafe.reference`). Text-only requests stay `application/json`, with no `assets` and no image header.
+The reference is the asset id. Set it with `Reference` of `TypeSafeAiFilePartProviderOptions` on the file part, and use it in question instructions and criteria (`Does [photo] show a cat?`). Without one, a new id is generated for every call. A reference that is empty, whitespace, or not a string throws `InvalidArgumentError`, and so does a duplicate (parameter `providerOptions.typesafe.reference`). Text-only requests stay `application/json`, with no `assets` and no image header.
 
 If the state already contains the reference (in a text part, or in a string value of a JSON part, not in an object key), the model sends the state as written, so JSON state stays an object. Otherwise it inserts the reference at the file's position in the state.
 
 TypeSafe sends another copy of the image for every occurrence of its reference in state, instructions, or criteria. To ask several questions about one image, put it in the state once and refer to it by path in backticks (`Does `photo` show a cat?`) rather than repeating the reference in each question.
 
-Set `providerOptions.typesafe.insertReference` to `false` to send an image only where you reference it in a question's instructions or criteria, for example a known picture to compare against. This requires an explicit `reference`, otherwise `InvalidArgumentError` is thrown (parameter `providerOptions.typesafe.reference`). Set it to `true` to insert the reference even when the state already contains it. Any other value throws `InvalidArgumentError` (parameter `providerOptions.typesafe.insertReference`).
+Set `InsertReference` of `TypeSafeAiFilePartProviderOptions` to `false` to send an image only where you reference it in a question's instructions or criteria, for example a known picture to compare against. This requires an explicit `reference`, otherwise `InvalidArgumentError` is thrown (parameter `providerOptions.typesafe.reference`). Set it to `true` to insert the reference even when the state already contains it. Any other value throws `InvalidArgumentError` (parameter `providerOptions.typesafe.insertReference`).
 
 <!-- snippet: articles-typesafe-ai-4 -->
 <a id='snippet-articles-typesafe-ai-4'></a>
 ```cs
-static Dictionary<string, object?> Image(
-    string path,
-    Dictionary<string, object?> typesafe
-) =>
-    new()
+static DecisionFilePart Image(string path, TypeSafeAiFilePartProviderOptions typesafe) =>
+    new("image/jpeg", FilePartInput.FromBytes(File.ReadAllBytes(path)))
     {
-        ["type"] = "file",
-        ["mediaType"] = "image/jpeg",
-        ["data"] = new Dictionary<string, object?>
-        {
-            ["type"] = "data",
-            ["data"] = File.ReadAllBytes(path),
-        },
-        ["providerOptions"] = new Dictionary<string, object?> { ["typesafe"] = typesafe },
+        ProviderOptions = typesafe,
     };
 
-var state = new List<object?>
-{
-    new Dictionary<string, object?>
-    {
-        ["type"] = "json",
-        ["value"] = new Dictionary<string, object?> { ["photo"] = "[found-dog]" },
-    },
-    Image("found-dog.jpg", new() { ["reference"] = "[found-dog]" }),
+var state = DecisionState.From([
+    DecisionJsonPart.FromObject(new { photo = "[found-dog]" }),
+    Image(
+        "found-dog.jpg",
+        new TypeSafeAiFilePartProviderOptions { Reference = "[found-dog]" }
+    ),
     Image(
         "lost-dog-poster.jpg",
-        new() { ["reference"] = "[poster]", ["insertReference"] = false }
+        new TypeSafeAiFilePartProviderOptions
+        {
+            Reference = "[poster]",
+            InsertReference = false,
+        }
     ),
-};
+]);
 // Question: "Is the dog in `photo` the same dog as in [poster]?"
 ```
-<sup><a href='/examples/ArticleDocs/TypeSafeAiDocs.cs#L129-L160' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-typesafe-ai-4' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/TypeSafeAiDocs.cs#L129-L152' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-typesafe-ai-4' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Errors

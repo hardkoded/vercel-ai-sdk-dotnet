@@ -2,8 +2,10 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI.HeyGen;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HEYGEN_API_KEY")))
 {
@@ -20,11 +22,11 @@ var result = await GenerateVideo.GenerateVideoAsync(
             "A potter slowly shapes a clay bowl on a wheel in a sunlit studio. One continuous shot with soft workshop sounds.",
         Duration = 30,
         AspectRatio = "16:9",
-        ProviderOptions = OperationJson.Parse(
-            """
-            { "heygen": { "resolution": "768p", "promptEnhancement": "quality" } }
-            """
-        ),
+        ProviderOptions = new HeyGenVideoModelOptions
+        {
+            Resolution = HeyGenVideoResolution.P768,
+            PromptEnhancement = HeyGenPromptEnhancement.Quality,
+        },
     }
 );
 #endregion

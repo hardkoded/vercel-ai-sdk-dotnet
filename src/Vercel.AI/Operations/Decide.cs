@@ -588,7 +588,7 @@ public static class Decide
         var callId = (request.GenerateCallId ?? (() => "call-" + Guid.NewGuid().ToString("N")))();
         var maxRetries = OperationRetry.ResolveMaxRetries(request.MaxRetries);
         var context = request.RuntimeContext ?? new Dictionary<string, object?>();
-        var providerOptions = request.ProviderOptions ?? OperationJson.Parse("{}");
+        var providerOptions = request.ProviderOptionsElement ?? OperationJson.Parse("{}");
         var telemetryDispatcher =
             DecideRestrictedTelemetryDispatcher.CreateRestrictedTelemetryDispatcher(
                 request.Telemetry

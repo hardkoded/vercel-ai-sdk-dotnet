@@ -401,7 +401,7 @@ public static class GenerateSpeech
             ? request.CancellationToken
             : cancellationToken;
         var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
-        var providerOptions = request.ProviderOptions ?? OperationJson.Parse("{}");
+        var providerOptions = request.ProviderOptionsElement ?? OperationJson.Parse("{}");
         var maxRetries = OperationRetry.ResolveMaxRetries(request.MaxRetries);
         var callId = (request.GenerateCallId ?? Embed.DefaultCallId)();
         var telemetry = TelemetryDispatcher.Create(request.Telemetry);

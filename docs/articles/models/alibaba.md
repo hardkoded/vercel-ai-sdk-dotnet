@@ -32,14 +32,16 @@ var result = await Ai.GenerateTextAsync(
 
 Console.WriteLine(result.Text);
 ```
-<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L19-L30' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-1' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
+
+Pass the chat options with `AlibabaLanguageModelChatOptions` and assign it to `ProviderOptions` as it is: `EnableThinking`, `ThinkingBudget`, `ReasoningEffort`, `PromptCacheOptions`, `PreserveThinking` and `ParallelToolCalls`.
 
 Video models are described in [Alibaba video models](providers.md#alibaba-video-models).
 
 ## Reasoning effort
 
-Set `reasoningEffort` in the `alibaba` provider options to send it as `reasoning_effort`, as given. `qwen4-max` accepts `xhigh`:
+Set `ReasoningEffort` (`AlibabaReasoningEffort`) on `AlibabaLanguageModelChatOptions` to send it as `reasoning_effort`, as given. `qwen4-max` accepts `xhigh`:
 
 <!-- snippet: models-alibaba-4 -->
 <a id='snippet-models-alibaba-4'></a>
@@ -49,11 +51,9 @@ var result = await Ai.GenerateTextAsync(
     {
         Model = AlibabaProvider.Create().LanguageModel("qwen4-max"),
         Prompt = "How many \"r\"s are in the word \"strawberry\"?",
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new AlibabaLanguageModelChatOptions
         {
-            ["alibaba"] = JsonDocument
-                .Parse("""{"reasoningEffort":"xhigh"}""")
-                .RootElement.Clone(),
+            ReasoningEffort = AlibabaReasoningEffort.XHigh,
         },
     }
 );
@@ -69,7 +69,7 @@ Console.WriteLine(
 );
 Console.WriteLine("Finish reason: " + result.FinishReason);
 ```
-<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L55-L80' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-4' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L54-L77' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-4' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Provider settings
@@ -95,22 +95,17 @@ var provider = AlibabaProvider.Create(
     }
 );
 ```
-<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L35-L43' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-2' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L34-L42' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-2' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `ChatModel(id)` and `LanguageModel(id)` create the same `AlibabaChatLanguageModel`.
 
 ## Prompt caching
 
-Alibaba supports implicit and explicit prompt caching. Implicit caching needs no configuration. For explicit caching, put `cacheControl` in the `alibaba` provider options of a message or of a single content part:
+Alibaba supports implicit and explicit prompt caching. Implicit caching needs no configuration. For explicit caching, assign an `AlibabaCacheControlOptions` with a `CacheControl` (`AlibabaCacheControl`, type `ephemeral` by default, optional `Ttl`) to the `ProviderOptions` of a message or of a single content part:
 
 ```cs
-using System.Text.Json;
-
-var ephemeral = new Dictionary<string, JsonElement>
-{
-    ["alibaba"] = JsonDocument.Parse("""{"cacheControl":{"type":"ephemeral"}}""").RootElement.Clone(),
-};
+var ephemeral = new AlibabaCacheControlOptions { CacheControl = new AlibabaCacheControl() };
 
 var result = await Ai.GenerateTextAsync(
     new GenerateTextOptions
@@ -136,7 +131,7 @@ var result = await Ai.GenerateTextAsync(
 
 The minimum content length for a cache block is 1,024 tokens. Alibaba allows at most 4 cache breakpoints per request. More than 4 add a warning, and only the last 4 take effect.
 
-With `promptCacheOptions`, `mode: 'implicit'` places the breakpoint automatically at the end of the input, and the cache entry it writes is an explicit cache entry with the requested TTL. This example requests a 1-hour explicit cache with automatic caching (the cached prefix must contain at least 1,024 tokens):
+With `PromptCacheOptions` (`AlibabaPromptCacheOptions`), `Mode = AlibabaPromptCacheMode.Implicit` places the breakpoint automatically at the end of the input, and the cache entry it writes is an explicit cache entry with the requested TTL. This example requests a 1-hour explicit cache with automatic caching (the cached prefix must contain at least 1,024 tokens):
 
 <!-- snippet: models-alibaba-5 -->
 <a id='snippet-models-alibaba-5'></a>
@@ -156,13 +151,14 @@ foreach (
         new GenerateTextOptions
         {
             Model = AlibabaProvider.Create().LanguageModel("qwen4-max"),
-            ProviderOptions = new Dictionary<string, JsonElement>
+            ProviderOptions = new AlibabaLanguageModelChatOptions
             {
-                ["alibaba"] = JsonDocument
-                    .Parse(
-                        """{"enableThinking":false,"promptCacheOptions":{"mode":"implicit","ttl":"1h"}}"""
-                    )
-                    .RootElement.Clone(),
+                EnableThinking = false,
+                PromptCacheOptions = new AlibabaPromptCacheOptions
+                {
+                    Mode = AlibabaPromptCacheMode.Implicit,
+                    Ttl = AlibabaPromptCacheTtl.OneHour,
+                },
             },
             Messages =
             [
@@ -192,7 +188,7 @@ foreach (
     Console.WriteLine();
 }
 ```
-<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L85-L136' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-5' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L82-L134' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-5' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Video input
@@ -228,7 +224,7 @@ Console.WriteLine(
     $"Token usage: {result.Usage.InputTokens} in, {result.Usage.OutputTokens} out"
 );
 ```
-<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L141-L167' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-6' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L139-L165' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-6' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Embedding models
@@ -240,20 +236,20 @@ Console.WriteLine(
 ```cs
 var model = AlibabaProvider.Create().Embedding("text-embedding-v4");
 ```
-<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L48-L50' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-3' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L47-L49' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-3' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Alibaba text embedding models take up to 10 values per call. A call with more throws `TooManyEmbeddingValuesForCallException`. `EmbedMany` splits larger batches and sends them one after the other.
 
-Pass these options as JSON under `alibaba` in the provider options:
+Set these on `AlibabaEmbeddingModelOptions` and assign it to `ProviderOptions` as it is:
 
 | Option | Request field | Description |
 | --- | --- | --- |
-| `textType` | `parameters.text_type` | `query` or `document`. Tells query text from document text for asymmetric retrieval. Defaults to `document`. |
-| `dimension` | `parameters.dimension` | The dimension of the output vectors. Defaults to 1024. `text-embedding-v4` also supports 1536 and 2048. It wins over the `Dimensions` of the call. |
-| `outputType` | `parameters.output_type` | `dense`, `sparse` or `dense&sparse`. Defaults to `dense`. |
+| `TextType` (`AlibabaEmbeddingTextType`) | `parameters.text_type` | `Query` or `Document`. Tells query text from document text for asymmetric retrieval. Defaults to `Document`. |
+| `Dimension` | `parameters.dimension` | The dimension of the output vectors. Defaults to 1024. `text-embedding-v4` also supports 1536 and 2048. It wins over the `Dimensions` of the call. |
+| `OutputType` (`AlibabaEmbeddingOutputType`) | `parameters.output_type` | `Dense`, `Sparse` or `DenseAndSparse`. Defaults to `Dense`. |
 
-Embeddings are dense number arrays, so `outputType: 'sparse'` throws `UnsupportedFunctionalityException` before the request is sent. Use `dense&sparse` to get the dense vectors as embeddings and the sparse vectors in `providerMetadata.alibaba.sparseEmbeddings`. Each entry has `textIndex` and `sparseEmbedding`, a list of `{ index, value, token }`.
+Embeddings are dense number arrays, so `OutputType = AlibabaEmbeddingOutputType.Sparse` throws `UnsupportedFunctionalityException` before the request is sent. Use `DenseAndSparse` to get the dense vectors as embeddings and the sparse vectors in `providerMetadata.alibaba.sparseEmbeddings`. Each entry has `textIndex` and `sparseEmbedding`, a list of `{ index, value, token }`.
 
 When the response has no `usage`, the token count is left unset. `EmbeddingResult.Response` holds the raw headers and body.
 

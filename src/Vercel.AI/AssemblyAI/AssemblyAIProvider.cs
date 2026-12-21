@@ -1112,7 +1112,9 @@ public sealed class AssemblyAIProvider : OpenAICompatibleProvider
 
             foreach (
                 var property in typeof(AssemblyAITranscriptionModelOptions).GetProperties(
-                    System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance
+                    System.Reflection.BindingFlags.Public
+                        | System.Reflection.BindingFlags.Instance
+                        | System.Reflection.BindingFlags.DeclaredOnly
                 )
             )
             {

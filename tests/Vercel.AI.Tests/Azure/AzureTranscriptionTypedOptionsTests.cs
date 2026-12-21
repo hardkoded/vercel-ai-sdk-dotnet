@@ -26,7 +26,10 @@ public sealed class AzureTranscriptionTypedOptionsTests
             """{"azure":{"timestamps":"word","diarization":{"enabled":true},"phraseList":{"phrases":["Hardkoded"]}}}"""
         );
         Assert.True(
-            JsonNode.DeepEquals(expected, JsonNode.Parse(options.ToProviderOptions().GetRawText()))
+            JsonNode.DeepEquals(
+                expected,
+                JsonSerializer.SerializeToNode(options.ToProviderOptions())
+            )
         );
     }
 
@@ -48,7 +51,7 @@ public sealed class AzureTranscriptionTypedOptionsTests
         Assert.True(
             JsonNode.DeepEquals(
                 expected,
-                JsonNode.Parse(options.ToProviderOptions("gateway").GetRawText())
+                JsonSerializer.SerializeToNode(options.ToProviderOptions("gateway"))
             )
         );
     }

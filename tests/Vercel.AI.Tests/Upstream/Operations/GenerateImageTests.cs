@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Tests;
 
@@ -35,7 +36,10 @@ public sealed class GenerateImageTests
                 Size = "1024x1024",
                 AspectRatio = "16:9",
                 Seed = 12345,
-                ProviderOptions = OperationJson.Parse("{\"mock-provider\":{\"style\":\"vivid\"}}"),
+                ProviderOptions = new SharedProviderOptions
+                {
+                    { "mock-provider", new { style = "vivid" } },
+                },
                 Headers = new Dictionary<string, string>
                 {
                     ["custom-request-header"] = "request-header-value",

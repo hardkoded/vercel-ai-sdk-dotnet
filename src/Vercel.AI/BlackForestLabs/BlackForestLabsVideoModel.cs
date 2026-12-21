@@ -1417,7 +1417,7 @@ public sealed class BlackForestLabsVideoModel : IVideoModel
     }
 
     /// <summary>The <c>blackForestLabs</c> provider options after validation. Unknown keys are dropped.</summary>
-    private sealed class VideoOptions
+    internal sealed class VideoOptions
     {
         public string? Resolution { get; private set; }
 

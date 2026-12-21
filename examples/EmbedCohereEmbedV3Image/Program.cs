@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.Cohere;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("COHERE_API_KEY")))
 {
@@ -22,26 +23,14 @@ var result = await Embed.EmbedAsync(
         Model = (IEmbeddingCaller)CohereProvider.Create().EmbeddingModel("embed-english-v3.0"),
         // Embed v3.0 models embed a single image without text:
         Value = "",
-        ProviderOptions = JsonSerializer.SerializeToElement(
-            new
-            {
-                cohere = new
-                {
-                    inputType = "image",
-                    content = new[]
-                    {
-                        new[]
-                        {
-                            new
-                            {
-                                type = "image_url",
-                                image_url = new { url = $"data:image/png;base64,{image}" },
-                            },
-                        },
-                    },
-                },
-            }
-        ),
+        ProviderOptions = new CohereEmbeddingModelOptions
+        {
+            InputType = CohereInputType.Image,
+            Content =
+            [
+                [CohereEmbeddingContentPart.FromImageUrl($"data:image/png;base64,{image}")],
+            ],
+        },
     }
 );
 

@@ -196,7 +196,7 @@ internal sealed class AzureMaiImageModel : IImageModel, IImageCallOptionsModel
 
         if (maiOptions?.Background is { } background)
         {
-            fields["background"] = background;
+            fields["background"] = Vercel.AI.Provider.ProviderOptionsJson.Lower(background);
         }
 
         var headers = await _provider

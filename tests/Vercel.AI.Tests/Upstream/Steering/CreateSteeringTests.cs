@@ -115,11 +115,9 @@ public sealed class CreateSteeringTests
             [
                 new UserModelMessage(message.Content)
                 {
-                    ProviderOptions = new Dictionary<string, JsonElement>
+                    ProviderOptions = new SharedProviderOptions
                     {
-                        ["anthropic"] = JsonSerializer.SerializeToElement(
-                            new { cacheControl = new { type = "ephemeral" } }
-                        ),
+                        { "anthropic", new { cacheControl = new { type = "ephemeral" } } },
                     },
                 },
             ]

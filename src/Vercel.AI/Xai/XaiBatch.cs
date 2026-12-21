@@ -956,7 +956,7 @@ public sealed class XaiBatch : BatchResultsApiBase
         }
 
         var xaiOptions = XaiImageModelOptions.Parse(OpenAIJson.Child(options, "providerOptions"));
-        if (xaiOptions.ResponseFormat == "url")
+        if (xaiOptions.ResponseFormat == XaiImageResponseFormat.Url)
         {
             warnings.Add(
                 new OperationWarning(
@@ -1017,12 +1017,12 @@ public sealed class XaiBatch : BatchResultsApiBase
 
         if (xaiOptions.Resolution != null)
         {
-            body["resolution"] = xaiOptions.Resolution;
+            body["resolution"] = XaiImageModelOptions.ToWire(xaiOptions.Resolution.Value);
         }
 
         if (xaiOptions.Quality != null)
         {
-            body["quality"] = xaiOptions.Quality;
+            body["quality"] = XaiImageModelOptions.ToWire(xaiOptions.Quality.Value);
         }
 
         if (xaiOptions.User != null)

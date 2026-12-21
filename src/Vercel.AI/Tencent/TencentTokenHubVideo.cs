@@ -102,7 +102,9 @@ internal static class TencentTokenHubVideo
         )
         {
             var videoType =
-                tencentOptions?.ReferenceVideoType == "base" ? "base_video" : "feature_video";
+                tencentOptions?.ReferenceVideoType == TencentVideoReferenceVideoType.Base
+                    ? "base_video"
+                    : "feature_video";
             var contents = new JsonArray();
             AddPrompt(contents, options.Prompt);
             if (firstFrame != null)
@@ -503,7 +505,7 @@ internal static class TencentTokenHubVideo
         List<OperationWarning> warnings
     )
     {
-        var audio = tencentOptions?.Audio
+        var audio = tencentOptions?.AudioWire
             ?? (
                 options.GenerateAudio != null
                     ? (options.GenerateAudio.Value ? "native" : "off")
@@ -595,7 +597,7 @@ internal static class TencentTokenHubVideo
             );
         }
 
-        var audio = tencentOptions?.Audio ?? (options.GenerateAudio == false ? "off" : null);
+        var audio = tencentOptions?.AudioWire ?? (options.GenerateAudio == false ? "off" : null);
         var contents = new JsonArray();
         AddPrompt(contents, options.Prompt);
         if (characterImage != null)
@@ -613,7 +615,7 @@ internal static class TencentTokenHubVideo
             new JsonObject { ["model"] = modelId, ["contents"] = contents },
             new JsonObject
             {
-                ["character_orientation"] = Str(tencentOptions?.CharacterOrientation),
+                ["character_orientation"] = Str(tencentOptions?.CharacterOrientationWire),
                 ["audio"] = Str(audio),
                 ["resolution"] = Str(resolution),
             },

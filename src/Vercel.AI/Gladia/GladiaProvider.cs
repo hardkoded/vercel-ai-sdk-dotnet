@@ -555,7 +555,7 @@ public sealed class GladiaProvider : OpenAICompatibleProvider
             {
                 var parsed = ProviderOptionShape.Parse(
                     options,
-                    GladiaTranscriptionModelOptions.GladiaTranscriptionModelOptionsShape(),
+                    GladiaTranscriptionModelOptionsSchema.GladiaTranscriptionModelOptionsShape(),
                     false,
                     out var error
                 );

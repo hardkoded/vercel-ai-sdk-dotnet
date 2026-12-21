@@ -2,8 +2,10 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI.BlackForestLabs;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Util;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("BFL_API_KEY")))
@@ -24,11 +26,11 @@ var result = await GenerateVideo.GenerateVideoAsync(
         AspectRatio = "16:9",
         Duration = 5,
         Download = Download.CreateDownload(),
-        ProviderOptions = OperationJson.Parse(
-            """
-            { "blackForestLabs": { "mode": "fast", "resolution": "hd", "pollTimeoutMillis": 600000 } }
-            """
-        ),
+        ProviderOptions = new BlackForestLabsVideoModelOptions
+        {
+            Mode = BlackForestLabsVideoMode.Fast,
+            Resolution = BlackForestLabsVideoResolution.Hd,
+        },
     }
 );
 #endregion

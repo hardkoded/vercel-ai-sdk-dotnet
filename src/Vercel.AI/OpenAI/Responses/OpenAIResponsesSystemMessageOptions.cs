@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.OpenAI;
 
@@ -11,8 +12,11 @@ namespace Vercel.AI.OpenAI;
 /// The <c>openai</c> options of a system message in Responses history. Maps to
 /// <c>OpenAIResponsesSystemMessageOptions</c>.
 /// </summary>
-public sealed class OpenAIResponsesSystemMessageOptions
+public sealed class OpenAIResponsesSystemMessageOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>
     /// Emits a configuration update at this position in history: <c>none</c>, <c>low</c>, <c>medium</c>,
     /// <c>high</c>, <c>xhigh</c> or <c>max</c>. Requires empty system message content.

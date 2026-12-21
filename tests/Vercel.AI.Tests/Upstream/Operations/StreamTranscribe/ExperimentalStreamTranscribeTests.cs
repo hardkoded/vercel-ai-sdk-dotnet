@@ -29,7 +29,10 @@ public sealed class ExperimentalStreamTranscribeTests
     {
         var audio = new AudioChunkStream();
         var model = new TranscriptFake { Parts = Finish("hello") };
-        var options = OperationJson.Parse("{\"p\":true}");
+        var options = new Dictionary<string, JsonElement>
+        {
+            ["p"] = JsonSerializer.SerializeToElement(true),
+        };
         var result = StreamTranscribeOperation.Start(
             new StreamTranscribeRequest
             {

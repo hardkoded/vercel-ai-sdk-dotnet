@@ -107,9 +107,10 @@ internal static class ProvidersDocs
             new AudioInput(Array.Empty<byte>(), "audio/mpeg", null),
             new ElevenLabsTranscriptionRequest
             {
-                ProviderOptions = JsonDocument
-                    .Parse("{\"elevenlabs\":{\"sourceUrl\":\"https://example.com/meeting.mp3\"}}")
-                    .RootElement.Clone(),
+                ProviderOptions = new ElevenLabsTranscriptionModelOptions
+                {
+                    SourceUrl = "https://example.com/meeting.mp3",
+                },
             },
             CancellationToken.None
         );
@@ -126,19 +127,14 @@ internal static class ProvidersDocs
             fileName: null
         )
         {
-            ProviderOptions = new Dictionary<string, JsonElement>
+            ProviderOptions = new GoogleFilePartOptions
             {
-                ["google"] = JsonSerializer.SerializeToElement(
-                    new
-                    {
-                        videoMetadata = new GoogleVideoMetadata
-                        {
-                            StartOffset = "60s",
-                            EndOffset = "600s",
-                            Fps = 1,
-                        },
-                    }
-                ),
+                VideoMetadata = new GoogleVideoMetadata
+                {
+                    StartOffset = "60s",
+                    EndOffset = "600s",
+                    Fps = 1,
+                },
             },
         };
 
@@ -228,12 +224,7 @@ internal static class ProvidersDocs
         #region articles-providers-6
         var system = new SystemModelMessage(
             "You are a helpful assistant. [... long system prompt ...]",
-            new Dictionary<string, JsonElement>
-            {
-                ["alibaba"] = JsonDocument
-                    .Parse("{\"cacheControl\":{\"type\":\"ephemeral\"}}")
-                    .RootElement.Clone(),
-            }
+            new AlibabaCacheControlOptions { CacheControl = new AlibabaCacheControl() }
         );
         #endregion
     }
@@ -247,11 +238,9 @@ internal static class ProvidersDocs
                 new TextContentPart("Context: Please analyze this document."),
                 new TextContentPart(longDocument)
                 {
-                    ProviderOptions = new Dictionary<string, JsonElement>
+                    ProviderOptions = new AlibabaCacheControlOptions
                     {
-                        ["alibaba"] = JsonDocument
-                            .Parse("{\"cacheControl\":{\"type\":\"ephemeral\"}}")
-                            .RootElement.Clone(),
+                        CacheControl = new AlibabaCacheControl(),
                     },
                 },
             }
@@ -390,9 +379,10 @@ internal static class ProvidersDocs
             {
                 Model = gateway.ImageModel("bfl/flux-kontext-pro"),
                 Text = "A mountain lake at sunrise",
-                ProviderOptions = JsonDocument
-                    .Parse("""{ "gateway": { "experimental_streamingImageDecoding": true } }""")
-                    .RootElement.Clone(),
+                ProviderOptions = new GatewayProviderOptions
+                {
+                    ExperimentalStreamingImageDecoding = true,
+                },
             }
         );
         #endregion
@@ -471,17 +461,12 @@ internal static class ProvidersDocs
                 Model = heygen.VideoModel("heygen-video-1"),
                 Prompt = "The product in <Picture 1> rotates slowly on a table. No music.",
                 AspectRatio = "16:9",
-                ProviderOptions = OperationJson.Parse(
-                    """
-                    {
-                      "heygen": {
-                        "resolution": "1080p",
-                        "promptEnhancement": "disabled",
-                        "referenceImages": [{ "type": "asset_id", "assetId": "YOUR_ASSET_ID" }]
-                      }
-                    }
-                    """
-                ),
+                ProviderOptions = new HeyGenVideoModelOptions
+                {
+                    Resolution = HeyGenVideoResolution.P1080,
+                    PromptEnhancement = HeyGenPromptEnhancement.Disabled,
+                    ReferenceImages = [HeyGenVideoAsset.FromAssetId("YOUR_ASSET_ID")],
+                },
             }
         );
         #endregion
@@ -608,7 +593,7 @@ internal static class ProvidersDocs
                 Prompt = "A chicken flying into the sunset in the style of 90s anime.",
                 AspectRatio = "16:9",
                 Duration = 5,
-                ProviderOptions = OperationJson.Parse("""{ "klingai": { "mode": "std" } }"""),
+                ProviderOptions = new KlingAIVideoModelOptions { Mode = KlingAIVideoMode.Standard },
             }
         );
         #endregion
@@ -626,9 +611,11 @@ internal static class ProvidersDocs
                     "https://example.com/start-frame.png"
                 ),
                 Duration = 5,
-                ProviderOptions = OperationJson.Parse(
-                    """{ "klingai": { "mode": "pro", "imageTail": "https://example.com/end-frame.png" } }"""
-                ),
+                ProviderOptions = new KlingAIVideoModelOptions
+                {
+                    Mode = KlingAIVideoMode.Pro,
+                    ImageTail = "https://example.com/end-frame.png",
+                },
             }
         );
         #endregion
@@ -644,23 +631,34 @@ internal static class ProvidersDocs
                 Prompt = "",
                 AspectRatio = "16:9",
                 Duration = 10,
-                ProviderOptions = OperationJson.Parse(
-                    """
-                    {
-                      "klingai": {
-                        "mode": "pro",
-                        "multiShot": true,
-                        "shotType": "customize",
-                        "multiPrompt": [
-                          { "index": 1, "prompt": "A sunrise over a calm ocean, warm golden light.", "duration": "4" },
-                          { "index": 2, "prompt": "A flock of seagulls take flight from the beach.", "duration": "3" },
-                          { "index": 3, "prompt": "Waves crash against rocky cliffs at sunset.", "duration": "3" }
-                        ],
-                        "sound": "on"
-                      }
-                    }
-                    """
-                ),
+                ProviderOptions = new KlingAIVideoModelOptions
+                {
+                    Mode = KlingAIVideoMode.Pro,
+                    MultiShot = true,
+                    ShotType = KlingAIShotType.Customize,
+                    MultiPrompt =
+                    [
+                        new KlingAIMultiPromptItem
+                        {
+                            Index = 1,
+                            Prompt = "A sunrise over a calm ocean, warm golden light.",
+                            Duration = "4",
+                        },
+                        new KlingAIMultiPromptItem
+                        {
+                            Index = 2,
+                            Prompt = "A flock of seagulls take flight from the beach.",
+                            Duration = "3",
+                        },
+                        new KlingAIMultiPromptItem
+                        {
+                            Index = 3,
+                            Prompt = "Waves crash against rocky cliffs at sunset.",
+                            Duration = "3",
+                        },
+                    ],
+                    Sound = KlingAIVideoSound.On,
+                },
             }
         );
         #endregion
@@ -697,18 +695,13 @@ internal static class ProvidersDocs
                     "The character performs a smooth dance move",
                     "https://example.com/character.png"
                 ),
-                ProviderOptions = OperationJson.Parse(
-                    """
-                    {
-                      "klingai": {
-                        "videoUrl": "https://example.com/reference-motion.mp4",
-                        "characterOrientation": "image",
-                        "mode": "std",
-                        "elementList": [{ "element_id": 829836802793406551 }]
-                      }
-                    }
-                    """
-                ),
+                ProviderOptions = new KlingAIVideoModelOptions
+                {
+                    VideoUrl = "https://example.com/reference-motion.mp4",
+                    CharacterOrientation = KlingAICharacterOrientation.Image,
+                    Mode = KlingAIVideoMode.Standard,
+                    ElementList = [new KlingAIElementListItem { ElementId = 829836802793406551 }],
+                },
             }
         );
         #endregion
@@ -751,7 +744,7 @@ internal static class ProvidersDocs
                 Prompt =
                     "shot 1, 3, a wide shot of a lighthouse at dawn; shot 2, 3, a close-up of the lighthouse lamp turning;",
                 Duration = 6,
-                ProviderOptions = OperationJson.Parse("""{ "tencent": { "multiShot": true } }"""),
+                ProviderOptions = new TencentVideoModelOptions { MultiShot = true },
             }
         );
         #endregion
@@ -772,12 +765,7 @@ internal static class ProvidersDocs
         #region articles-providers-34
         var part = new TextContentPart("Long reference material reused across requests...")
         {
-            ProviderOptions = new Dictionary<string, JsonElement>
-            {
-                ["minimax"] = JsonDocument
-                    .Parse("{\"cacheControl\":{\"type\":\"ephemeral\"}}")
-                    .RootElement.Clone(),
-            },
+            ProviderOptions = new MiniMaxCacheControlOptions { CacheControl = true },
         };
         #endregion
     }
@@ -846,9 +834,11 @@ internal static class ProvidersDocs
                 Prompt = "A yorkie among dandelions at Crissy Field in San Francisco.",
                 AspectRatio = "16:9",
                 Duration = 5,
-                ProviderOptions = OperationJson.Parse(
-                    """{ "xai": { "user": "user-123", "pollTimeoutMs": 600000 } }"""
-                ),
+                ProviderOptions = new XaiVideoModelOptions
+                {
+                    User = "user-123",
+                    PollTimeoutMs = 600000,
+                },
             }
         );
         #endregion
@@ -862,15 +852,7 @@ internal static class ProvidersDocs
             {
                 Model = xai.Video("grok-imagine-video-1.5"),
                 Prompt = "A blue ball rolls across a white surface.",
-                ProviderOptions = OperationJson.Parse(
-                    new JsonObject
-                    {
-                        ["xai"] = new JsonObject
-                        {
-                            ["output"] = new JsonObject { ["uploadUrl"] = signedPutUrl },
-                        },
-                    }.ToJsonString()
-                ),
+                ProviderOptions = new XaiVideoModelOptions { OutputUploadUrl = signedPutUrl },
             }
         );
         Console.WriteLine("Videos delivered by xAI: " + result.UploadedVideos);
@@ -913,25 +895,25 @@ internal static class ProvidersDocs
     )
     {
         #region articles-providers-42
-        var options = JsonDocument
-            .Parse(
-                """
-                {
-                  "languageConfig": { "languages": ["en"], "codeSwitching": false },
-                  "piiRedaction": true,
-                  "piiRedactionConfig": { "processedTextType": "MARKER" }
-                }
-                """
-            )
-            .RootElement;
-
         var model = (GladiaProvider.GladiaTranscriptionModel)
             provider.TranscriptionModel("solaria-3");
         var result = await model.TranscribeAsync(
             new AudioInput(audio, "audio/wav", null),
             new GladiaTranscriptionRequest
             {
-                ProviderOptions = new Dictionary<string, JsonElement> { ["gladia"] = options },
+                ProviderOptions = new GladiaTranscriptionModelOptions
+                {
+                    LanguageConfig = new GladiaLanguageConfig
+                    {
+                        Languages = ["en"],
+                        CodeSwitching = false,
+                    },
+                    PiiRedaction = true,
+                    PiiRedactionConfig = new GladiaPiiRedactionConfig
+                    {
+                        ProcessedTextType = GladiaPiiProcessedTextType.Marker,
+                    },
+                },
             },
             cancellationToken
         );
@@ -1062,11 +1044,9 @@ internal static class ProvidersDocs
                 Model = model,
                 System = "Keep replies brief.",
                 Prompt = "Remember that my favorite color is cobalt blue.",
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new AnthropicLanguageModelOptions
                 {
-                    ["anthropic"] = JsonSerializer.SerializeToElement(
-                        new { thread = new { type = "create" } }
-                    ),
+                    Thread = new AnthropicThread { Type = AnthropicThreadType.Create },
                 },
             }
         );
@@ -1076,18 +1056,13 @@ internal static class ProvidersDocs
             {
                 Model = model,
                 Prompt = "What is my favorite color?",
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new AnthropicLanguageModelOptions
                 {
-                    ["anthropic"] = JsonSerializer.SerializeToElement(
-                        new
-                        {
-                            thread = new
-                            {
-                                type = "continue",
-                                previousMessageId = first.Response.Id,
-                            },
-                        }
-                    ),
+                    Thread = new AnthropicThread
+                    {
+                        Type = AnthropicThreadType.Continue,
+                        PreviousMessageId = first.Response.Id,
+                    },
                 },
             }
         );
@@ -1112,16 +1087,10 @@ internal static class ProvidersDocs
         var options = new GenerateTextOptions
         {
             #region articles-providers-51
-            ProviderOptions = new Dictionary<string, JsonElement>
+            ProviderOptions = new OpenAILanguageModelChatOptions
             {
-                ["openai"] = OperationJson.Parse(
-                    """
-                    {
-                      "safetyIdentifier": "user-123",
-                      "promptCacheKey": "tenant-42"
-                    }
-                    """
-                ),
+                SafetyIdentifier = "user-123",
+                PromptCacheKey = "tenant-42",
             },
             #endregion
         };
@@ -1228,13 +1197,14 @@ internal static class ProvidersDocs
         var options = new LanguageModelCallOptions
         {
             Prompt = [new UserModelMessage(prompt)],
-            ProviderOptions = new Dictionary<string, JsonElement>
+            ProviderOptions = new OpenAILanguageModelResponsesOptions
             {
-                ["openai"] = JsonDocument
-                    .Parse(
-                        "{\"promptCacheOptions\":{\"mode\":\"implicit\",\"ttl\":\"12h\",\"prewarm\":true}}"
-                    )
-                    .RootElement.Clone(),
+                PromptCacheOptions = new OpenAIPromptCacheOptions
+                {
+                    Mode = OpenAIPromptCacheMode.Implicit,
+                    Ttl = OpenAIPromptCacheTtl.Hours12,
+                    Prewarm = true,
+                },
             },
         };
         #endregion
@@ -1245,10 +1215,7 @@ internal static class ProvidersDocs
         #region articles-providers-58
         var alice = new UserModelMessage("My favorite color is blue.")
         {
-            ProviderOptions = new Dictionary<string, JsonElement>
-            {
-                ["openai"] = JsonDocument.Parse("{\"name\":\"alice\"}").RootElement.Clone(),
-            },
+            ProviderOptions = new OpenAIChatMessageOptions { Name = "alice" },
         };
         #endregion
     }
@@ -1291,9 +1258,15 @@ internal static class ProvidersDocs
                 Model = (ITranscriptionCaller)provider.TranscriptionModel("ink-2"),
                 Audio = audio,
                 InputAudioFormat = new AudioFormat("audio/pcm", 24000),
-                ProviderOptions = OperationJson.Parse(
-                    @"{""cartesia"":{""language"":""en"",""streaming"":{""keyterms"":[""Cartesia"",""Sonic""],""turnEndTimeoutMs"":800}}}"
-                ),
+                ProviderOptions = new CartesiaTranscriptionModelOptions
+                {
+                    Language = "en",
+                    Streaming = new CartesiaStreamingTranscriptionOptions
+                    {
+                        Keyterms = ["Cartesia", "Sonic"],
+                        TurnEndTimeoutMs = 800,
+                    },
+                },
             }
         );
         #endregion
@@ -1310,9 +1283,15 @@ internal static class ProvidersDocs
                 Model = (ITranscriptionCaller)provider.TranscriptionModel("nova-3"),
                 Audio = audio,
                 InputAudioFormat = new AudioFormat("audio/pcm", 16000),
-                ProviderOptions = OperationJson.Parse(
-                    @"{""deepgram"":{""language"":""en"",""streaming"":{""interimResults"":true,""endpointing"":300}}}"
-                ),
+                ProviderOptions = new DeepgramTranscriptionModelOptions
+                {
+                    Language = "en",
+                    Streaming = new DeepgramStreamingOptions
+                    {
+                        InterimResults = true,
+                        Endpointing = 300,
+                    },
+                },
             }
         );
 
@@ -1339,9 +1318,12 @@ internal static class ProvidersDocs
             {
                 Model = (ITranscriptionCaller)provider.TranscriptionModel("gpt-transcribe"),
                 Audio = wavBytes,
-                ProviderOptions = OperationJson.Parse(
-                    @"{""openai"":{""languages"":[""en"",""fr""],""keywords"":[""premium plan"",""AC-42""],""prompt"":""A customer support call.""}}"
-                ),
+                ProviderOptions = new OpenAITranscriptionModelOptions
+                {
+                    Languages = ["en", "fr"],
+                    Keywords = ["premium plan", "AC-42"],
+                    Prompt = "A customer support call.",
+                },
             }
         );
         #endregion
@@ -1357,9 +1339,14 @@ internal static class ProvidersDocs
                 Model = (ITranscriptionCaller)provider.TranscriptionModel("gpt-realtime-whisper"),
                 Audio = audio,
                 InputAudioFormat = new AudioFormat("audio/pcm", 24000),
-                ProviderOptions = OperationJson.Parse(
-                    @"{""openai"":{""language"":""en"",""streaming"":{""delay"":""low""}}}"
-                ),
+                ProviderOptions = new OpenAITranscriptionModelOptions
+                {
+                    Language = "en",
+                    Streaming = new OpenAIStreamingTranscriptionOptions
+                    {
+                        Delay = OpenAITranscriptionDelay.Low,
+                    },
+                },
             }
         );
         #endregion
@@ -1512,9 +1499,11 @@ internal static class ProvidersDocs
             {
                 Model = (ITranscriptionCaller)provider.Transcription("mai-transcribe-2"),
                 Audio = wavBytes,
-                ProviderOptions = OperationJson.Parse(
-                    @"{""azure"":{""timestamps"":""word"",""diarization"":{""enabled"":true}}}"
-                ),
+                ProviderOptions = new AzureTranscriptionModelOptions
+                {
+                    Timestamps = AzureTranscriptionTimestamps.Word,
+                    Diarization = new AzureTranscriptionDiarization { Enabled = true },
+                },
             }
         );
         #endregion

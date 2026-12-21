@@ -2,7 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using Vercel.AI;
 using Vercel.AI.Deepgram;
 using Vercel.AI.OpenAI;
@@ -54,9 +53,11 @@ var result = StreamTranscribe.Start(
             DeepgramProvider.Create().TranscriptionModel("nova-3"),
         Audio = audio,
         InputAudioFormat = new AudioFormat("audio/pcm", 24000),
-        ProviderOptions = OperationJson.Parse(
-            """{"deepgram":{"language":"en","streaming":{"interimResults":true}}}"""
-        ),
+        ProviderOptions = new DeepgramTranscriptionModelOptions
+        {
+            Language = "en",
+            Streaming = new DeepgramStreamingOptions { InterimResults = true },
+        },
         CancellationToken = timeout.Token,
     }
 );

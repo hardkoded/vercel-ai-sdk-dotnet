@@ -2,7 +2,9 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Xai;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("XAI_API_KEY")))
@@ -22,16 +24,16 @@ var result = await GenerateVideo.GenerateVideoAsync(
             "A tiny paper airplane glides through a bright modern library, cinematic tracking shot.",
         Duration = 5,
         AspectRatio = "16:9",
-        ProviderOptions = OperationJson.Parse(
-            """
+        ProviderOptions = new XaiVideoModelOptions
+        {
+            StorageOptions = new XaiVideoStorageOptions
             {
-              "xai": {
-                "storageOptions": { "filename": "paper-airplane.mp4", "expiresAfter": 86400, "publicUrl": { "expiresAfter": 3600 } },
-                "pollTimeoutMs": 600000
-              }
-            }
-            """
-        ),
+                Filename = "paper-airplane.mp4",
+                ExpiresAfter = 86400,
+                PublicUrlExpiresAfter = 3600,
+            },
+            PollTimeoutMs = 600000,
+        },
     }
 );
 #endregion

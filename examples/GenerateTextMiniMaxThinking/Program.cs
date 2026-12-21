@@ -20,8 +20,8 @@ var result = await Ai.GenerateTextAsync(
         Prompt = "How many \"r\"s are in the word \"strawberry\"?",
         ProviderOptions = new MiniMaxLanguageModelOptions
         {
-            Thinking = new MiniMaxThinkingOptions { Type = "adaptive" },
-        }.ToProviderOptions(),
+            Thinking = new MiniMaxThinkingOptions { Type = MiniMaxThinkingType.Adaptive },
+        },
     }
 );
 

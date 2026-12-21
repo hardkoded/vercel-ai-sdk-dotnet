@@ -2,7 +2,9 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Xai;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("XAI_API_KEY")))
@@ -23,7 +25,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
         Prompt = "A yorkie among dandelions at Crissy Field in San Francisco.",
         AspectRatio = "16:9",
         Duration = 5,
-        ProviderOptions = OperationJson.Parse("""{ "xai": { "pollTimeoutMs": 600000 } }"""),
+        ProviderOptions = new XaiVideoModelOptions { PollTimeoutMs = 600000 },
         Poll = true,
         PollIntervalMs = 1000,
         PollTimeoutMs = 60_000,

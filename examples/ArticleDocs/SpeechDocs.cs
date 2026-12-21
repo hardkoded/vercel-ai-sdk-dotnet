@@ -128,11 +128,14 @@ internal static class SpeechDocs
                 TextStream = textDeltas, // an IAsyncEnumerable<SpeechTextPart>
                 Voice = "21m00Tcm4TlvDq8ikWAM",
                 OutputFormat = new SpeechAudioFormat("audio/pcm", 24000),
-                ProviderOptions = JsonDocument
-                    .Parse(
-                        """{"elevenlabs":{"streaming":{"chunkLengthSchedule":[50,120,160],"syncAlignment":true}}}"""
-                    )
-                    .RootElement.Clone(),
+                ProviderOptions = new ElevenLabsSpeechModelOptions
+                {
+                    Streaming = new ElevenLabsSpeechStreamingOptions
+                    {
+                        ChunkLengthSchedule = [50, 120, 160],
+                        SyncAlignment = true,
+                    },
+                },
             }
         );
         #endregion
@@ -151,15 +154,14 @@ internal static class SpeechDocs
                     new SpeechTextPart("Did you hear we can stream dialogue now? ", voice: alice),
                     new SpeechTextPart("Over one socket? That is neat.", voice: bob),
                 },
-                ProviderOptions = JsonDocument
-                    .Parse(
-                        "{\"elevenlabs\":{\"dialogue\":{\"voices\":[\""
-                            + alice
-                            + "\",\""
-                            + bob
-                            + "\"],\"voiceSettings\":{\"stability\":0.5}}}}"
-                    )
-                    .RootElement.Clone(),
+                ProviderOptions = new ElevenLabsSpeechModelOptions
+                {
+                    Dialogue = new ElevenLabsDialogueOptions
+                    {
+                        Voices = [alice, bob],
+                        VoiceSettings = new ElevenLabsDialogueVoiceSettings { Stability = 0.5 },
+                    },
+                },
             }
         );
         #endregion

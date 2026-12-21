@@ -32,7 +32,7 @@ var result = await Ai.GenerateTextAsync(
 
 Console.WriteLine(result.Text);
 ```
-<sup><a href='/examples/ProviderDocs/SubquadraticDocs.cs#L20-L32' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-subquadratic-1' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/SubquadraticDocs.cs#L19-L31' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-subquadratic-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Decision model:
@@ -68,7 +68,7 @@ foreach (var answer in result.Answers)
     Console.WriteLine($"{answer.Key}: {answer.Value.Choice}");
 }
 ```
-<sup><a href='/examples/ProviderDocs/SubquadraticDocs.cs#L37-L65' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-subquadratic-2' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/SubquadraticDocs.cs#L36-L64' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-subquadratic-2' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 SubQ's confidence values and Score legends are available in `ProviderMetadata["subquadratic"]`, keyed by question ID. `ProviderMetadata["subquadratic"]["usage"]` holds SubQ's raw usage object. When the state includes images, its `input_tokens_details.multimodal_tokens.image` is the number of image tokens included in `input_tokens`. `result.Usage` is unchanged.

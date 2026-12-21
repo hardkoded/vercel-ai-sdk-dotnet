@@ -173,7 +173,7 @@ public sealed class KlingAIImageModel : IImageModel
             );
         }
 
-        var resolvedAspectRatio = klingaiOptions?.AspectRatio;
+        var resolvedAspectRatio = klingaiOptions?.AspectRatioWire;
         if (resolvedAspectRatio == null && options.AspectRatio != null)
         {
             var normalized = options.AspectRatio == "7:3" ? "21:9" : options.AspectRatio;
@@ -195,7 +195,7 @@ public sealed class KlingAIImageModel : IImageModel
         }
 
         var settings = new JsonObject();
-        var resultType = klingaiOptions?.ResultType;
+        var resultType = klingaiOptions?.ResultTypeWire;
         if (resultType != null)
         {
             settings["result_type"] = resultType;
@@ -205,7 +205,7 @@ public sealed class KlingAIImageModel : IImageModel
         {
             if (klingaiOptions?.SeriesAmount is { } seriesAmount)
             {
-                settings["series_amount"] = JsonNode.Parse(seriesAmount.GetRawText());
+                settings["series_amount"] = seriesAmount.ToNode();
             }
 
             if (options.N > 1)
@@ -225,7 +225,7 @@ public sealed class KlingAIImageModel : IImageModel
 
         if (klingaiOptions?.Resolution != null)
         {
-            settings["resolution"] = klingaiOptions.Resolution;
+            settings["resolution"] = klingaiOptions.ResolutionWire;
         }
 
         if (resolvedAspectRatio != null)

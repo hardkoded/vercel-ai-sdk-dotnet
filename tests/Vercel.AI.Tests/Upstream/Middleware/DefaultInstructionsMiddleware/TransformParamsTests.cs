@@ -52,11 +52,9 @@ public sealed class TransformParamsTests
     )]
     public async Task Should_preserve_provider_options_on_default_instructions()
     {
-        var providerOptions = new Dictionary<string, JsonElement>
+        var providerOptions = new SharedProviderOptions
         {
-            ["anthropic"] = JsonSerializer.SerializeToElement(
-                new { cacheControl = new { type = "ephemeral" } }
-            ),
+            { "anthropic", new { cacheControl = new { type = "ephemeral" } } },
         };
         var middleware = new Instructions([
             new SystemModelMessage("You are a helpful assistant.", providerOptions),
@@ -108,12 +106,7 @@ public sealed class TransformParamsTests
         [
             new SystemModelMessage(
                 "Call-level instructions",
-                new Dictionary<string, JsonElement>
-                {
-                    ["openai"] = JsonSerializer.SerializeToElement(
-                        new { promptCacheKey = "call-level" }
-                    ),
-                }
+                new SharedProviderOptions { { "openai", new { promptCacheKey = "call-level" } } }
             ),
             .. BaseParams().Prompt,
         ];
@@ -158,10 +151,7 @@ public sealed class TransformParamsTests
     public async Task Should_preserve_other_call_parameters()
     {
         var middleware = new Instructions("Default instructions");
-        var providerOptions = new Dictionary<string, JsonElement>
-        {
-            ["openai"] = JsonSerializer.SerializeToElement(new { store = false }),
-        };
+        var providerOptions = new SharedProviderOptions { { "openai", new { store = false } } };
         var parameters = BaseParams();
         parameters.Temperature = 0.5;
         parameters.ProviderOptions = providerOptions;

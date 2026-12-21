@@ -132,7 +132,7 @@ public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
 
         var alibabaOptions = AlibabaEmbeddingModelOptions.Parse(call.ProviderOptions);
 
-        if (string.Equals(alibabaOptions?.OutputType, "sparse", StringComparison.Ordinal))
+        if (alibabaOptions?.OutputType == AlibabaEmbeddingOutputType.Sparse)
         {
             throw new UnsupportedFunctionalityException(
                 "Alibaba embedding outputType 'sparse'",
@@ -147,9 +147,9 @@ public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
         }
 
         var parameters = new JsonObject();
-        if (alibabaOptions?.TextType != null)
+        if (alibabaOptions?.TextType is not null)
         {
-            parameters["text_type"] = alibabaOptions.TextType;
+            parameters["text_type"] = alibabaOptions.TextType.Value.ToWire();
         }
 
         if ((alibabaOptions?.Dimension ?? call.Dimensions) is { } dimension)
@@ -157,9 +157,9 @@ public sealed class AlibabaEmbeddingModel : IEmbeddingModel, IEmbeddingCaller
             parameters["dimension"] = dimension;
         }
 
-        if (alibabaOptions?.OutputType != null)
+        if (alibabaOptions?.OutputType is not null)
         {
-            parameters["output_type"] = alibabaOptions.OutputType;
+            parameters["output_type"] = alibabaOptions.OutputType.Value.ToWire();
         }
 
         var body = new JsonObject

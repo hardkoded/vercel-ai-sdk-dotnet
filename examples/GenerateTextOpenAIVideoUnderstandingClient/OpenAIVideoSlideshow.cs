@@ -23,10 +23,7 @@ internal static class OpenAIVideoSlideshow
                 FileContentPart.FromProviderReference(
                     "video/mp4",
                     new Dictionary<string, string> { ["openai"] = VideoId },
-                    providerOptions: new OpenAIResponsesFilePartOptions
-                    {
-                        Execution = "client",
-                    }.ToProviderOptions()
+                    providerOptions: new OpenAIResponsesFilePartOptions { Execution = "client" }
                 ),
                 new TextContentPart("Which two animals appear in the video, in order?"),
             }

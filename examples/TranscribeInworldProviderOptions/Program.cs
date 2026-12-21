@@ -2,10 +2,8 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using Vercel.AI.Inworld;
 using Vercel.AI.Operations;
-using Vercel.AI.Provider;
 
 var audioPath = args.Length > 0 ? args[0] : "data/galileo.mp3";
 if (
@@ -20,25 +18,19 @@ if (
 }
 
 #region transcribe-inworld-provider-options
-using var providerOptions = JsonDocument.Parse(
-    """
-    {
-      "inworld": {
-        "language": "en",
-        "prompts": ["Galileo", "Jupiter"],
-        "includeWordTimestamps": true,
-        "voiceProfile": { "enableVoiceProfile": true, "topN": 5 }
-      }
-    }
-    """
-);
 var model = (ITranscriptionCaller)InworldProvider.Create().Transcription("inworld/inworld-stt-1");
 var result = await Transcribe.TranscribeAsync(
     new TranscribeRequest
     {
         Model = model,
         Audio = await File.ReadAllBytesAsync(audioPath),
-        ProviderOptions = providerOptions.RootElement.Clone(),
+        ProviderOptions = new InworldTranscriptionModelOptions
+        {
+            Language = "en",
+            Prompts = ["Galileo", "Jupiter"],
+            IncludeWordTimestamps = true,
+            VoiceProfile = new InworldVoiceProfileOptions { EnableVoiceProfile = true, TopN = 5 },
+        },
     }
 );
 

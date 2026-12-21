@@ -2,7 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using Vercel.AI.Inworld;
 using Vercel.AI.Operations;
 
@@ -13,18 +12,6 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("INWORLD_API_KEY")))
 }
 
 #region generate-speech-inworld-delivery-mode
-using var providerOptions = JsonDocument.Parse(
-    """
-    {
-      "inworld": {
-        "deliveryMode": "CREATIVE",
-        "timestampType": "WORD",
-        "applyTextNormalization": "ON",
-        "lipsyncConfig": { "visemeSet": "OPENXR" }
-      }
-    }
-    """
-);
 var result = await GenerateSpeech.GenerateSpeechAsync(
     new GenerateSpeechRequest
     {
@@ -35,7 +22,13 @@ var result = await GenerateSpeech.GenerateSpeechAsync(
         Language = "en-US",
         OutputFormat = "opus",
         Speed = 1.05,
-        ProviderOptions = providerOptions.RootElement.Clone(),
+        ProviderOptions = new InworldSpeechModelOptions
+        {
+            DeliveryMode = InworldDeliveryMode.Creative,
+            TimestampType = InworldTimestampType.Word,
+            ApplyTextNormalization = InworldTextNormalization.On,
+            LipsyncConfig = new InworldLipsyncConfig { VisemeSet = InworldVisemeSet.OpenXr },
+        },
     }
 );
 

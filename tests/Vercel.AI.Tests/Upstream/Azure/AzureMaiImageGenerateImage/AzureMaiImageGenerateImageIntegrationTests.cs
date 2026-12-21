@@ -2,7 +2,9 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using static Vercel.AI.Tests.Upstream.Azure.AzureImageTestSupport;
 
 namespace Vercel.AI.Tests.Upstream.Azure.AzureMaiImageGenerateImage;
@@ -71,7 +73,7 @@ public sealed class AzureMaiImageGenerateImageIntegrationTests
                 Model = CreateProvider(handler).Image("gpt-image-production"),
                 Text = "A red apple",
                 N = 2,
-                ProviderOptions = Json("{\"azure\":{\"api\":\"mai\"}}"),
+                ProviderOptions = new SharedProviderOptions { { "azure", new { api = "mai" } } },
             }
         );
 
@@ -97,7 +99,10 @@ public sealed class AzureMaiImageGenerateImageIntegrationTests
             {
                 Model = CreateProvider(handler).Image("MAI-Image-2.7-Flash"),
                 Text = "A red apple",
-                ProviderOptions = Json("{\"azure\":{\"background\":\"transparent\"}}"),
+                ProviderOptions = new SharedProviderOptions
+                {
+                    { "azure", new { background = "transparent" } },
+                },
             }
         );
 

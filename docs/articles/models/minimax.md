@@ -39,9 +39,9 @@ Console.WriteLine(result.Text);
 
 Build the `minimax` provider options with the typed classes in `Vercel.AI.MiniMax`. Each has `ToProviderOptions()`, which validates the values and returns a dictionary for `LanguageModelCallOptions.ProviderOptions`:
 
-- `MiniMaxLanguageModelOptions`: `Effort` (`low`, `medium`, `high`, `xhigh`, `max`), `ServiceTier` (`standard`, `priority`), and `Thinking.Type` (`adaptive`, `disabled`).
+- `MiniMaxLanguageModelOptions`: `Effort` (`MiniMaxEffort`), `ServiceTier` (`MiniMaxServiceTier`), and `Thinking.Type` (`MiniMaxThinkingType`).
 - `MiniMaxCacheControlOptions`: `CacheControl` marks a stable prompt prefix for caching on M3.1 and later models.
-- `MiniMaxImagePartOptions`: `Detail` (`low`, `default`, `high`) for an image file part.
+- `MiniMaxImagePartOptions`: `Detail` (`MiniMaxImageDetail`) for an image file part.
 - `MiniMaxVideoPartOptions`: `Fps`, from 0.2 to 5, for a video file part.
 
 See the [Providers](providers.md) guide for authentication and provider options.

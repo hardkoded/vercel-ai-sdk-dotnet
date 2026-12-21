@@ -54,7 +54,7 @@ internal static class MetaDocs
                 {
                     ReasoningEffort = "max",
                     ReasoningSummary = "auto",
-                }.ToProviderOptions(),
+                },
             }
         );
 

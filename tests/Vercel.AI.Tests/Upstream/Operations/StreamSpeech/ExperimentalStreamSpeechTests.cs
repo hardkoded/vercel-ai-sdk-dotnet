@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Util;
 using static Vercel.AI.Tests.Upstream.Operations.StreamSpeech.StreamSpeechSupport;
 using StreamSpeechOperation = Vercel.AI.Operations.StreamSpeech;
@@ -74,7 +75,7 @@ public sealed class ExperimentalStreamSpeechTests
                 Instructions = "calm",
                 Speed = 1.1,
                 Language = "en",
-                ProviderOptions = OperationJson.Parse("{\"mock\":{\"foo\":\"bar\"}}"),
+                ProviderOptions = new SharedProviderOptions { { "mock", new { foo = "bar" } } },
                 CancellationToken = abort.Token,
                 Headers = new Dictionary<string, string> { ["custom-header"] = "value" },
                 IncludeRawChunks = true,

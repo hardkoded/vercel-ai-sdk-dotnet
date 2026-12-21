@@ -74,12 +74,7 @@ var agent = new Agent(
 
             return new PrepareStepUpdate { Messages = nextMessages };
         },
-        ProviderOptions = new Dictionary<string, JsonElement>
-        {
-            ["anthropic"] = JsonSerializer.SerializeToElement(
-                new { disableParallelToolUse = true }
-            ),
-        },
+        ProviderOptions = new AnthropicLanguageModelOptions { DisableParallelToolUse = true },
     }
 );
 

@@ -954,7 +954,7 @@ public sealed class StreamTranscribeResult
         try
         {
             var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
-            var providerOptions = request.ProviderOptions ?? OperationJson.Parse("{}");
+            var providerOptions = request.ProviderOptionsElement ?? OperationJson.Parse("{}");
             var startEvent = new StreamTranscriptionStartEvent(
                 _callId,
                 model.Provider,
@@ -1271,7 +1271,7 @@ public static class Transcribe
             ? request.CancellationToken
             : cancellationToken;
         var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
-        var providerOptions = request.ProviderOptions ?? OperationJson.Parse("{}");
+        var providerOptions = request.ProviderOptionsElement ?? OperationJson.Parse("{}");
         var maxRetries = OperationRetry.ResolveMaxRetries(request.MaxRetries);
         var callId = (request.GenerateCallId ?? (() => "call-" + Guid.NewGuid().ToString("N")))();
         var telemetry = TelemetryDispatcher.Create(request.Telemetry);

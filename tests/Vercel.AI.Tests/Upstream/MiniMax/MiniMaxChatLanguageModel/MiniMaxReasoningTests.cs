@@ -14,16 +14,19 @@ public sealed class MiniMaxReasoningTests
     private readonly MiniMaxServer _server = new MiniMaxServer();
 
     [Theory]
-    [InlineData("low")]
-    [InlineData("medium")]
-    [InlineData("high")]
-    [InlineData("xhigh")]
-    [InlineData("max")]
+    [InlineData(MiniMaxEffort.Low, "low")]
+    [InlineData(MiniMaxEffort.Medium, "medium")]
+    [InlineData(MiniMaxEffort.High, "high")]
+    [InlineData(MiniMaxEffort.XHigh, "xhigh")]
+    [InlineData(MiniMaxEffort.Max, "max")]
     [UpstreamTest(
         "packages/minimax/src/minimax-chat-language-model.test.ts::MiniMax reasoning::sends M3.1 Flash effort %s through the public MiniMax options",
         Coverage = UpstreamCoverage.Covered
     )]
-    public async Task Sends_M3_1_Flash_effort_through_the_public_MiniMax_options(string effort)
+    public async Task Sends_M3_1_Flash_effort_through_the_public_MiniMax_options(
+        MiniMaxEffort effort,
+        string wire
+    )
     {
         _server.SetJson(
             "{\"id\":\"msg_minimax_effort\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Hello!\"}],\"model\":\"minimax-m3.1-flash\",\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"usage\":{\"input_tokens\":4,\"output_tokens\":10}}"
@@ -41,7 +44,7 @@ public sealed class MiniMaxReasoningTests
 
         MiniMaxParity.AssertMatch(
             _server.Calls[0].Body,
-            "{\"model\":\"minimax-m3.1-flash\",\"output_config\":{\"effort\":\"" + effort + "\"}}"
+            "{\"model\":\"minimax-m3.1-flash\",\"output_config\":{\"effort\":\"" + wire + "\"}}"
         );
     }
 

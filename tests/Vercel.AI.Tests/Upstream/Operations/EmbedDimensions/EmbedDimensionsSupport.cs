@@ -82,7 +82,7 @@ internal static class EmbedDimensionsSupport
         string name,
         DimensionsModel model,
         int? dimensions = null,
-        JsonElement? providerOptions = null,
+        IReadOnlyDictionary<string, JsonElement>? providerOptions = null,
         Func<EmbedStartEvent, Task>? onStart = null,
         TelemetryOptions? telemetry = null,
         int? maxRetries = null

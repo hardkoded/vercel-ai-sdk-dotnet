@@ -38,7 +38,7 @@ Console.WriteLine(result.Text);
 
 ## Reranking relevant spans
 
-Rerank 5 models can return the passages of each document that are most relevant to the query. Set the `relevantSpans` provider option (an empty object uses the defaults). The spans come back in `ProviderMetadata`, in the order of the ranking. `CohereRerankingProviderMetadata.From` reads them as typed values. Positions count Unicode code points.
+Rerank 5 models can return the passages of each document that are most relevant to the query. Set `RelevantSpans` on `CohereRerankingModelOptions` (an empty `CohereRelevantSpansOptions` uses the defaults). The spans come back in `ProviderMetadata`, in the order of the ranking. `CohereRerankingProviderMetadata.From` reads them as typed values. Positions count Unicode code points.
 
 ```cs
 var model = CohereProvider.Create().RerankingModel("rerank-v5.0-pro");
@@ -47,11 +47,9 @@ var result = await model.DoRerankAsync(
     documents,
     topN: 3,
     CancellationToken.None,
-    providerOptions: new Dictionary<string, JsonElement>
+    providerOptions: new CohereRerankingModelOptions
     {
-        ["cohere"] = JsonSerializer.SerializeToElement(
-            new { relevantSpans = new { threshold = 0.1, maxSpans = 3 } }
-        ),
+        RelevantSpans = new CohereRelevantSpansOptions { Threshold = 0.1, MaxSpans = 3 },
     }
 );
 
@@ -68,7 +66,7 @@ foreach (var entry in metadata!.RelevantSpans)
 
 ## Chat options
 
-Pass the `cohere` provider options to a chat call. A parameter is only sent when its option is set.
+Pass the `cohere` provider options to a chat call. `CohereLanguageModelChatOptions` types `SafetyMode` (`CohereSafetyMode`), `CitationMode` (`CohereCitationMode`), `StrictTools`, `Logprobs` and `Priority`, and you assign it to `ProviderOptions` as it is. A parameter is only sent when its option is set.
 
 | Option | Sent as | Values |
 | --- | --- | --- |
@@ -87,11 +85,10 @@ var result = await Ai.GenerateTextAsync(
     {
         Model = CohereProvider.Create().LanguageModel("command-r-08-2024"),
         Prompt = "Write a vegetarian lasagna recipe for 4 people.",
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new CohereLanguageModelChatOptions
         {
-            ["cohere"] = JsonSerializer.SerializeToElement(
-                new { safetyMode = "STRICT", priority = 1 }
-            ),
+            SafetyMode = CohereSafetyMode.Strict,
+            Priority = 1,
         },
     }
 );
@@ -128,7 +125,7 @@ Cohere reports the reasoning tokens of a response in `usage.tokens.reasoning_tok
 
 ## Embedding options
 
-Pass the `cohere` provider options to `DoEmbedAsync` to set `inputType`, `truncate`, `embeddingType` (`float`, `int8`, `uint8`, `binary`, or `ubinary`), `outputDimension`, and `content`. `outputDimension` must be 256, 512, 768, 1024, 1536, or 2048. Any other value throws before the request is sent. The embeddings come back in the requested format without conversion.
+Pass a `CohereEmbeddingModelOptions` to `DoEmbedAsync` to set `InputType` (`CohereInputType`), `Truncate` (`CohereTruncate`), `EmbeddingType` (`CohereEmbeddingType`: `Float`, `Int8`, `Uint8`, `Binary`, or `Ubinary`), `OutputDimension`, and `Content` (`CohereEmbeddingContentPart.FromImageUrl` and `FromText`). `outputDimension` must be 256, 512, 768, 1024, 1536, or 2048. Any other value throws before the request is sent. The embeddings come back in the requested format without conversion.
 
 `inputType` is `search_document`, `search_query` (the default), `classification`, `clustering`, or `image`. Embed v3.0 models require `image` for images. `usage` counts `input_tokens` plus `image_tokens`. Embed v3.0 bills images per image and reports no tokens, so an image-only call reports 0.
 
@@ -140,25 +137,13 @@ Embed v3.0 and newer models can embed images. Pass the images with the `content`
 var model = CohereProvider.Create().EmbeddingModel("embed-v4.0");
 var result = await model.DoEmbedAsync(
     ["A drawing of a cat"],
-    new Dictionary<string, JsonElement>
+    new CohereEmbeddingModelOptions
     {
-        ["cohere"] = JsonSerializer.SerializeToElement(
-            new
-            {
-                inputType = "search_document",
-                content = new[]
-                {
-                    new[]
-                    {
-                        new
-                        {
-                            type = "image_url",
-                            image_url = new { url = $"data:image/png;base64,{Convert.ToBase64String(image)}" },
-                        },
-                    },
-                },
-            }
-        ),
+        InputType = CohereInputType.SearchDocument,
+        Content =
+        [
+            [CohereEmbeddingContentPart.FromImageUrl($"data:image/png;base64,{Convert.ToBase64String(image)}")],
+        ],
     },
     CancellationToken.None
 );
@@ -220,7 +205,7 @@ Console.WriteLine("Warnings: " + result.Warnings.Count);
 
 ### Transcription options
 
-Pass these under `providerOptions.cohere`. They are read by `CohereTranscriptionModelOptions`. A value of the wrong type or outside its range throws a `TypeValidationException` before the request is sent.
+Pass these under `providerOptions.cohere`. `CohereTranscriptionModelOptions` types them (`Language`, `Temperature`, `TranscriptMode` as `CohereTranscriptMode`), and you assign it to `ProviderOptions` as it is. A value of the wrong type or outside its range throws a `TypeValidationException` before the request is sent.
 
 | Option | Sent as | Values |
 | --- | --- | --- |
@@ -240,9 +225,11 @@ var result = await Transcribe.TranscribeAsync(
         Audio = await File.ReadAllBytesAsync(audioPath),
         // transcriptMode "clean" removes filler words and repetitions from the transcript.
         // language "en" skips automatic language detection.
-        ProviderOptions = OperationJson.Parse(
-            """{"cohere":{"transcriptMode":"clean","language":"en"}}"""
-        ),
+        ProviderOptions = new CohereTranscriptionModelOptions
+        {
+            TranscriptMode = CohereTranscriptMode.Clean,
+            Language = "en",
+        },
     }
 );
 
@@ -251,7 +238,7 @@ Console.WriteLine("Duration: " + result.DurationInSeconds);
 Console.WriteLine("Language: " + result.Language);
 Console.WriteLine("Warnings: " + result.Warnings.Count);
 ```
-<sup><a href='/examples/TranscribeCohereTranscriptMode/Program.cs#L21-L41' title='Snippet source file'>snippet source</a> | <a href='#snippet-transcribe-cohere-transcript-mode' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/TranscribeCohereTranscriptMode/Program.cs#L22-L44' title='Snippet source file'>snippet source</a> | <a href='#snippet-transcribe-cohere-transcript-mode' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Transcribe 2 models always request the `verbose_json` response format, so `DurationInSeconds` is set. The first-generation models reject that format and never get it. For a model id that the catalog does not list, the format is requested only for word timestamps. The `file` part is always the last multipart field, because Cohere rejects form fields after it.

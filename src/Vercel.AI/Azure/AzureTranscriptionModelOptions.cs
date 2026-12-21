@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.OpenAI;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Azure;
@@ -132,11 +133,14 @@ public enum AzureTranscriptionApi
 
 /// <summary>
 /// The <c>azure</c> provider options of a transcription call, such as <c>microsoft/mai-transcribe-2.5</c> through AI
-/// Gateway or the Azure provider. Maps to <c>AzureTranscriptionModelOptions</c>. Raw JSON provider options keep working
-/// for keys this type does not cover.
+/// Gateway or the Azure provider. Assign it to <c>ProviderOptions</c> as it is. Maps to
+/// <c>AzureTranscriptionModelOptions</c>.
 /// </summary>
-public sealed class AzureTranscriptionModelOptions
+public sealed class AzureTranscriptionModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>
     /// API to use. Defaults to Speech for MAI-Transcribe models, MAI for MAI-Transcribe-2-Streaming, and OpenAI otherwise.
     /// </summary>
@@ -161,11 +165,13 @@ public sealed class AzureTranscriptionModelOptions
     public AzureTranscriptionPhraseList? PhraseList { get; set; }
 
     /// <summary>
-    /// Validates the options and returns them as call provider options under <paramref name="providerOptionsName"/>
-    /// (<c>azure</c> by default), ready for <c>TranscribeRequest.ProviderOptions</c>. .NET-only.
+    /// Validates the options and returns them under <paramref name="providerOptionsName"/> (<c>azure</c> by default).
+    /// Options that are not set are omitted.
     /// </summary>
     /// <exception cref="InvalidArgumentException">An option has the wrong value.</exception>
-    public JsonElement ToProviderOptions(string providerOptionsName = "azure")
+    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions(
+        string providerOptionsName = "azure"
+    )
     {
         if (Locales is { Count: not 1 })
         {
@@ -209,6 +215,6 @@ public sealed class AzureTranscriptionModelOptions
             Diarization = Diarization,
             PhraseList = PhraseList,
         }.WriteTo(json);
-        return JsonSerializer.SerializeToElement(new JsonObject { [providerOptionsName] = json });
+        return AudioProviderOptionsJson.Under(providerOptionsName, json);
     }
 }

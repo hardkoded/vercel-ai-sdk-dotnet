@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Gateway;
@@ -14,8 +15,11 @@ namespace Vercel.AI.Gateway;
 /// The <c>gateway</c> provider options of a call. Maps to <c>GatewayProviderOptions</c>. Service-owned options the Gateway
 /// adds without an SDK release go in <see cref="AdditionalProperties"/>.
 /// </summary>
-public sealed class GatewayProviderOptions
+public sealed class GatewayProviderOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     private static readonly string[] SortValues = ["cost", "tps", "ttft"];
     private static readonly string[] ServiceTiers = ["flex", "priority", "fast"];
 

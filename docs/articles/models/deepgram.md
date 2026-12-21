@@ -39,12 +39,12 @@ Flux models add turn-based streaming and text-to-speech:
 - Flux speech-to-text (`flux-general-en`, `flux-general-multi`) streams with `StreamTranscribe.Start`. Batch `Transcribe` throws. See [Deepgram Flux streaming transcription](../providers.md#deepgram-flux-streaming-transcription).
 - Flux text-to-speech (`flux` plus `Voice` and `Language`) works with `GenerateAsync` and with `StreamSpeech.Start`. See [Deepgram Flux text-to-speech](../providers.md#deepgram-flux-text-to-speech) and [Deepgram streaming speech](../providers.md#deepgram-streaming-speech).
 
-Transcription options (`providerOptions.deepgram`), for pre-recorded and live transcription:
+Transcription options are the properties of `DeepgramTranscriptionModelOptions` (`Language`, `DetectLanguage`, `SmartFormat`, `Punctuate`, `Paragraphs`, `Summarize`, `Topics`, `Intents`, `Sentiment`, `DetectEntities`, `Redact`, `Replace`, `Search`, `Keyterm`, `Diarize`, `Utterances`, `UttSplit`, `FillerWords`, `MipOptOut`, `RedactUsage` and `Streaming`, a `DeepgramStreamingOptions` with `InterimResults`, `Endpointing` or `DisableEndpointing`, `Channels`, `Multichannel`, `VadEvents`, `UtteranceEndMs`, `EotThreshold`, `EagerEotThreshold`, `EotTimeoutMs` and `LanguageHints`). Speech options are the properties of `DeepgramSpeechModelOptions` (`BitRate`, `Container`, `Encoding`, `SampleRate`, `Callback`, `CallbackMethod`, `Expressivity`, `MipOptOut` and `Tag`). Assign either class to `ProviderOptions` as it is. The options below apply to pre-recorded and live transcription (they are `providerOptions.deepgram` on the wire):
 
-- `keyterm` takes a string or a list of strings. Deepgram supports keyterm prompting on Nova-3 and Flux models only. It is sent on pre-recorded and live Nova-3 transcription and on Flux. Each list entry is sent as its own `keyterm` parameter. Empty and whitespace-only entries are skipped. Do not join terms into one string: Deepgram reads a comma-separated value as one literal term.
-- `redactUsage` (bool) stores `[REDACTED]` in Deepgram's usage records in place of the user-supplied text parameters (such as `keyterm`, `replace` and `search`). It does not change the transcription. It is sent as `redact_usage` on pre-recorded, live Nova and Flux transcription.
-- `detectEntities` is sent as `detect_entities` on pre-recorded and live Nova transcription. Deepgram does not run it on streaming Base models. Flux has no entity detection and ignores it with a warning.
-- `replace` is Deepgram's find and replace, written as `find:replacement`.
+- `Keyterm` takes a list of strings. Deepgram supports keyterm prompting on Nova-3 and Flux models only. It is sent on pre-recorded and live Nova-3 transcription and on Flux. Each list entry is sent as its own `keyterm` parameter. Empty and whitespace-only entries are skipped. Do not join terms into one string: Deepgram reads a comma-separated value as one literal term.
+- `RedactUsage` (bool) stores `[REDACTED]` in Deepgram's usage records in place of the user-supplied text parameters (such as `keyterm`, `replace` and `search`). It does not change the transcription. It is sent as `redact_usage` on pre-recorded, live Nova and Flux transcription.
+- `DetectEntities` is sent as `detect_entities` on pre-recorded and live Nova transcription. Deepgram does not run it on streaming Base models. Flux has no entity detection and ignores it with a warning.
+- `Replace` is Deepgram's find and replace, written as `find:replacement`.
 
 ## Provider metadata
 
@@ -56,9 +56,12 @@ var result = await Transcribe.TranscribeAsync(
     {
         Model = (ITranscriptionCaller)DeepgramProvider.Create().TranscriptionModel("nova-3"),
         Audio = await File.ReadAllBytesAsync("audio.mp3"),
-        ProviderOptions = JsonSerializer.SerializeToElement(
-            new { deepgram = new { summarize = "v2", topics = true, diarize = true } }
-        ),
+        ProviderOptions = new DeepgramTranscriptionModelOptions
+        {
+            Summarize = DeepgramSummarize.V2,
+            Topics = true,
+            Diarize = true,
+        },
     }
 );
 

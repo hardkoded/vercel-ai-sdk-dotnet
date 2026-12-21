@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Cerebras;
 
@@ -71,8 +72,11 @@ public sealed class CerebrasPrediction
 }
 
 /// <summary>The <c>cerebras</c> provider options of a chat call. Maps to <c>CerebrasLanguageModelChatOptions</c>.</summary>
-public sealed class CerebrasLanguageModelChatOptions
+public sealed class CerebrasLanguageModelChatOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>End-user identifier for abuse monitoring.</summary>
     public string? User { get; set; }
 
