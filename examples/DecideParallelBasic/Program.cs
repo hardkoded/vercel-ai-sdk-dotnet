@@ -17,10 +17,8 @@ var result = await Decide.DecideAsync(
     new DecideRequest
     {
         Model = ParallelProvider.Default.DecisionModel("fast"),
-        State = DecisionState.FromJson(
-            JsonDocument
-                .Parse("""{"company":"Parallel","website":"https://parallel.ai"}""")
-                .RootElement
+        State = DecisionState.FromObject(
+            new { company = "Parallel", website = "https://parallel.ai" }
         ),
         Questions = new Dictionary<string, DecisionQuestion>
         {

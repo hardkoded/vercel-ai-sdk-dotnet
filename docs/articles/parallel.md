@@ -35,10 +35,8 @@ var result = await Decide.DecideAsync(
     new DecideRequest
     {
         Model = provider.DecisionModel("fast"), // or ParallelProvider.Default when PARALLEL_API_KEY is set
-        State = DecisionState.FromJson(
-            JsonDocument
-                .Parse("""{"company":"Parallel","website":"https://parallel.ai"}""")
-                .RootElement
+        State = DecisionState.FromObject(
+            new { company = "Parallel", website = "https://parallel.ai" }
         ),
         Questions = new Dictionary<string, DecisionQuestion>
         {
@@ -60,7 +58,7 @@ var result = await Decide.DecideAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ParallelDocs.cs#L89-L118' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-parallel-2' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ParallelDocs.cs#L89-L116' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-parallel-2' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `DecisionParallelModel` sends the mode, the state, and every question to `POST {BaseUrl}/decisions` in one request. `fast` (`ParallelDecisionModelId.Fast`) is currently the only documented mode. The mode argument is required. Other mode strings are forwarded to Parallel for validation, so newly released modes work without a library update. It is sent as `mode`, not `model`.

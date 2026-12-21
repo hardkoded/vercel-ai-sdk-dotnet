@@ -156,6 +156,8 @@ public sealed class DecisionModelJsonPart : DecisionModelStatePart
 /// </summary>
 public sealed class DecisionState
 {
+    private static readonly JsonSerializerOptions s_webOptions = new(JsonSerializerDefaults.Web);
+
     private DecisionState(string? text, JsonElement? json, IReadOnlyList<DecisionStatePart>? parts)
     {
         Text = text;
@@ -191,6 +193,16 @@ public sealed class DecisionState
         }
 
         return new DecisionState(null, value.Clone(), null);
+    }
+
+    /// <summary>
+    /// Creates state from a value that serializes to a JSON object. The value is serialized with web defaults
+    /// (a C# property <c>Message</c> becomes <c>message</c>) unless <paramref name="options"/> is given.
+    /// A value that serializes to anything but an object throws <see cref="InvalidArgumentException"/>, as in <see cref="FromJson"/>.
+    /// </summary>
+    public static DecisionState FromObject<T>(T value, JsonSerializerOptions? options = null)
+    {
+        return FromJson(JsonSerializer.SerializeToElement(value, options ?? s_webOptions));
     }
 
     /// <summary>Creates state from ordered parts.</summary>

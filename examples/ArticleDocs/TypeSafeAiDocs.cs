@@ -83,9 +83,7 @@ internal static class TypeSafeAiDocs
             new DecideRequest
             {
                 Model = provider.DecisionModel("jev-1.16.0"),
-                State = DecisionState.FromJson(
-                    JsonSerializer.SerializeToElement(new { message = "I was charged twice." })
-                ),
+                State = DecisionState.FromObject(new { message = "I was charged twice." }),
                 Questions = new Dictionary<string, DecisionQuestion>
                 {
                     ["requestsRefund"] = new DecisionQuestion(

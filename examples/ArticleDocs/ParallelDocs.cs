@@ -91,10 +91,8 @@ internal static class ParallelDocs
             new DecideRequest
             {
                 Model = provider.DecisionModel("fast"), // or ParallelProvider.Default when PARALLEL_API_KEY is set
-                State = DecisionState.FromJson(
-                    JsonDocument
-                        .Parse("""{"company":"Parallel","website":"https://parallel.ai"}""")
-                        .RootElement
+                State = DecisionState.FromObject(
+                    new { company = "Parallel", website = "https://parallel.ai" }
                 ),
                 Questions = new Dictionary<string, DecisionQuestion>
                 {

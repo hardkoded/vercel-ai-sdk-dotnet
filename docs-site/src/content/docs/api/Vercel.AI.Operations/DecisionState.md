@@ -25,7 +25,7 @@ A JSON array is not valid state. Wrap it in an object or in a [DecisionJsonPart]
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L151)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L157)
 
 ## Properties
 
@@ -44,7 +44,7 @@ The JSON object, when the state is an object.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L164)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L172)
 
 <a id="Vercel_AI_Operations_DecisionState_Parts_"></a>
 <a id="Vercel_AI_Operations_DecisionState_Parts"></a>
@@ -61,7 +61,7 @@ The parts, when the state is a list of parts.
 
 **Value:** [IReadOnlyList&lt;DecisionStatePart&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L167)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L175)
 
 <a id="Vercel_AI_Operations_DecisionState_Text_"></a>
 <a id="Vercel_AI_Operations_DecisionState_Text"></a>
@@ -78,7 +78,7 @@ The text, when the state is a string.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L161)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L169)
 
 ## Methods
 
@@ -103,7 +103,7 @@ Creates state from ordered parts.
 
 **Returns:** [DecisionState](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L191)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L209)
 
 <a id="Vercel_AI_Operations_DecisionState_From_System_String_"></a>
 
@@ -125,7 +125,7 @@ Creates state from text.
 
 **Returns:** [DecisionState](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L170)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L178)
 
 <a id="Vercel_AI_Operations_DecisionState_FromJson_"></a>
 <a id="Vercel_AI_Operations_DecisionState_FromJson_System_Text_Json_JsonElement_"></a>
@@ -148,7 +148,39 @@ Creates state from a JSON object. Any other JSON value throws [InvalidArgumentEx
 
 **Returns:** [DecisionState](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L176)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L184)
+
+<a id="Vercel_AI_Operations_DecisionState_FromObject_"></a>
+<a id="Vercel_AI_Operations_DecisionState_FromObject__1___0_System_Text_Json_JsonSerializerOptions_"></a>
+
+### `FromObject<T>(T, JsonSerializerOptions?)`
+
+
+```csharp
+public static DecisionState FromObject<T>(T value, JsonSerializerOptions? options = null)
+```
+
+
+Creates state from a value that serializes to a JSON object. The value is serialized with web defaults
+(a C# property `Message` becomes `message`) unless `options` is given.
+A value that serializes to anything but an object throws [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/), as in [FromJson(JsonElement)](#Vercel_AI_Operations_DecisionState_FromJson_System_Text_Json_JsonElement_).
+
+**Type parameters**
+
+| Name | Description |
+| --- | --- |
+| `T` |  |
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `value` | `T` |  |
+| `options` | [JsonSerializerOptions](https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializeroptions) |  |
+
+**Returns:** [DecisionState](./)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L203)
 
 <a id="Vercel_AI_Operations_DecisionState_PrepareDecisionStateAsync_"></a>
 <a id="Vercel_AI_Operations_DecisionState_PrepareDecisionStateAsync_Vercel_AI_Operations_DecisionState_System_Threading_CancellationToken_System_Func_System_Collections_Generic_IReadOnlyList_Vercel_AI_Util_DownloadRequestItem__System_Threading_Tasks_Task_System_Collections_Generic_IReadOnlyList_Vercel_AI_Util_DownloadResult____"></a>
@@ -176,7 +208,7 @@ File media types are resolved to a full type.
 
 **Returns:** [Task&lt;IReadOnlyList&lt;DecisionModelStatePart&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L221)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L239)
 
 ## Operators
 
@@ -201,7 +233,7 @@ Converts text to state.
 
 **Returns:** [DecisionState](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L201)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L219)
 
 <a id="Vercel_AI_Operations_DecisionState_op_Implicit_Vercel_AI_Operations_DecisionStatePart____Vercel_AI_Operations_DecisionState"></a>
 
@@ -223,4 +255,4 @@ Converts an array of parts to state.
 
 **Returns:** [DecisionState](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L207)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L225)

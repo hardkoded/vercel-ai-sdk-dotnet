@@ -17,10 +17,8 @@ var result = await Decide.DecideAsync(
     new DecideRequest
     {
         Model = PerplexityProvider.Create().DecisionModel("pplx-decider-v1.3"),
-        State = DecisionState.FromJson(
-            JsonDocument
-                .Parse("""{ "review": "Great sound, but the battery stopped charging." }""")
-                .RootElement
+        State = DecisionState.FromObject(
+            new { review = "Great sound, but the battery stopped charging." }
         ),
         Questions = new Dictionary<string, DecisionQuestion>
         {
