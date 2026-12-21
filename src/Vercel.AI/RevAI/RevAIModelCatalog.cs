@@ -23,6 +23,9 @@ internal static class RevAIProviderOptions
     public static readonly IReadOnlyDictionary<string, ProviderOptionDefinition> Transcription =
         new Dictionary<string, ProviderOptionDefinition>(StringComparer.Ordinal)
         {
+            ["pollTimeoutMs"] = new(
+                "Time in milliseconds to poll a transcription job after submission."
+            ),
             ["metadata"] = new("Optional metadata string to associate with the transcription job."),
             ["notification_config"] = new(
                 "Configuration for webhook notifications when job is complete."

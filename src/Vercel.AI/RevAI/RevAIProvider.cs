@@ -17,7 +17,7 @@ namespace Vercel.AI.RevAI;
 /// <summary>Rev.ai settings.</summary>
 public class RevAIOptions : OpenAICompatibleOptions
 {
-    /// <summary>Clock used for response timestamps. Defaults to UTC now.</summary>
+    /// <summary>Clock used for response timestamps and for the polling timeout. Defaults to UTC now.</summary>
     public Func<DateTimeOffset>? Clock { get; set; }
 
     /// <summary>Wait between job status polls. Defaults to one second.</summary>
@@ -85,6 +85,12 @@ public sealed class RevAITranscriptionRequest
 
     /// <summary>Additional JSON merged into the multipart <c>config</c> object.</summary>
     public JsonObject? Config { get; set; }
+
+    /// <summary>
+    /// Polling timeout in milliseconds after submission. Must be a positive integer. Defaults to 60000.
+    /// The elapsed time is checked before each poll; an in-flight request can finish after the limit.
+    /// </summary>
+    public int? PollTimeoutMs { get; set; }
 }
 
 /// <summary>One timed transcript fragment.</summary>
@@ -287,6 +293,14 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                 throw new ArgumentNullException(nameof(audio));
             }
 
+            if (request?.PollTimeoutMs is <= 0)
+            {
+                throw new ArgumentException(
+                    "PollTimeoutMs must be a positive integer.",
+                    nameof(request)
+                );
+            }
+
             var options = _provider.Options as RevAIOptions;
             var started = options?.Clock != null ? options.Clock() : DateTimeOffset.UtcNow;
             var headers = await HeadersAsync(request, cancellationToken).ConfigureAwait(false);
@@ -350,7 +364,12 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                     {
                         if (string.Equals(status, "in_progress", StringComparison.Ordinal))
                         {
-                            job = await PollAsync(jobId, headers, cancellationToken)
+                            job = await PollAsync(
+                                    jobId,
+                                    headers,
+                                    request?.PollTimeoutMs,
+                                    cancellationToken
+                                )
                                 .ConfigureAwait(false);
                             language = ReadString(job, "language") ?? language;
                             status = ReadString(job, "status");
@@ -409,14 +428,18 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
         private async Task<JsonElement> PollAsync(
             string jobId,
             IReadOnlyDictionary<string, string?> headers,
+            int? pollTimeoutMs,
             CancellationToken cancellationToken
         )
         {
             var options = _provider.Options as RevAIOptions;
-            var started = DateTime.UtcNow;
+            var timeout = TimeSpan.FromMilliseconds(pollTimeoutMs ?? 60000);
+            DateTimeOffset Now() =>
+                options?.Clock != null ? options.Clock() : DateTimeOffset.UtcNow;
+            var started = Now();
             while (true)
             {
-                if (DateTime.UtcNow - started > TimeSpan.FromSeconds(60))
+                if (Now() - started > timeout)
                 {
                     throw new AiSdkException("Transcription job polling timed out.");
                 }
