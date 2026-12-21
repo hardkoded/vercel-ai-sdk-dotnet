@@ -31,9 +31,10 @@ var result = await GenerateImage.GenerateImageAsync(
         Model = azure.Image("MAI-Image-2.7"), // Use your own deployment
         Text = "A red apple sticker",
         // `api: "mai"` keeps custom deployment names on the MAI image API.
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new AzureImageModelOptions
         {
-            { "azure", new { api = "mai", background = "transparent" } },
+            Api = AzureImageApi.Mai,
+            Background = AzureImageBackground.Transparent,
         },
     }
 );

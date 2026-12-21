@@ -32,9 +32,9 @@ var result = await Ai.GenerateTextAsync(
                     null
                 )
                 {
-                    ProviderOptions = new SharedProviderOptions
+                    ProviderOptions = new GoogleFilePartOptions
                     {
-                        { "google", new { imageMetadata = new { referenceType = "BASE_IMAGE" } } },
+                        ImageMetadata = new GoogleImageMetadata { ReferenceType = "BASE_IMAGE" },
                     },
                 },
                 new FileContentPart(
@@ -44,9 +44,9 @@ var result = await Ai.GenerateTextAsync(
                     null
                 )
                 {
-                    ProviderOptions = new SharedProviderOptions
+                    ProviderOptions = new GoogleFilePartOptions
                     {
-                        { "google", new { imageMetadata = new { referenceType = "MASK" } } },
+                        ImageMetadata = new GoogleImageMetadata { ReferenceType = "MASK" },
                     },
                 },
                 new TextContentPart(
@@ -54,16 +54,10 @@ var result = await Ai.GenerateTextAsync(
                 ),
             ]),
         ],
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new GoogleLanguageModelOptions
         {
-            {
-                "google",
-                new
-                {
-                    responseModalities = new[] { "TEXT", "IMAGE" },
-                    imageConfig = new { imageSize = "1K" },
-                }
-            },
+            ResponseModalities = [GoogleResponseModality.Text, GoogleResponseModality.Image],
+            ImageConfig = new GoogleImageConfig { ImageSize = GoogleImageSize.Size1K },
         },
     }
 );

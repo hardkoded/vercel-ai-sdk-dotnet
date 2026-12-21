@@ -104,9 +104,9 @@ var second = await Ai.GenerateTextAsync(
             ),
             new UserModelMessage("Please refund order 12345."),
         },
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new GoogleLanguageModelInteractionsOptions
         {
-            { "google", new { previousInteractionId = interactionId } },
+            PreviousInteractionId = interactionId,
         },
     }
 );

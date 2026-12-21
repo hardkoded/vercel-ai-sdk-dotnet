@@ -3,18 +3,40 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Azure;
 
 /// <summary>
-/// Azure image options, read from <c>providerOptions.azure</c>. Maps to <c>AzureImageModelOptions</c> and
+/// Azure image options. Assign it to <c>ProviderOptions</c> as it is. Maps to <c>AzureImageModelOptions</c> and
 /// <c>azureImageModelOptions</c> in <c>azure-image-model-options.ts</c>.
 /// </summary>
 public sealed class AzureImageModelOptions : AzureImageModelMaiOptions
 {
-    /// <summary>API to use: <c>openai</c> or <c>mai</c>. Defaults to MAI for MAI-Image models, OpenAI otherwise.</summary>
-    public string? Api { get; set; }
+    /// <summary>API to use. Defaults to MAI for MAI-Image models, OpenAI otherwise.</summary>
+    public AzureImageApi? Api { get; set; }
+
+    /// <summary>Validates the options and builds the <c>azure</c> provider options entry. Options that are not set are omitted.</summary>
+    public override IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    {
+        var json = BuildJson();
+        if (Api is { } api)
+        {
+            // `api` comes first on the wire, like the upstream shape.
+            var ordered = new JsonObject { ["api"] = ProviderOptionsJson.Lower(api) };
+            foreach (var pair in json.ToArray())
+            {
+                json.Remove(pair.Key);
+                ordered[pair.Key] = pair.Value;
+            }
+
+            json = ordered;
+        }
+
+        return ProviderOptionsJson.Wrap("azure", json);
+    }
 
     /// <summary>True when <paramref name="modelId"/> is a MAI-Image model. Maps to <c>isMAIImageModel</c>.</summary>
     public static bool IsMAIImageModel(string modelId)
@@ -53,7 +75,7 @@ public sealed class AzureImageModelOptions : AzureImageModelMaiOptions
                         );
                     }
 
-                    options.Api = api;
+                    options.Api = api == "mai" ? AzureImageApi.Mai : AzureImageApi.OpenAI;
                     break;
                 case "autoAspectRatio":
                     options.AutoAspectRatio = Flag(property);
@@ -75,7 +97,12 @@ public sealed class AzureImageModelOptions : AzureImageModelMaiOptions
                         );
                     }
 
-                    options.Background = background;
+                    options.Background = background switch
+                    {
+                        "transparent" => AzureImageBackground.Transparent,
+                        "opaque" => AzureImageBackground.Opaque,
+                        _ => AzureImageBackground.Auto,
+                    };
                     break;
             }
         }

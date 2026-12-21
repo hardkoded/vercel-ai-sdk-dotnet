@@ -53,3 +53,15 @@ if (model is not null)
     }
 }
 ```
+
+## Decision model options
+
+`PerplexityDecisionModelOptions` sets the options of a Perplexity decision model. `Mode = PerplexityDecisionMode.WebGrounding` searches the web before the questions are answered, and `MaxStaleness` is the maximum age in seconds of a fetched page. Assign it to the `ProviderOptions` of the decision request as it is:
+
+```cs
+ProviderOptions = new PerplexityDecisionModelOptions
+{
+    Mode = PerplexityDecisionMode.WebGrounding,
+    MaxStaleness = 86400,
+},
+```

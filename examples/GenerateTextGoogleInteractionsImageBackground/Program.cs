@@ -23,23 +23,16 @@ var result = await Ai.GenerateTextAsync(
         Model = google.Interactions("gemini-nano-banana-3"),
         Prompt =
             "A brass steampunk compass game icon with crisp silhouette edges, isolated on a transparent background.",
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new GoogleLanguageModelInteractionsOptions
         {
-            {
-                "google",
-                new
+            ResponseFormat =
+            [
+                new GoogleInteractionsImageResponseFormat
                 {
-                    responseFormat = new[]
-                    {
-                        new
-                        {
-                            type = "image",
-                            background = "transparent",
-                            imageSize = "1K",
-                        },
-                    },
-                }
-            },
+                    Background = GoogleImageBackground.Transparent,
+                    ImageSize = GoogleImageSize.Size1K,
+                },
+            ],
         },
     }
 );

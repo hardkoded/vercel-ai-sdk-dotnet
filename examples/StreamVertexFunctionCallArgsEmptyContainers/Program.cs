@@ -37,13 +37,9 @@ foreach (var streamFunctionCallArguments in new[] { true, false })
         new StreamTextOptions
         {
             Model = vertex.LanguageModel("gemini-3.1-pro-preview"),
-            ProviderOptions = new Dictionary<string, JsonElement>
+            ProviderOptions = new GoogleLanguageModelOptions
             {
-                ["vertex"] = JsonDocument
-                    .Parse(
-                        $$"""{ "streamFunctionCallArguments": {{(streamFunctionCallArguments ? "true" : "false")}} }"""
-                    )
-                    .RootElement.Clone(),
+                StreamFunctionCallArguments = streamFunctionCallArguments,
             },
             Tools = new[]
             {

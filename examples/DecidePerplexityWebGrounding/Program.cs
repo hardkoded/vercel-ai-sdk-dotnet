@@ -23,9 +23,10 @@ var result = await Decide.DecideAsync(
         {
             ["launched"] = new("boolean", "Did Webb launch in December 2021?"),
         },
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new PerplexityDecisionModelOptions
         {
-            { "perplexity", new { mode = "web_grounding", maxStaleness = 86400 } },
+            Mode = PerplexityDecisionMode.WebGrounding,
+            MaxStaleness = 86400,
         },
     }
 );

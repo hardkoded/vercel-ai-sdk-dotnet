@@ -34,12 +34,7 @@ var agent = new Agent(
                 referenceContext,
                 referenceContext
             ),
-            new Dictionary<string, JsonElement>
-            {
-                ["anthropic"] = OperationJson.Parse(
-                    """{ "cacheControl": { "type": "ephemeral" } }"""
-                ),
-            }
+            new AnthropicLanguageModelOptions { CacheControl = new AnthropicCacheControl() }
         ),
         StopWhen = StopWhen.IsStepCount(5),
         Tools =

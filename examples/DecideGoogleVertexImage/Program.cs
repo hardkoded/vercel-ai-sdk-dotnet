@@ -46,9 +46,9 @@ var result = await Decide.DecideAsync(
                 )
             )
             {
-                ProviderOptions = new SharedProviderOptions
+                ProviderOptions = new GoogleDecisionFileOptions
                 {
-                    { "googleVertex", new { resolution = "low" } },
+                    Resolution = GoogleDecisionResolution.Low,
                 },
             },
         ]),

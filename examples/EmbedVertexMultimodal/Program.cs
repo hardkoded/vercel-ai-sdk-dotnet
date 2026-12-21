@@ -37,21 +37,12 @@ var result = await Ai.EmbedManyAsync(
     {
         Model = vertex.EmbeddingModel("gemini-embedding-2"),
         Values = new[] { "a comic cat" },
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new GoogleVertexEmbeddingModelOptions
         {
-            {
-                "googleVertex",
-                new
-                {
-                    content = new[]
-                    {
-                        new[]
-                        {
-                            new { inlineData = new { mimeType = "image/png", data = imageData } },
-                        },
-                    },
-                }
-            },
+            Content =
+            [
+                [new GoogleEmbeddingInlineDataPart { MimeType = "image/png", Data = imageData }],
+            ],
         },
     }
 );
