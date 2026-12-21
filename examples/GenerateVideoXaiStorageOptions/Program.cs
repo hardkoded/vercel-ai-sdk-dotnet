@@ -24,21 +24,15 @@ var result = await GenerateVideo.GenerateVideoAsync(
             "A tiny paper airplane glides through a bright modern library, cinematic tracking shot.",
         Duration = 5,
         AspectRatio = "16:9",
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new XaiVideoModelOptions
         {
+            StorageOptions = new XaiVideoStorageOptions
             {
-                "xai",
-                new
-                {
-                    storageOptions = new
-                    {
-                        filename = "paper-airplane.mp4",
-                        expiresAfter = 86400,
-                        publicUrl = new { expiresAfter = 3600 },
-                    },
-                    pollTimeoutMs = 600000,
-                }
+                Filename = "paper-airplane.mp4",
+                ExpiresAfter = 86400,
+                PublicUrlExpiresAfter = 3600,
             },
+            PollTimeoutMs = 600000,
         },
     }
 );

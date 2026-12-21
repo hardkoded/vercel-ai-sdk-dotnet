@@ -32,6 +32,18 @@ await File.WriteAllBytesAsync("image.png", result.Image.Data!);
 
 See the [Providers](providers.md) guide for authentication and provider options.
 
+## Provider options
+
+Assign `BlackForestLabsVideoModelOptions` to `ProviderOptions` as it is. It throws `InvalidArgumentException` for a value Black Forest Labs does not accept. It has `Resolution` (`BlackForestLabsVideoResolution`), `AspectRatio` (`BlackForestLabsVideoAspectRatio`), `Keyframes` (`BlackForestLabsVideoKeyframe`, plain or timed), `SafetyTolerance`, `Draft`, `DraftCache`, `Version` and `Mode` (`BlackForestLabsVideoMode`):
+
+```cs
+ProviderOptions = new BlackForestLabsVideoModelOptions
+{
+    Mode = BlackForestLabsVideoMode.Fast,
+    Resolution = BlackForestLabsVideoResolution.Hd,
+},
+```
+
 ## Model capabilities
 
 Use `BlackForestLabsModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.BlackForestLabs` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.

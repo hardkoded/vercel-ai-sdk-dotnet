@@ -22,9 +22,10 @@ var result = await GenerateVideo.GenerateVideoAsync(
             "A potter slowly shapes a clay bowl on a wheel in a sunlit studio. One continuous shot with soft workshop sounds.",
         Duration = 30,
         AspectRatio = "16:9",
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new HeyGenVideoModelOptions
         {
-            { "heygen", new { resolution = "768p", promptEnhancement = "quality" } },
+            Resolution = HeyGenVideoResolution.P768,
+            PromptEnhancement = HeyGenPromptEnhancement.Quality,
         },
     }
 );

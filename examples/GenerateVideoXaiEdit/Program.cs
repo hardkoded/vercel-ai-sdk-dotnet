@@ -21,17 +21,12 @@ var result = await GenerateVideo.GenerateVideoAsync(
     {
         Model = xai.Video("grok-imagine-video-1.5"),
         Prompt = "Render this cat as a dog in the style of 90s anime.",
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new XaiVideoModelOptions
         {
-            {
-                "xai",
-                new
-                {
-                    mode = "edit-video",
-                    videoUrl = "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/prudence.mp4",
-                    pollTimeoutMs = 600000,
-                }
-            },
+            Mode = XaiVideoMode.EditVideo,
+            VideoUrl =
+                "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/prudence.mp4",
+            PollTimeoutMs = 600000,
         },
     }
 );

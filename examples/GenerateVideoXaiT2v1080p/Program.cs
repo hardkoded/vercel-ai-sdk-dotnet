@@ -23,9 +23,10 @@ var result = await GenerateVideo.GenerateVideoAsync(
         Prompt = "A glowing crystal-powered rocket launching from the red dunes of Mars.",
         AspectRatio = "16:9",
         Duration = 8,
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new XaiVideoModelOptions
         {
-            { "xai", new { resolution = "1080p", pollTimeoutMs = 600000 } },
+            Resolution = XaiVideoResolution.P1080,
+            PollTimeoutMs = 600000,
         },
     }
 );

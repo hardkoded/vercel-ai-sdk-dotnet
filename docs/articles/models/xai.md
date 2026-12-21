@@ -36,6 +36,23 @@ Console.WriteLine(result.Text);
 
 See the [Providers](providers.md) guide for authentication and provider options.
 
+## Provider options
+
+Assign a typed options class to `ProviderOptions` as it is: `XaiVideoModelOptions` for video and `XaiImageModelOptions` for images. They throw `InvalidArgumentException` for a value xAI does not accept.
+
+`XaiVideoModelOptions` has `Mode` (`XaiVideoMode`: `EditVideo`, `ExtendVideo`, `ReferenceToVideo`), `VideoUrl`, `ReferenceImageUrls`, `ReferenceVoiceIds`, `Keyframes` (`XaiVideoKeyframe`), `StorageOptions` (`XaiVideoStorageOptions`), `User`, `OutputUploadUrl`, `PollIntervalMs`, `PollTimeoutMs` and `Resolution` (`XaiVideoResolution`):
+
+```cs
+ProviderOptions = new XaiVideoModelOptions
+{
+    Mode = XaiVideoMode.ReferenceToVideo,
+    ReferenceImageUrls = ["https://example.com/cat.png", "https://example.com/dog.png"],
+    Resolution = XaiVideoResolution.P720,
+},
+```
+
+`XaiImageModelOptions` has `AspectRatio`, `OutputFormat`, `SyncMode`, `Resolution` (`XaiImageResolution`), `Quality` (`XaiImageQuality`), `User`, `ResponseFormat` (`XaiImageResponseFormat`) and `StorageOptions` (`XaiImageStorageOptions`).
+
 ## Model capabilities
 
 Use `XaiModelCapabilitiesLookup.Get(modelId)` from `Vercel.AI.Xai` to look up a model's declared capabilities and provider options, grouped by endpoint. It makes no API request and needs no configuration. It returns `null` for a model id the catalog does not list.

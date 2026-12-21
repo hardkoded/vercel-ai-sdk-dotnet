@@ -74,6 +74,40 @@ if (model is not null)
 | --- | --- | --- | --- | --- |
 | `kling-image-4.0` | Yes | No | 2K, 4K, and 8K resolution tiers with aspect ratios 16:9, 9:16, 1:1, 4:3, 3:4, 3:2, 2:3, 21:9, or auto. | 9 |
 
-## Typed video options
+## Provider options
 
-`KlingAIVideoModelOptions` builds the `klingai` video options with validation. Set the properties, such as `Resolution`, `PromptMode` and `DraftId`, and pass `options.ToProviderOptions()` as the request provider options. `ToProviderOptions()` throws `InvalidArgumentException` for a value Kling AI does not accept. Options with nested objects (`cameraControl`, `multiPrompt`, `elementList`, `voiceList`, `contents`, `elements`, `dynamicMasks`) are not typed yet: pass them as raw JSON under `providerOptions.klingai`.
+Assign a typed options class to `ProviderOptions` as it is. Each class throws `InvalidArgumentException` for a value Kling AI does not accept.
+
+`KlingAIVideoModelOptions` holds the video options: `Mode`, `Sound`, `ShotType`, `CharacterOrientation`, `KeepOriginalSound`, `NegativePrompt`, `CfgScale`, `CameraControl` (`KlingAICameraControl`), `ImageTail`, `StaticMask`, `DynamicMasks` (`KlingAIDynamicMask`), `MultiShot`, `MultiPrompt` (`KlingAIMultiPromptItem`), `ElementList` (`KlingAIElementListItem`), `VoiceList` (`KlingAIVoiceListItem`), `VideoUrl`, `WatermarkEnabled`, `PollIntervalMs` and `PollTimeoutMs`. The Kling 4.x options are `Resolution`, `AspectRatio`, `Audio`, `Endpoint`, `PromptMode`, `DraftId`, `ReferenceVideoType`, `Contents` (`KlingAIV4VideoContent`), `Elements` (`KlingAIElement`), `CallbackUrl` and `ExternalTaskId`.
+
+```cs
+var result = await GenerateVideo.GenerateVideoAsync(
+    new GenerateVideoRequest
+    {
+        Model = KlingAIProvider.Create().VideoModel("kling-v3.0-t2v"),
+        Prompt = "A cat walks through a rainy street.",
+        ProviderOptions = new KlingAIVideoModelOptions
+        {
+            Mode = KlingAIVideoMode.Pro,
+            MultiShot = true,
+            ShotType = KlingAIShotType.Customize,
+            MultiPrompt =
+            [
+                new KlingAIMultiPromptItem { Index = 1, Prompt = "The cat looks up.", Duration = "3" },
+                new KlingAIMultiPromptItem { Index = 2, Prompt = "The cat runs off.", Duration = "3" },
+            ],
+        },
+    }
+);
+```
+
+`KlingAIImageModelOptions` holds the image options: `Resolution`, `AspectRatio`, `ResultType`, `SeriesAmount` (`KlingAISeriesAmount.Auto` or a number from 2 to 10), `Elements` (`KlingAIElement`), `FileIds`, `WatermarkEnabled`, `ExternalTaskId`, `CallbackUrl`, `PollIntervalMs` and `PollTimeoutMs`:
+
+```cs
+ProviderOptions = new KlingAIImageModelOptions
+{
+    Resolution = KlingAIImageResolution.K4,
+    ResultType = KlingAIImageResultType.Series,
+    SeriesAmount = 4,
+},
+```

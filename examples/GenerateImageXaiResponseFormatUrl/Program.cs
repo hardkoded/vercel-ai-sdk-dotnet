@@ -22,7 +22,7 @@ var result = await GenerateImage.GenerateImageAsync(
     {
         Model = xai.ImageModel("grok-imagine-image"),
         Text = "A salamander at dusk in a forest pond surrounded by fireflies.",
-        ProviderOptions = new SharedProviderOptions { { "xai", new { responseFormat = "url" } } },
+        ProviderOptions = new XaiImageModelOptions { ResponseFormat = XaiImageResponseFormat.Url },
     }
 );
 #endregion

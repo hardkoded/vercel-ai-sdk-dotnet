@@ -28,21 +28,15 @@ var result = await GenerateVideo.GenerateVideoAsync(
             + "Cinematic slow-motion, warm afternoon light.",
         Duration = 8,
         AspectRatio = "16:9",
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new XaiVideoModelOptions
         {
-            {
-                "xai",
-                new
-                {
-                    mode = "reference-to-video",
-                    referenceImageUrls = new[]
-                    {
-                        "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-cat.png",
-                        "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-dog.png",
-                    },
-                    pollTimeoutMs = 600000,
-                }
-            },
+            Mode = XaiVideoMode.ReferenceToVideo,
+            ReferenceImageUrls =
+            [
+                "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-cat.png",
+                "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-dog.png",
+            ],
+            PollTimeoutMs = 600000,
         },
     }
 );

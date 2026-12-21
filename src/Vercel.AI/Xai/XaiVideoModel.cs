@@ -480,12 +480,12 @@ public sealed class XaiVideoModel : IVideoModel
     {
         if (xaiOptions?.Mode != null)
         {
-            return xaiOptions.Mode;
+            return XaiVideoModelOptions.ToWire(xaiOptions.Mode.Value);
         }
 
         if (xaiOptions?.VideoUrl != null)
         {
-            return XaiVideoModelOptions.EditVideo;
+            return "edit-video";
         }
 
         var hasLegacyReferenceUrls = xaiOptions?.ReferenceImageUrls is { Count: > 0 };
@@ -494,7 +494,7 @@ public sealed class XaiVideoModel : IVideoModel
         // flip a standard generation request into R2V.
         if (HasImageInputReference(call) || HasAudioInputReference(call) || hasLegacyReferenceUrls)
         {
-            return XaiVideoModelOptions.ReferenceToVideo;
+            return "reference-to-video";
         }
 
         return null;
@@ -564,9 +564,9 @@ public sealed class XaiVideoModel : IVideoModel
         var xaiOptions = XaiVideoModelOptions.Parse(call.ProviderOptions);
         var effectiveMode = ResolveVideoMode(call, xaiOptions);
 
-        var isEdit = effectiveMode == XaiVideoModelOptions.EditVideo;
-        var isExtension = effectiveMode == XaiVideoModelOptions.ExtendVideo;
-        var hasReferenceImages = effectiveMode == XaiVideoModelOptions.ReferenceToVideo;
+        var isEdit = effectiveMode == "edit-video";
+        var isExtension = effectiveMode == "extend-video";
+        var hasReferenceImages = effectiveMode == "reference-to-video";
 
         if (call.Fps != null)
         {
@@ -665,9 +665,9 @@ public sealed class XaiVideoModel : IVideoModel
             body["aspect_ratio"] = call.AspectRatio;
         }
 
-        if (allowResolution && xaiOptions?.Resolution != null)
+        if (allowResolution && xaiOptions?.Resolution is not null)
         {
-            body["resolution"] = xaiOptions.Resolution;
+            body["resolution"] = XaiVideoModelOptions.ToWire(xaiOptions.Resolution.Value);
         }
         else if (allowResolution && call.Resolution != null)
         {

@@ -32,17 +32,11 @@ try
         {
             Model = xai.Video("grok-imagine-video-1.5"),
             Prompt = "Make the scene look like a watercolor painting.",
-            ProviderOptions = new SharedProviderOptions
+            ProviderOptions = new XaiVideoModelOptions
             {
-                {
-                    "xai",
-                    new JsonObject
-                    {
-                        ["mode"] = "edit-video",
-                        ["videoUrl"] = videoUrl,
-                        ["output"] = new JsonObject { ["uploadUrl"] = uploadUrl },
-                    }
-                },
+                Mode = XaiVideoMode.EditVideo,
+                VideoUrl = videoUrl,
+                OutputUploadUrl = uploadUrl,
             },
         }
     );

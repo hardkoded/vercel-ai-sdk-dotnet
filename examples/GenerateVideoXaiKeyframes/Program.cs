@@ -25,33 +25,30 @@ var result = await GenerateVideo.GenerateVideoAsync(
             + "all in the same sunlit room.",
         Duration = 6,
         AspectRatio = "16:9",
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new XaiVideoModelOptions
         {
-            {
-                "xai",
-                new
+            Keyframes =
+            [
+                new XaiVideoKeyframe
                 {
-                    keyframes = new[]
-                    {
-                        new
-                        {
-                            imageUrl = "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-cat.png",
-                            timestampSeconds = 1.5,
-                        },
-                        new
-                        {
-                            imageUrl = "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-dog.png",
-                            timestampSeconds = 3.0,
-                        },
-                        new
-                        {
-                            imageUrl = "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-owl.png",
-                            timestampSeconds = 4.5,
-                        },
-                    },
-                    pollTimeoutMs = 600000,
-                }
-            },
+                    ImageUrl =
+                        "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-cat.png",
+                    TimestampSeconds = 1.5,
+                },
+                new XaiVideoKeyframe
+                {
+                    ImageUrl =
+                        "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-dog.png",
+                    TimestampSeconds = 3.0,
+                },
+                new XaiVideoKeyframe
+                {
+                    ImageUrl =
+                        "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-owl.png",
+                    TimestampSeconds = 4.5,
+                },
+            ],
+            PollTimeoutMs = 600000,
         },
     }
 );

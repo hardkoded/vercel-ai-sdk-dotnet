@@ -23,10 +23,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
         Duration = 4,
         AspectRatio = "16:9",
         // Meta recommends an end-user identifier and requires one for some accounts.
-        ProviderOptions = new SharedProviderOptions
-        {
-            { "meta", new { safetyIdentifier = "ai-sdk-example" } },
-        },
+        ProviderOptions = new MetaVideoModelOptions { SafetyIdentifier = "ai-sdk-example" },
     }
 );
 

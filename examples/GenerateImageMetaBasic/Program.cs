@@ -20,7 +20,7 @@ var result = await GenerateImage.GenerateImageAsync(
         Model = MetaProvider.Create().Image("muse-image-1.0"),
         Text = "A salamander at dusk in a forest pond surrounded by fireflies.",
         // Meta requires an end-user identifier for some accounts.
-        ProviderOptions = new SharedProviderOptions { { "meta", new { user = "ai-sdk-example" } } },
+        ProviderOptions = new MetaImageModelOptions { User = "ai-sdk-example" },
     }
 );
 
