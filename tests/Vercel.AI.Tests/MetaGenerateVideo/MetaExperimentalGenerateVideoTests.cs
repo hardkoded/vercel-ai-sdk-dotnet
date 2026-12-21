@@ -131,7 +131,7 @@ public sealed class MetaExperimentalGenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = meta.Video("muse-video-2.0"),
-                Prompt = new VideoPrompt("A paper boat on a quiet stream."),
+                Prompt = "A paper boat on a quiet stream.",
                 Duration = 4,
                 PollIntervalMs = 1,
             }
@@ -167,7 +167,7 @@ public sealed class MetaExperimentalGenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = meta.Video("muse-video-2.0"),
-                Prompt = new VideoPrompt("A sailboat on calm water."),
+                Prompt = "A sailboat on calm water.",
                 Duration = 4,
                 N = 2,
                 PollIntervalMs = 1,

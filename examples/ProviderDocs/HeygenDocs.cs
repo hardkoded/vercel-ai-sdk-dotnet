@@ -21,7 +21,7 @@ internal static class HeygenDocs
             new GenerateVideoRequest
             {
                 Model = model,
-                Prompt = new VideoPrompt("A yorkie among dandelions at Crissy Field."),
+                Prompt = "A yorkie among dandelions at Crissy Field.",
             }
         );
 

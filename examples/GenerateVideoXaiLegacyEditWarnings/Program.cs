@@ -19,7 +19,7 @@ var source = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
         Model = (IVideoCaller)xai.Video("grok-imagine-video"),
-        Prompt = new VideoPrompt("A cat sitting on a windowsill."),
+        Prompt = "A cat sitting on a windowsill.",
         Duration = 3,
         ProviderOptions = OperationJson.Parse("""{ "xai": { "pollTimeoutMs": 600000 } }"""),
     }
@@ -37,7 +37,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
         Model = (IVideoCaller)xai.Video("grok-imagine-video"),
-        Prompt = new VideoPrompt("Add sunglasses to the cat"),
+        Prompt = "Add sunglasses to the cat",
         Duration = 10,
         AspectRatio = "16:9",
         Resolution = "1280x720",

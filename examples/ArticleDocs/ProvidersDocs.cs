@@ -417,9 +417,8 @@ internal static class ProvidersDocs
             new GenerateVideoRequest
             {
                 Model = (IVideoCaller)heygen.VideoModel("heygen-video-1"),
-                Prompt = new VideoPrompt(
-                    "A paper boat floats down a quiet stream. Static camera, soft morning light, the sound of flowing water. No music."
-                ),
+                Prompt =
+                    "A paper boat floats down a quiet stream. Static camera, soft morning light, the sound of flowing water. No music.",
                 Duration = 5,
                 AspectRatio = "16:9",
             }
@@ -451,9 +450,7 @@ internal static class ProvidersDocs
             new GenerateVideoRequest
             {
                 Model = (IVideoCaller)heygen.VideoModel("heygen-video-1"),
-                Prompt = new VideoPrompt(
-                    "The product in <Picture 1> sits on a desk beside a sunlit window."
-                ),
+                Prompt = "The product in <Picture 1> sits on a desk beside a sunlit window.",
                 InputReferences = new[]
                 {
                     new VideoReference("https://example.com/product.jpg", "image/jpeg"),
@@ -472,9 +469,7 @@ internal static class ProvidersDocs
             new GenerateVideoRequest
             {
                 Model = (IVideoCaller)heygen.VideoModel("heygen-video-1"),
-                Prompt = new VideoPrompt(
-                    "The product in <Picture 1> rotates slowly on a table. No music."
-                ),
+                Prompt = "The product in <Picture 1> rotates slowly on a table. No music.",
                 AspectRatio = "16:9",
                 ProviderOptions = OperationJson.Parse(
                     """
@@ -610,9 +605,7 @@ internal static class ProvidersDocs
             new GenerateVideoRequest
             {
                 Model = (IVideoCaller)klingai.VideoModel("kling-v3.0-t2v"),
-                Prompt = new VideoPrompt(
-                    "A chicken flying into the sunset in the style of 90s anime."
-                ),
+                Prompt = "A chicken flying into the sunset in the style of 90s anime.",
                 AspectRatio = "16:9",
                 Duration = 5,
                 ProviderOptions = OperationJson.Parse("""{ "klingai": { "mode": "std" } }"""),
@@ -648,7 +641,7 @@ internal static class ProvidersDocs
             new GenerateVideoRequest
             {
                 Model = (IVideoCaller)klingai.VideoModel("kling-v3.0-t2v"),
-                Prompt = new VideoPrompt(""),
+                Prompt = "",
                 AspectRatio = "16:9",
                 Duration = 10,
                 ProviderOptions = OperationJson.Parse(
@@ -680,9 +673,7 @@ internal static class ProvidersDocs
             new GenerateVideoRequest
             {
                 Model = (IVideoCaller)klingai.VideoModel("kling-v1.6-i2v"),
-                Prompt = new VideoPrompt(
-                    "The two characters meet and walk together through a sunny park"
-                ),
+                Prompt = "The two characters meet and walk together through a sunny park",
                 InputReferences = new[]
                 {
                     new VideoReference("https://example.com/character-1.png", "image/png"),
@@ -742,9 +733,7 @@ internal static class ProvidersDocs
             new GenerateVideoRequest
             {
                 Model = (IVideoCaller)tencent.Video("kling-video-v3"),
-                Prompt = new VideoPrompt(
-                    "A chicken flying into the sunset in the style of 90s anime."
-                ),
+                Prompt = "A chicken flying into the sunset in the style of 90s anime.",
                 AspectRatio = "16:9",
                 Duration = 5,
             }
@@ -759,9 +748,8 @@ internal static class ProvidersDocs
             new GenerateVideoRequest
             {
                 Model = (IVideoCaller)tencent.Video("kling-video-v3"),
-                Prompt = new VideoPrompt(
-                    "shot 1, 3, a wide shot of a lighthouse at dawn; shot 2, 3, a close-up of the lighthouse lamp turning;"
-                ),
+                Prompt =
+                    "shot 1, 3, a wide shot of a lighthouse at dawn; shot 2, 3, a close-up of the lighthouse lamp turning;",
                 Duration = 6,
                 ProviderOptions = OperationJson.Parse("""{ "tencent": { "multiShot": true } }"""),
             }
@@ -855,9 +843,7 @@ internal static class ProvidersDocs
             new GenerateVideoRequest
             {
                 Model = (IVideoCaller)xai.Video("grok-imagine-video-1.5"),
-                Prompt = new VideoPrompt(
-                    "A yorkie among dandelions at Crissy Field in San Francisco."
-                ),
+                Prompt = "A yorkie among dandelions at Crissy Field in San Francisco.",
                 AspectRatio = "16:9",
                 Duration = 5,
                 ProviderOptions = OperationJson.Parse(
@@ -875,7 +861,7 @@ internal static class ProvidersDocs
             new GenerateVideoRequest
             {
                 Model = (IVideoCaller)xai.Video("grok-imagine-video-1.5"),
-                Prompt = new VideoPrompt("A blue ball rolls across a white surface."),
+                Prompt = "A blue ball rolls across a white surface.",
                 ProviderOptions = OperationJson.Parse(
                     new JsonObject
                     {

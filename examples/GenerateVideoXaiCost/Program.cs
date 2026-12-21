@@ -18,7 +18,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
         Model = (IVideoCaller)xai.Video("grok-imagine-video-1.5"),
-        Prompt = new VideoPrompt("A cat sitting on a windowsill watching rain."),
+        Prompt = "A cat sitting on a windowsill watching rain.",
         Duration = 5,
         ProviderOptions = OperationJson.Parse(
             """

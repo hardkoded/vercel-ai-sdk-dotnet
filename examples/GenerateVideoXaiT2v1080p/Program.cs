@@ -18,9 +18,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
         Model = (IVideoCaller)xai.Video("grok-imagine-video-1.5"),
-        Prompt = new VideoPrompt(
-            "A glowing crystal-powered rocket launching from the red dunes of Mars."
-        ),
+        Prompt = "A glowing crystal-powered rocket launching from the red dunes of Mars.",
         AspectRatio = "16:9",
         Duration = 8,
         ProviderOptions = OperationJson.Parse(

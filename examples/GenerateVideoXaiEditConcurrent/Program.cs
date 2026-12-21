@@ -22,7 +22,7 @@ var step1 = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
         Model = model,
-        Prompt = new VideoPrompt("Make the cat look like a princess with a small tiara"),
+        Prompt = "Make the cat look like a princess with a small tiara",
         ProviderOptions = OperationJson.Parse(
             """
             { "xai": { "mode": "edit-video", "videoUrl": "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/prudence.mp4", "pollTimeoutMs": 600000 } }
@@ -50,7 +50,7 @@ var step2 = await Task.WhenAll(
             new GenerateVideoRequest
             {
                 Model = model,
-                Prompt = new VideoPrompt(prompt),
+                Prompt = prompt,
                 ProviderOptions = OperationJson.Parse(
                     new JsonObject
                     {

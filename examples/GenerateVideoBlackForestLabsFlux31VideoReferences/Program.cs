@@ -19,10 +19,9 @@ var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
         Model = (IVideoCaller)BlackForestLabsProvider.Create().Video("flux-3.1-video"),
-        Prompt = new VideoPrompt(
+        Prompt =
             "The comic cat from image 1 pads into the sunlit lounge from image 2 "
-                + "and curls up on the sofa. Slow push-in; use audio 1 as the voiceover."
-        ),
+            + "and curls up on the sofa. Slow push-in; use audio 1 as the voiceover.",
         InputReferences =
         [
             new VideoReference(File.ReadAllBytes("data/comic-cat.png"), "image/png"),

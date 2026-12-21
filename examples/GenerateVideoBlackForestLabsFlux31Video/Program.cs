@@ -18,10 +18,9 @@ var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
         Model = (IVideoCaller)BlackForestLabsProvider.Create().Video("flux-3.1-video"),
-        Prompt = new VideoPrompt(
+        Prompt =
             "A brass clockwork fox spins playfully on a felt miniature stage "
-                + "under a warm tungsten spotlight, stop-motion on twos."
-        ),
+            + "under a warm tungsten spotlight, stop-motion on twos.",
         AspectRatio = "16:9",
         Duration = 5,
         Download = Download.CreateDownload(),
