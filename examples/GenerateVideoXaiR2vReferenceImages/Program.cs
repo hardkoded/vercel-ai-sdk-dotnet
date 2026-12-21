@@ -32,10 +32,9 @@ var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
         Model = xai.Video("grok-imagine-video-1.5"),
-        Prompt = new VideoPrompt(
+        Prompt =
             "<IMAGE_1> and <IMAGE_2> are having a playful chase through a sunlit park. "
-                + "Cinematic slow-motion, warm afternoon light."
-        ),
+            + "Cinematic slow-motion, warm afternoon light.",
         InputReferences =
         [
             new VideoReference(File.ReadAllBytes(cat)),

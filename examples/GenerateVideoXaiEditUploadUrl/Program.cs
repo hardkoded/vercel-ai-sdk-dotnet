@@ -29,7 +29,7 @@ try
         new GenerateVideoRequest
         {
             Model = xai.Video("grok-imagine-video-1.5"),
-            Prompt = new VideoPrompt("Make the scene look like a watercolor painting."),
+            Prompt = "Make the scene look like a watercolor painting.",
             ProviderOptions = OperationJson.Parse(
                 new JsonObject
                 {

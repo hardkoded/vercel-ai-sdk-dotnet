@@ -40,7 +40,7 @@ public sealed class GenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = model,
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
                 Download = (_, _) =>
                 {
                     downloads++;
@@ -91,7 +91,7 @@ public sealed class GenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = model,
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
                 N = 2,
             }
         );
@@ -140,7 +140,7 @@ public sealed class GenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = model,
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
                 N = 1,
                 AspectRatio = "16:9",
                 Resolution = "720p",
@@ -177,7 +177,7 @@ public sealed class GenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = new VideoFake { Result = Clip(OperationWarning.Other("note")) },
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
             }
         );
         Assert.Equal("note", result.Warnings[0].Message);
@@ -202,7 +202,7 @@ public sealed class GenerateVideoTests
                         ModelId = "clip",
                         Result = Clip(OperationWarning.Other("note")),
                     },
-                    Prompt = new VideoPrompt("a cat"),
+                    Prompt = "a cat",
                 }
             );
             Assert.Equal("note", seen[0].Warnings[0].Message);
@@ -228,7 +228,7 @@ public sealed class GenerateVideoTests
                 new GenerateVideoRequest
                 {
                     Model = new VideoFake { Result = Clip() },
-                    Prompt = new VideoPrompt("a cat"),
+                    Prompt = "a cat",
                 }
             );
             Assert.Empty(seen);
@@ -255,7 +255,7 @@ public sealed class GenerateVideoTests
                         new[] { new VideoOutput("base64", data: Mp4, mediaType: "video/mp4") }
                     ),
                 },
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
             }
         );
         Assert.Equal("video/mp4", result.Video.MediaType);
@@ -282,7 +282,7 @@ public sealed class GenerateVideoTests
                         }
                     ),
                 },
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
             }
         );
         Assert.Equal("video/mp4", result.Video.MediaType);
@@ -304,7 +304,7 @@ public sealed class GenerateVideoTests
                 {
                     Result = new VideoModelResult(new[] { new VideoOutput("binary", data: bytes) }),
                 },
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
             }
         );
         Assert.Equal(bytes, result.Video.Data);
@@ -335,7 +335,7 @@ public sealed class GenerateVideoTests
                         }
                     ),
                 },
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
                 Download = (url, _) => Task.FromResult(new DownloadedMedia(bytes, "video/mp4")),
             }
         );
@@ -360,7 +360,7 @@ public sealed class GenerateVideoTests
                             new[] { new VideoOutput("url", "https://example.com/missing.mp4") }
                         ),
                     },
-                    Prompt = new VideoPrompt("a cat"),
+                    Prompt = "a cat",
                     Download = (url, _) => throw new DownloadException(url, 404, "missing"),
                 }
             )
@@ -394,7 +394,7 @@ public sealed class GenerateVideoTests
                         }
                     ),
                 },
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
                 Download = (_, _) =>
                     Task.FromResult(new DownloadedMedia(bytes, "application/octet-stream")),
             }
@@ -414,7 +414,7 @@ public sealed class GenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = model,
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
                 N = 3,
             }
         );
@@ -439,7 +439,7 @@ public sealed class GenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = model,
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
                 N = 2,
             }
         );
@@ -460,7 +460,7 @@ public sealed class GenerateVideoTests
                 new GenerateVideoRequest
                 {
                     Model = model,
-                    Prompt = new VideoPrompt("a cat"),
+                    Prompt = "a cat",
                     N = 3,
                 }
             );
@@ -483,7 +483,7 @@ public sealed class GenerateVideoTests
                     {
                         Result = new VideoModelResult(Array.Empty<VideoOutput>()),
                     },
-                    Prompt = new VideoPrompt("a cat"),
+                    Prompt = "a cat",
                 }
             )
         );
@@ -509,7 +509,7 @@ public sealed class GenerateVideoTests
         };
         var error = await Assert.ThrowsAsync<NoVideoGeneratedException>(() =>
             GenerateVideo.GenerateVideoAsync(
-                new GenerateVideoRequest { Model = model, Prompt = new VideoPrompt("a cat") }
+                new GenerateVideoRequest { Model = model, Prompt = "a cat" }
             )
         );
         Assert.Equal("req", error.Responses[0].Headers!["x-request-id"]);
@@ -528,7 +528,7 @@ public sealed class GenerateVideoTests
             ),
         };
         var result = await GenerateVideo.GenerateVideoAsync(
-            new GenerateVideoRequest { Model = model, Prompt = new VideoPrompt("a cat") }
+            new GenerateVideoRequest { Model = model, Prompt = "a cat" }
         );
         Assert.Equal("response", result.Responses[0].Id);
         Assert.Equal(
@@ -553,7 +553,7 @@ public sealed class GenerateVideoTests
             ),
         };
         var result = await GenerateVideo.GenerateVideoAsync(
-            new GenerateVideoRequest { Model = model, Prompt = new VideoPrompt("a cat") }
+            new GenerateVideoRequest { Model = model, Prompt = "a cat" }
         );
         Assert.Equal(
             "a",
@@ -588,7 +588,7 @@ public sealed class GenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = model,
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
                 N = 2,
             }
         );
@@ -621,7 +621,7 @@ public sealed class GenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = model,
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
                 N = 2,
             }
         );
@@ -642,7 +642,7 @@ public sealed class GenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = new VideoFake { Result = Clip() },
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
             }
         );
         Assert.Empty(result.ProviderMetadata.EnumerateObject());
@@ -670,7 +670,7 @@ public sealed class GenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = model,
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
                 N = 2,
             }
         );
@@ -693,7 +693,7 @@ public sealed class GenerateVideoTests
     {
         var model = new VideoFake { Result = Clip() };
         await GenerateVideo.GenerateVideoAsync(
-            new GenerateVideoRequest { Model = model, Prompt = new VideoPrompt("a cat") }
+            new GenerateVideoRequest { Model = model, Prompt = "a cat" }
         );
         Assert.Equal("a cat", model.Generates[0].Prompt);
         Assert.Null(model.Generates[0].Image);
@@ -830,7 +830,7 @@ public sealed class GenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = model,
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
                 Delay = (_, _) => Task.CompletedTask,
                 PollTimeoutMs = 1000,
                 PollIntervalMs = 1,
@@ -935,7 +935,7 @@ public sealed class GenerateVideoTests
                 new GenerateVideoRequest
                 {
                     Model = model,
-                    Prompt = new VideoPrompt("a cat"),
+                    Prompt = "a cat",
                     Poll = true,
                 }
             );
@@ -960,7 +960,7 @@ public sealed class GenerateVideoTests
         var model = new VideoFake { CanGenerate = false };
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
             GenerateVideo.GenerateVideoAsync(
-                new GenerateVideoRequest { Model = model, Prompt = new VideoPrompt("a cat") }
+                new GenerateVideoRequest { Model = model, Prompt = "a cat" }
             )
         );
         Assert.Contains("does not implement doGenerate or doStart/doStatus", error.Message);
@@ -1095,7 +1095,7 @@ public sealed class GenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = model,
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
                 Webhook = () =>
                     Task.FromResult(new VideoWebhook("https://example.com/hook", received)),
                 Delay = (_, _) => Task.CompletedTask,
@@ -1154,7 +1154,7 @@ public sealed class GenerateVideoTests
                     new GenerateVideoRequest
                     {
                         Model = model,
-                        Prompt = new VideoPrompt("a cat"),
+                        Prompt = "a cat",
                         Webhook = () =>
                             Task.FromResult(
                                 new VideoWebhook("https://example.com/hook", received.Task)
@@ -1188,7 +1188,7 @@ public sealed class GenerateVideoTests
                 new GenerateVideoRequest
                 {
                     Model = model,
-                    Prompt = new VideoPrompt("a cat"),
+                    Prompt = "a cat",
                     Webhook = () =>
                         Task.FromResult(
                             new VideoWebhook("https://example.com/hook", received.Task)
@@ -1218,7 +1218,7 @@ public sealed class GenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = model,
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
                 Webhook = () =>
                 {
                     calls++;
@@ -1250,7 +1250,7 @@ public sealed class GenerateVideoTests
                 new GenerateVideoRequest
                 {
                     Model = model,
-                    Prompt = new VideoPrompt("a cat"),
+                    Prompt = "a cat",
                     Webhook = () =>
                         Task.FromResult(
                             new VideoWebhook("https://example.com/hook", received.Task)
@@ -1281,7 +1281,7 @@ public sealed class GenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = model,
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
                 Poll = true,
                 PollIntervalMs = 5,
                 PollTimeoutMs = 80,
@@ -1315,7 +1315,7 @@ public sealed class GenerateVideoTests
                 new GenerateVideoRequest
                 {
                     Model = model,
-                    Prompt = new VideoPrompt("a cat"),
+                    Prompt = "a cat",
                     Webhook = () =>
                         Task.FromResult(
                             new VideoWebhook(
@@ -1349,7 +1349,7 @@ public sealed class GenerateVideoTests
                 new GenerateVideoRequest
                 {
                     Model = model,
-                    Prompt = new VideoPrompt("a cat"),
+                    Prompt = "a cat",
                     Webhook = () =>
                         Task.FromResult(
                             new VideoWebhook(
@@ -1381,7 +1381,7 @@ public sealed class GenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = model,
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
                 Webhook = () =>
                     Task.FromResult(
                         new VideoWebhook("https://example.com/hook", Task.CompletedTask)
@@ -1463,7 +1463,7 @@ public sealed class GenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = model,
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
                 FrameImages = new[]
                 {
                     new VideoFrameImage(Png(), "first_frame"),
@@ -1488,7 +1488,7 @@ public sealed class GenerateVideoTests
     public async Task Copies_the_first_frame_into_the_image()
     {
         var inputs = GenerateVideo.Normalize(
-            new VideoPrompt("a cat"),
+            "a cat",
             new[] { new VideoFrameImage(Png(), "first_frame") },
             null
         );
@@ -1521,7 +1521,7 @@ public sealed class GenerateVideoTests
     public async Task Leaves_the_image_empty_for_a_last_frame()
     {
         var inputs = GenerateVideo.Normalize(
-            new VideoPrompt("a cat"),
+            "a cat",
             new[] { new VideoFrameImage(Png(), "last_frame") },
             null
         );
@@ -1559,7 +1559,7 @@ public sealed class GenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = model,
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
                 InputReferences = new[]
                 {
                     new VideoReference("https://example.com/ref.mp4"),
@@ -1580,7 +1580,7 @@ public sealed class GenerateVideoTests
     public async Task Detects_binary_reference_media_types()
     {
         var inputs = GenerateVideo.Normalize(
-            new VideoPrompt("a cat"),
+            "a cat",
             null,
             new[] { new VideoReference(Convert.FromBase64String(Mp4)) }
         );
@@ -1596,7 +1596,7 @@ public sealed class GenerateVideoTests
     public async Task Carries_an_explicit_reference_media_type()
     {
         var inputs = GenerateVideo.Normalize(
-            new VideoPrompt("a cat"),
+            "a cat",
             null,
             new[] { new VideoReference("https://example.com/ref.mp4", "video/webm") }
         );
@@ -1613,7 +1613,7 @@ public sealed class GenerateVideoTests
     {
         var model = new VideoFake { Result = Clip() };
         await GenerateVideo.GenerateVideoAsync(
-            new GenerateVideoRequest { Model = model, Prompt = new VideoPrompt("a cat") }
+            new GenerateVideoRequest { Model = model, Prompt = "a cat" }
         );
         Assert.Null(model.Generates[0].InputReferences);
     }
@@ -1626,7 +1626,7 @@ public sealed class GenerateVideoTests
     public async Task Ignores_references_when_frames_are_present()
     {
         var inputs = GenerateVideo.Normalize(
-            new VideoPrompt("a cat"),
+            "a cat",
             new[] { new VideoFrameImage(Png(), "last_frame") },
             new[] { new VideoReference("https://example.com/ref.mp4") }
         );
@@ -1678,7 +1678,7 @@ public sealed class GenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = model,
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
                 WebhookUrl = "https://example.com/hook",
             }
         );
@@ -1697,7 +1697,7 @@ public sealed class GenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = model,
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
                 Headers = new Dictionary<string, string> { ["Idempotency-Key"] = "keep" },
             }
         );
@@ -1717,7 +1717,7 @@ public sealed class GenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = model,
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
                 MaxRetries = 1,
                 GenerateId = () => "same",
             }
@@ -1741,7 +1741,7 @@ public sealed class GenerateVideoTests
             "{\"jobId\":\"job\",\"signingSecret\":\"secret\"}"
         );
         var result = await StartVideo.StartVideoAsync(
-            new GenerateVideoRequest { Model = model, Prompt = new VideoPrompt("a cat") }
+            new GenerateVideoRequest { Model = model, Prompt = "a cat" }
         );
         Assert.Equal("job", result.ProviderMetadata!.Value.GetProperty("jobId").GetString());
         Assert.Equal("op", result.Operation);
@@ -1786,7 +1786,7 @@ public sealed class GenerateVideoTests
                     new GenerateVideoRequest
                     {
                         Model = model,
-                        Prompt = new VideoPrompt("a cat"),
+                        Prompt = "a cat",
                         N = n,
                     }
                 )
@@ -1814,7 +1814,7 @@ public sealed class GenerateVideoTests
                 new GenerateVideoRequest
                 {
                     Model = model,
-                    Prompt = new VideoPrompt("a cat"),
+                    Prompt = "a cat",
                     N = 2,
                 }
             )
@@ -1838,7 +1838,7 @@ public sealed class GenerateVideoTests
             new GenerateVideoRequest
             {
                 Model = model,
-                Prompt = new VideoPrompt("a cat"),
+                Prompt = "a cat",
                 N = 3,
             }
         );
@@ -1855,9 +1855,7 @@ public sealed class GenerateVideoTests
     {
         var model = new VideoFake();
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            StartVideo.StartVideoAsync(
-                new GenerateVideoRequest { Model = model, Prompt = new VideoPrompt("a cat") }
-            )
+            StartVideo.StartVideoAsync(new GenerateVideoRequest { Model = model, Prompt = "a cat" })
         );
         Assert.Contains("does not implement doStart", error.Message);
     }
@@ -1941,7 +1939,7 @@ public sealed class GenerateVideoTests
         return new GenerateVideoRequest
         {
             Model = model,
-            Prompt = new VideoPrompt("a cat"),
+            Prompt = "a cat",
             Poll = true,
             N = n,
             MaxRetries = maxRetries,
