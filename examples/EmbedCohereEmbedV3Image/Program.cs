@@ -23,26 +23,13 @@ var result = await Embed.EmbedAsync(
         Model = (IEmbeddingCaller)CohereProvider.Create().EmbeddingModel("embed-english-v3.0"),
         // Embed v3.0 models embed a single image without text:
         Value = "",
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new CohereEmbeddingModelOptions
         {
-            {
-                "cohere",
-                new
-                {
-                    inputType = "image",
-                    content = new[]
-                    {
-                        new[]
-                        {
-                            new
-                            {
-                                type = "image_url",
-                                image_url = new { url = $"data:image/png;base64,{image}" },
-                            },
-                        },
-                    },
-                }
-            },
+            InputType = CohereInputType.Image,
+            Content =
+            [
+                [CohereEmbeddingContentPart.FromImageUrl($"data:image/png;base64,{image}")],
+            ],
         },
     }
 );

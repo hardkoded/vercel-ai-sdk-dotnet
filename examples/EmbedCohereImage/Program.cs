@@ -22,26 +22,13 @@ var result = await Embed.EmbedAsync(
     {
         Model = (IEmbeddingCaller)CohereProvider.Create().EmbeddingModel("embed-v4.0"),
         Value = "A drawing of a cat",
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new CohereEmbeddingModelOptions
         {
-            {
-                "cohere",
-                new
-                {
-                    inputType = "search_document",
-                    content = new[]
-                    {
-                        new[]
-                        {
-                            new
-                            {
-                                type = "image_url",
-                                image_url = new { url = $"data:image/png;base64,{image}" },
-                            },
-                        },
-                    },
-                }
-            },
+            InputType = CohereInputType.SearchDocument,
+            Content =
+            [
+                [CohereEmbeddingContentPart.FromImageUrl($"data:image/png;base64,{image}")],
+            ],
         },
     }
 );

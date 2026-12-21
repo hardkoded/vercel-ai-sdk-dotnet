@@ -23,30 +23,17 @@ var result = await EmbedMany.EmbedManyAsync(
     {
         Model = (IEmbeddingCaller)CohereProvider.Create().EmbeddingModel("embed-v4.0"),
         Values = ["", "A drawing of a cat", "A photo of a rainy city"],
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new CohereEmbeddingModelOptions
         {
-            {
-                "cohere",
-                new
-                {
-                    inputType = "search_document",
-                    content = new object?[]
-                    {
-                        // image only, pairs with the first value:
-                        new[]
-                        {
-                            new
-                            {
-                                type = "image_url",
-                                image_url = new { url = $"data:image/png;base64,{image}" },
-                            },
-                        },
-                        // text only:
-                        null,
-                        null,
-                    },
-                }
-            },
+            InputType = CohereInputType.SearchDocument,
+            Content =
+            [
+                // image only, pairs with the first value:
+                [CohereEmbeddingContentPart.FromImageUrl($"data:image/png;base64,{image}")],
+                // text only:
+                null,
+                null,
+            ],
         },
     }
 );
