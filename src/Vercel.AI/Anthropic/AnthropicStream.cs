@@ -1363,7 +1363,7 @@ public sealed class AnthropicStream
         // Preserve partial client inputs for validation and reporting.
         if (stop == "max_tokens" && !_invalid)
         {
-            foreach (var (index, block) in _blocks.ToArray())
+            foreach (var (index, block) in _blocks.OrderBy(entry => entry.Key).ToArray())
             {
                 if (
                     block.Kind == "tool"
