@@ -42,7 +42,7 @@ Client capabilities to advertise during initialization, such as [ClientCapabilit
 
 **Value:** [McpClientCapabilities](/api/Vercel.AI.Mcp/McpClientCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L435)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L437)
 
 <a id="Vercel_AI_Mcp_McpClientOptions_ClientName_"></a>
 <a id="Vercel_AI_Mcp_McpClientOptions_ClientName"></a>
@@ -59,7 +59,7 @@ Name of the client, sent in `clientInfo` and in the metadata of its tools. Maps 
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L425)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L427)
 
 <a id="Vercel_AI_Mcp_McpClientOptions_Events_"></a>
 <a id="Vercel_AI_Mcp_McpClientOptions_Events"></a>
@@ -77,7 +77,7 @@ Maps to `experimental_events`.
 
 **Value:** [McpEventsConfig](/api/Vercel.AI.Mcp/McpEventsConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L422)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L424)
 
 <a id="Vercel_AI_Mcp_McpClientOptions_InitialInitializeResult_"></a>
 <a id="Vercel_AI_Mcp_McpClientOptions_InitialInitializeResult"></a>
@@ -95,7 +95,7 @@ A previously stored initialize result. When set, the client starts the transport
 
 **Value:** [McpInitializeResult](/api/Vercel.AI.Mcp/McpInitializeResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L450)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L452)
 
 <a id="Vercel_AI_Mcp_McpClientOptions_InitializationOptions_"></a>
 <a id="Vercel_AI_Mcp_McpClientOptions_InitializationOptions"></a>
@@ -113,7 +113,7 @@ Options that bound or cancel transport startup and the `initialize` request. Whe
 
 **Value:** [McpRequestOptions](/api/Vercel.AI.Mcp/McpRequestOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L441)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L443)
 
 <a id="Vercel_AI_Mcp_McpClientOptions_MaxRetries_"></a>
 <a id="Vercel_AI_Mcp_McpClientOptions_MaxRetries"></a>
@@ -128,11 +128,13 @@ public int? MaxRetries { get; set; }
 
 Maximum number of retries for transient MCP tool call failures. Set to 0 to disable retries.
 Retries only apply to `tools/call` requests. JSON-RPC application errors, such as invalid params, are not retried.
-A result with `isError` is a successful call and is not retried. Maps to `maxRetries`. Default 0.
+A result with `isError` is a successful call and is not retried. A failed call may already have run on the server, so transient
+failures are retried only for tools annotated with `ReadOnlyHint` or `IdempotentHint`. All other calls, including direct
+`CallToolAsync` calls, are retried only when the connection was refused. Maps to `maxRetries`. Default 0.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L416)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L418)
 
 <a id="Vercel_AI_Mcp_McpClientOptions_Name_"></a>
 <a id="Vercel_AI_Mcp_McpClientOptions_Name"></a>
@@ -154,7 +156,7 @@ Deprecated name of the client. Use [ClientName](#Vercel_AI_Mcp_McpClientOptions_
 This API is obsolete.
 :::
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L428)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L430)
 
 <a id="Vercel_AI_Mcp_McpClientOptions_OnUncaughtError_"></a>
 <a id="Vercel_AI_Mcp_McpClientOptions_OnUncaughtError"></a>
@@ -171,7 +173,7 @@ Called with errors the client cannot return to a caller, such as a failing elici
 
 **Value:** [Action&lt;Exception&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L444)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L446)
 
 <a id="Vercel_AI_Mcp_McpClientOptions_ProtocolVersionDiscovery_"></a>
 <a id="Vercel_AI_Mcp_McpClientOptions_ProtocolVersionDiscovery"></a>
@@ -224,4 +226,4 @@ Version of the client, sent in `clientInfo`. Maps to `version`. Default `1.0.0`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L432)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L434)

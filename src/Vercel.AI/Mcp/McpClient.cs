@@ -411,7 +411,9 @@ public sealed class McpClientOptions
     /// <summary>
     /// Maximum number of retries for transient MCP tool call failures. Set to 0 to disable retries.
     /// Retries only apply to <c>tools/call</c> requests. JSON-RPC application errors, such as invalid params, are not retried.
-    /// A result with <c>isError</c> is a successful call and is not retried. Maps to <c>maxRetries</c>. Default 0.
+    /// A result with <c>isError</c> is a successful call and is not retried. A failed call may already have run on the server, so transient
+    /// failures are retried only for tools annotated with <c>ReadOnlyHint</c> or <c>IdempotentHint</c>. All other calls, including direct
+    /// <c>CallToolAsync</c> calls, are retried only when the connection was refused. Maps to <c>maxRetries</c>. Default 0.
     /// </summary>
     public int? MaxRetries { get; set; }
 
@@ -911,10 +913,12 @@ public sealed partial class McpClient
                     : JsonNode.Parse(toolSchema.OutputSchema);
             }
 
+            var repeatable = IsRepeatableTool(definition.Annotations);
             var tool = McpTools.CreateMcpToolDefinition(
                 definition,
                 ClientName,
-                (arguments, token) => CallToolAsync(toolName, arguments, outputSchema, token),
+                (arguments, token) =>
+                    CallToolAsync(toolName, arguments, outputSchema, repeatable, token),
                 toolSchema?.InputSchema
             );
             if (outputSchema is not null)
@@ -2079,6 +2083,16 @@ public sealed partial class McpClient
         return maxRetries.Value;
     }
 
+    private static bool IsRequestNotSentError(Exception error)
+    {
+        // The connection was never opened, so the server cannot have received the request.
+        // Maps the ConnectionRefused, FailedToOpenSocket and ECONNREFUSED codes. Only the error itself counts, not its cause.
+        return error is SocketException { SocketErrorCode: SocketError.ConnectionRefused };
+    }
+
+    private static bool IsRepeatableTool(McpToolAnnotations? annotations) =>
+        annotations?.ReadOnlyHint == true || annotations?.IdempotentHint == true;
+
     private static bool IsRetryableMcpToolCallError(Exception error)
     {
         if (error is MCPClientError { StatusCode: { } statusCode })
@@ -2096,6 +2110,7 @@ public sealed partial class McpClient
     }
 
     private Task<JsonElement> CallToolWithRetryAsync(
+        bool repeatable,
         Func<Task<JsonElement>> execute,
         CancellationToken cancellationToken
     )
@@ -2107,7 +2122,11 @@ public sealed partial class McpClient
 
         return ExponentialBackoff.RetryAsync(
             execute,
-            error => Task.FromResult(IsRetryableMcpToolCallError(error)),
+            error =>
+                Task.FromResult(
+                    IsRetryableMcpToolCallError(error)
+                        && (repeatable || IsRequestNotSentError(error))
+                ),
             new RetryOptions
             {
                 MaxRetries = _maxRetries,
@@ -2119,10 +2138,28 @@ public sealed partial class McpClient
     }
 
     /// <summary>Calls <c>tools/call</c> and returns the normalized result, including tools only the app can see. Maps to <c>callTool</c>.</summary>
-    public async Task<JsonElement> CallToolAsync(
+    public Task<JsonElement> CallToolAsync(
         string name,
         JsonElement? arguments = null,
         CancellationToken cancellationToken = default,
+        McpRequestOptions? options = null
+    )
+    {
+        // Without a tool definition, assume that repeating the call is not safe.
+        return CallToolInternalAsync(
+            name,
+            arguments,
+            repeatable: false,
+            cancellationToken,
+            options
+        );
+    }
+
+    private async Task<JsonElement> CallToolInternalAsync(
+        string name,
+        JsonElement? arguments,
+        bool repeatable,
+        CancellationToken cancellationToken,
         McpRequestOptions? options = null
     )
     {
@@ -2135,6 +2172,7 @@ public sealed partial class McpClient
         };
         using var document = JsonDocument.Parse(parameters.ToJsonString());
         var result = await CallToolWithRetryAsync(
+                repeatable,
                 () => RequestAsync("tools/call", document.RootElement, cancellationToken, options),
                 cancellationToken
             )
@@ -2298,11 +2336,12 @@ public sealed partial class McpClient
         string name,
         JsonElement arguments,
         JsonNode? outputSchema,
+        bool repeatable,
         CancellationToken cancellationToken
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var normalized = await CallToolAsync(name, arguments, cancellationToken)
+        var normalized = await CallToolInternalAsync(name, arguments, repeatable, cancellationToken)
             .ConfigureAwait(false);
         if (
             normalized.TryGetProperty("isError", out var isError)
