@@ -215,7 +215,7 @@ The programmatic tool calling tool (`openai.programmatic_tool_calling`).
 
 **Returns:** [LanguageModelTool](/api/Vercel.AI.Provider/LanguageModelTool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L749)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L726)
 
 <a id="Vercel_AI_OpenAI_OpenAITools_Shell_"></a>
 <a id="Vercel_AI_OpenAI_OpenAITools_Shell_Vercel_AI_OpenAI_OpenAIShellToolOptions_"></a>
@@ -263,31 +263,6 @@ The tool search tool (`openai.tool_search`).
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L692)
 
-<a id="Vercel_AI_OpenAI_OpenAITools_VideoRead_"></a>
-<a id="Vercel_AI_OpenAI_OpenAITools_VideoRead_Vercel_AI_OpenAI_OpenAIVideoReadToolOptions_"></a>
-
-### VideoRead(OpenAIVideoReadToolOptions?)
-
-
-```csharp
-public static Tool VideoRead(OpenAIVideoReadToolOptions? options = null)
-```
-
-
-The video read tool (`openai.video_read`). It lets `gpt-6.3-astra` inspect video files agentically in the
-Responses API, either through OpenAI-hosted reads (`server`, the default) or client-side reads (`client`),
-which the application fulfills with [Execute](/api/Vercel.AI.OpenAI/OpenAIVideoReadToolOptions/#Vercel_AI_OpenAI_OpenAIVideoReadToolOptions_Execute).
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `options` | [OpenAIVideoReadToolOptions](/api/Vercel.AI.OpenAI/OpenAIVideoReadToolOptions/) |  |
-
-**Returns:** [Tool](/api/Vercel.AI/Tool/)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L710)
-
 <a id="Vercel_AI_OpenAI_OpenAITools_WebSearch_"></a>
 <a id="Vercel_AI_OpenAI_OpenAITools_WebSearch_Vercel_AI_OpenAI_OpenAIWebSearchToolOptions_"></a>
 
@@ -332,4 +307,4 @@ The web search preview tool (`openai.web_search_preview`).
 
 **Returns:** [LanguageModelTool](/api/Vercel.AI.Provider/LanguageModelTool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L729)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAITools.cs#L706)

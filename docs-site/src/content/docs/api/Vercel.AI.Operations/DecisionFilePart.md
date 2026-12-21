@@ -23,7 +23,7 @@ A file part of decision state. A URL is downloaded before the model call.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [DecisionStatePart](/api/Vercel.AI.Operations/DecisionStatePart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L40)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates a file part.
 | `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `data` | [FilePartInput](/api/Vercel.AI.Prompt/FilePartInput/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L43)
 
 ## Properties
 
@@ -66,7 +66,7 @@ File data.
 
 **Value:** [FilePartInput](/api/Vercel.AI.Prompt/FilePartInput/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L54)
 
 <a id="Vercel_AI_Operations_DecisionFilePart_FileName_"></a>
 <a id="Vercel_AI_Operations_DecisionFilePart_FileName"></a>
@@ -83,7 +83,7 @@ Optional file name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L57)
 
 <a id="Vercel_AI_Operations_DecisionFilePart_MediaType_"></a>
 <a id="Vercel_AI_Operations_DecisionFilePart_MediaType"></a>
@@ -100,7 +100,7 @@ Media type. A top-level type such as `image` is resolved to a full type from the
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L51)
 
 <a id="Vercel_AI_Operations_DecisionFilePart_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_DecisionFilePart_ProviderOptions"></a>
@@ -117,4 +117,4 @@ Provider-specific options for this part.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L60)

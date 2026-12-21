@@ -23,7 +23,7 @@ A catalog entry of a DeepSeek language model. Upstream `DeepSeekLanguageModelEnt
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L155)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L143)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Upstream `capabilities.language`.
 
 **Value:** [DeepSeekLanguageCapabilities](/api/Vercel.AI.DeepSeek/DeepSeekLanguageCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L158)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L146)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelEntry_ProviderOptions_"></a>
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelEntry_ProviderOptions"></a>
@@ -59,4 +59,4 @@ Upstream `providerOptions.language`: support of each option in [Language](/api/V
 
 **Value:** [IReadOnlyDictionary&lt;string, ModelCapability&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L161)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L149)

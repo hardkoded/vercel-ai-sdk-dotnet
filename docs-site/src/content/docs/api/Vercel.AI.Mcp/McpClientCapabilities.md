@@ -23,7 +23,7 @@ Client capabilities to advertise to the server. Maps to `ClientCapabilities`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L299)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L278)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Advertises that the client handles `elicitation/create` requests. Maps to `elici
 
 **Value:** [McpElicitationCapability](/api/Vercel.AI.Mcp/McpElicitationCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L305)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L284)
 
 <a id="Vercel_AI_Mcp_McpClientCapabilities_Extensions_"></a>
 <a id="Vercel_AI_Mcp_McpClientCapabilities_Extensions"></a>
@@ -59,4 +59,4 @@ The capability extensions, keyed by extension name.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L302)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L281)

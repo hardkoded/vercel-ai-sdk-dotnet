@@ -41,7 +41,7 @@ public const string BflFlux2Flex = "bfl/flux-2-flex"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L11)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_BflFlux2Klein4b"></a>
 
@@ -57,7 +57,7 @@ public const string BflFlux2Klein4b = "bfl/flux-2-klein-4b"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L14)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_BflFlux2Klein9b"></a>
 
@@ -73,7 +73,7 @@ public const string BflFlux2Klein9b = "bfl/flux-2-klein-9b"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L17)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_BflFlux2Max"></a>
 
@@ -89,7 +89,7 @@ public const string BflFlux2Max = "bfl/flux-2-max"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L20)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_BflFlux2Pro"></a>
 
@@ -105,23 +105,7 @@ public const string BflFlux2Pro = "bfl/flux-2-pro"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L24)
-
-<a id="Vercel_AI_Gateway_GatewayImageModelId_BflFlux31Image"></a>
-
-### BflFlux31Image
-
-
-```csharp
-public const string BflFlux31Image = "bfl/flux-3.1-image"
-```
-
-
-`bfl/flux-3.1-image`.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L23)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_BflFlux3Image"></a>
 
@@ -137,7 +121,7 @@ public const string BflFlux3Image = "bfl/flux-3-image"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L26)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_BflFlux3ImageKlein"></a>
 
@@ -153,7 +137,7 @@ public const string BflFlux3ImageKlein = "bfl/flux-3-image-klein"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L29)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_BflFluxKontextMax"></a>
 
@@ -169,7 +153,7 @@ public const string BflFluxKontextMax = "bfl/flux-kontext-max"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L32)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_BflFluxKontextPro"></a>
 
@@ -185,7 +169,7 @@ public const string BflFluxKontextPro = "bfl/flux-kontext-pro"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L35)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_BflFluxPro10Fill"></a>
 
@@ -201,7 +185,7 @@ public const string BflFluxPro10Fill = "bfl/flux-pro-1.0-fill"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L38)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_BflFluxPro11"></a>
 
@@ -217,7 +201,7 @@ public const string BflFluxPro11 = "bfl/flux-pro-1.1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L41)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_BflFluxPro11Ultra"></a>
 
@@ -233,7 +217,7 @@ public const string BflFluxPro11Ultra = "bfl/flux-pro-1.1-ultra"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L44)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_BytedanceSeedream40"></a>
 
@@ -249,7 +233,7 @@ public const string BytedanceSeedream40 = "bytedance/seedream-4.0"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L47)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_BytedanceSeedream45"></a>
 
@@ -265,7 +249,7 @@ public const string BytedanceSeedream45 = "bytedance/seedream-4.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L50)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_BytedanceSeedream50Lite"></a>
 
@@ -281,7 +265,7 @@ public const string BytedanceSeedream50Lite = "bytedance/seedream-5.0-lite"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L53)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_BytedanceSeedream50Pro"></a>
 
@@ -297,7 +281,7 @@ public const string BytedanceSeedream50Pro = "bytedance/seedream-5.0-pro"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L56)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_BytedanceSeedream55"></a>
 
@@ -313,7 +297,7 @@ public const string BytedanceSeedream55 = "bytedance/seedream-5.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L59)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_MetaMuseImage10"></a>
 
@@ -329,7 +313,7 @@ public const string MetaMuseImage10 = "meta/muse-image-1.0"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L62)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_MicrosoftMaiImage26"></a>
 
@@ -345,7 +329,7 @@ public const string MicrosoftMaiImage26 = "microsoft/mai-image-2.6"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L65)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_MicrosoftMaiImage26Flash"></a>
 
@@ -361,7 +345,7 @@ public const string MicrosoftMaiImage26Flash = "microsoft/mai-image-2.6-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L68)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_MicrosoftMaiImage27"></a>
 
@@ -377,7 +361,7 @@ public const string MicrosoftMaiImage27 = "microsoft/mai-image-2.7"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L71)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_MicrosoftMaiImage27Flash"></a>
 
@@ -393,7 +377,7 @@ public const string MicrosoftMaiImage27Flash = "microsoft/mai-image-2.7-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L74)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_MinimaxMinimaxH3Image"></a>
 
@@ -409,7 +393,7 @@ public const string MinimaxMinimaxH3Image = "minimax/minimax-h3-image"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L77)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_MinimaxMinimaxH3ImageHighspeed"></a>
 
@@ -425,7 +409,39 @@ public const string MinimaxMinimaxH3ImageHighspeed = "minimax/minimax-h3-image-h
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L80)
+
+<a id="Vercel_AI_Gateway_GatewayImageModelId_OpenaiGptImage15"></a>
+
+### OpenaiGptImage15
+
+
+```csharp
+public const string OpenaiGptImage15 = "openai/gpt-image-1.5"
+```
+
+
+`openai/gpt-image-1.5`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L86)
+
+<a id="Vercel_AI_Gateway_GatewayImageModelId_OpenaiGptImage1Mini"></a>
+
+### OpenaiGptImage1Mini
+
+
+```csharp
+public const string OpenaiGptImage1Mini = "openai/gpt-image-1-mini"
+```
+
+
+`openai/gpt-image-1-mini`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L83)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_OpenaiGptImage2"></a>
 
@@ -441,7 +457,7 @@ public const string OpenaiGptImage2 = "openai/gpt-image-2"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L87)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L89)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_OpenaiGptImage25Flare"></a>
 
@@ -457,7 +473,7 @@ public const string OpenaiGptImage25Flare = "openai/gpt-image-2.5-flare"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L92)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_OpenaiGptImage25Sunburst"></a>
 
@@ -473,7 +489,7 @@ public const string OpenaiGptImage25Sunburst = "openai/gpt-image-2.5-sunburst"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L95)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_OpenaiGptImage26Flare"></a>
 
@@ -489,7 +505,7 @@ public const string OpenaiGptImage26Flare = "openai/gpt-image-2.6-flare"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L98)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_OpenaiGptImage26Sunburst"></a>
 
@@ -505,7 +521,23 @@ public const string OpenaiGptImage26Sunburst = "openai/gpt-image-2.6-sunburst"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L99)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L101)
+
+<a id="Vercel_AI_Gateway_GatewayImageModelId_ProdiaFluxFastSchnell"></a>
+
+### ProdiaFluxFastSchnell
+
+
+```csharp
+public const string ProdiaFluxFastSchnell = "prodia/flux-fast-schnell"
+```
+
+
+`prodia/flux-fast-schnell`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L104)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_RecraftRecraftV2"></a>
 
@@ -521,7 +553,7 @@ public const string RecraftRecraftV2 = "recraft/recraft-v2"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L102)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L107)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_RecraftRecraftV3"></a>
 
@@ -537,7 +569,7 @@ public const string RecraftRecraftV3 = "recraft/recraft-v3"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L105)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L110)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_RecraftRecraftV4"></a>
 
@@ -553,7 +585,7 @@ public const string RecraftRecraftV4 = "recraft/recraft-v4"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L108)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L113)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_RecraftRecraftV41"></a>
 
@@ -569,7 +601,7 @@ public const string RecraftRecraftV41 = "recraft/recraft-v4.1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L114)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L119)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_RecraftRecraftV41Flash"></a>
 
@@ -585,23 +617,7 @@ public const string RecraftRecraftV41Flash = "recraft/recraft-v4.1-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L117)
-
-<a id="Vercel_AI_Gateway_GatewayImageModelId_RecraftRecraftV41FlashV2"></a>
-
-### RecraftRecraftV41FlashV2
-
-
-```csharp
-public const string RecraftRecraftV41FlashV2 = "recraft/recraft-v4.1-flash-v2"
-```
-
-
-`recraft/recraft-v4.1-flash-v2`.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L120)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L122)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_RecraftRecraftV41Pro"></a>
 
@@ -617,7 +633,7 @@ public const string RecraftRecraftV41Pro = "recraft/recraft-v4.1-pro"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L123)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L125)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_RecraftRecraftV41Utility"></a>
 
@@ -633,7 +649,7 @@ public const string RecraftRecraftV41Utility = "recraft/recraft-v4.1-utility"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L126)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L128)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_RecraftRecraftV41UtilityPro"></a>
 
@@ -649,7 +665,7 @@ public const string RecraftRecraftV41UtilityPro = "recraft/recraft-v4.1-utility-
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L129)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L131)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_RecraftRecraftV4Pro"></a>
 
@@ -665,7 +681,7 @@ public const string RecraftRecraftV4Pro = "recraft/recraft-v4-pro"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L111)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L116)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_SpacexaiGrokImagineImage"></a>
 
@@ -681,7 +697,7 @@ public const string SpacexaiGrokImagineImage = "spacexai/grok-imagine-image"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L132)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L134)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_SpacexaiGrokImagineImage20"></a>
 
@@ -697,7 +713,7 @@ public const string SpacexaiGrokImagineImage20 = "spacexai/grok-imagine-image-2.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L135)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L137)
 
 <a id="Vercel_AI_Gateway_GatewayImageModelId_TopazWonder35"></a>
 
@@ -713,4 +729,4 @@ public const string TopazWonder35 = "topaz/wonder-3.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L138)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayImageModelSettings.cs#L140)

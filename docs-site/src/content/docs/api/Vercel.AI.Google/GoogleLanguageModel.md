@@ -49,30 +49,7 @@ Creates a model.
 | `provider` | [GoogleProvider](/api/Vercel.AI.Google/GoogleProvider/) |  |
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L32)
-
-<a id="Vercel_AI_Google_GoogleLanguageModel__ctor_Vercel_AI_Google_GoogleProvider_System_String_Vercel_AI_Google_GoogleLanguageModelConfig_"></a>
-
-### GoogleLanguageModel(GoogleProvider, string, GoogleLanguageModelConfig?)
-
-
-```csharp
-public GoogleLanguageModel(GoogleProvider provider, string modelId, GoogleLanguageModelConfig? config)
-```
-
-
-Creates a model with a per-model config (the upstream `GoogleLanguageModel` config argument). The config's
-[Headers](/api/Vercel.AI.Google/GoogleLanguageModelConfig/#Vercel_AI_Google_GoogleLanguageModelConfig_Headers) replace the provider's headers.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `provider` | [GoogleProvider](/api/Vercel.AI.Google/GoogleProvider/) |  |
-| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `config` | [GoogleLanguageModelConfig](/api/Vercel.AI.Google/GoogleLanguageModelConfig/) |  |
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L29)
 
 ## Properties
 
@@ -91,7 +68,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L251)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L48)
 
 <a id="Vercel_AI_Google_GoogleLanguageModel_Provider_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModel_Provider"></a>
@@ -108,7 +85,7 @@ Provider id, such as `openai`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L245)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L42)
 
 <a id="Vercel_AI_Google_GoogleLanguageModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModel_SpecificationVersion"></a>
@@ -125,7 +102,7 @@ Always `V4`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L239)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L36)
 
 <a id="Vercel_AI_Google_GoogleLanguageModel_SupportedUrls_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModel_SupportedUrls"></a>
@@ -143,34 +120,9 @@ must match. Prompt file URLs that match are passed through. All others are downl
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L254)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L51)
 
 ## Methods
-
-<a id="Vercel_AI_Google_GoogleLanguageModel_Deserialize_"></a>
-<a id="Vercel_AI_Google_GoogleLanguageModel_Deserialize_Vercel_AI_ProviderUtils_SerializedModelOptions_System_Net_Http_HttpClient_"></a>
-
-### Deserialize(SerializedModelOptions, HttpClient?)
-
-
-```csharp
-public static GoogleLanguageModel Deserialize(SerializedModelOptions options, HttpClient? httpClient = null)
-```
-
-
-Restores a model from [Serialize()](#Vercel_AI_Google_GoogleLanguageModel_Serialize). Maps to `[WORKFLOW_DESERIALIZE]`. Pass `httpClient` to
-send the requests through a custom handler.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `options` | [SerializedModelOptions](/api/Vercel.AI.ProviderUtils/SerializedModelOptions/) |  |
-| `httpClient` | [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient) |  |
-
-**Returns:** [GoogleLanguageModel](./)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L107)
 
 <a id="Vercel_AI_Google_GoogleLanguageModel_DoGenerateAsync_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModel_DoGenerateAsync_Vercel_AI_Provider_LanguageModelCallOptions_System_Threading_CancellationToken_"></a>
@@ -194,7 +146,7 @@ Generates a complete result.
 
 **Returns:** [Task&lt;LanguageModelGenerateResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L306)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L101)
 
 <a id="Vercel_AI_Google_GoogleLanguageModel_DoStreamAsync_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModel_DoStreamAsync_Vercel_AI_Provider_LanguageModelCallOptions_System_Threading_CancellationToken_"></a>
@@ -218,7 +170,7 @@ Streams partial results. The result carries the stream with the request and resp
 
 **Returns:** [Task&lt;LanguageModelStreamResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L448)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L243)
 
 <a id="Vercel_AI_Google_GoogleLanguageModel_Prepare_"></a>
 <a id="Vercel_AI_Google_GoogleLanguageModel_Prepare_Vercel_AI_Provider_LanguageModelCallOptions_System_Boolean_"></a>
@@ -242,24 +194,4 @@ Builds the generateContent body without sending it.
 
 **Returns:** [GooglePreparedRequest](/api/Vercel.AI.Google/GooglePreparedRequest/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L257)
-
-<a id="Vercel_AI_Google_GoogleLanguageModel_Serialize_"></a>
-<a id="Vercel_AI_Google_GoogleLanguageModel_Serialize"></a>
-
-### Serialize()
-
-
-```csharp
-public SerializedModelOptions Serialize()
-```
-
-
-Serializes the model id and its config (provider id, endpoint, resolved request headers and
-`downloadToolResultFiles`) for a workflow boundary. Maps to `[WORKFLOW_SERIALIZE]`. The HTTP client
-and [Fetch](/api/Vercel.AI.Google/DownloadToolResultFilesConfig/#Vercel_AI_Google_DownloadToolResultFilesConfig_Fetch) are not serialized. Headers that need asynchronous work throw
-[SerializationError](/api/Vercel.AI.ProviderUtils/SerializationError/).
-
-**Returns:** [SerializedModelOptions](/api/Vercel.AI.ProviderUtils/SerializedModelOptions/)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleLanguageModel.cs#L54)

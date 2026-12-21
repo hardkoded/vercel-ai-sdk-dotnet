@@ -23,7 +23,7 @@ Cerebras model catalog. Upstream `cerebras-model-catalog.ts`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasModelCatalog.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasModelCatalog.cs#L73)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Entries of every known model id. Upstream `cerebrasModelCatalog`; renamed becaus
 
 **Value:** [IReadOnlyDictionary&lt;string, CerebrasLanguageModelEntry&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasModelCatalog.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasModelCatalog.cs#L87)
 
 <a id="Vercel_AI_Cerebras_CerebrasModelCatalog_LanguageModelIds_"></a>
 <a id="Vercel_AI_Cerebras_CerebrasModelCatalog_LanguageModelIds"></a>
@@ -59,7 +59,7 @@ Known language model ids. Upstream `CerebrasModelIds['language']`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasModelCatalog.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasModelCatalog.cs#L83)
 
 ## Methods
 
@@ -84,4 +84,4 @@ Returns the entry of a language model. Any other model id resolves to an entry w
 
 **Returns:** [CerebrasLanguageModelEntry](/api/Vercel.AI.Cerebras/CerebrasLanguageModelEntry/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasModelCatalog.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasModelCatalog.cs#L95)

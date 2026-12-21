@@ -17,7 +17,6 @@ Public types in the `Vercel.AI.Hume` namespace.
 | [HumeError](/api/Vercel.AI.Hume/HumeError/) | Parses Hume error JSON. |
 | [HumeErrorData](/api/Vercel.AI.Hume/HumeErrorData/) | Parsed Hume error payload. |
 | [HumeErrorParseResult](/api/Vercel.AI.Hume/HumeErrorParseResult/) | Result of parsing a Hume error body. |
-| [HumeModelCapabilitiesLookup](/api/Vercel.AI.Hume/HumeModelCapabilitiesLookup/) | Public model capability lookup. Upstream humeModelCapabilities. |
 | [HumeOptions](/api/Vercel.AI.Hume/HumeOptions/) | Hume settings. |
 | [HumeProvider](/api/Vercel.AI.Hume/HumeProvider/) | Hume text-to-speech provider. |
 | [HumeProvider.HumeSpeechModel](/api/Vercel.AI.Hume/HumeProvider.HumeSpeechModel/) | Posts utterances to /v0/tts/file. |

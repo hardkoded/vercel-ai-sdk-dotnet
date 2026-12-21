@@ -15,7 +15,6 @@ Public types in the `Vercel.AI.Fal` namespace.
 | Type | Summary |
 | --- | --- |
 | [FalImageModel](/api/Vercel.AI.Fal/FalImageModel/) | Fal image model. Posts to {baseURL}/{modelId} and downloads each returned image. |
-| [FalModelCapabilitiesLookup](/api/Vercel.AI.Fal/FalModelCapabilitiesLookup/) | Public model capability lookup. Upstream falModelCapabilities. |
 | [FalProvider](/api/Vercel.AI.Fal/FalProvider/) | Fal provider. |
 | [FalServiceCollectionExtensions](/api/Vercel.AI.Fal/FalServiceCollectionExtensions/) | Registers Fal. |
 | [FalSpeechModel](/api/Vercel.AI.Fal/FalSpeechModel/) | Fal text-to-speech model. Posts to https://fal.run/{modelId} and downloads the returned audio. |

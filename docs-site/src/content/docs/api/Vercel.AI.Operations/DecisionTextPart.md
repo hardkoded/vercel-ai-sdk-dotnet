@@ -50,23 +50,6 @@ Creates a text part.
 
 ## Properties
 
-<a id="Vercel_AI_Operations_DecisionTextPart_ProviderOptions_"></a>
-<a id="Vercel_AI_Operations_DecisionTextPart_ProviderOptions"></a>
-
-### ProviderOptions
-
-
-```csharp
-public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
-```
-
-
-Provider-specific options for this part.
-
-**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L39)
-
 <a id="Vercel_AI_Operations_DecisionTextPart_Text_"></a>
 <a id="Vercel_AI_Operations_DecisionTextPart_Text"></a>
 

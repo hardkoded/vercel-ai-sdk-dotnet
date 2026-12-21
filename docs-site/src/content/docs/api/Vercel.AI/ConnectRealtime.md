@@ -23,7 +23,7 @@ Opens a server-owned realtime connection. Maps to `connectRealtime` in `connect-
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/ConnectRealtime.cs#L123)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/ConnectRealtime.cs#L113)
 
 ## Methods
 
@@ -51,4 +51,4 @@ startup event has been sent.
 
 **Returns:** [Task&lt;RealtimeConnection&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/ConnectRealtime.cs#L131)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/ConnectRealtime.cs#L121)

@@ -23,7 +23,7 @@ A `notifications/progress` notification. Maps to `ProgressNotification`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L251)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L250)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates a notification.
 | --- | --- | --- |
 | `parameters` | [ProgressNotificationParams](/api/Vercel.AI.Mcp/ProgressNotificationParams/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L254)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L253)
 
 ## Properties
 
@@ -65,7 +65,7 @@ The method, always `notifications/progress`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L258)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L257)
 
 <a id="Vercel_AI_Mcp_ProgressNotification_Params_"></a>
 <a id="Vercel_AI_Mcp_ProgressNotification_Params"></a>
@@ -82,4 +82,4 @@ The notification parameters.
 
 **Value:** [ProgressNotificationParams](/api/Vercel.AI.Mcp/ProgressNotificationParams/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L261)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L260)

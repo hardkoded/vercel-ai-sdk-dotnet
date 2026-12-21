@@ -134,7 +134,7 @@ Synthesizes speech with the provider-level call settings.
 
 **Returns:** [Task&lt;SpeechResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAIProvider.cs#L607)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAIProvider.cs#L563)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIProvider_AssemblyAISpeechModel_GenerateAsync_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIProvider_AssemblyAISpeechModel_GenerateAsync_Vercel_AI_AssemblyAI_AssemblyAISpeechRequest_System_Threading_CancellationToken_"></a>
@@ -158,4 +158,4 @@ Synthesizes speech and returns the audio with warnings, usage, and response meta
 
 **Returns:** [Task&lt;AssemblyAISpeechResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAIProvider.cs#L635)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAIProvider.cs#L591)

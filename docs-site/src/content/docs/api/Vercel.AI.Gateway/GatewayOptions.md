@@ -23,7 +23,7 @@ AI Gateway settings. The default base URL is `https://ai-gateway.vercel.sh/v4/ai
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L17)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Explicit key. Falls back to `AI_GATEWAY_API_KEY`. A callback is resolved before 
 
 **Value:** `Resolvable&lt;string&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L28)
 
 <a id="Vercel_AI_Gateway_GatewayOptions_BaseUrl_"></a>
 <a id="Vercel_AI_Gateway_GatewayOptions_BaseUrl"></a>
@@ -59,7 +59,7 @@ Gateway origin for the V4 routes.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L23)
 
 <a id="Vercel_AI_Gateway_GatewayOptions_BatchResultDownloads_"></a>
 <a id="Vercel_AI_Gateway_GatewayOptions_BatchResultDownloads"></a>
@@ -76,7 +76,7 @@ Settings for downloading JSON Lines batch results.
 
 **Value:** [BatchResultDownloads](/api/Vercel.AI.ProviderUtils/BatchResultDownloads/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L20)
 
 <a id="Vercel_AI_Gateway_GatewayOptions_Headers_"></a>
 <a id="Vercel_AI_Gateway_GatewayOptions_Headers"></a>
@@ -93,7 +93,7 @@ Custom headers merged into the auth headers of realtime requests.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L42)
 
 <a id="Vercel_AI_Gateway_GatewayOptions_MetadataCacheRefreshMillis_"></a>
 <a id="Vercel_AI_Gateway_GatewayOptions_MetadataCacheRefreshMillis"></a>
@@ -110,7 +110,7 @@ How frequently to refresh the metadata cache of [GetAvailableModelsAsync(Cancell
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L45)
 
 <a id="Vercel_AI_Gateway_GatewayOptions_O11yHeaders_"></a>
 <a id="Vercel_AI_Gateway_GatewayOptions_O11yHeaders"></a>
@@ -130,7 +130,7 @@ and `VERCEL_PROJECT_ID` (`ai-o11y-project-id`).
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L36)
 
 <a id="Vercel_AI_Gateway_GatewayOptions_TeamIdOrSlug_"></a>
 <a id="Vercel_AI_Gateway_GatewayOptions_TeamIdOrSlug"></a>
@@ -147,7 +147,7 @@ Vercel team ID or slug sent as `x-vercel-ai-gateway-team` and carried in realtim
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L39)
 
 <a id="Vercel_AI_Gateway_GatewayOptions_WebSocket_"></a>
 <a id="Vercel_AI_Gateway_GatewayOptions_WebSocket"></a>
@@ -160,8 +160,8 @@ public WebSocketFactory? WebSocket { get; set; }
 ```
 
 
-Custom WebSocket implementation for streaming transcription and streaming speech. Defaults to `ClientWebSocket`. Maps to `webSocket`.
+Custom WebSocket implementation for streaming transcription. Defaults to `ClientWebSocket`. Maps to `webSocket`.
 
 **Value:** [WebSocketFactory](/api/Vercel.AI.ProviderUtils/WebSocketFactory/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L48)

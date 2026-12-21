@@ -15,15 +15,13 @@ Namespace: [Vercel.AI.ProviderUtils](/api/Vercel.AI.ProviderUtils/)
 
 
 ```csharp
-public class ModelCapabilitiesResult
+public sealed class ModelCapabilitiesResult
 ```
 
 
 Public metadata of a catalog model, grouped by endpoint. Upstream `ModelCapabilitiesResult`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
-
-**Derived:** [ElevenLabsModelCapabilitiesResult](/api/Vercel.AI.ElevenLabs/ElevenLabsModelCapabilitiesResult/), [MistralModelCapabilitiesResult](/api/Vercel.AI.Mistral/MistralModelCapabilitiesResult/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/GetModelCapabilities.cs#L60)
 

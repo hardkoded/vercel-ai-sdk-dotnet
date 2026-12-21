@@ -23,7 +23,7 @@ Upstream `CohereRerankingModelOptions.relevantSpans`. An empty instance uses Coh
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L967)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L627)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The maximum number of spans per document. All relevant spans are returned when i
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L973)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L633)
 
 <a id="Vercel_AI_Cohere_CohereRerankRelevantSpans_Threshold_"></a>
 <a id="Vercel_AI_Cohere_CohereRerankRelevantSpans_Threshold"></a>
@@ -59,4 +59,4 @@ Only spans with a relevance score above the threshold are returned. Cohere's def
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L970)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L630)

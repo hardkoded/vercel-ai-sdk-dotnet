@@ -93,7 +93,7 @@ Provider options name of the model, such as `azure`. Tool options under it win o
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesPrepareTools.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesPrepareTools.cs#L54)
 
 <a id="Vercel_AI_OpenAI_PrepareResponsesToolsOptions_SupportsAsyncToolCalling_"></a>
 <a id="Vercel_AI_OpenAI_PrepareResponsesToolsOptions_SupportsAsyncToolCalling"></a>
@@ -111,23 +111,6 @@ Whether the model accepts `async` tools. When false, the option is dropped with 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesPrepareTools.cs#L51)
-
-<a id="Vercel_AI_OpenAI_PrepareResponsesToolsOptions_SupportsVideoUnderstanding_"></a>
-<a id="Vercel_AI_OpenAI_PrepareResponsesToolsOptions_SupportsVideoUnderstanding"></a>
-
-### SupportsVideoUnderstanding
-
-
-```csharp
-public bool SupportsVideoUnderstanding { get; init; }
-```
-
-
-Whether the model accepts the `video_read` tool. Default false.
-
-**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesPrepareTools.cs#L54)
 
 <a id="Vercel_AI_OpenAI_PrepareResponsesToolsOptions_ToolNameMapping_"></a>
 <a id="Vercel_AI_OpenAI_PrepareResponsesToolsOptions_ToolNameMapping"></a>

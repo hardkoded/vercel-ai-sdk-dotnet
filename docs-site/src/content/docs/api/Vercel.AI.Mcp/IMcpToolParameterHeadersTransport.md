@@ -25,4 +25,4 @@ separate interface because [IMcpTransport](/api/Vercel.AI.Mcp/IMcpTransport/) ca
 
 **Derived:** [HttpMcpTransport](/api/Vercel.AI.Mcp/HttpMcpTransport/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L66)

@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.BlackForestLabs](/api/Vercel.AI.BlackForestLabs/)
 
 
 ```csharp
-public sealed class BlackForestLabsImageModel : IImageModel
+public sealed class BlackForestLabsImageModel : IImageModel, IImageCaller
 ```
 
 
@@ -24,9 +24,9 @@ then downloads the sample. Model ids pick the legacy, FLUX 3, Klein, or latest (
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Implements:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
+**Implements:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/), [IImageCaller](/api/Vercel.AI.Operations/IImageCaller/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L22)
 
 ## Constructors
 
@@ -51,7 +51,7 @@ Creates a model. `clock` sets the response timestamp.
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `clock` | [Func&lt;DateTimeOffset&gt;](https://learn.microsoft.com/dotnet/api/system.func-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L107)
 
 ## Properties
 
@@ -70,7 +70,7 @@ Black Forest Labs returns one image per call.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L124)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L131)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModel_ModelId_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModel_ModelId"></a>
@@ -87,7 +87,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L118)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L125)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModel_Provider_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModel_Provider"></a>
@@ -104,7 +104,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L115)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L122)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModel_SpecificationVersion"></a>
@@ -121,7 +121,7 @@ Specification version. Always `V4`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L121)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L128)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModel_SupportsFileInputs_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModel_SupportsFileInputs"></a>
@@ -138,7 +138,7 @@ True when the model takes input images, false when it does not, null when unknow
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L130)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L134)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModel_SupportsMaskInputs_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModel_SupportsMaskInputs"></a>
@@ -155,7 +155,7 @@ True when the model takes a mask, false when it does not, null when unknown.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L138)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L158)
 
 ## Methods
 
@@ -170,7 +170,7 @@ public Task<ImageModelResult> DoGenerateAsync(ImageModelCall call, CancellationT
 ```
 
 
-Generates images. Maps to `doGenerate` on an image model.
+Generates images.
 
 **Parameters**
 
@@ -181,7 +181,30 @@ Generates images. Maps to `doGenerate` on an image model.
 
 **Returns:** [Task&lt;ImageModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L167)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L252)
+
+<a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModel_DoGenerateAsync_Vercel_AI_Provider_ImageCallOptions_System_Threading_CancellationToken_"></a>
+
+### DoGenerateAsync(ImageCallOptions, CancellationToken)
+
+
+```csharp
+public Task<ImageGenerationResult> DoGenerateAsync(ImageCallOptions options, CancellationToken cancellationToken)
+```
+
+
+Generates images. Maps to `doGenerate` on an image model.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `options` | [ImageCallOptions](/api/Vercel.AI.Provider/ImageCallOptions/) |  |
+| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
+
+**Returns:** [Task&lt;ImageGenerationResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L220)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModel_ResolveMaxImagesPerCallAsync_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModel_ResolveMaxImagesPerCallAsync_System_Threading_CancellationToken_"></a>
@@ -194,7 +217,7 @@ public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationTok
 ```
 
 
-Resolves a functional per-call limit. The default returns [MaxImagesPerCall](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_MaxImagesPerCall).
+Resolves a functional per-call limit. The default returns [MaxImagesPerCall](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_MaxImagesPerCall).
 
 **Parameters**
 
@@ -204,7 +227,7 @@ Resolves a functional per-call limit. The default returns [MaxImagesPerCall](/ap
 
 **Returns:** [Task&lt;int?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L161)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L214)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModel_ResolveSupportsFileInputsAsync_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModel_ResolveSupportsFileInputsAsync_System_Threading_CancellationToken_"></a>
@@ -217,7 +240,7 @@ public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellation
 ```
 
 
-Resolves [SupportsFileInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsFileInputs) for models that resolve it asynchronously. The default returns [SupportsFileInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsFileInputs).
+Resolves [SupportsFileInputs](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_SupportsFileInputs) for models that resolve it asynchronously. The default returns [SupportsFileInputs](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_SupportsFileInputs).
 
 **Parameters**
 
@@ -227,7 +250,7 @@ Resolves [SupportsFileInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Pro
 
 **Returns:** [Task&lt;bool?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L149)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L202)
 
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModel_ResolveSupportsMaskInputsAsync_"></a>
 <a id="Vercel_AI_BlackForestLabs_BlackForestLabsImageModel_ResolveSupportsMaskInputsAsync_System_Threading_CancellationToken_"></a>
@@ -240,7 +263,7 @@ public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellation
 ```
 
 
-Resolves [SupportsMaskInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsMaskInputs) for models that resolve it asynchronously. The default returns [SupportsMaskInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsMaskInputs).
+Resolves [SupportsMaskInputs](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_SupportsMaskInputs) for models that resolve it asynchronously. The default returns [SupportsMaskInputs](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_SupportsMaskInputs).
 
 **Parameters**
 
@@ -250,4 +273,4 @@ Resolves [SupportsMaskInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Pro
 
 **Returns:** [Task&lt;bool?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L155)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/BlackForestLabs/BlackForestLabsImageModel.cs#L208)

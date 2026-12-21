@@ -148,10 +148,6 @@
     "slug": "api/Vercel.AI.Mcp"
   },
   {
-    "label": "Vercel.AI.Meta",
-    "slug": "api/Vercel.AI.Meta"
-  },
-  {
     "label": "Vercel.AI.MiniMax",
     "slug": "api/Vercel.AI.MiniMax"
   },
@@ -238,10 +234,6 @@
   {
     "label": "Vercel.AI.TogetherAI",
     "slug": "api/Vercel.AI.TogetherAI"
-  },
-  {
-    "label": "Vercel.AI.Topaz",
-    "slug": "api/Vercel.AI.Topaz"
   },
   {
     "label": "Vercel.AI.TypeSafeAi",

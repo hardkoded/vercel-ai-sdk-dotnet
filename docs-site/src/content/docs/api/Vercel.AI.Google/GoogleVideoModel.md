@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Google](/api/Vercel.AI.Google/)
 
 
 ```csharp
-public sealed class GoogleVideoModel : IVideoModel
+public sealed class GoogleVideoModel : IVideoModel, IVideoCaller
 ```
 
 
@@ -24,7 +24,7 @@ The operation is a JSON object with the `operationName`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Implements:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/)
+**Implements:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/), [IVideoCaller](/api/Vercel.AI.Operations/IVideoCaller/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVideoModel.cs#L18)
 
@@ -322,7 +322,7 @@ public Task<int?> ResolveMaxVideosPerCallAsync(CancellationToken cancellationTok
 ```
 
 
-Resolves a functional limit. The default is [MaxVideosPerCall](/api/Vercel.AI.Provider/IVideoModel/#Vercel_AI_Provider_IVideoModel_MaxVideosPerCall).
+Resolves a functional limit. The default is [MaxVideosPerCall](/api/Vercel.AI.Operations/IVideoCaller/#Vercel_AI_Operations_IVideoCaller_MaxVideosPerCall).
 
 **Parameters**
 

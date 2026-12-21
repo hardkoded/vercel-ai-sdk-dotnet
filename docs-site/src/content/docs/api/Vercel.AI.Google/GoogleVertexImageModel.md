@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Google](/api/Vercel.AI.Google/)
 
 
 ```csharp
-public sealed class GoogleVertexImageModel : IImageModel
+public sealed class GoogleVertexImageModel : IImageModel, IImageCaller
 ```
 
 
@@ -24,7 +24,7 @@ Provider options are read from `googleVertex`, then `vertex`. Maps to `GoogleVer
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Implements:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
+**Implements:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/), [IImageCaller](/api/Vercel.AI.Operations/IImageCaller/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexImageModel.cs#L18)
 
@@ -137,7 +137,7 @@ public bool? SupportsMaskInputs { get; }
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexImageModel.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexImageModel.cs#L57)
 
 ## Methods
 
@@ -152,7 +152,7 @@ public Task<ImageModelResult> DoGenerateAsync(ImageModelCall call, CancellationT
 ```
 
 
-Generates images. Maps to `doGenerate` on an image model.
+Generates images.
 
 **Parameters**
 
@@ -163,7 +163,30 @@ Generates images. Maps to `doGenerate` on an image model.
 
 **Returns:** [Task&lt;ImageModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexImageModel.cs#L79)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexImageModel.cs#L128)
+
+<a id="Vercel_AI_Google_GoogleVertexImageModel_DoGenerateAsync_Vercel_AI_Provider_ImageCallOptions_System_Threading_CancellationToken_"></a>
+
+### DoGenerateAsync(ImageCallOptions, CancellationToken)
+
+
+```csharp
+public Task<ImageGenerationResult> DoGenerateAsync(ImageCallOptions options, CancellationToken cancellationToken)
+```
+
+
+Generates images. Maps to `doGenerate` on an image model.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `options` | [ImageCallOptions](/api/Vercel.AI.Provider/ImageCallOptions/) |  |
+| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
+
+**Returns:** [Task&lt;ImageGenerationResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexImageModel.cs#L78)
 
 <a id="Vercel_AI_Google_GoogleVertexImageModel_ResolveMaxImagesPerCallAsync_"></a>
 <a id="Vercel_AI_Google_GoogleVertexImageModel_ResolveMaxImagesPerCallAsync_System_Threading_CancellationToken_"></a>
@@ -176,7 +199,7 @@ public Task<int?> ResolveMaxImagesPerCallAsync(CancellationToken cancellationTok
 ```
 
 
-Resolves a functional per-call limit. The default returns [MaxImagesPerCall](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_MaxImagesPerCall).
+Resolves a functional per-call limit. The default returns [MaxImagesPerCall](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_MaxImagesPerCall).
 
 **Parameters**
 
@@ -186,7 +209,7 @@ Resolves a functional per-call limit. The default returns [MaxImagesPerCall](/ap
 
 **Returns:** [Task&lt;int?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexImageModel.cs#L73)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexImageModel.cs#L72)
 
 <a id="Vercel_AI_Google_GoogleVertexImageModel_ResolveSupportsFileInputsAsync_"></a>
 <a id="Vercel_AI_Google_GoogleVertexImageModel_ResolveSupportsFileInputsAsync_System_Threading_CancellationToken_"></a>
@@ -199,7 +222,7 @@ public Task<bool?> ResolveSupportsFileInputsAsync(CancellationToken cancellation
 ```
 
 
-Resolves [SupportsFileInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsFileInputs) for models that resolve it asynchronously. The default returns [SupportsFileInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsFileInputs).
+Resolves [SupportsFileInputs](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_SupportsFileInputs) for models that resolve it asynchronously. The default returns [SupportsFileInputs](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_SupportsFileInputs).
 
 **Parameters**
 
@@ -209,7 +232,7 @@ Resolves [SupportsFileInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Pro
 
 **Returns:** [Task&lt;bool?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexImageModel.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexImageModel.cs#L60)
 
 <a id="Vercel_AI_Google_GoogleVertexImageModel_ResolveSupportsMaskInputsAsync_"></a>
 <a id="Vercel_AI_Google_GoogleVertexImageModel_ResolveSupportsMaskInputsAsync_System_Threading_CancellationToken_"></a>
@@ -222,7 +245,7 @@ public Task<bool?> ResolveSupportsMaskInputsAsync(CancellationToken cancellation
 ```
 
 
-Resolves [SupportsMaskInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsMaskInputs) for models that resolve it asynchronously. The default returns [SupportsMaskInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Provider_IImageModel_SupportsMaskInputs).
+Resolves [SupportsMaskInputs](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_SupportsMaskInputs) for models that resolve it asynchronously. The default returns [SupportsMaskInputs](/api/Vercel.AI.Operations/IImageCaller/#Vercel_AI_Operations_IImageCaller_SupportsMaskInputs).
 
 **Parameters**
 
@@ -232,4 +255,4 @@ Resolves [SupportsMaskInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Pro
 
 **Returns:** [Task&lt;bool?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexImageModel.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexImageModel.cs#L66)

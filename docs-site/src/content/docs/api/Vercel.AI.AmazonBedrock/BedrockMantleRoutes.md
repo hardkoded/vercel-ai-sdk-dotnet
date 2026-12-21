@@ -51,7 +51,7 @@ Joins the Mantle origin and `path` for `modelId`.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/BedrockMantleProvider.cs#L74)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/BedrockMantleProvider.cs#L93)
 
 <a id="Vercel_AI_AmazonBedrock_BedrockMantleRoutes_UsesOpenAiRoute_"></a>
 <a id="Vercel_AI_AmazonBedrock_BedrockMantleRoutes_UsesOpenAiRoute_System_String_"></a>

@@ -25,7 +25,7 @@ document in ranking order, with positions counted in Unicode code points (upstre
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1006)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L666)
 
 ## Constructors
 
@@ -51,7 +51,7 @@ Creates a rerank result.
 | `providerMetadata` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 | `response` | [CohereRerankResponse](/api/Vercel.AI.Cohere/CohereRerankResponse/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1009)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L669)
 
 ## Properties
 
@@ -66,11 +66,11 @@ public JsonElement? ProviderMetadata { get; }
 ```
 
 
-The `cohere.relevantSpans` metadata, or null. See `JsonElement%7d)`.
+Always null. The raw payload is [Body](/api/Vercel.AI.Cohere/CohereRerankResponse/#Vercel_AI_Cohere_CohereRerankResponse_Body).
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1029)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L689)
 
 <a id="Vercel_AI_Cohere_CohereRerankResult_Ranking_"></a>
 <a id="Vercel_AI_Cohere_CohereRerankResult_Ranking"></a>
@@ -87,7 +87,7 @@ Documents in provider order.
 
 **Value:** [IReadOnlyList&lt;RerankItem&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1023)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L683)
 
 <a id="Vercel_AI_Cohere_CohereRerankResult_Response_"></a>
 <a id="Vercel_AI_Cohere_CohereRerankResult_Response"></a>
@@ -104,7 +104,7 @@ Response id, headers, and body.
 
 **Value:** [CohereRerankResponse](/api/Vercel.AI.Cohere/CohereRerankResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1032)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L692)
 
 <a id="Vercel_AI_Cohere_CohereRerankResult_Warnings_"></a>
 <a id="Vercel_AI_Cohere_CohereRerankResult_Warnings"></a>
@@ -121,4 +121,4 @@ Warnings. Object documents produce one compatibility warning.
 
 **Value:** [IReadOnlyList&lt;CohereRerankWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L1026)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereProvider.cs#L686)

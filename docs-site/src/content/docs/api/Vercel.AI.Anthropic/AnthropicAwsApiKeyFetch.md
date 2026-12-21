@@ -23,7 +23,7 @@ API-key fetch wrapper. The transport is read when the call is sent, not when the
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicAwsFetch.cs#L316)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicAwsFetch.cs#L315)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates a wrapper for the static `apiKey`.
 | --- | --- | --- |
 | `apiKey` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicAwsFetch.cs#L322)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicAwsFetch.cs#L321)
 
 <a id="Vercel_AI_Anthropic_AnthropicAwsApiKeyFetch__ctor_Vercel_AI_ProviderUtils_Resolvable_System_String__"></a>
 
@@ -66,7 +66,7 @@ Creates a wrapper for an API key that is resolved before each request and must r
 | --- | --- | --- |
 | `apiKey` | `Resolvable&lt;string&gt;` |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicAwsFetch.cs#L330)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicAwsFetch.cs#L329)
 
 ## Properties
 
@@ -85,7 +85,7 @@ Optional transport. When unset, the prepared call is returned directly.
 
 **Value:** [Func&lt;AnthropicAwsPreparedCall, AnthropicAwsPreparedCall&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicAwsFetch.cs#L336)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicAwsFetch.cs#L335)
 
 ## Methods
 
@@ -113,7 +113,7 @@ Applies the static API key and user-agent, then invokes [Transport](#Vercel_AI_A
 
 **Returns:** [AnthropicAwsPreparedCall](/api/Vercel.AI.Anthropic/AnthropicAwsPreparedCall/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicAwsFetch.cs#L368)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicAwsFetch.cs#L367)
 
 <a id="Vercel_AI_Anthropic_AnthropicAwsApiKeyFetch_SendAsync_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicAwsApiKeyFetch_SendAsync_System_String_System_String_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_"></a>
@@ -141,4 +141,4 @@ A callback or task that resolves to an empty key throws.
 
 **Returns:** [Task&lt;AnthropicAwsPreparedCall&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicAwsFetch.cs#L342)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicAwsFetch.cs#L341)

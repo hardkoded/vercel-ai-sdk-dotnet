@@ -42,25 +42,7 @@ Audio format metadata for `audio/*` inputs. See [OpenAIResponsesAudioFormat](/ap
 
 **Value:** [OpenAIResponsesAudioFormat](/api/Vercel.AI.OpenAI/OpenAIResponsesAudioFormat/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L44)
-
-<a id="Vercel_AI_OpenAI_OpenAIResponsesFilePartOptions_Execution_"></a>
-<a id="Vercel_AI_OpenAI_OpenAIResponsesFilePartOptions_Execution"></a>
-
-### Execution
-
-
-```csharp
-public string? Execution { get; set; }
-```
-
-
-Video read execution mode of a `video/*` file reference: `server` or `client`. It must match the
-`Execution` of [VideoRead(OpenAIVideoReadToolOptions)](/api/Vercel.AI.OpenAI/OpenAITools/#Vercel_AI_OpenAI_OpenAITools_VideoRead_Vercel_AI_OpenAI_OpenAIVideoReadToolOptions_). Defaults to the tool's mode, or `server`.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L38)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesFilePartOptions_PromptCacheBreakpoint_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIResponsesFilePartOptions_PromptCacheBreakpoint"></a>
@@ -77,7 +59,7 @@ Marks the exact end of a reusable prompt prefix on this file part. Maps to `prom
 
 **Value:** [OpenAIResponsesPromptCacheBreakpoint](/api/Vercel.AI.OpenAI/OpenAIResponsesPromptCacheBreakpoint/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L43)
 
 ## Methods
 
@@ -103,4 +85,4 @@ default), ready for `FileContentPart.ProviderOptions`.
 
 **Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesFilePartOptions.cs#L49)

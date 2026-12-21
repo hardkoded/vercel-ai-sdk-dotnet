@@ -23,7 +23,7 @@ DeepSeek model catalog. Upstream `deepseek-model-catalog.ts`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L186)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L174)
 
 ## Properties
 
@@ -43,7 +43,7 @@ named like its class.
 
 **Value:** [IReadOnlyDictionary&lt;string, DeepSeekLanguageModelEntry&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L213)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L201)
 
 ## Methods
 
@@ -69,4 +69,4 @@ Returns the entry of a model on an endpoint. Upstream `getDeepSeekLanguageModelE
 
 **Returns:** [DeepSeekLanguageModelEntry](/api/Vercel.AI.DeepSeek/DeepSeekLanguageModelEntry/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L221)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekModelCatalog.cs#L209)

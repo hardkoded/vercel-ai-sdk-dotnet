@@ -41,7 +41,7 @@ public const string ElevenlabsElevenRealtimeV1Max = "elevenlabs/eleven-realtime-
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L11)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModelId_ElevenlabsElevenRealtimeV1Mini"></a>
 
@@ -57,7 +57,7 @@ public const string ElevenlabsElevenRealtimeV1Mini = "elevenlabs/eleven-realtime
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L14)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModelId_GoogleGemini38Live"></a>
 
@@ -73,7 +73,7 @@ public const string GoogleGemini38Live = "google/gemini-3.8-live"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L17)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModelId_GoogleGemini38LiveExtendedThinking"></a>
 
@@ -89,7 +89,7 @@ public const string GoogleGemini38LiveExtendedThinking = "google/gemini-3.8-live
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L20)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModelId_OpenaiGptLive1"></a>
 
@@ -105,7 +105,7 @@ public const string OpenaiGptLive1 = "openai/gpt-live-1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L24)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModelId_OpenaiGptLive11"></a>
 
@@ -121,7 +121,7 @@ public const string OpenaiGptLive11 = "openai/gpt-live-1.1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L28)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L27)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModelId_OpenaiGptRealtime15"></a>
 
@@ -137,7 +137,7 @@ public const string OpenaiGptRealtime15 = "openai/gpt-realtime-1.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L30)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModelId_OpenaiGptRealtime2"></a>
 
@@ -153,7 +153,7 @@ public const string OpenaiGptRealtime2 = "openai/gpt-realtime-2"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L33)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModelId_OpenaiGptRealtime21"></a>
 
@@ -169,7 +169,7 @@ public const string OpenaiGptRealtime21 = "openai/gpt-realtime-2.1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L36)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModelId_OpenaiGptRealtimeMini"></a>
 
@@ -185,7 +185,7 @@ public const string OpenaiGptRealtimeMini = "openai/gpt-realtime-mini"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L39)
 
 <a id="Vercel_AI_Gateway_GatewayRealtimeModelId_SpacexaiGrokVoice30"></a>
 
@@ -201,4 +201,4 @@ public const string SpacexaiGrokVoice30 = "spacexai/grok-voice-3.0"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRealtimeModelSettings.cs#L42)

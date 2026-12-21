@@ -44,23 +44,6 @@ Image payloads.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L501)
 
-<a id="Vercel_AI_Operations_BatchImageGeneration_MediaTypes_"></a>
-<a id="Vercel_AI_Operations_BatchImageGeneration_MediaTypes"></a>
-
-### MediaTypes
-
-
-```csharp
-public IReadOnlyList<string?>? MediaTypes { get; set; }
-```
-
-
-Optional IANA media types corresponding positionally to [Images](#Vercel_AI_Operations_BatchImageGeneration_Images). Maps to `ImageModelV4Result.mediaTypes`.
-
-**Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L504)
-
 <a id="Vercel_AI_Operations_BatchImageGeneration_ProviderMetadata_"></a>
 <a id="Vercel_AI_Operations_BatchImageGeneration_ProviderMetadata"></a>
 
@@ -76,7 +59,7 @@ Provider metadata.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L513)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L510)
 
 <a id="Vercel_AI_Operations_BatchImageGeneration_Response_"></a>
 <a id="Vercel_AI_Operations_BatchImageGeneration_Response"></a>
@@ -93,7 +76,7 @@ Response.
 
 **Value:** [ProviderResponse](/api/Vercel.AI.Operations/ProviderResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L510)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L507)
 
 <a id="Vercel_AI_Operations_BatchImageGeneration_Usage_"></a>
 <a id="Vercel_AI_Operations_BatchImageGeneration_Usage"></a>
@@ -110,7 +93,7 @@ Usage.
 
 **Value:** [OperationUsage](/api/Vercel.AI.Operations/OperationUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L516)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L513)
 
 <a id="Vercel_AI_Operations_BatchImageGeneration_Warnings_"></a>
 <a id="Vercel_AI_Operations_BatchImageGeneration_Warnings"></a>
@@ -127,4 +110,4 @@ Warnings.
 
 **Value:** [IReadOnlyList&lt;OperationWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L507)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L504)

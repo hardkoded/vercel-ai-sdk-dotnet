@@ -140,78 +140,6 @@ Total timeout for the entire call, including all steps, in milliseconds.
 
 ## Methods
 
-<a id="Vercel_AI_Prompt_TimeoutConfiguration_GetChunkTimeoutMs_"></a>
-<a id="Vercel_AI_Prompt_TimeoutConfiguration_GetChunkTimeoutMs_Vercel_AI_Prompt_TimeoutConfiguration_"></a>
-
-### GetChunkTimeoutMs(TimeoutConfiguration?)
-
-
-```csharp
-public static int? GetChunkTimeoutMs(TimeoutConfiguration? timeout)
-```
-
-
-The chunk timeout in milliseconds, or `null` when none is configured. Maps to `getChunkTimeoutMs`.
-A [TimeSpan](https://learn.microsoft.com/dotnet/api/system.timespan) converts to the total timeout only, so it has no chunk timeout.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `timeout` | [TimeoutConfiguration](./) |  |
-
-**Returns:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/TimeoutConfiguration.cs#L126)
-
-<a id="Vercel_AI_Prompt_TimeoutConfiguration_GetFirstChunkTimeoutMs_"></a>
-<a id="Vercel_AI_Prompt_TimeoutConfiguration_GetFirstChunkTimeoutMs_Vercel_AI_Prompt_TimeoutConfiguration_"></a>
-
-### GetFirstChunkTimeoutMs(TimeoutConfiguration?)
-
-
-```csharp
-public static int? GetFirstChunkTimeoutMs(TimeoutConfiguration? timeout)
-```
-
-
-The first-chunk timeout in milliseconds, or `null` when none is configured. Maps to `getFirstChunkTimeoutMs`.
-A [TimeSpan](https://learn.microsoft.com/dotnet/api/system.timespan) converts to the total timeout only, so it has no first-chunk timeout.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `timeout` | [TimeoutConfiguration](./) |  |
-
-**Returns:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/TimeoutConfiguration.cs#L117)
-
-<a id="Vercel_AI_Prompt_TimeoutConfiguration_GetStepTimeoutMs_"></a>
-<a id="Vercel_AI_Prompt_TimeoutConfiguration_GetStepTimeoutMs_Vercel_AI_Prompt_TimeoutConfiguration_"></a>
-
-### GetStepTimeoutMs(TimeoutConfiguration?)
-
-
-```csharp
-public static int? GetStepTimeoutMs(TimeoutConfiguration? timeout)
-```
-
-
-The step timeout in milliseconds, or `null` when none is configured. Maps to `getStepTimeoutMs`.
-A [TimeSpan](https://learn.microsoft.com/dotnet/api/system.timespan) converts to the total timeout only, so it has no step timeout.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `timeout` | [TimeoutConfiguration](./) |  |
-
-**Returns:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/TimeoutConfiguration.cs#L108)
-
 <a id="Vercel_AI_Prompt_TimeoutConfiguration_GetToolTimeoutMs_"></a>
 <a id="Vercel_AI_Prompt_TimeoutConfiguration_GetToolTimeoutMs_Vercel_AI_Prompt_TimeoutConfiguration_System_String_"></a>
 
@@ -232,30 +160,6 @@ A [TimeSpan](https://learn.microsoft.com/dotnet/api/system.timespan) converts to
 | --- | --- | --- |
 | `timeout` | [TimeoutConfiguration](./) |  |
 | `toolName` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-
-**Returns:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/TimeoutConfiguration.cs#L135)
-
-<a id="Vercel_AI_Prompt_TimeoutConfiguration_GetTotalTimeoutMs_"></a>
-<a id="Vercel_AI_Prompt_TimeoutConfiguration_GetTotalTimeoutMs_Vercel_AI_Prompt_TimeoutConfiguration_"></a>
-
-### GetTotalTimeoutMs(TimeoutConfiguration?)
-
-
-```csharp
-public static int? GetTotalTimeoutMs(TimeoutConfiguration? timeout)
-```
-
-
-The total timeout in milliseconds, or `null` when none is configured. Maps to `getTotalTimeoutMs`.
-A [TimeSpan](https://learn.microsoft.com/dotnet/api/system.timespan) converts to the total timeout only, so its [TotalMs](#Vercel_AI_Prompt_TimeoutConfiguration_TotalMs) is the whole value.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `timeout` | [TimeoutConfiguration](./) |  |
 
 **Returns:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
@@ -285,4 +189,4 @@ A configuration whose total timeout is `timeout`, rounded up to a whole millisec
 
 **Returns:** [TimeoutConfiguration](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/TimeoutConfiguration.cs#L157)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/TimeoutConfiguration.cs#L121)

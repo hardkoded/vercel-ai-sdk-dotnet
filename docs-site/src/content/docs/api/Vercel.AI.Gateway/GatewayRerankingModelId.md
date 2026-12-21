@@ -41,7 +41,7 @@ public const string CohereRerankV35 = "cohere/rerank-v3.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRerankingModelSettings.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRerankingModelSettings.cs#L11)
 
 <a id="Vercel_AI_Gateway_GatewayRerankingModelId_CohereRerankV4Fast"></a>
 
@@ -57,7 +57,7 @@ public const string CohereRerankV4Fast = "cohere/rerank-v4-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRerankingModelSettings.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRerankingModelSettings.cs#L14)
 
 <a id="Vercel_AI_Gateway_GatewayRerankingModelId_CohereRerankV4Pro"></a>
 
@@ -73,7 +73,7 @@ public const string CohereRerankV4Pro = "cohere/rerank-v4-pro"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRerankingModelSettings.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRerankingModelSettings.cs#L17)
 
 <a id="Vercel_AI_Gateway_GatewayRerankingModelId_CohereRerankV5Fast"></a>
 
@@ -89,7 +89,7 @@ public const string CohereRerankV5Fast = "cohere/rerank-v5-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRerankingModelSettings.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRerankingModelSettings.cs#L20)
 
 <a id="Vercel_AI_Gateway_GatewayRerankingModelId_CohereRerankV5Pro"></a>
 
@@ -105,7 +105,7 @@ public const string CohereRerankV5Pro = "cohere/rerank-v5-pro"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRerankingModelSettings.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRerankingModelSettings.cs#L23)
 
 <a id="Vercel_AI_Gateway_GatewayRerankingModelId_VoyageRerank25"></a>
 
@@ -121,7 +121,7 @@ public const string VoyageRerank25 = "voyage/rerank-2.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRerankingModelSettings.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRerankingModelSettings.cs#L26)
 
 <a id="Vercel_AI_Gateway_GatewayRerankingModelId_VoyageRerank25Lite"></a>
 
@@ -137,7 +137,7 @@ public const string VoyageRerank25Lite = "voyage/rerank-2.5-lite"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRerankingModelSettings.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRerankingModelSettings.cs#L29)
 
 <a id="Vercel_AI_Gateway_GatewayRerankingModelId_VoyageRerank3"></a>
 
@@ -153,7 +153,7 @@ public const string VoyageRerank3 = "voyage/rerank-3"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRerankingModelSettings.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRerankingModelSettings.cs#L32)
 
 <a id="Vercel_AI_Gateway_GatewayRerankingModelId_VoyageRerank3Lite"></a>
 
@@ -169,4 +169,4 @@ public const string VoyageRerank3Lite = "voyage/rerank-3-lite"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRerankingModelSettings.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayRerankingModelSettings.cs#L35)

@@ -27,7 +27,7 @@ upstream's `APICallError` (the former `Util.ApiException` was unified into it in
 
 **Implements:** [ISerializable](https://learn.microsoft.com/dotnet/api/system.runtime.serialization.iserializable)
 
-**Derived:** [MetaVideoContentDeliveryError](/api/Vercel.AI.Meta/MetaVideoContentDeliveryError/), [AuthenticationException](/api/Vercel.AI.Provider/AuthenticationException/), [BadRequestException](/api/Vercel.AI.Provider/BadRequestException/), [InternalServerException](/api/Vercel.AI.Provider/InternalServerException/), [NotFoundException](/api/Vercel.AI.Provider/NotFoundException/), [PermissionDeniedException](/api/Vercel.AI.Provider/PermissionDeniedException/), [RateLimitException](/api/Vercel.AI.Provider/RateLimitException/), [UnprocessableEntityException](/api/Vercel.AI.Provider/UnprocessableEntityException/)
+**Derived:** [AuthenticationException](/api/Vercel.AI.Provider/AuthenticationException/), [BadRequestException](/api/Vercel.AI.Provider/BadRequestException/), [InternalServerException](/api/Vercel.AI.Provider/InternalServerException/), [NotFoundException](/api/Vercel.AI.Provider/NotFoundException/), [PermissionDeniedException](/api/Vercel.AI.Provider/PermissionDeniedException/), [RateLimitException](/api/Vercel.AI.Provider/RateLimitException/), [UnprocessableEntityException](/api/Vercel.AI.Provider/UnprocessableEntityException/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/Errors.cs#L26)
 

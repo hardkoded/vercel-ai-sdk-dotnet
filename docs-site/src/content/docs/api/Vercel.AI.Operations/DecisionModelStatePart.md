@@ -25,7 +25,7 @@ A part of decision state as the model receives it. Maps to `DecisionModelV4State
 
 **Derived:** [DecisionModelFilePart](/api/Vercel.AI.Operations/DecisionModelFilePart/), [DecisionModelJsonPart](/api/Vercel.AI.Operations/DecisionModelJsonPart/), [DecisionModelTextPart](/api/Vercel.AI.Operations/DecisionModelTextPart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L86)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L83)
 
 ## Properties
 
@@ -44,4 +44,4 @@ public string Type { get; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L94)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L91)

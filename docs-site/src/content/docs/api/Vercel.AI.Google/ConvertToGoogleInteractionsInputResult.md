@@ -1,6 +1,6 @@
 ---
 title: "ConvertToGoogleInteractionsInputResult"
-description: "The result of LanguageModelTool%7d). Maps to ConvertToGoogleInteractionsInputResult."
+description: "The result of String). Maps to ConvertToGoogleInteractionsInputResult."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class ConvertToGoogleInteractionsInputResult
 ```
 
 
-The result of `LanguageModelTool%7d)`. Maps to `ConvertToGoogleInteractionsInputResult`.
+The result of `String)`. Maps to `ConvertToGoogleInteractionsInputResult`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 

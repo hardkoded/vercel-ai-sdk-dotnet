@@ -47,7 +47,7 @@ Creates a provider. Maps to `createParallel`.
 | `options` | [ParallelProviderSettings](/api/Vercel.AI.Parallel/ParallelProviderSettings/) |  |
 | `httpClient` | [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelProvider.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelProvider.cs#L46)
 
 ## Fields
 
@@ -116,7 +116,7 @@ Provider that reads `PARALLEL_API_KEY` when a request is made. Maps to `parallel
 
 **Value:** [ParallelProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelProvider.cs#L58)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelProvider.cs#L56)
 
 <a id="Vercel_AI_Parallel_ParallelProvider_SpecificationVersion_"></a>
 <a id="Vercel_AI_Parallel_ParallelProvider_SpecificationVersion"></a>
@@ -133,7 +133,7 @@ Specification version.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelProvider.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelProvider.cs#L59)
 
 ## Methods
 
@@ -159,7 +159,7 @@ Creates a provider. Pass a handler from tests. Maps to `createParallel`.
 
 **Returns:** [ParallelProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelProvider.cs#L70)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelProvider.cs#L62)
 
 <a id="Vercel_AI_Parallel_ParallelProvider_DecisionModel_"></a>
 <a id="Vercel_AI_Parallel_ParallelProvider_DecisionModel_System_String_"></a>
@@ -182,7 +182,7 @@ Creates a web-grounded decision model. The id may be a mode this library does no
 
 **Returns:** [DecisionParallelModel](/api/Vercel.AI.Parallel/DecisionParallelModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelProvider.cs#L82)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelProvider.cs#L74)
 
 <a id="Vercel_AI_Parallel_ParallelProvider_EmbeddingModel_"></a>
 <a id="Vercel_AI_Parallel_ParallelProvider_EmbeddingModel_System_String_"></a>
@@ -205,7 +205,7 @@ Parallel has no embedding models.
 
 **Returns:** [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelProvider.cs#L108)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelProvider.cs#L100)
 
 <a id="Vercel_AI_Parallel_ParallelProvider_ImageModel_"></a>
 <a id="Vercel_AI_Parallel_ParallelProvider_ImageModel_System_String_"></a>
@@ -228,7 +228,7 @@ Parallel has no image models.
 
 **Returns:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelProvider.cs#L114)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelProvider.cs#L106)
 
 <a id="Vercel_AI_Parallel_ParallelProvider_LanguageModel_"></a>
 <a id="Vercel_AI_Parallel_ParallelProvider_LanguageModel_System_String_"></a>
@@ -251,4 +251,4 @@ Parallel has no language models.
 
 **Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelProvider.cs#L102)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Parallel/ParallelProvider.cs#L94)

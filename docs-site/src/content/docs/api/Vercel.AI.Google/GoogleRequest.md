@@ -23,7 +23,7 @@ Builds a Gemini `generateContent` body.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRequest.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRequest.cs#L49)
 
 ## Methods
 
@@ -52,4 +52,4 @@ Builds the request for a language-model call.
 
 **Returns:** [GooglePreparedRequest](/api/Vercel.AI.Google/GooglePreparedRequest/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRequest.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleRequest.cs#L72)

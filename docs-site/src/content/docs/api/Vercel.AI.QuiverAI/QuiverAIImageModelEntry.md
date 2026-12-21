@@ -23,7 +23,7 @@ A catalog entry of a QuiverAI image model. Maps to the result of `getQuiverAIIma
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L104)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L113)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Maps to `capabilities.image`.
 
 **Value:** [QuiverAIImageCapabilities](/api/Vercel.AI.QuiverAI/QuiverAIImageCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L107)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L116)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelEntry_ProviderOptions_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelEntry_ProviderOptions"></a>
@@ -59,7 +59,7 @@ Maps to `providerOptions.image`.
 
 **Value:** [IReadOnlyDictionary&lt;string, ModelCapability&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L110)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L119)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelEntry_RequestConfig_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIImageModelEntry_RequestConfig"></a>
@@ -76,4 +76,4 @@ Maps to `requestConfig.image`.
 
 **Value:** [QuiverAIImageRequestConfig](/api/Vercel.AI.QuiverAI/QuiverAIImageRequestConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L114)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L123)

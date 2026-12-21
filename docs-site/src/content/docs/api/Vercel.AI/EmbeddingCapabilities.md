@@ -1,6 +1,6 @@
 ---
 title: "EmbeddingCapabilities"
-description: "Upstream ModelCapabilities.embedding. Not sealed: a provider derives its own type to expose the extra fields its catalog declares, and its lookup returns tha..."
+description: "Upstream ModelCapabilities.embedding."
 editUrl: false
 prev: false
 next: false
@@ -15,18 +15,15 @@ Namespace: [Vercel.AI](/api/Vercel.AI/)
 
 
 ```csharp
-public class EmbeddingCapabilities
+public sealed class EmbeddingCapabilities
 ```
 
 
-Upstream `ModelCapabilities.embedding`. Not sealed: a provider derives its own type to expose the extra fields
-its catalog declares, and its lookup returns that instance, so a caller reads them with a cast.
+Upstream `ModelCapabilities.embedding`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Derived:** [CohereEmbeddingCapabilities](/api/Vercel.AI.Cohere/CohereEmbeddingCapabilities/), [DeepInfraEmbeddingCapabilities](/api/Vercel.AI.DeepInfra/DeepInfraEmbeddingCapabilities/), [PerplexityEmbeddingCapabilities](/api/Vercel.AI.Perplexity/PerplexityEmbeddingCapabilities/), [TogetherAIEmbeddingCapabilities](/api/Vercel.AI.TogetherAI/TogetherAIEmbeddingCapabilities/), [VoyageEmbeddingCapabilities](/api/Vercel.AI.Voyage/VoyageEmbeddingCapabilities/)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L166)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L160)
 
 ## Properties
 
@@ -45,7 +42,7 @@ Upstream `customDimensions`.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L172)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L166)
 
 <a id="Vercel_AI_EmbeddingCapabilities_DefaultDimensions_"></a>
 <a id="Vercel_AI_EmbeddingCapabilities_DefaultDimensions"></a>
@@ -54,12 +51,12 @@ Upstream `customDimensions`.
 
 
 ```csharp
-public int? DefaultDimensions { get; init; }
+public int DefaultDimensions { get; init; }
 ```
 
 
 Upstream `defaultDimensions`.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L169)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/ModelCapabilities.cs#L163)

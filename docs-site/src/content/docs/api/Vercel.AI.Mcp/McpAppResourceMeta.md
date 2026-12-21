@@ -23,7 +23,7 @@ Host rendering metadata from an MCP App resource. Maps to `MCPAppResourceMeta`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L433)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L412)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The unknown keys, which pass through.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L445)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L424)
 
 <a id="Vercel_AI_Mcp_McpAppResourceMeta_Csp_"></a>
 <a id="Vercel_AI_Mcp_McpAppResourceMeta_Csp"></a>
@@ -59,7 +59,7 @@ The content security policy.
 
 **Value:** [McpAppResourceCsp](/api/Vercel.AI.Mcp/McpAppResourceCsp/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L439)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L418)
 
 <a id="Vercel_AI_Mcp_McpAppResourceMeta_Permissions_"></a>
 <a id="Vercel_AI_Mcp_McpAppResourceMeta_Permissions"></a>
@@ -76,7 +76,7 @@ The requested permissions.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L442)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L421)
 
 <a id="Vercel_AI_Mcp_McpAppResourceMeta_PrefersBorder_"></a>
 <a id="Vercel_AI_Mcp_McpAppResourceMeta_PrefersBorder"></a>
@@ -93,4 +93,4 @@ Whether the host should draw a border.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L436)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L415)

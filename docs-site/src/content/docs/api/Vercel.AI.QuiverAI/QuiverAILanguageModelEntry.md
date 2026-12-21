@@ -23,7 +23,7 @@ A catalog entry of a QuiverAI language model. Maps to the result of `getQuiverAI
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L99)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Maps to `capabilities.language`.
 
 **Value:** [LanguageCapabilities](/api/Vercel.AI/LanguageCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L102)
 
 <a id="Vercel_AI_QuiverAI_QuiverAILanguageModelEntry_ProviderOptions_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAILanguageModelEntry_ProviderOptions"></a>
@@ -59,7 +59,7 @@ Maps to `providerOptions.language`.
 
 **Value:** [IReadOnlyDictionary&lt;string, ModelCapability&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L105)
 
 <a id="Vercel_AI_QuiverAI_QuiverAILanguageModelEntry_RequestConfig_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAILanguageModelEntry_RequestConfig"></a>
@@ -76,4 +76,4 @@ Maps to `requestConfig.language`.
 
 **Value:** [QuiverAILanguageRequestConfig](/api/Vercel.AI.QuiverAI/QuiverAILanguageRequestConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L109)

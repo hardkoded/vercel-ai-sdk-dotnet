@@ -23,26 +23,9 @@ Prompt cache support of an OpenAI language model. Upstream `promptCache`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIModelCapabilitiesLookup.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIModelCapabilitiesLookup.cs#L31)
 
 ## Properties
-
-<a id="Vercel_AI_OpenAI_OpenAIPromptCacheCapabilities_Breakpoints_"></a>
-<a id="Vercel_AI_OpenAI_OpenAIPromptCacheCapabilities_Breakpoints"></a>
-
-### Breakpoints
-
-
-```csharp
-public ModelCapability Breakpoints { get; init; }
-```
-
-
-Upstream `breakpoints`. `false` means the model rejects `prompt_cache_breakpoint`.
-
-**Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIModelCapabilitiesLookup.cs#L50)
 
 <a id="Vercel_AI_OpenAI_OpenAIPromptCacheCapabilities_Options_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIPromptCacheCapabilities_Options"></a>
@@ -59,7 +42,7 @@ Upstream `options`.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIModelCapabilitiesLookup.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIModelCapabilitiesLookup.cs#L37)
 
 <a id="Vercel_AI_OpenAI_OpenAIPromptCacheCapabilities_Retention_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIPromptCacheCapabilities_Retention"></a>
@@ -76,4 +59,4 @@ Upstream `retention`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIModelCapabilitiesLookup.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIModelCapabilitiesLookup.cs#L34)
