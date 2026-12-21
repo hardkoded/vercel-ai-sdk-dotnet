@@ -21,7 +21,7 @@ var result = await Decide.DecideAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/TypeSafeAiDocs.cs#L80-L96' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-typesafe-ai-1' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/TypeSafeAiDocs.cs#L79-L95' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-typesafe-ai-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Provider
@@ -61,7 +61,7 @@ var questions = new Dictionary<string, DecisionQuestion>
     ["target"] = new DecisionQuestion("box", "The cat in the image"),
 };
 ```
-<sup><a href='/examples/ArticleDocs/TypeSafeAiDocs.cs#L101-L106' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-typesafe-ai-2' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/TypeSafeAiDocs.cs#L100-L105' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-typesafe-ai-2' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Send an image in the state as described in [Images](#images). The answer has type `box` and a `DecisionBox` in `Box` with `Top`, `Bottom`, `Left`, and `Right`. Each edge is a fraction in [0, 1], measured from the top-left corner, with `Left < Right` and `Top < Bottom`. Any other box throws `InvalidResponseDataException`. The request enables the `TypeSafe-Danger-Zone-Images: true` header even when the state has no image. A box needs Jev 1.14 or later. The answer's confidence is in `ProviderMetadata` under `typesafe.confidence`, keyed by question id.
@@ -91,7 +91,7 @@ var result = await Decide.DecideAsync(
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/TypeSafeAiDocs.cs#L115-L125' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-typesafe-ai-3' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/TypeSafeAiDocs.cs#L114-L124' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-typesafe-ai-3' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Images
@@ -147,7 +147,7 @@ var state = new List<object?>
 };
 // Question: "Is the dog in `photo` the same dog as in [poster]?"
 ```
-<sup><a href='/examples/ArticleDocs/TypeSafeAiDocs.cs#L130-L161' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-typesafe-ai-4' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/TypeSafeAiDocs.cs#L129-L160' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-typesafe-ai-4' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Errors
