@@ -1234,7 +1234,7 @@ var subquadratic = SubquadraticProvider.Create(
     }
 );
 ```
-<sup><a href='/examples/ProviderDocs/SubquadraticDocs.cs#L70-L77' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-subquadratic-1' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/SubquadraticDocs.cs#L69-L76' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-subquadratic-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 The following options are optional:
@@ -1274,16 +1274,14 @@ var result = await Ai.GenerateTextAsync(
     {
         Model = subquadratic.LanguageModel("subq-savant-1.4"),
         Prompt = "Summarize the open questions in this contract.",
-        ProviderOptions = new Dictionary<string, JsonElement>
+        ProviderOptions = new SubquadraticLanguageModelChatOptions
         {
-            ["subquadratic"] = JsonDocument
-                .Parse("""{"reasoningEffort":"max"}""")
-                .RootElement.Clone(),
+            ReasoningEffort = "max",
         },
     }
 );
 ```
-<sup><a href='/examples/ProviderDocs/SubquadraticDocs.cs#L83-L97' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-subquadratic-2' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/SubquadraticDocs.cs#L82-L94' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-subquadratic-2' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `textVerbosity`, `strictJsonSchema`, and `user` are also accepted. `SubquadraticModelCatalog.ProviderOptions` describes them. Build them with a typed `SubquadraticLanguageModelChatOptions { User = ..., ReasoningEffort = ..., TextVerbosity = ..., StrictJsonSchema = ... }` and pass its `ToProviderOptions()` result as the call's `ProviderOptions`; known ids are `SubquadraticChatModelId.Savant14` and `SavantLatest` for chat and `SubquadraticDecisionModelId.Snap12` and `SnapLatest` for decision models, which take no provider-specific options (`SubquadraticDecisionModelOptions`).
@@ -1346,7 +1344,7 @@ var result = await Decide.DecideAsync(
     }
 );
 ```
-<sup><a href='/examples/ProviderDocs/SubquadraticDocs.cs#L103-L129' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-subquadratic-3' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/SubquadraticDocs.cs#L100-L126' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-subquadratic-3' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Images must be JPEG, PNG, or WebP. A media type without a subtype, such as `image`, is detected from the bytes. SubQ does not accept remote URLs, so pass file data inline. `Decide.DecideAsync` downloads URL file state before it calls the model. A file that is not an image, an image type that is not listed, an undetectable media type, or file data that is a URL or a reference throws `UnsupportedFunctionalityException` before any request.

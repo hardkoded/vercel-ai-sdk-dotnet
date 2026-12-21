@@ -87,7 +87,10 @@ var result = await Decide.DecideAsync(
         Model = provider.DecisionModel("jev-latest"),
         State = state,
         Questions = questions,
-        ProviderOptions = new TypeSafeAiDecisionModelOptions { LongContext = true },
+        ProviderOptions = new SharedProviderOptions
+        {
+            { "typesafe", new { longContext = true } },
+        },
     }
 );
 ```

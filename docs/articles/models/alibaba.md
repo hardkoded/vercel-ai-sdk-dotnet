@@ -32,7 +32,7 @@ var result = await Ai.GenerateTextAsync(
 
 Console.WriteLine(result.Text);
 ```
-<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L19-L30' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-1' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Pass the chat options with `AlibabaLanguageModelChatOptions` and assign it to `ProviderOptions` as it is: `EnableThinking`, `ThinkingBudget`, `ReasoningEffort`, `PromptCacheOptions`, `PreserveThinking` and `ParallelToolCalls`.
@@ -69,7 +69,7 @@ Console.WriteLine(
 );
 Console.WriteLine("Finish reason: " + result.FinishReason);
 ```
-<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L55-L80' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-4' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L54-L77' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-4' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Provider settings
@@ -95,7 +95,7 @@ var provider = AlibabaProvider.Create(
     }
 );
 ```
-<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L35-L43' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-2' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L34-L42' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-2' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `ChatModel(id)` and `LanguageModel(id)` create the same `AlibabaChatLanguageModel`.
@@ -188,7 +188,7 @@ foreach (
     Console.WriteLine();
 }
 ```
-<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L85-L136' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-5' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L82-L134' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-5' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Video input
@@ -224,7 +224,7 @@ Console.WriteLine(
     $"Token usage: {result.Usage.InputTokens} in, {result.Usage.OutputTokens} out"
 );
 ```
-<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L141-L167' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-6' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L139-L165' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-6' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Embedding models
@@ -236,7 +236,7 @@ Console.WriteLine(
 ```cs
 var model = AlibabaProvider.Create().Embedding("text-embedding-v4");
 ```
-<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L48-L50' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-3' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ProviderDocs/AlibabaDocs.cs#L47-L49' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-alibaba-3' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Alibaba text embedding models take up to 10 values per call. A call with more throws `TooManyEmbeddingValuesForCallException`. `EmbedMany` splits larger batches and sends them one after the other.

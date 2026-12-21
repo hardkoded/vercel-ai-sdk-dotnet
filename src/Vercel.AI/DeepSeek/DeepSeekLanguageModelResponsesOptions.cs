@@ -27,7 +27,7 @@ public sealed class DeepSeekLanguageModelResponsesOptions : SharedProviderOption
     public DeepSeekThinkingOptions? Thinking { get; set; }
 
     /// <summary>Controls the thinking strength when thinking is enabled: <c>low</c>, <c>high</c> or <c>max</c>.</summary>
-    public string? ReasoningEffort { get; set; }
+    public DeepSeekReasoningEffort? ReasoningEffort { get; set; }
 
     /// <summary>
     /// Number of most likely tokens to return at each token position (0 to 20).
@@ -53,12 +53,15 @@ public sealed class DeepSeekLanguageModelResponsesOptions : SharedProviderOption
         var json = new System.Text.Json.Nodes.JsonObject();
         if (Thinking?.Type is { } type)
         {
-            json["thinking"] = new System.Text.Json.Nodes.JsonObject { ["type"] = type };
+            json["thinking"] = new System.Text.Json.Nodes.JsonObject
+            {
+                ["type"] = DeepSeekEnums.Wire(type),
+            };
         }
 
-        if (ReasoningEffort != null)
+        if (ReasoningEffort is { } reasoningEffort)
         {
-            json["reasoningEffort"] = ReasoningEffort;
+            json["reasoningEffort"] = DeepSeekEnums.Wire(reasoningEffort);
         }
 
         if (TopLogprobs.HasValue)
@@ -125,19 +128,16 @@ public sealed class DeepSeekLanguageModelResponsesOptions : SharedProviderOption
                         && type.ValueKind != JsonValueKind.Null
                     )
                     {
-                        (options.Thinking ??= new DeepSeekThinkingOptions()).Type = OneOf(
-                            scope + ".thinking.type",
-                            type,
-                            ThinkingTypes
-                        );
+                        (options.Thinking ??= new DeepSeekThinkingOptions()).Type =
+                            DeepSeekEnums.Parse<DeepSeekThinkingType>(
+                                OneOf(scope + ".thinking.type", type, ThinkingTypes)
+                            );
                     }
 
                     break;
                 case "reasoningEffort":
-                    options.ReasoningEffort = OneOf(
-                        scope + ".reasoningEffort",
-                        value,
-                        ReasoningEfforts
+                    options.ReasoningEffort = DeepSeekEnums.Parse<DeepSeekReasoningEffort>(
+                        OneOf(scope + ".reasoningEffort", value, ReasoningEfforts)
                     );
                     break;
                 case "topLogprobs":
@@ -212,5 +212,5 @@ public sealed class DeepSeekLanguageModelResponsesOptions : SharedProviderOption
 public sealed class DeepSeekThinkingOptions
 {
     /// <summary><c>enabled</c> or <c>disabled</c>.</summary>
-    public string? Type { get; set; }
+    public DeepSeekThinkingType? Type { get; set; }
 }

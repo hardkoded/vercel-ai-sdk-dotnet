@@ -11,6 +11,47 @@ using Vercel.AI.Util;
 namespace Vercel.AI.DeepSeek;
 
 /// <summary>The <c>deepseek</c> provider options of a chat call. Maps to <c>DeepSeekLanguageModelChatOptions</c>.</summary>
+/// <summary>Thinking type of <see cref="DeepSeekThinkingOptions"/>.</summary>
+public enum DeepSeekThinkingType
+{
+    /// <summary><c>adaptive</c>. Not a canonical DeepSeek value: it is mapped to <c>enabled</c> with a warning.</summary>
+    Adaptive,
+
+    /// <summary><c>enabled</c>.</summary>
+    Enabled,
+
+    /// <summary><c>disabled</c>.</summary>
+    Disabled,
+}
+
+/// <summary>Reasoning effort of the DeepSeek chat and responses options. The responses API accepts <c>Low</c>, <c>High</c> and <c>Max</c>.</summary>
+public enum DeepSeekReasoningEffort
+{
+    /// <summary><c>low</c>.</summary>
+    Low,
+
+    /// <summary><c>medium</c>.</summary>
+    Medium,
+
+    /// <summary><c>high</c>.</summary>
+    High,
+
+    /// <summary><c>xhigh</c>.</summary>
+    XHigh,
+
+    /// <summary><c>max</c>.</summary>
+    Max,
+}
+
+internal static class DeepSeekEnums
+{
+    internal static string Wire<T>(T value)
+        where T : struct, Enum => value.ToString().ToLowerInvariant();
+
+    internal static T Parse<T>(string wire)
+        where T : struct, Enum => (T)Enum.Parse(typeof(T), wire, ignoreCase: true);
+}
+
 public sealed class DeepSeekLanguageModelChatOptions : SharedProviderOptions
 {
     /// <inheritdoc />
@@ -43,7 +84,7 @@ public sealed class DeepSeekLanguageModelChatOptions : SharedProviderOptions
     public DeepSeekThinkingOptions? Thinking { get; set; }
 
     /// <summary>Controls the thinking strength for DeepSeek V4 reasoning models: <c>low</c>, <c>high</c> or <c>max</c>.</summary>
-    public string? ReasoningEffort { get; set; }
+    public DeepSeekReasoningEffort? ReasoningEffort { get; set; }
 
     /// <summary>
     /// Whether to use strict JSON schema validation for structured outputs. Only applies when the serving endpoint supports
@@ -78,12 +119,12 @@ public sealed class DeepSeekLanguageModelChatOptions : SharedProviderOptions
 
         if (Thinking?.Type is { } type)
         {
-            json["thinking"] = new JsonObject { ["type"] = type };
+            json["thinking"] = new JsonObject { ["type"] = DeepSeekEnums.Wire(type) };
         }
 
-        if (ReasoningEffort != null)
+        if (ReasoningEffort is { } reasoningEffort)
         {
-            json["reasoningEffort"] = ReasoningEffort;
+            json["reasoningEffort"] = DeepSeekEnums.Wire(reasoningEffort);
         }
 
         if (StrictJsonSchema is { } strict)
@@ -236,7 +277,10 @@ public sealed class DeepSeekLanguageModelChatOptions : SharedProviderOptions
                     )
                     {
                         var thinkingType = OneOf(scope + ".thinking.type", type, ThinkingTypes);
-                        options.Thinking = new DeepSeekThinkingOptions { Type = thinkingType };
+                        options.Thinking = new DeepSeekThinkingOptions
+                        {
+                            Type = DeepSeekEnums.Parse<DeepSeekThinkingType>(thinkingType),
+                        };
                     }
                     else
                     {
@@ -245,10 +289,8 @@ public sealed class DeepSeekLanguageModelChatOptions : SharedProviderOptions
 
                     break;
                 case "reasoningEffort":
-                    options.ReasoningEffort = OneOf(
-                        scope + ".reasoningEffort",
-                        value,
-                        ReasoningEfforts
+                    options.ReasoningEffort = DeepSeekEnums.Parse<DeepSeekReasoningEffort>(
+                        OneOf(scope + ".reasoningEffort", value, ReasoningEfforts)
                     );
                     break;
                 case "strictJsonSchema":

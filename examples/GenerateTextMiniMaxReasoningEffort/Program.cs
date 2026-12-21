@@ -18,7 +18,7 @@ var model = MiniMaxProvider.Create().Chat("minimax-m3.1-flash");
 var options = new MiniMaxLanguageModelOptions
 {
     // Try "low", "medium", "high", "xhigh", or "max".
-    Effort = "xhigh",
+    Effort = MiniMaxEffort.XHigh,
 };
 
 var result = await Ai.GenerateTextAsync(

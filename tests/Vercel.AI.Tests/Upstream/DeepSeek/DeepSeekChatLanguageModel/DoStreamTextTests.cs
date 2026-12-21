@@ -133,7 +133,7 @@ public sealed class DoStreamTextTests
         options.PresencePenalty = 0.6;
         options.ProviderOptions = new DeepSeekLanguageModelChatOptions
         {
-            Thinking = new DeepSeekThinkingOptions { Type = "disabled" },
+            Thinking = new DeepSeekThinkingOptions { Type = DeepSeekThinkingType.Disabled },
         }.ToProviderOptions();
 
         var parts = await Stream(CreateChatModel(handler, "deepseek-v4-flash"), options);

@@ -73,7 +73,10 @@ var result = await Extract.ExtractAsync(
                 Items = "text",
             },
         },
-        ProviderOptions = new ScaleDownExtractionModelOptions { Threshold = 0.5 },
+        ProviderOptions = new SharedProviderOptions
+        {
+            { "scaledown", new { threshold = 0.5 } },
+        },
     }
 );
 ```

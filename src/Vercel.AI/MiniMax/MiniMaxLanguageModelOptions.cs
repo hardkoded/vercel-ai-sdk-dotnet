@@ -9,15 +9,63 @@ using Vercel.AI.Provider;
 
 namespace Vercel.AI.MiniMax;
 
+/// <summary>Thinking type of <see cref="MiniMaxThinkingOptions"/>.</summary>
+public enum MiniMaxThinkingType
+{
+    /// <summary><c>adaptive</c>.</summary>
+    Adaptive,
+
+    /// <summary><c>disabled</c>.</summary>
+    Disabled,
+}
+
+/// <summary>Reasoning effort of <see cref="MiniMaxLanguageModelOptions.Effort"/>.</summary>
+public enum MiniMaxEffort
+{
+    /// <summary><c>low</c>.</summary>
+    Low,
+
+    /// <summary><c>medium</c>.</summary>
+    Medium,
+
+    /// <summary><c>high</c>.</summary>
+    High,
+
+    /// <summary><c>xhigh</c>.</summary>
+    XHigh,
+
+    /// <summary><c>max</c>.</summary>
+    Max,
+}
+
+/// <summary>Request admission tier of <see cref="MiniMaxLanguageModelOptions.ServiceTier"/>.</summary>
+public enum MiniMaxServiceTier
+{
+    /// <summary><c>standard</c>.</summary>
+    Standard,
+
+    /// <summary><c>priority</c>.</summary>
+    Priority,
+}
+
+/// <summary>Image processing detail of <see cref="MiniMaxImagePartOptions.Detail"/>.</summary>
+public enum MiniMaxImageDetail
+{
+    /// <summary><c>low</c>.</summary>
+    Low,
+
+    /// <summary><c>default</c>.</summary>
+    Default,
+
+    /// <summary><c>high</c>.</summary>
+    High,
+}
+
 /// <summary>Thinking mode of <see cref="MiniMaxLanguageModelOptions.Thinking"/>. Maps to the <c>thinking</c> object of <c>MiniMaxLanguageModelOptions</c>.</summary>
 public sealed class MiniMaxThinkingOptions
 {
-    /// <summary>Thinking types accepted by <see cref="Type"/>.</summary>
-    public static IReadOnlyList<string> MiniMaxThinkingTypes { get; } =
-        new[] { "adaptive", "disabled" };
-
     /// <summary><c>adaptive</c> or <c>disabled</c>.</summary>
-    public string? Type { get; set; }
+    public MiniMaxThinkingType? Type { get; set; }
 }
 
 /// <summary>The <c>minimax</c> provider options of a chat call. Maps to <c>MiniMaxLanguageModelOptions</c> (<c>minimaxLanguageModelOptions</c>).</summary>
@@ -26,22 +74,14 @@ public sealed class MiniMaxLanguageModelOptions : SharedProviderOptions
     /// <inheritdoc />
     protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
 
-    /// <summary>Efforts accepted by <see cref="Effort"/>.</summary>
-    public static IReadOnlyList<string> MiniMaxEfforts { get; } =
-        new[] { "low", "medium", "high", "xhigh", "max" };
-
-    /// <summary>Service tiers accepted by <see cref="ServiceTier"/>.</summary>
-    public static IReadOnlyList<string> MiniMaxServiceTiers { get; } =
-        new[] { "standard", "priority" };
-
     /// <summary>
     /// Reasoning effort for MiniMax M3.1 and later models: <c>low</c>, <c>medium</c>, <c>high</c>, <c>xhigh</c>, or <c>max</c>.
     /// Higher levels can use more reasoning tokens and increase latency. Defaults to the server's setting.
     /// </summary>
-    public string? Effort { get; set; }
+    public MiniMaxEffort? Effort { get; set; }
 
     /// <summary>Request admission tier: <c>standard</c> or <c>priority</c>. Priority admission is billed at 1.5x standard.</summary>
-    public string? ServiceTier { get; set; }
+    public MiniMaxServiceTier? ServiceTier { get; set; }
 
     /// <summary>Thinking mode.</summary>
     public MiniMaxThinkingOptions? Thinking { get; set; }
@@ -53,32 +93,31 @@ public sealed class MiniMaxLanguageModelOptions : SharedProviderOptions
     /// <exception cref="InvalidArgumentException">An option has the wrong value.</exception>
     public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
     {
-        MiniMaxOptionChecks.OneOf("effort", Effort, MiniMaxEfforts);
-        MiniMaxOptionChecks.OneOf("serviceTier", ServiceTier, MiniMaxServiceTiers);
+        MiniMaxOptionChecks.Defined("effort", Effort);
+        MiniMaxOptionChecks.Defined("serviceTier", ServiceTier);
         if (Thinking is not null)
         {
             MiniMaxOptionChecks.Required("thinking.type", Thinking.Type);
-            MiniMaxOptionChecks.OneOf(
-                "thinking.type",
-                Thinking.Type,
-                MiniMaxThinkingOptions.MiniMaxThinkingTypes
-            );
+            MiniMaxOptionChecks.Defined("thinking.type", Thinking.Type);
         }
 
         var json = new JsonObject();
-        if (Effort is not null)
+        if (Effort is { } effort)
         {
-            json["effort"] = Effort;
+            json["effort"] = MiniMaxOptionChecks.Wire(effort);
         }
 
-        if (ServiceTier is not null)
+        if (ServiceTier is { } serviceTier)
         {
-            json["serviceTier"] = ServiceTier;
+            json["serviceTier"] = MiniMaxOptionChecks.Wire(serviceTier);
         }
 
         if (Thinking is not null)
         {
-            json["thinking"] = new JsonObject { ["type"] = Thinking.Type };
+            json["thinking"] = new JsonObject
+            {
+                ["type"] = MiniMaxOptionChecks.Wire(Thinking.Type!.Value),
+            };
         }
 
         return MiniMaxOptionChecks.Wrap(json);
@@ -113,22 +152,18 @@ public sealed class MiniMaxImagePartOptions : SharedProviderOptions
     /// <inheritdoc />
     protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
 
-    /// <summary>Details accepted by <see cref="Detail"/>.</summary>
-    public static IReadOnlyList<string> MiniMaxImageDetails { get; } =
-        new[] { "low", "default", "high" };
-
     /// <summary>Image processing detail: <c>low</c>, <c>default</c>, or <c>high</c>. Omit to use the server default.</summary>
-    public string? Detail { get; set; }
+    public MiniMaxImageDetail? Detail { get; set; }
 
     /// <summary>Validates the options and returns them as provider options under <c>minimax</c>.</summary>
     /// <exception cref="InvalidArgumentException">An option has the wrong value.</exception>
     public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
     {
-        MiniMaxOptionChecks.OneOf("detail", Detail, MiniMaxImageDetails);
+        MiniMaxOptionChecks.Defined("detail", Detail);
         var json = new JsonObject();
-        if (Detail is not null)
+        if (Detail is { } detail)
         {
-            json["detail"] = Detail;
+            json["detail"] = MiniMaxOptionChecks.Wire(detail);
         }
 
         return MiniMaxOptionChecks.Wrap(json);
@@ -169,19 +204,27 @@ public sealed class MiniMaxVideoPartOptions : SharedProviderOptions
 
 internal static class MiniMaxOptionChecks
 {
-    internal static void OneOf(string name, string? value, IReadOnlyList<string> allowed)
+    internal static void Defined<T>(string name, T? value)
+        where T : struct, Enum
     {
-        if (value is not null && !allowed.Contains(value))
+        if (value is { } v && !Enum.IsDefined(typeof(T), v))
         {
             throw new InvalidArgumentException(
                 "providerOptions",
                 name,
-                name + " must be one of " + string.Join(", ", allowed) + "."
+                name
+                    + " must be one of "
+                    + string.Join(", ", Enum.GetValues(typeof(T)).Cast<T>().Select(Wire))
+                    + "."
             );
         }
     }
 
-    internal static void Required(string name, string? value)
+    internal static string Wire<T>(T value)
+        where T : struct, Enum => value.ToString().ToLowerInvariant();
+
+    internal static void Required<T>(string name, T? value)
+        where T : struct
     {
         if (value is null)
         {

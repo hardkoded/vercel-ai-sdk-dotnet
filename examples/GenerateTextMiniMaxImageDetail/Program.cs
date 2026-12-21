@@ -33,7 +33,10 @@ var result = await Ai.GenerateTextAsync(
                     null
                 )
                 {
-                    ProviderOptions = new MiniMaxImagePartOptions { Detail = "high" },
+                    ProviderOptions = new MiniMaxImagePartOptions
+                    {
+                        Detail = MiniMaxImageDetail.High,
+                    },
                 },
             ]),
         ],
