@@ -230,7 +230,10 @@ public sealed class McpClientTests
     )]
     public async Task ShouldNotRetryToolCallsByDefault()
     {
-        var transport = new FailsFirstToolCallTransport("transient-http", "{\"readOnlyHint\":true}");
+        var transport = new FailsFirstToolCallTransport(
+            "transient-http",
+            "{\"readOnlyHint\":true}"
+        );
         var tools = await Client.ConnectAsync(transport);
         using var input = JsonDocument.Parse("{\"value\":\"test\"}");
 
@@ -248,7 +251,10 @@ public sealed class McpClientTests
     )]
     public async Task ShouldRetryTransientHttpToolCallFailuresWhenMaxRetriesIsConfigured()
     {
-        var transport = new FailsFirstToolCallTransport("transient-http", "{\"readOnlyHint\":true}");
+        var transport = new FailsFirstToolCallTransport(
+            "transient-http",
+            "{\"readOnlyHint\":true}"
+        );
         var tools = await Client.ConnectAsync(transport, new McpClientOptions { MaxRetries = 1 });
         using var input = JsonDocument.Parse("{\"value\":\"test\"}");
 
@@ -430,7 +436,10 @@ public sealed class McpClientTests
     )]
     public async Task ShouldNotRetryInvalidArgumentJsonRpcErrors()
     {
-        var transport = new FailsFirstToolCallTransport("invalid-params", "{\"readOnlyHint\":true}");
+        var transport = new FailsFirstToolCallTransport(
+            "invalid-params",
+            "{\"readOnlyHint\":true}"
+        );
         var tools = await Client.ConnectAsync(transport, new McpClientOptions { MaxRetries = 2 });
         using var input = JsonDocument.Parse("{\"value\":\"test\"}");
 
@@ -467,7 +476,10 @@ public sealed class McpClientTests
     )]
     public async Task ShouldNotRetrySuccessfulMcpToolResultsWithIsError()
     {
-        var transport = new FailsFirstToolCallTransport("tool-result-error", "{\"readOnlyHint\":true}");
+        var transport = new FailsFirstToolCallTransport(
+            "tool-result-error",
+            "{\"readOnlyHint\":true}"
+        );
         var tools = await Client.ConnectAsync(transport, new McpClientOptions { MaxRetries = 2 });
         using var input = JsonDocument.Parse("{\"value\":\"test\"}");
 
@@ -1174,7 +1186,9 @@ public sealed class McpClientTests
                     break;
                 case "tools/list":
                     json =
-                        "{\"tools\":[{\"name\":\"retry-tool\",\"description\":\"A retry test tool\"," + (annotations is null ? "" : "\"annotations\":" + annotations + ",") + "\"inputSchema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"}}}}]}";
+                        "{\"tools\":[{\"name\":\"retry-tool\",\"description\":\"A retry test tool\","
+                        + (annotations is null ? "" : "\"annotations\":" + annotations + ",")
+                        + "\"inputSchema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"}}}}]}";
                     break;
                 case "tools/call":
                     ToolCallAttempts++;

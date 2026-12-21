@@ -2125,7 +2125,7 @@ public sealed partial class McpClient
             error =>
                 Task.FromResult(
                     IsRetryableMcpToolCallError(error)
-                    && (repeatable || IsRequestNotSentError(error))
+                        && (repeatable || IsRequestNotSentError(error))
                 ),
             new RetryOptions
             {
@@ -2146,7 +2146,13 @@ public sealed partial class McpClient
     )
     {
         // Without a tool definition, assume that repeating the call is not safe.
-        return CallToolInternalAsync(name, arguments, repeatable: false, cancellationToken, options);
+        return CallToolInternalAsync(
+            name,
+            arguments,
+            repeatable: false,
+            cancellationToken,
+            options
+        );
     }
 
     private async Task<JsonElement> CallToolInternalAsync(
