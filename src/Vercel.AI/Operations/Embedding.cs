@@ -532,7 +532,7 @@ public static class Embed
             EmbedEventValue<string, IReadOnlyList<string>>.FromOne(request.Value),
             maxRetries,
             headers,
-            request.ProviderOptions,
+            request.ProviderOptionsElement,
             request.Dimensions
         );
         return await telemetryDispatcher
@@ -571,7 +571,7 @@ public static class Embed
                                         new EmbeddingModelCall(
                                             values,
                                             headers,
-                                            request.ProviderOptions,
+                                            request.ProviderOptionsElement,
                                             ct,
                                             request.Dimensions
                                         ),
@@ -745,7 +745,7 @@ public static class EmbedMany
             EmbedEventValue<string, IReadOnlyList<string>>.FromMany(values),
             maxRetries,
             headers,
-            request.ProviderOptions,
+            request.ProviderOptionsElement,
             request.Dimensions
         );
         return await telemetryDispatcher
@@ -770,7 +770,7 @@ public static class EmbedMany
                                 request,
                                 values,
                                 headers,
-                                request.ProviderOptions,
+                                request.ProviderOptionsElement,
                                 token,
                                 callId,
                                 "ai.embedMany.doEmbed",
@@ -936,7 +936,7 @@ public static class EmbedMany
     {
         var options = await model
             .TransformProviderOptionsAsync(
-                request.ProviderOptions,
+                request.ProviderOptionsElement,
                 values,
                 startIndex,
                 startIndex + chunk.Count,

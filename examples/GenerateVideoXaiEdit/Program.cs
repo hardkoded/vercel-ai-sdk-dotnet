@@ -19,11 +19,11 @@ var result = await GenerateVideo.GenerateVideoAsync(
     {
         Model = xai.Video("grok-imagine-video-1.5"),
         Prompt = new VideoPrompt("Render this cat as a dog in the style of 90s anime."),
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             """
             { "xai": { "mode": "edit-video", "videoUrl": "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/prudence.mp4", "pollTimeoutMs": 600000 } }
             """
-        ),
+        )),
     }
 );
 #endregion

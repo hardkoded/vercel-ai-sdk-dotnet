@@ -613,8 +613,12 @@ public class OperationRequest
     /// <summary>Extra HTTP headers.</summary>
     public IReadOnlyDictionary<string, string>? Headers { get; set; }
 
-    /// <summary>Provider-specific options.</summary>
-    public JsonElement? ProviderOptions { get; set; }
+    /// <summary>
+    /// Provider-specific options. Accepts the result of a typed options object's <c>ToProviderOptions()</c>.
+    /// </summary>
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
+
+    internal JsonElement? ProviderOptionsElement => OperationJson.ToElement(ProviderOptions);
 
     /// <summary>Values copied onto user callbacks. Telemetry receives the filtered copy.</summary>
     public IReadOnlyDictionary<string, object?>? RuntimeContext { get; set; }
@@ -907,6 +911,32 @@ public static class OperationJson
         {
             return document.RootElement.Clone();
         }
+    }
+
+    /// <summary>
+    /// Converts a JSON object keyed by provider name to a provider options dictionary. Use it to pass a raw JSON
+    /// document as <c>ProviderOptions</c>.
+    /// </summary>
+    public static IReadOnlyDictionary<string, JsonElement>? ToProviderOptions(JsonElement? element)
+    {
+        if (element is not { ValueKind: JsonValueKind.Object } value)
+        {
+            return null;
+        }
+
+        var result = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+        foreach (var property in value.EnumerateObject())
+        {
+            result[property.Name] = property.Value.Clone();
+        }
+
+        return result;
+    }
+
+    /// <summary>Converts a provider options dictionary to a JSON object, or null when there are none.</summary>
+    internal static JsonElement? ToElement(IReadOnlyDictionary<string, JsonElement>? options)
+    {
+        return options is null ? null : Serialize(options);
     }
 
     /// <summary>Serializes a value.</summary>

@@ -149,7 +149,7 @@ public sealed class QuiverAIParityTests
                             "Make the icon blue.",
                             new object?[] { Encoding.UTF8.GetBytes("<svg><g></svg>") }
                         ),
-                        ProviderOptions = Json("{\"quiverai\":{\"operation\":\"edit\"}}"),
+                        ProviderOptions = OperationJson.ToProviderOptions(Json("{\"quiverai\":{\"operation\":\"edit\"}}")),
                     }
                 )
             )
@@ -181,7 +181,7 @@ public sealed class QuiverAIParityTests
                             }
                         ),
                         N = 2,
-                        ProviderOptions = Json("{\"quiverai\":{\"operation\":\"edit\"}}"),
+                        ProviderOptions = OperationJson.ToProviderOptions(Json("{\"quiverai\":{\"operation\":\"edit\"}}")),
                     }
                 )
             )
@@ -228,7 +228,7 @@ public sealed class QuiverAIParityTests
                     ),
                     N = 2,
                     MaxImagesPerCall = 1,
-                    ProviderOptions = useMiddleware ? null : providerOptions,
+                    ProviderOptions = OperationJson.ToProviderOptions(useMiddleware ? null : providerOptions),
                 }
             )
             .ConfigureAwait(false);
@@ -694,7 +694,7 @@ public sealed class QuiverAIParityTests
                         null,
                         new object?[] { dataUrl ? "data:image/svg+xml;base64," + base64 : base64 }
                     ),
-                    ProviderOptions = Json("{\"quiverai\":{\"operation\":\"animate\"}}"),
+                    ProviderOptions = OperationJson.ToProviderOptions(Json("{\"quiverai\":{\"operation\":\"animate\"}}")),
                 }
             )
             .ConfigureAwait(false);
@@ -953,7 +953,7 @@ public sealed class QuiverAIParityTests
                 {
                     Model = Model(handler, "arrow-2"),
                     Prompt = new ImagePrompt("Add a blue background.", new object?[] { base64 }),
-                    ProviderOptions = Json("{\"quiverai\":{\"operation\":\"edit\"}}"),
+                    ProviderOptions = OperationJson.ToProviderOptions(Json("{\"quiverai\":{\"operation\":\"edit\"}}")),
                 }
             )
             .ConfigureAwait(false);

@@ -21,7 +21,7 @@ var result = await Embed.EmbedAsync(
     {
         Model = (IEmbeddingCaller)CohereProvider.Create().EmbeddingModel("embed-v4.0"),
         Value = "A drawing of a cat",
-        ProviderOptions = JsonSerializer.SerializeToElement(
+        ProviderOptions = OperationJson.ToProviderOptions(JsonSerializer.SerializeToElement(
             new
             {
                 cohere = new
@@ -40,7 +40,7 @@ var result = await Embed.EmbedAsync(
                     },
                 },
             }
-        ),
+        )),
     }
 );
 

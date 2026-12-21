@@ -22,11 +22,11 @@ var result = await GenerateVideo.GenerateVideoAsync(
         Duration = 4,
         AspectRatio = "16:9",
         // Meta recommends an end-user identifier and requires one for some accounts.
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             """
             { "meta": { "safetyIdentifier": "ai-sdk-example" } }
             """
-        ),
+        )),
     }
 );
 

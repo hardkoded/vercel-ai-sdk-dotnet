@@ -21,11 +21,11 @@ var result = await GenerateVideo.GenerateVideoAsync(
         Prompt = new VideoPrompt("A yorkie among dandelions at Crissy Field in San Francisco."),
         AspectRatio = "16:9",
         Duration = 5,
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             """
             { "xai": { "user": "example-user-123", "pollTimeoutMs": 600000 } }
             """
-        ),
+        )),
     }
 );
 #endregion

@@ -243,7 +243,7 @@ public sealed class BatchTypesTests
                         FrequencyPenalty = 1,
                         Seed = 1,
                         Reasoning = "low",
-                        ProviderOptions = JsonDocument.Parse("{}").RootElement,
+                        ProviderOptions = OperationJson.ToProviderOptions(JsonDocument.Parse("{}").RootElement),
                     },
                     new ImageBatchRequest("image-1", "image-a")
                     {

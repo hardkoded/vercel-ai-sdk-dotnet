@@ -33,7 +33,7 @@ var result = await Transcribe.TranscribeAsync(
     {
         Model = (ITranscriptionCaller)provider.TranscriptionModel("nova-3-medical"),
         Audio = speech.Audio.Data,
-        ProviderOptions = OperationJson.Parse("""{"deepgram":{"smartFormat":true}}"""),
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("""{"deepgram":{"smartFormat":true}}""")),
     }
 );
 

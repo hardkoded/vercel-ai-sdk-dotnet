@@ -25,7 +25,7 @@ var speech = await GenerateSpeech.GenerateSpeechAsync(
         Voice = "haley",
         Text = "Hello from the AI SDK! Flux detects when a speaker has finished their turn.",
         OutputFormat = "pcm",
-        ProviderOptions = OperationJson.Parse("""{"deepgram":{"sampleRate":16000}}"""),
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("""{"deepgram":{"sampleRate":16000}}""")),
     },
     CancellationToken.None
 );
@@ -55,9 +55,9 @@ var result = StreamTranscribe.Start(
         Model = (ITranscriptionCaller)provider.TranscriptionModel("flux-general-en"),
         Audio = audio,
         InputAudioFormat = new AudioFormat("audio/pcm", 16000),
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             """{"deepgram":{"streaming":{"eotThreshold":0.7,"eotTimeoutMs":3000}}}"""
-        ),
+        )),
         CancellationToken = timeout.Token,
     }
 );

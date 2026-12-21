@@ -624,7 +624,7 @@ public static class GenerateVideo
             ? request.CancellationToken
             : cancellationToken;
         var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
-        var providerOptions = request.ProviderOptions ?? OperationJson.Parse("{}");
+        var providerOptions = request.ProviderOptionsElement ?? OperationJson.Parse("{}");
         var inputs = Normalize(request.Prompt, request.FrameImages, request.InputReferences);
         var maxPerCall = request.MaxVideosPerCall
             ?? await model.ResolveMaxVideosPerCallAsync(token).ConfigureAwait(false)
@@ -1380,7 +1380,7 @@ public static class StartVideo
             inputs.FrameImages,
             inputs.InputReferences,
             request.GenerateAudio,
-            request.ProviderOptions ?? OperationJson.Parse("{}"),
+            request.ProviderOptionsElement ?? OperationJson.Parse("{}"),
             headers,
             token,
             request.WebhookUrl

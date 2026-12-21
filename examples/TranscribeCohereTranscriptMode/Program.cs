@@ -28,9 +28,9 @@ var result = await Transcribe.TranscribeAsync(
         Audio = await File.ReadAllBytesAsync(audioPath),
         // transcriptMode "clean" removes filler words and repetitions from the transcript.
         // language "en" skips automatic language detection.
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             """{"cohere":{"transcriptMode":"clean","language":"en"}}"""
-        ),
+        )),
     }
 );
 

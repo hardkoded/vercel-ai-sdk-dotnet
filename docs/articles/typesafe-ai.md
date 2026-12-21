@@ -89,7 +89,7 @@ var result = await Decide.DecideAsync(
         Model = provider.DecisionModel("jev-latest"),
         State = state,
         Questions = questions,
-        ProviderOptions = OperationJson.Parse("""{"typesafe":{"longContext":true}}"""),
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("""{"typesafe":{"longContext":true}}""")),
     }
 );
 ```

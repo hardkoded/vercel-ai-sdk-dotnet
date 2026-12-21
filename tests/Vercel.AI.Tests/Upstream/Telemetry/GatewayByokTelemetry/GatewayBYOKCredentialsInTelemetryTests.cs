@@ -95,7 +95,7 @@ public sealed class GatewayBYOKCredentialsInTelemetryTests
                     {
                         ["invoiceNumber"] = new("text"),
                     },
-                    ProviderOptions = GatewayOptionsJson,
+                    ProviderOptions = OperationJson.ToProviderOptions(GatewayOptionsJson),
                     Telemetry = new TelemetryOptions { Integrations = [Integration(events)] },
                 }
             )

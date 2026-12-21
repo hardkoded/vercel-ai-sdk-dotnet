@@ -32,9 +32,9 @@ var result = await Transcribe.TranscribeAsync(
     {
         Model = (ITranscriptionCaller)provider.TranscriptionModel("nova-3"),
         Audio = speech.Audio.Data,
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             """{"deepgram":{"summarize":"v2","topics":true,"intents":true,"sentiment":true,"detectEntities":true,"diarize":true}}"""
-        ),
+        )),
     }
 );
 

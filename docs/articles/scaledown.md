@@ -73,9 +73,9 @@ var result = await Extract.ExtractAsync(
                 Items = "text",
             },
         },
-        ProviderOptions = JsonDocument
+        ProviderOptions = OperationJson.ToProviderOptions(JsonDocument
             .Parse("""{"scaledown":{"threshold":0.5}}""")
-            .RootElement.Clone(),
+            .RootElement.Clone()),
     }
 );
 ```

@@ -26,7 +26,7 @@ var source = await GenerateVideo.GenerateVideoAsync(
         Prompt = new VideoPrompt("A cat sitting on a sunlit windowsill, tail gently swishing."),
         Duration = 5,
         AspectRatio = "16:9",
-        ProviderOptions = OperationJson.Parse("""{ "xai": { "pollTimeoutMs": 600000 } }"""),
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("""{ "xai": { "pollTimeoutMs": 600000 } }""")),
     }
 );
 
@@ -46,7 +46,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
             "The cat slowly turns its head, notices a butterfly, and leaps off the windowsill."
         ),
         Duration = 6,
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             new JsonObject
             {
                 ["xai"] = new JsonObject
@@ -56,7 +56,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
                     ["pollTimeoutMs"] = 600000,
                 },
             }.ToJsonString()
-        ),
+        )),
     }
 );
 #endregion

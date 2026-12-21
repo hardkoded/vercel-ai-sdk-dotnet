@@ -210,7 +210,7 @@ public sealed class ExtractionModelResolutionTests : DecisionDefaultProviderFixt
                 State = "Total: 12",
                 Fields = fields,
                 Headers = new Dictionary<string, string> { ["x-test"] = "header" },
-                ProviderOptions = Json("""{"test":{"flag":true}}"""),
+                ProviderOptions = OperationJson.ToProviderOptions(Json("""{"test":{"flag":true}}""")),
             }
         );
 

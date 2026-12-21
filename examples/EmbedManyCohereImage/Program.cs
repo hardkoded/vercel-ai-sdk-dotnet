@@ -22,7 +22,7 @@ var result = await EmbedMany.EmbedManyAsync(
     {
         Model = (IEmbeddingCaller)CohereProvider.Create().EmbeddingModel("embed-v4.0"),
         Values = ["", "A drawing of a cat", "A photo of a rainy city"],
-        ProviderOptions = JsonSerializer.SerializeToElement(
+        ProviderOptions = OperationJson.ToProviderOptions(JsonSerializer.SerializeToElement(
             new
             {
                 cohere = new
@@ -45,7 +45,7 @@ var result = await EmbedMany.EmbedManyAsync(
                     },
                 },
             }
-        ),
+        )),
     }
 );
 

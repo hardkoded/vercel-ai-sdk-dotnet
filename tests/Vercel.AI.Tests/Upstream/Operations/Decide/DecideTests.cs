@@ -65,7 +65,7 @@ public sealed class DecideTests
                     Questions = questions,
                     CancellationToken = source.Token,
                     Headers = new Dictionary<string, string> { ["custom"] = "value" },
-                    ProviderOptions = OperationJson.Parse("{\"test\":{\"option\":true}}"),
+                    ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("{\"test\":{\"option\":true}}")),
                 }
             );
             Assert.Single(model.Calls);

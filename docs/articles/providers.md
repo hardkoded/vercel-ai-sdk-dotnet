@@ -776,9 +776,9 @@ var result = await GenerateImage.GenerateImageAsync(
     {
         Model = gateway.ImageModel("bfl/flux-kontext-pro"),
         Text = "A mountain lake at sunrise",
-        ProviderOptions = JsonDocument
+        ProviderOptions = OperationJson.ToProviderOptions(JsonDocument
             .Parse("""{ "gateway": { "experimental_streamingImageDecoding": true } }""")
-            .RootElement.Clone(),
+            .RootElement.Clone()),
     }
 );
 ```
@@ -911,7 +911,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
             "The product in <Picture 1> rotates slowly on a table. No music."
         ),
         AspectRatio = "16:9",
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             """
             {
               "heygen": {
@@ -921,7 +921,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
               }
             }
             """
-        ),
+        )),
     }
 );
 ```
@@ -1439,7 +1439,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
         Prompt = new VideoPrompt("A quiet rainstorm over a neon-lit alley at dusk."),
         AspectRatio = "adaptive",
         Duration = 5,
-        ProviderOptions = OperationJson.Parse("""{ "klingai": { "resolution": "1080p" } }"""),
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("""{ "klingai": { "resolution": "1080p" } }""")),
     }
 );
 ```
@@ -1474,9 +1474,9 @@ var draft = await GenerateVideo.GenerateVideoAsync(
         Model = klingai.VideoModel("kling-4.5-preview"),
         Prompt = new VideoPrompt("A ceramic teapot pouring steam in warm morning sunlight."),
         Duration = 15,
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             """{ "klingai": { "resolution": "480p", "promptMode": "director" } }"""
-        ),
+        )),
     }
 );
 ```
@@ -1495,7 +1495,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
         ),
         AspectRatio = "16:9",
         Duration = 5,
-        ProviderOptions = OperationJson.Parse("""{ "klingai": { "mode": "std" } }"""),
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("""{ "klingai": { "mode": "std" } }""")),
     }
 );
 ```
@@ -1518,9 +1518,9 @@ var result = await GenerateVideo.GenerateVideoAsync(
             "https://example.com/start-frame.png"
         ),
         Duration = 5,
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             """{ "klingai": { "mode": "pro", "imageTail": "https://example.com/end-frame.png" } }"""
-        ),
+        )),
     }
 );
 ```
@@ -1541,7 +1541,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
         Prompt = new VideoPrompt(""),
         AspectRatio = "16:9",
         Duration = 10,
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             """
             {
               "klingai": {
@@ -1557,7 +1557,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
               }
             }
             """
-        ),
+        )),
     }
 );
 ```
@@ -1608,7 +1608,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
             "The character performs a smooth dance move",
             "https://example.com/character.png"
         ),
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             """
             {
               "klingai": {
@@ -1619,7 +1619,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
               }
             }
             """
-        ),
+        )),
     }
 );
 ```
@@ -1699,7 +1699,7 @@ var result = await GenerateImage.GenerateImageAsync(
         Model = klingai.ImageModel("kling-image-4.0"),
         Text = "A sunlit botanical greenhouse in cinematic detail",
         AspectRatio = "16:9",
-        ProviderOptions = OperationJson.Parse("""{ "klingai": { "resolution": "2k" } }"""),
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("""{ "klingai": { "resolution": "2k" } }""")),
     }
 );
 ```
@@ -1819,7 +1819,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
             "shot 1, 3, a wide shot of a lighthouse at dawn; shot 2, 3, a close-up of the lighthouse lamp turning;"
         ),
         Duration = 6,
-        ProviderOptions = OperationJson.Parse("""{ "tencent": { "multiShot": true } }"""),
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("""{ "tencent": { "multiShot": true } }""")),
     }
 );
 ```
@@ -2211,9 +2211,9 @@ var result = await GenerateVideo.GenerateVideoAsync(
         ),
         AspectRatio = "16:9",
         Duration = 5,
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             """{ "xai": { "user": "user-123", "pollTimeoutMs": 600000 } }"""
-        ),
+        )),
     }
 );
 ```
@@ -2263,7 +2263,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
     {
         Model = xai.Video("grok-imagine-video-1.5"),
         Prompt = new VideoPrompt("A blue ball rolls across a white surface."),
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             new JsonObject
             {
                 ["xai"] = new JsonObject
@@ -2271,7 +2271,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
                     ["output"] = new JsonObject { ["uploadUrl"] = signedPutUrl },
                 },
             }.ToJsonString()
-        ),
+        )),
     }
 );
 Console.WriteLine("Videos delivered by xAI: " + result.UploadedVideos);
@@ -3308,9 +3308,9 @@ var result = StreamTranscribe.Start(
         Model = (ITranscriptionCaller)provider.TranscriptionModel("ink-2"),
         Audio = audio,
         InputAudioFormat = new AudioFormat("audio/pcm", 24000),
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             @"{""cartesia"":{""language"":""en"",""streaming"":{""keyterms"":[""Cartesia"",""Sonic""],""turnEndTimeoutMs"":800}}}"
-        ),
+        )),
     }
 );
 ```
@@ -3384,9 +3384,9 @@ var result = StreamTranscribe.Start(
         Model = (ITranscriptionCaller)provider.TranscriptionModel("nova-3"),
         Audio = audio,
         InputAudioFormat = new AudioFormat("audio/pcm", 16000),
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             @"{""deepgram"":{""language"":""en"",""streaming"":{""interimResults"":true,""endpointing"":300}}}"
-        ),
+        )),
     }
 );
 
@@ -3427,9 +3427,9 @@ var result = StreamTranscribe.Start(
         Model = (ITranscriptionCaller)provider.TranscriptionModel("flux-general-multi"),
         Audio = audio,
         InputAudioFormat = new AudioFormat("audio/pcm", 16000),
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             @"{""deepgram"":{""streaming"":{""eotThreshold"":0.8,""languageHints"":[""en"",""es""]}}}"
-        ),
+        )),
     }
 );
 ```
@@ -3451,9 +3451,9 @@ var result = StreamTranscribe.Start(
         Model = (ITranscriptionCaller)provider.TranscriptionModel("assemblyai-stt-3-7-realtime"),
         Audio = audio,
         InputAudioFormat = new AudioFormat("audio/pcm", 16000),
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             @"{""assemblyai"":{""streaming"":{""keytermsPrompt"":[""AI SDK""],""languageDetection"":true}}}"
-        ),
+        )),
     }
 );
 
@@ -3500,9 +3500,9 @@ var result = await Transcribe.TranscribeAsync(
     {
         Model = (ITranscriptionCaller)provider.TranscriptionModel("gpt-transcribe"),
         Audio = wavBytes,
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             @"{""openai"":{""languages"":[""en"",""fr""],""keywords"":[""premium plan"",""AC-42""],""prompt"":""A customer support call.""}}"
-        ),
+        )),
     }
 );
 ```
@@ -3523,9 +3523,9 @@ var result = StreamTranscribe.Start(
         Model = (ITranscriptionCaller)provider.TranscriptionModel("gpt-realtime-whisper"),
         Audio = audio,
         InputAudioFormat = new AudioFormat("audio/pcm", 24000),
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             @"{""openai"":{""language"":""en"",""streaming"":{""delay"":""low""}}}"
-        ),
+        )),
     }
 );
 ```
@@ -3794,11 +3794,11 @@ var result = await GenerateImage.GenerateImageAsync(
     {
         Model = xai.ImageModel("grok-imagine-image"),
         Text = "A salamander at dusk in a forest pond surrounded by fireflies.",
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             """
             { "xai": { "responseFormat": "url" } }
             """
-        ),
+        )),
     }
 );
 ```
@@ -3819,11 +3819,11 @@ var result = await GenerateImage.GenerateImageAsync(
     {
         Model = xai.ImageModel("grok-imagine-image"),
         Text = "A salamander at dusk in a forest pond surrounded by fireflies.",
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             """
             { "xai": { "storageOptions": { "filename": "salamander.jpg", "expiresAfter": 86400, "publicUrl": { "expiresAfter": 3600 } } } }
             """
-        ),
+        )),
     }
 );
 ```
@@ -3907,9 +3907,9 @@ var result = await Transcribe.TranscribeAsync(
     {
         Model = (ITranscriptionCaller)provider.Transcription("mai-transcribe-2"),
         Audio = wavBytes,
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             @"{""azure"":{""timestamps"":""word"",""diarization"":{""enabled"":true}}}"
-        ),
+        )),
     }
 );
 ```

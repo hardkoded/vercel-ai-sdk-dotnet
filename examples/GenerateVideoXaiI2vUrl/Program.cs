@@ -23,7 +23,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
             "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-cat.png"
         ),
         Duration = 5,
-        ProviderOptions = OperationJson.Parse("""{ "xai": { "pollTimeoutMs": 600000 } }"""),
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("""{ "xai": { "pollTimeoutMs": 600000 } }""")),
     }
 );
 #endregion

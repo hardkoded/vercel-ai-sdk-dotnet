@@ -245,7 +245,7 @@ public sealed class TelemetryTests
                 State = State,
                 Fields = Fields(),
                 Headers = headers,
-                ProviderOptions = providerOptions,
+                ProviderOptions = OperationJson.ToProviderOptions(providerOptions),
                 OnStart = item =>
                 {
                     userStart = item;

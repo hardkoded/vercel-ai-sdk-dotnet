@@ -32,7 +32,7 @@ public sealed class TranslateTests
                 SourceLanguage = "en",
                 OutputAudioFormat = "mp3",
                 IncludeRawChunks = false,
-                ProviderOptions = OperationJson.Parse("{\"p\":true}"),
+                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("{\"p\":true}")),
                 Headers = new Dictionary<string, string> { ["X-Test"] = "1" },
             }
         );

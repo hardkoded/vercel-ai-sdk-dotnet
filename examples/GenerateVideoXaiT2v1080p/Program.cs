@@ -23,11 +23,11 @@ var result = await GenerateVideo.GenerateVideoAsync(
         ),
         AspectRatio = "16:9",
         Duration = 8,
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             """
             { "xai": { "resolution": "1080p", "pollTimeoutMs": 600000 } }
             """
-        ),
+        )),
     }
 );
 #endregion

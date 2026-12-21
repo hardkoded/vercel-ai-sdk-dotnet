@@ -187,7 +187,7 @@ public sealed class EmbedTests
             {
                 Model = model,
                 Value = "value",
-                ProviderOptions = options,
+                ProviderOptions = OperationJson.ToProviderOptions(options),
             }
         );
         Assert.Equal(
@@ -467,7 +467,7 @@ public sealed class EmbedTests
             {
                 Model = new EmbedFake(),
                 Value = "value",
-                ProviderOptions = options,
+                ProviderOptions = OperationJson.ToProviderOptions(options),
                 Headers = new Dictionary<string, string> { ["X-Test"] = "1" },
                 OnStart = item =>
                 {
@@ -1193,7 +1193,7 @@ public sealed class EmbedTests
             {
                 Model = model,
                 Values = new[] { "a" },
-                ProviderOptions = OperationJson.Parse("{\"p\":{\"k\":true}}"),
+                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("{\"p\":{\"k\":true}}")),
             }
         );
         Assert.True(
@@ -1236,7 +1236,7 @@ public sealed class EmbedTests
                     Model = model,
                     Values = values,
                     MaxParallelCalls = item.Parallel,
-                    ProviderOptions = OperationJson.Parse("{}"),
+                    ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("{}")),
                     MaxRetries = 0,
                 }
             );
@@ -1616,7 +1616,7 @@ public sealed class EmbedTests
                 Model = new EmbedFake(),
                 Values = new[] { "a" },
                 Headers = new Dictionary<string, string> { ["X"] = "1" },
-                ProviderOptions = OperationJson.Parse("{\"k\":true}"),
+                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("{\"k\":true}")),
                 OnStart = item =>
                 {
                     seen = item;

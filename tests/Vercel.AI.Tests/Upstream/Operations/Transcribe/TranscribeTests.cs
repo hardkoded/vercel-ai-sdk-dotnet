@@ -67,7 +67,7 @@ public sealed class TranscribeTests
                 MaxRetries = 0,
                 CancellationToken = cancellation.Token,
                 Headers = new Dictionary<string, string> { ["custom-header"] = "value" },
-                ProviderOptions = OperationJson.Parse("{\"groq\":{\"language\":\"en\"}}"),
+                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("{\"groq\":{\"language\":\"en\"}}")),
                 TimestampGranularities = new[] { "word", "segment" },
             }
         );
@@ -272,7 +272,7 @@ public sealed class TranscribeTests
             {
                 Model = model,
                 Audio = audio,
-                ProviderOptions = OperationJson.Parse("{\"p\":true}"),
+                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("{\"p\":true}")),
                 Headers = new Dictionary<string, string> { ["X-Test"] = "1" },
             }
         );

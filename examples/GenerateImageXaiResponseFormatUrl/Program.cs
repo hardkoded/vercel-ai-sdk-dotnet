@@ -20,11 +20,11 @@ var result = await GenerateImage.GenerateImageAsync(
     {
         Model = xai.ImageModel("grok-imagine-image"),
         Text = "A salamander at dusk in a forest pond surrounded by fireflies.",
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             """
             { "xai": { "responseFormat": "url" } }
             """
-        ),
+        )),
     }
 );
 #endregion

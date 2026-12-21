@@ -89,7 +89,7 @@ public class BatchRequest
     public int? Seed { get; set; }
 
     /// <summary>Per-request provider options.</summary>
-    public JsonElement? ProviderOptions { get; set; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
 
     /// <summary>Maximum output tokens.</summary>
     public int? MaxOutputTokens { get; set; }
@@ -1038,7 +1038,7 @@ public sealed class StartBatchOptions
     public IReadOnlyList<BatchRequest>? Requests { get; set; }
 
     /// <summary>Provider-specific options.</summary>
-    public JsonElement? ProviderOptions { get; set; }
+    public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
 
     /// <summary>
     /// Specification for structured data in the text responses. Its response format is sent with every text request
@@ -1785,7 +1785,7 @@ public static class Batch
     {
         return new BatchOperationCall(
             batchId,
-            request.ProviderOptions,
+            OperationJson.ToElement(request.ProviderOptions),
             OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent),
             cancellationToken,
             request.Limit,
@@ -1988,7 +1988,7 @@ public static class Batch
                 ["seed"] = request.Seed,
                 ["files"] = parts.Files,
                 ["mask"] = parts.Mask,
-                ["providerOptions"] = request.ProviderOptions ?? OperationJson.Parse("{}"),
+                ["providerOptions"] = OperationJson.ToElement(request.ProviderOptions) ?? OperationJson.Parse("{}"),
             }
         );
     }

@@ -392,7 +392,7 @@ public sealed class RerankTests
                 Query = "find",
                 TopN = 1,
                 Headers = new Dictionary<string, string> { ["X-Test"] = "1" },
-                ProviderOptions = OperationJson.Parse("{\"p\":true}"),
+                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("{\"p\":true}")),
                 OnStart = item =>
                 {
                     seen = item;

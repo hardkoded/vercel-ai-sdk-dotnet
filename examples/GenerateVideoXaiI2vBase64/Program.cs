@@ -30,7 +30,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
             File.ReadAllBytes(path)
         ),
         Duration = 5,
-        ProviderOptions = OperationJson.Parse("""{ "xai": { "pollTimeoutMs": 600000 } }"""),
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("""{ "xai": { "pollTimeoutMs": 600000 } }""")),
     }
 );
 #endregion

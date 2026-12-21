@@ -113,9 +113,9 @@ internal static class ScaleDownDocs
                         Items = "text",
                     },
                 },
-                ProviderOptions = JsonDocument
+                ProviderOptions = OperationJson.ToProviderOptions(JsonDocument
                     .Parse("""{"scaledown":{"threshold":0.5}}""")
-                    .RootElement.Clone(),
+                    .RootElement.Clone()),
             }
         );
         #endregion

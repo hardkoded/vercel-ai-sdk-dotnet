@@ -20,11 +20,11 @@ var result = await GenerateVideo.GenerateVideoAsync(
         Model = xai.Video("grok-imagine-video-1.5"),
         Prompt = new VideoPrompt("A cat sitting on a windowsill watching rain."),
         Duration = 5,
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             """
             { "xai": { "pollTimeoutMs": 600000 } }
             """
-        ),
+        )),
     }
 );
 #endregion

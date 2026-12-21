@@ -30,7 +30,7 @@ try
         {
             Model = xai.Video("grok-imagine-video-1.5"),
             Prompt = new VideoPrompt("Make the scene look like a watercolor painting."),
-            ProviderOptions = OperationJson.Parse(
+            ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
                 new JsonObject
                 {
                     ["xai"] = new JsonObject
@@ -40,7 +40,7 @@ try
                         ["output"] = new JsonObject { ["uploadUrl"] = uploadUrl },
                     },
                 }.ToJsonString()
-            ),
+            )),
         }
     );
     #endregion

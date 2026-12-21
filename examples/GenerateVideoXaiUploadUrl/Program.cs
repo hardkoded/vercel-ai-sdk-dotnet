@@ -32,7 +32,7 @@ try
             Model = xai.Video("grok-imagine-video-1.5"),
             Prompt = new VideoPrompt("A blue ball rolls across a plain white surface."),
             Duration = 5,
-            ProviderOptions = OperationJson.Parse(
+            ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
                 new JsonObject
                 {
                     ["xai"] = new JsonObject
@@ -40,7 +40,7 @@ try
                         ["output"] = new JsonObject { ["uploadUrl"] = uploadUrl },
                     },
                 }.ToJsonString()
-            ),
+            )),
         }
     );
     #endregion

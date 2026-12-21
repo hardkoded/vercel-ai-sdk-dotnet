@@ -579,7 +579,7 @@ public static class Rerank
                 request.TopN,
                 emptyRetries,
                 request.Headers,
-                request.ProviderOptions
+                request.ProviderOptionsElement
             );
             await NotifyStartAsync(emptyStart, onStart, telemetryDispatcher, token)
                 .ConfigureAwait(false);
@@ -616,7 +616,7 @@ public static class Rerank
             request.TopN,
             maxRetries,
             request.Headers,
-            request.ProviderOptions
+            request.ProviderOptionsElement
         );
         return await telemetryDispatcher
             .RunInTracingChannelSpan(TelemetryTracingEventType.Rerank, start, async () =>
@@ -654,7 +654,7 @@ public static class Rerank
                                             sent,
                                             request.Query,
                                             request.TopN,
-                                            request.ProviderOptions,
+                                            request.ProviderOptionsElement,
                                             request.Headers,
                                             ct
                                         ),

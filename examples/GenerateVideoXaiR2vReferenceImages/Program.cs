@@ -43,7 +43,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
         ],
         Duration = 8,
         AspectRatio = "16:9",
-        ProviderOptions = OperationJson.Parse("""{ "xai": { "pollTimeoutMs": 600000 } }"""),
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("""{ "xai": { "pollTimeoutMs": 600000 } }""")),
     }
 );
 #endregion

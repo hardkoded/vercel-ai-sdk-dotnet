@@ -135,7 +135,7 @@ public static class Extract
             : cancellationToken;
         var callId = (request.GenerateCallId ?? (() => "call-" + Guid.NewGuid().ToString("N")))();
         var maxRetries = OperationRetry.ResolveMaxRetries(request.MaxRetries);
-        var providerOptions = request.ProviderOptions ?? OperationJson.Parse("{}");
+        var providerOptions = request.ProviderOptionsElement ?? OperationJson.Parse("{}");
         var telemetryDispatcher = RestrictedTelemetryDispatcher.CreateRestrictedTelemetryDispatcher(
             request.Telemetry
         );

@@ -21,7 +21,7 @@ var source = await GenerateVideo.GenerateVideoAsync(
         Model = xai.Video("grok-imagine-video"),
         Prompt = new VideoPrompt("A cat sitting on a windowsill."),
         Duration = 3,
-        ProviderOptions = OperationJson.Parse("""{ "xai": { "pollTimeoutMs": 600000 } }"""),
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("""{ "xai": { "pollTimeoutMs": 600000 } }""")),
     }
 );
 
@@ -41,7 +41,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
         Duration = 5,
         AspectRatio = "16:9",
         Resolution = "1280x720",
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             new JsonObject
             {
                 ["xai"] = new JsonObject
@@ -51,7 +51,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
                     ["pollTimeoutMs"] = 600000,
                 },
             }.ToJsonString()
-        ),
+        )),
     }
 );
 #endregion

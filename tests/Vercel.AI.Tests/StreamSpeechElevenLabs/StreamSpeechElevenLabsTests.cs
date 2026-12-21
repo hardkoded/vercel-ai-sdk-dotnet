@@ -57,7 +57,7 @@ public sealed class StreamSpeechElevenLabsTests
                 CancellationToken = timeout.Token,
                 Model = Model(modelId),
                 TextStream = Script(),
-                ProviderOptions = JsonDocument
+                ProviderOptions = OperationJson.ToProviderOptions(JsonDocument
                     .Parse(
                         "{\"elevenlabs\":{\"dialogue\":{\"voices\":[\""
                             + Alice
@@ -65,7 +65,7 @@ public sealed class StreamSpeechElevenLabsTests
                             + Bob
                             + "\"]}}}"
                     )
-                    .RootElement.Clone(),
+                    .RootElement.Clone()),
             }
         );
 

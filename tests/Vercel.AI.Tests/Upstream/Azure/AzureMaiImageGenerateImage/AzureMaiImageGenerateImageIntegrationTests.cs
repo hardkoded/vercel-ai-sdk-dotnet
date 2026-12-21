@@ -71,7 +71,7 @@ public sealed class AzureMaiImageGenerateImageIntegrationTests
                 Model = CreateProvider(handler).Image("gpt-image-production"),
                 Text = "A red apple",
                 N = 2,
-                ProviderOptions = Json("{\"azure\":{\"api\":\"mai\"}}"),
+                ProviderOptions = OperationJson.ToProviderOptions(Json("{\"azure\":{\"api\":\"mai\"}}")),
             }
         );
 
@@ -97,7 +97,7 @@ public sealed class AzureMaiImageGenerateImageIntegrationTests
             {
                 Model = CreateProvider(handler).Image("MAI-Image-2.7-Flash"),
                 Text = "A red apple",
-                ProviderOptions = Json("{\"azure\":{\"background\":\"transparent\"}}"),
+                ProviderOptions = OperationJson.ToProviderOptions(Json("{\"azure\":{\"background\":\"transparent\"}}")),
             }
         );
 

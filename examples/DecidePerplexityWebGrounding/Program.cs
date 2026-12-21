@@ -26,9 +26,9 @@ var result = await Decide.DecideAsync(
         {
             ["launched"] = new("boolean", "Did Webb launch in December 2021?"),
         },
-        ProviderOptions = JsonDocument
+        ProviderOptions = OperationJson.ToProviderOptions(JsonDocument
             .Parse("""{ "perplexity": { "mode": "web_grounding", "maxStaleness": 86400 } }""")
-            .RootElement.Clone(),
+            .RootElement.Clone()),
     }
 );
 #endregion

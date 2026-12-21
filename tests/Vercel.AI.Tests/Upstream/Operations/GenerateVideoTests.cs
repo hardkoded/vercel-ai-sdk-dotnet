@@ -148,7 +148,7 @@ public sealed class GenerateVideoTests
                 Fps = 24,
                 Seed = 7,
                 GenerateAudio = true,
-                ProviderOptions = OperationJson.Parse("{\"p\":{\"style\":\"cinematic\"}}"),
+                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("{\"p\":{\"style\":\"cinematic\"}}")),
                 Headers = new Dictionary<string, string> { ["X-Test"] = "1" },
             }
         );
@@ -1654,7 +1654,7 @@ public sealed class GenerateVideoTests
                 Fps = 24,
                 Seed = 3,
                 GenerateAudio = false,
-                ProviderOptions = OperationJson.Parse("{\"p\":true}"),
+                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("{\"p\":true}")),
                 Headers = new Dictionary<string, string> { ["X-Test"] = "1" },
             }
         );

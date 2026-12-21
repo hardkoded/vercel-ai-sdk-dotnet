@@ -22,9 +22,9 @@ var result = await GenerateImage.GenerateImageAsync(
     {
         Model = gateway.ImageModel("bfl/flux-kontext-pro"),
         Text = "A mountain lake at sunrise",
-        ProviderOptions = JsonDocument
+        ProviderOptions = OperationJson.ToProviderOptions(JsonDocument
             .Parse("""{ "gateway": { "experimental_streamingImageDecoding": true } }""")
-            .RootElement.Clone(),
+            .RootElement.Clone()),
     }
 );
 #endregion

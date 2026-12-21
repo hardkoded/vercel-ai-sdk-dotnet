@@ -31,9 +31,9 @@ var result = await GenerateVideo.GenerateVideoAsync(
         ],
         Duration = 8,
         Download = Download.CreateDownload(),
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             """{ "blackForestLabs": { "pollTimeoutMillis": 600000 } }"""
-        ),
+        )),
     }
 );
 #endregion

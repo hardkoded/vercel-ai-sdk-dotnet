@@ -593,7 +593,7 @@ public sealed class StreamSpeechResult
         {
             token.ThrowIfCancellationRequested();
             var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
-            var providerOptions = request.ProviderOptions ?? OperationJson.Parse("{}");
+            var providerOptions = request.ProviderOptionsElement ?? OperationJson.Parse("{}");
             var call = new SpeechModelStreamCall(
                 text,
                 request.Voice,

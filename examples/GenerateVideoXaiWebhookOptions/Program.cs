@@ -22,7 +22,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
         Prompt = new VideoPrompt("A yorkie among dandelions at Crissy Field in San Francisco."),
         AspectRatio = "16:9",
         Duration = 5,
-        ProviderOptions = OperationJson.Parse("""{ "xai": { "pollTimeoutMs": 600000 } }"""),
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("""{ "xai": { "pollTimeoutMs": 600000 } }""")),
         Webhook = () =>
             throw new InvalidOperationException(
                 "Webhooks are not supported by xAI. This callback should not be invoked"

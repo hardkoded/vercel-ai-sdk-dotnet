@@ -390,9 +390,9 @@ internal static class ProvidersDocs
             {
                 Model = gateway.ImageModel("bfl/flux-kontext-pro"),
                 Text = "A mountain lake at sunrise",
-                ProviderOptions = JsonDocument
+                ProviderOptions = OperationJson.ToProviderOptions(JsonDocument
                     .Parse("""{ "gateway": { "experimental_streamingImageDecoding": true } }""")
-                    .RootElement.Clone(),
+                    .RootElement.Clone()),
             }
         );
         #endregion
@@ -476,7 +476,7 @@ internal static class ProvidersDocs
                     "The product in <Picture 1> rotates slowly on a table. No music."
                 ),
                 AspectRatio = "16:9",
-                ProviderOptions = OperationJson.Parse(
+                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
                     """
                     {
                       "heygen": {
@@ -486,7 +486,7 @@ internal static class ProvidersDocs
                       }
                     }
                     """
-                ),
+                )),
             }
         );
         #endregion
@@ -615,7 +615,7 @@ internal static class ProvidersDocs
                 ),
                 AspectRatio = "16:9",
                 Duration = 5,
-                ProviderOptions = OperationJson.Parse("""{ "klingai": { "mode": "std" } }"""),
+                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("""{ "klingai": { "mode": "std" } }""")),
             }
         );
         #endregion
@@ -633,9 +633,9 @@ internal static class ProvidersDocs
                     "https://example.com/start-frame.png"
                 ),
                 Duration = 5,
-                ProviderOptions = OperationJson.Parse(
+                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
                     """{ "klingai": { "mode": "pro", "imageTail": "https://example.com/end-frame.png" } }"""
-                ),
+                )),
             }
         );
         #endregion
@@ -651,7 +651,7 @@ internal static class ProvidersDocs
                 Prompt = new VideoPrompt(""),
                 AspectRatio = "16:9",
                 Duration = 10,
-                ProviderOptions = OperationJson.Parse(
+                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
                     """
                     {
                       "klingai": {
@@ -667,7 +667,7 @@ internal static class ProvidersDocs
                       }
                     }
                     """
-                ),
+                )),
             }
         );
         #endregion
@@ -706,7 +706,7 @@ internal static class ProvidersDocs
                     "The character performs a smooth dance move",
                     "https://example.com/character.png"
                 ),
-                ProviderOptions = OperationJson.Parse(
+                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
                     """
                     {
                       "klingai": {
@@ -717,7 +717,7 @@ internal static class ProvidersDocs
                       }
                     }
                     """
-                ),
+                )),
             }
         );
         #endregion
@@ -763,7 +763,7 @@ internal static class ProvidersDocs
                     "shot 1, 3, a wide shot of a lighthouse at dawn; shot 2, 3, a close-up of the lighthouse lamp turning;"
                 ),
                 Duration = 6,
-                ProviderOptions = OperationJson.Parse("""{ "tencent": { "multiShot": true } }"""),
+                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("""{ "tencent": { "multiShot": true } }""")),
             }
         );
         #endregion
@@ -860,9 +860,9 @@ internal static class ProvidersDocs
                 ),
                 AspectRatio = "16:9",
                 Duration = 5,
-                ProviderOptions = OperationJson.Parse(
+                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
                     """{ "xai": { "user": "user-123", "pollTimeoutMs": 600000 } }"""
-                ),
+                )),
             }
         );
         #endregion
@@ -876,7 +876,7 @@ internal static class ProvidersDocs
             {
                 Model = xai.Video("grok-imagine-video-1.5"),
                 Prompt = new VideoPrompt("A blue ball rolls across a white surface."),
-                ProviderOptions = OperationJson.Parse(
+                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
                     new JsonObject
                     {
                         ["xai"] = new JsonObject
@@ -884,7 +884,7 @@ internal static class ProvidersDocs
                             ["output"] = new JsonObject { ["uploadUrl"] = signedPutUrl },
                         },
                     }.ToJsonString()
-                ),
+                )),
             }
         );
         Console.WriteLine("Videos delivered by xAI: " + result.UploadedVideos);
@@ -1305,9 +1305,9 @@ internal static class ProvidersDocs
                 Model = (ITranscriptionCaller)provider.TranscriptionModel("ink-2"),
                 Audio = audio,
                 InputAudioFormat = new AudioFormat("audio/pcm", 24000),
-                ProviderOptions = OperationJson.Parse(
+                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
                     @"{""cartesia"":{""language"":""en"",""streaming"":{""keyterms"":[""Cartesia"",""Sonic""],""turnEndTimeoutMs"":800}}}"
-                ),
+                )),
             }
         );
         #endregion
@@ -1324,9 +1324,9 @@ internal static class ProvidersDocs
                 Model = (ITranscriptionCaller)provider.TranscriptionModel("nova-3"),
                 Audio = audio,
                 InputAudioFormat = new AudioFormat("audio/pcm", 16000),
-                ProviderOptions = OperationJson.Parse(
+                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
                     @"{""deepgram"":{""language"":""en"",""streaming"":{""interimResults"":true,""endpointing"":300}}}"
-                ),
+                )),
             }
         );
 
@@ -1353,9 +1353,9 @@ internal static class ProvidersDocs
             {
                 Model = (ITranscriptionCaller)provider.TranscriptionModel("gpt-transcribe"),
                 Audio = wavBytes,
-                ProviderOptions = OperationJson.Parse(
+                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
                     @"{""openai"":{""languages"":[""en"",""fr""],""keywords"":[""premium plan"",""AC-42""],""prompt"":""A customer support call.""}}"
-                ),
+                )),
             }
         );
         #endregion
@@ -1371,9 +1371,9 @@ internal static class ProvidersDocs
                 Model = (ITranscriptionCaller)provider.TranscriptionModel("gpt-realtime-whisper"),
                 Audio = audio,
                 InputAudioFormat = new AudioFormat("audio/pcm", 24000),
-                ProviderOptions = OperationJson.Parse(
+                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
                     @"{""openai"":{""language"":""en"",""streaming"":{""delay"":""low""}}}"
-                ),
+                )),
             }
         );
         #endregion
@@ -1526,9 +1526,9 @@ internal static class ProvidersDocs
             {
                 Model = (ITranscriptionCaller)provider.Transcription("mai-transcribe-2"),
                 Audio = wavBytes,
-                ProviderOptions = OperationJson.Parse(
+                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
                     @"{""azure"":{""timestamps"":""word"",""diarization"":{""enabled"":true}}}"
-                ),
+                )),
             }
         );
         #endregion

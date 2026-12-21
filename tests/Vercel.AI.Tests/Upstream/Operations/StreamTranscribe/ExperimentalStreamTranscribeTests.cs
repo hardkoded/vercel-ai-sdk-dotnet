@@ -37,7 +37,7 @@ public sealed class ExperimentalStreamTranscribeTests
                 Audio = audio,
                 InputAudioFormat = "pcm16",
                 IncludeRawChunks = true,
-                ProviderOptions = options,
+                ProviderOptions = OperationJson.ToProviderOptions(options),
                 Headers = new Dictionary<string, string> { ["X-Test"] = "1" },
             }
         );

@@ -25,7 +25,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
         ),
         AspectRatio = "9:16",
         Duration = 10,
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             """
             {
               "xai": {
@@ -37,7 +37,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
               }
             }
             """
-        ),
+        )),
     }
 );
 #endregion

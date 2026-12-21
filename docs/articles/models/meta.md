@@ -241,7 +241,7 @@ Pass input images with the images of the prompt to edit an image or to combine s
 
 ### Image model options
 
-Build the options with `MetaVideoModelOptions` and pass `options.ToProviderOptions()` as the request provider options (serialize it with `JsonSerializer.SerializeToElement`). Create references with `MetaVideoReference.FromFileId`, `FromImageUrl`, `FromVideoUrl`, `FromVideoId` and `FromAudioUrl`. `ToProviderOptions()` throws `InvalidArgumentException` for a value Meta does not accept. Raw JSON under `providerOptions.meta` keeps working.
+Build the options with `MetaVideoModelOptions` and pass `options.ToProviderOptions()` as the request provider options. Create references with `MetaVideoReference.FromFileId`, `FromImageUrl`, `FromVideoUrl`, `FromVideoId` and `FromAudioUrl`. `ToProviderOptions()` throws `InvalidArgumentException` for a value Meta does not accept. Raw JSON under `providerOptions.meta` keeps working.
 
 The following options are available under `providerOptions.meta`:
 
@@ -300,9 +300,9 @@ var nextShot = await GenerateVideo.GenerateVideoAsync(
             "Continue from the previous video. The paper boat drifts past a mossy stone as a golden leaf lands on the water."
         ),
         Duration = 4,
-        ProviderOptions = JsonDocument
+        ProviderOptions = OperationJson.ToProviderOptions(JsonDocument
             .Parse("""{ "meta": { "previousVideo": { "videoId": "video_abc123" } } }""")
-            .RootElement,
+            .RootElement),
     }
 );
 ```

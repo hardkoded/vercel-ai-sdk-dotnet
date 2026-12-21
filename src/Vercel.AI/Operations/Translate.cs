@@ -325,7 +325,7 @@ public sealed class StreamTranslateResult
         try
         {
             var headers = OperationHeaders.WithUserAgent(request.Headers, AiSdkVersion.UserAgent);
-            var providerOptions = request.ProviderOptions ?? OperationJson.Parse("{}");
+            var providerOptions = request.ProviderOptionsElement ?? OperationJson.Parse("{}");
             var start = await _model
                 .DoStreamAsync(
                     new TranslationStreamCall(

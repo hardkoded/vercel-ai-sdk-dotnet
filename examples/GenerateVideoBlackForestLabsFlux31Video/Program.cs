@@ -25,11 +25,11 @@ var result = await GenerateVideo.GenerateVideoAsync(
         AspectRatio = "16:9",
         Duration = 5,
         Download = Download.CreateDownload(),
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             """
             { "blackForestLabs": { "mode": "fast", "resolution": "hd", "pollTimeoutMillis": 600000 } }
             """
-        ),
+        )),
     }
 );
 #endregion

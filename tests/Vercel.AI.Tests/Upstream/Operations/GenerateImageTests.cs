@@ -35,7 +35,7 @@ public sealed class GenerateImageTests
                 Size = "1024x1024",
                 AspectRatio = "16:9",
                 Seed = 12345,
-                ProviderOptions = OperationJson.Parse("{\"mock-provider\":{\"style\":\"vivid\"}}"),
+                ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse("{\"mock-provider\":{\"style\":\"vivid\"}}")),
                 Headers = new Dictionary<string, string>
                 {
                     ["custom-request-header"] = "request-header-value",

@@ -35,7 +35,7 @@ var result = await GenerateSpeech.GenerateSpeechAsync(
         Language = "en-US",
         OutputFormat = "opus",
         Speed = 1.05,
-        ProviderOptions = providerOptions.RootElement.Clone(),
+        ProviderOptions = OperationJson.ToProviderOptions(providerOptions.RootElement.Clone()),
     }
 );
 

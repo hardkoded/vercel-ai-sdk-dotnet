@@ -26,11 +26,11 @@ var result = await GenerateImage.GenerateImageAsync(
     {
         Model = MetaProvider.Create().Image("muse-image-1.0"),
         Prompt = new ImagePrompt(prompt, [await File.ReadAllBytesAsync(args[0])]),
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             """
             { "meta": { "outputFormat": "png", "reasoningStrength": "low", "user": "ai-sdk-example" } }
             """
-        ),
+        )),
     }
 );
 

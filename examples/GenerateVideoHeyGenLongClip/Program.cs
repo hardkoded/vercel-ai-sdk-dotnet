@@ -21,11 +21,11 @@ var result = await GenerateVideo.GenerateVideoAsync(
         ),
         Duration = 30,
         AspectRatio = "16:9",
-        ProviderOptions = OperationJson.Parse(
+        ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
             """
             { "heygen": { "resolution": "768p", "promptEnhancement": "quality" } }
             """
-        ),
+        )),
     }
 );
 #endregion

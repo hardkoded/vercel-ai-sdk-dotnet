@@ -38,7 +38,7 @@ var result = await Transcribe.TranscribeAsync(
     {
         Model = model,
         Audio = await File.ReadAllBytesAsync(audioPath),
-        ProviderOptions = providerOptions.RootElement.Clone(),
+        ProviderOptions = OperationJson.ToProviderOptions(providerOptions.RootElement.Clone()),
     }
 );
 
