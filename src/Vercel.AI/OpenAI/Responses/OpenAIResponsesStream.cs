@@ -776,6 +776,7 @@ internal sealed class OpenAIResponsesStream
                     }
                     else
                     {
+                        _hasFunctionCall = true;
                         parts.Add(new ToolInputStartStreamPart(toolCallId, toolSearch.ToolName));
                     }
 

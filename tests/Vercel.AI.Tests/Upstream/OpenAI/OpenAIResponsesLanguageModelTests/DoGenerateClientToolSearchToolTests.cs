@@ -59,7 +59,18 @@ public sealed class DoGenerateClientToolSearchToolTests
     )]
     public async Task Should_map_client_tool_search_call_to_non_provider_executed_tool_parts()
     {
-        var call = await ToolSearchCall();
+        var (result, _) = await RunFixture(
+            "gpt-5.4",
+            "openai-client-tool-search.1",
+            ClientToolSearchTools,
+            """{"store":false}"""
+        );
+        Assert.Equal(FinishReason.ToolCalls, result.FinishReason);
+        var call = Assert.IsType<GeneratedToolCall>(
+            Assert.Single(result.Content, part =>
+                part is GeneratedToolCall { ToolName: "toolSearch" }
+            )
+        );
 
         JsonAssert.Equal(
             JsonNode.Parse(call.ArgumentsJson),
