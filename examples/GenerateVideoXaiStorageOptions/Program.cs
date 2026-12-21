@@ -23,7 +23,21 @@ var result = await GenerateVideo.GenerateVideoAsync(
             "A tiny paper airplane glides through a bright modern library, cinematic tracking shot.",
         Duration = 5,
         AspectRatio = "16:9",
-        ProviderOptions = new Dictionary<string, JsonElement> { ["xai"] = JsonSerializer.SerializeToElement(new { storageOptions = new { filename = "paper-airplane.mp4", expiresAfter = 86400, publicUrl = new { expiresAfter = 3600 } }, pollTimeoutMs = 600000 }) },
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["xai"] = JsonSerializer.SerializeToElement(
+                new
+                {
+                    storageOptions = new
+                    {
+                        filename = "paper-airplane.mp4",
+                        expiresAfter = 86400,
+                        publicUrl = new { expiresAfter = 3600 },
+                    },
+                    pollTimeoutMs = 600000,
+                }
+            ),
+        },
     }
 );
 #endregion

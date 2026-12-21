@@ -34,7 +34,10 @@ var result = await Transcribe.TranscribeAsync(
     {
         Model = (ITranscriptionCaller)provider.TranscriptionModel("nova-3-medical"),
         Audio = speech.Audio.Data,
-        ProviderOptions = new Dictionary<string, JsonElement> { ["deepgram"] = JsonSerializer.SerializeToElement(new { smartFormat = true }) },
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["deepgram"] = JsonSerializer.SerializeToElement(new { smartFormat = true }),
+        },
     }
 );
 

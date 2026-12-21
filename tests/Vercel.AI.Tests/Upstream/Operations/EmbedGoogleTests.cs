@@ -41,8 +41,8 @@ public sealed class EmbedGoogleTests
                     Model = model,
                     Values = values,
                     ProviderOptions = ContentOptions(201, index =>
-                            index % 3 == 0 ? "null" : "[{\"text\":\"context " + index + "\"}]"
-                        ),
+                        index % 3 == 0 ? "null" : "[{\"text\":\"context " + index + "\"}]"
+                    ),
                     MaxParallelCalls = parallel,
                     MaxRetries = 0,
                 }
@@ -121,7 +121,9 @@ public sealed class EmbedGoogleTests
             {
                 Model = model,
                 Values = Enumerable.Repeat(string.Empty, 201).ToArray(),
-                ProviderOptions = ContentOptions(201, index => "[{\"text\":\"context " + index + "\"}]"),
+                ProviderOptions = ContentOptions(201, index =>
+                    "[{\"text\":\"context " + index + "\"}]"
+                ),
                 MaxParallelCalls = 1,
                 MaxRetries = 1,
             }
@@ -185,7 +187,9 @@ public sealed class EmbedGoogleTests
                 {
                     Model = model,
                     Values = Enumerable.Repeat("document", 101).ToArray(),
-                    ProviderOptions = ContentOptions(101, index => index == 100 ? "[{\"text\":123}]" : "null"),
+                    ProviderOptions = ContentOptions(101, index =>
+                        index == 100 ? "[{\"text\":123}]" : "null"
+                    ),
                     MaxParallelCalls = 1,
                     MaxRetries = 0,
                 }

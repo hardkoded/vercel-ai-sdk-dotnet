@@ -24,7 +24,17 @@ var step1 = await GenerateVideo.GenerateVideoAsync(
     {
         Model = model,
         Prompt = "Make the cat look like a princess with a small tiara",
-        ProviderOptions = new Dictionary<string, JsonElement> { ["xai"] = JsonSerializer.SerializeToElement(new { mode = "edit-video", videoUrl = "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/prudence.mp4", pollTimeoutMs = 600000 }) },
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["xai"] = JsonSerializer.SerializeToElement(
+                new
+                {
+                    mode = "edit-video",
+                    videoUrl = "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/prudence.mp4",
+                    pollTimeoutMs = 600000,
+                }
+            ),
+        },
     }
 );
 
@@ -48,12 +58,17 @@ var step2 = await Task.WhenAll(
             {
                 Model = model,
                 Prompt = prompt,
-                ProviderOptions = new Dictionary<string, JsonElement> { ["xai"] = JsonSerializer.SerializeToElement(new JsonObject
+                ProviderOptions = new Dictionary<string, JsonElement>
+                {
+                    ["xai"] = JsonSerializer.SerializeToElement(
+                        new JsonObject
                         {
                             ["mode"] = "edit-video",
                             ["videoUrl"] = step1VideoUrl,
                             ["pollTimeoutMs"] = 600000,
-                        }) },
+                        }
+                    ),
+                },
             }
         )
     )

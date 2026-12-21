@@ -72,7 +72,10 @@ public sealed class AzureMaiImageGenerateImageIntegrationTests
                 Model = CreateProvider(handler).Image("gpt-image-production"),
                 Text = "A red apple",
                 N = 2,
-                ProviderOptions = new Dictionary<string, JsonElement> { ["azure"] = JsonSerializer.SerializeToElement(new { api = "mai" }) },
+                ProviderOptions = new Dictionary<string, JsonElement>
+                {
+                    ["azure"] = JsonSerializer.SerializeToElement(new { api = "mai" }),
+                },
             }
         );
 
@@ -98,7 +101,12 @@ public sealed class AzureMaiImageGenerateImageIntegrationTests
             {
                 Model = CreateProvider(handler).Image("MAI-Image-2.7-Flash"),
                 Text = "A red apple",
-                ProviderOptions = new Dictionary<string, JsonElement> { ["azure"] = JsonSerializer.SerializeToElement(new { background = "transparent" }) },
+                ProviderOptions = new Dictionary<string, JsonElement>
+                {
+                    ["azure"] = JsonSerializer.SerializeToElement(
+                        new { background = "transparent" }
+                    ),
+                },
             }
         );
 

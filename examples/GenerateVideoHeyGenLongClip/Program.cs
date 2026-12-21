@@ -21,7 +21,12 @@ var result = await GenerateVideo.GenerateVideoAsync(
             "A potter slowly shapes a clay bowl on a wheel in a sunlit studio. One continuous shot with soft workshop sounds.",
         Duration = 30,
         AspectRatio = "16:9",
-        ProviderOptions = new Dictionary<string, JsonElement> { ["heygen"] = JsonSerializer.SerializeToElement(new { resolution = "768p", promptEnhancement = "quality" }) },
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["heygen"] = JsonSerializer.SerializeToElement(
+                new { resolution = "768p", promptEnhancement = "quality" }
+            ),
+        },
     }
 );
 #endregion

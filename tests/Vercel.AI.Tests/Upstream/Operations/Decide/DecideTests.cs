@@ -66,7 +66,10 @@ public sealed class DecideTests
                     Questions = questions,
                     CancellationToken = source.Token,
                     Headers = new Dictionary<string, string> { ["custom"] = "value" },
-                    ProviderOptions = new Dictionary<string, JsonElement> { ["test"] = JsonSerializer.SerializeToElement(new { option = true }) },
+                    ProviderOptions = new Dictionary<string, JsonElement>
+                    {
+                        ["test"] = JsonSerializer.SerializeToElement(new { option = true }),
+                    },
                 }
             );
             Assert.Single(model.Calls);

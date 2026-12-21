@@ -128,7 +128,19 @@ internal static class SpeechDocs
                 TextStream = textDeltas, // an IAsyncEnumerable<SpeechTextPart>
                 Voice = "21m00Tcm4TlvDq8ikWAM",
                 OutputFormat = new SpeechAudioFormat("audio/pcm", 24000),
-                ProviderOptions = new Dictionary<string, JsonElement> { ["elevenlabs"] = JsonSerializer.SerializeToElement(new { streaming = new { chunkLengthSchedule = new[] { 50, 120, 160 }, syncAlignment = true } }) },
+                ProviderOptions = new Dictionary<string, JsonElement>
+                {
+                    ["elevenlabs"] = JsonSerializer.SerializeToElement(
+                        new
+                        {
+                            streaming = new
+                            {
+                                chunkLengthSchedule = new[] { 50, 120, 160 },
+                                syncAlignment = true,
+                            },
+                        }
+                    ),
+                },
             }
         );
         #endregion
@@ -147,7 +159,19 @@ internal static class SpeechDocs
                     new SpeechTextPart("Did you hear we can stream dialogue now? ", voice: alice),
                     new SpeechTextPart("Over one socket? That is neat.", voice: bob),
                 },
-                ProviderOptions = new Dictionary<string, JsonElement> { ["elevenlabs"] = JsonSerializer.SerializeToElement(new { dialogue = new { voices = new[] { alice, bob } , voiceSettings = new { stability = 0.5 } } }) },
+                ProviderOptions = new Dictionary<string, JsonElement>
+                {
+                    ["elevenlabs"] = JsonSerializer.SerializeToElement(
+                        new
+                        {
+                            dialogue = new
+                            {
+                                voices = new[] { alice, bob },
+                                voiceSettings = new { stability = 0.5 },
+                            },
+                        }
+                    ),
+                },
             }
         );
         #endregion

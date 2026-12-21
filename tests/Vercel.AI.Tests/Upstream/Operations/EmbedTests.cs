@@ -1199,7 +1199,10 @@ public sealed class EmbedTests
             {
                 Model = model,
                 Values = new[] { "a" },
-                ProviderOptions = new Dictionary<string, JsonElement> { ["p"] = JsonSerializer.SerializeToElement(new { k = true }) },
+                ProviderOptions = new Dictionary<string, JsonElement>
+                {
+                    ["p"] = JsonSerializer.SerializeToElement(new { k = true }),
+                },
             }
         );
         Assert.True(
@@ -1622,7 +1625,10 @@ public sealed class EmbedTests
                 Model = new EmbedFake(),
                 Values = new[] { "a" },
                 Headers = new Dictionary<string, string> { ["X"] = "1" },
-                ProviderOptions = new Dictionary<string, JsonElement> { ["k"] = JsonSerializer.SerializeToElement(true) },
+                ProviderOptions = new Dictionary<string, JsonElement>
+                {
+                    ["k"] = JsonSerializer.SerializeToElement(true),
+                },
                 OnStart = item =>
                 {
                     seen = item;

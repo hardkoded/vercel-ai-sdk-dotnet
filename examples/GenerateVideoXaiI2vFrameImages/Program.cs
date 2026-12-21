@@ -32,7 +32,10 @@ var result = await GenerateVideo.GenerateVideoAsync(
         FrameImages = [new VideoFrameImage(File.ReadAllBytes(path), "first_frame")],
         Duration = 8,
         AspectRatio = "16:9",
-        ProviderOptions = new Dictionary<string, JsonElement> { ["xai"] = JsonSerializer.SerializeToElement(new { pollTimeoutMs = 600000 }) },
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["xai"] = JsonSerializer.SerializeToElement(new { pollTimeoutMs = 600000 }),
+        },
     }
 );
 #endregion

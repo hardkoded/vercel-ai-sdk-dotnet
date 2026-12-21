@@ -29,7 +29,12 @@ var result = await Transcribe.TranscribeAsync(
         Audio = await File.ReadAllBytesAsync(audioPath),
         // transcriptMode "clean" removes filler words and repetitions from the transcript.
         // language "en" skips automatic language detection.
-        ProviderOptions = new Dictionary<string, JsonElement> { ["cohere"] = JsonSerializer.SerializeToElement(new { transcriptMode = "clean", language = "en" }) },
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["cohere"] = JsonSerializer.SerializeToElement(
+                new { transcriptMode = "clean", language = "en" }
+            ),
+        },
     }
 );
 

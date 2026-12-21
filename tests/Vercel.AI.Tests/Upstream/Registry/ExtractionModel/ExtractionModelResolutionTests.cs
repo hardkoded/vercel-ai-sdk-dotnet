@@ -210,7 +210,10 @@ public sealed class ExtractionModelResolutionTests : DecisionDefaultProviderFixt
                 State = "Total: 12",
                 Fields = fields,
                 Headers = new Dictionary<string, string> { ["x-test"] = "header" },
-                ProviderOptions = new Dictionary<string, JsonElement> { ["test"] = JsonSerializer.SerializeToElement(new { flag = true }) },
+                ProviderOptions = new Dictionary<string, JsonElement>
+                {
+                    ["test"] = JsonSerializer.SerializeToElement(new { flag = true }),
+                },
             }
         );
 

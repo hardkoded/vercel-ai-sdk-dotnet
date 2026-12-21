@@ -240,7 +240,12 @@ var result = await Transcribe.TranscribeAsync(
         Audio = await File.ReadAllBytesAsync(audioPath),
         // transcriptMode "clean" removes filler words and repetitions from the transcript.
         // language "en" skips automatic language detection.
-        ProviderOptions = new Dictionary<string, JsonElement> { ["cohere"] = JsonSerializer.SerializeToElement(new { transcriptMode = "clean", language = "en" }) },
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["cohere"] = JsonSerializer.SerializeToElement(
+                new { transcriptMode = "clean", language = "en" }
+            ),
+        },
     }
 );
 
@@ -249,7 +254,7 @@ Console.WriteLine("Duration: " + result.DurationInSeconds);
 Console.WriteLine("Language: " + result.Language);
 Console.WriteLine("Warnings: " + result.Warnings.Count);
 ```
-<sup><a href='/examples/TranscribeCohereTranscriptMode/Program.cs#L22-L40' title='Snippet source file'>snippet source</a> | <a href='#snippet-transcribe-cohere-transcript-mode' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/TranscribeCohereTranscriptMode/Program.cs#L22-L45' title='Snippet source file'>snippet source</a> | <a href='#snippet-transcribe-cohere-transcript-mode' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Transcribe 2 models always request the `verbose_json` response format, so `DurationInSeconds` is set. The first-generation models reject that format and never get it. For a model id that the catalog does not list, the format is requested only for word timestamps. The `file` part is always the last multipart field, because Cohere rejects form fields after it.

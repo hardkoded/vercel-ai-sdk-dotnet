@@ -21,7 +21,10 @@ var result = await GenerateVideo.GenerateVideoAsync(
         Model = xai.Video("grok-imagine-video-1.5"),
         Prompt = "A cat sitting on a windowsill watching rain.",
         Duration = 5,
-        ProviderOptions = new Dictionary<string, JsonElement> { ["xai"] = JsonSerializer.SerializeToElement(new { pollTimeoutMs = 600000 }) },
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["xai"] = JsonSerializer.SerializeToElement(new { pollTimeoutMs = 600000 }),
+        },
     }
 );
 #endregion

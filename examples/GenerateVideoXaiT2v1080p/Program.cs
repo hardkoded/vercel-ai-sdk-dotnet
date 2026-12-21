@@ -22,7 +22,12 @@ var result = await GenerateVideo.GenerateVideoAsync(
         Prompt = "A glowing crystal-powered rocket launching from the red dunes of Mars.",
         AspectRatio = "16:9",
         Duration = 8,
-        ProviderOptions = new Dictionary<string, JsonElement> { ["xai"] = JsonSerializer.SerializeToElement(new { resolution = "1080p", pollTimeoutMs = 600000 }) },
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["xai"] = JsonSerializer.SerializeToElement(
+                new { resolution = "1080p", pollTimeoutMs = 600000 }
+            ),
+        },
     }
 );
 #endregion

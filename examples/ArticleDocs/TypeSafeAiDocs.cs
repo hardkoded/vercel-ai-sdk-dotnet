@@ -2,8 +2,8 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;
 using Vercel.AI;
@@ -119,7 +119,10 @@ internal static class TypeSafeAiDocs
                 Model = provider.DecisionModel("jev-latest"),
                 State = state,
                 Questions = questions,
-                ProviderOptions = new Dictionary<string, JsonElement> { ["typesafe"] = JsonSerializer.SerializeToElement(new { longContext = true }) },
+                ProviderOptions = new Dictionary<string, JsonElement>
+                {
+                    ["typesafe"] = JsonSerializer.SerializeToElement(new { longContext = true }),
+                },
             }
         );
         #endregion

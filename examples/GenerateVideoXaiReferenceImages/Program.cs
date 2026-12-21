@@ -27,7 +27,21 @@ var result = await GenerateVideo.GenerateVideoAsync(
             + "Cinematic slow-motion, warm afternoon light.",
         Duration = 8,
         AspectRatio = "16:9",
-        ProviderOptions = new Dictionary<string, JsonElement> { ["xai"] = JsonSerializer.SerializeToElement(new { mode = "reference-to-video", referenceImageUrls = new[] { "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-cat.png", "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-dog.png" }, pollTimeoutMs = 600000 }) },
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["xai"] = JsonSerializer.SerializeToElement(
+                new
+                {
+                    mode = "reference-to-video",
+                    referenceImageUrls = new[]
+                    {
+                        "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-cat.png",
+                        "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-dog.png",
+                    },
+                    pollTimeoutMs = 600000,
+                }
+            ),
+        },
     }
 );
 #endregion

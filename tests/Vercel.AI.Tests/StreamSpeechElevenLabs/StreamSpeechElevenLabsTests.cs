@@ -57,7 +57,12 @@ public sealed class StreamSpeechElevenLabsTests
                 CancellationToken = timeout.Token,
                 Model = Model(modelId),
                 TextStream = Script(),
-                ProviderOptions = new Dictionary<string, JsonElement> { ["elevenlabs"] = JsonSerializer.SerializeToElement(new { dialogue = new { voices = new[] { Alice, Bob } } }) },
+                ProviderOptions = new Dictionary<string, JsonElement>
+                {
+                    ["elevenlabs"] = JsonSerializer.SerializeToElement(
+                        new { dialogue = new { voices = new[] { Alice, Bob } } }
+                    ),
+                },
             }
         );
 

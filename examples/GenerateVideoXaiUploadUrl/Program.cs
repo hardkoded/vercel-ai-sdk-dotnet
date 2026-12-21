@@ -33,10 +33,12 @@ try
             Model = xai.Video("grok-imagine-video-1.5"),
             Prompt = "A blue ball rolls across a plain white surface.",
             Duration = 5,
-            ProviderOptions = new Dictionary<string, JsonElement> { ["xai"] = JsonSerializer.SerializeToElement(new JsonObject
-                    {
-                        ["output"] = new JsonObject { ["uploadUrl"] = uploadUrl },
-                    }) },
+            ProviderOptions = new Dictionary<string, JsonElement>
+            {
+                ["xai"] = JsonSerializer.SerializeToElement(
+                    new JsonObject { ["output"] = new JsonObject { ["uploadUrl"] = uploadUrl } }
+                ),
+            },
         }
     );
     #endregion

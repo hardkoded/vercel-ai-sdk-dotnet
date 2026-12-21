@@ -87,11 +87,14 @@ var result = await Decide.DecideAsync(
         Model = provider.DecisionModel("jev-latest"),
         State = state,
         Questions = questions,
-        ProviderOptions = new Dictionary<string, JsonElement> { ["typesafe"] = JsonSerializer.SerializeToElement(new { longContext = true }) },
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["typesafe"] = JsonSerializer.SerializeToElement(new { longContext = true }),
+        },
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/TypeSafeAiDocs.cs#L115-L125' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-typesafe-ai-3' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/TypeSafeAiDocs.cs#L115-L128' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-typesafe-ai-3' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Images
@@ -147,7 +150,7 @@ var state = new List<object?>
 };
 // Question: "Is the dog in `photo` the same dog as in [poster]?"
 ```
-<sup><a href='/examples/ArticleDocs/TypeSafeAiDocs.cs#L130-L161' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-typesafe-ai-4' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/TypeSafeAiDocs.cs#L133-L164' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-typesafe-ai-4' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 ## Errors

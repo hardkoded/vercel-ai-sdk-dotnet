@@ -24,7 +24,10 @@ var result = await GenerateVideo.GenerateVideoAsync(
             "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-cat.png"
         ),
         Duration = 5,
-        ProviderOptions = new Dictionary<string, JsonElement> { ["xai"] = JsonSerializer.SerializeToElement(new { pollTimeoutMs = 600000 }) },
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["xai"] = JsonSerializer.SerializeToElement(new { pollTimeoutMs = 600000 }),
+        },
     }
 );
 #endregion

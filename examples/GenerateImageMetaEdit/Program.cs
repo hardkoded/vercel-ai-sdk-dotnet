@@ -27,7 +27,17 @@ var result = await GenerateImage.GenerateImageAsync(
     {
         Model = MetaProvider.Create().Image("muse-image-1.0"),
         Prompt = new ImagePrompt(prompt, [await File.ReadAllBytesAsync(args[0])]),
-        ProviderOptions = new Dictionary<string, JsonElement> { ["meta"] = JsonSerializer.SerializeToElement(new { outputFormat = "png", reasoningStrength = "low", user = "ai-sdk-example" }) },
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["meta"] = JsonSerializer.SerializeToElement(
+                new
+                {
+                    outputFormat = "png",
+                    reasoningStrength = "low",
+                    user = "ai-sdk-example",
+                }
+            ),
+        },
     }
 );
 

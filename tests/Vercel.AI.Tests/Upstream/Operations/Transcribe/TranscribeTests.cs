@@ -67,7 +67,10 @@ public sealed class TranscribeTests
                 MaxRetries = 0,
                 CancellationToken = cancellation.Token,
                 Headers = new Dictionary<string, string> { ["custom-header"] = "value" },
-                ProviderOptions = new Dictionary<string, JsonElement> { ["groq"] = JsonSerializer.SerializeToElement(new { language = "en" }) },
+                ProviderOptions = new Dictionary<string, JsonElement>
+                {
+                    ["groq"] = JsonSerializer.SerializeToElement(new { language = "en" }),
+                },
                 TimestampGranularities = new[] { "word", "segment" },
             }
         );
@@ -272,7 +275,10 @@ public sealed class TranscribeTests
             {
                 Model = model,
                 Audio = audio,
-                ProviderOptions = new Dictionary<string, JsonElement> { ["p"] = JsonSerializer.SerializeToElement(true) },
+                ProviderOptions = new Dictionary<string, JsonElement>
+                {
+                    ["p"] = JsonSerializer.SerializeToElement(true),
+                },
                 Headers = new Dictionary<string, string> { ["X-Test"] = "1" },
             }
         );

@@ -475,7 +475,10 @@ public sealed class UploadAndSpeechTests
                 Speed = 0.8,
                 Language = "en",
                 Headers = new Dictionary<string, string> { ["X-Test"] = "yes" },
-                ProviderOptions = new Dictionary<string, JsonElement> { ["openai"] = JsonSerializer.SerializeToElement(new { }) },
+                ProviderOptions = new Dictionary<string, JsonElement>
+                {
+                    ["openai"] = JsonSerializer.SerializeToElement(new { }),
+                },
             }
         );
         Assert.Equal("Hello", model.Call!.Text);

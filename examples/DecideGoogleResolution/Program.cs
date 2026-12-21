@@ -39,7 +39,10 @@ var result = await Decide.DecideAsync(
             ["cat"] = new("boolean", "Does the image show a cat?"),
             ["aboutAi"] = new("boolean", "Is the document about artificial intelligence?"),
         },
-        ProviderOptions = new GoogleDecisionModelOptions { MediaResolution = "low" }.ToProviderOptions(),
+        ProviderOptions = new GoogleDecisionModelOptions
+        {
+            MediaResolution = "low",
+        }.ToProviderOptions(),
     }
 );
 

@@ -1988,7 +1988,8 @@ public static class Batch
                 ["seed"] = request.Seed,
                 ["files"] = parts.Files,
                 ["mask"] = parts.Mask,
-                ["providerOptions"] = OperationJson.ToElement(request.ProviderOptions) ?? OperationJson.Parse("{}"),
+                ["providerOptions"] = OperationJson.ToElement(request.ProviderOptions)
+                    ?? OperationJson.Parse("{}"),
             }
         );
     }

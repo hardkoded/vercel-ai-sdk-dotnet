@@ -22,7 +22,10 @@ var result = await EmbedMany.EmbedManyAsync(
     {
         Model = (IEmbeddingCaller)CohereProvider.Create().EmbeddingModel("embed-v4.0"),
         Values = ["", "A drawing of a cat", "A photo of a rainy city"],
-        ProviderOptions = new Dictionary<string, JsonElement> { ["cohere"] = JsonSerializer.SerializeToElement(new
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["cohere"] = JsonSerializer.SerializeToElement(
+                new
                 {
                     inputType = "search_document",
                     content = new object?[]
@@ -40,7 +43,9 @@ var result = await EmbedMany.EmbedManyAsync(
                         null,
                         null,
                     },
-                }) },
+                }
+            ),
+        },
     }
 );
 

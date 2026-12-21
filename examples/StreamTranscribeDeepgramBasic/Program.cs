@@ -54,7 +54,12 @@ var result = StreamTranscribe.Start(
             DeepgramProvider.Create().TranscriptionModel("nova-3"),
         Audio = audio,
         InputAudioFormat = new AudioFormat("audio/pcm", 24000),
-        ProviderOptions = new Dictionary<string, JsonElement> { ["deepgram"] = JsonSerializer.SerializeToElement(new { language = "en", streaming = new { interimResults = true } }) },
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["deepgram"] = JsonSerializer.SerializeToElement(
+                new { language = "en", streaming = new { interimResults = true } }
+            ),
+        },
         CancellationToken = timeout.Token,
     }
 );

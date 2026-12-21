@@ -392,7 +392,10 @@ public sealed class RerankTests
                 Query = "find",
                 TopN = 1,
                 Headers = new Dictionary<string, string> { ["X-Test"] = "1" },
-                ProviderOptions = new Dictionary<string, JsonElement> { ["p"] = JsonSerializer.SerializeToElement(true) },
+                ProviderOptions = new Dictionary<string, JsonElement>
+                {
+                    ["p"] = JsonSerializer.SerializeToElement(true),
+                },
                 OnStart = item =>
                 {
                     seen = item;

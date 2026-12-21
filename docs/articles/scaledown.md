@@ -73,11 +73,14 @@ var result = await Extract.ExtractAsync(
                 Items = "text",
             },
         },
-        ProviderOptions = new Dictionary<string, JsonElement> { ["scaledown"] = JsonSerializer.SerializeToElement(new { threshold = 0.5 }) },
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["scaledown"] = JsonSerializer.SerializeToElement(new { threshold = 0.5 }),
+        },
     }
 );
 ```
-<sup><a href='/examples/ArticleDocs/ScaleDownDocs.cs#L101-L119' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-scaledown-2' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/ArticleDocs/ScaleDownDocs.cs#L101-L122' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-scaledown-2' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 `ScaleDownExtractionModel` calls `POST {BaseUrl}/v1/chat/completions` with a JSON schema for the fields. `extract` selects the latest model and `extract-1` pins version 1. Both support `text` fields and `list` fields of `text` items, with the same text, JSON, and single-document inputs as the decision model. For document-only input, the model sends the non-empty user message that ScaleDown requires (`Extract the requested fields from the document.`).

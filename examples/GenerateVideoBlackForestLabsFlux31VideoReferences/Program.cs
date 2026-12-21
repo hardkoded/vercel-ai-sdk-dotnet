@@ -31,7 +31,12 @@ var result = await GenerateVideo.GenerateVideoAsync(
         ],
         Duration = 8,
         Download = Download.CreateDownload(),
-        ProviderOptions = new Dictionary<string, JsonElement> { ["blackForestLabs"] = JsonSerializer.SerializeToElement(new { pollTimeoutMillis = 600000 }) },
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["blackForestLabs"] = JsonSerializer.SerializeToElement(
+                new { pollTimeoutMillis = 600000 }
+            ),
+        },
     }
 );
 #endregion

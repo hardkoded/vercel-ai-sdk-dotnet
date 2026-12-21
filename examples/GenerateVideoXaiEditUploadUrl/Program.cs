@@ -31,12 +31,17 @@ try
         {
             Model = xai.Video("grok-imagine-video-1.5"),
             Prompt = "Make the scene look like a watercolor painting.",
-            ProviderOptions = new Dictionary<string, JsonElement> { ["xai"] = JsonSerializer.SerializeToElement(new JsonObject
+            ProviderOptions = new Dictionary<string, JsonElement>
+            {
+                ["xai"] = JsonSerializer.SerializeToElement(
+                    new JsonObject
                     {
                         ["mode"] = "edit-video",
                         ["videoUrl"] = videoUrl,
                         ["output"] = new JsonObject { ["uploadUrl"] = uploadUrl },
-                    }) },
+                    }
+                ),
+            },
         }
     );
     #endregion

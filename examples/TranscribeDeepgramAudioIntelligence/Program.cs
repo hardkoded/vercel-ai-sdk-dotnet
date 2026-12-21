@@ -32,7 +32,20 @@ var result = await Transcribe.TranscribeAsync(
     {
         Model = (ITranscriptionCaller)provider.TranscriptionModel("nova-3"),
         Audio = speech.Audio.Data,
-        ProviderOptions = new Dictionary<string, JsonElement> { ["deepgram"] = JsonSerializer.SerializeToElement(new { summarize = "v2", topics = true, intents = true, sentiment = true, detectEntities = true, diarize = true }) },
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["deepgram"] = JsonSerializer.SerializeToElement(
+                new
+                {
+                    summarize = "v2",
+                    topics = true,
+                    intents = true,
+                    sentiment = true,
+                    detectEntities = true,
+                    diarize = true,
+                }
+            ),
+        },
     }
 );
 

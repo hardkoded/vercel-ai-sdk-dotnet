@@ -25,7 +25,17 @@ var result = await GenerateVideo.GenerateVideoAsync(
         AspectRatio = "16:9",
         Duration = 5,
         Download = Download.CreateDownload(),
-        ProviderOptions = new Dictionary<string, JsonElement> { ["blackForestLabs"] = JsonSerializer.SerializeToElement(new { mode = "fast", resolution = "hd", pollTimeoutMillis = 600000 }) },
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["blackForestLabs"] = JsonSerializer.SerializeToElement(
+                new
+                {
+                    mode = "fast",
+                    resolution = "hd",
+                    pollTimeoutMillis = 600000,
+                }
+            ),
+        },
     }
 );
 #endregion

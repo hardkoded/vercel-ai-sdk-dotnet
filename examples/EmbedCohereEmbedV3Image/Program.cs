@@ -22,7 +22,10 @@ var result = await Embed.EmbedAsync(
         Model = (IEmbeddingCaller)CohereProvider.Create().EmbeddingModel("embed-english-v3.0"),
         // Embed v3.0 models embed a single image without text:
         Value = "",
-        ProviderOptions = new Dictionary<string, JsonElement> { ["cohere"] = JsonSerializer.SerializeToElement(new
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["cohere"] = JsonSerializer.SerializeToElement(
+                new
                 {
                     inputType = "image",
                     content = new[]
@@ -36,7 +39,9 @@ var result = await Embed.EmbedAsync(
                             },
                         },
                     },
-                }) },
+                }
+            ),
+        },
     }
 );
 

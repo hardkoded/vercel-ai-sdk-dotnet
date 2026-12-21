@@ -25,7 +25,23 @@ var result = await GenerateVideo.GenerateVideoAsync(
             + "Handheld vertical shot, warm afternoon light.",
         AspectRatio = "9:16",
         Duration = 10,
-        ProviderOptions = new Dictionary<string, JsonElement> { ["xai"] = JsonSerializer.SerializeToElement(new { mode = "reference-to-video", referenceImageUrls = new[] { "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-cat.png", "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-dog.png" }, referenceVoiceIds = new[] { "luna", "zagan" }, resolution = "720p", pollTimeoutMs = 600000 }) },
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["xai"] = JsonSerializer.SerializeToElement(
+                new
+                {
+                    mode = "reference-to-video",
+                    referenceImageUrls = new[]
+                    {
+                        "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-cat.png",
+                        "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-dog.png",
+                    },
+                    referenceVoiceIds = new[] { "luna", "zagan" },
+                    resolution = "720p",
+                    pollTimeoutMs = 600000,
+                }
+            ),
+        },
     }
 );
 #endregion

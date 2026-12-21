@@ -22,7 +22,12 @@ var result = await GenerateImage.GenerateImageAsync(
     {
         Model = gateway.ImageModel("bfl/flux-kontext-pro"),
         Text = "A mountain lake at sunrise",
-        ProviderOptions = new Dictionary<string, JsonElement> { ["gateway"] = JsonSerializer.SerializeToElement(new { experimental_streamingImageDecoding = true }) },
+        ProviderOptions = new Dictionary<string, JsonElement>
+        {
+            ["gateway"] = JsonSerializer.SerializeToElement(
+                new { experimental_streamingImageDecoding = true }
+            ),
+        },
     }
 );
 #endregion

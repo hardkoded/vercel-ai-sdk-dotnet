@@ -2,8 +2,8 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using System.Text;
+using System.Text.Json;
 using Vercel.AI.Operations;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
@@ -63,7 +63,10 @@ public sealed class ExtractTests
                     Reasoning = "low",
                     CancellationToken = abort.Token,
                     Headers = new Dictionary<string, string> { ["custom"] = "value" },
-                    ProviderOptions = new Dictionary<string, JsonElement> { ["test"] = JsonSerializer.SerializeToElement(new { option = true }) },
+                    ProviderOptions = new Dictionary<string, JsonElement>
+                    {
+                        ["test"] = JsonSerializer.SerializeToElement(new { option = true }),
+                    },
                 }
             );
 
