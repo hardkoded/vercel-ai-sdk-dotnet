@@ -21,7 +21,7 @@ public enum ZaiThinkingType
 
 Thinking mode. Maps to the `thinking.type` enum of `ZaiLanguageModelChatOptions`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiLanguageModelChatOptions.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiLanguageModelChatOptions.cs#L38)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Disabled = 1
 
 **Value:** [ZaiThinkingType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiLanguageModelChatOptions.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiLanguageModelChatOptions.cs#L44)
 
 <a id="Vercel_AI_Zai_ZaiThinkingType_Enabled"></a>
 
@@ -55,4 +55,4 @@ Enabled = 0
 
 **Value:** [ZaiThinkingType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiLanguageModelChatOptions.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiLanguageModelChatOptions.cs#L41)

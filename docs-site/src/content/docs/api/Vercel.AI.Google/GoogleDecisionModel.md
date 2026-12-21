@@ -30,17 +30,18 @@ Answers questions through the Gemini Decisions API (`POST /decisions`). Maps to 
 ## Constructors
 
 <a id="Vercel_AI_Google_GoogleDecisionModel__ctor_"></a>
-<a id="Vercel_AI_Google_GoogleDecisionModel__ctor_Vercel_AI_Google_GoogleProvider_System_String_System_String_"></a>
+<a id="Vercel_AI_Google_GoogleDecisionModel__ctor_Vercel_AI_Google_GoogleProvider_System_String_System_String_System_String_"></a>
 
-### GoogleDecisionModel(GoogleProvider, string, string)
+### GoogleDecisionModel(GoogleProvider, string, string, string?)
 
 
 ```csharp
-public GoogleDecisionModel(GoogleProvider provider, string modelId, string providerId)
+public GoogleDecisionModel(GoogleProvider provider, string modelId, string providerId, string? baseUrl = null)
 ```
 
 
 Creates a decision model. `providerId` is the model provider id, such as `google.decision`.
+`baseUrl` replaces the provider base URL, as Vertex does with the location resource.
 
 **Parameters**
 
@@ -49,8 +50,9 @@ Creates a decision model. `providerId` is the model provider id, such as `google
 | `provider` | [GoogleProvider](/api/Vercel.AI.Google/GoogleProvider/) |  |
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `providerId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `baseUrl` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModel.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModel.cs#L36)
 
 ## Properties
 
@@ -69,7 +71,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModel.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModel.cs#L53)
 
 <a id="Vercel_AI_Google_GoogleDecisionModel_Provider_"></a>
 <a id="Vercel_AI_Google_GoogleDecisionModel_Provider"></a>
@@ -86,7 +88,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModel.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModel.cs#L50)
 
 <a id="Vercel_AI_Google_GoogleDecisionModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_Google_GoogleDecisionModel_SpecificationVersion"></a>
@@ -103,7 +105,7 @@ Specification version. Only `v4` is accepted.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModel.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModel.cs#L56)
 
 <a id="Vercel_AI_Google_GoogleDecisionModel_SupportedQuestionTypes_"></a>
 <a id="Vercel_AI_Google_GoogleDecisionModel_SupportedQuestionTypes"></a>
@@ -120,7 +122,7 @@ Question types this model can answer.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModel.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModel.cs#L59)
 
 ## Methods
 
@@ -147,7 +149,7 @@ send the requests through a custom handler.
 
 **Returns:** [GoogleDecisionModel](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModel.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModel.cs#L96)
 
 <a id="Vercel_AI_Google_GoogleDecisionModel_DoDecideAsync_"></a>
 <a id="Vercel_AI_Google_GoogleDecisionModel_DoDecideAsync_Vercel_AI_Operations_DecisionModelCall_System_Threading_CancellationToken_"></a>
@@ -171,7 +173,7 @@ Sends every question in one Decisions request.
 
 **Returns:** [Task&lt;DecisionModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModel.cs#L166)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModel.cs#L178)
 
 <a id="Vercel_AI_Google_GoogleDecisionModel_DoEvaluateAsync_"></a>
 <a id="Vercel_AI_Google_GoogleDecisionModel_DoEvaluateAsync_Vercel_AI_Operations_EvaluationModelCall_System_Threading_CancellationToken_"></a>
@@ -200,7 +202,7 @@ Deprecated. Use `CancellationToken)`.
 This API is obsolete.
 :::
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModel.cs#L154)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModel.cs#L166)
 
 <a id="Vercel_AI_Google_GoogleDecisionModel_Serialize_"></a>
 <a id="Vercel_AI_Google_GoogleDecisionModel_Serialize"></a>
@@ -218,4 +220,4 @@ Maps to `[WORKFLOW_SERIALIZE]`. The HTTP client is not serialized. Headers that 
 
 **Returns:** [SerializedModelOptions](/api/Vercel.AI.ProviderUtils/SerializedModelOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModel.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleDecisionModel.cs#L66)

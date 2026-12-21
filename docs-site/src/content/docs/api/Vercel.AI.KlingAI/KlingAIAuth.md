@@ -24,7 +24,7 @@ KlingAI accepts a single API key sent as a bearer token, or a legacy access key 
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIAuth.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIAuth.cs#L17)
 
 ## Fields
 
@@ -42,7 +42,7 @@ Environment variable that holds the legacy access key.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIAuth.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIAuth.cs#L23)
 
 <a id="Vercel_AI_KlingAI_KlingAIAuth_ApiKeyEnvironmentVariable"></a>
 
@@ -58,7 +58,7 @@ Environment variable that holds the API key.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIAuth.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIAuth.cs#L20)
 
 <a id="Vercel_AI_KlingAI_KlingAIAuth_SecretKeyEnvironmentVariable"></a>
 
@@ -74,7 +74,7 @@ Environment variable that holds the legacy secret key.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIAuth.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIAuth.cs#L26)
 
 ## Methods
 
@@ -101,7 +101,7 @@ A missing key falls back to its environment variable.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIAuth.cs#L89)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIAuth.cs#L90)
 
 <a id="Vercel_AI_KlingAI_KlingAIAuth_ResolveAuthToken_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIAuth_ResolveAuthToken_System_String_System_String_System_String_System_Boolean_"></a>
@@ -129,4 +129,4 @@ then `KLINGAI_API_KEY`, then `KLINGAI_ACCESS_KEY` with `KLINGAI_SECRET_KEY` (ski
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIAuth.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIAuth.cs#L41)

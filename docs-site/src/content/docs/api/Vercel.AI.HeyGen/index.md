@@ -20,4 +20,14 @@ Public types in the `Vercel.AI.HeyGen` namespace.
 | [HeyGenProvider](/api/Vercel.AI.HeyGen/HeyGenProvider/) | HeyGen provider. It supports video generation and experimental decision models. |
 | [HeyGenProviderOptions](/api/Vercel.AI.HeyGen/HeyGenProviderOptions/) | Known options accepted under providerOptions.heygen. Upstream heyGenProviderOptions. |
 | [HeyGenServiceCollectionExtensions](/api/Vercel.AI.HeyGen/HeyGenServiceCollectionExtensions/) | Registers HeyGen. |
+| [HeyGenVideoAsset](/api/Vercel.AI.HeyGen/HeyGenVideoAsset/) | An image, video or audio input of a HeyGen video. Maps to HeyGenVideoAsset. |
 | [HeyGenVideoModel](/api/Vercel.AI.HeyGen/HeyGenVideoModel/) | HeyGen video model. CancellationToken) submits a job and CancellationToken) reads it. The operation is a JSON object with videoId, mode and resolution. The result is the signed video URL. The bytes are not downloaded. |
+| [HeyGenVideoModelOptions](/api/Vercel.AI.HeyGen/HeyGenVideoModelOptions/) | The heygen provider options of a video call. Assign it to ProviderOptions as it is. Maps to HeyGenVideoModelOptions of heygen-video-model-options.ts. |
+
+## Enums
+
+| Type | Summary |
+| --- | --- |
+| [HeyGenPromptEnhancement](/api/Vercel.AI.HeyGen/HeyGenPromptEnhancement/) | How HeyGen enhances the prompt. Maps to the promptEnhancement enum. |
+| [HeyGenVideoMode](/api/Vercel.AI.HeyGen/HeyGenVideoMode/) | How a HeyGen video is generated. Maps to the mode enum. When it is not set, it is inferred from the image and references. |
+| [HeyGenVideoResolution](/api/Vercel.AI.HeyGen/HeyGenVideoResolution/) | Output size class of a HeyGen video. Maps to the resolution enum. |

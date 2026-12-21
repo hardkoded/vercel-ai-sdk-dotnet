@@ -133,7 +133,7 @@ Synthesizes speech with the provider-level call settings.
 
 **Returns:** [Task&lt;SpeechResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeProvider.cs#L288)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeProvider.cs#L322)
 
 <a id="Vercel_AI_Hume_HumeProvider_HumeSpeechModel_GenerateAsync_"></a>
 <a id="Vercel_AI_Hume_HumeProvider_HumeSpeechModel_GenerateAsync_Vercel_AI_Hume_HumeSpeechRequest_System_Threading_CancellationToken_"></a>
@@ -157,4 +157,4 @@ Synthesizes speech and returns the audio bytes with response metadata.
 
 **Returns:** [Task&lt;HumeSpeechResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeProvider.cs#L299)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Hume/HumeProvider.cs#L344)

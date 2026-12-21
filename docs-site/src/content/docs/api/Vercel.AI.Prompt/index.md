@@ -21,7 +21,7 @@ Public types in the `Vercel.AI.Prompt` namespace.
 | [ErrorTextToolModelOutput](/api/Vercel.AI.Prompt/ErrorTextToolModelOutput/) | Error text tool output. |
 | [FilePartInput](/api/Vercel.AI.Prompt/FilePartInput/) | A file-part value before it is converted to the v4 provider shape. |
 | [FileParts](/api/Vercel.AI.Prompt/FileParts/) | File-part conversion. Maps to convertToLanguageModelV4FilePart. |
-| [FileToolModelContentPart](/api/Vercel.AI.Prompt/FileToolModelContentPart/) | An inline base64 file part inside a content tool output. |
+| [FileToolModelContentPart](/api/Vercel.AI.Prompt/FileToolModelContentPart/) | An inline file part (base64 text or bytes) inside a content tool output. |
 | [GatewayErrorWrappers](/api/Vercel.AI.Prompt/GatewayErrorWrappers/) | Replaces a Gateway authentication error with a message that says how to authenticate. Maps to prompt/wrap-gateway-error.ts. |
 | [Instructions](/api/Vercel.AI.Prompt/Instructions/) | Instructions for a call: a string, one system message, or a list of system messages. Maps to Instructions. A single system message is kept as a one-item Messages list. |
 | [InvalidDataContentException](/api/Vercel.AI.Prompt/InvalidDataContentException/) | File content could not be converted. Maps to InvalidDataContentError. |
@@ -40,7 +40,6 @@ Public types in the `Vercel.AI.Prompt` namespace.
 | [StandardizedPrompt](/api/Vercel.AI.Prompt/StandardizedPrompt/) | A standardized prompt. Maps to the result of standardizePrompt. |
 | [StandardizePromptInput](/api/Vercel.AI.Prompt/StandardizePromptInput/) | Input for StandardizePrompt(StandardizePromptInput). |
 | [StreamErrors](/api/Vercel.AI.Prompt/StreamErrors/) | Normalizes provider stream failures. Maps to normalizeStreamProviderError. |
-| [StreamProviderError](/api/Vercel.AI.Prompt/StreamProviderError/) | A normalized stream provider error. Maps to StreamProviderError. |
 | [TextToolModelOutput](/api/Vercel.AI.Prompt/TextToolModelOutput/) | Text tool output. |
 | [TimeoutConfiguration](/api/Vercel.AI.Prompt/TimeoutConfiguration/) | Timeout configuration for GenerateTextAsync and StreamTextAsync. Maps to TimeoutConfiguration. Upstream takes a number (the total timeout in milliseconds) or an object. A TimeSpan converts to the total timeout, as the number form does upstream. An expired timeout aborts the call with a TimeoutError reason. |
 | [ToolChoices](/api/Vercel.AI.Prompt/ToolChoices/) | Tool-choice normalization. Maps to prepareToolChoice. |

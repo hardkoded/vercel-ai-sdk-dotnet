@@ -23,7 +23,7 @@ Speech model entry of the Mistral catalog. Maps to `getMistralSpeechModelEntry`'
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L194)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L176)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Upstream `providerOptions.speech`.
 
 **Value:** [IReadOnlyDictionary&lt;string, ModelCapability&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L200)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L182)
 
 <a id="Vercel_AI_Mistral_MistralSpeechModelEntry_Speech_"></a>
 <a id="Vercel_AI_Mistral_MistralSpeechModelEntry_Speech"></a>
@@ -59,4 +59,4 @@ Upstream `capabilities.speech`.
 
 **Value:** [MistralSpeechCapabilities](/api/Vercel.AI.Mistral/MistralSpeechCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L197)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mistral/MistralModelCatalog.cs#L179)

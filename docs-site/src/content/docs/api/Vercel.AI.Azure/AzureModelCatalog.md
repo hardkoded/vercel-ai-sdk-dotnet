@@ -48,4 +48,4 @@ Returns the entry for `modelId`, case-insensitively, or null. Maps to `getAzureM
 
 **Returns:** [AzureModelRequestConfig](/api/Vercel.AI.Azure/AzureModelRequestConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureModelCatalog.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureModelCatalog.cs#L95)

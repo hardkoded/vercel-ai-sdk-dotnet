@@ -45,7 +45,7 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | [JsonParsing](/api/Vercel.AI.ProviderUtils/JsonParsing/) | Parses JSON text, optionally checking it against a JSON Schema document. |
 | [JsonResponseHandlerResult&lt;T&gt;](/api/Vercel.AI.ProviderUtils/JsonResponseHandlerResult-1/) | A handled JSON value, the parsed body before validation, and the response headers. |
 | [JsonResponseTools](/api/Vercel.AI.ProviderUtils/JsonResponseTools/) | Helpers for providers that cannot combine tools with native structured output. They add an internal function tool whose arguments are the structured output, then turn that tool call back into text. |
-| [JsonSchemas](/api/Vercel.AI.ProviderUtils/JsonSchemas/) | Builds JSON Schema documents from explicit shapes. This is not a Zod converter. |
+| [JsonSchemas](/api/Vercel.AI.ProviderUtils/JsonSchemas/) | Builds JSON Schema documents from explicit shapes or from .NET types. This is not a Zod converter. |
 | [JsonSchemaValidator](/api/Vercel.AI.ProviderUtils/JsonSchemaValidator/) | Applies a JSON Schema document. Unknown object properties are dropped. |
 | [JsonStreams](/api/Vercel.AI.ProviderUtils/JsonStreams/) | Reads JSON and Server-Sent Event bodies, including response headers. |
 | [JsonStreams.JsonBody](/api/Vercel.AI.ProviderUtils/JsonStreams.JsonBody/) | A parsed JSON body and the headers that came with it. |
@@ -101,6 +101,9 @@ Public types in the `Vercel.AI.ProviderUtils` namespace.
 | [SecureJson](/api/Vercel.AI.ProviderUtils/SecureJson/) | Parses JSON and rejects proto and constructor.prototype payload keys. |
 | [SerializationError](/api/Vercel.AI.ProviderUtils/SerializationError/) | A value could not be serialized. Maps to SerializationError. |
 | [SerializedModelOptions](/api/Vercel.AI.ProviderUtils/SerializedModelOptions/) | A serialized model id and config. Maps to the result of serializeModelOptions. |
+| [SpeechStreamClientFrame](/api/Vercel.AI.ProviderUtils/SpeechStreamClientFrame/) | Server-side classification of a client text frame. Maps to SpeechStreamClientFrame. |
+| [SpeechStreamEnvelope](/api/Vercel.AI.ProviderUtils/SpeechStreamEnvelope/) | Experimental speech-stream WebSocket envelope (v1): the standard serialization of the streaming speech model doStream over a WebSocket. Maps to speech-stream-envelope.ts. |
+| [SpeechStreamStartFrame](/api/Vercel.AI.ProviderUtils/SpeechStreamStartFrame/) | The client's session start frame. Maps to SpeechStreamStartFrame. Optional keys are omitted when null. |
 | [SseParser](/api/Vercel.AI.ProviderUtils/SseParser/) | Reads Server-Sent Events data: lines. |
 | [StringifyWithBigIntAndCyclesUtil](/api/Vercel.AI.ProviderUtils/StringifyWithBigIntAndCyclesUtil/) | Maps to stringify-with-bigint-and-cycles.ts. |
 | [TelemetryRedactedValue](/api/Vercel.AI.ProviderUtils/TelemetryRedactedValue/) | A JSON value with the provider-owned telemetry view attached. The view is not part of the value, so the original is untouched. Maps to a value annotated by withTelemetryRedaction in @ai-sdk/provider-utils. |

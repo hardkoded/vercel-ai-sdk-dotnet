@@ -193,7 +193,7 @@ Streams partial results. The result carries the stream with the request and resp
 
 **Returns:** [Task&lt;LanguageModelStreamResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L766)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L807)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModel_PrepareCallOptions_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModel_PrepareCallOptions_Vercel_AI_Provider_LanguageModelCallOptions_System_Collections_Generic_IList_Vercel_AI_Anthropic_AnthropicWarning__"></a>
@@ -218,7 +218,7 @@ Warnings added to `warnings` are reported after the request's own warnings.
 
 **Returns:** [LanguageModelCallOptions](/api/Vercel.AI.Provider/LanguageModelCallOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L970)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L1026)
 
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModel_SupportsUrl_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicLanguageModel_SupportsUrl_System_String_System_String_"></a>

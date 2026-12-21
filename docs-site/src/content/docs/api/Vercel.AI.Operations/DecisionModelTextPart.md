@@ -23,7 +23,7 @@ A text part the model receives.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [DecisionModelStatePart](/api/Vercel.AI.Operations/DecisionModelStatePart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L95)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L116)
 
 ## Constructors
 
@@ -46,9 +46,26 @@ Creates a text part.
 | --- | --- | --- |
 | `text` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L98)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L119)
 
 ## Properties
+
+<a id="Vercel_AI_Operations_DecisionModelTextPart_ProviderOptions_"></a>
+<a id="Vercel_AI_Operations_DecisionModelTextPart_ProviderOptions"></a>
+
+### ProviderOptions
+
+
+```csharp
+public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; init; }
+```
+
+
+Provider-specific options for this part.
+
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L129)
 
 <a id="Vercel_AI_Operations_DecisionModelTextPart_Text_"></a>
 <a id="Vercel_AI_Operations_DecisionModelTextPart_Text"></a>
@@ -65,4 +82,4 @@ Text.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L105)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L126)

@@ -23,7 +23,7 @@ Helpers for MCP Apps. Maps to `mcp-apps.ts`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L534)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L555)
 
 ## Fields
 
@@ -41,7 +41,7 @@ MCP capability extension name used by hosts that can render MCP Apps. Maps to `M
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L537)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L558)
 
 <a id="Vercel_AI_Mcp_McpApps_LegacyResourceUriMetaKey"></a>
 
@@ -58,7 +58,7 @@ Maps to `MCP_APP_LEGACY_RESOURCE_URI_META_KEY`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L546)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L567)
 
 <a id="Vercel_AI_Mcp_McpApps_MimeType"></a>
 
@@ -74,7 +74,7 @@ MIME type for HTML resources that are meant to be rendered as MCP Apps. Maps to 
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L540)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L561)
 
 ## Properties
 
@@ -93,7 +93,7 @@ Client capabilities to pass to [Capabilities](/api/Vercel.AI.Mcp/McpClientOption
 
 **Value:** [McpClientCapabilities](/api/Vercel.AI.Mcp/McpClientCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L549)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L570)
 
 ## Methods
 
@@ -119,7 +119,7 @@ Extracts app HTML and rendering metadata from a `resources/read` result. Maps to
 
 **Returns:** [McpAppResource](/api/Vercel.AI.Mcp/McpAppResource/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L719)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L740)
 
 <a id="Vercel_AI_Mcp_McpApps_GetMcpAppResourceUri_"></a>
 <a id="Vercel_AI_Mcp_McpApps_GetMcpAppResourceUri_Vercel_AI_Mcp_McpTool_"></a>
@@ -142,7 +142,7 @@ Returns the `ui://` app resource URI attached to a tool, if present. Maps to `ge
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L657)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L678)
 
 <a id="Vercel_AI_Mcp_McpApps_GetMcpAppResourceUris_"></a>
 <a id="Vercel_AI_Mcp_McpApps_GetMcpAppResourceUris_Vercel_AI_Mcp_McpListToolsResult_"></a>
@@ -165,7 +165,7 @@ Returns the unique MCP App resource URIs referenced by tool definitions. Maps to
 
 **Returns:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L698)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L719)
 
 <a id="Vercel_AI_Mcp_McpApps_GetMcpAppToolMeta_"></a>
 <a id="Vercel_AI_Mcp_McpApps_GetMcpAppToolMeta_Vercel_AI_Mcp_McpTool_"></a>
@@ -188,7 +188,7 @@ Reads and validates MCP Apps metadata from a tool definition. Maps to `getMCPApp
 
 **Returns:** [McpAppToolMeta](/api/Vercel.AI.Mcp/McpAppToolMeta/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L559)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L580)
 
 <a id="Vercel_AI_Mcp_McpApps_IsMcpAppTool_"></a>
 <a id="Vercel_AI_Mcp_McpApps_IsMcpAppTool_Vercel_AI_Mcp_McpTool_"></a>
@@ -211,7 +211,7 @@ Checks whether a tool has an MCP App resource attached. Maps to `isMCPAppTool`.
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L661)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L682)
 
 <a id="Vercel_AI_Mcp_McpApps_ReadMcpAppResourceAsync_"></a>
 <a id="Vercel_AI_Mcp_McpApps_ReadMcpAppResourceAsync_Vercel_AI_Mcp_McpClient_System_String_System_Threading_CancellationToken_"></a>
@@ -236,7 +236,7 @@ Reads a `ui://` resource from an MCP server and normalizes it for rendering. Map
 
 **Returns:** [Task&lt;McpAppResource&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L769)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L790)
 
 <a id="Vercel_AI_Mcp_McpApps_SplitMcpAppTools_"></a>
 <a id="Vercel_AI_Mcp_McpApps_SplitMcpAppTools_Vercel_AI_Mcp_McpListToolsResult_"></a>
@@ -259,4 +259,4 @@ Splits tool definitions into model-visible tools and app-visible tools. Maps to 
 
 **Returns:** `(McpListToolsResult ModelVisible, McpListToolsResult AppVisible)`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L664)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L685)

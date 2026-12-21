@@ -14,6 +14,7 @@ Vercel AI Gateway provider.
 
 | Type | Summary |
 | --- | --- |
+| [DecisionFallbackCondition](/api/Vercel.AI.Gateway/DecisionFallbackCondition/) | A condition on the primary model's answers. Set the properties of one shape: ConfidenceBelow, ProbabilityBetween, Any, All or AtLeast. Groups nest at most five levels deep, which the SDK checks at runtime. Maps to DecisionFallbackCondition. |
 | [DeepSeekFetchOutput](/api/Vercel.AI.Gateway/DeepSeekFetchOutput/) | Output of the DeepSeek Fetch tool: a DeepSeekFetchResponse or a GatewayToolError. Maps to DeepSeekFetchOutput. |
 | [DeepSeekFetchResponse](/api/Vercel.AI.Gateway/DeepSeekFetchResponse/) | Output of the DeepSeek Fetch tool. Maps to DeepSeekFetchResponse. |
 | [DeepSeekSearchOutput](/api/Vercel.AI.Gateway/DeepSeekSearchOutput/) | Output of the DeepSeek Search tool: a DeepSeekSearchResponse or a GatewayToolError. Maps to DeepSeekSearchOutput. |
@@ -27,6 +28,8 @@ Vercel AI Gateway provider.
 | [GatewayBrowserbaseFetchConfig](/api/Vercel.AI.Gateway/GatewayBrowserbaseFetchConfig/) | Configuration of the Gateway Browserbase Fetch tool. Maps to BrowserbaseFetchConfig. |
 | [GatewayBrowserbaseSearch](/api/Vercel.AI.Gateway/GatewayBrowserbaseSearch/) | Declares the Gateway Browserbase Search tool: a web search through Browserbase. The AI Gateway executes it for any model. Maps to gatewayTools.browserbaseSearch. |
 | [GatewayBrowserbaseSearchConfig](/api/Vercel.AI.Gateway/GatewayBrowserbaseSearchConfig/) | Configuration of the Gateway Browserbase Search tool. Maps to BrowserbaseSearchConfig. |
+| [GatewayCatalogProviderOptions](/api/Vercel.AI.Gateway/GatewayCatalogProviderOptions/) | Options accepted under providerOptions.gateway, grouped by model type. Maps to gatewayProviderOptions. |
+| [GatewayConditions](/api/Vercel.AI.Gateway/GatewayConditions/) | Shared Gateway condition constants. Maps to GATEWAYCONDITIONS. |
 | [GatewayConfig](/api/Vercel.AI.Gateway/GatewayConfig/) | Configuration shared by Gateway fetchers (GatewayConfig). |
 | [GatewayCreditsResponse](/api/Vercel.AI.Gateway/GatewayCreditsResponse/) | The Gateway credit balance. Maps to GatewayCreditsResponse. |
 | [GatewayDecisionModel](/api/Vercel.AI.Gateway/GatewayDecisionModel/) | Answers questions through the Gateway /decision-model route. |
@@ -63,9 +66,18 @@ Vercel AI Gateway provider.
 | [GatewayLanguageModelEntry](/api/Vercel.AI.Gateway/GatewayLanguageModelEntry/) | A model the Gateway offers. Maps to GatewayLanguageModelEntry. |
 | [GatewayLanguageModelSpecification](/api/Vercel.AI.Gateway/GatewayLanguageModelSpecification/) | The AI SDK specification of a Gateway model. Maps to GatewayLanguageModelSpecification. |
 | [GatewayMintedClientSecret](/api/Vercel.AI.Gateway/GatewayMintedClientSecret/) | A client secret minted through the Gateway. ExpiresAt is epoch seconds. |
+| [GatewayModelCapabilitiesLookup](/api/Vercel.AI.Gateway/GatewayModelCapabilitiesLookup/) | Public model capability lookup. Maps to gatewayModelCapabilities. |
+| [GatewayModelCapabilitiesResult](/api/Vercel.AI.Gateway/GatewayModelCapabilitiesResult/) | Public metadata of a Gateway catalog model. Maps to the result of gatewayModelCapabilities. |
+| [GatewayModelCatalogEntry](/api/Vercel.AI.Gateway/GatewayModelCatalogEntry/) | Catalog entry describing a valid AI Gateway model ID, the public upstream providers serving it, and the providerOptions accepted when called through AI Gateway. Maps to GatewayModelCatalogEntry. |
+| [GatewayModelCatalogOptions](/api/Vercel.AI.Gateway/GatewayModelCatalogOptions/) | Builds GatewayModelCatalogEntry values from compact per-model specs, combining Gateway-level options with every serving or reconciled upstream provider namespace. Maps to gateway-model-catalog-options.ts. |
+| [GatewayModelEndpointCapabilities](/api/Vercel.AI.Gateway/GatewayModelEndpointCapabilities/) | Metadata of one endpoint of a Gateway model. Maps to the value type of gatewayModelCapabilities().endpoints. |
+| [GatewayModelFallback](/api/Vercel.AI.Gateway/GatewayModelFallback/) | A models fallback: a model ID, or a model with a When condition on the primary model's answers. Maps to GatewayModelFallback. |
 | [GatewayModelId](/api/Vercel.AI.Gateway/GatewayModelId/) | Known AI Gateway model ids. Maps to GatewayModelId; any other string is accepted too. |
 | [GatewayModelNotFoundError](/api/Vercel.AI.Gateway/GatewayModelNotFoundError/) | The requested model is not available. |
 | [GatewayModelPricing](/api/Vercel.AI.Gateway/GatewayModelPricing/) | Pricing of a Gateway model, in USD per token. Maps to the pricing of GatewayLanguageModelEntry. |
+| [GatewayModelRowSpec](/api/Vercel.AI.Gateway/GatewayModelRowSpec/) | Compact per-model catalog spec without the model type. Maps to GatewayModelRowSpec. |
+| [GatewayModelSpec](/api/Vercel.AI.Gateway/GatewayModelSpec/) | Compact per-model catalog spec. Maps to GatewayModelSpec. |
+| [GatewayModelTypes](/api/Vercel.AI.Gateway/GatewayModelTypes/) | Maps GatewayModelType to and from the upstream string literal. |
 | [GatewayNotFoundError](/api/Vercel.AI.Gateway/GatewayNotFoundError/) | A Gateway resource was not found. |
 | [GatewayOptions](/api/Vercel.AI.Gateway/GatewayOptions/) | AI Gateway settings. The default base URL is https://ai-gateway.vercel.sh/v4/ai. |
 | [GatewayParallelSearch](/api/Vercel.AI.Gateway/GatewayParallelSearch/) | Declares the Gateway Parallel Search tool: a web search through Parallel. The AI Gateway executes it for any model. Maps to gatewayTools.parallelSearch. |
@@ -77,6 +89,8 @@ Vercel AI Gateway provider.
 | [GatewayPerplexitySearchConfig](/api/Vercel.AI.Gateway/GatewayPerplexitySearchConfig/) | Configuration of the Gateway Perplexity Search tool. Maps to PerplexitySearchConfig. |
 | [GatewayProvider](/api/Vercel.AI.Gateway/GatewayProvider/) | Vercel AI Gateway provider. Language, embedding, image, and video calls use the Gateway V4 routes (/language-model, /embedding-model, /image-model, /video-model). |
 | [GatewayProviderMetadata](/api/Vercel.AI.Gateway/GatewayProviderMetadata/) | Shape of the inner providerMetadata.gateway object returned by AI Gateway operations. Maps to GatewayProviderMetadata. Additional fields may be added without a package update. |
+| [GatewayProviderOptions](/api/Vercel.AI.Gateway/GatewayProviderOptions/) | The gateway provider options of a call. Maps to GatewayProviderOptions. Service-owned options the Gateway adds without an SDK release go in AdditionalProperties. |
+| [GatewayPublicModelCapabilities](/api/Vercel.AI.Gateway/GatewayPublicModelCapabilities/) | Public capability metadata projected by gatewayModelCapabilities(). Maps to GatewayPublicModelCapabilities. |
 | [GatewayRateLimitError](/api/Vercel.AI.Gateway/GatewayRateLimitError/) | A Gateway rate limit. |
 | [GatewayRealtimeAuth](/api/Vercel.AI.Gateway/GatewayRealtimeAuth/) | Shared WebSocket subprotocol contract for AI Gateway realtime, streaming transcription, and streaming speech auth. Maps to gateway-realtime-auth.ts. The Gateway auth (bearer) token travels through the Sec-WebSocket-Protocol handshake because a browser WebSocket cannot set request headers. |
 | [GatewayRealtimeClientSecret](/api/Vercel.AI.Gateway/GatewayRealtimeClientSecret/) | A client secret together with the WebSocket URL to open. Maps to RealtimeModelV4ClientSecretResult. |
@@ -92,7 +106,7 @@ Vercel AI Gateway provider.
 | [GatewayResponseError](/api/Vercel.AI.Gateway/GatewayResponseError/) | The Gateway error body could not be read. |
 | [GatewayServiceCollectionExtensions](/api/Vercel.AI.Gateway/GatewayServiceCollectionExtensions/) | Registers the Gateway provider. |
 | [GatewaySpeechFactoryGetTokenResult](/api/Vercel.AI.Gateway/GatewaySpeechFactoryGetTokenResult/) | The result of minting a streaming speech client secret. Maps to GatewaySpeechFactoryGetTokenResult. |
-| [GatewaySpeechModel](/api/Vercel.AI.Gateway/GatewaySpeechModel/) | Gateway speech model, routed through /speech-model. Maps to GatewaySpeechModel in gateway-speech-model.ts. doGenerate is ported here; the streaming doStream is tracked in #752. |
+| [GatewaySpeechModel](/api/Vercel.AI.Gateway/GatewaySpeechModel/) | Gateway speech model, routed through /speech-model. Maps to GatewaySpeechModel in gateway-speech-model.ts. Streaming speech runs over the /speech-model WebSocket. |
 | [GatewaySpeechModelId](/api/Vercel.AI.Gateway/GatewaySpeechModelId/) | Known AI Gateway model ids. Maps to GatewaySpeechModelId; any other string is accepted too. |
 | [GatewaySpendReport](/api/Vercel.AI.Gateway/GatewaySpendReport/) | Fetches a spend report (GET /v1/report) from the Gateway. |
 | [GatewaySpendReportParams](/api/Vercel.AI.Gateway/GatewaySpendReportParams/) | Parameters of CancellationToken). Maps to GatewaySpendReportParams. |
@@ -154,7 +168,11 @@ Vercel AI Gateway provider.
 
 | Type | Summary |
 | --- | --- |
+| [AutoCacheKind](/api/Vercel.AI.Gateway/AutoCacheKind/) | Auto-caching strategy. Maps to AutoCacheKind. |
 | [GatewayCredentialType](/api/Vercel.AI.Gateway/GatewayCredentialType/) | The kind of credentials a request used. |
+| [GatewayModelType](/api/Vercel.AI.Gateway/GatewayModelType/) | Modality of a Gateway catalog model. Maps to GatewayModelType. |
+| [GatewayModelVariant](/api/Vercel.AI.Gateway/GatewayModelVariant/) | Synthesized variant suffix. Maps to GatewayModelVariant. |
 | [GatewayRealtimeApi](/api/Vercel.AI.Gateway/GatewayRealtimeApi/) | The Gateway API a realtime model id is routed to. Maps to GatewayRealtimeOptions.api. |
 | [GatewaySpendReportDatePart](/api/Vercel.AI.Gateway/GatewaySpendReportDatePart/) | The time granularity of a spend report grouped by day. |
 | [GatewaySpendReportGroupBy](/api/Vercel.AI.Gateway/GatewaySpendReportGroupBy/) | The primary aggregation dimension of a spend report. |
+| [ServiceTierSupport](/api/Vercel.AI.Gateway/ServiceTierSupport/) | Priced service tiers a provider offers. Maps to ServiceTierSupport. |

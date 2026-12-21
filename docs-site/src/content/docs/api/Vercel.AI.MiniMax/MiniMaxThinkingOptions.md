@@ -23,26 +23,9 @@ Thinking mode of [Thinking](/api/Vercel.AI.MiniMax/MiniMaxLanguageModelOptions/#
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L65)
 
 ## Properties
-
-<a id="Vercel_AI_MiniMax_MiniMaxThinkingOptions_MiniMaxThinkingTypes_"></a>
-<a id="Vercel_AI_MiniMax_MiniMaxThinkingOptions_MiniMaxThinkingTypes"></a>
-
-### MiniMaxThinkingTypes
-
-
-```csharp
-public static IReadOnlyList<string> MiniMaxThinkingTypes { get; }
-```
-
-
-Thinking types accepted by [Type](#Vercel_AI_MiniMax_MiniMaxThinkingOptions_Type).
-
-**Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L15)
 
 <a id="Vercel_AI_MiniMax_MiniMaxThinkingOptions_Type_"></a>
 <a id="Vercel_AI_MiniMax_MiniMaxThinkingOptions_Type"></a>
@@ -51,12 +34,12 @@ Thinking types accepted by [Type](#Vercel_AI_MiniMax_MiniMaxThinkingOptions_Type
 
 
 ```csharp
-public string? Type { get; set; }
+public MiniMaxThinkingType? Type { get; set; }
 ```
 
 
 `adaptive` or `disabled`.
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** `MiniMaxThinkingType?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L68)

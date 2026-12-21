@@ -23,7 +23,7 @@ Options for PII-redacted audio files. Maps to `redactPiiAudioOptions`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L40)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Redaction method; set to `silence` to replace PII with silence. Maps to `overrid
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L46)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAIRedactPiiAudioOptions_ReturnRedactedNoSpeechAudio_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAIRedactPiiAudioOptions_ReturnRedactedNoSpeechAudio"></a>
@@ -59,4 +59,4 @@ Return redacted audio even for files without detected speech. Maps to `returnRed
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L43)

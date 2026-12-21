@@ -23,7 +23,7 @@ Result of [Call(string)](/api/Vercel.AI.Inworld/InworldProvider/#Vercel_AI_Inwor
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L206)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L272)
 
 ## Properties
 
@@ -42,4 +42,4 @@ The speech model.
 
 **Value:** [InworldSpeechModel](/api/Vercel.AI.Inworld/InworldSpeechModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L214)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L280)

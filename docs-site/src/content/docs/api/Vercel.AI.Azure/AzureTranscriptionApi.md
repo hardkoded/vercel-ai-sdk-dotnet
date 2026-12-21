@@ -21,7 +21,7 @@ public enum AzureTranscriptionApi
 
 The API an Azure transcription call uses. Maps to the `api` enum of `AzureTranscriptionModelOptions`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L121)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L122)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Mai = 2
 
 **Value:** [AzureTranscriptionApi](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L130)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L131)
 
 <a id="Vercel_AI_Azure_AzureTranscriptionApi_OpenAI"></a>
 
@@ -55,7 +55,7 @@ OpenAI = 0
 
 **Value:** [AzureTranscriptionApi](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L124)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L125)
 
 <a id="Vercel_AI_Azure_AzureTranscriptionApi_Speech"></a>
 
@@ -71,4 +71,4 @@ Speech = 1
 
 **Value:** [AzureTranscriptionApi](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L127)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L128)

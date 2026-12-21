@@ -15,15 +15,17 @@ Namespace: [Vercel.AI.OpenAI](/api/Vercel.AI.OpenAI/)
 
 
 ```csharp
-public sealed class OpenAIImageModelEditOptions : OpenAIImageModelOptions
+public sealed class OpenAIImageModelEditOptions : OpenAIImageModelOptions, IReadOnlyDictionary<string, JsonElement>, IReadOnlyCollection<KeyValuePair<string, JsonElement>>, IEnumerable<KeyValuePair<string, JsonElement>>, IEnumerable
 ```
 
 
 Options of an OpenAI image edit. Maps to `OpenAIImageModelEditOptions`.
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [OpenAIImageModelOptions](/api/Vercel.AI.OpenAI/OpenAIImageModelOptions/)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [SharedProviderOptions](/api/Vercel.AI.Provider/SharedProviderOptions/) → [OpenAIImageModelOptions](/api/Vercel.AI.OpenAI/OpenAIImageModelOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L215)
+**Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L270)
 
 ## Properties
 
@@ -42,7 +44,7 @@ Fidelity of the output image(s) to the input image(s): `high` or `low`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L218)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L273)
 
 <a id="Vercel_AI_OpenAI_OpenAIImageModelEditOptions_Markup_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIImageModelEditOptions_Markup"></a>
@@ -60,7 +62,7 @@ URL. It must match the dimensions of the first image. Cannot be combined with a 
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L224)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L279)
 
 <a id="Vercel_AI_OpenAI_OpenAIImageModelEditOptions_Moderation_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIImageModelEditOptions_Moderation"></a>
@@ -77,4 +79,4 @@ Content moderation level: `auto` or `low`, which applies less restrictive filter
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L227)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModelOptions.cs#L282)

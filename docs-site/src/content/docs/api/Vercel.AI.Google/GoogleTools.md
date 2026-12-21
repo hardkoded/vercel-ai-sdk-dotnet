@@ -49,7 +49,7 @@ The `google.code_execution` tool. Maps to `codeExecution`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L141)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L143)
 
 <a id="Vercel_AI_Google_GoogleTools_EnterpriseWebSearch_"></a>
 <a id="Vercel_AI_Google_GoogleTools_EnterpriseWebSearch_System_String_"></a>
@@ -72,7 +72,7 @@ The `google.enterprise_web_search` tool. Only available on Vertex AI. Maps to `e
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L95)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L96)
 
 <a id="Vercel_AI_Google_GoogleTools_FileSearch_"></a>
 <a id="Vercel_AI_Google_GoogleTools_FileSearch_Vercel_AI_Google_GoogleFileSearchOptions_System_String_"></a>
@@ -96,7 +96,7 @@ The `google.file_search` tool. Maps to `fileSearch`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L113)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L114)
 
 <a id="Vercel_AI_Google_GoogleTools_GoogleMaps_"></a>
 <a id="Vercel_AI_Google_GoogleTools_GoogleMaps_System_String_"></a>
@@ -119,7 +119,7 @@ The `google.google_maps` tool. Maps to `googleMaps`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L101)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L102)
 
 <a id="Vercel_AI_Google_GoogleTools_GoogleSearch_"></a>
 <a id="Vercel_AI_Google_GoogleTools_GoogleSearch_Vercel_AI_Google_GoogleSearchOptions_System_String_"></a>
@@ -167,7 +167,7 @@ The `google.mcp_server` tool. Only available with `Interactions(...)`. Maps to `
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L168)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L170)
 
 <a id="Vercel_AI_Google_GoogleTools_UrlContext_"></a>
 <a id="Vercel_AI_Google_GoogleTools_UrlContext_System_String_"></a>
@@ -190,7 +190,7 @@ The `google.url_context` tool. Maps to `urlContext`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L107)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L108)
 
 <a id="Vercel_AI_Google_GoogleTools_VertexRagStore_"></a>
 <a id="Vercel_AI_Google_GoogleTools_VertexRagStore_Vercel_AI_Google_GoogleVertexRagStoreOptions_System_String_"></a>
@@ -214,4 +214,4 @@ The `google.vertex_rag_store` tool. Maps to `vertexRagStore`.
 
 **Returns:** [Tool](/api/Vercel.AI/Tool/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L147)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTools.cs#L149)

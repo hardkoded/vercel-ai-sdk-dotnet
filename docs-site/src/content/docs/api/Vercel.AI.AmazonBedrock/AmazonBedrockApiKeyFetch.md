@@ -23,7 +23,7 @@ API-key fetch wrapper. The transport is read when the call is sent, not when the
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockFetch.cs#L283)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockFetch.cs#L284)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates a wrapper for the static `apiKey`.
 | --- | --- | --- |
 | `apiKey` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockFetch.cs#L289)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockFetch.cs#L290)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockApiKeyFetch__ctor_Vercel_AI_ProviderUtils_Resolvable_System_String__"></a>
 
@@ -66,7 +66,7 @@ Creates a wrapper for an API key that is resolved before each request and must r
 | --- | --- | --- |
 | `apiKey` | `Resolvable&lt;string&gt;` |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockFetch.cs#L297)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockFetch.cs#L298)
 
 ## Properties
 
@@ -85,7 +85,7 @@ Optional transport. When unset, the prepared call is returned directly.
 
 **Value:** [Func&lt;AmazonBedrockPreparedCall, AmazonBedrockPreparedCall&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockFetch.cs#L303)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockFetch.cs#L304)
 
 ## Methods
 
@@ -113,7 +113,7 @@ Applies the static API key and user-agent, then invokes [Transport](#Vercel_AI_A
 
 **Returns:** [AmazonBedrockPreparedCall](/api/Vercel.AI.AmazonBedrock/AmazonBedrockPreparedCall/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockFetch.cs#L335)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockFetch.cs#L336)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockApiKeyFetch_SendAsync_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockApiKeyFetch_SendAsync_System_String_System_String_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_"></a>
@@ -141,4 +141,4 @@ A callback or task that resolves to an empty key throws.
 
 **Returns:** [Task&lt;AmazonBedrockPreparedCall&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockFetch.cs#L309)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockFetch.cs#L310)

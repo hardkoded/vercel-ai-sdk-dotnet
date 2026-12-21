@@ -25,7 +25,7 @@ Maps to `createAmazonBedrockAnthropicFetch`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockHandlers.cs#L181)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockHandlers.cs#L182)
 
 ## Methods
 
@@ -50,4 +50,4 @@ Wraps `baseHandler`. Disposing the result disposes `baseHandler`.
 
 **Returns:** [DelegatingHandler](https://learn.microsoft.com/dotnet/api/system.net.http.delegatinghandler)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockHandlers.cs#L184)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockHandlers.cs#L185)

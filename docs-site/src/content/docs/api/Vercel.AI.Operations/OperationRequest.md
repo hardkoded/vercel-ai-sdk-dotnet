@@ -78,7 +78,7 @@ Supplies call ids. Tests pass a constant generator.
 
 **Value:** [Func&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.func-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L623)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L627)
 
 <a id="Vercel_AI_Operations_OperationRequest_Headers_"></a>
 <a id="Vercel_AI_Operations_OperationRequest_Headers"></a>
@@ -129,7 +129,7 @@ Clock used when a provider omits a timestamp.
 
 **Value:** [Func&lt;DateTime&gt;](https://learn.microsoft.com/dotnet/api/system.func-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L626)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L630)
 
 <a id="Vercel_AI_Operations_OperationRequest_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_OperationRequest_ProviderOptions"></a>
@@ -138,15 +138,15 @@ Clock used when a provider omits a timestamp.
 
 
 ```csharp
-public JsonElement? ProviderOptions { get; set; }
+public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
 ```
 
 
-Provider-specific options.
+Provider-specific options. Accepts the result of a typed options object's `ToProviderOptions()`.
 
-**Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L617)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L619)
 
 <a id="Vercel_AI_Operations_OperationRequest_RuntimeContext_"></a>
 <a id="Vercel_AI_Operations_OperationRequest_RuntimeContext"></a>
@@ -163,4 +163,4 @@ Values copied onto user callbacks. Telemetry receives the filtered copy.
 
 **Value:** [IReadOnlyDictionary&lt;string, object&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L620)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/OperationSupport.cs#L624)

@@ -15,15 +15,15 @@ Namespace: [Vercel.AI.QuiverAI](/api/Vercel.AI.QuiverAI/)
 
 
 ```csharp
-public sealed class QuiverAIImageCapabilities
+public sealed class QuiverAIImageCapabilities : ImageCapabilities
 ```
 
 
 The image capabilities of a QuiverAI model: the shared [ImageCapabilities](/api/Vercel.AI/ImageCapabilities/) plus animation and editing. Maps to `capabilities.image` of `getQuiverAIImageModelEntry`.
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ImageCapabilities](/api/Vercel.AI/ImageCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L77)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L80)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Maps to `animation`.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L92)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L83)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageCapabilities_Editing_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIImageCapabilities_Editing"></a>
@@ -59,72 +59,4 @@ Maps to `editing`.
 
 **Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L95)
-
-<a id="Vercel_AI_QuiverAI_QuiverAIImageCapabilities_FileInput_"></a>
-<a id="Vercel_AI_QuiverAI_QuiverAIImageCapabilities_FileInput"></a>
-
-### FileInput
-
-
-```csharp
-public ModelCapability FileInput { get; init; }
-```
-
-
-Maps to `fileInput`.
-
-**Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L83)
-
-<a id="Vercel_AI_QuiverAI_QuiverAIImageCapabilities_MaskInput_"></a>
-<a id="Vercel_AI_QuiverAI_QuiverAIImageCapabilities_MaskInput"></a>
-
-### MaskInput
-
-
-```csharp
-public ModelCapability MaskInput { get; init; }
-```
-
-
-Maps to `maskInput`.
-
-**Value:** [ModelCapability](/api/Vercel.AI/ModelCapability/)
-
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L86)
-
-<a id="Vercel_AI_QuiverAI_QuiverAIImageCapabilities_MaxImagesPerCall_"></a>
-<a id="Vercel_AI_QuiverAI_QuiverAIImageCapabilities_MaxImagesPerCall"></a>
-
-### MaxImagesPerCall
-
-
-```csharp
-public int MaxImagesPerCall { get; init; }
-```
-
-
-Maps to `maxImagesPerCall`.
-
-**Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L89)
-
-<a id="Vercel_AI_QuiverAI_QuiverAIImageCapabilities_SizesDescription_"></a>
-<a id="Vercel_AI_QuiverAI_QuiverAIImageCapabilities_SizesDescription"></a>
-
-### SizesDescription
-
-
-```csharp
-public string SizesDescription { get; init; }
-```
-
-
-Maps to `sizes.description`.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L80)

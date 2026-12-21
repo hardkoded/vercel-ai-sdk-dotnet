@@ -23,7 +23,7 @@ HTML and metadata needed by a host to render an MCP App. Maps to `MCPAppResource
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L428)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L449)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates a resource.
 | `html` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `meta` | [McpAppResourceMeta](/api/Vercel.AI.Mcp/McpAppResourceMeta/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L431)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L452)
 
 ## Properties
 
@@ -67,7 +67,7 @@ The HTML of the app.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L445)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L466)
 
 <a id="Vercel_AI_Mcp_McpAppResource_Meta_"></a>
 <a id="Vercel_AI_Mcp_McpAppResource_Meta"></a>
@@ -84,7 +84,7 @@ The rendering metadata.
 
 **Value:** [McpAppResourceMeta](/api/Vercel.AI.Mcp/McpAppResourceMeta/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L448)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L469)
 
 <a id="Vercel_AI_Mcp_McpAppResource_MimeType_"></a>
 <a id="Vercel_AI_Mcp_McpAppResource_MimeType"></a>
@@ -101,7 +101,7 @@ The MIME type, always [MimeType](/api/Vercel.AI.Mcp/McpApps/#Vercel_AI_Mcp_McpAp
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L442)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L463)
 
 <a id="Vercel_AI_Mcp_McpAppResource_Uri_"></a>
 <a id="Vercel_AI_Mcp_McpAppResource_Uri"></a>
@@ -118,4 +118,4 @@ The resource URI.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L439)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L460)

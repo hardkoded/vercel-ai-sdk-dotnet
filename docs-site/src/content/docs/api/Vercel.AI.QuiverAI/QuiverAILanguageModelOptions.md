@@ -15,17 +15,36 @@ Namespace: [Vercel.AI.QuiverAI](/api/Vercel.AI.QuiverAI/)
 
 
 ```csharp
-public sealed class QuiverAILanguageModelOptions
+public sealed class QuiverAILanguageModelOptions : SharedProviderOptions, IReadOnlyDictionary<string, JsonElement>, IReadOnlyCollection<KeyValuePair<string, JsonElement>>, IEnumerable<KeyValuePair<string, JsonElement>>, IEnumerable
 ```
 
 
 The `quiverai` provider options of a language model call. Maps to `QuiverAILanguageModelOptions`.
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [SharedProviderOptions](/api/Vercel.AI.Provider/SharedProviderOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L34)
+**Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L35)
 
 ## Properties
+
+<a id="Vercel_AI_QuiverAI_QuiverAILanguageModelOptions_Entries_"></a>
+<a id="Vercel_AI_QuiverAI_QuiverAILanguageModelOptions_Entries"></a>
+
+### Entries
+
+
+```csharp
+protected override IReadOnlyDictionary<string, JsonElement> Entries { get; }
+```
+
+
+The entries. A typed options class overrides it to build them from its properties.
+
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L38)
 
 <a id="Vercel_AI_QuiverAI_QuiverAILanguageModelOptions_ReasoningEffort_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAILanguageModelOptions_ReasoningEffort"></a>
@@ -42,7 +61,7 @@ Controls the amount of reasoning used by the model.
 
 **Value:** `QuiverAIReasoningEffort?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L41)
 
 <a id="Vercel_AI_QuiverAI_QuiverAILanguageModelOptions_ReasoningSummary_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAILanguageModelOptions_ReasoningSummary"></a>
@@ -59,7 +78,7 @@ Requests the model's safe reasoning summary.
 
 **Value:** `QuiverAIReasoningSummary?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L44)
 
 ## Methods
 
@@ -85,4 +104,4 @@ Returns the options as call provider options under `providerOptionsName`
 
 **Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L50)

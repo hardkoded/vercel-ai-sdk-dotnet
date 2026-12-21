@@ -23,7 +23,7 @@ The result of minting a streaming transcription client secret. Maps to `GatewayT
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L914)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L959)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates a result.
 | `url` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `expiresAt` | [long?](https://learn.microsoft.com/dotnet/api/system.int64) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L917)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L962)
 
 ## Properties
 
@@ -67,7 +67,7 @@ Token expiry, epoch seconds.
 
 **Value:** [long?](https://learn.microsoft.com/dotnet/api/system.int64)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L935)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L980)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionFactoryGetTokenResult_Token_"></a>
 <a id="Vercel_AI_Gateway_GatewayTranscriptionFactoryGetTokenResult_Token"></a>
@@ -84,7 +84,7 @@ The minted `vcst_` client secret.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L929)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L974)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionFactoryGetTokenResult_Url_"></a>
 <a id="Vercel_AI_Gateway_GatewayTranscriptionFactoryGetTokenResult_Url"></a>
@@ -101,4 +101,4 @@ WebSocket URL of the streaming transcription surface for this model.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L932)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L977)

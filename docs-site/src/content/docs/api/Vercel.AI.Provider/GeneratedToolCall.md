@@ -25,7 +25,7 @@ A function tool call.
 
 **Derived:** [GoogleToolCall](/api/Vercel.AI.Google/GoogleToolCall/), [HuggingFaceToolCall](/api/Vercel.AI.HuggingFace/HuggingFaceToolCall/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L224)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L225)
 
 ## Constructors
 
@@ -51,7 +51,7 @@ Creates a tool call.
 | `argumentsJson` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `providerMetadata` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L227)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L228)
 
 ## Properties
 
@@ -70,7 +70,7 @@ JSON object arguments. A stream transform that replaces the call changes the inp
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L248)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L249)
 
 <a id="Vercel_AI_Provider_GeneratedToolCall_Dynamic_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolCall_Dynamic"></a>
@@ -87,7 +87,7 @@ True when the tool is not known up front, such as a provider-executed MCP tool. 
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L260)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L261)
 
 <a id="Vercel_AI_Provider_GeneratedToolCall_Error_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolCall_Error"></a>
@@ -104,7 +104,7 @@ Why the call is [Invalid](#Vercel_AI_Provider_GeneratedToolCall_Invalid). Maps t
 
 **Value:** [Exception](https://learn.microsoft.com/dotnet/api/system.exception)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L269)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L270)
 
 <a id="Vercel_AI_Provider_GeneratedToolCall_InputSchemaInput_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolCall_InputSchemaInput"></a>
@@ -121,7 +121,7 @@ The input of the call before its input schema transformed it. Maps to `getToolCa
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L278)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L279)
 
 <a id="Vercel_AI_Provider_GeneratedToolCall_Invalid_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolCall_Invalid"></a>
@@ -139,7 +139,7 @@ input schema. Such a call is [Dynamic](#Vercel_AI_Provider_GeneratedToolCall_Dyn
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L266)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L267)
 
 <a id="Vercel_AI_Provider_GeneratedToolCall_ProviderExecuted_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolCall_ProviderExecuted"></a>
@@ -156,7 +156,7 @@ True when the provider executed the tool, so the caller has nothing to run.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L257)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L258)
 
 <a id="Vercel_AI_Provider_GeneratedToolCall_ProviderMetadata_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolCall_ProviderMetadata"></a>
@@ -173,7 +173,7 @@ Provider-specific metadata for this call, such as a thought signature.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L251)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L252)
 
 <a id="Vercel_AI_Provider_GeneratedToolCall_Title_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolCall_Title"></a>
@@ -190,7 +190,7 @@ Display title of the tool, when the tool has one. Maps to `title`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L272)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L273)
 
 <a id="Vercel_AI_Provider_GeneratedToolCall_ToolCallId_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolCall_ToolCallId"></a>
@@ -207,7 +207,7 @@ Provider id for this call.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L242)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L243)
 
 <a id="Vercel_AI_Provider_GeneratedToolCall_ToolMetadata_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolCall_ToolMetadata"></a>
@@ -224,7 +224,7 @@ Metadata of the tool, kept apart from [ProviderMetadata](#Vercel_AI_Provider_Gen
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L275)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L276)
 
 <a id="Vercel_AI_Provider_GeneratedToolCall_ToolName_"></a>
 <a id="Vercel_AI_Provider_GeneratedToolCall_ToolName"></a>
@@ -241,4 +241,4 @@ Tool name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L245)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L246)

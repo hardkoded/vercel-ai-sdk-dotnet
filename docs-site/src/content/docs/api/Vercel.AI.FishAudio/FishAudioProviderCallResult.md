@@ -23,7 +23,7 @@ Result of [Call(string)](/api/Vercel.AI.FishAudio/FishAudioProvider/#Vercel_AI_F
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/FishAudio/FishAudioProvider.cs#L598)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/FishAudio/FishAudioProvider.cs#L599)
 
 ## Properties
 
@@ -42,4 +42,4 @@ The speech model.
 
 **Value:** [FishAudioProvider.FishSpeechModel](/api/Vercel.AI.FishAudio/FishAudioProvider.FishSpeechModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/FishAudio/FishAudioProvider.cs#L606)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/FishAudio/FishAudioProvider.cs#L607)

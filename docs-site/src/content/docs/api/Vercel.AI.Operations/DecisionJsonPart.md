@@ -23,7 +23,7 @@ A JSON part of decision state.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [DecisionStatePart](/api/Vercel.AI.Operations/DecisionStatePart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L67)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates a JSON part. Any JSON value is valid.
 | --- | --- | --- |
 | `value` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L72)
 
 ## Properties
 
@@ -65,4 +65,37 @@ The JSON value.
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L79)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L84)
+
+## Methods
+
+<a id="Vercel_AI_Operations_DecisionJsonPart_FromObject_"></a>
+<a id="Vercel_AI_Operations_DecisionJsonPart_FromObject__1___0_System_Text_Json_JsonSerializerOptions_"></a>
+
+### `FromObject<T>(T, JsonSerializerOptions?)`
+
+
+```csharp
+public static DecisionJsonPart FromObject<T>(T value, JsonSerializerOptions? options = null)
+```
+
+
+Creates a JSON part from an object, such as an anonymous object or a record, serialized with
+`options`. Without options, property names are camelCase (`JsonSerializerDefaults.Web`).
+
+**Type parameters**
+
+| Name | Description |
+| --- | --- |
+| `T` |  |
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `value` | `T` |  |
+| `options` | [JsonSerializerOptions](https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializeroptions) |  |
+
+**Returns:** [DecisionJsonPart](./)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/DecisionState.cs#L90)

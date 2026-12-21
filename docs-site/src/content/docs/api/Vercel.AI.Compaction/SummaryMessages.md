@@ -23,7 +23,7 @@ Summary message helpers for compaction. Maps to `summary-message.ts`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/SummaryMessage.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/SummaryMessage.cs#L35)
 
 ## Methods
 
@@ -48,7 +48,7 @@ Creates a `user` model message from content parts, marked as a compaction summar
 
 **Returns:** [UserModelMessage](/api/Vercel.AI.Provider/UserModelMessage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/SummaryMessage.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/SummaryMessage.cs#L59)
 
 <a id="Vercel_AI_Compaction_SummaryMessages_CreateSummaryMessage_System_String_"></a>
 
@@ -70,7 +70,7 @@ Creates a `user` model message marked as a compaction summary. Maps to `createSu
 
 **Returns:** [UserModelMessage](/api/Vercel.AI.Provider/UserModelMessage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/SummaryMessage.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/SummaryMessage.cs#L53)
 
 <a id="Vercel_AI_Compaction_SummaryMessages_ExtractSummary_"></a>
 <a id="Vercel_AI_Compaction_SummaryMessages_ExtractSummary__1_System_Collections_Generic_IReadOnlyList___0__"></a>
@@ -100,7 +100,7 @@ Maps to `extractSummary`.
 
 **Returns:** `ExtractSummaryResult&lt;TMessage&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/SummaryMessage.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/SummaryMessage.cs#L79)
 
 <a id="Vercel_AI_Compaction_SummaryMessages_IsSummaryMessage_"></a>
 <a id="Vercel_AI_Compaction_SummaryMessages_IsSummaryMessage_Vercel_AI_Provider_ModelMessage_"></a>
@@ -123,7 +123,7 @@ Returns true when `message` has [Summary](/api/Vercel.AI.Provider/ModelMessage/#
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/SummaryMessage.cs#L61)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/SummaryMessage.cs#L65)
 
 <a id="Vercel_AI_Compaction_SummaryMessages_MarkSummaryMessage_"></a>
 <a id="Vercel_AI_Compaction_SummaryMessages_MarkSummaryMessage__1___0_"></a>
@@ -153,4 +153,4 @@ Marks any model message as a compaction summary by setting [Summary](/api/Vercel
 
 **Returns:** `TMessage`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/SummaryMessage.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/SummaryMessage.cs#L41)

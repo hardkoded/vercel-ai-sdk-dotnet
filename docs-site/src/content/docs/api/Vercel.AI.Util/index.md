@@ -49,16 +49,21 @@ Errors, downloads, warnings, and helpers.
 | [HeaderCollection](/api/Vercel.AI.Util/HeaderCollection/) | Case-insensitive header list that preserves repeated values such as Set-Cookie. |
 | [IdMap&lt;T&gt;](/api/Vercel.AI.Util/IdMap-1/) | String-keyed map with no inherited members. Missing keys, including proto, return the default value. |
 | [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | An argument failed validation. Message format matches the TypeScript SDK. |
+| [InvalidMessageRoleError](/api/Vercel.AI.Util/InvalidMessageRoleError/) | A message has a role outside system, user, assistant, and tool. Maps to InvalidMessageRoleError. |
+| [InvalidStreamPartError](/api/Vercel.AI.Util/InvalidStreamPartError/) | A stream part could not be used. Maps to InvalidStreamPartError. |
 | [InvalidToolApprovalSignatureError](/api/Vercel.AI.Util/InvalidToolApprovalSignatureError/) | The signature of a tool approval request is missing or does not match. Maps to InvalidToolApprovalSignatureError. |
 | [InvalidToolInputError](/api/Vercel.AI.Util/InvalidToolInputError/) | The input of a tool call does not match the tool's input schema. Maps to InvalidToolInputError. |
 | [JsUndefined](/api/Vercel.AI.Util/JsUndefined/) | Sentinel for a JavaScript undefined value. Distinct from null. |
 | [LanguageModelCallOptionsInput](/api/Vercel.AI.Util/LanguageModelCallOptionsInput/) | Model call options validated by LanguageModelCallPreparation. |
 | [LanguageModelCallPreparation](/api/Vercel.AI.Util/LanguageModelCallPreparation/) | Validates language-model call options. PrepareCallSettings(LanguageModelCallOptionsInput) is the deprecated alias. |
+| [LoadAPIKeyError](/api/Vercel.AI.Util/LoadAPIKeyError/) | An API key could not be loaded. Maps to LoadAPIKeyError. |
+| [LoadSettingError](/api/Vercel.AI.Util/LoadSettingError/) | A setting could not be loaded. Maps to LoadSettingError. |
 | [LogWarnings](/api/Vercel.AI.Util/LogWarnings/) | Logs provider warnings. Set Logger to false to suppress them, or to a delegate to replace the default emitter. |
 | [LogWarningsOptions](/api/Vercel.AI.Util/LogWarningsOptions/) | Arguments passed to Log(LogWarningsOptions). |
 | [MergeAbortSignals](/api/Vercel.AI.Util/MergeAbortSignals/) | Combines abort signals and timeout durations. |
 | [MissingToolResultsError](/api/Vercel.AI.Util/MissingToolResultsError/) | A tool call has no tool result before the next user or system message. Maps to MissingToolResultsError. |
 | [ModelWarning](/api/Vercel.AI.Util/ModelWarning/) | A warning returned by a model provider. |
+| [NoContentGeneratedError](/api/Vercel.AI.Util/NoContentGeneratedError/) | The provider generated no content. Maps to NoContentGeneratedError. |
 | [NoSuchModelError](/api/Vercel.AI.Util/NoSuchModelError/) | A provider has no model with the requested id. Maps to NoSuchModelError. |
 | [NoSuchProviderError](/api/Vercel.AI.Util/NoSuchProviderError/) | A registry has no provider with the requested id. Maps to NoSuchProviderError. |
 | [NoSuchToolError](/api/Vercel.AI.Util/NoSuchToolError/) | The model called a tool that is not available. Maps to NoSuchToolError. |
@@ -68,7 +73,7 @@ Errors, downloads, warnings, and helpers.
 | [PartialJsonResult](/api/Vercel.AI.Util/PartialJsonResult/) | Outcome of Parse(string). |
 | [PrepareHeaders](/api/Vercel.AI.Util/PrepareHeaders/) | Fills default headers without replacing headers the caller already set. |
 | [PrepareRetries](/api/Vercel.AI.Util/PrepareRetries/) | Validates maxRetries and builds the default retry strategy. |
-| [PrepareRetries.Result](/api/Vercel.AI.Util/PrepareRetries.Result/) | Result of Int32). |
+| [PrepareRetries.Result](/api/Vercel.AI.Util/PrepareRetries.Result/) | Result of Task%7d). |
 | [ReadableStream&lt;T&gt;](/api/Vercel.AI.Util/ReadableStream-1/) | Pull-based readable stream. Supports enqueue, close, error, backpressure via pull, and a single reader. |
 | [ReadableStreamController&lt;T&gt;](/api/Vercel.AI.Util/ReadableStreamController-1/) | Enqueues chunks into a ReadableStream%601. |
 | [ReadableStreamReader&lt;T&gt;](/api/Vercel.AI.Util/ReadableStreamReader-1/) | Default reader for a ReadableStream%601. |

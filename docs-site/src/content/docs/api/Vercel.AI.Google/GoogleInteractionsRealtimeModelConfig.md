@@ -24,7 +24,7 @@ which is `GoogleRealtimeModelConfig` plus `conversation`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeModel.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeModel.cs#L17)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a config.
 | `baseUrl` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `headers` | [Func&lt;CancellationToken, Task&lt;IReadOnlyDictionary&lt;string, string&gt;&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeModel.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeModel.cs#L20)
 
 ## Properties
 
@@ -68,7 +68,7 @@ API base URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeModel.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeModel.cs#L35)
 
 <a id="Vercel_AI_Google_GoogleInteractionsRealtimeModelConfig_Conversation_"></a>
 <a id="Vercel_AI_Google_GoogleInteractionsRealtimeModelConfig_Conversation"></a>
@@ -85,7 +85,7 @@ Conversation semantics. Defaults to [TurnBased](/api/Vercel.AI.Google/GoogleInte
 
 **Value:** `GoogleInteractionsRealtimeConversation?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeModel.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeModel.cs#L41)
 
 <a id="Vercel_AI_Google_GoogleInteractionsRealtimeModelConfig_Headers_"></a>
 <a id="Vercel_AI_Google_GoogleInteractionsRealtimeModelConfig_Headers"></a>
@@ -102,7 +102,7 @@ Resolves the request headers, including the credential.
 
 **Value:** [Func&lt;CancellationToken, Task&lt;IReadOnlyDictionary&lt;string, string&gt;&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeModel.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeModel.cs#L38)
 
 <a id="Vercel_AI_Google_GoogleInteractionsRealtimeModelConfig_Provider_"></a>
 <a id="Vercel_AI_Google_GoogleInteractionsRealtimeModelConfig_Provider"></a>
@@ -119,4 +119,4 @@ Provider id, for example `google.realtime`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeModel.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractionsRealtimeModel.cs#L32)

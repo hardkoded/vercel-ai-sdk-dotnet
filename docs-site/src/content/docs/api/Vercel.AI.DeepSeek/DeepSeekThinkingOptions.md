@@ -23,7 +23,7 @@ The `thinking` option of [DeepSeekLanguageModelResponsesOptions](/api/Vercel.AI.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekLanguageModelResponsesOptions.cs#L208)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekLanguageModelResponsesOptions.cs#L212)
 
 ## Properties
 
@@ -34,12 +34,12 @@ The `thinking` option of [DeepSeekLanguageModelResponsesOptions](/api/Vercel.AI.
 
 
 ```csharp
-public string? Type { get; set; }
+public DeepSeekThinkingType? Type { get; set; }
 ```
 
 
 `enabled` or `disabled`.
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** `DeepSeekThinkingType?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekLanguageModelResponsesOptions.cs#L211)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekLanguageModelResponsesOptions.cs#L215)

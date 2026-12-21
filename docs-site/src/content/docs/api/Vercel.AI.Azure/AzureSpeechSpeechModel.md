@@ -139,7 +139,7 @@ Synthesizes speech with the provider-level call settings.
 
 **Returns:** [Task&lt;SpeechResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechSpeechModel.cs#L110)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechSpeechModel.cs#L122)
 
 <a id="Vercel_AI_Azure_AzureSpeechSpeechModel_GenerateAsync_"></a>
 <a id="Vercel_AI_Azure_AzureSpeechSpeechModel_GenerateAsync_Vercel_AI_OpenAI_OpenAISpeechCall_Vercel_AI_Azure_AzureSpeechSpeechModelOptions_System_Threading_CancellationToken_"></a>
@@ -164,4 +164,4 @@ Synthesizes speech with SSML. Maps to `doGenerate(options, azureOptions)`.
 
 **Returns:** [Task&lt;OpenAISpeechResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechSpeechModel.cs#L130)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureSpeechSpeechModel.cs#L149)

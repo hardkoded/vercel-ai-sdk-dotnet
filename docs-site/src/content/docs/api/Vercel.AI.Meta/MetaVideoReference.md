@@ -26,7 +26,7 @@ A reference to an image, a video or an audio clip. Exactly one of the members is
 
 **Implements:** [IEquatable&lt;MetaVideoReference&gt;](https://learn.microsoft.com/dotnet/api/system.iequatable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaVideoModelOptions.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaVideoModelOptions.cs#L19)
 
 ## Constructors
 
@@ -51,7 +51,7 @@ A reference to an image, a video or an audio clip. Exactly one of the members is
 | `Key` | [string](https://learn.microsoft.com/dotnet/api/system.string) | Wire field name: `file_id`, `image_url`, `video_url`, `video_id` or `audio_url`. |
 | `Value` | [string](https://learn.microsoft.com/dotnet/api/system.string) | The id or URL. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaVideoModelOptions.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaVideoModelOptions.cs#L19)
 
 ## Properties
 
@@ -70,7 +70,7 @@ Wire field name: `file_id`, `image_url`, `video_url`, `video_id` or `audio_url`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaVideoModelOptions.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaVideoModelOptions.cs#L19)
 
 <a id="Vercel_AI_Meta_MetaVideoReference_Value_"></a>
 <a id="Vercel_AI_Meta_MetaVideoReference_Value"></a>
@@ -87,7 +87,7 @@ The id or URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaVideoModelOptions.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaVideoModelOptions.cs#L19)
 
 ## Methods
 
@@ -112,7 +112,7 @@ An audio clip at a URL. Option key `audioUrl`.
 
 **Returns:** [MetaVideoReference](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaVideoModelOptions.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaVideoModelOptions.cs#L34)
 
 <a id="Vercel_AI_Meta_MetaVideoReference_FromFileId_"></a>
 <a id="Vercel_AI_Meta_MetaVideoReference_FromFileId_System_String_"></a>
@@ -135,7 +135,7 @@ A file uploaded to Meta. Option key `fileId`.
 
 **Returns:** [MetaVideoReference](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaVideoModelOptions.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaVideoModelOptions.cs#L22)
 
 <a id="Vercel_AI_Meta_MetaVideoReference_FromImageUrl_"></a>
 <a id="Vercel_AI_Meta_MetaVideoReference_FromImageUrl_System_String_"></a>
@@ -158,7 +158,7 @@ An image at a URL. Option key `imageUrl`.
 
 **Returns:** [MetaVideoReference](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaVideoModelOptions.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaVideoModelOptions.cs#L25)
 
 <a id="Vercel_AI_Meta_MetaVideoReference_FromVideoId_"></a>
 <a id="Vercel_AI_Meta_MetaVideoReference_FromVideoId_System_String_"></a>
@@ -181,7 +181,7 @@ A video that an earlier job generated. Option key `videoId`.
 
 **Returns:** [MetaVideoReference](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaVideoModelOptions.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaVideoModelOptions.cs#L31)
 
 <a id="Vercel_AI_Meta_MetaVideoReference_FromVideoUrl_"></a>
 <a id="Vercel_AI_Meta_MetaVideoReference_FromVideoUrl_System_String_"></a>
@@ -204,4 +204,4 @@ A video at a URL. Option key `videoUrl`.
 
 **Returns:** [MetaVideoReference](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaVideoModelOptions.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Meta/MetaVideoModelOptions.cs#L28)

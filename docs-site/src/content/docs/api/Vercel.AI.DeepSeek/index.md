@@ -17,12 +17,11 @@ Public types in the `Vercel.AI.DeepSeek` namespace.
 | [DeepSeekAssistantMessageProviderOptions](/api/Vercel.AI.DeepSeek/DeepSeekAssistantMessageProviderOptions/) | The deepseek provider options of an assistant message. Maps to DeepSeekAssistantMessageProviderOptions. |
 | [DeepSeekChatConfig](/api/Vercel.AI.DeepSeek/DeepSeekChatConfig/) | The configuration of a DeepSeekChatLanguageModel. Maps to DeepSeekChatConfig. Transport is .NET-only. It replaces upstream's headers and fetch. |
 | [DeepSeekChatLanguageModel](/api/Vercel.AI.DeepSeek/DeepSeekChatLanguageModel/) | DeepSeek Chat Completions language model. Maps to DeepSeekChatLanguageModel. |
-| [DeepSeekEndpointCapabilities](/api/Vercel.AI.DeepSeek/DeepSeekEndpointCapabilities/) | Endpoint support of a DeepSeek language model. Upstream LanguageCapabilities.endpoints. |
 | [DeepSeekEndpointOptions](/api/Vercel.AI.DeepSeek/DeepSeekEndpointOptions/) | What the serving endpoint supports. Upstream DeepSeekEndpointOptions. |
 | [DeepSeekFilePartProviderOptions](/api/Vercel.AI.DeepSeek/DeepSeekFilePartProviderOptions/) | The deepseek provider options of an image part. Maps to DeepSeekFilePartProviderOptions. |
 | [DeepSeekFileStore](/api/Vercel.AI.DeepSeek/DeepSeekFileStore/) | Uploads images to POST /files with purpose userdata. |
 | [DeepSeekLanguageCapabilities](/api/Vercel.AI.DeepSeek/DeepSeekLanguageCapabilities/) | The language capabilities of a DeepSeek model. Upstream LanguageCapabilities of deepseek-model-catalog.ts. |
-| [DeepSeekLanguageModelChatOptions](/api/Vercel.AI.DeepSeek/DeepSeekLanguageModelChatOptions/) | The deepseek provider options of a chat call. Maps to DeepSeekLanguageModelChatOptions. |
+| [DeepSeekLanguageModelChatOptions](/api/Vercel.AI.DeepSeek/DeepSeekLanguageModelChatOptions/) |  |
 | [DeepSeekLanguageModelEntry](/api/Vercel.AI.DeepSeek/DeepSeekLanguageModelEntry/) | A catalog entry of a DeepSeek language model. Upstream DeepSeekLanguageModelEntry. |
 | [DeepSeekLanguageModelResponsesOptions](/api/Vercel.AI.DeepSeek/DeepSeekLanguageModelResponsesOptions/) | The deepseek provider options of a Responses call. Maps to DeepSeekLanguageModelResponsesOptions. |
 | [DeepSeekMessageProviderOptions](/api/Vercel.AI.DeepSeek/DeepSeekMessageProviderOptions/) | The deepseek provider options of a chat message. Maps to DeepSeekMessageProviderOptions. |
@@ -39,3 +38,10 @@ Public types in the `Vercel.AI.DeepSeek` namespace.
 | [DeepSeekThinkingOptions](/api/Vercel.AI.DeepSeek/DeepSeekThinkingOptions/) | The thinking option of DeepSeekLanguageModelResponsesOptions. |
 | [DeepSeekToolCapabilities](/api/Vercel.AI.DeepSeek/DeepSeekToolCapabilities/) | Tool support of a DeepSeek language model. Upstream LanguageCapabilities.tools. |
 | [DeepSeekTools](/api/Vercel.AI.DeepSeek/DeepSeekTools/) | DeepSeek server-side tools for the Responses API. Maps to deepseekTools. |
+
+## Enums
+
+| Type | Summary |
+| --- | --- |
+| [DeepSeekReasoningEffort](/api/Vercel.AI.DeepSeek/DeepSeekReasoningEffort/) | Reasoning effort of the DeepSeek chat and responses options. The responses API accepts Low, High and Max. |
+| [DeepSeekThinkingType](/api/Vercel.AI.DeepSeek/DeepSeekThinkingType/) | The deepseek provider options of a chat call. Maps to DeepSeekLanguageModelChatOptions. |

@@ -27,6 +27,38 @@ Known AI Gateway model ids. Maps to `GatewayVideoModelId`; any other string is a
 
 ## Fields
 
+<a id="Vercel_AI_Gateway_GatewayVideoModelId_AlibabaHappywan"></a>
+
+### AlibabaHappywan
+
+
+```csharp
+public const string AlibabaHappywan = "alibaba/happywan"
+```
+
+
+`alibaba/happywan`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L12)
+
+<a id="Vercel_AI_Gateway_GatewayVideoModelId_AlibabaHappywanPrime"></a>
+
+### AlibabaHappywanPrime
+
+
+```csharp
+public const string AlibabaHappywanPrime = "alibaba/happywan-prime"
+```
+
+
+`alibaba/happywan-prime`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L15)
+
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_AlibabaWanV25T2vPreview"></a>
 
 ### AlibabaWanV25T2vPreview
@@ -41,7 +73,7 @@ public const string AlibabaWanV25T2vPreview = "alibaba/wan-v2.5-t2v-preview"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L11)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L18)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_AlibabaWanV26I2v"></a>
 
@@ -57,7 +89,7 @@ public const string AlibabaWanV26I2v = "alibaba/wan-v2.6-i2v"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L21)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_AlibabaWanV26I2vFlash"></a>
 
@@ -73,7 +105,7 @@ public const string AlibabaWanV26I2vFlash = "alibaba/wan-v2.6-i2v-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L24)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_AlibabaWanV26R2v"></a>
 
@@ -89,7 +121,7 @@ public const string AlibabaWanV26R2v = "alibaba/wan-v2.6-r2v"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L27)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_AlibabaWanV26R2vFlash"></a>
 
@@ -105,7 +137,7 @@ public const string AlibabaWanV26R2vFlash = "alibaba/wan-v2.6-r2v-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L30)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_AlibabaWanV26T2v"></a>
 
@@ -121,7 +153,7 @@ public const string AlibabaWanV26T2v = "alibaba/wan-v2.6-t2v"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L33)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_AlibabaWanV27R2v"></a>
 
@@ -137,7 +169,7 @@ public const string AlibabaWanV27R2v = "alibaba/wan-v2.7-r2v"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L36)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_AlibabaWanV27T2v"></a>
 
@@ -153,7 +185,7 @@ public const string AlibabaWanV27T2v = "alibaba/wan-v2.7-t2v"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L39)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_AlibabaWanV30Video"></a>
 
@@ -169,7 +201,7 @@ public const string AlibabaWanV30Video = "alibaba/wan-v3.0-video"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L42)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_AlibabaWanV30VideoPrime"></a>
 
@@ -185,7 +217,23 @@ public const string AlibabaWanV30VideoPrime = "alibaba/wan-v3.0-video-prime"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L45)
+
+<a id="Vercel_AI_Gateway_GatewayVideoModelId_BflFlux31Video"></a>
+
+### BflFlux31Video
+
+
+```csharp
+public const string BflFlux31Video = "bfl/flux-3.1-video"
+```
+
+
+`bfl/flux-3.1-video`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L51)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_BflFlux3Video"></a>
 
@@ -201,7 +249,7 @@ public const string BflFlux3Video = "bfl/flux-3-video"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L48)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_BytedanceSeedance20"></a>
 
@@ -217,7 +265,7 @@ public const string BytedanceSeedance20 = "bytedance/seedance-2.0"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L54)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_BytedanceSeedance20Fast"></a>
 
@@ -233,7 +281,7 @@ public const string BytedanceSeedance20Fast = "bytedance/seedance-2.0-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L57)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_BytedanceSeedance20Mini"></a>
 
@@ -249,7 +297,7 @@ public const string BytedanceSeedance20Mini = "bytedance/seedance-2.0-mini"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L60)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_BytedanceSeedance25"></a>
 
@@ -265,7 +313,7 @@ public const string BytedanceSeedance25 = "bytedance/seedance-2.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L63)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_BytedanceSeedance25Flash"></a>
 
@@ -281,7 +329,7 @@ public const string BytedanceSeedance25Flash = "bytedance/seedance-2.5-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L66)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_BytedanceSeedanceV10Pro"></a>
 
@@ -297,7 +345,7 @@ public const string BytedanceSeedanceV10Pro = "bytedance/seedance-v1.0-pro"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L69)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_BytedanceSeedanceV10ProFast"></a>
 
@@ -313,7 +361,7 @@ public const string BytedanceSeedanceV10ProFast = "bytedance/seedance-v1.0-pro-f
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L72)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_GoogleVeo31FastGenerate001"></a>
 
@@ -329,7 +377,7 @@ public const string GoogleVeo31FastGenerate001 = "google/veo-3.1-fast-generate-0
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L75)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_GoogleVeo31Generate001"></a>
 
@@ -345,7 +393,7 @@ public const string GoogleVeo31Generate001 = "google/veo-3.1-generate-001"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L78)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_GoogleVeo31LiteGenerate001"></a>
 
@@ -361,7 +409,7 @@ public const string GoogleVeo31LiteGenerate001 = "google/veo-3.1-lite-generate-0
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L71)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L81)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_HeygenHeygenVideo1"></a>
 
@@ -377,7 +425,7 @@ public const string HeygenHeygenVideo1 = "heygen/heygen-video-1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L74)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L84)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_KlingaiKlingV25TurboI2v"></a>
 
@@ -393,7 +441,7 @@ public const string KlingaiKlingV25TurboI2v = "klingai/kling-v2.5-turbo-i2v"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L77)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L87)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_KlingaiKlingV25TurboT2v"></a>
 
@@ -409,7 +457,7 @@ public const string KlingaiKlingV25TurboT2v = "klingai/kling-v2.5-turbo-t2v"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L90)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_KlingaiKlingV26I2v"></a>
 
@@ -425,7 +473,7 @@ public const string KlingaiKlingV26I2v = "klingai/kling-v2.6-i2v"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L83)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L93)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_KlingaiKlingV26MotionControl"></a>
 
@@ -441,7 +489,7 @@ public const string KlingaiKlingV26MotionControl = "klingai/kling-v2.6-motion-co
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L86)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L96)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_KlingaiKlingV26T2v"></a>
 
@@ -457,7 +505,7 @@ public const string KlingaiKlingV26T2v = "klingai/kling-v2.6-t2v"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L89)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L99)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_KlingaiKlingV30I2v"></a>
 
@@ -473,7 +521,7 @@ public const string KlingaiKlingV30I2v = "klingai/kling-v3.0-i2v"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L92)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L102)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_KlingaiKlingV30MotionControl"></a>
 
@@ -489,7 +537,7 @@ public const string KlingaiKlingV30MotionControl = "klingai/kling-v3.0-motion-co
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L95)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L105)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_KlingaiKlingV30T2v"></a>
 
@@ -505,7 +553,7 @@ public const string KlingaiKlingV30T2v = "klingai/kling-v3.0-t2v"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L98)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L108)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_MinimaxMinimaxH3"></a>
 
@@ -521,7 +569,7 @@ public const string MinimaxMinimaxH3 = "minimax/minimax-h3"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L101)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L111)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_MinimaxMinimaxH3Max"></a>
 
@@ -537,7 +585,7 @@ public const string MinimaxMinimaxH3Max = "minimax/minimax-h3-max"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L104)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L114)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_SpacexaiGrokImagineVideo"></a>
 
@@ -553,7 +601,7 @@ public const string SpacexaiGrokImagineVideo = "spacexai/grok-imagine-video"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L107)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L117)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_SpacexaiGrokImagineVideo15"></a>
 
@@ -569,7 +617,7 @@ public const string SpacexaiGrokImagineVideo15 = "spacexai/grok-imagine-video-1.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L110)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L120)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_SpacexaiGrokImagineVideo15Lite"></a>
 
@@ -585,7 +633,7 @@ public const string SpacexaiGrokImagineVideo15Lite = "spacexai/grok-imagine-vide
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L113)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L123)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_TopazProteus"></a>
 
@@ -601,7 +649,7 @@ public const string TopazProteus = "topaz/proteus"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L116)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L126)
 
 <a id="Vercel_AI_Gateway_GatewayVideoModelId_TopazStarlightPrecise26"></a>
 
@@ -617,4 +665,4 @@ public const string TopazStarlightPrecise26 = "topaz/starlight-precise-2.6"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L119)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayVideoModelSettings.cs#L129)

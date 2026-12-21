@@ -21,7 +21,7 @@ public enum CerebrasReasoningFormat
 
 Reasoning format. Maps to the `reasoningFormat` enum of `CerebrasLanguageModelChatOptions`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L46)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Hidden = 4
 
 **Value:** [CerebrasReasoningFormat](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L61)
 
 <a id="Vercel_AI_Cerebras_CerebrasReasoningFormat_None"></a>
 
@@ -55,7 +55,7 @@ None = 0
 
 **Value:** [CerebrasReasoningFormat](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L49)
 
 <a id="Vercel_AI_Cerebras_CerebrasReasoningFormat_Parsed"></a>
 
@@ -71,7 +71,7 @@ Parsed = 1
 
 **Value:** [CerebrasReasoningFormat](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L52)
 
 <a id="Vercel_AI_Cerebras_CerebrasReasoningFormat_Raw"></a>
 
@@ -87,7 +87,7 @@ Raw = 3
 
 **Value:** [CerebrasReasoningFormat](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L58)
 
 <a id="Vercel_AI_Cerebras_CerebrasReasoningFormat_TextParsed"></a>
 
@@ -103,4 +103,4 @@ TextParsed = 2
 
 **Value:** [CerebrasReasoningFormat](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasLanguageModelChatOptions.cs#L55)

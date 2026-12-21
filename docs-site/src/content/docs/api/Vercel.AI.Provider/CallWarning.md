@@ -23,7 +23,7 @@ A warning produced while calling a model.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L140)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L141)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates a warning.
 | `type` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `message` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L143)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L144)
 
 <a id="Vercel_AI_Provider_CallWarning__ctor_System_String_System_String_System_String_"></a>
 
@@ -69,7 +69,7 @@ Creates an `unsupported` or `compatibility` warning about a feature.
 | `feature` | [string](https://learn.microsoft.com/dotnet/api/system.string) | The feature the warning is about. |
 | `details` | [string](https://learn.microsoft.com/dotnet/api/system.string) | Additional details. When omitted, [Message](#Vercel_AI_Provider_CallWarning_Message) is the feature name. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L153)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L154)
 
 ## Properties
 
@@ -88,7 +88,7 @@ The feature that is unsupported or used in compatibility mode, or &lt;a href="ht
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L175)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L176)
 
 <a id="Vercel_AI_Provider_CallWarning_Message_"></a>
 <a id="Vercel_AI_Provider_CallWarning_Message"></a>
@@ -105,7 +105,7 @@ Human-readable warning. For a feature warning, this is its details text.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L178)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L179)
 
 <a id="Vercel_AI_Provider_CallWarning_Setting_"></a>
 <a id="Vercel_AI_Provider_CallWarning_Setting"></a>
@@ -122,7 +122,7 @@ The deprecated setting of a `deprecated` warning, or &lt;a href="https://learn.m
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L172)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L173)
 
 <a id="Vercel_AI_Provider_CallWarning_Type_"></a>
 <a id="Vercel_AI_Provider_CallWarning_Type"></a>
@@ -139,7 +139,7 @@ Warning category, such as `unsupported`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L169)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L170)
 
 ## Methods
 
@@ -165,4 +165,4 @@ Creates a `deprecated` warning about a setting. Maps to `{ type: 'deprecated', s
 
 **Returns:** [CallWarning](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L163)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/LanguageModel.cs#L164)

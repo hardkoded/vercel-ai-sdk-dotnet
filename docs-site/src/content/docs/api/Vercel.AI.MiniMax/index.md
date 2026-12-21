@@ -31,3 +31,12 @@ Public types in the `Vercel.AI.MiniMax` namespace.
 | [MiniMaxVideoModelConfig](/api/Vercel.AI.MiniMax/MiniMaxVideoModelConfig/) | Configuration of a MiniMaxVideoModel. |
 | [MiniMaxVideoModelOptions](/api/Vercel.AI.MiniMax/MiniMaxVideoModelOptions/) | Provider options for MiniMax video generation. Pass them under minimax. |
 | [MiniMaxVideoPartOptions](/api/Vercel.AI.MiniMax/MiniMaxVideoPartOptions/) | Provider options of a video file part for M3.1 and later models. Maps to MiniMaxVideoPartOptions. |
+
+## Enums
+
+| Type | Summary |
+| --- | --- |
+| [MiniMaxEffort](/api/Vercel.AI.MiniMax/MiniMaxEffort/) | Reasoning effort of Effort. |
+| [MiniMaxImageDetail](/api/Vercel.AI.MiniMax/MiniMaxImageDetail/) | Image processing detail of Detail. |
+| [MiniMaxServiceTier](/api/Vercel.AI.MiniMax/MiniMaxServiceTier/) | Request admission tier of ServiceTier. |
+| [MiniMaxThinkingType](/api/Vercel.AI.MiniMax/MiniMaxThinkingType/) | Thinking type of MiniMaxThinkingOptions. |
