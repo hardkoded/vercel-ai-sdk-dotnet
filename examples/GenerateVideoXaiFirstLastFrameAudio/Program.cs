@@ -32,10 +32,9 @@ var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
         Model = xai.Video("grok-imagine-video-1.5"),
-        Prompt = new VideoPrompt(
+        Prompt =
             "The comic cat crosses the sunlit room and playfully transforms into the comic dog. "
-                + "Add light footsteps and cheerful room ambience."
-        ),
+            + "Add light footsteps and cheerful room ambience.",
         FrameImages =
         [
             new VideoFrameImage(File.ReadAllBytes(first), "first_frame"),

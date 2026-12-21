@@ -270,9 +270,8 @@ var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
         Model = MetaProvider.Create().Video("muse-video-2.0"),
-        Prompt = new VideoPrompt(
-            "A paper boat floats down a calm forest stream at sunrise. Static camera, soft water sounds."
-        ),
+        Prompt =
+            "A paper boat floats down a calm forest stream at sunrise. Static camera, soft water sounds.",
         Duration = 4,
         AspectRatio = "16:9",
         PollIntervalMs = 10_000,
@@ -296,9 +295,8 @@ var nextShot = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
         Model = MetaProvider.Create().Video("muse-video-2.0"),
-        Prompt = new VideoPrompt(
-            "Continue from the previous video. The paper boat drifts past a mossy stone as a golden leaf lands on the water."
-        ),
+        Prompt =
+            "Continue from the previous video. The paper boat drifts past a mossy stone as a golden leaf lands on the water.",
         Duration = 4,
         ProviderOptions = OperationJson.ToProviderOptions(JsonDocument
             .Parse("""{ "meta": { "previousVideo": { "videoId": "video_abc123" } } }""")

@@ -18,9 +18,8 @@ var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
         Model = xai.Video("grok-imagine-video-1.5"),
-        Prompt = new VideoPrompt(
-            "A tiny paper airplane glides through a bright modern library, cinematic tracking shot."
-        ),
+        Prompt =
+            "A tiny paper airplane glides through a bright modern library, cinematic tracking shot.",
         Duration = 5,
         AspectRatio = "16:9",
         ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(

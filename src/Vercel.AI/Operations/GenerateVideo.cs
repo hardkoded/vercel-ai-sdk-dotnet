@@ -147,6 +147,9 @@ public sealed class VideoPrompt
 
     /// <summary>True when the object form was used.</summary>
     public bool HasImage { get; }
+
+    /// <summary>Converts a string to a text prompt.</summary>
+    public static implicit operator VideoPrompt(string? text) => new(text);
 }
 
 /// <summary>One generated video payload from the model.</summary>

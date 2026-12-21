@@ -21,10 +21,9 @@ var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
         Model = xai.Video("grok-imagine-video-1.5"),
-        Prompt = new VideoPrompt(
+        Prompt =
             "The comic cat from <IMAGE_1> and the comic dog from <IMAGE_2> are having a playful chase through a sunlit park. "
-                + "Cinematic slow-motion, warm afternoon light."
-        ),
+            + "Cinematic slow-motion, warm afternoon light.",
         Duration = 8,
         AspectRatio = "16:9",
         ProviderOptions = OperationJson.ToProviderOptions(OperationJson.Parse(
