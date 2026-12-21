@@ -15,7 +15,7 @@ namespace Vercel.AI.Google;
 /// Veo video model. <see cref="DoStartAsync"/> posts <c>predictLongRunning</c> and <see cref="DoStatusAsync"/> reads the operation.
 /// The operation is a JSON object with the <c>operationName</c>.
 /// </summary>
-public sealed class GoogleVideoModel : IVideoModel, IVideoCaller
+public sealed class GoogleVideoModel : IVideoModel
 {
     private static readonly Dictionary<string, string> ResolutionMap = new(StringComparer.Ordinal)
     {

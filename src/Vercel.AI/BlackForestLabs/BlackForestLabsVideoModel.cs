@@ -21,7 +21,7 @@ namespace Vercel.AI.BlackForestLabs;
 /// The video is returned as a signed URL and is never downloaded. The operation is a JSON object with the
 /// <c>requestId</c>, the <c>pollingUrl</c>, and the estimates of the submit response.
 /// </summary>
-public sealed class BlackForestLabsVideoModel : IVideoModel, IVideoCaller
+public sealed class BlackForestLabsVideoModel : IVideoModel
 {
     private const int DefaultPollIntervalMillis = 2000;
     private const int DefaultPollTimeoutMillis = 600000;

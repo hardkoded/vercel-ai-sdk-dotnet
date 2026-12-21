@@ -16,7 +16,7 @@ internal static class HeygenDocs
     public static async Task Example1(string key)
     {
         #region models-heygen-1
-        var model = (IVideoCaller)HeyGenProvider.Create().Video("heygen-video-1");
+        var model = HeyGenProvider.Create().Video("heygen-video-1");
         var result = await GenerateVideo.GenerateVideoAsync(
             new GenerateVideoRequest
             {

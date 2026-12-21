@@ -16,7 +16,7 @@ namespace Vercel.AI.Fal;
 /// Fal video model. <see cref="DoStartAsync"/> submits a job to the Fal queue and <see cref="DoStatusAsync"/> reads it.
 /// The operation is a JSON object with the <c>responseUrl</c> and the <c>submitUrl</c>.
 /// </summary>
-public sealed class FalVideoModel : IVideoModel, IVideoCaller
+public sealed class FalVideoModel : IVideoModel
 {
     private const string StillInProgress = "Request is still in progress";
 

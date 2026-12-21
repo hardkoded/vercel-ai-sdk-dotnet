@@ -28,7 +28,7 @@ try
     var result = await GenerateVideo.GenerateVideoAsync(
         new GenerateVideoRequest
         {
-            Model = (IVideoCaller)xai.Video("grok-imagine-video-1.5"),
+            Model = xai.Video("grok-imagine-video-1.5"),
             Prompt = "Make the scene look like a watercolor painting.",
             ProviderOptions = OperationJson.Parse(
                 new JsonObject

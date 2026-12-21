@@ -15,7 +15,7 @@ namespace Vercel.AI.ByteDance;
 /// ByteDance Seedance video model. <see cref="DoStartAsync"/> creates a task and <see cref="DoStatusAsync"/> reads it.
 /// The operation is a JSON object with the <c>taskId</c>.
 /// </summary>
-public sealed class ByteDanceVideoModel : IVideoModel, IVideoCaller
+public sealed class ByteDanceVideoModel : IVideoModel
 {
     private static readonly HashSet<string> HandledOptions = new(StringComparer.Ordinal)
     {

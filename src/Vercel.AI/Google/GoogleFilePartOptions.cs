@@ -123,6 +123,17 @@ public sealed class GoogleFilePartOptions
     public GoogleImageMetadata? ImageMetadata { get; set; }
 
     /// <summary>
+    /// Validates the options and builds the <c>google</c> provider options entry of a file part. Options that are not set are omitted.
+    /// </summary>
+    /// <exception cref="InvalidArgumentException">An option does not match the Google file part options schema.</exception>
+    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    {
+        var element = JsonSerializer.SerializeToElement(this);
+        Get(element);
+        return new Dictionary<string, JsonElement> { [GoogleProvider.ProviderName] = element };
+    }
+
+    /// <summary>
     /// Validates the <c>google</c> provider options of a file part and returns the fields to spread onto the part.
     /// Maps to <c>getGoogleFilePartOptions</c>. Unknown keys are dropped, like the upstream schema.
     /// </summary>

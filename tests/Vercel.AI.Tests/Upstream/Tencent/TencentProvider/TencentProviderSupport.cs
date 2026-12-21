@@ -49,7 +49,7 @@ internal static class TencentProviderSupport
     /// <summary>The upstream <c>startVideo</c> with <c>videoOptions</c>.</summary>
     internal static Task<VideoStartResult> StartVideo(IVideoModel model)
     {
-        return ((IVideoCaller)model).DoStartAsync(
+        return model.DoStartAsync(
             new VideoModelCall(
                 "A cat",
                 1,

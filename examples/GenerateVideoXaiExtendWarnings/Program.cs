@@ -18,7 +18,7 @@ Console.WriteLine("Step 1: generating a source video...");
 var source = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)xai.Video("grok-imagine-video"),
+        Model = xai.Video("grok-imagine-video"),
         Prompt = "A cat sitting on a windowsill.",
         Duration = 3,
         ProviderOptions = OperationJson.Parse("""{ "xai": { "pollTimeoutMs": 600000 } }"""),
@@ -36,7 +36,7 @@ Console.WriteLine("\nStep 2: extending with unsupported params...");
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)xai.Video("grok-imagine-video"),
+        Model = xai.Video("grok-imagine-video"),
         Prompt = "The cat stretches and jumps off the windowsill.",
         Duration = 5,
         AspectRatio = "16:9",

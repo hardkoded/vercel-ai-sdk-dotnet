@@ -55,7 +55,7 @@ public sealed class MetaVideoModelConfig
 /// and downloads the MP4 once it is completed. The operation is a JSON object with <c>videoId</c>, <c>referenceVideoCount</c> and
 /// <c>hasPreviousVideo</c>. Maps to <c>MetaVideoModel</c>.
 /// </summary>
-public sealed class MetaVideoModel : IVideoModel, IVideoCaller
+public sealed class MetaVideoModel : IVideoModel
 {
     // Positive whole-number decimal strings (rejects 0, negatives, fractions, hex, exponents).
     private static readonly Regex PositiveDecimalIntegerPattern = new(
@@ -727,9 +727,9 @@ public sealed class MetaVideoModel : IVideoModel, IVideoCaller
             body["resolution"] = resolution;
         }
 
-        if (metaOptions?.SafetyIdentifierValue != null)
+        if (metaOptions?.SafetyIdentifier != null)
         {
-            body["safety_identifier"] = metaOptions.SafetyIdentifierValue;
+            body["safety_identifier"] = metaOptions.SafetyIdentifier;
         }
 
         return (body, warnings, referenceVideos.Count, previousVideo != null);

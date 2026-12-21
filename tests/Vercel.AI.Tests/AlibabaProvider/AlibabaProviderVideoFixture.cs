@@ -5,6 +5,7 @@
 using System.Text.Json;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Tests.AlibabaVideoModel;
 using AlibabaProviderType = Vercel.AI.Alibaba.AlibabaProvider;
 
@@ -38,9 +39,9 @@ internal static class AlibabaProviderVideoFixture
     }
 
     /// <summary>Starts a task, so the model sends one request with its config.</summary>
-    public static Task<VideoStartResult> StartAsync(object model)
+    public static Task<VideoStartResult> StartAsync(IVideoModel model)
     {
-        return ((IVideoCaller)model).DoStartAsync(
+        return model.DoStartAsync(
             new VideoModelCall(
                 "prompt",
                 1,

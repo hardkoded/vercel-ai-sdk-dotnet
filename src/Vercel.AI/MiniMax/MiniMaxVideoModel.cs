@@ -52,7 +52,7 @@ public sealed class MiniMaxVideoModelConfig
 /// MiniMax video model. <c>DoStartAsync</c> posts to <c>/v2/video_generation</c> and <c>DoStatusAsync</c> reads the task.
 /// The operation is a JSON object with the <c>taskId</c> and the <c>resolvedInputs</c> that were sent.
 /// </summary>
-public sealed class MiniMaxVideoModel : IVideoModel, IVideoCaller
+public sealed class MiniMaxVideoModel : IVideoModel
 {
     private const string DefaultAspectRatio = "16:9";
     private const int DefaultPollIntervalMs = 10_000;

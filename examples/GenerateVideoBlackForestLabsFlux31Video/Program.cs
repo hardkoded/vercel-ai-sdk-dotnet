@@ -17,7 +17,7 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("BFL_API_KEY")))
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)BlackForestLabsProvider.Create().Video("flux-3.1-video"),
+        Model = BlackForestLabsProvider.Create().Video("flux-3.1-video"),
         Prompt =
             "A brass clockwork fox spins playfully on a felt miniature stage "
             + "under a warm tungsten spotlight, stop-motion on twos.",

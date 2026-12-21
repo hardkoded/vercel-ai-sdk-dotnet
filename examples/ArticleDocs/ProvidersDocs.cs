@@ -416,7 +416,7 @@ internal static class ProvidersDocs
         var result = await GenerateVideo.GenerateVideoAsync(
             new GenerateVideoRequest
             {
-                Model = (IVideoCaller)heygen.VideoModel("heygen-video-1"),
+                Model = heygen.VideoModel("heygen-video-1"),
                 Prompt =
                     "A paper boat floats down a quiet stream. Static camera, soft morning light, the sound of flowing water. No music.",
                 Duration = 5,
@@ -432,7 +432,7 @@ internal static class ProvidersDocs
         var result = await GenerateVideo.GenerateVideoAsync(
             new GenerateVideoRequest
             {
-                Model = (IVideoCaller)heygen.VideoModel("heygen-video-1"),
+                Model = heygen.VideoModel("heygen-video-1"),
                 Prompt = new VideoPrompt(
                     "The subject moves slowly. Preserve the composition and natural lighting.",
                     "https://example.com/first-frame.jpg"
@@ -449,7 +449,7 @@ internal static class ProvidersDocs
         var result = await GenerateVideo.GenerateVideoAsync(
             new GenerateVideoRequest
             {
-                Model = (IVideoCaller)heygen.VideoModel("heygen-video-1"),
+                Model = heygen.VideoModel("heygen-video-1"),
                 Prompt = "The product in <Picture 1> sits on a desk beside a sunlit window.",
                 InputReferences = new[]
                 {
@@ -468,7 +468,7 @@ internal static class ProvidersDocs
         var result = await GenerateVideo.GenerateVideoAsync(
             new GenerateVideoRequest
             {
-                Model = (IVideoCaller)heygen.VideoModel("heygen-video-1"),
+                Model = heygen.VideoModel("heygen-video-1"),
                 Prompt = "The product in <Picture 1> rotates slowly on a table. No music.",
                 AspectRatio = "16:9",
                 ProviderOptions = OperationJson.Parse(
@@ -604,7 +604,7 @@ internal static class ProvidersDocs
         var result = await GenerateVideo.GenerateVideoAsync(
             new GenerateVideoRequest
             {
-                Model = (IVideoCaller)klingai.VideoModel("kling-v3.0-t2v"),
+                Model = klingai.VideoModel("kling-v3.0-t2v"),
                 Prompt = "A chicken flying into the sunset in the style of 90s anime.",
                 AspectRatio = "16:9",
                 Duration = 5,
@@ -620,7 +620,7 @@ internal static class ProvidersDocs
         var result = await GenerateVideo.GenerateVideoAsync(
             new GenerateVideoRequest
             {
-                Model = (IVideoCaller)klingai.VideoModel("kling-v3.0-i2v"),
+                Model = klingai.VideoModel("kling-v3.0-i2v"),
                 Prompt = new VideoPrompt(
                     "The cat slowly turns its head and blinks",
                     "https://example.com/start-frame.png"
@@ -640,7 +640,7 @@ internal static class ProvidersDocs
         var result = await GenerateVideo.GenerateVideoAsync(
             new GenerateVideoRequest
             {
-                Model = (IVideoCaller)klingai.VideoModel("kling-v3.0-t2v"),
+                Model = klingai.VideoModel("kling-v3.0-t2v"),
                 Prompt = "",
                 AspectRatio = "16:9",
                 Duration = 10,
@@ -672,7 +672,7 @@ internal static class ProvidersDocs
         var result = await GenerateVideo.GenerateVideoAsync(
             new GenerateVideoRequest
             {
-                Model = (IVideoCaller)klingai.VideoModel("kling-v1.6-i2v"),
+                Model = klingai.VideoModel("kling-v1.6-i2v"),
                 Prompt = "The two characters meet and walk together through a sunny park",
                 InputReferences = new[]
                 {
@@ -692,7 +692,7 @@ internal static class ProvidersDocs
         var result = await GenerateVideo.GenerateVideoAsync(
             new GenerateVideoRequest
             {
-                Model = (IVideoCaller)klingai.VideoModel("kling-v3.0-motion-control"),
+                Model = klingai.VideoModel("kling-v3.0-motion-control"),
                 Prompt = new VideoPrompt(
                     "The character performs a smooth dance move",
                     "https://example.com/character.png"
@@ -732,7 +732,7 @@ internal static class ProvidersDocs
         var result = await GenerateVideo.GenerateVideoAsync(
             new GenerateVideoRequest
             {
-                Model = (IVideoCaller)tencent.Video("kling-video-v3"),
+                Model = tencent.Video("kling-video-v3"),
                 Prompt = "A chicken flying into the sunset in the style of 90s anime.",
                 AspectRatio = "16:9",
                 Duration = 5,
@@ -747,7 +747,7 @@ internal static class ProvidersDocs
         var result = await GenerateVideo.GenerateVideoAsync(
             new GenerateVideoRequest
             {
-                Model = (IVideoCaller)tencent.Video("kling-video-v3"),
+                Model = tencent.Video("kling-video-v3"),
                 Prompt =
                     "shot 1, 3, a wide shot of a lighthouse at dawn; shot 2, 3, a close-up of the lighthouse lamp turning;",
                 Duration = 6,
@@ -842,7 +842,7 @@ internal static class ProvidersDocs
         var result = await GenerateVideo.GenerateVideoAsync(
             new GenerateVideoRequest
             {
-                Model = (IVideoCaller)xai.Video("grok-imagine-video-1.5"),
+                Model = xai.Video("grok-imagine-video-1.5"),
                 Prompt = "A yorkie among dandelions at Crissy Field in San Francisco.",
                 AspectRatio = "16:9",
                 Duration = 5,
@@ -860,7 +860,7 @@ internal static class ProvidersDocs
         var result = await GenerateVideo.GenerateVideoAsync(
             new GenerateVideoRequest
             {
-                Model = (IVideoCaller)xai.Video("grok-imagine-video-1.5"),
+                Model = xai.Video("grok-imagine-video-1.5"),
                 Prompt = "A blue ball rolls across a white surface.",
                 ProviderOptions = OperationJson.Parse(
                     new JsonObject

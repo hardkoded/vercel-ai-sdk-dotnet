@@ -1968,9 +1968,16 @@ public sealed class GenerateVideoTests
         return seen;
     }
 
-    private sealed class VideoFake : IVideoCaller
+    private sealed class VideoFake : Vercel.AI.Provider.IVideoModel
     {
         private int _statusIndex;
+
+        public string SpecificationVersion => "v4";
+
+        public Task<Vercel.AI.Provider.VideoResult> DoGenerateAsync(
+            Vercel.AI.Provider.VideoCallOptions options,
+            CancellationToken cancellationToken
+        ) => throw new NotSupportedException();
 
         public string Provider { get; set; } = "test-provider";
 

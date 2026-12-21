@@ -22,7 +22,7 @@ var xai = XaiProvider.Create();
 var source = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)xai.Video("grok-imagine-video-1.5"),
+        Model = xai.Video("grok-imagine-video-1.5"),
         Prompt = "A cat sitting on a sunlit windowsill, tail gently swishing.",
         Duration = 5,
         AspectRatio = "16:9",
@@ -41,7 +41,7 @@ Console.WriteLine("Source video URL: " + sourceUrl);
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)xai.Video("grok-imagine-video-1.5"),
+        Model = xai.Video("grok-imagine-video-1.5"),
         Prompt =
             "The cat slowly turns its head, notices a butterfly, and leaps off the windowsill.",
         Duration = 6,

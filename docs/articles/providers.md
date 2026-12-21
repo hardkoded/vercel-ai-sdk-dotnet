@@ -725,7 +725,7 @@ On Baseten Model APIs, `deepseek-ai/DeepSeek-V4-Pro-0813` can return an empty an
 
 ## Fal, Google, Google Vertex and Replicate video models
 
-`FalProvider`, `GoogleProvider`, `GoogleVertexProvider`, and `ReplicateProvider` create video models with `VideoModel(id)` (alias `Video(id)`). Each model implements `IVideoCaller` with `DoStartAsync` and `DoStatusAsync`, so pass it as the `Model` of `GenerateVideoRequest`; `GenerateVideo` polls until the video is ready.
+`FalProvider`, `GoogleProvider`, `GoogleVertexProvider`, and `ReplicateProvider` create video models with `VideoModel(id)` (alias `Video(id)`). Each model implements `IVideoModel` with `DoStartAsync` and `DoStatusAsync`, so pass it as the `Model` of `GenerateVideoRequest`; `GenerateVideo` polls until the video is ready.
 
 | Model | Provider id | `MaxVideosPerCall` | Operation | Provider options |
 | --- | --- | --- | --- | --- |
@@ -754,11 +754,11 @@ if (result.Videos.Count == 0)
 <sup><a href='/examples/ArticleDocs/ProvidersDocs.cs#L376-L382' title='Snippet source file'>snippet source</a> | <a href='#snippet-articles-providers-14' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
-An `uploaded` output never carries the signed upload URL. The Gateway video model accepts `uploaded` outcomes in its SSE result and in completed status responses. The [xAI video model](#xai-video-models) returns `uploaded` when you set `output.uploadUrl`. Implement `IVideoCaller` to return `uploaded` from another model.
+An `uploaded` output never carries the signed upload URL. The Gateway video model accepts `uploaded` outcomes in its SSE result and in completed status responses. The [xAI video model](#xai-video-models) returns `uploaded` when you set `output.uploadUrl`. Implement `IVideoModel` to return `uploaded` from another model.
 
 ## Gateway video model
 
-`GatewayProvider.VideoModel(id)` (upstream `GatewayVideoModel`) implements `IVideoCaller` over three routes. `DoGenerateAsync` posts to `/video-model` with `accept: text/event-stream` and reads the first data event, either a `result` or an `error` event. Heartbeat comments are ignored. An `error` event, an empty stream, or an event that does not parse throws a Gateway error. `DoStartAsync` posts to `/video-model/start` and returns the `operation` the Gateway sent. It maps `VideoModelCall.WebhookUrl` onto the Gateway's `callbackUrl` field. `DoStatusAsync` posts `{ operation }` to `/video-model/status`. The Gateway's `cancelled` status surfaces as a terminal `error` with the text `Video generation was cancelled.`. `HandleWebhookAsync` passes the factory's URL and `Received` task straight through. A caller-supplied `idempotency-key` header is forwarded on every call, and the model never invents one.
+`GatewayProvider.VideoModel(id)` (upstream `GatewayVideoModel`) implements `IVideoModel` over three routes. `DoGenerateAsync` posts to `/video-model` with `accept: text/event-stream` and reads the first data event, either a `result` or an `error` event. Heartbeat comments are ignored. An `error` event, an empty stream, or an event that does not parse throws a Gateway error. `DoStartAsync` posts to `/video-model/start` and returns the `operation` the Gateway sent. It maps `VideoModelCall.WebhookUrl` onto the Gateway's `callbackUrl` field. `DoStatusAsync` posts `{ operation }` to `/video-model/status`. The Gateway's `cancelled` status surfaces as a terminal `error` with the text `Video generation was cancelled.`. `HandleWebhookAsync` passes the factory's URL and `Received` task straight through. A caller-supplied `idempotency-key` header is forwarded on every call, and the model never invents one.
 
 Videos arrive as `url`, `base64`, or `uploaded` outputs. An `uploaded` output has a media type and no URL or bytes. Byte files in `Image`, `FrameImages`, and `InputReferences` go out as base64, base64 files and URL files pass unchanged, and `ProviderOptions` on a file is kept. `VideoModelFile.FromBase64(base64, mediaType)` creates a file from base64 text, and `VideoModelFile.ProviderOptions` carries per-file options, like `ImageModelFile`. `MaxVideosPerCall` is `int.MaxValue`, so requests are never split client-side.
 
@@ -820,7 +820,7 @@ These settings are optional:
 
 ### Video models
 
-Create a model with `heygen.VideoModel("heygen-video-1")` or its alias `heygen.Video("heygen-video-1")`. `HeyGenVideoModel` implements `IVideoCaller`, so pass it as the `Model` of `GenerateVideoRequest`.
+Create a model with `heygen.VideoModel("heygen-video-1")` or its alias `heygen.Video("heygen-video-1")`. `HeyGenVideoModel` implements `IVideoModel`, so pass it as the `Model` of `GenerateVideoRequest`.
 
 #### Text to video
 
@@ -830,7 +830,7 @@ Create a model with `heygen.VideoModel("heygen-video-1")` or its alias `heygen.V
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)heygen.VideoModel("heygen-video-1"),
+        Model = heygen.VideoModel("heygen-video-1"),
         Prompt =
             "A paper boat floats down a quiet stream. Static camera, soft morning light, the sound of flowing water. No music.",
         Duration = 5,
@@ -851,7 +851,7 @@ Pass an image in the prompt to use it as the first frame. The video follows the 
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)heygen.VideoModel("heygen-video-1"),
+        Model = heygen.VideoModel("heygen-video-1"),
         Prompt = new VideoPrompt(
             "The subject moves slowly. Preserve the composition and natural lighting.",
             "https://example.com/first-frame.jpg"
@@ -875,7 +875,7 @@ Use `InputReferences` to condition a new scene on images or videos. Include a `M
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)heygen.VideoModel("heygen-video-1"),
+        Model = heygen.VideoModel("heygen-video-1"),
         Prompt = "The product in <Picture 1> sits on a desk beside a sunlit window.",
         InputReferences = new[]
         {
@@ -903,7 +903,7 @@ Set the options under the `heygen` key of `ProviderOptions`:
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)heygen.VideoModel("heygen-video-1"),
+        Model = heygen.VideoModel("heygen-video-1"),
         Prompt = "The product in <Picture 1> rotates slowly on a table. No music.",
         AspectRatio = "16:9",
         ProviderOptions = OperationJson.Parse(
@@ -1418,7 +1418,7 @@ The credentials are read when a request is sent, so a missing key fails then and
 
 ### Video models
 
-Create a model with `klingai.VideoModel("kling-v3.0-t2v")` or its alias `klingai.Video("kling-v3.0-t2v")`. `KlingAIVideoModel` implements `IVideoCaller`, so pass it as the `Model` of `GenerateVideoRequest`. The suffix of the model id selects the mode: `-t2v`, `-i2v`, or `-motion-control`. A Kling 4.0+ id (`kling-4.0`, `kling-4.0-flash`, or a later `kling-<4+>` id) uses the unified protocol described below. Any other model id throws a `NoSuchModelError` when the video starts. Not every option works with every model version and mode. See the [Kling AI capability map](https://app.klingai.com/global/dev/document-api/apiReference/model/skillsMap).
+Create a model with `klingai.VideoModel("kling-v3.0-t2v")` or its alias `klingai.Video("kling-v3.0-t2v")`. `KlingAIVideoModel` implements `IVideoModel`, so pass it as the `Model` of `GenerateVideoRequest`. The suffix of the model id selects the mode: `-t2v`, `-i2v`, or `-motion-control`. A Kling 4.0+ id (`kling-4.0`, `kling-4.0-flash`, or a later `kling-<4+>` id) uses the unified protocol described below. Any other model id throws a `NoSuchModelError` when the video starts. Not every option works with every model version and mode. See the [Kling AI capability map](https://app.klingai.com/global/dev/document-api/apiReference/model/skillsMap).
 
 The model creates a task, then polls it until it finishes. The result is the video URL, and the bytes are not downloaded.
 
@@ -1430,7 +1430,7 @@ The model creates a task, then polls it until it finishes. The result is the vid
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)klingai.VideoModel("kling-4.0"),
+        Model = klingai.VideoModel("kling-4.0"),
         Prompt = "A quiet rainstorm over a neon-lit alley at dusk.",
         AspectRatio = "adaptive",
         Duration = 5,
@@ -1466,7 +1466,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
 var draft = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)klingai.VideoModel("kling-4.5-preview"),
+        Model = klingai.VideoModel("kling-4.5-preview"),
         Prompt = "A ceramic teapot pouring steam in warm morning sunlight.",
         Duration = 15,
         ProviderOptions = OperationJson.Parse(
@@ -1484,7 +1484,7 @@ var draft = await GenerateVideo.GenerateVideoAsync(
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)klingai.VideoModel("kling-v3.0-t2v"),
+        Model = klingai.VideoModel("kling-v3.0-t2v"),
         Prompt = "A chicken flying into the sunset in the style of 90s anime.",
         AspectRatio = "16:9",
         Duration = 5,
@@ -1505,7 +1505,7 @@ Pass an image in the prompt to use it as the start frame. Set `imageTail` for st
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)klingai.VideoModel("kling-v3.0-i2v"),
+        Model = klingai.VideoModel("kling-v3.0-i2v"),
         Prompt = new VideoPrompt(
             "The cat slowly turns its head and blinks",
             "https://example.com/start-frame.png"
@@ -1530,7 +1530,7 @@ Kling v3.0 can split a video into up to 6 storyboard shots, each with its own pr
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)klingai.VideoModel("kling-v3.0-t2v"),
+        Model = klingai.VideoModel("kling-v3.0-t2v"),
         Prompt = "",
         AspectRatio = "16:9",
         Duration = 10,
@@ -1569,7 +1569,7 @@ Pass images in `InputReferences` on an image-to-video model to combine them. The
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)klingai.VideoModel("kling-v1.6-i2v"),
+        Model = klingai.VideoModel("kling-v1.6-i2v"),
         Prompt = "The two characters meet and walk together through a sunny park",
         InputReferences = new[]
         {
@@ -1594,7 +1594,7 @@ Transfer the motion of a reference video to a character image. `videoUrl`, `char
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)klingai.VideoModel("kling-v3.0-motion-control"),
+        Model = klingai.VideoModel("kling-v3.0-motion-control"),
         Prompt = new VideoPrompt(
             "The character performs a smooth dance move",
             "https://example.com/character.png"
@@ -1751,7 +1751,7 @@ The model is a `TencentChatLanguageModel`. To pass it across a workflow boundary
 
 ### Video models
 
-Create a video model with `tencent.VideoModel(id)` or its alias `tencent.Video(id)` (provider id `tencent.video`). `TencentVideoModel` implements `IVideoCaller`, so pass it as the `Model` of `GenerateVideoRequest`.
+Create a video model with `tencent.VideoModel(id)` or its alias `tencent.Video(id)` (provider id `tencent.video`). `TencentVideoModel` implements `IVideoModel`, so pass it as the `Model` of `GenerateVideoRequest`.
 
 - TokenHub Kling models use their TokenHub model id, for example `kling-video-v3`.
 - VOD AIGC models use `vod/<ModelName>/<ModelVersion>`, for example `vod/VS/2.0` or `vod/Kling/3.0`.
@@ -1764,7 +1764,7 @@ Any other id throws a `NoSuchModelError` when the model is created. Video genera
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)tencent.Video("kling-video-v3"),
+        Model = tencent.Video("kling-video-v3"),
         Prompt = "A chicken flying into the sunset in the style of 90s anime.",
         AspectRatio = "16:9",
         Duration = 5,
@@ -1803,7 +1803,7 @@ For multi-shot output, set `multiShot: true` and describe each shot in the promp
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)tencent.Video("kling-video-v3"),
+        Model = tencent.Video("kling-video-v3"),
         Prompt =
             "shot 1, 3, a wide shot of a lighthouse at dawn; shot 2, 3, a close-up of the lighthouse lamp turning;",
         Duration = 6,
@@ -2182,7 +2182,7 @@ A tool result built from content parts (`new ToolModelMessage(toolCallId, toolNa
 
 ## xAI video models
 
-Create a model with `xai.VideoModel("grok-imagine-video-1.5")` or its alias `xai.Video("grok-imagine-video-1.5")`. The provider id is `xai.video`. `XaiVideoModel` implements `IVideoCaller`, so pass it as the `Model` of `GenerateVideoRequest`. It supports standard generation from a text prompt or an image, plus explicit video editing, video extension, and reference-to-video (R2V). It implements `DoStartAsync` and `DoStatusAsync`, and `GenerateVideo` polls for the result. xAI has no webhooks, so a `Webhook` option is ignored with a warning and the SDK polls. Any other model id is sent as is. Runnable examples are in `examples/GenerateVideoXai*`.
+Create a model with `xai.VideoModel("grok-imagine-video-1.5")` or its alias `xai.Video("grok-imagine-video-1.5")`. The provider id is `xai.video`. `XaiVideoModel` implements `IVideoModel`, so pass it as the `Model` of `GenerateVideoRequest`. It supports standard generation from a text prompt or an image, plus explicit video editing, video extension, and reference-to-video (R2V). It implements `DoStartAsync` and `DoStatusAsync`, and `GenerateVideo` polls for the result. xAI has no webhooks, so a `Webhook` option is ignored with a warning and the SDK polls. Any other model id is sent as is. Runnable examples are in `examples/GenerateVideoXai*`.
 
 Namespaces: `Vercel.AI.Operations`, `Vercel.AI.Xai`.
 
@@ -2193,7 +2193,7 @@ var xai = XaiProvider.Create();
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)xai.Video("grok-imagine-video-1.5"),
+        Model = xai.Video("grok-imagine-video-1.5"),
         Prompt = "A yorkie among dandelions at Crissy Field in San Francisco.",
         AspectRatio = "16:9",
         Duration = 5,
@@ -2247,7 +2247,7 @@ Signed upload URLs are credentials. An invalid `output` throws an `InvalidArgume
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)xai.Video("grok-imagine-video-1.5"),
+        Model = xai.Video("grok-imagine-video-1.5"),
         Prompt = "A blue ball rolls across a white surface.",
         ProviderOptions = OperationJson.Parse(
             new JsonObject

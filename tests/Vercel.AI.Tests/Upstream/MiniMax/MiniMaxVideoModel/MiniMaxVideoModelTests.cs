@@ -21,7 +21,7 @@ public sealed class MiniMaxVideoModelTests
     )]
     public async Task Should_leave_the_generic_webhook_hook_undefined()
     {
-        IVideoCaller model = CreateModel(Server());
+        IVideoModel model = CreateModel(Server());
 
         Assert.False(model.CanWebhook);
         await Assert.ThrowsAsync<NotSupportedException>(() =>

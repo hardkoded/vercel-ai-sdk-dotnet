@@ -94,6 +94,39 @@ internal sealed class FakeVideoModel(string provider, string modelId, string ver
         VideoCallOptions options,
         CancellationToken cancellationToken
     ) => throw new NotSupportedException();
+
+    public int? MaxVideosPerCall => null;
+
+    public Task<int?> ResolveMaxVideosPerCallAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(MaxVideosPerCall);
+
+    public bool CanGenerate => false;
+
+    public bool CanStart => false;
+
+    public bool CanStatus => false;
+
+    public bool CanWebhook => false;
+
+    public Task<VideoModelResult> DoGenerateAsync(
+        VideoModelCall call,
+        CancellationToken cancellationToken
+    ) => throw new NotSupportedException();
+
+    public Task<VideoStartResult> DoStartAsync(
+        VideoModelCall call,
+        CancellationToken cancellationToken
+    ) => throw new NotSupportedException();
+
+    public Task<VideoStatusResult> DoStatusAsync(
+        VideoModelCall call,
+        CancellationToken cancellationToken
+    ) => throw new NotSupportedException();
+
+    public Task<VideoWebhook> HandleWebhookAsync(
+        Func<Task<VideoWebhook>> webhook,
+        CancellationToken cancellationToken
+    ) => throw new NotSupportedException();
 }
 
 internal sealed class FakeRerankingModel(string provider, string modelId) : IRerankingModel

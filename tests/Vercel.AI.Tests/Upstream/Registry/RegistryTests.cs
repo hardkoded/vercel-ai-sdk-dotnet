@@ -849,6 +849,39 @@ public sealed class RegistryTests
             VideoCallOptions options,
             CancellationToken cancellationToken
         ) => throw new NotSupportedException();
+
+        public int? MaxVideosPerCall => null;
+
+        public Task<int?> ResolveMaxVideosPerCallAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(MaxVideosPerCall);
+
+        public bool CanGenerate => false;
+
+        public bool CanStart => false;
+
+        public bool CanStatus => false;
+
+        public bool CanWebhook => false;
+
+        public Task<Vercel.AI.Operations.VideoModelResult> DoGenerateAsync(
+            Vercel.AI.Operations.VideoModelCall call,
+            CancellationToken cancellationToken
+        ) => throw new NotSupportedException();
+
+        public Task<Vercel.AI.Operations.VideoStartResult> DoStartAsync(
+            Vercel.AI.Operations.VideoModelCall call,
+            CancellationToken cancellationToken
+        ) => throw new NotSupportedException();
+
+        public Task<Vercel.AI.Operations.VideoStatusResult> DoStatusAsync(
+            Vercel.AI.Operations.VideoModelCall call,
+            CancellationToken cancellationToken
+        ) => throw new NotSupportedException();
+
+        public Task<Vercel.AI.Operations.VideoWebhook> HandleWebhookAsync(
+            Func<Task<Vercel.AI.Operations.VideoWebhook>> webhook,
+            CancellationToken cancellationToken
+        ) => throw new NotSupportedException();
     }
 
     private sealed class FakeStore : IFileStore, ISkillStore

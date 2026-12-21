@@ -20,7 +20,7 @@ Video model:
 <!-- snippet: models-kling-ai-1 -->
 <a id='snippet-models-kling-ai-1'></a>
 ```cs
-var model = (IVideoCaller)KlingAIProvider.Create().VideoModel("kling-v3.0-t2v");
+var model = KlingAIProvider.Create().VideoModel("kling-v3.0-t2v");
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
@@ -73,3 +73,7 @@ if (model is not null)
 | Model | Image editing | Mask input | Sizes | Max images per call |
 | --- | --- | --- | --- | --- |
 | `kling-image-4.0` | Yes | No | 2K, 4K, and 8K resolution tiers with aspect ratios 16:9, 9:16, 1:1, 4:3, 3:4, 3:2, 2:3, 21:9, or auto. | 9 |
+
+## Typed video options
+
+`KlingAIVideoModelOptions` builds the `klingai` video options with validation. Set the properties, such as `Resolution`, `PromptMode` and `DraftId`, and pass `options.ToProviderOptions()` (serialized with `JsonSerializer.SerializeToElement`) as the request provider options. `ToProviderOptions()` throws `InvalidArgumentException` for a value Kling AI does not accept. Options with nested objects (`cameraControl`, `multiPrompt`, `elementList`, `voiceList`, `contents`, `elements`, `dynamicMasks`) are not typed yet: pass them as raw JSON under `providerOptions.klingai`.

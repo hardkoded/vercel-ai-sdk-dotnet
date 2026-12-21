@@ -16,7 +16,7 @@ internal static class KlingAiDocs
     public static async Task Example1(string key)
     {
         #region models-kling-ai-1
-        var model = (IVideoCaller)KlingAIProvider.Create().VideoModel("kling-v3.0-t2v");
+        var model = KlingAIProvider.Create().VideoModel("kling-v3.0-t2v");
         var result = await GenerateVideo.GenerateVideoAsync(
             new GenerateVideoRequest
             {
