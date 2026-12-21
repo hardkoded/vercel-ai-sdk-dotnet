@@ -16,7 +16,7 @@ namespace Vercel.AI.Tencent;
 /// TokenHub Kling models use their TokenHub id (for example <c>kling-video-v3</c>); VOD AIGC models use <c>vod/&lt;ModelName&gt;/&lt;ModelVersion&gt;</c>.
 /// The operation is a JSON object with the <c>taskId</c>.
 /// </summary>
-public sealed class TencentVideoModel : IVideoModel, IVideoCaller
+public sealed class TencentVideoModel : IVideoModel
 {
     private readonly TencentProvider _provider;
     private readonly Func<DateTimeOffset> _clock;

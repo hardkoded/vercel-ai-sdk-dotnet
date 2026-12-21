@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Alibaba](/api/Vercel.AI.Alibaba/)
 
 
 ```csharp
-public sealed class AlibabaVideoModel : IVideoModel, IVideoCaller
+public sealed class AlibabaVideoModel : IVideoModel
 ```
 
 
@@ -24,7 +24,7 @@ The operation is a JSON object with the `taskId`. Maps to `AlibabaVideoModel`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Implements:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/), [IVideoCaller](/api/Vercel.AI.Operations/IVideoCaller/)
+**Implements:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaVideoModel.cs#L52)
 
@@ -322,7 +322,7 @@ public Task<int?> ResolveMaxVideosPerCallAsync(CancellationToken cancellationTok
 ```
 
 
-Resolves a functional limit. The default is [MaxVideosPerCall](/api/Vercel.AI.Operations/IVideoCaller/#Vercel_AI_Operations_IVideoCaller_MaxVideosPerCall).
+Resolves a functional limit. The default is [MaxVideosPerCall](/api/Vercel.AI.Provider/IVideoModel/#Vercel_AI_Provider_IVideoModel_MaxVideosPerCall).
 
 **Parameters**
 

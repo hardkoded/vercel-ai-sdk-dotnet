@@ -76,4 +76,32 @@ filter and private addresses are blocked.
 | --- | --- |
 | [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | An option is invalid. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchTools.cs#L86)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchTools.cs#L91)
+
+<a id="Vercel_AI_WebFetch_WebFetchTools_ExperimentalCreateWebFetchTool_"></a>
+<a id="Vercel_AI_WebFetch_WebFetchTools_ExperimentalCreateWebFetchTool_Vercel_AI_WebFetch_WebFetchToolOptions_"></a>
+
+### ExperimentalCreateWebFetchTool(WebFetchToolOptions?)
+
+
+```csharp
+[Obsolete("Use Create instead.")]
+public static Tool ExperimentalCreateWebFetchTool(WebFetchToolOptions? options = null)
+```
+
+
+Deprecated alias of [Create(WebFetchToolOptions)](#Vercel_AI_WebFetch_WebFetchTools_Create_Vercel_AI_WebFetch_WebFetchToolOptions_). Maps to `experimental_createWebFetchTool`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `options` | [WebFetchToolOptions](/api/Vercel.AI.WebFetch/WebFetchToolOptions/) |  |
+
+**Returns:** [Tool](/api/Vercel.AI/Tool/)
+
+:::caution[Obsolete]
+This API is obsolete.
+:::
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/WebFetch/WebFetchTools.cs#L79)

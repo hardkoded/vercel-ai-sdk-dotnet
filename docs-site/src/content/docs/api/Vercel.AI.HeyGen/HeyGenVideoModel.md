@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.HeyGen](/api/Vercel.AI.HeyGen/)
 
 
 ```csharp
-public sealed class HeyGenVideoModel : IVideoModel, IVideoCaller
+public sealed class HeyGenVideoModel : IVideoModel
 ```
 
 
@@ -25,9 +25,9 @@ The result is the signed video URL. The bytes are not downloaded.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Implements:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/), [IVideoCaller](/api/Vercel.AI.Operations/IVideoCaller/)
+**Implements:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L19)
 
 ## Constructors
 
@@ -52,7 +52,7 @@ Creates a model. `clock` sets the response timestamp.
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `clock` | [Func&lt;DateTimeOffset&gt;](https://learn.microsoft.com/dotnet/api/system.func-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L63)
 
 ## Properties
 
@@ -71,7 +71,7 @@ True when `doGenerate` exists.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L86)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L165)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_CanStart_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_CanStart"></a>
@@ -88,7 +88,7 @@ True when `doStart` exists.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L89)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L168)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_CanStatus_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_CanStatus"></a>
@@ -105,7 +105,7 @@ True when `doStatus` exists.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L92)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L171)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_CanWebhook_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_CanWebhook"></a>
@@ -122,7 +122,7 @@ False. HeyGen is polled.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L95)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L174)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_MaxVideosPerCall_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_MaxVideosPerCall"></a>
@@ -139,7 +139,7 @@ HeyGen creates one video per call.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L83)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L162)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_ModelId_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_ModelId"></a>
@@ -156,7 +156,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L159)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_Provider_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_Provider"></a>
@@ -173,7 +173,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L77)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L156)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_SpecificationVersion"></a>
@@ -190,9 +190,33 @@ Specification version. Always `v4`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L74)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L153)
 
 ## Methods
+
+<a id="Vercel_AI_HeyGen_HeyGenVideoModel_Deserialize_"></a>
+<a id="Vercel_AI_HeyGen_HeyGenVideoModel_Deserialize_Vercel_AI_ProviderUtils_SerializedModelOptions_System_Net_Http_HttpMessageHandler_"></a>
+
+### Deserialize(SerializedModelOptions, HttpMessageHandler?)
+
+
+```csharp
+public static HeyGenVideoModel Deserialize(SerializedModelOptions options, HttpMessageHandler? handler = null)
+```
+
+
+Restores a model from [Serialize()](#Vercel_AI_HeyGen_HeyGenVideoModel_Serialize). Maps to `[WORKFLOW_DESERIALIZE]`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `options` | [SerializedModelOptions](/api/Vercel.AI.ProviderUtils/SerializedModelOptions/) | The serialized model id and config. |
+| `handler` | [HttpMessageHandler](https://learn.microsoft.com/dotnet/api/system.net.http.httpmessagehandler) | HTTP handler. Pass one from tests. |
+
+**Returns:** [HeyGenVideoModel](./)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L101)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_DoGenerateAsync_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_DoGenerateAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_"></a>
@@ -216,7 +240,7 @@ Generates videos in one call.
 
 **Returns:** [Task&lt;VideoModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L125)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L204)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_DoGenerateAsync_Vercel_AI_Provider_VideoCallOptions_System_Threading_CancellationToken_"></a>
 
@@ -239,7 +263,7 @@ Starts a job and polls it until the video is ready.
 
 **Returns:** [Task&lt;VideoResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L104)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L183)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_DoStartAsync_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_DoStartAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_"></a>
@@ -263,7 +287,7 @@ Starts an asynchronous generation.
 
 **Returns:** [Task&lt;VideoStartResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L143)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L222)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_DoStatusAsync_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_DoStatusAsync_Vercel_AI_Operations_VideoModelCall_System_Threading_CancellationToken_"></a>
@@ -287,7 +311,7 @@ Reads operation status.
 
 **Returns:** [Task&lt;VideoStatusResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L193)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L272)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_HandleWebhookAsync_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_HandleWebhookAsync_System_Func_System_Threading_Tasks_Task_Vercel_AI_Operations_VideoWebhook___System_Threading_CancellationToken_"></a>
@@ -311,7 +335,7 @@ Turns a webhook factory into a URL and a received task.
 
 **Returns:** [Task&lt;VideoWebhook&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L134)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L213)
 
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_ResolveMaxVideosPerCallAsync_"></a>
 <a id="Vercel_AI_HeyGen_HeyGenVideoModel_ResolveMaxVideosPerCallAsync_System_Threading_CancellationToken_"></a>
@@ -324,7 +348,7 @@ public Task<int?> ResolveMaxVideosPerCallAsync(CancellationToken cancellationTok
 ```
 
 
-Resolves a functional limit. The default is [MaxVideosPerCall](/api/Vercel.AI.Operations/IVideoCaller/#Vercel_AI_Operations_IVideoCaller_MaxVideosPerCall).
+Resolves a functional limit. The default is [MaxVideosPerCall](/api/Vercel.AI.Provider/IVideoModel/#Vercel_AI_Provider_IVideoModel_MaxVideosPerCall).
 
 **Parameters**
 
@@ -334,4 +358,22 @@ Resolves a functional limit. The default is [MaxVideosPerCall](/api/Vercel.AI.Op
 
 **Returns:** [Task&lt;int?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L98)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L177)
+
+<a id="Vercel_AI_HeyGen_HeyGenVideoModel_Serialize_"></a>
+<a id="Vercel_AI_HeyGen_HeyGenVideoModel_Serialize"></a>
+
+### Serialize()
+
+
+```csharp
+public SerializedModelOptions Serialize()
+```
+
+
+Serializes the model id, the endpoint, and the resolved request headers (including the API key) for a workflow boundary.
+Maps to `[WORKFLOW_SERIALIZE]`. The HTTP handler and the clock are not serialized.
+
+**Returns:** [SerializedModelOptions](/api/Vercel.AI.ProviderUtils/SerializedModelOptions/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/HeyGen/HeyGenVideoModel.cs#L78)

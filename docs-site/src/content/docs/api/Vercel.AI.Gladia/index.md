@@ -17,6 +17,7 @@ Public types in the `Vercel.AI.Gladia` namespace.
 | [GladiaError](/api/Vercel.AI.Gladia/GladiaError/) | Parses Gladia error JSON. |
 | [GladiaErrorData](/api/Vercel.AI.Gladia/GladiaErrorData/) | Parsed Gladia error payload. |
 | [GladiaErrorParseResult](/api/Vercel.AI.Gladia/GladiaErrorParseResult/) | Result of parsing a Gladia error body. |
+| [GladiaModelCapabilitiesLookup](/api/Vercel.AI.Gladia/GladiaModelCapabilitiesLookup/) | Public model capability lookup. Upstream gladiaModelCapabilities. |
 | [GladiaOptions](/api/Vercel.AI.Gladia/GladiaOptions/) | Gladia settings. |
 | [GladiaProvider](/api/Vercel.AI.Gladia/GladiaProvider/) | Gladia pre-recorded transcription provider. |
 | [GladiaProvider.GladiaTranscriptionModel](/api/Vercel.AI.Gladia/GladiaProvider.GladiaTranscriptionModel/) | Uploads audio, starts a pre-recorded job, and reads the result. |

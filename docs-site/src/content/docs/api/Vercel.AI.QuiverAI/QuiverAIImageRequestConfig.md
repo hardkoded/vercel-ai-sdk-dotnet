@@ -23,7 +23,7 @@ Request configuration of an image model. Maps to `requestConfig.image` of `getQu
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L67)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Maps to `editModel`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L73)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L76)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageRequestConfig_GenerateReferenceLimit_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIImageRequestConfig_GenerateReferenceLimit"></a>
@@ -59,7 +59,7 @@ Maps to `generateReferenceLimit`.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L70)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIImageRequestConfig_MaxOutputTokens_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIImageRequestConfig_MaxOutputTokens"></a>
@@ -76,4 +76,4 @@ Maps to `maxOutputTokens`.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L70)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L73)

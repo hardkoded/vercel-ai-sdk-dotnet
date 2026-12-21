@@ -15,7 +15,7 @@ namespace Vercel.AI.Replicate;
 /// A <c>model:version</c> id posts to <c>/predictions</c>; other ids post to <c>/models/{model}/predictions</c>.
 /// The operation is a JSON object with the <c>getUrl</c> of the prediction.
 /// </summary>
-public sealed class ReplicateVideoModel : IVideoModel, IVideoCaller
+public sealed class ReplicateVideoModel : IVideoModel
 {
     private readonly ReplicateProvider _provider;
     private readonly Func<DateTimeOffset> _clock;

@@ -23,7 +23,7 @@ Options for `CancellationToken)`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [OperationRequest](/api/Vercel.AI.Operations/OperationRequest/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L643)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L598)
 
 ## Properties
 
@@ -34,15 +34,15 @@ Options for `CancellationToken)`.
 
 
 ```csharp
-public IVideoCaller? Model { get; set; }
+public IVideoModel? Model { get; set; }
 ```
 
 
 Video model.
 
-**Value:** [IVideoCaller](/api/Vercel.AI.Operations/IVideoCaller/)
+**Value:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L646)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L601)
 
 <a id="Vercel_AI_Operations_GetVideoStatusRequest_Operation_"></a>
 <a id="Vercel_AI_Operations_GetVideoStatusRequest_Operation"></a>
@@ -59,4 +59,4 @@ Operation returned by start.
 
 **Value:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L649)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L604)

@@ -15,7 +15,7 @@ namespace Vercel.AI.Xai;
 /// It supports generation, editing, extension, and reference-to-video, and can deliver the video to a signed upload URL.
 /// The operation is a JSON object with the <c>requestId</c> and, for upload delivery, <c>hasUploadUrl</c>.
 /// </summary>
-public sealed class XaiVideoModel : IVideoModel, IVideoCaller
+public sealed class XaiVideoModel : IVideoModel
 {
     private const string Grok15 = "grok-imagine-video-1.5";
 

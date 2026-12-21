@@ -15,7 +15,7 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HEYGEN_API_KEY")))
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)HeyGenProvider.Create().Video("heygen-video-1"),
+        Model = HeyGenProvider.Create().Video("heygen-video-1"),
         Prompt = new VideoPrompt(
             "A potter slowly shapes a clay bowl on a wheel in a sunlit studio. One continuous shot with soft workshop sounds."
         ),

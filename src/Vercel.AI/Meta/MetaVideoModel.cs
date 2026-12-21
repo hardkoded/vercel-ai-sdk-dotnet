@@ -55,7 +55,7 @@ public sealed class MetaVideoModelConfig
 /// and downloads the MP4 once it is completed. The operation is a JSON object with <c>videoId</c>, <c>referenceVideoCount</c> and
 /// <c>hasPreviousVideo</c>. Maps to <c>MetaVideoModel</c>.
 /// </summary>
-public sealed class MetaVideoModel : IVideoModel, IVideoCaller
+public sealed class MetaVideoModel : IVideoModel
 {
     // Positive whole-number decimal strings (rejects 0, negatives, fractions, hex, exponents).
     private static readonly Regex PositiveDecimalIntegerPattern = new(

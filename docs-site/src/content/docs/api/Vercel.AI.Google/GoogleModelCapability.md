@@ -1,6 +1,6 @@
 ---
 title: "GoogleModelCapability"
-description: "Classifies Gemini model ids. Unknown future Gemini ids inherit the newest behavior."
+description: "Looks up the tool capabilities of a Gemini model id. Maps to getGoogleModelCapabilities."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public static class GoogleModelCapability
 ```
 
 
-Classifies Gemini model ids. Unknown future Gemini ids inherit the newest behavior.
+Looks up the tool capabilities of a Gemini model id. Maps to `getGoogleModelCapabilities`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleModelCapabilities.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleModelCapabilities.cs#L33)
 
 ## Methods
 
@@ -38,7 +38,7 @@ public static GoogleModelCapabilities Get(string modelId)
 ```
 
 
-Classifies `modelId`.
+Returns the tool capabilities of `modelId` from the model catalog.
 
 **Parameters**
 
@@ -48,27 +48,4 @@ Classifies `modelId`.
 
 **Returns:** [GoogleModelCapabilities](/api/Vercel.AI.Google/GoogleModelCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleModelCapabilities.cs#L80)
-
-<a id="Vercel_AI_Google_GoogleModelCapability_IsGemma_"></a>
-<a id="Vercel_AI_Google_GoogleModelCapability_IsGemma_System_String_"></a>
-
-### IsGemma(string)
-
-
-```csharp
-public static bool IsGemma(string modelId)
-```
-
-
-True when the id is a Gemma model.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-
-**Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleModelCapabilities.cs#L101)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleModelCapabilities.cs#L36)

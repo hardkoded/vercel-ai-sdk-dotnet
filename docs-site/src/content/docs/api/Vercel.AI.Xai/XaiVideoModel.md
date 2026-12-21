@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Xai](/api/Vercel.AI.Xai/)
 
 
 ```csharp
-public sealed class XaiVideoModel : IVideoModel, IVideoCaller
+public sealed class XaiVideoModel : IVideoModel
 ```
 
 
@@ -25,7 +25,7 @@ The operation is a JSON object with the `requestId` and, for upload delivery, `h
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Implements:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/), [IVideoCaller](/api/Vercel.AI.Operations/IVideoCaller/)
+**Implements:** [IVideoModel](/api/Vercel.AI.Provider/IVideoModel/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiVideoModel.cs#L18)
 
@@ -324,7 +324,7 @@ public Task<int?> ResolveMaxVideosPerCallAsync(CancellationToken cancellationTok
 ```
 
 
-Resolves a functional limit. The default is [MaxVideosPerCall](/api/Vercel.AI.Operations/IVideoCaller/#Vercel_AI_Operations_IVideoCaller_MaxVideosPerCall).
+Resolves a functional limit. The default is [MaxVideosPerCall](/api/Vercel.AI.Provider/IVideoModel/#Vercel_AI_Provider_IVideoModel_MaxVideosPerCall).
 
 **Parameters**
 

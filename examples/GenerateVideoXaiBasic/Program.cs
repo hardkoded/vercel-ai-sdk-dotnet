@@ -17,7 +17,7 @@ var xai = XaiProvider.Create();
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)xai.Video("grok-imagine-video-1.5"),
+        Model = xai.Video("grok-imagine-video-1.5"),
         Prompt = new VideoPrompt("A yorkie among dandelions at Crissy Field in San Francisco."),
         AspectRatio = "16:9",
         Duration = 5,

@@ -20,7 +20,7 @@ Video model:
 <!-- snippet: models-kling-ai-1 -->
 <a id='snippet-models-kling-ai-1'></a>
 ```cs
-var model = (IVideoCaller)KlingAIProvider.Create().VideoModel("kling-v3.0-t2v");
+var model = KlingAIProvider.Create().VideoModel("kling-v3.0-t2v");
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {

@@ -40,8 +40,9 @@ public OpenAIResponsesLanguageModel(AzureOpenAIProvider provider, string modelId
 ```
 
 
-Creates an Azure OpenAI Responses model. Message and request options are read from the
-`azure` provider options first and fall back to `openai` when `azure` is absent.
+Creates an Azure OpenAI Responses model. Request options and system-message options are read
+from the `azure` provider options first and fall back to `openai` when `azure` is absent. Options of
+other message parts are read from `azure` only, as upstream does.
 
 **Parameters**
 
@@ -50,7 +51,7 @@ Creates an Azure OpenAI Responses model. Message and request options are read fr
 | `provider` | [AzureOpenAIProvider](/api/Vercel.AI.Azure/AzureOpenAIProvider/) |  |
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L99)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L132)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesLanguageModel__ctor_Vercel_AI_Azure_AzureOpenAIProvider_System_String_Vercel_AI_Azure_AzureOpenAILanguageModelSettings_"></a>
 
@@ -74,7 +75,7 @@ drives capability detection. Requests always use `deploymentId`.
 | `deploymentId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `settings` | [AzureOpenAILanguageModelSettings](/api/Vercel.AI.Azure/AzureOpenAILanguageModelSettings/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L107)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L140)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesLanguageModel__ctor_Vercel_AI_OpenAI_OpenAIProvider_System_String_"></a>
 
@@ -95,7 +96,7 @@ Creates a Responses model.
 | `provider` | [OpenAIProvider](/api/Vercel.AI.OpenAI/OpenAIProvider/) |  |
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L87)
 
 ## Properties
 
@@ -114,7 +115,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L140)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L173)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesLanguageModel_Provider_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIResponsesLanguageModel_Provider"></a>
@@ -131,7 +132,7 @@ Provider id, such as `openai`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L137)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L170)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesLanguageModel_SpecificationVersion_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIResponsesLanguageModel_SpecificationVersion"></a>
@@ -148,7 +149,7 @@ Always `V4`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L131)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L164)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesLanguageModel_SupportedUrls_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIResponsesLanguageModel_SupportedUrls"></a>
@@ -166,7 +167,26 @@ must match. Prompt file URLs that match are passed through. All others are downl
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L134)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L167)
+
+<a id="Vercel_AI_OpenAI_OpenAIResponsesLanguageModel_SupportsEncryptedReasoningWithPreviousResponseId_"></a>
+<a id="Vercel_AI_OpenAI_OpenAIResponsesLanguageModel_SupportsEncryptedReasoningWithPreviousResponseId"></a>
+
+### SupportsEncryptedReasoningWithPreviousResponseId
+
+
+```csharp
+public bool SupportsEncryptedReasoningWithPreviousResponseId { get; init; }
+```
+
+
+Whether the provider supports the `reasoning.encrypted_content` include value in requests that continue from a
+previous response. When false, the value is not added automatically to requests with `previousResponseId`.
+Maps to `supportsEncryptedReasoningWithPreviousResponseId`. The default is true.
+
+**Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L84)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesLanguageModel_SupportsWebSearchSourcesInclude_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIResponsesLanguageModel_SupportsWebSearchSourcesInclude"></a>
@@ -211,7 +231,7 @@ Generates a complete result.
 
 **Returns:** [Task&lt;LanguageModelGenerateResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L983)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L1058)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesLanguageModel_DoStreamAsync_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIResponsesLanguageModel_DoStreamAsync_Vercel_AI_Provider_LanguageModelCallOptions_System_Threading_CancellationToken_"></a>
@@ -235,7 +255,7 @@ Streams partial results. The result carries the stream with the request and resp
 
 **Returns:** [Task&lt;LanguageModelStreamResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L1063)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L1139)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesLanguageModel_Prepare_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIResponsesLanguageModel_Prepare_System_String_Vercel_AI_Provider_LanguageModelCallOptions_System_Boolean_"></a>
@@ -260,7 +280,7 @@ Builds the Responses body for `modelId`. Generate calls omit `stream`.
 
 **Returns:** [OpenAIResponsesPreparedRequest](/api/Vercel.AI.OpenAI/OpenAIResponsesPreparedRequest/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L303)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L337)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesLanguageModel_Prepare_System_String_Vercel_AI_Provider_LanguageModelCallOptions_System_Boolean_System_String_System_Boolean_"></a>
 
@@ -287,15 +307,15 @@ Builds the Responses body. Options come from `providerOptionsName` and fall back
 
 **Returns:** [OpenAIResponsesPreparedRequest](/api/Vercel.AI.OpenAI/OpenAIResponsesPreparedRequest/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L316)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L350)
 
-<a id="Vercel_AI_OpenAI_OpenAIResponsesLanguageModel_Prepare_System_String_Vercel_AI_Provider_LanguageModelCallOptions_System_Boolean_System_String_System_Boolean_System_String_System_Boolean_"></a>
+<a id="Vercel_AI_OpenAI_OpenAIResponsesLanguageModel_Prepare_System_String_Vercel_AI_Provider_LanguageModelCallOptions_System_Boolean_System_String_System_Boolean_System_String_System_Boolean_System_Boolean_"></a>
 
-### Prepare(string, LanguageModelCallOptions, bool, string, bool, string?, bool)
+### Prepare(string, LanguageModelCallOptions, bool, string, bool, string?, bool, bool)
 
 
 ```csharp
-public static OpenAIResponsesPreparedRequest Prepare(string modelId, LanguageModelCallOptions options, bool stream, string providerOptionsName, bool supportsWebSearchSourcesInclude, string? requestModelId, bool explicitMessageItemType = false)
+public static OpenAIResponsesPreparedRequest Prepare(string modelId, LanguageModelCallOptions options, bool stream, string providerOptionsName, bool supportsWebSearchSourcesInclude, string? requestModelId, bool explicitMessageItemType = false, bool supportsEncryptedReasoningWithPreviousResponseId = true)
 ```
 
 
@@ -314,10 +334,11 @@ Builds the Responses body. `modelId` drives capability detection and
 | `supportsWebSearchSourcesInclude` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 | `requestModelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `explicitMessageItemType` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
+| `supportsEncryptedReasoningWithPreviousResponseId` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 
 **Returns:** [OpenAIResponsesPreparedRequest](/api/Vercel.AI.OpenAI/OpenAIResponsesPreparedRequest/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L339)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L373)
 
 <a id="Vercel_AI_OpenAI_OpenAIResponsesLanguageModel_PrepareResponsesTools_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIResponsesLanguageModel_PrepareResponsesTools_System_Collections_Generic_IReadOnlyList_Vercel_AI_Provider_LanguageModelTool__Vercel_AI_Provider_ToolChoice_Vercel_AI_OpenAI_PrepareResponsesToolsOptions_"></a>
@@ -350,4 +371,4 @@ Maps to `prepareResponsesTools`.
 | [TypeValidationException](/api/Vercel.AI.ProviderUtils/TypeValidationException/) | The arguments of a provider-defined tool are invalid. |
 | [UnsupportedFunctionalityException](/api/Vercel.AI.Operations/UnsupportedFunctionalityException/) | The tools or the tool choice cannot be expressed for OpenAI. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L148)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Responses/OpenAIResponsesLanguageModel.cs#L181)

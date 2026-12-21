@@ -44,6 +44,23 @@ Upstream `async`: async tool calling. Declared on the Responses endpoint only.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIModelCapabilitiesLookup.cs#L17)
 
+<a id="Vercel_AI_OpenAI_OpenAIToolCapabilities_VideoRead_"></a>
+<a id="Vercel_AI_OpenAI_OpenAIToolCapabilities_VideoRead"></a>
+
+### VideoRead
+
+
+```csharp
+public bool? VideoRead { get; init; }
+```
+
+
+Upstream `videoRead`: the `video_read` tool. Declared on the Responses endpoint only.
+
+**Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIModelCapabilitiesLookup.cs#L20)
+
 <a id="Vercel_AI_OpenAI_OpenAIToolCapabilities_WithReasoning_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIToolCapabilities_WithReasoning"></a>
 

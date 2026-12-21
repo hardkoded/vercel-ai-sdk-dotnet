@@ -1,6 +1,6 @@
 ---
 title: "FileToolModelContentPart"
-description: "An inline base64 file part inside a content tool output."
+description: "An inline file part (base64 text or bytes) inside a content tool output."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class FileToolModelContentPart : ToolModelContentPart
 ```
 
 
-An inline base64 file part inside a content tool output.
+An inline file part (base64 text or bytes) inside a content tool output.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ToolModelContentPart](/api/Vercel.AI.Prompt/ToolModelContentPart/)
 
@@ -28,6 +28,28 @@ An inline base64 file part inside a content tool output.
 ## Constructors
 
 <a id="Vercel_AI_Prompt_FileToolModelContentPart__ctor_"></a>
+<a id="Vercel_AI_Prompt_FileToolModelContentPart__ctor_System_String_System_Byte___System_String_"></a>
+
+### FileToolModelContentPart(string, byte[], string?)
+
+
+```csharp
+public FileToolModelContentPart(string mediaType, byte[] data, string? fileName = null)
+```
+
+
+Creates a file part from inline bytes, like a `Uint8Array` in `data: { type: 'data', data }`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+| `data` | [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte) |  |
+| `fileName` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/CreateToolModelOutput.cs#L138)
+
 <a id="Vercel_AI_Prompt_FileToolModelContentPart__ctor_System_String_System_String_System_String_"></a>
 
 ### FileToolModelContentPart(string, string, string?)
@@ -67,7 +89,7 @@ File data as a tagged `data` value.
 
 **Value:** [FilePartInput](/api/Vercel.AI.Prompt/FilePartInput/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/CreateToolModelOutput.cs#L138)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/CreateToolModelOutput.cs#L147)
 
 <a id="Vercel_AI_Prompt_FileToolModelContentPart_FileName_"></a>
 <a id="Vercel_AI_Prompt_FileToolModelContentPart_FileName"></a>
@@ -84,7 +106,7 @@ Optional file name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/CreateToolModelOutput.cs#L144)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/CreateToolModelOutput.cs#L153)
 
 <a id="Vercel_AI_Prompt_FileToolModelContentPart_MediaType_"></a>
 <a id="Vercel_AI_Prompt_FileToolModelContentPart_MediaType"></a>
@@ -101,4 +123,4 @@ IANA media type or top-level media type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/CreateToolModelOutput.cs#L141)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/CreateToolModelOutput.cs#L150)

@@ -23,7 +23,7 @@ Normalizes provider stream failures. Maps to `normalizeStreamProviderError`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/NormalizeStreamProviderError.cs#L102)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/NormalizeStreamProviderError.cs#L67)
 
 ## Methods
 
@@ -38,7 +38,7 @@ public static object? NormalizeStreamProviderError(object? error)
 ```
 
 
-Turns a provider payload into [StreamProviderError](/api/Vercel.AI.Prompt/StreamProviderError/).
+Turns a provider payload into [StreamProviderError](/api/Vercel.AI.Util/StreamProviderError/).
 Existing exceptions, preserved errors, and values without a string message are returned unchanged.
 
 **Parameters**
@@ -49,4 +49,4 @@ Existing exceptions, preserved errors, and values without a string message are r
 
 **Returns:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/NormalizeStreamProviderError.cs#L108)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Prompt/NormalizeStreamProviderError.cs#L73)

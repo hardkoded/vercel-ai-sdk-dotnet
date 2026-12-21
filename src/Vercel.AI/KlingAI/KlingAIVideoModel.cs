@@ -18,7 +18,7 @@ namespace Vercel.AI.KlingAI;
 /// The mode comes from the model id suffix: <c>-t2v</c>, <c>-i2v</c> or <c>-motion-control</c>.
 /// The operation is a JSON object with the <c>taskId</c> and the <c>endpointPath</c>.
 /// </summary>
-public sealed class KlingAIVideoModel : IVideoModel, IVideoCaller
+public sealed class KlingAIVideoModel : IVideoModel
 {
     // Option keys the model maps itself. Every other key is sent to the API as is.
     private static readonly HashSet<string> HandledOptions = new(StringComparer.Ordinal)

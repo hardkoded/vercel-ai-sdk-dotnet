@@ -23,7 +23,7 @@ A JSON-RPC notification the server sent. Maps to upstream's `JSONRPCNotification
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L185)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L380)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates a notification.
 | `method` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `parameters` | [JsonRpcNotificationParams](/api/Vercel.AI.Mcp/JsonRpcNotificationParams/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L188)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L383)
 
 ## Properties
 
@@ -66,7 +66,7 @@ The notification method, for example `notifications/message`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L195)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L390)
 
 <a id="Vercel_AI_Mcp_JsonRpcNotification_Params_"></a>
 <a id="Vercel_AI_Mcp_JsonRpcNotification_Params"></a>
@@ -83,4 +83,4 @@ The notification parameters, when the server sent them.
 
 **Value:** [JsonRpcNotificationParams](/api/Vercel.AI.Mcp/JsonRpcNotificationParams/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L198)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L393)

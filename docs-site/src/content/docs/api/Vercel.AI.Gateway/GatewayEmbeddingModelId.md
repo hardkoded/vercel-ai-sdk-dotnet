@@ -41,7 +41,7 @@ public const string AlibabaQwen3Embedding06b = "alibaba/qwen3-embedding-0.6b"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L11)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L12)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_AlibabaQwen3Embedding4b"></a>
 
@@ -57,7 +57,7 @@ public const string AlibabaQwen3Embedding4b = "alibaba/qwen3-embedding-4b"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L15)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_AlibabaQwen3Embedding8b"></a>
 
@@ -73,7 +73,7 @@ public const string AlibabaQwen3Embedding8b = "alibaba/qwen3-embedding-8b"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L18)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_AmazonTitanEmbedTextV2"></a>
 
@@ -89,7 +89,7 @@ public const string AmazonTitanEmbedTextV2 = "amazon/titan-embed-text-v2"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L21)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_CohereEmbedV40"></a>
 
@@ -105,7 +105,7 @@ public const string CohereEmbedV40 = "cohere/embed-v4.0"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L23)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L24)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_CohereEmbedV50Fast"></a>
 
@@ -121,7 +121,7 @@ public const string CohereEmbedV50Fast = "cohere/embed-v5.0-fast"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L27)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_CohereEmbedV50Pro"></a>
 
@@ -137,7 +137,7 @@ public const string CohereEmbedV50Pro = "cohere/embed-v5.0-pro"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L30)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_GoogleGeminiEmbedding001"></a>
 
@@ -153,7 +153,7 @@ public const string GoogleGeminiEmbedding001 = "google/gemini-embedding-001"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L33)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_GoogleGeminiEmbedding2"></a>
 
@@ -169,7 +169,7 @@ public const string GoogleGeminiEmbedding2 = "google/gemini-embedding-2"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L36)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_GoogleTextEmbedding005"></a>
 
@@ -185,7 +185,7 @@ public const string GoogleTextEmbedding005 = "google/text-embedding-005"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L39)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_GoogleTextMultilingualEmbedding002"></a>
 
@@ -201,7 +201,7 @@ public const string GoogleTextMultilingualEmbedding002 = "google/text-multilingu
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L42)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_MistralCodestralEmbed"></a>
 
@@ -217,7 +217,7 @@ public const string MistralCodestralEmbed = "mistral/codestral-embed"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L46)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_MistralMistralEmbed"></a>
 
@@ -233,7 +233,7 @@ public const string MistralMistralEmbed = "mistral/mistral-embed"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L49)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_OpenaiTextEmbedding3Large"></a>
 
@@ -249,7 +249,7 @@ public const string OpenaiTextEmbedding3Large = "openai/text-embedding-3-large"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L52)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_OpenaiTextEmbedding3Small"></a>
 
@@ -265,7 +265,7 @@ public const string OpenaiTextEmbedding3Small = "openai/text-embedding-3-small"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L55)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_OpenaiTextEmbeddingAda002"></a>
 
@@ -281,7 +281,7 @@ public const string OpenaiTextEmbeddingAda002 = "openai/text-embedding-ada-002"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L58)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_PerplexityPplxEmbedV106b"></a>
 
@@ -297,7 +297,7 @@ public const string PerplexityPplxEmbedV106b = "perplexity/pplx-embed-v1-0.6b"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L61)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_PerplexityPplxEmbedV14b"></a>
 
@@ -313,7 +313,7 @@ public const string PerplexityPplxEmbedV14b = "perplexity/pplx-embed-v1-4b"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L64)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_VoyageVoyage35"></a>
 
@@ -329,7 +329,7 @@ public const string VoyageVoyage35 = "voyage/voyage-3.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L70)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_VoyageVoyage35Lite"></a>
 
@@ -345,7 +345,7 @@ public const string VoyageVoyage35Lite = "voyage/voyage-3.5-lite"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L73)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_VoyageVoyage3Large"></a>
 
@@ -361,7 +361,7 @@ public const string VoyageVoyage3Large = "voyage/voyage-3-large"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L67)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_VoyageVoyage4"></a>
 
@@ -377,7 +377,7 @@ public const string VoyageVoyage4 = "voyage/voyage-4"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L76)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_VoyageVoyage4Large"></a>
 
@@ -393,7 +393,7 @@ public const string VoyageVoyage4Large = "voyage/voyage-4-large"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L79)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_VoyageVoyage4Lite"></a>
 
@@ -409,7 +409,7 @@ public const string VoyageVoyage4Lite = "voyage/voyage-4-lite"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L82)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_VoyageVoyageCode2"></a>
 
@@ -425,7 +425,7 @@ public const string VoyageVoyageCode2 = "voyage/voyage-code-2"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L85)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_VoyageVoyageCode3"></a>
 
@@ -441,7 +441,7 @@ public const string VoyageVoyageCode3 = "voyage/voyage-code-3"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L87)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L88)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_VoyageVoyageFinance2"></a>
 
@@ -457,7 +457,7 @@ public const string VoyageVoyageFinance2 = "voyage/voyage-finance-2"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L91)
 
 <a id="Vercel_AI_Gateway_GatewayEmbeddingModelId_VoyageVoyageLaw2"></a>
 
@@ -473,4 +473,4 @@ public const string VoyageVoyageLaw2 = "voyage/voyage-law-2"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayEmbeddingModelSettings.cs#L94)

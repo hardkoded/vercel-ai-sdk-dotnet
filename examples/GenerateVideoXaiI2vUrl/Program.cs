@@ -17,7 +17,7 @@ var xai = XaiProvider.Create();
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)xai.Video("grok-imagine-video-1.5"),
+        Model = xai.Video("grok-imagine-video-1.5"),
         Prompt = new VideoPrompt(
             "The cat slowly turns its head and blinks",
             "https://raw.githubusercontent.com/vercel/ai/refs/heads/main/examples/ai-functions/data/comic-cat.png"

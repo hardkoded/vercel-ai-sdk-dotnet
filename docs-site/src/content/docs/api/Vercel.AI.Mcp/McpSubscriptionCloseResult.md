@@ -67,7 +67,7 @@ The error that ended the subscription, for example a dropped connection.
 
 **Value:** [Exception](https://learn.microsoft.com/dotnet/api/system.exception)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L163)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L159)
 
 <a id="Vercel_AI_Mcp_McpSubscriptionCloseResult_Graceful_"></a>
 <a id="Vercel_AI_Mcp_McpSubscriptionCloseResult_Graceful"></a>
@@ -84,7 +84,7 @@ True when the server ended the subscription with a terminal result.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L157)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L153)
 
 <a id="Vercel_AI_Mcp_McpSubscriptionCloseResult_Reason_"></a>
 <a id="Vercel_AI_Mcp_McpSubscriptionCloseResult_Reason"></a>
@@ -101,4 +101,4 @@ Why the subscription ended, when the server cancelled it or the client closed it
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L160)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpSubscriptions.cs#L156)

@@ -23,7 +23,7 @@ QuiverAI model catalog. Maps to `quiverai-model-catalog.ts`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L127)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L118)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Maps to `quiveraiRequestDefaults.image.maxImagesPerCall`.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L158)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L169)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIModelCatalog_ImageModelIds_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIModelCatalog_ImageModelIds"></a>
@@ -59,7 +59,7 @@ Maps to `quiveraiImageModelIds`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L150)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L153)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIModelCatalog_LanguageModelIds_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIModelCatalog_LanguageModelIds"></a>
@@ -76,7 +76,7 @@ Maps to `quiveraiLanguageModelIds`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L147)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L149)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIModelCatalog_LanguageRequestDefaults_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIModelCatalog_LanguageRequestDefaults"></a>
@@ -93,7 +93,7 @@ Maps to `quiveraiRequestDefaults.language`.
 
 **Value:** [QuiverAILanguageRequestConfig](/api/Vercel.AI.QuiverAI/QuiverAILanguageRequestConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L154)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L165)
 
 ## Methods
 
@@ -118,7 +118,7 @@ Returns the entry of an image model. An unknown model id gets `unknown` option s
 
 **Returns:** [QuiverAIImageModelEntry](/api/Vercel.AI.QuiverAI/QuiverAIImageModelEntry/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L209)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L235)
 
 <a id="Vercel_AI_QuiverAI_QuiverAIModelCatalog_GetQuiverAILanguageModelEntry_"></a>
 <a id="Vercel_AI_QuiverAI_QuiverAIModelCatalog_GetQuiverAILanguageModelEntry_System_String_"></a>
@@ -141,4 +141,4 @@ Returns the entry of a language model. An unknown model id gets `unknown` option
 
 **Returns:** [QuiverAILanguageModelEntry](/api/Vercel.AI.QuiverAI/QuiverAILanguageModelEntry/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L168)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAIModelCatalog.cs#L179)

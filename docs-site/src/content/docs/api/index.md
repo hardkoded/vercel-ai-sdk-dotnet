@@ -47,6 +47,7 @@ Generated from the XML documentation of `Vercel.AI`. Regenerate it with `npm run
 - [Vercel.AI.Liquid](/api/Vercel.AI.Liquid/) — Public types in the `Vercel.AI.Liquid` namespace.
 - [Vercel.AI.Luma](/api/Vercel.AI.Luma/) — Public types in the `Vercel.AI.Luma` namespace.
 - [Vercel.AI.Mcp](/api/Vercel.AI.Mcp/) — Model Context Protocol client and transports.
+- [Vercel.AI.Meta](/api/Vercel.AI.Meta/) — Public types in the `Vercel.AI.Meta` namespace.
 - [Vercel.AI.MiniMax](/api/Vercel.AI.MiniMax/) — Public types in the `Vercel.AI.MiniMax` namespace.
 - [Vercel.AI.Mistral](/api/Vercel.AI.Mistral/) — Public types in the `Vercel.AI.Mistral` namespace.
 - [Vercel.AI.Moonshot](/api/Vercel.AI.Moonshot/) — Public types in the `Vercel.AI.Moonshot` namespace.
@@ -69,6 +70,7 @@ Generated from the XML documentation of `Vercel.AI`. Regenerate it with `npm run
 - [Vercel.AI.Tencent](/api/Vercel.AI.Tencent/) — Public types in the `Vercel.AI.Tencent` namespace.
 - [Vercel.AI.Testing](/api/Vercel.AI.Testing/) — Test doubles for language models.
 - [Vercel.AI.TogetherAI](/api/Vercel.AI.TogetherAI/) — Public types in the `Vercel.AI.TogetherAI` namespace.
+- [Vercel.AI.Topaz](/api/Vercel.AI.Topaz/) — Public types in the `Vercel.AI.Topaz` namespace.
 - [Vercel.AI.TypeSafeAi](/api/Vercel.AI.TypeSafeAi/) — TypeSafe decision models.
 - [Vercel.AI.Ui](/api/Vercel.AI.Ui/) — UI message conversion.
 - [Vercel.AI.Util](/api/Vercel.AI.Util/) — Errors, downloads, warnings, and helpers.

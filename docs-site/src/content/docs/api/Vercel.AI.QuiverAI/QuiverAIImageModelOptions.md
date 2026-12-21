@@ -89,7 +89,7 @@ public int? MaxOutputTokens { get; set; }
 ```
 
 
-Maximum number of output tokens (1 - 65536 for Arrow 2 models, 131072 otherwise).
+Maximum number of output tokens (1 - 65536 for Arrow 2 and 2.5 SVG endpoints, 131072 otherwise).
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 

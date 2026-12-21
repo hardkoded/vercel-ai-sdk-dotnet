@@ -1,6 +1,6 @@
 ---
 title: "PrepareRetries.Result"
-description: "Result of Int32)."
+description: "Result of Task%7d)."
 editUrl: false
 prev: false
 next: false
@@ -19,11 +19,11 @@ public sealed class PrepareRetries.Result
 ```
 
 
-Result of `Int32)`.
+Result of `Task%7d)`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/RetryBackoff.cs#L299)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/RetryBackoff.cs#L314)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates the prepared retry settings.
 | `maxRetries` | [int](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 | `retry` | [RetryWithExponentialBackoffRespectingRetryHeaders](/api/Vercel.AI.Util/RetryWithExponentialBackoffRespectingRetryHeaders/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/RetryBackoff.cs#L302)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/RetryBackoff.cs#L317)
 
 ## Properties
 
@@ -66,7 +66,7 @@ Retry count after validation, or the default.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/RetryBackoff.cs#L309)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/RetryBackoff.cs#L324)
 
 <a id="Vercel_AI_Util_PrepareRetries_Result_Retry_"></a>
 <a id="Vercel_AI_Util_PrepareRetries_Result_Retry"></a>
@@ -83,4 +83,4 @@ Retry strategy bound to that count.
 
 **Value:** [RetryWithExponentialBackoffRespectingRetryHeaders](/api/Vercel.AI.Util/RetryWithExponentialBackoffRespectingRetryHeaders/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/RetryBackoff.cs#L312)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/RetryBackoff.cs#L327)

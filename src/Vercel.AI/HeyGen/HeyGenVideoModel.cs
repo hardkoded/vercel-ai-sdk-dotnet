@@ -16,7 +16,7 @@ namespace Vercel.AI.HeyGen;
 /// The operation is a JSON object with <c>videoId</c>, <c>mode</c> and <c>resolution</c>.
 /// The result is the signed video URL. The bytes are not downloaded.
 /// </summary>
-public sealed class HeyGenVideoModel : IVideoModel, IVideoCaller
+public sealed class HeyGenVideoModel : IVideoModel
 {
     private static readonly string[] Modes =
     {

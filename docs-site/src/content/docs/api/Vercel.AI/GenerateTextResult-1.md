@@ -32,7 +32,7 @@ Maps to `GenerateTextResult<TOOLS, OUTPUT>`.
 
 **Implements:** [IOperationEndEvent](/api/Vercel.AI/IOperationEndEvent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2763)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2791)
 
 ## Properties
 
@@ -48,8 +48,9 @@ public TOutput? Output { get; }
 
 
 The parsed output, or &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/default"&gt;default&lt;/a&gt; when the call generated none, as [Output](/api/Vercel.AI/GenerateTextResult/#Vercel_AI_GenerateTextResult_Output).
-A mismatch with `TOutput` throws [JsonException](https://learn.microsoft.com/dotnet/api/system.text.json.jsonexception). Maps to `output`.
+A mismatch with `TOutput` throws [JsonException](https://learn.microsoft.com/dotnet/api/system.text.json.jsonexception), except from
+`GenerateTextAsync(options)`, which returns JSON output as its text. Maps to `output`.
 
 **Value:** `TOutput`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2780)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2810)

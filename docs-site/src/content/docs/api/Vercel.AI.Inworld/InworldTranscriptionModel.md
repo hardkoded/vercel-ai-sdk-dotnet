@@ -171,7 +171,7 @@ Transcribes audio.
 
 **Returns:** [Task&lt;TranscriptionModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldTranscriptionModel.cs#L98)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldTranscriptionModel.cs#L100)
 
 <a id="Vercel_AI_Inworld_InworldTranscriptionModel_DoStreamAsync_"></a>
 <a id="Vercel_AI_Inworld_InworldTranscriptionModel_DoStreamAsync_Vercel_AI_Operations_TranscriptionStreamCall_System_Threading_CancellationToken_"></a>
@@ -219,7 +219,7 @@ Transcribes audio.
 
 **Returns:** [Task&lt;TranscriptionResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldTranscriptionModel.cs#L76)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldTranscriptionModel.cs#L78)
 
 <a id="Vercel_AI_Inworld_InworldTranscriptionModel_Serialize_"></a>
 <a id="Vercel_AI_Inworld_InworldTranscriptionModel_Serialize"></a>

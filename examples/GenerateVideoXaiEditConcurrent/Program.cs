@@ -15,7 +15,7 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("XAI_API_KEY")))
 var xai = XaiProvider.Create();
 
 #region generate-video-xai-edit-concurrent
-var model = (IVideoCaller)xai.Video("grok-imagine-video-1.5");
+var model = xai.Video("grok-imagine-video-1.5");
 
 // Step 1: Apply the first edit.
 var step1 = await GenerateVideo.GenerateVideoAsync(

@@ -39,6 +39,7 @@ Anthropic Messages provider.
 | [AnthropicFiles](/api/Vercel.AI.Anthropic/AnthropicFiles/) | Anthropic Files API upload. |
 | [AnthropicInlineToolResult](/api/Vercel.AI.Anthropic/AnthropicInlineToolResult/) | The Anthropic form of a tool that a mid-conversation tool change defines by value. |
 | [AnthropicJsonSchema](/api/Vercel.AI.Anthropic/AnthropicJsonSchema/) | Relaxes a JSON Schema so it can be sent as Anthropic outputconfig.format.schema. The caller's original schema is not modified. |
+| [AnthropicLanguageCapabilities](/api/Vercel.AI.Anthropic/AnthropicLanguageCapabilities/) | Maps to AnthropicLanguageCapabilities. |
 | [AnthropicLanguageModel](/api/Vercel.AI.Anthropic/AnthropicLanguageModel/) | Anthropic Messages language model. |
 | [AnthropicMessagesRequest](/api/Vercel.AI.Anthropic/AnthropicMessagesRequest/) | Builds an Anthropic Messages request from SDK call options. |
 | [AnthropicModelCapabilities](/api/Vercel.AI.Anthropic/AnthropicModelCapabilities/) | What a Claude model id accepts on the Messages API. |
@@ -52,9 +53,11 @@ Anthropic Messages provider.
 | [AnthropicPromptResult](/api/Vercel.AI.Anthropic/AnthropicPromptResult/) | Anthropic system and messages produced from an SDK prompt. |
 | [AnthropicProvider](/api/Vercel.AI.Anthropic/AnthropicProvider/) | Anthropic Messages provider. |
 | [AnthropicReasoning](/api/Vercel.AI.Anthropic/AnthropicReasoning/) | Maps SDK reasoning levels onto Anthropic thinking and effort. |
+| [AnthropicReasoningCapabilities](/api/Vercel.AI.Anthropic/AnthropicReasoningCapabilities/) | Maps to the reasoning section of AnthropicLanguageCapabilities. |
 | [AnthropicReasoningConfig](/api/Vercel.AI.Anthropic/AnthropicReasoningConfig/) | Thinking and effort derived from a top-level reasoning level. |
 | [AnthropicReasoningContent](/api/Vercel.AI.Anthropic/AnthropicReasoningContent/) | Reasoning content with a thinking signature or redacted payload. |
 | [AnthropicResponse](/api/Vercel.AI.Anthropic/AnthropicResponse/) | Maps an Anthropic Messages JSON body onto a generate result. |
+| [AnthropicSamplingCapabilities](/api/Vercel.AI.Anthropic/AnthropicSamplingCapabilities/) | Maps to the sampling section of AnthropicLanguageCapabilities. |
 | [AnthropicServiceCollectionExtensions](/api/Vercel.AI.Anthropic/AnthropicServiceCollectionExtensions/) | Registers Anthropic. |
 | [AnthropicSkillFile](/api/Vercel.AI.Anthropic/AnthropicSkillFile/) | A skill file sent as multipart files[]. |
 | [AnthropicSkills](/api/Vercel.AI.Anthropic/AnthropicSkills/) | Anthropic Skills API. |
@@ -63,6 +66,7 @@ Anthropic Messages provider.
 | [AnthropicStream](/api/Vercel.AI.Anthropic/AnthropicStream/) | Turns Anthropic SSE JSON events into SDK stream parts. |
 | [AnthropicStreamError](/api/Vercel.AI.Anthropic/AnthropicStreamError/) | HTTP status implied by an Anthropic stream error type. |
 | [AnthropicText](/api/Vercel.AI.Anthropic/AnthropicText/) | Generated text that also carries Anthropic provider metadata, such as citations. |
+| [AnthropicToolCapabilities](/api/Vercel.AI.Anthropic/AnthropicToolCapabilities/) | Maps to the tools section of AnthropicLanguageCapabilities. |
 | [AnthropicToolDefinition](/api/Vercel.AI.Anthropic/AnthropicToolDefinition/) | A function or provider tool passed to AnthropicToolPreparer. |
 | [AnthropicToolPreparer](/api/Vercel.AI.Anthropic/AnthropicToolPreparer/) | Builds the Anthropic tools and toolchoice fields. |
 | [AnthropicTools](/api/Vercel.AI.Anthropic/AnthropicTools/) | Factories of the Anthropic provider-defined tools. Maps to anthropic.tools. |
@@ -70,6 +74,7 @@ Anthropic Messages provider.
 | [AnthropicUsage](/api/Vercel.AI.Anthropic/AnthropicUsage/) | Converts an Anthropic usage object into SDK token counts. |
 | [AnthropicWarning](/api/Vercel.AI.Anthropic/AnthropicWarning/) | A warning produced while preparing an Anthropic request. |
 | [CitationDocument](/api/Vercel.AI.Anthropic/CitationDocument/) | A document of the prompt that citations point to. Maps to CitationDocument. |
+| [MapAnthropicUsageIteration](/api/Vercel.AI.Anthropic/MapAnthropicUsageIteration/) | Maps a wire usage.iterations row onto the providerMetadata.anthropic.iterations shape. |
 
 ## Delegates
 

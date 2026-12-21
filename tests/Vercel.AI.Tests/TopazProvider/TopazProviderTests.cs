@@ -162,7 +162,7 @@ public sealed class TopazProviderTests
         options.Headers["X-Custom"] = "custom-value";
         var provider = CreateProvider(options, server);
 
-        var caller = Assert.IsAssignableFrom<IVideoCaller>(provider.VideoModel("proteus"));
+        var caller = Assert.IsAssignableFrom<IVideoModel>(provider.VideoModel("proteus"));
         var result = await caller.DoStatusAsync(
             StatusCall("{\"requestId\":\"req-1\"}"),
             CancellationToken.None

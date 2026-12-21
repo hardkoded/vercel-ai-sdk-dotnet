@@ -50,7 +50,7 @@ Builds the xAI `session` object from a normalized session config. Maps to `build
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeEventMapper.cs#L297)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiRealtimeEventMapper.cs#L301)
 
 <a id="Vercel_AI_Xai_XaiRealtimeEventMapper_ParseXaiRealtimeServerEvent_"></a>
 <a id="Vercel_AI_Xai_XaiRealtimeEventMapper_ParseXaiRealtimeServerEvent_System_Text_Json_JsonElement_"></a>

@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using Vercel.AI.OpenAICompatible;
+using Vercel.AI.Operations;
 using ImageModelFile = Vercel.AI.Operations.ImageModelFile;
 
 namespace Vercel.AI.Provider;
@@ -576,6 +577,42 @@ public interface IVideoModel
     /// <summary>Generates a video.</summary>
     Task<VideoResult> DoGenerateAsync(
         VideoCallOptions options,
+        CancellationToken cancellationToken
+    );
+
+    /// <summary>Maximum videos per call when it is a constant.</summary>
+    int? MaxVideosPerCall { get; }
+
+    /// <summary>Resolves a functional limit. The default is <see cref="MaxVideosPerCall"/>.</summary>
+    Task<int?> ResolveMaxVideosPerCallAsync(CancellationToken cancellationToken);
+
+    /// <summary>True when <c>doGenerate</c> exists.</summary>
+    bool CanGenerate { get; }
+
+    /// <summary>True when <c>doStart</c> exists.</summary>
+    bool CanStart { get; }
+
+    /// <summary>True when <c>doStatus</c> exists.</summary>
+    bool CanStatus { get; }
+
+    /// <summary>True when <c>handleWebhookOption</c> exists.</summary>
+    bool CanWebhook { get; }
+
+    /// <summary>Generates videos in one call.</summary>
+    Task<VideoModelResult> DoGenerateAsync(
+        VideoModelCall call,
+        CancellationToken cancellationToken
+    );
+
+    /// <summary>Starts an asynchronous generation.</summary>
+    Task<VideoStartResult> DoStartAsync(VideoModelCall call, CancellationToken cancellationToken);
+
+    /// <summary>Reads operation status.</summary>
+    Task<VideoStatusResult> DoStatusAsync(VideoModelCall call, CancellationToken cancellationToken);
+
+    /// <summary>Turns a webhook factory into a URL and a received task.</summary>
+    Task<VideoWebhook> HandleWebhookAsync(
+        Func<Task<VideoWebhook>> webhook,
         CancellationToken cancellationToken
     );
 }
