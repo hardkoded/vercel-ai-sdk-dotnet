@@ -1,0 +1,308 @@
+---
+title: "v0.10.0"
+description: "Vercel AI SDK for .NET v0.10.0: Meta Muse Video 2 and Muse Realtime Voice, server-owned realtime connections, Gemini Live Interactions and realtime video input, Gemini Decision 2 on Google and Vertex, Gemini Helium, Kling 4.5 Preview Draft Mode, Seedance 2.6, OpenAI SVG images, and typed Gateway provider options."
+sidebar:
+  label: "v0.10.0"
+  order: 1
+editUrl: "https://github.com/hardkoded/vercel-ai-sdk-dotnet/edit/main/docs-site/src/content/docs/releases/v0-10-0.mdx"
+---
+
+_Released December 21, 2026_
+
+v0.10.0 is mostly about video and realtime. **Meta** adds Muse Video 2 and the Muse Realtime Voice model. The new **`ConnectRealtime`** opens a realtime session from your server in a few lines, and Google realtime gains **video input** and the **Gemini Live Interactions API**. **Gemini Decision 2** arrives on Google and on **Vertex AI**, with visual resolution options. **Gemini Helium** brings automatic video processing, **Kling 4.5 Preview** adds a cheap 480p Draft Mode, and **Seedance 2.6** writes 4K and MOV. OpenAI image models can now return **SVG**, and the AI Gateway gets **typed provider options** with session affinity and prompt caching.
+
+```bash
+dotnet add package Vercel.AI --version 0.10.0
+```
+
+The full changelog is on the [GitHub release](https://github.com/hardkoded/vercel-ai-sdk-dotnet/releases/tag/v0.10.0). Compare: [v0.9.0...v0.10.0](https://github.com/hardkoded/vercel-ai-sdk-dotnet/compare/v0.9.0...v0.10.0).
+
+## Meta Muse Video 2
+
+`MetaProvider.Video` (alias `VideoModel`) creates `muse-video-2.0` ([#2785](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2785)). It generates MP4 clips with audio at 24 fps, 4 to 30 seconds long, at 720p in `16:9`, `9:16`, `4:3`, `3:4`, `1:1`, or `21:9`:
+
+```csharp
+using Vercel.AI.Meta;
+using Vercel.AI.Operations;
+
+var result = await GenerateVideo.GenerateVideoAsync(
+    new GenerateVideoRequest
+    {
+        Model = MetaProvider.Create().Video("muse-video-2.0"),
+        Prompt = new VideoPrompt(
+            "A paper boat floats down a calm forest stream at sunrise. Static camera, soft water sounds."
+        ),
+        Duration = 4,
+        AspectRatio = "16:9",
+        ProviderOptions = OperationJson.Parse(
+            """{ "meta": { "safetyIdentifier": "user-1234" } }"""
+        ),
+    }
+);
+
+await File.WriteAllBytesAsync("boat.mp4", result.Video.Data);
+```
+
+Name reference media in the prompt as `@Image1`, `@Video1`, or `@Audio1`, and pass them under `providerOptions.meta` (`referenceImages`, `referenceVideos`, `referenceAudios`). `previousVideo` continues from the last frame of an earlier clip: pass the job `id` from `providerMetadata.meta` as `{ "videoId": ... }`. A clip that rendered but couldn't be downloaded throws `MetaVideoContentDeliveryError` with its `VideoId` and job metadata, so it isn't mistaken for a failed render. See the [Meta model page](/models/meta/#video-models).
+
+## Meta Muse Realtime Voice
+
+`MetaProvider.ExperimentalRealtime("muse-realtime-voice-1.0")` creates a `MetaRealtimeModel` ([#2852](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2852)). Meta sends your API key inside the session's first message and has no short-lived browser tokens, so the model is server-only: connect with `GetServerWebSocketConfigAsync` and relay audio to your users. Serializing the handshake throws in a browser runtime, so the key can't reach client code.
+
+The voice model doesn't call tools itself. It delegates: with `delegation: { type: "client" }` your own agent does the work and answers with `context-append`, and with `delegation: { type: "responses" }` a Muse model handles it through the Responses API, with web search. Meta bills a session while the socket is open, so close it as soon as the conversation ends. See [Meta realtime models](/models/meta/#realtime-models).
+
+## Server-owned realtime connections
+
+`ConnectRealtime.ConnectAsync` opens a realtime WebSocket from your server ([#2856](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2856)). You no longer wire the socket, the serializer, and the event parser yourself, and the provider credentials stay on the server:
+
+```csharp
+using Vercel.AI;
+using Vercel.AI.OpenAI;
+using Vercel.AI.Provider;
+
+await using var session = await ConnectRealtime.ConnectAsync(
+    new ConnectRealtimeOptions(
+        OpenAIProvider
+            .Create()
+            .RealtimeModel("gpt-realtime-2.1", new OpenAIRealtimeOptions { Api = "realtime" })
+    )
+    {
+        SessionConfig = new RealtimeModelV4SessionConfig
+        {
+            OutputModalities = ["text"],
+            Instructions = "Be concise.",
+        },
+    }
+);
+
+await foreach (var serverEvent in session.Events)
+{
+    switch (serverEvent.Type)
+    {
+        case "session-updated":
+            await session.SendAsync(
+                new RealtimeModelV4ClientEvent("conversation-item-create")
+                {
+                    Item = new RealtimeModelV4ConversationItem("text-message")
+                    {
+                        Role = "user",
+                        Text = "Say hello.",
+                    },
+                }
+            );
+            await session.SendAsync(new RealtimeModelV4ClientEvent("response-create"));
+            break;
+        case "text-delta":
+            Console.Write(serverEvent.Delta);
+            break;
+        case "response-done":
+            await session.CloseAsync();
+            break;
+    }
+}
+```
+
+`SessionConfig` goes out as the startup event as soon as the socket opens. `Events` is a single-consumer stream, and leaving the loop closes the connection. `CloseAsync` sends `session-close` first for models that finalize with it, and waits up to `RealtimeConnectionCloseOptions.TimeoutMs`. It works with the OpenAI, Gateway, and xAI realtime models. See [Realtime](/realtime/#server-owned-connections).
+
+## Google realtime: video input and the Live Interactions API
+
+Google Live models now take still frames from a camera or screen share alongside audio ([#2854](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2854)). Send each frame with `input-video-append`:
+
+```csharp
+await session.SendEvent(
+    new RealtimeModelV4ClientEvent("input-video-append")
+    {
+        Frame = jpegBase64, // one frame, without a data: URL prefix
+        MediaType = "image/jpeg",
+    }
+);
+```
+
+Google Live models take about one JPEG frame per second.
+
+The same change adds the **Gemini Live Interactions API**: `gemini-live-1` (turn-based, with barge-in) and `gemini-live-duplex-1` (full duplex). Select it with `GoogleRealtimeOptions`:
+
+```csharp
+var google = GoogleProvider.Create();
+
+var live = google.RealtimeModel(
+    "gemini-live-1",
+    new GoogleRealtimeOptions { Api = GoogleRealtimeApi.Interactions }
+);
+
+var duplex = google.RealtimeModel(
+    "gemini-live-duplex-1",
+    new GoogleRealtimeOptions
+    {
+        Api = GoogleRealtimeApi.Interactions,
+        Conversation = GoogleInteractionsRealtimeConversation.Continuous,
+    }
+);
+```
+
+`GoogleInteractionsRealtimeModelOptions` sets the speech `Language`, turns on `GoogleSearch`, and picks a `ThinkingConfig.ThinkingLevel`. These models connect from your server over WebSocket, so they also work with `ConnectRealtime`. See [Realtime](/realtime/#gemini-live-interactions-api).
+
+## Gemini Decision 2, on Google and Vertex
+
+`gemini-decision-2` joins `gemini-decision-1` ([#2809](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2809)). It returns Boolean probabilities across the full `0` to `1` range and reports a spread-aware Score confidence, so re-tune your thresholds when you switch. `GoogleVertexProvider.DecisionModel` calls the same Decisions API on Vertex AI with your Google Cloud credentials. It works in the `global`, `us`, and `eu` locations with `UpstreamRoutes = true`:
+
+```csharp
+var vertex = GoogleVertexProvider.Create(
+    new VertexOptions
+    {
+        Project = "my-project",
+        Region = "global",
+        UpstreamRoutes = true,
+        GenerateAuthToken = _ => Task.FromResult(accessToken),
+    }
+);
+
+var result = await Decide.DecideAsync(
+    new DecideRequest
+    {
+        Model = vertex.DecisionModel("gemini-decision-2"),
+        State = DecisionState.FromJson(
+            JsonSerializer.SerializeToElement(
+                new { message = "I was charged twice. A refund is pending, so I can keep working." }
+            )
+        ),
+        Questions = new Dictionary<string, DecisionQuestion>
+        {
+            ["requestsRefund"] = new("boolean", "Is the customer requesting money back?"),
+        },
+    }
+);
+```
+
+Decision models also accept a **visual resolution** ([#2810](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2810)). Set `GoogleDecisionFileOptions.Resolution` on an image, PDF, or video part, or `GoogleDecisionModelOptions.MediaResolution` for every visual file in the call. Lower resolutions use fewer input tokens, and `ultra_high` is for images only:
+
+```csharp
+new DecisionFilePart("image/png", FilePartInput.FromBytes(File.ReadAllBytes("receipt.png")))
+{
+    ProviderOptions = new GoogleDecisionFileOptions { Resolution = "ultra_high" }.ToProviderOptions(),
+}
+```
+
+A rejected Decisions request now carries the API's message and error data, including its string `code` ([#2811](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2811)). See the [Google model page](/models/google-generative-ai/#decision-models-visual-resolution).
+
+## Gemini Helium and automatic video processing
+
+Google's `gemini-helium` is now in the catalog, on the Google provider and through the AI Gateway as `google/gemini-helium` ([#2871](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2871)). It supports thinking levels from `minimal` to `xhigh`.
+
+Video parts accept `GoogleFilePartOptions.MediaProcessing` ([#2796](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2796)). `AGENTIC` lets the model move through the video timeline and inspect only the frames, transcript, or audio the prompt needs. `STATIC` samples frames at a fixed rate. On Gemini Helium, `AUTO` picks static processing for short videos and agentic processing for long ones:
+
+```csharp
+var video = new FileContentPart("video/mp4", videoUrl, null, null)
+{
+    ProviderOptions = new Dictionary<string, JsonElement>
+    {
+        ["google"] = JsonSerializer.SerializeToElement(new { mediaProcessing = "AUTO" }),
+    },
+};
+```
+
+On the Interactions API, the same choice is `processing: "auto"`.
+
+## New video models
+
+**Kling 4.5 Preview** ([#2803](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2803)). `kling-4.5-preview` does text-to-video and image-to-video at `480p` or `1080p`, 3 to 45 seconds, with native audio. Its two-stage **Draft Mode** renders a cheap `480p` draft first:
+
+```csharp
+var draft = await GenerateVideo.GenerateVideoAsync(
+    new GenerateVideoRequest
+    {
+        Model = (IVideoCaller)KlingAIProvider.Create().VideoModel("kling-4.5-preview"),
+        Prompt = new VideoPrompt("A ceramic teapot pouring steam in warm morning sunlight."),
+        Duration = 15,
+        ProviderOptions = OperationJson.Parse(
+            """{ "klingai": { "resolution": "480p", "promptMode": "director" } }"""
+        ),
+    }
+);
+```
+
+When the draft looks right, send its id (`providerMetadata.klingai.videos[0].id`) as `draftId` before its `expiresAt`, and Kling renders the final `1080p` video from the same prompt and inputs. See the [Kling AI model page](/models/kling-ai/).
+
+**Seedance 2.6 and 2.5** ([#2870](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2870)). ByteDance's Seedance 2.6 (`dreamina-seedance-2-6-261215`), 2.5, 2.5 Flash, and 2.0 Mini models are in the catalog. The `bytedance` provider options add `outputFormat` (`mp4` or `mov`; MOV comes back as `video/quicktime`) and `omniReferenceTaskType` (`auto`, `reference`, `edit`, or `extend`), and `resolution` maps `3840x2160` to `4k`. Seedance 2.5 and 2.6 take up to 10 reference videos and 10 reference audio clips. See the [ByteDance model page](/models/bytedance/#video-options).
+
+**xAI** ([#2812](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2812)). `grok-imagine-video-1.5-lite` generates 1 to 15 second clips and reaches `1080p` by upscaling `720p`.
+
+## SVG images from OpenAI
+
+OpenAI image models accept `outputFormat: "svg"` and return a vector SVG with the media type `image/svg+xml` ([#2790](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2790)). The new `GeneratedImage.Text` reads the image as UTF-8, so you get the SVG markup without decoding it yourself ([#2800](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2800)):
+
+```csharp
+var result = await GenerateImage.GenerateImageAsync(
+    new GenerateImageRequest
+    {
+        Model = OpenAIProvider.Create().ImageModel("gpt-image-2.6-flare"),
+        Text = "A cute baby sea otter",
+        ProviderOptions = OperationJson.Parse(
+            """{ "openai": { "outputFormat": "svg" } }"""
+        ),
+    }
+);
+
+await File.WriteAllTextAsync("otter.svg", result.Image.Text);
+```
+
+The `svg` option picks the SVG author model and its reasoning effort, when your project has SVG model selection enabled. OpenAI returns one SVG per request, so `N` above 1 with `svg` throws before a request. The SVG author's token usage comes back as `svgUsage` in `providerMetadata.openai.images`. `OpenAIModelCapabilitiesLookup.Get(id)` lists the output formats each image model supports.
+
+`GeneratedFile` also takes a base64 string (`new GeneratedFile(base64, mediaType)`) and exposes both `Data` and `Base64`, converting on first read ([#2839](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2839)). SVGs that come through the AI Gateway or a batch are now labeled `image/svg+xml` instead of `image/png` ([#2801](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2801)).
+
+## Typed Gateway provider options
+
+`GatewayProviderOptions` types the `providerOptions.gateway` entry ([#2837](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2837)): routing (`Order`, `Only`, `Models`, `Sort`, `Speed`, `ServiceTier`, `Headquarters`), session affinity, caching, and the rest. `ToProviderOptions()` validates the values and returns the dictionary for `ProviderOptions`:
+
+```csharp
+var client = new AiClient(GatewayProvider.Create());
+
+var result = await client.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        ModelId = "anthropic/claude-haiku-4.5",
+        Prompt = "Invent a new holiday in one sentence.",
+        ProviderOptions = new GatewayProviderOptions
+        {
+            SessionId = conversationId,
+            Caching = "auto",
+        }.ToProviderOptions(),
+    }
+);
+```
+
+- `SessionId` groups the requests of one conversation, agent run, or workflow. The Gateway tries the provider that served the session's last request first, which keeps its prompt cache warm. `providerMetadata.gateway.routing` reports the session and the pinned provider.
+- `SessionAffinity = false` stops the pinning, for example to keep the exact order you set in `Order`.
+- `Caching = "auto"` lets the Gateway add cache markers for providers that only cache what the request marks, such as Anthropic.
+
+Gateway requests to the default `https://ai-gateway.vercel.sh` origin now also send the `x-vercel-oidc-token` header, so Vercel's edge recognizes requests from your Vercel deployment ([#2844](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2844)). A custom base URL never gets the header. See the [Providers guide](/providers/#gateway-session-affinity-and-prompt-caching).
+
+## Prompt caching
+
+- **Google and Vertex**: `providerOptions.google.cacheControl` set to `{ "mode": "OFF" }` keeps one request out of implicit context cache writes ([#2847](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2847)).
+- **OpenAI**: models before GPT-5.6 reject prompt cache breakpoints, so the provider now leaves them out and returns an `unsupported` warning instead of failing the request ([#2805](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2805)).
+- **Azure OpenAI**: `promptCacheBreakpoint` is read under both `azure` and `openai`, and `azure` wins ([#2802](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2802)).
+
+## Also in this release
+
+- Alibaba omni models such as `qwen3.8-omni-flash` accept audio file parts, by URL or inline ([#2850](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2850)).
+- New model ids: QuiverAI `arrow-2.5` and `arrow-2.5-telos` ([#2791](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2791)), `mistral-5-flash` and `mistral-5-nano` on Mistral and the Gateway ([#2845](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2845)), Perplexity `pplx-decider-v1.3` and `pplx-decider-flash-v1.3` ([#2846](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2846)), and TypeSafe `jev-1.16.0` ([#2787](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2787)).
+- OpenAI model ids with a Bedrock prefix, such as `global.openai.gpt-5.6-sol`, resolve capabilities like the plain id, so `reasoningEffort` is sent for them ([#2849](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2849)).
+- `QuiverAIModelCapabilitiesLookup.Get` reports animation and editing support on the image endpoint ([#2833](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2833)).
+- SubQ decision results carry SubQ's raw usage, including image tokens, in `ProviderMetadata["subquadratic"]["usage"]` ([#2872](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2872)). The Vertex image model keeps Vertex's `usageMetadata`, with token counts by modality ([#2848](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2848)).
+- `StreamObjectOptions<T>.Transform` runs after schema validation, once per element for an array, like `GenerateObjectOptions<T>.Transform` ([#2857](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2857)).
+- `OutputSpec.IsJson`, `ParseCompleteOutput`, `ParsePartialOutput`, and `CreateElementStreamTransform` are public virtual members, so a custom output can change how partial text becomes output and elements ([#2835](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2835)).
+- Telemetry copies of Anthropic and Gateway request bodies redact MCP server authorization tokens. The request itself still sends the real token ([#2788](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2788)).
+
+## Fixes
+
+- Streaming an array with `OutputSpec.Array` no longer copies the whole array on every update, so memory grows linearly instead of quadratically ([#2798](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2798)).
+- Azure OpenAI reads `imageDetail` under both `azure` and `openai`, and `azure` wins ([#2869](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2869)).
+- OpenAI image results no longer guess a media type when the response has no `output_format`. `GenerateImage` detects it from the bytes instead ([#2818](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2818)).
+
+## Breaking changes
+
+- **`DataUrl.GetTextFromDataUrl` is removed** ([#2851](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2851)).
+- **`Provider.GeneratedImage.MediaType` is now `string?`** ([#2818](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2818)). Custom image models can leave it `null` when the provider doesn't report a format.
+- **The Gemini Live model reports `google.generative-ai.realtime` as its provider id**, not `google.generative-ai` ([#2862](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2862)). Update any code that matches on the provider id.
+- **The xAI capability lookup no longer lists retired models** ([#2812](https://github.com/hardkoded/vercel-ai-sdk-dotnet/pull/2812)): `grok-3`, `grok-code-fast-1`, `grok-4-fast-reasoning`, `grok-4-fast-non-reasoning`, `grok-4-1-fast-reasoning`, `grok-4-1-fast-non-reasoning`, and `grok-imagine-image-pro`. `XaiModelCapabilitiesLookup.Get` returns `null` for them.

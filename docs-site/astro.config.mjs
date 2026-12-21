@@ -76,6 +76,7 @@ export default defineConfig({
                     label: "Releases",
                     items: [
                         { label: "Overview", slug: "releases" },
+                        { label: "v0.10.0", slug: "releases/v0-10-0" },
                         { label: "v0.8.0", slug: "releases/v0-8-0" },
                         { label: "v0.7.0", slug: "releases/v0-7-0" },
                         { label: "v0.6.0", slug: "releases/v0-6-0" },
