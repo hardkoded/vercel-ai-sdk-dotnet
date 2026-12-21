@@ -26,7 +26,7 @@ async Task<GenerateTextResult> GenerateInSession(string prompt) =>
         {
             ModelId = "anthropic/claude-haiku-4.5",
             Prompt = prompt,
-            ProviderOptions = new SharedProviderOptions { { "gateway", new { sessionId } } },
+            ProviderOptions = new GatewayProviderOptions { SessionId = sessionId },
         }
     );
 

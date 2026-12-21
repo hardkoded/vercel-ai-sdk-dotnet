@@ -38,3 +38,15 @@ Console.WriteLine(result.Text);
 For transcription, assign an `AzureTranscriptionModelOptions` (`Api`, `Language`, `Timestamps`, `TranscribeStyle`, `Locales`, `Diarization` and `PhraseList`) to `ProviderOptions` as it is. Its options go under `azure`. The OpenAI transcription options of an Azure OpenAI deployment are an `OpenAITranscriptionModelOptions`, and the OpenAI speech options an `OpenAISpeechModelOptions`.
 
 See the [Providers](providers.md) guide for authentication and provider options.
+
+## Image options
+
+`AzureImageModelOptions` sets the `azure` image options as typed members: `Api` (`AzureImageApi.OpenAI` or `AzureImageApi.Mai`, MAI for MAI-Image models by default), `AutoAspectRatio`, `WebGrounding` and `Background` (`AzureImageBackground`: `Transparent`, `Opaque` or `Auto`; the MAI image API does not accept `Auto`). `AzureImageModelMaiOptions` is its base without `Api`. Assign either to `ProviderOptions` as it is:
+
+```cs
+ProviderOptions = new AzureImageModelOptions
+{
+    Api = AzureImageApi.Mai,
+    Background = AzureImageBackground.Transparent,
+},
+```

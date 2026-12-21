@@ -23,10 +23,7 @@ var result = await GenerateImage.GenerateImageAsync(
     {
         Model = gateway.ImageModel("bfl/flux-kontext-pro"),
         Text = "A mountain lake at sunrise",
-        ProviderOptions = new SharedProviderOptions
-        {
-            { "gateway", new { experimental_streamingImageDecoding = true } },
-        },
+        ProviderOptions = new GatewayProviderOptions { ExperimentalStreamingImageDecoding = true },
     }
 );
 #endregion

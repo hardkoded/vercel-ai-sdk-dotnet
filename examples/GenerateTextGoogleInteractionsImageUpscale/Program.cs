@@ -33,16 +33,13 @@ var result = await Ai.GenerateTextAsync(
                 ),
             ]),
         ],
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new GoogleLanguageModelInteractionsOptions
         {
-            {
-                "google",
-                new
-                {
-                    imageTask = "upscale",
-                    responseFormat = new[] { new { type = "image", imageSize = "2K" } },
-                }
-            },
+            ImageTask = GoogleImageTask.Upscale,
+            ResponseFormat =
+            [
+                new GoogleInteractionsImageResponseFormat { ImageSize = GoogleImageSize.Size2K },
+            ],
         },
     }
 );

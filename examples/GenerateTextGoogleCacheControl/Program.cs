@@ -22,9 +22,9 @@ var result = await Ai.GenerateTextAsync(
     {
         Model = google.LanguageModel("gemini-4-hydrogen"),
         Prompt = "Summarize the benefits of static type checking in two sentences.",
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new GoogleLanguageModelOptions
         {
-            { "google", new { cacheControl = new { mode = "OFF" } } },
+            CacheControl = new GoogleCacheControl { Mode = GoogleCacheControlMode.Off },
         },
     }
 );

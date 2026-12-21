@@ -24,7 +24,10 @@ var result = await Decide.DecideAsync(
                 FilePartInput.FromBytes(File.ReadAllBytes("data/comic-cat.png"))
             )
             {
-                ProviderOptions = new GoogleDecisionFileOptions { Resolution = "ultra_high" },
+                ProviderOptions = new GoogleDecisionFileOptions
+                {
+                    Resolution = GoogleDecisionResolution.UltraHigh,
+                },
             },
             new DecisionFilePart(
                 "application/pdf",
@@ -36,7 +39,10 @@ var result = await Decide.DecideAsync(
             ["cat"] = new("boolean", "Does the image show a cat?"),
             ["aboutAi"] = new("boolean", "Is the document about artificial intelligence?"),
         },
-        ProviderOptions = new GoogleDecisionModelOptions { MediaResolution = "low" },
+        ProviderOptions = new GoogleDecisionModelOptions
+        {
+            MediaResolution = GoogleDecisionResolution.Low,
+        },
     }
 );
 

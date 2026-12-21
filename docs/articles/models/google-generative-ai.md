@@ -93,7 +93,7 @@ var result = await Decide.DecideAsync(
             {
                 ProviderOptions = new GoogleDecisionFileOptions
                 {
-                    Resolution = "ultra_high",
+                    Resolution = GoogleDecisionResolution.UltraHigh,
                 },
             },
             new DecisionFilePart("application/pdf", FilePartInput.FromBytes(File.ReadAllBytes("contract.pdf"))),
@@ -102,23 +102,87 @@ var result = await Decide.DecideAsync(
         {
             ["signed"] = new("boolean", "Is the contract signed?"),
         },
-        ProviderOptions = new GoogleDecisionModelOptions { MediaResolution = "low" },
+        ProviderOptions = new GoogleDecisionModelOptions { MediaResolution = GoogleDecisionResolution.Low },
     }
 );
 ```
 
-- **Resolution** _`"low"` | `"medium"` | `"high"` | `"ultra_high"`_
+- **Resolution** _`GoogleDecisionResolution`: `Low`, `Medium`, `High` or `UltraHigh`_
 
-  Per-file option. Takes precedence over `MediaResolution`. `ultra_high` is supported for images only; Google rejects it for PDFs and video. Audio has no resolution, and setting `Resolution` on an audio file throws an `InvalidArgumentException`.
+  Per-file option. Takes precedence over `MediaResolution`. `UltraHigh` is supported for images only; Google rejects it for PDFs and video. Audio has no resolution, and setting `Resolution` on an audio file throws an `InvalidArgumentException`.
 
-- **MediaResolution** _`"low"` | `"medium"` | `"high"` | `"ultra_high"`_
+- **MediaResolution** _`GoogleDecisionResolution`_
 
-  Call-level default for images, PDFs, and video. Audio is not affected. The Decisions API has no call-level setting, so the provider sends this value on each visual file. Avoid `ultra_high` as the default when the state contains PDFs or video.
+  Call-level default for images, PDFs, and video. Audio is not affected. The Decisions API has no call-level setting, so the provider sends this value on each visual file. Avoid `UltraHigh` as the default when the state contains PDFs or video.
 
 ## Multimodal embeddings
 
-Pass `content` in the call's `google` provider options to embed images, audio, video or files together with the text. There is one entry per value. An entry is a list of Gemini parts, such as `inlineData` or `fileData`, or `null` for a text-only value. The parts follow the value's text in the request. The number of entries must match the number of values, or the call throws.
+Pass `Content` of `GoogleEmbeddingModelOptions` (`GoogleVertexEmbeddingModelOptions` on Vertex AI) as the call's `ProviderOptions` to embed images, audio, video or files together with the text. There is one entry per value. An entry is a list of `GoogleEmbeddingInlineDataPart`, `GoogleEmbeddingFileDataPart` or `GoogleEmbeddingTextPart` parts, or `null` for a text-only value. The parts follow the value's text in the request. The number of entries must match the number of values, or the call throws.
 
-## Typed file part and request options
+```cs
+var result = await Ai.EmbedManyAsync(
+    new EmbedOptions
+    {
+        Model = vertex.EmbeddingModel("gemini-embedding-2"),
+        Values = new[] { "a comic cat" },
+        ProviderOptions = new GoogleVertexEmbeddingModelOptions
+        {
+            Content = [[new GoogleEmbeddingInlineDataPart { MimeType = "image/png", Data = imageData }]],
+        },
+    }
+);
+```
 
-`GoogleFilePartOptions.ToProviderOptions()` validates the per-file options (`MediaProcessing`, `MediaResolution`, `DocumentMetadata` and the rest) and builds the provider options of a file part. `GoogleLanguageModelOptions { CacheControl = new() }.ToProviderOptions()` builds the request-level `cacheControl` (`OFF`) option. Both throw `InvalidArgumentException` for a value Google does not accept.
+`GoogleEmbeddingModelOptions` also sets `OutputDimensionality` and `TaskType` (`GoogleEmbeddingTaskType`). `GoogleVertexEmbeddingModelOptions` adds `Title` and `AutoTruncate`.
+
+## Typed provider options
+
+Every Google option has a typed class that you assign to `ProviderOptions` as it is. Each throws `InvalidArgumentException` for a value Google does not accept.
+
+| Where | Class | Members |
+| --- | --- | --- |
+| Language model call (`google.LanguageModel(...)`, also on Vertex AI) | `GoogleLanguageModelOptions` | `ResponseModalities`, `ThinkingConfig`, `CachedContent`, `CacheControl`, `StructuredOutputs`, `SafetySettings`, `Threshold`, `AudioTimestamp`, `Labels`, `MediaResolution`, `ImageConfig` (`AspectRatio`, `ImageSize`, `Background`, `Task`, `PersonGeneration`, `ProminentPeople`, `ImageOutputOptions`), `RetrievalConfig`, `StreamFunctionCallArguments`, `ServiceTier`, `ContinuationToken`, `SharedRequestType`, `RequestType` |
+| Interactions call (`google.Interactions(...)`) | `GoogleLanguageModelInteractionsOptions` | `Labels`, `PreviousInteractionId`, `Store`, `Agent`, `AgentConfig`, `ThinkingLevel`, `ThinkingSummaries`, `ResponseFormat`, `ImageConfig`, `MediaResolution`, `ImageTask`, `ResponseModalities`, `ServiceTier`, `SystemInstruction`, `Signature`, `InteractionId`, `PollingTimeoutMs`, `Background`, `Environment` |
+| File part of a Gemini call | `GoogleFilePartOptions` | `MediaResolution`, `MediaProcessing`, `DocumentMetadata`, `SpreadsheetMetadata`, `AudioMetadata`, `VideoMetadata`, `ImageMetadata` |
+| File part of an Interactions call | `GoogleInteractionsFileOptions` | `Resolution`, `ReferenceType`, `Processing` |
+| System message of an Interactions call | `GoogleInteractionsSystemMessageOptions` | `SystemInput`, `AddedTools`, `RemovedTools` |
+
+An image-only call sets the output modalities and the image settings with typed members:
+
+```cs
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = google.LanguageModel("gemini-nano-banana-3"),
+        Prompt = "A brass steampunk compass game icon, isolated on a transparent background.",
+        ProviderOptions = new GoogleLanguageModelOptions
+        {
+            ResponseModalities = [GoogleResponseModality.Text, GoogleResponseModality.Image],
+            ImageConfig = new GoogleImageConfig
+            {
+                Background = GoogleImageBackground.Transparent,
+                ImageSize = GoogleImageSize.Size1K,
+            },
+        },
+    }
+);
+```
+
+An Interactions call asks for an image with a `GoogleInteractionsImageResponseFormat` entry of `ResponseFormat`, and routes an image task with `ImageTask`:
+
+```cs
+ProviderOptions = new GoogleLanguageModelInteractionsOptions
+{
+    ImageTask = GoogleImageTask.SvgLayering,
+    ResponseFormat =
+    [
+        new GoogleInteractionsImageResponseFormat
+        {
+            AspectRatio = GoogleImageAspectRatio.Ratio3x4,
+            ImageSize = GoogleImageSize.Size1K,
+        },
+    ],
+},
+```
+
+To continue an interaction, set `PreviousInteractionId`. To edit an image under a mask, put `new GoogleInteractionsFileOptions { ReferenceType = GoogleInteractionsReferenceType.BaseImage }` (and `Mask`) on the file parts, or `new GoogleFilePartOptions { ImageMetadata = new GoogleImageMetadata { ReferenceType = "BASE_IMAGE" } }` on a Gemini call.

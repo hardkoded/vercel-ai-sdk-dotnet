@@ -66,7 +66,7 @@ var result = await Ai.GenerateTextAsync(
 );
 ```
 
-Raw PCM (`audio/pcm`) needs the file part option `audioFormat` with an integer `sampleRate` from 8,000 to 48,000 Hz. A container format may carry `audioFormat` too, but its type must match the media type. A missing PCM sample rate, a conflicting format or an out-of-range sample rate is rejected. To cache a recording across follow-up questions, set `promptCacheOptions: { mode: "explicit" }` on the request and a `promptCacheBreakpoint` on the audio part. `OpenAIResponsesFilePartOptions` builds both options:
+Raw PCM (`audio/pcm`) needs the file part option `audioFormat` with an integer `sampleRate` from 8,000 to 48,000 Hz. A container format may carry `audioFormat` too, but its type must match the media type. A missing PCM sample rate, a conflicting format or an out-of-range sample rate is rejected. To cache a recording across follow-up questions, set `PromptCacheOptions` of `OpenAILanguageModelResponsesOptions` to `Mode = OpenAIPromptCacheMode.Explicit` on the request and a `PromptCacheBreakpoint` on the audio part. `OpenAIResponsesFilePartOptions` builds the part options:
 
 ```csharp
 var audio = new FileContentPart("audio/pcm", null, pcmBytes, null)
@@ -145,3 +145,34 @@ The catalog keeps discontinued model ids for compatibility: GPT-4.1 nano, GPT-5 
 ## Typed transcription and speech options
 
 Assign an `OpenAITranscriptionModelOptions` to the `ProviderOptions` of a transcription call as it is: `Include`, `Language`, `Languages`, `Keywords`, `Prompt`, `Temperature`, `TimestampGranularities`, `ResponseFormat`, `ChunkingStrategy` (an `OpenAIChunkingStrategy`, `Auto` or `ServerVad`) and `Streaming` (an `OpenAIStreamingTranscriptionOptions` with `Delay` and `Include`, for `gpt-live-transcribe`). An `OpenAISpeechModelOptions` carries the speech `Instructions` and `Speed`. Both throw `InvalidArgumentException` for a value OpenAI does not accept.
+
+## Typed language model options
+
+Assign the typed options to `ProviderOptions` as they are. They throw `InvalidArgumentException` for a value OpenAI does not accept.
+
+- `OpenAILanguageModelResponsesOptions` sets the Responses options: `Conversation`, `Include` (`OpenAIResponsesInclude`), `IncludeWebSearchSources`, `Instructions`, `Logprobs` and `TopLogprobs`, `MaxToolCalls`, `Metadata`, `ParallelToolCalls`, `PreviousResponseId`, `PromptCacheKey`, `PromptCacheOptions`, `PromptCacheRetention`, `ReasoningEffort`, `ReasoningEffortUpdate`, `ReasoningMode`, `ReasoningContext`, `ReasoningSummary`, `SafetyIdentifier`, `ServiceTier`, `Store`, `PassThroughUnsupportedFiles`, `StrictJsonSchema`, `TextVerbosity`, `TextFormat`, `Truncation`, `User`, `SystemMessageMode`, `ForceReasoning`, `ContextManagement`, `CompactionTrigger` and `AllowedTools`.
+- `OpenAILanguageModelChatOptions` sets the Chat Completions options: `LogitBias`, `Logprobs` and `TopLogprobs`, `ParallelToolCalls`, `User`, `ReasoningEffort`, `MaxCompletionTokens`, `Store`, `Metadata`, `Prediction`, `ServiceTier`, `StrictJsonSchema`, `TextVerbosity`, `PromptCacheKey`, `PromptCacheOptions`, `PromptCacheRetention`, `SafetyIdentifier`, `SystemMessageMode` and `ForceReasoning`.
+- `OpenAIPromptCacheBreakpointOptions` marks the end of a reusable prompt prefix on a message or a message part, such as a text part.
+- `OpenAIFilesOptions` sets the `Purpose` and `ExpiresAfter` of a file upload.
+
+```cs
+var result = await Ai.GenerateTextAsync(
+    new GenerateTextOptions
+    {
+        Model = provider.ResponsesModel("gpt-6.3-astra"),
+        Prompt = "Referring back to the same video, what stands out most near the end?",
+        ProviderOptions = new OpenAILanguageModelResponsesOptions
+        {
+            PreviousResponseId = firstTurn.FinalStep.Response.Id,
+            PromptCacheKey = "ticket-prefix",
+            PromptCacheOptions = new OpenAIPromptCacheOptions
+            {
+                Mode = OpenAIPromptCacheMode.Explicit,
+                Ttl = OpenAIPromptCacheTtl.Minutes30,
+            },
+        },
+    }
+);
+```
+
+Through the Vercel AI Gateway, the same classes work for `openai/...` models: the options reach OpenAI under the `openai` key.

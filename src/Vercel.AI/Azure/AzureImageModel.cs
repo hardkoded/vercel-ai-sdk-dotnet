@@ -115,9 +115,12 @@ public sealed class AzureImageModel : IImageModel, IImageCallOptionsModel
             AutoAspectRatio = azureOptions.AutoAspectRatio,
             WebGrounding = azureOptions.WebGrounding,
         };
-        if ((azureOptions.Api ?? (IsDefaultMai ? "mai" : "openai")) == "mai")
+        if (
+            (azureOptions.Api ?? (IsDefaultMai ? AzureImageApi.Mai : AzureImageApi.OpenAI))
+            == AzureImageApi.Mai
+        )
         {
-            if (azureOptions.Background != "auto")
+            if (azureOptions.Background != AzureImageBackground.Auto)
             {
                 maiOptions.Background = azureOptions.Background;
                 return await _mai.DoGenerateAsync(options, maiOptions, cancellationToken)
