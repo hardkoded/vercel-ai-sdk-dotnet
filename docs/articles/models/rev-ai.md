@@ -32,6 +32,18 @@ Console.WriteLine(result.Text);
 <sup><a href='/examples/ProviderDocs/RevAiDocs.cs#L18-L28' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-rev-ai-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
+### Polling timeout
+
+Set `PollTimeoutMs` on `RevAITranscriptionRequest` to a positive integer in milliseconds to allow longer jobs to finish. For example, use `300000` for five minutes. The default is `60000`. The SDK checks the elapsed time before each poll, starting after submission. An in-flight request can finish after this limit. A value that is not positive throws an `ArgumentException` before the job is submitted. The submitted job configuration stays unchanged.
+
+```csharp
+var result = await model.TranscribeAsync(
+    audio,
+    new RevAITranscriptionRequest { PollTimeoutMs = 300000 },
+    CancellationToken.None
+);
+```
+
 See the [Providers](providers.md) guide for authentication and provider options.
 
 ## Model capabilities

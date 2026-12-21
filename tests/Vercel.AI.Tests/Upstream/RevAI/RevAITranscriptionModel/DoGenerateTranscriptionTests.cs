@@ -144,4 +144,144 @@ public sealed class DoGenerateTranscriptionTests
         Assert.Equal("Hello", result.Segments[0].Text);
         Assert.Equal("A-I-S-D-K", result.Segments[4].Text);
     }
+
+    private static string ConfigOf(ParityCall call)
+    {
+        var text = call.Text;
+        var marker = "name=\"config\"";
+        var start = text.IndexOf(marker, StringComparison.Ordinal);
+        start = text.IndexOf('{', start);
+        var end = text.IndexOf('}', start);
+        return text.Substring(start, end - start + 1);
+    }
+
+    private static Task<RevAITranscriptionResult> Run(
+        ParityHandler handler,
+        RevAITranscriptionRequest? request,
+        RevAIOptions? options = null
+    )
+    {
+        options ??= new RevAIOptions();
+        options.ApiKey = "test-api-key";
+        options.PollDelay ??= _ => Task.CompletedTask;
+        var provider = RevAIProvider.Create(options, handler);
+        return ((RevAIProvider.RevAITranscriptionModel)provider.TranscriptionModel("machine"))
+            .TranscribeAsync(Audio(), request, CancellationToken.None);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "keeps polling settings out of the submitted job with %o",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "38c0718ed24a730fe66c82d8ae494f2135f2e8e6"
+    )]
+    public async Task Keeps_polling_settings_out_of_the_submitted_job()
+    {
+        var handler = RevaiHandler();
+        await Run(handler, new RevAITranscriptionRequest { PollTimeoutMs = 120000 });
+        Assert.Equal("{\"transcriber\":\"machine\"}", ConfigOf(handler.Calls[0]));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "treats an undefined timeout like an omitted option",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "38c0718ed24a730fe66c82d8ae494f2135f2e8e6"
+    )]
+    public async Task Treats_an_undefined_timeout_like_an_omitted_option()
+    {
+        var handler = RevaiHandler();
+        await Run(handler, new RevAITranscriptionRequest());
+        await Run(handler, new RevAITranscriptionRequest { PollTimeoutMs = null });
+        Assert.Equal(ConfigOf(handler.Calls[0]), ConfigOf(handler.Calls[3]));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "preserves job options when overriding the timeout",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "38c0718ed24a730fe66c82d8ae494f2135f2e8e6"
+    )]
+    public async Task Preserves_job_options_when_overriding_the_timeout()
+    {
+        var handler = RevaiHandler();
+        await Run(
+            handler,
+            new RevAITranscriptionRequest { Config = new() { ["language"] = "fr" } }
+        );
+        await Run(
+            handler,
+            new RevAITranscriptionRequest
+            {
+                Config = new() { ["language"] = "fr" },
+                PollTimeoutMs = 120000,
+            }
+        );
+        Assert.Contains("\"language\":\"fr\"", ConfigOf(handler.Calls[0]));
+        Assert.Equal(ConfigOf(handler.Calls[0]), ConfigOf(handler.Calls[3]));
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "rejects an invalid polling timeout before submission",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "38c0718ed24a730fe66c82d8ae494f2135f2e8e6"
+    )]
+    public async Task Rejects_an_invalid_polling_timeout_before_submission()
+    {
+        var handler = RevaiHandler();
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => Run(handler, new RevAITranscriptionRequest { PollTimeoutMs = 0 })
+        );
+        Assert.Empty(handler.Calls);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(120000)]
+    [UpstreamTest(
+        Prefix + "polls according to a timeout of %s ms",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "38c0718ed24a730fe66c82d8ae494f2135f2e8e6"
+    )]
+    public async Task Polls_according_to_a_timeout_of_ms(int? pollTimeoutMs)
+    {
+        var now = DateTimeOffset.UnixEpoch;
+        var polls = 0;
+        var handler = new ParityHandler(call =>
+        {
+            if (call.Uri.AbsolutePath.EndsWith("/transcript", StringComparison.Ordinal))
+            {
+                return ParityHandler.Json("{\"monologues\":[]}");
+            }
+
+            if (call.Method == HttpMethod.Get && ++polls == 1)
+            {
+                now = now.AddMilliseconds(61000);
+            }
+
+            return ParityHandler.Json(
+                call.Method == HttpMethod.Get && polls > 1
+                    ? "{\"id\":\"job\",\"status\":\"transcribed\"}"
+                    : "{\"id\":\"job\",\"status\":\"in_progress\"}"
+            );
+        });
+        var request = new RevAITranscriptionRequest
+        {
+            PollTimeoutMs = pollTimeoutMs,
+            Config = pollTimeoutMs == null ? null : new() { ["language"] = "fr" },
+        };
+        var options = new RevAIOptions { Clock = () => now };
+        if (pollTimeoutMs == null)
+        {
+            await Assert.ThrowsAsync<AiSdkException>(() => Run(handler, request, options));
+        }
+        else
+        {
+            var result = await Run(handler, request, options);
+            Assert.Equal(string.Empty, result.Text);
+        }
+
+        Assert.Equal(pollTimeoutMs == null ? 1 : 2, polls);
+    }
 }
