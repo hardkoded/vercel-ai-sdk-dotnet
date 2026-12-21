@@ -23,7 +23,7 @@ Options for automatic language detection. Maps to `languageDetectionOptions`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L24)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Whether code switching should be detected. Maps to `codeSwitching`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L33)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAILanguageDetectionOptions_CodeSwitchingConfidenceThreshold_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAILanguageDetectionOptions_CodeSwitchingConfidenceThreshold"></a>
@@ -59,7 +59,7 @@ Confidence threshold for code switching detection (0-1). Maps to `codeSwitchingC
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L36)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAILanguageDetectionOptions_ExpectedLanguages_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAILanguageDetectionOptions_ExpectedLanguages"></a>
@@ -76,7 +76,7 @@ List of languages expected in the audio file. Maps to `expectedLanguages`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L27)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAILanguageDetectionOptions_FallbackLanguage_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAILanguageDetectionOptions_FallbackLanguage"></a>
@@ -93,4 +93,4 @@ Fallback language if the detected language is not expected. Maps to `fallbackLan
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L28)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAITranscriptionModelOptions.cs#L30)

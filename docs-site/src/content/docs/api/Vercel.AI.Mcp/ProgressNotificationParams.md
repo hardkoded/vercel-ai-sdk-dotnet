@@ -23,7 +23,7 @@ The `params` of a `notifications/progress` notification. Maps to `ProgressNotifi
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L144)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L142)
 
 ## Constructors
 
@@ -50,7 +50,7 @@ Creates the parameters from their properties.
 | `message` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `meta` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L147)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L145)
 
 ## Properties
 
@@ -69,7 +69,7 @@ A human-readable status, when the server sent one.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L172)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L170)
 
 <a id="Vercel_AI_Mcp_ProgressNotificationParams_Meta_"></a>
 <a id="Vercel_AI_Mcp_ProgressNotificationParams_Meta"></a>
@@ -86,7 +86,7 @@ The `_meta` object, when the server sent one.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L175)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L173)
 
 <a id="Vercel_AI_Mcp_ProgressNotificationParams_Progress_"></a>
 <a id="Vercel_AI_Mcp_ProgressNotificationParams_Progress"></a>
@@ -103,7 +103,7 @@ The progress so far.
 
 **Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L166)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L164)
 
 <a id="Vercel_AI_Mcp_ProgressNotificationParams_ProgressToken_"></a>
 <a id="Vercel_AI_Mcp_ProgressNotificationParams_ProgressToken"></a>
@@ -120,7 +120,7 @@ The token of the request the notification belongs to.
 
 **Value:** [ProgressToken](/api/Vercel.AI.Mcp/ProgressToken/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L163)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L161)
 
 <a id="Vercel_AI_Mcp_ProgressNotificationParams_Total_"></a>
 <a id="Vercel_AI_Mcp_ProgressNotificationParams_Total"></a>
@@ -137,4 +137,4 @@ The total, when known.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L169)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpClient.cs#L167)

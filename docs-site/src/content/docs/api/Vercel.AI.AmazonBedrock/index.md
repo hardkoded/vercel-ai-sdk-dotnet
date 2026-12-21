@@ -31,6 +31,7 @@ Amazon Bedrock provider.
 | [AmazonBedrockImageModel](/api/Vercel.AI.AmazonBedrock/AmazonBedrockImageModel/) | Amazon Bedrock InvokeModel image model, such as Nova Canvas. Maps to AmazonBedrockImageModel. |
 | [AmazonBedrockLanguageModel](/api/Vercel.AI.AmazonBedrock/AmazonBedrockLanguageModel/) | Bedrock Converse language model. |
 | [AmazonBedrockMessages](/api/Vercel.AI.AmazonBedrock/AmazonBedrockMessages/) | Converts V4 prompt messages into Converse system and messages arrays. |
+| [AmazonBedrockModelIds](/api/Vercel.AI.AmazonBedrock/AmazonBedrockModelIds/) | Known Amazon Bedrock model IDs, derived from the matrices used to build the catalog. Maps to AmazonBedrockModelIds. |
 | [AmazonBedrockOptions](/api/Vercel.AI.AmazonBedrock/AmazonBedrockOptions/) | Amazon Bedrock settings. |
 | [AmazonBedrockPreparedCall](/api/Vercel.AI.AmazonBedrock/AmazonBedrockPreparedCall/) | A request after the Bedrock fetch wrapper has applied user-agent and authentication. |
 | [AmazonBedrockProvider](/api/Vercel.AI.AmazonBedrock/AmazonBedrockProvider/) | Amazon Bedrock Converse provider. |

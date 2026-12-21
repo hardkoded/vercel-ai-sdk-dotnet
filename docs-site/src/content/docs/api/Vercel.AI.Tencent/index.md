@@ -38,3 +38,10 @@ Public types in the `Vercel.AI.Tencent` namespace.
 | Type | Summary |
 | --- | --- |
 | [TencentKlingVideoKind](/api/Vercel.AI.Tencent/TencentKlingVideoKind/) | The kind of a TokenHub Kling video model. Upstream TencentKlingVideoKind. |
+| [TencentVideoAssetCategory](/api/Vercel.AI.Tencent/TencentVideoAssetCategory/) | The kind of a VOD asset. Maps to the category enum of assets. |
+| [TencentVideoAssetUsage](/api/Vercel.AI.Tencent/TencentVideoAssetUsage/) | What a VOD asset is used for. Maps to the usage enum of assets. |
+| [TencentVideoAudio](/api/Vercel.AI.Tencent/TencentVideoAudio/) | Audio of a TokenHub Kling video. Maps to the audio enum. |
+| [TencentVideoCharacterOrientation](/api/Vercel.AI.Tencent/TencentVideoCharacterOrientation/) | Where the character orientation of a motion-control video comes from. Maps to the characterOrientation enum. |
+| [TencentVideoInputRegion](/api/Vercel.AI.Tencent/TencentVideoInputRegion/) | Where VOD input files are stored. Maps to the inputRegion enum. |
+| [TencentVideoPersonGeneration](/api/Vercel.AI.Tencent/TencentVideoPersonGeneration/) | Whether VOD may generate people. Maps to the personGeneration enum. |
+| [TencentVideoReferenceVideoType](/api/Vercel.AI.Tencent/TencentVideoReferenceVideoType/) | How reference videos are used. Maps to the referenceVideoType enum. |

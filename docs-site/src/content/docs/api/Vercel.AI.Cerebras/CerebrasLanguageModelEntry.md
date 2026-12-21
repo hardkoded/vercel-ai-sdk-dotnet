@@ -23,7 +23,7 @@ A catalog entry of a Cerebras language model. Upstream `CerebrasLanguageModelEnt
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasModelCatalog.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasModelCatalog.cs#L47)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Upstream `capabilities.language`.
 
 **Value:** [CerebrasLanguageCapabilities](/api/Vercel.AI.Cerebras/CerebrasLanguageCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasModelCatalog.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasModelCatalog.cs#L50)
 
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelEntry_ProviderOptions_"></a>
 <a id="Vercel_AI_Cerebras_CerebrasLanguageModelEntry_ProviderOptions"></a>
@@ -59,4 +59,4 @@ Upstream `providerOptions.language`: support of each option in [Language](/api/V
 
 **Value:** [IReadOnlyDictionary&lt;string, ModelCapability&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasModelCatalog.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cerebras/CerebrasModelCatalog.cs#L53)

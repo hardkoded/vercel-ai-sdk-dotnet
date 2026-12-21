@@ -15,16 +15,18 @@ Namespace: [Vercel.AI.KlingAI](/api/Vercel.AI.KlingAI/)
 
 
 ```csharp
-public sealed class KlingAIVideoModelOptions
+public sealed class KlingAIVideoModelOptions : SharedProviderOptions, IReadOnlyDictionary<string, JsonElement>, IReadOnlyCollection<KeyValuePair<string, JsonElement>>, IEnumerable<KeyValuePair<string, JsonElement>>, IEnumerable
 ```
 
 
 The `klingai` provider options of a video call. A null value counts as not set.
 Maps to `KlingAIVideoModelOptions` and its schemas in `klingai-video-model-options.ts`.
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [SharedProviderOptions](/api/Vercel.AI.Provider/SharedProviderOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L15)
+**Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L309)
 
 ## Constructors
 
@@ -41,7 +43,7 @@ public KlingAIVideoModelOptions()
 
 Creates options to set and pass to [ToProviderOptions()](#Vercel_AI_KlingAI_KlingAIVideoModelOptions_ToProviderOptions).
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L315)
 
 ## Properties
 
@@ -52,15 +54,15 @@ Creates options to set and pass to [ToProviderOptions()](#Vercel_AI_KlingAI_Klin
 
 
 ```csharp
-public string? AspectRatio { get; set; }
+public KlingAIVideoAspectRatio? AspectRatio { get; set; }
 ```
 
 
-Kling 4.x only: `21:9`, `16:9`, `9:16`, `1:1`, `4:3`, `3:4` or `adaptive`.
+Kling 4.x only: the aspect ratio. It takes precedence over the top-level aspect ratio.
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** `KlingAIVideoAspectRatio?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L74)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L432)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_Audio_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_Audio"></a>
@@ -69,15 +71,15 @@ Kling 4.x only: `21:9`, `16:9`, `9:16`, `1:1`, `4:3`, `3:4` or `adaptive`.
 
 
 ```csharp
-public string? Audio { get; set; }
+public KlingAIVideoAudio? Audio { get; set; }
 ```
 
 
-Kling 4.x only: `native` or `original`.
+Kling 4.x only: where the audio comes from.
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** `KlingAIVideoAudio?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L77)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L435)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_CallbackUrl_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_CallbackUrl"></a>
@@ -94,7 +96,24 @@ Kling 4.x only: URL that Kling calls when the task changes.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L92)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L456)
+
+<a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_CameraControl_"></a>
+<a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_CameraControl"></a>
+
+### CameraControl
+
+
+```csharp
+public KlingAICameraControl? CameraControl { get; set; }
+```
+
+
+Camera movement of a text-to-video or image-to-video call.
+
+**Value:** [KlingAICameraControl](/api/Vercel.AI.KlingAI/KlingAICameraControl/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L399)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_CfgScale_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_CfgScale"></a>
@@ -111,7 +130,7 @@ Flexibility of generation.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L396)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_CharacterOrientation_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_CharacterOrientation"></a>
@@ -120,15 +139,32 @@ Flexibility of generation.
 
 
 ```csharp
-public string? CharacterOrientation { get; set; }
+public KlingAICharacterOrientation? CharacterOrientation { get; set; }
 ```
 
 
-`image` or `video`.
+Where the orientation of the character comes from, for motion control.
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** `KlingAICharacterOrientation?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L387)
+
+<a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_Contents_"></a>
+<a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_Contents"></a>
+
+### Contents
+
+
+```csharp
+public IReadOnlyList<KlingAIV4VideoContent>? Contents { get; set; }
+```
+
+
+Kling 4.x only: the ordered contents of the request: prompt text, frames, reference media and elements.
+
+**Value:** [IReadOnlyList&lt;KlingAIV4VideoContent&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L450)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_DraftId_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_DraftId"></a>
@@ -145,7 +181,58 @@ Kling 4.x only: the id of a draft to render in full, before its `expiresAt`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L86)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L444)
+
+<a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_DynamicMasks_"></a>
+<a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_DynamicMasks"></a>
+
+### DynamicMasks
+
+
+```csharp
+public IReadOnlyList<KlingAIDynamicMask>? DynamicMasks { get; set; }
+```
+
+
+Dynamic brush masks with their motion trajectories.
+
+**Value:** [IReadOnlyList&lt;KlingAIDynamicMask&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L408)
+
+<a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_ElementList_"></a>
+<a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_ElementList"></a>
+
+### ElementList
+
+
+```csharp
+public IReadOnlyList<KlingAIElementListItem>? ElementList { get; set; }
+```
+
+
+Element control: the elements that appear in the video.
+
+**Value:** [IReadOnlyList&lt;KlingAIElementListItem&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L417)
+
+<a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_Elements_"></a>
+<a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_Elements"></a>
+
+### Elements
+
+
+```csharp
+public IReadOnlyList<KlingAIElement>? Elements { get; set; }
+```
+
+
+Kling 4.x only: elements of the request.
+
+**Value:** [IReadOnlyList&lt;KlingAIElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L453)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_Endpoint_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_Endpoint"></a>
@@ -154,15 +241,32 @@ Kling 4.x only: the id of a draft to render in full, before its `expiresAt`.
 
 
 ```csharp
-public string? Endpoint { get; set; }
+public KlingAIVideoEndpoint? Endpoint { get; set; }
 ```
 
 
-Kling 4.x only: `text-to-video`, `image-to-video`, `omni-video` or `draft-to-video`.
+Kling 4.x only: the endpoint to call, instead of the one picked from the inputs.
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** `KlingAIVideoEndpoint?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L80)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L438)
+
+<a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_Entries_"></a>
+<a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_Entries"></a>
+
+### Entries
+
+
+```csharp
+protected override IReadOnlyDictionary<string, JsonElement> Entries { get; }
+```
+
+
+The entries. A typed options class overrides it to build them from its properties.
+
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L312)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_ExternalTaskId_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_ExternalTaskId"></a>
@@ -179,7 +283,7 @@ Kling 4.x only: your own task id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L95)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L459)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_ImageTail_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_ImageTail"></a>
@@ -196,7 +300,7 @@ Last-frame image.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L402)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_KeepOriginalSound_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_KeepOriginalSound"></a>
@@ -205,15 +309,15 @@ Last-frame image.
 
 
 ```csharp
-public string? KeepOriginalSound { get; set; }
+public KlingAIKeepOriginalSound? KeepOriginalSound { get; set; }
 ```
 
 
-`yes` or `no`.
+Whether motion control keeps the sound of the reference video.
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** `KlingAIKeepOriginalSound?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L390)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_Mode_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_Mode"></a>
@@ -222,15 +326,32 @@ public string? KeepOriginalSound { get; set; }
 
 
 ```csharp
-public string? Mode { get; set; }
+public KlingAIVideoMode? Mode { get; set; }
 ```
 
 
-`std` or `pro`.
+Generation mode: standard or professional.
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** `KlingAIVideoMode?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L378)
+
+<a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_MultiPrompt_"></a>
+<a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_MultiPrompt"></a>
+
+### MultiPrompt
+
+
+```csharp
+public IReadOnlyList<KlingAIMultiPromptItem>? MultiPrompt { get; set; }
+```
+
+
+The prompt, index and duration of each shot, for a multi-shot call.
+
+**Value:** [IReadOnlyList&lt;KlingAIMultiPromptItem&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L414)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_MultiShot_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_MultiShot"></a>
@@ -247,7 +368,7 @@ Whether to render several shots.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L411)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_NegativePrompt_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_NegativePrompt"></a>
@@ -264,7 +385,7 @@ Text the video should avoid.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L393)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_PollIntervalMs_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_PollIntervalMs"></a>
@@ -281,7 +402,7 @@ Polling interval in milliseconds.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L372)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_PollTimeoutMs_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_PollTimeoutMs"></a>
@@ -298,7 +419,7 @@ Polling timeout in milliseconds.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L32)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L375)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_PromptMode_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_PromptMode"></a>
@@ -307,15 +428,15 @@ Polling timeout in milliseconds.
 
 
 ```csharp
-public string? PromptMode { get; set; }
+public KlingAIPromptMode? PromptMode { get; set; }
 ```
 
 
-Kling 4.x only: `director` or `precision`.
+Kling 4.x only: how the prompt is read.
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** `KlingAIPromptMode?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L83)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L441)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_ReferenceVideoType_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_ReferenceVideoType"></a>
@@ -324,15 +445,15 @@ Kling 4.x only: `director` or `precision`.
 
 
 ```csharp
-public string? ReferenceVideoType { get; set; }
+public KlingAIReferenceVideoType? ReferenceVideoType { get; set; }
 ```
 
 
-Kling 4.x only: `feature` or `base`.
+Kling 4.x only: whether a reference video gives a feature or the base of an edit.
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** `KlingAIReferenceVideoType?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L89)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L447)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_Resolution_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_Resolution"></a>
@@ -341,15 +462,15 @@ Kling 4.x only: `feature` or `base`.
 
 
 ```csharp
-public string? Resolution { get; set; }
+public KlingAIVideoResolution? Resolution { get; set; }
 ```
 
 
-Kling 4.x only: `480p`, `720p`, `1080p` or `4k`.
+Kling 4.x only: the output resolution.
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** `KlingAIVideoResolution?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L71)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L429)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_ShotType_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_ShotType"></a>
@@ -358,15 +479,15 @@ Kling 4.x only: `480p`, `720p`, `1080p` or `4k`.
 
 
 ```csharp
-public string? ShotType { get; set; }
+public KlingAIShotType? ShotType { get; set; }
 ```
 
 
-`customize` or `intelligence`.
+How multi-shot prompts are split into shots.
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** `KlingAIShotType?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L384)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_Sound_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_Sound"></a>
@@ -375,15 +496,15 @@ public string? ShotType { get; set; }
 
 
 ```csharp
-public string? Sound { get; set; }
+public KlingAIVideoSound? Sound { get; set; }
 ```
 
 
-`on` or `off`.
+Whether the video has generated sound.
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** `KlingAIVideoSound?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L381)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_StaticMask_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_StaticMask"></a>
@@ -400,7 +521,7 @@ Static brush mask image.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L405)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_VideoUrl_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_VideoUrl"></a>
@@ -417,7 +538,24 @@ Reference video URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L423)
+
+<a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_VoiceList_"></a>
+<a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_VoiceList"></a>
+
+### VoiceList
+
+
+```csharp
+public IReadOnlyList<KlingAIVoiceListItem>? VoiceList { get; set; }
+```
+
+
+Voice control: the voices of the video.
+
+**Value:** [IReadOnlyList&lt;KlingAIVoiceListItem&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L420)
 
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_WatermarkEnabled_"></a>
 <a id="Vercel_AI_KlingAI_KlingAIVideoModelOptions_WatermarkEnabled"></a>
@@ -434,7 +572,7 @@ Whether to add a watermark.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L426)
 
 ## Methods
 
@@ -459,4 +597,4 @@ Validates the options and builds the `klingai` provider options entry. Options t
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has a value that Kling AI does not accept. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L101)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/KlingAI/KlingAIVideoModelOptions.cs#L465)

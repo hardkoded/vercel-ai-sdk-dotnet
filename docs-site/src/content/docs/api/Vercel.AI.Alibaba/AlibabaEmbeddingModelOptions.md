@@ -1,6 +1,6 @@
 ---
 title: "AlibabaEmbeddingModelOptions"
-description: "Alibaba embedding provider options, read from providerOptions.alibaba. Maps to AlibabaEmbeddingModelOptions."
+description: "Alibaba embedding provider options, sent under providerOptions.alibaba. Assign it to ProviderOptions as it is. Maps to AlibabaEmbeddingModelOptions."
 editUrl: false
 prev: false
 next: false
@@ -15,15 +15,18 @@ Namespace: [Vercel.AI.Alibaba](/api/Vercel.AI.Alibaba/)
 
 
 ```csharp
-public sealed class AlibabaEmbeddingModelOptions
+public sealed class AlibabaEmbeddingModelOptions : SharedProviderOptions, IReadOnlyDictionary<string, JsonElement>, IReadOnlyCollection<KeyValuePair<string, JsonElement>>, IEnumerable<KeyValuePair<string, JsonElement>>, IEnumerable
 ```
 
 
-Alibaba embedding provider options, read from `providerOptions.alibaba`. Maps to `AlibabaEmbeddingModelOptions`.
+Alibaba embedding provider options, sent under `providerOptions.alibaba`. Assign it to `ProviderOptions` as
+it is. Maps to `AlibabaEmbeddingModelOptions`.
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [SharedProviderOptions](/api/Vercel.AI.Provider/SharedProviderOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModelOptions.cs#L12)
+**Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModelOptions.cs#L17)
 
 ## Properties
 
@@ -34,7 +37,7 @@ Alibaba embedding provider options, read from `providerOptions.alibaba`. Maps to
 
 
 ```csharp
-public int? Dimension { get; init; }
+public int? Dimension { get; set; }
 ```
 
 
@@ -43,7 +46,24 @@ The dimension of the output embedding vectors. Defaults to 1024.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModelOptions.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModelOptions.cs#L32)
+
+<a id="Vercel_AI_Alibaba_AlibabaEmbeddingModelOptions_Entries_"></a>
+<a id="Vercel_AI_Alibaba_AlibabaEmbeddingModelOptions_Entries"></a>
+
+### Entries
+
+
+```csharp
+protected override IReadOnlyDictionary<string, JsonElement> Entries { get; }
+```
+
+
+The entries. A typed options class overrides it to build them from its properties.
+
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModelOptions.cs#L20)
 
 <a id="Vercel_AI_Alibaba_AlibabaEmbeddingModelOptions_OutputType_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaEmbeddingModelOptions_OutputType"></a>
@@ -52,16 +72,16 @@ The dimension of the output embedding vectors. Defaults to 1024.
 
 
 ```csharp
-public string? OutputType { get; init; }
+public AlibabaEmbeddingOutputType? OutputType { get; set; }
 ```
 
 
-The output vector type: `dense`, `sparse` or `dense&sparse`. Defaults to `dense`.
-Sparse-only output is not supported by the embedding interface, which requires dense number arrays.
+The output vector type. Defaults to [Dense](/api/Vercel.AI.Alibaba/AlibabaEmbeddingOutputType/#Vercel_AI_Alibaba_AlibabaEmbeddingOutputType_Dense). Sparse-only output is not
+supported by the embedding interface, which requires dense number arrays.
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** `AlibabaEmbeddingOutputType?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModelOptions.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModelOptions.cs#L38)
 
 <a id="Vercel_AI_Alibaba_AlibabaEmbeddingModelOptions_TextType_"></a>
 <a id="Vercel_AI_Alibaba_AlibabaEmbeddingModelOptions_TextType"></a>
@@ -70,16 +90,16 @@ Sparse-only output is not supported by the embedding interface, which requires d
 
 
 ```csharp
-public string? TextType { get; init; }
+public AlibabaEmbeddingTextType? TextType { get; set; }
 ```
 
 
-Differentiates query text from document text for asymmetric retrieval tasks: `query` or `document`.
-Defaults to `document`.
+Differentiates query text from document text for asymmetric retrieval tasks. Defaults to
+[Document](/api/Vercel.AI.Alibaba/AlibabaEmbeddingTextType/#Vercel_AI_Alibaba_AlibabaEmbeddingTextType_Document).
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** `AlibabaEmbeddingTextType?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModelOptions.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModelOptions.cs#L26)
 
 ## Methods
 
@@ -110,4 +130,21 @@ Parses `providerOptions.alibaba`. Maps to `parseProviderOptions` with `alibabaEm
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has the wrong shape. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModelOptions.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModelOptions.cs#L67)
+
+<a id="Vercel_AI_Alibaba_AlibabaEmbeddingModelOptions_ToProviderOptions_"></a>
+<a id="Vercel_AI_Alibaba_AlibabaEmbeddingModelOptions_ToProviderOptions"></a>
+
+### ToProviderOptions()
+
+
+```csharp
+public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+```
+
+
+Returns the options under `alibaba`. Options that are not set are omitted.
+
+**Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Alibaba/AlibabaEmbeddingModelOptions.cs#L41)

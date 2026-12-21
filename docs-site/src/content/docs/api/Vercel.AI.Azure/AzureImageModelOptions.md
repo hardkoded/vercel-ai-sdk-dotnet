@@ -1,6 +1,6 @@
 ---
 title: "AzureImageModelOptions"
-description: "Azure image options, read from providerOptions.azure. Maps to AzureImageModelOptions and azureImageModelOptions in azure-image-model-options.ts."
+description: "Azure image options. Assign it to ProviderOptions as it is. Maps to AzureImageModelOptions and azureImageModelOptions in azure-image-model-options.ts."
 editUrl: false
 prev: false
 next: false
@@ -15,16 +15,18 @@ Namespace: [Vercel.AI.Azure](/api/Vercel.AI.Azure/)
 
 
 ```csharp
-public sealed class AzureImageModelOptions : AzureImageModelMaiOptions
+public sealed class AzureImageModelOptions : AzureImageModelMaiOptions, IReadOnlyDictionary<string, JsonElement>, IReadOnlyCollection<KeyValuePair<string, JsonElement>>, IEnumerable<KeyValuePair<string, JsonElement>>, IEnumerable
 ```
 
 
-Azure image options, read from `providerOptions.azure`. Maps to `AzureImageModelOptions` and
+Azure image options. Assign it to `ProviderOptions` as it is. Maps to `AzureImageModelOptions` and
 `azureImageModelOptions` in `azure-image-model-options.ts`.
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [AzureImageModelMaiOptions](/api/Vercel.AI.Azure/AzureImageModelMaiOptions/)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [SharedProviderOptions](/api/Vercel.AI.Provider/SharedProviderOptions/) → [AzureImageModelMaiOptions](/api/Vercel.AI.Azure/AzureImageModelMaiOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureImageModelOptions.cs#L14)
+**Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureImageModelOptions.cs#L16)
 
 ## Properties
 
@@ -35,15 +37,15 @@ Azure image options, read from `providerOptions.azure`. Maps to `AzureImageModel
 
 
 ```csharp
-public string? Api { get; set; }
+public AzureImageApi? Api { get; set; }
 ```
 
 
-API to use: `openai` or `mai`. Defaults to MAI for MAI-Image models, OpenAI otherwise.
+API to use. Defaults to MAI for MAI-Image models, OpenAI otherwise.
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** `AzureImageApi?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureImageModelOptions.cs#L17)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureImageModelOptions.cs#L19)
 
 ## Methods
 
@@ -68,4 +70,21 @@ True when `modelId` is a MAI-Image model. Maps to `isMAIImageModel`.
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureImageModelOptions.cs#L20)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureImageModelOptions.cs#L42)
+
+<a id="Vercel_AI_Azure_AzureImageModelOptions_ToProviderOptions_"></a>
+<a id="Vercel_AI_Azure_AzureImageModelOptions_ToProviderOptions"></a>
+
+### ToProviderOptions()
+
+
+```csharp
+public override IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+```
+
+
+Validates the options and builds the `azure` provider options entry. Options that are not set are omitted.
+
+**Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureImageModelOptions.cs#L22)

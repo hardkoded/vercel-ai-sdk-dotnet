@@ -23,7 +23,7 @@ A VOD material registered with `CreateAigcMaterial`. Upstream `assets` entries.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L115)
 
 ## Properties
 
@@ -34,15 +34,15 @@ A VOD material registered with `CreateAigcMaterial`. Upstream `assets` entries.
 
 
 ```csharp
-public string? Category { get; set; }
+public TencentVideoAssetCategory? Category { get; set; }
 ```
 
 
-`Image`, `Video` or `Audio`. Defaults to `Image`.
+The kind of the asset. Defaults to [Image](/api/Vercel.AI.Tencent/TencentVideoAssetCategory/#Vercel_AI_Tencent_TencentVideoAssetCategory_Image).
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** `TencentVideoAssetCategory?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L124)
 
 <a id="Vercel_AI_Tencent_TencentVideoAsset_Url_"></a>
 <a id="Vercel_AI_Tencent_TencentVideoAsset_Url"></a>
@@ -59,7 +59,7 @@ Asset URL, for example `asset://asset-…`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L118)
 
 <a id="Vercel_AI_Tencent_TencentVideoAsset_Usage_"></a>
 <a id="Vercel_AI_Tencent_TencentVideoAsset_Usage"></a>
@@ -68,12 +68,12 @@ Asset URL, for example `asset://asset-…`.
 
 
 ```csharp
-public string? Usage { get; set; }
+public TencentVideoAssetUsage? Usage { get; set; }
 ```
 
 
-`FirstFrame`, `LastFrame` or `Reference`. Defaults to `Reference`.
+What the asset is used for. Defaults to [Reference](/api/Vercel.AI.Tencent/TencentVideoAssetUsage/#Vercel_AI_Tencent_TencentVideoAssetUsage_Reference).
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** `TencentVideoAssetUsage?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Tencent/TencentVideoModelOptions.cs#L121)

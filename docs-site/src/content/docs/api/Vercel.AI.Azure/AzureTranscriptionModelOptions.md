@@ -1,6 +1,6 @@
 ---
 title: "AzureTranscriptionModelOptions"
-description: "The azure provider options of a transcription call, such as microsoft/mai-transcribe-2.5 through AI Gateway or the Azure provider. Maps to AzureTranscription..."
+description: "The azure provider options of a transcription call, such as microsoft/mai-transcribe-2.5 through AI Gateway or the Azure provider. Assign it to ProviderOptio..."
 editUrl: false
 prev: false
 next: false
@@ -15,17 +15,19 @@ Namespace: [Vercel.AI.Azure](/api/Vercel.AI.Azure/)
 
 
 ```csharp
-public sealed class AzureTranscriptionModelOptions
+public sealed class AzureTranscriptionModelOptions : SharedProviderOptions, IReadOnlyDictionary<string, JsonElement>, IReadOnlyCollection<KeyValuePair<string, JsonElement>>, IEnumerable<KeyValuePair<string, JsonElement>>, IEnumerable
 ```
 
 
 The `azure` provider options of a transcription call, such as `microsoft/mai-transcribe-2.5` through AI
-Gateway or the Azure provider. Maps to `AzureTranscriptionModelOptions`. Raw JSON provider options keep working
-for keys this type does not cover.
+Gateway or the Azure provider. Assign it to `ProviderOptions` as it is. Maps to
+`AzureTranscriptionModelOptions`.
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [SharedProviderOptions](/api/Vercel.AI.Provider/SharedProviderOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L138)
+**Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L139)
 
 ## Properties
 
@@ -44,7 +46,7 @@ API to use. Defaults to Speech for MAI-Transcribe models, MAI for MAI-Transcribe
 
 **Value:** `AzureTranscriptionApi?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L143)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L147)
 
 <a id="Vercel_AI_Azure_AzureTranscriptionModelOptions_Diarization_"></a>
 <a id="Vercel_AI_Azure_AzureTranscriptionModelOptions_Diarization"></a>
@@ -61,7 +63,24 @@ Speaker diarization. Speaker IDs are available in provider metadata.
 
 **Value:** [AzureTranscriptionDiarization](/api/Vercel.AI.Azure/AzureTranscriptionDiarization/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L158)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L162)
+
+<a id="Vercel_AI_Azure_AzureTranscriptionModelOptions_Entries_"></a>
+<a id="Vercel_AI_Azure_AzureTranscriptionModelOptions_Entries"></a>
+
+### Entries
+
+
+```csharp
+protected override IReadOnlyDictionary<string, JsonElement> Entries { get; }
+```
+
+
+The entries. A typed options class overrides it to build them from its properties.
+
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L142)
 
 <a id="Vercel_AI_Azure_AzureTranscriptionModelOptions_Language_"></a>
 <a id="Vercel_AI_Azure_AzureTranscriptionModelOptions_Language"></a>
@@ -78,7 +97,7 @@ Language hint for streaming transcription, for example `en`. Omit for automatic 
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L146)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L150)
 
 <a id="Vercel_AI_Azure_AzureTranscriptionModelOptions_Locales_"></a>
 <a id="Vercel_AI_Azure_AzureTranscriptionModelOptions_Locales"></a>
@@ -95,7 +114,7 @@ Forces a single language, for example `["en"]`. Exactly one code.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L155)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L159)
 
 <a id="Vercel_AI_Azure_AzureTranscriptionModelOptions_PhraseList_"></a>
 <a id="Vercel_AI_Azure_AzureTranscriptionModelOptions_PhraseList"></a>
@@ -112,7 +131,7 @@ Keyword biasing for names and domain terminology.
 
 **Value:** [AzureTranscriptionPhraseList](/api/Vercel.AI.Azure/AzureTranscriptionPhraseList/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L161)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L165)
 
 <a id="Vercel_AI_Azure_AzureTranscriptionModelOptions_Timestamps_"></a>
 <a id="Vercel_AI_Azure_AzureTranscriptionModelOptions_Timestamps"></a>
@@ -129,7 +148,7 @@ Timing granularity. Defaults to `segment` (Azure's own default is `none`).
 
 **Value:** `AzureTranscriptionTimestamps?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L149)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L153)
 
 <a id="Vercel_AI_Azure_AzureTranscriptionModelOptions_TranscribeStyle_"></a>
 <a id="Vercel_AI_Azure_AzureTranscriptionModelOptions_TranscribeStyle"></a>
@@ -146,7 +165,7 @@ public AzureTranscriptionStyle? TranscribeStyle { get; set; }
 
 **Value:** `AzureTranscriptionStyle?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L152)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L156)
 
 ## Methods
 
@@ -157,12 +176,12 @@ public AzureTranscriptionStyle? TranscribeStyle { get; set; }
 
 
 ```csharp
-public JsonElement ToProviderOptions(string providerOptionsName = "azure")
+public IReadOnlyDictionary<string, JsonElement> ToProviderOptions(string providerOptionsName = "azure")
 ```
 
 
-Validates the options and returns them as call provider options under `providerOptionsName`
-(`azure` by default), ready for `TranscribeRequest.ProviderOptions`. .NET-only.
+Validates the options and returns them under `providerOptionsName` (`azure` by default).
+Options that are not set are omitted.
 
 **Parameters**
 
@@ -170,7 +189,7 @@ Validates the options and returns them as call provider options under `providerO
 | --- | --- | --- |
 | `providerOptionsName` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-**Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
+**Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
 **Exceptions**
 
@@ -178,4 +197,4 @@ Validates the options and returns them as call provider options under `providerO
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has the wrong value. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L168)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Azure/AzureTranscriptionModelOptions.cs#L172)

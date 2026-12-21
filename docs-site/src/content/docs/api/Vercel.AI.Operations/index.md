@@ -278,7 +278,6 @@ Speech, image, video, embeddings, transcription, and other operations.
 | [IStreamingSpeechCaller](/api/Vercel.AI.Operations/IStreamingSpeechCaller/) | A speech model that can also stream speech audio for streamed text input. Maps to ExperimentalStreamingSpeechModelV4. |
 | [ITranscriptionCaller](/api/Vercel.AI.Operations/ITranscriptionCaller/) | Transcription model used by Transcribe. |
 | [ITranscriptionUrlCaller](/api/Vercel.AI.Operations/ITranscriptionUrlCaller/) | Optional native URL transcription. Its presence signals that HTTP(S) audio URLs can be sent to the provider without downloading them locally. Maps to the optional doGenerateFromUrl of TranscriptionModelV4. It is a separate interface because netstandard2.0 has no default interface members. |
-| [IVideoCaller](/api/Vercel.AI.Operations/IVideoCaller/) | Video model used by generate, start, and status. |
 
 ## Delegates
 

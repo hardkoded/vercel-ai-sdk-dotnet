@@ -59,6 +59,22 @@ Header that carries the Vercel AI Gateway team.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayErrors.cs#L407)
 
+<a id="Vercel_AI_Gateway_GatewayErrors_VercelOidcTokenHeader"></a>
+
+### VercelOidcTokenHeader
+
+
+```csharp
+public const string VercelOidcTokenHeader = "x-vercel-oidc-token"
+```
+
+
+Header that carries the Vercel OIDC token. Maps to `VERCEL_OIDC_TOKEN_HEADER`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayErrors.cs#L410)
+
 ## Methods
 
 <a id="Vercel_AI_Gateway_GatewayErrors_AsGatewayError_"></a>
@@ -84,7 +100,7 @@ and API call errors are read as Gateway error bodies. Maps to `asGatewayError`.
 
 **Returns:** [GatewayError](/api/Vercel.AI.Gateway/GatewayError/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayErrors.cs#L436)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayErrors.cs#L439)
 
 <a id="Vercel_AI_Gateway_GatewayErrors_Create_"></a>
 <a id="Vercel_AI_Gateway_GatewayErrors_Create_System_Text_Json_JsonElement_System_Int32_System_String_System_String_System_Exception_System_Nullable_System_Boolean__"></a>
@@ -112,7 +128,7 @@ Maps a Gateway JSON body to a typed error. Invalid bodies become [GatewayRespons
 
 **Returns:** [GatewayError](/api/Vercel.AI.Gateway/GatewayError/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayErrors.cs#L530)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayErrors.cs#L533)
 
 <a id="Vercel_AI_Gateway_GatewayErrors_ExtractApiCallResponse_"></a>
 <a id="Vercel_AI_Gateway_GatewayErrors_ExtractApiCallResponse_Vercel_AI_Provider_ApiException_"></a>
@@ -136,7 +152,7 @@ A missing body yields an empty object. Maps to `extractApiCallResponse`.
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayErrors.cs#L500)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayErrors.cs#L503)
 
 <a id="Vercel_AI_Gateway_GatewayErrors_FromResponseBody_"></a>
 <a id="Vercel_AI_Gateway_GatewayErrors_FromResponseBody_System_String_System_Int32_System_String_System_Exception_"></a>
@@ -162,7 +178,7 @@ Maps an HTTP error body. Non-JSON bodies become [GatewayResponseError](/api/Verc
 
 **Returns:** [GatewayError](/api/Vercel.AI.Gateway/GatewayError/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayErrors.cs#L628)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayErrors.cs#L631)
 
 <a id="Vercel_AI_Gateway_GatewayErrors_ParseAuthMethod_"></a>
 <a id="Vercel_AI_Gateway_GatewayErrors_ParseAuthMethod_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__"></a>
@@ -185,4 +201,4 @@ Reads [AuthMethodHeader](#Vercel_AI_Gateway_GatewayErrors_AuthMethodHeader). Any
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayErrors.cs#L410)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayErrors.cs#L413)

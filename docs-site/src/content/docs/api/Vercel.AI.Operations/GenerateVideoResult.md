@@ -24,7 +24,7 @@ Result of `CancellationToken)`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L493)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L451)
 
 ## Constructors
 
@@ -51,7 +51,7 @@ Creates a result.
 | `providerMetadata` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 | `uploadedVideos` | [int](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L497)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L455)
 
 ## Properties
 
@@ -70,7 +70,7 @@ Merged provider metadata.
 
 **Value:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L545)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L503)
 
 <a id="Vercel_AI_Operations_GenerateVideoResult_Responses_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoResult_Responses"></a>
@@ -87,7 +87,7 @@ Responses. Each one carries that call's provider metadata.
 
 **Value:** [IReadOnlyList&lt;ProviderResponse&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L542)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L500)
 
 <a id="Vercel_AI_Operations_GenerateVideoResult_UploadedVideos_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoResult_UploadedVideos"></a>
@@ -104,7 +104,7 @@ Number of videos delivered directly to caller-managed storage. They are not down
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L536)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L494)
 
 <a id="Vercel_AI_Operations_GenerateVideoResult_Video_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoResult_Video"></a>
@@ -122,7 +122,7 @@ Throws [NoVideoGeneratedException](/api/Vercel.AI.Operations/NoVideoGeneratedExc
 
 **Value:** [GeneratedVideo](/api/Vercel.AI.Operations/GeneratedVideo/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L516)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L474)
 
 <a id="Vercel_AI_Operations_GenerateVideoResult_Videos_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoResult_Videos"></a>
@@ -139,7 +139,7 @@ All videos available to the SDK, excluding videos uploaded by the provider.
 
 **Value:** [IReadOnlyList&lt;GeneratedVideo&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L533)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L491)
 
 <a id="Vercel_AI_Operations_GenerateVideoResult_Warnings_"></a>
 <a id="Vercel_AI_Operations_GenerateVideoResult_Warnings"></a>
@@ -156,4 +156,4 @@ Warnings.
 
 **Value:** [IReadOnlyList&lt;OperationWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L539)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L497)

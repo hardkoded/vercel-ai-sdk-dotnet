@@ -23,7 +23,7 @@ Normalized `_meta.ui` metadata from an MCP tool definition. Maps to `MCPAppToolM
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L316)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L337)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The other keys of `_meta.ui`.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L325)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L346)
 
 <a id="Vercel_AI_Mcp_McpAppToolMeta_ResourceUri_"></a>
 <a id="Vercel_AI_Mcp_McpAppToolMeta_ResourceUri"></a>
@@ -59,7 +59,7 @@ The `ui://` URI of the app resource.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L319)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L340)
 
 <a id="Vercel_AI_Mcp_McpAppToolMeta_Visibility_"></a>
 <a id="Vercel_AI_Mcp_McpAppToolMeta_Visibility"></a>
@@ -76,4 +76,4 @@ Where the tool is visible.
 
 **Value:** [IReadOnlyList&lt;McpAppToolVisibility&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L322)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L343)

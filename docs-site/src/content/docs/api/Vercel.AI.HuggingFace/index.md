@@ -14,6 +14,7 @@ Public types in the `Vercel.AI.HuggingFace` namespace.
 
 | Type | Summary |
 | --- | --- |
+| [HuggingFaceModelCapabilitiesLookup](/api/Vercel.AI.HuggingFace/HuggingFaceModelCapabilitiesLookup/) | Public model capability lookup. Upstream huggingFaceModelCapabilities. |
 | [HuggingFaceProvider](/api/Vercel.AI.HuggingFace/HuggingFaceProvider/) | HuggingFace provider. OpenAI Chat Completions compatible at https://router.huggingface.co/v1. |
 | [HuggingFaceReasoning](/api/Vercel.AI.HuggingFace/HuggingFaceReasoning/) | Reasoning text that carries the Responses output item id. |
 | [HuggingFaceResponsesLanguageModel](/api/Vercel.AI.HuggingFace/HuggingFaceResponsesLanguageModel/) | Hugging Face Responses model. LanguageModel(string) stays on Chat Completions so existing chat clients keep working. Call ResponsesModel(string) for /responses. |

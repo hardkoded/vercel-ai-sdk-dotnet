@@ -1,6 +1,6 @@
 ---
 title: "AssemblyAISpeechModelOptions"
-description: "Provider options for AssemblyAI speech generation, read from providerOptions.assemblyai. Maps to AssemblyAISpeechModelOptions of assemblyai-speech-model-opti..."
+description: "Provider options for AssemblyAI speech generation. Assign it to ProviderOptions as it is. Maps to AssemblyAISpeechModelOptions of assemblyai-speech-model-opt..."
 editUrl: false
 prev: false
 next: false
@@ -15,16 +15,18 @@ Namespace: [Vercel.AI.AssemblyAI](/api/Vercel.AI.AssemblyAI/)
 
 
 ```csharp
-public sealed class AssemblyAISpeechModelOptions
+public sealed class AssemblyAISpeechModelOptions : SharedProviderOptions, IReadOnlyDictionary<string, JsonElement>, IReadOnlyCollection<KeyValuePair<string, JsonElement>>, IEnumerable<KeyValuePair<string, JsonElement>>, IEnumerable
 ```
 
 
-Provider options for AssemblyAI speech generation, read from `providerOptions.assemblyai`.
+Provider options for AssemblyAI speech generation. Assign it to `ProviderOptions` as it is.
 Maps to `AssemblyAISpeechModelOptions` of `assemblyai-speech-model-options.ts`.
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [SharedProviderOptions](/api/Vercel.AI.Provider/SharedProviderOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L14)
+**Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L16)
 
 ## Properties
 
@@ -43,7 +45,7 @@ MP3 bit rate in bits per second (32000, 48000, 64000, 96000, 128000). MP3 output
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L34)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L39)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAISpeechModelOptions_Container_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAISpeechModelOptions_Container"></a>
@@ -60,7 +62,7 @@ public string? Container { get; set; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L28)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L33)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAISpeechModelOptions_Encoding_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAISpeechModelOptions_Encoding"></a>
@@ -77,7 +79,24 @@ Audio encoding of the output (`pcm_s16le`, `pcm_mulaw`, `pcm_alaw`, or `mp3`). O
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L30)
+
+<a id="Vercel_AI_AssemblyAI_AssemblyAISpeechModelOptions_Entries_"></a>
+<a id="Vercel_AI_AssemblyAI_AssemblyAISpeechModelOptions_Entries"></a>
+
+### Entries
+
+
+```csharp
+protected override IReadOnlyDictionary<string, JsonElement> Entries { get; }
+```
+
+
+The entries. A typed options class overrides it to build them from its properties.
+
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L19)
 
 <a id="Vercel_AI_AssemblyAI_AssemblyAISpeechModelOptions_SampleRate_"></a>
 <a id="Vercel_AI_AssemblyAI_AssemblyAISpeechModelOptions_SampleRate"></a>
@@ -94,7 +113,7 @@ Sample rate of the output audio in Hz (8000, 16000, 22050, 24000, 44100, 48000).
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L36)
 
 ## Methods
 
@@ -125,4 +144,27 @@ Reads `providerOptions.assemblyai`. Maps to `parseProviderOptions` with `assembl
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has the wrong shape or an unsupported value. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L57)
+
+<a id="Vercel_AI_AssemblyAI_AssemblyAISpeechModelOptions_ToProviderOptions_"></a>
+<a id="Vercel_AI_AssemblyAI_AssemblyAISpeechModelOptions_ToProviderOptions"></a>
+
+### ToProviderOptions()
+
+
+```csharp
+public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+```
+
+
+Validates the options and returns them under `assemblyai`. Options that are not set are omitted.
+
+**Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+**Exceptions**
+
+| Type | Condition |
+| --- | --- |
+| [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has an unsupported value. |
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AssemblyAI/AssemblyAISpeechModelOptions.cs#L43)

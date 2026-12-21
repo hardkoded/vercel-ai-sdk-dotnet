@@ -21,7 +21,7 @@ public enum QuiverAIReasoningSummary
 
 Reasoning summary. Maps to the `reasoningSummary` union of `QuiverAILanguageModelOptions`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L28)
 
 ## Fields
 
@@ -39,4 +39,4 @@ Auto = 0
 
 **Value:** [QuiverAIReasoningSummary](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/QuiverAI/QuiverAILanguageModelOptions.cs#L31)

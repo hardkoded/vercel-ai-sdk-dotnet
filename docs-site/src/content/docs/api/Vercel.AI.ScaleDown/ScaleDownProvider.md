@@ -47,7 +47,7 @@ Creates a provider. Maps to `createScaleDown`.
 | `options` | [ScaleDownProviderSettings](/api/Vercel.AI.ScaleDown/ScaleDownProviderSettings/) |  |
 | `httpClient` | [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownProvider.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownProvider.cs#L54)
 
 ## Fields
 
@@ -132,7 +132,7 @@ Provider that reads `SCALEDOWN_API_KEY` when a request is made. Maps to `scaledo
 
 **Value:** [ScaleDownProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownProvider.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownProvider.cs#L67)
 
 <a id="Vercel_AI_ScaleDown_ScaleDownProvider_SpecificationVersion_"></a>
 <a id="Vercel_AI_ScaleDown_ScaleDownProvider_SpecificationVersion"></a>
@@ -149,7 +149,7 @@ Specification version.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownProvider.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownProvider.cs#L76)
 
 ## Methods
 
@@ -175,7 +175,7 @@ Creates a provider. Pass a handler from tests. Maps to `createScaleDown`.
 
 **Returns:** [ScaleDownProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownProvider.cs#L71)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownProvider.cs#L79)
 
 <a id="Vercel_AI_ScaleDown_ScaleDownProvider_DecisionModel_"></a>
 <a id="Vercel_AI_ScaleDown_ScaleDownProvider_DecisionModel_System_String_"></a>
@@ -198,7 +198,7 @@ Creates a model for ScaleDown's experimental Decisions API. The id may be one th
 
 **Returns:** [DecisionScaleDownModel](/api/Vercel.AI.ScaleDown/DecisionScaleDownModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownProvider.cs#L83)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownProvider.cs#L91)
 
 <a id="Vercel_AI_ScaleDown_ScaleDownProvider_EmbeddingModel_"></a>
 <a id="Vercel_AI_ScaleDown_ScaleDownProvider_EmbeddingModel_System_String_"></a>
@@ -221,7 +221,7 @@ ScaleDown has no embedding models.
 
 **Returns:** [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownProvider.cs#L121)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownProvider.cs#L129)
 
 <a id="Vercel_AI_ScaleDown_ScaleDownProvider_ExtractionModel_"></a>
 <a id="Vercel_AI_ScaleDown_ScaleDownProvider_ExtractionModel_System_String_"></a>
@@ -244,7 +244,7 @@ Creates a model for ScaleDown's experimental Extract API. The id may be one this
 
 **Returns:** [ScaleDownExtractionModel](/api/Vercel.AI.ScaleDown/ScaleDownExtractionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownProvider.cs#L99)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownProvider.cs#L107)
 
 <a id="Vercel_AI_ScaleDown_ScaleDownProvider_ImageModel_"></a>
 <a id="Vercel_AI_ScaleDown_ScaleDownProvider_ImageModel_System_String_"></a>
@@ -267,7 +267,7 @@ ScaleDown has no image models.
 
 **Returns:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownProvider.cs#L127)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownProvider.cs#L135)
 
 <a id="Vercel_AI_ScaleDown_ScaleDownProvider_LanguageModel_"></a>
 <a id="Vercel_AI_ScaleDown_ScaleDownProvider_LanguageModel_System_String_"></a>
@@ -290,4 +290,4 @@ ScaleDown has no language models.
 
 **Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownProvider.cs#L115)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ScaleDown/ScaleDownProvider.cs#L123)

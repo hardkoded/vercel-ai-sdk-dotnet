@@ -15,15 +15,17 @@ Namespace: [Vercel.AI.MiniMax](/api/Vercel.AI.MiniMax/)
 
 
 ```csharp
-public sealed class MiniMaxLanguageModelOptions
+public sealed class MiniMaxLanguageModelOptions : SharedProviderOptions, IReadOnlyDictionary<string, JsonElement>, IReadOnlyCollection<KeyValuePair<string, JsonElement>>, IEnumerable<KeyValuePair<string, JsonElement>>, IEnumerable
 ```
 
 
 The `minimax` provider options of a chat call. Maps to `MiniMaxLanguageModelOptions` (`minimaxLanguageModelOptions`).
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [SharedProviderOptions](/api/Vercel.AI.Provider/SharedProviderOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L23)
+**Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L72)
 
 ## Properties
 
@@ -34,50 +36,33 @@ The `minimax` provider options of a chat call. Maps to `MiniMaxLanguageModelOpti
 
 
 ```csharp
-public string? Effort { get; set; }
+public MiniMaxEffort? Effort { get; set; }
 ```
 
 
 Reasoning effort for MiniMax M3.1 and later models: `low`, `medium`, `high`, `xhigh`, or `max`.
 Higher levels can use more reasoning tokens and increase latency. Defaults to the server's setting.
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** `MiniMaxEffort?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L37)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L81)
 
-<a id="Vercel_AI_MiniMax_MiniMaxLanguageModelOptions_MiniMaxEfforts_"></a>
-<a id="Vercel_AI_MiniMax_MiniMaxLanguageModelOptions_MiniMaxEfforts"></a>
+<a id="Vercel_AI_MiniMax_MiniMaxLanguageModelOptions_Entries_"></a>
+<a id="Vercel_AI_MiniMax_MiniMaxLanguageModelOptions_Entries"></a>
 
-### MiniMaxEfforts
-
-
-```csharp
-public static IReadOnlyList<string> MiniMaxEfforts { get; }
-```
-
-
-Efforts accepted by [Effort](#Vercel_AI_MiniMax_MiniMaxLanguageModelOptions_Effort).
-
-**Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L26)
-
-<a id="Vercel_AI_MiniMax_MiniMaxLanguageModelOptions_MiniMaxServiceTiers_"></a>
-<a id="Vercel_AI_MiniMax_MiniMaxLanguageModelOptions_MiniMaxServiceTiers"></a>
-
-### MiniMaxServiceTiers
+### Entries
 
 
 ```csharp
-public static IReadOnlyList<string> MiniMaxServiceTiers { get; }
+protected override IReadOnlyDictionary<string, JsonElement> Entries { get; }
 ```
 
 
-Service tiers accepted by [ServiceTier](#Vercel_AI_MiniMax_MiniMaxLanguageModelOptions_ServiceTier).
+The entries. A typed options class overrides it to build them from its properties.
 
-**Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L75)
 
 <a id="Vercel_AI_MiniMax_MiniMaxLanguageModelOptions_ServiceTier_"></a>
 <a id="Vercel_AI_MiniMax_MiniMaxLanguageModelOptions_ServiceTier"></a>
@@ -86,15 +71,15 @@ Service tiers accepted by [ServiceTier](#Vercel_AI_MiniMax_MiniMaxLanguageModelO
 
 
 ```csharp
-public string? ServiceTier { get; set; }
+public MiniMaxServiceTier? ServiceTier { get; set; }
 ```
 
 
 Request admission tier: `standard` or `priority`. Priority admission is billed at 1.5x standard.
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** `MiniMaxServiceTier?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L84)
 
 <a id="Vercel_AI_MiniMax_MiniMaxLanguageModelOptions_Thinking_"></a>
 <a id="Vercel_AI_MiniMax_MiniMaxLanguageModelOptions_Thinking"></a>
@@ -111,7 +96,7 @@ Thinking mode.
 
 **Value:** [MiniMaxThinkingOptions](/api/Vercel.AI.MiniMax/MiniMaxThinkingOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L87)
 
 ## Methods
 
@@ -137,4 +122,4 @@ Validates the options (`minimaxLanguageModelOptions.parse`) and returns them as 
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | An option has the wrong value. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxLanguageModelOptions.cs#L94)

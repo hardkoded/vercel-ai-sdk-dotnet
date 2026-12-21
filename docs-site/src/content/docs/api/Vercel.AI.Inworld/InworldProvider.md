@@ -133,7 +133,7 @@ Schema of an Inworld error body. Maps to `inworldErrorDataSchema`: a gRPC-style 
 
 **Value:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L38)
 
 ## Methods
 
@@ -158,7 +158,7 @@ Call form of the provider, `provider('inworld-tts-2')` upstream. C# has no calla
 
 **Returns:** [InworldProviderCallResult](/api/Vercel.AI.Inworld/InworldProviderCallResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L86)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L85)
 
 <a id="Vercel_AI_Inworld_InworldProvider_Create_"></a>
 <a id="Vercel_AI_Inworld_InworldProvider_Create_Vercel_AI_OpenAICompatible_OpenAICompatibleOptions_System_Net_Http_HttpMessageHandler_"></a>
@@ -182,7 +182,7 @@ Creates a provider.
 
 **Returns:** [InworldProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L98)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L97)
 
 <a id="Vercel_AI_Inworld_InworldProvider_EmbeddingModel_"></a>
 <a id="Vercel_AI_Inworld_InworldProvider_EmbeddingModel_System_String_"></a>
@@ -205,7 +205,7 @@ Returns an embedding model.
 
 **Returns:** [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L61)
 
 <a id="Vercel_AI_Inworld_InworldProvider_ImageModel_"></a>
 <a id="Vercel_AI_Inworld_InworldProvider_ImageModel_System_String_"></a>
@@ -228,7 +228,7 @@ Returns an image model.
 
 **Returns:** [IImageModel](/api/Vercel.AI.Provider/IImageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L71)
 
 <a id="Vercel_AI_Inworld_InworldProvider_LanguageModel_"></a>
 <a id="Vercel_AI_Inworld_InworldProvider_LanguageModel_System_String_"></a>
@@ -251,7 +251,7 @@ Returns a language model.
 
 **Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L51)
 
 <a id="Vercel_AI_Inworld_InworldProvider_ResolveApiKeyAsync_"></a>
 <a id="Vercel_AI_Inworld_InworldProvider_ResolveApiKeyAsync_System_Threading_CancellationToken_"></a>
@@ -274,7 +274,7 @@ Resolves the Base64 Portal credential and sends it verbatim under `Basic`, witho
 
 **Returns:** [Task&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L121)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L120)
 
 <a id="Vercel_AI_Inworld_InworldProvider_Speech_"></a>
 <a id="Vercel_AI_Inworld_InworldProvider_Speech_System_String_"></a>
@@ -297,7 +297,7 @@ Creates a model for speech generation.
 
 **Returns:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L77)
 
 <a id="Vercel_AI_Inworld_InworldProvider_SpeechModel_"></a>
 <a id="Vercel_AI_Inworld_InworldProvider_SpeechModel_System_String_"></a>
@@ -320,7 +320,7 @@ Returns a speech model.
 
 **Returns:** [ISpeechModel](/api/Vercel.AI.Provider/ISpeechModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L110)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L109)
 
 <a id="Vercel_AI_Inworld_InworldProvider_Transcription_"></a>
 <a id="Vercel_AI_Inworld_InworldProvider_Transcription_System_String_"></a>
@@ -343,7 +343,7 @@ Creates a model for transcription. Defaults to `inworld/inworld-stt-1`.
 
 **Returns:** [ITranscriptionModel](/api/Vercel.AI.Provider/ITranscriptionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L92)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L91)
 
 <a id="Vercel_AI_Inworld_InworldProvider_TranscriptionModel_"></a>
 <a id="Vercel_AI_Inworld_InworldProvider_TranscriptionModel_System_String_"></a>
@@ -366,4 +366,4 @@ Returns a transcription model.
 
 **Returns:** [ITranscriptionModel](/api/Vercel.AI.Provider/ITranscriptionModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L114)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Inworld/InworldProvider.cs#L113)

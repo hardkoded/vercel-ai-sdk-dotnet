@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Subquadratic](/api/Vercel.AI.Subquadratic/)
 
 
 ```csharp
-public sealed class SubquadraticLanguageModelChatOptions
+public sealed class SubquadraticLanguageModelChatOptions : SharedProviderOptions, IReadOnlyDictionary<string, JsonElement>, IReadOnlyCollection<KeyValuePair<string, JsonElement>>, IEnumerable<KeyValuePair<string, JsonElement>>, IEnumerable
 ```
 
 
@@ -23,11 +23,30 @@ The `subquadratic` provider options of a chat call: the OpenAI-compatible chat o
 `providerOptions.subquadratic` are forwarded to the request body unchanged. Maps to
 `SubquadraticLanguageModelChatOptions` (an alias of `OpenAICompatibleLanguageModelChatOptions`).
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [SharedProviderOptions](/api/Vercel.AI.Provider/SharedProviderOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticLanguageModelChatOptions.cs#L25)
+**Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticLanguageModelChatOptions.cs#L26)
 
 ## Properties
+
+<a id="Vercel_AI_Subquadratic_SubquadraticLanguageModelChatOptions_Entries_"></a>
+<a id="Vercel_AI_Subquadratic_SubquadraticLanguageModelChatOptions_Entries"></a>
+
+### Entries
+
+
+```csharp
+protected override IReadOnlyDictionary<string, JsonElement> Entries { get; }
+```
+
+
+The entries. A typed options class overrides it to build them from its properties.
+
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticLanguageModelChatOptions.cs#L29)
 
 <a id="Vercel_AI_Subquadratic_SubquadraticLanguageModelChatOptions_ReasoningEffort_"></a>
 <a id="Vercel_AI_Subquadratic_SubquadraticLanguageModelChatOptions_ReasoningEffort"></a>
@@ -46,7 +65,7 @@ disabled, so `none` and null are rejected. Defaults to `medium` upstream.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticLanguageModelChatOptions.cs#L35)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticLanguageModelChatOptions.cs#L39)
 
 <a id="Vercel_AI_Subquadratic_SubquadraticLanguageModelChatOptions_StrictJsonSchema_"></a>
 <a id="Vercel_AI_Subquadratic_SubquadraticLanguageModelChatOptions_StrictJsonSchema"></a>
@@ -64,7 +83,7 @@ compliance. Only used when a schema is provided. Defaults to true upstream.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticLanguageModelChatOptions.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticLanguageModelChatOptions.cs#L48)
 
 <a id="Vercel_AI_Subquadratic_SubquadraticLanguageModelChatOptions_TextVerbosity_"></a>
 <a id="Vercel_AI_Subquadratic_SubquadraticLanguageModelChatOptions_TextVerbosity"></a>
@@ -81,7 +100,7 @@ Controls the verbosity of the generated text. Defaults to `medium`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticLanguageModelChatOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticLanguageModelChatOptions.cs#L42)
 
 <a id="Vercel_AI_Subquadratic_SubquadraticLanguageModelChatOptions_User_"></a>
 <a id="Vercel_AI_Subquadratic_SubquadraticLanguageModelChatOptions_User"></a>
@@ -98,7 +117,7 @@ A unique identifier representing your end-user, which can help providers monitor
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticLanguageModelChatOptions.cs#L28)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticLanguageModelChatOptions.cs#L32)
 
 ## Methods
 
@@ -125,4 +144,4 @@ set are omitted.
 
 **Returns:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticLanguageModelChatOptions.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Subquadratic/SubquadraticLanguageModelChatOptions.cs#L55)

@@ -1,6 +1,6 @@
 ---
 title: "DeepSeekLanguageModelChatOptions"
-description: "The deepseek provider options of a chat call. Maps to DeepSeekLanguageModelChatOptions."
+description: "DeepSeekLanguageModelChatOptions in Vercel.AI.DeepSeek."
 editUrl: false
 prev: false
 next: false
@@ -15,17 +15,34 @@ Namespace: [Vercel.AI.DeepSeek](/api/Vercel.AI.DeepSeek/)
 
 
 ```csharp
-public sealed class DeepSeekLanguageModelChatOptions
+public sealed class DeepSeekLanguageModelChatOptions : SharedProviderOptions, IReadOnlyDictionary<string, JsonElement>, IReadOnlyCollection<KeyValuePair<string, JsonElement>>, IEnumerable<KeyValuePair<string, JsonElement>>, IEnumerable
 ```
 
 
-The `deepseek` provider options of a chat call. Maps to `DeepSeekLanguageModelChatOptions`.
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [SharedProviderOptions](/api/Vercel.AI.Provider/SharedProviderOptions/)
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
+**Implements:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2), [IReadOnlyCollection&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1), [IEnumerable&lt;KeyValuePair&lt;string, JsonElement&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1), [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.ienumerable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L55)
 
 ## Properties
+
+<a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelChatOptions_Entries_"></a>
+<a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelChatOptions_Entries"></a>
+
+### Entries
+
+
+```csharp
+protected override IReadOnlyDictionary<string, JsonElement> Entries { get; }
+```
+
+
+The entries. A typed options class overrides it to build them from its properties.
+
+**Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L58)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelChatOptions_Logprobs_"></a>
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelChatOptions_Logprobs"></a>
@@ -42,7 +59,7 @@ Whether to return log probabilities for generated tokens.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L69)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelChatOptions_ReasoningEffort_"></a>
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelChatOptions_ReasoningEffort"></a>
@@ -51,15 +68,15 @@ Whether to return log probabilities for generated tokens.
 
 
 ```csharp
-public string? ReasoningEffort { get; set; }
+public DeepSeekReasoningEffort? ReasoningEffort { get; set; }
 ```
 
 
 Controls the thinking strength for DeepSeek V4 reasoning models: `low`, `high` or `max`.
 
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+**Value:** `DeepSeekReasoningEffort?`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L87)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelChatOptions_StrictJsonSchema_"></a>
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelChatOptions_StrictJsonSchema"></a>
@@ -77,7 +94,7 @@ JSON schema response formats (for example Azure). Defaults to &lt;a href="https:
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L93)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelChatOptions_Thinking_"></a>
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelChatOptions_Thinking"></a>
@@ -94,7 +111,7 @@ Controls whether thinking mode is enabled. Thinking is enabled by default.
 
 **Value:** [DeepSeekThinkingOptions](/api/Vercel.AI.DeepSeek/DeepSeekThinkingOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L84)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelChatOptions_TopLogprobs_"></a>
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelChatOptions_TopLogprobs"></a>
@@ -112,7 +129,7 @@ Number of most likely tokens to return at each token position (0 to 20). Setting
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L75)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelChatOptions_UserId_"></a>
 <a id="Vercel_AI_DeepSeek_DeepSeekLanguageModelChatOptions_UserId"></a>
@@ -130,7 +147,7 @@ It must contain only ASCII letters, numbers, underscores, and hyphens, and be at
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L81)
 
 ## Methods
 
@@ -162,4 +179,4 @@ Validates the options and returns them as call provider options under `providerO
 | --- | --- |
 | [InvalidArgumentError](/api/Vercel.AI.Util/InvalidArgumentError/) | An option has the wrong value. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekChatLanguageModelOptions.cs#L100)

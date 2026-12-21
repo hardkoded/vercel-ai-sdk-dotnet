@@ -25,7 +25,7 @@ and [Tools](#Vercel_AI_OpenAI_OpenAILanguageCapabilities_Tools) becomes an [Open
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [LanguageCapabilities](/api/Vercel.AI/LanguageCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIModelCapabilitiesLookup.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIModelCapabilitiesLookup.cs#L58)
 
 ## Constructors
 
@@ -42,7 +42,7 @@ public OpenAILanguageCapabilities()
 
 Creates the capabilities with empty sections.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIModelCapabilitiesLookup.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIModelCapabilitiesLookup.cs#L61)
 
 ## Properties
 
@@ -61,7 +61,24 @@ Upstream `configurationUpdates`. Declared on the Responses endpoint only.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIModelCapabilitiesLookup.cs#L73)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIModelCapabilitiesLookup.cs#L99)
+
+<a id="Vercel_AI_OpenAI_OpenAILanguageCapabilities_Inputs_"></a>
+<a id="Vercel_AI_OpenAI_OpenAILanguageCapabilities_Inputs"></a>
+
+### Inputs
+
+
+```csharp
+public OpenAILanguageInputCapabilities Inputs { get; init; }
+```
+
+
+Upstream `inputs`, extended with `video`.
+
+**Value:** [OpenAILanguageInputCapabilities](/api/Vercel.AI.OpenAI/OpenAILanguageInputCapabilities/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIModelCapabilitiesLookup.cs#L67)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageCapabilities_PromptCache_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageCapabilities_PromptCache"></a>
@@ -78,7 +95,7 @@ Upstream `promptCache`.
 
 **Value:** [OpenAIPromptCacheCapabilities](/api/Vercel.AI.OpenAI/OpenAIPromptCacheCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIModelCapabilitiesLookup.cs#L70)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIModelCapabilitiesLookup.cs#L96)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageCapabilities_ServiceTiers_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageCapabilities_ServiceTiers"></a>
@@ -95,7 +112,7 @@ Upstream `serviceTiers`.
 
 **Value:** [OpenAIServiceTierCapabilities](/api/Vercel.AI.OpenAI/OpenAIServiceTierCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIModelCapabilitiesLookup.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIModelCapabilitiesLookup.cs#L93)
 
 <a id="Vercel_AI_OpenAI_OpenAILanguageCapabilities_Tools_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILanguageCapabilities_Tools"></a>
@@ -112,4 +129,4 @@ Upstream `tools`.
 
 **Value:** [OpenAIToolCapabilities](/api/Vercel.AI.OpenAI/OpenAIToolCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIModelCapabilitiesLookup.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIModelCapabilitiesLookup.cs#L80)

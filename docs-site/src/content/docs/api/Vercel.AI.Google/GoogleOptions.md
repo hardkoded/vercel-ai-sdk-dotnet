@@ -25,7 +25,7 @@ Gemini settings.
 
 **Derived:** [VertexOptions](/api/Vercel.AI.Google/VertexOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L16)
 
 ## Properties
 
@@ -44,7 +44,7 @@ Explicit key. A callback is resolved before each request and must return a non-e
 
 **Value:** `Resolvable&lt;string&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L25)
 
 <a id="Vercel_AI_Google_GoogleOptions_ApiKeyEnvironmentVariable_"></a>
 <a id="Vercel_AI_Google_GoogleOptions_ApiKeyEnvironmentVariable"></a>
@@ -61,7 +61,7 @@ Environment variable.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L28)
 
 <a id="Vercel_AI_Google_GoogleOptions_BaseUrl_"></a>
 <a id="Vercel_AI_Google_GoogleOptions_BaseUrl"></a>
@@ -78,7 +78,7 @@ API origin.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L22)
 
 <a id="Vercel_AI_Google_GoogleOptions_BatchResultDownloads_"></a>
 <a id="Vercel_AI_Google_GoogleOptions_BatchResultDownloads"></a>
@@ -95,7 +95,7 @@ Settings for downloading JSON Lines batch results.
 
 **Value:** [BatchResultDownloads](/api/Vercel.AI.ProviderUtils/BatchResultDownloads/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L19)
 
 <a id="Vercel_AI_Google_GoogleOptions_EmbeddingProviderOptions_"></a>
 <a id="Vercel_AI_Google_GoogleOptions_EmbeddingProviderOptions"></a>
@@ -112,7 +112,7 @@ Embedding provider options read by [GoogleEmbeddingModel](/api/Vercel.AI.Google/
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L52)
 
 <a id="Vercel_AI_Google_GoogleOptions_GenerateId_"></a>
 <a id="Vercel_AI_Google_GoogleOptions_GenerateId"></a>
@@ -129,7 +129,7 @@ Id factory used for tool calls that the response does not identify.
 
 **Value:** [Func&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.func-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L40)
 
 <a id="Vercel_AI_Google_GoogleOptions_Headers_"></a>
 <a id="Vercel_AI_Google_GoogleOptions_Headers"></a>
@@ -146,7 +146,7 @@ Extra headers merged into every request.
 
 **Value:** [Dictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L34)
 
 <a id="Vercel_AI_Google_GoogleOptions_Name_"></a>
 <a id="Vercel_AI_Google_GoogleOptions_Name"></a>
@@ -163,7 +163,7 @@ Provider id recorded on models. Defaults to `google.generative-ai`. Maps to `nam
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L43)
 
 <a id="Vercel_AI_Google_GoogleOptions_UseBearerToken_"></a>
 <a id="Vercel_AI_Google_GoogleOptions_UseBearerToken"></a>
@@ -180,7 +180,7 @@ When set, requests use `Authorization: Bearer` instead of `x-goog-api-key`.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L31)
 
 <a id="Vercel_AI_Google_GoogleOptions_UserAgent_"></a>
 <a id="Vercel_AI_Google_GoogleOptions_UserAgent"></a>
@@ -197,7 +197,7 @@ User-Agent suffix. Defaults to `ai-sdk-google/<version>`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L37)
 
 <a id="Vercel_AI_Google_GoogleOptions_WebSocket_"></a>
 <a id="Vercel_AI_Google_GoogleOptions_WebSocket"></a>
@@ -214,4 +214,4 @@ Custom WebSocket implementation for Gemini Live transcription and speech transla
 
 **Value:** [WebSocketFactory](/api/Vercel.AI.ProviderUtils/WebSocketFactory/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L45)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleProvider.cs#L46)

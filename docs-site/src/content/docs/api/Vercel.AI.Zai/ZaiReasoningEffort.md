@@ -21,7 +21,7 @@ public enum ZaiReasoningEffort
 
 Reasoning effort. Maps to the `reasoningEffort` enum of `ZaiLanguageModelChatOptions`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiLanguageModelChatOptions.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiLanguageModelChatOptions.cs#L13)
 
 ## Fields
 
@@ -39,7 +39,7 @@ High = 4
 
 **Value:** [ZaiReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiLanguageModelChatOptions.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiLanguageModelChatOptions.cs#L28)
 
 <a id="Vercel_AI_Zai_ZaiReasoningEffort_Low"></a>
 
@@ -55,7 +55,7 @@ Low = 2
 
 **Value:** [ZaiReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiLanguageModelChatOptions.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiLanguageModelChatOptions.cs#L22)
 
 <a id="Vercel_AI_Zai_ZaiReasoningEffort_Max"></a>
 
@@ -71,7 +71,7 @@ Max = 6
 
 **Value:** [ZaiReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiLanguageModelChatOptions.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiLanguageModelChatOptions.cs#L34)
 
 <a id="Vercel_AI_Zai_ZaiReasoningEffort_Medium"></a>
 
@@ -87,7 +87,7 @@ Medium = 3
 
 **Value:** [ZaiReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiLanguageModelChatOptions.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiLanguageModelChatOptions.cs#L25)
 
 <a id="Vercel_AI_Zai_ZaiReasoningEffort_Minimal"></a>
 
@@ -103,7 +103,7 @@ Minimal = 1
 
 **Value:** [ZaiReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiLanguageModelChatOptions.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiLanguageModelChatOptions.cs#L19)
 
 <a id="Vercel_AI_Zai_ZaiReasoningEffort_None"></a>
 
@@ -119,7 +119,7 @@ None = 0
 
 **Value:** [ZaiReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiLanguageModelChatOptions.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiLanguageModelChatOptions.cs#L16)
 
 <a id="Vercel_AI_Zai_ZaiReasoningEffort_XHigh"></a>
 
@@ -135,4 +135,4 @@ XHigh = 5
 
 **Value:** [ZaiReasoningEffort](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiLanguageModelChatOptions.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Zai/ZaiLanguageModelChatOptions.cs#L31)
