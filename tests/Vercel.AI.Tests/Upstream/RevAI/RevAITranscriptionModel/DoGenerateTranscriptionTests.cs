@@ -165,8 +165,9 @@ public sealed class DoGenerateTranscriptionTests
         options.ApiKey = "test-api-key";
         options.PollDelay ??= _ => Task.CompletedTask;
         var provider = RevAIProvider.Create(options, handler);
-        return ((RevAIProvider.RevAITranscriptionModel)provider.TranscriptionModel("machine"))
-            .TranscribeAsync(Audio(), request, CancellationToken.None);
+        return (
+            (RevAIProvider.RevAITranscriptionModel)provider.TranscriptionModel("machine")
+        ).TranscribeAsync(Audio(), request, CancellationToken.None);
     }
 
     [Fact]
@@ -230,8 +231,8 @@ public sealed class DoGenerateTranscriptionTests
     public async Task Rejects_an_invalid_polling_timeout_before_submission()
     {
         var handler = RevaiHandler();
-        await Assert.ThrowsAsync<ArgumentException>(
-            () => Run(handler, new RevAITranscriptionRequest { PollTimeoutMs = 0 })
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            Run(handler, new RevAITranscriptionRequest { PollTimeoutMs = 0 })
         );
         Assert.Empty(handler.Calls);
     }

@@ -364,7 +364,12 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
                     {
                         if (string.Equals(status, "in_progress", StringComparison.Ordinal))
                         {
-                            job = await PollAsync(jobId, headers, request?.PollTimeoutMs, cancellationToken)
+                            job = await PollAsync(
+                                    jobId,
+                                    headers,
+                                    request?.PollTimeoutMs,
+                                    cancellationToken
+                                )
                                 .ConfigureAwait(false);
                             language = ReadString(job, "language") ?? language;
                             status = ReadString(job, "status");
@@ -429,7 +434,8 @@ public sealed class RevAIProvider : OpenAICompatibleProvider
         {
             var options = _provider.Options as RevAIOptions;
             var timeout = TimeSpan.FromMilliseconds(pollTimeoutMs ?? 60000);
-            DateTimeOffset Now() => options?.Clock != null ? options.Clock() : DateTimeOffset.UtcNow;
+            DateTimeOffset Now() =>
+                options?.Clock != null ? options.Clock() : DateTimeOffset.UtcNow;
             var started = Now();
             while (true)
             {
