@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Subquadratic;
 
@@ -48,7 +49,7 @@ public sealed class SubquadraticLanguageModelChatOptions
     /// (<c>subquadratic</c> by default), ready for <c>LanguageModelCallOptions.ProviderOptions</c>. Options that are not
     /// set are omitted.
     /// </summary>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions(
+    public SharedProviderOptions ToProviderOptions(
         string providerOptionsName = SubquadraticProvider.ProviderId
     )
     {
@@ -61,10 +62,10 @@ public sealed class SubquadraticLanguageModelChatOptions
             json["strictJsonSchema"] = strictJsonSchema;
         }
 
-        return new Dictionary<string, JsonElement>
-        {
-            [providerOptionsName] = JsonSerializer.SerializeToElement(json),
-        };
+        return new SharedProviderOptions(
+            providerOptionsName,
+            JsonSerializer.SerializeToElement(json)
+        );
     }
 
     private static void Set(JsonObject json, string name, string? value)

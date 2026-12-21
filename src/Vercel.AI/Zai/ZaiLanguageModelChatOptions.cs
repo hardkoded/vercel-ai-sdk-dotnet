@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Zai;
 
@@ -79,7 +80,7 @@ public sealed class ZaiLanguageModelChatOptions
     /// (<c>zai</c> by default), ready for <c>LanguageModelCallOptions.ProviderOptions</c>.
     /// </summary>
     /// <exception cref="InvalidArgumentException">An option has the wrong value.</exception>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions(
+    public SharedProviderOptions ToProviderOptions(
         string providerOptionsName = ZaiProvider.ProviderId
     )
     {
@@ -108,10 +109,10 @@ public sealed class ZaiLanguageModelChatOptions
         Set(json, "toolStream", ToolStream);
         Set(json, "requestId", RequestId);
         Set(json, "userId", UserId);
-        return new Dictionary<string, JsonElement>
-        {
-            [providerOptionsName] = JsonSerializer.SerializeToElement(json),
-        };
+        return new SharedProviderOptions(
+            providerOptionsName,
+            JsonSerializer.SerializeToElement(json)
+        );
     }
 
     private static void Check(bool valid, string name, string detail)

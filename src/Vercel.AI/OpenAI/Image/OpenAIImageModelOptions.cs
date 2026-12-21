@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.OpenAI;
 
@@ -102,14 +103,14 @@ public class OpenAIImageModelOptions
     /// Validates the options and builds the <c>openai</c> provider options entry. Options that are not set are omitted.
     /// </summary>
     /// <exception cref="InvalidArgumentException">An option has a value the OpenAI image API does not accept.</exception>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    public SharedProviderOptions ToProviderOptions()
     {
         var json = new JsonObject();
         Write(json);
-        return new Dictionary<string, JsonElement>
-        {
-            [OpenAIProvider.ProviderId] = JsonSerializer.SerializeToElement(json),
-        };
+        return new SharedProviderOptions(
+            OpenAIProvider.ProviderId,
+            JsonSerializer.SerializeToElement(json)
+        );
     }
 
     /// <summary>Writes the validated options into <paramref name="json"/>.</summary>

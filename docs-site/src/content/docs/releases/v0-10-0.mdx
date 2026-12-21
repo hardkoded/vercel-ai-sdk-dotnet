@@ -34,9 +34,7 @@ var result = await GenerateVideo.GenerateVideoAsync(
         ),
         Duration = 4,
         AspectRatio = "16:9",
-        ProviderOptions = JsonSerializer.SerializeToElement(
-            new MetaVideoModelOptions { SafetyIdentifier = "user-1234" }.ToProviderOptions()
-        ),
+        ProviderOptions = new MetaVideoModelOptions { SafetyIdentifier = "user-1234" }.ToProviderOptions(),
     }
 );
 
@@ -161,10 +159,8 @@ var result = await Decide.DecideAsync(
     new DecideRequest
     {
         Model = vertex.DecisionModel("gemini-decision-2"),
-        State = DecisionState.FromJson(
-            JsonSerializer.SerializeToElement(
-                new { message = "I was charged twice. A refund is pending, so I can keep working." }
-            )
+        State = DecisionState.FromObject(
+            new { message = "I was charged twice. A refund is pending, so I can keep working." }
         ),
         Questions = new Dictionary<string, DecisionQuestion>
         {
@@ -211,9 +207,7 @@ var draft = await GenerateVideo.GenerateVideoAsync(
         Model = (IVideoCaller)KlingAIProvider.Create().VideoModel("kling-4.5-preview"),
         Prompt = new VideoPrompt("A ceramic teapot pouring steam in warm morning sunlight."),
         Duration = 15,
-        ProviderOptions = JsonSerializer.SerializeToElement(
-            new KlingAIVideoModelOptions { Resolution = "480p", PromptMode = "director" }.ToProviderOptions()
-        ),
+        ProviderOptions = new KlingAIVideoModelOptions { Resolution = "480p", PromptMode = "director" }.ToProviderOptions(),
     }
 );
 ```
@@ -234,9 +228,7 @@ var result = await GenerateImage.GenerateImageAsync(
     {
         Model = OpenAIProvider.Create().ImageModel("gpt-image-2.6-flare"),
         Text = "A cute baby sea otter",
-        ProviderOptions = JsonSerializer.SerializeToElement(
-            new OpenAIImageModelOptions { OutputFormat = "svg" }.ToProviderOptions()
-        ),
+        ProviderOptions = new OpenAIImageModelOptions { OutputFormat = "svg" }.ToProviderOptions(),
     }
 );
 

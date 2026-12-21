@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Meta;
 
@@ -61,7 +62,7 @@ public sealed class MetaLanguageModelResponsesOptions
     public string? SystemMessageMode { get; set; }
 
     /// <summary>Returns the options as call provider options under <c>meta</c>, ready for <c>LanguageModelCallOptions.ProviderOptions</c>.</summary>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    public SharedProviderOptions ToProviderOptions()
     {
         var json = new JsonObject();
         if (Include != null)
@@ -93,10 +94,10 @@ public sealed class MetaLanguageModelResponsesOptions
         Set(json, "strictJsonSchema", StrictJsonSchema);
         Set(json, "systemMessageMode", SystemMessageMode);
 
-        return new Dictionary<string, JsonElement>
-        {
-            [MetaProvider.ProviderId] = JsonSerializer.SerializeToElement(json),
-        };
+        return new SharedProviderOptions(
+            MetaProvider.ProviderId,
+            JsonSerializer.SerializeToElement(json)
+        );
     }
 
     private static void Set<T>(JsonObject json, string name, T? value)

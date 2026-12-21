@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Cerebras;
 
@@ -114,7 +115,7 @@ public sealed class CerebrasLanguageModelChatOptions
     /// (<c>cerebras</c> by default), ready for <c>LanguageModelCallOptions.ProviderOptions</c>.
     /// </summary>
     /// <exception cref="InvalidArgumentException">An option has the wrong value.</exception>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions(
+    public SharedProviderOptions ToProviderOptions(
         string providerOptionsName = CerebrasProvider.ProviderId
     )
     {
@@ -184,10 +185,10 @@ public sealed class CerebrasLanguageModelChatOptions
         }
 
         Set(json, "promptCacheKey", PromptCacheKey);
-        return new Dictionary<string, JsonElement>
-        {
-            [providerOptionsName] = JsonSerializer.SerializeToElement(json),
-        };
+        return new SharedProviderOptions(
+            providerOptionsName,
+            JsonSerializer.SerializeToElement(json)
+        );
     }
 
     private static void Check(bool valid, string name, string detail)

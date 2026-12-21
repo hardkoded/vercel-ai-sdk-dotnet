@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Google;
 
@@ -26,9 +27,7 @@ public sealed class GoogleInteractionsSystemMessageOptions
     /// Returns the options as provider options under <paramref name="providerOptionsName"/> (<c>google</c> by
     /// default), ready for <c>SystemModelMessage.ProviderOptions</c>.
     /// </summary>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions(
-        string providerOptionsName = "google"
-    )
+    public SharedProviderOptions ToProviderOptions(string providerOptionsName = "google")
     {
         var json = new JsonObject();
         if (SystemInput != null)
@@ -50,10 +49,10 @@ public sealed class GoogleInteractionsSystemMessageOptions
             );
         }
 
-        return new Dictionary<string, JsonElement>
-        {
-            [providerOptionsName] = JsonSerializer.SerializeToElement(json),
-        };
+        return new SharedProviderOptions(
+            providerOptionsName,
+            JsonSerializer.SerializeToElement(json)
+        );
     }
 
     // Maps to googleInteractionsSystemMessageOptionsSchema.parse: systemInput is the literal true, and the tool names are non-empty strings.

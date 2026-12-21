@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Meta;
@@ -159,7 +160,7 @@ public sealed class MetaVideoModelOptions
     /// Validates the options and builds the <c>meta</c> provider options entry. Options that are not set are omitted.
     /// </summary>
     /// <exception cref="InvalidArgumentException">An option has a value that Meta does not accept.</exception>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    public SharedProviderOptions ToProviderOptions()
     {
         var json = new JsonObject();
         WriteReferences(json, "referenceImages", ReferenceImages, "file_id", "image_url");
@@ -201,11 +202,11 @@ public sealed class MetaVideoModelOptions
         }
 
         // The parse path is the one validator of the option shape, so the options that are built here are the ones the model reads.
-        var result = new Dictionary<string, JsonElement>
-        {
-            [MetaProvider.ProviderId] = JsonSerializer.SerializeToElement(json),
-        };
-        Parse(JsonSerializer.SerializeToElement(result));
+        var result = new SharedProviderOptions(
+            MetaProvider.ProviderId,
+            JsonSerializer.SerializeToElement(json)
+        );
+        Parse(result.ToJsonElement());
         return result;
     }
 

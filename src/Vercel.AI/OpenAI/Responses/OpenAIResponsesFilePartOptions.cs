@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.OpenAI;
 
@@ -52,9 +53,7 @@ public sealed class OpenAIResponsesFilePartOptions
     /// Returns the options as provider options under <paramref name="providerOptionsName"/> (<c>openai</c> by
     /// default), ready for <c>FileContentPart.ProviderOptions</c>.
     /// </summary>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions(
-        string providerOptionsName = "openai"
-    )
+    public SharedProviderOptions ToProviderOptions(string providerOptionsName = "openai")
     {
         var json = new JsonObject();
         if (Execution != null)
@@ -84,10 +83,10 @@ public sealed class OpenAIResponsesFilePartOptions
             json["promptCacheBreakpoint"] = node;
         }
 
-        return new Dictionary<string, JsonElement>
-        {
-            [providerOptionsName] = JsonSerializer.SerializeToElement(json),
-        };
+        return new SharedProviderOptions(
+            providerOptionsName,
+            JsonSerializer.SerializeToElement(json)
+        );
     }
 }
 

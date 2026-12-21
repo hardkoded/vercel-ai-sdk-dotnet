@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.KlingAI;
 
@@ -98,7 +99,7 @@ public sealed class KlingAIVideoModelOptions
     /// Validates the options and builds the <c>klingai</c> provider options entry. Options that are not set are omitted.
     /// </summary>
     /// <exception cref="InvalidArgumentException">An option has a value that Kling AI does not accept.</exception>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    public SharedProviderOptions ToProviderOptions()
     {
         var json = new JsonObject
         {
@@ -133,13 +134,13 @@ public sealed class KlingAIVideoModelOptions
             json.Remove(name);
         }
 
-        var result = new Dictionary<string, JsonElement>
-        {
-            [KlingAIProvider.ProviderId] = JsonSerializer.SerializeToElement(json),
-        };
+        var result = new SharedProviderOptions(
+            KlingAIProvider.ProviderId,
+            JsonSerializer.SerializeToElement(json)
+        );
 
         // Validates with the schema of the newest models, which accepts every option.
-        Read(JsonSerializer.SerializeToElement(result), true);
+        Read(result.ToJsonElement(), true);
         return result;
     }
 

@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Google;
 
@@ -17,7 +18,7 @@ public sealed class GoogleDecisionModelOptions
     public string? MediaResolution { get; init; }
 
     /// <summary>Builds the <c>google</c> provider options entry. Options that are not set are omitted.</summary>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    public SharedProviderOptions ToProviderOptions()
     {
         var json = new JsonObject();
         if (MediaResolution is not null)
@@ -25,10 +26,7 @@ public sealed class GoogleDecisionModelOptions
             json["mediaResolution"] = MediaResolution;
         }
 
-        return new Dictionary<string, JsonElement>
-        {
-            ["google"] = JsonSerializer.SerializeToElement(json),
-        };
+        return new SharedProviderOptions("google", JsonSerializer.SerializeToElement(json));
     }
 }
 
@@ -42,7 +40,7 @@ public sealed class GoogleDecisionFileOptions
     public string? Resolution { get; init; }
 
     /// <summary>Builds the <c>google</c> provider options entry. Options that are not set are omitted.</summary>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    public SharedProviderOptions ToProviderOptions()
     {
         var json = new JsonObject();
         if (Resolution is not null)
@@ -50,9 +48,6 @@ public sealed class GoogleDecisionFileOptions
             json["resolution"] = Resolution;
         }
 
-        return new Dictionary<string, JsonElement>
-        {
-            ["google"] = JsonSerializer.SerializeToElement(json),
-        };
+        return new SharedProviderOptions("google", JsonSerializer.SerializeToElement(json));
     }
 }

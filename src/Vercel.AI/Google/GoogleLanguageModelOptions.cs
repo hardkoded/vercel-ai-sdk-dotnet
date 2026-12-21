@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Google;
 
@@ -26,7 +27,7 @@ public sealed class GoogleLanguageModelOptions
 
     /// <summary>Validates the options and builds the <c>google</c> provider options entry. Options that are not set are omitted.</summary>
     /// <exception cref="InvalidArgumentException"><see cref="CacheControl"/> has a mode other than <c>OFF</c>.</exception>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    public SharedProviderOptions ToProviderOptions()
     {
         var json = new JsonObject();
         if (CacheControl is { } cacheControl)
@@ -41,9 +42,9 @@ public sealed class GoogleLanguageModelOptions
                     );
         }
 
-        return new Dictionary<string, JsonElement>
-        {
-            [GoogleProvider.ProviderName] = JsonSerializer.SerializeToElement(json),
-        };
+        return new SharedProviderOptions(
+            GoogleProvider.ProviderName,
+            JsonSerializer.SerializeToElement(json)
+        );
     }
 }

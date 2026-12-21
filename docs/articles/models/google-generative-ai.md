@@ -102,9 +102,7 @@ var result = await Decide.DecideAsync(
         {
             ["signed"] = new("boolean", "Is the contract signed?"),
         },
-        ProviderOptions = JsonSerializer.SerializeToElement(
-            new GoogleDecisionModelOptions { MediaResolution = "low" }.ToProviderOptions()
-        ),
+        ProviderOptions = new GoogleDecisionModelOptions { MediaResolution = "low" }.ToProviderOptions(),
     }
 );
 ```

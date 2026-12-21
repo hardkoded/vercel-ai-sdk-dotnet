@@ -126,11 +126,11 @@ public sealed class GoogleFilePartOptions
     /// Validates the options and builds the <c>google</c> provider options entry of a file part. Options that are not set are omitted.
     /// </summary>
     /// <exception cref="InvalidArgumentException">An option does not match the Google file part options schema.</exception>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    public SharedProviderOptions ToProviderOptions()
     {
         var element = JsonSerializer.SerializeToElement(this);
         Get(element);
-        return new Dictionary<string, JsonElement> { [GoogleProvider.ProviderName] = element };
+        return new SharedProviderOptions(GoogleProvider.ProviderName, element);
     }
 
     /// <summary>

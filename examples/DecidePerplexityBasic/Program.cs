@@ -2,7 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using Vercel.AI.Operations;
 using Vercel.AI.Perplexity;
 
@@ -17,10 +16,8 @@ var result = await Decide.DecideAsync(
     new DecideRequest
     {
         Model = PerplexityProvider.Create().DecisionModel("pplx-decider-v1.3"),
-        State = DecisionState.FromJson(
-            JsonDocument
-                .Parse("""{ "review": "Great sound, but the battery stopped charging." }""")
-                .RootElement
+        State = DecisionState.FromObject(
+            new { review = "Great sound, but the battery stopped charging." }
         ),
         Questions = new Dictionary<string, DecisionQuestion>
         {

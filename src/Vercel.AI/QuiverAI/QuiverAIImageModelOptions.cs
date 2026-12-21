@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.QuiverAI;
 
@@ -102,9 +103,7 @@ public sealed class QuiverAIImageModelOptions
     /// (<c>quiverai</c> by default), ready for <c>ImageModelCallOptions.ProviderOptions</c>.
     /// The model validates the values when it is called.
     /// </summary>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions(
-        string providerOptionsName = "quiverai"
-    )
+    public SharedProviderOptions ToProviderOptions(string providerOptionsName = "quiverai")
     {
         var json = new JsonObject();
         if (Operation is { } operation)
@@ -203,9 +202,9 @@ public sealed class QuiverAIImageModelOptions
             json["targetSize"] = targetSize;
         }
 
-        return new Dictionary<string, JsonElement>
-        {
-            [providerOptionsName] = JsonSerializer.SerializeToElement(json),
-        };
+        return new SharedProviderOptions(
+            providerOptionsName,
+            JsonSerializer.SerializeToElement(json)
+        );
     }
 }

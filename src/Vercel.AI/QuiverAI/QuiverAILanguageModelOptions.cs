@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.QuiverAI;
 
@@ -43,9 +44,7 @@ public sealed class QuiverAILanguageModelOptions
     /// Returns the options as call provider options under <paramref name="providerOptionsName"/>
     /// (<c>quiverai</c> by default), ready for <c>LanguageModelCallOptions.ProviderOptions</c>.
     /// </summary>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions(
-        string providerOptionsName = "quiverai"
-    )
+    public SharedProviderOptions ToProviderOptions(string providerOptionsName = "quiverai")
     {
         var json = new JsonObject();
         if (ReasoningEffort is { } effort)
@@ -58,9 +57,9 @@ public sealed class QuiverAILanguageModelOptions
             json["reasoningSummary"] = summary.ToString().ToLowerInvariant();
         }
 
-        return new Dictionary<string, JsonElement>
-        {
-            [providerOptionsName] = JsonSerializer.SerializeToElement(json),
-        };
+        return new SharedProviderOptions(
+            providerOptionsName,
+            JsonSerializer.SerializeToElement(json)
+        );
     }
 }

@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using Vercel.AI.Provider;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.DeepSeek;
@@ -52,7 +53,7 @@ public sealed class DeepSeekLanguageModelChatOptions
     /// (<c>deepseek</c> by default), ready for <c>LanguageModelCallOptions.ProviderOptions</c>.
     /// </summary>
     /// <exception cref="InvalidArgumentError">An option has the wrong value.</exception>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions(
+    public SharedProviderOptions ToProviderOptions(
         string providerOptionsName = DeepSeekProvider.ProviderId
     )
     {
@@ -92,7 +93,7 @@ public sealed class DeepSeekLanguageModelChatOptions
             [providerOptionsName] = JsonSerializer.SerializeToElement(json),
         };
         Parse(result, providerOptionsName);
-        return result;
+        return new SharedProviderOptions(result);
     }
 
     /// <summary>
@@ -289,7 +290,7 @@ public class DeepSeekMessageProviderOptions
     public string? Name { get; set; }
 
     /// <summary>Returns the options as message provider options under <paramref name="providerOptionsName"/>.</summary>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions(
+    public SharedProviderOptions ToProviderOptions(
         string providerOptionsName = DeepSeekProvider.ProviderId
     )
     {
@@ -300,10 +301,10 @@ public class DeepSeekMessageProviderOptions
         }
 
         AddTo(json);
-        return new Dictionary<string, JsonElement>
-        {
-            [providerOptionsName] = JsonSerializer.SerializeToElement(json),
-        };
+        return new SharedProviderOptions(
+            providerOptionsName,
+            JsonSerializer.SerializeToElement(json)
+        );
     }
 
     private protected virtual void AddTo(JsonObject json) { }
@@ -424,7 +425,7 @@ public sealed class DeepSeekFilePartProviderOptions
     public bool? FileData { get; set; }
 
     /// <summary>Returns the options as file part provider options under <paramref name="providerOptionsName"/>.</summary>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions(
+    public SharedProviderOptions ToProviderOptions(
         string providerOptionsName = DeepSeekProvider.ProviderId
     )
     {
@@ -444,7 +445,7 @@ public sealed class DeepSeekFilePartProviderOptions
             [providerOptionsName] = JsonSerializer.SerializeToElement(json),
         };
         Parse(result, providerOptionsName);
-        return result;
+        return new SharedProviderOptions(result);
     }
 
     internal static DeepSeekFilePartProviderOptions? Parse(

@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.MiniMax;
 
@@ -47,7 +48,7 @@ public sealed class MiniMaxLanguageModelOptions
     /// <c>minimax</c>, ready for <c>LanguageModelCallOptions.ProviderOptions</c>.
     /// </summary>
     /// <exception cref="InvalidArgumentException">An option has the wrong value.</exception>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    public SharedProviderOptions ToProviderOptions()
     {
         MiniMaxOptionChecks.OneOf("effort", Effort, MiniMaxEfforts);
         MiniMaxOptionChecks.OneOf("serviceTier", ServiceTier, MiniMaxServiceTiers);
@@ -88,7 +89,7 @@ public sealed class MiniMaxCacheControlOptions
     public bool CacheControl { get; set; }
 
     /// <summary>Returns the options as provider options under <c>minimax</c>.</summary>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    public SharedProviderOptions ToProviderOptions()
     {
         var json = new JsonObject();
         if (CacheControl)
@@ -112,7 +113,7 @@ public sealed class MiniMaxImagePartOptions
 
     /// <summary>Validates the options and returns them as provider options under <c>minimax</c>.</summary>
     /// <exception cref="InvalidArgumentException">An option has the wrong value.</exception>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    public SharedProviderOptions ToProviderOptions()
     {
         MiniMaxOptionChecks.OneOf("detail", Detail, MiniMaxImageDetails);
         var json = new JsonObject();
@@ -133,7 +134,7 @@ public sealed class MiniMaxVideoPartOptions
 
     /// <summary>Validates the options and returns them as provider options under <c>minimax</c>.</summary>
     /// <exception cref="InvalidArgumentException">An option has the wrong value.</exception>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    public SharedProviderOptions ToProviderOptions()
     {
         if (Fps is { } fps && !(fps >= 0.2 && fps <= 5))
         {
@@ -176,9 +177,6 @@ internal static class MiniMaxOptionChecks
         }
     }
 
-    internal static IReadOnlyDictionary<string, JsonElement> Wrap(JsonObject json) =>
-        new Dictionary<string, JsonElement>
-        {
-            [MiniMaxProvider.ProviderId] = JsonSerializer.SerializeToElement(json),
-        };
+    internal static SharedProviderOptions Wrap(JsonObject json) =>
+        new(MiniMaxProvider.ProviderId, JsonSerializer.SerializeToElement(json));
 }

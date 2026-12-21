@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.Gateway;
@@ -123,7 +124,7 @@ public sealed class GatewayProviderOptions
     /// <c>LanguageModelCallOptions.ProviderOptions</c>.
     /// </summary>
     /// <exception cref="InvalidArgumentError">An option has the wrong value.</exception>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    public SharedProviderOptions ToProviderOptions()
     {
         Check(Sort, SortValues, nameof(Sort));
         Check(ServiceTier, ServiceTiers, nameof(ServiceTier));
@@ -216,7 +217,7 @@ public sealed class GatewayProviderOptions
             );
         }
 
-        return new Dictionary<string, JsonElement> { ["gateway"] = element };
+        return new SharedProviderOptions("gateway", element);
     }
 
     private static void Check(string? value, string[] allowed, string name)

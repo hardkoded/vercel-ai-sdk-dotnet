@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Vercel.AI.Provider;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.DeepSeek;
@@ -42,7 +43,7 @@ public sealed class DeepSeekLanguageModelResponsesOptions
     /// (<c>deepseek</c> by default), ready for <c>LanguageModelCallOptions.ProviderOptions</c>.
     /// </summary>
     /// <exception cref="InvalidArgumentError">An option has the wrong value.</exception>
-    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions(
+    public SharedProviderOptions ToProviderOptions(
         string providerOptionsName = DeepSeekProvider.ProviderId
     )
     {
@@ -70,7 +71,7 @@ public sealed class DeepSeekLanguageModelResponsesOptions
         var element = JsonSerializer.SerializeToElement(json);
         var result = new Dictionary<string, JsonElement> { [providerOptionsName] = element };
         Parse(result, providerOptionsName);
-        return result;
+        return new SharedProviderOptions(result);
     }
 
     /// <summary>Reads and validates the options under <paramref name="providerOptions"/>[<paramref name="providerOptionsName"/>].</summary>
