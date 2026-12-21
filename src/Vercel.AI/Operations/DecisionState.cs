@@ -80,6 +80,22 @@ public sealed class DecisionJsonPart : DecisionStatePart
 
     /// <summary>The JSON value.</summary>
     public JsonElement Value { get; }
+
+    /// <summary>
+    /// Creates a JSON part from an object, such as an anonymous object or a record, serialized with
+    /// <paramref name="options"/>. Without options, property names are camelCase (<c>JsonSerializerDefaults.Web</c>).
+    /// </summary>
+    public static DecisionJsonPart FromObject<T>(T value, JsonSerializerOptions? options = null)
+    {
+        if (value is null)
+        {
+            throw new ArgumentNullException(nameof(value));
+        }
+
+        return new DecisionJsonPart(
+            JsonSerializer.SerializeToElement(value, options ?? DecisionState.ObjectOptions)
+        );
+    }
 }
 
 /// <summary>A part of decision state as the model receives it. Maps to <c>DecisionModelV4StatePart</c>.</summary>
@@ -205,7 +221,7 @@ public sealed class DecisionState
             throw new ArgumentNullException(nameof(value));
         }
 
-        return FromJson(JsonSerializer.SerializeToElement(value, options ?? s_objectOptions));
+        return FromJson(JsonSerializer.SerializeToElement(value, options ?? ObjectOptions));
     }
 
     /// <summary>Creates state from ordered parts.</summary>
@@ -230,7 +246,7 @@ public sealed class DecisionState
         return From(parts);
     }
 
-    private static readonly JsonSerializerOptions s_objectOptions = new(JsonSerializerDefaults.Web);
+    internal static readonly JsonSerializerOptions ObjectOptions = new(JsonSerializerDefaults.Web);
 
     internal const string InvalidMessage =
         "must be a string, JSON object, or array of text, file, or json parts";

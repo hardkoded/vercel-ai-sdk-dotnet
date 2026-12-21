@@ -119,10 +119,7 @@ internal static class TypeSafeAiDocs
                 Model = provider.DecisionModel("jev-latest"),
                 State = state,
                 Questions = questions,
-                ProviderOptions = new SharedProviderOptions
-                {
-                    { "typesafe", new { longContext = true } },
-                },
+                ProviderOptions = new TypeSafeAiDecisionModelOptions { LongContext = true },
             }
         );
         #endregion
@@ -131,35 +128,27 @@ internal static class TypeSafeAiDocs
     public static async Task Example4()
     {
         #region articles-typesafe-ai-4
-        static Dictionary<string, object?> Image(
-            string path,
-            Dictionary<string, object?> typesafe
-        ) =>
-            new()
+        static DecisionFilePart Image(string path, TypeSafeAiFilePartProviderOptions typesafe) =>
+            new("image/jpeg", FilePartInput.FromBytes(File.ReadAllBytes(path)))
             {
-                ["type"] = "file",
-                ["mediaType"] = "image/jpeg",
-                ["data"] = new Dictionary<string, object?>
-                {
-                    ["type"] = "data",
-                    ["data"] = File.ReadAllBytes(path),
-                },
-                ["providerOptions"] = new Dictionary<string, object?> { ["typesafe"] = typesafe },
+                ProviderOptions = typesafe,
             };
 
-        var state = new List<object?>
-        {
-            new Dictionary<string, object?>
-            {
-                ["type"] = "json",
-                ["value"] = new Dictionary<string, object?> { ["photo"] = "[found-dog]" },
-            },
-            Image("found-dog.jpg", new() { ["reference"] = "[found-dog]" }),
+        var state = DecisionState.From([
+            DecisionJsonPart.FromObject(new { photo = "[found-dog]" }),
+            Image(
+                "found-dog.jpg",
+                new TypeSafeAiFilePartProviderOptions { Reference = "[found-dog]" }
+            ),
             Image(
                 "lost-dog-poster.jpg",
-                new() { ["reference"] = "[poster]", ["insertReference"] = false }
+                new TypeSafeAiFilePartProviderOptions
+                {
+                    Reference = "[poster]",
+                    InsertReference = false,
+                }
             ),
-        };
+        ]);
         // Question: "Is the dog in `photo` the same dog as in [poster]?"
         #endregion
     }

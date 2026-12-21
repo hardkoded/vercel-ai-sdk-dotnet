@@ -128,18 +128,12 @@ internal static class SpeechDocs
                 TextStream = textDeltas, // an IAsyncEnumerable<SpeechTextPart>
                 Voice = "21m00Tcm4TlvDq8ikWAM",
                 OutputFormat = new SpeechAudioFormat("audio/pcm", 24000),
-                ProviderOptions = new SharedProviderOptions
+                ProviderOptions = new ElevenLabsSpeechModelOptions
                 {
+                    Streaming = new ElevenLabsSpeechStreamingOptions
                     {
-                        "elevenlabs",
-                        new
-                        {
-                            streaming = new
-                            {
-                                chunkLengthSchedule = new[] { 50, 120, 160 },
-                                syncAlignment = true,
-                            },
-                        }
+                        ChunkLengthSchedule = [50, 120, 160],
+                        SyncAlignment = true,
                     },
                 },
             }
@@ -160,18 +154,12 @@ internal static class SpeechDocs
                     new SpeechTextPart("Did you hear we can stream dialogue now? ", voice: alice),
                     new SpeechTextPart("Over one socket? That is neat.", voice: bob),
                 },
-                ProviderOptions = new SharedProviderOptions
+                ProviderOptions = new ElevenLabsSpeechModelOptions
                 {
+                    Dialogue = new ElevenLabsDialogueOptions
                     {
-                        "elevenlabs",
-                        new
-                        {
-                            dialogue = new
-                            {
-                                voices = new[] { alice, bob },
-                                voiceSettings = new { stability = 0.5 },
-                            },
-                        }
+                        Voices = [alice, bob],
+                        VoiceSettings = new ElevenLabsDialogueVoiceSettings { Stability = 0.5 },
                     },
                 },
             }

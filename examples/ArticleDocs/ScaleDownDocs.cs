@@ -113,10 +113,7 @@ internal static class ScaleDownDocs
                         Items = "text",
                     },
                 },
-                ProviderOptions = new SharedProviderOptions
-                {
-                    { "scaledown", new { threshold = 0.5 } },
-                },
+                ProviderOptions = new ScaleDownExtractionModelOptions { Threshold = 0.5 },
             }
         );
         #endregion

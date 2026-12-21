@@ -1289,19 +1289,13 @@ internal static class ProvidersDocs
                 Model = (ITranscriptionCaller)provider.TranscriptionModel("ink-2"),
                 Audio = audio,
                 InputAudioFormat = new AudioFormat("audio/pcm", 24000),
-                ProviderOptions = new SharedProviderOptions
+                ProviderOptions = new CartesiaTranscriptionModelOptions
                 {
+                    Language = "en",
+                    Streaming = new CartesiaStreamingTranscriptionOptions
                     {
-                        "cartesia",
-                        new
-                        {
-                            language = "en",
-                            streaming = new
-                            {
-                                keyterms = new[] { "Cartesia", "Sonic" },
-                                turnEndTimeoutMs = 800,
-                            },
-                        }
+                        Keyterms = ["Cartesia", "Sonic"],
+                        TurnEndTimeoutMs = 800,
                     },
                 },
             }
@@ -1320,15 +1314,13 @@ internal static class ProvidersDocs
                 Model = (ITranscriptionCaller)provider.TranscriptionModel("nova-3"),
                 Audio = audio,
                 InputAudioFormat = new AudioFormat("audio/pcm", 16000),
-                ProviderOptions = new SharedProviderOptions
+                ProviderOptions = new DeepgramTranscriptionModelOptions
                 {
+                    Language = "en",
+                    Streaming = new DeepgramStreamingOptions
                     {
-                        "deepgram",
-                        new
-                        {
-                            language = "en",
-                            streaming = new { interimResults = true, endpointing = 300 },
-                        }
+                        InterimResults = true,
+                        Endpointing = 300,
                     },
                 },
             }
@@ -1357,17 +1349,11 @@ internal static class ProvidersDocs
             {
                 Model = (ITranscriptionCaller)provider.TranscriptionModel("gpt-transcribe"),
                 Audio = wavBytes,
-                ProviderOptions = new SharedProviderOptions
+                ProviderOptions = new OpenAITranscriptionModelOptions
                 {
-                    {
-                        "openai",
-                        new
-                        {
-                            languages = new[] { "en", "fr" },
-                            keywords = new[] { "premium plan", "AC-42" },
-                            prompt = "A customer support call.",
-                        }
-                    },
+                    Languages = ["en", "fr"],
+                    Keywords = ["premium plan", "AC-42"],
+                    Prompt = "A customer support call.",
                 },
             }
         );
@@ -1384,9 +1370,13 @@ internal static class ProvidersDocs
                 Model = (ITranscriptionCaller)provider.TranscriptionModel("gpt-realtime-whisper"),
                 Audio = audio,
                 InputAudioFormat = new AudioFormat("audio/pcm", 24000),
-                ProviderOptions = new SharedProviderOptions
+                ProviderOptions = new OpenAITranscriptionModelOptions
                 {
-                    { "openai", new { language = "en", streaming = new { delay = "low" } } },
+                    Language = "en",
+                    Streaming = new OpenAIStreamingTranscriptionOptions
+                    {
+                        Delay = OpenAITranscriptionDelay.Low,
+                    },
                 },
             }
         );
@@ -1540,9 +1530,10 @@ internal static class ProvidersDocs
             {
                 Model = (ITranscriptionCaller)provider.Transcription("mai-transcribe-2"),
                 Audio = wavBytes,
-                ProviderOptions = new SharedProviderOptions
+                ProviderOptions = new AzureTranscriptionModelOptions
                 {
-                    { "azure", new { timestamps = "word", diarization = new { enabled = true } } },
+                    Timestamps = AzureTranscriptionTimestamps.Word,
+                    Diarization = new AzureTranscriptionDiarization { Enabled = true },
                 },
             }
         );
