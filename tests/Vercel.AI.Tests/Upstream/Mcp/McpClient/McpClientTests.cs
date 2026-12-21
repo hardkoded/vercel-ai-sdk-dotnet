@@ -230,7 +230,7 @@ public sealed class McpClientTests
     )]
     public async Task ShouldNotRetryToolCallsByDefault()
     {
-        var transport = new FailsFirstToolCallTransport("transient-http");
+        var transport = new FailsFirstToolCallTransport("transient-http", "{\"readOnlyHint\":true}");
         var tools = await Client.ConnectAsync(transport);
         using var input = JsonDocument.Parse("{\"value\":\"test\"}");
 
@@ -248,7 +248,7 @@ public sealed class McpClientTests
     )]
     public async Task ShouldRetryTransientHttpToolCallFailuresWhenMaxRetriesIsConfigured()
     {
-        var transport = new FailsFirstToolCallTransport("transient-http");
+        var transport = new FailsFirstToolCallTransport("transient-http", "{\"readOnlyHint\":true}");
         var tools = await Client.ConnectAsync(transport, new McpClientOptions { MaxRetries = 1 });
         using var input = JsonDocument.Parse("{\"value\":\"test\"}");
 
@@ -269,7 +269,7 @@ public sealed class McpClientTests
     )]
     public async Task ShouldRetryNetworkStyleToolCallFailuresWhenMaxRetriesIsConfigured()
     {
-        var transport = new FailsFirstToolCallTransport("network");
+        var transport = new FailsFirstToolCallTransport("network", "{\"idempotentHint\":true}");
         var tools = await Client.ConnectAsync(transport, new McpClientOptions { MaxRetries = 1 });
         using var input = JsonDocument.Parse("{\"value\":\"test\"}");
 
@@ -284,6 +284,127 @@ public sealed class McpClientTests
         Assert.Equal(2, transport.ToolCallAttempts);
     }
 
+    [Theory]
+    [InlineData("transient-http", null, "temporary overload")]
+    [InlineData("network", null, "")]
+    [InlineData(
+        "transient-http",
+        "{\"readOnlyHint\":false,\"idempotentHint\":false}",
+        "temporary overload"
+    )]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should not resend a tool call that may have run after %s",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "Parameterized over an HTTP 503, a connection reset and false annotations. A SocketException with ConnectionReset stands for the ECONNRESET code."
+    )]
+    public async Task ShouldNotResendAToolCallThatMayHaveRunAfter(
+        string failure,
+        string? annotations,
+        string message
+    )
+    {
+        var transport = new FailsFirstToolCallTransport(failure, annotations);
+        var tools = await Client.ConnectAsync(transport, new McpClientOptions { MaxRetries = 2 });
+        using var input = JsonDocument.Parse("{\"value\":\"test\"}");
+
+        var error = await Assert.ThrowsAnyAsync<Exception>(() =>
+            tools[0].Execute!(input.RootElement, CancellationToken.None)
+        );
+        if (message.Length > 0)
+        {
+            Assert.Contains(message, error.Message);
+        }
+
+        Assert.Equal(1, transport.ToolCallAttempts);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should not retry a read-only tool based on a nested error code alone",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "An HttpRequestException with a SocketException cause stands for TypeError with cause.code."
+    )]
+    public async Task ShouldNotRetryAReadOnlyToolBasedOnANestedErrorCodeAlone()
+    {
+        var transport = new FailsFirstToolCallTransport(
+            "nested-connection-refused",
+            "{\"readOnlyHint\":true}"
+        );
+        var tools = await Client.ConnectAsync(transport, new McpClientOptions { MaxRetries = 1 });
+        using var input = JsonDocument.Parse("{\"value\":\"test\"}");
+
+        var error = await Assert.ThrowsAsync<System.Net.Http.HttpRequestException>(() =>
+            tools[0].Execute!(input.RootElement, CancellationToken.None)
+        );
+        Assert.Contains("fetch failed", error.Message);
+        Assert.Equal(1, transport.ToolCallAttempts);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should retry a tool call without annotations when the connection was refused",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "Waits the real 2000 ms backoff instead of advancing fake timers."
+    )]
+    public async Task ShouldRetryAToolCallWithoutAnnotationsWhenTheConnectionWasRefused()
+    {
+        var transport = new FailsFirstToolCallTransport("connection-refused");
+        var tools = await Client.ConnectAsync(transport, new McpClientOptions { MaxRetries = 1 });
+        using var input = JsonDocument.Parse("{\"value\":\"test\"}");
+
+        var result = await tools[0].Execute!(input.RootElement, CancellationToken.None);
+
+        using var parsed = JsonDocument.Parse(result);
+        Assert.Equal(
+            "retried successfully",
+            parsed.RootElement.GetProperty("content")[0].GetProperty("text").GetString()
+        );
+        Assert.Equal(2, transport.ToolCallAttempts);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should not resend a direct callTool request that may have run",
+        Coverage = UpstreamCoverage.Covered
+    )]
+    public async Task ShouldNotResendADirectCallToolRequestThatMayHaveRun()
+    {
+        var transport = new FailsFirstToolCallTransport(
+            "transient-http",
+            "{\"readOnlyHint\":true}"
+        );
+        var client = await Client.CreateAsync(transport, new McpClientOptions { MaxRetries = 2 });
+        await client.ListToolsAsync();
+        using var input = JsonDocument.Parse("{\"value\":\"test\"}");
+
+        var error = await Assert.ThrowsAsync<MCPClientError>(() =>
+            client.CallToolAsync("retry-tool", input.RootElement)
+        );
+        Assert.Equal(503, error.StatusCode);
+        Assert.Equal(1, transport.ToolCallAttempts);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should retry a direct callTool request when the connection was refused",
+        Coverage = UpstreamCoverage.Covered,
+        Note = "Waits the real 2000 ms backoff instead of advancing fake timers."
+    )]
+    public async Task ShouldRetryADirectCallToolRequestWhenTheConnectionWasRefused()
+    {
+        var transport = new FailsFirstToolCallTransport("connection-refused");
+        var client = await Client.CreateAsync(transport, new McpClientOptions { MaxRetries = 1 });
+        using var input = JsonDocument.Parse("{\"value\":\"test\"}");
+
+        var result = await client.CallToolAsync("retry-tool", input.RootElement);
+
+        Assert.Equal(
+            "retried successfully",
+            result.GetProperty("content")[0].GetProperty("text").GetString()
+        );
+        Assert.Equal(2, transport.ToolCallAttempts);
+    }
+
     [Fact]
     [UpstreamTest(
         "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should not retry HTTP status codes outside the default retry list",
@@ -291,7 +412,7 @@ public sealed class McpClientTests
     )]
     public async Task ShouldNotRetryHttpStatusCodesOutsideTheDefaultRetryList()
     {
-        var transport = new FailsFirstToolCallTransport("unlisted-http");
+        var transport = new FailsFirstToolCallTransport("unlisted-http", "{\"readOnlyHint\":true}");
         var tools = await Client.ConnectAsync(transport, new McpClientOptions { MaxRetries = 2 });
         using var input = JsonDocument.Parse("{\"value\":\"test\"}");
 
@@ -309,7 +430,7 @@ public sealed class McpClientTests
     )]
     public async Task ShouldNotRetryInvalidArgumentJsonRpcErrors()
     {
-        var transport = new FailsFirstToolCallTransport("invalid-params");
+        var transport = new FailsFirstToolCallTransport("invalid-params", "{\"readOnlyHint\":true}");
         var tools = await Client.ConnectAsync(transport, new McpClientOptions { MaxRetries = 2 });
         using var input = JsonDocument.Parse("{\"value\":\"test\"}");
 
@@ -327,7 +448,7 @@ public sealed class McpClientTests
     )]
     public async Task ShouldNotRetryAuthFailures()
     {
-        var transport = new FailsFirstToolCallTransport("auth");
+        var transport = new FailsFirstToolCallTransport("auth", "{\"readOnlyHint\":true}");
         var tools = await Client.ConnectAsync(transport, new McpClientOptions { MaxRetries = 2 });
         using var input = JsonDocument.Parse("{\"value\":\"test\"}");
 
@@ -346,7 +467,7 @@ public sealed class McpClientTests
     )]
     public async Task ShouldNotRetrySuccessfulMcpToolResultsWithIsError()
     {
-        var transport = new FailsFirstToolCallTransport("tool-result-error");
+        var transport = new FailsFirstToolCallTransport("tool-result-error", "{\"readOnlyHint\":true}");
         var tools = await Client.ConnectAsync(transport, new McpClientOptions { MaxRetries = 2 });
         using var input = JsonDocument.Parse("{\"value\":\"test\"}");
 
@@ -1033,7 +1154,8 @@ public sealed class McpClientTests
         ) => Task.CompletedTask;
     }
 
-    private sealed class FailsFirstToolCallTransport(string failure) : IMcpTransport
+    private sealed class FailsFirstToolCallTransport(string failure, string? annotations = null)
+        : IMcpTransport
     {
         public int ToolCallAttempts { get; private set; }
 
@@ -1052,7 +1174,7 @@ public sealed class McpClientTests
                     break;
                 case "tools/list":
                     json =
-                        "{\"tools\":[{\"name\":\"retry-tool\",\"description\":\"A retry test tool\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"}}}}]}";
+                        "{\"tools\":[{\"name\":\"retry-tool\",\"description\":\"A retry test tool\"," + (annotations is null ? "" : "\"annotations\":" + annotations + ",") + "\"inputSchema\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"}}}}]}";
                     break;
                 case "tools/call":
                     ToolCallAttempts++;
@@ -1066,6 +1188,17 @@ public sealed class McpClientTests
                                 throw new MCPClientError(
                                     "not retryable by default",
                                     statusCode: 418
+                                );
+                            case "connection-refused":
+                                throw new System.Net.Sockets.SocketException(
+                                    (int)System.Net.Sockets.SocketError.ConnectionRefused
+                                );
+                            case "nested-connection-refused":
+                                throw new System.Net.Http.HttpRequestException(
+                                    "fetch failed",
+                                    new System.Net.Sockets.SocketException(
+                                        (int)System.Net.Sockets.SocketError.ConnectionRefused
+                                    )
                                 );
                             case "network":
                                 throw new System.Net.Sockets.SocketException(
