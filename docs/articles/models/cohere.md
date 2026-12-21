@@ -63,7 +63,7 @@ foreach (var entry in metadata!.RelevantSpans)
 
 ## Chat options
 
-Pass the `cohere` provider options to a chat call. A parameter is only sent when its option is set.
+Pass the `cohere` provider options to a chat call. `CohereLanguageModelChatOptions` types `SafetyMode` (`CohereSafetyMode`), `CitationMode` (`CohereCitationMode`), `StrictTools`, `Logprobs` and `Priority`, and you assign it to `ProviderOptions` as it is. A parameter is only sent when its option is set.
 
 | Option | Sent as | Values |
 | --- | --- | --- |
@@ -82,7 +82,11 @@ var result = await Ai.GenerateTextAsync(
     {
         Model = CohereProvider.Create().LanguageModel("command-r-08-2024"),
         Prompt = "Write a vegetarian lasagna recipe for 4 people.",
-        ProviderOptions = new SharedProviderOptions { { "cohere", new { safetyMode = "STRICT", priority = 1 } } },
+        ProviderOptions = new CohereLanguageModelChatOptions
+        {
+            SafetyMode = CohereSafetyMode.Strict,
+            Priority = 1,
+        },
     }
 );
 ```
@@ -205,7 +209,7 @@ Console.WriteLine("Warnings: " + result.Warnings.Count);
 
 ### Transcription options
 
-Pass these under `providerOptions.cohere`. They are read by `CohereTranscriptionModelOptions`. A value of the wrong type or outside its range throws a `TypeValidationException` before the request is sent.
+Pass these under `providerOptions.cohere`. `CohereTranscriptionModelOptions` types them (`Language`, `Temperature`, `TranscriptMode` as `CohereTranscriptMode`), and you assign it to `ProviderOptions` as it is. A value of the wrong type or outside its range throws a `TypeValidationException` before the request is sent.
 
 | Option | Sent as | Values |
 | --- | --- | --- |
@@ -225,7 +229,11 @@ var result = await Transcribe.TranscribeAsync(
         Audio = await File.ReadAllBytesAsync(audioPath),
         // transcriptMode "clean" removes filler words and repetitions from the transcript.
         // language "en" skips automatic language detection.
-        ProviderOptions = new SharedProviderOptions { { "cohere", new { transcriptMode = "clean", language = "en" } } },
+        ProviderOptions = new CohereTranscriptionModelOptions
+        {
+            TranscriptMode = CohereTranscriptMode.Clean,
+            Language = "en",
+        },
     }
 );
 
@@ -234,7 +242,7 @@ Console.WriteLine("Duration: " + result.DurationInSeconds);
 Console.WriteLine("Language: " + result.Language);
 Console.WriteLine("Warnings: " + result.Warnings.Count);
 ```
-<sup><a href='/examples/TranscribeCohereTranscriptMode/Program.cs#L22-L40' title='Snippet source file'>snippet source</a> | <a href='#snippet-transcribe-cohere-transcript-mode' title='Start of snippet'>anchor</a></sup>
+<sup><a href='/examples/TranscribeCohereTranscriptMode/Program.cs#L22-L44' title='Snippet source file'>snippet source</a> | <a href='#snippet-transcribe-cohere-transcript-mode' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
 Transcribe 2 models always request the `verbose_json` response format, so `DurationInSeconds` is set. The first-generation models reject that format and never get it. For a model id that the catalog does not list, the format is requested only for word timestamps. The `file` part is always the last multipart field, because Cohere rejects form fields after it.

@@ -5,7 +5,6 @@
 using System.Text;
 using System.Text.Json;
 using Vercel.AI.Operations;
-using Vercel.AI.Provider;
 
 namespace Vercel.AI.Tests;
 
@@ -476,7 +475,10 @@ public sealed class UploadAndSpeechTests
                 Speed = 0.8,
                 Language = "en",
                 Headers = new Dictionary<string, string> { ["X-Test"] = "yes" },
-                ProviderOptions = new SharedProviderOptions { { "openai", new { } } },
+                ProviderOptions = new Vercel.AI.Provider.SharedProviderOptions
+                {
+                    { "openai", new { } },
+                },
             }
         );
         Assert.Equal("Hello", model.Call!.Text);

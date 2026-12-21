@@ -92,7 +92,7 @@ var result = await Ai.GenerateTextAsync(
         {
             ReasoningEffort = "max",
             ReasoningSummary = "auto",
-        }.ToProviderOptions(),
+        },
     }
 );
 

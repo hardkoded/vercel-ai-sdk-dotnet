@@ -29,9 +29,10 @@ var result = await Transcribe.TranscribeAsync(
         Audio = await File.ReadAllBytesAsync(audioPath),
         // transcriptMode "clean" removes filler words and repetitions from the transcript.
         // language "en" skips automatic language detection.
-        ProviderOptions = new SharedProviderOptions
+        ProviderOptions = new CohereTranscriptionModelOptions
         {
-            { "cohere", new { transcriptMode = "clean", language = "en" } },
+            TranscriptMode = CohereTranscriptMode.Clean,
+            Language = "en",
         },
     }
 );

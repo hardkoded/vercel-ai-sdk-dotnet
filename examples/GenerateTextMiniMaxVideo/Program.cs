@@ -17,7 +17,7 @@ var model = MiniMaxProvider.Create().Chat("minimax-m3.1-flash");
 
 // generate-text/minimax/video.ts
 var fileId = Environment.GetEnvironmentVariable("MINIMAX_VIDEO_FILE_ID");
-var partOptions = new MiniMaxVideoPartOptions { Fps = 1 }.ToProviderOptions();
+var partOptions = new MiniMaxVideoPartOptions { Fps = 1 };
 
 // A URL works too: new FileContentPart("video/mp4", "https://samplelib.com/mp4/sample-20s.mp4", null, null)
 var video = !string.IsNullOrEmpty(fileId)

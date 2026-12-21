@@ -4,12 +4,16 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Google;
 
 /// <summary>Call-level options for Gemini decision models. Maps to <c>GoogleDecisionModelOptions</c>.</summary>
-public sealed class GoogleDecisionModelOptions
+public sealed class GoogleDecisionModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>
     /// Default visual resolution for image, PDF, and video state: <c>low</c>, <c>medium</c>, <c>high</c>, or <c>ultra_high</c>.
     /// A file's own <see cref="GoogleDecisionFileOptions.Resolution"/> takes precedence. Audio is not affected.
@@ -33,8 +37,11 @@ public sealed class GoogleDecisionModelOptions
 }
 
 /// <summary>Per-file options for Gemini decision model state. Maps to <c>GoogleDecisionFileOptions</c>.</summary>
-public sealed class GoogleDecisionFileOptions
+public sealed class GoogleDecisionFileOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>
     /// Visual resolution for this image, PDF, or video: <c>low</c>, <c>medium</c>, <c>high</c>, or <c>ultra_high</c>.
     /// <c>ultra_high</c> is supported for images only.

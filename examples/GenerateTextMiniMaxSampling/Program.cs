@@ -28,7 +28,7 @@ var result = await Ai.GenerateTextAsync(
         {
             Thinking = new MiniMaxThinkingOptions { Type = "adaptive" },
             Effort = "low",
-        }.ToProviderOptions(),
+        },
         Prompt = "Invent three names for a café on the moon.",
     }
 );

@@ -79,8 +79,11 @@ public sealed class GoogleImageMetadata
 }
 
 /// <summary>Per-file options for Gemini GenerateContent, including tool-result files. Maps to <c>GoogleFilePartOptions</c>.</summary>
-public sealed class GoogleFilePartOptions
+public sealed class GoogleFilePartOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>Rendering resolution for this file, including tool-result files.</summary>
     [JsonPropertyName("mediaResolution")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

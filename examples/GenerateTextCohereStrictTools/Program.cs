@@ -36,10 +36,7 @@ var result = await Ai.GenerateTextAsync(
         Model = CohereProvider.Create().LanguageModel("command-a-03-2025"),
         Tools = [WeatherTool()],
         Prompt = "What is the weather in San Francisco?",
-        ProviderOptions = new Dictionary<string, JsonElement>
-        {
-            ["cohere"] = JsonDocument.Parse("""{"strictTools":true}""").RootElement.Clone(),
-        },
+        ProviderOptions = new CohereLanguageModelChatOptions { StrictTools = true },
     }
 );
 

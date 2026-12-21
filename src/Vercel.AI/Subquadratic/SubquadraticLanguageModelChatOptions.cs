@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Subquadratic;
 
@@ -22,8 +23,11 @@ public static class SubquadraticChatModelId
 /// <c>providerOptions.subquadratic</c> are forwarded to the request body unchanged. Maps to
 /// <c>SubquadraticLanguageModelChatOptions</c> (an alias of <c>OpenAICompatibleLanguageModelChatOptions</c>).
 /// </summary>
-public sealed class SubquadraticLanguageModelChatOptions
+public sealed class SubquadraticLanguageModelChatOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>A unique identifier representing your end-user, which can help providers monitor and detect abuse.</summary>
     public string? User { get; set; }
 

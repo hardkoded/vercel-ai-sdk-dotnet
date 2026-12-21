@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Google;
 
@@ -19,8 +20,11 @@ public sealed class GoogleCacheControl
 /// Provider options of Gemini GenerateContent, set under <c>providerOptions.google</c>. Only <see cref="CacheControl"/> is
 /// typed so far. Maps to <c>GoogleLanguageModelOptions</c>.
 /// </summary>
-public sealed class GoogleLanguageModelOptions
+public sealed class GoogleLanguageModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>Controls request-level context caching. <c>Mode = "OFF"</c> opts out of implicit cache writes for the request.</summary>
     public GoogleCacheControl? CacheControl { get; set; }
 

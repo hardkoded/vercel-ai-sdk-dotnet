@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Meta;
 
@@ -12,8 +13,11 @@ namespace Vercel.AI.Meta;
 /// follows the OpenAI Responses API, so these are the OpenAI Responses options that the Meta Model API documents. Maps
 /// to <c>MetaLanguageModelResponsesOptions</c>.
 /// </summary>
-public sealed class MetaLanguageModelResponsesOptions
+public sealed class MetaLanguageModelResponsesOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>
     /// Additional output to include in the response. <c>reasoning.encrypted_content</c> returns the encrypted reasoning
     /// of stored responses (<c>store: true</c>). Requests with <c>store: false</c> include it automatically. Meta

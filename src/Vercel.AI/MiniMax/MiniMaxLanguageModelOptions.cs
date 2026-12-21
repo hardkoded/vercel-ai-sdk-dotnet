@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.MiniMax;
 
@@ -20,8 +21,11 @@ public sealed class MiniMaxThinkingOptions
 }
 
 /// <summary>The <c>minimax</c> provider options of a chat call. Maps to <c>MiniMaxLanguageModelOptions</c> (<c>minimaxLanguageModelOptions</c>).</summary>
-public sealed class MiniMaxLanguageModelOptions
+public sealed class MiniMaxLanguageModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>Efforts accepted by <see cref="Effort"/>.</summary>
     public static IReadOnlyList<string> MiniMaxEfforts { get; } =
         new[] { "low", "medium", "high", "xhigh", "max" };
@@ -82,8 +86,11 @@ public sealed class MiniMaxLanguageModelOptions
 }
 
 /// <summary>Cache options for M3.1 and later models system messages and text parts. Maps to <c>MiniMaxCacheControlOptions</c>.</summary>
-public sealed class MiniMaxCacheControlOptions
+public sealed class MiniMaxCacheControlOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>Marks a stable prompt prefix for caching with <c>{ type: 'ephemeral' }</c>. A cache hit is not guaranteed.</summary>
     public bool CacheControl { get; set; }
 
@@ -101,8 +108,11 @@ public sealed class MiniMaxCacheControlOptions
 }
 
 /// <summary>Provider options of an image file part for M3.1 and later models. Maps to <c>MiniMaxImagePartOptions</c>.</summary>
-public sealed class MiniMaxImagePartOptions
+public sealed class MiniMaxImagePartOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>Details accepted by <see cref="Detail"/>.</summary>
     public static IReadOnlyList<string> MiniMaxImageDetails { get; } =
         new[] { "low", "default", "high" };
@@ -126,8 +136,11 @@ public sealed class MiniMaxImagePartOptions
 }
 
 /// <summary>Provider options of a video file part for M3.1 and later models. Maps to <c>MiniMaxVideoPartOptions</c>.</summary>
-public sealed class MiniMaxVideoPartOptions
+public sealed class MiniMaxVideoPartOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>Video frame sampling rate in frames per second, from 0.2 to 5.</summary>
     public double? Fps { get; set; }
 

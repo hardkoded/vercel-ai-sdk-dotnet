@@ -5,13 +5,17 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using Vercel.AI.Provider;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.DeepSeek;
 
 /// <summary>The <c>deepseek</c> provider options of a chat call. Maps to <c>DeepSeekLanguageModelChatOptions</c>.</summary>
-public sealed class DeepSeekLanguageModelChatOptions
+public sealed class DeepSeekLanguageModelChatOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     private static readonly string[] ThinkingTypes = ["adaptive", "enabled", "disabled"];
     private static readonly string[] ReasoningEfforts = ["low", "medium", "high", "xhigh", "max"];
     private static readonly Regex UserIdPattern = new(
@@ -283,8 +287,11 @@ public sealed class DeepSeekLanguageModelChatOptions
 }
 
 /// <summary>The <c>deepseek</c> provider options of a chat message. Maps to <c>DeepSeekMessageProviderOptions</c>.</summary>
-public class DeepSeekMessageProviderOptions
+public class DeepSeekMessageProviderOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>The name of the participant represented by the message. Supported on system, user, and assistant messages.</summary>
     public string? Name { get; set; }
 
@@ -409,8 +416,11 @@ public sealed class DeepSeekAssistantMessageProviderOptions : DeepSeekMessagePro
 }
 
 /// <summary>The <c>deepseek</c> provider options of an image part. Maps to <c>DeepSeekFilePartProviderOptions</c>.</summary>
-public sealed class DeepSeekFilePartProviderOptions
+public sealed class DeepSeekFilePartProviderOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     private static readonly string[] ImageDetails = ["low", "high", "original", "auto"];
 
     /// <summary>Controls how DeepSeek processes an image sent as an <c>image_url</c> part: <c>low</c>, <c>high</c>, <c>original</c> or <c>auto</c>.</summary>

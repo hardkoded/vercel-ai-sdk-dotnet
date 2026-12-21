@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.KlingAI;
 
@@ -12,8 +13,11 @@ namespace Vercel.AI.KlingAI;
 /// The <c>klingai</c> provider options of a video call. A null value counts as not set.
 /// Maps to <c>KlingAIVideoModelOptions</c> and its schemas in <c>klingai-video-model-options.ts</c>.
 /// </summary>
-public sealed class KlingAIVideoModelOptions
+public sealed class KlingAIVideoModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>Creates options to set and pass to <see cref="ToProviderOptions"/>.</summary>
     public KlingAIVideoModelOptions() { }
 

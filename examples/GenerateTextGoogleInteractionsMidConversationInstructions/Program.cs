@@ -100,7 +100,7 @@ var second = await Ai.GenerateTextAsync(
                     SystemInput = true,
                     RemovedTools = ["refund"],
                     AddedTools = ["escalate"],
-                }.ToProviderOptions()
+                }
             ),
             new UserModelMessage("Please refund order 12345."),
         },

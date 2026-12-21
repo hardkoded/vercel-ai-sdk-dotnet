@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Zai;
 
@@ -54,8 +55,11 @@ public sealed class ZaiThinking
 }
 
 /// <summary>The <c>zai</c> provider options of a chat call. Maps to <c>ZaiLanguageModelChatOptions</c>.</summary>
-public sealed class ZaiLanguageModelChatOptions
+public sealed class ZaiLanguageModelChatOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>Enables or disables sampling. When disabled, temperature and topP do not take effect.</summary>
     public bool? DoSample { get; set; }
 

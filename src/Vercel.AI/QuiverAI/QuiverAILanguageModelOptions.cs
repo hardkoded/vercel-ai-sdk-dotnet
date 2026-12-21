@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.QuiverAI;
 
@@ -31,8 +32,11 @@ public enum QuiverAIReasoningSummary
 }
 
 /// <summary>The <c>quiverai</c> provider options of a language model call. Maps to <c>QuiverAILanguageModelOptions</c>.</summary>
-public sealed class QuiverAILanguageModelOptions
+public sealed class QuiverAILanguageModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>Controls the amount of reasoning used by the model.</summary>
     public QuiverAIReasoningEffort? ReasoningEffort { get; set; }
 

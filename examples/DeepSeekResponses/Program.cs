@@ -26,7 +26,7 @@ var result = await Ai.GenerateTextAsync(
         {
             ReasoningEffort = "low",
             UserId = "example_user",
-        }.ToProviderOptions(),
+        },
     }
 );
 

@@ -41,10 +41,7 @@ foreach (
                         $"You are a JavaScript expert. Analyze this error:\n{reference}"
                     )
                     {
-                        ProviderOptions = new MiniMaxCacheControlOptions
-                        {
-                            CacheControl = true,
-                        }.ToProviderOptions(),
+                        ProviderOptions = new MiniMaxCacheControlOptions { CacheControl = true },
                     },
                     new TextContentPart(question),
                 ]),

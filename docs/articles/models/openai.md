@@ -75,7 +75,7 @@ var audio = new FileContentPart("audio/pcm", null, pcmBytes, null)
     {
         AudioFormat = new OpenAIResponsesAudioFormat("audio/pcm", sampleRate: 16000),
         PromptCacheBreakpoint = new OpenAIResponsesPromptCacheBreakpoint(),
-    }.ToProviderOptions(),
+    },
 };
 ```
 

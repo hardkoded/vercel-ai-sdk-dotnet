@@ -21,7 +21,7 @@ var result = await Ai.GenerateTextAsync(
         ProviderOptions = new MetaLanguageModelResponsesOptions
         {
             SafetyIdentifier = "ai-sdk-example",
-        }.ToProviderOptions(),
+        },
     }
 );
 

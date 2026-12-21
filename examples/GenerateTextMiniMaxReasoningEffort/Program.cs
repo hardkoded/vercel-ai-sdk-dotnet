@@ -26,7 +26,7 @@ var result = await Ai.GenerateTextAsync(
     {
         Model = model,
         MaxOutputTokens = 16384,
-        ProviderOptions = options.ToProviderOptions(),
+        ProviderOptions = options,
         Prompt = "What is the smallest positive integer divisible by every integer from 1 to 10?",
     }
 );

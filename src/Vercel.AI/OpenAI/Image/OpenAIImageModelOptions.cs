@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.OpenAI;
 
@@ -30,8 +31,11 @@ public sealed class OpenAIImageSvgOptions
 /// API (Azure) accept these options under their own provider options key. Maps to <c>OpenAIImageModelOptions</c> and to
 /// <c>openaiImageModelGenerationOptionsShape</c> and <c>openaiImageModelEditOptionsShape</c> in <c>openai-image-model-options.ts</c>.
 /// </summary>
-public class OpenAIImageModelOptions
+public class OpenAIImageModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     // Shared by generations and edits: the base object of the upstream shape.
     private static readonly string[] BaseKeys =
     [

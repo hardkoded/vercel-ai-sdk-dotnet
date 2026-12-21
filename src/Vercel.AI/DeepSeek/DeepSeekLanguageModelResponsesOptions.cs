@@ -4,13 +4,17 @@
 
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Vercel.AI.Provider;
 using Vercel.AI.Util;
 
 namespace Vercel.AI.DeepSeek;
 
 /// <summary>The <c>deepseek</c> provider options of a Responses call. Maps to <c>DeepSeekLanguageModelResponsesOptions</c>.</summary>
-public sealed class DeepSeekLanguageModelResponsesOptions
+public sealed class DeepSeekLanguageModelResponsesOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     private static readonly string[] ThinkingTypes = { "enabled", "disabled" };
     private static readonly string[] ReasoningEfforts = { "low", "high", "max" };
     private static readonly Regex UserIdPattern = new Regex(

@@ -21,7 +21,7 @@ var result = await Ai.GenerateTextAsync(
         {
             ReasoningEffort = "max",
             SafetyIdentifier = "ai-sdk-example",
-        }.ToProviderOptions(),
+        },
     }
 );
 

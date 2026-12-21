@@ -21,7 +21,7 @@ var stream = Ai.StreamTextAsync(
         ProviderOptions = new MetaLanguageModelResponsesOptions
         {
             SafetyIdentifier = "ai-sdk-example",
-        }.ToProviderOptions(),
+        },
     }
 );
 

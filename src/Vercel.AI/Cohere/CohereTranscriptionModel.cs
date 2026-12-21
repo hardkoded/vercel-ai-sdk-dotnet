@@ -293,7 +293,10 @@ public sealed class CohereTranscriptionModel : ITranscriptionModel, ITranscripti
 
         if (cohereOptions?.TranscriptMode is { } transcriptMode)
         {
-            form.Add(new StringContent(transcriptMode), "transcript_mode");
+            form.Add(
+                new StringContent(transcriptMode.ToString().ToLowerInvariant()),
+                "transcript_mode"
+            );
         }
 
         if (responseFormat is not null)

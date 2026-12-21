@@ -21,7 +21,7 @@ var result = await Ai.GenerateTextAsync(
         ProviderOptions = new MiniMaxLanguageModelOptions
         {
             Thinking = new MiniMaxThinkingOptions { Type = "adaptive" },
-        }.ToProviderOptions(),
+        },
     }
 );
 

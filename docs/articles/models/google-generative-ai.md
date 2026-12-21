@@ -94,7 +94,7 @@ var result = await Decide.DecideAsync(
                 ProviderOptions = new GoogleDecisionFileOptions
                 {
                     Resolution = "ultra_high",
-                }.ToProviderOptions(),
+                },
             },
             new DecisionFilePart("application/pdf", FilePartInput.FromBytes(File.ReadAllBytes("contract.pdf"))),
         ]),
@@ -102,7 +102,7 @@ var result = await Decide.DecideAsync(
         {
             ["signed"] = new("boolean", "Is the contract signed?"),
         },
-        ProviderOptions = new GoogleDecisionModelOptions { MediaResolution = "low" }.ToProviderOptions(),
+        ProviderOptions = new GoogleDecisionModelOptions { MediaResolution = "low" },
     }
 );
 ```
