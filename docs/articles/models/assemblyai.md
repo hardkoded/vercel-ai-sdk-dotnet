@@ -35,6 +35,8 @@ await File.WriteAllBytesAsync("speech.mp3", result.Audio);
 <sup><a href='/examples/ProviderDocs/AssemblyaiDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-assemblyai-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
+AssemblyAI has a typed options class for each endpoint. Assign an `AssemblyAITranscriptionModelOptions` (with `Streaming`, an `AssemblyAIStreamingOptions`, for realtime models) or an `AssemblyAISpeechModelOptions` to `ProviderOptions` as it is. Their properties are the AssemblyAI options in PascalCase.
+
 See the [Providers](providers.md) guide for authentication and provider options.
 
 ## Model capabilities

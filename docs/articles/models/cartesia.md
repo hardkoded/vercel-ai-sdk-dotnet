@@ -33,6 +33,8 @@ Console.WriteLine(result.Text);
 <sup><a href='/examples/ProviderDocs/CartesiaDocs.cs#L18-L29' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-cartesia-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
+Assign a `CartesiaTranscriptionModelOptions` (`Language`, `TimestampGranularities` and `Streaming`, a `CartesiaStreamingTranscriptionOptions` with `Keyterms`, `TurnEndTimeoutMs` and the turn thresholds) or a `CartesiaSpeechModelOptions` (`Container`, `Encoding`, `SampleRate`, `BitRate`, `Speed`, `Volume`, `Emotion`, `Language`, `Locale`, `Normalization` and `PronunciationDictionaryId`) to `ProviderOptions` as it is.
+
 See the [Providers](providers.md) guide for authentication and provider options.
 
 ## Model capabilities

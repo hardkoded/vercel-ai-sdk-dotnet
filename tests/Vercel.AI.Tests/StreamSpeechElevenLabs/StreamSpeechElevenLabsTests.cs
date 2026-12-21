@@ -58,9 +58,9 @@ public sealed class StreamSpeechElevenLabsTests
                 CancellationToken = timeout.Token,
                 Model = Model(modelId),
                 TextStream = Script(),
-                ProviderOptions = new SharedProviderOptions
+                ProviderOptions = new ElevenLabsSpeechModelOptions
                 {
-                    { "elevenlabs", new { dialogue = new { voices = new[] { Alice, Bob } } } },
+                    Dialogue = new ElevenLabsDialogueOptions { Voices = [Alice, Bob] },
                 },
             }
         );

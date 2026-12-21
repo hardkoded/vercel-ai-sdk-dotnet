@@ -35,4 +35,6 @@ Console.WriteLine(result.Text);
 <sup><a href='/examples/ProviderDocs/AzureOpenaiDocs.cs#L18-L30' title='Snippet source file'>snippet source</a> | <a href='#snippet-models-azure-openai-1' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
+For transcription, assign an `AzureTranscriptionModelOptions` (`Api`, `Language`, `Timestamps`, `TranscribeStyle`, `Locales`, `Diarization` and `PhraseList`) to `ProviderOptions` as it is. Its options go under `azure`. The OpenAI transcription options of an Azure OpenAI deployment are an `OpenAITranscriptionModelOptions`, and the OpenAI speech options an `OpenAISpeechModelOptions`.
+
 See the [Providers](providers.md) guide for authentication and provider options.

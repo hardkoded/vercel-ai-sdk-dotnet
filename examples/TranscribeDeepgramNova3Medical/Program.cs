@@ -2,11 +2,9 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using Vercel.AI.Deepgram;
 using Vercel.AI.OpenAICompatible;
 using Vercel.AI.Operations;
-using Vercel.AI.Provider;
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DEEPGRAM_API_KEY")))
 {
@@ -35,7 +33,7 @@ var result = await Transcribe.TranscribeAsync(
     {
         Model = (ITranscriptionCaller)provider.TranscriptionModel("nova-3-medical"),
         Audio = speech.Audio.Data,
-        ProviderOptions = new SharedProviderOptions { { "deepgram", new { smartFormat = true } } },
+        ProviderOptions = new DeepgramTranscriptionModelOptions { SmartFormat = true },
     }
 );
 

@@ -13,20 +13,19 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DEEPGRAM_API_KEY"))
 }
 
 #region generate-speech-deepgram-flux
-// Flux TTS: the 'flux' family composes the upstream voice model from the
-// voice and language options (flux-haley-en).
-var model = (DeepgramProvider.DeepgramSpeechModel)DeepgramProvider.Create().SpeechModel("flux");
-var result = await model.GenerateAsync(
-    new DeepgramSpeechRequest("Hello, welcome to Deepgram! This is a test of Flux text to speech.")
+var result = await GenerateSpeech.GenerateSpeechAsync(
+    new GenerateSpeechRequest
     {
+        Model = DeepgramProvider.Create().SpeechModel("flux"),
+        Text = "Hello, welcome to Deepgram! This is a test of Flux text to speech.",
         Voice = "haley",
-        ProviderOptions = OperationJson.Parse("""{"deepgram":{"expressivity":1}}"""),
+        ProviderOptions = new DeepgramSpeechModelOptions { Expressivity = 1 },
     },
     CancellationToken.None
 );
 
-Console.WriteLine("Audio bytes: " + result.Audio.Length);
+Console.WriteLine("Audio bytes: " + result.Audio.Data.Length);
 Console.WriteLine("Warnings: " + result.Warnings.Count);
 Console.WriteLine("Provider Metadata: " + result.ProviderMetadata);
-await File.WriteAllBytesAsync("speech.mp3", result.Audio);
+await File.WriteAllBytesAsync("speech.mp3", result.Audio.Data);
 #endregion
