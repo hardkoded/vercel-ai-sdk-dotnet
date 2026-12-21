@@ -245,7 +245,10 @@ public sealed class AnthropicStream
         }
         else if (type == "message_delta")
         {
-            MessageDelta(node);
+            foreach (var part in MessageDelta(node))
+            {
+                yield return part;
+            }
         }
         else if (type == "message_stop")
         {
@@ -1223,60 +1226,65 @@ public sealed class AnthropicStream
             }
             else
             {
-                yield return new ToolInputEndStreamPart(block.ToolCallId);
-
-                // For code_execution, inject 'programmatic-tool-call' when the input has { code } format.
-                if (block.ProviderToolName == "code_execution")
+                foreach (var part in FinishToolCall(block, arguments))
                 {
-                    try
-                    {
-                        if (
-                            JsonNode.Parse(arguments) is JsonObject parsed
-                            && parsed.ContainsKey("code")
-                            && !parsed.ContainsKey("type")
-                        )
-                        {
-                            var typed = new JsonObject { ["type"] = "programmatic-tool-call" };
-                            foreach (var property in parsed)
-                            {
-                                typed[property.Key] = property.Value?.DeepClone();
-                            }
-
-                            arguments = Stringify(typed);
-                        }
-                    }
-                    catch (JsonException)
-                    {
-                        // Ignore parse errors and use the original input.
-                    }
+                    yield return part;
                 }
-
-                JsonElement? metadata = null;
-                if (block.Caller != null)
-                {
-                    metadata = ParseElement(
-                        new JsonObject
-                        {
-                            ["anthropic"] = new JsonObject
-                            {
-                                ["caller"] = block.Caller.DeepClone(),
-                            },
-                        }.ToJsonString()
-                    );
-                }
-
-                yield return new ToolCallStreamPart(
-                    block.ToolCallId,
-                    block.CustomToolName ?? CustomName(block.ToolName),
-                    arguments,
-                    metadata
-                )
-                {
-                    ProviderExecuted = block.ProviderExecuted,
-                    Dynamic = block.Dynamic,
-                };
             }
         }
+    }
+
+    private IEnumerable<LanguageModelStreamPart> FinishToolCall(Block block, string arguments)
+    {
+        yield return new ToolInputEndStreamPart(block.ToolCallId);
+
+        // For code_execution, inject 'programmatic-tool-call' when the input has { code } format.
+        if (block.ProviderToolName == "code_execution")
+        {
+            try
+            {
+                if (
+                    JsonNode.Parse(arguments) is JsonObject parsed
+                    && parsed.ContainsKey("code")
+                    && !parsed.ContainsKey("type")
+                )
+                {
+                    var typed = new JsonObject { ["type"] = "programmatic-tool-call" };
+                    foreach (var property in parsed)
+                    {
+                        typed[property.Key] = property.Value?.DeepClone();
+                    }
+
+                    arguments = Stringify(typed);
+                }
+            }
+            catch (JsonException)
+            {
+                // Ignore parse errors and use the original input.
+            }
+        }
+
+        JsonElement? metadata = null;
+        if (block.Caller != null)
+        {
+            metadata = ParseElement(
+                new JsonObject
+                {
+                    ["anthropic"] = new JsonObject { ["caller"] = block.Caller.DeepClone() },
+                }.ToJsonString()
+            );
+        }
+
+        yield return new ToolCallStreamPart(
+            block.ToolCallId,
+            block.CustomToolName ?? CustomName(block.ToolName),
+            arguments,
+            metadata
+        )
+        {
+            ProviderExecuted = block.ProviderExecuted,
+            Dynamic = block.Dynamic,
+        };
     }
 
     private LanguageModelStreamPart CreateTextEnd(string id, List<JsonElement> citations)
@@ -1343,10 +1351,35 @@ public sealed class AnthropicStream
         return stopReason == "pause_turn" || stopReason == "tool_use";
     }
 
-    private void MessageDelta(JsonObject node)
+    private IEnumerable<LanguageModelStreamPart> MessageDelta(JsonObject node)
     {
         var delta = node["delta"] as JsonObject;
         var stop = Text(delta?["stop_reason"]);
+
+        // At the output limit Anthropic can omit content_block_stop.
+        // Preserve partial client inputs for validation and reporting.
+        if (stop == "max_tokens" && !_invalid)
+        {
+            foreach (var entry in _blocks.OrderBy(pair => pair.Key).ToArray())
+            {
+                var block = entry.Value;
+                if (
+                    block.Kind == "tool"
+                    && !block.ProviderExecuted
+                    && block.ToolsetMember == null
+                    && !(_usesJsonTool && block.ToolName == "json")
+                )
+                {
+                    _blocks.Remove(entry.Key);
+                    var arguments = block.Input.Length == 0 ? "{}" : block.Input.ToString();
+                    foreach (var part in FinishToolCall(block, arguments))
+                    {
+                        yield return part;
+                    }
+                }
+            }
+        }
+
         if (stop != null)
         {
             _finish = stop;
