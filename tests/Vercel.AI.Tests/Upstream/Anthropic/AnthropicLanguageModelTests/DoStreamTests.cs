@@ -18,6 +18,42 @@ public sealed partial class DoStreamTests
     private const string Undefined = "<undefined>";
 
     [Theory]
+    [InlineData("")]
+    [InlineData("{\"city\":")]
+    [UpstreamTest(
+        "packages/anthropic/src/anthropic-language-model.test.ts::AnthropicLanguageModel > doStream::reports a tool input cut off at max_tokens (%s)",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "3a6896ad7cda2e2b20ea46bf1cbeefeb06ebd2ba"
+    )]
+    public async Task Reports_a_tool_input_cut_off_at_max_tokens(string partial)
+    {
+        var parts = await StreamAsync(
+            "data: {\"type\":\"message_start\",\"message\":{\"id\":\"msg-1\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"model\":\"claude-3-haiku-20240307\",\"stop_reason\":null,\"usage\":{\"input_tokens\":1,\"output_tokens\":1}}}\n\n"
+                + "data: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"tool_use\",\"id\":\"call-1\",\"name\":\"weather\",\"input\":{}}}\n\n"
+                + "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\""
+                + JsonSerializer.Serialize(partial)[1..^1]
+                + "\"}}\n\n"
+                + "data: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"max_tokens\",\"stop_sequence\":null},\"usage\":{\"output_tokens\":5}}\n\n"
+                + "data: {\"type\":\"message_stop\"}\n\n"
+        );
+
+        var relevant = parts
+            .Where(part =>
+                part is ToolInputEndStreamPart or ToolCallStreamPart or FinishStreamPart
+            )
+            .ToList();
+        Assert.Equal(3, relevant.Count);
+        Assert.Equal("call-1", Assert.IsType<ToolInputEndStreamPart>(relevant[0]).Id);
+        var call = Assert.IsType<ToolCallStreamPart>(relevant[1]);
+        Assert.Equal("call-1", call.ToolCallId);
+        Assert.Equal("weather", call.ToolName);
+        Assert.Equal(partial.Length == 0 ? "{}" : partial, call.ArgumentsJson);
+        var finish = Assert.IsType<FinishStreamPart>(relevant[2]);
+        Assert.Equal(FinishReason.Length, finish.FinishReason);
+        Assert.Equal("max_tokens", finish.RawFinishReason);
+    }
+
+    [Theory]
     [InlineData("empty")]
     [InlineData("metadata-only")]
     [InlineData("empty-text")]
