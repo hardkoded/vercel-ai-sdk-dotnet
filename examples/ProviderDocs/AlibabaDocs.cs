@@ -2,7 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using Vercel.AI;
 using Vercel.AI.Alibaba;
 using Vercel.AI.OpenAICompatible;
@@ -58,11 +57,9 @@ internal static class AlibabaDocs
             {
                 Model = AlibabaProvider.Create().LanguageModel("qwen4-max"),
                 Prompt = "How many \"r\"s are in the word \"strawberry\"?",
-                ProviderOptions = new Dictionary<string, JsonElement>
+                ProviderOptions = new AlibabaLanguageModelChatOptions
                 {
-                    ["alibaba"] = JsonDocument
-                        .Parse("""{"reasoningEffort":"xhigh"}""")
-                        .RootElement.Clone(),
+                    ReasoningEffort = AlibabaReasoningEffort.XHigh,
                 },
             }
         );
@@ -98,13 +95,14 @@ internal static class AlibabaDocs
                 new GenerateTextOptions
                 {
                     Model = AlibabaProvider.Create().LanguageModel("qwen4-max"),
-                    ProviderOptions = new Dictionary<string, JsonElement>
+                    ProviderOptions = new AlibabaLanguageModelChatOptions
                     {
-                        ["alibaba"] = JsonDocument
-                            .Parse(
-                                """{"enableThinking":false,"promptCacheOptions":{"mode":"implicit","ttl":"1h"}}"""
-                            )
-                            .RootElement.Clone(),
+                        EnableThinking = false,
+                        PromptCacheOptions = new AlibabaPromptCacheOptions
+                        {
+                            Mode = AlibabaPromptCacheMode.Implicit,
+                            Ttl = AlibabaPromptCacheTtl.OneHour,
+                        },
                     },
                     Messages =
                     [

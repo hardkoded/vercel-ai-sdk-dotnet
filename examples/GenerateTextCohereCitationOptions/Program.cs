@@ -2,7 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Text.Json;
 using Vercel.AI;
 using Vercel.AI.Cohere;
 using Vercel.AI.Provider;
@@ -14,7 +13,7 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("COHERE_API_KEY")))
 }
 
 // generate-text/cohere/citation-options.ts
-foreach (var mode in new[] { "ENABLED", "DISABLED" })
+foreach (var mode in new[] { CohereCitationMode.Enabled, CohereCitationMode.Disabled })
 {
     var result = await Ai.GenerateTextAsync(
         new GenerateTextOptions
@@ -31,12 +30,7 @@ foreach (var mode in new[] { "ENABLED", "DISABLED" })
                     ),
                 ]),
             ],
-            ProviderOptions = new Dictionary<string, JsonElement>
-            {
-                ["cohere"] = JsonDocument
-                    .Parse($$$"""{"citationOptions":{"mode":"{{{mode}}}"}}""")
-                    .RootElement.Clone(),
-            },
+            ProviderOptions = new CohereLanguageModelChatOptions { CitationMode = mode },
         }
     );
 

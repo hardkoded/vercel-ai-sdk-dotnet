@@ -3,31 +3,64 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
+using Vercel.AI.Provider;
 using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Alibaba;
 
-/// <summary>Alibaba embedding provider options, read from <c>providerOptions.alibaba</c>. Maps to <c>AlibabaEmbeddingModelOptions</c>.</summary>
-public sealed class AlibabaEmbeddingModelOptions
+/// <summary>
+/// Alibaba embedding provider options, sent under <c>providerOptions.alibaba</c>. Assign it to <c>ProviderOptions</c> as
+/// it is. Maps to <c>AlibabaEmbeddingModelOptions</c>.
+/// </summary>
+public sealed class AlibabaEmbeddingModelOptions : SharedProviderOptions
 {
+    /// <inheritdoc />
+    protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
+
     /// <summary>
-    /// Differentiates query text from document text for asymmetric retrieval tasks: <c>query</c> or <c>document</c>.
-    /// Defaults to <c>document</c>.
+    /// Differentiates query text from document text for asymmetric retrieval tasks. Defaults to
+    /// <see cref="AlibabaEmbeddingTextType.Document"/>.
     /// </summary>
-    public string? TextType { get; init; }
+    public AlibabaEmbeddingTextType? TextType { get; set; }
 
     /// <summary>
     /// The dimension of the output embedding vectors. Defaults to 1024.
     /// <c>text-embedding-v4</c> also supports 1536 and 2048 dimensions.
     /// </summary>
-    public int? Dimension { get; init; }
+    public int? Dimension { get; set; }
 
     /// <summary>
-    /// The output vector type: <c>dense</c>, <c>sparse</c> or <c>dense&amp;sparse</c>. Defaults to <c>dense</c>.
-    /// Sparse-only output is not supported by the embedding interface, which requires dense number arrays.
+    /// The output vector type. Defaults to <see cref="AlibabaEmbeddingOutputType.Dense"/>. Sparse-only output is not
+    /// supported by the embedding interface, which requires dense number arrays.
     /// </summary>
-    public string? OutputType { get; init; }
+    public AlibabaEmbeddingOutputType? OutputType { get; set; }
+
+    /// <summary>Returns the options under <c>alibaba</c>. Options that are not set are omitted.</summary>
+    public IReadOnlyDictionary<string, JsonElement> ToProviderOptions()
+    {
+        var json = new JsonObject();
+        if (TextType is { } textType)
+        {
+            json["textType"] = textType.ToWire();
+        }
+
+        if (Dimension is { } dimension)
+        {
+            json["dimension"] = dimension;
+        }
+
+        if (OutputType is { } outputType)
+        {
+            json["outputType"] = outputType.ToWire();
+        }
+
+        return new Dictionary<string, JsonElement>
+        {
+            [AlibabaProvider.ProviderId] = JsonSerializer.SerializeToElement(json),
+        };
+    }
 
     /// <summary>Parses <c>providerOptions.alibaba</c>. Maps to <c>parseProviderOptions</c> with <c>alibabaEmbeddingModelOptions</c>.</summary>
     /// <exception cref="InvalidArgumentException">An option has the wrong shape.</exception>
@@ -54,9 +87,15 @@ public sealed class AlibabaEmbeddingModelOptions
 
         return new AlibabaEmbeddingModelOptions
         {
-            TextType = Read(value, "textType")?.GetString(),
+            TextType = AlibabaOptionWire.FromWire<AlibabaEmbeddingTextType>(
+                Read(value, "textType")?.GetString(),
+                AlibabaOptionWire.ToWire
+            ),
             Dimension = Read(value, "dimension")?.GetInt32(),
-            OutputType = Read(value, "outputType")?.GetString(),
+            OutputType = AlibabaOptionWire.FromWire<AlibabaEmbeddingOutputType>(
+                Read(value, "outputType")?.GetString(),
+                AlibabaOptionWire.ToWire
+            ),
         };
     }
 

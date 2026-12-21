@@ -73,10 +73,7 @@ var result = await Extract.ExtractAsync(
                 Items = "text",
             },
         },
-        ProviderOptions = new SharedProviderOptions
-        {
-            { "scaledown", new { threshold = 0.5 } },
-        },
+        ProviderOptions = new ScaleDownExtractionModelOptions { Threshold = 0.5 },
     }
 );
 ```
@@ -89,7 +86,7 @@ var result = await Extract.ExtractAsync(
 - A `list` field returns up to 30 distinct matches in source order, or null `TextItems` when there are none. Each entry of `Items` keeps its confidence and source when ScaleDown reports them.
 - A text source converts ScaleDown's UTF-8 byte offsets to UTF-16 offsets in the original state part. JSON parts have no source location. A document match cites the file when its location can be established. The OCR text is in `result.ProviderMetadata` under `scaledown.ocrText`.
 - ScaleDown extracts spans and does not normalize values. `number`, `date`, `time`, `datetime`, `duration`, and lists of numbers or dates throw `ExtractionUnsupportedFieldTypeError` before the request. Use `text` fields to read amounts or dates verbatim.
-- `providerOptions.scaledown.threshold` sets the minimum confidence from 0 to 1 (default 0). `ScaleDownExtractionModelOptions` describes it. A value outside that range throws `InvalidArgumentException`.
+- `ScaleDownExtractionModelOptions.Threshold` sets the minimum confidence from 0 to 1 (default 0). Assign the options to `ProviderOptions` as they are. A value outside that range throws `InvalidArgumentException`.
 - `ReferenceDate`, `Reasoning`, and `MaxOutputTokens` are not supported. Each is reported as an `unsupported` warning and not sent. ScaleDown does not return `PNull` or guesses, so the model leaves them unset.
 
 `ScaleDownExtractionModel.Serialize()` and `ScaleDownExtractionModel.Deserialize(options)` carry the model across a workflow boundary. Errors are the same as for the decision model: a failed response throws `ApiException` with the `detail` text, and content that is not valid extraction JSON throws `InvalidResponseDataException`.
