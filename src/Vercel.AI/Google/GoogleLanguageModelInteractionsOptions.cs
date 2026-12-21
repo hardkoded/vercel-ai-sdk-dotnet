@@ -216,10 +216,13 @@ public sealed class GoogleInteractionsVideoResponseFormat : GoogleInteractionsRe
 
         if (Resolution is { } resolution)
         {
-            json["resolution"] = ProviderOptionsJson
-                .Camel(resolution)
-                .Substring(1)
-                .ToLowerInvariant();
+            json["resolution"] = resolution switch
+            {
+                GoogleInteractionsVideoResolution.P360 => "360p",
+                GoogleInteractionsVideoResolution.P720 => "720p",
+                GoogleInteractionsVideoResolution.P1080 => "1080p",
+                _ => "4k",
+            };
         }
 
         ProviderOptionsJson.Set(json, "duration", Duration);
