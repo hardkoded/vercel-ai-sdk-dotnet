@@ -1270,10 +1270,7 @@ public sealed class AnthropicStream
             metadata = ParseElement(
                 new JsonObject
                 {
-                    ["anthropic"] = new JsonObject
-                    {
-                        ["caller"] = block.Caller.DeepClone(),
-                    },
+                    ["anthropic"] = new JsonObject { ["caller"] = block.Caller.DeepClone() },
                 }.ToJsonString()
             );
         }

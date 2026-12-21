@@ -38,9 +38,7 @@ public sealed partial class DoStreamTests
         );
 
         var relevant = parts
-            .Where(part =>
-                part is ToolInputEndStreamPart or ToolCallStreamPart or FinishStreamPart
-            )
+            .Where(part => part is ToolInputEndStreamPart or ToolCallStreamPart or FinishStreamPart)
             .ToList();
         Assert.Equal(3, relevant.Count);
         Assert.Equal("call-1", Assert.IsType<ToolInputEndStreamPart>(relevant[0]).Id);
