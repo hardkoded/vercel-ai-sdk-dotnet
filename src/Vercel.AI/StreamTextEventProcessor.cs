@@ -173,7 +173,11 @@ internal sealed class StreamTextEventProcessor
 
                 if (nextChunkStartsRetry)
                 {
-                    Util.ArrayOutputStream.ArrayRetryStarts.Add(part, part);
+                    // A provider can reuse a part instance, so the marking must not fail when the key exists.
+                    if (!Util.ArrayOutputStream.ArrayRetryStarts.TryGetValue(part, out _))
+                    {
+                        Util.ArrayOutputStream.ArrayRetryStarts.Add(part, part);
+                    }
                     nextChunkStartsRetry = false;
                 }
 
