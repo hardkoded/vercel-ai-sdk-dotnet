@@ -20,7 +20,7 @@ var xai = XaiProvider.Create();
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)xai.Video("grok-imagine-video-1.5"),
+        Model = xai.Video("grok-imagine-video-1.5"),
         Prompt = new VideoPrompt(
             "The comic cat from <IMAGE_1> and the comic dog from <IMAGE_2> are having a playful chase through a sunlit park. "
                 + "Cinematic slow-motion, warm afternoon light."

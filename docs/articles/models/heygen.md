@@ -20,7 +20,7 @@ Video model:
 <!-- snippet: models-heygen-1 -->
 <a id='snippet-models-heygen-1'></a>
 ```cs
-var model = (IVideoCaller)HeyGenProvider.Create().Video("heygen-video-1");
+var model = HeyGenProvider.Create().Video("heygen-video-1");
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {

@@ -22,7 +22,7 @@ namespace Vercel.AI.Topaz;
 /// download URL Topaz returns. The operation is a JSON object with the <c>requestId</c> and the
 /// <c>outputContainer</c>.
 /// </summary>
-public sealed class TopazVideoModel : IVideoModel, IVideoCaller
+public sealed class TopazVideoModel : IVideoModel
 {
     private const int DefaultPollIntervalMillis = 2000;
     private const int DefaultPollTimeoutMillis = 600000;

@@ -15,7 +15,7 @@ namespace Vercel.AI.Gateway;
 /// SSE response from <c>/video-model</c>. <see cref="DoStartAsync"/> and <see cref="DoStatusAsync"/> use
 /// <c>/video-model/start</c> and <c>/video-model/status</c>. Maps to <c>GatewayVideoModel</c> in <c>gateway-video-model.ts</c>.
 /// </summary>
-public sealed class GatewayVideoModel : IVideoModel, IVideoCaller
+public sealed class GatewayVideoModel : IVideoModel
 {
     /// <summary>
     /// Maximum size of the result event: 512 * 1024 * 1024 characters. The result event contains

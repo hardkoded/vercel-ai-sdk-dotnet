@@ -17,7 +17,7 @@ var xai = XaiProvider.Create();
 var result = await GenerateVideo.GenerateVideoAsync(
     new GenerateVideoRequest
     {
-        Model = (IVideoCaller)xai.Video("grok-imagine-video-1.5"),
+        Model = xai.Video("grok-imagine-video-1.5"),
         Prompt = new VideoPrompt(
             "A continuous animated shot moves from a curious cat to a happy dog and ends on a wise owl, "
                 + "all in the same sunlit room."

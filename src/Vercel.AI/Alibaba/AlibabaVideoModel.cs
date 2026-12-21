@@ -49,7 +49,7 @@ public sealed class AlibabaVideoModelConfig
 /// Alibaba (DashScope) Wan video model. <see cref="DoStartAsync"/> creates a task and <see cref="DoStatusAsync"/> reads it.
 /// The operation is a JSON object with the <c>taskId</c>. Maps to <c>AlibabaVideoModel</c>.
 /// </summary>
-public sealed class AlibabaVideoModel : IVideoModel, IVideoCaller
+public sealed class AlibabaVideoModel : IVideoModel
 {
     // Maps SDK "WIDTHxHEIGHT" resolutions to Alibaba resolution tiers.
     private static readonly Dictionary<string, string> ResolutionTierMap = new(

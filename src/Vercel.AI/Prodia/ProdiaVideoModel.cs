@@ -14,7 +14,7 @@ namespace Vercel.AI.Prodia;
 /// Prodia video model. A prompt alone sends a JSON job (text to video). An input image sends a multipart job
 /// (image to video). Image URLs are checked against private addresses before they are downloaded.
 /// </summary>
-public sealed class ProdiaVideoModel : IVideoModel, IVideoCaller
+public sealed class ProdiaVideoModel : IVideoModel
 {
     private readonly ProdiaProvider _provider;
     private readonly Func<DateTimeOffset> _clock;

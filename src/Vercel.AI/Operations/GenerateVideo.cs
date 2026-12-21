@@ -7,6 +7,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using Vercel.AI.Provider;
 
 namespace Vercel.AI.Operations;
 
@@ -408,52 +409,6 @@ public sealed class VideoWebhook
     public Task Received { get; }
 }
 
-/// <summary>Video model used by generate, start, and status.</summary>
-public interface IVideoCaller
-{
-    /// <summary>Provider id.</summary>
-    string Provider { get; }
-
-    /// <summary>Model id.</summary>
-    string ModelId { get; }
-
-    /// <summary>Maximum videos per call when it is a constant.</summary>
-    int? MaxVideosPerCall { get; }
-
-    /// <summary>Resolves a functional limit. The default is <see cref="MaxVideosPerCall"/>.</summary>
-    Task<int?> ResolveMaxVideosPerCallAsync(CancellationToken cancellationToken);
-
-    /// <summary>True when <c>doGenerate</c> exists.</summary>
-    bool CanGenerate { get; }
-
-    /// <summary>True when <c>doStart</c> exists.</summary>
-    bool CanStart { get; }
-
-    /// <summary>True when <c>doStatus</c> exists.</summary>
-    bool CanStatus { get; }
-
-    /// <summary>True when <c>handleWebhookOption</c> exists.</summary>
-    bool CanWebhook { get; }
-
-    /// <summary>Generates videos in one call.</summary>
-    Task<VideoModelResult> DoGenerateAsync(
-        VideoModelCall call,
-        CancellationToken cancellationToken
-    );
-
-    /// <summary>Starts an asynchronous generation.</summary>
-    Task<VideoStartResult> DoStartAsync(VideoModelCall call, CancellationToken cancellationToken);
-
-    /// <summary>Reads operation status.</summary>
-    Task<VideoStatusResult> DoStatusAsync(VideoModelCall call, CancellationToken cancellationToken);
-
-    /// <summary>Turns a webhook factory into a URL and a received task.</summary>
-    Task<VideoWebhook> HandleWebhookAsync(
-        Func<Task<VideoWebhook>> webhook,
-        CancellationToken cancellationToken
-    );
-}
-
 /// <summary>Normalized prompt, frames, and references.</summary>
 public sealed class VideoCallInputs
 {
@@ -579,7 +534,7 @@ public sealed class StartVideoResult
 public class GenerateVideoRequest : OperationRequest
 {
     /// <summary>Video model.</summary>
-    public IVideoCaller? Model { get; set; }
+    public IVideoModel? Model { get; set; }
 
     /// <summary>Prompt.</summary>
     public VideoPrompt? Prompt { get; set; }
@@ -643,7 +598,7 @@ public class GenerateVideoRequest : OperationRequest
 public sealed class GetVideoStatusRequest : OperationRequest
 {
     /// <summary>Video model.</summary>
-    public IVideoCaller? Model { get; set; }
+    public IVideoModel? Model { get; set; }
 
     /// <summary>Operation returned by start.</summary>
     public object? Operation { get; set; }
@@ -898,7 +853,7 @@ public static class GenerateVideo
     }
 
     internal static async Task<VideoModelResult> RunStartStatusAsync(
-        IVideoCaller model,
+        IVideoModel model,
         GenerateVideoRequest request,
         VideoModelCall call,
         CancellationToken cancellationToken

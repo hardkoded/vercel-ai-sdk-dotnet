@@ -172,7 +172,7 @@ public sealed class BlackForestLabsProviderTests
         Assert.Equal("black-forest-labs.video", videoModel.Provider);
         Assert.Equal("flux-3-video", videoModel.ModelId);
         Assert.Equal("v4", videoModel.SpecificationVersion);
-        var caller = Assert.IsAssignableFrom<IVideoCaller>(videoModel);
+        var caller = Assert.IsAssignableFrom<IVideoModel>(videoModel);
         Assert.Equal(1, caller.MaxVideosPerCall);
         Assert.True(caller.CanStart);
         Assert.True(caller.CanStatus);
@@ -194,7 +194,7 @@ public sealed class BlackForestLabsProviderTests
             BaseUrl = "https://api.example.com/v1",
         };
         options.Headers["x-extra-header"] = "extra";
-        var model = (IVideoCaller)CreateProvider(server, options, 1).Video("flux-3-video");
+        var model = CreateProvider(server, options, 1).Video("flux-3-video");
 
         var result = await model.DoGenerateAsync(Call(), CancellationToken.None);
 
@@ -232,7 +232,7 @@ public sealed class BlackForestLabsProviderTests
             ApiKey = "test-api-key",
             BaseUrl = "https://api.example.com/v1",
         };
-        var model = (IVideoCaller)CreateProvider(server, options, 10, 25).Video("flux-3-video");
+        var model = CreateProvider(server, options, 10, 25).Video("flux-3-video");
 
         // The reported timeout is what proves the provider-level setting reached
         // the model. The number of polls is deliberately not asserted: the video

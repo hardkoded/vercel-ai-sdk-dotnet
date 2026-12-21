@@ -36,7 +36,7 @@ public sealed class CreateHeyGenTests
         {
             Assert.Equal("heygen.video", model.Provider);
             Assert.Equal("heygen-video-1", model.ModelId);
-            Assert.Equal(1, Assert.IsAssignableFrom<IVideoCaller>(model).MaxVideosPerCall);
+            Assert.Equal(1, Assert.IsAssignableFrom<IVideoModel>(model).MaxVideosPerCall);
         }
     }
 
@@ -79,7 +79,7 @@ public sealed class CreateHeyGenTests
             options.Headers["X-Custom"] = "custom";
             var provider = HeyGenProviderType.Create(options, handler);
             await Assert
-                .IsAssignableFrom<IVideoCaller>(provider.Video("heygen-video-1"))
+                .IsAssignableFrom<IVideoModel>(provider.Video("heygen-video-1"))
                 .DoStatusAsync(
                     Status(new Dictionary<string, string> { ["X-Request"] = "request" }),
                     CancellationToken.None
@@ -114,7 +114,7 @@ public sealed class CreateHeyGenTests
         try
         {
             var provider = HeyGenProviderType.Create(handler: new ParityHandler());
-            var model = Assert.IsAssignableFrom<IVideoCaller>(provider.Video("heygen-video-1"));
+            var model = Assert.IsAssignableFrom<IVideoModel>(provider.Video("heygen-video-1"));
             var error = await Assert
                 .ThrowsAsync<LoadAPIKeyError>(() =>
                     model.DoStatusAsync(Status(), CancellationToken.None)
