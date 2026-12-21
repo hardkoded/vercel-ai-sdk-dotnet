@@ -33,6 +33,11 @@ public sealed class DoStreamClientToolSearchToolTests
     {
         var run = await Run("openai-client-tool-search.1");
 
+        Assert.Equal(
+            FinishReason.ToolCalls,
+            Assert.Single(run.Parts.OfType<FinishStreamPart>()).FinishReason
+        );
+
         var clientToolSearchParts = run
             .Parts.Where(part =>
                 part

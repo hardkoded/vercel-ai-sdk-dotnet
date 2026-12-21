@@ -1697,6 +1697,10 @@ public sealed class OpenAIResponsesLanguageModel : ILanguageModel
                     {
                         hostedToolSearchCallIds.Add(toolSearchCallId);
                     }
+                    else
+                    {
+                        hasFunctionCall = true;
+                    }
 
                     content.Add(
                         new GeneratedToolCall(
