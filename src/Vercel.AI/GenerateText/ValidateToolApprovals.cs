@@ -118,6 +118,7 @@ public static class ToolApprovalValidation
 
         foreach (var approval in options.ApprovedToolApprovals)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var approvalRequest = approval.ApprovalRequest;
             var toolCall = approval.ToolCall;
 
@@ -162,6 +163,8 @@ public static class ToolApprovalValidation
                     );
                 }
             }
+
+            cancellationToken.ThrowIfCancellationRequested();
 
             if (
                 tool != null
@@ -226,6 +229,8 @@ public static class ToolApprovalValidation
                     validationError = error;
                 }
 
+                cancellationToken.ThrowIfCancellationRequested();
+
                 if (validationError != null)
                 {
                     invalid.Add(
@@ -265,6 +270,8 @@ public static class ToolApprovalValidation
                     options.RuntimeContext
                 )
                 .ConfigureAwait(false);
+
+            cancellationToken.ThrowIfCancellationRequested();
 
             if (approvalStatus.Type == ToolApprovalStatus.DeniedType)
             {

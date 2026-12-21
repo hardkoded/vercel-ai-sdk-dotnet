@@ -35,6 +35,109 @@ public sealed class ArrayOutputStreamTests
         return values;
     }
 
+    private static AiClient Client() =>
+        new(
+            Vercel.AI.Gateway.GatewayProvider.Create(
+                new Vercel.AI.Gateway.GatewayOptions { ApiKey = "test" }
+            )
+        );
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "publishes every element of a new step after a tool call",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "ea8c63b44505afa1578847c06eedbd9c4785dc33"
+    )]
+    public async Task Publishes_every_element_of_a_new_step_after_a_tool_call()
+    {
+        var step = 0;
+        var model = new Vercel.AI.Tests.Upstream.GenerateObject.StreamObject.StreamObjectTestModel
+        {
+            OnStream = _ =>
+                Task.FromResult(
+                    Vercel.AI.Tests.Upstream.GenerateObject.StreamObject.StreamObjectTestSupport.Result(
+                        step++ > 0
+                            ? OptionsOutputSupport.Text(
+                                "{\"elements\":[3,4,5]}".Select(c => c.ToString()).ToArray()
+                            )
+                            :
+                            [
+                                new TextStartStreamPart("1"),
+                                new TextDeltaStreamPart("1", "{\"elements\":[1,2]}"),
+                                new TextEndStreamPart("1"),
+                                new ToolCallStreamPart("call-1", "lookup", "{}"),
+                                new FinishStreamPart(
+                                    FinishReason.ToolCalls,
+                                    new LanguageModelUsage(1, 1, 2),
+                                    "tool_calls"
+                                ),
+                            ]
+                    )
+                ),
+        };
+        var result = Client()
+            .StreamTextAsync(
+                new StreamTextOptions
+                {
+                    Model = model,
+                    Tools =
+                    [
+                        Tool.Function("lookup", null, "{\"type\":\"object\"}", (_, _) =>
+                            Task.FromResult("\"done\"")
+                        ),
+                    ],
+                    StopWhen = StopWhen.IsStepCount(2),
+                    Prompt = "Return numbers",
+                    Output = OutputSpec.Array(NumberSchema),
+                }
+            );
+
+        Assert.Equal(new[] { "1", "2", "3", "4", "5" }, await Collect(result.ElementStream()));
+        Assert.Equal("[3,4,5]", (await result.Output)!.Value.GetRawText());
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "publishes every recovered element after a stream retry",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "ea8c63b44505afa1578847c06eedbd9c4785dc33"
+    )]
+    public async Task Publishes_every_recovered_element_after_a_stream_retry()
+    {
+        var attempt = 0;
+        var model = new Vercel.AI.Tests.Upstream.GenerateObject.StreamObject.StreamObjectTestModel
+        {
+            OnStream = _ =>
+                Task.FromResult(
+                    Vercel.AI.Tests.Upstream.GenerateObject.StreamObject.StreamObjectTestSupport.Result(
+                        attempt++ == 0
+                            ?
+                            [
+                                new TextStartStreamPart("1"),
+                                new TextDeltaStreamPart("1", "{\"elements\":[1,2,3"),
+                                new ErrorStreamPart("retry"),
+                            ]
+                            : OptionsOutputSupport.Text("{\"elements\":[4,5,6]}")
+                    )
+                ),
+        };
+        var result = Client()
+            .StreamTextAsync(
+                new StreamTextOptions
+                {
+                    Model = model,
+                    Prompt = "Return numbers",
+                    Output = OutputSpec.Array(NumberSchema),
+                    StreamRetries = 1,
+                    OnError = (_, _) => Task.CompletedTask,
+                    ScheduleTimeout = (fire, _) => fire(),
+                }
+            );
+
+        Assert.Equal(new[] { "1", "2", "4", "5", "6" }, await Collect(result.ElementStream()));
+        Assert.Equal("[4,5,6]", (await result.Output)!.Value.GetRawText());
+    }
+
     [Fact]
     [UpstreamTest(
         Prefix + "isolates concurrent streams that reuse an Output.array specification",

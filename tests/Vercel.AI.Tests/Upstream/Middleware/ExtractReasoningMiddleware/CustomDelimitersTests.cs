@@ -23,6 +23,12 @@ public sealed class CustomDelimitersTests
 
     private static readonly Dictionary<string, Case> Cases = new()
     {
+        ["delimiters with repeated opening characters"] = new(
+            () => new Reasoning(("[[think]]", "[[/think]]")),
+            "[[think]]plan[[/think]]answer",
+            "plan",
+            "answer"
+        ),
         ["Gemma thought channel"] = new(
             () => new Reasoning(GemmaTags),
             "<|channel>thought\nChecking the sum.\nIt is four.<channel|>4",

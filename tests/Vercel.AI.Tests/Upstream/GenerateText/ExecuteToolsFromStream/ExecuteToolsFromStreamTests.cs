@@ -40,6 +40,32 @@ public sealed class ExecuteToolsFromStreamTests
     }
 
     [Fact]
+    [UpstreamTest(
+        Id + "executes a queued tool only once when the model finishes twice",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "ce6307f2522959f7c791d66af9b0e2049f431d4b"
+    )]
+    public async Task Executes_a_queued_tool_only_once_when_the_model_finishes_twice()
+    {
+        var executions = 0;
+        var tools = new[] { Tool.Function("increment", null, "{\"type\":\"object\"}", (_, _) =>
+            {
+                Interlocked.Increment(ref executions);
+                return Task.FromResult("\"done\"");
+            }) };
+
+        var result = await Run(
+            Options(tools),
+            Call("call-1", "increment", "{}"),
+            FinishChunk(),
+            FinishChunk()
+        );
+
+        Assert.Equal(1, executions);
+        Assert.Single(result.OfType<ToolResultPart>());
+    }
+
+    [Fact]
     [UpstreamTest(Id + "should handle async tool execution", Coverage = UpstreamCoverage.Covered)]
     public async Task Should_handle_async_tool_execution()
     {

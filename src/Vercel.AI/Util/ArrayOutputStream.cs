@@ -132,6 +132,13 @@ internal delegate ArrayOutputSnapshot? ArrayOutputStreamParser(string textDelta)
 
 internal static class ArrayOutputStream
 {
+    // Maps to arrayRetryStarts. Retry boundaries are internal. The next part is marked, so each element stream (including
+    // late readers) can restart its own counter.
+    internal static readonly System.Runtime.CompilerServices.ConditionalWeakTable<
+        object,
+        object
+    > ArrayRetryStarts = new();
+
     private static readonly Regex PrefixPattern = new(
         "^\\s*\\{\\s*\"elements\"\\s*:\\s*\\[\\z",
         RegexOptions.CultureInvariant,

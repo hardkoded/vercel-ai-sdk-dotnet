@@ -216,6 +216,17 @@ public static class UIMessageChunks
             case "reasoning-file":
                 RequireString(value, "url");
                 RequireString(value, "mediaType");
+                if (
+                    type == "file"
+                    && value.TryGetProperty("filename", out var filename)
+                    && filename.ValueKind != JsonValueKind.String
+                )
+                {
+                    throw new UIMessageChunkException(
+                        "UI message file chunk has a non-string filename."
+                    );
+                }
+
                 break;
             case "message-metadata":
                 RequireProperty(value, "messageMetadata");

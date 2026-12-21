@@ -26,6 +26,21 @@ public sealed class UiMessageChunkSchemaTests
 
     [Fact]
     [UpstreamTest(
+        "packages/ai/src/ui-message-stream/ui-message-chunks.test.ts::uiMessageChunkSchema::rejects a non-string filename on a file chunk",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "61a6a137288ce323c03765aaf68bfa920477dcf5"
+    )]
+    public void Rejects_a_non_string_filename_on_a_file_chunk()
+    {
+        using var document = JsonDocument.Parse(
+            "{\"type\":\"file\",\"url\":\"https://example.com/a.pdf\",\"mediaType\":\"application/pdf\",\"filename\":42}"
+        );
+
+        Assert.Throws<UIMessageChunkException>(() => UIMessageChunks.Parse(document.RootElement));
+    }
+
+    [Fact]
+    [UpstreamTest(
         "packages/ai/src/ui-message-stream/ui-message-chunks.test.ts::uiMessageChunkSchema::returns UI message chunks",
         Coverage = UpstreamCoverage.Covered
     )]

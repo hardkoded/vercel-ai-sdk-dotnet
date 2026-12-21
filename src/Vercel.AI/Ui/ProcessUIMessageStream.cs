@@ -669,6 +669,11 @@ internal static class UIMessageStreamProcessing
                     ["mediaType"] = String(chunk, "mediaType"),
                     ["url"] = String(chunk, "url"),
                 };
+                if (type == "file" && String(chunk, "filename") is { } filename)
+                {
+                    filePart["filename"] = filename;
+                }
+
                 if (chunk["providerMetadata"] != null)
                 {
                     filePart["providerMetadata"] = chunk["providerMetadata"]!.DeepClone();

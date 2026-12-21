@@ -17,6 +17,30 @@ public sealed class ProcessUiMessageStreamTests
 
     [Fact]
     [UpstreamTest(
+        Prefix + "preserves the original filename on a streamed file",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "61a6a137288ce323c03765aaf68bfa920477dcf5"
+    )]
+    public async Task Preserves_the_original_filename_on_a_streamed_file()
+    {
+        var harness = new ProcessUIMessageStreamHarness();
+        harness.CreateState("msg-123", null);
+        await harness.ProcessAsync(
+            """
+            [{"type":"file","url":"https://example.com/download","mediaType":"application/pdf","filename":"report.pdf"}]
+            """
+        );
+
+        ProcessUIMessageStreamHarness.AssertJson(
+            """
+            [{"type":"file","url":"https://example.com/download","mediaType":"application/pdf","filename":"report.pdf"}]
+            """,
+            harness.Parts
+        );
+    }
+
+    [Fact]
+    [UpstreamTest(
         Prefix + "should apply output chunk tool metadata to static and dynamic tool parts",
         Coverage = UpstreamCoverage.Covered
     )]

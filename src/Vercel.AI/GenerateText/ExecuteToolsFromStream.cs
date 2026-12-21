@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Concurrent;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using Vercel.AI.Prompt;
 using Vercel.AI.Provider;
@@ -115,9 +116,13 @@ internal static class ExecuteToolsFromStream
                         }
                     }
 
+                    // Consume the queue so another finish event cannot replay these calls.
+                    var queuedToolCalls = toolCallsToExecute.ToList();
+                    toolCallsToExecute.Clear();
+
                     await foreach (
                         var part in RunToolCalls(
-                                toolCallsToExecute,
+                                queuedToolCalls,
                                 options,
                                 callId,
                                 messages,

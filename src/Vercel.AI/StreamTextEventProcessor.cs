@@ -155,6 +155,7 @@ internal sealed class StreamTextEventProcessor
         CancellationToken cancellationToken
     )
     {
+        var nextChunkStartsRetry = false;
         try
         {
             await foreach (var part in source.Read(cancellationToken).ConfigureAwait(false))
@@ -166,7 +167,18 @@ internal sealed class StreamTextEventProcessor
                     _executedResults = [];
                     _recordedRequest = boundary.Request;
                     _recordedWarnings = boundary.Warnings;
+                    nextChunkStartsRetry = true;
                     continue;
+                }
+
+                if (nextChunkStartsRetry)
+                {
+                    // A provider can reuse a part instance, so the marking must not fail when the key exists.
+                    if (!Util.ArrayOutputStream.ArrayRetryStarts.TryGetValue(part, out _))
+                    {
+                        Util.ArrayOutputStream.ArrayRetryStarts.Add(part, part);
+                    }
+                    nextChunkStartsRetry = false;
                 }
 
                 // A slow consumer pauses the processor, like upstream's pull model.

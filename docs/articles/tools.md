@@ -147,6 +147,16 @@ With `user-approval`, the step content holds a `GeneratedToolApprovalRequest` an
 
 Set `ExperimentalToolApprovalSecret` (or `ExperimentalToolApprovalSecretBytes`) to sign approval requests with an HMAC, except the requests of tool calls that the approval policy denied automatically. A response whose signature is missing or wrong throws `InvalidToolApprovalSignatureError`. Because an automatic denial is not signed, a client cannot send a denied tool call back as approved: that response throws `InvalidToolApprovalSignatureError` before any tool runs. Conversations that contain an automatic denial continue as before. Without a secret, signatures are ignored.
 
+### Persistence and crash recovery in continuations
+
+When you resume after a user approves a tool call, the SDK runs the approved tool before the first model step. `StepResult.Response.Messages` holds only the messages that step's model call produced. The results of the pre-step tools are part of the input of the continuation step. You find them in `ResponseMessages` of the result, in `OnStepStart` (`Messages`), and in the `OnToolExecutionEnd` events.
+
+An approved tool can finish just as the call is cancelled. The SDK then stops before `PrepareStep` or `OnStepStart` runs. If the `CancellationToken` of `GenerateTextAsync` or `StreamTextAsync` is cancelled before or while the pre-step tools run, the call throws `OperationCanceledException` (the stream ends with an `AbortPart` and its `Text` task is cancelled) and no model call is made. A cancel during revalidation skips the refine function, the approval policy, and the tool that have not run yet.
+
+To record each completed result, use `OnToolExecutionEnd`, keyed by the conversation and the `ToolCallId`. Save the whole message history in `OnStepStart`, and the messages of each step in `OnStepEnd`. Saving only `StepResult.Response.Messages` in `OnStepEnd` can lose the pre-step result when a later tool crashes the process. Errors that `OnStepStart` and `OnStepEnd` throw are ignored. If the run must not continue without a checkpoint, save the messages in `PrepareStep`, which is awaited before each model call. Make that save idempotent.
+
+An in-process callback cannot prevent a duplicate external write when the process dies after the service handled a request and before the result was saved. Pass an idempotency key to the external service. The `ToolCallId` deduplicates a replay of the same call, and a key derived from the business operation (for example `refund:<ticketId>`) also covers new calls that the model issues after a timeout. If the saved history ends with an approved response and no tool result for that `ToolCallId`, treat the outcome as unknown and check the external system before you run the call again.
+
 A prompt where a local tool call has no tool result before the next user or system message (or at the end) is rejected with `MissingToolResultsError`, whose `ToolCallIds` lists the calls. Provider-executed calls are exempt. When you continue a chat after an approval, make sure the approval response reaches the model call or drop the unresolved call from the history. On continuation, the approval policy sees the current tool's `Title`, `Metadata` and dynamic flag, not the values stored in the history.
 
 ## Tool choice none
