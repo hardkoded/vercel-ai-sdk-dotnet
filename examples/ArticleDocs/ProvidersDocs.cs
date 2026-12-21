@@ -391,9 +391,9 @@ internal static class ProvidersDocs
             {
                 Model = gateway.ImageModel("bfl/flux-kontext-pro"),
                 Text = "A mountain lake at sunrise",
-                ProviderOptions = new SharedProviderOptions
+                ProviderOptions = new GatewayProviderOptions
                 {
-                    { "gateway", new { experimental_streamingImageDecoding = true } },
+                    ExperimentalStreamingImageDecoding = true,
                 },
             }
         );
@@ -473,20 +473,11 @@ internal static class ProvidersDocs
                 Model = heygen.VideoModel("heygen-video-1"),
                 Prompt = "The product in <Picture 1> rotates slowly on a table. No music.",
                 AspectRatio = "16:9",
-                ProviderOptions = new SharedProviderOptions
+                ProviderOptions = new HeyGenVideoModelOptions
                 {
-                    {
-                        "heygen",
-                        new
-                        {
-                            resolution = "1080p",
-                            promptEnhancement = "disabled",
-                            referenceImages = new[]
-                            {
-                                new { type = "asset_id", assetId = "YOUR_ASSET_ID" },
-                            },
-                        }
-                    },
+                    Resolution = HeyGenVideoResolution.P1080,
+                    PromptEnhancement = HeyGenPromptEnhancement.Disabled,
+                    ReferenceImages = [HeyGenVideoAsset.FromAssetId("YOUR_ASSET_ID")],
                 },
             }
         );
@@ -614,7 +605,7 @@ internal static class ProvidersDocs
                 Prompt = "A chicken flying into the sunset in the style of 90s anime.",
                 AspectRatio = "16:9",
                 Duration = 5,
-                ProviderOptions = new SharedProviderOptions { { "klingai", new { mode = "std" } } },
+                ProviderOptions = new KlingAIVideoModelOptions { Mode = KlingAIVideoMode.Standard },
             }
         );
         #endregion
@@ -632,12 +623,10 @@ internal static class ProvidersDocs
                     "https://example.com/start-frame.png"
                 ),
                 Duration = 5,
-                ProviderOptions = new SharedProviderOptions
+                ProviderOptions = new KlingAIVideoModelOptions
                 {
-                    {
-                        "klingai",
-                        new { mode = "pro", imageTail = "https://example.com/end-frame.png" }
-                    },
+                    Mode = KlingAIVideoMode.Pro,
+                    ImageTail = "https://example.com/end-frame.png",
                 },
             }
         );
@@ -654,39 +643,33 @@ internal static class ProvidersDocs
                 Prompt = "",
                 AspectRatio = "16:9",
                 Duration = 10,
-                ProviderOptions = new SharedProviderOptions
+                ProviderOptions = new KlingAIVideoModelOptions
                 {
-                    {
-                        "klingai",
-                        new
+                    Mode = KlingAIVideoMode.Pro,
+                    MultiShot = true,
+                    ShotType = KlingAIShotType.Customize,
+                    MultiPrompt =
+                    [
+                        new KlingAIMultiPromptItem
                         {
-                            mode = "pro",
-                            multiShot = true,
-                            shotType = "customize",
-                            multiPrompt = new[]
-                            {
-                                new
-                                {
-                                    index = 1,
-                                    prompt = "A sunrise over a calm ocean, warm golden light.",
-                                    duration = "4",
-                                },
-                                new
-                                {
-                                    index = 2,
-                                    prompt = "A flock of seagulls take flight from the beach.",
-                                    duration = "3",
-                                },
-                                new
-                                {
-                                    index = 3,
-                                    prompt = "Waves crash against rocky cliffs at sunset.",
-                                    duration = "3",
-                                },
-                            },
-                            sound = "on",
-                        }
-                    },
+                            Index = 1,
+                            Prompt = "A sunrise over a calm ocean, warm golden light.",
+                            Duration = "4",
+                        },
+                        new KlingAIMultiPromptItem
+                        {
+                            Index = 2,
+                            Prompt = "A flock of seagulls take flight from the beach.",
+                            Duration = "3",
+                        },
+                        new KlingAIMultiPromptItem
+                        {
+                            Index = 3,
+                            Prompt = "Waves crash against rocky cliffs at sunset.",
+                            Duration = "3",
+                        },
+                    ],
+                    Sound = KlingAIVideoSound.On,
                 },
             }
         );
@@ -724,18 +707,12 @@ internal static class ProvidersDocs
                     "The character performs a smooth dance move",
                     "https://example.com/character.png"
                 ),
-                ProviderOptions = new SharedProviderOptions
+                ProviderOptions = new KlingAIVideoModelOptions
                 {
-                    {
-                        "klingai",
-                        new
-                        {
-                            videoUrl = "https://example.com/reference-motion.mp4",
-                            characterOrientation = "image",
-                            mode = "std",
-                            elementList = new[] { new { element_id = 829836802793406551 } },
-                        }
-                    },
+                    VideoUrl = "https://example.com/reference-motion.mp4",
+                    CharacterOrientation = KlingAICharacterOrientation.Image,
+                    Mode = KlingAIVideoMode.Standard,
+                    ElementList = [new KlingAIElementListItem { ElementId = 829836802793406551 }],
                 },
             }
         );
@@ -779,10 +756,7 @@ internal static class ProvidersDocs
                 Prompt =
                     "shot 1, 3, a wide shot of a lighthouse at dawn; shot 2, 3, a close-up of the lighthouse lamp turning;",
                 Duration = 6,
-                ProviderOptions = new SharedProviderOptions
-                {
-                    { "tencent", new { multiShot = true } },
-                },
+                ProviderOptions = new TencentVideoModelOptions { MultiShot = true },
             }
         );
         #endregion
@@ -877,9 +851,10 @@ internal static class ProvidersDocs
                 Prompt = "A yorkie among dandelions at Crissy Field in San Francisco.",
                 AspectRatio = "16:9",
                 Duration = 5,
-                ProviderOptions = new SharedProviderOptions
+                ProviderOptions = new XaiVideoModelOptions
                 {
-                    { "xai", new { user = "user-123", pollTimeoutMs = 600000 } },
+                    User = "user-123",
+                    PollTimeoutMs = 600000,
                 },
             }
         );
@@ -894,16 +869,7 @@ internal static class ProvidersDocs
             {
                 Model = xai.Video("grok-imagine-video-1.5"),
                 Prompt = "A blue ball rolls across a white surface.",
-                ProviderOptions = new SharedProviderOptions
-                {
-                    {
-                        "xai",
-                        new JsonObject
-                        {
-                            ["output"] = new JsonObject { ["uploadUrl"] = signedPutUrl },
-                        }
-                    },
-                },
+                ProviderOptions = new XaiVideoModelOptions { OutputUploadUrl = signedPutUrl },
             }
         );
         Console.WriteLine("Videos delivered by xAI: " + result.UploadedVideos);
