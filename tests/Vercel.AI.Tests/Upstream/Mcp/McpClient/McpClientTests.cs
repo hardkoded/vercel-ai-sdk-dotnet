@@ -301,6 +301,7 @@ public sealed class McpClientTests
     [UpstreamTest(
         "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should not resend a tool call that may have run after %s",
         Coverage = UpstreamCoverage.Covered,
+        Commit = "2e0941ac9a7aca35915eae0d22ede6b315cede9c",
         Note = "Parameterized over an HTTP 503, a connection reset and false annotations. A SocketException with ConnectionReset stands for the ECONNRESET code."
     )]
     public async Task ShouldNotResendAToolCallThatMayHaveRunAfter(
@@ -328,6 +329,7 @@ public sealed class McpClientTests
     [UpstreamTest(
         "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should not retry a read-only tool based on a nested error code alone",
         Coverage = UpstreamCoverage.Covered,
+        Commit = "2e0941ac9a7aca35915eae0d22ede6b315cede9c",
         Note = "An HttpRequestException with a SocketException cause stands for TypeError with cause.code."
     )]
     public async Task ShouldNotRetryAReadOnlyToolBasedOnANestedErrorCodeAlone()
@@ -350,6 +352,7 @@ public sealed class McpClientTests
     [UpstreamTest(
         "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should retry a tool call without annotations when the connection was refused",
         Coverage = UpstreamCoverage.Covered,
+        Commit = "2e0941ac9a7aca35915eae0d22ede6b315cede9c",
         Note = "Waits the real 2000 ms backoff instead of advancing fake timers."
     )]
     public async Task ShouldRetryAToolCallWithoutAnnotationsWhenTheConnectionWasRefused()
@@ -371,7 +374,8 @@ public sealed class McpClientTests
     [Fact]
     [UpstreamTest(
         "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should not resend a direct callTool request that may have run",
-        Coverage = UpstreamCoverage.Covered
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "2e0941ac9a7aca35915eae0d22ede6b315cede9c"
     )]
     public async Task ShouldNotResendADirectCallToolRequestThatMayHaveRun()
     {
@@ -394,6 +398,7 @@ public sealed class McpClientTests
     [UpstreamTest(
         "packages/mcp/src/tool/mcp-client.test.ts::MCPClient::should retry a direct callTool request when the connection was refused",
         Coverage = UpstreamCoverage.Covered,
+        Commit = "2e0941ac9a7aca35915eae0d22ede6b315cede9c",
         Note = "Waits the real 2000 ms backoff instead of advancing fake timers."
     )]
     public async Task ShouldRetryADirectCallToolRequestWhenTheConnectionWasRefused()
